@@ -28,7 +28,7 @@ function tintedSelectionCombos() {
 }
 
 test.describe('desktop phone-panel fallbacks', () => {
-  test.use({ seed: { settings: { baseTheme: 'dark', currentLocale: 'en-US' } } })
+  test.use({ seed: { settings: { baseTheme: 'openTubeXDark', currentLocale: 'en-US' } } })
 
   test('description and comment text inherit the active theme color', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)

@@ -84,10 +84,8 @@ test('Android repairs duplicate stats and reuses its identity when creating anot
       Object.assign(store.state.settings, {
         currentLocale: 'en-US',
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue',
+        systemDarkTheme: 'openTubeXDark',
+        systemLightTheme: 'openTubeXLight',
         rememberHistory: true,
         enableWatchStats: true,
         syncServerEnabled: true,

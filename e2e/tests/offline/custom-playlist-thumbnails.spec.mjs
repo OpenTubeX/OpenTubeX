@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const playlistId = 'custom-thumbnail-playlist'
@@ -41,10 +41,6 @@ test.use({
     settings: {
       playlistViewType: 'list',
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue',
     },
     playlists: [{
       _id: playlistId,
@@ -290,7 +286,7 @@ test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({
   if (uiScale === 100) {
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       await expectImagesLoaded(preview(page))
       await picker(page).screenshot({ path: testInfo.outputPath(`playlist-thumbnail-${colorScheme}.png`) })
     }

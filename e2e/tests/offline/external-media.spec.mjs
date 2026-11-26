@@ -811,14 +811,10 @@ for (const withChat of [false, true]) {
       await page.evaluate(async () => {
         const store = window.$store
         await store.dispatch('updateBaseTheme', 'system')
-        await store.dispatch('updateSystemDarkTheme', 'dark')
-        await store.dispatch('updateSystemLightTheme', 'light')
-        await store.dispatch('updateMainColor', 'Red')
-        await store.dispatch('updateSecColor', 'Blue')
       })
       for (const theme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: theme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
         // The current chapter is a filled row, so check one that is not current.
         await expect.poll(() => panel.locator('.chapter:not(.current) .chapterSeek').first().evaluate(element =>
           getComputedStyle(element).color === getComputedStyle(document.body).color)).toBe(true)

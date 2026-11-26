@@ -6,6 +6,7 @@ async function openSettings(page) {
 }
 
 test.describe('SponsorBlock settings', () => {
+  // The Tally themes hide the Main Color Theme quick setting that the color dot test opens.
   test.use({ seed: { settings: { baseTheme: 'dark', currentLocale: 'en-US', useSponsorBlock: true, sponsorBlockEnableSubmission: true, sponsorBlockUserId: 'test-private-id', alwaysShowScrollbars: true, quickSettings: ['mainColor'] } } })
 
   test('masks the private user ID while preserving edits', async ({ page }) => {

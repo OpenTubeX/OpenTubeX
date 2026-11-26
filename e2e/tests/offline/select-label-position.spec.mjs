@@ -42,7 +42,7 @@ for (const [locale, label] of [
   ['de-DE', 'Standard-Medienformat'],
 ]) {
   test.describe(`media format label in ${locale}`, () => {
-    test.use({ seed: { settings: { currentLocale: locale, baseTheme: 'dark' } } })
+    test.use({ seed: { settings: { currentLocale: locale, baseTheme: 'openTubeXDark' } } })
 
     test('widens the media format select without clipping its label', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
       const playback = await goToSettingsSection(page, 'playback')

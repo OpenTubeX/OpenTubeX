@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 
@@ -582,7 +582,7 @@ test.describe('default profile setting', () => {
 test.describe('profile manager presentation', () => {
   test.use({
     seed: {
-      settings: { baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light', currentLocale: 'en-US' },
+      settings: { baseTheme: 'system', currentLocale: 'en-US' },
       profiles: [mainProfile, {
         ...secondProfile,
         subscriptions: [
@@ -675,7 +675,7 @@ test.describe('profile manager presentation', () => {
       if (width === 1200 && uiScale === 100) {
         for (const theme of ['dark', 'light']) {
           await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
           await expectImagesLoaded(page.locator('.profileSettingsContent img:visible'))
           // Scroll-linked scrollbar handles never finish
           await page.locator('.profileSettingsContent').evaluate(element => Promise.all(

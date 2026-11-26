@@ -1,9 +1,9 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({
   seed: {
-    settings: { baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light' },
+    settings: { baseTheme: 'system' },
     playlists: [{
       _id: 'edit-layout',
       playlistName: 'Weekend walks',
@@ -85,7 +85,7 @@ for (const playlistViewType of ['grid']) {
     await expectImagesLoaded(form.locator('img:not(.retryImagePlaceholder)'))
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       await page.locator('.playlistInfoContainer').screenshot({ path: testInfo.outputPath(`playlist-edit-${playlistViewType}-${colorScheme}.png`), animations: 'disabled' })
     }
 

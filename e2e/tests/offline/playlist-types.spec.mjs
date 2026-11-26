@@ -14,7 +14,7 @@ test.use({
     settings: {
       backendPreference: 'invidious',
       defaultInvidiousInstance: 'https://invidious.test',
-      baseTheme: 'dark',
+      baseTheme: 'openTubeXDark',
       listType: 'grid'
     }
   }

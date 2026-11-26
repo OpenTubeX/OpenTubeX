@@ -56,7 +56,7 @@ test.describe('OpenTubeX sync server', () => {
   test.use({
     seed: {
       settings: {
-        baseTheme: 'dark',
+        baseTheme: 'openTubeXDark',
         syncServerEnabled: true,
         channelPlaybackSpeeds: JSON.stringify({ [channelId]: 1.5 })
       },
@@ -207,7 +207,7 @@ test.describe('OpenTubeX sync server', () => {
         expect(encryptedCollection.payload).not.toContain('dQw4w9WgXcQ')
         expect(encryptedCollection.payload).not.toContain('Music')
         expect(encryptedCollection.payload).not.toContain('Creators')
-        expect(encryptedCollection.payload).not.toContain('"baseTheme":"dark"')
+        expect(encryptedCollection.payload).not.toContain('"baseTheme":"openTubeXDark"')
         expect(encryptedCollection.payload).not.toContain('app://')
       }
     } else {
@@ -1364,7 +1364,7 @@ test.describe('OpenTubeX sync server', () => {
     // Emptying a list of fewer items is an ordinary edit, not a reset.
     test.use({
       seed: {
-        settings: { baseTheme: 'dark', syncServerEnabled: true },
+        settings: { baseTheme: 'openTubeXDark', syncServerEnabled: true },
         profiles: [{
           _id: 'allChannels',
           name: 'All Channels',
@@ -1452,7 +1452,7 @@ test.describe('OpenTubeX sync server', () => {
       test.skip(capabilities.sync_deletions !== 1, 'Server with shared sync deletions required')
       const username = `opentubex-shared-deletions-${randomUUID()}`
       const password = 'local-test-password'
-      const otherUserData = await createUserDataDir({ settings: { baseTheme: 'dark', syncServerEnabled: true } })
+      const otherUserData = await createUserDataDir({ settings: { baseTheme: 'openTubeXDark', syncServerEnabled: true } })
       let other
 
       async function connect(clientPage, mode) {

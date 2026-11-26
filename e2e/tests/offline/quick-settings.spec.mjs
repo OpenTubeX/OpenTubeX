@@ -99,7 +99,7 @@ test.describe('desktop quick settings animation', () => {
 })
 
 test.describe('quick settings select interactions', () => {
-  test.use({ seed: { settings: { baseTheme: 'dark', alwaysShowScrollbars: true, quickSettings: ALL_QUICK_SETTINGS } } })
+  test.use({ seed: { settings: { baseTheme: 'openTubeXDark', alwaysShowScrollbars: true, quickSettings: ALL_QUICK_SETTINGS } } })
 
   test('keeps the select and quick settings open while dragging the dropdown scrollbar', { tag: '@scale' }, async ({ page }) => {
     await page.locator('.profileTrigger').click()
@@ -390,7 +390,7 @@ test.describe('quick system themes', () => {
 
     await page.evaluate(async () => {
       const store = window.$store
-      await store.dispatch('updateBaseTheme', 'dark')
+      await store.dispatch('updateBaseTheme', 'openTubeXDark')
     })
     await expect(menu.locator('[data-setting-id="systemLightTheme"]')).toHaveCount(0)
     await expect(menu.locator('[data-setting-id="systemDarkTheme"]')).toHaveCount(0)
@@ -524,6 +524,7 @@ test.describe('expanded quick settings catalog', () => {
     seed: {
       settings: {
         quickSettings: EXPANDED_QUICK_SETTINGS.map(([id]) => id),
+        // The Tally themes hide the Secondary Color Theme control that this test changes.
         baseTheme: 'dark',
         reducedMotion: 'off',
         currentLocale: 'en-US',

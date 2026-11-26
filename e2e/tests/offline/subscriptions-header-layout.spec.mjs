@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
 
 const now = Date.now()
@@ -318,12 +318,10 @@ test.describe('subscriptions header layout', () => {
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateBaseTheme', 'system')
-      await store.dispatch('updateSystemDarkTheme', 'dark')
-      await store.dispatch('updateSystemLightTheme', 'light')
     })
     for (const scheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme: scheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${scheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
       for (const width of [1600, 640, 340]) {
         await setWindowWidth(app, page, width)
         for (const direction of ['ltr', 'rtl']) {
@@ -349,7 +347,7 @@ test.describe('subscriptions header layout', () => {
     await page.evaluate(() => window.ftElectron.setZoomFactor(1))
     for (const scheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme: scheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${scheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
       await page.locator('.headerSortSelect').screenshot({ path: testInfo.outputPath(`subscription-sort-${scheme}.png`) })
     }
   })

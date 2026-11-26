@@ -14,10 +14,6 @@ const musicModeSeed = {
     autoUpdateChannelPlaybackSpeeds: false,
     useCustomShortsPlayer: true,
     baseTheme: 'system',
-    systemDarkTheme: 'dark',
-    systemLightTheme: 'light',
-    mainColor: 'Red',
-    secColor: 'Blue',
   },
   history: [watchHistoryEntry, { ...watchHistoryEntry, _id: 'musicvideo1', videoId: 'musicvideo1', timeWatched: watchHistoryEntry.timeWatched - 1000 }],
 }

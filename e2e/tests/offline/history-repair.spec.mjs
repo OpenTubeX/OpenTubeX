@@ -252,7 +252,7 @@ for (const width of [375]) {
       await route.fulfill({ json: {} })
     })
     await page.setViewportSize({ width, height: 812 })
-    await page.evaluate(theme => window.$store.dispatch('updateBaseTheme', theme), width === 1280 ? 'dark' : 'light')
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXLight'))
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await goTo(page, 'history')
     await page.getByRole('button', { name: 'Repair History', exact: true }).click()
@@ -273,7 +273,7 @@ for (const width of [375]) {
 }
 
 test.describe('German repair explanation', () => {
-  test.use({ seed: { history: [original], settings: { currentLocale: 'de-DE', baseTheme: 'light', uiScale: 125 } } })
+  test.use({ seed: { history: [original], settings: { currentLocale: 'de-DE', baseTheme: 'openTubeXLight', uiScale: 125 } } })
 
   test('fits the explanation and actions at 125% scale in a short window', async ({ app, page }, testInfo) => {
     await app.electronApp.evaluate(({ BrowserWindow }) => {

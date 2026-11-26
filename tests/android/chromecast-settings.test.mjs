@@ -57,7 +57,7 @@ test('Android enables Google Cast from settings and opens the native device menu
     if (process.env.ANDROID_CAST_SCREENSHOT) {
       for (const scheme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: scheme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${scheme}\\b`))
+        await expect(page.locator('body')).toHaveClass(new RegExp(`\\bopenTubeX${scheme === 'dark' ? 'Dark' : 'Light'}\\b`))
         await page.locator('.settingsWindow').screenshot({ path: process.env.ANDROID_CAST_SCREENSHOT.replace(/\.png$/, `-${scheme}.png`) })
       }
       await page.emulateMedia({ colorScheme: null })

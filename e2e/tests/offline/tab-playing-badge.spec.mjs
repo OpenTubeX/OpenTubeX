@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
 test.use({
@@ -7,10 +7,6 @@ test.use({
     settings: {
       iconPack: 'remix',
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue'
     }
   }
 })
@@ -93,7 +89,7 @@ test('keeps tab identities visible with corner playback badges', { tag: '@scale'
   await page.mouse.move(700, 300)
   for (const theme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
     await expect.poll(() => identities[0].evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
     const bar = await page.locator('.tabBar').boundingBox()
     const lastTab = await tabs[1].boundingBox()

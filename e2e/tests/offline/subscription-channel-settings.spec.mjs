@@ -112,7 +112,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
   })
 
   test('keeps the selection toolbar fixed with equal search and list gaps', async ({ app, page, uiScale }, testInfo) => {
-    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'dark'))
+    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
     const settings = await goToSettingsSection(page, 'subscription')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const toolbar = page.locator('.channelSelectionToolbar')

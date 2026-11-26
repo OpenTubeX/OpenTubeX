@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 30 }, (_, index) => ({
@@ -64,10 +64,6 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
         currentLocale: 'en-US',
         playlistViewType: 'list',
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue',
         quickSettings: ['thumbnailSize', 'playlistThumbnailSize'],
         alwaysShowScrollbars: true
       },
@@ -99,7 +95,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
     await expectImagesLoaded(page.locator('.playlistInfoContainer img, .playlistItemsCard .thumbnailImage:visible'))
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       const screenshot = testInfo.outputPath(`playlist-width-${colorScheme}.png`)
       await page.screenshot({ path: screenshot })
       await testInfo.attach(`playlist width (${colorScheme})`, { path: screenshot, contentType: 'image/png' })
@@ -126,7 +122,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
       await expect(globalSlider).toHaveValue('60')
       for (const colorScheme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
         const screenshot = testInfo.outputPath(`playlist-size-controls-${view}-${colorScheme}.png`)
         await page.locator('.quickSettingsContent').screenshot({ path: screenshot })
         await testInfo.attach(`independent sizing controls (${colorScheme})`, { path: screenshot, contentType: 'image/png' })

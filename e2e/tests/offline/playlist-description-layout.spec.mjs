@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 
 const description = 'A playlist with a long description that should leave plenty of room for its videos. '.repeat(80)
@@ -6,7 +6,7 @@ const description = 'A playlist with a long description that should leave plenty
 test.describe('playlist description', { tag: '@scale' }, () => {
   test.use({
     seed: {
-      settings: { playlistViewType: 'grid', alwaysShowScrollbars: true, baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light' },
+      settings: { playlistViewType: 'grid', alwaysShowScrollbars: true, baseTheme: 'system' },
       playlists: [{
         _id: 'description-layout',
         playlistName: 'Playlist with a long description',
@@ -64,7 +64,7 @@ test.describe('playlist description', { tag: '@scale' }, () => {
     await expectImagesLoaded(page.locator('.playlistItemsCard .thumbnailImage'))
     for (const theme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
       await attachScreenshot(`compact playlist description ${theme}`)
     }
 

@@ -465,7 +465,7 @@ test.describe('manual comment loading', () => {
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateUiScale', 125)
-      await store.dispatch('updateBaseTheme', 'light')
+      await store.dispatch('updateBaseTheme', 'openTubeXLight')
     })
     await page.locator('.getCommentsTitle').click()
     await expect(page.locator('.commentsTitle')).toBeVisible()

@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 // Like openMockedVideo, allow for parsing the uncached player script, which
@@ -23,7 +23,7 @@ async function expectContentPaddingAboveFooter(card) {
 test.describe('description layout', () => {
   test.use({
     seed: {
-      settings: { currentLocale: 'en-US', baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light' },
+      settings: { currentLocale: 'en-US', baseTheme: 'system' },
       history: [watchHistoryEntry]
     }
   })
@@ -98,7 +98,7 @@ test.describe('description layout', () => {
         await page.mouse.move(0, 0)
         for (const theme of ['dark', 'light']) {
           await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toContainClass(theme)
+          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
           await card.screenshot({ path: testInfo.outputPath(`expanded-metadata-removed-${theme}.png`) })
         }
       }
@@ -132,7 +132,7 @@ test.describe('description layout', () => {
         await page.mouse.move(0, 0)
         for (const theme of ['dark', 'light']) {
           await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toContainClass(theme)
+          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
           await card.screenshot({ path: testInfo.outputPath(`collapsed-tags-${theme}.png`) })
         }
       }

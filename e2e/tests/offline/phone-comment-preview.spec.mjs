@@ -186,7 +186,7 @@ test('phone comment preview rotates the first five comments and opens the commen
     })).toBe(true)
     await testInfo.attach(`comment-preview-${width}-${zoom}`, { body: await button.screenshot(), contentType: 'image/png' })
   }
-  await view.evaluate(component => component.$store.dispatch('updateBaseTheme', 'dark'))
+  await view.evaluate(component => component.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
   await testInfo.attach('comment-preview-dark', { body: await button.screenshot(), contentType: 'image/png' })
 })
 

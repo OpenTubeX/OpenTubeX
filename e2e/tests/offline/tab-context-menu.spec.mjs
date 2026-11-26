@@ -110,7 +110,7 @@ test('compact bulk actions preserve the selection and mixed color state', async 
 })
 
 for (const settings of [
-  { currentLocale: 'de-DE', baseTheme: 'light', iconPack: 'remix', uiScale: 125 },
+  { currentLocale: 'de-DE', baseTheme: 'openTubeXLight', iconPack: 'remix', uiScale: 125 },
 ]) {
   test.describe(`compact tab menu ${Object.values(settings).join(' ')}`, () => {
     test.use({ seed: { settings } })

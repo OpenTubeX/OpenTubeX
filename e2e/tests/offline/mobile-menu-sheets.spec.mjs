@@ -1,10 +1,10 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
 test.use({
   seed: {
-    settings: { backendFallback: true, baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light' },
+    settings: { backendFallback: true, baseTheme: 'system' },
     history: [{
       _id: VIDEO_ID,
       videoId: VIDEO_ID,
@@ -123,7 +123,7 @@ test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' 
 
       for (const colorScheme of ['dark']) {
         await page.emulateMedia({ colorScheme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(colorScheme))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
         await open()
         const screenshot = testInfo.outputPath(`${kind}-${colorScheme}.png`)
         await expectImagesLoaded(page.locator('.ft-list-video .thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)'))
