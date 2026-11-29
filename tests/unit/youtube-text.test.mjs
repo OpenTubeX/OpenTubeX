@@ -90,6 +90,9 @@ test('parses dates in the content language', (t) => {
   // Hebrew attaches "ב" to the month
   setYouTubeTextLanguage('iw')
   assert.equal(parseYouTubeDate('עודכן לאחרונה ב-17 ביוני 2014'), new Date(2014, 5, 17).getTime())
+  // Gregorian dates where the locale's own calendar is another
+  setYouTubeTextLanguage('fa')
+  assert.equal(parseYouTubeDate('عضویت از 3 ژوئن 2008'), new Date(2008, 5, 3).getTime())
   setYouTubeTextLanguage('ko')
   assert.equal(parseYouTubeDate('예정일: 26. 11. 29. 16:25'), new Date(2026, 10, 29, 16, 25).getTime())
   setYouTubeTextLanguage('vi')

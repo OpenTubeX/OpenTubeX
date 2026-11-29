@@ -422,7 +422,8 @@ function getDatePatterns(locale) {
     // The forms used in dates, such as Russian "июня" instead of "июнь"
     { day: 'numeric', month: 'long' },
     { day: 'numeric', month: 'short' }
-  ].map(options => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }))
+  // YouTube writes Gregorian dates, even where the locale's own calendar is another, such as Persian
+  ].map(options => new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' }))
   for (let month = 0; month < 12; month++) {
     const date = new Date(Date.UTC(2001, month, 15))
     for (const format of formats) {
@@ -438,7 +439,7 @@ function getDatePatterns(locale) {
     }
   }
 
-  const order = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' })
+  const order = new Intl.DateTimeFormat(locale, { dateStyle: 'short', calendar: 'gregory', timeZone: 'UTC' })
     .formatToParts(new Date(Date.UTC(2033, 10, 22)))
     .map(part => part.type)
     .filter(type => type === 'year' || type === 'month' || type === 'day')
