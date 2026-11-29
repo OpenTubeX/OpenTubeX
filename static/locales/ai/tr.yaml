@@ -1183,6 +1183,7 @@ Settings:
     Enable: Küçük Resim Kaydetmeyi Etkinleştir
     Folder: Küçük Resim Klasörü
     Folder Placeholder: İlk kaydetmede sorulur
+    Ask Where To Save Description: Bu cihaz her küçük resmin nereye kaydedileceğini sorar.
     File Name Label: Dosya Adı Kalıbı
     File Name Tooltip: Aşağıda değişkenleri kullanabilirsiniz. %c Kanal adı. %v Video başlığı. %i Video Kimliği. %Y Yıl 4 basamak. %M Ay 2 basamak. %D Gün 2 basamak. %H Saat 2 basamak. %N Dakika 2 basamak. %S Saniye 2 basamak. Tarih, videonun yayımlandığı zamandır; bu bilinmiyorsa küçük resmin kaydedildiği zamandır.
     Automatic Saving Description: Yeni yüklemelerin küçük resimlerini otomatik olarak kaydetmek için Otomatik İndirmeleri Yönet bölümünde kanalları için Küçük resimleri kaydet seçeneğini açın. Otomatik kaydetme için bir küçük resim klasörü gerekir.
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: Invidious örneği ({instance}) bir hata döndürdü (HTTP {status}).
 Thumbnail Saved: Küçük resim kaydedildi
 Thumbnail Save Failed: Küçük resim kaydedilemedi. {error}
+Thumbnail File Not Found: Kaydedilen küçük resim bulunamadı.
 Automatic Thumbnail Save Failed: “{title}” videosunun küçük resmi kaydedilemedi

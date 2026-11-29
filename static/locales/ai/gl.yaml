@@ -1194,6 +1194,7 @@ Settings:
     Enable: Activar o gardado de miniaturas
     Folder: Cartafol de miniaturas
     Folder Placeholder: Pregúntase ao gardar por primeira vez
+    Ask Where To Save Description: Este dispositivo pregunta onde gardar cada miniatura.
     File Name Label: Patrón do nome do ficheiro
     File Name Tooltip: Podes usar as variables a continuación. %c Nome da canle. %v Título do vídeo. %i ID do vídeo. %Y Ano 4 díxitos. %M Mes 2 díxitos. %D Día 2 díxitos. %H Hora 2 díxitos. %N Minuto 2 díxitos. %S Segundo 2 díxitos. A data é a da publicación do vídeo ou, se non se coñece, a do gardado da miniatura.
     Automatic Saving Description: Para gardar automaticamente as miniaturas dos vídeos novos, activa «Gardar miniaturas» para as súas canles en «Xestionar as descargas automáticas». O gardado automático necesita un cartafol de miniaturas.
@@ -3221,4 +3222,5 @@ Invidious:
     Server error: A instancia de Invidious ({instance}) devolveu un erro (HTTP {status}).
 Thumbnail Saved: Miniatura gardada
 Thumbnail Save Failed: Non se puido gardar a miniatura. {error}
+Thumbnail File Not Found: Non se puido atopar a miniatura gardada.
 Automatic Thumbnail Save Failed: Non se puido gardar a miniatura de «{title}»

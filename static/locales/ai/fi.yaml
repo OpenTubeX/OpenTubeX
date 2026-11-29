@@ -1183,6 +1183,7 @@ Settings:
     Enable: Ota pikkukuvien tallennus käyttöön
     Folder: Pikkukuvakansio
     Folder Placeholder: Kysytään ensimmäisellä tallennuskerralla
+    Ask Where To Save Description: Tämä laite kysyy jokaisen pikkukuvan tallennuspaikan.
     File Name Label: Tiedostonimimalli
     File Name Tooltip: Voit käyttää allanäkyviä muuttujia. %c Kanavan nimi. %v Videon nimi. %i Videotunniste. %Y Vuosi 4 numeroa. %M Kuukausi 2 numeroa. %D Päivä 2 numeroa. %H Tunnit 2 numeroa. %N Minuutit 2 numeroa. %S Sekunnit 2 numeroa. Päivämäärä on videon julkaisuaika tai, jos se ei ole tiedossa, pikkukuvan tallennusaika.
     Automatic Saving Description: Jos haluat tallentaa uusien videoiden pikkukuvat automaattisesti, ota Tallenna pikkukuvat käyttöön niiden kanaville kohdassa Hallitse automaattisia latauksia. Automaattinen tallennus vaatii pikkukuvakansion.
@@ -3165,4 +3166,5 @@ Invidious:
     Server error: Invidious-instanssi ({instance}) palautti virheen (HTTP {status}).
 Thumbnail Saved: Pikkukuva tallennettu
 Thumbnail Save Failed: Pikkukuvan tallennus epäonnistui. {error}
+Thumbnail File Not Found: Tallennettua pikkukuvaa ei löytynyt.
 Automatic Thumbnail Save Failed: Videon ”{title}” pikkukuvan tallennus epäonnistui

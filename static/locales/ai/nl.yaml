@@ -1198,6 +1198,7 @@ Settings:
     Enable: Miniaturen opslaan inschakelen
     Folder: Miniaturenmap
     Folder Placeholder: Wordt bij de eerste keer opslaan gevraagd
+    Ask Where To Save Description: Dit apparaat vraagt voor elke miniatuur waar die moet worden opgeslagen.
     File Name Label: Bestandsnaampatroon
     File Name Tooltip: 'U kunt de volgende variabelen gebruiken: %c naam van het kanaal; %v titel van de video; %i ID van de video; %Y viercijferig jaartal; %M tweecijferige maand; %D tweecijferige dag; %H tweecijferig uur; %N tweecijferige minuut; %S tweecijferige seconde. De datum is het moment waarop de video is gepubliceerd, of waarop de miniatuur is opgeslagen als dat onbekend is.'
     Automatic Saving Description: Om de miniaturen van nieuwe uploads automatisch op te slaan, schakelt u ‘Miniaturen opslaan’ in voor hun kanalen onder ‘Automatische downloads beheren’. Automatisch opslaan vereist een miniaturenmap.
@@ -3229,4 +3230,5 @@ Invidious:
     Server error: De Invidious-instantie ({instance}) heeft een fout teruggegeven (HTTP {status}).
 Thumbnail Saved: Miniatuur opgeslagen
 Thumbnail Save Failed: Kan de miniatuur niet opslaan. {error}
+Thumbnail File Not Found: Kan de opgeslagen miniatuur niet vinden.
 Automatic Thumbnail Save Failed: Kan de miniatuur van ‘{title}’ niet opslaan

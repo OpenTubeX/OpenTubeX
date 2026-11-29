@@ -1183,6 +1183,7 @@ Settings:
     Enable: Luba pisipiltide salvestamine
     Folder: Pisipiltide kaust
     Folder Placeholder: Küsitakse esimesel salvestamisel
+    Ask Where To Save Description: See seade küsib iga pisipildi puhul, kuhu see salvestada.
     File Name Label: Failinime muster
     File Name Tooltip: Võid kasutada allpool näidatud muutujaid. %c kanali nimi. %v video pealkiri. %i video tunnus. %Y 4-numbriline aasta. %M 2-numbriline kuu. %D 2-numbriline päev. %H 2-numbriline tund. %N 2-numbriline minut. %S 2-numbriline sekund. Kuupäev on video avaldamise aeg või, kui see pole teada, pisipildi salvestamise aeg.
     Automatic Saving Description: Uute videote pisipiltide automaatseks salvestamiseks lülita nende kanalite jaoks jaotises „Halda automaatseid allalaadimisi“ sisse „Salvesta pisipildid“. Automaatseks salvestamiseks on vaja pisipiltide kausta.
@@ -3159,4 +3160,5 @@ Invidious:
     Server error: Invidious-i eksemplar ({instance}) tagastas vea (HTTP {status}).
 Thumbnail Saved: Pisipilt on salvestatud
 Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
+Thumbnail File Not Found: Salvestatud pisipilti ei leitud.
 Automatic Thumbnail Save Failed: Video „{title}“ pisipilti ei õnnestunud salvestada

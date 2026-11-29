@@ -1384,6 +1384,7 @@ Settings:
     Enable: Įgalinti miniatiūrų išsaugojimą
     Folder: Miniatiūrų aplankas
     Folder Placeholder: Klausiama pirmą kartą išsaugant
+    Ask Where To Save Description: Šis įrenginys klausia, kur išsaugoti kiekvieną miniatiūrą.
     File Name Label: Failo pavadinimo šablonas
     File Name Tooltip: Galite naudoti toliau nurodytus kintamuosius. %c Kanalo pavadinimas. %v Vaizdo įrašo pavadinimas. %i Vaizdo įrašo ID. %Y Metai 4 skaitmenys. %M Mėnuo 2 skaitmenys. %D Diena 2 skaitmenys. %H Valanda 2 skaitmenys. %N Minutė 2 skaitmenys. %S Sekundė 2 skaitmenys. Data yra vaizdo įrašo paskelbimo laikas arba, jei jis nežinomas, miniatiūros išsaugojimo laikas.
     Automatic Saving Description: Norėdami automatiškai išsaugoti naujų įkėlimų miniatiūras, skiltyje „Tvarkyti automatinius atsisiuntimus“ jų kanalams įjunkite „Išsaugoti miniatiūras“. Automatiniam išsaugojimui reikia miniatiūrų aplanko.
@@ -3658,4 +3659,5 @@ Invidious:
     Server error: „Invidious“ egzempliorius ({instance}) grąžino klaidą (HTTP {status}).
 Thumbnail Saved: Miniatiūra išsaugota
 Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
+Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.
 Automatic Thumbnail Save Failed: Nepavyko išsaugoti „{title}“ miniatiūros

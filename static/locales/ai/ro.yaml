@@ -1185,6 +1185,7 @@ Settings:
     Enable: Activează salvarea miniaturilor
     Folder: Dosar pentru miniaturi
     Folder Placeholder: Se cere la prima salvare
+    Ask Where To Save Description: Acest dispozitiv întreabă unde să salveze fiecare miniatură.
     File Name Label: Tiparul denumirii fișierelor
     File Name Tooltip: Puteți utiliza variabilele de mai jos. %c Numele canalului. %v Titlul videoclipului. %i ID-ul videoclipului. %Y Anul 4 cifre. %M Luna 2 cifre. %D Ziua 2 cifre. %H Ora 2 cifre. %N Minutul 2 cifre. %S Secunda 2 cifre. Data este cea a publicării videoclipului sau, dacă nu este cunoscută, cea a salvării miniaturii.
     Automatic Saving Description: Pentru a salva automat miniaturile videoclipurilor noi, activați „Salvează miniaturile” pentru canalele lor în „Gestionează descărcările automate”. Salvarea automată necesită un dosar pentru miniaturi.
@@ -3214,4 +3215,5 @@ Invidious:
     Server error: Instanța Invidious ({instance}) a returnat o eroare (HTTP {status}).
 Thumbnail Saved: Miniatura a fost salvată
 Thumbnail Save Failed: Miniatura nu a putut fi salvată. {error}
+Thumbnail File Not Found: Miniatura salvată nu a putut fi găsită.
 Automatic Thumbnail Save Failed: Miniatura pentru „{title}” nu a putut fi salvată

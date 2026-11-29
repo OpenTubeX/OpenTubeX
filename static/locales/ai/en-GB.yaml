@@ -1168,6 +1168,7 @@ Settings:
     Enable: Enable thumbnail saving
     Folder: Thumbnail folder
     Folder Placeholder: Asks on first save
+    Ask Where To Save Description: This device asks where to save each thumbnail.
     File Name Label: Filename pattern
     File Name Tooltip: You can use variables below. %c Channel name. %v Video title. %i Video ID. %Y Year 4 digits. %M Month 2 digits. %D Day 2 digits. %H Hour 2 digits. %N Minute 2 digits. %S Second 2 digits. The date is when the video was published, or when the thumbnail was saved if that is unknown.
     Automatic Saving Description: To save the thumbnails of new uploads automatically, turn on Save thumbnails for their channels under Manage Automatic Downloads. Automatic saving needs a thumbnail folder.
@@ -3150,4 +3151,5 @@ Invidious:
     Server error: The Invidious instance ({instance}) returned an error (HTTP {status}).
 Thumbnail Saved: Saved thumbnail
 Thumbnail Save Failed: Could not save the thumbnail. {error}
+Thumbnail File Not Found: The saved thumbnail could not be found.
 Automatic Thumbnail Save Failed: Could not save the thumbnail of ‘{title}’

@@ -1183,6 +1183,7 @@ Settings:
     Enable: Aktivera sparande av miniatyrbilder
     Folder: Mapp för miniatyrbilder
     Folder Placeholder: Frågar vid första sparningen
+    Ask Where To Save Description: Den här enheten frågar var varje miniatyrbild ska sparas.
     File Name Label: Filnamnsformat
     File Name Tooltip: I filnamnet kan du använda %c för kanalnamnet, %v för videotiteln och %i för videons ID, samt %Y för år (fyra siffror), %M för månad, %D för dag, %H för timme, %N för minut och %S för sekund (två siffror vardera). Datumet är när videon publicerades, eller när miniatyrbilden sparades om det är okänt.
     Automatic Saving Description: Om du vill spara miniatyrbilder för nya uppladdningar automatiskt aktiverar du Spara miniatyrbilder för deras kanaler under Hantera automatiska nedladdningar. Automatiskt sparande kräver en mapp för miniatyrbilder.
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: Invidious-instansen ({instance}) returnerade ett fel (HTTP {status}).
 Thumbnail Saved: Miniatyrbilden har sparats
 Thumbnail Save Failed: Det gick inte att spara miniatyrbilden. {error}
+Thumbnail File Not Found: Den sparade miniatyrbilden hittades inte.
 Automatic Thumbnail Save Failed: Det gick inte att spara miniatyrbilden för ”{title}”

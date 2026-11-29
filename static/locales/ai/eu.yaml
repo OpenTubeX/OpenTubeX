@@ -1183,6 +1183,7 @@ Settings:
     Enable: Gaitu miniaturak gordetzea
     Folder: Miniaturen karpeta
     Folder Placeholder: Lehen aldiz gordetzean galdetzen da
+    Ask Where To Save Description: Gailu honek miniatura bakoitza non gorde galdetzen du.
     File Name Label: Fitxategi-izenen eredua
     File Name Tooltip: Hurrengo aldagaiak balia ditzakezu. %c Kanalaren izena. %v Bideoaren izenburua. %i Bideoaren identifikatzailea. %Y Urtea 4 digitu. %M Hilabetea 2 digitu. %D Eguna 2 digitu. %H Ordua 2 digitu. %N Minutua 2 digitu. %S Segundoa 2 digitu. Data bideoa argitaratu zen unea da, edo, hori ezezaguna bada, miniatura gorde zen unea.
     Automatic Saving Description: Igoera berrien miniaturak automatikoki gordetzeko, aktibatu "Gorde miniaturak" haien kanaletan, "Kudeatu deskarga automatikoak" atalean. Gordetze automatikoak miniaturen karpeta bat behar du.
@@ -3166,4 +3167,5 @@ Invidious:
     Server error: Invidious instantziak ({instance}) errorea itzuli du (HTTP {status}).
 Thumbnail Saved: Miniatura gorde da
 Thumbnail Save Failed: Ezin izan da miniatura gorde. {error}
+Thumbnail File Not Found: Ezin izan da gordetako miniatura aurkitu.
 Automatic Thumbnail Save Failed: Ezin izan da "{title}" bideoaren miniatura gorde

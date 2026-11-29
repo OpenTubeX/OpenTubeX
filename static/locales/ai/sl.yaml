@@ -1403,6 +1403,7 @@ Settings:
     Enable: Omogoči shranjevanje sličic
     Folder: Mapa sličic
     Folder Placeholder: Vpraša ob prvem shranjevanju
+    Ask Where To Save Description: Ta naprava za vsako sličico vpraša, kam jo shraniti.
     File Name Label: Vzorec imena datoteke
     File Name Tooltip: Spodaj lahko uporabite spremenljivke. %c ime kanala. %v naslov videa. %i ID videa. %Y leto 4 števke. %M mesec 2 števki. %D dan 2 števki. %H ura 2 števki. %N minuta 2 števki. %S sekunda 2 števki. Datum je čas objave videa ali, če ta ni znan, čas shranjevanja sličice.
     Automatic Saving Description: Če želite sličice novih videov shranjevati samodejno, za njihove kanale vklopite »Shranjuj sličice« v razdelku »Upravljaj samodejne prenose«. Samodejno shranjevanje potrebuje mapo sličic.
@@ -3186,6 +3187,7 @@ Screenshot Clipboard Success: Posnetek zaslona je kopiran v odložišče
 Screenshot Error: Zajem zaslona ni uspel. {error}
 Thumbnail Saved: Sličica shranjena
 Thumbnail Save Failed: Sličice ni bilo mogoče shraniti. {error}
+Thumbnail File Not Found: Shranjene sličice ni bilo mogoče najti.
 Automatic Thumbnail Save Failed: Sličice za »{title}« ni bilo mogoče shraniti
 Screenshot Clipboard Error: Kopiranje posnetka zaslona v odložišče ni uspelo
 Channel Hidden: '{channel} je dodan v filter kanalov'

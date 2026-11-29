@@ -1944,6 +1944,7 @@ Settings:
     Enable: Speichern von Vorschaubildern aktivieren
     Folder: Ordner für Vorschaubilder
     Folder Placeholder: Wird beim ersten Speichern abgefragt
+    Ask Where To Save Description: Dieses Gerät fragt bei jedem Vorschaubild, wo es gespeichert werden soll.
     File Name Label: Dateinamensmuster
     File Name Tooltip: Du kannst die folgenden Variablen verwenden. %c Kanalname. %v Videotitel. %i Video-ID. %Y Jahr
       4-stellig. %M Monat 2-stellig. %D Tag 2-stellig. %H Stunde 2-stellig. %N Minute 2-stellig. %S Sekunde 2-stellig.
@@ -3494,6 +3495,7 @@ Screenshot Success: Screenshot wurde gespeichert
 Screenshot Error: Screenshot fehlgeschlagen. {error}
 Thumbnail Saved: Vorschaubild gespeichert
 Thumbnail Save Failed: Das Vorschaubild konnte nicht gespeichert werden. {error}
+Thumbnail File Not Found: Das gespeicherte Vorschaubild wurde nicht gefunden.
 Automatic Thumbnail Save Failed: Das Vorschaubild von „{title}“ konnte nicht gespeichert werden
 New Window: Neues Fenster
 Channels:

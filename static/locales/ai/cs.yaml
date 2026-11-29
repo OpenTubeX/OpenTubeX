@@ -1183,6 +1183,7 @@ Settings:
     Enable: Povolit ukládání miniatur
     Folder: Složka miniatur
     Folder Placeholder: Zeptá se při prvním uložení
+    Ask Where To Save Description: Toto zařízení se u každé miniatury zeptá, kam ji uložit.
     File Name Label: Vzor názvu souboru
     File Name Tooltip: Můžete použít proměnné níže. %c Název kanálu. %v Název videa. %i ID videa. %Y Rok 4 číslice. %M Měsíc 2 číslice. %D Den 2 číslice. %H Hodina 2 číslice. %N Minuta 2 číslice. %S Sekunda 2 číslice. Datum je okamžik zveřejnění videa, nebo okamžik uložení miniatury, pokud není znám.
     Automatic Saving Description: Chcete-li miniatury nových videí ukládat automaticky, zapněte u jejich kanálů v části Spravovat automatická stahování možnost Ukládat miniatury. Automatické ukládání vyžaduje složku miniatur.
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: Instance Invidious ({instance}) vrátila chybu (HTTP {status}).
 Thumbnail Saved: Miniatura uložena
 Thumbnail Save Failed: Miniaturu se nepodařilo uložit. {error}
+Thumbnail File Not Found: Uloženou miniaturu se nepodařilo najít.
 Automatic Thumbnail Save Failed: Miniaturu videa „{title}“ se nepodařilo uložit

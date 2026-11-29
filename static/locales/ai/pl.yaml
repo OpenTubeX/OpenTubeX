@@ -754,6 +754,7 @@ Settings:
     Enable: Włącz zapisywanie miniatur
     Folder: Folder z miniaturami
     Folder Placeholder: Pytanie przy pierwszym zapisie
+    Ask Where To Save Description: To urządzenie pyta, gdzie zapisać każdą miniaturę.
     File Name Label: Wzorzec nazwy pliku
     File Name Tooltip: 'Możesz użyć następujących zmiennych: %c Nazwa kanału. %v Tytuł filmu. %i ID filmu. %Y Rok 4 cyfry. %M Miesiąc 2 cyfry. %D Dzień 2 cyfry. %H Godzina 2 cyfry. %N Minuta 2 cyfry. %S Sekunda 2 cyfry. Data to moment publikacji filmu lub, jeśli jest nieznany, moment zapisania miniatury.'
     Automatic Saving Description: Aby automatycznie zapisywać miniatury nowych filmów, włącz „Zapisuj miniatury” dla ich kanałów w sekcji „Zarządzaj automatycznym pobieraniem”. Automatyczne zapisywanie wymaga folderu z miniaturami.
@@ -2420,4 +2421,5 @@ Invidious:
     Server error: Instancja Invidious ({instance}) zwróciła błąd (HTTP {status}).
 Thumbnail Saved: Zapisano miniaturę
 Thumbnail Save Failed: Nie udało się zapisać miniatury. {error}
+Thumbnail File Not Found: Nie można znaleźć zapisanej miniatury.
 Automatic Thumbnail Save Failed: Nie udało się zapisać miniatury „{title}”

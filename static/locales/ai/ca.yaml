@@ -1436,6 +1436,7 @@ Settings:
     Enable: Activa el desament de miniatures
     Folder: Carpeta de miniatures
     Folder Placeholder: Es demana en el primer desament
+    Ask Where To Save Description: Aquest dispositiu pregunta on desar cada miniatura.
     File Name Label: Patró del nom de fitxer
     File Name Tooltip: Podeu utilitzar les variables següents. %c Nom del canal. %v Títol del vídeo. %i ID del vídeo. %Y Any de 4 dígits. %M Mes de 2 dígits. %D Dia de 2 dígits. %H Hora de 2 dígits. %N Minut de 2 dígits. %S Segon de 2 dígits. La data és quan es va publicar el vídeo o, si no se sap, quan es va desar la miniatura.
     Automatic Saving Description: Per desar automàticament les miniatures dels vídeos nous, activeu «Desa les miniatures» per als seus canals a «Gestiona les baixades automàtiques». El desament automàtic necessita una carpeta de miniatures.
@@ -3239,6 +3240,7 @@ Screenshot Clipboard Success: S'ha desat la captura de pantalla al porta-retalls
 Screenshot Error: Ha fallat la captura de pantalla. {error}
 Thumbnail Saved: S'ha desat la miniatura
 Thumbnail Save Failed: No s'ha pogut desar la miniatura. {error}
+Thumbnail File Not Found: No s'ha pogut trobar la miniatura desada.
 Automatic Thumbnail Save Failed: No s'ha pogut desar la miniatura de «{title}»
 Screenshot Clipboard Error: No s'ha pogut copiar la captura de pantalla al porta-retalls
 Channel Hidden: 'S''ha afegit {channel} al filtre de canals'

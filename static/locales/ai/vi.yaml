@@ -1183,6 +1183,7 @@ Settings:
     Enable: Bật lưu hình thu nhỏ
     Folder: Thư mục hình thu nhỏ
     Folder Placeholder: Hỏi khi lưu lần đầu
+    Ask Where To Save Description: Thiết bị này sẽ hỏi nơi lưu từng hình thu nhỏ.
     File Name Label: Mẫu tên tệp
     File Name Tooltip: Bạn có thể dùng các biến số dưới đây. %c Tên kênh. %v Tiêu đề video. %i ID video. %Y Năm 4 chữ số. %M Tháng 2 chữ số. %D Ngày 2 chữ số. %H Giờ 2 chữ số. %N Phút 2 chữ số. %S Giây 2 chữ số. Ngày là thời điểm video được đăng, hoặc thời điểm lưu hình thu nhỏ nếu không rõ.
     Automatic Saving Description: Để tự động lưu hình thu nhỏ của các video mới tải lên, hãy bật Lưu hình thu nhỏ cho kênh của chúng trong Quản lý tự động tải xuống. Lưu tự động cần có thư mục hình thu nhỏ.
@@ -3174,4 +3175,5 @@ Invidious:
     Server error: Máy chủ Invidious ({instance}) đã trả về lỗi (HTTP {status}).
 Thumbnail Saved: Đã lưu hình thu nhỏ
 Thumbnail Save Failed: Không thể lưu hình thu nhỏ. {error}
+Thumbnail File Not Found: Không thể tìm thấy hình thu nhỏ đã lưu.
 Automatic Thumbnail Save Failed: Không thể lưu hình thu nhỏ của "{title}"

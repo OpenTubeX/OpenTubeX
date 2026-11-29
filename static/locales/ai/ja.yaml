@@ -1183,6 +1183,7 @@ Settings:
     Enable: サムネイルの保存を有効化
     Folder: サムネイルの保存先
     Folder Placeholder: 初回保存時に確認
+    Ask Where To Save Description: このデバイスでは、サムネイルを保存するたびに保存先を確認します。
     File Name Label: ファイル名のパターン
     File Name Tooltip: 以下の変数が使用可能です。%c チャンネル名 %v 動画のタイトル %i 動画ID %Y 年（4桁）%M 月（2桁）%D 日（2桁）%H 時間（2桁）%N 分（2桁）%S 秒（2桁）。日付は動画の公開日時です。不明な場合はサムネイルを保存した日時になります。
     Automatic Saving Description: 新しい動画のサムネイルを自動で保存するには、「自動ダウンロードを管理」でチャンネルごとに「サムネイルを保存」をオンにします。自動保存にはサムネイルの保存先フォルダーが必要です。
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: Invidious インスタンス ({instance}) がエラーを返しました (HTTP {status})。
 Thumbnail Saved: サムネイルを保存しました
 Thumbnail Save Failed: サムネイルを保存できませんでした。{error}
+Thumbnail File Not Found: 保存したサムネイルが見つかりませんでした。
 Automatic Thumbnail Save Failed: 「{title}」のサムネイルを保存できませんでした

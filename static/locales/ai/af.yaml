@@ -1365,6 +1365,7 @@ Settings:
     Enable: Aktiveer bewaring van duimnaels
     Folder: Duimnaelvouer
     Folder Placeholder: Vra by eerste bewaring
+    Ask Where To Save Description: Hierdie toestel vra waar om elke duimnael te bewaar.
     File Name Label: Lêernaampatroon
     File Name Tooltip: 'U kan die volgende veranderlikes gebruik: %c kanaalnaam, %v videotitel, %i video-ID, %Y viersyferjaartal, %M tweesyfermaandtal, %D tweesyferdagtal, %H tweesyferuurtal, %N tweesyferminuuttal, %S tweesyfersekondetal. Die datum is wanneer die video gepubliseer is, of wanneer die duimnael bewaar is as dit onbekend is.'
     Automatic Saving Description: Om die duimnaels van nuwe oplaaie outomaties te bewaar, skakel Bewaar duimnaels vir hul kanale aan onder Bestuur outomatiese aflaaie. Outomatiese bewaring vereis 'n duimnaelvouer.
@@ -3367,4 +3368,5 @@ Invidious:
     Server error: Die Invidious-instansie ({instance}) het ’n fout teruggestuur (HTTP {status}).
 Thumbnail Saved: Duimnael bewaar
 Thumbnail Save Failed: Kon nie die duimnael bewaar nie. {error}
+Thumbnail File Not Found: Die bewaarde duimnael kon nie gevind word nie.
 Automatic Thumbnail Save Failed: Kon nie die duimnael van ‘{title}’ bewaar nie

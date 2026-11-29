@@ -1183,6 +1183,7 @@ Settings:
     Enable: Aktiver lagring av miniatyrbilder
     Folder: Mappe for miniatyrbilder
     Folder Placeholder: Spør ved første lagring
+    Ask Where To Save Description: Denne enheten spør hvor hvert miniatyrbilde skal lagres.
     File Name Label: Filnavnsmønster
     File Name Tooltip: Du kan bruke variablene nedenfor. %c kanalnavn. %v videotittel. %i video-ID. %Y år, i fire siffer. %M måned, i to siffer. %D dag, i to siffer. %H time, i to siffer. %N minutt, i to siffer. %S sekund, i to siffer. Datoen er når videoen ble publisert, eller når miniatyrbildet ble lagret hvis det er ukjent.
     Automatic Saving Description: For å lagre miniatyrbildene til nye opplastinger automatisk, slå på Lagre miniatyrbilder for kanalene deres under Administrer automatiske nedlastinger. Automatisk lagring krever en mappe for miniatyrbilder.
@@ -3160,4 +3161,5 @@ Invidious:
     Server error: Invidious-instansen ({instance}) returnerte en feil (HTTP {status}).
 Thumbnail Saved: Miniatyrbilde lagret
 Thumbnail Save Failed: Kunne ikke lagre miniatyrbildet. {error}
+Thumbnail File Not Found: Fant ikke det lagrede miniatyrbildet.
 Automatic Thumbnail Save Failed: Kunne ikke lagre miniatyrbildet for «{title}»

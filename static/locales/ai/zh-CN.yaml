@@ -1183,6 +1183,7 @@ Settings:
     Enable: 启用缩略图保存
     Folder: 缩略图文件夹
     Folder Placeholder: 首次保存时询问
+    Ask Where To Save Description: 此设备会在每次保存缩略图时询问保存位置。
     File Name Label: 文件名模式
     File Name Tooltip: 你可以使用下面的变量。 %c 频道名称。 %v 视频标题。 %i 视频 ID。 %Y 年份 4 位数。 %M 月份 2 位数。 %D 天 2 位数。 %H 小时 2 位数。 %N 分钟 2 位数。 %S 秒 2 位数。日期为视频的发布时间；如果未知，则为缩略图的保存时间。
     Automatic Saving Description: 要自动保存新上传视频的缩略图，请在“管理自动下载”中为相应频道开启“保存缩略图”。自动保存需要设置缩略图文件夹。
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: Invidious 实例（{instance}）返回了错误（HTTP {status}）。
 Thumbnail Saved: 已保存缩略图
 Thumbnail Save Failed: 无法保存缩略图。{error}
+Thumbnail File Not Found: 找不到已保存的缩略图。
 Automatic Thumbnail Save Failed: 无法保存“{title}”的缩略图

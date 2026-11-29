@@ -1188,6 +1188,7 @@ Settings:
     Enable: Aktiviraj spremanje minijatura
     Folder: Mapa minijatura
     Folder Placeholder: Pita pri prvom spremanju
+    Ask Where To Save Description: Ovaj uređaj pita gdje spremiti svaku minijaturu.
     File Name Label: Format imena datoteke
     File Name Tooltip: Možeš koristiti sljedeće varijable. %c ime kanala. %v naslov videa. %i ID videa. %Y godina 4 znamenke. %M mjesec 2 znamenke. %D dan 2 znamenke. %H sat 2 znamenke. %N minuta 2 znamenke. %S sekunda 2 znamenke. Datum je vrijeme objave videa ili, ako to nije poznato, vrijeme spremanja minijature.
     Automatic Saving Description: Za automatsko spremanje minijatura novih videa uključi „Spremaj minijature” za njihove kanale pod „Upravljaj automatskim preuzimanjima”. Za automatsko spremanje potrebna je mapa minijatura.
@@ -3197,4 +3198,5 @@ Invidious:
     Server error: Invidious instanca ({instance}) vratila je pogrešku (HTTP {status}).
 Thumbnail Saved: Minijatura spremljena
 Thumbnail Save Failed: Nije moguće spremiti minijaturu. {error}
+Thumbnail File Not Found: Spremljena minijatura nije pronađena.
 Automatic Thumbnail Save Failed: Nije moguće spremiti minijaturu za „{title}”

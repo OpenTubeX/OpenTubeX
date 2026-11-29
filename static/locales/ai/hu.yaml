@@ -1183,6 +1183,7 @@ Settings:
     Enable: Bélyegképmentés engedélyezése
     Folder: Bélyegképek mappája
     Folder Placeholder: Az első mentéskor kérdezi
+    Ask Where To Save Description: Ez az eszköz minden bélyegképnél megkérdezi, hová mentse.
     File Name Label: Fájlnév mintája
     File Name Tooltip: Az alábbi változókat használhatja. %c csatornanév. %v videócím. %i videóazonosító. %Y 4-számjegyű év. %M 2-számjegyű hónap. %D 2-számjegyű nap. %H 2-számjegyű óra. %N 2-számjegyű perc. %S 2-számjegyű másodperc. A dátum a videó közzétételének időpontja, vagy ha ez nem ismert, a bélyegkép mentésének időpontja.
     Automatic Saving Description: Az új feltöltések bélyegképeinek automatikus mentéséhez kapcsolja be a Bélyegképek mentése beállítást a csatornáiknál az Automatikus letöltések kezelése alatt. Az automatikus mentéshez bélyegképmappa szükséges.
@@ -3157,4 +3158,5 @@ Invidious:
     Server error: Az Invidious-példány ({instance}) hibát adott vissza (HTTP {status}).
 Thumbnail Saved: Bélyegkép mentve
 Thumbnail Save Failed: Nem sikerült menteni a bélyegképet. {error}
+Thumbnail File Not Found: A mentett bélyegkép nem található.
 Automatic Thumbnail Save Failed: Nem sikerült menteni a(z) „{title}” bélyegképét

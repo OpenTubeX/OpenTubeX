@@ -1185,6 +1185,7 @@ Settings:
     Enable: Miniatür Saxlamanı Aktivləşdir
     Folder: Miniatür Qovluğu
     Folder Placeholder: İlk saxlamada soruşulur
+    Ask Where To Save Description: Bu cihaz hər miniatürün harada saxlanacağını soruşur.
     File Name Label: Fayl Adı Şablonu
     File Name Tooltip: Aşağıdakı dəyişənləri istifadə edə bilərsiniz. %c Kanal adı. %v Video başlığı. %i Video ID. %Y İl 4 rəqəm. %M Ay 2 rəqəm. %D Gün 2 rəqəm. %H Saat 2 rəqəm. %N Dəqiqə 2 rəqəm. %S Saniyə 2 rəqəm. Tarix videonun dərc olunduğu vaxtdır, bu məlum deyilsə, miniatürün saxlandığı vaxtdır.
     Automatic Saving Description: Yeni yükləmələrin miniatürlərini avtomatik saxlamaq üçün Avtomatik endirmələri idarə et bölməsində onların kanalları üçün Miniatürləri saxla seçimini aktivləşdirin. Avtomatik saxlama üçün miniatür qovluğu lazımdır.
@@ -3166,4 +3167,5 @@ Invidious:
     Server error: Invidious instansiyası ({instance}) xəta qaytardı (HTTP {status}).
 Thumbnail Saved: Miniatür saxlanıldı
 Thumbnail Save Failed: Miniatür saxlanıla bilmədi. {error}
+Thumbnail File Not Found: Saxlanılmış miniatür tapılmadı.
 Automatic Thumbnail Save Failed: '"{title}" videosunun miniatürü saxlanıla bilmədi'

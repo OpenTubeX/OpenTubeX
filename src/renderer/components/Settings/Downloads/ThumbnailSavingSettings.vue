@@ -13,6 +13,12 @@
       />
     </FtFlexBox>
     <template v-if="enableThumbnailSaving">
+      <p
+        v-if="!supportsThumbnailFolder"
+        class="thumbnailHint"
+      >
+        {{ t('Settings.Thumbnail Saving.Ask Where To Save Description') }}
+      </p>
       <div class="thumbnailFieldGrid">
         <FtPathPicker
           v-if="supportsThumbnailFolder"
@@ -168,6 +174,12 @@ function handleFilenamePatternChanged(input) {
   gap: 10px;
   margin-block: var(--settings-control-margin);
   text-align: center;
+}
+
+.thumbnailHint {
+  margin-block: 0 var(--settings-control-margin);
+  text-align: center;
+  color: var(--tertiary-text-color);
 }
 
 .thumbnailAutomaticHint {

@@ -1183,6 +1183,7 @@ Settings:
     Enable: Activer l’enregistrement des miniatures
     Folder: Dossier des miniatures
     Folder Placeholder: Demandé au premier enregistrement
+    Ask Where To Save Description: Cet appareil demande où enregistrer chaque miniature.
     File Name Label: Modèle de nom de fichier
     File Name Tooltip: Vous pouvez utiliser les variables suivantes. %c Nom de la chaîne. %v Titre de la vidéo. %i ID de la vidéo. %Y Année 4 chiffres. %M Mois 2 chiffres. %D Jour 2 chiffres. %H Heure 2 chiffres. %N Minute 2 chiffres. %S Seconde 2 chiffres. La date est celle de la publication de la vidéo ou, si elle est inconnue, celle de l’enregistrement de la miniature.
     Automatic Saving Description: Pour enregistrer automatiquement les miniatures des nouvelles vidéos, activez « Enregistrer les miniatures » pour leurs chaînes dans « Gérer les téléchargements automatiques ». L’enregistrement automatique nécessite un dossier des miniatures.
@@ -3154,4 +3155,5 @@ Invidious:
     Server error: L’instance Invidious ({instance}) a renvoyé une erreur (HTTP {status}).
 Thumbnail Saved: Miniature enregistrée
 Thumbnail Save Failed: Impossible d’enregistrer la miniature. {error}
+Thumbnail File Not Found: La miniature enregistrée est introuvable.
 Automatic Thumbnail Save Failed: Impossible d’enregistrer la miniature de « {title} »

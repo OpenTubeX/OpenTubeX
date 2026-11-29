@@ -1194,6 +1194,7 @@ Settings:
     Enable: تفعيل حفظ الصور المصغرة
     Folder: مجلد الصور المصغرة
     Folder Placeholder: يُطلب عند أول حفظ
+    Ask Where To Save Description: يسأل هذا الجهاز عن مكان حفظ كل صورة مصغرة.
     File Name Label: نمط اسم المِلَفّ
     File Name Tooltip: يمكنك استخدام المتغيرات أدناه. %c اسم القناة. %v عنوان الفيديو. %i معرّف الفيديو. %Y السنة 4 أرقام. %M الشهر رقمان. %D اليوم رقمان. %H الساعة رقمان. %N الدقيقة رقمان. %S الثانية رقمان. التاريخ هو وقت نشر الفيديو، أو وقت حفظ الصورة المصغرة إذا كان غير معروف.
     Automatic Saving Description: لحفظ الصور المصغرة للمقاطع الجديدة تلقائيًا، فعّل «حفظ الصور المصغرة» لقنواتها ضمن «إدارة التنزيلات التلقائية». يتطلب الحفظ التلقائي مجلدًا للصور المصغرة.
@@ -3219,4 +3220,5 @@ Invidious:
     Server error: أعاد خادم Invidious ({instance}) خطأً (HTTP {status}).
 Thumbnail Saved: تم حفظ الصورة المصغرة
 Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة. {error}
+Thumbnail File Not Found: تعذّر العثور على الصورة المصغرة المحفوظة.
 Automatic Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة لـ«{title}»

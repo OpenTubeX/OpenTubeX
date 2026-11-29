@@ -1225,6 +1225,7 @@ Settings:
     Enable: Ebligi konservadon de bildetoj
     Folder: Dosierujo de bildetoj
     Folder Placeholder: Demandas je la unua konservo
+    Ask Where To Save Description: Ĉi tiu aparato demandas, kie konservi ĉiun bildeton.
     File Name Label: Dosiernoma ŝablono
     File Name Tooltip: La jenaj variabloj uzeblas. %c Nomo de kanalo. %v Titolo de videaĵo. %i Identigilo de videaĵo. %Y Jaro (4 ciferoj). %M Monato (2 ciferoj). %D Tago (2 ciferoj). %H Horo (2 ciferoj). %N Minuto (2 ciferoj). %S Sekundo (2 ciferoj). La dato estas kiam la videaĵo estis publikigita, aŭ kiam la bildeto estis konservita, se tio estas nekonata.
     Automatic Saving Description: Por aŭtomate konservi la bildetojn de novaj alŝutoj, ŝaltu Konservi bildetojn por iliaj kanaloj en Administri aŭtomatajn elŝutojn. Aŭtomata konservado bezonas dosierujon de bildetoj.
@@ -3157,4 +3158,5 @@ Invidious:
     Server error: La Invidious-instanco ({instance}) redonis eraron (HTTP {status}).
 Thumbnail Saved: Bildeto konservita
 Thumbnail Save Failed: Ne eblis konservi la bildeton. {error}
+Thumbnail File Not Found: Ne eblis trovi la konservitan bildeton.
 Automatic Thumbnail Save Failed: Ne eblis konservi la bildeton de "{title}"

@@ -1183,6 +1183,7 @@ Settings:
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
     Folder: Teuliad ar skeudennoùigoù
     Folder Placeholder: Goulennet e vo d'an enrolladenn gentañ
+    Ask Where To Save Description: Ar benveg-mañ a c'houlenn pelec'h enrollañ pep skeudennig.
     File Name Label: Patrom anv restr
     File Name Tooltip: Gallout a rit implijout an argemmennoù da-heul. %c Anv ar chadenn. %v Titl ar video. %i ID ar video. %Y Bloavezh 4 sifr. %M Miz 2 sifr. %D Devezh 2 sifr. %H Eur 2 sifr. %N Munutennoù 2 sifr. %S Eilennoù 2 sifr. An deiziad eo hini embann ar video, pe hini enrolladur ar skeudennig ma n'eo ket anavezet.
     Automatic Saving Description: Evit enrollañ skeudennoùigoù ar videoioù nevez ent emgefreek, gweredekait Enrollañ ar skeudennoùigoù evit o chadennoù e Merañ ar pellgargadennoù emgefreek. Un teuliad skeudennoùigoù a zo ezhomm evit an enrollañ emgefreek.
@@ -3167,4 +3168,5 @@ Invidious:
     Server error: An erounez Invidious ({instance}) he deus distroet ur fazi (HTTP {status}).
 Thumbnail Saved: Enrollet eo bet ar skeudennig
 Thumbnail Save Failed: N'haller ket enrollañ ar skeudennig. {error}
+Thumbnail File Not Found: N'haller ket kavout ar skeudennig enrollet.
 Automatic Thumbnail Save Failed: N'haller ket enrollañ skeudennig "{title}"

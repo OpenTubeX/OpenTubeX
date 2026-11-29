@@ -1146,6 +1146,7 @@ Settings:
     Enable: Permitir guardar miniaturas
     Folder: Pasta para as miniaturas
     Folder Placeholder: Pergunta ao guardar pela primeira vez
+    Ask Where To Save Description: Este dispositivo pergunta onde guardar cada miniatura.
     File Name Label: Padrão para nome de ficheiro
     File Name Tooltip: 'Pode utilizar estas variáveis: %c nome do canal, %v título do vídeo, %i ID do vídeo, %Y ano com 4 dígitos, %M mês com 2 dígitos, %D dia com 2 dígitos, %H hora com 2 dígitos, %N minuto com 2 dígitos, %S segundos com 2 dígitos. A data é a da publicação do vídeo ou, se for desconhecida, a da gravação da miniatura.'
     Automatic Saving Description: Para guardar automaticamente as miniaturas dos novos vídeos, ative «Guardar miniaturas» para os respetivos canais em «Gerir transferências automáticas». A gravação automática requer uma pasta para as miniaturas.
@@ -3150,4 +3151,5 @@ Invidious:
     Server error: A instância do Invidious ({instance}) devolveu um erro (HTTP {status}).
 Thumbnail Saved: Miniatura guardada
 Thumbnail Save Failed: Não foi possível guardar a miniatura. {error}
+Thumbnail File Not Found: Não foi possível encontrar a miniatura guardada.
 Automatic Thumbnail Save Failed: Não foi possível guardar a miniatura de «{title}»

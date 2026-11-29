@@ -164,6 +164,15 @@ async function saveThumbnail(video, shownThumbnail, automatic) {
 }
 
 /**
+ * @param {string} videoId
+ */
+async function showSavedThumbnail(videoId) {
+  if (!await window.ftElectron.showSavedThumbnail(videoId)) {
+    showToast({ message: i18n.global.t('Thumbnail File Not Found'), icon: ['fas', 'circle-exclamation'] })
+  }
+}
+
+/**
  * Saves a video's thumbnail after the user asked for it.
  * @param {{ videoId: string, title?: string, channelName?: string, published?: number }} video
  * @param {string | null} [shownThumbnail] the thumbnail the user sees, when it is not YouTube's own
@@ -177,7 +186,7 @@ export async function saveThumbnailManually(video, shownThumbnail = null) {
       message: t('Thumbnail Saved'),
       icon: ['fas', 'file-image'],
       buttons: process.env.IS_ELECTRON
-        ? [{ label: t('Downloads.Show in Folder'), icon: ['fas', 'folder-open'], action: () => window.ftElectron.showSavedThumbnail(video.videoId) }]
+        ? [{ label: t('Downloads.Show in Folder'), icon: ['fas', 'folder-open'], action: () => showSavedThumbnail(video.videoId) }]
         : []
     })
   } catch (error) {

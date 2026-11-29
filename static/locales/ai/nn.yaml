@@ -1282,6 +1282,7 @@ Settings:
     Enable: Aktiver lagring av miniatyrbilete
     Folder: Mappe for miniatyrbilete
     Folder Placeholder: Spør ved første lagring
+    Ask Where To Save Description: Denne eininga spør kvar kvart miniatyrbilete skal lagrast.
     File Name Label: Filnamnmøster
     File Name Tooltip: Du kan bruke variablane nedanfor. %c for kanalnamn. %v for videotittel. %i for video-ID. %Y for år, med fire siffer. %M for månad, med to siffer. %D for dag, med to siffer. %H for time, med to siffer. %N for minutt, med to siffer. %S for sekund, med to siffer. Datoen er når videoen vart publisert, eller når miniatyrbiletet vart lagra dersom det er ukjent.
     Automatic Saving Description: For å lagre miniatyrbileta til nye opplastingar automatisk, slå på Lagre miniatyrbilete for kanalane deira under Handsam automatiske nedlastingar. Automatisk lagring krev ei mappe for miniatyrbilete.
@@ -3551,4 +3552,5 @@ Invidious:
     Server error: Invidious-instansen ({instance}) returnerte ein feil (HTTP {status}).
 Thumbnail Saved: Miniatyrbiletet er lagra
 Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet. {error}
+Thumbnail File Not Found: Fann ikkje det lagra miniatyrbiletet.
 Automatic Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet for "{title}"

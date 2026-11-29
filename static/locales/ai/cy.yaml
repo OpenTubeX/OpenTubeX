@@ -1186,6 +1186,7 @@ Settings:
     Enable: Galluogi Cadw Mân-luniau
     Folder: Ffolder Mân-luniau
     Folder Placeholder: Yn gofyn wrth gadw am y tro cyntaf
+    Ask Where To Save Description: Mae'r ddyfais hon yn gofyn ble i gadw pob mân-lun.
     File Name Label: Patrwm Enw Ffeil
     File Name Tooltip: Gallwch ddefnyddio newidynnau isod. %c Enw'r sianel. %v Teitl y fideo. %i ID fideo. %Y Blwyddyn 4 digid. %M Mis 2 ddigid. %D Diwrnod 2 ddigid. %H Awr 2 ddigid. %N Munud 2 ddigid. %S Eiliad 2 ddigid. Y dyddiad yw pryd cyhoeddwyd y fideo, neu pryd cadwyd y mân-lun os nad yw hynny'n hysbys.
     Automatic Saving Description: I gadw mân-luniau fideos newydd yn awtomatig, trowch Cadw mân-luniau ymlaen ar gyfer eu sianeli o dan Rheoli lawrlwythiadau awtomatig. Mae angen ffolder mân-luniau ar gyfer cadw awtomatig.
@@ -3195,4 +3196,5 @@ Invidious:
     Server error: Dychwelodd yr enghraifft Invidious ({instance}) wall (HTTP {status}).
 Thumbnail Saved: Mân-lun wedi'i gadw
 Thumbnail Save Failed: Methu cadw'r mân-lun. {error}
+Thumbnail File Not Found: Methu dod o hyd i'r mân-lun a gadwyd.
 Automatic Thumbnail Save Failed: Methu cadw mân-lun "{title}"

@@ -1207,6 +1207,7 @@ Settings:
     Enable: Aktivér lagring af miniaturebilleder
     Folder: Mappe til miniaturebilleder
     Folder Placeholder: Spørger ved første lagring
+    Ask Where To Save Description: Denne enhed spørger, hvor hvert miniaturebillede skal gemmes.
     File Name Label: Filnavnsmønster
     File Name Tooltip: Du kan bruge variablerne nedenfor. %c – kanalnavn. %v – videotitel. %i – video-ID. %Y – år (4 cifre). %M – måned (2 cifre). %D – dag (2 cifre). %H – time (2 cifre). %N – minut (2 cifre). %S – sekund (2 cifre). Datoen er, hvornår videoen blev udgivet, eller hvornår miniaturebilledet blev gemt, hvis det er ukendt.
     Automatic Saving Description: Hvis du vil gemme miniaturebilleder af nye uploads automatisk, skal du slå Gem miniaturebilleder til for deres kanaler under Administrer automatiske downloads. Automatisk lagring kræver en mappe til miniaturebilleder.
@@ -3253,4 +3254,5 @@ Invidious:
     Server error: Invidious-instansen ({instance}) returnerede en fejl (HTTP {status}).
 Thumbnail Saved: Gemt miniaturebillede
 Thumbnail Save Failed: Miniaturebilledet kunne ikke gemmes. {error}
+Thumbnail File Not Found: Det gemte miniaturebillede blev ikke fundet.
 Automatic Thumbnail Save Failed: Miniaturebilledet til "{title}" kunne ikke gemmes

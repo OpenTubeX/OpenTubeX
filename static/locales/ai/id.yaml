@@ -1186,6 +1186,7 @@ Settings:
     Enable: Aktifkan Penyimpanan Thumbnail
     Folder: Folder Thumbnail
     Folder Placeholder: Ditanyakan saat pertama kali menyimpan
+    Ask Where To Save Description: Perangkat ini menanyakan lokasi penyimpanan setiap thumbnail.
     File Name Label: Pola Nama Berkas
     File Name Tooltip: Anda dapat menggunakan variabel di bawah ini. %c Nama kanal. %v Judul video. %i ID Video. %Y Tahun 4 digit. %M Bulan 2 digit. %D Hari 2 digit. %H Jam 2 digit. %N Menit 2 digit. %S Detik 2 digit. Tanggalnya adalah saat video diterbitkan, atau saat thumbnail disimpan jika tidak diketahui.
     Automatic Saving Description: Untuk menyimpan thumbnail unggahan baru secara otomatis, aktifkan Simpan thumbnail untuk kanalnya di Kelola Unduhan Otomatis. Penyimpanan otomatis memerlukan folder thumbnail.
@@ -3183,4 +3184,5 @@ Invidious:
     Server error: Instans Invidious ({instance}) mengembalikan kesalahan (HTTP {status}).
 Thumbnail Saved: Thumbnail disimpan
 Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
+Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.
 Automatic Thumbnail Save Failed: Tidak dapat menyimpan thumbnail "{title}"

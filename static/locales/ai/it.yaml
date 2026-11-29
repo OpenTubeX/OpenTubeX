@@ -1183,6 +1183,7 @@ Settings:
     Enable: Abilita salvataggio miniature
     Folder: Cartella miniature
     Folder Placeholder: Richiesta al primo salvataggio
+    Ask Where To Save Description: Questo dispositivo chiede dove salvare ogni miniatura.
     File Name Label: Modello nome del file
     File Name Tooltip: Puoi usare le seguenti variabili. %c Nome del canale. %v Titolo del video. %i ID video. %Y Anno 4 cifre. %M Mese 2 cifre. %D Giorno 2 cifre. %H Ora 2 cifre. %N Minuto 2 cifre. %S Secondo 2 cifre. La data è quella di pubblicazione del video oppure, se non è nota, quella di salvataggio della miniatura.
     Automatic Saving Description: Per salvare automaticamente le miniature dei nuovi video, attiva Salva miniature per i loro canali in Gestisci download automatici. Il salvataggio automatico richiede una cartella miniature.
@@ -3156,4 +3157,5 @@ Invidious:
     Server error: L’istanza Invidious ({instance}) ha restituito un errore (HTTP {status}).
 Thumbnail Saved: Miniatura salvata
 Thumbnail Save Failed: Impossibile salvare la miniatura. {error}
+Thumbnail File Not Found: Impossibile trovare la miniatura salvata.
 Automatic Thumbnail Save Failed: Impossibile salvare la miniatura di "{title}"
