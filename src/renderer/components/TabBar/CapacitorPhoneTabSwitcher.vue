@@ -758,6 +758,7 @@ let swipeElement = null
 const pendingSwipeCloses = new Map()
 let swipeCloseQueue = Promise.resolve()
 let holdTimer = null
+let holdFrame = null
 let activatedTouchPointerId = null
 let pendingTouchTabId = null
 let dropTimer = null
@@ -870,6 +871,8 @@ function openSwitcher() {
 // The header owns pointer capture and direction locking. This component owns
 // the destination geometry and only becomes modal after the gesture commits.
 let organizerTransition = null
+// Set once the organizer has been modal, after which it needs no prewarm.
+let organizerHasOpened = false
 // How far prewarm() opens the organizer: the organizer shows at 1% opacity and
 // the page shrinks by less than a pixel.
 const PREWARM_PROGRESS = 0.0018
@@ -967,7 +970,9 @@ const organizerSwipe = {
    * Pro, so the app does that once while idle instead.
    */
   async prewarm() {
-    if (!organizerSwipe.begin()) return
+    // A slow phone can reach its idle startup work after the user has
+    // opened the organizer, which has drawn it already.
+    if (organizerHasOpened || !organizerSwipe.begin()) return
     const state = organizerTransition
     state.prewarm = true
     await state.ready
@@ -1280,6 +1285,36 @@ function tabCardStyle(tabId) {
   return undefined
 }
 
+function holdTab(tabId, target, pointerId) {
+  dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
+    const rect = row.getBoundingClientRect()
+    const id = row.querySelector('[data-tab-id]').dataset.tabId
+    return {
+      id,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      isPinned: tabs.value.find(tab => tab.id === id).isPinned === true,
+    }
+  })
+  // Filtered rows hide their neighbors, so reordering waits for the full list.
+  if (normalizedSearchQuery.value.length > 0) {
+    openTabActions(tabId)
+    lightHaptic()
+    return
+  }
+  dragScrollStart = openTabsScrollRef.value.scrollTop
+  const viewport = openTabsScrollRef.value
+  const contentBottom = openTabsContentRef.value.getBoundingClientRect().bottom
+  dragMaximumScrollTop = Math.max(0, contentBottom - viewport.getBoundingClientRect().top +
+    dragScrollStart + Number.parseFloat(getComputedStyle(viewport).paddingBottom) - viewport.clientHeight)
+  drag.ready = true
+  target?.setPointerCapture(pointerId)
+  openTabActions(tabId)
+  lightHaptic()
+}
+
 function startTabGesture(event, tabId) {
   activatedTouchPointerId = null
   pendingTouchTabId = null
@@ -1297,34 +1332,15 @@ function startTabGesture(event, tabId) {
   drag.currentY = event.clientY
   const target = event.target.closest('.capacitorPhoneTabTarget')
   holdTimer = window.setTimeout(() => {
+    // A busy page, such as one still settling the organizer's opening, can
+    // run this timer before a release that came well before it. The page
+    // handles waiting input before its next frame, so hold only if the
+    // touch is still down then.
     holdTimer = null
-    dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
-      const rect = row.getBoundingClientRect()
-      const id = row.querySelector('[data-tab-id]').dataset.tabId
-      return {
-        id,
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-        isPinned: tabs.value.find(tab => tab.id === id).isPinned === true,
-      }
+    holdFrame = requestAnimationFrame(() => {
+      holdFrame = null
+      holdTab(tabId, target, event.pointerId)
     })
-    // Filtered rows hide their neighbors, so reordering waits for the full list.
-    if (normalizedSearchQuery.value.length > 0) {
-      openTabActions(tabId)
-      lightHaptic()
-      return
-    }
-    dragScrollStart = openTabsScrollRef.value.scrollTop
-    const viewport = openTabsScrollRef.value
-    const contentBottom = openTabsContentRef.value.getBoundingClientRect().bottom
-    dragMaximumScrollTop = Math.max(0, contentBottom - viewport.getBoundingClientRect().top +
-      dragScrollStart + Number.parseFloat(getComputedStyle(viewport).paddingBottom) - viewport.clientHeight)
-    drag.ready = true
-    target?.setPointerCapture(event.pointerId)
-    openTabActions(tabId)
-    lightHaptic()
   }, TAB_HOLD_DELAY)
 
   const tab = tabs.value.find(candidate => candidate.id === tabId)
@@ -1486,6 +1502,8 @@ function resetTabDrag() {
   dragDirty = false
   window.clearTimeout(holdTimer)
   holdTimer = null
+  cancelAnimationFrame(holdFrame)
+  holdFrame = null
   drag.tabId = null
   drag.pointerId = null
   drag.ready = false
@@ -1697,6 +1715,7 @@ watch(() => open.value && !organizerGesture.value, modal => {
     lockBodyScroll()
     modalLocked = true
     organizerWasModal = true
+    organizerHasOpened = true
     store.commit('addOpenPrompt', promptId)
     if (showSyncedTabsView.value) {
       store.dispatch('refreshSyncServerDevices').catch(error => {
