@@ -979,7 +979,8 @@ export function mergeLateWatchNext(info, playerResponse, nextResponse, actions) 
  */
 async function useEnglishPlayabilityReason(info, videoId) {
   try {
-    const innertube = await createInnertube({ language: 'en' })
+    // Optional, so a stalled request mustn't hold up the embedded player fallback
+    const innertube = await createInnertube({ language: 'en', signal: AbortSignal.timeout(10000) })
     const { data } = await innertube.actions.execute('/player', {
       videoId,
       racyCheckOk: true,
