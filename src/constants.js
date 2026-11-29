@@ -448,6 +448,7 @@ const DefaultKeyboardShortcuts = {
       NAVIGATE_TO_DOWNLOADS: 'ctrl+J',
       NAVIGATE_TO_HISTORY: 'ctrl+H',
       NAVIGATE_TO_HISTORY_MAC: 'cmd+Y',
+      REFRESH_SUBSCRIPTIONS: '',
       NEW_WINDOW: 'ctrl+N',
       RESTORE_CLOSED_WINDOW: 'ctrl+shift+N',
       MINIMIZE_WINDOW: 'ctrl+M',

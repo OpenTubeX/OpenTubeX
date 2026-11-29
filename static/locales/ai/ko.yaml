@@ -3176,6 +3176,7 @@ KeyboardShortcutPrompt:
   Redo Seek: 실행 취소한 탐색 다시 실행
   New Incognito Tab: 새 시크릿 탭 만들기
   Shortcuts Label: 단축키
+  Refresh Subscriptions: 구독 피드 새로고침
 CommandPalette:
   Title: 명령 팔레트
   Open: 명령 팔레트 열기

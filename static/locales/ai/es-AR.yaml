@@ -3289,6 +3289,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Rehacer un salto deshecho
   New Incognito Tab: Crear una pestaña de incógnito nueva
   Shortcuts Label: Atajos
+  Refresh Subscriptions: Actualizar el feed de suscripciones
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos

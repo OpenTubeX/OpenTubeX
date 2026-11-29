@@ -3378,6 +3378,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Refés un salt desfet
   New Incognito Tab: Crea una pestanya d’incògnit nova
   Shortcuts Label: Dreceres
+  Refresh Subscriptions: Actualitza el feed de subscripcions
 CommandPalette:
   Title: Paleta d'ordres
   Open: Obre la paleta d'ordres

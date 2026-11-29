@@ -2712,6 +2712,7 @@ KeyboardShortcutPrompt:
   Redo Seek: 元に戻したシークをやり直す
   New Incognito Tab: 新しいシークレット タブを作成
   Shortcuts Label: ショートカット
+  Refresh Subscriptions: 登録チャンネルのフィードを更新
 CommandPalette:
   Title: コマンドパレット
   Open: コマンドパレットを開く

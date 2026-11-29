@@ -2705,6 +2705,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Redo an undone seek
   New Incognito Tab: Create a new incognito tab
   Shortcuts Label: Shortcuts
+  Refresh Subscriptions: Refresh the subscriptions feed
 CommandPalette:
   Title: Command palette
   Open: Open command palette

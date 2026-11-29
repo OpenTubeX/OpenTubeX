@@ -2721,6 +2721,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Tee kumottu siirtymä uudelleen
   New Incognito Tab: Luo uusi incognito-välilehti
   Shortcuts Label: Pikanäppäimet
+  Refresh Subscriptions: Päivitä tilaussyöte
 CommandPalette:
   Title: Komentopaletti
   Open: Avaa komentopaletti

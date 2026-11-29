@@ -847,6 +847,7 @@ const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTuto
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
 const TabOrganizer = defineAsyncComponent(() => import('./components/TabOrganizer/TabOrganizer.vue'))
 const OPEN_TAB_ORGANIZER_EVENT = 'opentubex:open-tab-organizer'
+const REFRESH_SUBSCRIPTIONS_EVENT = 'opentubex:refresh-subscriptions'
 
 const route = useRoute()
 const router = useRouter()
@@ -3503,6 +3504,13 @@ function handleKeyboardShortcuts(event) {
   }
 
   if (commandPaletteOpen.value || tabOrganizerOpen.value) return
+
+  if (matchesKeyboardShortcut(event, shortcuts.REFRESH_SUBSCRIPTIONS) &&
+    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    event.preventDefault()
+    if (!event.repeat) window.dispatchEvent(new CustomEvent(REFRESH_SUBSCRIPTIONS_EVENT))
+    return
+  }
 
   if (matchesKeyboardShortcut(event, shortcuts.COPY_CURRENT_URL)) {
     event.preventDefault()

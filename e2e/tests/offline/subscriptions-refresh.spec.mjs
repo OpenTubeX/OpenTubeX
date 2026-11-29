@@ -442,6 +442,28 @@ test.describe('holding the Subscriptions navigation item', () => {
   })
 })
 
+test.describe('the refresh subscriptions shortcut', () => {
+  test.use({
+    seed: {
+      settings: {
+        ...commonSettings,
+        keyboardShortcuts: JSON.stringify({ APP: { GENERAL: { REFRESH_SUBSCRIPTIONS: 'ctrl+shift+E' } } })
+      },
+      profiles: [profileWith(1)],
+      subscriptionCache: [cachedChannel(0)]
+    }
+  })
+
+  test('refreshes the feed from another page without opening it', async ({ page }) => {
+    await routeFeeds(page, () => 0)
+    await goTo(page, 'history')
+
+    await page.keyboard.press('Control+Shift+E')
+    await expect.poll(() => cachedVideoTitle(page, 0)).toBe('Fresh video 0')
+    await expect(page).toHaveURL(/#\/history/)
+  })
+})
+
 test.describe('seen state after a subscription feed refresh', () => {
   test.use({
     seed: {

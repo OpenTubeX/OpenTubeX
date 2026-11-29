@@ -258,6 +258,7 @@ const generalAppShortcuts = computed(() => getLocalizedShortcutNamesAndValues(
     'NAVIGATE_TO_SETTINGS',
     'NAVIGATE_TO_DOWNLOADS',
     isMac ? 'NAVIGATE_TO_HISTORY_MAC' : 'NAVIGATE_TO_HISTORY',
+    'REFRESH_SUBSCRIPTIONS',
   ]
 ))
 

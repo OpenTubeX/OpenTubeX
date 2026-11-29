@@ -2713,6 +2713,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Egy visszavont ugrás újbóli végrehajtása
   New Incognito Tab: Új inkognitólap létrehozása
   Shortcuts Label: Billentyűparancsok
+  Refresh Subscriptions: Feliratkozások hírfolyamának frissítése
 CommandPalette:
   Title: Parancspaletta
   Open: Parancspaletta megnyitása

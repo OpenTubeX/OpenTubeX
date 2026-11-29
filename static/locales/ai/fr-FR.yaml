@@ -2710,6 +2710,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Rétablir un saut annulé
   New Incognito Tab: Créer un nouvel onglet de navigation privée
   Shortcuts Label: Raccourcis
+  Refresh Subscriptions: Actualiser le flux des abonnements
 CommandPalette:
   Title: Palette de commandes
   Open: Ouvrir la palette de commandes

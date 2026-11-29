@@ -2713,6 +2713,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Refazer um salto desfeito
   New Incognito Tab: Criar um novo separador de navegação anónima
   Shortcuts Label: Atalhos
+  Refresh Subscriptions: Atualizar o feed de subscrições
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos
