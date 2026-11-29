@@ -57,6 +57,17 @@ const removedVideoId = videoId => `${TYPE}:${videoId}`
 const videoIdOf = doc => doc._id.slice(TYPE.length + 1)
 const channelDocId = channelId => `${CHANNEL_TYPE}:${channelId}`
 const feedTitlesVideoId = doc => doc._id.slice(FEED_TITLES_TYPE.length + 1)
+const feedTitlesDocId = videoId => `${FEED_TITLES_TYPE}:${videoId}`
+
+/**
+ * Keeps scheduled scans from listing videos again that the user dismissed or
+ * that expired from the list, until a feed lists them again.
+ * @param {string[]} videoIds
+ */
+function markRemovalHandled(videoIds) {
+  if (videoIds.length === 0) return Promise.resolve()
+  return videoMetadataCache.updateAsync({ _id: { $in: videoIds.map(feedTitlesDocId) } }, { $set: { removalHandled: true } }, { multi: true })
+}
 const text = value => typeof value === 'string' ? value.slice(0, MAX_TEXT_LENGTH) : ''
 
 /**
@@ -135,7 +146,8 @@ async function queueKnownVideos(channelIds, limit, now) {
   if (channelIds.size === 0 || now < getVideoMetadataCacheClearedAt()) return 0
   const listed = await getListedVideoIds(channelIds)
   const known = (await videoMetadataCache.findAsync({ type: FEED_TITLES_TYPE }))
-    .filter(doc => channelIds.has(doc.channelId) && doc.titles?.length > 0 && !listed.has(feedTitlesVideoId(doc)))
+    .filter(doc => channelIds.has(doc.channelId) && doc.titles?.length > 0 && doc.removalHandled !== true &&
+      !listed.has(feedTitlesVideoId(doc)))
   if (known.length === 0) return 0
   // Videos that are pending already, or on the Removed Videos page, need no other check.
   const recorded = new Set((await videoMetadataCache.findAsync({ _id: { $in: known.map(doc => removedVideoId(feedTitlesVideoId(doc))) } }))
@@ -214,13 +226,17 @@ async function removeExpired(now) {
   lastCleanup = now
   const days = Number(await readSetting('removedVideoRetentionDays', 90))
   if (!Number.isFinite(days) || days <= 0) return false
-  const removed = await videoMetadataCache.removeAsync({
+  const query = {
     type: TYPE,
     status: { $ne: 'pending' },
     kept: { $ne: true },
     detectedAt: { $lt: now - days * 86_400_000 }
-  }, { multi: true })
-  return removed > 0
+  }
+  const expired = await videoMetadataCache.findAsync(query)
+  if (expired.length === 0) return false
+  await markRemovalHandled(expired.map(videoIdOf))
+  await videoMetadataCache.removeAsync(query, { multi: true })
+  return true
 }
 
 let checkTimer = null
@@ -293,6 +309,9 @@ export async function observeSubscriptionFeedReplacements(replacements) {
       const existing = await videoMetadataCache.findAsync({ _id: { $in: ids } })
       const known = new Set(existing.map(videoIdOf))
       const back = existing.filter(doc => listed.has(videoIdOf(doc)))
+      // Videos that are listed again can be removed again.
+      await videoMetadataCache.updateAsync({ _id: { $in: [...listed].map(feedTitlesDocId) }, removalHandled: true },
+        { $unset: { removalHandled: true } }, { multi: true })
       if (back.length > 0) await videoMetadataCache.removeAsync({ _id: { $in: back.map(doc => doc._id) } }, { multi: true })
       const added = [...candidates.values()].filter(doc => !known.has(videoIdOf(doc)))
       for (const doc of added) await videoMetadataCache.insertAsync(doc)
@@ -523,7 +542,10 @@ export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
 
   handleTrusted(IpcChannels.REMOVED_VIDEOS_DISMISS, async (_event, videoIds) => {
     if (!Array.isArray(videoIds) || !videoIds.every(videoId => VIDEO_ID.test(videoId))) return
-    await enqueue(() => videoMetadataCache.removeAsync({ _id: { $in: videoIds.map(removedVideoId) } }, { multi: true }))
+    await enqueue(async () => {
+      await markRemovalHandled(videoIds)
+      await videoMetadataCache.removeAsync({ _id: { $in: videoIds.map(removedVideoId) } }, { multi: true })
+    })
     notifyListChanged()
   })
 

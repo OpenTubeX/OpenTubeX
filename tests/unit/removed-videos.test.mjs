@@ -257,6 +257,9 @@ test('scheduled scans check the older videos and view counts of tracked channels
   const idle = await claim()
   assert.deepEqual([idle.videoIds, idle.channelIds], [[], []])
 
+  // Dismissed videos stay dismissed in later scans
+  await call(IpcChannels.REMOVED_VIDEOS_DISMISS, ['r'.repeat(11)])
+
   // A day later, a drop in the channel's view count checks its known videos again
   const scanned = async () => (await videoMetadataCache.findOneAsync({ _id: 'removed-video-scan' })).scannedAt
   const firstScan = await scanned()
