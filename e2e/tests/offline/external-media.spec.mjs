@@ -1536,7 +1536,8 @@ ${segments.map((name, index) => `${index > 0 ? '#EXT-X-DISCONTINUITY\n' : ''}#EX
   })
   await app.electronApp.evaluate(({ ipcMain }, info) => {
     ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => info)
+    // A test can fail the extraction with an error message
+    ipcMain.handle('yt-dlp-get-playback-info', () => globalThis.extractionError ? { error: globalThis.extractionError } : info)
   }, {
     title: 'A Twitch broadcast',
     isLive: false,
@@ -1574,6 +1575,11 @@ test('external media reports undecodable audio and retries from where it failed'
   await page.locator(sel.searchInput).press('Enter')
   const error = page.locator(`${activeTab} .externalMediaError`)
   await expect(error).toBeVisible({ timeout: 30_000 })
+  // A retry whose extraction fails keeps the position for the next one
+  await app.electronApp.evaluate(() => { globalThis.extractionError = 'The network connection was lost' })
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.locator(`${activeTab} .externalMediaDiagnostic`)).toHaveText('The network connection was lost')
+  await app.electronApp.evaluate(() => { globalThis.extractionError = null })
   await error.getByRole('button', { name: 'Retry', exact: true }).click()
   // The last restart was at 19 seconds, which leaves a second of corrupt frames
   const video = await waitForPlayback(page)

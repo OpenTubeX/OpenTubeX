@@ -1645,7 +1645,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   currentTime.value = 0
   startTime.value = null
   startTimestamp = null
-  failedPosition = null
+  // A retry whose extraction fails keeps the position for the next one
+  failedPosition = resumePosition
   appliedQueryTimestamp = null
   historyChosenSeconds = null
   lastPositionSave = 0
