@@ -28,6 +28,7 @@ public class AndroidMediaSessionPlugin extends Plugin {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private AudioManager audioManager;
     private double lastMediaVolume = -1;
+    private boolean mediaVolumeReceiverRegistered = false;
     private final BroadcastReceiver mediaVolumeReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -47,11 +48,16 @@ public class AndroidMediaSessionPlugin extends Plugin {
         // The media volume belongs to the output device, so switching devices changes it too.
         filter.addAction(STREAM_DEVICES_CHANGED_ACTION);
         ContextCompat.registerReceiver(getContext(), mediaVolumeReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        mediaVolumeReceiverRegistered = true;
     }
 
     @Override
     protected void handleOnDestroy() {
-        getContext().unregisterReceiver(mediaVolumeReceiver);
+        // Teardown can run more than once, and unregistering twice throws.
+        if (mediaVolumeReceiverRegistered) {
+            mediaVolumeReceiverRegistered = false;
+            getContext().unregisterReceiver(mediaVolumeReceiver);
+        }
         if (activePlugin.get() == this) {
             activePlugin.clear();
             try {
