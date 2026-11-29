@@ -1563,9 +1563,10 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
   // Also without a saved position, such as with the history turned off. Media
-  // that failed before it had a position keeps the retried or requested start.
+  // that failed before it had a position, such as during a reload, keeps where it started.
   if (source.value.isLive) failedPosition = null
   else if (player.value?.hasPlaybackPosition) failedPosition = getPlaybackPosition() ?? null
+  else failedPosition = player.value?.getLoadStartTime() ?? failedPosition
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
@@ -1622,6 +1623,8 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), resumePosition = null) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  // A timestamp link opened while the retry loads replaces its position
+  const retriedQueryTimestamp = route.query.timestamp
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
@@ -1689,7 +1692,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     info.value = withMediaFileMetadataFor(url, result.info)
     applyChannelPreferences()
     if (!result.source?.isLive) {
-      startTimestamp = resumePosition ?? getQueryTimestamp()
+      startTimestamp = resumePosition !== null && route.query.timestamp === retriedQueryTimestamp ? resumePosition : getQueryTimestamp()
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0

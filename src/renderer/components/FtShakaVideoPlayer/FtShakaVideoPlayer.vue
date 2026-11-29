@@ -3413,6 +3413,8 @@ const hasLoaded = ref(false)
 const hasPlaybackPosition = ref(false)
 /** The position the last time the media element had media */
 let lastMediaPosition = 0
+/** @type {number | null} where the latest source load starts */
+let loadStartTime = null
 
 /**
  * Shaka's MediaSource recovery replaces the media, which moves the element to
@@ -13047,6 +13049,7 @@ onUnmounted(() => {
  */
 async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
+  loadStartTime = startTime
   const loadingPlayer = player
   const mediaElement = video.value
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS &&
@@ -14036,6 +14039,15 @@ function getCurrentTime() {
   return hasLostMediaPosition(video.value) ? lastMediaPosition : video.value.currentTime
 }
 
+/**
+ * Where the latest source load starts, such as a reload after an error, for
+ * failures before it has a playback position.
+ * @returns {number | null}
+ */
+function getLoadStartTime() {
+  return loadStartTime
+}
+
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
 function hasEnded() {
   return playbackEnded.value
@@ -14258,6 +14270,7 @@ defineExpose({
   pause,
   suspendForShortsNavigation,
   getCurrentTime,
+  getLoadStartTime,
   hasEnded,
   getCurrentPlaybackRate,
   setCurrentTime,
