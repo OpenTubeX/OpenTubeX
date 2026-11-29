@@ -222,6 +222,81 @@ static napi_value SetWindowBounds(napi_env env, napi_callback_info info) {
     }
 }
 
+// Chromium gives its Picture-in-Picture window the executable's icon. Windows
+// does not free icons set with WM_SETICON, so keep them until the window
+// closes or gets other ones.
+struct WindowIcons {
+    HICON bigIcon;
+    HICON smallIcon;
+};
+static std::map<HWND, WindowIcons> windowIcons;
+
+static void DestroyWindowIcons(WindowIcons const& icons) {
+    DestroyIcon(icons.bigIcon);
+    DestroyIcon(icons.smallIcon);
+}
+
+static void ReleaseClosedWindowIcons() {
+    for (auto entry = windowIcons.begin(); entry != windowIcons.end();) {
+        if (IsWindow(entry->first)) {
+            ++entry;
+        } else {
+            DestroyWindowIcons(entry->second);
+            entry = windowIcons.erase(entry);
+        }
+    }
+}
+
+// Reads the icon of an .ico or .exe file at the size closest to the given one.
+static HICON LoadIconFile(std::wstring const& file, int size) {
+    HICON icon = nullptr;
+    UINT loaded = PrivateExtractIconsW(file.c_str(), 0, size, size, &icon, nullptr, 1, LR_DEFAULTCOLOR);
+    return loaded == 1 && icon != nullptr ? icon : nullptr;
+}
+
+static napi_value SetWindowIcon(napi_env env, napi_callback_info info) {
+    try {
+        size_t count = 2;
+        napi_value args[2];
+        napi_get_cb_info(env, info, &count, args, nullptr, nullptr);
+        if (count != 2) throw hresult_invalid_argument();
+        HWND window = ReadHandle(env, args[0]);
+        size_t length = 0;
+        if (napi_get_value_string_utf16(env, args[1], nullptr, 0, &length) != napi_ok || length == 0 || length > 32767) {
+            throw hresult_invalid_argument(L"Invalid icon path");
+        }
+        std::wstring file(length + 1, L'\0');
+        napi_get_value_string_utf16(env, args[1], reinterpret_cast<char16_t*>(file.data()), file.size(), &length);
+        file.resize(length);
+        ReleaseClosedWindowIcons();
+        bool applied = false;
+        if (IsOwnWindow(window)) {
+            UINT dpi = GetDpiForWindow(window);
+            WindowIcons icons{
+                LoadIconFile(file, GetSystemMetricsForDpi(SM_CXICON, dpi)),
+                LoadIconFile(file, GetSystemMetricsForDpi(SM_CXSMICON, dpi))
+            };
+            if (icons.bigIcon != nullptr && icons.smallIcon != nullptr) {
+                SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icons.bigIcon));
+                SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icons.smallIcon));
+                auto previous = windowIcons.find(window);
+                if (previous != windowIcons.end()) DestroyWindowIcons(previous->second);
+                windowIcons.insert_or_assign(window, icons);
+                applied = true;
+            } else {
+                if (icons.bigIcon != nullptr) DestroyIcon(icons.bigIcon);
+                if (icons.smallIcon != nullptr) DestroyIcon(icons.smallIcon);
+            }
+        }
+        napi_value result;
+        napi_get_boolean(env, applied, &result);
+        return result;
+    } catch (hresult_error const& error) {
+        napi_throw_error(env, nullptr, to_string(error.message()).c_str());
+        return nullptr;
+    }
+}
+
 NAPI_MODULE_INIT() {
     const napi_property_descriptor methods[] = {
         {"share", nullptr, Share, nullptr, nullptr, nullptr, napi_default, nullptr},
@@ -229,7 +304,8 @@ NAPI_MODULE_INIT() {
         {"lockForeground", nullptr, LockForeground, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"findPictureInPictureWindow", nullptr, FindPictureInPictureWindow, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"getWindowBounds", nullptr, GetWindowBounds, nullptr, nullptr, nullptr, napi_default, nullptr},
-        {"setWindowBounds", nullptr, SetWindowBounds, nullptr, nullptr, nullptr, napi_default, nullptr}
+        {"setWindowBounds", nullptr, SetWindowBounds, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"setWindowIcon", nullptr, SetWindowIcon, nullptr, nullptr, nullptr, napi_default, nullptr}
     };
     napi_define_properties(env, exports, sizeof(methods) / sizeof(methods[0]), methods);
     napi_add_env_cleanup_hook(env, [](void*) { requests.clear(); }, nullptr);

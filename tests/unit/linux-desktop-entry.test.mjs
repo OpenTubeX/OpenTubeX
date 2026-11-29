@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import { createLinuxDesktopEntry } from '../../src/main/linuxDesktopEntry.js'
+
+async function setup(t) {
+  const root = await mkdtemp(join(tmpdir(), 'desktop-entry-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const executable = join(root, 'opt', 'App', 'app')
+  await mkdir(join(root, 'opt', 'App'), { recursive: true })
+  await writeFile(executable, '')
+  await mkdir(join(root, 'bin'))
+  await symlink(executable, join(root, 'bin', 'app'))
+  await mkdir(join(root, 'system', 'applications'), { recursive: true })
+  const environment = {
+    XDG_DATA_HOME: join(root, 'home'),
+    XDG_DATA_DIRS: join(root, 'system'),
+    PATH: join(root, 'bin'),
+  }
+  const installed = join(root, 'system', 'applications', 'app.desktop')
+  const target = join(root, 'home', 'applications', 'app.desktop')
+  const desktopEntry = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, environment })
+  return { executable, installed, target, desktopEntry }
+}
+
+test('the installed desktop entry gets the app icon until it is reset', async t => {
+  const { installed, target, desktopEntry } = await setup(t)
+  await writeFile(installed, [
+    '[Desktop Entry]',
+    'Name=App',
+    'Exec=app %U',
+    'Icon=app',
+    'Icon[de]=app',
+    '',
+    '[Desktop Action new-window]',
+    'Exec=app --new-window',
+    'Icon=window-new',
+  ].join('\n'))
+
+  await desktopEntry.apply('/data/app-icon-1.png')
+  const override = await readFile(target, 'utf8')
+  assert.match(override, /^\[Desktop Entry\]\nX-OpenTubeX-Icon-Override=true\nIcon=\/data\/app-icon-1\.png\nTryExec=app\nName=App\nExec=app %U\n/)
+  assert.doesNotMatch(override, /Icon\[de\]/)
+  assert.match(override, /\[Desktop Action new-window\]\nExec=app --new-window\nIcon=window-new/)
+
+  await desktopEntry.apply(null)
+  await assert.rejects(readFile(target), { code: 'ENOENT' })
+})
+
+test('desktop entries of the user and of other programs stay as they are', async t => {
+  const { installed, target, desktopEntry } = await setup(t)
+  await writeFile(installed, '[Desktop Entry]\nExec=/usr/lib/electron/electron /usr/lib/app\nIcon=app\n')
+  await desktopEntry.apply('/data/app-icon-1.png')
+  await assert.rejects(readFile(target), { code: 'ENOENT' })
+
+  await writeFile(installed, '[Desktop Entry]\nExec=app\nIcon=app\n')
+  await mkdir(join(target, '..'), { recursive: true })
+  const own = '[Desktop Entry]\nExec=app --profile work\nIcon=my-icon\n'
+  await writeFile(target, own)
+  await desktopEntry.apply('/data/app-icon-1.png')
+  assert.equal(await readFile(target, 'utf8'), own)
+  await desktopEntry.apply(null)
+  assert.equal(await readFile(target, 'utf8'), own)
+})

@@ -11,6 +11,7 @@ export const APP_ICON_SIZE = 512
 const ICO_SIZES = [16, 24, 32, 48, 64, 256]
 const ICO_PREFIX = 'app-icon-'
 const ICO_NAME = /^app-icon-[\da-f]{16}\.ico$/
+const ICON_FILE_NAME = /^app-icon-[\da-f]{16}\.(?:ico|png)$/
 
 /**
  * Packs PNG images into an ICO file, which Windows reads since Vista.
@@ -55,11 +56,17 @@ function normalizeWindowsPath(file) {
 }
 
 /**
- * Applies the selected app icon to windows, the macOS Dock, and, on Windows,
- * the shortcuts that start this executable, so pinned taskbar buttons follow it.
- * @param {{ userDataPath: string, defaultIconPath: string, executablePath: string }} options
+ * Applies the selected app icon to windows, the macOS Dock, on Windows the
+ * shortcuts that start this executable, so pinned taskbar buttons follow it,
+ * and on Linux the desktop entry, which taskbars and app menus show.
+ * @param {{
+ *   userDataPath: string,
+ *   defaultIconPath: string,
+ *   executablePath: string,
+ *   desktopEntry?: { apply: (iconPath: string | null) => Promise<void> } | null
+ * }} options
  */
-export function createAppIconManager({ userDataPath, defaultIconPath, executablePath }) {
+export function createAppIconManager({ userDataPath, defaultIconPath, executablePath, desktopEntry = null }) {
   const cachePath = path.join(userDataPath, 'app-icon.png')
   let image = nativeImage.createFromPath(cachePath)
   /** @type {Buffer | null} */
@@ -73,16 +80,23 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
   /** @type {Buffer | null | undefined} */
   let cachedPng = png
   const enqueue = createSerialQueue(error => console.error('Unable to save the app icon', error))
+  /** @type {Set<() => void>} */
+  const listeners = new Set()
 
   /** @returns {Electron.NativeImage | string} */
   function getWindowIcon() {
     return image.isEmpty() ? defaultIconPath : image
   }
 
-  /** @param {Buffer} data */
-  function getIcoPath(data) {
+  /**
+   * A new name for each icon makes Explorer and icon caches load it instead of
+   * a cached copy.
+   * @param {Buffer} data
+   * @param {'ico' | 'png'} extension
+   */
+  function getIconFilePath(data, extension) {
     const hash = createHash('sha256').update(data).digest('hex').slice(0, 16)
-    return path.join(userDataPath, `${ICO_PREFIX}${hash}.ico`)
+    return path.join(userDataPath, `${ICO_PREFIX}${hash}.${extension}`)
   }
 
   /** @param {string} file */
@@ -145,10 +159,10 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
   }
 
   /** @param {string | null} keep */
-  async function removeOldIcos(keep) {
+  async function removeOldIconFiles(keep) {
     const names = await asyncFs.readdir(userDataPath).catch(() => [])
     await Promise.all(names
-      .filter(name => ICO_NAME.test(name))
+      .filter(name => ICON_FILE_NAME.test(name))
       .map(name => path.join(userDataPath, name))
       .filter(file => file !== keep)
       .map(file => asyncFs.rm(file, { force: true })))
@@ -165,16 +179,28 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
       const names = await asyncFs.readdir(userDataPath).catch(() => [])
       if (!names.some(name => ICO_NAME.test(name))) return true
     }
-    const icoPath = data === null ? null : getIcoPath(data)
+    const icoPath = data === null ? null : getIconFilePath(data, 'ico')
     if (data !== null && icoPath !== null) {
-      // A new name for each icon makes Explorer load it instead of its cached copy.
       const exists = await asyncFs.access(icoPath).then(() => true, () => false)
       if (!exists) await writeFileAtomic(icoPath, encodeIco(nativeImage.createFromBuffer(data)))
     }
     // A shortcut that kept its old icon still needs the old file.
     if (!await updateShortcuts(icoPath)) return false
-    await removeOldIcos(icoPath)
+    await removeOldIconFiles(icoPath)
     return true
+  }
+
+  /**
+   * @param {Buffer | null} data
+   */
+  async function applyToDesktopEntry(data) {
+    if (desktopEntry === null) return
+    const iconPath = data === null ? null : getIconFilePath(data, 'png')
+    if (data !== null && iconPath !== null && !await asyncFs.access(iconPath).then(() => true, () => false)) {
+      await writeFileAtomic(iconPath, data)
+    }
+    await desktopEntry.apply(iconPath)
+    await removeOldIconFiles(iconPath)
   }
 
   /**
@@ -188,6 +214,7 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
       await (data === null ? asyncFs.rm(cachePath, { force: true }) : writeFileAtomic(cachePath, data))
       cachedPng = data
     }
+    await applyToDesktopEntry(data)
     if (await applyToShortcuts(data) && samePng(data, cachedPng)) appliedPng = data
   }
 
@@ -256,8 +283,23 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
       }
       applyToDock()
     }
-    await enqueue(() => applyEverywhere(nextPng, true))
+    try {
+      await enqueue(() => applyEverywhere(nextPng, true))
+    } finally {
+      for (const listener of listeners) listener()
+    }
   }
 
-  return { getWindowIcon, restore, set, flush: () => enqueue(() => {}) }
+  return {
+    getWindowIcon,
+    /** @returns {Electron.NativeImage} */
+    getImage: () => image.isEmpty() ? nativeImage.createFromPath(defaultIconPath) : image,
+    /** @returns {string | null} the generated ICO file of the selected icon on Windows */
+    getIcoPath: () => png === null ? null : getIconFilePath(png, 'ico'),
+    /** @param {() => void} listener called once the selected icon is applied */
+    onChange: listener => listeners.add(listener),
+    restore,
+    set,
+    flush: () => enqueue(() => {})
+  }
 }
