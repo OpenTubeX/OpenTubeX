@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
 import { parseThumbnailFileName } from '../../src/renderer/helpers/thumbnailFileName.js'
+import { createSavedThumbnailRecords } from '../../src/main/savedThumbnailRecords.js'
 import { writeNewFile } from '../../src/main/writeNewFile.js'
 
 const t = key => key
@@ -41,6 +42,29 @@ test('saving a thumbnail never replaces an existing file', async () => {
     assert.equal(await readFile(path.join(directory, 'Channel - Title.jpg'), 'utf8'), 'existing')
     assert.equal(await readFile(second, 'utf8'), 'second')
     assert.equal((await readdir(directory)).length, 3)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('a failed read of the saved thumbnails keeps the record file and is retried', async (context) => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'thumbnail-records-'))
+  context.mock.method(console, 'error', () => {})
+  try {
+    const recordPath = path.join(directory, 'saved-thumbnails.json')
+    const records = createSavedThumbnailRecords(() => recordPath)
+
+    // A directory in its place fails the read on every platform.
+    await mkdir(recordPath)
+    await assert.rejects(records.load())
+    await records.record('newvideo000', 'new.jpg')
+
+    await rm(recordPath, { recursive: true })
+    await writeFile(recordPath, JSON.stringify({ oldvideo000: { path: 'old.jpg', savedAt: 1 } }))
+    assert.ok((await records.load()).has('oldvideo000'))
+
+    await records.record('newvideo000', 'new.jpg')
+    assert.deepEqual(Object.keys(JSON.parse(await readFile(recordPath, 'utf8'))), ['oldvideo000', 'newvideo000'])
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

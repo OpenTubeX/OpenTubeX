@@ -6,83 +6,18 @@ import path from 'node:path'
 import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { handleTrusted } from './ipc'
+import { createSavedThumbnailRecords } from './savedThumbnailRecords'
 import { chooseImageFolder } from './screenshotFolderIpc'
-import { writeFileAtomic } from './writeFileAtomic'
 import { writeNewFile } from './writeNewFile'
 
 const VIDEO_ID_REGEX = /^[\w-]{11}$/
-const MAX_RECORDED_THUMBNAILS = 10_000
 
-let recordWrite = Promise.resolve()
 // Videos whose automatic save is in progress, which windows refreshing at the same time skip
 const automaticSaves = new Set()
 
-function getRecordPath() {
-  return path.join(app.getPath('userData'), 'saved-thumbnails.json')
-}
-
-/** @type {Promise<Map<string, { path: string, savedAt: number }>> | null} */
-let recordsLoad = null
-
-/** Windows that ask while the file is read share the read, so none sees an incomplete record. */
-function loadRecords() {
-  // A failed read is retried later, so a save does not replace the file with an empty record.
-  recordsLoad ??= readRecords().catch((error) => {
-    recordsLoad = null
-    throw error
-  })
-  return recordsLoad
-}
-
-async function readRecords() {
-  const records = new Map()
-  let contents
-  try {
-    contents = await asyncFs.readFile(getRecordPath(), 'utf8')
-  } catch (error) {
-    if (error.code === 'ENOENT') return records
-    throw error
-  }
-  try {
-    for (const [videoId, record] of Object.entries(JSON.parse(contents))) {
-      if (VIDEO_ID_REGEX.test(videoId) && typeof record?.path === 'string') {
-        records.set(videoId, { path: record.path, savedAt: Number(record.savedAt) || 0 })
-      }
-    }
-  } catch (error) {
-    // A corrupted record cannot be recovered, so start a new one.
-    console.error('Failed to parse the saved thumbnails', error)
-  }
-  return records
-}
-
-/**
- * @param {string} videoId
- * @param {string} filePath
- */
-async function recordThumbnail(videoId, filePath) {
-  let loaded
-  try {
-    loaded = await loadRecords()
-  } catch (error) {
-    // The image is saved, so only the record misses it.
-    console.error('Failed to read the saved thumbnails', error)
-    return
-  }
-  // Keep the newest entries last, so the oldest ones go first.
-  loaded.delete(videoId)
-  loaded.set(videoId, { path: filePath, savedAt: Date.now() })
-  for (const oldVideoId of loaded.keys()) {
-    if (loaded.size <= MAX_RECORDED_THUMBNAILS) break
-    loaded.delete(oldVideoId)
-  }
-
-  const data = JSON.stringify(Object.fromEntries(loaded))
-  recordWrite = recordWrite.then(() => writeFileAtomic(getRecordPath(), data)).catch(error => {
-    console.error('Failed to record the saved thumbnail', error)
-  })
-  await recordWrite
-}
+const records = createSavedThumbnailRecords(() => path.join(app.getPath('userData'), 'saved-thumbnails.json'))
+const loadRecords = records.load
+const recordThumbnail = records.record
 
 /** @returns {Promise<string | undefined>} */
 async function getWritableFolder() {
