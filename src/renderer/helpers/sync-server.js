@@ -2096,6 +2096,8 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
       // Settings waiting for a profile this device lacks have no baseline, so
       // when the profile arrives, they apply instead of looking turned off here.
       if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
+      // Without Settings sync, they keep the baseline of their last merge.
+      else if (!syncsAppSettings && previous[key]) snapshot[key] = previous[key]
       else delete snapshot[key]
     } else if (!Object.hasOwn(local, key)) {
       // A setting this device doesn't sync keeps the baseline of its last
