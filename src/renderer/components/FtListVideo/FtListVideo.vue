@@ -2774,7 +2774,12 @@ function removeFromHistory() {
 }
 
 function openAddToPlaylistPrompt() {
-  store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: [addToPlaylistVideoData.value] })
+  // The video's own sheet stays below the watch page player on phones
+  if (phoneLayout.value) {
+    mobilePlaylistPickerOpen.value = true
+  } else {
+    store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: [addToPlaylistVideoData.value] })
+  }
 }
 
 defineExpose({ openAddToPlaylistPrompt })

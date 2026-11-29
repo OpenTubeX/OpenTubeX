@@ -23,9 +23,9 @@ async function pressBrowserEscape(app, page) {
   }, page.url())
 }
 
-const showAddToPlaylistPrompt = page => page.evaluate(() => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
-  videos: [{ videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 }]
-}))
+const zooVideo = { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 }
+const showAddToPlaylistPrompt = (page, videos = [zooVideo]) => page.evaluate(videos =>
+  window.$store.dispatch('showAddToPlaylistPromptForManyVideos', { videos }), videos)
 
 test('closes a prompt opened in player fullscreen when Escape exits fullscreen', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
@@ -112,8 +112,9 @@ test('keeps a prompt open behind a modal sheet when Escape exits player fullscre
   await setWindowSize(app, page, { width: 480, height: 800 })
   await setPlayerFullscreen(page, true)
 
-  await showAddToPlaylistPrompt(page)
-  const addPrompt = page.getByRole('dialog', { name: 'Select a playlist to add your video to', exact: true })
+  // Phones show a single video in the playlist sheet, so open the prompt for two
+  await showAddToPlaylistPrompt(page, [zooVideo, { ...zooVideo, videoId: 'aaaaaaaaaaa' }])
+  const addPrompt = page.getByRole('dialog', { name: 'Select a playlist to add your 2 videos to', exact: true })
   await clickInFullscreen(addPrompt.getByRole('button', { name: 'Search filters', exact: true }))
   await clickInFullscreen(addPrompt.locator('.sortSelect').getByRole('combobox'))
   await expect(page.locator(':fullscreen dialog:modal')).toHaveCount(1)

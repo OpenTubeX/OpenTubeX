@@ -60,8 +60,19 @@ test('lists the first videos and counts the rest when adding many', async ({ pag
   await attachScreenshot('add-to-playlist-many-videos')
 })
 
-test('previews only one video in the phone layout', async ({ app, page }) => {
+test('opens the playlist sheet for one video and previews only one of many in the phone layout', async ({ app, page }) => {
   await setWindowSize(app, page, { width: 480, height: 800 })
+  // A single video gets the same sheet as its own Save button instead of the full-screen prompt
+  await showPrompt(page, [video(1)])
+  const sheet = page.getByRole('dialog', { name: 'Save to…', exact: true })
+  await expect(sheet.locator('.phonePlaylistPicker')).toBeVisible()
+  await expect(page.locator('.prompt')).toHaveCount(0)
+  await sheet.getByRole('option', { name: /^Favorites/ }).click()
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('favorites').videos.map(video => video.videoId))).toEqual(['video000001'])
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getShowAddToPlaylistPrompt)).toBe(false)
+
   await showPrompt(page, [1, 2, 3, 4, 5].map(video))
   const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your 5 videos to', exact: true })
 
@@ -180,8 +191,9 @@ test.describe('with many playlists', () => {
 
   test('keeps a valid scroll range when the filters collapse in the phone layout @scale', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 480, height: 800 })
-    await showPrompt(page, [video(1)])
-    const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your video to', exact: true })
+    // Phones show a single video in the playlist sheet
+    await showPrompt(page, [video(1), video(2)])
+    const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your 2 videos to', exact: true })
     const scroller = prompt.locator('.promptContentScroller')
     const filters = prompt.getByRole('button', { name: 'Search filters', exact: true })
 
@@ -197,8 +209,9 @@ test.describe('with many playlists', () => {
 
   test('keeps its size while searching and fits a resized window @scale', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 480, height: 800 })
-    await showPrompt(page, [video(1)])
-    const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your video to', exact: true })
+    // Phones show a single video in the playlist sheet
+    await showPrompt(page, [video(1), video(2)])
+    const prompt = page.getByRole('dialog', { name: 'Select a playlist to add your 2 videos to', exact: true })
     const card = page.locator('.promptCard')
     const scroller = prompt.locator('.promptContentScroller')
     await expect(prompt.locator('.playlist-selector-container')).toHaveCount(12)
