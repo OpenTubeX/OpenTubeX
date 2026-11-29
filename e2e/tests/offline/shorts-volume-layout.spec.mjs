@@ -12,10 +12,6 @@ for (const [uiScale, currentLocale] of [[95, 'en-US'], [100, 'ar']]) {
           videoPlaybackEngine: 'built-in',
           ytDlpPlaybackEngineDefaultMigration: true,
           baseTheme: 'system',
-          systemDarkTheme: 'dark',
-          systemLightTheme: 'light',
-          mainColor: 'Red',
-          secColor: 'Blue',
         }
       }
     })

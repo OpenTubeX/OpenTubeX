@@ -20,7 +20,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     seed: {
       settings: {
         currentLocale: 'en-US',
-        baseTheme: 'dark',
+        baseTheme: 'openTubeXDark',
         useSponsorBlock: true,
         sponsorBlockEnableSubmission: true,
         bounds: { x: 0, y: 0, width: 1600, height: 1000, maximized: false }

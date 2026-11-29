@@ -9,10 +9,6 @@ test.describe('volume icon', { tag: '@scale' }, () => {
         videoPlaybackEngine: 'built-in',
         ytDlpPlaybackEngineDefaultMigration: true,
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue'
       }
     }
   })

@@ -1,4 +1,4 @@
-import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 
 const longTitle = 'Spider-Man Brand New Day Breakdown! Every Easter Egg and Detail You Missed in the Entire Timeline'
 const fixtureTitles = [longTitle, 'Short title', 'A'.repeat(160)]
@@ -21,7 +21,7 @@ for (const [uiScale, userPlaylistSortOrder] of [[100, 'date_added_descending'], 
   test.describe(`playlist rows at ${uiScale}% UI scale with ${userPlaylistSortOrder} sorting`, () => {
     test.use({
       seed: {
-        settings: { uiScale, userPlaylistSortOrder, playlistViewType: 'list', quickSettings: ['playlistThumbnailSize'], quickBookmarkTargetPlaylistId: 'bookmarks', extraThumbnailAction: 'copyYoutube', externalPlayer: 'mpv', baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light' },
+        settings: { uiScale, userPlaylistSortOrder, playlistViewType: 'list', quickSettings: ['playlistThumbnailSize'], quickBookmarkTargetPlaylistId: 'bookmarks', extraThumbnailAction: 'copyYoutube', externalPlayer: 'mpv', baseTheme: 'system' },
         history: [{
           _id: 'layout00001',
           videoId: 'layout00001',
@@ -171,7 +171,7 @@ for (const [uiScale, userPlaylistSortOrder] of [[100, 'date_added_descending'], 
         const buttons = actions.locator('button')
         for (const theme of ['dark', 'light']) {
           await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+          await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
           for (const { width, height, mobile } of [
             { width: 1440, height: 950, mobile: false },
             { width: 1000, height: 850, mobile: false },

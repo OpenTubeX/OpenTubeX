@@ -573,7 +573,7 @@ test.describe('compact storage settings', () => {
   test.use({
     seed: {
       settings: {
-        baseTheme: 'dark',
+        baseTheme: 'openTubeXDark',
         currentLocale: 'en-US',
         uiScale: 95
       }

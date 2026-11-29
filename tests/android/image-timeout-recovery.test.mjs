@@ -35,7 +35,7 @@ test('Android stalled avatars use native recovery before the bounded browser ret
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       const saved = { settings: { ...store.state.settings }, route: location.hash }
       Object.assign(store.state.settings, {
-        currentLocale: 'en-US', baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light', mainColor: 'Red', secColor: 'Blue'
+        currentLocale: 'en-US', baseTheme: 'system', systemDarkTheme: 'openTubeXDark', systemLightTheme: 'openTubeXLight'
       })
       window.__timeoutAvatarNativePromise = window.Capacitor.nativePromise
       window.Capacitor.nativePromise = (plugin, method, options) => (
@@ -95,7 +95,7 @@ test('Android stalled avatars use native recovery before the bounded browser ret
         await mkdir(output, { recursive: true })
         for (const theme of ['dark', 'light']) {
           await page.emulateMedia({ colorScheme: theme })
-          await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+          await expect(page.locator('body')).toHaveClass(new RegExp(`\\bopenTubeX${theme === 'dark' ? 'Dark' : 'Light'}\\b`))
           await page.clock.runFor(100)
           await expect.poll(() => image.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
           await avatar.screenshot({ path: `${output}/native-avatar-${theme}.png` })

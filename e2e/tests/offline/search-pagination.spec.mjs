@@ -1,14 +1,10 @@
-import { test, expect, sel, abortUnmockedRequest } from '../../helpers/app.mjs'
+import { test, expect, sel, abortUnmockedRequest, defaultThemeClass } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
     settings: {
       generalAutoLoadMorePaginatedItemsEnabled: true,
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue'
     }
   }
 })
@@ -120,7 +116,7 @@ async function mockSearchPages(page, continuationResultCount = 1) {
 test('keeps loading short search pages until exhausted', { tag: '@scale' }, async ({ page, attachScreenshot, uiScale }) => {
   const colorScheme = uiScale === 100 ? 'dark' : 'light'
   await page.emulateMedia({ colorScheme })
-  await expect(page.locator('body')).toHaveClass(new RegExp(colorScheme))
+  await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
   const requests = await mockSearchPages(page)
   await page.locator(sel.searchInput).fill('search pagination regression')
   await page.locator(sel.searchInput).press('Enter')

@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -35,17 +35,13 @@ test.describe('resolution badges', { tag: '@scale' }, () => {
         videoPlaybackEngine: 'built-in',
         ytDlpPlaybackEngineDefaultMigration: true,
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue',
       },
     },
   })
 
   test('HD and 4K badges sit above the right edge of resolution labels', async ({ app, page, uiScale }, testInfo) => {
     await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('body')).toHaveClass(/dark/)
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass('dark'))
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())

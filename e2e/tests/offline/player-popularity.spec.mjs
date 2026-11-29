@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, setPlayerFullscreen } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, setPlayerFullscreen, defaultThemeClass } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -8,10 +8,6 @@ test.use({
       videoPlaybackEngine: 'built-in',
       ytDlpPlaybackEngineDefaultMigration: true,
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue'
     }
   }
 })
@@ -98,7 +94,7 @@ test('popularity aligns with the seek bar across layouts, themes and UI scales',
   await page.mouse.move(0, 0)
   for (const colorScheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(colorScheme))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
     const seekBounds = await bar.boundingBox()
     expect(seekBounds).not.toBeNull()
     await page.mouse.move(seekBounds.x + seekBounds.width * 0.755, seekBounds.y + seekBounds.height / 2)

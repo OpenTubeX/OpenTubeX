@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -14,10 +14,6 @@ test.describe('content disclosures', { tag: '@scale' }, () => {
     seed: {
       settings: {
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue',
         videoPlaybackEngine: 'built-in',
         ytDlpPlaybackEngineDefaultMigration: true,
         defaultVideoFormat: 'legacy',
@@ -64,7 +60,7 @@ test.describe('content disclosures', { tag: '@scale' }, () => {
     if (await card.locator('img').count()) await expectImagesLoaded(card.locator('img'))
     for (const theme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
       await card.screenshot({ path: testInfo.outputPath(`content-disclosures-${theme}.png`) })
     }
 

@@ -67,10 +67,8 @@ test('Android header swipes include controls and preserve taps and long presses'
         ReducedMotion: 'off',
         NewTabPosition: 'afterCurrent',
         BaseTheme: 'system',
-        SystemDarkTheme: 'dark',
-        SystemLightTheme: 'light',
-        MainColor: 'Red',
-        SecColor: 'Blue',
+        SystemDarkTheme: 'openTubeXDark',
+        SystemLightTheme: 'openTubeXLight',
       }
       const settings = Object.fromEntries(Object.keys(values).map(key => [key, store.getters['get' + key]]))
       const tabs = JSON.parse(JSON.stringify(store.state.tabs))

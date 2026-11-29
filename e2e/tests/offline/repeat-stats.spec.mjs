@@ -7,7 +7,7 @@ test.use({
     settings: {
       videoPlaybackEngine: 'built-in',
       ytDlpPlaybackEngineDefaultMigration: true,
-      baseTheme: 'dark',
+      baseTheme: 'openTubeXDark',
       useCustomShortsPlayer: true,
       loopShorts: true,
     }

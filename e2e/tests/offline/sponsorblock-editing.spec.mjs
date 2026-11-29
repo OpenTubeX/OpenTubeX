@@ -1,4 +1,4 @@
-import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, defaultThemeClass } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -11,10 +11,6 @@ test.use({
       sponsorBlockEnableSubmission: true,
       sponsorBlockGeneratedUserId: 'test-contributor',
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue',
       currentLocale: 'en-US'
     }
   }
@@ -60,7 +56,7 @@ async function openPanel(page) {
 async function captureThemes(page, component, testInfo, name) {
   for (const scheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: scheme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${scheme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(scheme))
     await page.evaluate(async pack => {
       await window.$store.dispatch('updateIconPack', pack)
     }, scheme === 'dark' ? 'material' : 'remix')
@@ -371,10 +367,6 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
         sponsorBlockGeneratedUserId: 'test-contributor',
         alwaysShowScrollbars: true,
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue'
       }
     }
   })

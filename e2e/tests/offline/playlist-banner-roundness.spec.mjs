@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 6 }, (_, index) => ({
@@ -34,8 +34,6 @@ test.describe('playlist spacing and corners', { tag: '@scale' }, () => {
     seed: {
       settings: {
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
         playlistViewType: 'grid',
         listType: 'grid',
         backendPreference: 'invidious',
@@ -84,7 +82,7 @@ test.describe('playlist spacing and corners', { tag: '@scale' }, () => {
     }
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       const box = await frame.boundingBox()
       await page.screenshot({
         path: testInfo.outputPath(`rounded-blurred-playlist-${colorScheme}.png`),

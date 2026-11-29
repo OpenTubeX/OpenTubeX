@@ -51,7 +51,7 @@ async function expectFixedSections(prompt) {
 test.describe('download dialog sizing', { tag: '@scale' }, () => {
   test.use({
     seed: {
-      settings: { baseTheme: 'dark' },
+      settings: { baseTheme: 'openTubeXDark' },
       playlists: [{
         _id: 'download-sizing',
         playlistName: 'Download sizing playlist',
@@ -123,7 +123,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
   test.describe('video selection', () => {
     test.use({
       seed: {
-        settings: { baseTheme: 'dark' },
+        settings: { baseTheme: 'openTubeXDark' },
         playlists: [{
           _id: 'download-selection-sizing',
           playlistName: 'Download selection playlist',

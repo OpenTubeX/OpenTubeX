@@ -3,7 +3,7 @@ import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 const PLAYER_SEED = {
-  baseTheme: 'dark',
+  baseTheme: 'openTubeXDark',
   videoPlaybackEngine: 'built-in',
   ytDlpPlaybackEngineDefaultMigration: true
 }

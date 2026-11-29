@@ -1,6 +1,6 @@
-import { test, expect, expectScrollAtRenderedEnd, goToSettingsSection, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, goToSettingsSection, sel, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 
-for (const baseTheme of ['dark']) {
+for (const baseTheme of ['openTubeXDark']) {
   test.describe(`outlined selects in ${baseTheme}`, () => {
     test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme, rememberHistory: true, enableWatchStats: true } } })
 
@@ -114,7 +114,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
 })
 
 test.describe('modal control regressions', () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'dark' } } })
+  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'openTubeXDark' } } })
 
   test('organizer combines group appearance controls', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -186,7 +186,7 @@ test.describe('modal control regressions', () => {
 
 for (const width of [360, 400, 680, 760, 1000, 1200]) {
   test.describe(`settings window at ${width}px`, { tag: '@scale' }, () => {
-    test.use({ seed: async ({ uiScale }, use) => use({ settings: { currentLocale: 'en-US', baseTheme: uiScale === 100 ? 'dark' : 'light', bounds: { x: 0, y: 0, width: 1400, height: 1000, maximized: false } } }) })
+    test.use({ seed: async ({ uiScale }, use) => use({ settings: { currentLocale: 'en-US', baseTheme: uiScale === 100 ? 'openTubeXDark' : 'openTubeXLight', bounds: { x: 0, y: 0, width: 1400, height: 1000, maximized: false } } }) })
 
     test('keeps subscription controls inside a resized desktop settings window', async ({ page, uiScale }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -221,7 +221,7 @@ for (const width of [360, 400, 680, 760, 1000, 1200]) {
 }
 
 test.describe('paired switch alignment', { tag: '@scale' }, () => {
-  test.use({ seed: async ({ uiScale }, use) => use({ settings: { currentLocale: 'en-US', baseTheme: uiScale === 100 ? 'dark' : 'light', bounds: { x: 0, y: 0, width: 1600, height: 1000, maximized: false } } }) })
+  test.use({ seed: async ({ uiScale }, use) => use({ settings: { currentLocale: 'en-US', baseTheme: uiScale === 100 ? 'openTubeXDark' : 'openTubeXLight', bounds: { x: 0, y: 0, width: 1600, height: 1000, maximized: false } } }) })
 
   test('centers switches within changed markers and spaces caption rows evenly', async ({ app, page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -291,10 +291,6 @@ for (const { name, theme, width, height, scale, rtl } of [
       seed: {
         settings: {
           baseTheme: 'system',
-          systemDarkTheme: 'dark',
-          systemLightTheme: 'light',
-          mainColor: 'Red',
-          secColor: 'Blue',
           rememberHistory: false,
           saveVideoHistoryWithLastViewedPlaylist: false,
           bounds: { x: 0, y: 0, width, height, maximized: false }
@@ -304,7 +300,7 @@ for (const { name, theme, width, height, scale, rtl } of [
 
     test('Material switches keep labels, keyboard interaction and disabled states', async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(theme))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
       if (rtl) await page.evaluate(() => { document.body.dir = 'rtl' })
       const section = await goToSettingsSection(page, 'privacy')
       const control = section.locator('[data-setting-key="rememberHistory"]')

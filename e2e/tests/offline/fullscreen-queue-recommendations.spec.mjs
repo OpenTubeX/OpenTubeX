@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 
-import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer, defaultThemeClass } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -119,10 +119,6 @@ for (const { uiScale, iconPack, colorScheme } of [
           videoPlaybackEngine: 'built-in',
           ytDlpPlaybackEngineDefaultMigration: true,
           baseTheme: 'system',
-          systemDarkTheme: 'dark',
-          systemLightTheme: 'light',
-          mainColor: 'Red',
-          secColor: 'Blue',
           reducedMotion: 'on',
           alwaysShowScrollbars: true,
         }
@@ -134,7 +130,7 @@ for (const { uiScale, iconPack, colorScheme } of [
       test.setTimeout(120_000)
       await setWindowSize(app, page, { width: 1360, height: 850 })
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(colorScheme))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       await openInterfaceCustomizer(page, 'fullscreen actions')
       await expect(page.locator('.selectedAction[data-fullscreen-action-id="queue"]')).toBeVisible()
       await expect(page.locator('.selectedAction[data-fullscreen-action-id="download"]')).toHaveCount(0)
@@ -414,7 +410,7 @@ for (const { uiScale, iconPack, colorScheme } of [
     test('uses saved downloads instead of cached recommendations while offline', async ({ app, page }, testInfo) => {
       await setWindowSize(app, page, { width: 1360, height: 850 })
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(colorScheme))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       await mockPlayableWatchPage(app, page)
       await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
       await openMockedVideo(page)

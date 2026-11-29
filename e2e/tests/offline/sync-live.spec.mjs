@@ -30,7 +30,7 @@ test.describe('automatic sync efficiency', () => {
         syncServerSyncLiveReminders: false,
         syncServerSyncNotifications: false,
         syncServerSyncSessions: false,
-        baseTheme: 'dark',
+        baseTheme: 'openTubeXDark',
         autoplayVideos: true,
       },
       profiles: [{
@@ -126,7 +126,7 @@ test.describe('automatic sync efficiency', () => {
       holdUploads = true
       const syncing = page.evaluate(async () => {
         const store = window.$store
-        await store.dispatch('updateBaseTheme', 'light')
+        await store.dispatch('updateBaseTheme', 'openTubeXLight')
         await store.dispatch('addChannelToProfiles', {
           channel: { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'New channel', thumbnail: 'https://yt3.googleusercontent.com/new=s176' },
           profileIds: ['allChannels'],
@@ -208,7 +208,7 @@ test.describe('live sync', () => {
     const started = new Promise(resolve => { activityStarted = resolve })
     let eventRequests = 0
     const payload = await encryptSyncDocument({
-      version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'light' }],
+      version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'openTubeXLight' }],
     }, key, salt, SYNC_EVENT_CONTEXT)
     await page.route('https://sync.example/**', async route => {
       const request = route.request()
@@ -337,7 +337,7 @@ test.describe('live sync', () => {
     const baselineDownloads = downloads.length
     const remote = await decryptSyncDocument(collections.get('settings').payload, key, syncCollectionContext('settings'))
     const theme = remote.find(entry => entry.key === 'baseTheme')
-    theme.value = 'light'
+    theme.value = 'openTubeXLight'
     theme.updatedAt = Date.now() + 10000
     collections.set('settings', { revision: collections.get('settings').revision + 1, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext('settings')) })
     events.push({
@@ -345,15 +345,15 @@ test.describe('live sync', () => {
       recipient: '',
       created_at: Date.now(),
       expires_at: Date.now() + 86400000,
-      payload: await encryptSyncDocument({ version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'light' }, { key: 'autoUpdateChannelPlaybackSpeeds', value: true }, { key: 'subscriptionChannelSettings', value: null }] }, key, salt, SYNC_EVENT_CONTEXT)
+      payload: await encryptSyncDocument({ version: 1, type: 'activity', deviceName: 'Phone', changes: [{ key: 'baseTheme', value: 'openTubeXLight' }, { key: 'autoUpdateChannelPlaybackSpeeds', value: true }, { key: 'subscriptionChannelSettings', value: null }] }, key, salt, SYNC_EVENT_CONTEXT)
     })
     wake()
-    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).baseTheme).toBe('light')
-    await expect(sync.locator('.activityList')).toContainText(/Phone changed Base theme to light/i)
+    await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).baseTheme).toBe('openTubeXLight')
+    await expect(sync.locator('.activityList')).toContainText(/Phone changed Base theme to Tally Light/i)
     await expect.poll(() => waiting.size).toBeGreaterThan(0)
     expect(downloads.slice(baselineDownloads)).toEqual(['settings'])
     await sync.locator('.syncActivity').scrollIntoViewIfNeeded()
-    const activity = sync.locator('.activityList li').filter({ hasText: 'Phone changed Base theme to light' })
+    const activity = sync.locator('.activityList li').filter({ hasText: 'Phone changed Base theme to Tally Light' })
     await expect(activity.locator('time')).toContainText(/ago/)
     await expect(activity.locator('time')).toHaveAttribute('title', /\d/)
     await attachScreenshot('encrypted account activity')
@@ -444,7 +444,7 @@ test('two independent devices settle after live sync and propagate a real edit o
           syncServerDeviceName: name,
           syncServerSettingsExcluded: excluded,
           syncServerSyncSettings: true,
-          baseTheme: 'dark',
+          baseTheme: 'openTubeXDark',
         },
         history: [{
           _id: videoId,
@@ -509,8 +509,8 @@ test('two independent devices settle after live sync and propagate a real edit o
       await expect.poll(() => waiting.size).toBe(2)
     }
     expect(writes).toHaveLength(initialWrites)
-    await clients[0].page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'light'))
-    await expect.poll(() => clients[1].page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('light')
+    await clients[0].page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXLight'))
+    await expect.poll(() => clients[1].page.evaluate(() => window.$store.getters.getBaseTheme)).toBe('openTubeXLight')
     await expect.poll(() => waiting.size).toBe(2)
     // Allow the local-change debounce on both devices to finish as well.
     await clients[0].page.waitForTimeout(2000)

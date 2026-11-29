@@ -408,6 +408,7 @@ test.describe('custom theme editor', () => {
   test.use({
     seed: {
       settings: {
+        // The editor copies the base theme's main and secondary colors, which the Tally themes lack.
         baseTheme: 'dark',
         quickSettings: ['baseTheme', 'mainColor'],
       },

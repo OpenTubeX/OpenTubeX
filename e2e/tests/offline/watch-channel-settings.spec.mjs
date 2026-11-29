@@ -12,10 +12,6 @@ test.use({
       autoUpdateChannelSubtitlesStates: false,
       autoUpdateChannelVolumes: false,
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue',
       currentLocale: 'en-US'
     }
   }

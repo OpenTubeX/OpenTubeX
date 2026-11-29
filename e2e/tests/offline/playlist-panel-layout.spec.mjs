@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 
 const videos = Array.from({ length: 6 }, (_, index) => ({
@@ -42,8 +42,6 @@ for (const playlistViewType of ['grid', 'list']) {
           defaultInvidiousInstance: 'https://invidious.test',
           generalAutoLoadMorePaginatedItemsEnabled: false,
           baseTheme: 'system',
-          systemDarkTheme: 'dark',
-          systemLightTheme: 'light',
         },
         history: videos.slice(1, 4).map(video => ({
           ...video,
@@ -201,7 +199,7 @@ for (const playlistViewType of ['grid', 'list']) {
       await expectImagesLoaded(page.locator('.playlistPage img:visible'))
       for (const theme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: theme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
         await attachScreenshot(`playlist ${playlistViewType} ${theme}`)
         if (uiScale === 100) {
           const bounds = await page.locator('.playlistPage').boundingBox()

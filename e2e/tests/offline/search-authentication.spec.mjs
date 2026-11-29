@@ -1,7 +1,7 @@
 import { chmod, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { choosePickerPaths, test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { choosePickerPaths, test, expect, sel, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const QUERY = 'age restricted search'
@@ -10,10 +10,6 @@ test.use({
     settings: {
       generalAutoLoadMorePaginatedItemsEnabled: false,
       baseTheme: 'system',
-      systemDarkTheme: 'dark',
-      systemLightTheme: 'light',
-      mainColor: 'Red',
-      secColor: 'Blue'
     }
   }
 })
@@ -122,7 +118,7 @@ for (const responseType of ['ads-only']) {
     await expect(retry).toBeVisible()
     for (const theme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme: theme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
       const messageBox = await page.locator('.searchStatus').boundingBox()
       const retryBox = await retry.boundingBox()
       expect(messageBox, 'The empty-search message must have visible bounds').not.toBeNull()
@@ -245,7 +241,7 @@ test('cookie search loads video, playlist, and channel avatars and disposes empt
   expect(channelRequests).toBe(1)
   for (const theme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
     await page.locator('.ft-list-channel').screenshot({ path: test.info().outputPath(`cookie-search-channel-${theme}.png`), animations: 'disabled' })
   }
   await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
@@ -359,7 +355,7 @@ for (const mode of ['file', 'browser']) {
     if (mode === 'file') {
       for (const theme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: theme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
         await captureSearchNotice(page, `age-restricted-search-${theme}.png`, 'disabled')
       }
     }
@@ -372,7 +368,7 @@ for (const mode of ['file', 'browser']) {
     await expect(page.locator('.searchNotice [data-tab-loading-indicator]')).toBeVisible()
     const theme = mode === 'file' ? 'dark' : 'light'
     await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
     await captureSearchNotice(page, `age-restricted-search-loading-${theme}.png`)
     await expect(page.getByText('Authenticated search result', { exact: true })).toBeVisible()
     await expect(page.locator('.searchNotice .loadingIndicator')).toHaveCount(0)

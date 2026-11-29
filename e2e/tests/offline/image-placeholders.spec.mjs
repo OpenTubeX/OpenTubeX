@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, defaultThemeClass } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
@@ -7,7 +7,7 @@ const channelId = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
 test.use({
   seed: {
-    settings: { fetchSubscriptionsAutomatically: false, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true, baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light', mainColor: 'Red', secColor: 'Blue' },
+    settings: { fetchSubscriptionsAutomatically: false, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true, baseTheme: 'system' },
     history: [{
       _id: 'placeholder',
       videoId: 'placeholder',
@@ -187,7 +187,7 @@ test('slow missing-resolution thumbnails give the smaller source a full loading 
   await expect(image).toBeVisible()
   for (const theme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
     await image.screenshot({ path: testInfo.outputPath(`recovered-resolution-${theme}.png`) })
   }
 })
@@ -254,7 +254,7 @@ for (const retrySucceeds of [true, false]) {
       })
       for (const theme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme: theme })
-        await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
         await expect.poll(() => image.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
         await avatar.screenshot({ path: testInfo.outputPath(`recovered-annotation-${theme}.png`) })
       }
@@ -315,7 +315,7 @@ test('offscreen lazy Home thumbnails keep their skeleton until visible, then tim
   await card.scrollIntoViewIfNeeded()
   for (const theme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: theme })
-    await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`))
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass(theme))
     await expect(placeholder).toHaveClass(/ft-shimmer/)
     await card.locator('.mediaThumbnail').screenshot({ path: testInfo.outputPath(`lazy-thumbnail-${theme}.png`) })
   }

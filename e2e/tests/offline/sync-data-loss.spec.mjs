@@ -254,7 +254,7 @@ test.describe('automatic sync recovery', () => {
   test.use({
     seed: {
       settings: {
-        baseTheme: 'dark',
+        baseTheme: 'openTubeXDark',
         uiScale: 100,
         currentLocale: 'en-US',
         syncServerEnabled: true,

@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, setWindowSize, defaultThemeClass } from '../../helpers/app.mjs'
 
 test.describe('sync switches', { tag: '@scale' }, () => {
   test.use({
@@ -6,10 +6,6 @@ test.describe('sync switches', { tag: '@scale' }, () => {
       settings: {
         currentLocale: 'en-US',
         baseTheme: 'system',
-        systemDarkTheme: 'dark',
-        systemLightTheme: 'light',
-        mainColor: 'Red',
-        secColor: 'Blue',
         syncServerEnabled: true,
         syncServerUrl: '',
         syncServerUsername: 'example-user',
@@ -24,7 +20,7 @@ test.describe('sync switches', { tag: '@scale' }, () => {
 
   test('aligns switches in each column across responsive layouts', async ({ app, page, uiScale }, testInfo) => {
     await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('body')).toHaveClass(/dark/)
+    await expect(page.locator('body')).toHaveClass(defaultThemeClass('dark'))
     const section = await goToSettingsSection(page, 'sync')
     await page.evaluate(() => {
       const store = window.$store
@@ -55,7 +51,7 @@ test.describe('sync switches', { tag: '@scale' }, () => {
       if (uiScale === 100 && width === 1580) {
         await toggles.screenshot({ path: testInfo.outputPath('sync-switches-dark.png') })
         await page.emulateMedia({ colorScheme: 'light' })
-        await expect(page.locator('body')).toHaveClass(/light/)
+        await expect(page.locator('body')).toHaveClass(defaultThemeClass('light'))
         await toggles.screenshot({ path: testInfo.outputPath('sync-switches-light.png') })
       }
     }

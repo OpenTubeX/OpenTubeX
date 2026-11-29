@@ -12,7 +12,7 @@ test('download swipe settings stay readable when downloads are disabled', async 
 })
 
 test.describe('thumbnail swipe gestures', () => {
-  test.use({ seed: { history: [SWIPE_VIDEO], settings: { currentLocale: 'en-US', iconPack: 'material', baseTheme: 'dark' } } })
+  test.use({ seed: { history: [SWIPE_VIDEO], settings: { currentLocale: 'en-US', iconPack: 'material', baseTheme: 'openTubeXDark' } } })
   test('touch shortcuts preserve navigation, scrolling, and long press menus', async ({ page, attachScreenshot }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await goTo(page, 'history')

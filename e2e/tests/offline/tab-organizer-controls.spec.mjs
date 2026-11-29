@@ -1,7 +1,7 @@
-import { test, expect, expectScrollAtRenderedEnd } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, defaultThemeClass } from '../../helpers/app.mjs'
 
 test.describe('recently closed card', { tag: '@scale' }, () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'system', systemDarkTheme: 'dark', systemLightTheme: 'light', fetchSubscriptionsAutomatically: false } } })
+  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'system', fetchSubscriptionsAutomatically: false } } })
 
   const iconPack = 'remix'
 
@@ -44,7 +44,7 @@ test.describe('recently closed card', { tag: '@scale' }, () => {
 
     for (const colorScheme of ['dark', 'light']) {
       await page.emulateMedia({ colorScheme })
-      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${colorScheme}\\b`))
+      await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
       for (const width of [1600, 375]) {
         await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
         await app.electronApp.evaluate(({ BrowserWindow }, width) => {
@@ -219,7 +219,7 @@ test.describe('group creation failures', () => {
 })
 
 test.describe('organizer controls', { tag: '@scale' }, () => {
-  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'dark', fetchSubscriptionsAutomatically: false } } })
+  test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'openTubeXDark', fetchSubscriptionsAutomatically: false } } })
 
   test('shares one desktop row, wraps without overflow, and creates groups in a focused dialog', async ({ app, page, uiScale }, testInfo) => {
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1920, height: 1080 }))
