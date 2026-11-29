@@ -1099,7 +1099,9 @@ export default defineComponent({
     autoplaysNextShort: function () {
       return this.$store.getters.getAutoplayNextShort &&
         this.hasNextSubscriptionShort &&
-        !this.shortsNavigationPanelOpen
+        !this.shortsNavigationPanelOpen &&
+        // Phone sheets other than comments are not part of the navigation guard.
+        !(this.shortsPhonePanelsEnabled && this.mobilePanel)
     },
     hasPreviousSubscriptionShort: function () {
       return this.subscriptionShortsFeedIndex > 0
