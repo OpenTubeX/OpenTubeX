@@ -1297,6 +1297,60 @@ export default {
     }
   },
 
+  removedVideos: {
+    /** @returns {Promise<{ claim: string, videoIds: string[] } | null>} the videos this window should check now */
+    claim: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_CLAIM),
+
+    /**
+     * @param {string} claim
+     * @param {{ videoId: string, status: import('../removedVideos.js').VideoAvailability }[]} results
+     * @returns {Promise<void>}
+     */
+    report: (claim, results) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, claim, results),
+
+    /** @returns {Promise<object[]>} */
+    list: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_LIST),
+
+    /**
+     * @param {string} videoId
+     * @returns {Promise<{ revisions: object[], feedTitles: { title: string, observedAt: number }[] } | null>}
+     */
+    getHistory: (videoId) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_GET_HISTORY, videoId),
+
+    /**
+     * @param {string} videoId
+     * @param {boolean} kept kept videos stay after the retention period
+     * @returns {Promise<void>}
+     */
+    setKept: (videoId, kept) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_SET_KEPT, videoId, kept),
+
+    /**
+     * @param {string[]} videoIds
+     * @returns {Promise<void>}
+     */
+    dismiss: (videoIds) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_DISMISS, videoIds),
+
+    /**
+     * @param {() => void} handler called when videos are due for a check
+     * @returns {() => void}
+     */
+    onPending: (handler) => {
+      const listener = () => handler()
+      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
+      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
+    },
+
+    /**
+     * @param {() => void} handler called when the list changed
+     * @returns {() => void}
+     */
+    onUpdated: (handler) => {
+      const listener = () => handler()
+      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
+      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
+    }
+  },
+
   storage: {
     /** @returns {Promise<Record<string, number | null>>} */
     getUsage: () => ipcRenderer.invoke(IpcChannels.STORAGE_GET_USAGE),

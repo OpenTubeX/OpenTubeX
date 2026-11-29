@@ -124,6 +124,11 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     musicVisualizer: true,
     showMusicModeToggle: false,
     enableVideoMetadataCache: false,
+    // Needs the metadata history, which keeps what the removed videos looked like
+    trackRemovedVideos: false,
+    removedVideoNotifications: true,
+    // 0 keeps them until they are dismissed
+    removedVideoRetentionDays: 90,
     enableWatchStats: true,
     statsWeekStartsOn: '1',
     enableSearchSuggestions: true,

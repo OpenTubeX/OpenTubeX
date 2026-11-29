@@ -84,6 +84,7 @@ const loadSettingsWindow = () => {
 
 export const SettingsWindow = defineAsyncComponent(loadSettingsWindow)
 const Stats = createAsyncRoute(() => import('../views/Stats/Stats.vue'))
+const RemovedVideos = createAsyncRoute(() => import('../views/RemovedVideos/RemovedVideos.vue'))
 
 // Keep Settings in its own chunk so its styles retain their established load
 // order. The app schedules this utility chunk once the first usable frame has
@@ -183,6 +184,17 @@ export const routes = [
     },
     component: Stats
   },
+  // The desktop app's main process tracks them, see removedVideos.js
+  ...(process.env.IS_ELECTRON
+    ? [{
+        path: '/removed-videos',
+        name: 'removedVideos',
+        meta: {
+          title: getFixedInternalRouteTitle('/removed-videos')
+        },
+        component: RemovedVideos
+      }]
+    : [{ path: '/removed-videos', redirect: '/' }]),
   // Settings, Downloads, About and the Profile Manager open in the settings
   // window. Released builds also had routes for them, so restored and synced
   // tabs can still hold these paths.

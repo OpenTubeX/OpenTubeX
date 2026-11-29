@@ -438,6 +438,30 @@ User Playlists:
   YouTube Invalid Characters: "YouTube erlaubt {characters} nicht in Playlist-Namen und -Beschreibungen."
   Restore Default Thumbnail: "Standard-Vorschaubild wiederherstellen"
   This playlist is private or does not exist.: Diese Wiedergabeliste ist privat oder existiert nicht.
+Removed Videos:
+  Removed Videos: Entfernte Videos
+  Description: Videos, die aus den neuesten Uploads deiner Abos verschwunden sind, mit dem, was OpenTubeX bei ihrer Prüfung festgestellt hat. Videos, die du behältst, bleiben über die Aufbewahrungsdauer hinaus erhalten.
+  Tracking Off: Das Verfolgen entfernter Videos ist ausgeschaltet.
+  Open Settings: Einstellungen öffnen
+  Empty: Noch keine entfernten Videos gefunden
+  Empty Filter Message: Keine entfernten Videos entsprechen diesen Filtern.
+  Status Filter: Status
+  All Statuses: Alle Status
+  Detected Filter: Erkannt
+  Detected: 'Erkannt am {date}'
+  Last Seen: 'Zuletzt gesehen am {date}'
+  Keep: Behalten
+  Statuses:
+    Deleted: Gelöscht
+    Private: Privat
+    Unlisted: Nicht gelistet
+    Unavailable: Nicht mehr verfügbar
+    Unverified: Konnte nicht geprüft werden
+  Notifications:
+    Deleted: '{channel} hat ein Video gelöscht'
+    Private: '{channel} hat ein Video privat gestellt'
+    Unlisted: '{channel} hat ein Video auf nicht gelistet gestellt'
+    Unavailable: 'Ein Video von {channel} ist nicht mehr verfügbar'
 History:
   From Date: 'Von'
   To Date: 'Bis'
@@ -1434,6 +1458,10 @@ Settings:
     RSS Feeds Auto Refresh Interval: Automatisches Aktualisierungsintervall für RSS-Feeds
     Refresh Subscriptions While App Is Closed: Abos bei geschlossener App aktualisieren
     Notify About New Uploads: Über neue Uploads benachrichtigen
+    Track Removed Videos: Entfernte Videos verfolgen
+    Notify About Removed Videos: Über entfernte Videos benachrichtigen
+    Keep Removed Videos For: Entfernte Videos behalten für
+    Show Removed Videos: Entfernte Videos anzeigen
     Refresh These Feeds Together: Diese Feeds gemeinsam aktualisieren
     Faster Subscription Refresh: Schnellere Abo-Aktualisierung
     Show Collaborations From Other Channels: Collabs anderer Kanäle anzeigen
@@ -1546,6 +1574,7 @@ Settings:
     History Data: Gespeicherte Verläufe
     Video Metadata Description: Speichert frühere Titel, Vorschaubilder und Beschreibungen unterstützter Videos. Alte Versionen können nach dem Löschen nicht wiederhergestellt werden.
     Video Metadata Effect: Gespeicherte Metadatenversionen werden dauerhaft gelöscht. Aktuelle Videodetails können weiterhin erneut abgerufen werden.
+    Removed Videos Effect: In deinen Abos gefundene entfernte Videos werden ebenfalls gelöscht, auch die behaltenen.
     Watch History: Wiedergabeverlauf und -statistiken
     Watch History Description: Im Wiedergabeverlauf werden angesehene Videos und der Fortschritt gespeichert. Wiedergabestatistiken enthalten die täglichen Wiedergabezeiten. Die Aufbewahrungsdauer gilt nur für den Wiedergabeverlauf.
     Clear Watch Statistics: Wiedergabestatistiken löschen
@@ -3337,6 +3366,7 @@ Tooltips:
     Twitch Notify When Live: Benachrichtigt dich, wenn einer deiner gefolgten Twitch-Kanäle einen Stream startet. OpenTubeX prüft alle paar Minuten, während es geöffnet ist, und auch, während es geschlossen ist, sofern es dann Abos aktualisiert.
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds mit deinen gewählten Einstellungen. Auf dem Desktop bleibt OpenTubeX bis zum Beenden im Infobereich aktiv. Android bestimmt, wann Aktualisierungen im Hintergrund ausgeführt werden."
     Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
+    Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, solange sie zu den neuesten Uploads des Kanals gehören. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."
     Refresh These Feeds Together: Wenn du einen der ausgewählten Feeds aktualisierst, werden die anderen ausgewählten Feeds direkt danach aktualisiert. Automatische Aktualisierungen folgen weiterhin dem Intervall des jeweiligen Feeds.
     Faster Subscription Refresh: Prüft zuerst den RSS-Feed jedes Kanals und lädt Videos, Shorts und Livestreams nur von Kanälen mit neuen Uploads. Automatische Aktualisierungen überspringen außerdem Kanäle, die in den letzten 10 Minuten geladen wurden. Bei Kanälen ohne neue Uploads werden Aufrufzahlen, entfernte Videos und geänderte Titel nur alle paar Stunden aktualisiert, und neue Uploads können später erscheinen, wenn der RSS-Feed hinterherhinkt. Mit der Invidious-API nicht verfügbar.
     Show Collaborations From Other Channels: Zeigt auch Videos, die abonnierte Kanäle zusammen mit einem anderen Kanal gemacht haben, der sie hochgeladen hat. YouTube listet diese nur auf der Startseite eines Kanals, daher prüft eine Video-Aktualisierung höchstens einige Kanäle, und neue Collabs können einen Tag oder länger brauchen, bis sie erscheinen. Nur die neuesten dort gezeigten Collabs werden gefunden, manche Kanäle zeigen keine, und ihre Veröffentlichungsdaten sind ungefähr. Mit der Invidious-API nicht verfügbar.

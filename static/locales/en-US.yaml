@@ -645,6 +645,30 @@ User Playlists:
   Playlist Thumbnail: "Playlist thumbnail"
   YouTube Invalid Characters: "YouTube does not allow {characters} in playlist names and descriptions."
   Restore Default Thumbnail: "Restore default thumbnail"
+Removed Videos:
+  Removed Videos: Removed Videos
+  Description: Videos that disappeared from the latest uploads of your subscriptions, with what OpenTubeX found when it checked them. Videos you keep stay after the retention period.
+  Tracking Off: Tracking removed videos is turned off.
+  Open Settings: Open Settings
+  Empty: No removed videos found yet
+  Empty Filter Message: No removed videos match these filters.
+  Status Filter: Status
+  All Statuses: All statuses
+  Detected Filter: Detected
+  Detected: 'Detected {date}'
+  Last Seen: 'Last seen {date}'
+  Keep: Keep
+  Statuses:
+    Deleted: Deleted
+    Private: Private
+    Unlisted: Unlisted
+    Unavailable: No longer available
+    Unverified: Could not verify
+  Notifications:
+    Deleted: '{channel} deleted a video'
+    Private: '{channel} made a video private'
+    Unlisted: '{channel} unlisted a video'
+    Unavailable: 'A video from {channel} is no longer available'
 History:
   From Date: 'From'
   To Date: 'To'
@@ -1895,6 +1919,7 @@ Settings:
     History Data: Stored histories
     Video Metadata Description: Stores past titles, thumbnails, and descriptions for supported videos. Old revisions cannot be recreated after deletion.
     Video Metadata Effect: Saved metadata revisions will be deleted permanently. Current video details can still be fetched again.
+    Removed Videos Effect: Removed videos found in your subscriptions will be deleted too, including the ones you kept.
     Watch History: Watch history and statistics
     Watch History Description: Watch history records viewed videos and progress. Watch statistics store daily viewing totals. Retention only applies to watch history.
     Clear Watch Statistics: Clear watch statistics
@@ -1942,6 +1967,10 @@ Settings:
     RSS Feeds Auto Refresh Interval: RSS Feeds Auto Refresh Interval
     Refresh Subscriptions While App Is Closed: Refresh Subscriptions While App Is Closed
     Notify About New Uploads: Notify About New Uploads
+    Track Removed Videos: Track Removed Videos
+    Notify About Removed Videos: Notify About Removed Videos
+    Keep Removed Videos For: Keep Removed Videos For
+    Show Removed Videos: Show Removed Videos
     Refresh These Feeds Together: Refresh These Feeds Together
     Faster Subscription Refresh: Faster Subscription Refresh
     Show Collaborations From Other Channels: Show Collaborations From Other Channels
@@ -3766,6 +3795,7 @@ Tooltips:
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
     Refresh Subscriptions While App Is Closed: "Refreshes feeds using your selected settings. On desktop, OpenTubeX stays in the system tray until you quit. Android controls when background refreshes run."
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."
+    Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, while they are among the channel's latest uploads. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
     Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
     Show Collaborations From Other Channels: Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API.

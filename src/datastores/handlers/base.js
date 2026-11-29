@@ -1633,9 +1633,11 @@ class SubscriptionCache {
    * stored timestamp is newer than the fetched one stays as it is. Video feeds
    * can also store when their collaborations were last checked.
    * @param {{ channelId: string, field: string, entries: object[], timestamp: Date | string, collaborationsCheckedAt?: number | null }[]} updates
+   * @param {(replacement: { channelId: string, field: string, previous: object[] | undefined, previousTimestamp: unknown, entries: object[] }) => void} [onReplaced]
+   *   called for each feed the write replaced, once it is stored
    * @returns {Promise<boolean[]>} whether each update was applied
    */
-  static updateFeeds(updates) {
+  static updateFeeds(updates, onReplaced) {
     for (const { field } of updates) {
       if (!this.FEED_FIELDS.has(field)) throw new Error(`Unknown subscription feed: ${field}`)
     }
@@ -1644,6 +1646,7 @@ class SubscriptionCache {
       const documents = await this._loadDocuments(channelIds)
       const changed = new Set()
       const applied = []
+      const replacements = []
       for (const update of updates) {
         const { channelId, field, timestamp, collaborationsCheckedAt } = update
         const current = documents.get(channelId)
@@ -1658,6 +1661,7 @@ class SubscriptionCache {
         if (field === 'videos' && collaborationsCheckedAt === undefined) {
           update.entries = keepStoredSubscriptionCollaborations(update.entries, current?.videos)
         }
+        replacements.push({ channelId, field, previous: current?.[field], previousTimestamp: current?.[timestampField], entries: update.entries })
         documents.set(channelId, {
           ...current,
           _id: channelId,
@@ -1669,6 +1673,7 @@ class SubscriptionCache {
         applied.push(true)
       }
       await this._replaceDocuments([...changed].map(channelId => documents.get(channelId)))
+      if (onReplaced) replacements.forEach(onReplaced)
       return applied
     })
   }

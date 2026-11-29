@@ -1335,6 +1335,7 @@ Settings:
     History Data: Lagret historikk
     Video Metadata Description: Lagrer tidligere titler, miniatyrbilder og beskrivelser for støttede videoer. Eldre versjoner kan ikke gjenopprettes etter sletting.
     Video Metadata Effect: Lagrede versjoner av metadata slettes permanent. Gjeldende videodetaljer kan fortsatt hentes på nytt.
+    Removed Videos Effect: "Fjernede videoer funnet i abonnementene dine slettes også, inkludert de du har beholdt."
     Watch History: Seerhistorikk og statistikk
     Watch History Description: Seerhistorikken registrerer videoer du har sett, og avspillingsfremdriften. Seerstatistikken lagrer daglige visningstall. Lagringstiden gjelder bare seerhistorikken.
     Clear Watch Statistics: Tøm seerstatistikken
@@ -1383,6 +1384,10 @@ Settings:
       Enable Twitch Page: Aktiver Twitch-siden
       Notify When Live: Varsle når fulgte Twitch-kanaler starter direktesending
       Auto Refresh Interval: Intervall for automatisk oppdatering av andre plattformer
+    Track Removed Videos: Spor fjernede videoer
+    Notify About Removed Videos: Varsle om fjernede videoer
+    Keep Removed Videos For: Behold fjernede videoer i
+    Show Removed Videos: Vis fjernede videoer
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindu / fullskjerm
@@ -2631,6 +2636,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk oppdaterer kanalene du følger på andre plattformer mens appen er åpen.
     Enable Twitch Page: Lar deg åpne Twitch-siden fra navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategorier og direktesendende kanaler og søke på Twitch.
     Twitch Notify When Live: Varsler deg når en av Twitch-kanalene du følger, begynner å strømme. OpenTubeX sjekker med noen minutters mellomrom mens det er åpent, og også mens det er lukket hvis det da oppdaterer abonnementer.
+    Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, mens de er blant kanalens nyeste opplastinger. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
   Theme Settings:
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
@@ -3158,3 +3164,27 @@ Invidious:
     Unreachable: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede eller blokkere tilkoblingen din. Prøv en annen instans under Innstillinger → Avansert.
     Unreachable Web: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede, blokkere tilkoblingen din (for eksempel en VPN) eller mangle CORS-hoder. Prøv en annen instans under Innstillinger → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte en feil (HTTP {status}).
+Removed Videos:
+  Removed Videos: Fjernede videoer
+  Description: Videoer som har forsvunnet fra de nyeste opplastingene til abonnementene dine, med det OpenTubeX fant da den sjekket dem. Videoer du beholder, blir værende etter oppbevaringsperioden.
+  Tracking Off: Sporing av fjernede videoer er slått av.
+  Open Settings: Åpne innstillinger
+  Empty: Ingen fjernede videoer funnet ennå
+  Empty Filter Message: Ingen fjernede videoer samsvarer med disse filtrene.
+  Status Filter: Status
+  All Statuses: Alle statuser
+  Detected Filter: Oppdaget
+  Detected: Oppdaget {date}
+  Last Seen: Sist sett {date}
+  Keep: Behold
+  Statuses:
+    Deleted: Slettet
+    Private: Privat
+    Unlisted: Ikke oppført
+    Unavailable: Ikke lenger tilgjengelig
+    Unverified: Kunne ikke bekreftes
+  Notifications:
+    Deleted: "{channel} slettet en video"
+    Private: "{channel} gjorde en video privat"
+    Unlisted: "{channel} gjorde en video ikke oppført"
+    Unavailable: En video fra {channel} er ikke lenger tilgjengelig

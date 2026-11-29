@@ -1338,6 +1338,7 @@ Settings:
     History Data: Hanesion sydd wedi'u storio
     Video Metadata Description: Mae'n storio teitlau, mân-luniau a disgrifiadau blaenorol ar gyfer fideos a gynhelir. Ni ellir ail-greu hen ddiwygiadau ar ôl eu dileu.
     Video Metadata Effect: Caiff diwygiadau metadata sydd wedi'u cadw eu dileu'n barhaol. Gellir dal i gyrchu manylion presennol y fideo eto.
+    Removed Videos Effect: "Bydd fideos a dynnwyd a ganfuwyd yn eich tanysgrifiadau yn cael eu dileu hefyd, gan gynnwys y rhai a gadwoch."
     Watch History: Hanes gwylio ac ystadegau
     Watch History Description: Mae hanes gwylio yn cofnodi fideos a wyliwyd a'r cynnydd. Mae ystadegau gwylio yn storio cyfansymiau gwylio dyddiol. Dim ond i hanes gwylio y mae'r cyfnod cadw yn berthnasol.
     Clear Watch Statistics: Clirio ystadegau gwylio
@@ -1386,6 +1387,10 @@ Settings:
       Enable Twitch Page: Galluogi Tudalen Twitch
       Notify When Live: Hysbysu Pan Fydd Sianeli Twitch a Ddilynir yn Mynd yn Fyw
       Auto Refresh Interval: Cyfwng adnewyddu llwyfannau eraill yn awtomatig
+    Track Removed Videos: Tracio fideos wedi'u tynnu
+    Notify About Removed Videos: Hysbysu am fideos wedi'u tynnu
+    Keep Removed Videos For: Cadw fideos wedi'u tynnu am
+    Show Removed Videos: Dangos fideos wedi'u tynnu
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
@@ -2664,6 +2669,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: Yn eich galluogi i agor tudalen Twitch o'r llywio a'r palet gorchmynion. Yno gallwch bori categorïau poblogaidd a sianeli byw a chwilio Twitch.
     Twitch Notify When Live: Yn eich hysbysu pan fydd un o'r sianeli Twitch rydych yn eu dilyn yn dechrau ffrydio. Mae OpenTubeX yn gwirio bob ychydig funudau tra bo ar agor, a hefyd tra bo ar gau os yw'n adnewyddu tanysgrifiadau bryd hynny.
+    Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, tra eu bod ymhlith uwchlwythiadau diweddaraf y sianel. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
   Theme Settings:
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.
@@ -3193,3 +3199,27 @@ Invidious:
     Unreachable: Methodd â chyrraedd yr enghraifft Invidious ({instance}). Efallai ei bod i lawr neu’n rhwystro’ch cysylltiad. Rhowch gynnig ar enghraifft arall yn Gosodiadau → Uwch.
     Unreachable Web: Methodd â chyrraedd yr enghraifft Invidious ({instance}). Efallai ei bod i lawr, yn rhwystro’ch cysylltiad (megis VPN), neu heb benynnau CORS. Rhowch gynnig ar enghraifft arall yn Gosodiadau → Uwch.
     Server error: Dychwelodd yr enghraifft Invidious ({instance}) wall (HTTP {status}).
+Removed Videos:
+  Removed Videos: Fideos wedi'u tynnu
+  Description: Fideos a ddiflannodd o uwchlwythiadau diweddaraf eich tanysgrifiadau, gyda'r hyn a ganfu OpenTubeX wrth eu gwirio. Mae fideos rydych chi'n eu cadw yn aros ar ôl y cyfnod cadw.
+  Tracking Off: Mae tracio fideos wedi'u tynnu wedi'i ddiffodd.
+  Open Settings: Agor y gosodiadau
+  Empty: Dim fideos wedi'u tynnu wedi'u canfod eto
+  Empty Filter Message: Does dim fideos wedi'u tynnu yn cyfateb i'r hidlwyr hyn.
+  Status Filter: Statws
+  All Statuses: Pob statws
+  Detected Filter: Canfuwyd
+  Detected: Canfuwyd {date}
+  Last Seen: Gwelwyd ddiwethaf {date}
+  Keep: Cadw
+  Statuses:
+    Deleted: Wedi'i ddileu
+    Private: Preifat
+    Unlisted: Heb ei restru
+    Unavailable: Ddim ar gael mwyach
+    Unverified: Methu dilysu
+  Notifications:
+    Deleted: Dileodd {channel} fideo
+    Private: Gwnaeth {channel} fideo'n breifat
+    Unlisted: Tynnodd {channel} fideo o'r rhestr
+    Unavailable: Nid yw fideo gan {channel} ar gael mwyach

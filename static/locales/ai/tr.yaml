@@ -1335,6 +1335,7 @@ Settings:
     History Data: Saklanan geçmişler
     Video Metadata Description: Desteklenen videoların geçmiş başlıklarını, küçük resimlerini ve açıklamalarını saklar. Eski sürümler silindikten sonra yeniden oluşturulamaz.
     Video Metadata Effect: Kayıtlı meta veri sürümleri kalıcı olarak silinir. Geçerli video ayrıntıları yeniden getirilebilir.
+    Removed Videos Effect: "Aboneliklerinizde bulunan kaldırılmış videolar da, sakladıklarınız dahil olmak üzere silinecek."
     Watch History: İzleme geçmişi ve istatistikleri
     Watch History Description: İzleme geçmişi, izlenen videoları ve ilerlemeyi kaydeder. İzleme istatistikleri günlük izleme toplamlarını saklar. Saklama süresi yalnızca izleme geçmişine uygulanır.
     Clear Watch Statistics: İzleme istatistiklerini temizle
@@ -1383,6 +1384,10 @@ Settings:
       Enable Twitch Page: Twitch Sayfasını Etkinleştir
       Notify When Live: Takip Edilen Twitch Kanalları Canlı Yayına Başladığında Bildir
       Auto Refresh Interval: Diğer Platformların Otomatik Yenileme Aralığı
+    Track Removed Videos: Kaldırılan Videoları İzle
+    Notify About Removed Videos: Kaldırılan Videoları Bildir
+    Keep Removed Videos For: Kaldırılan Videoları Saklama Süresi
+    Show Removed Videos: Kaldırılan Videoları Göster
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Aramada ve önerilerde izlenmiş videoları gizle"
     Hide Full Screen Video Title: Tam Pencere / Tam Ekranda Video Başlığını Gizle
@@ -2626,6 +2631,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Uygulama açıkken OpenTubeX'in diğer platformlarda takip ettiğiniz kanalları ne sıklıkla otomatik olarak yenilediği.
     Enable Twitch Page: Twitch sayfasını gezinmeden ve komut paletinden açmanızı sağlar. Orada popüler kategorilere ve canlı kanallara göz atabilir, Twitch'te arama yapabilirsiniz.
     Twitch Notify When Live: Takip ettiğiniz Twitch kanallarından biri yayına başladığında size bildirir. OpenTubeX açıkken birkaç dakikada bir kontrol eder; kapalıyken de o sırada abonelikleri yeniliyorsa kontrol eder.
+    Track Removed Videos: Abone olunan bir kanalın son yüklemelerinden bir video kaybolduğunda OpenTubeX onu iki kez denetler ve silinmiş, özel yapılmış, listelenmemiş yapılmış ya da artık kullanılamıyorsa Kaldırılan Videolar altında listeler. Yalnızca akışların daha önce listelediği videoları, kanalın son yüklemeleri arasındayken fark edebilir. Bununla birlikte açılan meta veri geçmişini gerektirir. Meta veri geçmişi videoların başlıklarını ve küçük resimlerini saklar; temizlenmesi kaldırılan videoları da temizler.
   Theme Settings:
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
@@ -3154,3 +3160,27 @@ Invidious:
     Unreachable: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir veya bağlantınızı engelliyor olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Unreachable Web: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir, bağlantınızı (örneğin bir VPN) engelliyor olabilir veya CORS başlıkları eksik olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Server error: Invidious örneği ({instance}) bir hata döndürdü (HTTP {status}).
+Removed Videos:
+  Removed Videos: Kaldırılan Videolar
+  Description: Aboneliklerinizin son yüklemelerinden kaybolan videolar ve OpenTubeX'in bunları denetlediğinde bulduğu sonuçlar. Sakladığınız videolar saklama süresi dolduktan sonra da kalır.
+  Tracking Off: Kaldırılan videoları izleme kapalı.
+  Open Settings: Ayarları Aç
+  Empty: Henüz kaldırılan video bulunamadı
+  Empty Filter Message: Bu filtrelerle eşleşen kaldırılan video yok.
+  Status Filter: Durum
+  All Statuses: Tüm durumlar
+  Detected Filter: Algılanma
+  Detected: "{date} tarihinde algılandı"
+  Last Seen: "Son görülme: {date}"
+  Keep: Sakla
+  Statuses:
+    Deleted: Silindi
+    Private: Özel
+    Unlisted: Listelenmemiş
+    Unavailable: Artık kullanılamıyor
+    Unverified: Doğrulanamadı
+  Notifications:
+    Deleted: "{channel} bir videoyu sildi"
+    Private: "{channel} bir videoyu özel yaptı"
+    Unlisted: "{channel} bir videoyu listelenmemiş yaptı"
+    Unavailable: "{channel} kanalındaki bir video artık kullanılamıyor"

@@ -1288,6 +1288,7 @@ Settings:
     History Data: Históricos salvos
     Video Metadata Description: Guarda títulos, miniaturas e descrições anteriores dos vídeos suportados. Não é possível recriar versões antigas depois de as excluir.
     Video Metadata Effect: As versões de metadados salvas serão excluídas permanentemente. Os detalhes atuais dos vídeos podem voltar a ser obtidos.
+    Removed Videos Effect: "Os vídeos removidos encontrados nas suas inscrições também serão excluídos, incluindo os que você manteve."
     Watch History: Histórico e estatísticas de visualização
     Watch History Description: O histórico de reprodução registra os vídeos vistos e o progresso. As estatísticas de visualização guardam os totais diários. A retenção só se aplica ao histórico de reprodução.
     Clear Watch Statistics: Limpar estatísticas de visualização
@@ -1336,6 +1337,10 @@ Settings:
       Enable Twitch Page: Ativar a página da Twitch
       Notify When Live: Notificar quando canais seguidos da Twitch entrarem ao vivo
       Auto Refresh Interval: Intervalo de atualização automática de outras plataformas
+    Track Removed Videos: Rastrear vídeos removidos
+    Notify About Removed Videos: Notificar sobre vídeos removidos
+    Keep Removed Videos For: Manter vídeos removidos por
+    Show Removed Videos: Mostrar vídeos removidos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos assistidos na pesquisa e nas recomendações"
     Hide Full Screen Video Title: Ocultar título do vídeo em janela inteira ou tela cheia
@@ -2580,6 +2585,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente os canais que você segue em outras plataformas enquanto o aplicativo está aberto.
     Enable Twitch Page: Permite abrir a página da Twitch pela navegação e pela paleta de comandos. Lá você pode explorar categorias populares e canais ao vivo e pesquisar na Twitch.
     Twitch Notify When Live: Avisa quando um dos canais da Twitch que você segue começa a transmitir. O OpenTubeX verifica a cada poucos minutos enquanto está aberto, e também enquanto está fechado se nesse momento atualizar as inscrições.
+    Track Removed Videos: Quando um vídeo desaparece dos envios mais recentes de um canal inscrito, o OpenTubeX o verifica duas vezes e o lista em Vídeos removidos se ele foi excluído, tornado privado ou não listado, ou não está mais disponível. Só é possível detectar vídeos que os feeds listaram antes, enquanto estão entre os envios mais recentes do canal. Requer o histórico de metadados, que é ativado junto. Ele guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
   Theme Settings:
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.
@@ -3116,3 +3122,27 @@ Invidious:
     Unreachable: Não foi possível acessar a instância do Invidious ({instance}). Ela pode estar fora do ar ou bloqueando sua conexão. Tente outra instância em Configurações → Avançado.
     Unreachable Web: Não foi possível acessar a instância do Invidious ({instance}). Ela pode estar fora do ar, bloqueando sua conexão (como uma VPN) ou sem cabeçalhos CORS. Tente outra instância em Configurações → Avançado.
     Server error: A instância do Invidious ({instance}) retornou um erro (HTTP {status}).
+Removed Videos:
+  Removed Videos: Vídeos removidos
+  Description: Vídeos que desapareceram dos envios mais recentes das suas inscrições, com o que o OpenTubeX encontrou ao verificá-los. Os vídeos que você mantiver permanecem após o período de retenção.
+  Tracking Off: O rastreamento de vídeos removidos está desativado.
+  Open Settings: Abrir configurações
+  Empty: Nenhum vídeo removido encontrado ainda
+  Empty Filter Message: Nenhum vídeo removido corresponde a esses filtros.
+  Status Filter: Status
+  All Statuses: Todos os status
+  Detected Filter: Detectado
+  Detected: Detectado em {date}
+  Last Seen: Visto pela última vez em {date}
+  Keep: Manter
+  Statuses:
+    Deleted: Excluído
+    Private: Privado
+    Unlisted: Não listado
+    Unavailable: Não está mais disponível
+    Unverified: Não foi possível verificar
+  Notifications:
+    Deleted: "{channel} excluiu um vídeo"
+    Private: "{channel} tornou um vídeo privado"
+    Unlisted: "{channel} tornou um vídeo não listado"
+    Unavailable: Um vídeo de {channel} não está mais disponível

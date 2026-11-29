@@ -1335,6 +1335,7 @@ Settings:
     History Data: Uložené histórie
     Video Metadata Description: Uchováva predchádzajúce názvy, miniatúry a opisy podporovaných videí. Staré revízie sa po odstránení nedajú znova vytvoriť.
     Video Metadata Effect: Uložené revízie metaúdajov sa natrvalo odstránia. Aktuálne údaje videa možno znova načítať.
+    Removed Videos Effect: "Odstránené videá nájdené vo vašich odberoch sa tiež vymažú, vrátane tých, ktoré ste si ponechali."
     Watch History: História a štatistiky sledovania
     Watch History Description: História sledovania zaznamenáva pozreté videá a priebeh. Štatistiky sledovania uchovávajú denné súčty. Doba uchovávania sa týka len histórie sledovania.
     Clear Watch Statistics: Vymazať štatistiky sledovania
@@ -1383,6 +1384,10 @@ Settings:
       Enable Twitch Page: Povoliť stránku Twitch
       Notify When Live: Upozorniť, keď sledované kanály na Twitchi začnú vysielať
       Auto Refresh Interval: Interval automatického obnovenia iných platforiem
+    Track Removed Videos: Sledovať odstránené videá
+    Notify About Removed Videos: Oznamovať odstránené videá
+    Keep Removed Videos For: Uchovávať odstránené videá
+    Show Removed Videos: Zobraziť odstránené videá
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryť pozreté videá vo vyhľadávaní a odporúčaniach"
     Hide Full Screen Video Title: Skryť názov videa v režime celého okna alebo celej obrazovky
@@ -2626,6 +2631,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje kanály, ktoré sledujete na iných platformách, kým je aplikácia otvorená.
     Enable Twitch Page: Umožní otvoriť stránku Twitch z navigácie a z palety príkazov. Nájdete na nej obľúbené kategórie a kanály naživo a môžete na Twitchi vyhľadávať.
     Twitch Notify When Live: Upozorní vás, keď niektorý z vašich sledovaných kanálov na Twitchi začne vysielať. OpenTubeX kontroluje každých pár minút, keď je otvorený, a tiež keď je zatvorený, ak vtedy aktualizuje odbery.
+    Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, kým patria medzi najnovší obsah kanála. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
   Theme Settings:
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
@@ -3154,3 +3160,27 @@ Invidious:
     Unreachable: Nepodarilo sa spojiť s inštanciou Invidious ({instance}). Môže byť nedostupná alebo blokovať vaše pripojenie. Skúste inú inštanciu v Nastavenia → Pokročilé.
     Unreachable Web: Nepodarilo sa spojiť s inštanciou Invidious ({instance}). Môže byť nedostupná, blokovať vaše pripojenie (napr. VPN) alebo jej chýbajú hlavičky CORS. Skúste inú inštanciu v Nastavenia → Pokročilé.
     Server error: Inštancia Invidious ({instance}) vrátila chybu (HTTP {status}).
+Removed Videos:
+  Removed Videos: Odstránené videá
+  Description: Videá, ktoré zmizli z najnovšieho obsahu vašich odberov, spolu s tým, čo OpenTubeX zistil pri ich kontrole. Videá, ktoré si ponecháte, zostanú aj po uplynutí doby uchovania.
+  Tracking Off: Sledovanie odstránených videí je vypnuté.
+  Open Settings: Otvoriť nastavenia
+  Empty: Zatiaľ sa nenašli žiadne odstránené videá
+  Empty Filter Message: Týmto filtrom nezodpovedajú žiadne odstránené videá.
+  Status Filter: Stav
+  All Statuses: Všetky stavy
+  Detected Filter: Zistené
+  Detected: Zistené {date}
+  Last Seen: Naposledy videné {date}
+  Keep: Ponechať
+  Statuses:
+    Deleted: Odstránené
+    Private: Súkromné
+    Unlisted: Neuvedené
+    Unavailable: Už nie je dostupné
+    Unverified: Nepodarilo sa overiť
+  Notifications:
+    Deleted: "{channel} odstránil video"
+    Private: "{channel} nastavil video ako súkromné"
+    Unlisted: "{channel} zmenil video na neuvedené"
+    Unavailable: Video z kanála {channel} už nie je dostupné

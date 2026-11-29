@@ -1337,6 +1337,7 @@ Settings:
     History Data: Geymdir ferlar
     Video Metadata Description: Geymir eldri heiti, smámyndir og lýsingar studdra myndbanda. Ekki er hægt að endurgera eldri útgáfur eftir eyðingu.
     Video Metadata Effect: Vistuðum útgáfum lýsigagna verður eytt varanlega. Enn er hægt að sækja núverandi upplýsingar um myndbandið aftur.
+    Removed Videos Effect: "Fjarlægðum myndskeiðum sem fundust í áskriftunum þínum verður líka eytt, þar á meðal þeim sem þú geymdir."
     Watch History: Áhorfsferill og tölfræði
     Watch History Description: Áhorfsferill skráir áhorf á myndbönd og framvindu. Áhorfstölfræði geymir daglegar heildartölur áhorfa. Geymslutími á aðeins við um áhorfsferil.
     Clear Watch Statistics: Hreinsa áhorfstölfræði
@@ -1385,6 +1386,10 @@ Settings:
       Enable Twitch Page: Virkja Twitch-síðuna
       Notify When Live: Láta vita þegar Twitch-rásir sem þú fylgir fara í beina útsendingu
       Auto Refresh Interval: Bil milli sjálfvirkra uppfærslna annarra vettvanga
+    Track Removed Videos: Vakta fjarlægð myndskeið
+    Notify About Removed Videos: Tilkynna um fjarlægð myndskeið
+    Keep Removed Videos For: Geyma fjarlægð myndskeið í
+    Show Removed Videos: Sýna fjarlægð myndskeið
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Fela áhorfð myndskeið í leit og meðmælum"
     Hide Full Screen Video Title: Fela heiti myndbands í heilum glugga eða á öllum skjánum
@@ -2642,6 +2647,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hversu oft OpenTubeX uppfærir rásirnar sem þú fylgir á öðrum vettvöngum sjálfvirkt á meðan forritið er opið.
     Enable Twitch Page: Gerir þér kleift að opna Twitch-síðuna úr leiðsögninni og skipanaspjaldinu. Þar geturðu skoðað vinsæla flokka og beinar útsendingar og leitað á Twitch.
     Twitch Notify When Live: Lætur þig vita þegar ein af Twitch-rásunum sem þú fylgir hefur útsendingu. OpenTubeX athugar á nokkurra mínútna fresti á meðan það er opið, og líka á meðan það er lokað ef það uppfærir áskriftir þá.
+    Track Removed Videos: Þegar myndskeið hverfur úr nýjustu upphleðslum rásar sem þú ert áskrifandi að kannar OpenTubeX það tvisvar og birtir það undir Fjarlægð myndskeið ef því var eytt, það gert að einkamyndskeiði eða óskráð, eða ef það er ekki lengur tiltækt. Það getur aðeins tekið eftir myndskeiðum sem áskriftastraumarnir sýndu áður, meðan þau eru meðal nýjustu upphleðslna rásarinnar. Krefst lýsigagnaferilsins, sem kveikist um leið. Hann geymir titla og smámyndir þeirra, og ef hann er hreinsaður hreinsast fjarlægðu myndskeiðin einnig.
   Theme Settings:
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
@@ -3170,3 +3176,27 @@ Invidious:
     Unreachable: Ekki tókst að ná sambandi við Invidious-tilvikið ({instance}). Það gæti verið niðri eða lokað á tenginguna þína. Prófaðu annað tilvik í Stillingar → Ítarlegt.
     Unreachable Web: Ekki tókst að ná sambandi við Invidious-tilvikið ({instance}). Það gæti verið niðri, lokað á tenginguna þína (t.d. VPN) eða vantað CORS-hausa. Prófaðu annað tilvik í Stillingar → Ítarlegt.
     Server error: Invidious-tilvikið ({instance}) skilaði villu (HTTP {status}).
+Removed Videos:
+  Removed Videos: Fjarlægð myndskeið
+  Description: Myndskeið sem hurfu úr nýjustu upphleðslum áskrifta þinna, ásamt því sem OpenTubeX fann þegar það kannaði þau. Myndskeið sem þú geymir haldast eftir að varðveislutímanum lýkur.
+  Tracking Off: Slökkt er á vöktun fjarlægðra myndskeiða.
+  Open Settings: Opna stillingar
+  Empty: Engin fjarlægð myndskeið hafa fundist enn
+  Empty Filter Message: Engin fjarlægð myndskeið passa við þessar síur.
+  Status Filter: Staða
+  All Statuses: Allar stöður
+  Detected Filter: Greint
+  Detected: Greint {date}
+  Last Seen: Síðast séð {date}
+  Keep: Geyma
+  Statuses:
+    Deleted: Eytt
+    Private: Einka
+    Unlisted: Óskráð
+    Unavailable: Ekki lengur tiltækt
+    Unverified: Ekki tókst að staðfesta
+  Notifications:
+    Deleted: "{channel} eyddi myndskeiði"
+    Private: "{channel} gerði myndskeið að einkamyndskeiði"
+    Unlisted: "{channel} gerði myndskeið óskráð"
+    Unavailable: Myndskeið frá {channel} er ekki lengur tiltækt
