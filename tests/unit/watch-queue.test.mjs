@@ -435,6 +435,8 @@ for (const format of ['dash', 'legacy']) {
           formatSwitchGeneration: 0,
           pendingFormatSwitchState: null,
           restartedSourceKey: null,
+          undecodablePacketRestart: null,
+          undecodablePacketSkip: null,
           hasLoaded: ref(false),
           preferAutoQuality: ref(true),
           hasMultipleAudioTracks: ref(false),
