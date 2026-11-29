@@ -251,6 +251,7 @@ export const SYNC_SETTING_LABELS = {
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
+  hideSavedRecommendations: 'Home Page.Hide saved videos',
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
@@ -504,6 +505,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     openYoutube: `${general}Extra Thumbnail Action Button.Open in YouTube`,
     download: 'Downloads.Download Video',
   },
+  hideSavedRecommendations: { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' },
   holdPlaybackRateMultiplier: { 0: `${player}Hold to Speed Up.Off` },
   iconPack: { material: `${theme}Icon Pack.Material Symbols`, remix: `${theme}Icon Pack.Remix Icon` },
   landingPage: {
