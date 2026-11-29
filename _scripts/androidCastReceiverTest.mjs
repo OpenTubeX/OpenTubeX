@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { closeSync, mkdirSync, openSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { connect } from 'node:net'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -21,8 +22,8 @@ import { setTimeout as delay } from 'node:timers/promises'
  * `run` installs the APKs on ANDROID_SERIAL, or the only device, starts the
  * receiver, in xvfb-run without a display, and runs the test with
  * androidScriptTests.mjs, which retries a failure once. Needs openssl and
- * ffmpeg for `prepare`, and openchromecast and mpv for `run`. The receiver
- * logs to ANDROID_ARTIFACT_DIR, if set, or DIR.
+ * ffmpeg for `prepare`, and openchromecast and mpv for `run`. The receiver's
+ * output and its own and mpv's logs go to ANDROID_ARTIFACT_DIR, if set, or DIR.
  */
 
 const RECEIVER_PORT = 18009
@@ -84,10 +85,19 @@ async function runTest() {
   // mpv opens a window for video.
   const headless = !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
   // CI uploads ANDROID_ARTIFACT_DIR with the test reports.
-  const logFile = join(process.env.ANDROID_ARTIFACT_DIR || dir, 'openchromecast.log')
+  const logDir = process.env.ANDROID_ARTIFACT_DIR || dir
+  const logFile = join(logDir, 'openchromecast-output.log')
   const log = openSync(logFile, 'w')
+  // The receiver writes its logs and mpv's to the temporary directory.
+  const receiverTemp = mkdtempSync(join(tmpdir(), 'opentubex-cast-receiver-'))
+  // Without a sound device, as on CI runners, mpv ends DASH playback when its
+  // audio output fails, so it always uses the null output, which also keeps
+  // the test silent. Its own directory also keeps a user's mpv.conf out.
+  const mpvHome = join(receiverTemp, 'mpv')
+  mkdirSync(mpvHome)
+  writeFileSync(join(mpvHome, 'mpv.conf'), 'ao=null\n')
   const receiver = spawn(headless ? 'xvfb-run' : 'openchromecast', headless ? ['-a', 'openchromecast', ...receiverArgs] : receiverArgs,
-    { stdio: ['ignore', log, log], detached: true })
+    { stdio: ['ignore', log, log], detached: true, env: { ...process.env, TMPDIR: receiverTemp, MPV_HOME: mpvHome } })
   closeSync(log)
   let exited = false
   receiver.once('exit', () => { exited = true })
@@ -115,7 +125,15 @@ async function runTest() {
     }
   } finally {
     // xvfb-run starts the receiver in its own process group, with mpv.
-    if (!exited) process.kill(-receiver.pid, 'SIGTERM')
+    if (!exited) {
+      const stopped = new Promise(resolve => receiver.once('exit', resolve))
+      process.kill(-receiver.pid, 'SIGTERM')
+      await Promise.race([stopped, delay(5000)])
+    }
+    for (const name of ['openchromecast.log', 'openchromecast-mpv.log']) {
+      if (existsSync(join(receiverTemp, name))) copyFileSync(join(receiverTemp, name), join(logDir, name))
+    }
+    rmSync(receiverTemp, { recursive: true, force: true })
   }
 }
 
