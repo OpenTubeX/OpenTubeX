@@ -81,6 +81,8 @@ function handlePointerEnter(event) {
   // Listen from the start of the delay, so dismissing cancels a pending lookup too.
   // Only hovered cards listen globally, so long feeds add no document listeners.
   window.addEventListener('blur', dismiss)
+  // The placement was measured for the old viewport
+  window.addEventListener('resize', dismiss)
   document.addEventListener('scroll', handleScroll, { capture: true, passive: true })
   document.addEventListener('keydown', dismiss, { capture: true })
 }
@@ -92,6 +94,7 @@ function dismiss() {
   showTimer = 0
   if (popover.value?.matches(':popover-open')) popover.value.hidePopover()
   window.removeEventListener('blur', dismiss)
+  window.removeEventListener('resize', dismiss)
   document.removeEventListener('scroll', handleScroll, { capture: true })
   document.removeEventListener('keydown', dismiss, { capture: true })
 }
