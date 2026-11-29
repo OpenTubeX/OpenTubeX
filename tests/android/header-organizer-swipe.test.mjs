@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { connectAndroidApp } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -74,10 +74,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
       for (const [key, value] of Object.entries(values)) await store.dispatch('update' + key, value)
       return { settings, tabs, route }
     })
-    if (await page.locator('#capacitor-phone-tab-dialog').count()) {
-      await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-      await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
-    }
+    await closeTabOrganizer(page)
     await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       store.commit('setTabsState', { ...store.state.tabs, tabs: [store.getters.getPresentedTab] })
