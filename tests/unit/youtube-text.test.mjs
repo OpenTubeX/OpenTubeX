@@ -58,6 +58,8 @@ test('parses abbreviated counts in the content language', (t) => {
   assert.equal(parseCompactNumber('1,2 Mio. Abonnenten'), 1_200_000)
   assert.equal(parseCompactNumber('35.538 Aufrufe'), null)
   assert.equal(parseCompactNumber('12 Kommentare'), null)
+  // English counts, such as Invidious's, keep their decimal point
+  assert.equal(parseCompactNumber('1.2M subscribers'), 1_200_000)
   assert.equal(parseViewCountText('35.538 Aufrufe'), 35538)
 
   setYouTubeTextLanguage('ja')
@@ -70,6 +72,8 @@ test('parses abbreviated counts in the content language', (t) => {
   assert.equal(parseCompactNumber('1.4 லட்சம் பார்வைகள்'), 140_000)
   setYouTubeTextLanguage('ar')
   assert.equal(parseViewCountText('١٢٣ مشاهدة'), 123)
+  // Plural forms of the abbreviation
+  assert.equal(parseCompactNumber('3 آلاف مشاهدة'), 3000)
 })
 
 test('parses dates in the content language', (t) => {

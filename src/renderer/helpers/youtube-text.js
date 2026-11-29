@@ -310,15 +310,19 @@ function getCompactNumberPatterns(locale) {
   const abbreviations = new Map()
   for (const compactDisplay of ['short', 'long']) {
     const format = new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay, numberingSystem: 'latn' })
+    // Several leading digits, for plural forms such as Arabic "1 ألف" and "3 آلاف"
     for (let power = 3; power <= 15; power++) {
-      const parts = format.formatToParts(10 ** power)
-      const index = parts.findIndex(part => part.type === 'compact')
-      if (index === -1) continue
-      const integer = parts.filter(part => part.type === 'integer').map(part => part.value).join('')
-      const abbreviation = normalizeYouTubeText(parts[index].value)
-      const key = `${index < parts.findIndex(part => part.type === 'integer') ? 'before' : 'after'}\u0000${abbreviation}`
-      if (!abbreviations.has(key)) {
-        abbreviations.set(key, power - (integer.length - 1))
+      for (const leading of [1, 2, 3, 5]) {
+        const value = leading * 10 ** power
+        const parts = format.formatToParts(value)
+        const index = parts.findIndex(part => part.type === 'compact')
+        if (index === -1) continue
+        const integer = parts.filter(part => part.type === 'integer').map(part => part.value).join('')
+        const abbreviation = normalizeYouTubeText(parts[index].value)
+        const key = `${index < parts.findIndex(part => part.type === 'integer') ? 'before' : 'after'}\u0000${abbreviation}`
+        if (!abbreviations.has(key)) {
+          abbreviations.set(key, Math.round(Math.log10(value / Number(integer))))
+        }
       }
     }
   }
@@ -368,8 +372,9 @@ export function parseCompactNumber(text) {
       if (!match) continue
 
       const [integer, fraction = ''] = match[1].split(/[.,]/)
-      // A separator that isn't the decimal one groups digits, as in "1.234 Mio."
-      const isFraction = fraction !== '' && match[1][integer.length] === decimal
+      // A separator that isn't the decimal one groups digits, as in "1.234 Mio.", which leaves three
+      // digits after it. English counts, such as "1.2K" from Invidious, keep their decimal point.
+      const isFraction = fraction !== '' && (match[1][integer.length] === decimal || fraction.length !== 3)
       const digits = isFraction ? integer + fraction : match[1].replaceAll(/\D/g, '')
       const scale = exponent - (isFraction ? fraction.length : 0)
       return scale >= 0 ? parseInt(digits + '0'.repeat(scale)) : Math.round(parseInt(digits) / 10 ** -scale)
