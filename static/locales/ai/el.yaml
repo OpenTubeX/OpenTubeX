@@ -492,7 +492,7 @@ Settings:
     Layout: Διάταξη
     Playback Description: Προεπιλογές προγράμματος αναπαραγωγής, υπότιτλοι και ρυθμίσεις ανά κανάλι
     Subscriptions Description: Ανανέωση ροών, ειδοποιήσεις νέων βίντεο και ροές RSS
-    Downloads Description: Φάκελος λήψεων, πρότυπα και αυτόματες λήψεις
+    Downloads Description: Φάκελος λήψεων, πρότυπα, αυτόματες λήψεις και μικρογραφίες
     Focus: Εστίαση
     Focus Description: Κρυφό περιεχόμενο, όρια προβολής, υπενθυμίσεις και γονικός έλεγχος
     Add-ons: Πρόσθετα
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: Εγγραφείτε σε ένα κανάλι πριν ρυθμίσετε τις αυτόματες λήψεις.
     No Matching Automatic Download Channels: Κανένα κανάλι δεν αντιστοιχεί στην αναζήτησή σας.
     Automatic Downloads Livestreams: Ζωντανές μεταδόσεις
+    Automatic Downloads Save Thumbnails: Αποθήκευση μικρογραφιών
+    No Media Download: Χωρίς λήψη πολυμέσων
     Minimum Duration Seconds: Ελάχιστη διάρκεια (δευτερόλεπτα)
     Maximum Duration Seconds: Μέγιστη διάρκεια (δευτερόλεπτα)
     Minimum File Size MB: Ελάχιστο μέγεθος αρχείου (MB)
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Αυτόματη λήψη μόνο
       On Unmetered Networks: Σε δίκτυα χωρίς χρέωση δεδομένων
       While Charging: Κατά τη φόρτιση
+  Thumbnail Saving:
+    Thumbnail Saving: Μικρογραφίες
+    Enable: Ενεργοποίηση αποθήκευσης μικρογραφιών
+    Folder: Φάκελος μικρογραφιών
+    Folder Placeholder: Ερώτηση στην πρώτη αποθήκευση
+    File Name Label: Μοτίβο ονόματος αρχείου
+    File Name Tooltip: Μπορείτε να χρησιμοποιήσετε τις παρακάτω μεταβλητές. %c Όνομα καναλιού. %v Τίτλος βίντεο. %i Αναγνωριστικό βίντεο. %Y Έτος 4 ψηφία. %M Μήνας 2 ψηφία. %D Ημέρα 2 ψηφία. %H Ώρα 2 ψηφία. %N Λεπτά 2 ψηφία. %S Δευτερόλεπτα 2 ψηφία. Η ημερομηνία είναι η στιγμή δημοσίευσης του βίντεο ή, αν αυτή είναι άγνωστη, η στιγμή αποθήκευσης της μικρογραφίας.
+    Automatic Saving Description: Για αυτόματη αποθήκευση των μικρογραφιών νέων βίντεο, ενεργοποιήστε την επιλογή «Αποθήκευση μικρογραφιών» για τα κανάλια τους στη «Διαχείριση αυτόματων λήψεων». Η αυτόματη αποθήκευση απαιτεί φάκελο μικρογραφιών.
+    Example:
+      Title: Τίτλος βίντεο
+      Channel: Όνομα καναλιού
   External Software Settings:
     Create YouTube session: "Δημιουργία συνεδρίας YouTube"
     YouTube session hint: "Συνδεθείτε αν χρειάζεται και αποθηκεύστε τη συνεδρία. Επιλέξτε στις ρυθμίσεις αν θα χρησιμοποιείται για λήψεις, αναπαραγωγή ή υπότιτλους."
@@ -2272,6 +2285,7 @@ Video:
     Confirm Arguments Warning: "Ορισμένα ορίσματα μπορούν να εκτελέσουν προγράμματα ή να αντικαταστήσουν αρχεία. Συνεχίστε μόνο αν τα προσθέσατε εσείς."
     Run: "Εκτέλεση"
     LaunchCanceledTemplate: "Το {externalPlayer} δεν άνοιξε"
+  Save Thumbnail: Αποθήκευση μικρογραφίας
 Playlist:
   Playlist Already Preloaded: "Όλα τα βίντεο της λίστας αναπαραγωγής έχουν ήδη προφορτωθεί"
   Playlist Preload Progress: "Προφόρτωση βίντεο: {completed} από {requested}"
@@ -3155,3 +3169,6 @@ Invidious:
     Unreachable: Δεν ήταν δυνατή η σύνδεση με την υπηρεσία Invidious ({instance}). Ενδέχεται να είναι εκτός λειτουργίας ή να αποκλείει τη σύνδεσή σας. Δοκιμάστε άλλη υπηρεσία στις Ρυθμίσεις → Για προχωρημένους.
     Unreachable Web: Δεν ήταν δυνατή η σύνδεση με την υπηρεσία Invidious ({instance}). Ενδέχεται να είναι εκτός λειτουργίας, να αποκλείει τη σύνδεσή σας (π.χ. VPN) ή να λείπουν κεφαλίδες CORS. Δοκιμάστε άλλη υπηρεσία στις Ρυθμίσεις → Για προχωρημένους.
     Server error: Η υπηρεσία Invidious ({instance}) επέστρεψε σφάλμα (HTTP {status}).
+Thumbnail Saved: Η μικρογραφία αποθηκεύτηκε
+Thumbnail Save Failed: Δεν ήταν δυνατή η αποθήκευση της μικρογραφίας. {error}
+Automatic Thumbnail Save Failed: Δεν ήταν δυνατή η αποθήκευση της μικρογραφίας του «{title}»

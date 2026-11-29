@@ -90,6 +90,7 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'settingsPassword',
   'screenshotAskPath',
   'screenshotFolderPath',
+  'thumbnailFolderPath',
   'syncServerEnabled',
   'syncServerUrl',
   'syncServerUsername',

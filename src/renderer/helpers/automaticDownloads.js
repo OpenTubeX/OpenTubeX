@@ -4,9 +4,11 @@ import store from '../store/index'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import {
   matchesAutomaticDownloadRule,
+  NO_MEDIA_TEMPLATE,
   normalizeAutomaticDownloadRule,
   parseAutomaticDownloadRules
 } from './automaticDownloadRules'
+import { automaticThumbnailSavingEnabled, saveAutomaticThumbnails } from './thumbnailSaving'
 import { showToastOnAllTabs } from './utils'
 import { recordNotification, withThumbnail } from './notificationHistory'
 import { getDownloadTarget } from '../../notificationHistory'
@@ -33,7 +35,9 @@ export function releaseAutomaticDownloadSchedule(download) {
  * @param {'videos' | 'shorts' | 'live'} source
  */
 export function includeAutomaticDownloadChannels(activeSubscriptions, source) {
-  if (!supportsYtDlp || !store.getters.getEnableDownloads) {
+  const downloadsMedia = mediaDownloadsEnabled()
+  const savesThumbnails = automaticThumbnailSavingEnabled()
+  if (!downloadsMedia && !savesThumbnails) {
     return activeSubscriptions
   }
 
@@ -41,6 +45,7 @@ export function includeAutomaticDownloadChannels(activeSubscriptions, source) {
   const automaticChannelIds = new Set(Object.entries(rules)
     .filter(([, rawRule]) => {
       const rule = normalizeAutomaticDownloadRule(rawRule)
+      if (!(downloadsMedia && rule.template !== NO_MEDIA_TEMPLATE) && !(savesThumbnails && rule.saveThumbnail)) return false
       if (source === 'shorts') return rule.includeShorts
       if (source === 'live') return rule.includeLivestreams
       return rule.includeVideos || rule.includeLivestreams
@@ -58,12 +63,17 @@ export function includeAutomaticDownloadChannels(activeSubscriptions, source) {
   ]
 }
 
+function mediaDownloadsEnabled() {
+  return supportsYtDlp && store.getters.getEnableDownloads
+}
+
 function getThumbnail(video) {
   return video.thumbnailUrl ?? video.videoThumbnails?.at(-1)?.url ?? video.thumbnail ?? ''
 }
 
 /**
- * Starts eligible automatic downloads discovered by a subscription refresh.
+ * Starts eligible automatic downloads discovered by a subscription refresh,
+ * and saves the thumbnails the channel's rule asks for.
  * @param {{ id: string, name?: string }} channel
  * @param {object[]} videos
  * @param {'videos' | 'shorts' | 'live'} source
@@ -71,7 +81,7 @@ function getThumbnail(video) {
  * @param {string | null} refreshOwnerTabId
  */
 export async function startAutomaticDownloadsForChannel(channel, videos, source, t, refreshOwnerTabId) {
-  if (!supportsYtDlp || !store.getters.getEnableDownloads || !Array.isArray(videos)) {
+  if (!Array.isArray(videos)) {
     return
   }
 
@@ -81,6 +91,11 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
   }
 
   const rule = normalizeAutomaticDownloadRule(rawRule)
+  // Thumbnails save in the background, so they don't hold up the refresh.
+  saveAutomaticThumbnails(channel, videos, source, rule).catch(error => console.error(error))
+  if (!mediaDownloadsEnabled() || rule.template === NO_MEDIA_TEMPLATE) {
+    return
+  }
   const customTemplates = parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
   const templateOptions = getDownloadTemplateOptions(rule.template, customTemplates)
   if (templateOptions === null) {

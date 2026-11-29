@@ -515,7 +515,7 @@ Settings:
     Layout: Disposición
     Playback Description: Valores predeterminados del reproductor, subtítulos y ajustes por canal
     Subscriptions Description: Actualización de fuentes, notificaciones de videos nuevos y fuentes RSS
-    Downloads Description: Carpeta de descargas, plantillas y descargas automáticas
+    Downloads Description: Carpeta de descargas, plantillas, descargas automáticas y miniaturas
     Focus: Concentración
     Focus Description: Contenido oculto, límites de visualización, recordatorios y control parental
     Add-ons: Complementos
@@ -1249,6 +1249,8 @@ Settings:
     Automatic Downloads No Channels: Suscríbete a un canal antes de configurar descargas automáticas.
     No Matching Automatic Download Channels: Ningún canal coincide con la búsqueda.
     Automatic Downloads Livestreams: Emisiones en directo
+    Automatic Downloads Save Thumbnails: Guardar miniaturas
+    No Media Download: No descargar multimedia
     Minimum Duration Seconds: Duración mínima (segundos)
     Maximum Duration Seconds: Duración máxima (segundos)
     Minimum File Size MB: Tamaño mínimo del archivo (MB)
@@ -1262,6 +1264,17 @@ Settings:
       Download Automatically Only: Descargar automáticamente solo
       On Unmetered Networks: En redes sin medición
       While Charging: Mientras se carga
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturas
+    Enable: Habilitar guardado de miniaturas
+    Folder: Carpeta de miniaturas
+    Folder Placeholder: Se pregunta al guardar por primera vez
+    File Name Label: Formato de Nombre de Archivo
+    File Name Tooltip: 'Podés utilizar las siguientes variables: %c Nombre del canal. %v Título del video. %i ID del Video. %Y Año (4 dígitos). %M Mes (2 dígitos). %D Día (2 dígitos). %H Hora (2 dígitos). %N Minuto (2 dígitos). %S Segundo (2 dígitos). La fecha es la de publicación del video o, si se desconoce, la de guardado de la miniatura.'
+    Automatic Saving Description: Para guardar automáticamente las miniaturas de los videos nuevos, activá «Guardar miniaturas» para sus canales en «Gestionar descargas automáticas». El guardado automático necesita una carpeta de miniaturas.
+    Example:
+      Title: Título del video
+      Channel: Nombre del canal
   External Software Settings:
     Create YouTube session: "Crear sesión de YouTube"
     YouTube session hint: "Iniciá sesión si es necesario y guardala. Elegí en los ajustes si usarla para descargas, reproducción o subtítulos."
@@ -2240,6 +2253,7 @@ Video:
   Failed to load collaborators: No se pudieron cargar los colaboradores
   Open in YouTube: Abrir en YouTube
   Copy YouTube Link: Copiar el enlace de YouTube
+  Save Thumbnail: Guardar miniatura
   Open YouTube Embedded Player: Abrir en el reproductor integrado de YouTube
   Copy YouTube Embedded Player Link: Copiar el enlace del reproductor integrado de YouTube
   Open in Invidious: Abrir en Invidious
@@ -3133,6 +3147,9 @@ External link opening has been disabled in Settings → Privacy: La apertura de 
 Screenshot Success: Captura de pantalla guardada
 Screenshot Clipboard Success: Captura de pantalla guardada en el portapapeles
 Screenshot Error: Captura de pantalla fallida. {error}
+Thumbnail Saved: Miniatura guardada
+Thumbnail Save Failed: No se pudo guardar la miniatura. {error}
+Automatic Thumbnail Save Failed: No se pudo guardar la miniatura de «{title}»
 Screenshot Clipboard Error: Error al copiar la captura de pantalla al portapapeles
 Channel Hidden: '{channel} agregado al filtro de canales'
 Channel Unhidden: '{channel} eliminado del filtro de canales'

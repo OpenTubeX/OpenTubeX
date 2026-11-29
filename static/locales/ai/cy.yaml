@@ -493,7 +493,7 @@ Settings:
     Layout: Cynllun
     Playback Description: Rhagosodiadau'r chwaraewr, capsiynau a gosodiadau fesul sianel
     Subscriptions Description: Adnewyddu ffrydiau, hysbysiadau fideos newydd a ffrydiau RSS
-    Downloads Description: Ffolder llwytho i lawr, templedi a llwytho i lawr awtomatig
+    Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
     Focus Description: Cynnwys cudd, terfynau gwylio, nodiadau atgoffa a rheolaeth rhieni
     Add-ons: Ychwanegion
@@ -1166,6 +1166,8 @@ Settings:
     Automatic Downloads No Channels: Tanysgrifiwch i sianel cyn ffurfweddu lawrlwythiadau awtomatig.
     No Matching Automatic Download Channels: Nid oes unrhyw sianeli yn cyfateb i'ch chwiliad.
     Automatic Downloads Livestreams: Ffrydiau byw
+    Automatic Downloads Save Thumbnails: Cadw mân-luniau
+    No Media Download: Peidio â llwytho cyfryngau i lawr
     Minimum Duration Seconds: Isafswm hyd (eiliadau)
     Maximum Duration Seconds: Uchafswm hyd (eiliadau)
     Minimum File Size MB: Isafswm maint ffeil (MB)
@@ -1179,6 +1181,17 @@ Settings:
       Download Automatically Only: Lawrlwytho'n awtomatig dim ond
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
+  Thumbnail Saving:
+    Thumbnail Saving: Mân-luniau
+    Enable: Galluogi Cadw Mân-luniau
+    Folder: Ffolder Mân-luniau
+    Folder Placeholder: Yn gofyn wrth gadw am y tro cyntaf
+    File Name Label: Patrwm Enw Ffeil
+    File Name Tooltip: Gallwch ddefnyddio newidynnau isod. %c Enw'r sianel. %v Teitl y fideo. %i ID fideo. %Y Blwyddyn 4 digid. %M Mis 2 ddigid. %D Diwrnod 2 ddigid. %H Awr 2 ddigid. %N Munud 2 ddigid. %S Eiliad 2 ddigid. Y dyddiad yw pryd cyhoeddwyd y fideo, neu pryd cadwyd y mân-lun os nad yw hynny'n hysbys.
+    Automatic Saving Description: I gadw mân-luniau fideos newydd yn awtomatig, trowch Cadw mân-luniau ymlaen ar gyfer eu sianeli o dan Rheoli lawrlwythiadau awtomatig. Mae angen ffolder mân-luniau ar gyfer cadw awtomatig.
+    Example:
+      Title: Teitl y fideo
+      Channel: Enw'r sianel
   External Software Settings:
     Create YouTube session: "Creu sesiwn YouTube"
     YouTube session hint: "Mewngofnodwch os oes angen, yna cadwch y sesiwn. Dewiswch yn y gosodiadau a ddylid ei defnyddio ar gyfer lawrlwythiadau, chwarae neu isdeitlau."
@@ -2292,6 +2305,7 @@ Video:
     Confirm Arguments Warning: "Gall rhai dadleuon redeg rhaglenni neu drosysgrifo ffeiliau. Dim ond parhau os gwnaethoch eu hychwanegu eich hun."
     Run: "Rhedeg"
     LaunchCanceledTemplate: "Heb agor {externalPlayer}"
+  Save Thumbnail: Cadw Mân-lun
 Playlist:
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
@@ -3179,3 +3193,6 @@ Invidious:
     Unreachable: Methodd â chyrraedd yr enghraifft Invidious ({instance}). Efallai ei bod i lawr neu’n rhwystro’ch cysylltiad. Rhowch gynnig ar enghraifft arall yn Gosodiadau → Uwch.
     Unreachable Web: Methodd â chyrraedd yr enghraifft Invidious ({instance}). Efallai ei bod i lawr, yn rhwystro’ch cysylltiad (megis VPN), neu heb benynnau CORS. Rhowch gynnig ar enghraifft arall yn Gosodiadau → Uwch.
     Server error: Dychwelodd yr enghraifft Invidious ({instance}) wall (HTTP {status}).
+Thumbnail Saved: Mân-lun wedi'i gadw
+Thumbnail Save Failed: Methu cadw'r mân-lun. {error}
+Automatic Thumbnail Save Failed: Methu cadw mân-lun "{title}"

@@ -9,10 +9,13 @@ import { handleTrusted, onTrusted, sendToAppWindows } from './ipc'
 import { settingSyncMessage, writeSynced } from './datastoreSync'
 
 /**
+ * Lets the user pick a folder for an image setting and saves it.
  * @param {import('electron').WebContents} webContents
  * @param {string | undefined} [currentPath]
+ * @param {'screenshotFolderPath' | 'thumbnailFolderPath'} [settingId]
+ * @returns {Promise<string | undefined>}
  */
-async function chooseScreenshotFolder(webContents, currentPath) {
+export async function chooseImageFolder(webContents, currentPath, settingId = 'screenshotFolderPath') {
   if (typeof currentPath !== 'string' || currentPath.length === 0) {
     currentPath = app.getPath('pictures')
   }
@@ -35,8 +38,6 @@ async function chooseScreenshotFolder(webContents, currentPath) {
     return
   }
 
-  const settingId = 'screenshotFolderPath'
-
   await writeSynced([IpcChannels.SYNC_SETTINGS], async () => {
     await baseHandlers.settings.upsert(settingId, result.filePaths[0])
     sendToAppWindows(IpcChannels.SYNC_SETTINGS, settingSyncMessage(settingId, result.filePaths[0]))
@@ -50,7 +51,7 @@ export function setupScreenshotFolderIpc() {
   onTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
     const currentPath = (await baseHandlers.settings._findOne('screenshotFolderPath'))?.value
 
-    await chooseScreenshotFolder(event.sender, currentPath)
+    await chooseImageFolder(event.sender, currentPath)
   })
 
   handleTrusted(IpcChannels.WRITE_TO_DEFAULT_FOLDER, async (event, filename, arrayBuffer) => {
@@ -73,7 +74,7 @@ export function setupScreenshotFolderIpc() {
     // not having write access can happen if the user copies their settings to different machines
     // or if they revoke a previously permitted folder in flatseal
     if (directory === undefined) {
-      directory = await chooseScreenshotFolder(event.sender)
+      directory = await chooseImageFolder(event.sender)
 
       if (typeof directory !== 'string' || directory.length === 0) {
         return false

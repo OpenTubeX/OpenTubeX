@@ -548,7 +548,7 @@ Settings:
     Layout: لے آؤٹ
     Playback Description: پلیئر کی ڈیفالٹ سیٹنگز، کیپشنز اور ہر چینل کی سیٹنگز
     Subscriptions Description: فیڈ ریفریش، نئی ویڈیوز کی اطلاعات اور RSS فیڈز
-    Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس اور خودکار ڈاؤن لوڈز
+    Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
     Focus Description: پوشیدہ مواد، دیکھنے کی حدیں، یاد دہانیاں اور والدین کا کنٹرول
     Add-ons: ایڈ آنز
@@ -1229,6 +1229,8 @@ Settings:
     Automatic Downloads No Channels: خودکار ڈاؤن لوڈز ترتیب دینے سے پہلے کسی چینل کو سبسکرائب کریں۔
     No Matching Automatic Download Channels: کوئی چینل آپ کی تلاش سے مماثل نہیں۔
     Automatic Downloads Livestreams: لائیو اسٹریمز
+    Automatic Downloads Save Thumbnails: تھمب نیلز محفوظ کریں
+    No Media Download: میڈیا ڈاؤن لوڈ نہ کریں
     Automatic Downloads Require Charging: صرف چارجنگ کے دوران
     Automatic Download Conditions:
       Download Automatically Only: صرف ان صورتوں میں خودکار ڈاؤن لوڈ کریں
@@ -1242,6 +1244,17 @@ Settings:
     Title Includes: عنوان میں شامل ہو
     Title Excludes: عنوان میں شامل نہ ہو
     Title Filter Hint: عنوان کی متعدد اصطلاحات کو کوما سے الگ کریں۔ ویڈیو کو کم از کم ایک شامل اصطلاح سے مماثل ہونا چاہیے اور کسی خارج اصطلاح سے نہیں۔
+  Thumbnail Saving:
+    Thumbnail Saving: تھمب نیلز
+    Enable: تھمب نیل محفوظ کرنا فعال کریں
+    Folder: تھمب نیل فولڈر
+    Folder Placeholder: پہلی بار محفوظ کرنے پر پوچھا جائے گا
+    File Name Label: فائل کا نام رکھنے کا انداز
+    File Name Tooltip: آپ ذیل میں متغیرات استعمال کر سکتے ہیں۔ %c چینل کا نام۔ %v ویڈیو کا عنوان۔ %i ویڈیو ID۔ %Y سال کے 4 ہندسے۔ %M مہینہ 2 ہندسے۔ %D دن کے 2 ہندسے۔ %H گھنٹے 2 ہندسے۔ %N منٹ 2 ہندسے۔ %S سیکنڈ 2 ہندسے۔ تاریخ وہ وقت ہے جب ویڈیو شائع ہوئی، یا اگر یہ معلوم نہ ہو تو جب تھمب نیل محفوظ کیا گیا۔
+    Automatic Saving Description: نئی اپ لوڈز کے تھمب نیلز خودکار طور پر محفوظ کرنے کے لیے، ”خودکار ڈاؤن لوڈز کا انتظام کریں“ میں ان کے چینلز کے لیے ”تھمب نیلز محفوظ کریں“ آن کریں۔ خودکار محفوظ کرنے کے لیے تھمب نیل فولڈر درکار ہے۔
+    Example:
+      Title: ویڈیو کا عنوان
+      Channel: چینل کا نام
   External Software Settings:
     Create YouTube session: YouTube سیشن بنائیں
     YouTube session hint: ضرورت ہو تو سائن ان کریں، پھر محفوظ کریں۔ سیٹنگز میں منتخب کریں کہ یہ سیشن ڈاؤن لوڈز، پلے بیک یا سب ٹائٹلز کے لیے استعمال ہو یا نہیں۔
@@ -2378,6 +2391,7 @@ Video:
     Confirm Arguments Warning: "کچھ دلائل پروگرام چلا سکتے ہیں یا فائلیں اوور رائٹ کر سکتے ہیں۔ صرف اسی صورت میں جاری رکھیں جب آپ نے انہیں خود شامل کیا ہو۔"
     Run: "چلائیں"
     LaunchCanceledTemplate: "{externalPlayer} نہیں کھولا گیا"
+  Save Thumbnail: تھمب نیل محفوظ کریں
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
@@ -3211,3 +3225,6 @@ Invidious:
     Unreachable: Invidious انسٹینس ({instance}) تک رسائی ممکن نہیں ہوئی۔ ہو سکتا ہے یہ بند ہو یا آپ کے کنکشن کو بلاک کر رہا ہو۔ ترتیبات ← جدید میں کوئی دوسرا انسٹینس آزمائیں۔
     Unreachable Web: Invidious انسٹینس ({instance}) تک رسائی ممکن نہیں ہوئی۔ ہو سکتا ہے یہ بند ہو، آپ کے کنکشن (مثلاً VPN) کو بلاک کر رہا ہو، یا CORS ہیڈرز غائب ہوں۔ ترتیبات ← جدید میں کوئی دوسرا انسٹینس آزمائیں۔
     Server error: Invidious انسٹینس ({instance}) نے ایک خرابی واپس کی (HTTP {status})۔
+Thumbnail Saved: تھمب نیل محفوظ ہو گیا
+Thumbnail Save Failed: تھمب نیل محفوظ نہیں ہو سکا۔ {error}
+Automatic Thumbnail Save Failed: ”{title}“ کا تھمب نیل محفوظ نہیں ہو سکا

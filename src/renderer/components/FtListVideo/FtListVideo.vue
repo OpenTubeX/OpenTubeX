@@ -594,6 +594,7 @@ import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
@@ -1297,6 +1298,13 @@ const videoMenuOptions = computed(() => {
           value: 'download',
           icon: ['fas', 'download']
         }]
+      : []),
+    ...(supportsThumbnailSaving && store.getters.getEnableThumbnailSaving
+      ? [{
+          label: t('Video.Save Thumbnail'),
+          value: 'saveThumbnail',
+          icon: ['fas', 'file-image']
+        }]
       : [])
   ]
   if (hideSubscriptionFeedTypeOption.value) {
@@ -1994,6 +2002,15 @@ function handleOptionsClick(option) {
     }
     case 'download':
       showDownloadPrompt.value = true
+      break
+    case 'saveThumbnail':
+      saveThumbnailManually({
+        videoId: id.value,
+        // The title as shown, without distraction-free formatting
+        title: showDeArrowTitle.value && deArrowCache.value?.title ? deArrowCache.value.title : title.value,
+        channelName: channelName.value ?? undefined,
+        published: published.value
+      }, thumbnailPreference.value === 'hidden' ? null : thumbnail.value)
       break
   }
 }

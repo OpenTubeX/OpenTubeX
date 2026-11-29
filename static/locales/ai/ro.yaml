@@ -492,7 +492,7 @@ Settings:
     Layout: Aranjament
     Playback Description: Setări implicite ale playerului, subtitrări și setări pentru fiecare canal
     Subscriptions Description: Reîmprospătarea fluxurilor, notificări despre videoclipuri noi și fluxuri RSS
-    Downloads Description: Dosar de descărcare, șabloane și descărcări automate
+    Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
     Focus Description: Conținut ascuns, limite de vizionare, mementouri și control parental
     Add-ons: Suplimente
@@ -1165,6 +1165,8 @@ Settings:
     Automatic Downloads No Channels: Abonați-vă la un canal înainte de a configura descărcările automate.
     No Matching Automatic Download Channels: Niciun canal nu corespunde căutării.
     Automatic Downloads Livestreams: Transmisiuni în direct
+    Automatic Downloads Save Thumbnails: Salvează miniaturile
+    No Media Download: Nu descărca conținut media
     Minimum Duration Seconds: Durată minimă (secunde)
     Maximum Duration Seconds: Durată maximă (secunde)
     Minimum File Size MB: Dimensiune minimă a fișierului (MB)
@@ -1178,6 +1180,17 @@ Settings:
       Download Automatically Only: Descarcă automat doar
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturi
+    Enable: Activează salvarea miniaturilor
+    Folder: Dosar pentru miniaturi
+    Folder Placeholder: Se cere la prima salvare
+    File Name Label: Tiparul denumirii fișierelor
+    File Name Tooltip: Puteți utiliza variabilele de mai jos. %c Numele canalului. %v Titlul videoclipului. %i ID-ul videoclipului. %Y Anul 4 cifre. %M Luna 2 cifre. %D Ziua 2 cifre. %H Ora 2 cifre. %N Minutul 2 cifre. %S Secunda 2 cifre. Data este cea a publicării videoclipului sau, dacă nu este cunoscută, cea a salvării miniaturii.
+    Automatic Saving Description: Pentru a salva automat miniaturile videoclipurilor noi, activați „Salvează miniaturile” pentru canalele lor în „Gestionează descărcările automate”. Salvarea automată necesită un dosar pentru miniaturi.
+    Example:
+      Title: Titlul videoclipului
+      Channel: Numele canalului
   External Software Settings:
     Create YouTube session: "Creează o sesiune YouTube"
     YouTube session hint: "Autentifică-te dacă este necesar și salvează sesiunea. Alege în setări dacă să o folosești pentru descărcări, redare sau subtitrări."
@@ -2305,6 +2318,7 @@ Video:
     Confirm Arguments Warning: "Unele argumente pot rula programe sau suprascrie fișiere. Continuă doar dacă le-ai adăugat tu."
     Run: "Rulează"
     LaunchCanceledTemplate: "{externalPlayer} nu a fost deschis"
+  Save Thumbnail: Salvează miniatura
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -3198,3 +3212,6 @@ Invidious:
     Unreachable: Nu s-a putut contacta instanța Invidious ({instance}). Este posibil să fie oprită sau să îți blocheze conexiunea. Încearcă o altă instanță în Setări → Avansat.
     Unreachable Web: Nu s-a putut contacta instanța Invidious ({instance}). Este posibil să fie oprită, să îți blocheze conexiunea (de exemplu un VPN) sau să îi lipsească anteturile CORS. Încearcă o altă instanță în Setări → Avansat.
     Server error: Instanța Invidious ({instance}) a returnat o eroare (HTTP {status}).
+Thumbnail Saved: Miniatura a fost salvată
+Thumbnail Save Failed: Miniatura nu a putut fi salvată. {error}
+Automatic Thumbnail Save Failed: Miniatura pentru „{title}” nu a putut fi salvată

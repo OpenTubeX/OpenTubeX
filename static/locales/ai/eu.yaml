@@ -492,7 +492,7 @@ Settings:
     Layout: Diseinua
     Playback Description: Erreproduzigailuaren balio lehenetsiak, azpitituluak eta kanal bakoitzeko ezarpenak
     Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
-    Downloads Description: Deskargen karpeta, txantiloiak eta deskarga automatikoak
+    Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
     Focus Description: Ezkutatutako edukia, ikusteko mugak, gogorarazpenak eta gurasoen kontrola
     Add-ons: Gehigarriak
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: Harpidetu kanal batera deskarga automatikoak konfiguratu aurretik.
     No Matching Automatic Download Channels: Ez dago bilaketarekin bat datorren kanalik.
     Automatic Downloads Livestreams: Zuzeneko emankizunak
+    Automatic Downloads Save Thumbnails: Gorde miniaturak
+    No Media Download: Ez deskargatu multimedia
     Minimum Duration Seconds: Gutxieneko iraupena (segundoak)
     Maximum Duration Seconds: Gehieneko iraupena (segundoak)
     Minimum File Size MB: Fitxategiaren gutxieneko tamaina (MB)
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Deskargatu automatikoki soilik
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturak
+    Enable: Gaitu miniaturak gordetzea
+    Folder: Miniaturen karpeta
+    Folder Placeholder: Lehen aldiz gordetzean galdetzen da
+    File Name Label: Fitxategi-izenen eredua
+    File Name Tooltip: Hurrengo aldagaiak balia ditzakezu. %c Kanalaren izena. %v Bideoaren izenburua. %i Bideoaren identifikatzailea. %Y Urtea 4 digitu. %M Hilabetea 2 digitu. %D Eguna 2 digitu. %H Ordua 2 digitu. %N Minutua 2 digitu. %S Segundoa 2 digitu. Data bideoa argitaratu zen unea da, edo, hori ezezaguna bada, miniatura gorde zen unea.
+    Automatic Saving Description: Igoera berrien miniaturak automatikoki gordetzeko, aktibatu "Gorde miniaturak" haien kanaletan, "Kudeatu deskarga automatikoak" atalean. Gordetze automatikoak miniaturen karpeta bat behar du.
+    Example:
+      Title: Bideoaren izenburua
+      Channel: Kanalaren izena
   External Software Settings:
     Create YouTube session: "Sortu YouTube saioa"
     YouTube session hint: "Hasi saioa beharrezkoa bada eta gorde. Aukeratu ezarpenetan deskargetarako, erreprodukziorako edo azpitituluetarako erabiltzea."
@@ -2266,6 +2279,7 @@ Video:
     Confirm Arguments Warning: "Argumentu batzuek programak exekutatu edo fitxategiak gainidatz ditzakete. Jarraitu zuk zeuk gehitu badituzu soilik."
     Run: "Exekutatu"
     LaunchCanceledTemplate: "Ez da {externalPlayer} ireki"
+  Save Thumbnail: Gorde miniatura
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -3150,3 +3164,6 @@ Invidious:
     Unreachable: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea edo zure konexioa blokeatzea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Unreachable Web: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea, zure konexioa blokeatzea (adibidez, VPN bat) edo CORS goibururik ez izatea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Server error: Invidious instantziak ({instance}) errorea itzuli du (HTTP {status}).
+Thumbnail Saved: Miniatura gorde da
+Thumbnail Save Failed: Ezin izan da miniatura gorde. {error}
+Automatic Thumbnail Save Failed: Ezin izan da "{title}" bideoaren miniatura gorde

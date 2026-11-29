@@ -502,7 +502,7 @@ Settings:
     Layout: Распоред
     Playback Description: Подразумевана подешавања плејера, титлови и подешавања по каналу
     Subscriptions Description: Освежавање извора, обавештења о новим видео-снимцима и RSS извори
-    Downloads Description: Фасцикла за преузимања, шаблони и аутоматска преузимања
+    Downloads Description: Фасцикла за преузимања, шаблони, аутоматска преузимања и сличице
     Focus: Фокус
     Focus Description: Скривени садржај, ограничења гледања, подсетници и родитељска контрола
     Add-ons: Додаци
@@ -1186,6 +1186,8 @@ Settings:
     Automatic Downloads No Channels: Претплати се на канал пре подешавања аутоматских преузимања.
     No Matching Automatic Download Channels: Ниједан канал не одговара претрази.
     Automatic Downloads Livestreams: Преноси уживо
+    Automatic Downloads Save Thumbnails: Сачувај сличице
+    No Media Download: Без преузимања медија
     Minimum Duration Seconds: Најкраће трајање (секунде)
     Maximum Duration Seconds: Најдуже трајање (секунде)
     Minimum File Size MB: Најмања величина датотеке (MB)
@@ -1199,6 +1201,17 @@ Settings:
       Download Automatically Only: Аутоматски преузимај само
       On Unmetered Networks: На мрежама без ограничења података
       While Charging: Током пуњења
+  Thumbnail Saving:
+    Thumbnail Saving: Сличице
+    Enable: Омогући чување сличица
+    Folder: Фасцикла за сличице
+    Folder Placeholder: Пита при првом чувању
+    File Name Label: Образац назива фајла
+    File Name Tooltip: Можете да користите променљиве испод. %c Назив канала. %v Наслов видео снимка. %i ID видео снимка. %Y Година 4 цифре. %M Месец 2 цифре. %D Дан 2 цифре. %H Сат 2 цифре. %N Минут 2 цифре. %S Секунда 2 цифре. Датум је време објављивања видео снимка или, ако није познато, време чувања сличице.
+    Automatic Saving Description: Да бисте аутоматски чували сличице нових видео снимака, укључите „Сачувај сличице“ за њихове канале у одељку „Управљај аутоматским преузимањима“. За аутоматско чување потребна је фасцикла за сличице.
+    Example:
+      Title: Наслов видео снимка
+      Channel: Назив канала
   External Software Settings:
     Create YouTube session: "Направи YouTube сесију"
     YouTube session hint: "Пријавите се ако је потребно и сачувајте сесију. У подешавањима изаберите да ли да је користите за преузимања, репродукцију или титлове."
@@ -2334,6 +2347,7 @@ Video:
     Confirm Arguments Warning: "Неки аргументи могу да покрећу програме или преписују датотеке. Наставите само ако сте их сами додали."
     Run: "Покрени"
     LaunchCanceledTemplate: "{externalPlayer} није отворен"
+  Save Thumbnail: Сачувај сличицу
 Playlist:
   Playlist Already Preloaded: "Сви видео снимци са плејлисте су већ претходно учитани"
   Playlist Preload Progress: "Претходно учитавање видео снимака: {completed} од {requested}"
@@ -3229,3 +3243,6 @@ Invidious:
     Unreachable: Није могуће приступити Invidious инстанци ({instance}). Можда не ради или блокира вашу везу. Покушајте другу инстанцу у Подешавања → Напредно.
     Unreachable Web: Није могуће приступити Invidious инстанци ({instance}). Можда не ради, блокира вашу везу (нпр. VPN) или недостају CORS заглавља. Покушајте другу инстанцу у Подешавања → Напредно.
     Server error: Invidious инстанца ({instance}) је вратила грешку (HTTP {status}).
+Thumbnail Saved: Сличица је сачувана
+Thumbnail Save Failed: Није могуће сачувати сличицу. {error}
+Automatic Thumbnail Save Failed: Није могуће сачувати сличицу за „{title}“

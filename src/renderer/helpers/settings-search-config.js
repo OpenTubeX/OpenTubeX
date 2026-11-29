@@ -230,6 +230,9 @@ export const SETTINGS_SEARCH_SOURCES = {
   download: [{
     type: 'download',
     key: 'Settings.Download Settings'
+  }, {
+    type: 'thumbnail-saving',
+    key: 'Settings.Thumbnail Saving'
   }],
   focus: [{
     type: 'distraction',

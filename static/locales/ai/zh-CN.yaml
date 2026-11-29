@@ -492,7 +492,7 @@ Settings:
     Layout: 布局
     Playback Description: 播放器默认设置、字幕和按频道设置
     Subscriptions Description: 订阅源刷新、新视频通知和 RSS 订阅源
-    Downloads Description: 下载文件夹、模板和自动下载
+    Downloads Description: 下载文件夹、模板、自动下载和缩略图
     Focus: 专注
     Focus Description: 隐藏的内容、观看限制、提醒和家长控制
     Add-ons: 扩展功能
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: 请先订阅频道，再配置自动下载。
     No Matching Automatic Download Channels: 没有与搜索条件匹配的频道。
     Automatic Downloads Livestreams: 直播
+    Automatic Downloads Save Thumbnails: 保存缩略图
+    No Media Download: 不下载媒体
     Minimum Duration Seconds: 最短时长（秒）
     Maximum Duration Seconds: 最长时长（秒）
     Minimum File Size MB: 最小文件大小（MB）
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: 仅在以下情况自动下载
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
+  Thumbnail Saving:
+    Thumbnail Saving: 缩略图
+    Enable: 启用缩略图保存
+    Folder: 缩略图文件夹
+    Folder Placeholder: 首次保存时询问
+    File Name Label: 文件名模式
+    File Name Tooltip: 你可以使用下面的变量。 %c 频道名称。 %v 视频标题。 %i 视频 ID。 %Y 年份 4 位数。 %M 月份 2 位数。 %D 天 2 位数。 %H 小时 2 位数。 %N 分钟 2 位数。 %S 秒 2 位数。日期为视频的发布时间；如果未知，则为缩略图的保存时间。
+    Automatic Saving Description: 要自动保存新上传视频的缩略图，请在“管理自动下载”中为相应频道开启“保存缩略图”。自动保存需要设置缩略图文件夹。
+    Example:
+      Title: 视频标题
+      Channel: 频道名称
   External Software Settings:
     Create YouTube session: "创建 YouTube 会话"
     YouTube session hint: "如有需要，请登录并保存会话。在设置中选择是否将其用于下载、播放或字幕。"
@@ -2256,6 +2269,7 @@ Video:
     Confirm Arguments Warning: "某些参数可以运行程序或覆盖文件。仅当这些参数是你自己添加的时才继续。"
     Run: "运行"
     LaunchCanceledTemplate: "未打开 {externalPlayer}"
+  Save Thumbnail: 保存缩略图
 Playlist:
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
@@ -3140,3 +3154,6 @@ Invidious:
     Unreachable: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线或屏蔽了你的连接。请在“设置 → 高级”中尝试其他实例。
     Unreachable Web: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线、屏蔽了你的连接（例如 VPN）或缺少 CORS 响应头。请在“设置 → 高级”中尝试其他实例。
     Server error: Invidious 实例（{instance}）返回了错误（HTTP {status}）。
+Thumbnail Saved: 已保存缩略图
+Thumbnail Save Failed: 无法保存缩略图。{error}
+Automatic Thumbnail Save Failed: 无法保存“{title}”的缩略图

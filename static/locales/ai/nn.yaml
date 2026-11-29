@@ -503,7 +503,7 @@ Settings:
     Layout: Oppsett
     Playback Description: Standardinnstillingar for avspelaren, undertekstar og innstillingar per kanal
     Subscriptions Description: Oppdatering av straumar, varsel om nye videoar og RSS-straumar
-    Downloads Description: Nedlastingsmappe, malar og automatiske nedlastingar
+    Downloads Description: Nedlastingsmappe, malar, automatiske nedlastingar og miniatyrbilete
     Focus: Fokus
     Focus Description: Skjult innhald, visingsgrenser, påminningar og foreldrekontroll
     Add-ons: Tillegg
@@ -1262,6 +1262,8 @@ Settings:
     Automatic Downloads No Channels: Abonner på ein kanal før du set opp automatiske nedlastingar.
     No Matching Automatic Download Channels: Ingen kanalar samsvarar med søket.
     Automatic Downloads Livestreams: Direktesendingar
+    Automatic Downloads Save Thumbnails: Lagre miniatyrbilete
+    No Media Download: Ikkje last ned media
     Minimum Duration Seconds: Minste lengd (sekund)
     Maximum Duration Seconds: Største lengd (sekund)
     Minimum File Size MB: Minste filstorleik (MB)
@@ -1275,6 +1277,17 @@ Settings:
       Download Automatically Only: Last ned automatisk berre
       On Unmetered Networks: På nettverk utan datamåling
       While Charging: Under lading
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatyrbilete
+    Enable: Aktiver lagring av miniatyrbilete
+    Folder: Mappe for miniatyrbilete
+    Folder Placeholder: Spør ved første lagring
+    File Name Label: Filnamnmøster
+    File Name Tooltip: Du kan bruke variablane nedanfor. %c for kanalnamn. %v for videotittel. %i for video-ID. %Y for år, med fire siffer. %M for månad, med to siffer. %D for dag, med to siffer. %H for time, med to siffer. %N for minutt, med to siffer. %S for sekund, med to siffer. Datoen er når videoen vart publisert, eller når miniatyrbiletet vart lagra dersom det er ukjent.
+    Automatic Saving Description: For å lagre miniatyrbileta til nye opplastingar automatisk, slå på Lagre miniatyrbilete for kanalane deira under Handsam automatiske nedlastingar. Automatisk lagring krev ei mappe for miniatyrbilete.
+    Example:
+      Title: Videotittel
+      Channel: Kanalnamn
   External Software Settings:
     Create YouTube session: "Opprett YouTube-økt"
     YouTube session hint: "Logg inn om nødvendig, og lagra økta. Vel i innstillingane om ho skal brukast til nedlastingar, avspeling eller undertekstar."
@@ -2543,6 +2556,7 @@ Video:
     Confirm Arguments Warning: "Nokre argument kan køyre program eller skrive over filer. Hald fram berre om du la dei til sjølv."
     Run: "Køyr"
     LaunchCanceledTemplate: "{externalPlayer} vart ikkje opna"
+  Save Thumbnail: Lagre miniatyrbilete
 Playlist:
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
@@ -3535,3 +3549,6 @@ Invidious:
     Unreachable: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede eller blokkera tilkoplinga di. Prøv ein annan instans under Innstillingar → Avansert.
     Unreachable Web: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede, blokkera tilkoplinga di (til dømes ein VPN) eller mangla CORS-hovud. Prøv ein annan instans under Innstillingar → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte ein feil (HTTP {status}).
+Thumbnail Saved: Miniatyrbiletet er lagra
+Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet. {error}
+Automatic Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet for "{title}"

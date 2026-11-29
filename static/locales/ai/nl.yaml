@@ -497,7 +497,7 @@ Settings:
     Layout: Indeling
     Playback Description: Standaardinstellingen van de speler, ondertiteling en instellingen per kanaal
     Subscriptions Description: Feeds vernieuwen, meldingen over nieuwe video's en RSS-feeds
-    Downloads Description: Downloadmap, sjablonen en automatische downloads
+    Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
     Focus Description: Verborgen inhoud, kijklimieten, herinneringen en ouderlijk toezicht
     Add-ons: Add-ons
@@ -1178,6 +1178,8 @@ Settings:
     Automatic Downloads No Channels: Abonneer je op een kanaal voordat je automatische downloads instelt.
     No Matching Automatic Download Channels: Geen kanalen komen overeen met je zoekopdracht.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Miniaturen opslaan
+    No Media Download: Geen media downloaden
     Minimum Duration Seconds: Minimale duur (seconden)
     Maximum Duration Seconds: Maximale duur (seconden)
     Minimum File Size MB: Minimale bestandsgrootte (MB)
@@ -1191,6 +1193,17 @@ Settings:
       Download Automatically Only: Alleen automatisch downloaden
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturen
+    Enable: Miniaturen opslaan inschakelen
+    Folder: Miniaturenmap
+    Folder Placeholder: Wordt bij de eerste keer opslaan gevraagd
+    File Name Label: Bestandsnaampatroon
+    File Name Tooltip: 'U kunt de volgende variabelen gebruiken: %c naam van het kanaal; %v titel van de video; %i ID van de video; %Y viercijferig jaartal; %M tweecijferige maand; %D tweecijferige dag; %H tweecijferig uur; %N tweecijferige minuut; %S tweecijferige seconde. De datum is het moment waarop de video is gepubliceerd, of waarop de miniatuur is opgeslagen als dat onbekend is.'
+    Automatic Saving Description: Om de miniaturen van nieuwe uploads automatisch op te slaan, schakelt u ‘Miniaturen opslaan’ in voor hun kanalen onder ‘Automatische downloads beheren’. Automatisch opslaan vereist een miniaturenmap.
+    Example:
+      Title: Videotitel
+      Channel: Kanaalnaam
   External Software Settings:
     Create YouTube session: "YouTube-sessie maken"
     YouTube session hint: "Log indien nodig in en sla de sessie op. Kies in de instellingen of je deze voor downloads, afspelen of ondertitels wilt gebruiken."
@@ -2322,6 +2335,7 @@ Video:
     Confirm Arguments Warning: "Sommige argumenten kunnen programma's uitvoeren of bestanden overschrijven. Ga alleen verder als je ze zelf hebt toegevoegd."
     Run: "Uitvoeren"
     LaunchCanceledTemplate: "{externalPlayer} is niet geopend"
+  Save Thumbnail: Miniatuur opslaan
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -3213,3 +3227,6 @@ Invidious:
     Unreachable: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline of blokkeert hij je verbinding. Probeer een andere instantie in Instellingen → Geavanceerd.
     Unreachable Web: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline, blokkeert hij je verbinding (zoals een VPN) of ontbreken CORS-headers. Probeer een andere instantie in Instellingen → Geavanceerd.
     Server error: De Invidious-instantie ({instance}) heeft een fout teruggegeven (HTTP {status}).
+Thumbnail Saved: Miniatuur opgeslagen
+Thumbnail Save Failed: Kan de miniatuur niet opslaan. {error}
+Automatic Thumbnail Save Failed: Kan de miniatuur van ‘{title}’ niet opslaan

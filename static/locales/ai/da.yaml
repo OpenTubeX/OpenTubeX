@@ -503,7 +503,7 @@ Settings:
     Layout: Layout
     Playback Description: Standardindstillinger for afspiller, undertekster og indstillinger pr. kanal
     Subscriptions Description: Opdatering af feeds, notifikationer om nye videoer og RSS-feeds
-    Downloads Description: Downloadmappe, skabeloner og automatiske downloads
+    Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
     Focus Description: Skjult indhold, visningsgrænser, påmindelser og forældrekontrol
     Add-ons: Tilføjelser
@@ -1187,6 +1187,8 @@ Settings:
     Automatic Downloads No Channels: Abonner på en kanal, før du konfigurerer automatiske downloads.
     No Matching Automatic Download Channels: Ingen kanaler matcher din søgning.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Gem miniaturebilleder
+    No Media Download: Download ikke medier
     Minimum Duration Seconds: Mindste varighed (sekunder)
     Maximum Duration Seconds: Største varighed (sekunder)
     Minimum File Size MB: Mindste filstørrelse (MB)
@@ -1200,6 +1202,17 @@ Settings:
       Download Automatically Only: Download automatisk kun
       On Unmetered Networks: På netværk uden datamåling
       While Charging: Under opladning
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturebilleder
+    Enable: Aktivér lagring af miniaturebilleder
+    Folder: Mappe til miniaturebilleder
+    Folder Placeholder: Spørger ved første lagring
+    File Name Label: Filnavnsmønster
+    File Name Tooltip: Du kan bruge variablerne nedenfor. %c – kanalnavn. %v – videotitel. %i – video-ID. %Y – år (4 cifre). %M – måned (2 cifre). %D – dag (2 cifre). %H – time (2 cifre). %N – minut (2 cifre). %S – sekund (2 cifre). Datoen er, hvornår videoen blev udgivet, eller hvornår miniaturebilledet blev gemt, hvis det er ukendt.
+    Automatic Saving Description: Hvis du vil gemme miniaturebilleder af nye uploads automatisk, skal du slå Gem miniaturebilleder til for deres kanaler under Administrer automatiske downloads. Automatisk lagring kræver en mappe til miniaturebilleder.
+    Example:
+      Title: Videotitel
+      Channel: Kanalnavn
   External Software Settings:
     Create YouTube session: "Opret YouTube-session"
     YouTube session hint: "Log ind om nødvendigt, og gem sessionen. Vælg i indstillingerne, om den skal bruges til downloads, afspilning eller undertekster."
@@ -2339,6 +2352,7 @@ Video:
     Confirm Arguments Warning: "Nogle argumenter kan køre programmer eller overskrive filer. Fortsæt kun, hvis du selv har tilføjet dem."
     Run: "Kør"
     LaunchCanceledTemplate: "{externalPlayer} blev ikke åbnet"
+  Save Thumbnail: Gem miniaturebillede
 Playlist:
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -3237,3 +3251,6 @@ Invidious:
     Unreachable: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede eller blokere din forbindelse. Prøv en anden instans i Indstillinger → Avanceret.
     Unreachable Web: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede, blokere din forbindelse (f.eks. en VPN) eller mangle CORS-headere. Prøv en anden instans i Indstillinger → Avanceret.
     Server error: Invidious-instansen ({instance}) returnerede en fejl (HTTP {status}).
+Thumbnail Saved: Gemt miniaturebillede
+Thumbnail Save Failed: Miniaturebilledet kunne ikke gemmes. {error}
+Automatic Thumbnail Save Failed: Miniaturebilledet til "{title}" kunne ikke gemmes

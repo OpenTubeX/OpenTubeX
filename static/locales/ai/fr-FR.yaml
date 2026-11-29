@@ -492,7 +492,7 @@ Settings:
     Layout: Disposition
     Playback Description: Réglages par défaut du lecteur, sous-titres et paramètres par chaîne
     Subscriptions Description: Actualisation des flux, notifications de nouvelles vidéos et flux RSS
-    Downloads Description: Dossier de téléchargement, modèles et téléchargements automatiques
+    Downloads Description: Dossier de téléchargement, modèles, téléchargements automatiques et miniatures
     Focus: Concentration
     Focus Description: Contenu masqué, limites de visionnage, rappels et contrôle parental
     Add-ons: Extensions
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: Abonnez-vous à une chaîne avant de configurer les téléchargements automatiques.
     No Matching Automatic Download Channels: Aucune chaîne ne correspond à votre recherche.
     Automatic Downloads Livestreams: Diffusions en direct
+    Automatic Downloads Save Thumbnails: Enregistrer les miniatures
+    No Media Download: Ne pas télécharger les médias
     Minimum Duration Seconds: Durée minimale (secondes)
     Maximum Duration Seconds: Durée maximale (secondes)
     Minimum File Size MB: Taille de fichier minimale (Mo)
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Télécharger automatiquement uniquement
       On Unmetered Networks: Sur les réseaux non limités
       While Charging: Pendant la charge
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatures
+    Enable: Activer l’enregistrement des miniatures
+    Folder: Dossier des miniatures
+    Folder Placeholder: Demandé au premier enregistrement
+    File Name Label: Modèle de nom de fichier
+    File Name Tooltip: Vous pouvez utiliser les variables suivantes. %c Nom de la chaîne. %v Titre de la vidéo. %i ID de la vidéo. %Y Année 4 chiffres. %M Mois 2 chiffres. %D Jour 2 chiffres. %H Heure 2 chiffres. %N Minute 2 chiffres. %S Seconde 2 chiffres. La date est celle de la publication de la vidéo ou, si elle est inconnue, celle de l’enregistrement de la miniature.
+    Automatic Saving Description: Pour enregistrer automatiquement les miniatures des nouvelles vidéos, activez « Enregistrer les miniatures » pour leurs chaînes dans « Gérer les téléchargements automatiques ». L’enregistrement automatique nécessite un dossier des miniatures.
+    Example:
+      Title: Titre de la vidéo
+      Channel: Nom de la chaîne
   External Software Settings:
     Create YouTube session: "Créer une session YouTube"
     YouTube session hint: "Connectez-vous si nécessaire, puis enregistrez la session. Choisissez dans les paramètres de l’utiliser pour les téléchargements, la lecture ou les sous-titres."
@@ -2255,6 +2268,7 @@ Video:
     Confirm Arguments Warning: "Certains arguments peuvent exécuter des programmes ou écraser des fichiers. Ne continuez que si vous les avez ajoutés vous-même."
     Run: "Lancer"
     LaunchCanceledTemplate: "{externalPlayer} n’a pas été ouvert"
+  Save Thumbnail: Enregistrer la miniature
 Playlist:
   Playlist Already Preloaded: "Toutes les vidéos de la playlist sont déjà préchargées"
   Playlist Preload Progress: "Préchargement des vidéos : {completed} sur {requested}"
@@ -3138,3 +3152,6 @@ Invidious:
     Unreachable: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne ou bloque votre connexion. Essayez une autre instance dans Paramètres → Avancé.
     Unreachable Web: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne, bloque votre connexion (par exemple un VPN) ou ne renvoie pas les en-têtes CORS. Essayez une autre instance dans Paramètres → Avancé.
     Server error: L’instance Invidious ({instance}) a renvoyé une erreur (HTTP {status}).
+Thumbnail Saved: Miniature enregistrée
+Thumbnail Save Failed: Impossible d’enregistrer la miniature. {error}
+Automatic Thumbnail Save Failed: Impossible d’enregistrer la miniature de « {title} »

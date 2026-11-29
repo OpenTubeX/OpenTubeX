@@ -491,7 +491,7 @@ Settings:
     Layout: Layout
     Playback Description: Player defaults, captions, and per-channel settings
     Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
-    Downloads Description: Download folder, templates, and automatic downloads
+    Downloads Description: Download folder, templates, automatic downloads and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
     Add-ons: Add-ons
@@ -1148,6 +1148,8 @@ Settings:
     Automatic Downloads No Channels: Subscribe to a channel before configuring automatic downloads.
     No Matching Automatic Download Channels: No channels match your search.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Save thumbnails
+    No Media Download: Don't download media
     Minimum Duration Seconds: Minimum duration (seconds)
     Maximum Duration Seconds: Maximum duration (seconds)
     Minimum File Size MB: Minimum file size (MB)
@@ -1161,6 +1163,17 @@ Settings:
       Download Automatically Only: Download Automatically Only
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
+  Thumbnail Saving:
+    Thumbnail Saving: Thumbnails
+    Enable: Enable thumbnail saving
+    Folder: Thumbnail folder
+    Folder Placeholder: Asks on first save
+    File Name Label: Filename pattern
+    File Name Tooltip: You can use variables below. %c Channel name. %v Video title. %i Video ID. %Y Year 4 digits. %M Month 2 digits. %D Day 2 digits. %H Hour 2 digits. %N Minute 2 digits. %S Second 2 digits. The date is when the video was published, or when the thumbnail was saved if that is unknown.
+    Automatic Saving Description: To save the thumbnails of new uploads automatically, turn on Save thumbnails for their channels under Manage Automatic Downloads. Automatic saving needs a thumbnail folder.
+    Example:
+      Title: Video title
+      Channel: Channel name
   External Software Settings:
     Create YouTube session: "Create YouTube session"
     YouTube session hint: "Sign in if needed, then save. Choose in settings whether to use this session for downloads, playback or subtitles."
@@ -2250,6 +2263,7 @@ Video:
     Confirm Arguments Warning: "Some arguments can run programs or overwrite files. Only continue if you added them yourself."
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
+  Save Thumbnail: Save thumbnail
 Playlist:
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"
@@ -3134,3 +3148,6 @@ Invidious:
     Unreachable: Could not reach the Invidious instance ({instance}). It may be down or blocking your connection. Try another instance in Settings → Advanced.
     Unreachable Web: Could not reach the Invidious instance ({instance}). It may be down, blocking your connection (such as a VPN), or missing CORS headers. Try another instance in Settings → Advanced.
     Server error: The Invidious instance ({instance}) returned an error (HTTP {status}).
+Thumbnail Saved: Saved thumbnail
+Thumbnail Save Failed: Could not save the thumbnail. {error}
+Automatic Thumbnail Save Failed: Could not save the thumbnail of ‘{title}’

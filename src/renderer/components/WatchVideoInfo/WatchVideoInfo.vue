@@ -269,6 +269,13 @@
             @click="emit('toggle-transcript')"
           />
           <FtIconButton
+            v-if="inToolbar('saveThumbnail')"
+            :title="toolbarActions.saveThumbnail.label"
+            :icon="['fas', 'file-image']"
+            theme="base-no-default"
+            @click="saveThumbnail"
+          />
+          <FtIconButton
             v-if="inToolbar('metadataHistory')"
             :title="toolbarActions.metadataHistory.label"
             :icon="['fas', 'clock-rotate-left']"
@@ -351,6 +358,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { ytDlp } from '../../helpers/ytDlp'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -698,13 +706,28 @@ const toolbarActions = computed(() => ({
     label: t('Change Format.Change Media Formats'),
     icon: ['fas', 'file-video'],
     run: openFormatPrompt
+  },
+  saveThumbnail: {
+    visible: !props.offline && supportsThumbnailSaving && store.getters.getEnableThumbnailSaving,
+    label: t('Video.Save Thumbnail'),
+    icon: ['fas', 'file-image'],
+    run: saveThumbnail
   }
 }))
 
 // The order in which actions move to the More menu
-const OVERFLOW_ORDER = ['metadataHistory', 'saveProgress', 'externalPlayer', 'formats', 'sponsorBlock', 'transcript', 'liveChat', 'quickBookmark']
+const OVERFLOW_ORDER = ['saveThumbnail', 'metadataHistory', 'saveProgress', 'externalPlayer', 'formats', 'sponsorBlock', 'transcript', 'liveChat', 'quickBookmark']
 
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
+
+function saveThumbnail() {
+  saveThumbnailManually({
+    videoId: props.id,
+    title: props.title,
+    channelName: props.channelName,
+    published: props.published
+  })
+}
 
 const downloadButton = useTemplateRef('downloadButton')
 const downloadMenuItems = computed(() => downloadTemplateMenuItems({

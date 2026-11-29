@@ -195,6 +195,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     ytDlpAutomaticDownloadRules: '{}',
     // When automatic downloads may run: 'unmetered' | 'charging'
     ytDlpAutomaticDownloadConditions: [],
+    enableThumbnailSaving: false,
+    thumbnailFolderPath: '',
+    thumbnailFilenamePattern: '%c - %v [%i]',
     disableAbRepeat: false,
     hideRepeatStats: false,
     expandSideBar: false,

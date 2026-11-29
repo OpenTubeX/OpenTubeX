@@ -577,7 +577,7 @@ Settings:
     Layout: Layout
     Playback Description: Player-Standards, Untertitel und Einstellungen pro Kanal
     Subscriptions Description: Feed-Aktualisierung, Benachrichtigungen zu neuen Videos und RSS-Feeds
-    Downloads Description: Download-Ordner, Vorlagen und automatische Downloads
+    Downloads Description: Download-Ordner, Vorlagen, automatische Downloads und Vorschaubilder
     Focus: Fokus
     Focus Description: Ausgeblendete Inhalte, Wiedergabelimits, Erinnerungen und Kindersicherung
     Add-ons: Erweiterungen
@@ -1922,6 +1922,8 @@ Settings:
     Automatic Downloads No Channels: Abonniere einen Kanal, bevor du automatische Downloads einrichtest.
     No Matching Automatic Download Channels: Keine Kanäle entsprechen deiner Suche.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Vorschaubilder speichern
+    No Media Download: Keine Medien herunterladen
     Automatic Downloads Require Charging: Nur beim Laden
     Automatic Download Conditions:
       Download Automatically Only: Automatisch nur herunterladen
@@ -1937,6 +1939,21 @@ Settings:
     Title Filter Hint: >-
       Trenne mehrere Titelbegriffe durch Kommas. Ein Video muss mindestens einen eingeschlossenen und keinen
       ausgeschlossenen Begriff enthalten.
+  Thumbnail Saving:
+    Thumbnail Saving: Vorschaubilder
+    Enable: Speichern von Vorschaubildern aktivieren
+    Folder: Ordner für Vorschaubilder
+    Folder Placeholder: Wird beim ersten Speichern abgefragt
+    File Name Label: Dateinamensmuster
+    File Name Tooltip: Du kannst die folgenden Variablen verwenden. %c Kanalname. %v Videotitel. %i Video-ID. %Y Jahr
+      4-stellig. %M Monat 2-stellig. %D Tag 2-stellig. %H Stunde 2-stellig. %N Minute 2-stellig. %S Sekunde 2-stellig.
+      Das Datum ist die Veröffentlichung des Videos oder, falls diese unbekannt ist, der Zeitpunkt des Speicherns.
+    Automatic Saving Description: Um die Vorschaubilder neuer Uploads automatisch zu speichern, aktiviere unter
+      Automatische Downloads verwalten „Vorschaubilder speichern“ für deren Kanäle. Dafür wird ein Ordner für
+      Vorschaubilder benötigt.
+    Example:
+      Title: Videotitel
+      Channel: Kanalname
   External Software Settings:
     Create YouTube session: "YouTube-Sitzung erstellen"
     YouTube session hint: "Melde dich bei Bedarf an und speichere die Sitzung. Wähle in den Einstellungen, ob sie für Downloads, Wiedergabe oder Untertitel verwendet wird."
@@ -2522,6 +2539,7 @@ Video:
     No Results: Kein Transkriptabschnitt entspricht deiner Suche.
   Open in YouTube: In YouTube öffnen
   Copy YouTube Link: YouTube-Link kopieren
+  Save Thumbnail: Vorschaubild speichern
   Open YouTube Embedded Player: Eingebetteten YouTube-Player öffnen
   Copy YouTube Embedded Player Link: Link zum eingebetteten YouTube-Video kopieren
   Open in Invidious: In Invidious öffnen
@@ -3474,6 +3492,9 @@ Are you sure you want to open this link?: Bist du sicher, dass du diesen Link ö
 External link opening has been disabled in Settings → Privacy: Das Öffnen externer Links wurde unter Einstellungen → Datenschutz deaktiviert
 Screenshot Success: Screenshot wurde gespeichert
 Screenshot Error: Screenshot fehlgeschlagen. {error}
+Thumbnail Saved: Vorschaubild gespeichert
+Thumbnail Save Failed: Das Vorschaubild konnte nicht gespeichert werden. {error}
+Automatic Thumbnail Save Failed: Das Vorschaubild von „{title}“ konnte nicht gespeichert werden
 New Window: Neues Fenster
 Channels:
   Load More Channels: "Weitere Kanäle laden"

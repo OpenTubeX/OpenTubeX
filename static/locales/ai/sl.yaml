@@ -617,7 +617,7 @@ Settings:
     Layout: Postavitev
     Playback Description: Privzete nastavitve predvajalnika, podnapisi in nastavitve za posamezne kanale
     Subscriptions Description: Osveževanje virov, obvestila o novih videoposnetkih in viri RSS
-    Downloads Description: Mapa za prenose, predloge in samodejni prenosi
+    Downloads Description: Mapa za prenose, predloge, samodejni prenosi in sličice
     Focus: Osredotočenost
     Focus Description: Skrita vsebina, omejitve gledanja, opomniki in starševski nadzor
     Add-ons: Dodatki
@@ -1383,6 +1383,8 @@ Settings:
     Automatic Downloads No Channels: Pred nastavitvijo samodejnih prenosov se naročite na kanal.
     No Matching Automatic Download Channels: Noben kanal ne ustreza iskanju.
     Automatic Downloads Livestreams: Prenosi v živo
+    Automatic Downloads Save Thumbnails: Shranjuj sličice
+    No Media Download: Ne prenašaj predstavnosti
     Minimum Duration Seconds: Najkrajše trajanje (sekunde)
     Maximum Duration Seconds: Najdaljše trajanje (sekunde)
     Minimum File Size MB: Najmanjša velikost datoteke (MB)
@@ -1396,6 +1398,17 @@ Settings:
       Download Automatically Only: Samodejno prenesi samo
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
+  Thumbnail Saving:
+    Thumbnail Saving: Sličice
+    Enable: Omogoči shranjevanje sličic
+    Folder: Mapa sličic
+    Folder Placeholder: Vpraša ob prvem shranjevanju
+    File Name Label: Vzorec imena datoteke
+    File Name Tooltip: Spodaj lahko uporabite spremenljivke. %c ime kanala. %v naslov videa. %i ID videa. %Y leto 4 števke. %M mesec 2 števki. %D dan 2 števki. %H ura 2 števki. %N minuta 2 števki. %S sekunda 2 števki. Datum je čas objave videa ali, če ta ni znan, čas shranjevanja sličice.
+    Automatic Saving Description: Če želite sličice novih videov shranjevati samodejno, za njihove kanale vklopite »Shranjuj sličice« v razdelku »Upravljaj samodejne prenose«. Samodejno shranjevanje potrebuje mapo sličic.
+    Example:
+      Title: Naslov videa
+      Channel: Ime kanala
   External Software Settings:
     Create YouTube session: "Ustvari sejo YouTube"
     YouTube session hint: "Po potrebi se prijavite in shranite sejo. V nastavitvah izberite, ali naj se uporablja za prenose, predvajanje ali podnapise."
@@ -2729,6 +2742,7 @@ Video:
   How this was made: Kako je bilo to ustvarjeno
   Save Queue to Playlist: "Shrani čakalno vrsto na seznam predvajanja"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: Klepet v živo trenutno ni podprt s strežnikom Yattee. Potrebna je neposredna povezava z YouTubom.
+  Save Thumbnail: Shrani sličico
 Playlist:
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"
@@ -3170,6 +3184,9 @@ External link opening has been disabled in Settings → Privacy: Odpiranje zunan
 Screenshot Success: Posnetek zaslona je shranjen
 Screenshot Clipboard Success: Posnetek zaslona je kopiran v odložišče
 Screenshot Error: Zajem zaslona ni uspel. {error}
+Thumbnail Saved: Sličica shranjena
+Thumbnail Save Failed: Sličice ni bilo mogoče shraniti. {error}
+Automatic Thumbnail Save Failed: Sličice za »{title}« ni bilo mogoče shraniti
 Screenshot Clipboard Error: Kopiranje posnetka zaslona v odložišče ni uspelo
 Channel Hidden: '{channel} je dodan v filter kanalov'
 Channel Unhidden: '{channel} je odstranjen iz filtra kanalov'

@@ -516,7 +516,7 @@ Settings:
     Layout: چیدمان
     Playback Description: پیش‌فرض‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال
     Subscriptions Description: تازه‌سازی خوراک‌ها، اعلان ویدیوهای جدید و خوراک‌های RSS
-    Downloads Description: پوشه بارگیری، الگوها و بارگیری‌های خودکار
+    Downloads Description: پوشه بارگیری، الگوها، بارگیری‌های خودکار و تصاویر بندانگشتی
     Focus: تمرکز
     Focus Description: محتوای پنهان، محدودیت‌های تماشا، یادآورها و کنترل والدین
     Add-ons: افزونه‌ها
@@ -1200,6 +1200,8 @@ Settings:
     Automatic Downloads No Channels: پیش از تنظیم بارگیری خودکار، مشترک یک کانال شوید.
     No Matching Automatic Download Channels: هیچ کانالی با جست‌وجوی شما مطابقت ندارد.
     Automatic Downloads Livestreams: پخش‌های زنده
+    Automatic Downloads Save Thumbnails: ذخیره تصاویر بندانگشتی
+    No Media Download: رسانه بارگیری نشود
     Minimum Duration Seconds: کمترین مدت (ثانیه)
     Maximum Duration Seconds: بیشترین مدت (ثانیه)
     Minimum File Size MB: کمترین حجم فایل (MB)
@@ -1213,6 +1215,17 @@ Settings:
       Download Automatically Only: بارگیری خودکار فقط
       On Unmetered Networks: در شبکه‌های بدون محدودیت
       While Charging: هنگام شارژ
+  Thumbnail Saving:
+    Thumbnail Saving: تصاویر بندانگشتی
+    Enable: فعال‌سازی ذخیره تصاویر بندانگشتی
+    Folder: پوشه تصاویر بندانگشتی
+    Folder Placeholder: در اولین ذخیره پرسیده می‌شود
+    File Name Label: الگوی نام فایل
+    File Name Tooltip: می‌توانید از متغیرهای زیر استفاده کنید. %c نام کانال. %v عنوان ویدیو. %i شناسه ویدیو. %Y سال 4 رقمی. %M ماه 2 رقمی. %D روز 2 رقمی. %H ساعت 2 رقمی. %N دقیقه 2 رقمی. %S ثانیه 2 رقمی. تاریخ، زمان انتشار ویدیو است، یا اگر نامشخص باشد، زمان ذخیره تصویر بندانگشتی.
+    Automatic Saving Description: برای ذخیره خودکار تصاویر بندانگشتی ویدیوهای جدید، «ذخیره تصاویر بندانگشتی» را برای کانال‌های آن‌ها در «مدیریت بارگیری خودکار» روشن کنید. ذخیره خودکار به یک پوشه تصاویر بندانگشتی نیاز دارد.
+    Example:
+      Title: عنوان ویدیو
+      Channel: نام کانال
   External Software Settings:
     Create YouTube session: "ایجاد نشست YouTube"
     YouTube session hint: "در صورت نیاز وارد شوید و نشست را ذخیره کنید. در تنظیمات انتخاب کنید که برای بارگیری، پخش یا زیرنویس استفاده شود."
@@ -2352,6 +2365,7 @@ Video:
     Confirm Arguments Warning: "برخی آرگومان‌ها می‌توانند برنامه اجرا کنند یا فایل‌ها را بازنویسی کنند. فقط اگر خودتان آن‌ها را افزوده‌اید ادامه دهید."
     Run: "اجرا"
     LaunchCanceledTemplate: "{externalPlayer} باز نشد"
+  Save Thumbnail: ذخیره تصویر بندانگشتی
 Playlist:
   Playlist Already Preloaded: "همه ویدیوهای فهرست پخش از قبل پیش‌بارگذاری شده‌اند"
   Playlist Preload Progress: "در حال پیش‌بارگذاری ویدیوها: {completed} از {requested}"
@@ -3238,3 +3252,6 @@ Invidious:
     Unreachable: دسترسی به نمونهٔ Invidious ({instance}) ممکن نشد. ممکن است از کار افتاده باشد یا اتصال شما را مسدود کرده باشد. نمونهٔ دیگری را در تنظیمات ← پیشرفته امتحان کنید.
     Unreachable Web: دسترسی به نمونهٔ Invidious ({instance}) ممکن نشد. ممکن است از کار افتاده باشد، اتصال شما (مانند VPN) را مسدود کرده باشد، یا سرآیندهای CORS را نداشته باشد. نمونهٔ دیگری را در تنظیمات ← پیشرفته امتحان کنید.
     Server error: نمونهٔ Invidious ({instance}) خطا برگرداند (HTTP {status}).
+Thumbnail Saved: تصویر بندانگشتی ذخیره شد
+Thumbnail Save Failed: ذخیره تصویر بندانگشتی ممکن نشد. {error}
+Automatic Thumbnail Save Failed: ذخیره تصویر بندانگشتی «{title}» ممکن نشد

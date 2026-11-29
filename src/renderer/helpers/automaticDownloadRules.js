@@ -1,5 +1,9 @@
+// A rule with this template downloads no media, for example to only save thumbnails.
+export const NO_MEDIA_TEMPLATE = 'none'
+
 export const DEFAULT_AUTOMATIC_DOWNLOAD_RULE = Object.freeze({
   template: 'video:best',
+  saveThumbnail: false,
   enabledAt: null,
   includeVideos: true,
   includeShorts: false,
@@ -46,6 +50,7 @@ export function normalizeAutomaticDownloadRule(rule = {}) {
     template: typeof rule.template === 'string' && rule.template !== ''
       ? rule.template
       : DEFAULT_AUTOMATIC_DOWNLOAD_RULE.template,
+    saveThumbnail: rule.saveThumbnail === true,
     enabledAt: optionalPositiveNumber(rule.enabledAt),
     includeVideos: rule.includeVideos !== false,
     includeShorts: rule.includeShorts === true,
@@ -82,8 +87,9 @@ function getTerms(value) {
  * @param {'videos' | 'shorts' | 'live'} source
  * @param {object} rawRule
  * @param {number} [now]
+ * @param {boolean} [includeUpcoming] whether upcoming streams match, which have a thumbnail but no media yet
  */
-export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.now()) {
+export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.now(), includeUpcoming = false) {
   if (video?.isNewInSubscriptionFeed !== true || typeof video.videoId !== 'string') {
     return false
   }
@@ -93,7 +99,7 @@ export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.
 
   // An upcoming stream has no complete file yet. It can be picked up by a
   // later live-feed refresh after it starts.
-  if (video.isUpcoming === true || video.premiere === true) {
+  if (!includeUpcoming && (video.isUpcoming === true || video.premiere === true)) {
     return false
   }
   if (source === 'shorts' ? !rule.includeShorts : isLivestream ? !rule.includeLivestreams : !rule.includeVideos) {

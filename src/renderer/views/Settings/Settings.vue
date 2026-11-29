@@ -453,7 +453,7 @@
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtDataScopeNotice from '../../components/FtDataScopeNotice/FtDataScopeNotice.vue'
-import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { useRootClass } from '../../helpers/rootClasses'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
@@ -480,7 +480,7 @@ import {
 import { useI18n } from 'vue-i18n'
 import { tmWithFallback } from '../../i18n/index'
 
-import DownloadSettings from '../../components/Settings/Downloads/DownloadSettings.vue'
+import DownloadsSection from '../../components/Settings/Downloads/DownloadsSection.vue'
 import DataSection from '../../components/Settings/Data/DataSection.vue'
 import AccountsSection from '../../components/Settings/Accounts/AccountsSection.vue'
 import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
@@ -767,7 +767,8 @@ const settingsComponentsData = computed(() => [
     group: 2,
     component: SubscriptionsSection
   },
-  ...(supportsYtDlp
+  // Builds without yt-dlp still save thumbnails
+  ...(supportsThumbnailSaving
     ? [{
         type: 'download',
         title: t('Settings.Download Settings.Download Settings'),
@@ -775,7 +776,7 @@ const settingsComponentsData = computed(() => [
         icon: ['fas', 'download'],
         hue: 195,
         group: 2,
-        component: DownloadSettings
+        component: DownloadsSection
       }]
     : []),
   {

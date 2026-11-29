@@ -793,7 +793,7 @@ Settings:
     Layout: Layout
     Playback Description: Player defaults, captions, and per-channel settings
     Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
-    Downloads Description: Download folder, templates, and automatic downloads
+    Downloads Description: Download folder, templates, automatic downloads, and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
     Add-ons: Add-ons
@@ -1696,6 +1696,8 @@ Settings:
     Automatic Downloads No Channels: Subscribe to a channel before configuring automatic downloads.
     No Matching Automatic Download Channels: No channels match your search.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Save thumbnails
+    No Media Download: Don't download media
     Automatic Downloads Require Charging: Only while charging
     Automatic Download Conditions:
       Download Automatically Only: Download Automatically Only
@@ -1709,6 +1711,20 @@ Settings:
     Title Includes: Title includes
     Title Excludes: Title excludes
     Title Filter Hint: Separate multiple title terms with commas. A video must match at least one included term and no excluded terms.
+  Thumbnail Saving:
+    Thumbnail Saving: Thumbnails
+    Enable: Enable Thumbnail Saving
+    Folder: Thumbnail Folder
+    Folder Placeholder: Asks on first save
+    File Name Label: Filename Pattern
+    File Name Tooltip: You can use variables below. %c Channel name. %v Video title. %i Video ID. %Y Year 4 digits.
+      %M Month 2 digits. %D Day 2 digits. %H Hour 2 digits. %N Minute 2 digits. %S Second 2 digits. The date is
+      when the video was published, or when the thumbnail was saved if that is unknown.
+    Automatic Saving Description: To save the thumbnails of new uploads automatically, turn on Save thumbnails for
+      their channels under Manage Automatic Downloads. Automatic saving needs a thumbnail folder.
+    Example:
+      Title: Video title
+      Channel: Channel name
   External Software Settings:
     Create YouTube session: "Create YouTube session"
     YouTube session hint: "Sign in if needed, then save. Choose in settings whether to use this session for downloads, playback or subtitles."
@@ -2868,6 +2884,7 @@ Video:
   Failed to load collaborators: Failed to load collaborators
   Open in YouTube: Open in YouTube
   Copy YouTube Link: Copy YouTube Link
+  Save Thumbnail: Save Thumbnail
   Open YouTube Embedded Player: Open YouTube Embedded Player
   Copy YouTube Embedded Player Link: Copy YouTube Embedded Player Link
   Open in Invidious: Open in Invidious
@@ -3827,6 +3844,9 @@ External link opening has been disabled in Settings → Privacy: External link o
 Screenshot Success: Saved screenshot
 Screenshot Clipboard Success: Saved screenshot to clipboard
 Screenshot Error: Screenshot failed. {error}
+Thumbnail Saved: Saved thumbnail
+Thumbnail Save Failed: Could not save the thumbnail. {error}
+Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'

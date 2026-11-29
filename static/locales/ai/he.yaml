@@ -497,7 +497,7 @@ Settings:
     Layout: פריסה
     Playback Description: ברירות מחדל של הנגן, כתוביות והגדרות לכל ערוץ
     Subscriptions Description: רענון העדכונים, התראות על סרטונים חדשים והזנות RSS
-    Downloads Description: תיקיית הורדות, תבניות והורדות אוטומטיות
+    Downloads Description: תיקיית הורדות, תבניות, הורדות אוטומטיות ותמונות ממוזערות
     Focus: מיקוד
     Focus Description: תוכן מוסתר, מגבלות צפייה, תזכורות ובקרת הורים
     Add-ons: תוספים
@@ -1178,6 +1178,8 @@ Settings:
     Automatic Downloads No Channels: הירשמו לערוץ לפני הגדרת הורדות אוטומטיות.
     No Matching Automatic Download Channels: אין ערוצים שתואמים לחיפוש.
     Automatic Downloads Livestreams: שידורים חיים
+    Automatic Downloads Save Thumbnails: שמירת תמונות ממוזערות
+    No Media Download: בלי להוריד מדיה
     Minimum Duration Seconds: משך מינימלי (שניות)
     Maximum Duration Seconds: משך מרבי (שניות)
     Minimum File Size MB: גודל קובץ מינימלי (MB)
@@ -1191,6 +1193,17 @@ Settings:
       Download Automatically Only: הורדה אוטומטית רק
       On Unmetered Networks: ברשתות ללא הגבלת נתונים
       While Charging: בזמן טעינה
+  Thumbnail Saving:
+    Thumbnail Saving: תמונות ממוזערות
+    Enable: הפעלת שמירת תמונות ממוזערות
+    Folder: תיקיית תמונות ממוזערות
+    Folder Placeholder: תוצג שאלה בשמירה הראשונה
+    File Name Label: תבנית שם קובץ
+    File Name Tooltip: אפשר להשתמש במשתנים להלן. ‎%c שם הערוץ. ‎%v כותרת הסרטון. ‎%i מזהה הסרטון. ‎%Y שנה ב־4 ספרות. ‎%M חודש ב־2 ספרות. ‎%D יום ב־2 ספרות. ‎%H שעה ב־2 ספרות. ‎%N דקה ב־2 ספרות. ‎%S שניות ב־2 ספרות. התאריך הוא מועד פרסום הסרטון, או מועד שמירת התמונה הממוזערת אם הוא לא ידוע.
+    Automatic Saving Description: כדי לשמור אוטומטית את התמונות הממוזערות של סרטונים חדשים, יש להפעיל את „שמירת תמונות ממוזערות” עבור הערוצים שלהם תחת „ניהול הורדות אוטומטיות”. שמירה אוטומטית דורשת תיקיית תמונות ממוזערות.
+    Example:
+      Title: כותרת הסרטון
+      Channel: שם הערוץ
   External Software Settings:
     Create YouTube session: "יצירת הפעלת YouTube"
     YouTube session hint: "יש להתחבר במידת הצורך ולשמור את ההפעלה. בהגדרות אפשר לבחור אם להשתמש בה להורדות, לניגון או לכתוביות."
@@ -2313,6 +2326,7 @@ Video:
     Confirm Arguments Warning: "ארגומנטים מסוימים יכולים להריץ תוכניות או לדרוס קבצים. יש להמשיך רק אם הוספת אותם בעצמך."
     Run: "הפעלה"
     LaunchCanceledTemplate: "{externalPlayer} לא נפתח"
+  Save Thumbnail: שמירת תמונה ממוזערת
 Playlist:
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -3204,3 +3218,6 @@ Invidious:
     Unreachable: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל או חוסם את החיבור שלך. נסו שרת אחר בהגדרות ← מתקדם.
     Unreachable Web: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל, חוסם את החיבור שלך (כגון VPN) או חסרות לו כותרות CORS. נסו שרת אחר בהגדרות ← מתקדם.
     Server error: שרת Invidious ({instance}) החזיר שגיאה (HTTP {status}).
+Thumbnail Saved: התמונה הממוזערת נשמרה
+Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
+Automatic Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת של „{title}”

@@ -492,7 +492,7 @@ Settings:
     Layout: Layout
     Playback Description: Standardinställningar för spelaren, undertexter och inställningar per kanal
     Subscriptions Description: Uppdatering av flöden, aviseringar om nya videor och RSS-flöden
-    Downloads Description: Nedladdningsmapp, mallar och automatiska nedladdningar
+    Downloads Description: Nedladdningsmapp, mallar, automatiska nedladdningar och miniatyrbilder
     Focus: Fokus
     Focus Description: Dolt innehåll, tittargränser, påminnelser och föräldrakontroll
     Add-ons: Tillägg
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: Prenumerera på en kanal innan du ställer in automatiska nedladdningar.
     No Matching Automatic Download Channels: Inga kanaler matchar din sökning.
     Automatic Downloads Livestreams: Liveströmmar
+    Automatic Downloads Save Thumbnails: Spara miniatyrbilder
+    No Media Download: Ladda inte ned media
     Minimum Duration Seconds: Minsta längd (sekunder)
     Maximum Duration Seconds: Största längd (sekunder)
     Minimum File Size MB: Minsta filstorlek (MB)
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Ladda ner automatiskt endast
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatyrbilder
+    Enable: Aktivera sparande av miniatyrbilder
+    Folder: Mapp för miniatyrbilder
+    Folder Placeholder: Frågar vid första sparningen
+    File Name Label: Filnamnsformat
+    File Name Tooltip: I filnamnet kan du använda %c för kanalnamnet, %v för videotiteln och %i för videons ID, samt %Y för år (fyra siffror), %M för månad, %D för dag, %H för timme, %N för minut och %S för sekund (två siffror vardera). Datumet är när videon publicerades, eller när miniatyrbilden sparades om det är okänt.
+    Automatic Saving Description: Om du vill spara miniatyrbilder för nya uppladdningar automatiskt aktiverar du Spara miniatyrbilder för deras kanaler under Hantera automatiska nedladdningar. Automatiskt sparande kräver en mapp för miniatyrbilder.
+    Example:
+      Title: Videotitel
+      Channel: Kanalnamn
   External Software Settings:
     Create YouTube session: "Skapa YouTube-session"
     YouTube session hint: "Logga in vid behov och spara sessionen. Välj i inställningarna om den ska användas för nedladdningar, uppspelning eller undertexter."
@@ -2257,6 +2270,7 @@ Video:
     Confirm Arguments Warning: "Vissa argument kan köra program eller skriva över filer. Fortsätt bara om du själv har lagt till dem."
     Run: "Kör"
     LaunchCanceledTemplate: "{externalPlayer} öppnades inte"
+  Save Thumbnail: Spara miniatyrbild
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
@@ -3140,3 +3154,6 @@ Invidious:
     Unreachable: Kunde inte nå Invidious-instansen ({instance}). Den kan vara nere eller blockera din anslutning. Prova en annan instans i Inställningar → Avancerat.
     Unreachable Web: Kunde inte nå Invidious-instansen ({instance}). Den kan vara nere, blockera din anslutning (t.ex. en VPN) eller sakna CORS-rubriker. Prova en annan instans i Inställningar → Avancerat.
     Server error: Invidious-instansen ({instance}) returnerade ett fel (HTTP {status}).
+Thumbnail Saved: Miniatyrbilden har sparats
+Thumbnail Save Failed: Det gick inte att spara miniatyrbilden. {error}
+Automatic Thumbnail Save Failed: Det gick inte att spara miniatyrbilden för ”{title}”

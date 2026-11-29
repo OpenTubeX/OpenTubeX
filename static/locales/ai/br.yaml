@@ -492,7 +492,7 @@ Settings:
     Layout: "Aozadur"
     Playback Description: Arventennoù dre ziouer al lenner, istitloù hag arventennoù evit pep chadenn
     Subscriptions Description: Adkargañ ar gwazhioù, kemennoù videoioù nevez ha gwazhioù RSS
-    Downloads Description: Teuliad pellgargañ, patromoù ha pellgargadurioù emgefreek
+    Downloads Description: Teuliad pellgargañ, patromoù, pellgargadurioù emgefreek ha skeudennoùigoù
     Focus: Fokus
     Focus Description: Endalc'had kuzhet, bevennoù sellout, degasoù-soñj ha kontroll ar gerent
     Add-ons: "Askouezhioù"
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: "Koumanantit d'ur chadenn a-raok kefluniañ ar pellgargadennoù emgefreek."
     No Matching Automatic Download Channels: "N'eus chadenn ebet o klotañ gant ho klask."
     Automatic Downloads Livestreams: "Skignadoù war-eeun"
+    Automatic Downloads Save Thumbnails: Enrollañ ar skeudennoùigoù
+    No Media Download: Na bellgargañ ar media
     Minimum Duration Seconds: "Padelezh verrañ (eilennoù)"
     Maximum Duration Seconds: "Padelezh hirañ (eilennoù)"
     Minimum File Size MB: "Ment restr bihanañ (MB)"
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Pellgargañ emgefreek hepken
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
+  Thumbnail Saving:
+    Thumbnail Saving: Skeudennoùigoù
+    Enable: Gweredekaat enrolladur ar skeudennoùigoù
+    Folder: Teuliad ar skeudennoùigoù
+    Folder Placeholder: Goulennet e vo d'an enrolladenn gentañ
+    File Name Label: Patrom anv restr
+    File Name Tooltip: Gallout a rit implijout an argemmennoù da-heul. %c Anv ar chadenn. %v Titl ar video. %i ID ar video. %Y Bloavezh 4 sifr. %M Miz 2 sifr. %D Devezh 2 sifr. %H Eur 2 sifr. %N Munutennoù 2 sifr. %S Eilennoù 2 sifr. An deiziad eo hini embann ar video, pe hini enrolladur ar skeudennig ma n'eo ket anavezet.
+    Automatic Saving Description: Evit enrollañ skeudennoùigoù ar videoioù nevez ent emgefreek, gweredekait Enrollañ ar skeudennoùigoù evit o chadennoù e Merañ ar pellgargadennoù emgefreek. Un teuliad skeudennoùigoù a zo ezhomm evit an enrollañ emgefreek.
+    Example:
+      Title: Titl ar video
+      Channel: Anv ar chadenn
   External Software Settings:
     Create YouTube session: "Krouiñ un estez YouTube"
     YouTube session hint: "Kevreit ma vez ezhomm ha saveteit an estez. Dibabit en arventennoù he implijout evit ar pellgargañ, al lenn pe an istitloù."
@@ -2267,6 +2280,7 @@ Video:
     Confirm Arguments Warning: "Arguzennoù zo a c’hall lañsañ programmoù pe flastrañ restroù. Kendalc’hit hepken m’ho peus o ouzhpennet hoc’h-unan."
     Run: "Lañsañ"
     LaunchCanceledTemplate: "N’eo ket bet digoret {externalPlayer}"
+  Save Thumbnail: Enrollañ ar skeudennig
 Playlist:
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
@@ -3151,3 +3165,6 @@ Invidious:
     Unreachable: Dibosupl eo tizhout an erounez Invidious ({instance}). Marteze emañ war-sav pe e stank ho kevreadenn. Klaskit un erounez all e Arventennoù → Araokaet.
     Unreachable Web: Dibosupl eo tizhout an erounez Invidious ({instance}). Marteze emañ war-sav, e stank ho kevreadenn (evel ur VPN), pe e vank talbennoù CORS. Klaskit un erounez all e Arventennoù → Araokaet.
     Server error: An erounez Invidious ({instance}) he deus distroet ur fazi (HTTP {status}).
+Thumbnail Saved: Enrollet eo bet ar skeudennig
+Thumbnail Save Failed: N'haller ket enrollañ ar skeudennig. {error}
+Automatic Thumbnail Save Failed: N'haller ket enrollañ skeudennig "{title}"

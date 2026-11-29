@@ -497,7 +497,7 @@ Settings:
     Layout: تَخطِيط
     Playback Description: إعدادات المشغل الافتراضية والتسميات التوضيحية وإعدادات كل قناة
     Subscriptions Description: تحديث الخلاصات وإشعارات المقاطع الجديدة وخلاصات RSS
-    Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية
+    Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية والصور المصغرة
     Focus: التركيز
     Focus Description: المحتوى المخفي وحدود المشاهدة والتذكيرات والرقابة الأبوية
     Add-ons: الإضافات
@@ -1174,6 +1174,8 @@ Settings:
     Automatic Downloads No Channels: اشترك في قناة قبل تكوين التنزيلات التلقائية.
     No Matching Automatic Download Channels: لا توجد قنوات تطابق بحثك.
     Automatic Downloads Livestreams: البث المباشر
+    Automatic Downloads Save Thumbnails: حفظ الصور المصغرة
+    No Media Download: عدم تنزيل الوسائط
     Minimum Duration Seconds: الحد الأدنى للمدة (ثواني)
     Maximum Duration Seconds: المدة القصوى (ثواني)
     Minimum File Size MB: الحد الأدنى لحجم الملف (ميجابايت)
@@ -1187,6 +1189,17 @@ Settings:
       Download Automatically Only: التنزيل التلقائي فقط
       On Unmetered Networks: على الشبكات غير المحدودة
       While Charging: أثناء الشحن
+  Thumbnail Saving:
+    Thumbnail Saving: الصور المصغرة
+    Enable: تفعيل حفظ الصور المصغرة
+    Folder: مجلد الصور المصغرة
+    Folder Placeholder: يُطلب عند أول حفظ
+    File Name Label: نمط اسم المِلَفّ
+    File Name Tooltip: يمكنك استخدام المتغيرات أدناه. %c اسم القناة. %v عنوان الفيديو. %i معرّف الفيديو. %Y السنة 4 أرقام. %M الشهر رقمان. %D اليوم رقمان. %H الساعة رقمان. %N الدقيقة رقمان. %S الثانية رقمان. التاريخ هو وقت نشر الفيديو، أو وقت حفظ الصورة المصغرة إذا كان غير معروف.
+    Automatic Saving Description: لحفظ الصور المصغرة للمقاطع الجديدة تلقائيًا، فعّل «حفظ الصور المصغرة» لقنواتها ضمن «إدارة التنزيلات التلقائية». يتطلب الحفظ التلقائي مجلدًا للصور المصغرة.
+    Example:
+      Title: عنوان الفيديو
+      Channel: اسم القناة
   External Software Settings:
     Create YouTube session: "إنشاء جلسة YouTube"
     YouTube session hint: "سجّل الدخول عند الحاجة، ثم احفظ الجلسة. اختر في الإعدادات استخدامها للتنزيلات أو التشغيل أو الترجمات."
@@ -2307,6 +2320,7 @@ Video:
     Confirm Arguments Warning: "يمكن لبعض الوسائط تشغيل برامج أو الكتابة فوق ملفات. لا تتابع إلا إذا أضفتها بنفسك."
     Run: "تشغيل"
     LaunchCanceledTemplate: "لم يُفتح {externalPlayer}"
+  Save Thumbnail: حفظ الصورة المصغرة
 Playlist:
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
@@ -3203,3 +3217,6 @@ Invidious:
     Unreachable: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Unreachable Web: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك (مثل VPN) أو يفتقر إلى ترويسات CORS. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Server error: أعاد خادم Invidious ({instance}) خطأً (HTTP {status}).
+Thumbnail Saved: تم حفظ الصورة المصغرة
+Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة. {error}
+Automatic Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة لـ«{title}»

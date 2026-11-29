@@ -492,7 +492,7 @@ Settings:
     Layout: Elrendezés
     Playback Description: Lejátszó alapértelmezései, feliratok és csatornánkénti beállítások
     Subscriptions Description: Hírfolyam-frissítés, értesítések új videókról és RSS-hírcsatornák
-    Downloads Description: Letöltési mappa, sablonok és automatikus letöltések
+    Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
     Focus Description: Elrejtett tartalom, nézési korlátok, emlékeztetők és szülői felügyelet
     Add-ons: Kiegészítők
@@ -1163,6 +1163,8 @@ Settings:
     Automatic Downloads No Channels: Az automatikus letöltések beállítása előtt iratkozzon fel egy csatornára.
     No Matching Automatic Download Channels: Nincs a keresésnek megfelelő csatorna.
     Automatic Downloads Livestreams: Élő közvetítések
+    Automatic Downloads Save Thumbnails: Bélyegképek mentése
+    No Media Download: Nincs médialetöltés
     Minimum Duration Seconds: Legrövidebb időtartam (másodperc)
     Maximum Duration Seconds: Leghosszabb időtartam (másodperc)
     Minimum File Size MB: Legkisebb fájlméret (MB)
@@ -1176,6 +1178,17 @@ Settings:
       Download Automatically Only: Automatikus letöltés csak
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
+  Thumbnail Saving:
+    Thumbnail Saving: Bélyegképek
+    Enable: Bélyegképmentés engedélyezése
+    Folder: Bélyegképek mappája
+    Folder Placeholder: Az első mentéskor kérdezi
+    File Name Label: Fájlnév mintája
+    File Name Tooltip: Az alábbi változókat használhatja. %c csatornanév. %v videócím. %i videóazonosító. %Y 4-számjegyű év. %M 2-számjegyű hónap. %D 2-számjegyű nap. %H 2-számjegyű óra. %N 2-számjegyű perc. %S 2-számjegyű másodperc. A dátum a videó közzétételének időpontja, vagy ha ez nem ismert, a bélyegkép mentésének időpontja.
+    Automatic Saving Description: Az új feltöltések bélyegképeinek automatikus mentéséhez kapcsolja be a Bélyegképek mentése beállítást a csatornáiknál az Automatikus letöltések kezelése alatt. Az automatikus mentéshez bélyegképmappa szükséges.
+    Example:
+      Title: Videó címe
+      Channel: Csatorna neve
   External Software Settings:
     Create YouTube session: "YouTube-munkamenet létrehozása"
     YouTube session hint: "Szükség esetén jelentkezz be, majd mentsd a munkamenetet. A beállításokban válaszd ki, hogy letöltésekhez, lejátszáshoz vagy feliratokhoz használod-e."
@@ -2256,6 +2269,7 @@ Video:
     Confirm Arguments Warning: "Egyes argumentumok programokat futtathatnak vagy fájlokat írhatnak felül. Csak akkor folytassa, ha saját maga adta hozzá őket."
     Run: "Futtatás"
     LaunchCanceledTemplate: "A(z) {externalPlayer} nem nyílt meg"
+  Save Thumbnail: Bélyegkép mentése
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
@@ -3141,3 +3155,6 @@ Invidious:
     Unreachable: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik vagy blokkolja a kapcsolatodat. Próbálj másik példányt a Beállítások → Haladó menüben.
     Unreachable Web: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik, blokkolja a kapcsolatodat (például VPN miatt), vagy hiányoznak a CORS-fejlécek. Próbálj másik példányt a Beállítások → Haladó menüben.
     Server error: Az Invidious-példány ({instance}) hibát adott vissza (HTTP {status}).
+Thumbnail Saved: Bélyegkép mentve
+Thumbnail Save Failed: Nem sikerült menteni a bélyegképet. {error}
+Automatic Thumbnail Save Failed: Nem sikerült menteni a(z) „{title}” bélyegképét
