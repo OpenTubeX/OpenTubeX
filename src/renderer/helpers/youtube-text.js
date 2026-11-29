@@ -397,14 +397,20 @@ function getDatePatterns(locale) {
   let patterns = datePatterns.get(locale)
   if (patterns) return patterns
 
-  /** @param {string} word */
-  const createWordRegex = (word) => {
+  /**
+   * @param {string} word
+   * @param {Set<string>} [prefixes] letters that dates attach to the word, such as Hebrew "ב" in "29 בנובמבר"
+   */
+  const createWordRegex = (word, prefixes = new Set()) => {
     const bounded = WORD_END_SCRIPTS.test(word)
-    return new RegExp(`${bounded ? '(?<![\\p{L}\\p{M}])' : ''}${escapeRegExp(word)}${bounded ? '(?![\\p{L}\\p{M}])' : ''}`, 'u')
+    const prefix = prefixes.size > 0 ? `(?:${[...prefixes].map(escapeRegExp).join('|')})?` : ''
+    return new RegExp(`${bounded ? '(?<![\\p{L}\\p{M}])' : ''}${prefix}${escapeRegExp(word)}${bounded ? '(?![\\p{L}\\p{M}])' : ''}`, 'u')
   }
 
   /** @type {Map<string, number>} */
   const monthNames = new Map()
+  /** @type {Set<string>} */
+  const monthPrefixes = new Set()
   const formats = [
     { month: 'long' },
     { month: 'short' },
@@ -415,7 +421,11 @@ function getDatePatterns(locale) {
   for (let month = 0; month < 12; month++) {
     const date = new Date(Date.UTC(2001, month, 15))
     for (const format of formats) {
-      const name = normalizeYouTubeText(format.formatToParts(date).find(part => part.type === 'month')?.value ?? '')
+      const parts = format.formatToParts(date)
+      const index = parts.findIndex(part => part.type === 'month')
+      const name = normalizeYouTubeText(parts[index]?.value ?? '')
+      const attached = parts[index - 1]?.type === 'literal' ? parts[index - 1].value.match(/[\p{L}\p{M}]+$/u)?.[0] : undefined
+      if (attached) monthPrefixes.add(normalizeYouTubeText(attached))
       // Numeric months, such as Vietnamese "thg 6", are read as numbers instead
       if (!name || /^\d+$/.test(name)) continue
       monthNames.set(name, month)
@@ -438,7 +448,7 @@ function getDatePatterns(locale) {
   patterns = {
     months: [...monthNames]
       .sort(([a], [b]) => b.length - a.length)
-      .map(([name, month]) => ({ regex: createWordRegex(name), month })),
+      .map(([name, month]) => ({ regex: createWordRegex(name, monthPrefixes), month })),
     order,
     dayPeriods
   }

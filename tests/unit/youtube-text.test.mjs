@@ -83,6 +83,9 @@ test('parses dates in the content language', (t) => {
 
   setYouTubeTextLanguage('fr')
   assert.equal(parseYouTubeDate('Dernière modification le 17 juil. 2026'), new Date(2026, 6, 17).getTime())
+  // Hebrew attaches "ב" to the month
+  setYouTubeTextLanguage('iw')
+  assert.equal(parseYouTubeDate('עודכן לאחרונה ב-17 ביוני 2014'), new Date(2014, 5, 17).getTime())
   setYouTubeTextLanguage('ko')
   assert.equal(parseYouTubeDate('예정일: 26. 11. 29. 16:25'), new Date(2026, 10, 29, 16, 25).getTime())
   setYouTubeTextLanguage('vi')
