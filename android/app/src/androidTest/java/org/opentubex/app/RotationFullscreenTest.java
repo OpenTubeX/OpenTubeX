@@ -200,9 +200,13 @@ public class RotationFullscreenTest {
             if (physicalRotation) {
                 // UiAutomation unfreeze enables system auto-rotate as a side effect.
                 // Release its forced display rotation, then restore the portrait lock.
+                // Window manager can apply the unfreeze after setRotation returns, which
+                // would undo a lock set right away and leave the display following the
+                // sensor, so wait for it before locking.
                 assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().setRotation(UiAutomation.ROTATION_UNFREEZE));
-                shell("settings put system accelerometer_rotation 0");
-                shell("settings put system user_rotation 0");
+                awaitUserRotation("free", null);
+                shell("cmd window user-rotation lock 0");
+                awaitUserRotation("lock 0", "0");
             }
             try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
                 // Video keeps the main thread from idling, so later checks run on the
@@ -358,6 +362,19 @@ public class RotationFullscreenTest {
             Thread.sleep(100);
         } while (android.os.SystemClock.uptimeMillis() < deadline);
         assertEquals("Native page scrollbar follows fullscreen state", Boolean.valueOf(enabled), actual.get());
+    }
+
+    /** Waits for window manager's user rotation and, if given, the auto-rotate setting. */
+    private static void awaitUserRotation(String expected, String autoRotate) throws Exception {
+        long deadline = android.os.SystemClock.uptimeMillis() + 5000;
+        for (;;) {
+            String actual = shell("cmd window user-rotation");
+            String setting = shell("settings get system accelerometer_rotation");
+            if (expected.equals(actual) && (autoRotate == null || autoRotate.equals(setting))) return;
+            assertTrue("User rotation " + actual + " with accelerometer_rotation " + setting + " must become " + expected
+                + (autoRotate == null ? "" : " with " + autoRotate), android.os.SystemClock.uptimeMillis() < deadline);
+            Thread.sleep(50);
+        }
     }
 
     private static String shell(String command) throws Exception {
