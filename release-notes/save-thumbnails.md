@@ -3,7 +3,7 @@ category: feature
 platforms: [android, desktop, ios]
 ---
 
-Videos can save their thumbnail from their menu or the watch page, into a folder with a filename pattern you choose. Automatic downloads can also save the thumbnails of new uploads, with or without the videos. Turn it on in the Downloads settings.
+Videos can save their thumbnail from their menu or the watch page, named with a pattern you choose, in the Downloads settings. Automatic downloads can also save the thumbnails of new uploads into a folder, with or without the videos, except on iOS, which asks where to save each one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/827a80b5-69b2-471c-86ec-3b17e8085fd8">

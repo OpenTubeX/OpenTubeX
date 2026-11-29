@@ -26,21 +26,32 @@ let recordsLoad = null
 
 /** Windows that ask while the file is read share the read, so none sees an incomplete record. */
 function loadRecords() {
-  recordsLoad ??= readRecords()
+  // A failed read is retried later, so a save does not replace the file with an empty record.
+  recordsLoad ??= readRecords().catch((error) => {
+    recordsLoad = null
+    throw error
+  })
   return recordsLoad
 }
 
 async function readRecords() {
   const records = new Map()
+  let contents
   try {
-    const parsed = JSON.parse(await asyncFs.readFile(getRecordPath(), 'utf8'))
-    for (const [videoId, record] of Object.entries(parsed)) {
+    contents = await asyncFs.readFile(getRecordPath(), 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') return records
+    throw error
+  }
+  try {
+    for (const [videoId, record] of Object.entries(JSON.parse(contents))) {
       if (VIDEO_ID_REGEX.test(videoId) && typeof record?.path === 'string') {
         records.set(videoId, { path: record.path, savedAt: Number(record.savedAt) || 0 })
       }
     }
   } catch (error) {
-    if (error.code !== 'ENOENT') console.error('Failed to read the saved thumbnails', error)
+    // A corrupted record cannot be recovered, so start a new one.
+    console.error('Failed to parse the saved thumbnails', error)
   }
   return records
 }
@@ -50,7 +61,14 @@ async function readRecords() {
  * @param {string} filePath
  */
 async function recordThumbnail(videoId, filePath) {
-  const loaded = await loadRecords()
+  let loaded
+  try {
+    loaded = await loadRecords()
+  } catch (error) {
+    // The image is saved, so only the record misses it.
+    console.error('Failed to read the saved thumbnails', error)
+    return
+  }
   // Keep the newest entries last, so the oldest ones go first.
   loaded.delete(videoId)
   loaded.set(videoId, { path: filePath, savedAt: Date.now() })
@@ -107,7 +125,7 @@ export function setupThumbnailSavingIpc() {
   })
 
   handleTrusted(IpcChannels.SHOW_SAVED_THUMBNAIL, async (_event, videoId) => {
-    const filePath = typeof videoId === 'string' ? (await loadRecords()).get(videoId)?.path : undefined
+    const filePath = typeof videoId === 'string' ? (await loadRecords().catch(() => null))?.get(videoId)?.path : undefined
     if (filePath === undefined || !existsSync(filePath)) return false
     shell.showItemInFolder(filePath)
     return true
