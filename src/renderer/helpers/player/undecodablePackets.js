@@ -9,6 +9,11 @@ const SKIP_MARGIN_SECONDS = 0.01
 /** Rejected packets within this distance of the previous restart belong to the same damage */
 const DAMAGE_RANGE_SECONDS = 10
 /**
+ * Earlier failures, such as after seeking back, are other damage. The playback
+ * position can be slightly before where it restarted.
+ */
+const DAMAGE_BEFORE_RESTART_SECONDS = 1
+/**
  * Restarts within one damage before the error is reported. A video decoder
  * starts at the keyframe before the position, so the same packet can fail
  * again. The later restarts move 1, 2, 4 and 8 seconds further.
@@ -39,7 +44,8 @@ export function getUndecodablePacketSkip(error, position, previous) {
   // a timestamp from another timeline far away from it.
   const failedAt = Math.abs(packetEnd - position) < DAMAGE_RANGE_SECONDS ? Math.max(position, packetEnd) : position
 
-  if (previous === null || failedAt >= previous.position + DAMAGE_RANGE_SECONDS) {
+  if (previous === null || failedAt < previous.position - DAMAGE_BEFORE_RESTART_SECONDS ||
+    failedAt >= previous.position + DAMAGE_RANGE_SECONDS) {
     return { position: failedAt + SKIP_MARGIN_SECONDS, restarts: 1 }
   }
   if (previous.restarts >= MAX_RESTARTS) return null

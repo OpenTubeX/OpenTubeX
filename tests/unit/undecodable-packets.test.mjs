@@ -39,9 +39,11 @@ test('restarts further after repeated failures and then reports the error', () =
   assert.equal(skip, null)
 })
 
-test('a rejected packet far after the previous restart is new damage', () => {
-  const first = getUndecodablePacketSkip(rejected(10_000_000), 9.8, null)
-  const skip = getUndecodablePacketSkip(rejected(30_000_000), 29.8, { ...first, restarts: 5 })
-  assert.equal(skip.restarts, 1)
-  assert.equal(skip.position.toFixed(2), '30.03')
-})
+for (const [label, timestamp] of [['far after', 30_000_000], ['before, such as after seeking back,', 5_000_000]]) {
+  test(`a rejected packet ${label} the previous restart is new damage`, () => {
+    const first = getUndecodablePacketSkip(rejected(10_000_000), 9.8, null)
+    const skip = getUndecodablePacketSkip(rejected(timestamp), timestamp / 1_000_000 - 0.2, { ...first, restarts: 5 })
+    assert.equal(skip.restarts, 1)
+    assert.equal(skip.position.toFixed(2), (timestamp / 1_000_000 + 0.03).toFixed(2))
+  })
+}
