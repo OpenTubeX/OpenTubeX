@@ -13916,12 +13916,15 @@ onActivated(() => {
     width: video.value.videoWidth,
     height: video.value.videoHeight
   })
+  // A Short that played to its end starts over, like one whose player was unloaded.
+  const restart = playbackEnded.value
+  if (restart) setCurrentTime(0)
   handleTimeupdate()
   // This only restores the paused interface, so keep the viewer's own pause state.
   const pausedAt = rewindOnResumePausedAt
   handlePause()
   rewindOnResumePausedAt = pausedAt
-  if (resume && isTabPresented?.value !== false) {
+  if ((resume || restart) && isTabPresented?.value !== false) {
     video.value?.play().catch(error => {
       console.warn('Could not resume retained Short', error)
     })

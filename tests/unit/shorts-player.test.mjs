@@ -422,6 +422,7 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
     emit() {},
     handleTimeupdate() {},
     handlePause() {},
+    playbackEnded: ref(false),
     rewindOnResumePausedAt: null,
   }
   const handler = vm.runInNewContext(`${source}\nfullscreenChangeHandler`, context)
