@@ -387,7 +387,18 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
-  watch(() => store.getters.getHideSavedRecommendations, updateRanking)
+  // Saving a shown video frees its slot. Fill it below the shown cards instead
+  // of reshuffling the feed the viewer is choosing from.
+  async function backfillSaved() {
+    if (!initialized || isLoading.value) return
+    await rerank(null, ranked.value)
+    if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
+  }
+  watch(() => {
+    const scope = store.getters.getHideSavedRecommendations
+    if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
+    return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
+  }, ([scope], [previousScope]) => scope === previousScope ? backfillSaved() : updateRanking(), { deep: 2 })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)

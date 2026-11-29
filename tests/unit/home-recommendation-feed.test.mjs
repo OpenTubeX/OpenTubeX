@@ -217,6 +217,8 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
     getters.getAllPlaylists[1].videos.push({ videoId: saved })
     getters.getPlaylistVideoCounts.set(saved, 1)
     assert.ok(!shownIds().includes(saved))
+    await waitForRanking(() => shownIds().length === 24)
+    assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
     await feed.loadMore()
     assert.equal(shownIds().length, 48)
     assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
