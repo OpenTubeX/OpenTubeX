@@ -2,7 +2,7 @@
 category: feature
 ---
 
-Subscriptions, History, Playlists, Search and the other pages in the navigation can each have their own video view type instead of following the global one.
+Subscriptions, History, Playlists, Search and the other video pages in the navigation can each have their own video view type instead of following the global one.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ff9063b1-fc20-41d1-b8a4-a7b4d1327017">

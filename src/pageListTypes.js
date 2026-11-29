@@ -6,14 +6,13 @@ export const VIEW_TYPE_VALUES = Object.freeze(['grid', 'fullWidth', 'list'])
 /**
  * The pages that can replace the global video view type, by navigation item
  * id, with the setting that holds their own. An empty setting follows the
- * global one.
+ * global one. Channels and Stats list no videos, so they have none.
  */
 export const PAGE_LIST_TYPE_SETTINGS = Object.freeze({
   home: 'homeListType',
   subscriptions: 'subscriptionsListType',
   userplaylists: 'userPlaylistsListType',
   history: 'historyListType',
-  subscribedchannels: 'subscribedChannelsListType',
   trending: 'trendingListType',
   popular: 'popularListType',
   twitch: 'twitchListType',
