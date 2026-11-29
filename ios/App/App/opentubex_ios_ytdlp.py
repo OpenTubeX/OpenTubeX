@@ -314,7 +314,12 @@ def _download(request):
             progress_file.write_text(json.dumps(data), encoding='utf-8')
 
     _validate_arguments(request['args'])
-    parsed = yt_dlp.parse_options(['--ignore-config', *request['args']])
+    try:
+        parsed = yt_dlp.parse_options(['--ignore-config', *request['args']])
+    except SystemExit:
+        # yt-dlp exits after printing --help or --version. The app runs this
+        # in its own process, so the exit would close the app instead of failing the download.
+        raise ValueError('unsupported-custom-argument') from None
     # Inspect the unvalidated options: yt-dlp supplies bestaudio/best itself
     # for -x, so the parsed selector alone cannot identify a user's -f choice.
     requested, _ = parsed.parser.parse_args(request['args'])

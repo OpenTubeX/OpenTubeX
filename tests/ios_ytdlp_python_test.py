@@ -276,6 +276,8 @@ print(context.cert_store_stats()['x509_ca'])
                      ['--postprocessor-args', 'ffmpeg:-y /tmp/out'], ['--exec-befor', 'id'], ['-xo', 'out'],
                      # An unknown option may be a flag, so yt-dlp would read the next argument as an option.
                      ['--sleep-subtitles', '--exec', 'id'],
+                     # yt-dlp's option parser exits for these instead of raising.
+                     ['--help'], ['--version'],
                      # Metadata actions can set the fields that name output files.
                      ['--parse-metadata', 'title:(?P<filepath>.+)'], ['--parse-metadata=title:(?P<ext>.+)']]:
             with self.subTest(args=args), tempfile.TemporaryDirectory() as temp:
