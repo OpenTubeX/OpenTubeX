@@ -174,11 +174,11 @@ export function useHomeRecommendations(visible) {
         : record]))
     }
     // Hidden or watched cards would otherwise take slots and diversity from the new ones.
-    // Saved cards stay in place without a slot, so removing them from the playlist restores them.
+    // Saved cards stay in place without a slot or diversity share, so removing
+    // them from the playlist restores them.
     kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
-    const savedKept = kept.filter(video => isSavedHidden(video.videoId)).length
     const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
-      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit: limit + savedKept, exploration: exploration.value, kept }, isCancelled)
+      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
     if (!result || isCancelled()) return
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
