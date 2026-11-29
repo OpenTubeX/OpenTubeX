@@ -18,17 +18,6 @@
   text-align: center;
   text-wrap: balance;
   pointer-events: none;
-  transition:
-    transform var(--motion-default-spatial),
-    opacity var(--motion-default-effects);
-}
-
-/* Rise from the edge the holder clips. */
-@starting-style {
-  .connectionStatus {
-    transform: translateY(100%);
-    opacity: 0;
-  }
 }
 
 .connectionStatusPill {

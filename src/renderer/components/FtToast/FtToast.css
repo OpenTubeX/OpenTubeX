@@ -831,9 +831,6 @@
   /* stylelint-enable liberty/use-logical-spec */
   inset-block-end: calc(var(--connection-navigation-inset, 0px) + var(--connection-progress-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   pointer-events: none;
-
-  /* The status rises from behind the holder's lower edge when it appears. */
-  overflow: clip;
 }
 
 .connection-status-holder.bottom-tabs {
