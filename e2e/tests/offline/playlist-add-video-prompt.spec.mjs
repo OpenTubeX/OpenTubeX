@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectOverlayScrollRange, setWindowSize } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const video = (index) => ({
@@ -205,6 +205,35 @@ test.describe('with many playlists', () => {
     await filters.click()
     await expect(prompt.locator('.sortSelect')).toBeHidden()
     await expectValidScrollRange(scroller)
+  })
+
+  test('keeps a valid scroll range in the phone bottom sheet while searching and resizing @scale', async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 412, height: 860 })
+    await showPrompt(page, [video(1)])
+    const sheet = page.getByRole('dialog', { name: 'Save to…', exact: true })
+    const scroller = sheet.locator('.playlistList')
+    await expect(sheet.locator('.playlistRow[role="option"]')).toHaveCount(12)
+    await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await sheet.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)))
+    const before = await sheet.boundingBox()
+
+    // Filtering keeps the sheet's size instead of letting it drop while typing
+    await sheet.locator('.playlistSearch input').fill('Playlist 11')
+    await expect(sheet.locator('.playlistRow[role="option"]')).toHaveCount(1)
+    await expectOverlayScrollRange(scroller)
+    const after = await sheet.boundingBox()
+    expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1)
+
+    // A shorter window drops the kept size, so the sheet and its Create row stay on screen
+    await setWindowSize(app, page, { width: 400, height: 480 })
+    await expectOverlayScrollRange(scroller)
+    await expect(sheet.getByRole('button', { name: /^Create new playlist$/i })).toBeInViewport({ ratio: 1 })
+    await sheet.locator('.playlistSearch input').fill('')
+    await expect(sheet.locator('.playlistRow[role="option"]')).toHaveCount(12)
+    await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
+    await expectOverlayScrollRange(scroller)
+    await expect(sheet.getByRole('button', { name: /^Create new playlist$/i })).toBeInViewport({ ratio: 1 })
   })
 
   test('keeps its size while searching and fits a resized window @scale', async ({ app, page }) => {
