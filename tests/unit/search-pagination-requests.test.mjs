@@ -272,6 +272,8 @@ test('fills metadata that cookie search results omit without caching them', asyn
   search.select('restricted search')
   await new Promise(setImmediate)
   const historyLength = search.history.length
+  const cached = search.history.at(-1)
+  const { data: cachedData, apiUsed: cachedApi } = cached
   await search.retrySearchWithCookies()
   assert.equal(search.state.apiUsed.value, 'yt-dlp')
 
@@ -281,4 +283,7 @@ test('fills metadata that cookie search results omit without caching them', asyn
     { type: 'video', videoId: 'restricted', author: 'Creator', authorId: 'UC' + 'x'.repeat(22), viewCount: 42 }
   ])
   assert.equal(search.history.length, historyLength)
+  assert.equal(search.history.at(-1), cached)
+  assert.equal(cached.data, cachedData)
+  assert.equal(cached.apiUsed, cachedApi)
 })
