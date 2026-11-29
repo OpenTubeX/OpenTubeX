@@ -721,12 +721,14 @@ const OVERFLOW_ORDER = ['saveThumbnail', 'metadataHistory', 'saveProgress', 'ext
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
 function saveThumbnail() {
+  // Saves a chosen video frame as shown. Placeholders get the best thumbnail instead.
+  const shownThumbnail = /^https?:\/\//.test(props.videoThumbnail) ? props.videoThumbnail : null
   saveThumbnailManually({
     videoId: props.id,
     title: props.title,
     channelName: props.channelName,
     published: props.published
-  })
+  }, shownThumbnail)
 }
 
 const downloadButton = useTemplateRef('downloadButton')
