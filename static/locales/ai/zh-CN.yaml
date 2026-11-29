@@ -2706,6 +2706,7 @@ CommandPalette:
     Active Profile: 这是当前活动配置文件
     Video: 请先打开一个视频
 Downloads:
+  Unsupported yt-dlp Option: '不允许使用此 yt-dlp 选项：{option}'
   Customize Download: '自定义…'
   Download Started: '已开始下载“{title}”'
   Already Downloading: '“{title}”已在下载中'

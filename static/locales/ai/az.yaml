@@ -2719,6 +2719,7 @@ CommandPalette:
     Active Profile: Bu, aktiv profildir
     Video: Əvvəlcə video açın
 Downloads:
+  Unsupported yt-dlp Option: 'Bu yt-dlp seçiminə icazə verilmir: {option}'
   Customize Download: 'Fərdiləşdir…'
   Download Started: '"{title}" endirilməyə başladı'
   Already Downloading: '"{title}" artıq endirilir'

@@ -2707,6 +2707,7 @@ CommandPalette:
     Active Profile: Detta är den aktiva profilen
     Video: Öppna en video först
 Downloads:
+  Unsupported yt-dlp Option: 'Det här yt-dlp-alternativet är inte tillåtet: {option}'
   Customize Download: 'Anpassa…'
   Download Started: 'Började ladda ned ”{title}”'
   Already Downloading: '”{title}” laddas redan ned'

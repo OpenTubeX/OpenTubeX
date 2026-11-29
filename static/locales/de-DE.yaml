@@ -3916,6 +3916,7 @@ CommandPalette:
     Active Profile: Dies ist das aktive Profil
     Video: Öffne zuerst ein Video
 Downloads:
+  Unsupported yt-dlp Option: 'Diese yt-dlp-Option ist nicht erlaubt: {option}'
   File Name Template Invalid: 'Verwende einen relativen Pfad im Download-Ordner ohne „..“, „~“, „$“, „%“ oder ein Präfix wie „thumbnail:“.'
   Add Download: Download hinzufügen
   Search Completed: Abgeschlossene Downloads nach Titel oder Kanal durchsuchen

@@ -2742,6 +2742,7 @@ CommandPalette:
     Active Profile: Това е активният профил
     Video: Първо отворете видеоклип
 Downloads:
+  Unsupported yt-dlp Option: 'Тази опция на yt-dlp не е разрешена: {option}'
   Customize Download: 'Персонализиране…'
   Download Started: 'Започна изтеглянето на „{title}“'
   Already Downloading: '„{title}“ вече се изтегля'

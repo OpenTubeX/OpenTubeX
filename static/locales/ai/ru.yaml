@@ -2674,6 +2674,7 @@ CommandPalette:
     Active Profile: Это активный профиль
     Video: Сначала откройте видео
 Downloads:
+  Unsupported yt-dlp Option: 'Этот параметр yt-dlp не разрешён: {option}'
   Customize Download: 'Настроить…'
   Download Started: 'Начато скачивание «{title}»'
   Already Downloading: '«{title}» уже скачивается'

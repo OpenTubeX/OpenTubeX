@@ -2722,6 +2722,7 @@ CommandPalette:
     Active Profile: Αυτό είναι το ενεργό προφίλ
     Video: Ανοίξτε πρώτα ένα βίντεο
 Downloads:
+  Unsupported yt-dlp Option: 'Αυτή η επιλογή του yt-dlp δεν επιτρέπεται: {option}'
   Customize Download: 'Προσαρμογή…'
   Download Started: 'Ξεκίνησε η λήψη του «{title}»'
   Already Downloading: 'Το «{title}» λαμβάνεται ήδη'

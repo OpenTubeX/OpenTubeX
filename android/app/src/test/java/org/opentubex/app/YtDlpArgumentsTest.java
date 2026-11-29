@@ -12,7 +12,7 @@ public class YtDlpArgumentsTest {
     }
 
     @Test public void rejectsExecutableOverridesIncludingAbbreviations() {
-        for (String option : List.of("--exec", "--exe", "--config-location", "--config-locations=/tmp/a", "--plugin-dirs", "--js-runtimes", "--ffmpeg-location", "-P/tmp", "-o/tmp/file", "--cookies", "--print-to-file", "--", "--enable-file-urls", "--postprocessor-args", "--out=../escape")) {
+        for (String option : List.of("--exec", "--exe", "--config-location", "--config-locations=/tmp/a", "--plugin-dirs", "--js-runtimes", "--ffmpeg-location", "-P/tmp", "-o/tmp/file", "--cookies", "--print-to-file", "--", "--enable-file-urls", "--postprocessor-args", "--out=../escape", "-xo", "--trim-filenames")) {
             assertThrows(option, IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put(option)));
         }
     }
@@ -34,6 +34,17 @@ public class YtDlpArgumentsTest {
     @Test public void treatsValuesAsValuesAndRejectsMalformedOptions() {
         assertEquals(List.of("--match-title", "--example"), YtDlpArguments.validate(new JSONArray().put("--match-title=--example")));
         assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--format").put(23)));
-        assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--write-info-json=yes")));
+    }
+
+    @Test public void acceptsOptionsTheDesktopAlsoAccepts() {
+        List<String> args = List.of("--remux-video", "mkv", "--sleep-requests", "5", "--sleep-subtitles", "10", "--ignore-errors", "https://www.youtube.com/watch?v=abcdefghijk");
+        assertEquals(args, YtDlpArguments.validate(new JSONArray(args)));
+    }
+
+    @Test public void checksArgumentsAfterOptionsItCannotParse() {
+        // An unknown option may be a flag, so yt-dlp would read the next argument as an option.
+        assertThrows(IllegalArgumentException.class, () -> YtDlpArguments.validate(new JSONArray().put("--sleep-subtitles").put("--exec").put("id")));
+        // A known option always takes the next argument as its value.
+        assertEquals(List.of("--sub-langs", "-live_chat"), YtDlpArguments.validate(new JSONArray().put("--sub-langs").put("-live_chat")));
     }
 }

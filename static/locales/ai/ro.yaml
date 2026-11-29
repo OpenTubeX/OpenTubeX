@@ -2765,6 +2765,7 @@ CommandPalette:
     Active Profile: Acesta este profilul activ
     Video: Deschideți mai întâi un videoclip
 Downloads:
+  Unsupported yt-dlp Option: 'Această opțiune yt-dlp nu este permisă: {option}'
   Customize Download: 'Personalizează…'
   Download Started: 'A început descărcarea „{title}”'
   Already Downloading: '„{title}” se descarcă deja'

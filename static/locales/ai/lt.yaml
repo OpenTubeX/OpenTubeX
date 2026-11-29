@@ -3216,6 +3216,7 @@ CommandPalette:
     Active Profile: Tai aktyvus profilis
     Video: Pirmiausia atverkite vaizdo įrašą
 Downloads:
+  Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
   Already Downloading: '„{title}“ jau atsisiunčiamas'

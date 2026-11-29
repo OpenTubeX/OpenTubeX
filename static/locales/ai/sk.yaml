@@ -2706,6 +2706,7 @@ CommandPalette:
     Active Profile: Toto je aktívny profil
     Video: Najprv otvorte video
 Downloads:
+  Unsupported yt-dlp Option: 'Táto možnosť yt-dlp nie je povolená: {option}'
   Customize Download: 'Prispôsobiť…'
   Download Started: 'Začalo sa sťahovanie „{title}“'
   Already Downloading: '„{title}“ sa už sťahuje'

@@ -2706,6 +2706,7 @@ CommandPalette:
     Active Profile: Questo è il profilo attivo
     Video: Apri prima un video
 Downloads:
+  Unsupported yt-dlp Option: 'Questa opzione di yt-dlp non è consentita: {option}'
   Customize Download: 'Personalizza…'
   Download Started: 'Download di "{title}" avviato'
   Already Downloading: '"{title}" è già in download'

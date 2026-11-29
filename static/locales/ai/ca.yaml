@@ -3368,6 +3368,7 @@ CommandPalette:
     Active Profile: Aquest és el perfil actiu
     Video: Obriu primer un vídeo
 Downloads:
+  Unsupported yt-dlp Option: 'Aquesta opció de yt-dlp no està permesa: {option}'
   Customize Download: 'Personalitza…'
   Download Started: 'S’ha començat a baixar «{title}»'
   Already Downloading: '«{title}» ja s’està baixant'

@@ -2722,6 +2722,7 @@ CommandPalette:
     Active Profile: Þetta er virka sniðið
     Video: Opnaðu myndband fyrst
 Downloads:
+  Unsupported yt-dlp Option: 'Þessi yt-dlp valkostur er ekki leyfður: {option}'
   Customize Download: 'Sérsníða…'
   Download Started: 'Byrjað að sækja „{title}“'
   Already Downloading: 'Nú þegar er verið að sækja „{title}“'

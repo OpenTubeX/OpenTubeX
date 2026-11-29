@@ -273,7 +273,9 @@ print(context.cert_store_stats()['x509_ca'])
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)
     def test_download_rejects_auxiliary_file_options(self):
         for args in [['--download-archive', 'archive.txt'], ['--cookies=cookies.txt'], ['--cache-dir', 'cache'],
-                     ['--postprocessor-args', 'ffmpeg:-y /tmp/out'], ['--forma', 'best'],
+                     ['--postprocessor-args', 'ffmpeg:-y /tmp/out'], ['--exec-befor', 'id'], ['-xo', 'out'],
+                     # An unknown option may be a flag, so yt-dlp would read the next argument as an option.
+                     ['--sleep-subtitles', '--exec', 'id'],
                      # Metadata actions can set the fields that name output files.
                      ['--parse-metadata', 'title:(?P<filepath>.+)'], ['--parse-metadata=title:(?P<ext>.+)']]:
             with self.subTest(args=args), tempfile.TemporaryDirectory() as temp:
@@ -287,6 +289,11 @@ print(context.cert_store_stats()['x509_ca'])
                 }
                 with self.assertRaisesRegex(ValueError, 'unsupported-custom-argument'):
                     bridge._download(request)
+
+    def test_accepts_options_the_desktop_also_accepts(self):
+        bridge._validate_arguments(['--remux-video', 'mkv', '--sleep-requests', '5', '--sleep-subtitles', '10',
+                                    '--ignore-errors', '--sub-langs', '-live_chat',
+                                    'https://www.youtube.com/watch?v=abcdefghijk'])
 
 
 if __name__ == '__main__':
