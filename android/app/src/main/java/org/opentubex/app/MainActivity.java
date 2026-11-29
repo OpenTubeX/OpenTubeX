@@ -3,6 +3,7 @@ package org.opentubex.app;
 import android.app.PictureInPictureUiState;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.Build;
@@ -11,8 +12,10 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsAnimation;
+import android.view.WindowManager;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -150,6 +153,7 @@ public class MainActivity extends BridgeActivity {
         // visitor it serves preroll ads, which SABR enforces as long backoffs.
         CookieHandler.setDefault(null);
         lastOrientation = getResources().getConfiguration().orientation;
+        enableEdgeToEdge();
         // Capacitor must select its no-title theme before the decor is created.
         StartupBackground.apply(getWindow(), StartupBackground.getColor(this));
         setTransientSystemBars(false);
@@ -284,6 +288,25 @@ public class MainActivity extends BridgeActivity {
                     ",\"windowHeight\":" + config.screenHeightDp + "}"
             );
         });
+    }
+
+    /**
+     * Lays the page out behind the system bars and display cutout as Android 15
+     * enforces. Older versions would otherwise place the page between the bars
+     * while SystemBars also passes their insets to the page, doubling the space.
+     */
+    private void enableEdgeToEdge() {
+        Window window = getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams attributes = window.getAttributes();
+            attributes.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(attributes);
+        }
     }
 
     /**

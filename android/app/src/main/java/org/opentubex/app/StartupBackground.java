@@ -31,9 +31,8 @@ final class StartupBackground {
     static void apply(Window window, int color) {
         // SystemBars reapplies the OS background on style/rotation changes.
         // Retain the app color through those updates and native inset padding.
+        // The transparent system bars show it where SystemBars pads the decor.
         window.getDecorView().setBackgroundTintList(ColorStateList.valueOf(color));
         window.getDecorView().setBackgroundColor(color);
-        window.setStatusBarColor(color);
-        window.setNavigationBarColor(color);
     }
 }
