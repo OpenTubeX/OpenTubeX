@@ -55,9 +55,13 @@ function text(value) {
  * @param {unknown} value
  */
 function htmlText(value) {
-  return text(value)
-    .replaceAll(/<br\s*\/?>/gi, '\n')
-    .replaceAll(/<[^>]*>/g, '')
+  let content = text(value).replaceAll(/<br\s*\/?>/gi, '\n')
+  // Removing a tag can join the parts of another one, so the removal repeats until none is left
+  for (let previous; content !== previous;) {
+    previous = content
+    content = content.replaceAll(/<[^>]*>/g, '')
+  }
+  return content
     .replaceAll(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
       if (name) return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : entity
       const code = decimal ? Number(decimal) : Number.parseInt(hex, 16)
