@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Nettbrett'
     Video View Type:
       Full Width: Full bredde
+      Per-Page View Types: Visningstyper per side
+      Global Setting: Bruk den globale innstillingen ({viewType})
+      For Page: Videovisningstype for {page}
     Grid Columns:
       Grid Columns: Rutenettkolonner
       Playlist Grid Columns: Rutenettkolonner for spillelister

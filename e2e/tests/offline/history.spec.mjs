@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const DAY = 86_400_000
@@ -167,6 +167,36 @@ test.describe('watch history', () => {
         return scrollbar.classList.contains('os-scrollbar-unusable') === (element.scrollWidth <= element.clientWidth)
       })).toBe(true)
     }
+  })
+
+  test('shows History in its own view type until it follows the global one again', async ({ page }) => {
+    await goTo(page, 'history')
+    const historyVideo = page.locator('.ft-list-video').filter({ hasText: 'First test video' })
+    await expect(historyVideo).toHaveClass(/\bgrid\b/)
+
+    await goToSettingsSection(page, 'appearance')
+    await page.locator('.settingsContent').getByRole('button', { name: 'Per-Page View Types' }).click()
+    await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] select'), 'list')
+    await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.locator('.settingsWindow')).toBeHidden()
+    await expect(historyVideo).toHaveClass(/\blist\b/)
+
+    // Other pages keep the global view type, and History keeps its own when Back shows it again.
+    await goTo(page, 'userplaylists')
+    await expect(page.locator('.ft-list-item').filter({ hasText: 'Favorites' })).toHaveClass(/\bgrid\b/)
+    await page.locator(sel.backButton).click()
+    await expect(historyVideo).toHaveClass(/\blist\b/)
+    await page.evaluate(() => window.$store.dispatch('updateListType', 'fullWidth'))
+    await expect(historyVideo).toHaveClass(/\blist\b/)
+
+    // On a page with its own view type, Quick Settings changes that one.
+    await page.locator('.profileTrigger').click()
+    const quickSettings = page.getByRole('dialog', { name: 'Quick settings', exact: true })
+    await chooseSelectOption(quickSettings.locator('.select[data-setting-key="historyListType"] select'), '')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryListType)).toBe('')
+    await expect(quickSettings.locator('.select[data-setting-key="listType"]')).toBeVisible()
+    await expect(historyVideo).toHaveClass(/\bgrid\b/)
+    await expect(page.locator('.autoGrid').filter({ has: historyVideo })).toHaveClass(/\bfullWidth\b/)
   })
 
   test('history search filters entries', async ({ page }) => {

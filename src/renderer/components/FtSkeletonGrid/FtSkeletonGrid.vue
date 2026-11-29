@@ -24,11 +24,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 
-import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 
 defineProps({
   count: {
@@ -41,8 +39,7 @@ defineProps({
   }
 })
 
-/** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
-const displayValue = computed(() => store.getters.getListType)
+const displayValue = useListType()
 </script>
 
 <style scoped src="./FtSkeletonGrid.css" />

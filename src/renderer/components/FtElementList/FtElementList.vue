@@ -48,6 +48,7 @@
 import { computed, inject, onBeforeUpdate, provide, reactive } from 'vue'
 import { subscriptionFeedTypeKey } from '../../composables/useHideSubscriptionFeedType'
 import { getGridColumns, thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
+import { useListType, useViewType } from '../../composables/useListType'
 import { getUiDensityScale } from '../../constants/uiDensity'
 import { getFirstScreenItemCount } from '../../helpers/listFirstScreen'
 
@@ -188,10 +189,7 @@ const emit = defineEmits([
   'remove-from-playlist',
 ])
 
-/** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
-const listType = computed(() => {
-  return store.getters.getListType
-})
+const listType = useListType()
 
 /** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
 const displayValue = computed(() => {
@@ -205,6 +203,7 @@ const effectiveDisplayValue = computed(() => {
 })
 
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
+const viewType = useViewType(thumbnailSizeSetting)
 
 // Rows mount right away while they can be on screen, later rows once they come
 // near it. Only rows that mount read this, so it is computed for each render
@@ -217,7 +216,7 @@ function updateFirstScreenItemCount() {
         grid: effectiveDisplayValue.value !== 'list',
         youtubeStyleShorts: props.youtubeStyleShorts,
         thumbnailSize: store.state.settings[thumbnailSizeSetting],
-        columns: getGridColumns(thumbnailSizeSetting),
+        columns: getGridColumns(thumbnailSizeSetting, viewType.value),
         densityScale: getUiDensityScale(store.state.settings.uiDensity),
         thumbnailRows: props.thumbnailRows,
       })

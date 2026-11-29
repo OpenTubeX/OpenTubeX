@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Surfplatta'
     Video View Type:
       Full Width: Full bredd
+      Per-Page View Types: Visningslägen per sida
+      Global Setting: Använd den globala inställningen ({viewType})
+      For Page: Visningsläge för videor i {page}
     Grid Columns:
       Grid Columns: Rutnätskolumner
       Playlist Grid Columns: Rutnätskolumner för spellistor

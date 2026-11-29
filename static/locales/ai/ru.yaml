@@ -607,6 +607,9 @@ Settings:
       Tablet: 'Планшет'
     Video View Type:
       Full Width: На всю ширину
+      Per-Page View Types: Отображение на разных страницах
+      Global Setting: Использовать общую настройку ({viewType})
+      For Page: "Способ отображения видео: {page}"
     Grid Columns:
       Grid Columns: Столбцы сетки
       Playlist Grid Columns: Столбцы сетки плейлистов

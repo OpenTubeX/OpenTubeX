@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Máy tính bảng'
     Video View Type:
       Full Width: Toàn chiều rộng
+      Per-Page View Types: Kiểu xem theo trang
+      Global Setting: Dùng cài đặt chung ({viewType})
+      For Page: Kiểu xem video cho {page}
     Grid Columns:
       Grid Columns: Số cột lưới
       Playlist Grid Columns: Số cột lưới danh sách phát

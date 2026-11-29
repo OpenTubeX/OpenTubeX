@@ -653,6 +653,9 @@ Settings:
       Tablet: 'جهاز لوحي'
     Video View Type:
       Full Width: عرض كامل
+      Per-Page View Types: أشكال العرض لكل صفحة
+      Global Setting: استخدام الإعداد العام ({viewType})
+      For Page: شكل عرض الفيديو في {page}
     Grid Columns:
       Grid Columns: أعمدة الشبكة
       Playlist Grid Columns: أعمدة شبكة قوائم التشغيل

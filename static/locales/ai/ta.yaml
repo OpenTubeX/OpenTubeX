@@ -661,6 +661,9 @@ Settings:
       Tablet: 'கைக்கணினி'
     Video View Type:
       Full Width: முழு அகலம்
+      Per-Page View Types: பக்கவாரியான பார்வை வகைகள்
+      Global Setting: பொது அமைப்பைப் பயன்படுத்து ({viewType})
+      For Page: "{page} க்கான வீடியோ பார்வை வகை"
     Grid Columns:
       Grid Columns: கட்ட நெடுவரிசைகள்
       Playlist Grid Columns: பிளேலிஸ்ட் கட்ட நெடுவரிசைகள்

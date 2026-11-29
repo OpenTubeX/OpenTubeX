@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tabletti'
     Video View Type:
       Full Width: Koko leveys
+      Per-Page View Types: Sivukohtaiset asettelut
+      Global Setting: Käytä yleistä asetusta ({viewType})
+      For Page: "Videonäkymän asettelu: {page}"
     Grid Columns:
       Grid Columns: Ruudukon sarakkeet
       Playlist Grid Columns: Soittolistojen ruudukon sarakkeet

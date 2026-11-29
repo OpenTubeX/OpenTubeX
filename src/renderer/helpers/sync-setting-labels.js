@@ -1,4 +1,5 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
+import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -197,6 +198,8 @@ export const SYNC_SETTING_LABELS = {
   keyboardShortcuts: 'KeyboardShortcutPrompt.Keyboard Shortcuts',
   landingPage: 'Settings.General Settings.Default Landing Page',
   listType: 'Settings.General Settings.Video View Type.Video View Type',
+  ...Object.fromEntries(LIST_TYPE_PAGES.map(page =>
+    [page.settingId, ['Settings.General Settings.Video View Type.Per-Page View Types', page.labelKey]])),
   linkUnderline: 'Settings.General Settings.Link Underlines.Link Underlines',
   liveChatFilter: 'Video.Chat Filter',
   loopShorts: 'Settings.Player Settings.Loop Shorts',
@@ -529,6 +532,12 @@ export const SYNC_SETTING_VALUE_LABELS = {
   gridColumns: { 0: `${general}Grid Columns.Auto` },
   linkUnderline: { hover: `${general}Link Underlines.On Hover`, never: `${general}Link Underlines.Never`, always: `${general}Link Underlines.Always` },
   listType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
+  ...Object.fromEntries(LIST_TYPE_PAGES.map(page => [page.settingId, {
+    '': 'Channel.Use global setting',
+    grid: `${general}Video View Type.Grid`,
+    fullWidth: `${general}Video View Type.Full Width`,
+    list: `${general}Video View Type.List`,
+  }])),
   meteredNetworkQualityLimit: { none: `${player}Quality Limit on Metered Networks.No Limit`, ...qualities },
   modalBackdrop: { blur: `${theme}Modal Backdrop.Dim and Blur`, dim: `${theme}Modal Backdrop.Dim Only` },
   mobileLeftSwipeAction: { disabled: `${player}Swipe Gestures.Disabled`, brightness: `${player}Swipe Gestures.Brightness`, volume: `${player}Swipe Gestures.Volume`, speed: `${player}Playback Speed` },

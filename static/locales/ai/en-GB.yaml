@@ -634,6 +634,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Full Width
+      Per-Page View Types: Per-Page View Types
+      Global Setting: Use global setting ({viewType})
+      For Page: Video View Type for {page}
     Grid Columns:
       Grid Columns: Grid Columns
       Playlist Grid Columns: Playlist Grid Columns

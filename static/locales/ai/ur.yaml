@@ -699,6 +699,9 @@ Settings:
       Install Local API Extension: ایکسٹینشن انسٹال کریں
     Video View Type:
       Full Width: پوری چوڑائی
+      Per-Page View Types: ہر صفحے کے لیے دیکھنے کی اقسام
+      Global Setting: عمومی ترتیب استعمال کریں ({viewType})
+      For Page: "{page} کے لیے ویڈیو دیکھنے کی قسم"
     Playlist View Type:
       Playlist View Type: پلے لسٹ دیکھنے کی قسم
     Grid Columns:

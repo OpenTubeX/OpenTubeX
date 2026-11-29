@@ -659,6 +659,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Fuld bredde
+      Per-Page View Types: Visningstyper pr. side
+      Global Setting: Brug den globale indstilling ({viewType})
+      For Page: Type af videovisning for {page}
     Grid Columns:
       Grid Columns: Gitterkolonner
       Playlist Grid Columns: Gitterkolonner for playlister

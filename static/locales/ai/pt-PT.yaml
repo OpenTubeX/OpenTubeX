@@ -605,6 +605,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Largura total
+      Per-Page View Types: Exibição por página
+      Global Setting: Utilizar a definição global ({viewType})
+      For Page: Exibição dos vídeos em {page}
     Grid Columns:
       Grid Columns: Colunas da grelha
       Playlist Grid Columns: Colunas da grelha de listas de reprodução

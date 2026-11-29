@@ -1004,6 +1004,9 @@ Settings:
       Grid: Grid
       Full Width: Full Width
       List: List
+      Per-Page View Types: Per-Page View Types
+      Global Setting: Use global setting ({viewType})
+      For Page: Video View Type for {page}
     Playlist View Type:
       Playlist View Type: Playlist View Type
     Grid Columns:

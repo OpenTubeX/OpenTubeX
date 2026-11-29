@@ -649,6 +649,9 @@ Settings:
       Tablet: 'Tabled'
     Video View Type:
       Full Width: Lled llawn
+      Per-Page View Types: Mathau Gwedd fesul Tudalen
+      Global Setting: Defnyddio'r gosodiad cyffredinol ({viewType})
+      For Page: Math o wedd fideo ar gyfer {page}
     Grid Columns:
       Grid Columns: "Colofnau'r grid"
       Playlist Grid Columns: Colofnau grid rhestri chwarae

@@ -650,6 +650,9 @@ Settings:
       Open in YouTube: YouTube-da aç
     Video View Type:
       Full Width: Tam en
+      Per-Page View Types: Hər Səhifə Üçün Görünüş Növləri
+      Global Setting: Ümumi ayarı istifadə et ({viewType})
+      For Page: "{page} üçün Video Görünüş Növü"
     Grid Columns:
       Grid Columns: Şəbəkə sütunları
       Playlist Grid Columns: Pleylist şəbəkə sütunları

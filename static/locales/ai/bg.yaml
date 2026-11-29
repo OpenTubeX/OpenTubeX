@@ -651,6 +651,9 @@ Settings:
       Tablet: 'Таблет'
     Video View Type:
       Full Width: Цяла ширина
+      Per-Page View Types: Подредба за всяка страница
+      Global Setting: Използване на общата настройка ({viewType})
+      For Page: Подредба на видеата за {page}
     Grid Columns:
       Grid Columns: Колони на мрежата
       Playlist Grid Columns: Колони на мрежата за плейлисти

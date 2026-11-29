@@ -709,6 +709,9 @@ Settings:
       Grid: Raster
       Full Width: Volle Breite
       List: Liste
+      Per-Page View Types: Ansicht pro Seite
+      Global Setting: Globale Einstellung verwenden ({viewType})
+      For Page: Videoübersicht für {page}
     Playlist View Type:
       Playlist View Type: Playlist-Ansicht
     Grid Columns:

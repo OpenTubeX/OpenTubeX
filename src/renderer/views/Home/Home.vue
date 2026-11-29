@@ -607,6 +607,7 @@ import HomeYouTubeRecommendations from './HomeYouTubeRecommendations.vue'
 import HomeRecommendationOptions from './HomeRecommendationOptions.vue'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 import {
   getRecentDownloads,
   normalizeHomeSectionLayout,
@@ -632,7 +633,7 @@ const activityReady = ref(false)
 const revealedSectionCount = ref(0)
 let activityFrame = null
 const homePage = useTemplateRef('homePage')
-const recommendationListType = computed(() => store.getters.getListType)
+const recommendationListType = useListType()
 const recommendationDescription = computed(() => `${t('Home Page.Recommendations description')} ${t('Home Page.Related discovery privacy')}`)
 let homeResizeObserver = null
 const reorderStatus = ref('')

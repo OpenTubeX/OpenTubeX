@@ -648,6 +648,9 @@ Settings:
       Tablet: '平板電腦'
     Video View Type:
       Full Width: 全寬
+      Per-Page View Types: 依頁面設定檢視類別
+      Global Setting: 使用全域設定（{viewType}）
+      For Page: "{page}的影片觀看類別"
     Grid Columns:
       Grid Columns: 網格欄數
       Playlist Grid Columns: 播放清單網格欄數

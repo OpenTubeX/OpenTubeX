@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tahvelarvuti'
     Video View Type:
       Full Width: Täislaius
+      Per-Page View Types: Vaated lehtede kaupa
+      Global Setting: Kasuta üldist seadistust ({viewType})
+      For Page: Videote vaade lehel {page}
     Grid Columns:
       Grid Columns: Ruudustiku veerud
       Playlist Grid Columns: Esitusloendite ruudustiku veerud

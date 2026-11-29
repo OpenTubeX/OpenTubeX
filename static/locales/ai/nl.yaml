@@ -653,6 +653,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Volledige breedte
+      Per-Page View Types: Weergavetypen per pagina
+      Global Setting: Algemene instelling gebruiken ({viewType})
+      For Page: Type videoweergave voor {page}
     Grid Columns:
       Grid Columns: Rasterkolommen
       Playlist Grid Columns: Rasterkolommen voor afspeellijsten

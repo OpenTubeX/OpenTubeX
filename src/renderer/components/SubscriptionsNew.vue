@@ -185,6 +185,7 @@ import FtPrompt from './FtPrompt/FtPrompt.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
+import { useListType } from '../composables/useListType'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
@@ -398,7 +399,8 @@ watch(platformChannels, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
 // Full width is a single-column grid, so its items render as grid cards.
-const feedItemLayout = computed(() => store.getters.getListType === 'list' ? 'list' : 'grid')
+const listType = useListType()
+const feedItemLayout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 /** Items from other platforms, after the subscription feeds */
 const otherSections = computed(() => [
   {

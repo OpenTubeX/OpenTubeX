@@ -671,6 +671,9 @@ Settings:
       Tablet: 'Планшэт'
     Video View Type:
       Full Width: На ўсю шырыню
+      Per-Page View Types: Тыпы прагляду для старонак
+      Global Setting: Выкарыстоўваць агульную наладу ({viewType})
+      For Page: Тып прагляду відэа для «{page}»
     Grid Columns:
       Grid Columns: Слупкі сеткі
       Playlist Grid Columns: Слупкі сеткі плэйлістоў

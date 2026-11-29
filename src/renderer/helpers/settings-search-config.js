@@ -154,6 +154,11 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: GENERAL_APPEARANCE_KEYS,
     exclude: new Set(['Navigation'])
   }, {
+    type: 'page-view-types',
+    key: 'Settings.General Settings.Video View Type',
+    include: new Set(['Per-Page View Types']),
+    subpage: 'page-view-types'
+  }, {
     type: 'interface-customizer',
     key: 'Settings.Interface Customizer',
     include: new Set(['Customize Interface'])

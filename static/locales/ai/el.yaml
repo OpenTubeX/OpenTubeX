@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Πλήρες πλάτος
+      Per-Page View Types: Τύποι προβολής ανά σελίδα
+      Global Setting: Χρήση της γενικής ρύθμισης ({viewType})
+      For Page: Τύπος προβολής βίντεο για {page}
     Grid Columns:
       Grid Columns: Στήλες πλέγματος
       Playlist Grid Columns: Στήλες πλέγματος λιστών αναπαραγωγής

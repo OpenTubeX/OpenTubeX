@@ -749,6 +749,9 @@ Settings:
       Tablet: '태블릿'
     Video View Type:
       Full Width: 전체 너비
+      Per-Page View Types: 페이지별 보기 유형
+      Global Setting: 전역 설정 사용 ({viewType})
+      For Page: "{page} 동영상 목록"
     Grid Columns:
       Grid Columns: 그리드 열 수
       Playlist Grid Columns: 재생목록 그리드 열 수

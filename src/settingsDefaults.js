@@ -18,6 +18,7 @@ import { DEFAULT_SUBSCRIPTION_TABS } from './renderer/helpers/subscriptionTabs.j
 import { DEFAULT_CONTROL_BAR_BUTTONS } from './renderer/helpers/controlBarButtons.js'
 import { getDefaultPlayerMenuControls } from './renderer/helpers/playerMenuControls.js'
 import { DEFAULT_NAVIGATION_ITEMS } from './navigationItems.js'
+import { PAGE_LIST_TYPE_SETTINGS } from './pageListTypes.js'
 import { DEFAULT_YT_DLP_COOKIE_USES } from './ytDlpCookieUses.js'
 
 /** Preserve the landing-page default used before Home was introduced. */
@@ -320,6 +321,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     // 0 sizes tabs to their titles.
     fixedTabWidth: 0,
     listType: 'grid',
+    // An empty view type follows listType.
+    ...Object.fromEntries(Object.values(PAGE_LIST_TYPE_SETTINGS).map(settingId => [settingId, ''])),
     playlistViewType: 'grid',
     // 0 derives the column count from the window width and thumbnail size.
     gridColumns: 0,

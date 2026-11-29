@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Celá šířka
+      Per-Page View Types: Typy zobrazení podle stránky
+      Global Setting: Použít globální nastavení ({viewType})
+      For Page: Typ zobrazení videí pro {page}
     Grid Columns:
       Grid Columns: Sloupce mřížky
       Playlist Grid Columns: Sloupce mřížky playlistů

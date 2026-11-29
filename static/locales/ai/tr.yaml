@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Tam genişlik
+      Per-Page View Types: Sayfaya Göre Görüntüleme Düzenleri
+      Global Setting: Genel ayarı kullan ({viewType})
+      For Page: "{page} için Video Görüntüleme Düzeni"
     Grid Columns:
       Grid Columns: Izgara sütunları
       Playlist Grid Columns: Oynatma listesi ızgara sütunları

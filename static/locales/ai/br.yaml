@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tablezenn'
     Video View Type:
       Full Width: Led klok
+      Per-Page View Types: Doareoù diskouez dre bajenn
+      Global Setting: Implijout an arventenn hollek ({viewType})
+      For Page: Doare da ziskouez ar videoioù evit {page}
     Grid Columns:
       Grid Columns: Bannoù ar gael
       Playlist Grid Columns: Bannoù gael ar rolloù-lenn

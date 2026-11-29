@@ -384,6 +384,17 @@
                       @change="updateBasicQuickSetting('iconPack', $event)"
                     />
                     <FtSelect
+                      v-else-if="setting.id === 'listType' && pageListTypeSetting !== null"
+                      class="quickSelect"
+                      :placeholder="t('Settings.General Settings.Video View Type.For Page', { page: pageListTypeLabel })"
+                      :value="store.state.settings[pageListTypeSetting]"
+                      :setting-key="pageListTypeSetting"
+                      :select-names="pageViewTypeNames"
+                      :select-values="PAGE_VIEW_TYPE_VALUES"
+                      :icon="VIEW_TYPE_ICONS[pageListType]"
+                      @change="updateBasicQuickSetting(pageListTypeSetting, $event)"
+                    />
+                    <FtSelect
                       v-else-if="setting.id === 'listType'"
                       class="quickSelect"
                       :placeholder="t('Settings.General Settings.Video View Type.Video View Type')"
@@ -508,6 +519,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import FtCard from '../ft-card/ft-card.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
@@ -529,6 +541,8 @@ import { OPEN_COMMAND_PALETTE_EVENT } from '../../helpers/commandPalette'
 import { useColorTranslations } from '../../composables/colors'
 import { baseThemeGroup, useBaseThemeOptions } from '../../composables/baseThemes'
 import { useThumbnailSizeSlider } from '../../composables/useThumbnailSizeSlider'
+import { useListType, useViewTypeNames, VIEW_TYPE_ICONS } from '../../composables/useListType'
+import { getPageListTypeSetting, LIST_TYPE_PAGES, VIEW_TYPE_VALUES } from '../../../pageListTypes'
 import {
   MIN_THUMBNAIL_SIZE,
   THUMBNAIL_SIZE_STEP
@@ -618,13 +632,8 @@ const systemThemeOptions = computed(() => {
 const COLOR_VALUES = colors.map(color => color.name)
 const COLOR_SWATCHES = colors.map(color => color.value)
 const colorNames = useColorTranslations()
-const VIEW_TYPE_VALUES = ['grid', 'fullWidth', 'list']
-const VIEW_TYPE_ICONS = { grid: ['fas', 'grip'], fullWidth: ['fas', 'grip-lines'], list: ['fas', 'list'] }
-const viewTypeNames = computed(() => [
-  t('Settings.General Settings.Video View Type.Grid'),
-  t('Settings.General Settings.Video View Type.Full Width'),
-  t('Settings.General Settings.Video View Type.List')
-])
+const { viewTypeNames, pageViewTypeNames } = useViewTypeNames()
+const PAGE_VIEW_TYPE_VALUES = ['', ...VIEW_TYPE_VALUES]
 const LOCALE_VALUES = ['system', ...allLocales]
 const localeNames = computed(() => [
   t('Settings.General Settings.System Default'),
@@ -648,6 +657,19 @@ const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumb
 const playNextVideo = computed(() => store.getters.getPlayNextVideo)
 const enableSubtitlesByDefault = computed(() => store.getters.getEnableSubtitlesByDefault)
 const listType = computed(() => store.getters.getListType)
+// While the page shown has its own view type, the quick setting changes that
+// one instead, since changing the global one would not change the page.
+const route = useRoute()
+const pageListTypeSetting = computed(() => {
+  const settingId = getPageListTypeSetting(route.path)
+  return settingId !== null && store.state.settings[settingId] !== '' ? settingId : null
+})
+const pageListType = useListType()
+const pageListTypeLabel = computed(() => {
+  const page = LIST_TYPE_PAGES.find(page => page.settingId === pageListTypeSetting.value)
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return page ? t(page.labelKey) : ''
+})
 const playlistViewType = computed(() => store.getters.getPlaylistViewType)
 const hideRecommendedVideos = computed(() => store.getters.getHideRecommendedVideos)
 const hideComments = computed(() => store.getters.getHideComments)
@@ -705,8 +727,12 @@ const orderedQuickSettingSections = computed(() => {
 })
 
 function isPairedQuickSetting(settings, settingId) {
-  const settingIndex = settings.findIndex(setting => setting.id === settingId)
-  return isQuickSettingPaired(settings, settingIndex)
+  // The page's own view type takes the whole row, which its caption needs.
+  const laidOut = pageListTypeSetting.value === null
+    ? settings
+    : settings.map(setting => setting.id === 'listType' ? { ...setting, control: 'pageListType' } : setting)
+  const settingIndex = laidOut.findIndex(setting => setting.id === settingId)
+  return isQuickSettingPaired(laidOut, settingIndex)
 }
 
 const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']

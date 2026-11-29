@@ -770,6 +770,9 @@ Settings:
       Tablet: 'Planšetinis kompiuteris'
     Video View Type:
       Full Width: Visas plotis
+      Per-Page View Types: Atvaizdavimo tipai pagal puslapį
+      Global Setting: Naudoti bendrąjį nustatymą ({viewType})
+      For Page: "Vaizdo įrašų atvaizdavimo tipas: {page}"
     Grid Columns:
       Grid Columns: Tinklelio stulpeliai
       Playlist Grid Columns: Grojaraščių tinklelio stulpeliai

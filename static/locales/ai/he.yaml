@@ -653,6 +653,9 @@ Settings:
       Tablet: 'טאבלט'
     Video View Type:
       Full Width: רוחב מלא
+      Per-Page View Types: סוגי תצוגה לפי עמוד
+      Global Setting: שימוש בהגדרה הכללית ({viewType})
+      For Page: סוג תצוגת הסרטונים עבור {page}
     Grid Columns:
       Grid Columns: עמודות רשת
       Playlist Grid Columns: עמודות רשת של רשימות השמעה

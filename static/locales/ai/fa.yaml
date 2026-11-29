@@ -672,6 +672,9 @@ Settings:
       Tablet: 'تبلت'
     Video View Type:
       Full Width: تمام‌عرض
+      Per-Page View Types: طرز نمایش برای هر صفحه
+      Global Setting: استفاده از تنظیم سراسری ({viewType})
+      For Page: طرز نمایش ویدیو در {page}
     Grid Columns:
       Grid Columns: ستون‌های شبکه
       Playlist Grid Columns: ستون‌های شبکهٔ فهرست‌های پخش

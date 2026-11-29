@@ -114,6 +114,7 @@
         @change="store.dispatch('updateThumbnailDataSaverMode', $event)"
       />
     </div>
+    <PageViewTypeSettings />
     <FtSliderGrid>
       <FtSlider
         :label="t('Settings.Theme Settings.Thumbnail Size')"
@@ -152,22 +153,18 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import PageViewTypeSettings from './PageViewTypeSettings.vue'
 
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
+import { useViewTypeNames, VIEW_TYPE_ICONS } from '../../../composables/useListType'
+import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { MIN_THUMBNAIL_SIZE, THUMBNAIL_SIZE_STEP } from '../../../constants/thumbnailSize'
 
 const { t } = useI18n()
 
-const VIEW_TYPE_VALUES = ['grid', 'fullWidth', 'list']
-const VIEW_TYPE_ICONS = { grid: ['fas', 'grip'], fullWidth: ['fas', 'grip-lines'], list: ['fas', 'list'] }
-
-const viewTypeNames = computed(() => [
-  t('Settings.General Settings.Video View Type.Grid'),
-  t('Settings.General Settings.Video View Type.Full Width'),
-  t('Settings.General Settings.Video View Type.List')
-])
+const { viewTypeNames } = useViewTypeNames()
 
 /** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
 const listType = computed(() => store.getters.getListType)

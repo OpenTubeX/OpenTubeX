@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Táblagép'
     Video View Type:
       Full Width: Teljes szélesség
+      Per-Page View Types: Oldalankénti nézettípusok
+      Global Setting: Globális beállítás használata ({viewType})
+      For Page: "Videónézet típusa: {page}"
     Grid Columns:
       Grid Columns: Rácsoszlopok
       Playlist Grid Columns: Lejátszási listák rácsoszlopai

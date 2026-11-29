@@ -34,7 +34,8 @@ import { getThumbnailGridSizes, getThumbnailGridStyles, getThumbnailListSizes, P
 import { getUiDensityScale } from '../../constants/uiDensity'
 import { thumbnailSizesKey } from '../../helpers/videoThumbnail.js'
 import { tabPresentedKey } from '../../tabs/TabContext'
-import { GRID_COLUMNS_SETTINGS, getGridColumns, setThumbnailGridVisible, thumbnailSizeSettingKey, VIEW_TYPE_SETTINGS } from '../../composables/useThumbnailSizeSlider'
+import { GRID_COLUMNS_SETTINGS, getGridColumns, setThumbnailGridVisible, thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
+import { useViewType } from '../../composables/useListType'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { getLastScrollY, getViewportWidth } from '../../helpers/viewport'
@@ -80,6 +81,7 @@ const MOVE_TRANSITION_MAX_ITEMS = 50
 const gridElement = useTemplateRef('gridElement')
 provide(tileKeyboardShortcutsKey, true)
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
+const viewType = useViewType(thumbnailSizeSetting)
 const isTabPresented = inject(tabPresentedKey, null)
 const getCardSizes = styles => getThumbnailGridSizes(Number.parseFloat(styles['--thumbnail-grid-size']))
 const animationSpeedMultiplier = computed(() => getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
@@ -184,7 +186,7 @@ function getMoveClass() {
   return suppressed ? 'feed-move-suppressed' : undefined
 }
 
-const fullWidth = computed(() => store.state.settings[VIEW_TYPE_SETTINGS[thumbnailSizeSetting]] === 'fullWidth')
+const fullWidth = computed(() => viewType.value === 'fullWidth')
 
 function getGridStyles() {
   return getThumbnailGridStyles(
@@ -192,7 +194,7 @@ function getGridStyles() {
     gridWidth,
     getViewportWidth(),
     gridWidth,
-    getGridColumns(thumbnailSizeSetting),
+    getGridColumns(thumbnailSizeSetting, viewType.value),
     getUiDensityScale(store.state.settings.uiDensity)
   )
 }
@@ -219,7 +221,7 @@ function applyThumbnailSizeStyles() {
 
 watch(() => [
   store.state.settings[thumbnailSizeSetting],
-  store.state.settings[VIEW_TYPE_SETTINGS[thumbnailSizeSetting]],
+  viewType.value,
   store.state.settings[GRID_COLUMNS_SETTINGS[thumbnailSizeSetting]],
   store.state.settings.uiDensity
 ], applyThumbnailSizeStyles)

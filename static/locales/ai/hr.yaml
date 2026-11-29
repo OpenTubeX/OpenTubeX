@@ -651,6 +651,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Puna širina
+      Per-Page View Types: Načini prikaza po stranici
+      Global Setting: Koristi globalnu postavku ({viewType})
+      For Page: Način prikaza videa za {page}
     Grid Columns:
       Grid Columns: Stupci rešetke
       Playlist Grid Columns: Stupci rešetke popisa za reprodukciju

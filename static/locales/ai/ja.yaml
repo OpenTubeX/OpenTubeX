@@ -648,6 +648,9 @@ Settings:
       Tablet: 'タブレット'
     Video View Type:
       Full Width: 全幅
+      Per-Page View Types: ページごとの表示方法
+      Global Setting: 全体の設定を使用 ({viewType})
+      For Page: "{page}の動画一覧の表示方法"
     Grid Columns:
       Grid Columns: グリッドの列数
       Playlist Grid Columns: 再生リストのグリッドの列数

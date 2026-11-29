@@ -685,6 +685,9 @@ Settings:
       Install Local API Extension: Instali la etendaĵon
     Video View Type:
       Full Width: Plena larĝo
+      Per-Page View Types: Vidspecoj laŭ paĝo
+      Global Setting: Uzi la ĝeneralan agordon ({viewType})
+      For Page: Videa vidspeco por {page}
     Playlist View Type:
       Playlist View Type: Aranĝo de ludlistoj
     Grid Columns:

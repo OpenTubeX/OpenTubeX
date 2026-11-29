@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tableta'
     Video View Type:
       Full Width: Zabalera osoa
+      Per-Page View Types: Ikuspegi motak orriko
+      Global Setting: Erabili ezarpen orokorra ({viewType})
+      For Page: "Bideo-ikuspegi mota: {page}"
     Grid Columns:
       Grid Columns: Saretako zutabeak
       Playlist Grid Columns: Erreprodukzio-zerrenden saretako zutabeak

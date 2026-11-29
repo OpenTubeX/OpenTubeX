@@ -119,6 +119,7 @@ import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
@@ -137,10 +138,7 @@ const props = defineProps({
   }
 })
 
-/** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const listType = computed(() => {
-  return store.getters.getListType
-})
+const listType = useListType()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideChannelSubscriptions = computed(() => {

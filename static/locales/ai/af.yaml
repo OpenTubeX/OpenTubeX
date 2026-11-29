@@ -812,6 +812,9 @@ Settings:
       Install Local API Extension: Installeer die uitbreiding
     Video View Type:
       Full Width: Volle breedte
+      Per-Page View Types: Aansigtipes per bladsy
+      Global Setting: Gebruik globale instelling ({viewType})
+      For Page: Video-aansigtipe vir {page}
     Playlist View Type:
       Playlist View Type: Afspeellys-aansigtipe
     Grid Columns:

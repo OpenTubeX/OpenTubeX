@@ -665,7 +665,8 @@ import {
 } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
-import { thumbnailSizeSettingKey, VIEW_TYPE_SETTINGS } from '../../composables/useThumbnailSizeSlider'
+import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
+import { useListType, useViewType } from '../../composables/useListType'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
 import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
@@ -945,8 +946,7 @@ const watchProgress = computed(() => {
   return historyEntry.value.watchProgress
 })
 
-/** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
-const listType = computed(() => store.getters.getListType)
+const listType = useListType()
 
 const effectiveListTypeIsList = computed(() => {
   return (listType.value === 'list' || props.forceListType === 'list') &&
@@ -954,6 +954,7 @@ const effectiveListTypeIsList = computed(() => {
 })
 
 const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
+const viewType = useViewType(thumbnailSizeSetting)
 const tileKeyboardShortcuts = inject(tileKeyboardShortcutsKey, false)
 const playInBackground = inject(playInBackgroundKey, null)
 // Videos listed on a Watch page would replace the video that the page plays.
@@ -961,7 +962,7 @@ const listedOnWatchPage = inject(watchNavigationKey, null) !== null
 // Full width grid cards form a single column, so moving them goes up and down.
 const verticalMoveControls = computed(() => {
   return effectiveListTypeIsList.value ||
-    store.state.settings[VIEW_TYPE_SETTINGS[thumbnailSizeSetting]] === 'fullWidth'
+    viewType.value === 'fullWidth'
 })
 
 /** @type {import('vue').ComputedRef<'' | 'start' | 'middle' | 'end' | 'hidden' | 'blur'>} */

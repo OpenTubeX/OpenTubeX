@@ -45,7 +45,7 @@ import FtListPlatformCategory from '../FtListPlatformCategory/FtListPlatformCate
 import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChannel.vue'
 import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
 
-import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 
 const props = defineProps({
   /** Animate the items the list mounts with, for lists that remount per tab or page */
@@ -70,7 +70,8 @@ const props = defineProps({
 })
 
 // Full width is a single-column grid, so its items render as grid cards.
-const layout = computed(() => store.getters.getListType === 'list' ? 'list' : 'grid')
+const listType = useListType()
+const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
 // Pages can repeat an item that moved between their requests
 const keys = computed(() => props.results.map((result, index) => {

@@ -790,6 +790,9 @@ Settings:
       Tablet: 'Tauleta'
     Video View Type:
       Full Width: Amplada completa
+      Per-Page View Types: Tipus de vista per pàgina
+      Global Setting: Utilitza la configuració global ({viewType})
+      For Page: Tipus de vista de vídeo per a {page}
     Grid Columns:
       Grid Columns: Columnes de la quadrícula
       Playlist Grid Columns: Columnes de la quadrícula de llistes

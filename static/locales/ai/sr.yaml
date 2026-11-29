@@ -658,6 +658,9 @@ Settings:
       Tablet: 'Таблет'
     Video View Type:
       Full Width: Пуна ширина
+      Per-Page View Types: Врсте приказа по страници
+      Global Setting: Користи општу поставку ({viewType})
+      For Page: Врста приказа видео снимка за {page}
     Grid Columns:
       Grid Columns: Колоне мреже
       Playlist Grid Columns: Колоне мреже плејлиста

@@ -649,6 +649,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Lebar penuh
+      Per-Page View Types: Tipe Tampilan per Halaman
+      Global Setting: Gunakan pengaturan global ({viewType})
+      For Page: Tipe Tampilan Video untuk {page}
     Grid Columns:
       Grid Columns: Kolom kisi
       Playlist Grid Columns: Kolom kisi daftar putar

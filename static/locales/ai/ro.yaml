@@ -648,6 +648,9 @@ Settings:
       Tablet: 'Tabletă'
     Video View Type:
       Full Width: Lățime completă
+      Per-Page View Types: Tipuri de vizualizare pe pagină
+      Global Setting: Folosește setarea globală ({viewType})
+      For Page: Tip de vizualizare video pentru {page}
     Grid Columns:
       Grid Columns: Coloanele grilei
       Playlist Grid Columns: Coloanele grilei de playlisturi

@@ -412,6 +412,9 @@ Settings:
       Load landing page, keep other tabs unloaded: Wczytaj stronę startową, pozostaw inne karty niewczytane
     Video View Type:
       Full Width: Pełna szerokość
+      Per-Page View Types: Sposób prezentacji na stronach
+      Global Setting: Użyj ustawienia globalnego ({viewType})
+      For Page: "Sposób prezentacji filmów: {page}"
     Grid Columns:
       Grid Columns: Kolumny siatki
       Playlist Grid Columns: Kolumny siatki playlist

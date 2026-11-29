@@ -648,6 +648,9 @@ Settings:
       Tablet: '平板电脑'
     Video View Type:
       Full Width: 全宽
+      Per-Page View Types: 按页面设置视图类型
+      Global Setting: 使用全局设置（{viewType}）
+      For Page: "{page}的视频观看类型"
     Grid Columns:
       Grid Columns: 网格列数
       Playlist Grid Columns: 播放列表网格列数
