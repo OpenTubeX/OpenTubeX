@@ -2745,6 +2745,7 @@ CommandPalette:
     Active Profile: 現在のプロフィールです
     Video: 先に動画を開いてください
 Downloads:
+  Unsupported yt-dlp Option: 'この yt-dlp オプションは使用できません: {option}'
   Customize Download: 'カスタマイズ…'
   Download Started: '「{title}」のダウンロードを開始しました'
   Already Downloading: '「{title}」はすでにダウンロード中です'

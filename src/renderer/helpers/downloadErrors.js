@@ -1,3 +1,5 @@
+import { isDeniedCustomArgument, splitArguments } from '../../ytDlpArguments.js'
+
 // GrapheneOS can block the native libraries that youtubedl-android unpacks into app data.
 const BLOCKED_NATIVE_LIBRARY = /couldn't map "[^"]*\/youtubedl-android\/[^"]*" segment \d+: Permission denied/
 
@@ -33,4 +35,22 @@ export function downloadErrorMessage(error, translate) {
   if (error === 'INVALID_MEDIA_URL') return translate('Video.Invalid Media URL')
   if (isBlockedNativeCodeError(error)) return translate('Downloads.Native Code Blocked')
   return error
+}
+
+/**
+ * The toast for a download that could not start. Names the rejected option when the
+ * custom arguments contain one.
+ * @param {{ error?: string } | null} result
+ * @param {string | undefined} customArgs
+ * @param {string} globalArgs
+ * @param {(key: string, values?: Record<string, string>) => string} translate
+ * @returns {string}
+ */
+export function downloadStartFailedMessage(result, customArgs, globalArgs, translate) {
+  if (result?.error === 'unsupported-custom-argument') {
+    const option = [...splitArguments(globalArgs || ''), ...splitArguments(customArgs || '')].find(isDeniedCustomArgument)
+    // Non-breaking hyphens keep a line break out of the option's leading dashes.
+    if (option !== undefined) return translate('Downloads.Unsupported yt-dlp Option', { option: option.replaceAll('-', '\u2011') })
+  }
+  return translate('Downloads.Download Failed')
 }

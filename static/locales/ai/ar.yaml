@@ -2807,6 +2807,7 @@ CommandPalette:
     Active Profile: هذا هو الملف الشخصي النشط
     Video: افتح الفيديو أولاً
 Downloads:
+  Unsupported yt-dlp Option: 'خيار yt-dlp هذا غير مسموح به: {option}'
   Customize Download: 'تخصيص…'
   Download Started: 'بدأ تنزيل "{title}"'
   Already Downloading: 'يجري تنزيل "{title}" بالفعل'

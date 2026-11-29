@@ -2764,6 +2764,7 @@ CommandPalette:
     Active Profile: Đây là hồ sơ đang hoạt động
     Video: Hãy mở một video trước
 Downloads:
+  Unsupported yt-dlp Option: 'Tùy chọn yt-dlp này không được phép: {option}'
   Customize Download: 'Tùy chỉnh…'
   Download Started: 'Đã bắt đầu tải xuống "{title}"'
   Already Downloading: '"{title}" đang được tải xuống'

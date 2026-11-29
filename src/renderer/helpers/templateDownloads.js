@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { ytDlp } from './ytDlp'
 import { showToast } from './utils'
+import { downloadStartFailedMessage } from './downloadErrors'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -106,10 +107,11 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
   const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
   if (templateOptions === null) return
 
+  const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
   let result
   try {
     result = await ytDlp.ytDlpDownload({
-      ...normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale)),
+      ...options,
       videoId: target.videoId ?? '',
       ...(target.externalUrl ? { externalUrl: target.externalUrl } : {}),
       videoIds: [...(target.videoIds ?? [])],
@@ -132,7 +134,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
       buttons: [openDownloadsButton(t)]
     })
   } else {
-    showToast({ message: t('Downloads.Download Failed'), icon: ['fas', 'circle-exclamation'] })
+    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
   }
 }
 

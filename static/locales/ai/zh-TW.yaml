@@ -2748,6 +2748,7 @@ CommandPalette:
     Active Profile: 這是目前使用中的設定檔
     Video: 請先開啟影片
 Downloads:
+  Unsupported yt-dlp Option: '不允許使用此 yt-dlp 選項：{option}'
   Customize Download: '自訂…'
   Download Started: '已開始下載「{title}」'
   Already Downloading: '「{title}」已在下載中'

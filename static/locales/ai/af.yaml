@@ -3025,6 +3025,7 @@ CommandPalette:
     Active Profile: Dit is die aktiewe profiel
     Video: Maak eers ’n video oop
 Downloads:
+  Unsupported yt-dlp Option: 'Hierdie yt-dlp-opsie word nie toegelaat nie: {option}'
   Customize Download: 'Pas aan…'
   Download Started: 'Begin om "{title}" af te laai'
   Already Downloading: '"{title}" word reeds afgelaai'

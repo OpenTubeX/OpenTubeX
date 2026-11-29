@@ -2772,6 +2772,7 @@ CommandPalette:
     Active Profile: Ini profil aktif
     Video: Buka video terlebih dahulu
 Downloads:
+  Unsupported yt-dlp Option: 'Opsi yt-dlp ini tidak diizinkan: {option}'
   Customize Download: 'Sesuaikan…'
   Download Started: 'Mulai mengunduh "{title}"'
   Already Downloading: '"{title}" sudah sedang diunduh'

@@ -2785,6 +2785,7 @@ CommandPalette:
     Active Profile: Ovo je aktivni profil
     Video: Najprije otvorite videozapis
 Downloads:
+  Unsupported yt-dlp Option: 'Ova yt-dlp opcija nije dopuštena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Započelo je preuzimanje „{title}”'
   Already Downloading: '„{title}” se već preuzima'

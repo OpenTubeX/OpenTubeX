@@ -45,35 +45,53 @@ class _ExtractionLogger(_QuietLogger):
         self.warnings.append(f'WARNING: {message}')
 
 
-# Like Android's YtDlpArguments, only media options cross the bridge. yt-dlp
-# also accepts abbreviations and options that write files outside staging.
-# iOS also accepts -x and --concat-playlist, which its staging export supports.
-_FLAGS = {
-    '-x',
-    '--no-simulate', '--no-playlist', '--yes-playlist', '--no-warnings', '--no-progress', '--ignore-no-formats-error',
-    '--write-auto-subs', '--write-subs', '--extract-audio', '--skip-download', '--no-quiet',
-    '--split-chapters', '--embed-subs', '--embed-thumbnail', '--embed-metadata', '--embed-chapters',
-    '--no-overwrites', '--force-keyframes-at-cuts', '--flat-playlist', '--dump-single-json',
-    '--ignore-errors', '--abort-on-error', '--continue', '--no-continue', '--write-thumbnail',
-    '--write-info-json', '--write-description', '--restrict-filenames', '--windows-filenames',
-    '--no-mtime', '--no-embed-subs', '--no-embed-thumbnail', '--no-embed-metadata',
-    '--no-embed-chapters', '--no-write-subs', '--no-write-auto-subs', '--no-check-certificates',
-}
+# Like Android's YtDlpArguments, check the options src/ytDlpArguments.js rejects in custom
+# arguments again, as a compromised WebView could skip that check.
+# tests/unit/yt-dlp-arguments.test.mjs keeps these lists in sync with it.
+_DENIED_CUSTOM_ARGS = (
+    '--alias', '--batch-file', '--cache-dir', '--compat-options', '--config-location', '--config-locations',
+    '--cookies', '--download-archive', '--downloader', '--downloader-args', '--enable-file-urls', '--exec',
+    '--exec-before-download', '--external-downloader', '--external-downloader-args', '--ffmpeg-location',
+    '--js-runtimes', '--load-info-json', '--load-pages', '--metadata-from-title', '--netrc-cmd', '--output',
+    '--output-na-placeholder', '--parse-metadata', '--paths', '--plugin-dirs', '--postprocessor-args', '--ppa',
+    '--print-to-file', '--remote-components', '--replace-in-metadata', '--trim-file-names', '--trim-filenames',
+    '--update', '--update-to', '--use-postprocessor', '--write-pages',
+)
+_ALLOWED_PREFIXES = ('--netrc', '--print')
+_DENIED_SHORT_ARGS = 'UaPo'
+_SHORT_ARGS_WITH_VALUES = '2INOPRSafoprtu'
+# Options whose next argument is a value, which yt-dlp never reads as an option.
+# Every other argument is checked, as an unknown option may not take one.
 _VALUES = {
-    '--output', '--output-na-placeholder', '--format', '-f', '--format-sort', '-S',
-    '--merge-output-format', '--remux-video', '--recode-video', '--audio-format', '--audio-quality',
-    '--sponsorblock-remove', '--sponsorblock-mark', '--sub-langs', '--sub-format', '--convert-subs',
-    '--extractor-args', '--match-filter', '--min-filesize', '--max-filesize', '--dateafter',
-    '--datebefore', '--match-title', '--reject-title', '--download-sections', '--print',
+    '--format', '-f', '--format-sort', '-S', '--merge-output-format', '--remux-video', '--recode-video',
+    '--audio-format', '--audio-quality', '--sponsorblock-remove', '--sponsorblock-mark', '--sub-langs',
+    '--sub-format', '--convert-subs', '--extractor-args', '--match-filter', '--min-filesize', '--max-filesize',
+    '--dateafter', '--datebefore', '--match-title', '--reject-title', '--download-sections', '--print',
     '--playlist-end', '--playlist-start', '--playlist-items', '--socket-timeout', '--retries',
     '--fragment-retries', '--concurrent-fragments', '--limit-rate', '--sleep-interval',
     '--max-sleep-interval', '--sleep-requests', '--geo-bypass-country', '--user-agent',
-    '--progress-template', '--referer', '--add-headers', '--proxy', '--trim-filenames',
-    '--concat-playlist', '--parse-metadata',
+    '--progress-template', '--referer', '--add-headers', '--proxy',
 }
 # Other metadata actions can set any field, including ones that name output files.
 # This one numbers local playlist files, like LOCAL_PLAYLIST_INDEX_METADATA in src/ytDlpArguments.js.
 _LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+
+
+def _is_denied(arg):
+    """Like isDeniedCustomArgument in src/ytDlpArguments.js: yt-dlp accepts unambiguous prefixes
+    of long options and combined short options. Everything after `--` is a URL."""
+    if arg == '--':
+        return True
+    if len(arg) > 1 and arg[0] == '-' and arg[1] != '-':
+        for option in arg[1:]:
+            if option in _DENIED_SHORT_ARGS:
+                return True
+            if option in _SHORT_ARGS_WITH_VALUES:
+                return False
+        return False
+    option = arg.split('=', 1)[0]
+    return (option.startswith('--') and len(option) > 2 and option not in _ALLOWED_PREFIXES and
+            any(denied.startswith(option) for denied in _DENIED_CUSTOM_ARGS))
 
 
 def _validate_arguments(args):
@@ -83,12 +101,12 @@ def _validate_arguments(args):
             option, value, pending = pending, arg, None
         else:
             option, separator, value = arg.partition('=')
-            if option in _VALUES and not separator:
+            # The staging checks confine the output template.
+            generated = option in ('--output', '--parse-metadata')
+            if not generated and _is_denied(arg):
+                raise ValueError('unsupported-custom-argument')
+            if (generated or option in _VALUES) and not separator:
                 pending = option
-                continue
-            if option not in _VALUES:
-                if option not in _FLAGS and not re.fullmatch(r'https?://\S+', arg):
-                    raise ValueError('unsupported-custom-argument')
                 continue
         if option == '--parse-metadata' and value != _LOCAL_PLAYLIST_INDEX_METADATA:
             raise ValueError('unsupported-custom-argument')
@@ -296,7 +314,12 @@ def _download(request):
             progress_file.write_text(json.dumps(data), encoding='utf-8')
 
     _validate_arguments(request['args'])
-    parsed = yt_dlp.parse_options(['--ignore-config', *request['args']])
+    try:
+        parsed = yt_dlp.parse_options(['--ignore-config', *request['args']])
+    except SystemExit:
+        # yt-dlp exits after printing --help or --version. The app runs this
+        # in its own process, so the exit would close the app instead of failing the download.
+        raise ValueError('unsupported-custom-argument') from None
     # Inspect the unvalidated options: yt-dlp supplies bestaudio/best itself
     # for -x, so the parsed selector alone cannot identify a user's -f choice.
     requested, _ = parsed.parser.parse_args(request['args'])

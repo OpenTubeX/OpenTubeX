@@ -2841,6 +2841,7 @@ CommandPalette:
     Active Profile: Dette er den aktive profil
     Video: Åbn en video først
 Downloads:
+  Unsupported yt-dlp Option: 'Denne yt-dlp-indstilling er ikke tilladt: {option}'
   Customize Download: 'Tilpas…'
   Download Started: 'Begyndte at downloade "{title}"'
   Already Downloading: '"{title}" downloades allerede'

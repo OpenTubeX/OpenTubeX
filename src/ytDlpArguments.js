@@ -49,7 +49,7 @@ export const MAX_LOCAL_PLAYLIST_VIDEOS = 500
 // `filepath`, which move or write the download anywhere, compatibility
 // options can turn off yt-dlp's file extension safety checks, and trimming
 // file names can cut a checked folder name down to `..`.
-const DENIED_CUSTOM_ARGS = [
+export const DENIED_CUSTOM_ARGS = [
   '--alias',
   '--batch-file',
   '--cache-dir',
@@ -60,6 +60,7 @@ const DENIED_CUSTOM_ARGS = [
   '--download-archive',
   '--downloader',
   '--downloader-args',
+  '--enable-file-urls',
   '--exec',
   '--exec-before-download',
   '--external-downloader',
@@ -88,11 +89,11 @@ const DENIED_CUSTOM_ARGS = [
   '--write-pages'
 ]
 // Exact options win over abbreviations, so these prefixes of denied options are safe.
-const ALLOWED_PREFIXES = ['--netrc', '--print']
+export const ALLOWED_PREFIXES = ['--netrc', '--print']
 // -U/--update, -a/--batch-file, -P/--paths and -o/--output
-const DENIED_SHORT_ARGS = 'UaPo'
+export const DENIED_SHORT_ARGS = 'UaPo'
 // Short options that take a value consume the rest of a combined argument such as `-fbest`.
-const SHORT_ARGS_WITH_VALUES = '2INOPRSafoprtu'
+export const SHORT_ARGS_WITH_VALUES = '2INOPRSafoprtu'
 /**
  * yt-dlp accepts unambiguous prefixes of long options, so `--exec-befor` runs `--exec-before-download`,
  * and combined short options, so `-xo` is `-x -o`.

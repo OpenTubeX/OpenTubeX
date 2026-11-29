@@ -2755,6 +2755,7 @@ CommandPalette:
     Active Profile: Hau da profil aktiboa
     Video: Ireki bideo bat lehenik
 Downloads:
+  Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
   Already Downloading: '"{title}" deskargatzen ari da dagoeneko'

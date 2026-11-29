@@ -2815,6 +2815,7 @@ CommandPalette:
     Active Profile: Ĉi tiu estas la aktiva profilo
     Video: Unue malfermu videaĵon
 Downloads:
+  Unsupported yt-dlp Option: 'Ĉi tiu yt-dlp-opcio ne estas permesata: {option}'
   Customize Download: 'Agordi…'
   Download Started: 'Komencis elŝuti «{title}»'
   Already Downloading: '«{title}» jam elŝutiĝas'

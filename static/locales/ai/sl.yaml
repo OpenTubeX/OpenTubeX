@@ -3344,6 +3344,7 @@ CommandPalette:
     Active Profile: To je dejavni profil
     Video: Najprej odprite videoposnetek
 Downloads:
+  Unsupported yt-dlp Option: 'Ta možnost yt-dlp ni dovoljena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Začel se je prenos »{title}«'
   Already Downloading: '»{title}« se že prenaša'

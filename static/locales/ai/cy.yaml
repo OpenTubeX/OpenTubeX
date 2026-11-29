@@ -2785,6 +2785,7 @@ CommandPalette:
     Active Profile: Dyma'r proffil gweithredol
     Video: Agorwch fideo yn gyntaf
 Downloads:
+  Unsupported yt-dlp Option: 'Nid yw''r opsiwn yt-dlp hwn yn cael ei ganiatáu: {option}'
   Customize Download: 'Addasu…'
   Download Started: 'Wedi dechrau llwytho "{title}" i lawr'
   Already Downloading: 'Mae "{title}" eisoes yn llwytho i lawr'

@@ -2756,6 +2756,7 @@ CommandPalette:
     Active Profile: "Ar profil oberiant eo hemañ"
     Video: "Digerit ur video da gentañ"
 Downloads:
+  Unsupported yt-dlp Option: 'N''eo ket aotreet an dibarzh yt-dlp-mañ: {option}'
   Customize Download: 'Personelaat…'
   Download Started: 'Kroget eo bet pellgargañ "{title}"'
   Already Downloading: 'O pellgargañ "{title}" emeur dija'

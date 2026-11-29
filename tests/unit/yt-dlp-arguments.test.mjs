@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
 
 const videoId = 'jNQXAC9IVRw'
@@ -309,4 +310,20 @@ test('download phase hooks keep real downloads enabled and override custom progr
   const templates = args.flatMap((arg, index) => arg === '--progress-template' ? [args[index + 1]] : [])
   assert.match(templates.at(-2), /^download:__OPENTUBEX_DOWNLOAD__:%\(progress.status\)s/)
   assert.equal(templates.at(-1), 'postprocess:__OPENTUBEX_PROCESSING__')
+})
+
+test('Android and iOS check custom arguments against the same options as desktop', () => {
+  const nativeLists = {
+    'android/app/src/main/java/org/opentubex/app/YtDlpArguments.java': /(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = asList\(([^)]*)\)|(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = "([^"]*)"/g,
+    'ios/App/App/opentubex_ios_ytdlp.py': /_(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = \(([^)]*)\)|_(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = '([^']*)'/g
+  }
+  const expected = { DENIED_CUSTOM_ARGS, ALLOWED_PREFIXES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES }
+  for (const [file, pattern] of Object.entries(nativeLists)) {
+    const lists = {}
+    for (const match of readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').matchAll(pattern)) {
+      if (match[1]) lists[match[1]] = [...match[2].matchAll(/["']([^"']+)["']/g)].map(item => item[1])
+      else lists[match[3]] = match[4]
+    }
+    assert.deepEqual(lists, expected, file)
+  }
 })

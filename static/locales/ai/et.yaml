@@ -2748,6 +2748,7 @@ CommandPalette:
     Active Profile: See on aktiivne profiil
     Video: Ava esmalt video
 Downloads:
+  Unsupported yt-dlp Option: 'See yt-dlp valik pole lubatud: {option}'
   Customize Download: 'Kohanda…'
   Download Started: '„{title}“ allalaadimine algas'
   Already Downloading: '„{title}“ juba laaditakse alla'

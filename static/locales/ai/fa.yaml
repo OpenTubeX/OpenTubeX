@@ -2851,6 +2851,7 @@ CommandPalette:
     Active Profile: این نمایه فعال است
     Video: ابتدا ویدیویی باز کنید
 Downloads:
+  Unsupported yt-dlp Option: 'این گزینه yt-dlp مجاز نیست: {option}'
   Customize Download: 'سفارشی‌سازی…'
   Download Started: 'بارگیری «{title}» آغاز شد'
   Already Downloading: '«{title}» در حال بارگیری است'

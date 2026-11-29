@@ -2746,6 +2746,7 @@ CommandPalette:
     Active Profile: Ez az aktív profil
     Video: Előbb nyisson meg egy videót
 Downloads:
+  Unsupported yt-dlp Option: 'Ez a yt-dlp-beállítás nem engedélyezett: {option}'
   Customize Download: 'Testreszabás…'
   Download Started: 'A(z) „{title}” letöltése elkezdődött'
   Already Downloading: 'A(z) „{title}” letöltése már folyamatban van'

@@ -2754,6 +2754,7 @@ CommandPalette:
     Active Profile: Tämä on aktiivinen profiili
     Video: Avaa ensin video
 Downloads:
+  Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
   Already Downloading: 'Kohdetta ”{title}” ladataan jo'
