@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import peertube from '../../src/platforms/peertube.js'
+import peertube, { peerTubeYtDlpUrl } from '../../src/platforms/peertube.js'
 
 const UUID = '11111111-2222-4333-8444-555555555555'
 const OTHER_UUID = '66666666-7777-4888-9999-000000000000'
@@ -72,6 +72,29 @@ test('reads channel IDs from instance pages only', () => {
     'not a url'
   ]) {
     assert.equal(peertube.parseChannelUrl(url), null, url)
+  }
+})
+
+test('hands videos on any instance to yt-dlp in its PeerTube form', () => {
+  assert.equal(peerTubeYtDlpUrl(`https://Video.Example.org/videos/watch/${UUID}`), `peertube:video.example.org:${UUID}`)
+  assert.equal(peerTubeYtDlpUrl(`https://video.example.org/videos/embed/${UUID}?start=30s`), `peertube:video.example.org:${UUID}`)
+  assert.equal(peerTubeYtDlpUrl(`https://video.example.org/w/${SHORT_UUID}/`), `peertube:video.example.org:${SHORT_UUID}`)
+
+  for (const url of [
+    `https://www.youtube.com/w/${SHORT_UUID}`,
+    `https://192.0.2.1/w/${SHORT_UUID}`,
+    `https://localhost/videos/watch/${UUID}`,
+    `https://video.example.org:8443/w/${SHORT_UUID}`,
+    `https://user:pass@video.example.org/w/${SHORT_UUID}`,
+    `https://video.example.org/w/p/${SHORT_UUID}`,
+    `https://video.example.org/w/${SHORT_UUID}0`,
+    `https://video.example.org/w/${SHORT_UUID.slice(1)}`,
+    `https://video.example.org/videos/watch/${UUID}/comments`,
+    `https://video.example.org/a/${UUID}`,
+    'https://vimeo.com/123456789',
+    'not a url'
+  ]) {
+    assert.equal(peerTubeYtDlpUrl(url), null, url)
   }
 })
 

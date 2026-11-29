@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
-import { buildYtDlpDownloadArguments } from '../../src/ytDlpArguments.js'
+import { buildYtDlpDownloadArguments, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 
 const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
@@ -149,6 +149,7 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
       formats: [{ protocol: 'm3u8_native', url: manifest, manifest_url: manifest }],
     }),
     playbackSubtitleArguments: () => [],
+    ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
     PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
@@ -198,6 +199,7 @@ test('iOS native subtitle registration retains translated and authored track ide
       formats: [],
     }),
     playbackSubtitleArguments: () => [],
+    ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
     PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
@@ -249,6 +251,7 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     },
     extract: async () => ({ formats: [format] }),
     playbackSubtitleArguments: () => [],
+    ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
     PLAYBACK_INFO_OUTPUT_TEMPLATE: '',

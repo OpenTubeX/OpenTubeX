@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments } from '../ytDlpArguments'
+import { ID_REGEX, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
 import { getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -360,7 +360,7 @@ async function getPlaybackInfo(event, signal, videoId, useDefaultClients, useAut
   // Unlike --dump-single-json, yt-dlp's projected output does not expose its
   // own version in the template context. The probe is cached per binary.
   const version = await getYtDlpVersion(executable)
-  args.push(...jsRuntimeArguments(version, process.execPath), mediaUrl)
+  args.push(...jsRuntimeArguments(version, process.execPath), isYouTubeVideo ? mediaUrl : ytDlpMediaInput(mediaUrl))
 
   let stdout
   let stderr
