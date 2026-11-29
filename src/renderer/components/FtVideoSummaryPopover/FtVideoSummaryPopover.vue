@@ -78,6 +78,8 @@ function handlePointerEnter(event) {
   hovered = true
   window.clearTimeout(showTimer)
   showTimer = window.setTimeout(show, SHOW_DELAY_MS)
+  // Only hovered cards listen globally, so long feeds add no window listeners
+  window.addEventListener('blur', dismiss)
 }
 
 function dismiss() {
@@ -86,6 +88,7 @@ function dismiss() {
   window.clearTimeout(showTimer)
   showTimer = 0
   if (popover.value?.matches(':popover-open')) popover.value.hidePopover()
+  window.removeEventListener('blur', dismiss)
   document.removeEventListener('scroll', handleScroll, { capture: true })
   document.removeEventListener('keydown', dismiss, { capture: true })
 }
@@ -182,10 +185,8 @@ watch(() => props.videoId, () => {
   paragraphs.value = []
 })
 
-window.addEventListener('blur', dismiss)
 onBeforeUnmount(() => {
   dismiss()
-  window.removeEventListener('blur', dismiss)
   const target = props.target
   target?.removeEventListener('pointerenter', handlePointerEnter)
   target?.removeEventListener('pointerleave', dismiss)
