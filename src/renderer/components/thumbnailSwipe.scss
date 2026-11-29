@@ -26,7 +26,8 @@
 .thumbnailSwipeFeedback {
   align-items: center;
   block-size: 64px;
-  color: var(--primary-color);
+  // An applied swipe is a positive action, so it uses the Favorite icon color, not the possibly red Primary color.
+  color: var(--favorite-icon-color);
   // Swipe directions follow the finger's physical movement, including in RTL.
   direction: ltr;
   display: flex;
