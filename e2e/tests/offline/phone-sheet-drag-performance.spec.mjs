@@ -1,6 +1,7 @@
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({
   trace: 'off',
@@ -9,6 +10,10 @@ test.use({
 
 test('drags and settles a phone sheet without laying it out on every frame', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
+  // Failed thumbnails and avatars retry a few seconds later and lay out again,
+  // which can land in a measured settle on slow runners.
+  await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
   const video = await openMockedVideo(page)
   // Playback updates the time display and progress, which lay out on their own.
   await video.evaluate(element => element.pause())
