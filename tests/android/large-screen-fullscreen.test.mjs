@@ -5,6 +5,7 @@ import { promisify } from 'node:util'
 import test from 'node:test'
 import { expect } from '@playwright/test'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
+import { recordFullscreenRequests } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 const run = promisify(execFile)
@@ -91,8 +92,9 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
     for (const scale of [100, 125]) {
       await page.evaluate(scale => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setUiScale', scale), scale)
       await expect.poll(() => page.evaluate(() => Math.min(innerWidth, innerHeight))).toBeGreaterThanOrEqual(600)
+      await recordFullscreenRequests(page)
       const fullscreen = await session.send('Runtime.evaluate', {
-        expression: "document.querySelector('.shaka-controls-container').setAttribute('shown', 'true'); document.querySelector('.shaka-fullscreen-button').click()",
+        expression: "window.__fullscreenRequests.push({ type: 'click', at: Math.round(performance.now()), orientation: screen.orientation.type }); document.querySelector('.shaka-controls-container').setAttribute('shown', 'true'); document.querySelector('.shaka-fullscreen-button').click()",
         userGesture: true,
       })
       assert.equal(fullscreen.exceptionDetails, undefined)
@@ -115,14 +117,17 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
     }
     if (process.env.ANDROID_LARGE_SCREEN_SCREENSHOT) await page.screenshot({ path: process.env.ANDROID_LARGE_SCREEN_SCREENSHOT })
   } catch (error) {
-    console.error(await page.evaluate(() => ({
+    console.error(JSON.stringify(await page.evaluate(() => ({
       viewport: [innerWidth, innerHeight],
       fullscreenEnabled: document.fullscreenEnabled,
       fullscreen: !!document.fullscreenElement,
       controls: [...document.querySelectorAll('.shaka-fullscreen-button')].map(button => ({ disabled: button.disabled, text: button.textContent })),
       players: [...document.querySelectorAll('.ftVideoPlayer')].map(player => ({ classes: player.className, bounds: player.getBoundingClientRect().toJSON() })),
       settings: !!document.querySelector('.settingsWindow'),
-    })).catch(diagnosticError => ({ diagnosticError: diagnosticError.message })))
+      now: Math.round(performance.now()),
+      orientation: screen.orientation.type,
+      fullscreenRequests: window.__fullscreenRequests ?? null,
+    })).catch(diagnosticError => ({ diagnosticError: diagnosticError.message })), null, 2))
     throw error
   } finally {
     try {

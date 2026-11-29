@@ -721,7 +721,8 @@ public class ChromecastTest {
             mediaField.setAccessible(true); clientField.setAccessible(true); idField.setAccessible(true);
             CastMediaServer configured = null;
             var markers = new ArrayList<File>();
-            long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(5);
+            // Matches the script's own timeout in chromecast-receiver.test.mjs.
+            long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(11);
             try {
                 while (!finished.exists() && System.nanoTime() < deadline) {
                     CastMediaServer current = (CastMediaServer) mediaField.get(pluginRef.get());

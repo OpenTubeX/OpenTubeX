@@ -22,7 +22,9 @@ test('the first native Android tap after pulling the organizer selects its card'
   const keepAlive = setTimeout(() => {}, 120_000)
   const dialog = page.locator('#capacitor-phone-tab-dialog')
   const close = dialog.getByRole('button', { name: 'Close', exact: true })
-  const wasOpen = await dialog.count() > 0
+  // The app opens the organizer a little once while idle after startup,
+  // which is not an open organizer to restore.
+  const wasOpen = await page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog').count() > 0
   const traceName = '__organizerNativeTapTest'
   let savedTabs
   const shell = async command => host
@@ -68,7 +70,7 @@ test('the first native Android tap after pulling the organizer selects its card'
         })
       }
       window[name] = state
-      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) document.addEventListener(type, state.listener, true)
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'click']) document.addEventListener(type, state.listener, true)
     }, traceName)
     for (const target of ['.capacitorTabPreview', '.capacitorPhoneTabTitle', '.capacitorTabPreview']) {
       await page.locator('.capacitorPhoneTabSwitcherButton').click()
@@ -82,16 +84,20 @@ test('the first native Android tap after pulling the organizer selects its card'
       const events = await page.evaluate(name => window[name].events, traceName)
       assert.ok(events.some(event => event.type === 'pointerdown' && event.card && event.moving),
         `native tap must reach the card during settlement: ${JSON.stringify(events)}`)
-      await expect(dialog, 'one native tap must close the organizer without a second tap').toHaveCount(0)
+      await expect(dialog, 'one native tap must close the organizer without a second tap').toHaveCount(0).catch(async error => {
+        const events = await page.evaluate(name => window[name].events, traceName)
+        throw new Error(`${error.message}\nEvents: ${JSON.stringify(events)}`, { cause: error })
+      })
     }
   } finally {
     await page.evaluate(name => {
       const state = window[name]
       if (!state) return
-      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) document.removeEventListener(type, state.listener, true)
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'click']) document.removeEventListener(type, state.listener, true)
       delete window[name]
     }, traceName)
-    if (await close.isVisible()) await close.click()
+    // Cleanup must not hide the failure that left the organizer open.
+    if (await close.isVisible()) await close.click().catch(() => {})
     if (savedTabs) {
       await page.evaluate(tabs => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store

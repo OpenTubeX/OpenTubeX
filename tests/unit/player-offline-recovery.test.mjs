@@ -238,9 +238,10 @@ for (const requestedVideoId of ['current-video', 'next-video']) {
       beginStreamErrorRecoveryOnce: () => true,
       $refs: { player: { getSabrReloadState: () => state } },
       setPlayerReloadState: payload => saved.push(payload),
-      reloadView: async options => reloads.push(options.preserveTitle)
+      reloadViewAtPlaybackPosition: async () => reloads.push('at playback position'),
+      reloadView: async options => reloads.push(options ?? {})
     }, '[PLAYER_ERROR: 403]')
     assert.deepEqual(saved, sameVideo ? [state] : [])
-    assert.deepEqual(reloads, [sameVideo])
+    assert.deepEqual(reloads, [sameVideo ? 'at playback position' : {}])
   })
 }

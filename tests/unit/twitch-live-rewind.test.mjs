@@ -49,7 +49,7 @@ for (const pauseDuringLoad of [false, true]) {
     const { readFile } = await import('node:fs/promises')
     const { runInNewContext } = await import('node:vm')
     const source = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
-    const helper = ['isAwaitingAutoplay', 'isPausedByUser']
+    const helper = ['isAwaitingAutoplay', 'isPausedByUser', 'hasLostMediaPosition', 'getCurrentTime']
       .map(name => source.match(new RegExp(`^function ${name}\\([\\s\\S]*?^}`, 'm'))[0])
       .join('\n')
     const start = source.indexOf('  async ([newFormat, newSourceKey], [oldFormat, oldSourceKey]) => {')
@@ -66,7 +66,7 @@ for (const pauseDuringLoad of [false, true]) {
       play: () => calls.push('play'),
     }
     const context = {
-      HTMLMediaElement: { HAVE_ENOUGH_DATA: 4 },
+      HTMLMediaElement: { HAVE_NOTHING: 0, HAVE_ENOUGH_DATA: 4 },
       initialAutoplayCanceled: false,
       props: { autoplayRequested: false, captions: [], captionTranslations: [], pauseForStreamRecovery: false },
       formatSwitchGeneration: 0,
@@ -78,8 +78,10 @@ for (const pauseDuringLoad of [false, true]) {
       ignoreErrors: false,
       hasLoaded: { value: true },
       hasPlaybackPosition: { value: true },
+      sourceStartTime: 0,
+      legacyFormatSelection: Promise.resolve(),
       video: { value: videoElement },
-      getCurrentTime: () => videoElement.currentTime,
+      lastMediaPosition: 0,
       twitchLiveRewind: { takeSwitchStartTime: () => undefined },
       pendingMetadataSeek: null,
       player: { getTextTracks: () => [], getConfiguration: () => ({ abr: { enabled: true } }) },

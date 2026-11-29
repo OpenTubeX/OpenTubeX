@@ -279,7 +279,7 @@ jobs:
     - name: Run the Chromecast receiver test
       if: ${{ !cancelled() && steps.cast-receiver-build.outcome == 'success' }}
       # Booting takes up to ten minutes with software rendering, and the test
-      # takes about two minutes on a local emulator, plus a retry.
+      # about two minutes on a local emulator and up to six here, plus a retry.
       timeout-minutes: 45
       env:
         ANDROID_FLAKY_REPORT: ${{ runner.temp }}/android-flaky.json

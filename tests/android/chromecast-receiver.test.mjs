@@ -19,7 +19,8 @@ const receiverPort = Number(process.env.OPENTUBEX_CAST_RECEIVER_PORT)
 const serial = process.env.ANDROID_SERIAL
 const execFileAsync = promisify(execFile)
 test('Android casts MP4, DASH and HLS to the open source receiver', {
-  skip: !root || !receiverPort || !serial || !process.env.ANDROID_CDP_URL, timeout: 330_000
+  // Software rendering on CI takes over five minutes for the three formats.
+  skip: !root || !receiverPort || !serial || !process.env.ANDROID_CDP_URL, timeout: 660_000
 }, async () => {
   const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8' })
   const appId = androidAppId()
@@ -30,7 +31,7 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
   const instrumentation = execFileAsync('adb', ['-s', serial, 'shell', 'am', 'instrument', '-w',
     '-e', 'class', 'org.opentubex.app.ChromecastTest#prepareOpenSourceReceiverForUiTest',
     '-e', 'castEmulatorPort', String(receiverPort),
-    `${appId}.test/androidx.test.runner.AndroidJUnitRunner`], { timeout: 330_000 })
+    `${appId}.test/androidx.test.runner.AndroidJUnitRunner`], { timeout: 660_000 })
   instrumentation.catch(() => {})
   await expect.poll(() => {
     try {
@@ -60,7 +61,8 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
   const forwarded = new Set()
   // The instrumentation restarted the app in its own process.
   const { browser, page } = await connectAndroidApp()
-  page.setDefaultTimeout(15000)
+  // Right after the emulator boots, CI's renderer can stall a click for over 15 seconds.
+  page.setDefaultTimeout(30000)
 
   let watch, original
   try {

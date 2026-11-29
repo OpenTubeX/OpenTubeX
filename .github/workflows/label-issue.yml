@@ -20,3 +20,25 @@ jobs:
         configuration-path: .github/issue-labeler.yml
         enable-versioned-regex: 0
         repo-token: ${{ secrets.GITHUB_TOKEN }}
+
+    # GitHub stopped applying the issue forms' `type` to issues opened by
+    # people without triage access in November 2026, so set it here. Never
+    # replace a type that is already set.
+    - name: Set the issue type from the issue form
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ISSUE: ${{ github.event.issue.number }}
+      run: |
+        issue=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE")
+        if [ -n "$(jq -r '.type.name // empty' <<< "$issue")" ]; then
+          exit 0
+        fi
+        body=$(jq -r '.body // ""' <<< "$issue" | tr -d '\r')
+        if grep -qx '### Describe the bug' <<< "$body"; then
+          type=Bug
+        elif grep -qx '### Problem Description' <<< "$body" && grep -qx '### Proposed Solution' <<< "$body"; then
+          type=Feature
+        else
+          exit 0
+        fi
+        gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -f type="$type" --silent

@@ -292,8 +292,8 @@ importers:
         specifier: ^3.54.1-build1
         version: 3.54.1-build1
       '@vot.js/core':
-        specifier: ^3.2.4
-        version: 3.2.4(typescript@7.0.2)
+        specifier: ^3.2.5
+        version: 3.2.5(typescript@7.0.2)
       autolinker:
         specifier: ^4.1.5
         version: 4.1.5
@@ -500,8 +500,8 @@ importers:
         specifier: ^2.0.1
         version: 2.0.1(postcss@8.5.32)
       postcss-loader:
-        specifier: 8.2.1
-        version: 8.2.1(@rspack/core@2.3.3)(postcss@8.5.32)(typescript@7.0.2)
+        specifier: 8.2.2
+        version: 8.2.2(@rspack/core@2.3.3)(postcss@8.5.32)(typescript@7.0.2)
       postcss-scss:
         specifier: ^4.0.9
         version: 4.0.9(postcss@8.5.32)
@@ -1803,14 +1803,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vot.js/core@3.2.4':
-    resolution: {integrity: sha512-is6OntiNWXJu1ikwNUwdNmdfyVHr8GfnxosK0/e1aZ4O0vPawQGwswUuZ7SxyuQjjRnGJA08dvSxCgM0daZ4lg==}
+  '@vot.js/core@3.2.5':
+    resolution: {integrity: sha512-ztODRip8BBYSFjJbGFrHNxe6OodPvG/AdycrkvvBNlZ9WntYxqq2yYnX4dzgPt3R6UgdP0smljbFFfa9lXbkTw==}
     engines: {node: '>=18'}
     peerDependencies:
       typescript: ^6.0.0
 
-  '@vot.js/shared@3.2.4':
-    resolution: {integrity: sha512-8ElwD4ew0MNySwdoBA520Vw/TlolNzp+frVPRFG9sfnTLiNDptB9TWC2b+3emAZ5kda1zQt0yFhn9CiYZFOG7w==}
+  '@vot.js/shared@3.2.5':
+    resolution: {integrity: sha512-zV3b5ZRBq93aCcKSOEQO6VLx3z8RNdy2WVYNDCvLjwZzjLdHdXlmUgytb/+KAQztmM8jJiqFERmPk5/ufYHZ0Q==}
     engines: {node: '>=18'}
     peerDependencies:
       typescript: ^6.0.0
@@ -3800,8 +3800,8 @@ packages:
     peerDependencies:
       postcss: ^8.5.0
 
-  postcss-loader@8.2.1:
-    resolution: {integrity: sha512-k98jtRzthjj3f76MYTs9JTpRqV1RaaMhEU0Lpw9OTmQZQdppg4B30VZ74BojuBHt3F4KyubHJoXCMUeM8Bqeow==}
+  postcss-loader@8.2.2:
+    resolution: {integrity: sha512-NMFUxyFeNHdQSnK0wewFwnkYwsjmohSZzGUBTjcxPMJzOOf7BVANeU8rljwkfjuWhZVRSGgCaXwV6YSkfETeyg==}
     engines: {node: '>= 18.12.0'}
     peerDependencies:
       '@rspack/core': 0.x || ^1.0.0 || ^2.0.0-0
@@ -6028,12 +6028,12 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@vot.js/core@3.2.4(typescript@7.0.2)':
+  '@vot.js/core@3.2.5(typescript@7.0.2)':
     dependencies:
-      '@vot.js/shared': 3.2.4(typescript@7.0.2)
+      '@vot.js/shared': 3.2.5(typescript@7.0.2)
       typescript: 7.0.2
 
-  '@vot.js/shared@3.2.4(typescript@7.0.2)':
+  '@vot.js/shared@3.2.5(typescript@7.0.2)':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       typescript: 7.0.2
@@ -8362,7 +8362,7 @@ snapshots:
       postcss: 8.5.32
       postcss-safe-parser: 7.1.0(postcss@8.5.32)
 
-  postcss-loader@8.2.1(@rspack/core@2.3.3)(postcss@8.5.32)(typescript@7.0.2):
+  postcss-loader@8.2.2(@rspack/core@2.3.3)(postcss@8.5.32)(typescript@7.0.2):
     dependencies:
       cosmiconfig: 9.0.2(typescript@7.0.2)
       jiti: 2.7.0
