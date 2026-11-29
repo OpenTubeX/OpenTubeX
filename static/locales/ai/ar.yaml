@@ -2769,6 +2769,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: مسح تكرار A-B
   Video Zoom In: تكبير الفيديو
   Video Zoom Out: تصغير الفيديو
+  Rotate Video Clockwise: تدوير الفيديو باتجاه عقارب الساعة
+  Rotate Video Counterclockwise: تدوير الفيديو عكس اتجاه عقارب الساعة
   Tab Switcher: مبدل علامات التبويب
   Undo Seek: التراجع عن آخر انتقال
   Redo Seek: إعادة الانتقال الذي تم التراجع عنه

@@ -2847,6 +2847,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B ریپیٹ صاف کریں
   Video Zoom In: ویڈیو میں زوم ان کریں
   Video Zoom Out: ویڈیو سے زوم آؤٹ کریں
+  Rotate Video Clockwise: ویڈیو کو گھڑی کی سمت میں گھمائیں
+  Rotate Video Counterclockwise: ویڈیو کو گھڑی کی مخالف سمت میں گھمائیں
   Tab Switcher: ٹیب سوئچر
   Undo Seek: آخری سیک واپس لیں
   Redo Seek: واپس لیا گیا سیک دوبارہ کریں

@@ -2710,6 +2710,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: 清除 A-B 循環
   Video Zoom In: 放大影片
   Video Zoom Out: 縮小影片
+  Rotate Video Clockwise: 順時針旋轉影片
+  Rotate Video Counterclockwise: 逆時針旋轉影片
   Tab Switcher: 分頁切換器
   Undo Seek: 復原上一次跳轉
   Redo Seek: 重做已復原的跳轉

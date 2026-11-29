@@ -2766,6 +2766,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Șterge repetarea A-B
   Video Zoom In: Mărește videoclipul
   Video Zoom Out: Micșorează videoclipul
+  Rotate Video Clockwise: Rotește videoclipul în sensul acelor de ceasornic
+  Rotate Video Counterclockwise: Rotește videoclipul în sens invers acelor de ceasornic
   Tab Switcher: Comutator de file
   Undo Seek: Anulați ultimul salt
   Redo Seek: Refaceți un salt anulat

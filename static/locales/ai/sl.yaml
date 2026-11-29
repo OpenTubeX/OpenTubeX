@@ -3288,6 +3288,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Zajemi posnetek zaslona
   Video Zoom In: Povečaj videoposnetek
   Video Zoom Out: Pomanjšaj videoposnetek
+  Rotate Video Clockwise: Zasukaj videoposnetek v smeri urinega kazalca
+  Rotate Video Counterclockwise: Zasukaj videoposnetek v nasprotni smeri urinega kazalca
   Minimize Window: Pomanjšaj okno
   Close Window: Zapri okno
   Reset Zoom: Ponastavi povečavo / merilo uporabniškega vmesnika

@@ -2813,6 +2813,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: پاک‌کردن تکرار A-B
   Video Zoom In: بزرگ‌نمایی ویدیو
   Video Zoom Out: کوچک‌نمایی ویدیو
+  Rotate Video Clockwise: چرخاندن ویدیو در جهت عقربه‌های ساعت
+  Rotate Video Counterclockwise: چرخاندن ویدیو در خلاف جهت عقربه‌های ساعت
   Tab Switcher: تعویض‌کننده زبانه
   Undo Seek: واگرد آخرین پرش
   Redo Seek: ازنو انجام دادن پرش واگردشده

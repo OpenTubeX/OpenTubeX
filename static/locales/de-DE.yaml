@@ -3750,6 +3750,8 @@ KeyboardShortcutPrompt:
   Toggle Tab Orientation: Zwischen Tab-Anordnungen wechseln
   Video Zoom In: In das Video hineinzoomen
   Video Zoom Out: Aus dem Video herauszoomen
+  Rotate Video Clockwise: Video im Uhrzeigersinn drehen
+  Rotate Video Counterclockwise: Video gegen den Uhrzeigersinn drehen
 shortcutLabelSeparator: ｜
 Compact side navigation: Seitenleiste minimieren
 Expand side navigation: Seitenleiste erweitern

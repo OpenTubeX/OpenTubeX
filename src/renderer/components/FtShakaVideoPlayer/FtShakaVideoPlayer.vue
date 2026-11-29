@@ -2275,7 +2275,7 @@ import { ScreenshotButton } from './player-components/ScreenshotButton'
 import { TimestampNoteButton } from './player-components/TimestampNoteButton'
 import { SkipSilenceButton } from './player-components/SkipSilenceButton'
 import { LevelSelection } from './player-components/LevelSelection'
-import { VideoRotationSelection } from './player-components/VideoRotationSelection'
+import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
 import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
 import { SleepTimer } from './player-components/SleepTimer'
@@ -2366,7 +2366,7 @@ import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
 import { DEFAULT_VIDEO_ZOOM, formatVideoZoom, VIDEO_ZOOM_LEVELS, VIDEO_ZOOM_STEP } from '../../helpers/player/videoZoom'
-import { getVideoRotationFit } from '../../helpers/player/videoRotation'
+import { getVideoRotationFit, turnVideoRotation } from '../../helpers/player/videoRotation'
 import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost, VOLUME_BOOST_LEVELS, VOLUME_BOOST_STEP } from '../../helpers/player/volumeBoost'
 import { getActiveAudioLoudnessDb, getLoudnessNormalizationGain } from '../../helpers/player/loudnessNormalization'
 import { shouldStartPaidPromotionTimer } from '../../helpers/player/paidPromotion'
@@ -4923,6 +4923,11 @@ const rotateVideoPossible = computed(() => {
   return store.getters.getShowRotateVideoMenu && !audioOnlyMedia.value && !useVrMode.value && !props.shortsPlayer
 })
 const videoRotation = computed(() => rotateVideoPossible.value ? store.getters.getTabVideoRotation(mediaTabId, mediaKey.value) : 0)
+
+/** @param {number} value */
+function setVideoRotation(value) {
+  store.commit('setTabVideoRotation', { tabId: mediaTabId, videoId: mediaKey.value, value })
+}
 const videoRotationFit = computed(() => getVideoRotationFit(
   videoRotation.value,
   { width: videoElementLayoutWidth.value, height: videoElementLayoutHeight.value },
@@ -10752,7 +10757,7 @@ function registerRotateVideoSelection() {
     create(rootElement, controls) {
       return new VideoRotationSelection({
         value: videoRotation,
-        updateValue: value => store.commit('setTabVideoRotation', { tabId: mediaTabId, videoId: mediaKey.value, value }),
+        updateValue: setVideoRotation,
         events,
       }, rootElement, controls)
     }
@@ -12004,6 +12009,16 @@ async function keyboardShortcutHandler(event) {
       if (videoZoomPossible.value) {
         event.preventDefault()
         changeVideoZoom(matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VIDEO_ZOOM_IN) ? 1 : -1)
+      }
+      blurTooltipButtons()
+      break
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ROTATE_VIDEO_CLOCKWISE):
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ROTATE_VIDEO_COUNTERCLOCKWISE):
+      if (rotateVideoPossible.value) {
+        event.preventDefault()
+        const quarterTurns = matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ROTATE_VIDEO_CLOCKWISE) ? 1 : -1
+        setVideoRotation(turnVideoRotation(videoRotation.value, quarterTurns))
+        showValueChange(ROTATION_LABELS[videoRotation.value](), 'rotate-right')
       }
       blurTooltipButtons()
       break

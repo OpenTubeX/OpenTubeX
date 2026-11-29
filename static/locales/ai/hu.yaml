@@ -2708,6 +2708,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B ismétlés törlése
   Video Zoom In: Videó nagyítása
   Video Zoom Out: Videó kicsinyítése
+  Rotate Video Clockwise: Videó elforgatása az óramutató járásával megegyezően
+  Rotate Video Counterclockwise: Videó elforgatása az óramutató járásával ellentétesen
   Tab Switcher: Lapváltó
   Undo Seek: Az utolsó ugrás visszavonása
   Redo Seek: Egy visszavont ugrás újbóli végrehajtása

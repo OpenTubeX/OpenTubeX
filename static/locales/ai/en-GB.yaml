@@ -2700,6 +2700,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Clear A-B repeat
   Video Zoom In: Zoom into the video
   Video Zoom Out: Zoom out of the video
+  Rotate Video Clockwise: Rotate the video clockwise
+  Rotate Video Counterclockwise: Rotate the video anticlockwise
   Tab Switcher: Tab switcher
   Undo Seek: Undo the last seek
   Redo Seek: Redo an undone seek

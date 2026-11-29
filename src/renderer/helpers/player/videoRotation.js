@@ -10,6 +10,16 @@ export function sanitizeVideoRotation(rotation) {
 }
 
 /**
+ * Turns a rotation by quarter turns, wrapping around a full turn.
+ * @param {number} rotation
+ * @param {number} quarterTurns positive turns clockwise, negative counterclockwise
+ * @returns {number}
+ */
+export function turnVideoRotation(rotation, quarterTurns) {
+  return (((sanitizeVideoRotation(rotation) + quarterTurns * 90) % 360) + 360) % 360
+}
+
+/**
  * The scale at which a video turned by a quarter fits the box it filled before.
  * @param {number} rotation
  * @param {{ width: number, height: number }} elementSize the video element's layout size

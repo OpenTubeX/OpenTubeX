@@ -2723,6 +2723,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Εκκαθάριση επανάληψης A-B
   Video Zoom In: Μεγέθυνση βίντεο
   Video Zoom Out: Σμίκρυνση βίντεο
+  Rotate Video Clockwise: Περιστροφή του βίντεο δεξιόστροφα
+  Rotate Video Counterclockwise: Περιστροφή του βίντεο αριστερόστροφα
   Tab Switcher: Εναλλαγή καρτελών
   Undo Seek: Αναίρεση της τελευταίας μετάβασης
   Redo Seek: Επανάληψη μιας μετάβασης που αναιρέθηκε

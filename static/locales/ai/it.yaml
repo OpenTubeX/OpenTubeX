@@ -2707,6 +2707,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Cancella ripetizione A-B
   Video Zoom In: Ingrandisci il video
   Video Zoom Out: Riduci il video
+  Rotate Video Clockwise: Ruota il video in senso orario
+  Rotate Video Counterclockwise: Ruota il video in senso antiorario
   Tab Switcher: Selettore delle schede
   Undo Seek: Annulla l'ultimo salto
   Redo Seek: Ripeti un salto annullato

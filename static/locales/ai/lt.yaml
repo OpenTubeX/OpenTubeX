@@ -3199,6 +3199,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Padaryti ekrano kopiją
   Video Zoom In: Priartinti vaizdo įrašą
   Video Zoom Out: Atitolinti vaizdo įrašą
+  Rotate Video Clockwise: Pasukti vaizdo įrašą pagal laikrodžio rodyklę
+  Rotate Video Counterclockwise: Pasukti vaizdo įrašą prieš laikrodžio rodyklę
   Minimize Window: Sumažinti langą
   Close Window: Uždaryti langą
   Reset Zoom: Atkurti pradinį priartinimo lygį / sąsajos mastelį

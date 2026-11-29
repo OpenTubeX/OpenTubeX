@@ -2795,6 +2795,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Обриши A-B понављање
   Video Zoom In: Увећај видео-снимак
   Video Zoom Out: Умањи видео-снимак
+  Rotate Video Clockwise: Ротирај видео у смеру казаљке на сату
+  Rotate Video Counterclockwise: Ротирај видео супротно од смера казаљке на сату
   Tab Switcher: Мењач картица
   Undo Seek: Опозови последње премотавање
   Redo Seek: Понови опозвано премотавање

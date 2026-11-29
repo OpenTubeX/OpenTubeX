@@ -2675,6 +2675,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Очистить повтор A-B
   Video Zoom In: Увеличить видео
   Video Zoom Out: Уменьшить видео
+  Rotate Video Clockwise: Повернуть видео по часовой стрелке
+  Rotate Video Counterclockwise: Повернуть видео против часовой стрелки
   Tab Switcher: Переключатель вкладок
   Undo Seek: Отменить последнюю перемотку
   Redo Seek: Повторить отменённую перемотку

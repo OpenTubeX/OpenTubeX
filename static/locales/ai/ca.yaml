@@ -3355,6 +3355,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Fes una captura de pantalla
   Video Zoom In: Apropa el vídeo
   Video Zoom Out: Allunya el vídeo
+  Rotate Video Clockwise: Gira el vídeo en sentit horari
+  Rotate Video Counterclockwise: Gira el vídeo en sentit antihorari
   Minimize Window: Minimitza la finestra
   Close Window: Tanca la finestra
   Reset Zoom: Restableix el nivell de zoom o l'escala de la interfície

@@ -2707,6 +2707,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: 清除 A-B 循环
   Video Zoom In: 放大视频
   Video Zoom Out: 缩小视频
+  Rotate Video Clockwise: 顺时针旋转视频
+  Rotate Video Counterclockwise: 逆时针旋转视频
   Tab Switcher: 标签页切换器
   Undo Seek: 撤销上一次跳转
   Redo Seek: 重做已撤销的跳转

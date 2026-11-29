@@ -4005,6 +4005,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Take screenshot
   Video Zoom In: Zoom into the video
   Video Zoom Out: Zoom out of the video
+  Rotate Video Clockwise: Rotate the video clockwise
+  Rotate Video Counterclockwise: Rotate the video counterclockwise
   Minimize Window: Miminize window
   Close Window: Close window
   Toggle Developer Tools: Toggle developer tools

@@ -2720,6 +2720,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B təkrarını təmizlə
   Video Zoom In: Videonu yaxınlaşdır
   Video Zoom Out: Videonu uzaqlaşdır
+  Rotate Video Clockwise: Videonu saat əqrəbi istiqamətində döndər
+  Rotate Video Counterclockwise: Videonu saat əqrəbinin əksinə döndər
   Tab Switcher: Vərəq dəyişdiricisi
   Undo Seek: Son keçidi geri qaytar
   Redo Seek: Geri qaytarılmış keçidi təkrarla

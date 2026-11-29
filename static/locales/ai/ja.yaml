@@ -2707,6 +2707,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-Bリピートを消去
   Video Zoom In: 動画を拡大
   Video Zoom Out: 動画を縮小
+  Rotate Video Clockwise: 動画を時計回りに回転
+  Rotate Video Counterclockwise: 動画を反時計回りに回転
   Tab Switcher: タブ切り替え
   Undo Seek: 最後のシークを元に戻す
   Redo Seek: 元に戻したシークをやり直す

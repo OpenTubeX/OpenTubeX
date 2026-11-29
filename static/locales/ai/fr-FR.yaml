@@ -2705,6 +2705,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Effacer la répétition A-B
   Video Zoom In: Zoomer dans la vidéo
   Video Zoom Out: Dézoomer dans la vidéo
+  Rotate Video Clockwise: Faire pivoter la vidéo dans le sens horaire
+  Rotate Video Counterclockwise: Faire pivoter la vidéo dans le sens antihoraire
   Tab Switcher: Sélecteur d’onglets
   Undo Seek: Annuler le dernier saut
   Redo Seek: Rétablir un saut annulé

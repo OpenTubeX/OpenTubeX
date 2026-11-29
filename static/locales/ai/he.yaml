@@ -2770,6 +2770,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: ניקוי חזרה A-B
   Video Zoom In: התקרבות בווידאו
   Video Zoom Out: התרחקות מהווידאו
+  Rotate Video Clockwise: סיבוב הסרטון בכיוון השעון
+  Rotate Video Counterclockwise: סיבוב הסרטון נגד כיוון השעון
   Tab Switcher: בורר לשוניות
   Undo Seek: ביטול הקפיצה האחרונה
   Redo Seek: ביצוע מחדש של קפיצה שבוטלה

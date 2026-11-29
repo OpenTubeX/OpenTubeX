@@ -2723,6 +2723,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Hreinsa A-B-endurtekningu
   Video Zoom In: Auka aðdrátt á myndbandi
   Video Zoom Out: Minnka aðdrátt á myndbandi
+  Rotate Video Clockwise: Snúa myndskeiðinu réttsælis
+  Rotate Video Counterclockwise: Snúa myndskeiðinu rangsælis
   Tab Switcher: Flipaskiptir
   Undo Seek: Afturkalla síðasta stökk
   Redo Seek: Endurtaka afturkallað stökk

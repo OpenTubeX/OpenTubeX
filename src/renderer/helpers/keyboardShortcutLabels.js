@@ -57,6 +57,8 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
     [t('KeyboardShortcutPrompt.Take Screenshot'), ['TAKE_SCREENSHOT']],
     [t('KeyboardShortcutPrompt.Video Zoom In'), ['VIDEO_ZOOM_IN']],
     [t('KeyboardShortcutPrompt.Video Zoom Out'), ['VIDEO_ZOOM_OUT']],
+    [t('KeyboardShortcutPrompt.Rotate Video Clockwise'), ['ROTATE_VIDEO_CLOCKWISE']],
+    [t('KeyboardShortcutPrompt.Rotate Video Counterclockwise'), ['ROTATE_VIDEO_COUNTERCLOCKWISE']],
     [t('KeyboardShortcutPrompt.Stats'), ['STATS']],
     [t('KeyboardShortcutPrompt.Toggle Quick Bookmark'), ['TOGGLE_QUICK_BOOKMARK']],
     [t('User Playlists.Add to Playlist'), ['OPEN_ADD_TO_PLAYLIST']],

@@ -2780,6 +2780,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B மீளியக்கத்தை அழி
   Video Zoom In: காணொளியைப் பெரிதாக்கு
   Video Zoom Out: காணொளியைச் சிறிதாக்கு
+  Rotate Video Clockwise: காணொளியைக் கடிகாரத் திசையில் சுழற்று
+  Rotate Video Counterclockwise: காணொளியைக் கடிகார எதிர்த் திசையில் சுழற்று
   Tab Switcher: தாவல் மாற்றி
   Undo Seek: கடைசி நகர்வைச் செயல்தவிர்
   Redo Seek: செயல்தவிர்த்த நகர்வை மீண்டும் செய்

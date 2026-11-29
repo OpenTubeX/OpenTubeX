@@ -2716,6 +2716,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Tyhjennä A-B-toisto
   Video Zoom In: Lähennä videota
   Video Zoom Out: Loitonna videota
+  Rotate Video Clockwise: Kierrä videota myötäpäivään
+  Rotate Video Counterclockwise: Kierrä videota vastapäivään
   Tab Switcher: Välilehtivalitsin
   Undo Seek: Kumoa viimeisin siirtymä
   Redo Seek: Tee kumottu siirtymä uudelleen

@@ -3162,6 +3162,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: 스크린샷 찍기
   Video Zoom In: 동영상 확대
   Video Zoom Out: 동영상 축소
+  Rotate Video Clockwise: 동영상을 시계 방향으로 회전
+  Rotate Video Counterclockwise: 동영상을 시계 반대 방향으로 회전
   Minimize Window: 창 최소화
   Close Window: 창 닫기
   Tab Switcher: 탭 전환기

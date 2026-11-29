@@ -2707,6 +2707,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Vymazat opakování A-B
   Video Zoom In: Přiblížit video
   Video Zoom Out: Oddálit video
+  Rotate Video Clockwise: Otočit video po směru hodinových ručiček
+  Rotate Video Counterclockwise: Otočit video proti směru hodinových ručiček
   Tab Switcher: Přepínač karet
   Undo Seek: Vrátit poslední přeskok zpět
   Redo Seek: Znovu provést vrácený přeskok

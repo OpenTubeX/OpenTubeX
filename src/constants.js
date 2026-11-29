@@ -501,6 +501,8 @@ const DefaultKeyboardShortcuts = {
       TAKE_SCREENSHOT: 'u',
       VIDEO_ZOOM_IN: 'z',
       VIDEO_ZOOM_OUT: 'shift+z',
+      ROTATE_VIDEO_CLOCKWISE: 'shift+r',
+      ROTATE_VIDEO_COUNTERCLOCKWISE: 'shift+l',
       TOGGLE_QUICK_BOOKMARK: 'b',
       OPEN_ADD_TO_PLAYLIST: 'shift+s',
       TAKE_TIMESTAMP_NOTE: 'n',
