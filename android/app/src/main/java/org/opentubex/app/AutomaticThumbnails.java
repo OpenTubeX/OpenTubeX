@@ -58,7 +58,7 @@ final class AutomaticThumbnails {
         if (channels == null || channels.optJSONObject(channelId) == null || feed.type.equals("posts")) return;
         JSONArray videos;
         try {
-            videos = SubscriptionRefreshDownloadMetadata.forDownloads(payload, System.currentTimeMillis()).optJSONArray("videos");
+            videos = SubscriptionRefreshDownloadMetadata.forDownloads(payload, System.currentTimeMillis(), true).optJSONArray("videos");
         } catch (Exception error) {
             Log.w(TAG, "Unable to read the uploads for thumbnails", error);
             return;
@@ -69,8 +69,9 @@ final class AutomaticThumbnails {
         SAVING.execute(() -> {
             SavedThumbnails saved = SavedThumbnails.get(application);
             if (feed.type.equals("shorts") && rule != null && rule.optBoolean("includeShorts")) {
-                fillShortDates(videos, rule.optLong("enabledAt"), saved::has, AutomaticThumbnails::fetchShortDate);
+                fillShortDates(videos, rule.optLong("enabledAt"), saved::has, videoId -> parsePublishDate(fetchWatchPage(videoId), videoId));
             }
+            if (rule != null) classifyLowViews(videos, rule, saved::has, AutomaticThumbnails::fetchWatchPage);
             save(saved, feed.thumbnails, feed.instanceUrl, feed.authorization,
                 channelId, feed.type, videos, System.currentTimeMillis(), TimeZone.getDefault(), AutomaticThumbnails::fetch);
         });
@@ -111,6 +112,38 @@ final class AutomaticThumbnails {
         }
     }
 
+    /** Loads a watch page, for tests without network access. */
+    interface WatchPages {
+        String html(String videoId) throws IOException;
+    }
+
+    /**
+     * RSS can't tell an upcoming premiere or stream from a new upload while it
+     * has zero or one view, so this looks at the watch page like the desktop
+     * worker's parseRssUpcomingInfo in src/renderer/helpers/api/feed-rss.js,
+     * unless the rule takes both. Entries that stay unresolved are skipped
+     * until a later refresh.
+     */
+    static void classifyLowViews(JSONArray videos, JSONObject rule, SavedCheck saved, WatchPages pages) {
+        boolean takesBoth = rule.optBoolean("includeVideos") && rule.optBoolean("includeLivestreams");
+        for (int i = 0; i < videos.length(); i++) {
+            JSONObject video = videos.optJSONObject(i);
+            if (video == null || !video.optBoolean("lowViews")) continue;
+            String videoId = video.optString("videoId");
+            try {
+                if (saved.has(videoId)) continue;
+                if (!takesBoth) {
+                    if (UPCOMING.matcher(pages.html(videoId)).find()) video.put("isUpcoming", true);
+                }
+                video.remove("lowViews");
+            } catch (Exception error) {
+                Log.w(TAG, "Unable to tell whether " + videoId + " is upcoming", error);
+            }
+        }
+    }
+
+    private static final java.util.regex.Pattern UPCOMING = java.util.regex.Pattern.compile("\"isUpcoming\"\\s*:\\s*true");
+
     private static final java.util.regex.Pattern PUBLISH_DATE = java.util.regex.Pattern.compile("\"publishDate\"\\s*:\\s*\"([^\"]+)\"");
 
     /** The publication time in a watch page, in seconds. */
@@ -130,7 +163,7 @@ final class AutomaticThumbnails {
         }
     }
 
-    static long fetchShortDate(String videoId) throws IOException {
+    static String fetchWatchPage(String videoId) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) AndroidProxy.openConnection(
             new URL("https://m.youtube.com/watch?v=" + java.net.URLEncoder.encode(videoId, "UTF-8")));
         connection.setConnectTimeout(TIMEOUT_MILLIS);
@@ -150,7 +183,7 @@ final class AutomaticThumbnails {
                     output.write(buffer, 0, read);
                 }
             }
-            return parsePublishDate(output.toString("UTF-8"), videoId);
+            return output.toString("UTF-8");
         } finally {
             connection.disconnect();
         }
@@ -166,7 +199,8 @@ final class AutomaticThumbnails {
         int count = 0;
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
-            if (video == null || !matches(video, feedType, rule, now)) continue;
+            // Unresolved low-view RSS entries may be premieres a rule leaves out.
+            if (video == null || video.optBoolean("lowViews") || !matches(video, feedType, rule, now)) continue;
             String videoId = video.optString("videoId");
             try {
                 if (saved.has(videoId)) continue;

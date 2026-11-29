@@ -50,6 +50,39 @@ public class AutomaticThumbnailsTest {
         assertThrows(IOException.class, () -> AutomaticThumbnails.parsePublishDate(html, "othershort1"));
     }
 
+    @Test public void tellsLowViewRssPremieresFromUploadsBeforeMatching() throws Exception {
+        StringBuilder xml = new StringBuilder("<feed xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\" xmlns:media=\"http://search.yahoo.com/mrss/\">");
+        for (String[] entry : new String[][] { { "premiere001", "0" }, { "freshupload", "1" }, { "savedvideo1", "0" }, { "popularvid1", "50" } }) {
+            xml.append("<entry><yt:videoId>").append(entry[0]).append("</yt:videoId><title>Title</title><published>2026-11-29T10:00:00+00:00</published>")
+                .append("<media:group><media:community><media:statistics views=\"").append(entry[1]).append("\"/></media:community></media:group></entry>");
+        }
+        JSONObject payload = new JSONObject().put("backgroundFormat", "rss").put("text", xml.append("</feed>").toString());
+        // Media downloads leave low-view entries to the app, which can look them up.
+        assertEquals(1, SubscriptionRefreshDownloadMetadata.forDownloads(payload, 0).getJSONArray("videos").length());
+        org.json.JSONArray videos = SubscriptionRefreshDownloadMetadata.forDownloads(payload, 0, true).getJSONArray("videos");
+        assertEquals(4, videos.length());
+
+        JSONObject rule = new JSONObject().put("enabledAt", 1_000).put("includeVideos", true);
+        List<String> requested = new ArrayList<>();
+        AutomaticThumbnails.classifyLowViews(videos, rule, id -> id.equals("savedvideo1"), id -> {
+            requested.add(id);
+            return id.equals("premiere001") ? "{\"videoDetails\":{\"isUpcoming\": true}}" : "{\"videoDetails\":{}}";
+        });
+        assertEquals(List.of("premiere001", "freshupload"), requested);
+        long now = java.time.Instant.parse("2026-11-29T12:00:00Z").toEpochMilli();
+        // A rule for videos only leaves out the premiere and saves the upload.
+        assertFalse(AutomaticThumbnails.matches(videos.getJSONObject(0), "videos", rule, now));
+        assertTrue(AutomaticThumbnails.matches(videos.getJSONObject(1), "videos", rule, now));
+        assertTrue(videos.getJSONObject(2).optBoolean("lowViews"));
+
+        // A rule that takes both needs no lookup.
+        org.json.JSONArray both = SubscriptionRefreshDownloadMetadata.forDownloads(payload, 0, true).getJSONArray("videos");
+        AutomaticThumbnails.classifyLowViews(both, new JSONObject(rule.toString()).put("includeLivestreams", true), id -> false, id -> {
+            throw new AssertionError("Looked up " + id);
+        });
+        assertFalse(both.getJSONObject(0).optBoolean("lowViews"));
+    }
+
     @Test public void skipsYouTubesPlaceholderForMissingSizes() throws Exception {
         List<String> requested = new ArrayList<>();
         AutomaticThumbnails.Image image = AutomaticThumbnails.fetchLargest(ThumbnailFileName.urls("https://i.ytimg.com", "jNQXAC9IVRw"), url -> {
