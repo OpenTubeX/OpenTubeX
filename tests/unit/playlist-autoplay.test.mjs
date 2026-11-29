@@ -11,6 +11,7 @@ import {
   isPlaylistSortOrder,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
+import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 
 const playlistSource = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
@@ -85,6 +86,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     getLocalCachedFeedContinuation: () => continuation,
     parseLocalPlaylistVideos: videos => videos,
     parseVisibleLocalPlaylistVideos: videos => videos,
+    parseInRequestLanguage,
     getLocalPlaylistContinuation: async () => {
       if (laterPageError) throw laterPageError
       return null

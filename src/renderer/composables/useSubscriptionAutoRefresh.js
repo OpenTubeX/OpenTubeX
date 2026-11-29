@@ -2,6 +2,7 @@ import { computed, watch } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { resolveContentLanguage } from '../helpers/content-language'
+import { withYouTubeTextLanguage } from '../helpers/youtube-text'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
@@ -1074,7 +1075,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           })()
         : normalizeAndroidSubscriptionRefreshPayload(
             result.payload?.backgroundFormat?.startsWith('local')
-              ? (type, payload, id) => normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime())
+              // In the language the refresh requested, which can be an earlier setting's.
+              // Payloads without one come from versions that requested English.
+              ? (type, payload, id) => withYouTubeTextLanguage(payload.language ?? 'en', () =>
+                  normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime()))
               : normalizeInvidiousSubscriptionFeed,
             feedType,
             result.payload,

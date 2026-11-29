@@ -275,6 +275,7 @@ import {
   isLocalPlaylistAlertError,
   parseLocalPlaylistPage,
 } from '../../helpers/api/local'
+import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
   debounce,
   extractNumberFromString,
@@ -346,6 +347,8 @@ const videoCount = ref(0)
 /** @type {import('vue').Ref<string | undefined>} */
 const lastUpdated = ref(undefined)
 const lastUpdatedDate = ref(null)
+/** The local API's last update, read in the language it was requested in */
+let localLastUpdatedAt = null
 const dateFormat = computed(() => store.getters.getDateFormat)
 
 function updateLastUpdatedDate() {
@@ -582,7 +585,7 @@ const isPlaylistBookmarked = computed(() => {
 
 // Invidious sends a timestamp, the local API the text shown in the header
 function remotePlaylistUpdatedAt() {
-  return lastUpdatedDate.value?.getTime() ?? parseLocalPlaylistLastUpdated(lastUpdated.value)
+  return lastUpdatedDate.value?.getTime() ?? localLastUpdatedAt
 }
 
 let bookmarkMetadataSave = Promise.resolve()
@@ -944,6 +947,7 @@ function resetState() {
   videoCount.value = 0
   lastUpdated.value = undefined
   lastUpdatedDate.value = null
+  localLastUpdatedAt = null
   channelName.value = ''
   channelThumbnail.value = ''
   channelId.value = ''
@@ -973,16 +977,17 @@ async function getPlaylistLocal() {
 
     const channelName_ = getLocalPlaylistChannelName(result.info)
 
-    const playlistItems_ = parseLocalPlaylistPage(result.items, 0)
+    const playlistItems_ = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, 0))
     fetchedLocalPlaylistItemCount = result.items.length
 
     playlistTitle.value = result.info.title
     playlistDescription.value = result.info.description ?? ''
     firstVideoId.value = playlistItems_[0]?.videoId ?? ''
     playlistThumbnail.value = result.info.thumbnails[0].url
-    viewCount.value = parseViewCountText(result.info.views)
+    viewCount.value = parseInRequestLanguage(result, () => parseViewCountText(result.info.views))
     videoCount.value = extractNumberFromString(result.info.total_items)
     lastUpdated.value = result.info.last_updated ?? ''
+    localLastUpdatedAt = parseInRequestLanguage(result, () => parseLocalPlaylistLastUpdated(lastUpdated.value))
     lastUpdatedDate.value = null
     channelName.value = channelName_ ?? ''
     channelThumbnail.value = result.info.author?.best_thumbnail?.url ?? ''
@@ -1263,7 +1268,7 @@ async function getNextPageLocal() {
         if (!requestIsCurrent()) return
 
         if (result) {
-          const parsedVideos = parseLocalPlaylistPage(result.items, fetchedLocalPlaylistItemCount)
+          const parsedVideos = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, fetchedLocalPlaylistItemCount))
           fetchedLocalPlaylistItemCount += result.items.length
           playlistItems.value = playlistItems.value.concat(parsedVideos)
 

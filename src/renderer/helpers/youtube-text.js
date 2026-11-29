@@ -36,6 +36,20 @@ export function withYouTubeTextLanguage(language, parse) {
 }
 
 /**
+ * Parses a response in the language it was requested in. Parsers otherwise expect the content language,
+ * which can change while a response loads.
+ * @template T
+ * @param {{ session?: { lang: string }, actions?: { session: { lang: string } } | null } | null | undefined} source
+ *   the Innertube instance that sent the request, or a response that keeps its session, such as a channel page
+ * @param {() => T} parse a synchronous parser
+ * @returns {T}
+ */
+export function parseInRequestLanguage(source, parse) {
+  const language = source?.session?.lang ?? source?.actions?.session?.lang
+  return language ? withYouTubeTextLanguage(language, parse) : parse()
+}
+
+/**
  * @param {string} language a YouTube `hl` code
  * @returns {string | null} the Intl locale, or `null` when Intl doesn't support it
  */

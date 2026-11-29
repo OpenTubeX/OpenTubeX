@@ -7,6 +7,7 @@ import { createI18n } from 'vue-i18n'
 import { load } from 'js-yaml'
 import { YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers, isLocalPlaylistAlertError } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from '../../src/renderer/helpers/api/feed-rss.js'
 
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
@@ -181,6 +182,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     parseLocalPlaylistVideos,
     isLocalPlaylistAlertError,
     parseLocalChannelShorts,
+    parseInRequestLanguage,
     parseSubscriptionRss,
     parseRssUpcomingInfo,
     isRssUpcomingPremiereCandidate,

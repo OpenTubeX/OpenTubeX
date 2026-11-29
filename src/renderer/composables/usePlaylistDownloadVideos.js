@@ -3,6 +3,7 @@ import { onScopeDispose, ref, shallowRef } from 'vue'
 import store from '../store/index'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getLocalPlaylist, getLocalPlaylistContinuation, parseLocalPlaylistPage } from '../helpers/api/local'
+import { parseInRequestLanguage } from '../helpers/youtube-text'
 import { invidiousGetPlaylistInfo } from '../helpers/api/invidious'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../helpers/api/invidious-playlists'
 
@@ -19,7 +20,7 @@ async function getLocalPage(request, offset) {
   const playlist = await request()
   if (playlist == null) return { videos: [], next: null }
   return {
-    videos: parseLocalPlaylistPage(playlist.items, offset),
+    videos: parseInRequestLanguage(playlist, () => parseLocalPlaylistPage(playlist.items, offset)),
     next: playlist.has_continuation
       ? () => getLocalPage(() => getLocalPlaylistContinuation(playlist), offset + playlist.items.length)
       : null

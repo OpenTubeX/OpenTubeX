@@ -107,6 +107,16 @@ public class SubscriptionRefreshBackendTest {
     }
 
     @Test
+    public void localPayloadsKeepTheLanguageTheyWereRequestedIn() throws Exception {
+        JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local")
+            .put("body", "{\"context\":{\"client\":{\"hl\":\"de\"}},\"browseId\":\"%CHANNEL%\",\"params\":\"videos\"}"));
+        String page = channelPage("UCtest", "videos").toString();
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("videos", requests), "UCtest", (request, type, id) -> page);
+        assertEquals("local", result.getString("backgroundFormat"));
+        assertEquals("de", result.getString("language"));
+    }
+
+    @Test
     public void channelWithoutShortsDoesNotFailItsBackgroundRefresh() throws Exception {
         JSONArray requests = new JSONArray()
             .put(new JSONObject().put("format", "rss"))

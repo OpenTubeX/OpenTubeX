@@ -776,6 +776,7 @@ import {
   parseLocalSubscriberCount,
   translateCommentText
 } from '../../helpers/api/local'
+import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
   getInvidiousCommunityPostCommentReplies,
   getInvidiousCommunityPostComments,
@@ -2635,13 +2636,11 @@ async function getCommentDataLocal(more = false) {
       localCommentsInstance = comments
     }
 
-    setLocalCommentCount(comments)
+    parseInRequestLanguage(comments, () => setLocalCommentCount(comments))
 
-    const parsedComments = prioritizeHighlightedComment(
-      comments.contents
-        .map(commentThread => parseLocalCommentThread(commentThread, false))
-        .filter(Boolean)
-    )
+    const parsedComments = prioritizeHighlightedComment(parseInRequestLanguage(comments, () => comments.contents
+      .map(commentThread => parseLocalCommentThread(commentThread, false))
+      .filter(Boolean)))
 
     if (more) {
       commentData.value = commentData.value.concat(withLocalCommentChanges(parsedComments))
@@ -2818,9 +2817,10 @@ async function getCommentRepliesLocal(index, commentId = null) {
     const shown = findShownComment(getRootCommentId(comment.id), comment.id)
     if (!shown) return
 
-    const parsedReplies = replyThreads
+    // Replies come from the session of the comments they answer
+    const parsedReplies = parseInRequestLanguage(localCommentsInstance, () => replyThreads
       .map(reply => parseLocalCommentThread(reply))
-      .filter(Boolean)
+      .filter(Boolean))
 
     if (isEmptyReplyContinuation(parsedReplies.length, nextContinuation !== null)) {
       replyTokens.delete(shown.id)
