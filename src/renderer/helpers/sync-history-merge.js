@@ -321,7 +321,9 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
         (local.timeWatched === remote.metadata.added_date ||
           !Number.isFinite(local.lengthSeconds) || local.lengthSeconds <= 0) &&
         Number.isFinite(remote.video.duration) && remote.video.duration > 0 &&
-        (local.lengthSeconds !== remote.video.duration || local.isLive === true || local.liveNow === true || local.isUpcoming === true)) {
+        // Sync rounds lengths, so a fractional one, like media from other sites
+        // reports, matches its rounded copy instead of being replaced on every merge.
+        (localDuration !== remote.video.duration || local.isLive === true || local.liveNow === true || local.isUpcoming === true)) {
       merged = { ...merged, lengthSeconds: remote.video.duration, isLive: false, isUpcoming: false }
       if (local.liveNow === true) merged.liveNow = false
     }
