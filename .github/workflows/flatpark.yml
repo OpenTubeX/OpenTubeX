@@ -102,19 +102,18 @@ jobs:
       run: |
         set -euo pipefail
 
-        existing_pr="$({
-          gh pr list \
-            --repo flatpark/flatpark \
-            --state open \
-            --search '"org.opentubex.OpenTubeX" in:title' \
-            --json title,url \
-            --limit 100
-        } | jq --arg version "$VERSION" \
-          'first(.[] | select(.title | contains($version))) // empty')"
+        # The submit job opens the pull request from this branch of the
+        # organization fork; its title does not name the app ID.
+        existing_pr="$(gh pr list \
+          --repo flatpark/flatpark \
+          --state open \
+          --head "org.opentubex.OpenTubeX-${VERSION}" \
+          --json url,headRepositoryOwner \
+          --jq '[.[] | select(.headRepositoryOwner.login == "OpenTubeX")][0].url // empty')"
 
         if [[ -n "$existing_pr" ]]; then
           echo "An open pull request already updates org.opentubex.OpenTubeX ${VERSION}:"
-          jq --raw-output .url <<< "$existing_pr"
+          echo "$existing_pr"
           echo 'needed=false' >> "$GITHUB_OUTPUT"
           exit 0
         fi
@@ -463,15 +462,13 @@ jobs:
         existing_pr="$(gh pr list \
           --repo flatpark/flatpark \
           --state open \
-          --search '"org.opentubex.OpenTubeX" in:title' \
-          --json title,url \
-          --limit 100 \
-          | jq --arg version "$VERSION" \
-            'first(.[] | select(.title | contains($version))) // empty')"
+          --head "$BRANCH" \
+          --json url,headRepositoryOwner \
+          --jq '[.[] | select(.headRepositoryOwner.login == "OpenTubeX")][0].url // empty')"
 
         if [[ -n "$existing_pr" ]]; then
-          echo "An open pull request appeared while this workflow was running:"
-          jq --raw-output .url <<< "$existing_pr"
+          echo "The open pull request from ${BRANCH} now has the new update commit:"
+          echo "$existing_pr"
           exit 0
         fi
 
