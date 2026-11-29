@@ -970,6 +970,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Standaardmediaformaat'
     Pause on Stream Recovery: "Pauzeren bij streamherstel"
+    Pause When Muted: "Pauzeren bij dempen"
     Buffering:
       Buffering: Buffering
       Description: Kies hoeveel van de video de speler vooraf laadt en geladen houdt.
@@ -2708,6 +2709,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."
     Normalize Loudness: 'Zet video''s die luider zijn dan de meeste zachter, zodat het volume niet verspringt tussen video''s. Zachte video''s behouden hun volume. Werkt alleen voor video''s die met de lokale API zijn geladen.'
     Pause on Stream Recovery: "Wanneer de videostream mislukt en de speler deze opnieuw laadt of overschakelt naar een ander formaat of een andere engine, wordt het afspelen gepauzeerd en blijft de fout bovenaan de speler staan tot je deze sluit. Indien uitgeschakeld, gaat het afspelen door en verschijnt de fout kort als melding."
+    Pause When Muted: "Pauzeert de video wanneer je het geluid dempt of het volume naar 0 zet, en hervat hem wanneer je het volume weer verhoogt. Op Android en iOS geldt dit ook voor het mediavolume van het apparaat."
     Continue Playback When Screen Is Locked: 'Blijft audio op de achtergrond afspelen en biedt Android-mediabediening. Schakel dit uit om te pauzeren wanneer de app niet meer zichtbaar is.'
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'

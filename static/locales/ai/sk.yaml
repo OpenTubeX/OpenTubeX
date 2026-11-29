@@ -963,6 +963,7 @@ Settings:
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normalizovať hlasitosť'
     Pause on Stream Recovery: "Pozastaviť pri obnove streamu"
+    Pause When Muted: "Pozastaviť pri stlmení"
     Buffering:
       Buffering: Vyrovnávacia pamäť
       Description: Vyberte, koľko videa prehrávač načíta vopred a koľko ponechá načítaného.
@@ -2640,6 +2641,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Pretočí späť, len ak bolo video pozastavené aspoň takto dlho. Nastavením na 0 sa pretočí po každej pauze."
     Normalize Loudness: 'Stíši videá, ktoré sú hlasnejšie ako väčšina, aby hlasitosť medzi videami neskákala. Tiché videá si zachovajú svoju hlasitosť. Funguje len pri videách načítaných cez lokálne API.'
     Pause on Stream Recovery: "Keď video stream zlyhá a prehrávač ho znova načíta alebo prepne na iný formát či engine, prehrávanie sa pozastaví a chyba zostane v hornej časti prehrávača, kým ju nezavriete. Keď je vypnuté, prehrávanie pokračuje a chyba sa krátko zobrazí ako upozornenie."
+    Pause When Muted: "Pozastaví video, keď ho stlmíte alebo znížite hlasitosť na 0, a obnoví ho, keď hlasitosť znova zvýšite. V systémoch Android a iOS to platí aj pre hlasitosť médií zariadenia."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'

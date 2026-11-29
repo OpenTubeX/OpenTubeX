@@ -2382,6 +2382,8 @@ import {
   setGoogleVideoConnectionTimeout
 } from '../../helpers/player/googleVideoFallback'
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../helpers/player/volume-storage'
+import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
+import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
 import { parseChannelPreferences, removeChannelPreference } from '../../helpers/channel-preferences'
 import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
@@ -3137,6 +3139,22 @@ const sleepTimer = useSleepTimer({
   pausePlayback: () => video.value?.pause(),
   seekTo: seconds => { if (video.value) setCurrentTime(seconds) },
   tabId,
+})
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const pauseWhenMutedEnabled = computed(() => store.getters.getPauseWhenMuted)
+const pauseWhenMuted = createPauseWhenMutedController({
+  isEnabled: () => pauseWhenMutedEnabled.value,
+  getMedia: () => video.value,
+})
+let stopWatchingDeviceVolume = null
+watch(pauseWhenMutedEnabled, (enabled) => {
+  stopWatchingDeviceVolume?.()
+  stopWatchingDeviceVolume = enabled ? watchDeviceMediaVolumeMuted(pauseWhenMuted.setDeviceMuted) : null
+}, { immediate: true })
+onBeforeUnmount(() => {
+  stopWatchingDeviceVolume?.()
+  pauseWhenMuted.dispose()
 })
 
 const vrCanvas = useTemplateRef('vrCanvas')
@@ -6101,8 +6119,7 @@ const mobileAdjustments = createMobilePlayerAdjustments({
       const { ScreenBrightness } = await import('@capacitor-community/screen-brightness')
       return (await ScreenBrightness.getBrightness()).brightness
     }
-    const { Volume } = await import('@capawesome/capacitor-volume')
-    return (await Volume.getVolume()).volume
+    return await getDeviceMediaVolume()
   },
   async write(action, value) {
     if (action === 'speed') {
@@ -7577,6 +7594,7 @@ function handleRateChange() {
 }
 
 function handlePlay() {
+  pauseWhenMuted.handlePlay()
   const allowBackgroundPlay = backgroundPlayRequested
   backgroundPlayRequested = false
   if (shortsNavigationSuspended.value) {
@@ -7940,6 +7958,8 @@ function updateVolume() {
     .forEach(segment => {
       segment.unskipped = !video_.muted
     })
+  // SponsorBlock mutes only a segment, so it must not pause the video.
+  if (!sponsorBlockVolumeChange) pauseWhenMuted.setPlayerMuted(muted)
   if (sponsorBlockVolumeChange) {
     return
   }

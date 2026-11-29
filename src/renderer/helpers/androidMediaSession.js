@@ -101,3 +101,46 @@ export async function addAndroidMediaSessionActionListener(listener) {
 export function shouldPauseAndroidPlaybackOnAppStateChange(isActive, continuePlayback) {
   return !isActive && !continuePlayback
 }
+
+/**
+ * The device's media volume from 0 to 1. Unlike `@capawesome/capacitor-volume`
+ * on iOS, this leaves the audio session that WebKit plays through alone.
+ * @returns {Promise<number>}
+ */
+export async function getDeviceMediaVolume() {
+  if (!AndroidMediaSession) throw new Error('The device media volume is only available in the mobile app')
+  return (await AndroidMediaSession.getMediaVolume()).volume
+}
+
+/**
+ * Calls the listener with whether the device's media volume is 0, first with
+ * its current state (`initial` is true) and then on every change. Platforms
+ * other than Android and iOS never call it.
+ * @param {(muted: boolean, initial: boolean) => void} listener
+ * @returns {() => void} Stops listening
+ */
+export function watchDeviceMediaVolumeMuted(listener) {
+  if (!AndroidMediaSession) return () => {}
+
+  let stopped = false
+  let handle = null
+  AndroidMediaSession.addListener('mediaVolume', ({ volume }) => {
+    if (!stopped) listener(volume === 0, false)
+  }).then(listenerHandle => {
+    handle = listenerHandle
+    if (stopped) {
+      handle.remove()
+      return
+    }
+    return getDeviceMediaVolume().then(volume => {
+      if (!stopped) listener(volume === 0, true)
+    })
+  }).catch(error => {
+    console.error('Failed to watch the device media volume', error)
+  })
+
+  return () => {
+    stopped = true
+    handle?.remove()
+  }
+}

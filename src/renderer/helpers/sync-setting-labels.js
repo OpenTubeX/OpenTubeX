@@ -106,6 +106,7 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Player Controls.Seek Bar Filmstrip'
   ],
   pauseOnStreamRecovery: 'Settings.Player Settings.Pause on Stream Recovery',
+  pauseWhenMuted: 'Settings.Player Settings.Pause When Muted',
   enableSkipSilenceByDefault: 'Settings.Player Settings.Enable Skip Silence by Default',
   enableSubtitlesByDefault: 'Settings.Player Settings.Turn on Subtitles by Default',
   enableVideoMetadataCache: 'Settings.Privacy Settings.Cache Video Metadata',

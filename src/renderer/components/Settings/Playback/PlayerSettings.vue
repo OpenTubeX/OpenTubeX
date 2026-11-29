@@ -224,6 +224,19 @@
             @change="store.dispatch('updateNormalizeLoudness', $event)"
           />
         </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Pause When Muted')"
+          :tooltip="t('Tooltips.Player Settings.Pause When Muted')"
+          :icon="['fas', 'volume-xmark']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Pause When Muted')"
+            hide-label
+            :default-value="store.getters.getPauseWhenMuted"
+            setting-key="pauseWhenMuted"
+            @change="store.dispatch('updatePauseWhenMuted', $event)"
+          />
+        </FtSettingsRow>
       </div>
     </FtSettingsSection>
     <FtSettingsSection

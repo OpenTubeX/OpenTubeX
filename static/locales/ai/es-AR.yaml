@@ -1041,6 +1041,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Formato multimedia por defecto'
     Pause on Stream Recovery: "Pausar al recuperar la transmisión"
+    Pause When Muted: "Pausar al silenciar"
     Buffering:
       Buffering: Almacenamiento en búfer
       Description: Elegí cuánto video carga el reproductor por adelantado y cuánto mantiene cargado.
@@ -3098,6 +3099,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Solo retrocede cuando el video estuvo en pausa al menos este tiempo. Configuralo en 0 para retroceder después de cada pausa."
     Normalize Loudness: 'Baja el volumen de los videos que suenan más fuerte que la mayoría para que el volumen no salte entre videos. Los videos silenciosos mantienen su volumen. Solo funciona con videos cargados con la API local.'
     Pause on Stream Recovery: "Cuando la transmisión de video falla y el reproductor la recarga o cambia a otro formato o motor, la reproducción se pausa y el error queda en la parte superior del reproductor hasta que lo descartes. Si está desactivado, la reproducción continúa y el error aparece brevemente como notificación."
+    Pause When Muted: "Pausa el video cuando lo silenciás o bajás el volumen a 0, y lo reanuda cuando volvés a subir el volumen. En Android e iOS, también se aplica al volumen multimedia del dispositivo."
     Continue Playback When Screen Is Locked: 'Mantiene el audio reproduciéndose en segundo plano y ofrece controles multimedia de Android. Desactivá esta opción para pausar cuando la aplicación deje de estar visible.'
     Switch to Audio in Background: 'Reproduce formatos de audio mientras la app está en segundo plano o la pantalla está apagada, lo que ahorra datos y batería. La pantalla en pantalla mantiene el video. El video vuelve cuando abrís la app de nuevo. Requiere continuar la reproducción con la pantalla bloqueada.'
     Ignore Headphone Controls: 'Ignora los comandos de reproducción, pausa y salto de los dispositivos Bluetooth, los auriculares con cable y las teclas multimedia de los teclados, para que los toques accidentales en los auriculares no interrumpan la reproducción. Los controles de la app y de la notificación multimedia siguen funcionando.'
