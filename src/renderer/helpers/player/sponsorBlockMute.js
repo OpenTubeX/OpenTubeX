@@ -4,6 +4,8 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   let mutedBeforeSponsorBlock = false
   let overridden = false
   let pendingMutedValue = null
+  // Whether the element's current mute came from SponsorBlock rather than the viewer
+  let mutedBySponsorBlock = false
 
   function applyMuted(muted) {
     if (getMuted() === muted) {
@@ -45,9 +47,16 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   }
 
   function handleVolumeChange() {
-    if (pendingMutedValue !== null && getMuted() === pendingMutedValue) {
+    const muted = getMuted()
+    if (pendingMutedValue !== null && muted === pendingMutedValue) {
       pendingMutedValue = null
+      mutedBySponsorBlock = muted
       return true
+    }
+
+    // Changing only the volume keeps SponsorBlock's mute; unmuting ends it.
+    if (!muted) {
+      mutedBySponsorBlock = false
     }
 
     if (sources.size > 0) {
@@ -98,6 +107,7 @@ export function createSponsorBlockMuteController({ getMuted, setMuted }) {
   return {
     enforceMuted,
     handleVolumeChange,
+    isMutedBySponsorBlock: () => mutedBySponsorBlock,
     reset,
     setSourceActive,
     setSourceSuppressed,

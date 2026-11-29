@@ -7958,8 +7958,9 @@ function updateVolume() {
     .forEach(segment => {
       segment.unskipped = !video_.muted
     })
-  // SponsorBlock mutes only a segment, so it must not pause the video.
-  if (!sponsorBlockVolumeChange) pauseWhenMuted.setPlayerMuted(muted)
+  // SponsorBlock mutes only a segment, so its mute must not pause the video,
+  // even when the viewer changes the volume during the segment.
+  pauseWhenMuted.setPlayerMuted(video_.volume === 0 || (video_.muted && !sponsorBlockMuteController.isMutedBySponsorBlock()))
   if (sponsorBlockVolumeChange) {
     return
   }
