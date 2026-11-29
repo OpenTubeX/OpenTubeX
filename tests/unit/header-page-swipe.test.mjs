@@ -179,7 +179,7 @@ for (const opensDuringSettlement of [false, true]) {
     context.movePageSwipe({ ...event, clientX: 100 })
     if (opensDuringSettlement) context.nextTick = async () => { context.isAnyPromptOpen.value = true }
     else context.isAnyPromptOpen.value = true
-    await context.finishPageSwipe({ ...event, timeStamp: 250 })
+    await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
     assert.deepEqual(activations, [], 'a swipe must not activate a tab behind a prompt')
     assert.equal(swipe(), null, 'the interrupted preview must be removed')
   })
@@ -189,9 +189,46 @@ test('an uninterrupted swipe still activates the neighboring tab on release', as
   const { context, event, activations, swipe } = headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 100 })
-  await context.finishPageSwipe({ ...event, timeStamp: 250 })
+  await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
   assert.deepEqual(activations, ['second'])
   assert.equal(swipe(), null)
+})
+
+test('a swipe ends where the finger lifts when a busy page merged its last moves into the release', async () => {
+  const { context, event, activations } = headerGesture()
+  context.startPageSwipe(event)
+  context.movePageSwipe({ ...event, clientX: 235 })
+  await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
+  assert.deepEqual(activations, ['second'])
+})
+
+test('a swipe whose moves all merged into the release still switches tabs without the control click', async () => {
+  const { context, event, captures, activations } = headerGesture()
+  let suppressed = false
+  context.startPageSwipe(event)
+  const release = context.finishPageSwipe({ ...event, type: 'pointerup', clientX: 100, timeStamp: 250 })
+  context.suppressPageSwipeClick({ pointerId: 1, detail: 1, preventDefault() { suppressed = true }, stopPropagation() {} })
+  await release
+  assert.deepEqual(activations, ['second'])
+  assert.deepEqual(captures, [], 'a released pointer cannot be captured')
+  assert.equal(suppressed, true, 'the control under the start of the swipe must not be clicked')
+})
+
+test('an organizer pull whose moves all merged into the release still opens', async () => {
+  const { context, event, captures } = headerGesture()
+  const calls = []
+  context.topNav.value = {
+    organizerSwipe: {
+      begin() { calls.push('begin'); return true },
+      update(distance) { calls.push(distance) },
+      finish(elapsed, canceled) { calls.push({ canceled }) },
+    }
+  }
+  context.startPageSwipe(event)
+  await context.finishPageSwipe({ ...event, type: 'pointerup', clientX: 210, clientY: 255, timeStamp: 2000 })
+  assert.deepEqual(calls, ['begin', 225, { canceled: false }])
+  assert.deepEqual(captures, [])
+  assert.equal(context.organizerSwipeActive.value, false)
 })
 
 test('downward organizer drags lock direction and suppress the originating icon click', async () => {
@@ -201,7 +238,7 @@ test('downward organizer drags lock direction and suppress the originating icon 
     organizerSwipe: {
       begin() { calls.push('begin'); return true },
       update(distance) { calls.push(distance) },
-      finish(elapsed, cancelled) { calls.push({ cancelled }) },
+      finish(elapsed, canceled) { calls.push({ canceled }) },
     }
   }
   context.startPageSwipe(event)
@@ -216,8 +253,9 @@ test('downward organizer drags lock direction and suppress the originating icon 
   let suppressed = false
   context.suppressPageSwipeClick({ pointerId: 1, detail: 1, preventDefault() { suppressed = true }, stopPropagation() {} })
   assert.equal(suppressed, true)
-  await context.finishPageSwipe({ ...event, timeStamp: 500 })
-  assert.deepEqual(calls.at(-1), { cancelled: false })
+  // A busy page can merge its last moves into the release.
+  await context.finishPageSwipe({ ...event, clientX: 100, clientY: 140, timeStamp: 500 })
+  assert.deepEqual(calls.slice(-2), [110, { canceled: false }], 'the pull ends where the finger lifts')
   assert.equal(context.organizerSwipeActive.value, false)
 })
 
@@ -239,7 +277,7 @@ for (const interruption of ['cancel', 'prompt', 'tab']) {
         begin: () => true,
         update() {},
         cancel() { calls.push('cancel') },
-        finish(elapsed, cancelled) { calls.push(cancelled) },
+        finish(elapsed, canceled) { calls.push(canceled) },
       }
     }
     context.startPageSwipe(event)
