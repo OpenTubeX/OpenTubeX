@@ -1586,6 +1586,25 @@ test('external media reports undecodable audio and retries from where it failed'
   await expect.poll(() => video.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
 })
 
+test('external media retries a stream that failed to load from its saved position', async ({ app, page }) => {
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video'])
+  let playlistAvailable = false
+  await page.route('https://vod.example.test/*/index-dvr.m3u8', route => playlistAvailable
+    ? route.fallback()
+    : route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': '*' } }))
+  await saveExternalHistoryEntry(page, mediaUrl, { lengthSeconds: 20, watchProgress: 9 })
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const error = page.locator(`${activeTab} .externalMediaError`)
+  await expect(error).toBeVisible({ timeout: 30_000 })
+  // The media element reported 0 before it had a position
+  playlistAvailable = true
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  const video = await waitForPlayback(page)
+  expect(await video.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(9)
+})
+
 test('Twitch livestream omits playback speed from player options', async ({ app, page }) => {
   test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/testchannel'

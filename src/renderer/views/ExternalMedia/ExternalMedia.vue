@@ -1562,8 +1562,10 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
-  // Also without a saved position, such as with the history turned off
-  failedPosition = source.value.isLive ? null : getPlaybackPosition() ?? null
+  // Also without a saved position, such as with the history turned off. Media
+  // that failed before it had a position keeps the retried or requested start.
+  if (source.value.isLive) failedPosition = null
+  else if (player.value?.hasPlaybackPosition) failedPosition = getPlaybackPosition() ?? null
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
