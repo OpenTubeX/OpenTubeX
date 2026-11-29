@@ -39,6 +39,21 @@ export function encryptSyncDocument(data, exportedKey, salt, context, options) {
 // each one as large as a small collection.
 const SYNC_CHANGE_PADDING_BYTES = 4 * 1024
 
+// An activity record or device request holds a few short strings. The server
+// keeps a month of activity, so collection-sized padding made each one 87 KB.
+const SYNC_EVENT_PADDING_BYTES = 1024
+
+/**
+ * @param {unknown} event Activity or a device request
+ * @param {string} exportedKey
+ * @param {string} salt
+ */
+export function encryptSyncEvent(event, exportedKey, salt) {
+  return encryptSyncDocument(event, exportedKey, salt, privacy.SYNC_EVENT_CONTEXT, {
+    paddingBytes: SYNC_EVENT_PADDING_BYTES,
+  })
+}
+
 /** Collections whose sync uploads may append a change instead of the full value. */
 export const SYNC_CHANGE_COLLECTIONS = new Set(['history'])
 

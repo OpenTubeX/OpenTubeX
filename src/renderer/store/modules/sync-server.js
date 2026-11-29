@@ -36,6 +36,7 @@ import {
   decryptSyncDocument,
   encryptSyncChange,
   encryptSyncDocument,
+  encryptSyncEvent,
   loadLegacySyncDocument,
   migrateLegacyPlaybackSpeedsToSettings,
   readSyncCollection,
@@ -1278,9 +1279,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                     : []
                 )
             const activityPayload = activity
-              ? await encryptSyncDocument(
-                  activity, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt, SYNC_EVENT_CONTEXT
-                )
+              ? await encryptSyncEvent(activity, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt)
               : undefined
             try {
               assertSyncStillActive()
@@ -1730,9 +1729,7 @@ const actions = {
         !validateDeviceRequest(request, recipient)) throw new Error('Invalid device request')
     const client = trackSyncClient(new SyncServerClient(settings.syncServerUrl, settings.syncServerToken))
     try {
-      const payload = await encryptSyncDocument(
-        request, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt, SYNC_EVENT_CONTEXT
-      )
+      const payload = await encryptSyncEvent(request, settings.syncServerPrivacyKey, settings.syncServerPrivacySalt)
       assertSyncEnabled(rootState, client)
       await client.sendDeviceRequest(recipient, payload)
     } finally {
