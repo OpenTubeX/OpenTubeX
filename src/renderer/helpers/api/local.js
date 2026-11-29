@@ -2,7 +2,7 @@ import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedComment
 import { createPostCommentsContinuation, createPostPageParams, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
-import { fetchMissingPublicationDates } from './missing-publication.js'
+import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Player, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
@@ -2808,14 +2808,15 @@ export async function createLocalPlaylistAvailabilityChecker(signal) {
 }
 
 /**
- * Fetch the publication dates YouTube omits from search results, such as for auto-generated Topic videos.
+ * Fetch the publication dates, views, and channels missing from search results,
+ * such as the dates of auto-generated Topic videos.
  * @param {any[]} entries
  */
-export function getLocalMissingPublicationDates(entries) {
+export function getLocalMissingVideoMetadata(entries) {
   const language = getLocalContentLanguage()
   let innertube
   const getInnertube = () => (innertube ??= createInnertube({ language }))
-  return fetchMissingPublicationDates(
+  return fetchMissingVideoMetadata(
     entries,
     async videoId => fetchPublicPlayerMetadata(await getInnertube(), videoId),
     async videoId => (await (await getInnertube()).actions.execute('/next', { videoId, parse: false })).data,

@@ -41,7 +41,8 @@ export function normalizeYtDlpSearchResults(info, page = 1) {
       author: entry.channel ?? entry.uploader ?? '',
       authorId: entry.channel_id ?? '',
       videoThumbnails: entry.thumbnails ?? [],
-      viewCount: entry.view_count ?? 0,
+      // yt-dlp leaves out the views of result layouts it can't parse, which are unknown, not zero.
+      viewCount: entry.view_count ?? null,
       lengthSeconds: entry.duration ?? '',
       liveNow: entry.live_status === 'is_live',
       isUpcoming: entry.live_status === 'is_upcoming',

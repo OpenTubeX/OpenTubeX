@@ -49,6 +49,11 @@ test('maps flat search videos and skips invalid entries', () => {
   assert.equal(hasMoreResults, false)
 })
 
+test('keeps views unknown when yt-dlp could not parse them', () => {
+  const { results } = normalizeYtDlpSearchResults({ entries: [{ id: 'dQw4w9WgXcQ', title: 'Video' }] })
+  assert.equal(results[0].viewCount, null)
+})
+
 test('marks full pages for continuation and empty pages as exhausted', () => {
   assert.equal(normalizeYtDlpSearchResults({ entries: Array(20).fill({ id: 'dQw4w9WgXcQ', title: 'Video' }) }).hasMoreResults, true)
   assert.equal(normalizeYtDlpSearchResults({ entries: [] }).hasMoreResults, false)

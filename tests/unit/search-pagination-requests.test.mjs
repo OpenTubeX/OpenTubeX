@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
-import { applyPublicationDates } from '../../src/renderer/helpers/api/missing-publication.js'
+import { applyVideoMetadata } from '../../src/renderer/helpers/api/missing-video-metadata.js'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
@@ -27,7 +27,7 @@ function deferred () {
   return { promise, resolve, reject }
 }
 
-function createSearch (backend, { searchResults = [], missingPublicationDates = async () => new Map(), incognito = false } = {}) {
+function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false } = {}) {
   const previous = deferred()
   const current = deferred()
   const requests = []
@@ -69,10 +69,10 @@ function createSearch (backend, { searchResults = [], missingPublicationDates = 
     assert.ok(requests.length <= 2, 'a superseded request must not trigger a fallback')
     return requests.length === 1 ? previous.promise : current.promise
   }
-  const { checkSearchCache, nextPage } = vm.runInNewContext(`
+  const { checkSearchCache, nextPage, retrySearchWithCookies } = vm.runInNewContext(`
     let searchRequestId = 0
     ${handlers}
-    ;({ checkSearchCache, nextPage })
+    ;({ checkSearchCache, nextPage, retrySearchWithCookies })
   `, {
     ...state,
     processedQuery: { get value () { return state.query.value.trim() } },
@@ -92,8 +92,10 @@ function createSearch (backend, { searchResults = [], missingPublicationDates = 
       }
     },
     getLocalSearchContinuation: continuation,
-    getLocalMissingPublicationDates: missingPublicationDates,
-    applyPublicationDates,
+    getLocalMissingVideoMetadata: missingMetadata,
+    applyVideoMetadata,
+    ytDlp: { ytDlpSearch },
+    cookiesConfigured: { value: true },
     getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
       localSearches.push({ query, spellCorrection })
       return {
@@ -121,7 +123,7 @@ function createSearch (backend, { searchResults = [], missingPublicationDates = 
   const result = id => backend === 'local'
     ? { results: [{ id }], continuationData: `${id} continuation` }
     : { results: [{ id }], validResultsCount: 1, rawResultsCount: 1 }
-  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, result }
+  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, retrySearchWithCookies, result }
 }
 
 for (const backend of ['local', 'invidious']) {
@@ -215,17 +217,17 @@ test('incognito searches stay out of the cache that regular tabs reuse', async (
   assert.equal(search.state.localSearchCompleted.value, true)
 })
 
-test('fills publication dates that Local search results omit', async () => {
+test('fills metadata that Local search results omit', async () => {
   const dates = deferred()
   const search = createSearch('local', {
     searchResults: [{ type: 'video', videoId: 'topic' }, { type: 'video', videoId: 'dated', published: 1 }],
-    missingPublicationDates: () => dates.promise
+    missingMetadata: () => dates.promise
   })
   search.select('topic search')
   await new Promise(setImmediate)
   assert.equal(search.state.shownResults.value[0].published, undefined)
 
-  dates.resolve(new Map([['topic', 1577836800000]]))
+  dates.resolve(new Map([['topic', { published: 1577836800000 }]]))
   await new Promise(setImmediate)
   assert.deepEqual(search.state.shownResults.value.map(result => result.published), [1577836800000, 1])
   assert.equal(search.history.at(-1).query, 'topic search')
@@ -233,11 +235,11 @@ test('fills publication dates that Local search results omit', async () => {
 })
 
 for (const change of ['a different search', 'an authenticated retry']) {
-  test(`ignores publication dates that arrive after ${change}`, async () => {
+  test(`ignores metadata that arrives after ${change}`, async () => {
     const dates = deferred()
     const search = createSearch('local', {
       searchResults: [{ type: 'video', videoId: 'topic' }],
-      missingPublicationDates: () => dates.promise
+      missingMetadata: () => dates.promise
     })
     search.select('topic search')
     await new Promise(setImmediate)
@@ -251,7 +253,7 @@ for (const change of ['a different search', 'an authenticated retry']) {
       search.state.shownResults.value = [{ type: 'video', videoId: 'topic' }]
     }
     const shown = search.state.shownResults.value
-    dates.resolve(new Map([['topic', 1577836800000]]))
+    dates.resolve(new Map([['topic', { published: 1577836800000 }]]))
     await new Promise(setImmediate)
 
     assert.equal(search.state.shownResults.value, shown)
@@ -259,3 +261,24 @@ for (const change of ['a different search', 'an authenticated retry']) {
     assert.equal(cachedData[0].published, undefined)
   })
 }
+
+test('fills metadata that cookie search results omit without caching them', async () => {
+  const metadata = deferred()
+  const search = createSearch('local', {
+    searchResults: [],
+    missingMetadata: () => metadata.promise,
+    ytDlpSearch: async () => ({ results: [{ type: 'video', videoId: 'restricted', author: '', authorId: '', viewCount: null }], hasMoreResults: false })
+  })
+  search.select('restricted search')
+  await new Promise(setImmediate)
+  const historyLength = search.history.length
+  await search.retrySearchWithCookies()
+  assert.equal(search.state.apiUsed.value, 'yt-dlp')
+
+  metadata.resolve(new Map([['restricted', { viewCount: 42, authorId: 'UC' + 'x'.repeat(22), author: 'Creator' }]]))
+  await new Promise(setImmediate)
+  assert.deepEqual(search.state.shownResults.value, [
+    { type: 'video', videoId: 'restricted', author: 'Creator', authorId: 'UC' + 'x'.repeat(22), viewCount: 42 }
+  ])
+  assert.equal(search.history.length, historyLength)
+})
