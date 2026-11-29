@@ -339,7 +339,7 @@ const watchMinimized = window => {
   return reportMinimized
 }
 // A reload after a D-Bus reconnect misses changes made while no script ran
-workspace.windowList().forEach(window => watchMinimized(window)())
+workspace.stackingOrder.forEach(window => watchMinimized(window)())
 workspace.windowAdded.connect(watchMinimized)
 `
       await scriptFile.write(script)
