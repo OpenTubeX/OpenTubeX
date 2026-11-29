@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Odebírá videa, jakmile dosáhnou hranice označení za zhlédnuté nastavené v nastavení soukromí."
   Removal threshold: "Práh pro odebrání"
   Removal threshold Tooltip: "Videa se odeberou po dosažení vybraného procenta, pokud do konce nezbývají více než 2 minuty. Při 0 % se odeberou na začátku přehrávání. Při 100 % se odeberou po skončení přehrávání."
+  Play audio only: "Přehrávat pouze zvuk"
+  Play audio only Tooltip: "Přehrává videa z tohoto playlistu ve zvukových formátech, což šetří data. Během sledování můžete přepnout na formáty videa."
   Repair Playlists: Opravit playlisty
   Repair Description: Obnovte chybějící údaje o videích po importu playlistů. Pořadí v playlistech se nezmění.
   Remove Unavailable Videos: "Odstraňte nedostupná videa"

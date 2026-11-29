@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Videoları, Gizlilik ayarlarında belirlenen izlenmiş sayılma yüzdesi eşiğine ulaştıkları anda kaldırır."
   Removal threshold: "Kaldırma eşiği"
   Removal threshold Tooltip: "Videolar seçilen yüzdeye ulaştığında ve en fazla 2 dakika kaldığında kaldırılır. %0'da oynatma başladığında, %100'de ise oynatma bittiğinde kaldırılır."
+  Play audio only: "Yalnızca sesi oynat"
+  Play audio only Tooltip: "Bu oynatma listesindeki videoları ses biçimleriyle oynatır ve veri tasarrufu sağlar. İzlerken video biçimlerine geçebilirsiniz."
   Repair Playlists: Oynatma listelerini onar
   Repair Description: Oynatma listelerini içe aktardıktan sonra eksik video bilgilerini geri yükleyin. Oynatma listesi sırası değişmez.
   Remove Unavailable Videos: "Kullanılamayan videoları kaldır"

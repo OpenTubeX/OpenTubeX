@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Xóa video ngay khi đạt ngưỡng phần trăm đã xem được đặt trong cài đặt quyền riêng tư."
   Removal threshold: "Ngưỡng xóa"
   Removal threshold Tooltip: "Video bị xóa sau khi đạt tỷ lệ đã chọn và còn không quá 2 phút. Ở mức 0%, video bị xóa khi bắt đầu phát. Ở mức 100%, video bị xóa khi phát xong."
+  Play audio only: "Chỉ phát âm thanh"
+  Play audio only Tooltip: "Phát các video trong danh sách phát này bằng định dạng âm thanh để tiết kiệm dữ liệu. Bạn có thể chuyển sang định dạng video khi đang xem."
   Repair Playlists: Sửa danh sách phát
   Repair Description: Khôi phục thông tin video bị thiếu sau khi nhập danh sách phát. Thứ tự danh sách phát không thay đổi.
   Remove Unavailable Videos: "Xóa video không có sẵn"

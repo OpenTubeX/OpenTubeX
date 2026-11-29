@@ -346,6 +346,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Yn tynnu fideos cyn gynted ag y byddant yn cyrraedd y trothwy canran gwylio a osodwyd yn y gosodiadau preifatrwydd."
   Removal threshold: "Trothwy tynnu"
   Removal threshold Tooltip: "Caiff fideos eu tynnu ar ôl cyrraedd y ganran a ddewiswyd a phan nad oes mwy na 2 funud ar ôl. Ar 0%, cânt eu tynnu pan fydd chwarae'n dechrau. Ar 100%, cânt eu tynnu pan fydd chwarae'n gorffen."
+  Play audio only: "Chwarae sain yn unig"
+  Play audio only Tooltip: "Yn chwarae fideos y rhestr chwarae hon gyda fformatau sain, sy'n arbed data. Gallwch newid i fformatau fideo wrth wylio."
   Repair Playlists: Atgyweirio rhestrau chwarae
   Repair Description: Adfer manylion fideo coll ar ôl mewnforio rhestrau chwarae. Mae trefn y rhestrau chwarae yn aros yr un fath.
   Remove Unavailable Videos: "Dileu fideos nad ydynt ar gael"

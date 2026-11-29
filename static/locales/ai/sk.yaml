@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Odstraňuje videá, hneď ako dosiahnu percentuálnu hranicu pozretia nastavenú v nastaveniach súkromia."
   Removal threshold: "Prah na odstránenie"
   Removal threshold Tooltip: "Videá sa odstránia po dosiahnutí vybraného percenta, ak do konca zostávajú najviac 2 minúty. Pri hodnote 0 % sa odstránia pri začatí prehrávania. Pri hodnote 100 % sa odstránia po skončení prehrávania."
+  Play audio only: "Prehrávať iba zvuk"
+  Play audio only Tooltip: "Prehráva videá z tohto playlistu vo zvukových formátoch, čo šetrí dáta. Počas sledovania môžete prepnúť na formáty videa."
   Repair Playlists: Opraviť playlisty
   Repair Description: Obnovte chýbajúce údaje o videách po importe playlistov. Poradie v playlistoch sa nezmení.
   Remove Unavailable Videos: "Odstráňte nedostupné videá"

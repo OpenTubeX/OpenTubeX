@@ -386,6 +386,7 @@ export const SYNC_SETTING_LABELS = {
   // Each activity entry names the playlist and the changed preference
   playlistPreferences: 'Playlists',
   playlistWatchedThresholds: 'Playlists',
+  playlistAudioOnly: 'Playlists',
   subscriptionFeedAutoRefreshInterval: 'Settings.Subscription Settings.Videos Auto Refresh Interval',
   subscriptionFeedsRefreshedTogether: 'Settings.Subscription Settings.Refresh These Feeds Together',
   subscriptionGroups: [

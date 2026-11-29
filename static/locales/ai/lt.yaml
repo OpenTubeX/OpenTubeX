@@ -382,6 +382,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Šalina vaizdo įrašus, kai tik jie pasiekia privatumo nustatymuose nustatytą peržiūrėjimo procento slenkstį."
   Removal threshold: "Šalinimo slenkstis"
   Removal threshold Tooltip: "Vaizdo įrašai pašalinami pasiekus pasirinktą procentą ir likus ne daugiau kaip 2 minutėms. Pasirinkus 0 %, jie pašalinami pradėjus atkūrimą. Pasirinkus 100 %, jie pašalinami atkūrimui pasibaigus."
+  Play audio only: "Leisti tik garsą"
+  Play audio only Tooltip: "Leidžia šio grojaraščio vaizdo įrašus garso formatais, todėl taupomi duomenys. Žiūrėdami galite perjungti į vaizdo formatus."
   Repair Playlists: Taisyti grojaraščius
   Repair Description: Atkurkite trūkstamus vaizdo įrašų duomenis importavę grojaraščius. Grojaraščių tvarka nesikeičia.
   Remove Unavailable Videos: "Pašalinti nepasiekiamus vaizdo įrašus"

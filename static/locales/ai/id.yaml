@@ -346,6 +346,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Menghapus video begitu mencapai ambang persentase sudah ditonton yang diatur di pengaturan privasi."
   Removal threshold: "Ambang penghapusan"
   Removal threshold Tooltip: "Video dihapus setelah mencapai persentase yang dipilih dan menyisakan waktu tidak lebih dari 2 menit. Pada 0%, video dihapus saat pemutaran dimulai. Pada 100%, video dihapus saat pemutaran berakhir."
+  Play audio only: "Putar audio saja"
+  Play audio only Tooltip: "Memutar video dari playlist ini dengan format audio sehingga menghemat data. Anda dapat beralih ke format video saat menonton."
   Repair Playlists: Perbaiki playlist
   Repair Description: Pulihkan detail video yang hilang setelah mengimpor playlist. Urutan playlist tetap sama.
   Remove Unavailable Videos: "Hapus video yang tidak tersedia"

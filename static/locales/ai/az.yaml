@@ -347,6 +347,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Videoları Məxfilik ayarlarında təyin edilmiş baxılmış sayılma faizinə çatan kimi silir."
   Removal threshold: "Silinmə həddi"
   Removal threshold Tooltip: "Seçilmiş faizə çatdıqda və sonuna ən çox 2 dəqiqə qaldıqda videolar silinir. 0% seçildikdə oxutma başlayanda, 100% seçildikdə isə oxutma bitəndə silinir."
+  Play audio only: "Yalnız səsi oynat"
+  Play audio only Tooltip: "Bu pleylistin videolarını səs formatları ilə oynadır və bu, məlumat sərfiyyatına qənaət edir. İzləyərkən video formatlarına keçə bilərsiniz."
   Repair Playlists: Pleylistləri düzəlt
   Repair Description: Pleylistləri idxal etdikdən sonra çatışmayan video məlumatlarını bərpa edin. Pleylist sırası dəyişmir.
   Remove Unavailable Videos: "Əlçatan olmayan videoları silin"

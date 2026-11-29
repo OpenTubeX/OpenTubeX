@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Tar bort videor så snart de når procentgränsen för sedd video som anges i integritetsinställningarna."
   Removal threshold: "Gräns för borttagning"
   Removal threshold Tooltip: "Videor tas bort när den valda procentandelen har nåtts och högst 2 minuter återstår. Vid 0 % tas de bort när uppspelningen börjar. Vid 100 % tas de bort när uppspelningen slutar."
+  Play audio only: "Spela endast upp ljud"
+  Play audio only Tooltip: "Spelar upp videorna i den här spellistan med ljudformat, vilket sparar data. Du kan byta till videoformat medan du tittar."
   Repair Playlists: Reparera spellistor
   Repair Description: Återställ saknade videouppgifter efter import av spellistor. Spellistornas ordning ändras inte.
   Remove Unavailable Videos: "Ta bort otillgängliga videor"

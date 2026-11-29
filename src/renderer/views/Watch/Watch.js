@@ -2752,6 +2752,17 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Starts the videos of user playlists set to play audio only with audio
+     * formats. Runs after `checkIfPlaylist`, which needs the user playlists.
+     */
+    applyPlaylistAudioOnly() {
+      if (this.selectedUserPlaylist?.audioOnly !== true) return
+      // Audio formats keep playing once the app returns to the foreground.
+      this.formatBeforeBackground = null
+      this.activeFormat = 'audio'
+    },
+
     /** Plays the current video with audio only, as Play in Background does. */
     resumeInBackground() {
       // Play first: a format switch restores the paused state it started from.
@@ -2910,6 +2921,7 @@ export default defineComponent({
 
       this.checkIfTimestamp()
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -3305,6 +3317,7 @@ export default defineComponent({
       this.onMountedRun = true
 
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()

@@ -416,6 +416,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Verwyder video's sodra hulle die drempelpersentasie vir gekyk bereik wat in die privaatheidsinstellings gestel is."
   Removal threshold: "Verwyderingsdrempel"
   Removal threshold Tooltip: "Video's word verwyder nadat die gekose persentasie bereik is en daar nie meer as 2 minute oor is nie. By 0% word hulle verwyder wanneer afspeel begin. By 100% word hulle verwyder wanneer afspeel eindig."
+  Play audio only: "Speel slegs oudio"
+  Play audio only Tooltip: "Speel die video's van hierdie snitlys met oudioformate, wat data bespaar. Jy kan tydens kyk na videoformate oorskakel."
   Repair Playlists: Herstel afspeellyste
   Repair Description: Herstel ontbrekende videobesonderhede nadat afspeellyste ingevoer is. Die volgorde van die afspeellys bly onveranderd.
   Add Missing Videos: Voeg ontbrekende video’s van die bronafspeellys by

@@ -7,6 +7,7 @@ export const PLAYLIST_PREFERENCES_SYNC_KEY = 'playlistPreferences'
 // Released versions rewrite `playlistPreferences` entries without the fields
 // they do not know, so later preferences sync under their own key and edit time.
 export const PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY = 'playlistWatchedThresholds'
+export const PLAYLIST_AUDIO_ONLY_SYNC_KEY = 'playlistAudioOnly'
 
 /**
  * @param {unknown} value
@@ -27,6 +28,10 @@ const PREFERENCE_GROUPS = {
   [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]: {
     timestampKey: 'watchedThresholdUpdatedAt',
     fields: { removeWatchedVideosThreshold: normalizeRemoveWatchedVideosThreshold },
+  },
+  [PLAYLIST_AUDIO_ONLY_SYNC_KEY]: {
+    timestampKey: 'audioOnlyUpdatedAt',
+    fields: { audioOnly: normalizeBoolean },
   },
 }
 

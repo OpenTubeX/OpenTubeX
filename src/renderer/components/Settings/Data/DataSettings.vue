@@ -1956,11 +1956,12 @@ async function importPlaylistDatabase(data) {
     'shuffleByDefault',
     'removeWatchedVideos',
     'removeWatchedVideosThreshold',
+    'audioOnly',
     'sortOrder',
     'sourcePlaylistId',
   ]
 
-  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos']
+  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly']
 
   const ignoredKeys = [
     'title',
@@ -1970,6 +1971,7 @@ async function importPlaylistDatabase(data) {
     'lastPlayedAt',
     'preferencesUpdatedAt',
     'watchedThresholdUpdatedAt',
+    'audioOnlyUpdatedAt',
     'removeOnWatched',
 
     'thumbnail',
@@ -2155,6 +2157,7 @@ async function importPlaylistDatabase(data) {
       ...(Object.hasOwn(playlistObject, 'shuffleByDefault') ? { shuffleByDefault: playlistObject.shuffleByDefault } : {}),
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
+      ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
       ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
       ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
       videos: orderedVideos

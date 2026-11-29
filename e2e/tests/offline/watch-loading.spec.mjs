@@ -588,6 +588,50 @@ test.describe('local player request concurrency', () => {
     })
   })
 
+  test('plays the videos of an audio only playlist with audio formats', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePlayableVisionOsStreams(page)
+    await openMockedVideo(page)
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(async view => {
+      await view.$store.dispatch('addPlaylist', {
+        _id: 'ft-playlist--audio-only',
+        playlistName: 'Audio only',
+        audioOnly: true,
+        videos: [
+          { videoId: 'jNQXAC9IVRw', playlistItemId: 'first', title: 'First' },
+          { videoId: 'dQw4w9WgXc', playlistItemId: 'second', title: 'Second' },
+        ]
+      })
+      // The short demo streams would otherwise end and play the next video before the checks
+      view.autoplayNextPlaylistVideo = false
+    })
+    const openVideo = (videoId, playlistItemId) => watch.evaluate((view, [videoId, playlistItemId]) => view.tabRouter.push({
+      path: `/watch/${videoId}`,
+      query: playlistItemId ? { playlistId: 'ft-playlist--audio-only', playlistType: 'user', playlistItemId } : {}
+    }), [videoId, playlistItemId])
+    const playback = async () => {
+      await waitForPlayback(page)
+      return watch.evaluate(view => ({ videoId: view.videoId, watchingPlaylist: view.watchingPlaylist, activeFormat: view.activeFormat }))
+    }
+
+    await openVideo('jNQXAC9IVRw', 'first')
+    await expect.poll(playback).toEqual({ videoId: 'jNQXAC9IVRw', watchingPlaylist: true, activeFormat: 'audio' })
+    await expect(page.locator(`${activeTab} .ftVideoPlayer .musicAudioSurface`)).toBeVisible()
+
+    // Video formats picked for one video do not carry over to the next one
+    await watch.evaluate(view => view.handleFormatChange('dash'))
+    await expect.poll(() => watch.evaluate(view => view.activeFormat)).toBe('dash')
+    await openVideo('dQw4w9WgXc', 'second')
+    await expect.poll(playback).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
+
+    // Outside the playlist, videos use the default format again
+    await openVideo('jNQXAC9IVRw')
+    await expect.poll(playback).toEqual({ videoId: 'jNQXAC9IVRw', watchingPlaylist: false, activeFormat: 'dash' })
+    await watch.dispose()
+  })
+
   test.describe('with a fixed quality and subtitles', () => {
     test.use({
       seed: {

@@ -348,6 +348,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Uklanja videozapise čim dosegnu prag postotka gledanja postavljen u postavkama privatnosti."
   Removal threshold: "Prag za uklanjanje"
   Removal threshold Tooltip: "Videozapisi se uklanjaju nakon što dosegnu odabrani postotak i preostanu im najviše 2 minute. Pri 0 % uklanjaju se na početku reprodukcije. Pri 100 % uklanjaju se na završetku reprodukcije."
+  Play audio only: "Reproduciraj samo zvuk"
+  Play audio only Tooltip: "Reproducira videozapise s ovog popisa za reprodukciju u audioformatima, čime se štede podaci. Tijekom gledanja možete prijeći na videoformate."
   Repair Playlists: Popravi popise za reprodukciju
   Repair Description: Vrati nedostajuće podatke o videozapisima nakon uvoza popisa za reprodukciju. Redoslijed u popisima ostaje isti.
   Remove Unavailable Videos: "Uklonite nedostupne videozapise"

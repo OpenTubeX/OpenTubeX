@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "プライバシー設定で指定した「視聴済みとする割合」に達した時点で動画を削除します。"
   Removal threshold: "削除のしきい値"
   Removal threshold Tooltip: "選択した割合に達し、残り時間が2分以下になると削除されます。0%では再生開始時、100%では再生終了時に削除されます。"
+  Play audio only: "音声のみで再生"
+  Play audio only Tooltip: "このプレイリストの動画を音声形式で再生し、データ通信量を節約します。視聴中に動画形式へ切り替えることもできます。"
   Repair Playlists: プレイリストを修復
   Repair Description: プレイリストをインポートした後、欠けている動画情報を復元します。プレイリストの順序は変わりません。
   Remove Unavailable Videos: "利用できない動画を削除する"

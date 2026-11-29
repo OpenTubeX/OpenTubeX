@@ -277,6 +277,7 @@ const detailLabels = {
   shuffleByDefault: 'User Playlists.Shuffle videos by default',
   removeWatchedVideos: 'User Playlists.Remove videos once watched',
   removeWatchedVideosThreshold: 'User Playlists.Removal threshold',
+  audioOnly: 'User Playlists.Play audio only',
 }
 const feedTypeLabels = {
   videos: 'Global.Videos', shorts: 'Global.Shorts', live: 'Global.Live', posts: 'Global.Posts',
