@@ -345,9 +345,34 @@
   margin-block: 8px;
   margin-inline: 8px 48px;
   overflow: hidden;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.capacitorPhoneTabIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--secondary-text-color);
+}
+
+.capacitorPhoneTabIcon :deep(.ft-icon) {
+  display: grid;
+  place-items: center;
+  inline-size: 16px;
+  block-size: 16px;
+  margin: 0;
+}
+
+.capacitorPhoneTabAvatar {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .capacitorPhoneTabIncognitoIcon,
@@ -626,15 +651,24 @@
   border: 1px solid var(--border-color);
 }
 
-.capacitorPhoneSyncedTabTarget > span[dir] {
-  display: -webkit-box;
+.capacitorPhoneSyncedTabTitle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
   align-self: stretch;
   min-inline-size: 0;
+  block-size: 2.7em;
   margin: 8px;
   overflow: hidden;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.capacitorPhoneSyncedTabTitle > span[dir] {
+  display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
