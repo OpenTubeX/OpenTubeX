@@ -63,6 +63,8 @@ test('middle-clicking an Up Next byline that resolves to one channel opens it in
   const recommendation = structuredClone(channelLockup)
   // A single channel whose name reads like a collaboration needs a lookup
   recommendation.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[0].metadataParts[0].text.content = 'Zach and Michelle'
+  // An avatar that links to one channel would settle it without the lookup
+  delete recommendation.metadata.lockupMetadataViewModel.image
   const recommendations = await openWatchPageWithRecommendation(app, page, recommendation, {
     owner: {
       videoOwnerRenderer: {

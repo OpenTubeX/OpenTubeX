@@ -89,6 +89,9 @@ test('changing filters on a search page re-runs the search', async ({ page }) =>
                       videoRenderer: {
                         videoId,
                         title: { simpleText: `Search result ${requests.length}` },
+                        // A result without views, date, or channel reads as an unavailable video
+                        viewCountText: { simpleText: '1 view' },
+                        publishedTimeText: { simpleText: '1 day ago' },
                         thumbnail: { thumbnails: [] },
                         navigationEndpoint: { watchEndpoint: { videoId } },
                       }
