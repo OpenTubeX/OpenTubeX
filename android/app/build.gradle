@@ -57,7 +57,7 @@ def generateAppIconPresets = tasks.register('generateAppIconPresets', Exec) {
         file('src/dev/res/drawable/ic_launcher_dev_monochrome.xml'),
         file('src/debug/res/drawable/ic_launcher_nightly_monochrome.xml')
     )
-    inputs.files(rootProject.fileTree('../_scripts/brand') { include 'icon-*.svg' })
+    inputs.files(rootProject.fileTree('../_scripts/brand') { include 'icon-*.svg', 'wordmark-paths.svg' })
     outputs.dir(appIconOutput)
 }
 tasks.named('preBuild').configure { dependsOn(generateAppIconPresets) }

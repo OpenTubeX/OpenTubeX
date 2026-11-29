@@ -185,7 +185,8 @@
                 />
                 <span class="profileSummaryText">
                   <strong dir="auto">{{ translateProfileName(activeProfile) }}</strong>
-                  <small>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
+                  <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
+                  <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
                 </span>
                 <FtIcon :icon="['fas', 'angle-right']" />
               </button>
@@ -735,7 +736,7 @@ function toggleMenu() {
     profilePanelOpen.value = false
     preloadUtilityRoutes()
     nextTick(() => {
-      menuRef.value?.$el?.focus()
+      focusMenuStart()
       const scrollViewport = mainScrollRef.value
       if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
       observeMainContent()
@@ -785,7 +786,14 @@ function handleTriggerMouseDown(event) {
 
 async function focusMenu() {
   await nextTick()
-  menuRef.value?.$el?.focus()
+  focusMenuStart()
+}
+
+/** A TV remote starts on the first control, as it has no other way to point at one. */
+function focusMenuStart() {
+  const menu = menuRef.value?.$el
+  const target = (store.getters.getTelevision && menu?.querySelector('button:enabled, a[href], input:enabled')) || menu
+  target?.focus()
 }
 
 function handleWindowFocus() {

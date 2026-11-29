@@ -486,6 +486,7 @@ Settings:
     All Settings: Bütün tənzimləmələr
     Profile Selector Hint: Profilləri dəyişmək üçün profil nişanına sağ klikləyə də bilərsiniz
     Profile Selector Touch Hint: Profilləri dəyişmək üçün profil nişanına basıb saxlaya da bilərsiniz
+    Profile Selector Remote Hint: Profilləri dəyişmək üçün profil nişanını basıb saxlaya da bilərsiniz
   Categories:
     General Description: Dil, başlanğıc, tablar və tərcümə
     Appearance: Görünüş
@@ -1811,6 +1812,7 @@ Tutorial:
     Title: Tənzimləmələr və profillər
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.
+    Remote Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onu basıb saxlayın.
 About:
   Project: Layihə
   Community: İcma

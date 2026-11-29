@@ -484,6 +484,7 @@ Settings:
     All Settings: Kõik seaded
     Profile Selector Hint: Profiili vahetamiseks võib profiiliikoonil ka paremklõpsata
     Profile Selector Touch Hint: Profiili vahetamiseks võib profiiliikoonile ka pikalt vajutada
+    Profile Selector Remote Hint: Profiili vahetamiseks võib profiiliikooni ka all hoida
   Categories:
     General Description: Keel, käivitamine, vahekaardid ja tõlkimine
     Appearance: Välimus
@@ -1808,6 +1809,7 @@ Tutorial:
     Title: Seadistused ja profiilid
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.
+    Remote Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks vajutage seda ja hoidke all.
 About:
   Project: Projekt
   Community: Kogukond

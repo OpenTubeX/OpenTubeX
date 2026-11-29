@@ -489,6 +489,7 @@ Settings:
     All Settings: Toda a configuración
     Profile Selector Hint: Tamén podes premer co botón dereito na icona do perfil para cambiar de perfil
     Profile Selector Touch Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
+    Profile Selector Remote Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
   Categories:
     General Description: Idioma, inicio, lapelas e tradución
     Appearance: Aparencia
@@ -1840,6 +1841,7 @@ Tutorial:
     Title: Axustes e perfís
     Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Fai clic dereito nel para cambiar de perfil.
     Touch Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Mantéñeo premido para cambiar de perfil.
+    Remote Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Mantéñeo premido para cambiar de perfil.
 About:
   Project: Proxecto
   Community: Comunidade

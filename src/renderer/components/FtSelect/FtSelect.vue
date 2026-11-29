@@ -344,6 +344,8 @@ import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
+import store from '../../store/index'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { getAnchoredPosition } from '../../helpers/anchoredPosition'
@@ -893,6 +895,8 @@ function handleButtonKeydown(event) {
   }
 
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    // A TV remote's D-pad moves past a closed select, which Enter opens.
+    if (!dropdownShown.value && store.getters.getTelevision) return
     event.preventDefault()
     const offset = event.key === 'ArrowDown' ? 1 : -1
     if (dropdownShown.value) {
@@ -1098,7 +1102,7 @@ function handleDropdownMouseDown(event) {
  * @param {KeyboardEvent} event
  */
 function handleSearchKeydown(event) {
-  if (!searchPanel.value || event.isComposing) return
+  if (!searchPanel.value || isComposingKey(event)) return
 
   if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey) {
     event.preventDefault()

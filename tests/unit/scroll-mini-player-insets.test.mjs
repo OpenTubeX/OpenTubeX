@@ -57,7 +57,7 @@ function stubViewport ({
       }
       return null
     },
-    documentElement: { clientWidth }
+    documentElement: { clientWidth, classList: { contains: () => false } }
   }
 }
 

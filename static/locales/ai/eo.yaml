@@ -526,6 +526,7 @@ Settings:
     All Settings: Ĉiuj agordoj
     Profile Selector Hint: Vi ankaŭ povas dekstre alklaki la profilan piktogramon por ŝanĝi profilon
     Profile Selector Touch Hint: Vi ankaŭ povas longe tuŝi la profilan piktogramon por ŝanĝi profilon
+    Profile Selector Remote Hint: Vi ankaŭ povas premi kaj teni la profilan piktogramon por ŝanĝi profilon
   Categories:
     General Description: Lingvo, startigo, langetoj kaj tradukado
     Appearance: Aspekto
@@ -1856,6 +1857,7 @@ Tutorial:
     Title: Agordoj kaj profiloj
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.
+    Remote Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Premu kaj tenu ĝin por ŝanĝi profilon.
 About:
   Project: Projekto
   Community: Komunumo

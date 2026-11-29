@@ -484,6 +484,7 @@ Settings:
     All Settings: Ezarpen guztiak
     Profile Selector Hint: Profil batetik bestera aldatzeko, eskuineko klik ere egin dezakezu profilaren ikonoan
     Profile Selector Touch Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
+    Profile Selector Remote Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
   Categories:
     General Description: Hizkuntza, abioa, fitxak eta itzulpena
     Appearance: Itxura
@@ -1808,6 +1809,7 @@ Tutorial:
     Title: Ezarpenak eta profilak
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
+    Remote Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Eduki sakatuta profilez aldatzeko.
 About:
   Project: Proiektua
   Community: Komunitatea

@@ -484,6 +484,7 @@ Settings:
     All Settings: Tất cả cài đặt
     Profile Selector Hint: Bạn cũng có thể nhấp chuột phải vào biểu tượng hồ sơ để chuyển hồ sơ
     Profile Selector Touch Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
+    Profile Selector Remote Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
   Categories:
     General Description: Ngôn ngữ, khởi động, thẻ và bản dịch
     Appearance: Giao diện
@@ -1814,6 +1815,7 @@ Tutorial:
     Title: Cài đặt và hồ sơ
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
+    Remote Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
 About:
   Project: Dự án
   Community: Cộng đồng

@@ -239,7 +239,7 @@
   max-block-size: calc(var(--phone-viewport-height, 100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
   gap: 4px;
   padding-block: 0 max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-  padding-inline: 16px;
+  padding-inline: max(16px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) max(16px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
   color: var(--primary-text-color);
   background-color: var(--card-bg-color);
   border-start-start-radius: var(--shape-corner-extra-large);
@@ -710,10 +710,12 @@
 }
 
 @media only screen and (width > 680px) {
+  /* Fixed, so it keeps clear of the screen's edge itself, such as a notch or a TV's overscan */
   .watchSideNavOverlay :deep(.sideNav) {
     position: fixed;
+    inset-inline-start: var(--app-safe-area-inset-left);
     inline-size: 200px;
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% - var(--app-safe-area-inset-left)));
 
     /* Hide the closed side bar once it has slid out, so it leaves the tab order */
     visibility: hidden;
@@ -721,7 +723,8 @@
   }
 
   .watchSideNavOverlay.isLocaleRightToLeft :deep(.sideNav) {
-    transform: translateX(100%);
+    inset-inline-start: var(--app-safe-area-inset-right);
+    transform: translateX(calc(100% + var(--app-safe-area-inset-right)));
   }
 
   .watchSideNavOverlay :deep(.sideNav.opened) {

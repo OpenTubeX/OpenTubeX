@@ -1,4 +1,5 @@
 import { createDefaultSettings, resolveDefaultLandingPage } from '../../../settingsDefaults.js'
+import { startsOnTelevision } from '../../helpers/television'
 import { getTransferableSettings, NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
 import { splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialTheme.js'
@@ -233,6 +234,7 @@ export const defaultSideEffectsTriggerId = settingId =>
 const state = createDefaultSettings({
   supportsLocalApi: process.env.SUPPORTS_LOCAL_API,
   isElectron: process.env.IS_ELECTRON,
+  isTelevision: startsOnTelevision,
 })
 
 // Keep a snapshot separate from Vuex's reactive state so settings can reliably

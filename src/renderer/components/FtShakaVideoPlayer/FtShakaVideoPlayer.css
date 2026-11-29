@@ -19,6 +19,9 @@
   --inline-player-radius: calc(12px * var(--ui-roundness));
   --scroll-mini-player-radius: calc(10px * var(--ui-roundness));
 
+  /* Shaka's keyboard focus ring takes the theme's color, like the app's own */
+  --shaka-focus-ring-color: var(--primary-color);
+
   display: flex;
   position: relative;
   font-family: var(--app-font-family);

@@ -2079,6 +2079,7 @@ Settings:
     All Settings: Alle Einstellungen
     Profile Selector Hint: Du kannst auch mit der rechten Maustaste auf das Profilsymbol klicken, um das Profil zu wechseln
     Profile Selector Touch Hint: Du kannst auch lange auf das Profilsymbol tippen, um das Profil zu wechseln
+    Profile Selector Remote Hint: Du kannst auch das Profilsymbol gedrückt halten, um das Profil zu wechseln
   Highlight Changed Settings: Von den Standardwerten abweichende Einstellungen hervorheben
   Highlight Changed Settings Label: Geändert
   Reset Setting to Default: Diese Einstellung auf den Standardwert zurücksetzen
@@ -4116,6 +4117,7 @@ Tutorial:
     Title: Einstellungen und Profile
     Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Mit einem Rechtsklick darauf wechselst du das Profil.
     Touch Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Tippe lange darauf, um das Profil zu wechseln.
+    Remote Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Halte es gedrückt, um das Profil zu wechseln.
 The playlist is at the beginning. Enable loop to continue playing: Die Wiedergabeliste ist am Anfang. Aktiviere die Wiederholung, um die Wiedergabe fortzusetzen
 Theme Discovery:
   Discover Themes: "Themes entdecken"

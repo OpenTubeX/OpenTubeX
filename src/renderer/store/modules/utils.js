@@ -17,6 +17,7 @@ import {
   loadLegacyVideoAvatarCache,
 } from '../../helpers/channelThumbnailStorage'
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
+import { startsOnTelevision } from '../../helpers/television'
 import { getSearchFilterTabId } from '../../../search-history'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import {
@@ -118,6 +119,8 @@ const EMPTY_TRENDING_CACHE = Object.freeze({ gaming: null, music: null, sports: 
 const state = {
   isSideNavOpen: false,
   outlinesHidden: true,
+  // Android TV and Google TV, whose remotes move focus with the arrow keys.
+  television: startsOnTelevision,
   sessionSearchHistory: [],
   popularCache: null,
   trendingCache: {
@@ -189,6 +192,10 @@ const getters = {
 
   getOutlinesHidden(state) {
     return state.outlinesHidden
+  },
+
+  getTelevision(state) {
+    return state.television
   },
 
   getSessionSearchHistory(state) {
@@ -926,6 +933,10 @@ const mutations = {
 
   setOutlinesHidden(state, value) {
     state.outlinesHidden = value
+  },
+
+  setTelevision(state, value) {
+    state.television = value
   },
 
   addProgressOperation (state, operation) {

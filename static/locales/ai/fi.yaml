@@ -484,6 +484,7 @@ Settings:
     All Settings: Kaikki asetukset
     Profile Selector Hint: Voit vaihtaa profiilia myös napsauttamalla profiilikuvaketta hiiren kakkospainikkeella
     Profile Selector Touch Hint: Voit vaihtaa profiilia myös painamalla profiilikuvaketta pitkään
+    Profile Selector Remote Hint: Voit vaihtaa profiilia myös pitämällä profiilikuvaketta painettuna
   Categories:
     General Description: Kieli, käynnistys, välilehdet ja kääntäminen
     Appearance: Ulkoasu
@@ -1811,6 +1812,7 @@ Tutorial:
     Title: Asetukset ja profiilit
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.
+    Remote Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia pitämällä sitä painettuna.
 About:
   Project: Projekti
   Community: Yhteisö

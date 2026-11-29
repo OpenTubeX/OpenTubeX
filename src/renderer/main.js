@@ -19,7 +19,8 @@ import { releaseAutomaticDownloadSchedule } from './helpers/automaticDownloads'
 import { recordNotification, removeDownloadNotifications, withThumbnail } from './helpers/notificationHistory'
 import { getDownloadTarget } from '../notificationHistory'
 import { initializeAndroidDynamicColors } from './helpers/dynamicColors'
-import { observeAndroidNetworkMetered } from './helpers/androidUi'
+import { getAndroidTelevision, observeAndroidNetworkMetered } from './helpers/androidUi'
+import { startsOnTelevision } from './helpers/television'
 import './helpers/reducedTransparency'
 import { networkMetered } from './helpers/player/meteredNetworkQuality'
 import { isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
@@ -102,6 +103,15 @@ function startApp() {
       })
     : Promise.resolve()
 
+  // TVs get room for overscan and remote navigation from the first render.
+  // Android usually reports TVs before the scripts run, but WebViews without
+  // document start scripts only tell it here.
+  const televisionReady = process.env.IS_CAPACITOR && !process.env.IS_IOS && !startsOnTelevision
+    ? getAndroidTelevision().then(television => store.commit('setTelevision', television), error => {
+        console.error('Failed to check for Android TV:', error)
+      })
+    : Promise.resolve()
+
   // On Android, start opening the native SQLite datastores right away in parallel
   // with router, dynamic colors, and network state instead of waiting for them.
   const androidDatastoresReady = process.env.IS_CAPACITOR && !process.env.IS_IOS
@@ -116,7 +126,7 @@ function startApp() {
   // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
   androidDatastoresReady?.catch(() => {})
 
-  Promise.all([router.isReady(), dynamicColorsReady, networkMeteredReady]).then(async () => {
+  Promise.all([router.isReady(), dynamicColorsReady, networkMeteredReady, televisionReady]).then(async () => {
     // The web app's library lives in browser storage, which can be unavailable
     // (plain http:// addresses) or held by another tab.
     if (process.env.IS_CAPACITOR ? !process.env.IS_IOS : !process.env.IS_ELECTRON) {

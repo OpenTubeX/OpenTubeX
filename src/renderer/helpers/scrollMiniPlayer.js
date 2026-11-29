@@ -304,6 +304,18 @@ export function getViewportInsets({ includeSideNav = false, revealSideNav = fals
     }
   }
 
+  // TVs keep a margin for overscan around the whole interface, which the
+  // navigation already leaves at the top and the start.
+  if (document.documentElement.classList.contains('appTelevision')) {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position: fixed; inset: 0 var(--safe-area-inset-right) var(--safe-area-inset-bottom) 0; visibility: hidden; pointer-events: none'
+    document.body.append(probe)
+    const rect = probe.getBoundingClientRect()
+    probe.remove()
+    rightInset = Math.max(rightInset, viewportWidth - rect.right + MARGIN)
+    bottomInset = Math.max(bottomInset, window.innerHeight - rect.bottom + MARGIN)
+  }
+
   return {
     top: topInset,
     left: leftInset,

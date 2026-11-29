@@ -495,6 +495,7 @@ Settings:
     All Settings: Alle innstillingar
     Profile Selector Hint: Du kan òg høgreklikke på profilikonet for å byte profil
     Profile Selector Touch Hint: Du kan òg trykke lenge på profilikonet for å byte profil
+    Profile Selector Remote Hint: Du kan òg trykkje og halde på profilikonet for å byte profil
   Categories:
     General Description: Språk, oppstart, faner og omsetjing
     Appearance: Utsjånad
@@ -1983,6 +1984,7 @@ Tutorial:
     Title: Innstillingar og profilar
     Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Høgreklikk på menyen for å byta profil.
     Touch Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
+    Remote Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
 About:
   Project: Prosjekt
   Community: Fellesskap

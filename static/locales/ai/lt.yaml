@@ -597,6 +597,7 @@ Settings:
     All Settings: Visi nustatymai
     Profile Selector Hint: Profilį taip pat galite perjungti dešiniuoju pelės mygtuku spustelėję profilio piktogramą
     Profile Selector Touch Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
+    Profile Selector Remote Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
   Categories:
     General Description: Kalba, paleidimas, kortelės ir vertimas
     Appearance: Išvaizda
@@ -2085,6 +2086,7 @@ Tutorial:
     Title: Nustatymai ir profiliai
     Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, spustelėkite jį dešiniuoju pelės mygtuku.
     Touch Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, palieskite ir palaikykite jį.
+    Remote Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, paspauskite ir palaikykite jį.
 About:
   Project: Projektas
   Community: Bendruomenė

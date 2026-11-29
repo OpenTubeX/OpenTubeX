@@ -441,6 +441,7 @@ Settings:
     All Settings: Todas as definições
     Profile Selector Hint: Também pode clicar com o botão direito no ícone de perfil para mudar de perfil
     Profile Selector Touch Hint: Também pode manter premido o ícone de perfil para mudar de perfil
+    Profile Selector Remote Hint: Também pode manter premido o ícone de perfil para mudar de perfil
   Categories:
     General Description: Idioma, arranque, separadores e tradução
     Appearance: Aspeto
@@ -1790,6 +1791,7 @@ Tutorial:
     Title: Definições e perfis
     Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Clique nele com o botão direito do rato para mudar de perfil.
     Touch Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
+    Remote Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
 About:
   Project: Projeto
   Community: Comunidade

@@ -484,6 +484,7 @@ Settings:
     All Settings: Všetky nastavenia
     Profile Selector Hint: Profil môžete prepnúť aj kliknutím pravým tlačidlom na ikonu profilu
     Profile Selector Touch Hint: Profil môžete prepnúť aj podržaním prsta na ikone profilu
+    Profile Selector Remote Hint: Profil môžete prepnúť aj stlačením a podržaním ikony profilu
   Categories:
     General Description: Jazyk, spustenie, karty a preklad
     Appearance: Vzhľad
@@ -1808,6 +1809,7 @@ Tutorial:
     Title: Nastavenia a profily
     Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Kliknutím pravým tlačidlom na ňu prepnete profil.
     Touch Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Ťuknutím a podržaním prepnete profil.
+    Remote Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Stlačením a podržaním prepnete profil.
 About:
   Project: Projekt
   Community: Komunita

@@ -1151,9 +1151,12 @@ function handleMounted() {
       passwordDialogRef.value?.focus()
       return
     }
-    const initialFocus = isNarrowLayout.value || (IS_CAPACITOR && !props.hardwareKeyboardAttached)
-      ? settingsCloseButtonRef.value
-      : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
+    // A TV remote starts on the section it shows, and its keyboard stays closed.
+    const initialFocus = store.getters.getTelevision
+      ? menuRef.value?.$el?.querySelector('.title.active') ?? settingsCloseButtonRef.value
+      : isNarrowLayout.value || (IS_CAPACITOR && !props.hardwareKeyboardAttached)
+        ? settingsCloseButtonRef.value
+        : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
     initialFocus?.focus()
   })
   if (settingsResizeObserver !== null || observationScheduled) {
