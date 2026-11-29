@@ -52,15 +52,23 @@ test('the first native Android tap after pulling the organizer selects its card'
     }
     await page.evaluate(name => {
       const state = { events: [] }
-      state.listener = event => state.events.push({
-        type: event.type,
-        time: performance.now(),
-        header: !!event.target.closest?.('.topNav'),
-        card: !!event.target.closest?.('.capacitorPhoneTabTarget'),
-        moving: !!document.querySelector('.organizerSwipePage'),
-      })
+      // Moves, cancellation and the organizer's state show which way a
+      // failed pull went: dropped moves, lost capture or a snap back.
+      state.listener = event => {
+        const overlay = document.querySelector('.capacitorPhoneTabOverlay')
+        state.events.push({
+          type: event.type,
+          time: Math.round(performance.now()),
+          y: Math.round(event.clientY),
+          target: event.target.className?.baseVal ?? event.target.className,
+          header: !!event.target.closest?.('.topNav'),
+          card: !!event.target.closest?.('.capacitorPhoneTabTarget'),
+          moving: !!document.querySelector('.organizerSwipePage'),
+          overlay: overlay ? getComputedStyle(overlay).pointerEvents : null,
+        })
+      }
       window[name] = state
-      for (const type of ['pointerdown', 'pointerup']) document.addEventListener(type, state.listener, true)
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) document.addEventListener(type, state.listener, true)
     }, traceName)
     for (const target of ['.capacitorTabPreview', '.capacitorPhoneTabTitle', '.capacitorTabPreview']) {
       await page.locator('.capacitorPhoneTabSwitcherButton').click()
@@ -80,7 +88,7 @@ test('the first native Android tap after pulling the organizer selects its card'
     await page.evaluate(name => {
       const state = window[name]
       if (!state) return
-      for (const type of ['pointerdown', 'pointerup']) document.removeEventListener(type, state.listener, true)
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) document.removeEventListener(type, state.listener, true)
       delete window[name]
     }, traceName)
     if (await close.isVisible()) await close.click()
