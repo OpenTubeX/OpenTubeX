@@ -26,9 +26,17 @@ Screenshots, recordings, logs, URLs, and data the user shares show their own con
 
 ## Follow-ups
 
-Fix follow-ups in the current task by default, including bugs that predate it: a missing test, an edge case or cleanup, a bug in a component you touched or of the same kind as the one you are fixing. "It predates this PR" or "it affects other places too" is not a reason to defer.
+Finish the whole task before you hand off; do not leave parts of it as follow-ups. The task includes:
 
-Record a follow-up instead only when it lies in an unrelated area, is larger or riskier work, or needs the user's decision. Contributors list it in the PR description; maintainers record it as their instructions describe.
+- everything the request and its linked issue ask for
+- rough edges, gaps, and missing polish in what you built
+- missing tests, edge cases, and cleanups
+- bugs in the components and flows you touched, or of the same kind as the one you are fixing, including ones that predate your change
+- failures within the task's own scope, such as another failing workflow or test when your task is fixing failed workflows
+
+Size, risk, a different root cause, new strings and their translations, native or platform work, more test runs, "it predates this PR", and "it affects other places too" are not reasons to defer. A change too large for one PR gets split into several PRs. A risky change gets more verification. When part of the task needs the user's decision, ask with your question tool and keep working on the rest instead of listing it as open.
+
+Record a follow-up only when it lies in an area the task does not touch, when it needs something you cannot get (hardware, an account, an upstream fix or release, a reply from someone else), or when the user chose to leave it for later. Something that cannot be done at all is a limitation: explain it in your reply instead. Contributors list follow-ups in the PR description; maintainers record them as their instructions describe.
 
 ## Documentation
 

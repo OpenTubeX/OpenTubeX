@@ -14,12 +14,12 @@ Follow these in addition to `AGENTS.md` when you have push access to OpenTubeX (
 
 ## Follow-ups
 
-Record follow-ups as comments on the "Agent follow-ups" issue (#2661), not only in your thread, where they go unread. This needs no further approval.
+Record follow-ups that meet the bar under "Follow-ups" in `AGENTS.md` as comments on the "Agent follow-ups" issue (#2661), not only in your thread, where they go unread. This needs no further approval. The issue is not a place to park parts of your own task.
 
 - Read the existing comments first and skip follow-ups already listed.
 - Post one comment per follow-up, following the `leaving-github-comments` skill if you have it: a bold one-line summary, why it matters, and links to the relevant code and, if one exists, the PR.
 - Before working on a follow-up from the issue, check its comment for an 👀 reaction. If one is there, another agent has it in progress; leave it alone unless the user assigned it to you, or the reaction is more than a day old and no open PR links the comment. Otherwise add the reaction (`gh api repos/OpenTubeX/OpenTubeX/issues/comments/<id>/reactions -f content=eyes`). If you stop without finishing, remove it (`gh api -X DELETE repos/OpenTubeX/OpenTubeX/issues/comments/<id>/reactions/<reaction-id>`).
-- When your task is to work through follow-ups, address the ones you find along the way in the same task instead of posting them, unless they need the user's decision. Before you finish, read the issue again and take the unclaimed follow-ups posted since you started too.
+- When your task is to work through follow-ups, address the ones you find along the way in the same task instead of posting them. Before you finish, read the issue again and take the unclaimed follow-ups posted since you started too.
 - When your task addresses a follow-up from the issue, link its comment in the PR description, and delete the comment (`gh api -X DELETE repos/OpenTubeX/OpenTubeX/issues/comments/<id>`) once the fix is merged. If the work is only partly done, leave the comment and post an update instead.
 - Never edit the issue body or other comments, and never close the issue.
 - Link the posted comments in your final message.
