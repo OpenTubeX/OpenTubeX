@@ -77,7 +77,7 @@ export function normalizeChannelWatchTimes(value) {
       seconds: entry.seconds,
       videos: keyList(entry.videos),
       completed: keyList(entry.completed),
-    }], 'sum')
+    }])
   }
   return entries
 }
@@ -95,7 +95,7 @@ export function addChannelWatchTime(channels, seconds, source) {
     seconds,
     videos: [source.videoId],
     completed: source.completed ? [source.videoId] : [],
-  }], 'sum')
+  }])
 }
 
 /** @param {string[]} a @param {string[]} b */
@@ -104,15 +104,12 @@ function union(a, b) {
 }
 
 /**
- * Combines the entries of a day like `combineWatchStatsDays` combines its
- * seconds. A replaced device whose time overlaps keeps the larger time of
- * each channel.
+ * Adds the entries of a day to those of the same day.
  * @param {ChannelWatchTime[]} current
  * @param {ChannelWatchTime[]} other
- * @param {'max' | 'sum'} overlap
  * @returns {ChannelWatchTime[]}
  */
-export function combineChannelWatchTimes(current, other, overlap) {
+export function combineChannelWatchTimes(current, other) {
   const byId = new Map(current.map(entry => [entry.id, entry]))
   for (const entry of other) {
     const existing = byId.get(entry.id)
@@ -121,7 +118,7 @@ export function combineChannelWatchTimes(current, other, overlap) {
           id: entry.id,
           // The later entry has the name the channel had last
           name: entry.name || existing.name,
-          seconds: overlap === 'sum' ? existing.seconds + entry.seconds : Math.max(existing.seconds, entry.seconds),
+          seconds: existing.seconds + entry.seconds,
           videos: union(existing.videos, entry.videos),
           completed: union(existing.completed, entry.completed),
         }
@@ -130,7 +127,15 @@ export function combineChannelWatchTimes(current, other, overlap) {
   return [...byId.values()]
 }
 
+/** @param {ChannelWatchTime[]} entries */
+function attributedSeconds(entries) {
+  return entries.reduce((total, entry) => total + entry.seconds, 0)
+}
+
 /**
+ * Combines the days like `combineWatchStatsDays` combines their seconds. A
+ * replaced device whose time overlaps keeps, for each day, the channels of the
+ * device with more of them, so they never add up to more than the day's total.
  * @param {Record<string, ChannelWatchTime[]>} current
  * @param {Record<string, ChannelWatchTime[]>} other
  * @param {'max' | 'sum'} overlap
@@ -139,7 +144,10 @@ export function combineChannelWatchTimes(current, other, overlap) {
 export function combineChannelWatchDays(current, other, overlap) {
   const days = { ...current }
   for (const [date, channels] of Object.entries(other)) {
-    days[date] = combineChannelWatchTimes(days[date] ?? [], channels, overlap)
+    const existing = days[date] ?? []
+    days[date] = overlap === 'sum'
+      ? combineChannelWatchTimes(existing, channels)
+      : attributedSeconds(channels) > attributedSeconds(existing) ? channels : existing
   }
   return days
 }

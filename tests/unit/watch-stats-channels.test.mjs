@@ -86,6 +86,21 @@ test('synced devices share their channels, which a reset clears with their days'
   // A local reset uploads no cleared channels
   assert.equal(mergeWatchStats(merged, [], 'desktop', 'Desktop', 'linux')[1].channels, undefined)
 
+  // Copies of one history keep the channels of one device, which stay within the larger daily total.
+  const copies = [{
+    deviceId: 'new',
+    days: { [day]: 120 },
+    channels: { [day]: [entry('UCa', 60, ['one']), entry('UCb', 60, ['two'])] },
+    replacedDevices: [{
+      deviceId: 'old',
+      days: { [day]: 120 },
+      channels: { [day]: [entry('UCa', 60, ['one']), entry('UCc', 50, ['three'])] },
+      overlap: 'max',
+      replacedAt: 1,
+    }],
+  }]
+  assert.deepEqual(watchChannelsForDevice({}, copies, 'observer', 'new'), { [day]: copies[0].channels[day] })
+
   // The phone's reset covers this device: its earlier days lose their channels.
   const replaced = [{ ...merged[0], replacedDevices: [{ ...merged[1], overlap: 'max', replacedAt: 1 }] }]
   const reset = createWatchStatsReset(replaced, 'phone', 200)
