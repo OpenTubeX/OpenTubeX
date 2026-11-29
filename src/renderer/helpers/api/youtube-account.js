@@ -4,7 +4,7 @@ import store from '../../store/index'
 import i18n from '../../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from '../utils'
 import { getSettingsNotificationTarget, recordNotification, removeOverNotifications } from '../notificationHistory'
-import { getLocalSignatureTimestamp, localApiFetch } from './local'
+import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch } from './local'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
 import {
@@ -154,6 +154,7 @@ async function createAccountInnertube(credentials, options = {}) {
     // Account requests never decipher streams.
     retrieve_player: false,
     client_type: ClientType.TV,
+    lang: getLocalContentLanguage(),
     fetch: createAccountFetch(options)
   })
 

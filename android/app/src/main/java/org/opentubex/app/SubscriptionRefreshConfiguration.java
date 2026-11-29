@@ -58,6 +58,7 @@ final class SubscriptionRefreshConfiguration {
     private SubscriptionRefreshConfiguration() {}
 
     static synchronized void save(Context context, JSONObject configuration) {
+        SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
         write(preferences(context), configuration.toString());
     }
 
@@ -128,6 +129,7 @@ final class SubscriptionRefreshConfiguration {
     }
 
     static List<Feed> parseFeeds(JSONObject configuration) throws JSONException {
+        SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
         String instanceUrl = configuration.optString("instanceUrl", "").replaceAll("/+$", "");
 
 

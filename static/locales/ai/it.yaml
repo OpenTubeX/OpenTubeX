@@ -690,6 +690,9 @@ Settings:
       Language and Region: Lingua e regione
       System: Sistema
       Browsing: Navigazione
+    Content Language:
+      Content Language: Lingua dei contenuti
+      App Language: Lingua dell'app
   Context Menu Search Settings:
     Context Menu Search Settings: Ricerca dal menu contestuale
     Description: Scegli quali motori di ricerca mostrare quando fai clic destro sul testo selezionato. Le ricerche si aprono nel browser predefinito.
@@ -2564,6 +2567,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Inoltra i flussi video e audio tramite il server. Lascia questa opzione attiva, a meno che il server non condivida la tua connessione a Internet, perché YouTube fornisce i flussi solo all’indirizzo che li ha richiesti. Le miniature vengono sempre caricate direttamente da YouTube.
     Notifications: Scegli come OpenTubeX ti avvisa di dirette, nuovi caricamenti e download automatici. Con Sistema e nell’app, le notifiche compaiono in OpenTubeX mentre lo usi e altrimenti come notifiche di sistema, e la campanella le conserva. Disattivate nasconde anche le opzioni di notifica.
     Ignore System Haptics Setting: Vibra con le pressioni prolungate e i gesti anche quando il feedback al tocco è disattivato nelle impostazioni di Android.
+    Content Language: La lingua in cui YouTube traduce titoli e descrizioni dei video, se hanno una traduzione, e che usa per date e conteggi. Si applica solo all'API locale.
   Proxy Settings:
     IP Block Recovery Script Path: Percorso del file di script da eseguire quando viene rilevato un blocco IP. OpenTubeX ne attende il completamento, quindi ricarica il video. Se è abilitato il metodo di riserva, lo script viene eseguito solo quando anche questo non riesce.
   Player Settings:

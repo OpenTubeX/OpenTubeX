@@ -1,10 +1,16 @@
 package org.opentubex.app;
 
 import java.io.StringReader;
+import java.text.Normalizer;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -15,6 +21,54 @@ import org.xml.sax.InputSource;
 /** Minimal metadata for native download rules; UI parsing remains shared with foreground feeds. */
 final class SubscriptionRefreshDownloadMetadata {
     private static final Pattern AGE = Pattern.compile("(\\d+) (second|minute|hour|day|week|month|year)s? ago");
+
+    /** A relative time in the content language, such as "vor (\d+) tagen" */
+    private static final class RelativeTime {
+        final Pattern pattern;
+        final long seconds;
+        /** For text that spells out its amount, such as Arabic's "one hour ago", otherwise 0 */
+        final long amount;
+        /** Matches the time unit alone, so also counts such as "12 M views" */
+        final boolean loose;
+
+        RelativeTime(Pattern pattern, long seconds, long amount, boolean loose) {
+            this.pattern = pattern;
+            this.seconds = seconds;
+            this.amount = amount;
+            this.loose = loose;
+        }
+    }
+
+    /** The app builds these patterns with the browser's Intl data, which Android's Java lacks. */
+    private static volatile List<RelativeTime> relativeTimes = Collections.emptyList();
+
+    static void configureRelativeTimes(JSONArray patterns) {
+        List<RelativeTime> parsed = new ArrayList<>();
+        if (patterns != null) for (int i = 0; i < patterns.length(); i++) {
+            JSONObject pattern = patterns.optJSONObject(i);
+            if (pattern == null) continue;
+            try {
+                parsed.add(new RelativeTime(Pattern.compile(pattern.optString("pattern")), pattern.optLong("seconds"), pattern.optLong("amount", 0), pattern.optBoolean("loose")));
+            } catch (PatternSyntaxException ignored) {
+                // A pattern Java can't read leaves those times to the app
+            }
+        }
+        relativeTimes = Collections.unmodifiableList(parsed);
+    }
+
+    /** Matches the app's normalizeYouTubeText, which the configured patterns expect. */
+    static String normalize(String text) {
+        String normalized = Normalizer.normalize(text, Normalizer.Form.NFKC);
+        StringBuilder result = new StringBuilder(normalized.length());
+        normalized.codePoints().forEach(codePoint -> {
+            if (Character.isDigit(codePoint)) result.append((char) ('0' + Character.digit(codePoint, 10)));
+            // Arabic decimal and group separators
+            else if (codePoint == 0x066B) result.append('.');
+            else if (codePoint == 0x066C) result.append(',');
+            else if (codePoint != 0x200E && codePoint != 0x200F && codePoint != 0x061C) result.appendCodePoint(codePoint);
+        });
+        return result.toString().replaceAll("[\\p{Zs}\\s]+", " ").toLowerCase(Locale.ROOT).trim();
+    }
 
     static JSONObject forDownloads(JSONObject response, long now) throws Exception {
         String format = response.optString("backgroundFormat");
@@ -77,6 +131,19 @@ final class SubscriptionRefreshDownloadMetadata {
     }
 
     static long published(String text, long now) {
+        return published(text, now, true);
+    }
+
+    /** @param loose also match the time unit alone, for text known to be a relative time */
+    private static long published(String text, long now, boolean loose) {
+        if (!relativeTimes.isEmpty()) {
+            String normalized = normalize(text);
+            for (RelativeTime time : relativeTimes) {
+                if (time.loose && !loose) continue;
+                Matcher match = time.pattern.matcher(normalized);
+                if (match.find()) return now / 1000 - (time.amount > 0 ? time.amount : Long.parseLong(match.group(1))) * time.seconds;
+            }
+        }
         Matcher age = AGE.matcher(text);
         if (!age.find()) return 0;
         long seconds;
@@ -109,6 +176,10 @@ final class SubscriptionRefreshDownloadMetadata {
             .put("published", 0)
             .put("lengthSeconds", 0);
         JSONArray rows = child(metadata, "metadata", "contentMetadataViewModel").optJSONArray("metadataRows");
+        List<String> partTexts = new ArrayList<>();
+        // The first of several rows is the byline, whose "2 Minute Papers" isn't a time
+        List<String> statsTexts = new ArrayList<>();
+        int textRows = 0;
         if (rows != null) for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.optJSONObject(i);
             JSONArray parts = row == null ? null : row.optJSONArray("metadataParts");
@@ -118,14 +189,31 @@ final class SubscriptionRefreshDownloadMetadata {
                 JSONObject view = badge == null ? null : badge.optJSONObject("badgeViewModel");
                 if (view != null && view.optString("badgeStyle").equals("BADGE_MEMBERS_ONLY")) video.put("isMembersOnly", true);
             }
-            if (parts == null) continue;
+            if (parts == null || parts.length() == 0) continue;
+            textRows++;
             for (int j = 0; j < parts.length(); j++) {
                 JSONObject part = parts.optJSONObject(j);
                 String text = part == null ? "" : label(part.optJSONObject("text"));
-                if (AGE.matcher(text).find()) video.put("published", published(text, now));
+                partTexts.add(text);
+                if (textRows > 1) statsTexts.add(text);
             }
         }
+        if (textRows < 2) statsTexts = partTexts;
+        // Without a full match, accept the time unit alone, as YouTube's wording can differ from Intl's
+        for (boolean loose : new boolean[] { false, true }) {
+            for (String text : loose ? statsTexts : partTexts) {
+                long published = published(text, now, loose);
+                if (published > 0) video.put("published", published);
+            }
+            if (video.optLong("published") > 0) break;
+        }
         collectBadges(lockup.opt("contentImage"), video);
+        // The translated "Upcoming" badge replaces the duration, and nothing was published yet
+        if (video.has("textBadge") && type.equals("LOCKUP_CONTENT_TYPE_VIDEO") && !relativeTimes.isEmpty() &&
+            video.optLong("published") == 0 && video.optLong("lengthSeconds") == 0 && !video.optBoolean("liveNow")) {
+            video.put("isUpcoming", true);
+        }
+        video.remove("textBadge");
         videos.put(video);
     }
 
@@ -162,6 +250,7 @@ final class SubscriptionRefreshDownloadMetadata {
                 long seconds = duration(text);
                 if (seconds > 0) video.put("lengthSeconds", seconds);
                 if (text.equalsIgnoreCase("upcoming")) video.put("isUpcoming", true);
+                else if (seconds == 0 && !text.isEmpty()) video.put("textBadge", true);
                 if (text.toLowerCase(java.util.Locale.ROOT).contains("premiere")) video.put("premiere", true);
                 if (badge.optString("badgeStyle").equals("THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE") || badge.optString("iconName").equals("LIVE")) video.put("liveNow", true);
                 return;
@@ -207,6 +296,7 @@ final class SubscriptionRefreshDownloadMetadata {
                     .put("liveNow", false);
                 collectBadges(video.opt("badges"), parsed);
                 collectBadges(video.opt("thumbnailOverlays"), parsed);
+                parsed.remove("textBadge");
                 videos.put(parsed);
                 return;
             }

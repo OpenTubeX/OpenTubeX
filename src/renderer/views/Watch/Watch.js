@@ -73,7 +73,8 @@ import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
-import { escapeHTML } from '../../helpers/feed-metadata'
+import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
+import { getYouTubeTextLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
@@ -3747,6 +3748,7 @@ export default defineComponent({
           isPremiere,
           isLiveDvrEnabled,
           watchPageIpBlocked,
+          isAgeRestricted,
           musicMediaType,
           contentDisclosures,
           infoPanels,
@@ -3879,11 +3881,11 @@ export default defineComponent({
         const localizedViews = result.primary_info?.view_count?.text || descriptionHeader?.views.text
         const viewCount = Number.isFinite(result.basic_info.view_count)
           ? result.basic_info.view_count
-          : localizedViews?.toLowerCase() === 'no views'
-            ? 0
-            : parseLocalSubscriberCount(localizedViews ?? '')
+          : localizedViews ? parseViewCountText(localizedViews) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
-        this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License')?.contents[0]?.text
+        // The row's title is translated, but its text links to YouTube's Creative Commons page
+        this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
+          element.contents?.some(content => content.endpoint?.metadata?.url?.includes('/t/creative_commons')))?.contents[0]?.text
         this.videoGames = parseLocalVideoGames(result)
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)
         this.videoMusicTracks = parseLocalVideoMusicTracks(result)
@@ -3928,7 +3930,10 @@ export default defineComponent({
           published = Date.parse(result.page[0].microformat.publish_date)
         } else {
           // text date Jan 1, 2000, not as accurate but better than nothing
-          published = Date.parse(result.primary_info?.published?.text || descriptionHeader?.publish_date.text)
+          const publishedText = result.primary_info?.published?.text || descriptionHeader?.publish_date.text
+          // Date.parse reads "03.04.2026" as March 4, so only English text falls back to it
+          published = parseYouTubeDate(publishedText) ??
+            (getYouTubeTextLanguage() === 'en' ? Date.parse(publishedText) : NaN)
         }
         this.videoPublished = Number.isFinite(published) ? published : 0
 
@@ -3966,8 +3971,10 @@ export default defineComponent({
           this.videoLikeCount = null
           this.videoDislikeCount = null
         } else {
-          // Watch HTML and the WEB session use English for numeric metadata.
-          const descriptionLikes = descriptionHeader?.factoids.find(item => item.is(YTNodes.Factoid) && item.label.text === 'Likes')
+          // The likes come right before the views, whose label other languages translate
+          const factoids = descriptionHeader?.factoids ?? []
+          const descriptionLikes = factoids.find(item => item.is(YTNodes.Factoid) && item.label.text === 'Likes') ??
+            (factoids[0]?.is(YTNodes.Factoid) && factoids[1]?.is(YTNodes.ViewCountFactoid) ? factoids[0] : undefined)
           const likeCount = Number.isFinite(result.basic_info.like_count)
             ? result.basic_info.like_count
             : parseLocalSubscriberCount(descriptionLikes?.accessibility_text ?? descriptionLikes?.value.text ?? '')
@@ -3996,7 +4003,7 @@ export default defineComponent({
         this.isPostLiveDvr = !!result.basic_info.is_post_live_dvr
         this.isUnlisted = !!result.basic_info.is_unlisted
         this.hasAiGeneratedContent = (result.primary_info?.badges?.some(badge => badge.label === 'AI') ?? false) ||
-          (this.contentDisclosures?.some(item => /\b(ai|artificial intelligence|altered|synthetic)\b/i.test(item.label)) ?? false)
+          (this.contentDisclosures?.some(item => item.isAiGenerated || /\b(ai|artificial intelligence|altered|synthetic)\b/i.test(item.label)) ?? false)
 
         if (this.isLive && !this.isLiveContent) {
           this.videoPublished = result.basic_info.start_timestamp.getTime()
@@ -4084,7 +4091,7 @@ export default defineComponent({
         if (!metadataOnly && (playabilityStatus.status === 'UNPLAYABLE' || playabilityStatus.status === 'LOGIN_REQUIRED' || isDrmProtected)) {
           if (playabilityStatus.error_screen?.offer_id === 'sponsors_only_video') {
             this.setRestrictedPlaybackError('members')
-          } else if (playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
+          } else if (isAgeRestricted || playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
             this.setRestrictedPlaybackError('age')
           } else if (isDrmProtected) {
             // DRM protected videos (e.g. movies) cannot be played in FreeTube,
@@ -4243,6 +4250,7 @@ export default defineComponent({
                   label: caption.name.text,
                   language: caption.language_code,
                   mimeType: 'text/vtt',
+                  isAutoGenerated: caption.kind === 'asr',
                   isDubbed: caption.kind === 'asr' &&
                     isDubbedCaptionLanguage(caption.language_code, originalLanguage, captionLanguages),
                   isOriginalLanguage: !!originalLanguage && isSameBaseLanguage(caption.language_code, originalLanguage)

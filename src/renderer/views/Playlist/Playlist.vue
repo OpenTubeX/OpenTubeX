@@ -265,12 +265,14 @@ import { usesInvidiousApi } from '../../../apiBackends'
 import { getThumbnailListStyles } from '../../constants/thumbnailSize'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 
+import { parseViewCountText } from '../../helpers/feed-metadata'
 import {
   extractLocalCacheablePlaylistContinuation,
   getLocalPlaylist,
   getLocalPlaylistChannelName,
   getLocalPlaylistContinuation,
   getOriginalChannelName,
+  isLocalPlaylistAlertError,
   parseLocalPlaylistPage,
 } from '../../helpers/api/local'
 import {
@@ -978,7 +980,7 @@ async function getPlaylistLocal() {
     playlistDescription.value = result.info.description ?? ''
     firstVideoId.value = playlistItems_[0]?.videoId ?? ''
     playlistThumbnail.value = result.info.thumbnails[0].url
-    viewCount.value = result.info.views.toLowerCase() === 'no views' ? 0 : extractNumberFromString(result.info.views)
+    viewCount.value = parseViewCountText(result.info.views)
     videoCount.value = extractNumberFromString(result.info.total_items)
     lastUpdated.value = result.info.last_updated ?? ''
     lastUpdatedDate.value = null
@@ -986,7 +988,9 @@ async function getPlaylistLocal() {
     channelThumbnail.value = result.info.author?.best_thumbnail?.url ?? ''
     channelId.value = result.info.author?.id
     infoSource.value = 'local'
-    showUnavailableVideosAlert.value = result.menu?.items?.some((item) => item.text === 'Show unavailable videos')
+    // The menu item's text is translated, but its browse parameters aren't
+    showUnavailableVideosAlert.value = result.menu?.items?.some((item) => item.text === 'Show unavailable videos' ||
+      ['wgYCCAA%3D', 'wgYCCAA='].includes(item.endpoint?.payload?.params))
 
     // YouTube translates the owner's name; the original one comes from the channel's feed.
     const preferOriginalChannelName = store.getters.getAvoidTranslation === 'entire_app'
@@ -1028,8 +1032,7 @@ async function getPlaylistLocal() {
   } catch (err) {
     if (!requestIsCurrent()) return
 
-    if (err?.message?.includes('This playlist type is unviewable') ||
-        err?.message?.includes('The playlist does not exist')) {
+    if (err?.message?.includes('This playlist type is unviewable') || isLocalPlaylistAlertError(err)) {
       showUnviewablePlaylistError()
       return
     }

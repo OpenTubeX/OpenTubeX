@@ -4,16 +4,25 @@ import { createInvidiousFeedParsers } from './invidious-feed-parsers.js'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './feed-rss.js'
 import { mapConcurrently } from '../concurrent-map.js'
 import { applyRssPremiereVerdict } from '../subscription-entries.js'
+import { withYouTubeTextLanguage } from '../youtube-text.js'
 
 // Preserve entries here; the receiving UI applies its current authentication policy.
 const local = createLocalFeedParsers(() => false)
 
-export function parseBackgroundFeed(payload, feedType, channelId, instanceUrl, timestamp = Date.now()) {
+/**
+ * @param {object} payload
+ * @param {string} feedType
+ * @param {string} channelId
+ * @param {string} instanceUrl
+ * @param {number} [timestamp]
+ * @param {string} [language] the YouTube `hl` code that local API responses are in
+ */
+export function parseBackgroundFeed(payload, feedType, channelId, instanceUrl, timestamp = Date.now(), language = 'en') {
   let entries
   if (payload.backgroundFormat === 'rss') {
     entries = parseSubscriptionRss(payload.text, channelId).videos
   } else if (payload.backgroundFormat?.startsWith('local')) {
-    entries = local.normalizeLocalSubscriptionFeed(feedType, payload, channelId, timestamp)
+    entries = withYouTubeTextLanguage(language, () => local.normalizeLocalSubscriptionFeed(feedType, payload, channelId, timestamp))
   } else {
     entries = createInvidiousFeedParsers(() => instanceUrl).normalizeInvidiousSubscriptionFeed(feedType, payload, channelId)
   }
@@ -25,8 +34,8 @@ export function parseBackgroundFeed(payload, feedType, channelId, instanceUrl, t
  * Complete RSS metadata in the utility process before committing its cache result.
  * `cachedShorts` are earlier entries whose dates spare those Shorts a watch page.
  */
-export async function parseAndEnrichBackgroundFeed(payload, feedType, channelId, instanceUrl, fetchText, signal, cachedShorts = []) {
-  let entries = parseBackgroundFeed(payload, feedType, channelId, instanceUrl)
+export async function parseAndEnrichBackgroundFeed(payload, feedType, channelId, instanceUrl, fetchText, signal, cachedShorts = [], language = 'en') {
+  let entries = parseBackgroundFeed(payload, feedType, channelId, instanceUrl, Date.now(), language)
   if (feedType === 'shorts' && payload.backgroundFormat?.startsWith('local')) {
     entries = await enrichShortPublicationDates(entries, videoId => {
       signal.throwIfAborted()

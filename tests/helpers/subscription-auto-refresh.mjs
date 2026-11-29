@@ -101,6 +101,7 @@ export async function loadSubscriptionAutoRefresh(env) {
     [sourceUrl('src/renderer/store/index.js')]: {
       default: new Proxy({}, { get: (_target, key) => hooks.store[key] }),
     },
+    [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { locale: { value: 'en-US' } } } },
     [sourceUrl('src/renderer/helpers/appVisibility.js')]: { isAppHidden: call('isAppHidden') },
     [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: false },
     [sourceUrl('src/renderer/helpers/utils.js')]: {

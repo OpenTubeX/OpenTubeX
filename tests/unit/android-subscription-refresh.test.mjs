@@ -117,6 +117,26 @@ test('creates one closed-app schedule input per profile and enabled feed', () =>
   ])
 })
 
+test('background refreshes request and read YouTube text in the content language', () => {
+  const configuration = createAndroidSubscriptionRefreshConfiguration({
+    profiles: [],
+    closedAppRefreshEnabled: true,
+    language: 'de',
+    intervals: { videos: '1800000', shorts: '0', live: '0', posts: '0' },
+    hiddenFeedTypes: [],
+    instanceUrl: '',
+    authorization: null,
+    titles: {},
+    cancelLabel: 'Cancel refresh'
+  })
+
+  const localRequest = configuration.requests.videos.find(request => request.format === 'local')
+  assert.equal(JSON.parse(localRequest.body).context.client.hl, 'de')
+  // Android's native parser reads relative times with these patterns
+  const match = configuration.relativeTimes.find(({ pattern }) => new RegExp(pattern, 'u').test('vor 3 tagen'))
+  assert.equal(match?.seconds, 86400)
+})
+
 test('closed-app refresh opt-out preserves selected intervals outside the native configuration', () => {
   const selectedIntervals = { videos: '1800000', shorts: '3600000', live: '7200000', posts: '14400000' }
   const configuration = createAndroidSubscriptionRefreshConfiguration({

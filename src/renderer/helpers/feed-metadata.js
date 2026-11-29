@@ -1,3 +1,5 @@
+import { normalizeYouTubeText, parseCompactNumber, parseRelativeTimeSpan } from './youtube-text.js'
+
 /**
  * A handle as typed: 3 to 30 letters and digits from any script, `_`, `-`, `.`, and `·`.
  * Han and Hangul handles can be 1 character long, and Hiragana, Katakana, and Ethiopic ones 2.
@@ -32,7 +34,7 @@ export function getChannelHandleFromUrl(url) {
 const PUBLISHED_TEXT_REGEX = /(\d+)\s?([a-z]+)/i
 
 /**
- * @param {string} publishedText
+ * @param {string} publishedText relative text such as "3 days ago", in English or the language set with `setYouTubeTextLanguage`
  * @param {boolean} isLive
  * @param {boolean} isUpcoming
  * @param {Date|undefined} premiereDate
@@ -54,6 +56,9 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
   if (!publishedText) {
     return undefined
   }
+
+  const localizedTimeSpan = parseRelativeTimeSpan(publishedText)
+  if (localizedTimeSpan !== null) return now - localizedTimeSpan
 
   const match = publishedText.match(PUBLISHED_TEXT_REGEX)
 
@@ -85,10 +90,20 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
 
 export function extractNumberFromString(str) {
   if (typeof str === 'string') {
-    return parseInt(str.replaceAll(/\D+/g, ''))
+    return parseInt(normalizeYouTubeText(str).replaceAll(/\D+/g, ''))
   } else {
     return NaN
   }
+}
+
+/**
+ * Parses view counts such as "1,234 views", "1.2M views" or "1,2 Mio. Aufrufe"
+ * @param {string} text
+ * @returns {number} `NaN` when the text has no number, such as for "Views unavailable"
+ */
+export function parseViewCountText(text) {
+  if (text.trim().toLowerCase() === 'no views') return 0
+  return parseCompactNumber(text) ?? extractNumberFromString(text)
 }
 
 /**

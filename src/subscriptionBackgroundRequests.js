@@ -4,14 +4,14 @@ const PLAYLIST_PREFIXES = { videos: 'UULF', shorts: 'UUSH', live: 'UULV' }
 const OPTIONAL_TAB_PATHS = { shorts: '/shorts', live: '/streams', posts: '/posts' }
 
 /** The same ordered requests are used by Electron and Android native jobs. */
-export function createBackgroundSubscriptionRequests({ backend = 'local', useRss = true, fallback = false, instanceUrl = '', authorization = null, clientVersion, region = 'US' }) {
+export function createBackgroundSubscriptionRequests({ backend = 'local', useRss = true, fallback = false, instanceUrl = '', authorization = null, clientVersion, region = 'US', language = 'en' }) {
   const instance = instanceUrl.replace(/\/+$/, '')
   return Object.fromEntries(Object.keys(TABS).map(feed => {
     const localApi = {
       format: 'local',
       url: 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false',
       method: 'POST',
-      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: 'en', gl: region } }, browseId: '%CHANNEL%', params: TABS[feed] })
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: language, gl: region } }, browseId: '%CHANNEL%', params: TABS[feed] })
     }
     const localPlaylist = { ...localApi, format: 'localPlaylist', body: JSON.stringify({ ...JSON.parse(localApi.body), browseId: 'VL%PLAYLIST%', params: undefined }) }
     const invidiousApi = { format: 'invidious', url: `${instance}/api/v1/channels/%CHANNEL%/${RESOURCES[feed]}`, authorization }
@@ -102,7 +102,8 @@ export async function fetchBackgroundSubscriptionChannel(configuration, feedType
     try {
       const request = resolveBackgroundSubscriptionRequest(plan, feedType, channelId)
       const text = await fetchText(request, signal)
-      if (plan.format === 'localPlaylist' && topicChannelWithoutVideosTab && JSON.stringify(JSON.parse(text).alerts ?? null).includes('The playlist does not exist.')) {
+      // YouTube translates "The playlist does not exist.", but not the alert's type
+      if (plan.format === 'localPlaylist' && topicChannelWithoutVideosTab && hasErrorAlert(JSON.parse(text))) {
         return await normalize(emptyFeed(feedType))
       }
       const payload = parseBackgroundSubscriptionResponse(plan.format, text, feedType, channelId)

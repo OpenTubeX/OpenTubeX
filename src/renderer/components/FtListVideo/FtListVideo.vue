@@ -2704,8 +2704,9 @@ function parseVideoData() {
       title.value = info.title
       // YouTube translates channel names too. oEmbed only names the uploader,
       // so collaboration bylines keep every channel.
+      // The parsers know a single channel by its ID, even when its translated name joins words with "and"
       if (info.author && channelName.value !== null && channelCollaborators.value.length === 0 &&
-        !isCollaborativeVideoAuthor(channelName.value)) {
+        !(props.data.hasCollaborators ?? isCollaborativeVideoAuthor(channelName.value))) {
         channelName.value = info.author
       }
     }

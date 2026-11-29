@@ -157,7 +157,7 @@ function expectNoRenderErrors(errors) {
 
 test('disabled playback-engine fallback keeps an IP-blocked watch page on built-in playback', async ({ app, page }) => {
   await mockBlockedVideo({ app, page })
-  await page.route(/^https:\/\/www\.youtube\.com\/(?:watch\?.*)?$/, route => route.fulfill({
+  await page.route(/^https:\/\/www\.youtube\.com\/(?:watch)?(?:\?.*)?$/, route => route.fulfill({
     status: 429,
     contentType: 'text/html',
     body: '<html><body>Too many requests</body></html>'

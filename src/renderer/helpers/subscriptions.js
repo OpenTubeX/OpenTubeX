@@ -32,6 +32,7 @@ import {
   getLocalChannelCollaborations,
   getLocalChannelVideos,
   getLocalPlaylist,
+  isLocalPlaylistAlertError,
   localApiFetch,
   parseLocalChannelShorts,
   parseLocalPlaylistVideos
@@ -1887,7 +1888,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
         // A playlist lists up to 100 Shorts, so only date those that can be new.
         return { videos: await fillLocalShortDates(videos, channel.id, true) }
       } catch (error) {
-        if (error.message !== 'The playlist does not exist.') throw error
+        if (!isLocalPlaylistAlertError(error)) throw error
         // Some channels have Shorts even though their automatic playlist is missing.
         const shortsTab = await channelPage.getShorts()
         const videos = parseLocalChannelShorts(shortsTab.videos, channel.id, channel.name)

@@ -1,3 +1,5 @@
+import { isLocalizedListText } from './youtube-text.js'
+
 /**
  * @typedef {object} LocalVideoCollaborator
  * @property {string} id
@@ -18,7 +20,7 @@ const SUBTITLE_HANDLE_REGEX = /^@\S+/
  * @returns {boolean}
  */
 export function isCollaborativeVideoAuthor(author) {
-  return typeof author === 'string' && COLLABORATIVE_AUTHOR_TEXT_REGEX.test(author)
+  return typeof author === 'string' && (COLLABORATIVE_AUTHOR_TEXT_REGEX.test(author) || isLocalizedListText(author))
 }
 
 /**
