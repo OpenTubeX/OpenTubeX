@@ -12,6 +12,9 @@ import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSetti
 import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import * as profileSettings from '../../src/profileSettings.js'
 
+// The sync options that merge the settings collection
+const SYNC_OPTIONS = { syncServerSyncSettings: true, syncServerSyncSubscriptions: true, syncServerSyncPlaylists: true }
+
 const key = subscriptionSync.SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY
 const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
 const context = vm.createContext({
@@ -53,7 +56,7 @@ function createStore(channels, excluded = []) {
   return {
     state: {
       profiles: { profileList: profiles },
-      settings: { syncServerSettingsExcluded: excluded },
+      settings: { syncServerSettingsExcluded: excluded, ...SYNC_OPTIONS },
       utils: { customThemes: [] },
     },
     dispatch: async (action, { channelId, settings, fromSync, updatedAt }) => {
@@ -103,6 +106,36 @@ test('syncs subscription settings through the existing settings collection to an
       subscriptionSettingsUpdatedAt: client.entries.find(entry => entry.key === key).value.channel.updatedAt,
     })
   }
+})
+
+test('channel settings sync with the subscriptions, without the app settings or their baseline', async (t) => {
+  const getSyncableSettingKeys = context.getSyncableSettingKeys
+  context.getSyncableSettingKeys = () => ['first']
+  t.after(() => { context.getSyncableSettingKeys = getSyncableSettingKeys })
+  const store = createStore([{ id: 'channel', feedTypes: ['shorts'] }])
+  Object.assign(store.state.settings, { first: 'local', syncServerSyncSettings: false })
+  const remoteSetting = { key: 'first', value: 'remote', updatedAt: 5 }
+  const client = createClient()
+  client.entries.push(remoteSetting)
+
+  const snapshot = await context.syncSettings(client, store)
+
+  assert.deepEqual(client.entries.find(entry => entry.key === key).value.channel.value.feedTypes, ['shorts'])
+  assert.deepEqual(client.entries.find(entry => entry.key === 'first'), remoteSetting)
+  assert.equal(store.state.settings.first, 'local')
+  assert.equal(snapshot.first, undefined)
+
+  // Turned on later, Settings sync takes the server's value instead of
+  // mistaking the untouched local one for an edit.
+  store.state.settings.syncServerSyncSettings = true
+  const dispatch = store.dispatch
+  store.dispatch = async (action, value) => {
+    if (action !== 'updateFirst') return dispatch(action, value)
+    store.state.settings.first = value
+  }
+  await context.syncSettings(client, store, snapshot)
+  assert.equal(store.state.settings.first, 'remote')
+  assert.deepEqual(client.entries.find(entry => entry.key === 'first'), remoteSetting)
 })
 
 test('applies a newer remote reset to defaults including the global daily limit', async () => {
@@ -358,7 +391,7 @@ test('subscribing with untouched defaults does not upload a per-channel settings
   const before = structuredClone(client.entries)
   for (const profile of store.state.profiles.profileList) profile.subscriptions.push({ id: 'new-channel' })
   await context.syncSettings(client, store, previous)
-  assert.deepEqual(client.entries.find(entry => entry.key === key).value, {})
+  assert.equal(client.entries.find(entry => entry.key === key), undefined)
   const { createSyncActivity } = await import('../../src/renderer/helpers/sync-server-live.js')
   assert.equal(createSyncActivity('settings', before, client.entries, 'device', 'Laptop'), null)
 })
@@ -390,7 +423,7 @@ function createPlaylistDevice(playlists, snapshot) {
     state: {
       playlists: { playlists: structuredClone(playlists) },
       profiles: { profileList: [{ subscriptions: [] }] },
-      settings: { syncServerSettingsExcluded: [] },
+      settings: { syncServerSettingsExcluded: [], ...SYNC_OPTIONS },
       utils: { customThemes: [] },
     },
     dispatch: async (action, { playlist, previous, keepLastUpdatedAt }) => {
@@ -531,7 +564,7 @@ test('a setting edited while sync saves an earlier one keeps the edit', async (t
     async getSettings() { return structuredClone(this.entries) },
     async putSettings(value) { this.entries = structuredClone(value) },
   }
-  const settings = { first: 'local', second: false, syncServerSettingsExcluded: [] }
+  const settings = { first: 'local', second: false, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
   const updates = []
   const store = {
     state: { profiles: { profileList: [{ subscriptions: [] }] }, settings, utils: { customThemes: [] } },
@@ -568,7 +601,7 @@ test('a theme selection waits with its theme when another window changed the the
   const store = {
     state: {
       profiles: { profileList: [{ subscriptions: [] }] },
-      settings: { baseTheme: 'custom:local', syncServerSettingsExcluded: [] },
+      settings: { baseTheme: 'custom:local', syncServerSettingsExcluded: [], ...SYNC_OPTIONS },
       utils: { customThemes: [theme('local')] },
     },
     dispatch: async (action, value) => { updates.push([action, value]) },
@@ -590,7 +623,7 @@ test('list settings keep items through upload retries, skipped applies, and save
     async getSettings() { return structuredClone(this.entries) },
     async putSettings(value) { this.entries = structuredClone(value) },
   })
-  const settings = { first: 'local', forbiddenTitles: '["B"]', syncServerSettingsExcluded: [] }
+  const settings = { first: 'local', forbiddenTitles: '["B"]', syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
   // Saved by another window after this sync read the settings
   let savedElsewhere
   const store = {
@@ -639,7 +672,7 @@ test('a separate profile’s channel settings sync in their own entry, which goe
   const separate = { _id: 'separate', separate: true, subscriptions: [{ id: 'channel', dailyVideoLimit: 5, subscriptionSettingsUpdatedAt: 10 }] }
   const saved = []
   const store = {
-    state: { profiles: { profileList: [shared, separate] }, settings: { syncServerSettingsExcluded: [] }, utils: { customThemes: [] } },
+    state: { profiles: { profileList: [shared, separate] }, settings: { syncServerSettingsExcluded: [], ...SYNC_OPTIONS }, utils: { customThemes: [] } },
     dispatch: async (action, { channelId, settings, updatedAt, profileId }) => {
       assert.equal(action, 'updateChannelSettings')
       saved.push(profileId)

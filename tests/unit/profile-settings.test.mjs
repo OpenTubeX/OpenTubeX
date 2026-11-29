@@ -119,6 +119,7 @@ function createDevice(overrides) {
     hideComments: false,
     syncServerSettingsExcluded: ['uiScale', 'subscriptionChannelSettings'],
     syncServerSettingUpdatedAt: {},
+    syncServerSyncSettings: true,
     profileSettingsState: { applied: null, shared: {}, overrides },
   }
   return {

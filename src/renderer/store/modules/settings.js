@@ -483,6 +483,17 @@ export function isSettingSyncable(settingKey) {
       isSettingSyncableOnPlatform(settingKey))
 }
 
+/**
+ * The sync option a setting syncs with. The settings of channels and playlists
+ * sync with them, not with the app settings.
+ * @param {string} settingKey
+ */
+export function settingSyncOption(settingKey) {
+  if (settingKey === SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY) return 'syncServerSyncSubscriptions'
+  if (PLAYLIST_PREFERENCES_SYNC_KEYS.includes(settingKey)) return 'syncServerSyncPlaylists'
+  return 'syncServerSyncSettings'
+}
+
 export function isSettingSyncEnabled(settings, settingKey) {
   const excluded = Array.isArray(settings.syncServerSettingsExcluded)
     ? settings.syncServerSettingsExcluded

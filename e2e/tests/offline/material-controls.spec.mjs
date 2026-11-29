@@ -47,6 +47,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
         syncServerEnabled: true,
         syncServerAutoSync: false,
         syncServerSyncSettings: true,
+        syncServerPrivacyMode: 'enhanced',
         syncServerToken: 'e2e-select-indicators',
         enableScreenshot: true,
         screenshotMode: 'clipboard',

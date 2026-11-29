@@ -1896,24 +1896,28 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     return times !== null && typeof times === 'object' && !Array.isArray(times) ? times : {}
   }
   const localUpdatedAt = editTimes()
+  // The settings of channels and playlists also sync without the app settings.
+  const syncsAppSettings = store.state.settings.syncServerSyncSettings
   const savedEditTimeChanged = async key => {
     const saved = await store.readSavedSettingEditTimes?.() ?? {}
     return Object.hasOwn(saved, key) && saved[key] !== localUpdatedAt[key]
   }
-  const local = Object.fromEntries([
-    [CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)],
-    // A profile with its own settings may show other values, which sync with that profile.
-    ...getSyncableSettingKeys(store.state.settings).map(key => (
-      [key, deepCopy(sharedSettingValue(store.state.settings, key))]
-    )),
-  ])
+  const local = Object.fromEntries(syncsAppSettings
+    ? [
+        [CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)],
+        // A profile with its own settings may show other values, which sync with that profile.
+        ...getSyncableSettingKeys(store.state.settings).map(key => (
+          [key, deepCopy(sharedSettingValue(store.state.settings, key))]
+        )),
+      ]
+    : [])
 
   // The own settings of each profile, by their settings key. Those of a
   // profile this device lacks wait on the server until it syncs the profile.
   const isSynced = key => isSettingSyncEnabled(store.state.settings, key)
   const syncedOwnSettingsOf = profileId => syncedProfileSettings(ownSettingsOf(store.state.settings.profileSettingsState?.overrides, profileId), isSynced)
   const profileSettingsProfiles = new Map()
-  for (const profile of store.state.profiles.profileList) {
+  for (const profile of syncsAppSettings ? store.state.profiles.profileList : []) {
     if (!canHaveOwnSettings(profile._id)) continue
     const key = profileSettingsId(profile._id)
     const value = syncedOwnSettingsOf(profile._id)
@@ -1923,13 +1927,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     profileSettingsProfiles.set(key, profile._id)
     local[key] = value
   }
-  for (const id of removedProfileIds) {
+  for (const id of syncsAppSettings ? removedProfileIds : []) {
     if (canHaveOwnSettings(id)) delete merged[profileSettingsId(id)]
   }
 
   // The profiles whose channel settings sync, by their settings key
   const channelSettingsProfiles = new Map()
-  if (isSettingSyncEnabled(store.state.settings, SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY)) {
+  if (store.state.settings.syncServerSyncSubscriptions &&
+      isSettingSyncEnabled(store.state.settings, SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY)) {
     channelSettingsProfiles.set(SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY, store.state.profiles.profileList[0])
     const separateProfile = dataScope === null
       ? null
@@ -1944,6 +1949,10 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     }
   }
   const itemKeys = new Set([...channelSettingsProfiles.keys(), ...PLAYLIST_PREFERENCES_SYNC_KEYS])
+  // Channels and playlists with untouched settings need no entry until another device adds one.
+  for (const key of itemKeys) {
+    if (local[key] && Object.keys(local[key]).length === 0 && !remote[key]) delete local[key]
+  }
 
   // Set when another window changed the themes, so the ones the server's
   // theme selections name may be missing here
@@ -2083,11 +2092,18 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   await client.putSettings(Object.values(merged))
   const snapshot = { ...merged }
   for (const key of Object.keys(snapshot)) {
-    if (!isProfileSettingsId(key)) continue
-    // Settings waiting for a profile this device lacks have no baseline, so
-    // when the profile arrives, they apply instead of looking turned off here.
-    if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
-    else delete snapshot[key]
+    if (isProfileSettingsId(key)) {
+      // Settings waiting for a profile this device lacks have no baseline, so
+      // when the profile arrives, they apply instead of looking turned off here.
+      if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
+      else delete snapshot[key]
+    } else if (!Object.hasOwn(local, key)) {
+      // A setting this device doesn't sync keeps the baseline of its last
+      // merge, so once it syncs, its local value only replaces the server's
+      // when edited since.
+      if (previous[key]) snapshot[key] = previous[key]
+      else delete snapshot[key]
+    }
   }
   // Items from the server that this device never applied must not count as removed here next time.
   for (const key of skippedSettings) {
