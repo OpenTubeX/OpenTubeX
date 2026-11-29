@@ -6411,10 +6411,7 @@ export default defineComponent({
       this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
       const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
-      if (
-        this.watchRouteWithoutTimestamp(nextFullPath) ===
-        this.watchRouteWithoutTimestamp(this.tabRoute.fullPath)
-      ) {
+      if (this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)) {
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.

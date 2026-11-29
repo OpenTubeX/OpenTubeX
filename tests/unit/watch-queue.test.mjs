@@ -354,8 +354,9 @@ test('playlist and recommendation autoplay start the next video even when genera
   assert.equal(watch.queuedPlaybackVideoId, 'recommended', 'the next recommended video starts')
 })
 
-for (const timestamp of ['', '&timestamp=0.25']) {
-  test(`a queued duplicate of the current download replays${timestamp ? ' from a timestamped route' : ' without a route change'}`, async () => {
+// A reload after a stream error adds oneTimeTimestamp to the current route
+for (const timestamp of ['', '&timestamp=0.25', '&oneTimeTimestamp=12']) {
+  test(`a queued duplicate of the current download replays${timestamp ? ` from a route with ${timestamp.slice(1)}` : ' without a route change'}`, async () => {
     const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
     const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'restartCurrentVideo', 'watchRouteWithoutTimestamp'])
     const route = { path: '/watch/saved', query: { downloadId: '42' } }
