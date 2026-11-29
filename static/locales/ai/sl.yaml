@@ -1,19 +1,4 @@
 # Optional AI-generated translations for keys missing from ../sl.yaml.
-Color Picker:
-  Hue: Odtenek
-  Opacity: Motnost
-  Backdrop Blur: Zameglitev ozadja
-  Hex Color: Šestnajstiška barva
-  Apply Color: Uporabi
-  Reset Color: Ponastavi
-  Copy Color: Kopiraj
-  Copy From Another Color: Kopiraj iz druge barve
-  Color Copied: Barva je kopirana
-  Invalid Color: Vnesite veljavno šestnajstiško barvo
-  Clipboard Unavailable: Odložišče ni na voljo
-  Saturation and Brightness: Nasičenost in svetlost
-Maximize: Razpni
-Restore: Obnovi
 Close Tab: Zapri zavihek
 App Menu:
   About App: O programu {appName}
@@ -3745,8 +3730,6 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Iskanje po Twitchu"
   Search Placeholder: "Kategorije in kanali"
-New Incognito Tab: Nov zavihek brez beleženja zgodovine
-Incognito Tab: Zavihek brez beleženja zgodovine
 Text Translation:
   Translating, please wait: Prevajanje. Počakajte …
   Translation failed: Prevajanje ni uspelo
