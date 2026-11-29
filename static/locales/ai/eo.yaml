@@ -1453,6 +1453,10 @@ Settings:
       Silence Upload Notifications at Bedtime: Silentigi sciigojn pri alŝutoj dum dormotempo
       Stop Autoplay at Bedtime and After the Daily Limit: Haltigi aŭtomatan ludadon dum dormotempo kaj post la ĉiutaga limo
     AI Video Summaries: AI-resumoj de videaĵoj
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI-resumoj sur videaĵaj kartoj"
+      Context Menu: "Kunteksta menuo"
+      Hover: "Dum ŝvebo"
     Hide: Kaŝi
     Collapsed: Falditaj
     Expanded: Malfalditaj
@@ -1942,6 +1946,9 @@ Video:
   Mark As Fully Watched: Marki kiel tute spektita
   AI-generated video summary: Resumo de videaĵo generita de AI
   Quality and accuracy may vary: Kvalito kaj precizeco povas varii
+  Show AI Summary: "Montri AI-resumon"
+  No AI summary: "YouTube ne havas AI-resumon por ĉi tiu videaĵo"
+  Failed to load AI summary: "Malsukcesis ŝargi la AI-resumon"
   Includes paid promotion: Enhavas pagitan reklamon
   Age Restricted Badge: Aĝolimigita
   Music Video Badge: Muzikvideaĵo

@@ -120,6 +120,22 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
+        :icon="['fas', 'robot']"
+      >
+        <FtSelect
+          hide-label
+          multiple
+          :placeholder="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
+          :empty-label="t('Global.Off')"
+          :value="store.getters.getVideoCardAiSummaries"
+          setting-key="videoCardAiSummaries"
+          :select-names="videoCardAiSummaryNames"
+          :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
+          @change="store.dispatch('updateVideoCardAiSummaries', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :title="t('Settings.Distraction Free Settings.Video Descriptions')"
         :icon="['fas', 'file-lines']"
       >
@@ -353,6 +369,13 @@ const visibilityModeNames = computed(() => [
   t('Settings.Distraction Free Settings.Hide'),
   t('Settings.Distraction Free Settings.Collapsed'),
   t('Settings.Distraction Free Settings.Expanded'),
+])
+
+const VIDEO_CARD_AI_SUMMARY_PLACES = ['menu', 'hover']
+
+const videoCardAiSummaryNames = computed(() => [
+  t('Settings.Distraction Free Settings.Video Card AI Summaries.Context Menu'),
+  t('Settings.Distraction Free Settings.Video Card AI Summaries.Hover'),
 ])
 
 // Separate keys so languages can match the grammatical gender of "descriptions"

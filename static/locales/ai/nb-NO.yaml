@@ -1412,6 +1412,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Stopp automatisk avspilling ved leggetid og etter den daglige grensen"
     Hide Popularity Graph: "Skjul popularitetsgraf"
     AI Video Summaries: KI-videosammendrag
+    Video Card AI Summaries:
+      Video Card AI Summaries: "KI-sammendrag på videokort"
+      Context Menu: "Hurtigmeny"
+      Hover: "Ved holding over"
     Hide: Skjul
     Collapsed: Sammenfoldet
     Expanded: Utvidet
@@ -1897,6 +1901,9 @@ Video:
   Mark As Fully Watched: Merk som ferdig sett
   AI-generated video summary: "KI-generert videosammendrag"
   Quality and accuracy may vary: "Kvalitet og nøyaktighet kan variere"
+  Show AI Summary: "Vis KI-sammendrag"
+  No AI summary: "YouTube har ikke noe KI-sammendrag for denne videoen"
+  Failed to load AI summary: "Kunne ikke laste inn KI-sammendraget"
   Includes paid promotion: Inneholder betalt promotering
   Age Restricted Badge: Aldersbegrenset
   Music Video Badge: Musikkvideo

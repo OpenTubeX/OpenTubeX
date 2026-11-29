@@ -1,8 +1,12 @@
 import { YTNodes } from 'youtubei.js'
 
-/** Extract YouTube's summary of the current video, excluding recommendations. */
-export function parseLocalVideoSummary(videoInfo) {
-  const next = videoInfo.page?.[1]
+/**
+ * Extract YouTube's summary of a video from its parsed watch-next response,
+ * excluding the summaries of recommendations.
+ * @param {any} next
+ * @returns {string[]}
+ */
+export function parseLocalVideoSummary(next) {
   const contents = next?.contents
   const node = contents?.is_node ? contents.item() : null
   const watch = node?.is(YTNodes.TwoColumnWatchNextResults) ? node : null

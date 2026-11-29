@@ -1412,6 +1412,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Automatikus lejátszás leállítása lefekvési időben és a napi korlát elérése után"
     Hide Popularity Graph: "Népszerűségi grafikon elrejtése"
     AI Video Summaries: MI-videóösszefoglalók
+    Video Card AI Summaries:
+      Video Card AI Summaries: "MI-összefoglalók a videókártyákon"
+      Context Menu: "Helyi menü"
+      Hover: "Rámutatáskor"
     Hide: Elrejtés
     Collapsed: Összecsukva
     Expanded: Kibontva
@@ -1897,6 +1901,9 @@ Video:
   Mark As Fully Watched: Megjelölés teljesen megtekintettként
   AI-generated video summary: "MI által készített videóösszefoglaló"
   Quality and accuracy may vary: "A minőség és a pontosság változó lehet"
+  Show AI Summary: "MI-összefoglaló megjelenítése"
+  No AI summary: "A YouTube nem rendelkezik MI-összefoglalóval ehhez a videóhoz"
+  Failed to load AI summary: "Az MI-összefoglaló betöltése sikertelen"
   Includes paid promotion: Fizetett promóciót tartalmaz
   Age Restricted Badge: Korhatáros
   Music Video Badge: Zenei videó

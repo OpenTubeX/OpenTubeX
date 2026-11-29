@@ -1449,6 +1449,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "توقف پخش خودکار در زمان خواب و پس از رسیدن به محدودیت روزانه"
     Hide Popularity Graph: "پنهان کردن نمودار محبوبیت"
     AI Video Summaries: خلاصه‌های ویدیویی هوش مصنوعی
+    Video Card AI Summaries:
+      Video Card AI Summaries: "خلاصه‌های هوش مصنوعی روی کارت‌های ویدیو"
+      Context Menu: "منوی زمینه"
+      Hover: "هنگام قرار گرفتن نشانگر"
     Hide: پنهان
     Collapsed: جمع‌شده
     Expanded: بازشده
@@ -1973,6 +1977,9 @@ Video:
   Mark As Fully Watched: علامت‌گذاری به‌عنوان کاملاً دیده‌شده
   AI-generated video summary: "خلاصهٔ تولیدشده با هوش مصنوعی از ویدیو"
   Quality and accuracy may vary: "کیفیت و دقت ممکن است متفاوت باشد"
+  Show AI Summary: "نمایش خلاصه هوش مصنوعی"
+  No AI summary: "یوتیوب خلاصه هوش مصنوعی برای این ویدیو ندارد"
+  Failed to load AI summary: "بارگذاری خلاصه هوش مصنوعی ناموفق بود"
   Includes paid promotion: دارای تبلیغ پولی
   Age Restricted Badge: دارای محدودیت سنی
   Music Video Badge: ویدیوی موسیقی

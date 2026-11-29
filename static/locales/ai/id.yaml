@@ -1415,6 +1415,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Hentikan Putar Otomatis Saat Waktu Tidur dan Setelah Batas Harian"
     Hide Popularity Graph: "Sembunyikan Grafik Popularitas"
     AI Video Summaries: Ringkasan video buatan AI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Ringkasan AI di kartu video"
+      Context Menu: "Menu konteks"
+      Hover: "Saat kursor diarahkan"
     Hide: Sembunyikan
     Collapsed: Diciutkan
     Expanded: Diperluas
@@ -1913,6 +1917,9 @@ Video:
   Mark As Fully Watched: Tandai sebagai sudah ditonton sepenuhnya
   AI-generated video summary: "Ringkasan video buatan AI"
   Quality and accuracy may vary: "Kualitas dan akurasi dapat bervariasi"
+  Show AI Summary: "Tampilkan Ringkasan AI"
+  No AI summary: "YouTube tidak memiliki ringkasan AI untuk video ini"
+  Failed to load AI summary: "Gagal memuat ringkasan AI"
   Includes paid promotion: Memuat promosi berbayar
   Age Restricted Badge: Dibatasi usia
   Music Video Badge: Video musik

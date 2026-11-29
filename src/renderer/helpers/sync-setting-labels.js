@@ -435,6 +435,7 @@ export const SYNC_SETTING_LABELS = {
     'User Playlists.Pin to Top'
   ],
   verticalTabHeight: 'Settings.Theme Settings.Vertical Tab Height',
+  videoCardAiSummaries: 'Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries',
   videoDescriptionMode: 'Settings.Distraction Free Settings.Video Descriptions',
   videoPlaybackRateInterval: 'Settings.Player Settings.Video Playback Rate Interval',
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',

@@ -1599,6 +1599,10 @@ Settings:
       Silence Upload Notifications at Bedtime: Demp oplaaikennisgewings tydens slaaptyd
       Stop Autoplay at Bedtime and After the Daily Limit: Stop outo-afspeel tydens slaaptyd en na die daaglikse limiet
     AI Video Summaries: KI-video-opsommings
+    Video Card AI Summaries:
+      Video Card AI Summaries: "KI-opsommings op videokaarte"
+      Context Menu: "Kontekskieslys"
+      Hover: "Sweef"
     Hide: Versteek
     Collapsed: Ingevou
     Expanded: Uitgevou
@@ -2133,6 +2137,9 @@ Video:
   Mark As Fully Watched: Merk as volledig gekyk
   AI-generated video summary: KI-gegenereerde video-opsomming
   Quality and accuracy may vary: Kwaliteit en akkuraatheid kan wissel
+  Show AI Summary: "Wys KI-opsomming"
+  No AI summary: "YouTube het geen KI-opsomming vir hierdie video nie"
+  Failed to load AI summary: "Kon nie die KI-opsomming laai nie"
   Includes paid promotion: Bevat betaalde promosie
   Age Restricted Badge: Ouderdomsbeperk
   Music Video Badge: Musiekvideo

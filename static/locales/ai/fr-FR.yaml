@@ -1412,6 +1412,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Arrêter la lecture automatique à l’heure du coucher et après la limite quotidienne"
     Hide Popularity Graph: "Masquer le graphique de popularité"
     AI Video Summaries: Résumés vidéo générés par l’IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Résumés IA sur les cartes vidéo"
+      Context Menu: "Menu contextuel"
+      Hover: "Au survol"
     Hide: Masquer
     Collapsed: Réduits
     Expanded: Développés
@@ -1896,6 +1900,9 @@ Video:
   Mark As Fully Watched: Marquer comme entièrement vue
   AI-generated video summary: "Résumé vidéo généré par l’IA"
   Quality and accuracy may vary: "La qualité et la précision peuvent varier"
+  Show AI Summary: "Afficher le résumé IA"
+  No AI summary: "YouTube n’a pas de résumé IA pour cette vidéo"
+  Failed to load AI summary: "Impossible de charger le résumé IA"
   Includes paid promotion: Contient une promotion rémunérée
   Age Restricted Badge: Soumise à une limite d’âge
   Music Video Badge: Clip musical

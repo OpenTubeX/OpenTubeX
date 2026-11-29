@@ -1423,6 +1423,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Зупиняти автовідтворення під час сну та після денного ліміту"
     Hide Popularity Graph: "Приховати графік популярності"
     AI Video Summaries: Підсумки відео від ШІ
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Підсумки від ШІ на картках відео"
+      Context Menu: "Контекстне меню"
+      Hover: "Під час наведення"
     Hide: Приховувати
     Collapsed: Згорнуті
     Expanded: Розгорнуті
@@ -1938,6 +1942,9 @@ Video:
   Mark As Fully Watched: Позначити як повністю переглянуте
   AI-generated video summary: "Підсумок відео, створений ШІ"
   Quality and accuracy may vary: "Якість і точність можуть відрізнятися"
+  Show AI Summary: "Показати підсумок від ШІ"
+  No AI summary: "У YouTube немає підсумку від ШІ для цього відео"
+  Failed to load AI summary: "Не вдалося завантажити підсумок від ШІ"
   Includes paid promotion: Містить платну рекламу
   Age Restricted Badge: Вікове обмеження
   Music Video Badge: Музичне відео

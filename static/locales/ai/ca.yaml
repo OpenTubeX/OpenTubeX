@@ -1682,6 +1682,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Atura la reproducció automàtica a l'hora d'anar a dormir i després del límit diari"
     Hide Popularity Graph: "Amaga el gràfic de popularitat"
     AI Video Summaries: Resums de vídeos amb IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Resums amb IA a les targetes de vídeo"
+      Context Menu: "Menú contextual"
+      Hover: "En passar el cursor per sobre"
     Hide: Amaga
     Collapsed: Replegats
     Expanded: Desplegats
@@ -2313,6 +2317,9 @@ Video:
   Mark As Fully Watched: Marca com a vist completament
   AI-generated video summary: "Resum del vídeo generat per IA"
   Quality and accuracy may vary: "La qualitat i la precisió poden variar"
+  Show AI Summary: "Mostra el resum amb IA"
+  No AI summary: "YouTube no té cap resum amb IA per a aquest vídeo"
+  Failed to load AI summary: "No s'ha pogut carregar el resum amb IA"
   Includes paid promotion: Inclou promoció de pagament
   Age Restricted Badge: Restricció d'edat
   Music Video Badge: Videoclip musical

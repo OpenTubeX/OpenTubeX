@@ -1433,6 +1433,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "உறங்கும் நேரத்திலும் தினசரி வரம்புக்குப் பிறகும் தானியங்கு இயக்கத்தை நிறுத்து"
     Hide Popularity Graph: "பிரபலத்தன்மை வரைபடத்தை மறை"
     AI Video Summaries: AI காணொளிச் சுருக்கங்கள்
+    Video Card AI Summaries:
+      Video Card AI Summaries: "காணொளி அட்டைகளில் AI சுருக்கங்கள்"
+      Context Menu: "சூழல் மெனு"
+      Hover: "சுட்டி மேலே இருக்கும்போது"
     Hide: மறை
     Collapsed: சுருக்கப்பட்டது
     Expanded: விரிவாக்கப்பட்டது
@@ -1948,6 +1952,9 @@ Video:
   Mark As Fully Watched: முழுமையாகப் பார்த்ததாகக் குறி
   AI-generated video summary: "AI உருவாக்கிய காணொளிச் சுருக்கம்"
   Quality and accuracy may vary: "தரமும் துல்லியமும் மாறுபடலாம்"
+  Show AI Summary: "AI சுருக்கத்தைக் காட்டு"
+  No AI summary: "இந்தக் காணொளிக்கு YouTube-இல் AI சுருக்கம் இல்லை"
+  Failed to load AI summary: "AI சுருக்கத்தை ஏற்ற முடியவில்லை"
   Includes paid promotion: கட்டண விளம்பரம் உள்ளது
   Age Restricted Badge: வயது வரம்புள்ளது
   Music Video Badge: இசை வீடியோ

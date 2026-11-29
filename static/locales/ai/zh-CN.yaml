@@ -1412,6 +1412,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "在就寝时间内和达到每日限额后停止自动播放"
     Hide Popularity Graph: "隐藏热度图"
     AI Video Summaries: AI 视频摘要
+    Video Card AI Summaries:
+      Video Card AI Summaries: "视频卡片上的 AI 摘要"
+      Context Menu: "右键菜单"
+      Hover: "悬停时"
     Hide: 隐藏
     Collapsed: 折叠
     Expanded: 展开
@@ -1897,6 +1901,9 @@ Video:
   Mark As Fully Watched: 标记为已完整观看
   AI-generated video summary: "AI 生成的视频摘要"
   Quality and accuracy may vary: "质量和准确性可能有所不同"
+  Show AI Summary: "显示 AI 摘要"
+  No AI summary: "YouTube 没有此视频的 AI 摘要"
+  Failed to load AI summary: "无法加载 AI 摘要"
   Includes paid promotion: 包含付费宣传内容
   Age Restricted Badge: 年龄限制
   Music Video Badge: 音乐视频

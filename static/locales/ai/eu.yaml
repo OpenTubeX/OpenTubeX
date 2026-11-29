@@ -1412,6 +1412,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Gelditu erreprodukzio automatikoa lotara joateko orduan eta eguneko muga gainditu ondoren"
     Hide Popularity Graph: "Ezkutatu ospearen grafikoa"
     AI Video Summaries: AAren bideo-laburpenak
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AAren laburpenak bideo-txartelen gainean"
+      Context Menu: "Laster-menua"
+      Hover: "Kurtsorea gainean jartzean"
     Hide: Ezkutatu
     Collapsed: Tolestuta
     Expanded: Zabalduta
@@ -1897,6 +1901,9 @@ Video:
   Mark As Fully Watched: Markatu osorik ikusita bezala
   AI-generated video summary: "AAk sortutako bideo-laburpena"
   Quality and accuracy may vary: "Kalitatea eta zehaztasuna alda daitezke"
+  Show AI Summary: "Erakutsi AAren laburpena"
+  No AI summary: "YouTubek ez dauka AAren laburpenik bideo honetarako"
+  Failed to load AI summary: "Ezin izan da AAren laburpena kargatu"
   Includes paid promotion: Ordainpeko sustapena du
   Age Restricted Badge: Adin-muga du
   Music Video Badge: Musika-bideoa

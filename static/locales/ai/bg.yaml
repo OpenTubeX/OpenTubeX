@@ -1417,6 +1417,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Спиране на автоматичното пускане във времето за сън и след дневния лимит"
     Hide Popularity Graph: "Скриване на графиката на популярността"
     AI Video Summaries: Резюмета на видеоклипове от ИИ
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Резюмета от ИИ в картите на видеоклипове"
+      Context Menu: "Контекстно меню"
+      Hover: "При посочване"
     Hide: Скриване
     Collapsed: Свити
     Expanded: Разгънати
@@ -1920,6 +1924,9 @@ Video:
   Mark As Fully Watched: Отбележи като изцяло гледано
   AI-generated video summary: "Резюме на видеоклипа, генерирано от ИИ"
   Quality and accuracy may vary: "Качеството и точността може да варират"
+  Show AI Summary: "Показване на резюмето от ИИ"
+  No AI summary: "YouTube няма резюме от ИИ за този видеоклип"
+  Failed to load AI summary: "Резюмето от ИИ не можа да се зареди"
   Includes paid promotion: Съдържа платена реклама
   Age Restricted Badge: Възрастово ограничение
   Music Video Badge: Музикален клип

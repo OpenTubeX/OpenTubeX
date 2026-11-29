@@ -31,6 +31,7 @@
       <FtIcon :icon="thumbnailSwipe.action.icon" />
     </div>
     <div
+      ref="card"
       class="ft-list-video ft-list-item"
       :class="{
         list: effectiveListTypeIsList,
@@ -576,6 +577,17 @@
       :thumbnail="thumbnail"
       @close="showDownloadPrompt = false"
     />
+    <FtVideoSummaryPrompt
+      v-if="showSummaryPrompt"
+      :video-id="id"
+      :title="displayTitle"
+      @close="showSummaryPrompt = false"
+    />
+    <FtVideoSummaryPopover
+      v-if="canShowAiSummary && videoCardAiSummaries.includes('hover')"
+      :target="card"
+      :video-id="id"
+    />
   </div>
 </template>
 
@@ -597,6 +609,8 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
+import FtVideoSummaryPopover from '../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'
+import FtVideoSummaryPrompt from '../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -826,6 +840,15 @@ const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarn
 const isUpcoming = ref(false)
 const isStation = ref(false)
 const showDownloadPrompt = ref(false)
+const showSummaryPrompt = ref(false)
+const card = useTemplateRef('card')
+
+const videoCardAiSummaries = computed(() => store.getters.getVideoCardAiSummaries)
+
+// Only the local API returns YouTube's summaries. Invidious users never contact YouTube directly.
+const canShowAiSummary = computed(() => process.env.SUPPORTS_LOCAL_API &&
+  backendPreference.value === 'local' &&
+  !isUpcoming.value && !isLive.value && !isStation.value)
 const pendingSwipeRemoval = ref(null)
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -1296,6 +1319,13 @@ const videoMenuOptions = computed(() => {
           label: t('Downloads.Download Video'),
           value: 'download',
           icon: ['fas', 'download']
+        }]
+      : []),
+    ...(canShowAiSummary.value && videoCardAiSummaries.value.includes('menu')
+      ? [{
+          label: t('Video.Show AI Summary'),
+          value: 'showAiSummary',
+          icon: ['fas', 'robot']
         }]
       : [])
   ]
@@ -1995,6 +2025,9 @@ function handleOptionsClick(option) {
     case 'download':
       showDownloadPrompt.value = true
       break
+    case 'showAiSummary':
+      showSummaryPrompt.value = true
+      break
   }
 }
 
@@ -2634,6 +2667,7 @@ function parseVideoData() {
   if (id.value !== props.data.videoId) {
     channelCollaborators.value = []
     showCollaboratorsPrompt.value = false
+    showSummaryPrompt.value = false
   }
   relativeTimeDataLoadedAt.value = Date.now()
   relativeTimeClockAtLoad.value = relativeTimeNow.value
