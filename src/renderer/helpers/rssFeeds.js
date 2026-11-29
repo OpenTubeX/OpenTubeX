@@ -85,6 +85,9 @@ function childPlainText(parent, names) {
     : text
 }
 
+/** Audio and video files, and the HLS and DASH playlists of streams */
+const MEDIA_TYPE = /^(?:audio|video)\/|^application\/(?:x-mpegurl|vnd\.apple\.mpegurl|dash\+xml)$/i
+
 /**
  * Podcast episodes play from their media, their page often only has show notes.
  * @param {Element} item
@@ -92,11 +95,12 @@ function childPlainText(parent, names) {
  * @returns {string | null}
  */
 function itemMedia(item, base) {
+  // Types can carry parameters, such as the profiles of a DASH playlist
   const media = [
     ...childElements(item, ['enclosure']).map(element => [element.getAttribute('url'), element.getAttribute('type')]),
     ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
       .map(link => [link.getAttribute('href'), link.getAttribute('type')])
-  ].find(([url, type]) => /^(?:audio|video)\//.test(type ?? '') && normalizeHttpUrl(url, base))
+  ].find(([url, type]) => MEDIA_TYPE.test(type?.split(';')[0].trim() ?? '') && normalizeHttpUrl(url, base))
   return media ? normalizeHttpUrl(media[0], base) : null
 }
 
