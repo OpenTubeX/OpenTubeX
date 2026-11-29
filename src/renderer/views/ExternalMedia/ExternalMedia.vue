@@ -622,8 +622,12 @@ const currentTime = ref(0)
 const startTime = ref(null)
 /** @type {number | null} where a timestamp link starts the media, instead of the saved position */
 let startTimestamp = null
-/** @type {number | null} where playback failed, for a retry to continue there */
-let failedPosition = null
+/**
+ * Where playback failed, for a retry to continue there, and the timestamp link
+ * it followed. A link opened since then replaces the position.
+ * @type {{ position: number, timestamp: unknown } | null}
+ */
+let failedPlayback = null
 /** @type {string | undefined | null} the timestamp query the position already follows */
 let appliedQueryTimestamp = null
 /** @type {number | null} where the viewer seeked to, until the media joins the history */
@@ -1563,10 +1567,14 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
   // Also without a saved position, such as with the history turned off. Media
-  // that failed before it had a position, such as during a reload, keeps where it started.
-  if (source.value.isLive) failedPosition = null
-  else if (player.value?.hasPlaybackPosition) failedPosition = getPlaybackPosition() ?? null
-  else failedPosition = player.value?.getLoadStartTime() ?? failedPosition
+  // that failed before it had a position, such as during a reload, keeps where
+  // it started. Separate tracks restore their start themselves.
+  const position = source.value.isLive
+    ? null
+    : player.value?.hasPlaybackPosition
+      ? getPlaybackPosition()
+      : player.value?.getLoadStartTime() ?? startTime.value ?? failedPlayback?.position
+  failedPlayback = position == null ? null : { position, timestamp: route.query.timestamp }
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
@@ -1612,19 +1620,17 @@ function withMediaFileMetadataFor(url, mediaInfo) {
  * @param {boolean} [useCookies]
  */
 function retryMedia(url, useCookies) {
-  loadMedia(url, useCookies, failedPosition)
+  loadMedia(url, useCookies, failedPlayback)
 }
 
 /**
  * @param {unknown} url
  * @param {boolean} [useCookies]
- * @param {number | null} [resumePosition] where a retry continues, instead of the link or saved position
+ * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
  */
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), resumePosition = null) {
+async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
-  // A timestamp link opened while the retry loads replaces its position
-  const retriedQueryTimestamp = route.query.timestamp
   showDownloadPrompt.value = false
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = null
@@ -1651,7 +1657,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   startTime.value = null
   startTimestamp = null
   // A retry whose extraction fails keeps the position for the next one
-  failedPosition = resumePosition
+  failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
   historyChosenSeconds = null
   lastPositionSave = 0
@@ -1692,7 +1698,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     info.value = withMediaFileMetadataFor(url, result.info)
     applyChannelPreferences()
     if (!result.source?.isLive) {
-      startTimestamp = resumePosition !== null && route.query.timestamp === retriedQueryTimestamp ? resumePosition : getQueryTimestamp()
+      // A timestamp link opened since playback failed replaces the position
+      startTimestamp = retriedPlayback !== null && route.query.timestamp === retriedPlayback.timestamp
+        ? retriedPlayback.position
+        : getQueryTimestamp()
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0
