@@ -881,6 +881,7 @@ test('a separate profile does not sync its library without server support', asyn
     subscriptions: [{ id: 'separate-channel', name: 'Separate subscription', hideShorts: true }],
   })
   f.context.rootState.history = { historyCacheSorted: [{ videoId: 'separate-video', authorId: 'channel', timeWatched: 1, watchProgress: 15, lengthSeconds: 120 }] }
+  f.context.rootState.profiles.profileList[0].subscriptions[0].feedTypes = ['videos']
   await f.actions.syncWithSyncServer(f.context)
   assert.equal(f.context.state.syncServerStatus, 'success', f.context.state.syncServerError)
   assert.deepEqual(f.requests.filter(request => /\/encrypted_sync\/(history|subscriptions|playlists|watchStats|seenVideos)/.test(request.url)), [])

@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Hiện mốc thời gian đã điều chỉnh theo tốc độ phát
     Use YouTube-style Shorts: Dùng video ngắn kiểu YouTube
     Loop Shorts: Lặp lại video ngắn
+    Autoplay Next Short: Tự động phát video ngắn tiếp theo
     Remember Volume: Ghi nhớ âm lượng
     Skip Silence: Bỏ qua đoạn im lặng
     Show Skip Silence Toggle: Hiện nút bật/tắt bỏ qua đoạn im lặng
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Dừng tự động phát trong giờ đi ngủ và sau khi đạt giới hạn hằng ngày"
     Hide Popularity Graph: "Ẩn biểu đồ mức độ phổ biến"
     AI Video Summaries: Bản tóm tắt video bằng AI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Bản tóm tắt AI trên thẻ video"
+      Context Menu: "Menu ngữ cảnh"
+      Hover: "Khi di chuột"
     Hide: Ẩn
     Collapsed: Thu gọn
     Expanded: Mở rộng
@@ -1920,6 +1925,9 @@ Video:
   Mark As Fully Watched: Đánh dấu là đã xem hết
   AI-generated video summary: "Bản tóm tắt video do AI tạo"
   Quality and accuracy may vary: "Chất lượng và độ chính xác có thể khác nhau"
+  Show AI Summary: "Hiện bản tóm tắt AI"
+  No AI summary: "YouTube không có bản tóm tắt AI cho video này"
+  Failed to load AI summary: "Không thể tải bản tóm tắt AI"
   Includes paid promotion: Có quảng cáo trả phí
   Age Restricted Badge: Giới hạn độ tuổi
   Music Video Badge: Video âm nhạc
@@ -2579,6 +2587,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Khi bật và tốc độ phát khác 1x, trình phát hiện mốc thời gian đã điều chỉnh theo tốc độ phát trong ngoặc đơn sau mốc thời gian thông thường.
     Use YouTube-style Shorts: Hiện video ngắn trong lưới dọc trên trang đăng ký và trang kênh, đồng thời dùng trình phát video ngắn kiểu YouTube.
     Loop Shorts: Khi bật, video ngắn sẽ tự động phát lại. Khi tắt, video ngắn sẽ dừng ở cuối và hiện nút phát lại.
+    Autoplay Next Short: Khi bật, video ngắn tiếp theo trong nguồn cấp sẽ phát khi một video kết thúc. Video ngắn cuối cùng, và video ngắn đang mở bình luận hoặc bảng khác, sẽ tuân theo tùy chọn Lặp lại video ngắn thay vào đó.
     Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và bật các phím tắt cùng điều khiển di chuyển khung hình.
     Enable Seek History: Ghi nhớ vị trí bạn đã tua đi trong mỗi video cho đến khi đóng ứng dụng. Hiển thị danh sách lịch sử tua trong menu cài đặt của trình phát và bật các phím tắt của tính năng này.
     Voice-over Translation: Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch. Tính năng này mặc định tắt.

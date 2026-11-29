@@ -1511,6 +1511,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Show Playback Rate Adjusted Timestamp
     Use YouTube-style Shorts: Use YouTube-style Shorts
     Loop Shorts: Loop Shorts
+    Autoplay Next Short: Autoplay Next Short
     Next Video Interval: Autoplay Countdown Timer
     Autoplay Interruption Timer: Autoplay Interruption Timer
     Upcoming Videos to Preload: Upcoming Videos to Preload
@@ -1986,6 +1987,10 @@ Settings:
       Silence Upload Notifications at Bedtime: "Silence Upload Notifications at Bedtime"
       Stop Autoplay at Bedtime and After the Daily Limit: "Stop Autoplay at Bedtime and After the Daily Limit"
     AI Video Summaries: AI video summaries
+    Video Card AI Summaries:
+      Video Card AI Summaries: AI summaries on video cards
+      Context Menu: Context menu
+      Hover: Hover
     Hide: Hide
     Collapsed: Collapsed
     Expanded: Expanded
@@ -2770,6 +2775,9 @@ Video:
   Mark As Fully Watched: Mark As Fully Watched
   AI-generated video summary: "AI-generated video summary"
   Quality and accuracy may vary: "Quality and accuracy may vary"
+  Show AI Summary: Show AI Summary
+  No AI summary: YouTube has no AI summary for this video
+  Failed to load AI summary: Failed to load the AI summary
   Includes paid promotion: Includes paid promotion
   Age Restricted Badge: Age restricted
   Music Video Badge: Music video
@@ -3675,6 +3683,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.
     Loop Shorts: When enabled, Shorts restart automatically. When disabled, Shorts stop at the end and show a replay button.
+    Autoplay Next Short: When enabled, the next Short in the feed plays when one ends. The last Short, and a Short with comments or another panel open, follow Loop Shorts instead.
     Enable Video Zoom: Shows the Zoom control in the player's settings menu and enables its keyboard shortcuts and panning controls.
     Double-Tap With Two Fingers to Skip Chapters: Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters.
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.

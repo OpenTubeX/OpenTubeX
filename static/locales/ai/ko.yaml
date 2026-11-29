@@ -1196,6 +1196,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: 재생 속도가 반영된 시간 표시
     Use YouTube-style Shorts: YouTube 스타일 Shorts 사용
     Loop Shorts: Shorts 반복 재생
+    Autoplay Next Short: 다음 Shorts 자동 재생
     Autoplay Interruption Timer: 자동 재생 중단 타이머
     Remember Volume: 음량 기억
     Skip Silence: 무음 구간 건너뛰기
@@ -1623,6 +1624,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "취침 시간 및 일일 한도 도달 후 자동 재생 중지"
     Hide Popularity Graph: "인기도 그래프 숨기기"
     AI Video Summaries: AI 동영상 요약
+    Video Card AI Summaries:
+      Video Card AI Summaries: "동영상 카드의 AI 요약"
+      Context Menu: "상황에 맞는 메뉴"
+      Hover: "마우스를 올릴 때"
     Hide: 숨기기
     Collapsed: 접힘
     Expanded: 펼침
@@ -2218,6 +2223,9 @@ Video:
   Mark As Fully Watched: 끝까지 시청한 것으로 표시
   AI-generated video summary: "AI 생성 동영상 요약"
   Quality and accuracy may vary: "품질과 정확도는 다를 수 있습니다"
+  Show AI Summary: "AI 요약 표시"
+  No AI summary: "YouTube에 이 동영상의 AI 요약이 없습니다"
+  Failed to load AI summary: "AI 요약을 불러오지 못했습니다"
   Includes paid promotion: 유료 프로모션 포함
   Age Restricted Badge: 연령 제한
   Music Video Badge: 뮤직비디오
@@ -2949,6 +2957,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: 활성화하고 재생 속도가 1배속이 아니면 일반 시간 표시 뒤의 괄호 안에 재생 속도가 반영된 시간을 표시합니다.
     Use YouTube-style Shorts: 구독 및 채널 페이지에서 Shorts를 세로형 격자로 표시하고 YouTube 스타일 Shorts 플레이어를 사용합니다.
     Loop Shorts: 활성화하면 Shorts를 자동으로 다시 시작합니다. 비활성화하면 끝에서 멈추고 다시 재생 버튼을 표시합니다.
+    Autoplay Next Short: 사용하면 Shorts가 끝날 때 피드의 다음 Shorts를 재생합니다. 마지막 Shorts와 댓글 또는 다른 패널이 열려 있는 Shorts는 대신 Shorts 반복 재생 설정을 따릅니다.
     Enable Video Zoom: 플레이어 설정 메뉴에 확대/축소 컨트롤을 표시하고 키보드 단축키와 화면 이동 컨트롤을 활성화합니다.
     Enable Seek History: 앱을 닫을 때까지 각 동영상에서 이동하기 전의 위치를 기억합니다. 플레이어 설정 메뉴에 탐색 기록 목록을 표시하고 관련 키보드 단축키를 활성화합니다.
     Voice-over Translation: 번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다. 기본적으로 비활성화되어 있습니다.

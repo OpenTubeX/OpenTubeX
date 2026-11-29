@@ -1232,6 +1232,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Prikaži časovni žig, prilagojen hitrosti predvajanja
     Use YouTube-style Shorts: Uporabi videoposnetke Shorts v slogu YouTuba
     Loop Shorts: Ponavljaj videoposnetke Shorts
+    Autoplay Next Short: Samodejno predvajaj naslednji videoposnetek Shorts
     Autoplay Interruption Timer: Časovnik prekinitve samodejnega predvajanja
     Remember Volume: Zapomni si glasnost
     Skip Silence: Preskoči tišino
@@ -1662,6 +1663,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Ustavi samodejno predvajanje med časom za spanje in po dnevni omejitvi"
     Hide Popularity Graph: "Skrij graf priljubljenosti"
     AI Video Summaries: Povzetki videoposnetkov z UI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Povzetki z UI na karticah videoposnetkov"
+      Context Menu: "Kontekstni meni"
+      Hover: "Ob premiku miške čez"
     Hide: Skrij
     Collapsed: Strnjeni
     Expanded: Razširjeni
@@ -2294,6 +2299,9 @@ Video:
   Mark As Fully Watched: Označi kot ogledano do konca
   AI-generated video summary: "Povzetek videoposnetka, ustvarjen z UI"
   Quality and accuracy may vary: "Kakovost in natančnost se lahko razlikujeta"
+  Show AI Summary: "Pokaži povzetek z UI"
+  No AI summary: "YouTube za ta videoposnetek nima povzetka z UI"
+  Failed to load AI summary: "Povzetka z UI ni bilo mogoče naložiti"
   Includes paid promotion: Vključuje plačano promocijo
   Age Restricted Badge: Starostno omejeno
   Music Video Badge: Glasbeni videoposnetek
@@ -3075,6 +3083,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Ko je možnost omogočena in hitrost predvajanja ni 1x, predvajalnik za običajnim prikazom časovnega žiga v oklepaju prikaže časovni žig, prilagojen hitrosti predvajanja.
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.
     Loop Shorts: Ko je možnost omogočena, se videoposnetki Shorts samodejno začnejo znova. Ko je onemogočena, se na koncu ustavijo in prikažejo gumb za ponovno predvajanje.
+    Autoplay Next Short: Ko je omogočeno, se ob koncu videoposnetka Shorts predvaja naslednji v viru. Zadnji videoposnetek Shorts ter videoposnetek Shorts z odprtimi komentarji ali drugo ploščo namesto tega upoštevata nastavitev Ponavljaj videoposnetke Shorts.
     Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo ter omogoči njegove bližnjice na tipkovnici in kontrolnike za pomikanje.
     Enable Seek History: Do zaprtja aplikacije si zapomni, od kod ste skočili v vsakem videoposnetku. Prikaže seznam zgodovine skokov v meniju nastavitev predvajalnika in omogoči njene bližnjice na tipkovnici.
     Voice-over Translation: Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod. Privzeto je onemogočeno.

@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Kuva esituskiiruse järgi kohandatud ajatähis
     Use YouTube-style Shorts: Kasuta YouTube’i stiilis Shorts-videoid
     Loop Shorts: Korda Shorts-videoid
+    Autoplay Next Short: Esita järgmine Shorts-video automaatselt
     Remember Volume: Jäta helitugevus meelde
     Skip Silence: Jäta vaikus vahele
     Show Skip Silence Toggle: Kuva vaikuse vahelejätmise lüliti
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Peata automaatne esitus magamaminekuajal ja pärast päevalimiiti"
     Hide Popularity Graph: "Peida populaarsuse graafik"
     AI Video Summaries: Tehisintellekti loodud videokokkuvõtted
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Tehisintellekti kokkuvõtted videote kaartidel"
+      Context Menu: "Kontekstimenüü"
+      Hover: "Kursorit peale viies"
     Hide: Peida
     Collapsed: Ahendatud
     Expanded: Laiendatud
@@ -1911,6 +1916,9 @@ Video:
   Mark As Fully Watched: Märgi täielikult vaadatuks
   AI-generated video summary: "Tehisintellekti loodud video kokkuvõte"
   Quality and accuracy may vary: "Kvaliteet ja täpsus võivad erineda"
+  Show AI Summary: "Näita tehisintellekti kokkuvõtet"
+  No AI summary: "YouTube'il pole sellele videole tehisintellekti kokkuvõtet"
+  Failed to load AI summary: "Tehisintellekti kokkuvõtte laadimine ebaõnnestus"
   Includes paid promotion: Sisaldab tasulist reklaami
   Age Restricted Badge: Vanusepiiranguga
   Music Video Badge: Muusikavideo
@@ -2565,6 +2573,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Kui see on lubatud ja esituskiirus erineb 1x kiirusest, kuvab pleier tavapärase ajamärgi järel sulgudes esituskiirusele kohandatud ajamärgi.
     Use YouTube-style Shorts: Kuvab Shortsid tellimuste ja kanalite lehtedel püstpaigutusega ruudustikus ning kasutab YouTube'i laadis Shortsi pleierit.
     Loop Shorts: Kui see on lubatud, käivituvad Shortsid automaatselt uuesti. Kui see on välja lülitatud, peatuvad Shortsid lõpus ja kuvatakse uuesti esitamise nupp.
+    Autoplay Next Short: Kui see on lubatud, esitatakse ühe Shorts-video lõppedes voo järgmine. Viimane Shorts-video ning Shorts-video, mille kommentaarid või muu paneel on avatud, järgivad selle asemel sätet Korda Shorts-videoid.
     Enable Video Zoom: Kuvab pleieri seadete menüüs suumi juhtelemendi ning lubab selle kiirklahvid ja panoraamimise juhtelemendid.
     Enable Seek History: Jätab meelde, kust sa igas videos edasi hüppasid, kuni rakendus suletakse. Näitab kerimisajaloo loendit pleieri seadete menüüs ja lubab selle kiirklahvid.
     Voice-over Translation: Tõlkepäringu tegemisel saadab video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele. Vaikimisi välja lülitatud.

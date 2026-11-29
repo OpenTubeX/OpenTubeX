@@ -1034,6 +1034,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: عرض الطابع الزمني المعدل لمعدل التشغيل
     Use YouTube-style Shorts: استخدم فيديوهات قصيرة بأسلوب YouTube
     Loop Shorts: 'تكرار الفيديوهات القصيرة'
+    Autoplay Next Short: التشغيل التلقائي للفيديو القصير التالي
     Remember Volume: تذكر مستوى الصوت
     Skip Silence: تخطي الصمت
     Show Skip Silence Toggle: إظهار تخطي تبديل الصمت
@@ -1437,6 +1438,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "إيقاف التشغيل التلقائي أثناء وقت النوم وبعد بلوغ الحد اليومي"
     Hide Popularity Graph: "إخفاء مخطط الشعبية"
     AI Video Summaries: ملخصات الفيديو بالذكاء الاصطناعي
+    Video Card AI Summaries:
+      Video Card AI Summaries: "ملخصات الذكاء الاصطناعي على بطاقات مقاطع الفيديو"
+      Context Menu: "قائمة السياق"
+      Hover: "عند تمرير المؤشر"
     Hide: إخفاء
     Collapsed: مطوية
     Expanded: موسعة
@@ -1952,6 +1957,9 @@ Video:
   Mark As Fully Watched: وضع علامة على أنه تمت مشاهدته بالكامل
   AI-generated video summary: "ملخص فيديو تم إنشاؤه بالذكاء الاصطناعي"
   Quality and accuracy may vary: "قد تختلف الجودة والدقة"
+  Show AI Summary: "عرض ملخص الذكاء الاصطناعي"
+  No AI summary: "لا يتوفر ملخص بالذكاء الاصطناعي لهذا الفيديو على YouTube"
+  Failed to load AI summary: "تعذر تحميل ملخص الذكاء الاصطناعي"
   Includes paid promotion: يشمل الترويج المدفوع
   Age Restricted Badge: العمر مقيد
   Music Video Badge: فيديو موسيقي
@@ -2620,6 +2628,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: عند التمكين وتختلف سرعة التشغيل عن 1x، يعرض المشغل الطوابع الزمنية المعدلة حسب معدل التشغيل بين قوسين بعد عرض الطابع الزمني العادي.
     Use YouTube-style Shorts: يعرض فيديوهات Shorts في شبكة عمودية على صفحات الاشتراك والقناة ويستخدم مشغّل Shorts على غرار YouTube.
     Loop Shorts: عند التفعيل، تتم إعادة تشغيل Shorts تلقائيًا. عند إيقاف ميزة Shorts، تتوقف عند النهاية وتعرض زر إعادة التشغيل.
+    Autoplay Next Short: عند التفعيل، يُشغَّل الفيديو القصير التالي في الخلاصة عند انتهاء الحالي. أما الفيديو القصير الأخير، والفيديو القصير المفتوح معه قسم التعليقات أو لوحة أخرى، فيتبعان إعداد تكرار الفيديوهات القصيرة بدلًا من ذلك.
     Enable Video Zoom: يعرض عنصر التحكم في التكبير/التصغير في قائمة إعدادات المشغل ويمكّن اختصارات لوحة المفاتيح وعناصر التحكم في التحريك.
     Enable Seek History: يتذكر المواضع التي انتقلت منها في كل فيديو حتى إغلاق التطبيق. يعرض قائمة سجل التنقل في قائمة إعدادات المشغل ويفعّل اختصارات لوحة المفاتيح الخاصة بها.
     Voice-over Translation: يرسل معرف الفيديو ومدته واللغة المحددة إلى خدمة الترجمة الصوتية غير الرسمية لـ Yandex عندما تطلب ترجمة. معطل افتراضيا.

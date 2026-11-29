@@ -1034,6 +1034,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Tijdsaanduiding aangepast aan afspeelsnelheid tonen
     Use YouTube-style Shorts: Shorts in YouTube-stijl gebruiken
     Loop Shorts: Shorts herhalen
+    Autoplay Next Short: Volgende Short automatisch afspelen
     Remember Volume: Volume onthouden
     Skip Silence: Stiltes overslaan
     Show Skip Silence Toggle: Schakelaar voor stiltes overslaan tonen
@@ -1441,6 +1442,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Automatisch afspelen stoppen tijdens bedtijd en na de daglimiet"
     Hide Popularity Graph: "Populariteitsgrafiek verbergen"
     AI Video Summaries: AI-videosamenvattingen
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI-samenvattingen op de kaarten van video's"
+      Context Menu: "Contextmenu"
+      Hover: "Bij hover"
     Hide: Verbergen
     Collapsed: Ingeklapt
     Expanded: Uitgeklapt
@@ -1959,6 +1964,9 @@ Video:
   Mark As Fully Watched: Markeren als volledig bekeken
   AI-generated video summary: "Door AI gegenereerde videosamenvatting"
   Quality and accuracy may vary: "Kwaliteit en nauwkeurigheid kunnen variëren"
+  Show AI Summary: "AI-samenvatting tonen"
+  No AI summary: "YouTube heeft geen AI-samenvatting voor deze video"
+  Failed to load AI summary: "Kan de AI-samenvatting niet laden"
   Includes paid promotion: Bevat betaalde promotie
   Age Restricted Badge: Leeftijdsbeperking
   Music Video Badge: Muziekvideo
@@ -2630,6 +2638,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Als dit is ingeschakeld en de afspeelsnelheid afwijkt van 1x, toont de speler na de normale tijdsaanduiding tussen haakjes een tijd die aan de afspeelsnelheid is aangepast.
     Use YouTube-style Shorts: Toont Shorts in een staand raster op abonnements- en kanaalpagina's en gebruikt de Shorts-speler in YouTube-stijl.
     Loop Shorts: Als dit is ingeschakeld, beginnen Shorts automatisch opnieuw. Als dit is uitgeschakeld, stoppen Shorts aan het einde en verschijnt een knop om ze opnieuw af te spelen.
+    Autoplay Next Short: Indien ingeschakeld, wordt de volgende Short in de feed afgespeeld wanneer er een eindigt. De laatste Short, en een Short met de reacties of een ander paneel open, volgen in plaats daarvan Shorts herhalen.
     Enable Video Zoom: Toont de zoombediening in het instellingenmenu van de speler en schakelt de bijbehorende sneltoetsen en bediening voor verschuiven in.
     Enable Seek History: Onthoudt vanaf waar je in elke video bent gesprongen totdat de app wordt gesloten. Toont de lijst met de spoelgeschiedenis in het instellingenmenu van de speler en schakelt de bijbehorende sneltoetsen in.
     Voice-over Translation: Stuurt de video-ID, duur en geselecteerde taal naar de onofficiële voice-oververtaaldienst van Yandex wanneer je om een vertaling vraagt. Standaard uitgeschakeld.

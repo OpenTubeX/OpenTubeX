@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Mostra il tempo adattato alla velocità di riproduzione
     Use YouTube-style Shorts: Usa Shorts in stile YouTube
     Loop Shorts: Ripeti gli Shorts
+    Autoplay Next Short: Riproduci automaticamente lo Short successivo
     Remember Volume: Ricorda il volume
     Skip Silence: Salta silenzi
     Show Skip Silence Toggle: Mostra interruttore Salta silenzi
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Interrompi la riproduzione automatica all'ora di dormire e dopo il limite giornaliero"
     Hide Popularity Graph: "Nascondi il grafico di popolarità"
     AI Video Summaries: Riepiloghi video dell'IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Riepiloghi IA sulle schede dei video"
+      Context Menu: "Menu contestuale"
+      Hover: "Al passaggio del mouse"
     Hide: Nascondi
     Collapsed: Compressi
     Expanded: Espansi
@@ -1911,6 +1916,9 @@ Video:
   Mark As Fully Watched: Segna come visto interamente
   AI-generated video summary: "Riepilogo del video generato dall'IA"
   Quality and accuracy may vary: "La qualità e l'accuratezza possono variare"
+  Show AI Summary: "Mostra riepilogo IA"
+  No AI summary: "YouTube non ha un riepilogo IA per questo video"
+  Failed to load AI summary: "Impossibile caricare il riepilogo IA"
   Includes paid promotion: Include una promozione a pagamento
   Age Restricted Badge: Limiti di età
   Music Video Badge: Video musicale
@@ -2562,6 +2570,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Se abilitato e la velocità di riproduzione è diversa da 1x, il lettore mostra tra parentesi i tempi adattati alla velocità dopo quelli normali.
     Use YouTube-style Shorts: Mostra gli Shorts in una griglia verticale nelle pagine delle iscrizioni e dei canali e usa il lettore di Shorts in stile YouTube.
     Loop Shorts: Se abilitato, gli Shorts ricominciano automaticamente. Se disabilitato, si fermano alla fine e mostrano un pulsante per riprodurli di nuovo.
+    Autoplay Next Short: Se attivo, lo Short successivo del feed viene riprodotto al termine di uno Short. L’ultimo Short, e uno Short con i commenti o un altro pannello aperti, seguono invece l’opzione Ripeti gli Shorts.
     Enable Video Zoom: Mostra il controllo Zoom nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera e i controlli di panoramica.
     Enable Seek History: Ricorda da dove sei saltato in ogni video fino alla chiusura dell'app. Mostra l'elenco della cronologia dei salti nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera.
     Voice-over Translation: Quando richiedi una traduzione, invia l'ID e la durata del video e la lingua selezionata al servizio non ufficiale di traduzione vocale Yandex. Disabilitato per impostazione predefinita.

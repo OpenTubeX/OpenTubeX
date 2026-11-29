@@ -1182,6 +1182,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Wys tydstempel aangepas vir afspeelspoed
     Use YouTube-style Shorts: Gebruik kortvideo’s in YouTube-styl
     Loop Shorts: Herhaal kortvideo’s
+    Autoplay Next Short: Speel volgende kortvideo outomaties
     Upcoming Videos to Preload: Komende video’s om vooraf te laai
     Concurrent Preloads: Gelyktydige voorlaaie
     Remember Volume: Onthou volume
@@ -1613,6 +1614,10 @@ Settings:
       Silence Upload Notifications at Bedtime: Demp oplaaikennisgewings tydens slaaptyd
       Stop Autoplay at Bedtime and After the Daily Limit: Stop outo-afspeel tydens slaaptyd en na die daaglikse limiet
     AI Video Summaries: KI-video-opsommings
+    Video Card AI Summaries:
+      Video Card AI Summaries: "KI-opsommings op die kaarte van video's"
+      Context Menu: "Kontekskieslys"
+      Hover: "Sweef"
     Hide: Versteek
     Collapsed: Ingevou
     Expanded: Uitgevou
@@ -2147,6 +2152,9 @@ Video:
   Mark As Fully Watched: Merk as volledig gekyk
   AI-generated video summary: KI-gegenereerde video-opsomming
   Quality and accuracy may vary: Kwaliteit en akkuraatheid kan wissel
+  Show AI Summary: "Wys KI-opsomming"
+  No AI summary: "YouTube het geen KI-opsomming vir hierdie video nie"
+  Failed to load AI summary: "Kon nie die KI-opsomming laai nie"
   Includes paid promotion: Bevat betaalde promosie
   Age Restricted Badge: Ouderdomsbeperk
   Music Video Badge: Musiekvideo
@@ -2821,6 +2829,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Wanneer geaktiveer en die afspeelspoed van 1x verskil, wys die speler tydstempels aangepas vir afspeelspoed tussen hakies ná die normale tydstempel.
     Use YouTube-style Shorts: Vertoon kortvideo’s in ’n portretrooster op intekening- en kanaalblaaie en gebruik die kortvideospeler in YouTube-styl.
     Loop Shorts: Wanneer geaktiveer, begin kortvideo’s outomaties weer. Wanneer gedeaktiveer, stop kortvideo’s aan die einde en wys ’n herspeelknoppie.
+    Autoplay Next Short: Wanneer geaktiveer, speel die volgende kortvideo in die voer wanneer een eindig. Die laaste kortvideo, en ’n kortvideo met kommentaar of ’n ander paneel oop, volg eerder Herhaal kortvideo’s.
     Enable Video Zoom: Wys die zoemkontrole in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie en panneerkontroles daarvan.
     Enable Seek History: Onthou waarvandaan u in elke video gespring het totdat die toep sluit. Wys die spoelgeskiedenislys in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie daarvan.
     Pause on Stream Recovery: Wanneer die videostroom misluk en die speler dit herlaai of na ’n ander formaat of enjin oorskakel, pouseer afspeel en hou die fout bo-aan die speler totdat u dit toemaak. Wanneer gedeaktiveer, gaan afspeel voort en verskyn die fout kortliks as ’n kennisgewing.

@@ -114,6 +114,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showPlaybackRateAdjustedTimestamp: false,
     useCustomShortsPlayer: true,
     loopShorts: true,
+    autoplayNextShort: false,
     defaultViewingMode: 'default',
     defaultVideoFormat: 'dash',
     disableSmoothScrolling: false,
@@ -229,6 +230,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showAddedForbiddenTitles: true,
     videoDescriptionMode: 'collapsed',
     aiVideoSummaryMode: 'hide',
+    // Where video cards offer YouTube's AI summary: 'menu' and 'hover'
+    videoCardAiSummaries: [],
     hideLiveChat: false,
     hideLiveChatReplay: false,
     hideLiveStreams: false,

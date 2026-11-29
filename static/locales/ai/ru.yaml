@@ -982,6 +982,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Показывать время с поправкой на скорость воспроизведения
     Use YouTube-style Shorts: Использовать формат Shorts в стиле YouTube
     Loop Shorts: Зацикливать Shorts
+    Autoplay Next Short: Автовоспроизведение следующего Shorts
     Remember Volume: Запоминать громкость
     Skip Silence: Пропускать тишину
     Show Skip Silence Toggle: Показывать переключатель пропуска тишины
@@ -1385,6 +1386,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Останавливать автовоспроизведение во время сна и после дневного лимита"
     Hide Popularity Graph: "Скрыть график популярности"
     AI Video Summaries: Сводки видео от ИИ
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Сводки от ИИ на карточках видео"
+      Context Menu: "Контекстное меню"
+      Hover: "При наведении"
     Hide: Скрывать
     Collapsed: Свёрнутые
     Expanded: Развёрнутые
@@ -1878,6 +1883,9 @@ Video:
   Mark As Fully Watched: Отметить как полностью просмотренное
   AI-generated video summary: "Сводка видео, созданная ИИ"
   Quality and accuracy may vary: "Качество и точность могут различаться"
+  Show AI Summary: "Показать сводку от ИИ"
+  No AI summary: "У YouTube нет сводки от ИИ для этого видео"
+  Failed to load AI summary: "Не удалось загрузить сводку от ИИ"
   Includes paid promotion: Содержит платную рекламу
   Age Restricted Badge: Ограничение по возрасту
   Music Video Badge: Музыкальное видео
@@ -2530,6 +2538,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Если включено и скорость воспроизведения отличается от 1x, проигрыватель показывает после обычной отметки времени в скобках отметку с поправкой на скорость.
     Use YouTube-style Shorts: Показывает Shorts в вертикальной сетке на страницах подписок и каналов и использует проигрыватель Shorts в стиле YouTube.
     Loop Shorts: Если включено, Shorts автоматически запускаются заново. Если отключено, Shorts останавливаются в конце и показывают кнопку повтора.
+    Autoplay Next Short: Если включено, после окончания Shorts воспроизводится следующий Shorts из ленты. Последний Shorts и Shorts с открытыми комментариями или другой панелью вместо этого следуют настройке «Зацикливать Shorts».
     Enable Video Zoom: Показывает элемент управления масштабом в меню настроек проигрывателя и включает соответствующие сочетания клавиш и перемещение изображения.
     Enable Seek History: Запоминает, откуда вы перешли в каждом видео, до закрытия приложения. Показывает список истории перемотки в меню настроек проигрывателя и включает её сочетания клавиш.
     Voice-over Translation: При запросе перевода отправляет идентификатор и длительность видео, а также выбранный язык в неофициальный сервис закадрового перевода Яндекса. По умолчанию отключено.

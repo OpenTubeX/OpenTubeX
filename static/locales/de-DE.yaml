@@ -1369,6 +1369,7 @@ Settings:
     Automatically Open Chapters: Kapitel automatisch öffnen
     Use YouTube-style Shorts: Shorts im YouTube-Stil verwenden
     Loop Shorts: Shorts wiederholen
+    Autoplay Next Short: Nächsten Short automatisch abspielen
     Enable Video Zoom: Videozoom aktivieren
     Enable Seek History: Sprungverlauf aktivieren
     Show Seek Bar Filmstrip: Filmstreifen der Zeitleiste anzeigen
@@ -1704,6 +1705,10 @@ Settings:
       Silence Upload Notifications at Bedtime: "Upload-Benachrichtigungen zur Schlafenszeit stummschalten"
       Stop Autoplay at Bedtime and After the Daily Limit: "Automatische Wiedergabe zur Schlafenszeit und nach dem Tageslimit beenden"
     AI Video Summaries: KI-Videozusammenfassungen
+    Video Card AI Summaries:
+      Video Card AI Summaries: KI-Zusammenfassungen auf Videokarten
+      Context Menu: Kontextmenü
+      Hover: Beim Darüberfahren
     Hide: Ausblenden
     Collapsed: Eingeklappt
     Expanded: Ausgeklappt
@@ -2494,6 +2499,9 @@ Video:
   Mark As Fully Watched: Als vollständig angesehen markieren
   AI-generated video summary: "KI-generierte Videozusammenfassung"
   Quality and accuracy may vary: "Qualität und Genauigkeit können variieren"
+  Show AI Summary: KI-Zusammenfassung anzeigen
+  No AI summary: YouTube hat keine KI-Zusammenfassung für dieses Video
+  Failed to load AI summary: KI-Zusammenfassung konnte nicht geladen werden
   Age Restricted Badge: Altersbeschränkt
   Music Video Badge: Musikvideo
   External Media:
@@ -3366,6 +3374,9 @@ Tooltips:
     Loop Shorts: >-
       Wenn aktiviert, beginnen Shorts automatisch von vorn. Wenn deaktiviert, enden sie und zeigen eine Schaltfläche zur
       erneuten Wiedergabe.
+    Autoplay Next Short: >-
+      Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
+      mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
     Enable Video Zoom: >-
       Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und aktiviert die zugehörigen Tastenkürzel und
       Schwenksteuerungen.

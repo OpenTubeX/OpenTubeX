@@ -18,6 +18,7 @@ export const SYNC_SETTING_LABELS = {
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
   autoUpdateChannelVolumes: 'Settings.Channel Settings.Auto Save Volume',
+  autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
@@ -437,6 +438,7 @@ export const SYNC_SETTING_LABELS = {
     'User Playlists.Pin to Top'
   ],
   verticalTabHeight: 'Settings.Theme Settings.Vertical Tab Height',
+  videoCardAiSummaries: 'Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries',
   videoDescriptionMode: 'Settings.Distraction Free Settings.Video Descriptions',
   videoPlaybackRateInterval: 'Settings.Player Settings.Video Playback Rate Interval',
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',

@@ -59,21 +59,25 @@ export function createShortsFeedNavigation({
   /** @param {number} offset */
   const neighbor = offset => getFeed()[getIndex() + offset]
 
-  /** @param {number} offset 1 for the next Short, -1 for the previous one */
+  /**
+   * @param {number} offset 1 for the next Short, -1 for the previous one
+   * @returns {boolean} whether the neighboring Short opens
+   */
   function navigate(offset) {
     if (!isActive() || state.settling || Date.now() < lockedUntil) {
-      return
+      return false
     }
 
     const target = neighbor(offset)
     if (!target) {
-      return
+      return false
     }
 
     state.transitionDirection = Math.sign(offset)
     state.transitionPreview = getThumbnailUrl(target)
     lockedUntil = Date.now() + 300
     openShort(target)
+    return true
   }
 
   /** The loading Short replaced the transition preview. */

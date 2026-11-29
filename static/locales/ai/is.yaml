@@ -1025,6 +1025,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Sýna tímamerki aðlagað að spilunarhraða
     Use YouTube-style Shorts: Nota Shorts að hætti YouTube
     Loop Shorts: Endurtaka Shorts-myndbönd
+    Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
     Show Skip Silence Toggle: Sýna rofa fyrir að sleppa þögn
@@ -1428,6 +1429,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Stöðva sjálfvirka spilun á háttatíma og eftir daglegt hámark"
     Hide Popularity Graph: "Fela vinsældarit"
     AI Video Summaries: Myndbandsyfirlit gervigreindar
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Gervigreindaryfirlit á myndbandaspjöldum"
+      Context Menu: "Samhengisvalmynd"
+      Hover: "Þegar bendillinn er yfir"
     Hide: Fela
     Collapsed: Samanbrotin
     Expanded: Útvíkkuð
@@ -1917,6 +1922,9 @@ Video:
   Mark As Fully Watched: Merkja sem fullhorft
   AI-generated video summary: "Myndbandsyfirlit búið til með gervigreind"
   Quality and accuracy may vary: "Gæði og nákvæmni geta verið breytileg"
+  Show AI Summary: "Sýna yfirlit gervigreindar"
+  No AI summary: "YouTube er ekki með yfirlit gervigreindar fyrir þetta myndband"
+  Failed to load AI summary: "Ekki tókst að hlaða yfirliti gervigreindar"
   Includes paid promotion: Inniheldur greidda kynningu
   Age Restricted Badge: Aldurstakmark
   Music Video Badge: Tónlistarmyndband
@@ -2578,6 +2586,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Þegar þetta er virkt og spilunarhraðinn er ekki 1x sýnir spilarinn tímamerki leiðrétt eftir spilunarhraða í sviga á eftir venjulega tímamerkinu.
     Use YouTube-style Shorts: Sýnir Shorts í reitaneti með lóðréttum smámyndum á áskriftar- og rásarsíðum og notar Shorts-spilara að hætti YouTube.
     Loop Shorts: Þegar þetta er virkt hefjast Shorts sjálfkrafa aftur. Ef slökkt er á þessu stöðvast þau í lokin og hnappur til að spila aftur birtist.
+    Autoplay Next Short: Þegar kveikt er á þessu spilast næsta Shorts-myndband í straumnum þegar eitt lýkur. Síðasta Shorts-myndbandið, og Shorts-myndband með athugasemdir eða annað spjald opið, fylgja í staðinn stillingunni Endurtaka Shorts-myndbönd.
     Enable Video Zoom: Sýnir aðdráttarstillingu í stillingavalmynd spilarans og virkjar flýtilykla og hliðrunarstjórnun fyrir hana.
     Enable Seek History: Man hvaðan þú stökkst í hverju myndbandi þar til forritinu er lokað. Sýnir stökkferilinn í stillingavalmynd spilarans og virkjar flýtilykla hans.
     Voice-over Translation: Sendir auðkenni og lengd myndbandsins ásamt völdu tungumáli til óopinberrar talsetningarþjónustu Yandex þegar beðið er um þýðingu. Sjálfgefið er slökkt á þessu.

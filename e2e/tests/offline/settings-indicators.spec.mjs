@@ -56,6 +56,7 @@ test.describe('synced setting indicators', () => {
         syncServerEnabled: true,
         syncServerAutoSync: false,
         syncServerSyncSettings: true,
+        syncServerPrivacyMode: 'enhanced',
         syncServerToken: 'e2e-sync-token'
       }
     }

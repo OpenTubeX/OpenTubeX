@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Afficher le temps ajusté à la vitesse de lecture
     Use YouTube-style Shorts: Utiliser des Shorts de style YouTube
     Loop Shorts: Lire les Shorts en boucle
+    Autoplay Next Short: Lire automatiquement le Short suivant
     Remember Volume: Mémoriser le volume
     Skip Silence: Ignorer les silences
     Show Skip Silence Toggle: Afficher le bouton d’activation des silences ignorés
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Arrêter la lecture automatique à l’heure du coucher et après la limite quotidienne"
     Hide Popularity Graph: "Masquer le graphique de popularité"
     AI Video Summaries: Résumés vidéo générés par l’IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Résumés IA sur les cartes des vidéos"
+      Context Menu: "Menu contextuel"
+      Hover: "Au survol"
     Hide: Masquer
     Collapsed: Réduits
     Expanded: Développés
@@ -1910,6 +1915,9 @@ Video:
   Mark As Fully Watched: Marquer comme entièrement vue
   AI-generated video summary: "Résumé vidéo généré par l’IA"
   Quality and accuracy may vary: "La qualité et la précision peuvent varier"
+  Show AI Summary: "Afficher le résumé IA"
+  No AI summary: "YouTube n’a pas de résumé IA pour cette vidéo"
+  Failed to load AI summary: "Impossible de charger le résumé IA"
   Includes paid promotion: Contient une promotion rémunérée
   Age Restricted Badge: Soumise à une limite d’âge
   Music Video Badge: Clip musical
@@ -2560,6 +2568,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Lorsque cette option est activée et que la vitesse de lecture diffère de 1x, le lecteur affiche entre parenthèses des horodatages ajustés à cette vitesse après les horodatages normaux.
     Use YouTube-style Shorts: Affiche les Shorts dans une grille verticale sur les pages d’abonnements et de chaînes, et utilise le lecteur de Shorts de style YouTube.
     Loop Shorts: Lorsque cette option est activée, les Shorts redémarrent automatiquement. Lorsqu’elle est désactivée, ils s’arrêtent à la fin et affichent un bouton de relecture.
+    Autoplay Next Short: Lorsque cette option est activée, le Short suivant du fil est lu à la fin d’un Short. Le dernier Short, ainsi qu’un Short dont les commentaires ou un autre panneau sont ouverts, suivent plutôt l’option Lire les Shorts en boucle.
     Enable Video Zoom: Affiche la commande Zoom dans le menu des paramètres du lecteur et active ses raccourcis clavier ainsi que ses commandes de déplacement.
     Enable Seek History: Mémorise les endroits d'où vous avez sauté dans chaque vidéo jusqu'à la fermeture de l'application. Affiche la liste de l'historique des sauts dans le menu des paramètres du lecteur et active ses raccourcis clavier.
     Voice-over Translation: Envoie l’identifiant de la vidéo, sa durée et la langue sélectionnée au service non officiel de traduction vocale Yandex lorsque vous demandez une traduction. Cette option est désactivée par défaut.

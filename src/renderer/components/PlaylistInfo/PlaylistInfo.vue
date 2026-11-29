@@ -609,9 +609,9 @@ const newShuffleByDefault = ref(false)
 const newRemoveWatchedVideos = ref(false)
 /** @type {import('vue').Ref<number | null>} null uses the global watched percentage threshold */
 const newRemoveWatchedVideosThreshold = ref(null)
-// Preferences sync only for playlists on the server
-const preferencesSyncKeys = computed(() => store.state.settings.syncServerSyncPlaylists ? [PLAYLIST_PREFERENCES_SYNC_KEY] : [])
-const thresholdSyncKeys = computed(() => store.state.settings.syncServerSyncPlaylists ? [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY] : [])
+// Preferences sync with the playlists
+const preferencesSyncKeys = [PLAYLIST_PREFERENCES_SYNC_KEY]
+const thresholdSyncKeys = [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]
 
 /** @param {boolean} useGlobal */
 function useGlobalWatchedThreshold(useGlobal) {

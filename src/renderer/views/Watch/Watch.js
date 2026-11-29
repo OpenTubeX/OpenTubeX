@@ -1081,6 +1081,17 @@ export default defineComponent({
         this.$store.getters.getBuiltInStreams,
       ])
     },
+    /**
+     * Whether the next Short in the feed plays once this one ends, instead of
+     * looping or stopping. Panels stay on their Short, so it waits while one is open.
+     */
+    autoplaysNextShort: function () {
+      return this.$store.getters.getAutoplayNextShort &&
+        this.hasNextSubscriptionShort &&
+        !this.shortsNavigationPanelOpen &&
+        // Phone sheets other than comments are not part of the navigation guard.
+        !(this.shortsPhonePanelsEnabled && this.mobilePanel)
+    },
     hasPreviousSubscriptionShort: function () {
       return this.subscriptionShortsFeedIndex > 0
     },
@@ -1252,7 +1263,7 @@ export default defineComponent({
         !this.manifestSrc.includes('/demuxed/1'))
     },
     autoplayEnabled: function () {
-      if (this.isStandaloneShort) { return false }
+      if (this.isStandaloneShort) { return this.autoplaysNextShort }
       if (this.nextQueuedVideo) { return true }
       return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
@@ -3386,7 +3397,8 @@ export default defineComponent({
       if (!this.customShortsPlayerActive) return
       const player = this.$refs.player
       if (player?.hasPlaybackPosition) {
-        this.shortsPlaybackCache.savePosition(this.videoId, player.getCurrentTime())
+        // A Short that played to its end starts over when the viewer returns to it.
+        this.shortsPlaybackCache.savePosition(this.videoId, player.hasEnded() ? 0 : player.getCurrentTime())
       }
     },
 
@@ -3834,7 +3846,7 @@ export default defineComponent({
           return
         }
 
-        this.videoSummary = parseLocalVideoSummary(result)
+        this.videoSummary = parseLocalVideoSummary(result.page[1])
 
         // YouTube can omit the main watch panels while retaining metadata in the description panel.
         /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
@@ -6194,12 +6206,14 @@ export default defineComponent({
       }
       this.handleWatchProgressAutoSaveWhenProgressEnabled()
       // Standalone YouTube-style Shorts stop for the replay control instead of
-      // advancing. Playlist Shorts still follow the playlist autoplay setting.
-      const standaloneShortStops = this.customShortsPlayerActive && this.isStandaloneShort
+      // advancing, unless the next Short in their feed autoplays. Playlist
+      // Shorts still follow the playlist autoplay setting.
+      const youTubeStyleStandaloneShort = this.customShortsPlayerActive && this.isStandaloneShort
+      const nextShortAutoplays = youTubeStyleStandaloneShort && this.autoplaysNextShort
       // Queued videos were chosen by the user, unlike autoplay, so bedtime and
       // the daily limit wait until the queue has finished. A limit that blocks
       // playback keeps the queue for later.
-      if (!standaloneShortStops && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
+      if (!youTubeStyleStandaloneShort && !this.$store.getters.getWellbeingPlaybackBlock(false) && this.playNextQueuedVideo()) {
         return true
       }
       // A bedtime reminder that waited for this video replaces whatever plays next.
@@ -6207,10 +6221,10 @@ export default defineComponent({
         this.$store.commit('showWellbeingPrompt', 'bedtime')
         return false
       }
-      if (standaloneShortStops || this.$store.getters.getWellbeingStopsAutoplay) {
+      if (this.$store.getters.getWellbeingStopsAutoplay) {
         return false
       }
-      if (this.isStandaloneShort) {
+      if (this.isStandaloneShort && !nextShortAutoplays) {
         return false
       }
       if (!this.autoplayEnabled) {
@@ -6230,6 +6244,10 @@ export default defineComponent({
         })
         this.resetAutoplayInterruptionTimeout()
         return false
+      }
+
+      if (nextShortAutoplays) {
+        return this.shortsNavigation.navigate(1)
       }
 
       if (this.returnToPlaylistAfterQueue()) {

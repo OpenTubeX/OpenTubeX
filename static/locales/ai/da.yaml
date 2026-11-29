@@ -1043,6 +1043,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Vis tidsangivelse justeret efter afspilningshastighed
     Use YouTube-style Shorts: Brug Shorts i YouTube-stil
     Loop Shorts: Afspil Shorts i løkke
+    Autoplay Next Short: Afspil næste Short automatisk
     Remember Volume: Husk lydstyrke
     Skip Silence: Spring stilhed over
     Show Skip Silence Toggle: Vis knappen Spring stilhed over
@@ -1451,6 +1452,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Stop automatisk afspilning ved sengetid og efter den daglige grænse"
     Hide Popularity Graph: "Skjul popularitetsgraf"
     AI Video Summaries: AI-videoresuméer
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI-resuméer på videoernes kort"
+      Context Menu: "Genvejsmenu"
+      Hover: "Ved hover"
     Hide: Skjul
     Collapsed: Sammenfoldet
     Expanded: Udfoldet
@@ -1978,6 +1983,9 @@ Video:
   Mark As Fully Watched: Markér som set til ende
   AI-generated video summary: "AI-genereret videoresumé"
   Quality and accuracy may vary: "Kvalitet og nøjagtighed kan variere"
+  Show AI Summary: "Vis AI-resumé"
+  No AI summary: "YouTube har intet AI-resumé til denne video"
+  Failed to load AI summary: "AI-resuméet kunne ikke indlæses"
   Includes paid promotion: Indeholder betalt promovering
   Age Restricted Badge: Aldersbegrænset
   Music Video Badge: Musikvideo
@@ -2651,6 +2659,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Når funktionen er slået til, og afspilningshastigheden ikke er 1×, viser afspilleren tidsangivelser justeret efter hastigheden i parentes efter den normale tidsangivelse.
     Use YouTube-style Shorts: Viser Shorts i et stående gitter på abonnements- og kanalsider og bruger afspilleren til Shorts i YouTube-stil.
     Loop Shorts: Når funktionen er slået til, starter Shorts automatisk forfra. Når den er slået fra, stopper Shorts ved slutningen og viser en knap til genafspilning.
+    Autoplay Next Short: Når aktiveret, afspilles den næste Short i feedet, når en slutter. Den sidste Short og en Short med kommentarer eller et andet panel åbent følger i stedet Afspil Shorts i løkke.
     Enable Video Zoom: Viser zoomknappen i afspillerens indstillingsmenu og slår dens tastaturgenveje og panoreringsknapper til.
     Enable Seek History: Husker, hvor du sprang fra i hver video, indtil appen lukkes. Viser listen med spolehistorik i afspillerens indstillingsmenu og slår dens tastaturgenveje til.
     Voice-over Translation: Sender videoens id, varighed og valgte sprog til Yandex' uofficielle tjeneste til voiceoveroversættelse, når du anmoder om en oversættelse. Funktionen er som standard slået fra.

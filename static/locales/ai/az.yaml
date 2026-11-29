@@ -1024,6 +1024,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Oynatma sürətinə uyğunlaşdırılmış vaxt göstəricisini göstər
     Use YouTube-style Shorts: YouTube üslubunda qısa videolardan istifadə et
     Loop Shorts: Qısa videoları təkrarla
+    Autoplay Next Short: Növbəti qısa videonu avtomatik oynat
     Upcoming Videos to Preload: Əvvəlcədən yüklənəcək növbəti videolar
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Remember Volume: Səs səviyyəsini yadda saxla
@@ -1428,6 +1429,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Yatma Vaxtında və Gündəlik Limitdən Sonra Avtomatik Oynatmanı Dayandır"
     Hide Popularity Graph: "Populyarlıq qrafikini gizlət"
     AI Video Summaries: Süni intellekt video xülasələri
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Videoların kartlarında süni intellekt xülasələri"
+      Context Menu: "Kontekst menyusu"
+      Hover: "Üzərinə gətirdikdə"
     Hide: Gizlət
     Collapsed: Yığılmış
     Expanded: Genişləndirilmiş
@@ -1914,6 +1919,9 @@ Video:
   Mark As Fully Watched: Tam baxılmış kimi işarələ
   AI-generated video summary: "Süni intellektlə yaradılmış video xülasəsi"
   Quality and accuracy may vary: "Keyfiyyət və dəqiqlik dəyişə bilər"
+  Show AI Summary: "Süni intellekt xülasəsini göstər"
+  No AI summary: "YouTube-da bu video üçün süni intellekt xülasəsi yoxdur"
+  Failed to load AI summary: "Süni intellekt xülasəsini yükləmək alınmadı"
   Includes paid promotion: Ödənişli tanıtım daxildir
   Age Restricted Badge: Yaş məhdudiyyətli
   Music Video Badge: Musiqi videosu
@@ -2572,6 +2580,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Aktivləşdirildikdə və oynatma sürəti 1x-dən fərqli olduqda, oynadıcı adi vaxt göstəricisindən sonra mötərizədə oynatma sürətinə uyğunlaşdırılmış vaxt göstəricilərini göstərir.
     Use YouTube-style Shorts: Abunəlik və kanal səhifələrində Shorts videolarını şaquli torda göstərir və YouTube üslublu Shorts oynadıcısından istifadə edir.
     Loop Shorts: Aktivləşdirildikdə, Shorts videoları avtomatik yenidən başlayır. Bağlandıqda, Shorts videoları sonda dayanır və yenidən oynatma düyməsini göstərir.
+    Autoplay Next Short: Aktiv olduqda, biri bitəndə lentdəki növbəti qısa video oynadılır. Sonuncu qısa video və şərhləri və ya başqa paneli açıq olan qısa video isə Qısa videoları təkrarla ayarına uyğun davranır.
     Enable Video Zoom: Oynadıcının tənzimləmələr menyusunda miqyas idarəsini göstərir və onun klaviatura qısayollarını və görüntünü sürüşdürmə idarələrini aktivləşdirir.
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.

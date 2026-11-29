@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: 再生速度を反映した時刻を表示
     Use YouTube-style Shorts: YouTube形式のショート動画を使用
     Loop Shorts: ショート動画をループ再生
+    Autoplay Next Short: 次のショート動画を自動再生
     Remember Volume: 音量を記憶
     Skip Silence: 無音部分をスキップ
     Show Skip Silence Toggle: 無音スキップの切り替えを表示
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "就寝時間中と1日の上限に達した後は自動再生を停止"
     Hide Popularity Graph: "人気度グラフを非表示"
     AI Video Summaries: AI による動画概要
+    Video Card AI Summaries:
+      Video Card AI Summaries: "動画カードの AI 概要"
+      Context Menu: "コンテキストメニュー"
+      Hover: "ホバー時"
     Hide: 非表示
     Collapsed: 折りたたむ
     Expanded: 展開する
@@ -1911,6 +1916,9 @@ Video:
   Mark As Fully Watched: 最後まで視聴済みにする
   AI-generated video summary: "AI 生成の動画概要"
   Quality and accuracy may vary: "品質と精度は異なる場合があります"
+  Show AI Summary: "AI 概要を表示"
+  No AI summary: "YouTube にはこの動画の AI 概要がありません"
+  Failed to load AI summary: "AI 概要を読み込めませんでした"
   Includes paid promotion: 有料プロモーションを含みます
   Age Restricted Badge: 年齢制限あり
   Music Video Badge: ミュージックビデオ
@@ -2562,6 +2570,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: 有効で再生速度が1倍以外の場合、通常の時刻表示の後に、再生速度を反映した時刻を括弧内に表示します。
     Use YouTube-style Shorts: 登録チャンネルとチャンネルのページでショート動画を縦長のグリッドに表示し、YouTube形式のショート動画プレーヤーを使用します。
     Loop Shorts: 有効にするとショート動画を自動的に最初から再生します。無効にすると最後で停止し、再生ボタンを表示します。
+    Autoplay Next Short: 有効にすると、ショート動画が終わったときにフィードの次のショート動画を再生します。最後のショート動画や、コメントなどのパネルを開いているショート動画では、代わりに「ショート動画をループ再生」の設定に従います。
     Enable Video Zoom: プレーヤーの設定メニューにズーム操作を表示し、キーボードショートカットとパン操作を有効にします。
     Enable Seek History: アプリを閉じるまで、各動画でどこからジャンプしたかを記憶します。プレーヤーの設定メニューにシーク履歴の一覧を表示し、キーボードショートカットを有効にします。
     Voice-over Translation: 翻訳を要求すると、動画ID、長さ、選択した言語を非公式のYandex吹き替え翻訳サービスへ送信します。既定では無効です。

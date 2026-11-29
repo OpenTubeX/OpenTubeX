@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Zobraziť čas upravený podľa rýchlosti prehrávania
     Use YouTube-style Shorts: Použiť krátke videá v štýle YouTube Shorts
     Loop Shorts: Opakovať krátke videá
+    Autoplay Next Short: Automaticky prehrať ďalšie krátke video
     Remember Volume: Zapamätať si hlasitosť
     Skip Silence: Preskakovať ticho
     Show Skip Silence Toggle: Zobraziť prepínač preskakovania ticha
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Zastaviť automatické prehrávanie počas času spánku a po dosiahnutí denného limitu"
     Hide Popularity Graph: "Skryť graf popularity"
     AI Video Summaries: Zhrnutia videí od AI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Zhrnutia od AI na kartách videí"
+      Context Menu: "Kontextová ponuka"
+      Hover: "Pri prechode myšou"
     Hide: Skryť
     Collapsed: Zbalené
     Expanded: Rozbalené
@@ -1911,6 +1916,9 @@ Video:
   Mark As Fully Watched: Označiť ako úplne pozreté
   AI-generated video summary: "Zhrnutie videa vytvorené AI"
   Quality and accuracy may vary: "Kvalita a presnosť sa môžu líšiť"
+  Show AI Summary: "Zobraziť zhrnutie od AI"
+  No AI summary: "YouTube pre toto video nemá zhrnutie od AI"
+  Failed to load AI summary: "Zhrnutie od AI sa nepodarilo načítať"
   Includes paid promotion: Obsahuje platenú propagáciu
   Age Restricted Badge: Vekovo obmedzené
   Music Video Badge: Hudobné video
@@ -2562,6 +2570,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Ak je táto možnosť zapnutá a rýchlosť prehrávania sa líši od 1×, prehrávač za bežným časovým údajom zobrazí v zátvorkách čas upravený podľa rýchlosti prehrávania.
     Use YouTube-style Shorts: Na stránkach odberov a kanálov zobrazí krátke videá v mriežke na výšku a použije prehrávač v štýle YouTube Shorts.
     Loop Shorts: Po zapnutí sa krátke videá automaticky spustia odznova. Po vypnutí sa na konci zastavia a zobrazia tlačidlo opätovného prehrania.
+    Autoplay Next Short: Keď je zapnuté, po skončení krátkeho videa sa prehrá ďalšie krátke video v kanáli. Posledné krátke video a krátke video s otvorenými komentármi alebo iným panelom sa namiesto toho riadia nastavením Opakovať krátke videá.
     Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a zapne jeho klávesové skratky a ovládanie posúvania obrazu.
     Enable Seek History: Pamätá si, odkiaľ ste v každom videu preskočili, kým sa aplikácia nezavrie. Zobrazí zoznam histórie posunov v ponuke nastavení prehrávača a zapne jej klávesové skratky.
     Voice-over Translation: Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára. Predvolene je táto možnosť vypnutá.

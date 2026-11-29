@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: 顯示依播放速度調整後的時間戳記
     Use YouTube-style Shorts: 使用 YouTube 樣式的 Shorts
     Loop Shorts: 循環播放 Shorts
+    Autoplay Next Short: 自動播放下一部 Shorts
     Remember Volume: 記住音量
     Skip Silence: 跳過靜音片段
     Show Skip Silence Toggle: 顯示「跳過靜音片段」切換開關
@@ -1426,6 +1427,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "在就寢時間內及達到每日上限後停止自動播放"
     Hide Popularity Graph: "隱藏熱門程度圖"
     AI Video Summaries: AI 影片摘要
+    Video Card AI Summaries:
+      Video Card AI Summaries: "影片卡片上的 AI 摘要"
+      Context Menu: "內容選單"
+      Hover: "游標停留時"
     Hide: 隱藏
     Collapsed: 收合
     Expanded: 展開
@@ -1911,6 +1916,9 @@ Video:
   Mark As Fully Watched: 標示為已完整觀看
   AI-generated video summary: "AI 產生的影片摘要"
   Quality and accuracy may vary: "品質和準確性可能有所不同"
+  Show AI Summary: "顯示 AI 摘要"
+  No AI summary: "YouTube 沒有這部影片的 AI 摘要"
+  Failed to load AI summary: "無法載入 AI 摘要"
   Includes paid promotion: 包含付費宣傳內容
   Age Restricted Badge: 有年齡限制
   Music Video Badge: 音樂影片
@@ -2565,6 +2573,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: 啟用後，若播放速度不是 1x，播放器會在一般時間戳記後以括號顯示依播放速率調整的時間戳記。
     Use YouTube-style Shorts: 在訂閱與頻道頁面上以直向格狀排列顯示 Shorts，並使用 YouTube 風格的 Shorts 播放器。
     Loop Shorts: 啟用後，Shorts 會自動重新播放。停用後，Shorts 會在結束時停止並顯示重播按鈕。
+    Autoplay Next Short: 啟用後，一部 Shorts 結束時會播放動態中的下一部 Shorts。最後一部 Shorts，以及開啟了留言或其他面板的 Shorts，則改為遵循「循環播放 Shorts」設定。
     Enable Video Zoom: 在播放器的設定選單中顯示縮放控制項，並啟用其鍵盤快捷鍵與平移控制項。
     Enable Seek History: 在應用程式關閉前記住你在每部影片中從哪裡跳轉。在播放器設定選單中顯示跳轉紀錄清單，並啟用其鍵盤快速鍵。
     Voice-over Translation: 當您要求翻譯時，將影片 ID、長度與所選語言傳送至非官方 Yandex 語音翻譯服務。預設為停用。

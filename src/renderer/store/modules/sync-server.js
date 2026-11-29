@@ -643,7 +643,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       settings.syncServerSyncSessions
       ? ['sessionsV2']
       : []),
-    ...(encrypted && settings.syncServerSyncSettings
+    // The settings collection also holds the settings of channels and
+    // playlists, which sync with them.
+    ...(encrypted && (settings.syncServerSyncSettings || settings.syncServerSyncSubscriptions || settings.syncServerSyncPlaylists)
       ? ['settings']
       : []),
     ...(encrypted ? ['upload'] : []),
@@ -1249,8 +1251,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           // Untouched collections are still the downloaded value, and history
           // merges only write changed entries. Sending a collection to a worker
           // for comparison would cost more than serializing it here.
-          if (revision > 0 && (!client.touched.has(collection) || (collection !== 'history' &&
-              JSON.stringify(data) === JSON.stringify(encryptedCollections.original[collection])))) {
+          // Accounts that only sync channel or playlist settings, which have
+          // none yet, need no settings collection.
+          if ((revision > 0 && (!client.touched.has(collection) || (collection !== 'history' &&
+              JSON.stringify(data) === JSON.stringify(encryptedCollections.original[collection])))) ||
+              (revision === 0 && collection === 'settings' && data.length === 0)) {
             await persistUploaded()
             uploadedCollections.add(collection)
             continue

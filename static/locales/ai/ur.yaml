@@ -1066,6 +1066,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: پلے بیک ریٹ کے مطابق ٹائم اسٹیمپ دکھائیں
     Use YouTube-style Shorts: YouTube طرز کے شارٹس استعمال کریں
     Loop Shorts: شارٹس لوپ کریں
+    Autoplay Next Short: اگلا شارٹ خودکار چلائیں
     Upcoming Videos to Preload: پہلے سے لوڈ کرنے کے لیے آنے والی ویڈیوز
     Concurrent Preloads: بیک وقت پری لوڈز
     Remember Volume: والیوم یاد رکھیں
@@ -1491,6 +1492,10 @@ Settings:
       Silence Upload Notifications at Bedtime: سونے کے وقت اپ لوڈ کی اطلاعات خاموش کریں
       Stop Autoplay at Bedtime and After the Daily Limit: سونے کے وقت اور روزانہ حد کے بعد آٹو پلے روکیں
     AI Video Summaries: AI ویڈیو خلاصے
+    Video Card AI Summaries:
+      Video Card AI Summaries: "ویڈیو کارڈز پر AI خلاصے"
+      Context Menu: "کانٹیکسٹ مینو"
+      Hover: "ماؤس لے جانے پر"
     Hide: چھپائیں
     Collapsed: سمٹے ہوئے
     Expanded: پھیلے ہوئے
@@ -2011,6 +2016,9 @@ Video:
   Mark As Fully Watched: مکمل دیکھی گئی نشان زد کریں
   AI-generated video summary: AI سے تیار کردہ ویڈیو کا خلاصہ
   Quality and accuracy may vary: معیار اور درستگی مختلف ہو سکتی ہے
+  Show AI Summary: "AI خلاصہ دکھائیں"
+  No AI summary: "YouTube کے پاس اس ویڈیو کا کوئی AI خلاصہ نہیں ہے"
+  Failed to load AI summary: "AI خلاصہ لوڈ نہیں ہو سکا"
   Includes paid promotion: معاوضہ شدہ تشہیر شامل ہے
   Age Restricted Badge: عمر کی پابندی
   Music Video Badge: میوزک ویڈیو
@@ -2681,6 +2689,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: فعال ہونے پر اور پلے بیک اسپیڈ 1x سے مختلف ہونے پر، پلیئر عام ٹائم اسٹیمپ کے بعد قوسین میں پلے بیک ریٹ کے مطابق ٹائم اسٹیمپس دکھاتا ہے۔
     Use YouTube-style Shorts: سبسکرپشن اور چینل صفحات پر شارٹس کو عمودی گرڈ میں دکھاتا ہے اور YouTube طرز کا شارٹس پلیئر استعمال کرتا ہے۔
     Loop Shorts: فعال ہونے پر شارٹس خود بخود دوبارہ شروع ہوتے ہیں۔ غیر فعال ہونے پر شارٹس آخر میں رک جاتے ہیں اور دوبارہ چلانے کا بٹن دکھاتے ہیں۔
+    Autoplay Next Short: فعال ہونے پر، ایک شارٹ ختم ہونے پر فیڈ کا اگلا شارٹ چلتا ہے۔ آخری شارٹ، اور وہ شارٹ جس کے تبصرے یا کوئی اور پینل کھلا ہو، اس کے بجائے شارٹس لوپ کریں کی ترتیب پر عمل کرتے ہیں۔
     Enable Video Zoom: پلیئر کے سیٹنگز مینو میں زوم کنٹرول دکھاتا ہے اور اس کے کی بورڈ شارٹ کٹس اور پیننگ کنٹرولز فعال کرتا ہے۔
     Enable Seek History: ایپ بند ہونے تک ہر ویڈیو میں یاد رکھتا ہے کہ آپ کہاں سے آگے پیچھے گئے۔ پلیئر کے سیٹنگز مینو میں سیک ہسٹری کی فہرست دکھاتا ہے اور اس کے کی بورڈ شارٹ کٹس فعال کرتا ہے۔
     Pause on Stream Recovery: جب ویڈیو اسٹریم ناکام ہو اور پلیئر اسے دوبارہ لوڈ کرے یا کسی دوسرے فارمیٹ یا انجن پر منتقل ہو، تو پلے بیک روکیں اور ایرر کو پلیئر کے اوپر اس وقت تک رکھیں جب تک آپ اسے بند نہ کریں۔ غیر فعال ہونے پر پلے بیک جاری رہتا ہے اور ایرر مختصر طور پر نوٹیفکیشن کے طور پر ظاہر ہوتا ہے۔
