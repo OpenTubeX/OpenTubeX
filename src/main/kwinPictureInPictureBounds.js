@@ -80,7 +80,7 @@ const track = window => {
     restore(window)
   }
 }
-workspace.windowList().forEach(track)
+workspace.stackingOrder.forEach(track)
 workspace.windowAdded.connect(track)
 `
 }

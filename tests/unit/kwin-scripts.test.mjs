@@ -28,7 +28,7 @@ test('the KWin window check matches windows of the owner', () => {
   const pictureInPicture = { pid: 9001, desktopFileName: '' }
   const other = { pid: 7, desktopFileName: '' }
   const sandboxPid = { pid: 2, desktopFileName: '' }
-  const workspace = { windowList: () => [main, pictureInPicture, other, sandboxPid] }
+  const workspace = { stackingOrder: [main, pictureInPicture, other, sandboxPid] }
   const check = owner => new Function('workspace', `return ${createKwinWindowOwnerCheck(owner)}`)(workspace)
 
   const inFlatpak = check(getKwinWindowOwner(flatpak, 2))
