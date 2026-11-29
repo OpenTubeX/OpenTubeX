@@ -46,12 +46,6 @@ test('phone sheet header controls preserve taps and allow touch drags', { tag: '
     await watch.evaluate(vm => vm.openPhonePanel('comments'))
     await expect(sheet.locator('.comment').first()).toBeVisible()
   }
-  // Pulling the sheet all the way up keeps the video playing.
-  const video = page.locator('.ftVideoPlayer video')
-  await expect(video).toHaveJSProperty('paused', false)
-  await gesture(sheet.locator('.mobileSheetHeader h3'), -110)
-  await expect.poll(async () => (await sheet.boundingBox()).y).toBeLessThan(top - 100)
-  await expect(video).toHaveJSProperty('paused', false)
   await gesture(sheet.locator('.mobileSheetHeader > button').last())
   await expect(sheet).toHaveCount(0)
   await session.detach()

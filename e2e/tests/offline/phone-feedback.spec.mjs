@@ -138,7 +138,7 @@ test('chapter sheet scrolls to a sought chapter and closes with its player contr
   await expect(sheet).toHaveCount(0)
 })
 
-test('dragging a sheet up pauses playback and settings stay above it', async ({ app, page }) => {
+test('dragging a sheet to full height keeps playback running and settings stay above it', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page, { captionTranslations: true })
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 480, height: 800 })
@@ -153,7 +153,7 @@ test('dragging a sheet up pauses playback and settings stay above it', async ({ 
   await page.mouse.move(header.x + header.width / 2, 5, { steps: 12 })
   await page.mouse.up()
   await expect.poll(async () => (await sheet.boundingBox()).y).toBeLessThan(2)
-  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(true)
+  await expect.poll(() => page.locator('video').evaluate(video => video.paused)).toBe(false)
   await page.evaluate(() => window.$store.dispatch('showSettingsWindow', 'profile'))
   expect(await page.locator('.settingsSubpageScroll').evaluate(el => {
     const box = el.getBoundingClientRect()
@@ -395,7 +395,7 @@ test('description uses the whole panel scroller without a nested clipped viewpor
 })
 
 for (const playing of [true, false]) {
-  test(`lowering an expanded panel restores ${playing ? 'playing' : 'paused'} playback`, async ({ app, page }) => {
+  test(`expanding and lowering a panel keeps ${playing ? 'playing' : 'paused'} playback`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await setWindowSize(app, page, { width: 480, height: 800 })
@@ -410,7 +410,8 @@ for (const playing of [true, false]) {
     await page.mouse.down()
     await page.mouse.move(bounds.x + bounds.width / 2, 5, { steps: 8 })
     await page.mouse.up()
-    await expect.poll(() => video.evaluate(el => el.paused)).toBe(true)
+    await expect.poll(async () => (await header.boundingBox()).y).toBeLessThan(40)
+    await expect.poll(() => video.evaluate(el => el.paused)).toBe(!playing)
     await page.locator('.dockedSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
     await page.mouse.move(20, 20)
     await page.mouse.down()
@@ -419,27 +420,6 @@ for (const playing of [true, false]) {
     await expect.poll(() => video.evaluate(el => el.paused)).toBe(!playing)
   })
 }
-
-test('closing an expanded panel resumes the video it paused', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
-  const watch = await watchViewHandle(page)
-  await watch.evaluate(vm => vm.openPhonePanel('description'))
-  const sheet = page.locator('.dockedSheet[open]')
-  await page.locator('.dockedSheet[open]').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
-  const bounds = await sheet.locator('.mobileSheetHeader').boundingBox()
-  const video = page.locator('.ftVideoPlayer video')
-  await video.evaluate(el => el.play())
-  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 5)
-  await page.mouse.down()
-  await page.mouse.move(bounds.x + bounds.width / 2, 5, { steps: 8 })
-  await page.mouse.up()
-  await expect.poll(() => video.evaluate(el => el.paused)).toBe(true)
-  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
-  await expect(sheet).toHaveCount(0)
-  await expect.poll(() => video.evaluate(el => el.paused)).toBe(false)
-})
 
 for (const [width, height] of [[480, 800], [1280, 950]]) {
   test(`Share and Media Formats modals fit their content at ${width}x${height}`, async ({ app, page }) => {
