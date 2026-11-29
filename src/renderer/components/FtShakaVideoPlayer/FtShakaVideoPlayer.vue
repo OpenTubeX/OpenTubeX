@@ -3410,6 +3410,11 @@ function toggleQuickBookmark() {
 
 const hasLoaded = ref(false)
 const hasPlaybackPosition = ref(false)
+/**
+ * Where the latest source started loading, `undefined` before the first load.
+ * @type {number|null|undefined}
+ */
+let sourceStartTime
 /** @type {number|null} */
 let pendingMetadataSeek = null
 let seekBarMouseDown = false
@@ -10472,6 +10477,9 @@ function registerLockControlsButton() {
   })
 }
 
+/** Settles once the latest legacy format has loaded or failed to */
+let legacyFormatSelection = Promise.resolve()
+
 function registerLegacyQualitySelection() {
   let selectionGeneration = 0
   /**
@@ -10482,7 +10490,12 @@ function registerLegacyQualitySelection() {
    */
   let selectionPlaybackState = null
 
-  events.addEventListener('setLegacyFormat', async (/** @type {CustomEvent} */ event) => {
+  events.addEventListener('setLegacyFormat', (/** @type {CustomEvent} */ event) => {
+    legacyFormatSelection = selectLegacyFormat(event)
+  })
+
+  /** @param {CustomEvent} event */
+  async function selectLegacyFormat(event) {
     const currentSelectionGeneration = ++selectionGeneration
     const {
       format,
@@ -10566,7 +10579,7 @@ function registerLegacyQualitySelection() {
     }
 
     mediaElement.autoplay = autoplay
-  })
+  }
 
   /**
    * @implements {shaka.extern.IUIElement.Factory}
@@ -13080,6 +13093,7 @@ async function loadPlaybackSource(url, startTime, mimeType) {
     mediaElement.addEventListener('loadedmetadata', restoreNativeStart, { once: true })
   }
   loadingPlayer.addEventListener('canupdatestarttime', prepareStartTime, { once: true })
+  sourceStartTime = startTime
   // Diagnostic reports have no other record of which stream each load used
   console.warn(`Loading video ${props.videoId} from ${props.playbackEngine} extraction: ${props.format} (${mimeType}) at ${Math.round(startTime ?? 0)}s`)
   progressivePlayback.value = /^(?:audio|video)\//.test(mimeType ?? '')
@@ -13453,7 +13467,8 @@ watch(
     // format switch happened before the player loaded, probably because of an error
     // as there are no previous player settings to restore, we should treat it like this was the original format
     if (!hasLoaded.value && pendingFormatSwitchState === null) {
-      const startTime = queuedSourceSwitch ? 0 : props.startTime
+      // A source that failed to load keeps the position it was loading from
+      const startTime = queuedSourceSwitch ? 0 : sourceStartTime === undefined ? props.startTime : getCurrentTime()
       await unloadForFormatSwitch()
       if (!isCurrentFormatSwitch()) return
       ensureSabrStream()
@@ -13502,7 +13517,7 @@ watch(
         // Pausing it during the switch only cancels autoplay, as the element is already paused
         awaitingAutoplay: video_.paused && !pausedByUser,
         // Twitch's live playlist and the broadcast's recording have different timelines
-        playbackPosition: switchStartTime === undefined ? video_.currentTime : switchStartTime,
+        playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
         // The legacy formats don't have an ABR configuration to carry over,
         // so fall back to the user's preference when switching away from them.
         useAutoQuality: oldFormat === 'legacy'
@@ -13561,6 +13576,8 @@ watch(
       previousQuality,
       dashQuality
     } = pendingFormatSwitchState
+    // Where the switch resumes, while the media element has no position
+    sourceStartTime = playbackPosition
 
     if (newFormat === 'audio' || newFormat === 'dash') {
       let dimension
@@ -13640,7 +13657,11 @@ watch(
       } catch (error) {
         // The reload of the replaced playlist reuses the state from before the switch
         if (!isCurrentFormatSwitch() || twitchLiveAds.handleLoadError(error)) return
+        activeLegacyFormat.value = null
+        // Nothing loaded, so the next switch, such as the fallback for this
+        // error, restores the paused state and position from before this one.
         handleError(error, 'loading dash/audio manifest for format switch', `${sourceFormat} -> ${newFormat}`)
+        return
       }
       activeLegacyFormat.value = null
     } else {
@@ -13650,6 +13671,9 @@ watch(
       ignoreErrors = false
 
       await setLegacyQuality(playbackPosition, previousQuality)
+      // The autoplay attribute starts the new source, so a paused video is
+      // only paused again once it has loaded.
+      await legacyFormatSelection
       if (!isCurrentFormatSwitch()) return
     }
 
@@ -13969,8 +13993,12 @@ function play() {
   return video.value.play()
 }
 
+/**
+ * The media element reports 0 until a source has loaded media, which a stream
+ * that fails right away never does, so it keeps the position it was loading from.
+ */
 function getCurrentTime() {
-  return video.value.currentTime
+  return hasPlaybackPosition.value ? video.value.currentTime : (sourceStartTime ?? video.value.currentTime)
 }
 
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
