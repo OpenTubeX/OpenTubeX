@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
@@ -447,6 +448,27 @@ test('Android organizer unmount releases its modal lock during committed settlem
   })
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
   try {
+    // A failure shows whether the pull reached the header, which way the
+    // gesture went, and whether the organizer opened (or prewarmed) and closed.
+    await page.evaluate(() => {
+      const trace = window.__organizerUnmountTrace = { events: [] }
+      const describe = element => element && (element.className?.baseVal ?? element.className)
+      trace.pointer = event => trace.events.push({
+        type: event.type,
+        at: Math.round(performance.now()),
+        y: Math.round(event.clientY),
+        target: describe(event.target),
+        header: !!event.target.closest?.('.topNavInner'),
+      })
+      for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture']) document.addEventListener(type, trace.pointer, true)
+      let overlay = null
+      trace.observer = new MutationObserver(() => {
+        const next = describe(document.querySelector('.capacitorPhoneTabOverlay')) ?? null
+        if (next !== overlay) trace.events.push({ type: 'overlay', at: Math.round(performance.now()), overlay: next, swipePage: !!document.querySelector('.organizerSwipePage') })
+        overlay = next
+      })
+      trace.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+    })
     const box = await page.locator('.capacitorPhoneTabSwitcherButton').boundingBox()
     assert.ok(box)
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -491,6 +513,26 @@ test('Android organizer unmount releases its modal lock during committed settlem
     const teardown = await teardownPromise
     assert.equal(teardown.overflow, saved.overflow, 'unmount must release the root scroll lock')
     assert.equal(teardown.promptOpen, false, 'unmount must remove the organizer prompt')
+  } catch (error) {
+    await rethrowWithAndroidState(error, page, 'header-organizer-unmount', () => {
+      const store = document.querySelector('#app')?.__vue_app__?.config.globalProperties.$store
+      const button = document.querySelector('.capacitorPhoneTabSwitcherButton')
+      return {
+        now: Math.round(performance.now()),
+        events: window.__organizerUnmountTrace?.events ?? null,
+        button: button && { rect: button.getBoundingClientRect().toJSON(), expanded: button.getAttribute('aria-expanded') },
+        overlay: document.querySelector('.capacitorPhoneTabOverlay')?.className ?? null,
+        rootOverflow: getComputedStyle(document.documentElement).overflow,
+        store: store && {
+          layout: store.getters.getCapacitorLayoutMode,
+          mobileTabs: store.getters.getEnableMobileTabs,
+          promptOpen: store.getters.isAnyPromptOpen,
+          tabs: store.getters.getTabs.length,
+          activeTabId: store.getters.getActiveTabId,
+        },
+        presentedTab: document.querySelector('.tabContent[aria-hidden="false"]')?.dataset.tabId ?? null,
+      }
+    })
   } finally {
     await touch('touchCancel').catch(() => {})
     await page.reload()

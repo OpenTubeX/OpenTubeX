@@ -319,7 +319,8 @@ async function assertRecordedEntry(remote, scale, trigger, diagnostics = {}) {
       }
       if (fixture.width <= 60) continue
       assert.ok(fixture.width / fixture.height < 2.5,
-        `native entry clipped the video at ${time.toFixed(3)}s: ${fixture.width}x${fixture.height}`)
+        `native entry clipped the video at ${time.toFixed(3)}s: ${fixture.width}x${fixture.height}; ` +
+        `diagnostics=${JSON.stringify({ duration: Number(duration.toFixed(3)), enteredAt, ...diagnostics })}`)
       pipFrames++
       enteredAt ??= time
       // Geometry stays checked throughout the capture. Follow the playing
@@ -440,11 +441,17 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
         videoCallback = video.requestVideoFrameCallback(trackVideo)
       }
       videoCallback = video.requestVideoFrameCallback(trackVideo)
-      const onPip = event => { nativeSize = [event.windowWidth, event.windowHeight]; if (!event.transitioning) { active = event.active; returned ||= !event.active } }
+      const pipEvents = []
+      const onPip = event => {
+        nativeSize = [event.windowWidth, event.windowHeight]
+        pipEvents.push({ at: Date.now(), active: event.active, transitioning: event.transitioning, size: nativeSize })
+        if (!event.transitioning) { active = event.active; returned ||= !event.active }
+      }
       window.addEventListener('opentubex:android-pip', onPip)
       const track = () => {
         const rect = video.getBoundingClientRect()
         frames.push({
+          at: Date.now(),
           active,
           returned,
           returning,
@@ -464,7 +471,7 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       }
       track()
       window.__pipLifecycleFrames = frames
-      window.__pipVideoGaps = () => ({ ...videoGaps })
+      window.__pipVideoGaps = () => ({ ...videoGaps, pipEvents })
       window.__beginPipReturn = () => { returning = true }
       window.__stopPipLifecycleTrace = () => {
         cancelAnimationFrame(frame)
@@ -558,6 +565,8 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       await stopRecording()
       const videoGaps = await page.evaluate(() => window.__pipVideoGaps?.() ?? null)
       await assertRecordedEntry(remote, scale, label, {
+        // Epoch of the recording's start, to place the page's timestamps on it.
+        recordStartedAt,
         triggerAtMs,
         pipReadyAtMs,
         screencapStartedAtMs,
