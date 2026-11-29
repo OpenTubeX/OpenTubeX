@@ -65,8 +65,95 @@ final class AutomaticThumbnails {
         }
         if (videos == null) return;
         Context application = context.getApplicationContext();
-        SAVING.execute(() -> save(SavedThumbnails.get(application), feed.thumbnails, feed.instanceUrl, feed.authorization,
-            channelId, feed.type, videos, System.currentTimeMillis(), TimeZone.getDefault(), AutomaticThumbnails::fetch));
+        JSONObject rule = channels.optJSONObject(channelId).optJSONObject("rule");
+        SAVING.execute(() -> {
+            SavedThumbnails saved = SavedThumbnails.get(application);
+            if (feed.type.equals("shorts") && rule != null && rule.optBoolean("includeShorts")) {
+                fillShortDates(videos, rule.optLong("enabledAt"), saved::has, AutomaticThumbnails::fetchShortDate);
+            }
+            save(saved, feed.thumbnails, feed.instanceUrl, feed.authorization,
+                channelId, feed.type, videos, System.currentTimeMillis(), TimeZone.getDefault(), AutomaticThumbnails::fetch);
+        });
+    }
+
+    interface SavedCheck {
+        boolean has(String videoId) throws IOException;
+    }
+
+    /** Loads a Short's publication time in seconds, for tests without network access. */
+    interface ShortDates {
+        long published(String videoId) throws IOException;
+    }
+
+    /**
+     * Shorts from the playlist or the Shorts tab have no date, which the rule
+     * needs, so this loads them from their watch pages like
+     * enrichShortPublicationDates in src/renderer/helpers/api/short-publication.js.
+     * The lists are newest first, so it stops at the first Short published
+     * before thumbnails were turned on, and skips the ones saved before.
+     */
+    static void fillShortDates(JSONArray videos, long enabledAtMillis, SavedCheck saved, ShortDates dates) {
+        if (enabledAtMillis <= 0) return;
+        for (int i = 0; i < videos.length(); i++) {
+            JSONObject video = videos.optJSONObject(i);
+            if (video == null || video.optLong("published") > 0 || video.optBoolean("isUpcoming")) continue;
+            String videoId = video.optString("videoId");
+            try {
+                if (saved.has(videoId)) continue;
+                long published = dates.published(videoId);
+                video.put("published", published);
+                if (published * 1000 < enabledAtMillis) return;
+            } catch (Exception error) {
+                // A later refresh tries again.
+                Log.w(TAG, "Unable to load the date of Short " + videoId, error);
+                return;
+            }
+        }
+    }
+
+    private static final java.util.regex.Pattern PUBLISH_DATE = java.util.regex.Pattern.compile("\"publishDate\"\\s*:\\s*\"([^\"]+)\"");
+
+    /** The publication time in a watch page, in seconds. */
+    static long parsePublishDate(String html, String videoId) throws IOException {
+        if (html == null || !html.contains("\"videoId\":\"" + videoId + "\"")) throw new IOException("No watch page for " + videoId);
+        java.util.regex.Matcher matcher = PUBLISH_DATE.matcher(html);
+        if (!matcher.find()) throw new IOException("No publication date for " + videoId);
+        String date = matcher.group(1);
+        try {
+            return java.time.OffsetDateTime.parse(date).toEpochSecond();
+        } catch (java.time.format.DateTimeParseException notDateTime) {
+            try {
+                return java.time.LocalDate.parse(date).atStartOfDay(java.time.ZoneOffset.UTC).toEpochSecond();
+            } catch (java.time.format.DateTimeParseException invalid) {
+                throw new IOException("Invalid publication date for " + videoId, invalid);
+            }
+        }
+    }
+
+    static long fetchShortDate(String videoId) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) AndroidProxy.openConnection(
+            new URL("https://m.youtube.com/watch?v=" + java.net.URLEncoder.encode(videoId, "UTF-8")));
+        connection.setConnectTimeout(TIMEOUT_MILLIS);
+        connection.setReadTimeout(TIMEOUT_MILLIS);
+        connection.setRequestProperty("Accept-Language", "en");
+        // Like the desktop session, skip the consent page that EU requests get. The
+        // mobile site is where YouTube redirects this client anyway.
+        connection.setRequestProperty("Cookie", "CONSENT=YES+; SOCS=CAI");
+        try {
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) throw new IOException("HTTP " + status);
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            try (InputStream input = connection.getInputStream()) {
+                byte[] buffer = new byte[64 * 1024];
+                for (int read; (read = input.read(buffer)) != -1;) {
+                    if (output.size() + read > MAX_THUMBNAIL_BYTES) throw new IOException("Watch page is too large");
+                    output.write(buffer, 0, read);
+                }
+            }
+            return parsePublishDate(output.toString("UTF-8"), videoId);
+        } finally {
+            connection.disconnect();
+        }
     }
 
     /** @return how many thumbnails were saved */

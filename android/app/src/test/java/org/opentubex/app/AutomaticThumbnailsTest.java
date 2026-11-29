@@ -28,6 +28,28 @@ public class AutomaticThumbnailsTest {
         assertFalse(AutomaticThumbnails.matches(video, "videos", new JSONObject(rule.toString()).put("enabledAt", 0), 2_000_000));
     }
 
+    @Test public void datesNewShortsFromTheirWatchPagesUntilAnOlderOne() throws Exception {
+        org.json.JSONArray videos = new org.json.JSONArray();
+        for (String id : new String[] { "savedshort1", "newshort001", "oldshort001", "oldshort002" }) {
+            videos.put(new JSONObject().put("videoId", id).put("published", 0));
+        }
+        List<String> requested = new ArrayList<>();
+        AutomaticThumbnails.fillShortDates(videos, 1_000_000, id -> id.equals("savedshort1"), id -> {
+            requested.add(id);
+            return id.startsWith("new") ? 1_500 : 500;
+        });
+        // Saved Shorts need no date, and the list is newest first.
+        assertEquals(List.of("newshort001", "oldshort001"), requested);
+        assertEquals(1_500, videos.getJSONObject(1).getLong("published"));
+        assertEquals(0, videos.getJSONObject(3).getLong("published"));
+
+        String html = "var ytInitialPlayerResponse = {\"videoDetails\":{\"videoId\":\"newshort001\"},\"microformat\":{\"playerMicroformatRenderer\":{\"publishDate\":\"2026-11-28T09:00:05-08:00\"}}};";
+        assertEquals(java.time.OffsetDateTime.parse("2026-11-28T17:00:05Z").toEpochSecond(), AutomaticThumbnails.parsePublishDate(html, "newshort001"));
+        assertEquals(java.time.OffsetDateTime.parse("2026-11-28T00:00:00Z").toEpochSecond(),
+            AutomaticThumbnails.parsePublishDate(html.replace("2026-11-28T09:00:05-08:00", "2026-11-28"), "newshort001"));
+        assertThrows(IOException.class, () -> AutomaticThumbnails.parsePublishDate(html, "othershort1"));
+    }
+
     @Test public void skipsYouTubesPlaceholderForMissingSizes() throws Exception {
         List<String> requested = new ArrayList<>();
         AutomaticThumbnails.Image image = AutomaticThumbnails.fetchLargest(ThumbnailFileName.urls("https://i.ytimg.com", "jNQXAC9IVRw"), url -> {
