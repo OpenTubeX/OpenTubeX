@@ -42,6 +42,16 @@ function * savedPlaylistVideos() {
     if (playlist._id !== 'favorites') yield * playlist.videos
   }
 }
+// Saved videos stay learning inputs; this only keeps their cards off Home.
+const quickSavedIds = computed(() => new Set(['favorites', 'watchLater']
+  .flatMap(id => store.getters.getPlaylist(id)?.videos.map(video => video.videoId) ?? [])))
+function isSavedHidden(videoId) {
+  switch (store.getters.getHideSavedRecommendations) {
+    case 'favoritesAndWatchLater': return quickSavedIds.value.has(videoId)
+    case 'allPlaylists': return store.getters.getPlaylistVideoCounts.has(videoId)
+    default: return false
+  }
+}
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
 const records = computed(() => store.getters.getRecommendationRecords.filter(isVisible))
 const sourceIdentity = videos => videos.map(video => [video.videoId, video.timeWatched, video.title])
@@ -64,6 +74,7 @@ const context = computed(() => JSON.stringify({
 }))
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
+  hideSaved: store.getters.getHideSavedRecommendations,
   blockLists: store.getters.getBlockListsActive,
   hideLiveStreams: store.getters.getHideLiveStreams,
   hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -123,7 +134,8 @@ export function useHomeRecommendations(visible) {
 
   function isShown(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
-    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId)
+    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
+      !isSavedHidden(video.videoId)
   }
   async function makeProfile(isCancelled) {
     // Snapshot only the bounded learning inputs. Do not track every field of
@@ -375,6 +387,7 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
+  watch(() => store.getters.getHideSavedRecommendations, updateRanking)
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)
@@ -392,6 +405,8 @@ export function useHomeRecommendations(visible) {
     feedback,
     recordImpression,
     setExploration: value => store.dispatch('updateRecommendationExploration', Number(value)),
+    hideSaved: computed(() => store.getters.getHideSavedRecommendations),
+    setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }

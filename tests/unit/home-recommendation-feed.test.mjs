@@ -32,7 +32,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
     getHistoryCacheSorted: [{ videoId: 'watched', title: 'Linux desktop', timeWatched: Date.now() }],
     getHistoryCacheById: {},
     getAllPlaylists: playlists,
-    getPlaylist: id => playlists.find(playlist => playlist._id === id),
+    getPlaylist(id) { return this.getAllPlaylists.find(playlist => playlist._id === id) },
     getActiveProfile: { subscriptions: [] },
     getRecommendationEpoch: 'epoch',
     getRecommendationExploration: 0.2,
@@ -177,6 +177,56 @@ test('loading more keeps appending after the feed reaches 96 videos', async () =
     await waitForFeed(feed)
     for (let index = 0; index < 5; index++) await feed.loadMore()
     assert.equal(feed.recommendations.value.length, 144)
+  } finally {
+    stop()
+  }
+})
+
+test('hiding saved videos keeps them as learning inputs and out of the shown and loaded feed', async () => {
+  const playlists = [
+    { _id: 'favorites', videos: [{ videoId: 'candidate-0', title: 'Linux desktop' }] },
+    { _id: 'watchLater', videos: [] },
+    { _id: 'custom', videos: [{ videoId: 'candidate-1', title: 'Linux desktop' }] },
+  ]
+  const learned = []
+  const { feed, getters, stop } = createFeed({
+    playlists,
+    settings: {
+      getHideSavedRecommendations: 'favoritesAndWatchLater',
+      getPlaylistVideoCounts: new Map([['candidate-0', 1], ['candidate-1', 1]]),
+    },
+    candidates: Array.from({ length: 60 }, (_, index) => ({ videoId: `candidate-${index}`, authorId: `channel-${index}` })),
+    buildProfile: async (history, { favorites, saved }) => {
+      learned.push([...favorites, ...saved].map(video => video.videoId))
+      return { channels: [], channelWeights: new Map(), evidence: new Map() }
+    },
+  })
+  const shownIds = () => feed.recommendations.value.map(video => video.videoId)
+  async function waitForRanking(predicate) {
+    for (let index = 0; index < 100 && !predicate(); index++) await new Promise(resolve => setTimeout(resolve, 1))
+    assert.ok(predicate(), shownIds().join())
+  }
+  try {
+    await waitForFeed(feed)
+    assert.deepEqual(learned[0], ['candidate-0', 'candidate-1'])
+    assert.equal(shownIds().length, 24)
+    assert.ok(!shownIds().includes('candidate-0'))
+    assert.ok(shownIds().includes('candidate-1'))
+
+    const saved = shownIds()[2]
+    getters.getAllPlaylists[1].videos.push({ videoId: saved })
+    getters.getPlaylistVideoCounts.set(saved, 1)
+    assert.ok(!shownIds().includes(saved))
+    await feed.loadMore()
+    assert.equal(shownIds().length, 48)
+    assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
+
+    getters.getHideSavedRecommendations = 'allPlaylists'
+    await waitForRanking(() => !shownIds().includes('candidate-1'))
+    assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
+    getters.getHideSavedRecommendations = 'off'
+    await waitForRanking(() => ['candidate-0', 'candidate-1', saved].every(id => shownIds().includes(id)))
+    assert.ok(learned.every(ids => ids.includes('candidate-0') && ids.includes('candidate-1')))
   } finally {
     stop()
   }

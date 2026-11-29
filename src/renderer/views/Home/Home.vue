@@ -188,7 +188,9 @@
             />
             <HomeRecommendationOptions
               :exploration="recommendationExploration"
+              :hide-saved="recommendationHideSaved"
               @update:exploration="setRecommendationExploration"
+              @update:hide-saved="setRecommendationHideSaved"
               @reset="resetRecommendations"
               @disable="setRecommendationsEnabled(false)"
             />
@@ -663,6 +665,8 @@ const {
   setEnabled: setRecommendationsEnabled,
   exploration: recommendationExploration,
   setExploration: setRecommendationExploration,
+  hideSaved: recommendationHideSaved,
+  setHideSaved: setRecommendationHideSaved,
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,

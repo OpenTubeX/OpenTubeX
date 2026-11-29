@@ -281,6 +281,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     homeSectionLayout: DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section })),
     enableHomeRecommendations: false,
     recommendationExploration: 0.2,
+    hideSavedRecommendations: 'off',
     showDistractionFreeTitles: false,
     showPlayerControlsWhenPaused: true,
     showVideoTitleWhenPaused: true,
