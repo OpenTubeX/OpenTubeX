@@ -2,6 +2,7 @@ import { Constants } from 'youtubei.js'
 import { createBackgroundSubscriptionRequests } from '../../subscriptionBackgroundRequests.js'
 import { getAutomaticThumbnailRule, normalizeAutomaticDownloadRule } from './automaticDownloadRules.js'
 import { getRelativeTimePatternSources } from './youtube-text.js'
+import { PREMIERE_LABELS } from './youtube-premiere-labels.js'
 
 const FEED_TYPES = ['videos', 'shorts', 'live', 'posts']
 
@@ -139,6 +140,8 @@ export function createAndroidSubscriptionRefreshConfiguration(input) {
     // The YouTube language of the local API's responses, and how Android reads their relative times
     language: input.language ?? 'en',
     relativeTimes: getRelativeTimePatternSources(input.language ?? 'en'),
+    // Android marks live premieres by their badge, which it reads in English otherwise
+    premiereBadge: PREMIERE_LABELS[input.language ?? 'en']?.[1] ?? '',
     instanceUrl: input.instanceUrl,
     authorization: input.authorization,
     intervals,

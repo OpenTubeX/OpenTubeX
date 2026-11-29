@@ -1,4 +1,5 @@
 import { getContentLanguageTag } from './content-language.js'
+import { PREMIERE_LABELS } from './youtube-premiere-labels.js'
 
 /** The language YouTube writes its text in, as a YouTube `hl` code */
 let youTubeTextLanguage = 'en'
@@ -615,4 +616,38 @@ export function isLocalizedListText(text) {
 
   const pattern = listConjunctionPatterns.get(locale)
   return pattern !== null && pattern.test(normalizeYouTubeText(text))
+}
+
+/** @type {Map<string, { upcoming: [prefix: string, suffix: string], live: string } | null>} */
+const premiereLabels = new Map()
+
+/**
+ * @param {string} language a YouTube `hl` code
+ */
+function getPremiereLabels(language) {
+  if (!premiereLabels.has(language)) {
+    const labels = PREMIERE_LABELS[language]
+    const [prefix, suffix] = labels?.[0].split('{date}').map(normalizeYouTubeText) ?? []
+    premiereLabels.set(language, labels ? { upcoming: [prefix, suffix], live: normalizeYouTubeText(labels[1]) } : null)
+  }
+  return premiereLabels.get(language)
+}
+
+/**
+ * Whether a lockup's text marks a premiere rather than a scheduled live stream,
+ * in English or the language set with `setYouTubeTextLanguage`
+ * @param {string | undefined} text an upcoming premiere's time, such as "Premiere am 02.12.26, 03:00",
+ *   or the badge of a premiere that is live, such as "PREMIERE"
+ * @param {'upcoming' | 'live'} state
+ */
+export function isPremiereText(text, state) {
+  if (typeof text !== 'string' || !text) return false
+  const normalized = normalizeYouTubeText(text)
+  return [youTubeTextLanguage, 'en'].some(language => {
+    const labels = getPremiereLabels(language)
+    if (!labels) return false
+    if (state === 'live') return normalized === labels.live
+    const [prefix, suffix] = labels.upcoming
+    return normalized.startsWith(prefix) && normalized.endsWith(suffix)
+  })
 }

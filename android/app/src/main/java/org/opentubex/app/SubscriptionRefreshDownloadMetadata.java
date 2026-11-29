@@ -56,6 +56,13 @@ final class SubscriptionRefreshDownloadMetadata {
         relativeTimes = Collections.unmodifiableList(parsed);
     }
 
+    /** The badge of a live premiere in the content language, such as "ESTRENO", normalized */
+    private static volatile String premiereBadge = "";
+
+    static void configurePremiereBadge(String badge) {
+        premiereBadge = badge == null ? "" : normalize(badge);
+    }
+
     /** Matches the app's normalizeYouTubeText, which the configured patterns expect. */
     static String normalize(String text) {
         String normalized = Normalizer.normalize(text, Normalizer.Form.NFKC);
@@ -251,7 +258,9 @@ final class SubscriptionRefreshDownloadMetadata {
                 if (seconds > 0) video.put("lengthSeconds", seconds);
                 if (text.equalsIgnoreCase("upcoming")) video.put("isUpcoming", true);
                 else if (seconds == 0 && !text.isEmpty()) video.put("textBadge", true);
-                if (text.toLowerCase(java.util.Locale.ROOT).contains("premiere")) video.put("premiere", true);
+                if (text.toLowerCase(java.util.Locale.ROOT).contains("premiere") || (!premiereBadge.isEmpty() && normalize(text).equals(premiereBadge))) {
+                    video.put("premiere", true);
+                }
                 if (badge.optString("badgeStyle").equals("THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE") || badge.optString("iconName").equals("LIVE")) video.put("liveNow", true);
                 return;
             }
