@@ -498,7 +498,7 @@ Settings:
     Layout: Tata letak
     Playback Description: Bawaan pemutar, takarir, dan pengaturan per saluran
     Subscriptions Description: Pembaruan umpan, notifikasi video baru, dan umpan RSS
-    Downloads Description: Folder unduhan, templat, dan unduhan otomatis
+    Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
     Focus Description: Konten tersembunyi, batas menonton, pengingat, dan kontrol orang tua
     Add-ons: Pengaya
@@ -1172,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: Langgani saluran sebelum mengatur unduhan otomatis.
     No Matching Automatic Download Channels: Tidak ada saluran yang cocok dengan pencarian Anda.
     Automatic Downloads Livestreams: Siaran langsung
+    Automatic Downloads Save Thumbnails: Simpan thumbnail
+    No Media Download: Jangan unduh media
     Minimum Duration Seconds: Durasi minimum (detik)
     Maximum Duration Seconds: Durasi maksimum (detik)
     Minimum File Size MB: Ukuran berkas minimum (MB)
@@ -1185,6 +1187,18 @@ Settings:
       Download Automatically Only: Unduh otomatis hanya
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
+  Thumbnail Saving:
+    Thumbnail Saving: Thumbnail
+    Enable: Aktifkan Penyimpanan Thumbnail
+    Folder: Folder Thumbnail
+    Folder Placeholder: Ditanyakan saat pertama kali menyimpan
+    Ask Where To Save Description: Perangkat ini menanyakan lokasi penyimpanan setiap thumbnail.
+    File Name Label: Pola Nama Berkas
+    File Name Tooltip: Anda dapat menggunakan variabel di bawah ini. %c Nama kanal. %v Judul video. %i ID Video. %Y Tahun 4 digit. %M Bulan 2 digit. %D Hari 2 digit. %H Jam 2 digit. %N Menit 2 digit. %S Detik 2 digit. Tanggalnya adalah saat video diterbitkan, atau saat thumbnail disimpan jika tidak diketahui.
+    Automatic Saving Description: Untuk menyimpan thumbnail unggahan baru secara otomatis, aktifkan Simpan thumbnail untuk kanalnya di Kelola Unduhan Otomatis. Penyimpanan otomatis memerlukan folder thumbnail.
+    Example:
+      Title: Judul video
+      Channel: Nama kanal
   External Software Settings:
     Create YouTube session: "Buat sesi YouTube"
     YouTube session hint: "Masuk jika diperlukan, lalu simpan sesi. Pilih di pengaturan apakah sesi digunakan untuk unduhan, pemutaran, atau subtitel."
@@ -2301,6 +2315,7 @@ Video:
     Confirm Arguments Warning: "Beberapa argumen dapat menjalankan program atau menimpa file. Lanjutkan hanya jika Anda sendiri yang menambahkannya."
     Run: "Jalankan"
     LaunchCanceledTemplate: "{externalPlayer} tidak dibuka"
+  Save Thumbnail: Simpan Thumbnail
 Playlist:
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"
@@ -3187,6 +3202,10 @@ Invidious:
     Unreachable: Tidak dapat menghubungi instans Invidious ({instance}). Instans mungkin sedang mati atau memblokir koneksi Anda. Coba instans lain di Pengaturan → Lanjutan.
     Unreachable Web: Tidak dapat menghubungi instans Invidious ({instance}). Instans mungkin sedang mati, memblokir koneksi Anda (misalnya VPN), atau tidak memiliki header CORS. Coba instans lain di Pengaturan → Lanjutan.
     Server error: Instans Invidious ({instance}) mengembalikan kesalahan (HTTP {status}).
+Thumbnail Saved: Thumbnail disimpan
+Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
+Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.
+Automatic Thumbnail Save Failed: Tidak dapat menyimpan thumbnail "{title}"
 Removed Videos:
   Removed Videos: Video yang Hilang
   Description: Video yang hilang dari unggahan terbaru langganan Anda, beserta hasil pemeriksaan OpenTubeX terhadapnya. Video yang Anda simpan tetap ada setelah masa penyimpanan berakhir.

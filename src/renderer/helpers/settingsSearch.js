@@ -156,6 +156,13 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return usingElectron && store.getters.getEnableTimestampNotes === true
   }
 
+  if (sectionType === 'thumbnail-saving') {
+    if (group === 'Example') return false
+    if (group === 'Thumbnail Saving' || group === 'Enable') return true
+    if (!store.getters.getEnableThumbnailSaving) return false
+    return group !== 'Folder' || !isIos
+  }
+
   if (sectionType === 'player' && group === 'Screenshot') {
     if (item === 'Enable') return true
     if (!store.getters.getEnableScreenshot) return false

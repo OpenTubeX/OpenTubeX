@@ -630,7 +630,7 @@ Settings:
     Layout: Disposició
     Playback Description: Valors predeterminats del reproductor, subtítols i configuració per canal
     Subscriptions Description: Actualització dels canals, notificacions de vídeos nous i canals RSS
-    Downloads Description: Carpeta de baixades, plantilles i baixades automàtiques
+    Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
     Focus Description: Contingut amagat, límits de visualització, recordatoris i control parental
     Add-ons: Complements
@@ -1422,6 +1422,8 @@ Settings:
     Automatic Downloads No Channels: Subscriviu-vos a un canal abans de configurar les baixades automàtiques.
     No Matching Automatic Download Channels: Cap canal coincideix amb la cerca.
     Automatic Downloads Livestreams: Emissions en directe
+    Automatic Downloads Save Thumbnails: Desa les miniatures
+    No Media Download: No baixis el contingut multimèdia
     Minimum Duration Seconds: Durada mínima (segons)
     Maximum Duration Seconds: Durada màxima (segons)
     Minimum File Size MB: Mida mínima del fitxer (MB)
@@ -1435,6 +1437,18 @@ Settings:
       Download Automatically Only: Baixa automàticament només
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatures
+    Enable: Activa el desament de miniatures
+    Folder: Carpeta de miniatures
+    Folder Placeholder: Es demana en el primer desament
+    Ask Where To Save Description: Aquest dispositiu pregunta on desar cada miniatura.
+    File Name Label: Patró del nom de fitxer
+    File Name Tooltip: Podeu utilitzar les variables següents. %c Nom del canal. %v Títol del vídeo. %i ID del vídeo. %Y Any de 4 dígits. %M Mes de 2 dígits. %D Dia de 2 dígits. %H Hora de 2 dígits. %N Minut de 2 dígits. %S Segon de 2 dígits. La data és quan es va publicar el vídeo o, si no se sap, quan es va desar la miniatura.
+    Automatic Saving Description: Per desar automàticament les miniatures dels vídeos nous, activeu «Desa les miniatures» per als seus canals a «Gestiona les baixades automàtiques». El desament automàtic necessita una carpeta de miniatures.
+    Example:
+      Title: Títol del vídeo
+      Channel: Nom del canal
   External Software Settings:
     Create YouTube session: "Crea una sessió de YouTube"
     YouTube session hint: "Inicia la sessió si cal i desa-la. Tria a la configuració si vols utilitzar-la per a baixades, reproducció o subtítols."
@@ -2769,6 +2783,7 @@ Video:
   How this was made: Com s’ha fet
   Save Queue to Playlist: "Desa la cua en una llista de reproducció"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: El xat en directe no està actualment suportat pel servidor Yattee. Es requereix una connexió directa a YouTube.
+  Save Thumbnail: Desa la miniatura
 Playlist:
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
@@ -3243,6 +3258,10 @@ External link opening has been disabled in Settings → Privacy: L'obertura d'en
 Screenshot Success: S'ha desat la captura de pantalla
 Screenshot Clipboard Success: S'ha desat la captura de pantalla al porta-retalls
 Screenshot Error: Ha fallat la captura de pantalla. {error}
+Thumbnail Saved: S'ha desat la miniatura
+Thumbnail Save Failed: No s'ha pogut desar la miniatura. {error}
+Thumbnail File Not Found: No s'ha pogut trobar la miniatura desada.
+Automatic Thumbnail Save Failed: No s'ha pogut desar la miniatura de «{title}»
 Screenshot Clipboard Error: No s'ha pogut copiar la captura de pantalla al porta-retalls
 Channel Hidden: 'S''ha afegit {channel} al filtre de canals'
 Channel Unhidden: 'S''ha suprimit {channel} del filtre de canals'

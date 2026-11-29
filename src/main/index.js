@@ -122,6 +122,7 @@ import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './i
 import { setupPlayerCacheIpc } from './playerCacheIpc'
 import { setupPowerSaveBlockerIpc } from './powerSaveBlockerIpc'
 import { setupScreenshotFolderIpc } from './screenshotFolderIpc'
+import { setupThumbnailSavingIpc } from './thumbnailSavingIpc'
 import { setupBackupIpc } from './backupIpc'
 import { setupLibraryNotices } from './libraryNotices'
 import { setupLiveReminderIpc } from './liveReminderIpc'
@@ -2839,6 +2840,7 @@ function runApp() {
   setupBackupIpc({ createBackupArchive, updateSettingFromMain, checkScheduledBackup })
 
   setupScreenshotFolderIpc()
+  setupThumbnailSavingIpc()
 
   setupIpBlockRecoveryIpc({ updateSettingFromMain })
 

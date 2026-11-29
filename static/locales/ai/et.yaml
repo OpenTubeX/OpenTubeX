@@ -497,7 +497,7 @@ Settings:
     Layout: Paigutus
     Playback Description: Pleieri vaikeseaded, subtiitrid ja kanalipõhised seaded
     Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
-    Downloads Description: Allalaadimiskaust, mallid ja automaatsed allalaadimised
+    Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
     Add-ons: Lisad
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Enne automaatsete allalaadimiste seadistamist telli kanal.
     No Matching Automatic Download Channels: Otsingule vastavaid kanaleid pole.
     Automatic Downloads Livestreams: Otseülekanded
+    Automatic Downloads Save Thumbnails: Salvesta pisipildid
+    No Media Download: Ära laadi meediat alla
     Minimum Duration Seconds: Minimaalne kestus (sekundites)
     Maximum Duration Seconds: Maksimaalne kestus (sekundites)
     Minimum File Size MB: Minimaalne failisuurus (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Laadi automaatselt alla ainult
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
+  Thumbnail Saving:
+    Thumbnail Saving: Pisipildid
+    Enable: Luba pisipiltide salvestamine
+    Folder: Pisipiltide kaust
+    Folder Placeholder: Küsitakse esimesel salvestamisel
+    Ask Where To Save Description: See seade küsib iga pisipildi puhul, kuhu see salvestada.
+    File Name Label: Failinime muster
+    File Name Tooltip: Võid kasutada allpool näidatud muutujaid. %c kanali nimi. %v video pealkiri. %i video tunnus. %Y 4-numbriline aasta. %M 2-numbriline kuu. %D 2-numbriline päev. %H 2-numbriline tund. %N 2-numbriline minut. %S 2-numbriline sekund. Kuupäev on video avaldamise aeg või, kui see pole teada, pisipildi salvestamise aeg.
+    Automatic Saving Description: Uute videote pisipiltide automaatseks salvestamiseks lülita nende kanalite jaoks jaotises „Halda automaatseid allalaadimisi“ sisse „Salvesta pisipildid“. Automaatseks salvestamiseks on vaja pisipiltide kausta.
+    Example:
+      Title: Video pealkiri
+      Channel: Kanali nimi
   External Software Settings:
     Create YouTube session: "Loo YouTube’i seanss"
     YouTube session hint: "Vajadusel logi sisse ja salvesta seanss. Vali seadetes, kas kasutada seda allalaadimiseks, esitamiseks või subtiitrite jaoks."
@@ -2276,6 +2290,7 @@ Video:
     Confirm Arguments Warning: "Mõned argumendid võivad käivitada programme või faile üle kirjutada. Jätka ainult siis, kui lisasid need ise."
     Run: "Käivita"
     LaunchCanceledTemplate: "{externalPlayer} ei avatud"
+  Save Thumbnail: Salvesta pisipilt
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -3163,6 +3178,10 @@ Invidious:
     Unreachable: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas või blokeerida sinu ühendust. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Unreachable Web: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas, blokeerida sinu ühendust (nt VPN) või sellel võivad puududa CORS-päised. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Server error: Invidious-i eksemplar ({instance}) tagastas vea (HTTP {status}).
+Thumbnail Saved: Pisipilt on salvestatud
+Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
+Thumbnail File Not Found: Salvestatud pisipilti ei leitud.
+Automatic Thumbnail Save Failed: Video „{title}“ pisipilti ei õnnestunud salvestada
 Removed Videos:
   Removed Videos: Eemaldatud videod
   Description: Videod, mis kadusid sinu tellimuste viimaste üleslaadimiste hulgast, koos sellega, mida OpenTubeX nende kontrollimisel leidis. Säilitatud videod jäävad alles ka pärast säilitusaja lõppu.

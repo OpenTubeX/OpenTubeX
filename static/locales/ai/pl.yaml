@@ -313,7 +313,7 @@ Settings:
     Layout: Układ
     Playback Description: Domyślne ustawienia odtwarzacza, napisy i ustawienia dla poszczególnych kanałów
     Subscriptions Description: Odświeżanie kanałów, powiadomienia o nowych filmach i kanały RSS
-    Downloads Description: Folder pobierania, szablony i automatyczne pobieranie
+    Downloads Description: Folder pobierania, szablony, automatyczne pobieranie i miniatury
     Focus: Skupienie
     Focus Description: Ukryte treści, limity oglądania, przypomnienia i kontrola rodzicielska
     Add-ons: Dodatki
@@ -753,6 +753,20 @@ Settings:
       Download Automatically Only: Pobieraj automatycznie tylko
       On Unmetered Networks: W sieciach bez pomiaru użycia danych
       While Charging: Podczas ładowania
+    Automatic Downloads Save Thumbnails: Zapisuj miniatury
+    No Media Download: Nie pobieraj multimediów
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatury
+    Enable: Włącz zapisywanie miniatur
+    Folder: Folder z miniaturami
+    Folder Placeholder: Pytanie przy pierwszym zapisie
+    Ask Where To Save Description: To urządzenie pyta, gdzie zapisać każdą miniaturę.
+    File Name Label: Wzorzec nazwy pliku
+    File Name Tooltip: 'Możesz użyć następujących zmiennych: %c Nazwa kanału. %v Tytuł filmu. %i ID filmu. %Y Rok 4 cyfry. %M Miesiąc 2 cyfry. %D Dzień 2 cyfry. %H Godzina 2 cyfry. %N Minuta 2 cyfry. %S Sekunda 2 cyfry. Data to moment publikacji filmu lub, jeśli jest nieznany, moment zapisania miniatury.'
+    Automatic Saving Description: Aby automatycznie zapisywać miniatury nowych filmów, włącz „Zapisuj miniatury” dla ich kanałów w sekcji „Zarządzaj automatycznym pobieraniem”. Automatyczne zapisywanie wymaga folderu z miniaturami.
+    Example:
+      Title: Tytuł filmu
+      Channel: Nazwa kanału
   External Software Settings:
     Create YouTube session: "Utwórz sesję YouTube"
     YouTube session hint: "Zaloguj się w razie potrzeby i zapisz sesję. W ustawieniach wybierz, czy używać jej do pobierania, odtwarzania lub napisów."
@@ -1615,6 +1629,7 @@ Video:
     Confirm Arguments Warning: "Niektóre argumenty mogą uruchamiać programy lub nadpisywać pliki. Kontynuuj tylko, jeśli dodano je samodzielnie."
     Run: "Uruchom"
     LaunchCanceledTemplate: "Nie otwarto {externalPlayer}"
+  Save Thumbnail: Zapisz miniaturę
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2424,6 +2439,10 @@ Invidious:
     Unreachable: Nie udało się połączyć z instancją Invidious ({instance}). Może być niedostępna lub blokować Twoje połączenie. Spróbuj innej instancji w Ustawienia → Zaawansowane.
     Unreachable Web: Nie udało się połączyć z instancją Invidious ({instance}). Może być niedostępna, blokować Twoje połączenie (np. VPN) lub nie wysyłać nagłówków CORS. Spróbuj innej instancji w Ustawienia → Zaawansowane.
     Server error: Instancja Invidious ({instance}) zwróciła błąd (HTTP {status}).
+Thumbnail Saved: Zapisano miniaturę
+Thumbnail Save Failed: Nie udało się zapisać miniatury. {error}
+Thumbnail File Not Found: Nie można znaleźć zapisanej miniatury.
+Automatic Thumbnail Save Failed: Nie udało się zapisać miniatury „{title}”
 Removed Videos:
   Removed Videos: Usunięte filmy
   Description: Filmy, które zniknęły z najnowszych przesłanych filmów Twoich subskrypcji, wraz z wynikiem sprawdzenia przez OpenTubeX. Zachowane filmy pozostają po upływie okresu przechowywania.

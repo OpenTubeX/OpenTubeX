@@ -500,7 +500,7 @@ Settings:
     Layout: Оформление
     Playback Description: Настройки по подразбиране на плейъра, субтитри и настройки за всеки канал
     Subscriptions Description: Обновяване на емисиите, известия за нови видеоклипове и RSS емисии
-    Downloads Description: Папка за изтегляне, шаблони и автоматични изтегляния
+    Downloads Description: Папка за изтегляне, шаблони, автоматични изтегляния и миниатюри
     Focus: Фокус
     Focus Description: Скрито съдържание, ограничения за гледане, напомняния и родителски контрол
     Add-ons: Добавки
@@ -1174,6 +1174,8 @@ Settings:
     Automatic Downloads No Channels: Абонирайте се за канал, преди да настроите автоматичните изтегляния.
     No Matching Automatic Download Channels: Няма канали, съответстващи на търсенето.
     Automatic Downloads Livestreams: Излъчвания на живо
+    Automatic Downloads Save Thumbnails: Запазване на миниатюрите
+    No Media Download: Без изтегляне на медия
     Minimum Duration Seconds: Минимална продължителност (секунди)
     Maximum Duration Seconds: Максимална продължителност (секунди)
     Minimum File Size MB: Минимален размер на файла (MB)
@@ -1187,6 +1189,18 @@ Settings:
       Download Automatically Only: Автоматично изтегляне само
       On Unmetered Networks: В нетаксувани мрежи
       While Charging: Докато се зарежда
+  Thumbnail Saving:
+    Thumbnail Saving: Миниатюри
+    Enable: Включване на запазването на миниатюри
+    Folder: Папка за миниатюри
+    Folder Placeholder: Пита при първо запазване
+    Ask Where To Save Description: Това устройство пита къде да запази всяка миниатюра.
+    File Name Label: Модел за име на файл
+    File Name Tooltip: Можете да използвате променливите по-долу. %c - име на канала. %v - заглавие на видеото. %i - ID на видеото. %Y - година - 4 цифри. %M - месец - 2 цифри. %D - ден - 2 цифри. %H - час - 2 цифри. %N - минути - 2 цифри. %S - секунди - 2 цифри. Датата е датата на публикуване на видеото или, ако тя е неизвестна, датата на запазване на миниатюрата.
+    Automatic Saving Description: За автоматично запазване на миниатюрите на новите видеоклипове включете „Запазване на миниатюрите“ за съответните канали в „Управление на автоматичните изтегляния“. За автоматичното запазване е нужна папка за миниатюри.
+    Example:
+      Title: Заглавие на видеото
+      Channel: Име на канала
   External Software Settings:
     Create YouTube session: "Създаване на сесия в YouTube"
     YouTube session hint: "Влезте при нужда и запазете сесията. В настройките изберете дали да се използва за изтегляния, възпроизвеждане или субтитри."
@@ -2306,6 +2320,7 @@ Video:
     Confirm Arguments Warning: "Някои аргументи могат да стартират програми или да презаписват файлове. Продължете само ако сте ги добавили сами."
     Run: "Стартиране"
     LaunchCanceledTemplate: "{externalPlayer} не беше отворен"
+  Save Thumbnail: Запазване на миниатюрата
 Playlist:
   Playlist Already Preloaded: "Всички видеоклипове в плейлиста вече са предварително заредени"
   Playlist Preload Progress: "Предварително зареждане на видеоклипове: {completed} от {requested}"
@@ -3197,6 +3212,10 @@ Invidious:
     Unreachable: Неуспешно свързване с инстанцията на Invidious ({instance}). Може да не работи или да блокира връзката ви. Опитайте друга инстанция в Настройки → Разширени.
     Unreachable Web: Неуспешно свързване с инстанцията на Invidious ({instance}). Може да не работи, да блокира връзката ви (например VPN) или да липсват CORS хедъри. Опитайте друга инстанция в Настройки → Разширени.
     Server error: Инстанцията на Invidious ({instance}) върна грешка (HTTP {status}).
+Thumbnail Saved: Миниатюрата е запазена
+Thumbnail Save Failed: Миниатюрата не можа да бъде запазена. {error}
+Thumbnail File Not Found: Запазената миниатюра не може да бъде намерена.
+Automatic Thumbnail Save Failed: Миниатюрата на „{title}“ не можа да бъде запазена
 Removed Videos:
   Removed Videos: Премахнати видеоклипове
   Description: Видеоклипове, изчезнали от най-новите качвания на абонаментите ви, заедно с това, което OpenTubeX е открил при проверката им. Видеоклиповете, които запазите, остават и след периода на съхранение.

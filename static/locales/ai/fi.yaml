@@ -497,7 +497,7 @@ Settings:
     Layout: Asettelu
     Playback Description: Soittimen oletukset, tekstitykset ja kanavakohtaiset asetukset
     Subscriptions Description: Syötteiden päivitys, ilmoitukset uusista videoista ja RSS-syötteet
-    Downloads Description: Latauskansio, mallit ja automaattiset lataukset
+    Downloads Description: Latauskansio, mallit, automaattiset lataukset ja pikkukuvat
     Focus: Keskittyminen
     Focus Description: Piilotettu sisältö, katselurajat, muistutukset ja perheasetukset
     Add-ons: Lisäosat
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Tilaa kanava ennen automaattisten latausten määrittämistä.
     No Matching Automatic Download Channels: Hakuasi vastaavia kanavia ei ole.
     Automatic Downloads Livestreams: Suorat lähetykset
+    Automatic Downloads Save Thumbnails: Tallenna pikkukuvat
+    No Media Download: Älä lataa mediaa
     Minimum Duration Seconds: Vähimmäiskesto (sekuntia)
     Maximum Duration Seconds: Enimmäiskesto (sekuntia)
     Minimum File Size MB: Tiedoston vähimmäiskoko (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Lataa automaattisesti vain
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
+  Thumbnail Saving:
+    Thumbnail Saving: Pikkukuvat
+    Enable: Ota pikkukuvien tallennus käyttöön
+    Folder: Pikkukuvakansio
+    Folder Placeholder: Kysytään ensimmäisellä tallennuskerralla
+    Ask Where To Save Description: Tämä laite kysyy jokaisen pikkukuvan tallennuspaikan.
+    File Name Label: Tiedostonimimalli
+    File Name Tooltip: Voit käyttää allanäkyviä muuttujia. %c Kanavan nimi. %v Videon nimi. %i Videotunniste. %Y Vuosi 4 numeroa. %M Kuukausi 2 numeroa. %D Päivä 2 numeroa. %H Tunnit 2 numeroa. %N Minuutit 2 numeroa. %S Sekunnit 2 numeroa. Päivämäärä on videon julkaisuaika tai, jos se ei ole tiedossa, pikkukuvan tallennusaika.
+    Automatic Saving Description: Jos haluat tallentaa uusien videoiden pikkukuvat automaattisesti, ota Tallenna pikkukuvat käyttöön niiden kanaville kohdassa Hallitse automaattisia latauksia. Automaattinen tallennus vaatii pikkukuvakansion.
+    Example:
+      Title: Videon nimi
+      Channel: Kanavan nimi
   External Software Settings:
     Create YouTube session: "Luo YouTube-istunto"
     YouTube session hint: "Kirjaudu tarvittaessa sisään ja tallenna istunto. Valitse asetuksista, käytetäänkö sitä latauksiin, toistoon vai tekstityksiin."
@@ -2283,6 +2297,7 @@ Video:
     Confirm Arguments Warning: "Jotkin argumentit voivat suorittaa ohjelmia tai korvata tiedostoja. Jatka vain, jos lisäsit ne itse."
     Run: "Suorita"
     LaunchCanceledTemplate: "Kohdetta {externalPlayer} ei avattu"
+  Save Thumbnail: Tallenna pikkukuva
 Playlist:
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
@@ -3169,6 +3184,10 @@ Invidious:
     Unreachable: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä tai estää yhteytesi. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Unreachable Web: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä, estää yhteytesi (esim. VPN) tai siitä puuttuvat CORS-otsikot. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Server error: Invidious-instanssi ({instance}) palautti virheen (HTTP {status}).
+Thumbnail Saved: Pikkukuva tallennettu
+Thumbnail Save Failed: Pikkukuvan tallennus epäonnistui. {error}
+Thumbnail File Not Found: Tallennettua pikkukuvaa ei löytynyt.
+Automatic Thumbnail Save Failed: Videon ”{title}” pikkukuvan tallennus epäonnistui
 Removed Videos:
   Removed Videos: Kadonneet videot
   Description: Videot, jotka katosivat tilaustesi uusimmista latauksista, sekä se, mitä OpenTubeX havaitsi tarkistaessaan ne. Säilyttämäsi videot pysyvät säilytysajan jälkeenkin.

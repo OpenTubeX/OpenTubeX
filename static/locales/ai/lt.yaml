@@ -610,7 +610,7 @@ Settings:
     Layout: Išdėstymas
     Playback Description: Leistuvo numatytosios nuostatos, subtitrai ir kiekvieno kanalo nustatymai
     Subscriptions Description: Kanalų atnaujinimas, pranešimai apie naujus vaizdo įrašus ir RSS kanalai
-    Downloads Description: Atsisiuntimų aplankas, šablonai ir automatiniai atsisiuntimai
+    Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
     Focus Description: Paslėptas turinys, žiūrėjimo apribojimai, priminimai ir tėvų kontrolė
     Add-ons: Priedai
@@ -1370,6 +1370,8 @@ Settings:
     Automatic Downloads No Channels: Prieš konfigūruodami automatinius atsisiuntimus užsiprenumeruokite kanalą.
     No Matching Automatic Download Channels: Nė vienas kanalas neatitinka paieškos.
     Automatic Downloads Livestreams: Tiesioginės transliacijos
+    Automatic Downloads Save Thumbnails: Išsaugoti miniatiūras
+    No Media Download: Neatsisiųsti medijos
     Minimum Duration Seconds: Mažiausia trukmė (sekundėmis)
     Maximum Duration Seconds: Didžiausia trukmė (sekundėmis)
     Minimum File Size MB: Mažiausias failo dydis (MB)
@@ -1383,6 +1385,18 @@ Settings:
       Download Automatically Only: Automatiškai atsisiųsti tik
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatiūros
+    Enable: Įgalinti miniatiūrų išsaugojimą
+    Folder: Miniatiūrų aplankas
+    Folder Placeholder: Klausiama pirmą kartą išsaugant
+    Ask Where To Save Description: Šis įrenginys klausia, kur išsaugoti kiekvieną miniatiūrą.
+    File Name Label: Failo pavadinimo šablonas
+    File Name Tooltip: Galite naudoti toliau nurodytus kintamuosius. %c Kanalo pavadinimas. %v Vaizdo įrašo pavadinimas. %i Vaizdo įrašo ID. %Y Metai 4 skaitmenys. %M Mėnuo 2 skaitmenys. %D Diena 2 skaitmenys. %H Valanda 2 skaitmenys. %N Minutė 2 skaitmenys. %S Sekundė 2 skaitmenys. Data yra vaizdo įrašo paskelbimo laikas arba, jei jis nežinomas, miniatiūros išsaugojimo laikas.
+    Automatic Saving Description: Norėdami automatiškai išsaugoti naujų įkėlimų miniatiūras, skiltyje „Tvarkyti automatinius atsisiuntimus“ jų kanalams įjunkite „Išsaugoti miniatiūras“. Automatiniam išsaugojimui reikia miniatiūrų aplanko.
+    Example:
+      Title: Vaizdo įrašo pavadinimas
+      Channel: Kanalo pavadinimas
   External Software Settings:
     Create YouTube session: "Sukurti YouTube seansą"
     YouTube session hint: "Jei reikia, prisijunkite ir išsaugokite seansą. Nustatymuose pasirinkite, ar naudoti jį atsisiuntimams, atkūrimui ar subtitrams."
@@ -2671,6 +2685,7 @@ Video:
     Confirm Arguments Warning: "Kai kurie argumentai gali paleisti programas arba perrašyti failus. Tęskite tik jei juos pridėjote patys."
     Run: "Paleisti"
     LaunchCanceledTemplate: "{externalPlayer} neatidarytas"
+  Save Thumbnail: Išsaugoti miniatiūrą
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -3662,6 +3677,10 @@ Invidious:
     Unreachable: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti arba blokuoti jūsų ryšį. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Unreachable Web: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti, blokuoti jūsų ryšį (pvz., VPN) arba neturėti CORS antraščių. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Server error: „Invidious“ egzempliorius ({instance}) grąžino klaidą (HTTP {status}).
+Thumbnail Saved: Miniatiūra išsaugota
+Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
+Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.
+Automatic Thumbnail Save Failed: Nepavyko išsaugoti „{title}“ miniatiūros
 Removed Videos:
   Removed Videos: Pašalinti vaizdo įrašai
   Description: Vaizdo įrašai, dingę iš naujausių jūsų prenumeratų įkėlimų, ir ką OpenTubeX nustatė juos patikrinusi. Pasilikti vaizdo įrašai išlieka ir pasibaigus saugojimo laikotarpiui.

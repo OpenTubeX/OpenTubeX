@@ -499,7 +499,7 @@ Settings:
     Layout: Düzülüş
     Playback Description: Oynadıcının defolt ayarları, titrlər və kanal üzrə ayarlar
     Subscriptions Description: Lent yeniləməsi, yeni video bildirişləri və RSS lentləri
-    Downloads Description: Endirmə qovluğu, şablonlar və avtomatik endirmələr
+    Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
     Focus Description: Gizlədilmiş məzmun, baxış limitləri, xatırlatmalar və valideyn nəzarəti
     Add-ons: Əlavələr
@@ -1171,6 +1171,8 @@ Settings:
     Automatic Downloads No Channels: Avtomatik endirmələri tənzimləməzdən əvvəl bir kanala abunə olun.
     No Matching Automatic Download Channels: Axtarışınıza uyğun kanal yoxdur.
     Automatic Downloads Livestreams: Canlı yayımlar
+    Automatic Downloads Save Thumbnails: Miniatürləri saxla
+    No Media Download: Medianı endirmə
     Minimum Duration Seconds: Minimum müddət (saniyə)
     Maximum Duration Seconds: Maksimum müddət (saniyə)
     Minimum File Size MB: Minimum fayl ölçüsü (MB)
@@ -1184,6 +1186,18 @@ Settings:
       Download Automatically Only: Yalnız bu hallarda avtomatik endir
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatürlər
+    Enable: Miniatür Saxlamanı Aktivləşdir
+    Folder: Miniatür Qovluğu
+    Folder Placeholder: İlk saxlamada soruşulur
+    Ask Where To Save Description: Bu cihaz hər miniatürün harada saxlanacağını soruşur.
+    File Name Label: Fayl Adı Şablonu
+    File Name Tooltip: Aşağıdakı dəyişənləri istifadə edə bilərsiniz. %c Kanal adı. %v Video başlığı. %i Video ID. %Y İl 4 rəqəm. %M Ay 2 rəqəm. %D Gün 2 rəqəm. %H Saat 2 rəqəm. %N Dəqiqə 2 rəqəm. %S Saniyə 2 rəqəm. Tarix videonun dərc olunduğu vaxtdır, bu məlum deyilsə, miniatürün saxlandığı vaxtdır.
+    Automatic Saving Description: Yeni yükləmələrin miniatürlərini avtomatik saxlamaq üçün Avtomatik endirmələri idarə et bölməsində onların kanalları üçün Miniatürləri saxla seçimini aktivləşdirin. Avtomatik saxlama üçün miniatür qovluğu lazımdır.
+    Example:
+      Title: Video başlığı
+      Channel: Kanal adı
   External Software Settings:
     Create YouTube session: "YouTube sessiyası yarat"
     YouTube session hint: "Lazım gələrsə daxil olun və sessiyanı yadda saxlayın. Ayarlarda sessiyanın endirmələr, oxutma və ya subtitrlər üçün istifadəsini seçin."
@@ -2286,6 +2300,7 @@ Video:
     Confirm Arguments Warning: "Bəzi arqumentlər proqramları işə sala və ya faylların üzərinə yaza bilər. Yalnız onları özünüz əlavə etmisinizsə davam edin."
     Run: "İşə sal"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
+  Save Thumbnail: Miniatürü Saxla
 Playlist:
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -3170,6 +3185,10 @@ Invidious:
     Unreachable: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir və ya bağlantınızı bloklayır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Unreachable Web: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir, bağlantınızı bloklayır (məsələn, VPN) və ya CORS başlıqları çatışmır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Server error: Invidious instansiyası ({instance}) xəta qaytardı (HTTP {status}).
+Thumbnail Saved: Miniatür saxlanıldı
+Thumbnail Save Failed: Miniatür saxlanıla bilmədi. {error}
+Thumbnail File Not Found: Saxlanılmış miniatür tapılmadı.
+Automatic Thumbnail Save Failed: '"{title}" videosunun miniatürü saxlanıla bilmədi'
 Removed Videos:
   Removed Videos: Silinmiş videolar
   Description: Abunəliklərinizin son yükləmələrindən yox olan videolar və onları yoxlayarkən OpenTubeX tərəfindən tapılan nəticələr. Saxladığınız videolar saxlama müddəti bitdikdən sonra da qalır.

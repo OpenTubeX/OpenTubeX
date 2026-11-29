@@ -497,7 +497,7 @@ Settings:
     Layout: Oppsett
     Playback Description: Standardinnstillinger for avspiller, undertekster og innstillinger per kanal
     Subscriptions Description: Oppdatering av innholdsstrømmer, varsler om nye videoer og RSS-strømmer
-    Downloads Description: Nedlastingsmappe, maler og automatiske nedlastinger
+    Downloads Description: Nedlastingsmappe, maler, automatiske nedlastinger og miniatyrbilder
     Focus: Fokus
     Focus Description: Skjult innhold, visningsgrenser, påminnelser og foreldrekontroll
     Add-ons: Tillegg
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Abonner på en kanal før du konfigurerer automatiske nedlastinger.
     No Matching Automatic Download Channels: Ingen kanaler samsvarer med søket.
     Automatic Downloads Livestreams: Direktesendinger
+    Automatic Downloads Save Thumbnails: Lagre miniatyrbilder
+    No Media Download: Ikke last ned medier
     Minimum Duration Seconds: Minste varighet (sekunder)
     Maximum Duration Seconds: Maksimal varighet (sekunder)
     Minimum File Size MB: Minste filstørrelse (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Last ned automatisk bare
       On Unmetered Networks: På nettverk uten datamåling
       While Charging: Under lading
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatyrbilder
+    Enable: Aktiver lagring av miniatyrbilder
+    Folder: Mappe for miniatyrbilder
+    Folder Placeholder: Spør ved første lagring
+    Ask Where To Save Description: Denne enheten spør hvor hvert miniatyrbilde skal lagres.
+    File Name Label: Filnavnsmønster
+    File Name Tooltip: Du kan bruke variablene nedenfor. %c kanalnavn. %v videotittel. %i video-ID. %Y år, i fire siffer. %M måned, i to siffer. %D dag, i to siffer. %H time, i to siffer. %N minutt, i to siffer. %S sekund, i to siffer. Datoen er når videoen ble publisert, eller når miniatyrbildet ble lagret hvis det er ukjent.
+    Automatic Saving Description: For å lagre miniatyrbildene til nye opplastinger automatisk, slå på Lagre miniatyrbilder for kanalene deres under Administrer automatiske nedlastinger. Automatisk lagring krever en mappe for miniatyrbilder.
+    Example:
+      Title: Videotittel
+      Channel: Kanalnavn
   External Software Settings:
     Create YouTube session: "Opprett YouTube-økt"
     YouTube session hint: "Logg inn om nødvendig, og lagre økten. Velg i innstillingene om den skal brukes til nedlastinger, avspilling eller undertekster."
@@ -2279,6 +2293,7 @@ Video:
     Confirm Arguments Warning: "Noen argumenter kan kjøre programmer eller overskrive filer. Fortsett bare hvis du la dem til selv."
     Run: "Kjør"
     LaunchCanceledTemplate: "{externalPlayer} ble ikke åpnet"
+  Save Thumbnail: Lagre miniatyrbilde
 Playlist:
   Playlist Already Preloaded: "Alle videoene i spillelisten er allerede forhåndslastet"
   Playlist Preload Progress: "Forhåndslaster videoer: {completed} av {requested}"
@@ -3164,6 +3179,10 @@ Invidious:
     Unreachable: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede eller blokkere tilkoblingen din. Prøv en annen instans under Innstillinger → Avansert.
     Unreachable Web: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede, blokkere tilkoblingen din (for eksempel en VPN) eller mangle CORS-hoder. Prøv en annen instans under Innstillinger → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte en feil (HTTP {status}).
+Thumbnail Saved: Miniatyrbilde lagret
+Thumbnail Save Failed: Kunne ikke lagre miniatyrbildet. {error}
+Thumbnail File Not Found: Fant ikke det lagrede miniatyrbildet.
+Automatic Thumbnail Save Failed: Kunne ikke lagre miniatyrbildet for «{title}»
 Removed Videos:
   Removed Videos: Fjernede videoer
   Description: Videoer som har forsvunnet fra de nyeste opplastingene til abonnementene dine, med det OpenTubeX fant da den sjekket dem. Videoer du beholder, blir værende etter oppbevaringsperioden.

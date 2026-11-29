@@ -520,7 +520,7 @@ Settings:
     Layout: Кампаноўка
     Playback Description: Прадвызначаныя налады прайгравальніка, субцітры і налады для кожнага канала
     Subscriptions Description: Абнаўленне стужак, апавяшчэнні пра новыя відэа і RSS-стужкі
-    Downloads Description: Папка спампоўвання, шаблоны і аўтаматычныя спампоўванні
+    Downloads Description: Папка спампоўвання, шаблоны, аўтаматычныя спампоўванні і мініяцюры
     Focus: Фокус
     Focus Description: Схаваны змест, абмежаванні прагляду, напаміны і бацькоўскі кантроль
     Add-ons: Дадаткі
@@ -1203,6 +1203,8 @@ Settings:
     Automatic Downloads No Channels: Падпішыцеся на канал, перш чым наладжваць аўтаматычныя спампоўванні.
     No Matching Automatic Download Channels: Няма каналаў, якія адпавядаюць пошуку.
     Automatic Downloads Livestreams: Прамыя трансляцыі
+    Automatic Downloads Save Thumbnails: Захоўваць мініяцюры
+    No Media Download: Не спампоўваць медыя
     Minimum Duration Seconds: Мінімальная працягласць (секунды)
     Maximum Duration Seconds: Максімальная працягласць (секунды)
     Minimum File Size MB: Мінімальны памер файла (МБ)
@@ -1216,6 +1218,18 @@ Settings:
       Download Automatically Only: Аўтаматычна спампоўваць толькі
       On Unmetered Networks: У безлімітных сетках
       While Charging: Падчас зарадкі
+  Thumbnail Saving:
+    Thumbnail Saving: Мініяцюры
+    Enable: Уключыць захаванне мініяцюр
+    Folder: Папка для мініяцюр
+    Folder Placeholder: Запыт пры першым захаванні
+    Ask Where To Save Description: Гэта прылада пытаецца, куды захаваць кожную мініяцюру.
+    File Name Label: Шаблон назвы файла
+    File Name Tooltip: Вы можаце выкарыстоўваць пераменныя ніжэй. %c Назва канала. %v Назва відэа. %i Ідэнтыфікатар відэа. %Y Год 4 лічбы. %M Месяц 2 лічбы. %D Дзень 2 лічбы. %H Гадзіна 2 лічбы. %N Хвіліна 2 лічбы. %S Секунда 2 лічбы. Дата — гэта час публікацыі відэа, а калі ён невядомы — час захавання мініяцюры.
+    Automatic Saving Description: Каб аўтаматычна захоўваць мініяцюры новых відэа, уключыце «Захоўваць мініяцюры» для іх каналаў у раздзеле «Кіраванне аўтаматычнымі спампоўваннямі». Для аўтаматычнага захавання патрэбна папка для мініяцюр.
+    Example:
+      Title: Назва відэа
+      Channel: Назва канала
   External Software Settings:
     Create YouTube session: "Стварыць сеанс YouTube"
     YouTube session hint: "Пры неабходнасці ўвайдзіце і захавайце сеанс. У наладах выберыце, ці выкарыстоўваць яго для спампоўванняў, прайгравання або субцітраў."
@@ -2371,6 +2385,7 @@ Video:
     Confirm Arguments Warning: "Некаторыя аргументы могуць запускаць праграмы або перазапісваць файлы. Працягвайце, толькі калі дадалі іх самі."
     Run: "Запусціць"
     LaunchCanceledTemplate: "{externalPlayer} не адкрыты"
+  Save Thumbnail: Захаваць мініяцюру
 Playlist:
   Playlist Already Preloaded: "Усе відэа плэйліста ўжо папярэдне загружаны"
   Playlist Preload Progress: "Папярэдняя загрузка відэа: {completed} з {requested}"
@@ -3262,6 +3277,10 @@ Invidious:
     Unreachable: Не ўдалося звязацца з інстансам Invidious ({instance}). Магчыма, ён недаступны або блакіруе ваша злучэнне. Паспрабуйце іншы інстанс у Наладах → Дадаткова.
     Unreachable Web: Не ўдалося звязацца з інстансам Invidious ({instance}). Магчыма, ён недаступны, блакіруе ваша злучэнне (напрыклад, VPN) або не мае загалоўкаў CORS. Паспрабуйце іншы інстанс у Наладах → Дадаткова.
     Server error: Інстанс Invidious ({instance}) вярнуў памылку (HTTP {status}).
+Thumbnail Saved: Мініяцюра захавана
+Thumbnail Save Failed: Не ўдалося захаваць мініяцюру. {error}
+Thumbnail File Not Found: Не ўдалося знайсці захаваную мініяцюру.
+Automatic Thumbnail Save Failed: Не ўдалося захаваць мініяцюру «{title}»
 Removed Videos:
   Removed Videos: Выдаленыя відэа
   Description: Відэа, якія зніклі з апошніх загрузак вашых падпісак, і тое, што OpenTubeX выявіў падчас іх праверкі. Відэа, якія вы захоўваеце, застаюцца і пасля тэрміну захоўвання.

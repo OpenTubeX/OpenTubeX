@@ -497,7 +497,7 @@ Settings:
     Layout: Bố cục
     Playback Description: Mặc định của trình phát, phụ đề và cài đặt theo từng kênh
     Subscriptions Description: Làm mới bảng tin, thông báo video mới và nguồn cấp RSS
-    Downloads Description: Thư mục tải xuống, mẫu và tải xuống tự động
+    Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
     Focus Description: Nội dung bị ẩn, giới hạn xem, lời nhắc và kiểm soát của phụ huynh
     Add-ons: Tiện ích bổ sung
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Hãy đăng ký một kênh trước khi thiết lập tự động tải xuống.
     No Matching Automatic Download Channels: Không có kênh phù hợp với tìm kiếm.
     Automatic Downloads Livestreams: Luồng trực tiếp
+    Automatic Downloads Save Thumbnails: Lưu hình thu nhỏ
+    No Media Download: Không tải xuống nội dung đa phương tiện
     Minimum Duration Seconds: Thời lượng tối thiểu (giây)
     Maximum Duration Seconds: Thời lượng tối đa (giây)
     Minimum File Size MB: Kích thước tệp tối thiểu (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Chỉ tự động tải xuống
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
+  Thumbnail Saving:
+    Thumbnail Saving: Hình thu nhỏ
+    Enable: Bật lưu hình thu nhỏ
+    Folder: Thư mục hình thu nhỏ
+    Folder Placeholder: Hỏi khi lưu lần đầu
+    Ask Where To Save Description: Thiết bị này sẽ hỏi nơi lưu từng hình thu nhỏ.
+    File Name Label: Mẫu tên tệp
+    File Name Tooltip: Bạn có thể dùng các biến số dưới đây. %c Tên kênh. %v Tiêu đề video. %i ID video. %Y Năm 4 chữ số. %M Tháng 2 chữ số. %D Ngày 2 chữ số. %H Giờ 2 chữ số. %N Phút 2 chữ số. %S Giây 2 chữ số. Ngày là thời điểm video được đăng, hoặc thời điểm lưu hình thu nhỏ nếu không rõ.
+    Automatic Saving Description: Để tự động lưu hình thu nhỏ của các video mới tải lên, hãy bật Lưu hình thu nhỏ cho kênh của chúng trong Quản lý tự động tải xuống. Lưu tự động cần có thư mục hình thu nhỏ.
+    Example:
+      Title: Tiêu đề video
+      Channel: Tên kênh
   External Software Settings:
     Create YouTube session: "Tạo phiên YouTube"
     YouTube session hint: "Đăng nhập nếu cần rồi lưu phiên. Chọn trong cài đặt để sử dụng phiên cho tải xuống, phát hoặc phụ đề."
@@ -2289,6 +2303,7 @@ Video:
     Confirm Arguments Warning: "Một số đối số có thể chạy chương trình hoặc ghi đè tệp. Chỉ tiếp tục nếu bạn tự thêm chúng."
     Run: "Chạy"
     LaunchCanceledTemplate: "Chưa mở {externalPlayer}"
+  Save Thumbnail: Lưu hình thu nhỏ
 Playlist:
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"
@@ -3178,6 +3193,10 @@ Invidious:
     Unreachable: Không thể kết nối đến máy chủ Invidious ({instance}). Máy chủ có thể đang ngừng hoạt động hoặc chặn kết nối của bạn. Hãy thử máy chủ khác trong Cài đặt → Nâng cao.
     Unreachable Web: Không thể kết nối đến máy chủ Invidious ({instance}). Máy chủ có thể đang ngừng hoạt động, chặn kết nối của bạn (chẳng hạn VPN) hoặc thiếu tiêu đề CORS. Hãy thử máy chủ khác trong Cài đặt → Nâng cao.
     Server error: Máy chủ Invidious ({instance}) đã trả về lỗi (HTTP {status}).
+Thumbnail Saved: Đã lưu hình thu nhỏ
+Thumbnail Save Failed: Không thể lưu hình thu nhỏ. {error}
+Thumbnail File Not Found: Không thể tìm thấy hình thu nhỏ đã lưu.
+Automatic Thumbnail Save Failed: Không thể lưu hình thu nhỏ của "{title}"
 Removed Videos:
   Removed Videos: Video đã bị gỡ
   Description: Các video đã biến mất khỏi nội dung tải lên mới nhất của các kênh bạn đăng ký, kèm theo kết quả OpenTubeX tìm thấy khi kiểm tra. Các video bạn giữ lại sẽ vẫn còn sau thời gian lưu giữ.

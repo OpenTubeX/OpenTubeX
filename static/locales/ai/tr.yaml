@@ -497,7 +497,7 @@ Settings:
     Layout: Düzen
     Playback Description: Oynatıcı varsayılanları, alt yazılar ve kanal bazında ayarlar
     Subscriptions Description: Akış yenileme, yeni video bildirimleri ve RSS akışları
-    Downloads Description: İndirme klasörü, şablonlar ve otomatik indirmeler
+    Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
     Focus Description: Gizlenen içerik, izleme sınırları, hatırlatıcılar ve ebeveyn denetimi
     Add-ons: Eklentiler
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Otomatik indirmeleri yapılandırmadan önce bir kanala abone olun.
     No Matching Automatic Download Channels: Aramanızla eşleşen kanal yok.
     Automatic Downloads Livestreams: Canlı yayınlar
+    Automatic Downloads Save Thumbnails: Küçük resimleri kaydet
+    No Media Download: Medyayı indirme
     Minimum Duration Seconds: En kısa süre (saniye)
     Maximum Duration Seconds: En uzun süre (saniye)
     Minimum File Size MB: En küçük dosya boyutu (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Yalnızca şu durumlarda otomatik indir
       On Unmetered Networks: Sınırsız ağlarda
       While Charging: Şarj olurken
+  Thumbnail Saving:
+    Thumbnail Saving: Küçük Resimler
+    Enable: Küçük Resim Kaydetmeyi Etkinleştir
+    Folder: Küçük Resim Klasörü
+    Folder Placeholder: İlk kaydetmede sorulur
+    Ask Where To Save Description: Bu cihaz her küçük resmin nereye kaydedileceğini sorar.
+    File Name Label: Dosya Adı Kalıbı
+    File Name Tooltip: Aşağıda değişkenleri kullanabilirsiniz. %c Kanal adı. %v Video başlığı. %i Video Kimliği. %Y Yıl 4 basamak. %M Ay 2 basamak. %D Gün 2 basamak. %H Saat 2 basamak. %N Dakika 2 basamak. %S Saniye 2 basamak. Tarih, videonun yayımlandığı zamandır; bu bilinmiyorsa küçük resmin kaydedildiği zamandır.
+    Automatic Saving Description: Yeni yüklemelerin küçük resimlerini otomatik olarak kaydetmek için Otomatik İndirmeleri Yönet bölümünde kanalları için Küçük resimleri kaydet seçeneğini açın. Otomatik kaydetme için bir küçük resim klasörü gerekir.
+    Example:
+      Title: Video başlığı
+      Channel: Kanal adı
   External Software Settings:
     Create YouTube session: "YouTube oturumu oluştur"
     YouTube session hint: "Gerekirse oturum açın ve oturumu kaydedin. Ayarlarda indirmeler, oynatma veya altyazılar için kullanılıp kullanılmayacağını seçin."
@@ -2274,6 +2288,7 @@ Video:
     Confirm Arguments Warning: "Bazı bağımsız değişkenler program çalıştırabilir veya dosyaların üzerine yazabilir. Yalnızca bunları kendiniz eklediyseniz devam edin."
     Run: "Çalıştır"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
+  Save Thumbnail: Küçük Resmi Kaydet
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -3160,6 +3175,10 @@ Invidious:
     Unreachable: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir veya bağlantınızı engelliyor olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Unreachable Web: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir, bağlantınızı (örneğin bir VPN) engelliyor olabilir veya CORS başlıkları eksik olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Server error: Invidious örneği ({instance}) bir hata döndürdü (HTTP {status}).
+Thumbnail Saved: Küçük resim kaydedildi
+Thumbnail Save Failed: Küçük resim kaydedilemedi. {error}
+Thumbnail File Not Found: Kaydedilen küçük resim bulunamadı.
+Automatic Thumbnail Save Failed: “{title}” videosunun küçük resmi kaydedilemedi
 Removed Videos:
   Removed Videos: Kaldırılan Videolar
   Description: Aboneliklerinizin son yüklemelerinden kaybolan videolar ve OpenTubeX'in bunları denetlediğinde bulduğu sonuçlar. Sakladığınız videolar saklama süresi dolduktan sonra da kalır.

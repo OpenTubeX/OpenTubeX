@@ -661,7 +661,7 @@ Settings:
     Layout: Uitleg
     Playback Description: Speler-verstekke, onderskrifte en instellings per kanaal
     Subscriptions Description: Voerverfrissing, kennisgewings oor nuwe video’s en RSS-voere
-    Downloads Description: Aflaaivouer, sjablone en outomatiese aflaaie
+    Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
     Focus Description: Versteekte inhoud, kyklimiete, herinneringe en ouerbeheer
     Add-ons: Byvoegings
@@ -1351,6 +1351,8 @@ Settings:
     Automatic Downloads No Channels: Teken op ’n kanaal in voordat u outomatiese aflaaie opstel.
     No Matching Automatic Download Channels: Geen kanale pas by u soektog nie.
     Automatic Downloads Livestreams: Regstreekse uitsendings
+    Automatic Downloads Save Thumbnails: Bewaar duimnaels
+    No Media Download: Moenie media aflaai nie
     Automatic Downloads Require Charging: Slegs tydens laai
     Automatic Download Conditions:
       Download Automatically Only: Laai slegs outomaties af
@@ -1364,6 +1366,18 @@ Settings:
     Title Includes: Titel bevat
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
+  Thumbnail Saving:
+    Thumbnail Saving: Duimnaels
+    Enable: Aktiveer bewaring van duimnaels
+    Folder: Duimnaelvouer
+    Folder Placeholder: Vra by eerste bewaring
+    Ask Where To Save Description: Hierdie toestel vra waar om elke duimnael te bewaar.
+    File Name Label: Lêernaampatroon
+    File Name Tooltip: 'U kan die volgende veranderlikes gebruik: %c kanaalnaam, %v videotitel, %i video-ID, %Y viersyferjaartal, %M tweesyfermaandtal, %D tweesyferdagtal, %H tweesyferuurtal, %N tweesyferminuuttal, %S tweesyfersekondetal. Die datum is wanneer die video gepubliseer is, of wanneer die duimnael bewaar is as dit onbekend is.'
+    Automatic Saving Description: Om die duimnaels van nuwe oplaaie outomaties te bewaar, skakel Bewaar duimnaels vir hul kanale aan onder Bestuur outomatiese aflaaie. Outomatiese bewaring vereis 'n duimnaelvouer.
+    Example:
+      Title: Videotitel
+      Channel: Kanaalnaam
   External Software Settings:
     Create YouTube session: Skep YouTube-sessie
     YouTube session hint: Meld aan indien nodig en stoor dan. Kies in die instellings of hierdie sessie vir aflaaie, afspeel of onderskrifte gebruik moet word.
@@ -2537,6 +2551,7 @@ Video:
     Confirm Arguments Warning: "Sommige argumente kan programme laat loop of lêers oorskryf. Gaan net voort as jy dit self bygevoeg het."
     Run: "Laat loop"
     LaunchCanceledTemplate: "{externalPlayer} is nie oopgemaak nie"
+  Save Thumbnail: Bewaar duimnael
 Playlist:
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou
@@ -3371,6 +3386,10 @@ Invidious:
     Unreachable: Kon nie die Invidious-instansie ({instance}) bereik nie. Dit is moontlik af of blokkeer jou verbinding. Probeer ’n ander instansie onder Instellings → Gevorderd.
     Unreachable Web: Kon nie die Invidious-instansie ({instance}) bereik nie. Dit is moontlik af, blokkeer jou verbinding (soos ’n VPN), of kort CORS-koptekste. Probeer ’n ander instansie onder Instellings → Gevorderd.
     Server error: Die Invidious-instansie ({instance}) het ’n fout teruggestuur (HTTP {status}).
+Thumbnail Saved: Duimnael bewaar
+Thumbnail Save Failed: Kon nie die duimnael bewaar nie. {error}
+Thumbnail File Not Found: Die bewaarde duimnael kon nie gevind word nie.
+Automatic Thumbnail Save Failed: Kon nie die duimnael van ‘{title}’ bewaar nie
 Removed Videos:
   Removed Videos: Verwyderde video’s
   Description: Video’s wat uit die nuutste oplaaie van u intekeninge verdwyn het, met wat OpenTubeX gevind het toe dit hulle nagegaan het. Video’s wat u hou, bly ná die bewaartydperk.

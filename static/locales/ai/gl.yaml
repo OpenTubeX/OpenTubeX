@@ -502,7 +502,7 @@ Settings:
     Layout: Disposición
     Playback Description: Valores predeterminados do reprodutor, subtítulos e axustes por canle
     Subscriptions Description: Actualización das fontes, notificacións de vídeos novos e fontes RSS
-    Downloads Description: Cartafol de descargas, modelos e descargas automáticas
+    Downloads Description: Cartafol de descargas, modelos, descargas automáticas e miniaturas
     Focus: Concentración
     Focus Description: Contido oculto, límites de visualización, recordatorios e control parental
     Add-ons: Complementos
@@ -1180,6 +1180,8 @@ Settings:
     Automatic Downloads No Channels: Subscríbete a unha canle antes de configurar as descargas automáticas.
     No Matching Automatic Download Channels: Non hai canles que coincidan coa busca.
     Automatic Downloads Livestreams: Emisións en directo
+    Automatic Downloads Save Thumbnails: Gardar miniaturas
+    No Media Download: Non descargar multimedia
     Minimum Duration Seconds: Duración mínima (segundos)
     Maximum Duration Seconds: Duración máxima (segundos)
     Minimum File Size MB: Tamaño mínimo do ficheiro (MB)
@@ -1193,6 +1195,18 @@ Settings:
       Download Automatically Only: Descargar automaticamente só
       On Unmetered Networks: En redes sen límite de datos
       While Charging: Mentres se carga
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturas
+    Enable: Activar o gardado de miniaturas
+    Folder: Cartafol de miniaturas
+    Folder Placeholder: Pregúntase ao gardar por primeira vez
+    Ask Where To Save Description: Este dispositivo pregunta onde gardar cada miniatura.
+    File Name Label: Patrón do nome do ficheiro
+    File Name Tooltip: Podes usar as variables a continuación. %c Nome da canle. %v Título do vídeo. %i ID do vídeo. %Y Ano 4 díxitos. %M Mes 2 díxitos. %D Día 2 díxitos. %H Hora 2 díxitos. %N Minuto 2 díxitos. %S Segundo 2 díxitos. A data é a da publicación do vídeo ou, se non se coñece, a do gardado da miniatura.
+    Automatic Saving Description: Para gardar automaticamente as miniaturas dos vídeos novos, activa «Gardar miniaturas» para as súas canles en «Xestionar as descargas automáticas». O gardado automático necesita un cartafol de miniaturas.
+    Example:
+      Title: Título do vídeo
+      Channel: Nome da canle
   External Software Settings:
     Create YouTube session: "Crear sesión de YouTube"
     YouTube session hint: "Inicia sesión se é necesario e gárdaa. Escolle nos axustes se usala para descargas, reprodución ou subtítulos."
@@ -2334,6 +2348,7 @@ Video:
     Confirm Arguments Warning: "Algúns argumentos poden executar programas ou sobrescribir ficheiros. Continúa só se os engadiches ti."
     Run: "Executar"
     LaunchCanceledTemplate: "Non se abriu {externalPlayer}"
+  Save Thumbnail: Gardar miniatura
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista xa están precargados"
   Playlist Preload Progress: "Precargando vídeos: {completed} de {requested}"
@@ -3225,6 +3240,10 @@ Invidious:
     Unreachable: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída ou bloqueando a túa conexión. Proba outra instancia en Configuración → Avanzado.
     Unreachable Web: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída, bloqueando a túa conexión (como unha VPN) ou sen cabeceiras CORS. Proba outra instancia en Configuración → Avanzado.
     Server error: A instancia de Invidious ({instance}) devolveu un erro (HTTP {status}).
+Thumbnail Saved: Miniatura gardada
+Thumbnail Save Failed: Non se puido gardar a miniatura. {error}
+Thumbnail File Not Found: Non se puido atopar a miniatura gardada.
+Automatic Thumbnail Save Failed: Non se puido gardar a miniatura de «{title}»
 Removed Videos:
   Removed Videos: Vídeos retirados
   Description: Vídeos que desapareceron das últimas subidas das túas subscricións, co que OpenTubeX atopou ao comprobalos. Os vídeos que conserves mantéñense despois do período de retención.

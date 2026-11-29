@@ -539,7 +539,7 @@ Settings:
     Layout: Aranĝo
     Playback Description: Defaŭltaj agordoj de la ludilo, apudskribo kaj agordoj por ĉiu kanalo
     Subscriptions Description: Aktualigo de fluoj, sciigoj pri novaj videaĵoj kaj RSS-fluoj
-    Downloads Description: Elŝuta dosierujo, ŝablonoj kaj aŭtomataj elŝutoj
+    Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
     Focus Description: Kaŝita enhavo, spektolimoj, memorigiloj kaj gepatra kontrolo
     Add-ons: Aldonaĵoj
@@ -1211,6 +1211,8 @@ Settings:
     Automatic Downloads No Channels: Abonu kanalon antaŭ ol agordi aŭtomatajn elŝutojn.
     No Matching Automatic Download Channels: Neniu kanalo kongruas kun via serĉo.
     Automatic Downloads Livestreams: Tujelsendoj
+    Automatic Downloads Save Thumbnails: Konservi bildetojn
+    No Media Download: Ne elŝuti aŭdvidaĵojn
     Automatic Downloads Require Charging: Nur dum ŝargado
     Automatic Download Conditions:
       Download Automatically Only: Aŭtomate elŝuti nur
@@ -1224,6 +1226,18 @@ Settings:
     Title Includes: Titolo enhavas
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
+  Thumbnail Saving:
+    Thumbnail Saving: Bildetoj
+    Enable: Ebligi konservadon de bildetoj
+    Folder: Dosierujo de bildetoj
+    Folder Placeholder: Demandas je la unua konservo
+    Ask Where To Save Description: Ĉi tiu aparato demandas, kie konservi ĉiun bildeton.
+    File Name Label: Dosiernoma ŝablono
+    File Name Tooltip: La jenaj variabloj uzeblas. %c Nomo de kanalo. %v Titolo de videaĵo. %i Identigilo de videaĵo. %Y Jaro (4 ciferoj). %M Monato (2 ciferoj). %D Tago (2 ciferoj). %H Horo (2 ciferoj). %N Minuto (2 ciferoj). %S Sekundo (2 ciferoj). La dato estas kiam la videaĵo estis publikigita, aŭ kiam la bildeto estis konservita, se tio estas nekonata.
+    Automatic Saving Description: Por aŭtomate konservi la bildetojn de novaj alŝutoj, ŝaltu Konservi bildetojn por iliaj kanaloj en Administri aŭtomatajn elŝutojn. Aŭtomata konservado bezonas dosierujon de bildetoj.
+    Example:
+      Title: Titolo de videaĵo
+      Channel: Nomo de kanalo
   External Software Settings:
     Create YouTube session: Krei YouTube-seancon
     YouTube session hint: Ensalutu se necese, poste konservu. Elektu en la agordoj ĉu uzi ĉi tiun seancon por elŝutoj, ludado aŭ subtekstoj.
@@ -2332,6 +2346,7 @@ Video:
     Confirm Arguments Warning: "Kelkaj argumentoj povas lanĉi programojn aŭ anstataŭigi dosierojn. Daŭrigu nur se vi mem aldonis ilin."
     Run: "Lanĉi"
     LaunchCanceledTemplate: "{externalPlayer} ne estis malfermita"
+  Save Thumbnail: Konservi bildeton
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -3161,6 +3176,10 @@ Invidious:
     Unreachable: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias aŭ blokas vian konekton. Provu alian instancon en Agordoj → Altnivelaj.
     Unreachable Web: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias, blokas vian konekton (ekzemple VPN), aŭ mankas CORS-kaplinioj. Provu alian instancon en Agordoj → Altnivelaj.
     Server error: La Invidious-instanco ({instance}) redonis eraron (HTTP {status}).
+Thumbnail Saved: Bildeto konservita
+Thumbnail Save Failed: Ne eblis konservi la bildeton. {error}
+Thumbnail File Not Found: Ne eblis trovi la konservitan bildeton.
+Automatic Thumbnail Save Failed: Ne eblis konservi la bildeton de "{title}"
 Removed Videos:
   Removed Videos: Forigitaj videaĵoj
   Description: Videaĵoj, kiuj malaperis el la plej novaj alŝutoj de viaj abonoj, kun tio, kion OpenTubeX trovis kiam ĝi kontrolis ilin. Videaĵoj, kiujn vi konservas, restas post la konserva periodo.

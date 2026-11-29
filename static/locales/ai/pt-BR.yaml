@@ -450,7 +450,7 @@ Settings:
     Layout: Layout
     Playback Description: Padrões do player, legendas e configurações por canal
     Subscriptions Description: Atualização dos feeds, notificações de novos vídeos e feeds RSS
-    Downloads Description: Pasta de downloads, modelos e downloads automáticos
+    Downloads Description: Pasta de downloads, modelos, downloads automáticos e miniaturas
     Focus: Foco
     Focus Description: Conteúdo oculto, limites de exibição, lembretes e controle dos pais
     Add-ons: Extensões
@@ -1122,6 +1122,8 @@ Settings:
     Automatic Downloads No Channels: Inscreva-se em um canal antes de configurar downloads automáticos.
     No Matching Automatic Download Channels: Nenhum canal corresponde à pesquisa.
     Automatic Downloads Livestreams: Transmissões ao vivo
+    Automatic Downloads Save Thumbnails: Salvar miniaturas
+    No Media Download: Não baixar mídia
     Minimum Duration Seconds: Duração mínima (segundos)
     Maximum Duration Seconds: Duração máxima (segundos)
     Minimum File Size MB: Tamanho mínimo do arquivo (MB)
@@ -1135,6 +1137,18 @@ Settings:
       Download Automatically Only: Baixar automaticamente somente
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturas
+    Enable: Habilitar salvamento de miniaturas
+    Folder: Pasta de miniaturas
+    Folder Placeholder: Pergunta ao salvar pela primeira vez
+    Ask Where To Save Description: Este dispositivo pergunta onde salvar cada miniatura.
+    File Name Label: Padrão para nome de arquivo
+    File Name Tooltip: 'Você pode usar estas variáveis: %c - nome do canal, %v - título do vídeo, %i - id do vídeo, %Y - ano com 4 dígitos, %M - mês com 2 dígitos, %D - dia com 2 dígitos, %H - hora com 2 dígitos, %N - minuto com 2 dígitos, %S - segundos com 2 dígitos. A data é a da publicação do vídeo ou, se for desconhecida, a do salvamento da miniatura.'
+    Automatic Saving Description: Para salvar automaticamente as miniaturas de novos envios, ative “Salvar miniaturas” para os canais deles em “Gerenciar downloads automáticos”. O salvamento automático precisa de uma pasta de miniaturas.
+    Example:
+      Title: Título do vídeo
+      Channel: Nome do canal
   External Software Settings:
     Create YouTube session: "Criar sessão do YouTube"
     YouTube session hint: "Entre na conta se necessário e salve a sessão. Escolha nas configurações se deseja usá-la para downloads, reprodução ou legendas."
@@ -2228,6 +2242,7 @@ Video:
     Confirm Arguments Warning: "Alguns argumentos podem executar programas ou sobrescrever arquivos. Continue somente se você mesmo os adicionou."
     Run: "Executar"
     LaunchCanceledTemplate: "{externalPlayer} não foi aberto"
+  Save Thumbnail: Salvar miniatura
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da playlist já estão pré-carregados"
   Playlist Preload Progress: "Pré-carregando vídeos: {completed} de {requested}"
@@ -3122,6 +3137,10 @@ Invidious:
     Unreachable: Não foi possível acessar a instância do Invidious ({instance}). Ela pode estar fora do ar ou bloqueando sua conexão. Tente outra instância em Configurações → Avançado.
     Unreachable Web: Não foi possível acessar a instância do Invidious ({instance}). Ela pode estar fora do ar, bloqueando sua conexão (como uma VPN) ou sem cabeçalhos CORS. Tente outra instância em Configurações → Avançado.
     Server error: A instância do Invidious ({instance}) retornou um erro (HTTP {status}).
+Thumbnail Saved: Miniatura salva
+Thumbnail Save Failed: Não foi possível salvar a miniatura. {error}
+Thumbnail File Not Found: Não foi possível encontrar a miniatura salva.
+Automatic Thumbnail Save Failed: Não foi possível salvar a miniatura de “{title}”
 Removed Videos:
   Removed Videos: Vídeos removidos
   Description: Vídeos que desapareceram dos envios mais recentes das suas inscrições, com o que o OpenTubeX encontrou ao verificá-los. Os vídeos que você mantiver permanecem após o período de retenção.

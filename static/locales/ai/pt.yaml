@@ -497,7 +497,7 @@ Settings:
     Layout: Disposição
     Playback Description: Predefinições do leitor, legendas e definições por canal
     Subscriptions Description: Atualização dos feeds, notificações de novos vídeos e feeds RSS
-    Downloads Description: Pasta de transferências, modelos e transferências automáticas
+    Downloads Description: Pasta de transferências, modelos, transferências automáticas e miniaturas
     Focus: Foco
     Focus Description: Conteúdo oculto, limites de visualização, lembretes e controlo parental
     Add-ons: Extensões
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Subscreva um canal antes de configurar transferências automáticas.
     No Matching Automatic Download Channels: Nenhum canal corresponde à pesquisa.
     Automatic Downloads Livestreams: Transmissões em direto
+    Automatic Downloads Save Thumbnails: Guardar miniaturas
+    No Media Download: Não transferir multimédia
     Minimum Duration Seconds: Duração mínima (segundos)
     Maximum Duration Seconds: Duração máxima (segundos)
     Minimum File Size MB: Tamanho mínimo do ficheiro (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Transferir automaticamente apenas
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturas
+    Enable: Ativar gravação de miniaturas
+    Folder: Pasta de miniaturas
+    Folder Placeholder: Pergunta ao guardar pela primeira vez
+    Ask Where To Save Description: Este dispositivo pergunta onde guardar cada miniatura.
+    File Name Label: Padrão para nome de arquivo
+    File Name Tooltip: 'Você pode usar estas variáveis: %c - nome do canal, %v - título do vídeo, %i - id do vídeo, %Y - ano com 4 dígitos, %M - mês com 2 dígitos, %D - dia com 2 dígitos, %H - hora com 2 dígitos, %N - minuto com 2 dígitos, %S - segundos com 2 dígitos. A data é a da publicação do vídeo ou, se for desconhecida, a da gravação da miniatura.'
+    Automatic Saving Description: Para guardar automaticamente as miniaturas dos novos vídeos, ative “Guardar miniaturas” para os respetivos canais em “Gerir transferências automáticas”. A gravação automática requer uma pasta de miniaturas.
+    Example:
+      Title: Título do vídeo
+      Channel: Nome do canal
   External Software Settings:
     Create YouTube session: "Criar sessão do YouTube"
     YouTube session hint: "Inicie sessão se necessário e guarde-a. Escolha nas definições se pretende utilizá-la para transferências, reprodução ou legendas."
@@ -2275,6 +2289,7 @@ Video:
     Confirm Arguments Warning: "Alguns argumentos podem executar programas ou substituir ficheiros. Continue apenas se os adicionou."
     Run: "Executar"
     LaunchCanceledTemplate: "{externalPlayer} não foi aberto"
+  Save Thumbnail: Guardar miniatura
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista já estão pré-carregados"
   Playlist Preload Progress: "A pré-carregar vídeos: {completed} de {requested}"
@@ -3160,6 +3175,10 @@ Invidious:
     Unreachable: Não foi possível alcançar a instância do Invidious ({instance}). Ela pode estar fora do ar ou bloqueando sua conexão. Tente outra instância em Definições → Avançadas.
     Unreachable Web: Não foi possível alcançar a instância do Invidious ({instance}). Ela pode estar fora do ar, bloqueando sua conexão (como uma VPN) ou sem cabeçalhos CORS. Tente outra instância em Definições → Avançadas.
     Server error: A instância do Invidious ({instance}) retornou um erro (HTTP {status}).
+Thumbnail Saved: Miniatura guardada
+Thumbnail Save Failed: Não foi possível guardar a miniatura. {error}
+Thumbnail File Not Found: Não foi possível encontrar a miniatura guardada.
+Automatic Thumbnail Save Failed: Não foi possível guardar a miniatura de “{title}”
 Removed Videos:
   Removed Videos: Vídeos removidos
   Description: Vídeos que desapareceram dos carregamentos mais recentes das suas inscrições, com o que o OpenTubeX encontrou ao verificá-los. Os vídeos que mantiver permanecem após o período de retenção.

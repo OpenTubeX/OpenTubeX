@@ -589,7 +589,7 @@ Settings:
     Layout: 레이아웃
     Playback Description: 플레이어 기본값, 자막 및 채널별 설정
     Subscriptions Description: 피드 새로 고침, 새 동영상 알림 및 RSS 피드
-    Downloads Description: 다운로드 폴더, 템플릿 및 자동 다운로드
+    Downloads Description: 다운로드 폴더, 템플릿, 자동 다운로드 및 썸네일
     Focus: 집중
     Focus Description: 숨긴 콘텐츠, 시청 제한, 알림 및 자녀 보호
     Add-ons: 부가 기능
@@ -1349,6 +1349,8 @@ Settings:
     Automatic Downloads No Channels: 자동 다운로드를 설정하려면 먼저 채널을 구독하세요.
     No Matching Automatic Download Channels: 검색과 일치하는 채널이 없습니다.
     Automatic Downloads Livestreams: 실시간 스트림
+    Automatic Downloads Save Thumbnails: 썸네일 저장
+    No Media Download: 미디어 다운로드 안 함
     Minimum Duration Seconds: 최소 재생 시간 (초)
     Maximum Duration Seconds: 최대 재생 시간 (초)
     Minimum File Size MB: 최소 파일 크기 (MB)
@@ -1362,6 +1364,18 @@ Settings:
       Download Automatically Only: 다음 경우에만 자동 다운로드
       On Unmetered Networks: 종량제가 아닌 네트워크
       While Charging: 충전 중
+  Thumbnail Saving:
+    Thumbnail Saving: 썸네일
+    Enable: 썸네일 저장 사용
+    Folder: 썸네일 폴더
+    Folder Placeholder: 처음 저장할 때 묻기
+    Ask Where To Save Description: 이 기기에서는 썸네일을 저장할 때마다 저장 위치를 묻습니다.
+    File Name Label: 파일 이름 패턴
+    File Name Tooltip: 아래 변수를 사용할 수 있습니다. %c 채널 이름. %v 동영상 제목. %i 동영상 ID. %Y 년 4자리. %M 월 2자리. %D 일 2자리. %H 시간 2자리. %N 분 2자리. %S 초 2자리. 날짜는 동영상이 게시된 시각이며, 알 수 없는 경우 썸네일을 저장한 시각입니다.
+    Automatic Saving Description: 새 업로드의 썸네일을 자동으로 저장하려면 자동 다운로드 관리에서 해당 채널의 썸네일 저장을 켜세요. 자동 저장에는 썸네일 폴더가 필요합니다.
+    Example:
+      Title: 동영상 제목
+      Channel: 채널 이름
   External Software Settings:
     Create YouTube session: "YouTube 세션 만들기"
     YouTube session hint: "필요한 경우 로그인한 다음 세션을 저장하세요. 설정에서 다운로드, 재생 또는 자막에 사용할지 선택하세요."
@@ -2637,6 +2651,7 @@ Video:
     Confirm Arguments Warning: "일부 인수는 프로그램을 실행하거나 파일을 덮어쓸 수 있습니다. 직접 추가한 경우에만 계속하세요."
     Run: "실행"
     LaunchCanceledTemplate: "{externalPlayer}을(를) 열지 않았습니다"
+  Save Thumbnail: 썸네일 저장
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -3616,6 +3631,10 @@ Invidious:
     Unreachable: Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결이 차단되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요.
     Unreachable Web: "Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결(예: VPN)이 차단되었거나 CORS 헤더가 누락되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요."
     Server error: Invidious 인스턴스({instance})에서 오류를 반환했습니다(HTTP {status}).
+Thumbnail Saved: 썸네일을 저장했습니다
+Thumbnail Save Failed: 썸네일을 저장할 수 없습니다. {error}
+Thumbnail File Not Found: 저장된 썸네일을 찾을 수 없습니다.
+Automatic Thumbnail Save Failed: '"{title}"의 썸네일을 저장할 수 없습니다'
 Removed Videos:
   Removed Videos: 사라진 동영상
   Description: 구독 채널의 최신 업로드에서 사라진 동영상과 OpenTubeX가 확인한 결과입니다. 보관한 동영상은 보관 기간이 지나도 남아 있습니다.

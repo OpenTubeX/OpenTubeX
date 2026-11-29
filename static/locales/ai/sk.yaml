@@ -497,7 +497,7 @@ Settings:
     Layout: Rozloženie
     Playback Description: Predvolené nastavenia prehrávača, titulky a nastavenia pre jednotlivé kanály
     Subscriptions Description: Obnovenie kanálov, upozornenia na nové videá a kanály RSS
-    Downloads Description: Priečinok na sťahovanie, šablóny a automatické sťahovanie
+    Downloads Description: Priečinok na sťahovanie, šablóny, automatické sťahovanie a miniatúry
     Focus: Sústredenie
     Focus Description: Skrytý obsah, limity sledovania, pripomienky a rodičovská kontrola
     Add-ons: Doplnky
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Pred nastavením automatického sťahovania začnite odoberať kanál.
     No Matching Automatic Download Channels: Hľadaniu nezodpovedajú žiadne kanály.
     Automatic Downloads Livestreams: Živé prenosy
+    Automatic Downloads Save Thumbnails: Ukladať miniatúry
+    No Media Download: Nesťahovať médiá
     Minimum Duration Seconds: Minimálne trvanie (sekundy)
     Maximum Duration Seconds: Maximálne trvanie (sekundy)
     Minimum File Size MB: Minimálna veľkosť súboru (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Automaticky sťahovať iba
       On Unmetered Networks: V nemeraných sieťach
       While Charging: Počas nabíjania
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatúry
+    Enable: Povoliť ukladanie miniatúr
+    Folder: Priečinok miniatúr
+    Folder Placeholder: Opýta sa pri prvom uložení
+    Ask Where To Save Description: Toto zariadenie sa pri každej miniatúre opýta, kam ju uložiť.
+    File Name Label: Vzor názvu súboru
+    File Name Tooltip: Môžete používať nasledujúce premenné. %c Názov kanála. %v Názov videa. %i ID videa. %Y Rok 4 číslice. %M Mesiac 2 číslice. %D Deň 2 číslice. %H Hodina 2 číslice. %N Minúta 2 číslice. %S Sekunda 2 číslice. Dátum je čas zverejnenia videa, alebo čas uloženia miniatúry, ak nie je známy.
+    Automatic Saving Description: Ak chcete miniatúry nových videí ukladať automaticky, zapnite pre ich kanály možnosť Ukladať miniatúry v časti Spravovať automatické sťahovanie. Automatické ukladanie vyžaduje priečinok miniatúr.
+    Example:
+      Title: Názov videa
+      Channel: Názov kanála
   External Software Settings:
     Create YouTube session: "Vytvoriť reláciu YouTube"
     YouTube session hint: "V prípade potreby sa prihláste a uložte reláciu. V nastaveniach zvoľte, či ju používať na sťahovanie, prehrávanie alebo titulky."
@@ -2274,6 +2288,7 @@ Video:
     Confirm Arguments Warning: "Niektoré argumenty môžu spúšťať programy alebo prepisovať súbory. Pokračujte, len ak ste ich pridali sami."
     Run: "Spustiť"
     LaunchCanceledTemplate: "{externalPlayer} sa neotvoril"
+  Save Thumbnail: Uložiť miniatúru
 Playlist:
   Playlist Already Preloaded: "Všetky videá v playliste sú už predbežne načítané"
   Playlist Preload Progress: "Predbežné načítavanie videí: {completed} z {requested}"
@@ -3160,6 +3175,10 @@ Invidious:
     Unreachable: Nepodarilo sa spojiť s inštanciou Invidious ({instance}). Môže byť nedostupná alebo blokovať vaše pripojenie. Skúste inú inštanciu v Nastavenia → Pokročilé.
     Unreachable Web: Nepodarilo sa spojiť s inštanciou Invidious ({instance}). Môže byť nedostupná, blokovať vaše pripojenie (napr. VPN) alebo jej chýbajú hlavičky CORS. Skúste inú inštanciu v Nastavenia → Pokročilé.
     Server error: Inštancia Invidious ({instance}) vrátila chybu (HTTP {status}).
+Thumbnail Saved: Miniatúra uložená
+Thumbnail Save Failed: Miniatúru sa nepodarilo uložiť. {error}
+Thumbnail File Not Found: Uloženú miniatúru sa nepodarilo nájsť.
+Automatic Thumbnail Save Failed: Miniatúru videa „{title}“ sa nepodarilo uložiť
 Removed Videos:
   Removed Videos: Odstránené videá
   Description: Videá, ktoré zmizli z najnovšieho obsahu vašich odberov, spolu s tým, čo OpenTubeX zistil pri ich kontrole. Videá, ktoré si ponecháte, zostanú aj po uplynutí doby uchovania.

@@ -2,7 +2,7 @@ import { computed, watch } from 'vue'
 import store from '../store/index'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
-import { parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
+import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
 import {
@@ -172,7 +172,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
 
     return createAndroidSubscriptionRefreshConfiguration({
       profiles: store.getters.getProfileList,
-      automaticDownloadRules: supportsYtDlp && store.getters.getEnableDownloads ? parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules) : {},
+      // Closed-app refreshes only download media, not thumbnails
+      automaticDownloadRules: supportsYtDlp && store.getters.getEnableDownloads
+        ? Object.fromEntries(Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
+            .filter(([, rule]) => rule?.template !== NO_MEDIA_TEMPLATE))
+        : {},
       closedAppRefreshEnabled: enableClosedAppSubscriptionRefresh.value,
       backend: store.getters.getBackendPreference,
       useRss: store.getters.getUseRssFeeds,

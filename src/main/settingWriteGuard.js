@@ -17,6 +17,7 @@ const MAIN_PROCESS_SETTINGS = new Set([
 // reset them to their default.
 export const PICKER_PATH_SETTINGS = Object.freeze([
   'externalPlayerExecutable',
+  'thumbnailFolderPath',
   'videoIpBlockScriptPath',
   'ytDlpDownloadFolderPath',
   'ytDlpFfmpegPath',

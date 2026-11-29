@@ -497,7 +497,7 @@ Settings:
     Layout: 版面配置
     Playback Description: 播放器預設值、字幕與各頻道設定
     Subscriptions Description: 動態消息重新整理、新影片通知與 RSS 訂閱源
-    Downloads Description: 下載資料夾、範本與自動下載
+    Downloads Description: 下載資料夾、範本、自動下載與縮圖
     Focus: 專注
     Focus Description: 隱藏的內容、觀看限制、提醒與家長控制
     Add-ons: 附加元件
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: 請先訂閱頻道，再設定自動下載。
     No Matching Automatic Download Channels: 沒有符合搜尋條件的頻道。
     Automatic Downloads Livestreams: 直播
+    Automatic Downloads Save Thumbnails: 儲存縮圖
+    No Media Download: 不下載媒體
     Minimum Duration Seconds: 最短時長（秒）
     Maximum Duration Seconds: 最長時長（秒）
     Minimum File Size MB: 最小檔案大小（MB）
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: 僅在以下情況自動下載
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
+  Thumbnail Saving:
+    Thumbnail Saving: 縮圖
+    Enable: 啟用縮圖儲存
+    Folder: 縮圖資料夾
+    Folder Placeholder: 首次儲存時詢問
+    Ask Where To Save Description: 此裝置會在每次儲存縮圖時詢問儲存位置。
+    File Name Label: 檔案名稱模式
+    File Name Tooltip: 您可以使用下方的變數。%c 為頻道名稱。%v 為影片標題。%i 為影片 ID。%Y 為四位數的年份。%M 為兩位數的月份。%D 為兩位數的日。%H 為兩位數的小時。%N 為兩位數的分鐘。%S 為兩位數的秒數。日期為影片的發布時間；若未知，則為縮圖的儲存時間。
+    Automatic Saving Description: 若要自動儲存新上傳影片的縮圖，請在「管理自動下載」中為其頻道開啟「儲存縮圖」。自動儲存需要設定縮圖資料夾。
+    Example:
+      Title: 影片標題
+      Channel: 頻道名稱
   External Software Settings:
     Create YouTube session: "建立 YouTube 工作階段"
     YouTube session hint: "如有需要，請登入並儲存工作階段。在設定中選擇是否將其用於下載、播放或字幕。"
@@ -2277,6 +2291,7 @@ Video:
     Confirm Arguments Warning: "某些引數可以執行程式或覆寫檔案。只有在這些引數是你自己加入的時候才繼續。"
     Run: "執行"
     LaunchCanceledTemplate: "未開啟 {externalPlayer}"
+  Save Thumbnail: 儲存縮圖
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -3163,6 +3178,10 @@ Invidious:
     Unreachable: 無法連線至 Invidious 執行個體（{instance}）。該執行個體可能已離線或封鎖了你的連線。請在「設定 → 進階」中嘗試其他執行個體。
     Unreachable Web: 無法連線至 Invidious 執行個體（{instance}）。該執行個體可能已離線、封鎖了你的連線（例如 VPN）或缺少 CORS 標頭。請在「設定 → 進階」中嘗試其他執行個體。
     Server error: Invidious 執行個體（{instance}）傳回了錯誤（HTTP {status}）。
+Thumbnail Saved: 已儲存縮圖
+Thumbnail Save Failed: 無法儲存縮圖。{error}
+Thumbnail File Not Found: 找不到已儲存的縮圖。
+Automatic Thumbnail Save Failed: 無法儲存「{title}」的縮圖
 Removed Videos:
   Removed Videos: 已移除的影片
   Description: 從你訂閱頻道的最新上傳中消失的影片，以及 OpenTubeX 檢查它們時的結果。你保留的影片在保留期過後仍會保留。

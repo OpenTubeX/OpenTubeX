@@ -500,7 +500,7 @@ Settings:
     Layout: Raspored
     Playback Description: Zadane postavke reproduktora, titlovi i postavke po kanalu
     Subscriptions Description: Osvježavanje izvora, obavijesti o novim videozapisima i RSS izvori
-    Downloads Description: Mapa za preuzimanja, predlošci i automatska preuzimanja
+    Downloads Description: Mapa za preuzimanja, predlošci, automatska preuzimanja i minijature
     Focus: Fokus
     Focus Description: Skriveni sadržaj, ograničenja gledanja, podsjetnici i roditeljski nadzor
     Add-ons: Dodaci
@@ -1174,6 +1174,8 @@ Settings:
     Automatic Downloads No Channels: Pretplatite se na kanal prije postavljanja automatskih preuzimanja.
     No Matching Automatic Download Channels: Nijedan kanal ne odgovara pretraživanju.
     Automatic Downloads Livestreams: Prijenosi uživo
+    Automatic Downloads Save Thumbnails: Spremaj minijature
+    No Media Download: Bez preuzimanja medija
     Minimum Duration Seconds: Najkraće trajanje (sekunde)
     Maximum Duration Seconds: Najdulje trajanje (sekunde)
     Minimum File Size MB: Najmanja veličina datoteke (MB)
@@ -1187,6 +1189,18 @@ Settings:
       Download Automatically Only: Automatski preuzimaj samo
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
+  Thumbnail Saving:
+    Thumbnail Saving: Minijature
+    Enable: Aktiviraj spremanje minijatura
+    Folder: Mapa minijatura
+    Folder Placeholder: Pita pri prvom spremanju
+    Ask Where To Save Description: Ovaj uređaj pita gdje spremiti svaku minijaturu.
+    File Name Label: Format imena datoteke
+    File Name Tooltip: Možeš koristiti sljedeće varijable. %c ime kanala. %v naslov videa. %i ID videa. %Y godina 4 znamenke. %M mjesec 2 znamenke. %D dan 2 znamenke. %H sat 2 znamenke. %N minuta 2 znamenke. %S sekunda 2 znamenke. Datum je vrijeme objave videa ili, ako to nije poznato, vrijeme spremanja minijature.
+    Automatic Saving Description: Za automatsko spremanje minijatura novih videa uključi „Spremaj minijature” za njihove kanale pod „Upravljaj automatskim preuzimanjima”. Za automatsko spremanje potrebna je mapa minijatura.
+    Example:
+      Title: Naslov videa
+      Channel: Ime kanala
   External Software Settings:
     Create YouTube session: "Stvori YouTube sesiju"
     YouTube session hint: "Prijavite se po potrebi i spremite sesiju. U postavkama odaberite hoće li se koristiti za preuzimanja, reprodukciju ili titlove."
@@ -2310,6 +2324,7 @@ Video:
     Confirm Arguments Warning: "Neki argumenti mogu pokretati programe ili prepisivati datoteke. Nastavite samo ako ste ih sami dodali."
     Run: "Pokreni"
     LaunchCanceledTemplate: "{externalPlayer} nije otvoren"
+  Save Thumbnail: Spremi minijaturu
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -3201,6 +3216,10 @@ Invidious:
     Unreachable: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi ili blokira vašu vezu. Pokušajte drugu instancu u Postavke → Napredno.
     Unreachable Web: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi, blokira vašu vezu (npr. VPN) ili nedostaju CORS zaglavlja. Pokušajte drugu instancu u Postavke → Napredno.
     Server error: Invidious instanca ({instance}) vratila je pogrešku (HTTP {status}).
+Thumbnail Saved: Minijatura spremljena
+Thumbnail Save Failed: Nije moguće spremiti minijaturu. {error}
+Thumbnail File Not Found: Spremljena minijatura nije pronađena.
+Automatic Thumbnail Save Failed: Nije moguće spremiti minijaturu za „{title}”
 Removed Videos:
   Removed Videos: Uklonjena videa
   Description: Videa koja su nestala iz najnovijih objava tvojih pretplata, uz ono što je OpenTubeX utvrdio kad ih je provjerio. Videa koja zadržiš ostaju i nakon razdoblja čuvanja.

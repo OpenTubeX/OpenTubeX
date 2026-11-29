@@ -497,7 +497,7 @@ Settings:
     Layout: Rozvržení
     Playback Description: Výchozí nastavení přehrávače, titulky a nastavení pro jednotlivé kanály
     Subscriptions Description: Obnovování kanálů, oznámení o nových videích a kanály RSS
-    Downloads Description: Složka pro stahování, šablony a automatické stahování
+    Downloads Description: Složka pro stahování, šablony, automatické stahování a miniatury
     Focus: Soustředění
     Focus Description: Skrytý obsah, limity sledování, připomenutí a rodičovská kontrola
     Add-ons: Doplňky
@@ -1169,6 +1169,8 @@ Settings:
     Automatic Downloads No Channels: Před nastavením automatického stahování začněte odebírat některý kanál.
     No Matching Automatic Download Channels: Hledání neodpovídají žádné kanály.
     Automatic Downloads Livestreams: Živé přenosy
+    Automatic Downloads Save Thumbnails: Ukládat miniatury
+    No Media Download: Nestahovat média
     Minimum Duration Seconds: Minimální délka (sekundy)
     Maximum Duration Seconds: Maximální délka (sekundy)
     Minimum File Size MB: Minimální velikost souboru (MB)
@@ -1182,6 +1184,18 @@ Settings:
       Download Automatically Only: Automaticky stahovat pouze
       On Unmetered Networks: V neměřených sítích
       While Charging: Během nabíjení
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatury
+    Enable: Povolit ukládání miniatur
+    Folder: Složka miniatur
+    Folder Placeholder: Zeptá se při prvním uložení
+    Ask Where To Save Description: Toto zařízení se u každé miniatury zeptá, kam ji uložit.
+    File Name Label: Vzor názvu souboru
+    File Name Tooltip: Můžete použít proměnné níže. %c Název kanálu. %v Název videa. %i ID videa. %Y Rok 4 číslice. %M Měsíc 2 číslice. %D Den 2 číslice. %H Hodina 2 číslice. %N Minuta 2 číslice. %S Sekunda 2 číslice. Datum je okamžik zveřejnění videa, nebo okamžik uložení miniatury, pokud není znám.
+    Automatic Saving Description: Chcete-li miniatury nových videí ukládat automaticky, zapněte u jejich kanálů v části Spravovat automatická stahování možnost Ukládat miniatury. Automatické ukládání vyžaduje složku miniatur.
+    Example:
+      Title: Název videa
+      Channel: Název kanálu
   External Software Settings:
     Create YouTube session: "Vytvořit relaci YouTube"
     YouTube session hint: "V případě potřeby se přihlaste a uložte relaci. V nastavení zvolte, zda ji používat pro stahování, přehrávání nebo titulky."
@@ -2274,6 +2288,7 @@ Video:
     Confirm Arguments Warning: "Některé argumenty mohou spouštět programy nebo přepisovat soubory. Pokračujte, jen pokud jste je přidali sami."
     Run: "Spustit"
     LaunchCanceledTemplate: "{externalPlayer} nebyl otevřen"
+  Save Thumbnail: Uložit miniaturu
 Playlist:
   Playlist Already Preloaded: "Všechna videa v playlistu jsou již přednačtena"
   Playlist Preload Progress: "Přednačítání videí: {completed} z {requested}"
@@ -3160,6 +3175,10 @@ Invidious:
     Unreachable: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná nebo blokovat vaše připojení. Zkuste jinou instanci v Nastavení → Pokročilé.
     Unreachable Web: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná, blokovat vaše připojení (např. VPN) nebo jí chybí hlavičky CORS. Zkuste jinou instanci v Nastavení → Pokročilé.
     Server error: Instance Invidious ({instance}) vrátila chybu (HTTP {status}).
+Thumbnail Saved: Miniatura uložena
+Thumbnail Save Failed: Miniaturu se nepodařilo uložit. {error}
+Thumbnail File Not Found: Uloženou miniaturu se nepodařilo najít.
+Automatic Thumbnail Save Failed: Miniaturu videa „{title}“ se nepodařilo uložit
 Removed Videos:
   Removed Videos: Odstraněná videa
   Description: Videa, která zmizela z nejnovějších nahrávek vašich odběrů, spolu s tím, co OpenTubeX zjistil při jejich kontrole. Videa, která si ponecháte, zůstanou i po uplynutí doby uchovávání.
