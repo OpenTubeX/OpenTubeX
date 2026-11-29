@@ -23,7 +23,7 @@ async function setup(t) {
   const installed = join(root, 'system', 'applications', 'app.desktop')
   const target = join(root, 'home', 'applications', 'app.desktop')
   const desktopEntry = createLinuxDesktopEntry({ desktopName: 'app.desktop', executablePath: executable, environment })
-  return { executable, installed, target, desktopEntry }
+  return { root, executable, installed, target, desktopEntry }
 }
 
 test('the installed desktop entry gets the app icon until it is reset', async t => {
@@ -64,4 +64,24 @@ test('desktop entries of the user and of other programs stay as they are', async
   assert.equal(await readFile(target, 'utf8'), own)
   await desktopEntry.apply(null)
   assert.equal(await readFile(target, 'utf8'), own)
+})
+
+test('another build leaves the installed app\'s desktop entry copy alone', async t => {
+  const { installed, target, desktopEntry, root } = await setup(t)
+  await writeFile(installed, '[Desktop Entry]\nExec=app\nIcon=app\n')
+  await desktopEntry.apply('/data/app-icon-1.png')
+  const override = await readFile(target, 'utf8')
+
+  const otherExecutable = join(root, 'dev', 'electron')
+  await mkdir(join(root, 'dev'))
+  await writeFile(otherExecutable, '')
+  const other = createLinuxDesktopEntry({
+    desktopName: 'app.desktop',
+    executablePath: otherExecutable,
+    environment: { XDG_DATA_HOME: join(root, 'home'), XDG_DATA_DIRS: join(root, 'system'), PATH: join(root, 'bin') },
+  })
+  await other.apply(null)
+  assert.equal(await readFile(target, 'utf8'), override)
+  await other.apply('/data/app-icon-2.png')
+  assert.equal(await readFile(target, 'utf8'), override)
 })

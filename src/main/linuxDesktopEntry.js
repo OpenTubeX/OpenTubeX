@@ -78,8 +78,9 @@ async function resolveProgram(program, environment) {
  * in the user's data directory replaces the installed one with the same name,
  * so this keeps a copy of the installed entry there with the selected icon.
  * Only entries that start this executable are copied, which leaves AppImage,
- * Flatpak and development builds, and other installations, alone. A copy
- * without the marker belongs to the user and is never touched.
+ * Flatpak and development builds, and other installations, alone, and a copy
+ * that starts another existing executable belongs to another installation. A
+ * copy without the marker belongs to the user. Neither is ever touched.
  *
  * @param {{ desktopName: string, executablePath: string, environment?: NodeJS.ProcessEnv }} options
  */
@@ -88,9 +89,8 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, environme
   const dataDirectories = (environment.XDG_DATA_DIRS || '/usr/local/share:/usr/share').split(':').filter(Boolean)
   const target = path.join(dataHome, 'applications', desktopName)
 
-  async function findInstalledEntry() {
-    const executable = await realpath(executablePath).catch(() => null)
-    if (executable === null) return null
+  /** @param {string} executable */
+  async function findInstalledEntry(executable) {
     for (const directory of dataDirectories) {
       const entry = await readFile(path.join(directory, 'applications', desktopName), 'utf8').catch(() => null)
       if (entry === null) continue
@@ -112,7 +112,16 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, environme
     })
     // Leave the user's own entry alone, such as one from a menu editor.
     if (current !== null && !current.split('\n').some(line => line.trim() === MARKER)) return
-    const installed = iconPath === null ? null : await findInstalledEntry()
+    const executable = await realpath(executablePath).catch(() => null)
+    if (executable === null) return
+    if (current !== null) {
+      // Leave another installation's copy alone, such as the installed app's
+      // while a development build runs. A copy whose program is gone is stale.
+      const program = getDesktopEntryProgram(current)
+      const owner = program === null ? null : await resolveProgram(program, environment)
+      if (owner !== null && owner !== executable) return
+    }
+    const installed = iconPath === null ? null : await findInstalledEntry(executable)
     if (iconPath === null || installed === null) {
       if (current !== null) await rm(target, { force: true })
       return
