@@ -861,4 +861,28 @@ test.describe('Shorts feed navigation', () => {
     ))).toBe(true)
     expect(await page.evaluate(() => window.__retainedShortSeeks)).toEqual([])
   })
+
+  test('Autoplay Next Short advances at the end and loops the last Short', async ({ app, page }) => {
+    await page.evaluate(() => window.$store.dispatch('updateAutoplayNextShort', true))
+    const { player, previous } = await openFirstFeedShort(app, page)
+    const firstVideo = await waitForPlayback(page)
+    await expect.poll(() => firstVideo.evaluate(element => element.loop)).toBe(false)
+    await firstVideo.evaluate(element => { window.__retainedShortVideo = element })
+
+    await waitForShortsNavigationReady(page)
+    await firstVideo.evaluate(element => { element.currentTime = element.duration - 0.5 })
+    await expect(page).toHaveURL(/#\/watch\/captioned-short-2\?/)
+
+    // Nothing follows the last Short, so Loop Shorts applies again.
+    const secondVideo = await waitForPlayback(page)
+    await expect.poll(() => secondVideo.evaluate(element => element.loop)).toBe(true)
+
+    // The finished Short starts over instead of returning in its ended state.
+    await waitForShortsNavigationReady(page)
+    await previous.click()
+    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw\?/)
+    await expect.poll(() => player.locator('video').evaluate(element => (
+      element === window.__retainedShortVideo && !element.paused && element.currentTime < element.duration / 2
+    ))).toBe(true)
+  })
 })

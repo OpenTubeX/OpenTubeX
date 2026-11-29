@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Erakutsi erreprodukzio-abiadurara doitutako denbora-marka
     Use YouTube-style Shorts: Erabili YouTube estiloko Shorts bideoak
     Loop Shorts: Erreproduzitu Shorts bideoak begiztan
+    Autoplay Next Short: Erreproduzitu automatikoki hurrengo Shorts bideoa
     Remember Volume: Gogoratu bolumena
     Skip Silence: Saltatu isiluneak
     Show Skip Silence Toggle: Erakutsi isiluneak saltatzeko etengailua
@@ -2557,6 +2558,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Gaituta dagoenean eta erreprodukzio-abiadura 1x ez denean, erreproduzigailuak abiadurara doitutako denbora-markak erakusten ditu parentesi artean denbora-marka arruntaren ondoren.
     Use YouTube-style Shorts: Shorts bideoak sareta bertikalean erakusten ditu harpidetzen eta kanalen orrietan, eta YouTube estiloko Shorts erreproduzigailua erabiltzen du.
     Loop Shorts: Gaituta dagoenean, Shorts bideoak automatikoki hasten dira berriro. Desgaituta dagoenean, amaieran gelditzen dira eta berriro erreproduzitzeko botoia erakusten dute.
+    Autoplay Next Short: Gaituta dagoenean, jarioko hurrengo Shorts bideoa erreproduzitzen da bat amaitzean. Azken Shorts bideoak, eta iruzkinak edo beste panel bat irekita dituen Shorts bideoak, Erreproduzitu Shorts bideoak begiztan aukera jarraitzen dute horren ordez.
     Enable Video Zoom: Zoom kontrola erakusten du erreproduzigailuaren ezarpen-menuan eta teklatuko lasterbideak eta desplazamendu-kontrolak gaitzen ditu.
     Enable Seek History: Bideo bakoitzean nondik egin duzun jauzi gogoratzen du aplikazioa itxi arte. Jauzien historiaren zerrenda erakusten du erreproduzigailuaren ezarpenen menuan eta haren laster-teklak gaitzen ditu.
     Voice-over Translation: Itzulpena eskatzean bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari. Modu lehenetsian desgaituta dago.

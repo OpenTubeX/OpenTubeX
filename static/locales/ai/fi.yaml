@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Näytä toistonopeuteen mukautettu aikaleima
     Use YouTube-style Shorts: Käytä YouTube-tyylisiä Shortseja
     Loop Shorts: Toista Shorts-videot jatkuvasti
+    Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
     Remember Volume: Muista äänenvoimakkuus
     Skip Silence: Ohita hiljaisuus
     Show Skip Silence Toggle: Näytä hiljaisuuden ohituksen kytkin
@@ -2556,6 +2557,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Kun asetus on käytössä ja toistonopeus poikkeaa nopeudesta 1x, soitin näyttää tavallisen aikaleiman jälkeen sulkeissa toistonopeuteen suhteutetun aikaleiman.
     Use YouTube-style Shorts: Näyttää Shorts-videot pystysuuntaisessa ruudukossa tilausten ja kanavien sivuilla sekä käyttää YouTube-tyylistä Shorts-soitinta.
     Loop Shorts: Kun asetus on käytössä, Shorts-videot alkavat automaattisesti alusta. Muussa tapauksessa ne pysähtyvät lopussa ja näyttävät uudelleentoistopainikkeen.
+    Autoplay Next Short: Kun tämä on käytössä, syötteen seuraava Shorts-video toistetaan, kun edellinen päättyy. Viimeinen Shorts-video sekä Shorts-video, jonka kommentit tai muu paneeli on auki, noudattavat sen sijaan asetusta Toista Shorts-videot jatkuvasti.
     Enable Video Zoom: Näyttää zoomaussäätimen soittimen asetusvalikossa ja ottaa sen pikanäppäimet sekä panorointisäätimet käyttöön.
     Enable Seek History: Muistaa, mistä kohdasta siirryit kussakin videossa, kunnes sovellus suljetaan. Näyttää siirtymähistorian luettelon soittimen asetusvalikossa ja ottaa sen pikanäppäimet käyttöön.
     Voice-over Translation: Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä. Oletusarvoisesti pois käytöstä.

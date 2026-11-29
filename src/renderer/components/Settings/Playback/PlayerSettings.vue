@@ -711,6 +711,15 @@
           :tooltip="t('Tooltips.Player Settings.Loop Shorts')"
           @change="updateLoopShorts"
         />
+        <FtToggleSwitch
+          :label="t('Settings.Player Settings.Autoplay Next Short')"
+          :compact="true"
+          :disabled="!useCustomShortsPlayer"
+          :default-value="autoplayNextShort"
+          setting-key="autoplayNextShort"
+          :tooltip="t('Tooltips.Player Settings.Autoplay Next Short')"
+          @change="updateAutoplayNextShort"
+        />
       </div>
     </div>
     <h4 class="groupTitle">
@@ -1222,6 +1231,16 @@ const loopShorts = computed(() => store.getters.getLoopShorts)
  */
 function updateLoopShorts(value) {
   store.dispatch('updateLoopShorts', value)
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const autoplayNextShort = computed(() => store.getters.getAutoplayNextShort)
+
+/**
+ * @param {boolean} value
+ */
+function updateAutoplayNextShort(value) {
+  store.dispatch('updateAutoplayNextShort', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

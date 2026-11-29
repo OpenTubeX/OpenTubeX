@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Zobrazovat čas upravený podle rychlosti přehrávání
     Use YouTube-style Shorts: Používat krátká videa ve stylu YouTube
     Loop Shorts: Opakovat krátká videa
+    Autoplay Next Short: Automaticky přehrát další krátké video
     Remember Volume: Pamatovat si hlasitost
     Skip Silence: Přeskakovat ticho
     Show Skip Silence Toggle: Zobrazovat přepínač přeskakování ticha
@@ -2547,6 +2548,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Pokud je funkce zapnutá a rychlost přehrávání se liší od 1×, přehrávač za běžným časovým údajem zobrazí v závorkách čas upravený podle rychlosti přehrávání.
     Use YouTube-style Shorts: Zobrazí krátká videa v mřížce na výšku na stránkách odběrů a kanálů a použije pro ně přehrávač ve stylu YouTube.
     Loop Shorts: Pokud je funkce zapnutá, krátká videa se automaticky spustí znovu. Pokud je vypnutá, na konci se zastaví a zobrazí tlačítko pro opakované přehrání.
+    Autoplay Next Short: Když je zapnuto, po skončení krátkého videa se přehraje další krátké video ve zdroji. Poslední krátké video a krátké video s otevřenými komentáři nebo jiným panelem se místo toho řídí nastavením Opakovat krátká videa.
     Enable Video Zoom: Zobrazí v nabídce nastavení přehrávače ovládání přiblížení a zapne jeho klávesové zkratky a posouvání obrazu.
     Enable Seek History: Pamatuje si, odkud jste v každém videu přeskočili, dokud aplikaci nezavřete. Zobrazí seznam historie přeskoků v nabídce nastavení přehrávače a povolí její klávesové zkratky.
     Voice-over Translation: Při požadavku na překlad odešle ID videa, délku a vybraný jazyk neoficiální službě Yandex pro překlad dabingu. Ve výchozím nastavení je vypnuto.

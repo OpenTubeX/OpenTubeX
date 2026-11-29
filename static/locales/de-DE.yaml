@@ -1369,6 +1369,7 @@ Settings:
     Automatically Open Chapters: Kapitel automatisch öffnen
     Use YouTube-style Shorts: Shorts im YouTube-Stil verwenden
     Loop Shorts: Shorts wiederholen
+    Autoplay Next Short: Nächsten Short automatisch abspielen
     Enable Video Zoom: Videozoom aktivieren
     Enable Seek History: Sprungverlauf aktivieren
     Show Seek Bar Filmstrip: Filmstreifen der Zeitleiste anzeigen
@@ -3347,6 +3348,9 @@ Tooltips:
     Loop Shorts: >-
       Wenn aktiviert, beginnen Shorts automatisch von vorn. Wenn deaktiviert, enden sie und zeigen eine Schaltfläche zur
       erneuten Wiedergabe.
+    Autoplay Next Short: >-
+      Wenn aktiviert, wird nach dem Ende eines Shorts der nächste Short im Feed abgespielt. Für den letzten Short und Shorts
+      mit geöffneten Kommentaren oder einem anderen Bereich gilt stattdessen „Shorts wiederholen“.
     Enable Video Zoom: >-
       Zeigt die Zoomsteuerung im Einstellungsmenü des Players an und aktiviert die zugehörigen Tastenkürzel und
       Schwenksteuerungen.
