@@ -985,6 +985,9 @@ function suppressPageSwipeClick(event) {
 async function finishPageSwipe(event, cancelled = false) {
   const pointer = pageSwipePointer
   if (!pointer || pointer.id !== event.pointerId) return
+  // A busy page can merge its last moves into the release, so a drag ends
+  // where the finger lifted, not at the last move the page handled.
+  if (!cancelled && pointer.dragging) movePageSwipe(event)
   pageSwipePointer = null
   // Keep suppression for the click dispatched with pointerup, then expire it
   // even when capture release or cancellation produces no click.

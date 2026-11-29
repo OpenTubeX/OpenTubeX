@@ -179,7 +179,7 @@ for (const opensDuringSettlement of [false, true]) {
     context.movePageSwipe({ ...event, clientX: 100 })
     if (opensDuringSettlement) context.nextTick = async () => { context.isAnyPromptOpen.value = true }
     else context.isAnyPromptOpen.value = true
-    await context.finishPageSwipe({ ...event, timeStamp: 250 })
+    await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
     assert.deepEqual(activations, [], 'a swipe must not activate a tab behind a prompt')
     assert.equal(swipe(), null, 'the interrupted preview must be removed')
   })
@@ -189,9 +189,17 @@ test('an uninterrupted swipe still activates the neighboring tab on release', as
   const { context, event, activations, swipe } = headerGesture()
   context.startPageSwipe(event)
   context.movePageSwipe({ ...event, clientX: 100 })
-  await context.finishPageSwipe({ ...event, timeStamp: 250 })
+  await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
   assert.deepEqual(activations, ['second'])
   assert.equal(swipe(), null)
+})
+
+test('a swipe ends where the finger lifts when a busy page merged its last moves into the release', async () => {
+  const { context, event, activations } = headerGesture()
+  context.startPageSwipe(event)
+  context.movePageSwipe({ ...event, clientX: 235 })
+  await context.finishPageSwipe({ ...event, clientX: 100, timeStamp: 250 })
+  assert.deepEqual(activations, ['second'])
 })
 
 test('downward organizer drags lock direction and suppress the originating icon click', async () => {
@@ -216,8 +224,9 @@ test('downward organizer drags lock direction and suppress the originating icon 
   let suppressed = false
   context.suppressPageSwipeClick({ pointerId: 1, detail: 1, preventDefault() { suppressed = true }, stopPropagation() {} })
   assert.equal(suppressed, true)
-  await context.finishPageSwipe({ ...event, timeStamp: 500 })
-  assert.deepEqual(calls.at(-1), { cancelled: false })
+  // A busy page can merge its last moves into the release.
+  await context.finishPageSwipe({ ...event, clientX: 100, clientY: 140, timeStamp: 500 })
+  assert.deepEqual(calls.slice(-2), [110, { cancelled: false }], 'the pull ends where the finger lifts')
   assert.equal(context.organizerSwipeActive.value, false)
 })
 
