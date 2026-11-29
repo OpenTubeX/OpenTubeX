@@ -8,6 +8,7 @@ import {
   EncryptedSyncAdapter,
   encryptSyncChange,
   encryptSyncDocument,
+  encryptSyncEvent,
   migrateLegacyPlaybackSpeedsToSettings,
   preparePrivacyKey,
   readSyncCollection,
@@ -360,10 +361,15 @@ test('binds each payload to its collection, which released versions refuse inste
     await encryptSyncDocument([], privacy.key, privacy.salt, syncCollectionContext('seenPosts')),
     await encryptSyncDocument([], privacy.key, privacy.salt, syncCollectionContext('subscriptions.profile')),
     await encryptSyncChange(history, privacy.key, privacy.salt, 'subscriptions'),
-    await encryptSyncDocument([], privacy.key, privacy.salt, SYNC_EVENT_CONTEXT),
+    await encryptSyncEvent([], privacy.key, privacy.salt),
   ]) {
     await assert.rejects(readSyncCollection('subscriptions', { revision: 2, payload: swapped }, null, privacy.key), /corrupted sync data/)
   }
+  const activity = { version: 1, type: 'activity', deviceId: 'device', deviceName: 'Device', changes: [{ key: 'theme' }] }
+  assert.deepEqual(
+    await decryptSyncDocument(await encryptSyncEvent(activity, privacy.key, privacy.salt), privacy.key, SYNC_EVENT_CONTEXT),
+    activity
+  )
   const fullHistory = await encryptSyncDocument(history, privacy.key, privacy.salt, syncCollectionContext('history'))
   await assert.rejects(
     readSyncCollection('history', { revision: 2, payload: null, base_revision: 1, changes: [{ revision: 2, payload: fullHistory }] },
