@@ -35,7 +35,20 @@ test.describe('full-window connection banner', () => {
     const banner = page.locator('.connectionStatus')
     const player = page.locator('.ftVideoPlayer')
     await expect(banner).toHaveText('Connection lost. Trying to reconnect…')
-    const toggleFullWindow = () => player.locator('.full-window-button').click()
+    const fullWindowButton = player.locator('.full-window-button')
+    const toggleFullWindow = async () => {
+      // Moving the tab bar resizes the player over several frames. A click that
+      // lands in between scrolls the page, which turns the player into the
+      // mini player and hides the button.
+      await expect.poll(() => fullWindowButton.evaluate(button => {
+        const bounds = button.getBoundingClientRect()
+        const hit = document.elementFromPoint((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2)
+        return bounds.top >= 0 && bounds.bottom <= innerHeight && button.contains(hit)
+          ? 'reachable'
+          : `top ${bounds.top}, bottom ${bounds.bottom}, window ${innerHeight}, scrolled ${document.documentElement.scrollTop}`
+      }), { message: 'The Full Window button must settle inside the window, uncovered' }).toBe('reachable')
+      await fullWindowButton.click()
+    }
     const expectPlayerAboveBanner = async () => {
       await expect(player).toBeVisible()
       await expect(banner).toBeVisible()
