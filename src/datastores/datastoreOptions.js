@@ -20,5 +20,6 @@ export const DATASTORE_OPTIONS = {
   },
   playlists: { childField: 'videos' },
   'watch-stats': { indexes: ['date'] },
-  'video-metadata-cache': { indexes: ['videoId'] },
+  // `type` finds the removed videos of the subscriptions among the revisions
+  'video-metadata-cache': { indexes: ['videoId', 'type'] },
 }

@@ -1613,6 +1613,10 @@ Settings:
       Enable Twitch Page: Omogoči stran Twitch
       Notify When Live: Obvesti, ko spremljani kanali Twitch začnejo prenos v živo
       Auto Refresh Interval: Interval samodejnega osveževanja drugih platform
+    Track Removed Videos: Sledi odstranjenim videoposnetkom
+    Notify About Removed Videos: Obveščaj o odstranjenih videoposnetkih
+    Keep Removed Videos For: Hrani odstranjene videoposnetke
+    Show Removed Videos: Prikaži odstranjene videoposnetke
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -3136,6 +3140,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: Omogoča odpiranje strani Twitch iz navigacije in palete ukazov. Tam lahko brskate po priljubljenih kategorijah in kanalih v živo ter iščete po Twitchu.
     Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
+    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, dokler so med najnovejšimi objavami kanala. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
@@ -3736,3 +3741,27 @@ Invidious:
     Unreachable: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje ali blokira vašo povezavo. Poskusite drug primerek v Nastavitve → Napredno.
     Unreachable Web: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje, blokira vašo povezavo (npr. VPN) ali mu manjkajo glave CORS. Poskusite drug primerek v Nastavitve → Napredno.
     Server error: Primerek Invidious ({instance}) je vrnil napako (HTTP {status}).
+Removed Videos:
+  Removed Videos: Odstranjeni videoposnetki
+  Description: Videoposnetki, ki so izginili iz najnovejših objav vaših naročnin, skupaj s tem, kar je OpenTubeX ugotovil ob preverjanju. Videoposnetki, ki jih obdržite, ostanejo tudi po izteku obdobja hrambe.
+  Tracking Off: Sledenje odstranjenim videoposnetkom je izklopljeno.
+  Open Settings: Odpri nastavitve
+  Empty: Odstranjenih videoposnetkov še ni bilo najdenih
+  Empty Filter Message: Tem filtrom ne ustreza noben odstranjen videoposnetek.
+  Status Filter: Stanje
+  All Statuses: Vsa stanja
+  Detected Filter: Zaznano
+  Detected: Zaznano {date}
+  Last Seen: Nazadnje viden {date}
+  Keep: Obdrži
+  Statuses:
+    Deleted: Izbrisan
+    Private: Zaseben
+    Unlisted: Nenaveden
+    Unavailable: Ni več na voljo
+    Unverified: Ni bilo mogoče preveriti
+  Notifications:
+    Deleted: "{channel} je izbrisal videoposnetek"
+    Private: "{channel} je videoposnetek nastavil kot zasebnega"
+    Unlisted: "{channel} je videoposnetek nastavil kot nenavedenega"
+    Unavailable: Videoposnetek kanala {channel} ni več na voljo

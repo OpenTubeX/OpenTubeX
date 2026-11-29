@@ -249,6 +249,7 @@ function addNavigationCommands(commands, context) {
     ['playlists', '/userplaylists', 'Playlists', ['saved videos'], ['far', 'bookmark']],
     ['history', '/history', 'History.History', ['watched videos'], ['fas', 'clock-rotate-left']],
     ['stats', '/stats', 'Stats.Stats', ['watch statistics'], ['fas', 'chart-line']],
+    ['removedVideos', '/removed-videos', 'Removed Videos.Removed Videos', ['deleted videos', 'private videos', 'unlisted videos'], ['fas', 'link-slash']],
     ['twitch', '/twitch', 'Twitch Page.Twitch', ['live streams', 'categories'], ['fab', 'twitch']],
   ]
   const providerOptions = {
@@ -261,6 +262,8 @@ function addNavigationCommands(commands, context) {
     ['popular', isMostPopularAvailable(providerOptions)],
     // Without yt-dlp, its route only redirects
     ['twitch', Boolean((isElectron || isCapacitor) && !isLiteBuild) && store.getters.getEnableTwitchPage],
+    // Only the desktop app tracks them
+    ['removedVideos', isElectron],
   ])
 
   for (const [id, path, labelKey, aliases, icon] of navigationCommands) {

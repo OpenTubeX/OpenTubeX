@@ -11,6 +11,7 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'video',
   'short',
   'post',
+  'video-removed',
   'comment-reply',
   'comment-heart',
   'download-started',

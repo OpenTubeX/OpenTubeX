@@ -1392,6 +1392,10 @@ Settings:
       Enable Twitch Page: הפעלת דף Twitch
       Notify When Live: להודיע כשערוצי Twitch במעקב מתחילים שידור חי
       Auto Refresh Interval: מרווח ריענון אוטומטי של פלטפורמות אחרות
+    Track Removed Videos: מעקב אחר סרטונים שהוסרו
+    Notify About Removed Videos: התראה על סרטונים שהוסרו
+    Keep Removed Videos For: משך שמירת סרטונים שהוסרו
+    Show Removed Videos: הצגת סרטונים שהוסרו
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
@@ -2671,6 +2675,7 @@ Tooltips:
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
     Enable Twitch Page: מאפשר לפתוח את דף Twitch מהניווט ומלוח הפקודות. שם אפשר לעיין בקטגוריות פופולריות ובערוצים בשידור חי ולחפש ב-Twitch.
     Twitch Notify When Live: מודיע כשאחד מערוצי ה־Twitch שבמעקב מתחיל לשדר. OpenTubeX בודק כל כמה דקות כל עוד הוא פתוח, וגם כשהוא סגור אם הוא מרענן אז את המינויים.
+    Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, כל עוד הם נמנים עם ההעלאות האחרונות של הערוץ. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
   Theme Settings:
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
@@ -3204,3 +3209,27 @@ Invidious:
     Unreachable: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל או חוסם את החיבור שלך. נסו שרת אחר בהגדרות ← מתקדם.
     Unreachable Web: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל, חוסם את החיבור שלך (כגון VPN) או חסרות לו כותרות CORS. נסו שרת אחר בהגדרות ← מתקדם.
     Server error: שרת Invidious ({instance}) החזיר שגיאה (HTTP {status}).
+Removed Videos:
+  Removed Videos: סרטונים שהוסרו
+  Description: סרטונים שנעלמו מההעלאות האחרונות של המינויים שלך, יחד עם מה ש-OpenTubeX מצא כשבדק אותם. סרטונים שבחרת לשמור נשארים גם אחרי תקופת השמירה.
+  Tracking Off: המעקב אחר סרטונים שהוסרו כבוי.
+  Open Settings: פתיחת ההגדרות
+  Empty: עדיין לא נמצאו סרטונים שהוסרו
+  Empty Filter Message: אין סרטונים שהוסרו שתואמים למסננים האלה.
+  Status Filter: מצב
+  All Statuses: כל המצבים
+  Detected Filter: מועד זיהוי
+  Detected: "זוהה: {date}"
+  Last Seen: "נראה לאחרונה: {date}"
+  Keep: שמירה
+  Statuses:
+    Deleted: נמחק
+    Private: פרטי
+    Unlisted: לא מופיע
+    Unavailable: כבר לא זמין
+    Unverified: לא ניתן לאמת
+  Notifications:
+    Deleted: הערוץ {channel} מחק סרטון
+    Private: הערוץ {channel} הפך סרטון לפרטי
+    Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
+    Unavailable: סרטון מהערוץ {channel} כבר לא זמין

@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Gaitu Twitch orria
       Notify When Live: Jakinarazi jarraitutako Twitch kanalak zuzenean hasten direnean
       Auto Refresh Interval: Beste plataformen freskatze automatikoaren tartea
+    Track Removed Videos: Kendutako bideoen jarraipena
+    Notify About Removed Videos: Jakinarazi kendutako bideoak
+    Keep Removed Videos For: Kendutako bideoak gordetzeko epea
+    Show Removed Videos: Erakutsi kendutako bideoak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
@@ -2622,6 +2626,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: Twitch orria nabigaziotik eta komando-paletatik irekitzeko aukera ematen dizu. Han kategoria ezagunak eta zuzeneko kanalak arakatu eta Twitch-en bilatu ditzakezu.
     Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
+    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, kanalaren azken igoeren artean dauden bitartean. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
   Theme Settings:
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
@@ -3150,3 +3155,27 @@ Invidious:
     Unreachable: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea edo zure konexioa blokeatzea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Unreachable Web: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea, zure konexioa blokeatzea (adibidez, VPN bat) edo CORS goibururik ez izatea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Server error: Invidious instantziak ({instance}) errorea itzuli du (HTTP {status}).
+Removed Videos:
+  Removed Videos: Kendutako bideoak
+  Description: Zure harpidetzen azken igoeretatik desagertu diren bideoak, OpenTubeX-ek egiaztatzean aurkitutakoarekin. Gordetzen dituzun bideoak atxikipen-aldiaren ondoren ere geratzen dira.
+  Tracking Off: Kendutako bideoen jarraipena desaktibatuta dago.
+  Open Settings: Ireki ezarpenak
+  Empty: Oraindik ez da kendutako bideorik aurkitu
+  Empty Filter Message: Ez dago iragazki hauekin bat datorren kendutako bideorik.
+  Status Filter: Egoera
+  All Statuses: Egoera guztiak
+  Detected Filter: Detektatua
+  Detected: "Detektatua: {date}"
+  Last Seen: "Azken aldiz ikusia: {date}"
+  Keep: Gorde
+  Statuses:
+    Deleted: Ezabatua
+    Private: Pribatua
+    Unlisted: Zerrendatu gabea
+    Unavailable: Jada ez dago erabilgarri
+    Unverified: Ezin izan da egiaztatu
+  Notifications:
+    Deleted: "{channel} kanalak bideo bat ezabatu du"
+    Private: "{channel} kanalak bideo bat pribatu bihurtu du"
+    Unlisted: "{channel} kanalak bideo bat zerrendatik kendu du"
+    Unavailable: "{channel} kanaleko bideo bat jada ez dago erabilgarri"

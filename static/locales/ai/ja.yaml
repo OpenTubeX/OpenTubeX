@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Twitch ページを有効にする
       Notify When Live: フォロー中の Twitch チャンネルが配信を開始したら通知
       Auto Refresh Interval: 他のプラットフォームの自動更新間隔
+    Track Removed Videos: 消えた動画を追跡
+    Notify About Removed Videos: 消えた動画を通知
+    Keep Removed Videos For: 消えた動画の保持期間
+    Show Removed Videos: 消えた動画を表示
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
@@ -2612,6 +2616,7 @@ Tooltips:
     Platforms Auto Refresh Interval: アプリを開いている間に OpenTubeX が他のプラットフォームでフォロー中のチャンネルを自動更新する間隔です。
     Enable Twitch Page: ナビゲーションとコマンドパレットから Twitch ページを開けるようにします。このページでは、人気のカテゴリーやライブ中のチャンネルを見たり、Twitch を検索したりできます。
     Twitch Notify When Live: フォロー中の Twitch チャンネルが配信を開始すると通知します。OpenTubeX は開いている間は数分ごとに確認し、閉じている間も登録チャンネルを更新する設定であれば確認します。
+    Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、チャンネルの最新アップロードに含まれている間にフィードに表示されたことのある動画だけです。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
   Theme Settings:
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。
@@ -3140,3 +3145,27 @@ Invidious:
     Unreachable: Invidious インスタンス ({instance}) に接続できませんでした。停止しているか、接続がブロックされている可能性があります。設定 → 詳細設定 で別のインスタンスを試してください。
     Unreachable Web: Invidious インスタンス ({instance}) に接続できませんでした。停止しているか、接続（VPN など）がブロックされているか、CORS ヘッダーが不足している可能性があります。設定 → 詳細設定 で別のインスタンスを試してください。
     Server error: Invidious インスタンス ({instance}) がエラーを返しました (HTTP {status})。
+Removed Videos:
+  Removed Videos: 消えた動画
+  Description: 登録チャンネルの最新アップロードから消えた動画と、OpenTubeXが確認した結果です。保持した動画は保存期間が過ぎても残ります。
+  Tracking Off: 消えた動画の追跡はオフになっています。
+  Open Settings: 設定を開く
+  Empty: 消えた動画はまだ見つかっていません
+  Empty Filter Message: これらのフィルターに一致する消えた動画はありません。
+  Status Filter: 状態
+  All Statuses: すべての状態
+  Detected Filter: 検出日
+  Detected: "{date}に検出"
+  Last Seen: "{date}に最終確認"
+  Keep: 保持
+  Statuses:
+    Deleted: 削除済み
+    Private: 非公開
+    Unlisted: 限定公開
+    Unavailable: 利用できなくなりました
+    Unverified: 確認できませんでした
+  Notifications:
+    Deleted: "{channel}が動画を削除しました"
+    Private: "{channel}が動画を非公開にしました"
+    Unlisted: "{channel}が動画を限定公開にしました"
+    Unavailable: "{channel}の動画が利用できなくなりました"

@@ -1388,6 +1388,10 @@ Settings:
       Enable Twitch Page: Activar a páxina de Twitch
       Notify When Live: Notificar cando as canles de Twitch seguidas comecen un directo
       Auto Refresh Interval: Intervalo de actualización automática doutras plataformas
+    Track Removed Videos: Rexistrar vídeos retirados
+    Notify About Removed Videos: Notificar vídeos retirados
+    Keep Removed Videos For: Conservar vídeos retirados durante
+    Show Removed Videos: Mostrar vídeos retirados
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
     Hide Full Screen Video Title: Agochar o título do vídeo en xanela completa ou pantalla completa
@@ -2674,6 +2678,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
     Enable Twitch Page: Permíteche abrir a páxina de Twitch desde a navegación e a paleta de ordes. Alí podes explorar categorías populares e canles en directo, e buscar en Twitch.
     Twitch Notify When Live: Avísate cando unha das canles de Twitch que segues comeza a emitir. OpenTubeX compróbao cada poucos minutos mentres está aberto, e tamén mentres está pechado se entón actualiza as subscricións.
+    Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, mentres estaban entre as últimas subidas da canle. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
   Theme Settings:
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
     Only Show Important Notifications: Oculta as notificacións da aplicación que só confirman unha acción ou informan dun estado, incluídas as que ofrecen Desfacer. Os erros, os avisos, os recordatorios que configuraches e as notificacións que piden unha decisión, como as solicitudes de actualización, seguen aparecendo. O progreso das operacións en segundo plano, como a actualización das subscricións, móstrase na barra de progreso global en lugar dunha notificación. As notificacións do sistema non se ven afectadas.
@@ -3205,3 +3210,27 @@ Invidious:
     Unreachable: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída ou bloqueando a túa conexión. Proba outra instancia en Configuración → Avanzado.
     Unreachable Web: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída, bloqueando a túa conexión (como unha VPN) ou sen cabeceiras CORS. Proba outra instancia en Configuración → Avanzado.
     Server error: A instancia de Invidious ({instance}) devolveu un erro (HTTP {status}).
+Removed Videos:
+  Removed Videos: Vídeos retirados
+  Description: Vídeos que desapareceron das últimas subidas das túas subscricións, co que OpenTubeX atopou ao comprobalos. Os vídeos que conserves mantéñense despois do período de retención.
+  Tracking Off: O seguimento de vídeos retirados está desactivado.
+  Open Settings: Abrir axustes
+  Empty: Aínda non se atoparon vídeos retirados
+  Empty Filter Message: Ningún vídeo retirado coincide con estes filtros.
+  Status Filter: Estado
+  All Statuses: Todos os estados
+  Detected Filter: Detectado
+  Detected: "Detectado: {date}"
+  Last Seen: "Visto por última vez: {date}"
+  Keep: Conservar
+  Statuses:
+    Deleted: Eliminado
+    Private: Privado
+    Unlisted: Non listado
+    Unavailable: Xa non dispoñible
+    Unverified: Non se puido verificar
+  Notifications:
+    Deleted: "{channel} eliminou un vídeo"
+    Private: "{channel} cambiou un vídeo a privado"
+    Unlisted: "{channel} cambiou un vídeo a non listado"
+    Unavailable: Un vídeo de {channel} xa non está dispoñible

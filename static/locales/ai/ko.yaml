@@ -1574,6 +1574,10 @@ Settings:
       Enable Twitch Page: Twitch 페이지 사용
       Notify When Live: 팔로우한 Twitch 채널이 방송을 시작하면 알림
       Auto Refresh Interval: 다른 플랫폼 자동 새로 고침 간격
+    Track Removed Videos: 사라진 동영상 추적
+    Notify About Removed Videos: 사라진 동영상 알림
+    Keep Removed Videos For: 사라진 동영상 보관 기간
+    Show Removed Videos: 사라진 동영상 표시
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"
     Hide Full Screen Video Title: 전체 창 / 전체 화면에서 동영상 제목 숨기기
@@ -3004,6 +3008,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
     Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
+    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 채널의 최신 업로드에 포함되어 있는 동안 피드에 표시된 적이 있는 동영상만 감지할 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
   Theme Settings:
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
@@ -3596,3 +3601,27 @@ Invidious:
     Unreachable: Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결이 차단되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요.
     Unreachable Web: "Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결(예: VPN)이 차단되었거나 CORS 헤더가 누락되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요."
     Server error: Invidious 인스턴스({instance})에서 오류를 반환했습니다(HTTP {status}).
+Removed Videos:
+  Removed Videos: 사라진 동영상
+  Description: 구독 채널의 최신 업로드에서 사라진 동영상과 OpenTubeX가 확인한 결과입니다. 보관한 동영상은 보관 기간이 지나도 남아 있습니다.
+  Tracking Off: 사라진 동영상 추적이 꺼져 있습니다.
+  Open Settings: 설정 열기
+  Empty: 아직 사라진 동영상이 없습니다
+  Empty Filter Message: 이 필터와 일치하는 사라진 동영상이 없습니다.
+  Status Filter: 상태
+  All Statuses: 모든 상태
+  Detected Filter: 감지일
+  Detected: "{date}에 감지됨"
+  Last Seen: "{date}에 마지막으로 확인됨"
+  Keep: 보관
+  Statuses:
+    Deleted: 삭제됨
+    Private: 비공개
+    Unlisted: 일부 공개
+    Unavailable: 더 이상 사용할 수 없음
+    Unverified: 확인할 수 없음
+  Notifications:
+    Deleted: "{channel}에서 동영상을 삭제했습니다"
+    Private: "{channel}에서 동영상을 비공개로 전환했습니다"
+    Unlisted: "{channel}에서 동영상을 일부 공개로 전환했습니다"
+    Unavailable: "{channel}의 동영상을 더 이상 사용할 수 없습니다"

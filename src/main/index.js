@@ -70,6 +70,7 @@ import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
 import { LiveReminderManager } from './LiveReminderManager'
 import { requestVoiceOverTranslation } from './voiceOverTranslation'
 import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
+import { setupRemovedVideosIpc } from './removedVideos'
 import { shouldAdvanceDockMediaSequence } from './dockMediaSession'
 import { setupStorageIpc } from './storage'
 import {
@@ -2675,6 +2676,7 @@ function runApp() {
   setupLiveReminderIpc(liveReminderManager)
 
   setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl })
+  setupRemovedVideosIpc({ show: showUrlNotification, getTranslator: getMainTranslator })
 
   setupStorageIpc()
 

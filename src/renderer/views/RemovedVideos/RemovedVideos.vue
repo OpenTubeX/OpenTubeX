@@ -1,0 +1,356 @@
+<template>
+  <div>
+    <FtCard class="removedVideosPage">
+      <h2
+        class="pageTitle"
+        tabindex="-1"
+      >
+        <FtIcon
+          :icon="['fas', 'link-slash']"
+          class="headingIcon"
+        />
+        {{ t('Removed Videos.Removed Videos') }}
+      </h2>
+      <p class="removedVideosDescription">
+        {{ t('Removed Videos.Description') }}
+      </p>
+      <div
+        v-if="!trackingEnabled"
+        class="trackingOff"
+      >
+        <span>{{ t('Removed Videos.Tracking Off') }}</span>
+        <FtButton
+          :label="t('Removed Videos.Open Settings')"
+          :icon="['fas', 'gear']"
+          @click="openSettings"
+        />
+      </div>
+      <div
+        v-if="videos.length > 0"
+        class="removedVideoFilters"
+      >
+        <FtSelect
+          size-to-content
+          :placeholder="t('History.Channel Filter')"
+          :value="channelFilter"
+          :select-names="channelNames"
+          :select-values="channelValues"
+          :icon="['fas', 'circle-user']"
+          @change="channelFilter = $event"
+        />
+        <FtSelect
+          size-to-content
+          :placeholder="t('Removed Videos.Status Filter')"
+          :value="statusFilter"
+          :select-names="statusNames"
+          :select-values="STATUS_VALUES"
+          :icon="['fas', 'circle-info']"
+          @change="statusFilter = $event"
+        />
+        <FtSelect
+          size-to-content
+          :placeholder="t('Removed Videos.Detected Filter')"
+          :value="detectedFilter"
+          :select-names="detectedNames"
+          :select-values="DETECTED_VALUES"
+          :icon="['fas', 'calendar-day']"
+          @change="detectedFilter = $event"
+        />
+      </div>
+      <ul
+        v-if="filteredVideos.length > 0"
+        class="removedVideoList"
+      >
+        <li
+          v-for="video in filteredVideos"
+          :key="video.videoId"
+          :ref="element => setRow(video.videoId, element)"
+          class="removedVideo"
+          :class="{ highlighted: video.videoId === highlightedVideoId }"
+        >
+          <RouterLink
+            class="removedVideoThumbnail"
+            :to="`/watch/${video.videoId}`"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <FtRetryImage
+              v-if="thumbnailSource(video)"
+              :src="thumbnailSource(video)"
+              sizes="160px"
+              :class="{ blur: blurThumbnails }"
+              :fallback-icon="['fas', 'link-slash']"
+              loading="lazy"
+              alt=""
+            />
+            <FtIcon
+              v-else
+              class="thumbnailFallback"
+              :icon="['fas', 'link-slash']"
+            />
+            <span
+              v-if="video.lengthSeconds > 0"
+              class="removedVideoDuration"
+            >{{ formatDurationAsTimestamp(video.lengthSeconds) }}</span>
+          </RouterLink>
+          <div class="removedVideoDetails">
+            <RouterLink
+              class="removedVideoTitle"
+              :to="`/watch/${video.videoId}`"
+              dir="auto"
+            >
+              {{ video.title || video.videoId }}
+            </RouterLink>
+            <RouterLink
+              v-if="video.channelId"
+              class="removedVideoChannel"
+              :to="`/channel/${video.channelId}`"
+              dir="auto"
+            >
+              {{ video.channelName || video.channelId }}
+            </RouterLink>
+            <span
+              class="removedVideoStatus"
+              :data-status="video.status"
+            >
+              <FtIcon
+                :icon="STATUS_ICONS[video.status]"
+                aria-hidden="true"
+              />
+              {{ statusName(video.status) }}
+            </span>
+            <span class="removedVideoDates">
+              <time
+                v-if="video.published > 0"
+                :datetime="isoDate(video.published)"
+              >{{ t('Video.Published on') }} {{ formatDay(video.published) }}</time>
+              <time :datetime="isoDate(video.lastSeenAt)">{{ t('Removed Videos.Last Seen', { date: formatDay(video.lastSeenAt) }) }}</time>
+              <time :datetime="isoDate(video.detectedAt)">{{ t('Removed Videos.Detected', { date: formatDay(video.detectedAt) }) }}</time>
+            </span>
+          </div>
+          <div class="removedVideoActions">
+            <FtButton
+              v-if="video.hasHistory"
+              :title="t('Settings.Privacy Settings.Cache Video Metadata')"
+              :aria-label="t('Settings.Privacy Settings.Cache Video Metadata')"
+              :icon="['fas', 'clock-rotate-left']"
+              variant="text"
+              @click="showHistory(video)"
+            >
+              <template #label>
+                <span class="actionLabel">{{ t('Settings.Privacy Settings.Cache Video Metadata') }}</span>
+              </template>
+            </FtButton>
+            <FtButton
+              :title="t('Removed Videos.Keep')"
+              :aria-label="t('Removed Videos.Keep')"
+              :icon="[video.kept ? 'fas' : 'far', 'bookmark']"
+              :selected="video.kept"
+              variant="text"
+              @click="setKept(video, !video.kept)"
+            >
+              <template #label>
+                <span class="actionLabel">{{ t('Removed Videos.Keep') }}</span>
+              </template>
+            </FtButton>
+            <FtButton
+              :title="t('Dismiss')"
+              :aria-label="t('Dismiss')"
+              :icon="['fas', 'xmark']"
+              variant="text"
+              @click="dismiss(video)"
+            >
+              <template #label>
+                <span class="actionLabel">{{ t('Dismiss') }}</span>
+              </template>
+            </FtButton>
+          </div>
+        </li>
+      </ul>
+      <p
+        v-else-if="loaded"
+        class="removedVideosEmpty"
+      >
+        {{ videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty') }}
+      </p>
+    </FtCard>
+    <WatchVideoMetadataHistory
+      v-if="history"
+      :history="history"
+      include-latest
+      @close="history = null"
+    />
+  </div>
+</template>
+
+<script setup>
+import { FtIcon } from '@opentubex/icons'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RouterLink, useRoute } from 'vue-router'
+
+import FtButton from '../../components/FtButton/FtButton.vue'
+import FtCard from '../../components/ft-card/ft-card.vue'
+import FtRetryImage from '../../components/FtRetryImage.vue'
+import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
+
+import store from '../../store/index'
+import { formatDate } from '../../helpers/dateFormat'
+import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
+import { formatDurationAsTimestamp, getVideoThumbnailUrl } from '../../helpers/utils'
+
+const { locale, t } = useI18n()
+const route = useRoute()
+
+const STATUS_VALUES = ['', 'deleted', 'private', 'unlisted', 'unavailable', 'unverified']
+const STATUS_ICONS = {
+  deleted: ['fas', 'trash'],
+  private: ['fas', 'lock'],
+  unlisted: ['fas', 'link'],
+  unavailable: ['fas', 'ban'],
+  unverified: ['fas', 'circle-question']
+}
+const DAY_MS = 86_400_000
+const DETECTED_VALUES = ['', '7', '30', '365']
+
+/** @type {import('vue').ShallowRef<object[]>} */
+const videos = shallowRef([])
+const loaded = ref(false)
+const history = shallowRef(null)
+const channelFilter = ref('')
+const statusFilter = ref('')
+const detectedFilter = ref('')
+const highlightedVideoId = ref(null)
+
+const trackingEnabled = computed(() => isRemovedVideoTrackingEnabled())
+const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+
+function statusName(status) {
+  switch (status) {
+    case 'deleted': return t('Removed Videos.Statuses.Deleted')
+    case 'private': return t('Removed Videos.Statuses.Private')
+    case 'unlisted': return t('Removed Videos.Statuses.Unlisted')
+    case 'unavailable': return t('Removed Videos.Statuses.Unavailable')
+    default: return t('Removed Videos.Statuses.Unverified')
+  }
+}
+
+const statusNames = computed(() => [t('Removed Videos.All Statuses'), ...STATUS_VALUES.slice(1).map(statusName)])
+const detectedNames = computed(() => [
+  t('Search Filters.Time.Any Time'),
+  t('Search Filters.Time.This Week'),
+  t('Search Filters.Time.This Month'),
+  t('Search Filters.Time.This Year')
+])
+
+const channels = computed(() => {
+  const names = new Map()
+  for (const video of videos.value) {
+    if (video.channelId && !names.has(video.channelId)) names.set(video.channelId, video.channelName || video.channelId)
+  }
+  return [...names].sort(([, left], [, right]) => left.localeCompare(right, locale.value))
+})
+const channelNames = computed(() => [t('History.All Channels'), ...channels.value.map(([, name]) => name)])
+const channelValues = computed(() => ['', ...channels.value.map(([id]) => id)])
+
+const filteredVideos = computed(() => {
+  const detectedAfter = detectedFilter.value ? Date.now() - Number(detectedFilter.value) * DAY_MS : 0
+  return videos.value.filter(video =>
+    (!channelFilter.value || video.channelId === channelFilter.value) &&
+    (!statusFilter.value || video.status === statusFilter.value) &&
+    video.detectedAt >= detectedAfter)
+})
+
+/**
+ * The thumbnail the metadata history saved, or the video's own, which may be gone.
+ * @param {{ videoId: string, thumbnail: string | null }} video
+ */
+function thumbnailSource(video) {
+  if (store.getters.getThumbnailPreference === 'hidden') return null
+  return video.thumbnail ?? getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
+    store.getters.getCurrentInvidiousInstanceUrl, store.getters.getThumbnailPreference)
+    ?.replace(/\/maxresdefault\.jpg$/, '/mqdefault.jpg')
+}
+
+function formatDay(timestamp) {
+  return formatDate(timestamp, locale.value, store.getters.getDateFormat, { dateStyle: 'medium' })
+}
+
+function isoDate(timestamp) {
+  return new Date(timestamp).toISOString()
+}
+
+const rows = new Map()
+function setRow(videoId, element) {
+  if (element) rows.set(videoId, element)
+  else rows.delete(videoId)
+}
+
+/** Notifications lead here with the video they are about. */
+async function highlightRequestedVideo() {
+  const videoId = route.query.video
+  if (typeof videoId !== 'string' || !videos.value.some(video => video.videoId === videoId)) return
+  channelFilter.value = ''
+  statusFilter.value = ''
+  detectedFilter.value = ''
+  highlightedVideoId.value = videoId
+  await nextTick()
+  rows.get(videoId)?.scrollIntoView({ block: 'center' })
+}
+
+let loadRequest = 0
+async function load() {
+  const request = ++loadRequest
+  try {
+    const list = await window.ftElectron.removedVideos.list()
+    if (request !== loadRequest) return
+    videos.value = list
+    loaded.value = true
+  } catch (error) {
+    console.error('Failed to load the removed videos', error)
+  }
+}
+
+async function showHistory(video) {
+  try {
+    history.value = await window.ftElectron.removedVideos.getHistory(video.videoId)
+  } catch (error) {
+    console.error('Failed to load the metadata history', error)
+  }
+}
+
+function setKept(video, kept) {
+  videos.value = videos.value.map(entry => entry.videoId === video.videoId ? { ...entry, kept } : entry)
+  window.ftElectron.removedVideos.setKept(video.videoId, kept)
+    .catch(error => console.error('Failed to keep a removed video', error))
+}
+
+function dismiss(video) {
+  videos.value = videos.value.filter(entry => entry.videoId !== video.videoId)
+  window.ftElectron.removedVideos.dismiss([video.videoId])
+    .catch(error => console.error('Failed to dismiss a removed video', error))
+}
+
+function openSettings() {
+  store.commit('setSettingsWindowSection', 'subscriptions')
+  store.dispatch('showSettingsWindow')
+}
+
+watch(() => route.query.video, highlightRequestedVideo)
+
+let removeUpdatedListener = null
+let removeClearedListener = null
+onMounted(async () => {
+  removeUpdatedListener = window.ftElectron.removedVideos.onUpdated(load)
+  removeClearedListener = window.ftElectron.videoMetadataCache.onCleared(load)
+  await load()
+  highlightRequestedVideo()
+})
+onBeforeUnmount(() => {
+  removeUpdatedListener?.()
+  removeClearedListener?.()
+})
+</script>
+
+<style scoped src="./RemovedVideos.css" />

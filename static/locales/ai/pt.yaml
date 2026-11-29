@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Ativar a página da Twitch
       Notify When Live: Notificar quando os canais da Twitch seguidos entrarem em direto
       Auto Refresh Interval: Intervalo de atualização automática de outras plataformas
+    Track Removed Videos: Acompanhar vídeos removidos
+    Notify About Removed Videos: Notificar sobre vídeos removidos
+    Keep Removed Videos For: Manter vídeos removidos durante
+    Show Removed Videos: Mostrar vídeos removidos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos assistidos na pesquisa e nas recomendações"
     Hide Full Screen Video Title: Ocultar título do vídeo em janela inteira ou ecrã inteiro
@@ -2613,6 +2617,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente os canais que segue noutras plataformas enquanto a aplicação está aberta.
     Enable Twitch Page: Permite-lhe abrir a página da Twitch a partir da navegação e da paleta de comandos. Aí pode explorar categorias populares e canais em direto e pesquisar na Twitch.
     Twitch Notify When Live: Avisa-o quando um dos canais da Twitch que segue começa a transmitir. O OpenTubeX verifica a cada poucos minutos enquanto está aberto, e também enquanto está fechado se nessa altura atualizar as subscrições.
+    Track Removed Videos: Quando um vídeo desaparece dos carregamentos mais recentes de um canal inscrito, o OpenTubeX verifica-o duas vezes e lista-o em Vídeos removidos se tiver sido eliminado, tornado privado ou não listado, ou se já não estiver disponível. Só consegue detetar vídeos que os feeds apresentaram antes, enquanto estão entre os carregamentos mais recentes do canal. Requer o histórico de metadados, que é ativado em conjunto. Este guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
   Theme Settings:
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.
@@ -3140,3 +3145,27 @@ Invidious:
     Unreachable: Não foi possível alcançar a instância do Invidious ({instance}). Ela pode estar fora do ar ou bloqueando sua conexão. Tente outra instância em Definições → Avançadas.
     Unreachable Web: Não foi possível alcançar a instância do Invidious ({instance}). Ela pode estar fora do ar, bloqueando sua conexão (como uma VPN) ou sem cabeçalhos CORS. Tente outra instância em Definições → Avançadas.
     Server error: A instância do Invidious ({instance}) retornou um erro (HTTP {status}).
+Removed Videos:
+  Removed Videos: Vídeos removidos
+  Description: Vídeos que desapareceram dos carregamentos mais recentes das suas inscrições, com o que o OpenTubeX encontrou ao verificá-los. Os vídeos que mantiver permanecem após o período de retenção.
+  Tracking Off: O acompanhamento de vídeos removidos está desativado.
+  Open Settings: Abrir configurações
+  Empty: Ainda não foram encontrados vídeos removidos
+  Empty Filter Message: Nenhum vídeo removido corresponde a estes filtros.
+  Status Filter: Estado
+  All Statuses: Todos os estados
+  Detected Filter: Detetado
+  Detected: Detetado em {date}
+  Last Seen: Visto pela última vez em {date}
+  Keep: Manter
+  Statuses:
+    Deleted: Eliminado
+    Private: Privado
+    Unlisted: Não listado
+    Unavailable: Já não está disponível
+    Unverified: Não foi possível verificar
+  Notifications:
+    Deleted: "{channel} eliminou um vídeo"
+    Private: "{channel} tornou um vídeo privado"
+    Unlisted: "{channel} tornou um vídeo não listado"
+    Unavailable: Um vídeo de {channel} já não está disponível

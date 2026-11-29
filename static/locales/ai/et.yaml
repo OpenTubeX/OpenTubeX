@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Luba Twitchi leht
       Notify When Live: Teavita, kui jälgitavad Twitchi kanalid alustavad otseülekannet
       Auto Refresh Interval: Teiste platvormide automaatse värskendamise intervall
+    Track Removed Videos: Jälgi eemaldatud videoid
+    Notify About Removed Videos: Teavita eemaldatud videotest
+    Keep Removed Videos For: Säilita eemaldatud videoid
+    Show Removed Videos: Näita eemaldatud videoid
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -2615,6 +2619,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
+    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, seni kuni need on kanali viimaste üleslaadimiste hulgas. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
   Theme Settings:
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
@@ -3143,3 +3148,27 @@ Invidious:
     Unreachable: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas või blokeerida sinu ühendust. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Unreachable Web: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas, blokeerida sinu ühendust (nt VPN) või sellel võivad puududa CORS-päised. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Server error: Invidious-i eksemplar ({instance}) tagastas vea (HTTP {status}).
+Removed Videos:
+  Removed Videos: Eemaldatud videod
+  Description: Videod, mis kadusid sinu tellimuste viimaste üleslaadimiste hulgast, koos sellega, mida OpenTubeX nende kontrollimisel leidis. Säilitatud videod jäävad alles ka pärast säilitusaja lõppu.
+  Tracking Off: Eemaldatud videote jälgimine on välja lülitatud.
+  Open Settings: Ava seadistused
+  Empty: Eemaldatud videoid pole veel leitud
+  Empty Filter Message: Nendele filtritele ei vasta ükski eemaldatud video.
+  Status Filter: Olek
+  All Statuses: Kõik olekud
+  Detected Filter: Tuvastatud
+  Detected: "Tuvastatud: {date}"
+  Last Seen: "Viimati nähtud: {date}"
+  Keep: Säilita
+  Statuses:
+    Deleted: Kustutatud
+    Private: Privaatne
+    Unlisted: Registriväline
+    Unavailable: Pole enam saadaval
+    Unverified: Ei õnnestunud kontrollida
+  Notifications:
+    Deleted: "{channel} kustutas video"
+    Private: "{channel} muutis video privaatseks"
+    Unlisted: "{channel} muutis video registriväliseks"
+    Unavailable: Kanali {channel} video pole enam saadaval

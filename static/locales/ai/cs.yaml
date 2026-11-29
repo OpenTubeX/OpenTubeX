@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Povolit stránku Twitch
       Notify When Live: Upozornit, když sledované kanály na Twitchi začnou vysílat
       Auto Refresh Interval: Interval automatického obnovení jiných platforem
+    Track Removed Videos: Sledovat odstraněná videa
+    Notify About Removed Videos: Oznamovat odstraněná videa
+    Keep Removed Videos For: Uchovávat odstraněná videa po dobu
+    Show Removed Videos: Zobrazit odstraněná videa
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrýt zhlédnutá videa ve vyhledávání a doporučeních"
     Hide Full Screen Video Title: Skrýt název videa v režimu celého okna nebo celé obrazovky
@@ -2612,6 +2616,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Jak často OpenTubeX automaticky obnovuje kanály, které sledujete na jiných platformách, když je aplikace otevřená.
     Enable Twitch Page: Umožní otevřít stránku Twitch z navigace a z palety příkazů. Najdete na ní oblíbené kategorie a kanály živě a můžete na Twitchi vyhledávat.
     Twitch Notify When Live: Upozorní vás, když některý z vašich sledovaných kanálů na Twitchi začne vysílat. OpenTubeX kontroluje každých několik minut, když je otevřený, a také když je zavřený, pokud v tu dobu aktualizuje odběry.
+    Track Removed Videos: Když video zmizí z nejnovějších nahrávek odebíraného kanálu, OpenTubeX ho dvakrát zkontroluje a zařadí do Odstraněných videí, pokud bylo smazáno, nastaveno jako soukromé nebo neveřejné, nebo již není dostupné. Všimne si jen videí, která se dříve objevila v přehledech odběrů, dokud patří mezi nejnovější nahrávky kanálu. Vyžaduje historii metadat, která se zapne spolu s touto funkcí. Historie uchovává jejich názvy a náhledy a její vymazání vymaže i odstraněná videa.
   Theme Settings:
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s přehrávaným nebo pozastaveným videem jej pozastavíte nebo obnovíte, aniž byste na tuto kartu přepnuli.
     Only Show Important Notifications: Skryje oznámení v aplikaci, která pouze potvrzují akci nebo hlásí stav, včetně těch s možností Zpět. Chyby, varování, nastavená připomenutí a oznámení vyžadující rozhodnutí, například výzvy k aktualizaci, se zobrazují i nadále. Průběh operací na pozadí, například obnovování odběrů, se místo oznámení zobrazuje v globálním ukazateli průběhu. Systémová oznámení nejsou ovlivněna.
@@ -3140,3 +3145,27 @@ Invidious:
     Unreachable: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná nebo blokovat vaše připojení. Zkuste jinou instanci v Nastavení → Pokročilé.
     Unreachable Web: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná, blokovat vaše připojení (např. VPN) nebo jí chybí hlavičky CORS. Zkuste jinou instanci v Nastavení → Pokročilé.
     Server error: Instance Invidious ({instance}) vrátila chybu (HTTP {status}).
+Removed Videos:
+  Removed Videos: Odstraněná videa
+  Description: Videa, která zmizela z nejnovějších nahrávek vašich odběrů, spolu s tím, co OpenTubeX zjistil při jejich kontrole. Videa, která si ponecháte, zůstanou i po uplynutí doby uchovávání.
+  Tracking Off: Sledování odstraněných videí je vypnuto.
+  Open Settings: Otevřít nastavení
+  Empty: Zatím nebyla nalezena žádná odstraněná videa
+  Empty Filter Message: Těmto filtrům neodpovídají žádná odstraněná videa.
+  Status Filter: Stav
+  All Statuses: Všechny stavy
+  Detected Filter: Zjištěno
+  Detected: Zjištěno {date}
+  Last Seen: Naposledy viděno {date}
+  Keep: Ponechat
+  Statuses:
+    Deleted: Smazáno
+    Private: Soukromé
+    Unlisted: Neveřejné
+    Unavailable: Již není dostupné
+    Unverified: Nelze ověřit
+  Notifications:
+    Deleted: Kanál {channel} smazal video
+    Private: Kanál {channel} nastavil video jako soukromé
+    Unlisted: Kanál {channel} nastavil video jako neveřejné
+    Unavailable: Video z kanálu {channel} již není dostupné

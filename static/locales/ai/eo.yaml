@@ -1419,6 +1419,10 @@ Settings:
       Enable Twitch Page: Ŝalti la Twitch-paĝon
       Notify When Live: Sciigi kiam sekvataj Twitch-kanaloj komencas rektan elsendon
       Auto Refresh Interval: Intervalo de aŭtomata aktualigo de aliaj platformoj
+    Track Removed Videos: Spuri forigitajn videaĵojn
+    Notify About Removed Videos: Sciigi pri forigitaj videaĵoj
+    Keep Removed Videos For: Konservi forigitajn videaĵojn dum
+    Show Removed Videos: Montri forigitajn videaĵojn
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
@@ -2670,6 +2674,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: Ebligas al vi malfermi la Twitch-paĝon el la navigado kaj la komanda paletro. Tie vi povas foliumi popularajn kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch.
     Twitch Notify When Live: Sciigas vin kiam unu el viaj sekvataj Twitch-kanaloj komencas elsendi. OpenTubeX kontrolas ĉiujn kelkajn minutojn dum ĝi estas malfermita, kaj ankaŭ dum ĝi estas fermita, se ĝi tiam aktualigas abonojn.
+    Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, dum ili estas inter la plej novaj alŝutoj de la kanalo. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
   Theme Settings:
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
@@ -3141,3 +3146,27 @@ Invidious:
     Unreachable: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias aŭ blokas vian konekton. Provu alian instancon en Agordoj → Altnivelaj.
     Unreachable Web: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias, blokas vian konekton (ekzemple VPN), aŭ mankas CORS-kaplinioj. Provu alian instancon en Agordoj → Altnivelaj.
     Server error: La Invidious-instanco ({instance}) redonis eraron (HTTP {status}).
+Removed Videos:
+  Removed Videos: Forigitaj videaĵoj
+  Description: Videaĵoj, kiuj malaperis el la plej novaj alŝutoj de viaj abonoj, kun tio, kion OpenTubeX trovis kiam ĝi kontrolis ilin. Videaĵoj, kiujn vi konservas, restas post la konserva periodo.
+  Tracking Off: Spurado de forigitaj videaĵoj estas malŝaltita.
+  Open Settings: Malfermi agordojn
+  Empty: Ankoraŭ neniuj forigitaj videaĵoj troviĝis
+  Empty Filter Message: Neniuj forigitaj videaĵoj kongruas kun ĉi tiuj filtriloj.
+  Status Filter: Stato
+  All Statuses: Ĉiuj statoj
+  Detected Filter: Detektita
+  Detected: Detektita {date}
+  Last Seen: Laste vidita {date}
+  Keep: Konservi
+  Statuses:
+    Deleted: Forviŝita
+    Private: Privata
+    Unlisted: Nelistigita
+    Unavailable: Ne plu disponebla
+    Unverified: Ne kontroleblis
+  Notifications:
+    Deleted: "{channel} forviŝis videaĵon"
+    Private: "{channel} privatigis videaĵon"
+    Unlisted: "{channel} nelistigis videaĵon"
+    Unavailable: Videaĵo de {channel} ne plu disponeblas

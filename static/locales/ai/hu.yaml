@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Twitch-oldal engedélyezése
       Notify When Live: Értesítés, amikor a követett Twitch-csatornák élő adást indítanak
       Auto Refresh Interval: Más platformok automatikus frissítésének időköze
+    Track Removed Videos: Eltávolított videók követése
+    Notify About Removed Videos: Értesítés eltávolított videókról
+    Keep Removed Videos For: Eltávolított videók megőrzési ideje
+    Show Removed Videos: Eltávolított videók megjelenítése
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
     Hide Full Screen Video Title: Videó címének elrejtése teljes ablakos vagy teljes képernyős módban
@@ -2613,6 +2617,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: Lehetővé teszi, hogy megnyisd a Twitch-oldalt a navigációból és a parancspalettáról. Ott népszerű kategóriákat és élő csatornákat böngészhetsz, valamint kereshetsz a Twitchen.
     Twitch Notify When Live: Értesít, amikor valamelyik követett Twitch-csatornád adást indít. Az OpenTubeX néhány percenként ellenőriz, amíg nyitva van, és akkor is, amikor be van zárva, ha ilyenkor frissíti a feliratkozásokat.
+    Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, amíg a csatorna legújabb feltöltései között vannak. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
   Theme Settings:
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
@@ -3141,3 +3146,27 @@ Invidious:
     Unreachable: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik vagy blokkolja a kapcsolatodat. Próbálj másik példányt a Beállítások → Haladó menüben.
     Unreachable Web: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik, blokkolja a kapcsolatodat (például VPN miatt), vagy hiányoznak a CORS-fejlécek. Próbálj másik példányt a Beállítások → Haladó menüben.
     Server error: Az Invidious-példány ({instance}) hibát adott vissza (HTTP {status}).
+Removed Videos:
+  Removed Videos: Eltávolított videók
+  Description: Videók, amelyek eltűntek a feliratkozásaid legújabb feltöltései közül, azzal együtt, amit az OpenTubeX az ellenőrzésükkor talált. A megtartott videók a megőrzési idő után is megmaradnak.
+  Tracking Off: Az eltávolított videók követése ki van kapcsolva.
+  Open Settings: Beállítások megnyitása
+  Empty: Még nem található eltávolított videó
+  Empty Filter Message: Egy eltávolított videó sem felel meg ezeknek a szűrőknek.
+  Status Filter: Állapot
+  All Statuses: Minden állapot
+  Detected Filter: Észlelés
+  Detected: "Észlelve: {date}"
+  Last Seen: "Utoljára látva: {date}"
+  Keep: Megtartás
+  Statuses:
+    Deleted: Törölve
+    Private: Privát
+    Unlisted: Listázatlan
+    Unavailable: Már nem érhető el
+    Unverified: Nem sikerült ellenőrizni
+  Notifications:
+    Deleted: "{channel} törölt egy videót"
+    Private: "{channel} priváttá tett egy videót"
+    Unlisted: "{channel} listázatlanná tett egy videót"
+    Unavailable: "{channel} egyik videója már nem érhető el"

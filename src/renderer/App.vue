@@ -2272,6 +2272,7 @@ onBeforeUnmount(() => {
   rssFeedAutoRefresh.stop()
   platformFeedAutoRefresh.stop()
   stopTwitchLiveNotifications?.()
+  stopRemovedVideoChecks?.()
   stopCommentReplyNotifications?.()
   stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
@@ -2443,8 +2444,18 @@ let stopTwitchLiveNotifications = null
 let stopCommentReplyNotifications = null
 let commentReplyNotificationsLoading = false
 let stopAndroidNotificationSuppressions = null
+let stopRemovedVideoChecks = null
 watch(dataReady, (ready) => {
   if (ready && stopTwitchLiveNotifications === null) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+  if (ready && process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
+    // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
+    stopRemovedVideoChecks = () => {}
+    import('./helpers/removedVideos')
+      .then(({ startRemovedVideoChecks }) => {
+        if (!appUnmounted) stopRemovedVideoChecks = startRemovedVideoChecks()
+      })
+      .catch(error => console.error('Failed to start removed video checks', error))
+  }
   if (ready && stopAndroidNotificationSuppressions === null) {
     stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
   }

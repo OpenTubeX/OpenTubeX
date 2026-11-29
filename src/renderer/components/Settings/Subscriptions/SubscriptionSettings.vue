@@ -73,6 +73,60 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="IS_ELECTRON"
+        :tooltip="$t('Tooltips.Subscription Settings.Track Removed Videos')"
+        :title="$t('Settings.Subscription Settings.Track Removed Videos')"
+        :icon="['fas', 'link-slash']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Subscription Settings.Track Removed Videos')"
+          hide-label
+          :default-value="trackRemovedVideos"
+          setting-key="trackRemovedVideos"
+          @change="updateTrackRemovedVideos"
+        />
+        <template
+          v-if="trackRemovedVideos"
+          #details
+        >
+          <FtButton
+            class="showRemovedVideos"
+            :label="$t('Settings.Subscription Settings.Show Removed Videos')"
+            :icon="['fas', 'link-slash']"
+            to="/removed-videos"
+            @click="hideSettingsWindow"
+          />
+        </template>
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="IS_ELECTRON && trackRemovedVideos"
+        :title="$t('Settings.Subscription Settings.Keep Removed Videos For')"
+        :icon="['fas', 'clock-rotate-left']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="$t('Settings.Subscription Settings.Keep Removed Videos For')"
+          :value="String(removedVideoRetentionDays)"
+          setting-key="removedVideoRetentionDays"
+          :select-names="removedVideoRetentionNames"
+          :select-values="REMOVED_VIDEO_RETENTION_VALUES"
+          @change="updateRemovedVideoRetentionDays"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="IS_ELECTRON && trackRemovedVideos && store.getters.getNotificationMode !== 'off'"
+        :title="$t('Settings.Subscription Settings.Notify About Removed Videos')"
+        :icon="['fas', 'bell']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Subscription Settings.Notify About Removed Videos')"
+          hide-label
+          :default-value="removedVideoNotifications"
+          setting-key="removedVideoNotifications"
+          @change="updateRemovedVideoNotifications"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :description="$t('Tooltips.Subscription Settings.Show New Content Feed')"
         :title="$t('Settings.Subscription Settings.Show New Content Feed')"
         :icon="['fas', 'list']"
@@ -263,7 +317,7 @@ import store from '../../../store/index'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { getEnabledSubscriptionFeedSources } from '../../../helpers/newSubscriptionFeed'
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_ELECTRON = !!process.env.IS_ELECTRON
@@ -301,6 +355,50 @@ const enableUploadNotifications = computed(() => store.getters.getEnableUploadNo
  */
 function updateEnableUploadNotifications(value) {
   store.dispatch('updateEnableUploadNotifications', value)
+}
+
+/** Removed videos need the metadata history, which keeps what they looked like. */
+const trackRemovedVideos = computed(() => store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache)
+
+/**
+ * @param {boolean} value
+ */
+function updateTrackRemovedVideos(value) {
+  store.dispatch('updateTrackRemovedVideos', value)
+  if (value && !store.getters.getEnableVideoMetadataCache) store.dispatch('updateEnableVideoMetadataCache', true)
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const removedVideoNotifications = computed(() => store.getters.getRemovedVideoNotifications)
+
+/**
+ * @param {boolean} value
+ */
+function updateRemovedVideoNotifications(value) {
+  store.dispatch('updateRemovedVideoNotifications', value)
+}
+
+const REMOVED_VIDEO_RETENTION_VALUES = ['30', '90', '365', '0']
+const removedVideoRetentionNames = computed(() => {
+  const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
+  return [
+    ...REMOVED_VIDEO_RETENTION_VALUES.slice(0, -1).map(value => days.format(Number(value))),
+    t('Settings.Privacy Settings.Keep Forever Placeholder')
+  ]
+})
+
+/** @type {import('vue').ComputedRef<number>} */
+const removedVideoRetentionDays = computed(() => store.getters.getRemovedVideoRetentionDays)
+
+/**
+ * @param {string} value
+ */
+function updateRemovedVideoRetentionDays(value) {
+  store.dispatch('updateRemovedVideoRetentionDays', Number(value))
+}
+
+function hideSettingsWindow() {
+  store.dispatch('hideSettingsWindow')
 }
 
 const FEED_VALUES = ['videos', 'shorts', 'live', 'posts']

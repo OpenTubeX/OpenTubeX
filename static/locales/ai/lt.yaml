@@ -1594,6 +1594,10 @@ Settings:
       Enable Twitch Page: Įjungti Twitch puslapį
       Notify When Live: Pranešti, kai sekami Twitch kanalai pradeda tiesioginę transliaciją
       Auto Refresh Interval: Kitų platformų automatinio atnaujinimo intervalas
+    Track Removed Videos: Stebėti pašalintus vaizdo įrašus
+    Notify About Removed Videos: Pranešti apie pašalintus vaizdo įrašus
+    Keep Removed Videos For: Pašalintus vaizdo įrašus saugoti
+    Show Removed Videos: Rodyti pašalintus vaizdo įrašus
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
@@ -3042,6 +3046,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: Leidžia atidaryti Twitch puslapį iš naršymo ir komandų paletės. Ten galite naršyti populiarias kategorijas ir tiesioginius kanalus bei ieškoti Twitch.
     Twitch Notify When Live: Praneša, kai vienas iš jūsų sekamų Twitch kanalų pradeda transliaciją. OpenTubeX tikrina kas kelias minutes, kol yra atidaryta, ir taip pat, kai yra uždaryta, jei tuo metu atnaujina prenumeratas.
+    Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, kol jie yra tarp naujausių kanalo įkėlimų. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
   Theme Settings:
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
@@ -3642,3 +3647,27 @@ Invidious:
     Unreachable: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti arba blokuoti jūsų ryšį. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Unreachable Web: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti, blokuoti jūsų ryšį (pvz., VPN) arba neturėti CORS antraščių. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Server error: „Invidious“ egzempliorius ({instance}) grąžino klaidą (HTTP {status}).
+Removed Videos:
+  Removed Videos: Pašalinti vaizdo įrašai
+  Description: Vaizdo įrašai, dingę iš naujausių jūsų prenumeratų įkėlimų, ir ką OpenTubeX nustatė juos patikrinusi. Pasilikti vaizdo įrašai išlieka ir pasibaigus saugojimo laikotarpiui.
+  Tracking Off: Pašalintų vaizdo įrašų stebėjimas išjungtas.
+  Open Settings: Atidaryti nustatymus
+  Empty: Pašalintų vaizdo įrašų dar nerasta
+  Empty Filter Message: Šiuos filtrus atitinkančių pašalintų vaizdo įrašų nėra.
+  Status Filter: Būsena
+  All Statuses: Visos būsenos
+  Detected Filter: Aptikta
+  Detected: Aptikta {date}
+  Last Seen: Paskutinį kartą matytas {date}
+  Keep: Pasilikti
+  Statuses:
+    Deleted: Ištrintas
+    Private: Privatus
+    Unlisted: Neviešas
+    Unavailable: Nebepasiekiamas
+    Unverified: Nepavyko patikrinti
+  Notifications:
+    Deleted: "{channel} ištrynė vaizdo įrašą"
+    Private: "{channel} padarė vaizdo įrašą privatų"
+    Unlisted: "{channel} padarė vaizdo įrašą neviešą"
+    Unavailable: Vaizdo įrašas iš {channel} nebepasiekiamas

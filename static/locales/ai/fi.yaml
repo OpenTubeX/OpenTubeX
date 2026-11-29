@@ -1377,6 +1377,10 @@ Settings:
       Enable Twitch Page: Ota Twitch-sivu käyttöön
       Notify When Live: Ilmoita, kun seuratut Twitch-kanavat aloittavat suoratoiston
       Auto Refresh Interval: Muiden alustojen automaattisen päivityksen aikaväli
+    Track Removed Videos: Seuraa kadonneita videoita
+    Notify About Removed Videos: Ilmoita kadonneista videoista
+    Keep Removed Videos For: Säilytä kadonneet videot
+    Show Removed Videos: Näytä kadonneet videot
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
@@ -2621,6 +2625,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: Voit avata Twitch-sivun navigoinnista ja komentopaletista. Siellä voit selata suosittuja luokkia ja suorassa lähetyksessä olevia kanavia sekä hakea Twitchistä.
     Twitch Notify When Live: Ilmoittaa, kun jokin seuraamistasi Twitch-kanavista aloittaa lähetyksen. OpenTubeX tarkistaa muutaman minuutin välein ollessaan auki, ja myös ollessaan suljettuna, jos se silloin päivittää tilaukset.
+    Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, niin kauan kuin ne ovat kanavan uusimpien latausten joukossa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
   Theme Settings:
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
@@ -3149,3 +3154,27 @@ Invidious:
     Unreachable: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä tai estää yhteytesi. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Unreachable Web: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä, estää yhteytesi (esim. VPN) tai siitä puuttuvat CORS-otsikot. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Server error: Invidious-instanssi ({instance}) palautti virheen (HTTP {status}).
+Removed Videos:
+  Removed Videos: Kadonneet videot
+  Description: Videot, jotka katosivat tilaustesi uusimmista latauksista, sekä se, mitä OpenTubeX havaitsi tarkistaessaan ne. Säilyttämäsi videot pysyvät säilytysajan jälkeenkin.
+  Tracking Off: Kadonneiden videoiden seuranta on poistettu käytöstä.
+  Open Settings: Avaa asetukset
+  Empty: Kadonneita videoita ei ole vielä löytynyt
+  Empty Filter Message: Mikään kadonnut video ei vastaa näitä suodattimia.
+  Status Filter: Tila
+  All Statuses: Kaikki tilat
+  Detected Filter: Havaittu
+  Detected: "Havaittu: {date}"
+  Last Seen: "Viimeksi nähty: {date}"
+  Keep: Säilytä
+  Statuses:
+    Deleted: Poistettu
+    Private: Yksityinen
+    Unlisted: Listaamaton
+    Unavailable: Ei enää saatavilla
+    Unverified: Tarkistus epäonnistui
+  Notifications:
+    Deleted: "{channel} poisti videon"
+    Private: "{channel} muutti videon yksityiseksi"
+    Unlisted: "{channel} muutti videon listaamattomaksi"
+    Unavailable: Kanavan {channel} video ei ole enää saatavilla
