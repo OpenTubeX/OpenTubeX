@@ -1371,6 +1371,7 @@ Settings:
     History Data: Konservitaj historioj
     Video Metadata Description: Konservas pasintajn titolojn, bildetojn kaj priskribojn por subtenataj videaĵoj. Malnovaj revizioj ne povas esti rekreitaj post forigo.
     Video Metadata Effect: Konservitaj revizioj de metadatumoj estos definitive forigitaj. Aktualaj detaloj de videaĵoj ankoraŭ povas esti revenigitaj.
+    Removed Videos Effect: "Forigitaj videoj trovitaj en viaj abonoj ankaŭ estos forigitaj, inkluzive de tiuj, kiujn vi konservis."
     Watch History: Spekthistorio kaj statistikoj
     Watch History Description: La spekthistorio registras spektitajn videaĵojn kaj progreson. Spektaj statistikoj konservas ĉiutagajn spektajn sumojn. La konservado-limo validas nur por la spekthistorio.
     Clear Watch Statistics: Viŝi spektajn statistikojn

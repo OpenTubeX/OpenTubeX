@@ -1329,6 +1329,7 @@ Settings:
     History Data: 保存済みの履歴
     Video Metadata Description: 対応動画の過去のタイトル、サムネイル、説明を保存します。削除した古い版は再作成できません。
     Video Metadata Effect: 保存済みのメタデータの版が完全に削除されます。現在の動画情報は再取得できます。
+    Removed Videos Effect: "登録チャンネルで見つかった削除済みの動画も、保持したものを含めて削除されます。"
     Watch History: 視聴履歴と統計
     Watch History Description: 視聴履歴には、視聴した動画と再生位置が記録されます。視聴統計には日ごとの合計視聴時間が保存されます。保持期間は視聴履歴にのみ適用されます。
     Clear Watch Statistics: 視聴統計を消去

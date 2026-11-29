@@ -1329,6 +1329,7 @@ Settings:
     History Data: Historiques stockés
     Video Metadata Description: Stocke les anciens titres, miniatures et descriptions des vidéos prises en charge. Les anciennes versions ne peuvent pas être recréées après leur suppression.
     Video Metadata Effect: Les versions de métadonnées enregistrées seront supprimées définitivement. Les informations actuelles des vidéos pourront toujours être récupérées.
+    Removed Videos Effect: "Les vidéos retirées trouvées dans vos abonnements seront aussi supprimées, y compris celles que vous avez conservées."
     Watch History: Historique et statistiques de visionnage
     Watch History Description: L’historique de visionnage enregistre les vidéos regardées et la progression. Les statistiques de visionnage conservent les totaux quotidiens. La durée de conservation s’applique uniquement à l’historique.
     Clear Watch Statistics: Effacer les statistiques de visionnage

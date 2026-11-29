@@ -1332,6 +1332,7 @@ Settings:
     History Data: Hanesion sydd wedi'u storio
     Video Metadata Description: Mae'n storio teitlau, mân-luniau a disgrifiadau blaenorol ar gyfer fideos a gynhelir. Ni ellir ail-greu hen ddiwygiadau ar ôl eu dileu.
     Video Metadata Effect: Caiff diwygiadau metadata sydd wedi'u cadw eu dileu'n barhaol. Gellir dal i gyrchu manylion presennol y fideo eto.
+    Removed Videos Effect: "Bydd fideos a dynnwyd a ganfuwyd yn eich tanysgrifiadau yn cael eu dileu hefyd, gan gynnwys y rhai a gadwoch."
     Watch History: Hanes gwylio ac ystadegau
     Watch History Description: Mae hanes gwylio yn cofnodi fideos a wyliwyd a'r cynnydd. Mae ystadegau gwylio yn storio cyfansymiau gwylio dyddiol. Dim ond i hanes gwylio y mae'r cyfnod cadw yn berthnasol.
     Clear Watch Statistics: Clirio ystadegau gwylio

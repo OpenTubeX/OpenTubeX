@@ -1596,6 +1596,7 @@ Settings:
     History Data: Historials desats
     Video Metadata Description: Desa títols, miniatures i descripcions anteriors dels vídeos admesos. Les revisions antigues no es poden tornar a crear després de suprimir-les.
     Video Metadata Effect: Les revisions de metadades desades se suprimiran permanentment. Les dades actuals dels vídeos encara es podran tornar a obtenir.
+    Removed Videos Effect: "També se suprimiran els vídeos eliminats trobats a les teves subscripcions, inclosos els que has conservat."
     Watch History: Historial i estadístiques de reproducció
     Watch History Description: L'historial de reproducció registra els vídeos vistos i el progrés. Les estadístiques de reproducció desen els totals diaris. La conservació només s'aplica a l'historial.
     Clear Watch Statistics: Neteja les estadístiques de reproducció

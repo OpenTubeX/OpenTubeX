@@ -1442,6 +1442,7 @@ Settings:
     History Data: Lagra historikk
     Video Metadata Description: Lagrar tidlegare titlar, miniatyrbilete og skildringar for støtta videoar. Gamle versjonar kan ikkje opprettast på nytt etter sletting.
     Video Metadata Effect: Lagra metadataversjonar blir sletta for godt. Gjeldande videoopplysningar kan framleis hentast på nytt.
+    Removed Videos Effect: "Fjerna videoar funne i abonnementa dine vert òg sletta, inkludert dei du har teke vare på."
     Watch History: Visingshistorikk og statistikk
     Watch History Description: Visingshistorikken registrerer viste videoar og framdrift. Visingsstatistikken lagrar daglege visingstal. Oppbevaringstida gjeld berre visingshistorikken.
     Clear Watch Statistics: Tøm visingsstatistikken

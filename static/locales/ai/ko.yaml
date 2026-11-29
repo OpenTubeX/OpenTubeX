@@ -1523,6 +1523,7 @@ Settings:
     History Data: 저장된 기록
     Video Metadata Description: 지원되는 동영상의 이전 제목, 썸네일 및 설명을 저장합니다. 삭제한 이전 버전은 다시 만들 수 없습니다.
     Video Metadata Effect: 저장된 메타데이터 버전이 영구적으로 삭제됩니다. 현재 동영상 정보는 다시 가져올 수 있습니다.
+    Removed Videos Effect: "구독에서 발견된 삭제된 동영상도 보관한 동영상을 포함해 함께 삭제됩니다."
     Watch History: 시청 기록 및 통계
     Watch History Description: 시청 기록에는 본 동영상과 진행률이 기록됩니다. 시청 통계에는 일별 시청 합계가 저장됩니다. 보관 기간은 시청 기록에만 적용됩니다.
     Clear Watch Statistics: 시청 통계 지우기

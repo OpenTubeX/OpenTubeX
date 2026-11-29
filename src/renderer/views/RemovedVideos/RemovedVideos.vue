@@ -254,8 +254,12 @@ const channels = computed(() => {
 const channelNames = computed(() => [t('History.All Channels'), ...channels.value.map(([, name]) => name)])
 const channelValues = computed(() => ['', ...channels.value.map(([id]) => id)])
 
+// Videos leave the detected filter as time passes
+const now = ref(Date.now())
+const clock = setInterval(() => { now.value = Date.now() }, 60_000)
+
 const filteredVideos = computed(() => {
-  const detectedAfter = detectedFilter.value ? Date.now() - Number(detectedFilter.value) * DAY_MS : 0
+  const detectedAfter = detectedFilter.value ? now.value - Number(detectedFilter.value) * DAY_MS : 0
   return videos.value.filter(video =>
     (!channelFilter.value || video.channelId === channelFilter.value) &&
     (!statusFilter.value || video.status === statusFilter.value) &&
@@ -323,13 +327,19 @@ async function showHistory(video) {
 function setKept(video, kept) {
   videos.value = videos.value.map(entry => entry.videoId === video.videoId ? { ...entry, kept } : entry)
   window.ftElectron.removedVideos.setKept(video.videoId, kept)
-    .catch(error => console.error('Failed to keep a removed video', error))
+    .catch((error) => {
+      console.error('Failed to keep a removed video', error)
+      load()
+    })
 }
 
 function dismiss(video) {
   videos.value = videos.value.filter(entry => entry.videoId !== video.videoId)
   window.ftElectron.removedVideos.dismiss([video.videoId])
-    .catch(error => console.error('Failed to dismiss a removed video', error))
+    .catch((error) => {
+      console.error('Failed to dismiss a removed video', error)
+      load()
+    })
 }
 
 function openSettings() {
@@ -348,6 +358,7 @@ onMounted(async () => {
   highlightRequestedVideo()
 })
 onBeforeUnmount(() => {
+  clearInterval(clock)
   removeUpdatedListener?.()
   removeClearedListener?.()
 })

@@ -1329,6 +1329,7 @@ Settings:
     History Data: Tárolt előzmények
     Video Metadata Description: A támogatott videók korábbi címeit, bélyegképeit és leírásait tárolja. A régi változatok törlés után nem állíthatók vissza.
     Video Metadata Effect: A mentett metaadat-változatok véglegesen törlődnek. A videó jelenlegi adatai később is újra lekérhetők.
+    Removed Videos Effect: "A feliratkozásaidban talált eltávolított videók is törlődnek, a megtartottakat is beleértve."
     Watch History: Megtekintési előzmények és statisztikák
     Watch History Description: A megtekintési előzmények rögzítik a megtekintett videókat és a lejátszási pozíciót. A megtekintési statisztikák a napi összesítéseket tárolják. A megőrzési idő csak a megtekintési előzményekre vonatkozik.
     Clear Watch Statistics: Megtekintési statisztikák törlése

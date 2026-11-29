@@ -1329,6 +1329,7 @@ Settings:
     History Data: Saklanan geçmişler
     Video Metadata Description: Desteklenen videoların geçmiş başlıklarını, küçük resimlerini ve açıklamalarını saklar. Eski sürümler silindikten sonra yeniden oluşturulamaz.
     Video Metadata Effect: Kayıtlı meta veri sürümleri kalıcı olarak silinir. Geçerli video ayrıntıları yeniden getirilebilir.
+    Removed Videos Effect: "Aboneliklerinizde bulunan kaldırılmış videolar da, sakladıklarınız dahil olmak üzere silinecek."
     Watch History: İzleme geçmişi ve istatistikleri
     Watch History Description: İzleme geçmişi, izlenen videoları ve ilerlemeyi kaydeder. İzleme istatistikleri günlük izleme toplamlarını saklar. Saklama süresi yalnızca izleme geçmişine uygulanır.
     Clear Watch Statistics: İzleme istatistiklerini temizle

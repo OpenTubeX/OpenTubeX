@@ -1329,6 +1329,7 @@ Settings:
     History Data: Gordetako historiak
     Video Metadata Description: Bideo bateragarrien aurreko izenburuak, koadro txikiak eta deskribapenak gordetzen ditu. Berrikuspen zaharrak ezin dira birsortu ezabatu ondoren.
     Video Metadata Effect: Gordetako metadatuen berrikuspenak behin betiko ezabatuko dira. Uneko bideoaren xehetasunak berriro eskura daitezke.
+    Removed Videos Effect: "Zure harpidetzetan aurkitutako kendutako bideoak ere ezabatuko dira, gorde dituzunak barne."
     Watch History: Ikustaldi-historia eta estatistikak
     Watch History Description: Ikustaldi-historiak ikusitako bideoak eta aurrerapena erregistratzen ditu. Ikustaldien estatistikek eguneroko ikustaldi-denbora gordetzen dute. Atxikipena ikustaldi-historiari soilik aplikatzen zaio.
     Clear Watch Statistics: Garbitu ikustaldien estatistikak

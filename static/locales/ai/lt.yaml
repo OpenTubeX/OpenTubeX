@@ -1543,6 +1543,7 @@ Settings:
     History Data: Išsaugotos istorijos
     Video Metadata Description: Jame saugomi ankstesni palaikomų vaizdo įrašų pavadinimai, miniatiūros ir aprašai. Pašalinus senas versijas, jų atkurti nepavyks.
     Video Metadata Effect: Išsaugotos metaduomenų versijos bus pašalintos visam laikui. Dabartinę vaizdo įrašo informaciją vis tiek bus galima gauti iš naujo.
+    Removed Videos Effect: "Bus ištrinti ir jūsų prenumeratose rasti pašalinti vaizdo įrašai, įskaitant tuos, kuriuos pasilikote."
     Watch History: Žiūrėjimo istorija ir statistika
     Watch History Description: Žiūrėjimo istorijoje registruojami peržiūrėti vaizdo įrašai ir eiga. Žiūrėjimo statistikoje saugomos kiekvienos dienos žiūrėjimo suvestinės. Saugojimo laikotarpis taikomas tik žiūrėjimo istorijai.
     Clear Watch Statistics: Išvalyti žiūrėjimo statistiką

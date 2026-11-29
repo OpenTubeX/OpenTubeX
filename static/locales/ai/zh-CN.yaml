@@ -1329,6 +1329,7 @@ Settings:
     History Data: 已存储的历史记录
     Video Metadata Description: 存储受支持视频的旧标题、缩略图和说明。删除后无法重新创建旧版本。
     Video Metadata Effect: 已保存的元数据版本将被永久删除，仍可重新获取当前视频详情。
+    Removed Videos Effect: "在你的订阅中发现的已移除视频也会被删除，包括你保留的视频。"
     Watch History: 观看历史记录和统计数据
     Watch History Description: 观看历史记录会记录看过的视频和播放进度，观看统计会存储每天的观看总时长。保留期限仅适用于观看历史记录。
     Clear Watch Statistics: 清除观看统计

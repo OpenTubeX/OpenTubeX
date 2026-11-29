@@ -1329,6 +1329,7 @@ Settings:
     History Data: Lagrad historik
     Video Metadata Description: Lagrar tidigare titlar, miniatyrbilder och beskrivningar för videor som stöds. Gamla versioner kan inte återskapas efter att de har tagits bort.
     Video Metadata Effect: Sparade metadataversioner tas bort permanent. Aktuella videouppgifter kan fortfarande hämtas igen.
+    Removed Videos Effect: "Borttagna videor som hittats i dina prenumerationer raderas också, även de du har behållit."
     Watch History: Visningshistorik och statistik
     Watch History Description: Visningshistoriken registrerar sedda videor och förlopp. Visningsstatistiken lagrar dagliga totalsummor. Lagringstiden gäller endast visningshistoriken.
     Clear Watch Statistics: Rensa visningsstatistik

@@ -1331,6 +1331,7 @@ Settings:
     History Data: Saxlanmış tarixçələr
     Video Metadata Description: Dəstəklənən videoların əvvəlki başlıqlarını, miniatürlərini və təsvirlərini saxlayır. Köhnə versiyalar silindikdən sonra bərpa edilə bilməz.
     Video Metadata Effect: Saxlanmış metaməlumat versiyaları həmişəlik silinəcək. Videonun cari məlumatları yenidən alına bilər.
+    Removed Videos Effect: "Abunəliklərinizdə tapılan silinmiş videolar da, saxladıqlarınız daxil olmaqla, silinəcək."
     Watch History: Baxış tarixçəsi və statistikası
     Watch History Description: Baxış tarixçəsi baxılmış videoları və irəliləyişi qeyd edir. Baxış statistikası gündəlik baxış cəmlərini saxlayır. Saxlanma müddəti yalnız baxış tarixçəsinə aiddir.
     Clear Watch Statistics: Baxış statistikasını təmizlə

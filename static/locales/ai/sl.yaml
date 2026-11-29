@@ -1562,6 +1562,7 @@ Settings:
     History Data: Podatki o zgodovini
     Video Metadata Description: Shranjuje pretekle naslove, sličice in opise podprtih videoposnetkov. Po izbrisu starih različic ni mogoče znova ustvariti.
     Video Metadata Effect: Shranjene različice metapodatkov bodo trajno izbrisane. Trenutne podrobnosti videoposnetka bo še vedno mogoče znova pridobiti.
+    Removed Videos Effect: "Izbrisani bodo tudi odstranjeni videoposnetki, najdeni v vaših naročninah, vključno s tistimi, ki ste jih obdržali."
     Watch History: Zgodovina in statistika gledanja
     Watch History Description: Zgodovina gledanja beleži ogledane videoposnetke in napredek. Statistika gledanja shranjuje dnevne skupne čase gledanja. Hramba velja le za zgodovino gledanja.
     Clear Watch Statistics: Počisti statistiko gledanja

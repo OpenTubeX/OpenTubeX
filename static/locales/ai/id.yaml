@@ -1332,6 +1332,7 @@ Settings:
     History Data: Riwayat tersimpan
     Video Metadata Description: Menyimpan judul, gambar mini, dan deskripsi terdahulu untuk video yang didukung. Revisi lama tidak dapat dibuat ulang setelah dihapus.
     Video Metadata Effect: Revisi metadata yang tersimpan akan dihapus permanen. Detail video saat ini masih dapat diambil ulang.
+    Removed Videos Effect: "Video yang dihapus yang ditemukan di langganan Anda juga akan dihapus, termasuk yang Anda simpan."
     Watch History: Riwayat dan statistik tontonan
     Watch History Description: Riwayat tontonan mencatat video yang ditonton dan progresnya. Statistik tontonan menyimpan total tontonan harian. Masa penyimpanan hanya berlaku untuk riwayat tontonan.
     Clear Watch Statistics: Bersihkan statistik tontonan

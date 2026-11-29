@@ -1329,6 +1329,7 @@ Settings:
     History Data: Lagret historikk
     Video Metadata Description: Lagrer tidligere titler, miniatyrbilder og beskrivelser for støttede videoer. Eldre versjoner kan ikke gjenopprettes etter sletting.
     Video Metadata Effect: Lagrede versjoner av metadata slettes permanent. Gjeldende videodetaljer kan fortsatt hentes på nytt.
+    Removed Videos Effect: "Fjernede videoer funnet i abonnementene dine slettes også, inkludert de du har beholdt."
     Watch History: Seerhistorikk og statistikk
     Watch History Description: Seerhistorikken registrerer videoer du har sett, og avspillingsfremdriften. Seerstatistikken lagrer daglige visningstall. Lagringstiden gjelder bare seerhistorikken.
     Clear Watch Statistics: Tøm seerstatistikken

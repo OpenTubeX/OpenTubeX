@@ -1329,6 +1329,7 @@ Settings:
     History Data: Lịch sử đã lưu
     Video Metadata Description: Lưu tiêu đề, hình thu nhỏ và mô tả trước đây của các video được hỗ trợ. Không thể tạo lại các bản cũ sau khi xóa.
     Video Metadata Effect: Các bản siêu dữ liệu đã lưu sẽ bị xóa vĩnh viễn. Vẫn có thể tải lại thông tin hiện tại của video.
+    Removed Videos Effect: "Các video đã bị gỡ được tìm thấy trong kênh đăng ký của bạn cũng sẽ bị xóa, kể cả những video bạn đã giữ lại."
     Watch History: Lịch sử xem và thống kê
     Watch History Description: Lịch sử xem ghi lại video đã xem và tiến độ. Thống kê xem lưu tổng thời gian xem mỗi ngày. Thời hạn lưu chỉ áp dụng cho lịch sử xem.
     Clear Watch Statistics: Xóa thống kê xem

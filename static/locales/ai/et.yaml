@@ -1329,6 +1329,7 @@ Settings:
     History Data: Salvestatud ajalooandmed
     Video Metadata Description: Salvestab toetatud videote varasemad pealkirjad, pisipildid ja kirjeldused. Pärast kustutamist ei saa vanu versioone taastada.
     Video Metadata Effect: Salvestatud metaandmete versioonid kustutatakse jäädavalt. Video praegused andmed saab endiselt uuesti hankida.
+    Removed Videos Effect: "Ka sinu tellimustest leitud eemaldatud videod kustutatakse, sealhulgas need, mille sa alles jätsid."
     Watch History: Vaatamisajalugu ja statistika
     Watch History Description: Vaatamisajalugu talletab vaadatud videod ja edenemise. Vaatamisstatistika talletab päevased vaatamiste koguarvud. Säilitusaeg kehtib ainult vaatamisajaloole.
     Clear Watch Statistics: Tühjenda vaatamisstatistika

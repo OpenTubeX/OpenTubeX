@@ -1568,6 +1568,7 @@ Settings:
     History Data: Gespeicherte Verläufe
     Video Metadata Description: Speichert frühere Titel, Vorschaubilder und Beschreibungen unterstützter Videos. Alte Versionen können nach dem Löschen nicht wiederhergestellt werden.
     Video Metadata Effect: Gespeicherte Metadatenversionen werden dauerhaft gelöscht. Aktuelle Videodetails können weiterhin erneut abgerufen werden.
+    Removed Videos Effect: In deinen Abos gefundene entfernte Videos werden ebenfalls gelöscht, auch die behaltenen.
     Watch History: Wiedergabeverlauf und -statistiken
     Watch History Description: Im Wiedergabeverlauf werden angesehene Videos und der Fortschritt gespeichert. Wiedergabestatistiken enthalten die täglichen Wiedergabezeiten. Die Aufbewahrungsdauer gilt nur für den Wiedergabeverlauf.
     Clear Watch Statistics: Wiedergabestatistiken löschen

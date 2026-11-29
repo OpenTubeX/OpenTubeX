@@ -1282,6 +1282,7 @@ Settings:
     History Data: Históricos salvos
     Video Metadata Description: Guarda títulos, miniaturas e descrições anteriores dos vídeos suportados. Não é possível recriar versões antigas depois de as excluir.
     Video Metadata Effect: As versões de metadados salvas serão excluídas permanentemente. Os detalhes atuais dos vídeos podem voltar a ser obtidos.
+    Removed Videos Effect: "Os vídeos removidos encontrados nas suas inscrições também serão excluídos, incluindo os que você manteve."
     Watch History: Histórico e estatísticas de visualização
     Watch History Description: O histórico de reprodução registra os vídeos vistos e o progresso. As estatísticas de visualização guardam os totais diários. A retenção só se aplica ao histórico de reprodução.
     Clear Watch Statistics: Limpar estatísticas de visualização

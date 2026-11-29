@@ -47,6 +47,8 @@ export function findMissingFeedEntries(previous, current) {
     .filter(entry => !currentIds.has(entry.videoId) && entry.isMembersOnly !== true)
 }
 
+// Copyright and other blocks that apply only in some countries
+const REGION = /\bin your (?:country|region|location)\b/i
 const PRIVATE = /\bprivate\b/i
 const DELETED = /\bremoved by the uploader\b|\bvideo (?:has been |was )?deleted\b|\bdoes not exist\b/i
 // YouTube's own removals and terminated accounts
@@ -57,6 +59,7 @@ const UNAVAILABLE = /\bterminated\b|\bviolat|\bcopyright\b|\bno longer available
  * @returns {VideoAvailability | null}
  */
 function classifyReason(reason) {
+  if (REGION.test(reason)) return null
   if (PRIVATE.test(reason)) return 'private'
   if (DELETED.test(reason)) return 'deleted'
   if (UNAVAILABLE.test(reason)) return 'unavailable'

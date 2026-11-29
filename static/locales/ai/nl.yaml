@@ -1344,6 +1344,7 @@ Settings:
     History Data: Opgeslagen geschiedenis
     Video Metadata Description: Bewaart eerdere titels, miniaturen en beschrijvingen van ondersteunde video's. Oude versies kunnen na verwijdering niet opnieuw worden aangemaakt.
     Video Metadata Effect: Opgeslagen metadataversies worden definitief verwijderd. De huidige videogegevens kunnen nog steeds opnieuw worden opgehaald.
+    Removed Videos Effect: "Verwijderde video's die in je abonnementen zijn gevonden, worden ook gewist, inclusief de video's die je hebt bewaard."
     Watch History: Kijkgeschiedenis en statistieken
     Watch History Description: De kijkgeschiedenis registreert bekeken video's en voortgang. Kijkstatistieken bewaren dagelijkse kijktotalen. De bewaartermijn geldt alleen voor de kijkgeschiedenis.
     Clear Watch Statistics: Kijkstatistieken wissen

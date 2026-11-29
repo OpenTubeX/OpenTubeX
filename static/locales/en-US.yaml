@@ -1913,6 +1913,7 @@ Settings:
     History Data: Stored histories
     Video Metadata Description: Stores past titles, thumbnails, and descriptions for supported videos. Old revisions cannot be recreated after deletion.
     Video Metadata Effect: Saved metadata revisions will be deleted permanently. Current video details can still be fetched again.
+    Removed Videos Effect: Removed videos found in your subscriptions will be deleted too, including the ones you kept.
     Watch History: Watch history and statistics
     Watch History Description: Watch history records viewed videos and progress. Watch statistics store daily viewing totals. Retention only applies to watch history.
     Clear Watch Statistics: Clear watch statistics

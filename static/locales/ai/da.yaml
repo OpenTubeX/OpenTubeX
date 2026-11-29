@@ -1353,6 +1353,7 @@ Settings:
     History Data: Gemte historikker
     Video Metadata Description: Gemmer tidligere titler, miniaturebilleder og beskrivelser for understøttede videoer. Gamle versioner kan ikke gendannes efter sletning.
     Video Metadata Effect: Gemte metadataversioner slettes permanent. Aktuelle videooplysninger kan stadig hentes igen.
+    Removed Videos Effect: "Fjernede videoer fundet i dine abonnementer slettes også, inklusive dem, du har beholdt."
     Watch History: Visningshistorik og statistik
     Watch History Description: Visningshistorikken registrerer sete videoer og afspilningsstatus. Visningsstatistikken gemmer daglige visningstotaler. Opbevaringsperioden gælder kun visningshistorikken.
     Clear Watch Statistics: Ryd visningsstatistik

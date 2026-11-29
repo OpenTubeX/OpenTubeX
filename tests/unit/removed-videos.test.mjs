@@ -40,6 +40,7 @@ test('player responses tell removed videos from blocked ones', () => {
   for (const playabilityStatus of [
     { status: 'ERROR', reason: 'Video unavailable' },
     { status: 'UNPLAYABLE', reason: 'The uploader has not made this video available in your country' },
+    { status: 'UNPLAYABLE', reason: 'Video unavailable', errorScreen: { playerErrorMessageRenderer: { subreason: { simpleText: 'This video contains content from a label, who has blocked it in your country on copyright grounds.' } } } },
     { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }
   ]) {
     assert.equal(classifyPlayerAvailability({ playabilityStatus }, id), 'uncertain')
@@ -111,18 +112,26 @@ test('a removal is announced once a second check confirms it, and a returning vi
   assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
   await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
+  // A late report from the window whose lease ended is no confirmation
+  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
   assert.equal(shown.length, 0)
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [])
 
+  // A contradicting check needs its own confirmation
   t.mock.timers.tick(30 * 60_000)
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
+  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
+  assert.equal(shown.length, 0)
+
+  t.mock.timers.tick(30 * 60_000)
+  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
+  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
   // A late duplicate report does not announce it again
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
+  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
   // System notifications open the page, as the video may be gone
   assert.deepEqual(shown.map(({ title, body, url }) => [title, body, url]),
-    [['Removed Videos.Notifications.Private Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
-  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status }) => [videoId, status]), [[removed.videoId, 'private']])
+    [['Removed Videos.Notifications.Deleted Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
+  assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status }) => [videoId, status]), [[removed.videoId, 'deleted']])
 
   // The video is public again
   await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), removed, video('c')] }])

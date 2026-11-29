@@ -1331,6 +1331,7 @@ Settings:
     History Data: Geymdir ferlar
     Video Metadata Description: Geymir eldri heiti, smámyndir og lýsingar studdra myndbanda. Ekki er hægt að endurgera eldri útgáfur eftir eyðingu.
     Video Metadata Effect: Vistuðum útgáfum lýsigagna verður eytt varanlega. Enn er hægt að sækja núverandi upplýsingar um myndbandið aftur.
+    Removed Videos Effect: "Fjarlægðum myndskeiðum sem fundust í áskriftunum þínum verður líka eytt, þar á meðal þeim sem þú geymdir."
     Watch History: Áhorfsferill og tölfræði
     Watch History Description: Áhorfsferill skráir áhorf á myndbönd og framvindu. Áhorfstölfræði geymir daglegar heildartölur áhorfa. Geymslutími á aðeins við um áhorfsferil.
     Clear Watch Statistics: Hreinsa áhorfstölfræði

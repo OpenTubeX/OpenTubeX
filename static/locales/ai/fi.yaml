@@ -1329,6 +1329,7 @@ Settings:
     History Data: Tallennetut historiatiedot
     Video Metadata Description: Tallentaa tuettujen videoiden aiemmat nimet, pikkukuvat ja kuvaukset. Vanhoja versioita ei voi luoda uudelleen poistamisen jälkeen.
     Video Metadata Effect: Tallennetut metatietoversiot poistetaan pysyvästi. Videon nykyiset tiedot voidaan edelleen hakea uudelleen.
+    Removed Videos Effect: "Myös tilauksistasi löydetyt poistetut videot poistetaan, mukaan lukien säilyttämäsi."
     Watch History: Katseluhistoria ja tilastot
     Watch History Description: Katseluhistoria tallentaa katsotut videot ja katselukohdan. Katselutilastot sisältävät päivittäiset katseluajat. Säilytysaika koskee vain katseluhistoriaa.
     Clear Watch Statistics: Tyhjennä katselutilastot

@@ -1415,6 +1415,7 @@ Settings:
     History Data: Historiales guardados
     Video Metadata Description: Guarda títulos, miniaturas y descripciones anteriores de los videos compatibles. Las revisiones antiguas no pueden recuperarse después de eliminarlas.
     Video Metadata Effect: Las revisiones de metadatos guardadas se eliminarán permanentemente. Los datos actuales del video podrán volver a obtenerse.
+    Removed Videos Effect: "También se eliminarán los videos quitados encontrados en tus suscripciones, incluidos los que conservaste."
     Watch History: Historial y estadísticas de visualización
     Watch History Description: El historial de reproducción registra los videos vistos y el progreso. Las estadísticas guardan los totales diarios de visualización. La conservación solo se aplica al historial de reproducción.
     Clear Watch Statistics: Borrar estadísticas de visualización

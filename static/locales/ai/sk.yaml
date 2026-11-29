@@ -1329,6 +1329,7 @@ Settings:
     History Data: Uložené histórie
     Video Metadata Description: Uchováva predchádzajúce názvy, miniatúry a opisy podporovaných videí. Staré revízie sa po odstránení nedajú znova vytvoriť.
     Video Metadata Effect: Uložené revízie metaúdajov sa natrvalo odstránia. Aktuálne údaje videa možno znova načítať.
+    Removed Videos Effect: "Odstránené videá nájdené vo vašich odberoch sa tiež vymažú, vrátane tých, ktoré ste si ponechali."
     Watch History: História a štatistiky sledovania
     Watch History Description: História sledovania zaznamenáva pozreté videá a priebeh. Štatistiky sledovania uchovávajú denné súčty. Doba uchovávania sa týka len histórie sledovania.
     Clear Watch Statistics: Vymazať štatistiky sledovania

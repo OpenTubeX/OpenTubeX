@@ -1329,6 +1329,7 @@ Settings:
     History Data: Cronologie archiviate
     Video Metadata Description: Memorizza titoli, miniature e descrizioni precedenti dei video supportati. Dopo l'eliminazione non è possibile ricreare le vecchie revisioni.
     Video Metadata Effect: Le revisioni dei metadati salvate verranno eliminate definitivamente. I dettagli correnti dei video potranno ancora essere recuperati.
+    Removed Videos Effect: "Verranno eliminati anche i video rimossi trovati nelle tue iscrizioni, compresi quelli che hai conservato."
     Watch History: Cronologia e statistiche di visione
     Watch History Description: La cronologia di visione registra i video visualizzati e l'avanzamento. Le statistiche di visione memorizzano i totali giornalieri. La conservazione si applica solo alla cronologia di visione.
     Clear Watch Statistics: Cancella statistiche di visione

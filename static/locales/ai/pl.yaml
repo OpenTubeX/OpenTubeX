@@ -863,6 +863,7 @@ Settings:
     History Data: Zapisane historie
     Video Metadata Description: Przechowuje poprzednie tytuły, miniatury i opisy obsługiwanych filmów. Po usunięciu nie będzie można odtworzyć starszych wersji.
     Video Metadata Effect: Zapisane wersje metadanych zostaną trwale usunięte. Bieżące informacje o filmie nadal będzie można pobrać ponownie.
+    Removed Videos Effect: "Usunięte filmy znalezione w Twoich subskrypcjach również zostaną skasowane, w tym te, które zachowano."
     Watch History: Historia i statystyki oglądania
     Watch History Description: Historia oglądania zapisuje obejrzane filmy i postęp. Statystyki zawierają dzienny czas oglądania. Okres przechowywania dotyczy tylko historii oglądania.
     Clear Watch Statistics: Wyczyść statystyki oglądania

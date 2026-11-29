@@ -162,8 +162,8 @@ function claim() {
 
 /**
  * Applies the results of a window's checks. A video that is available again
- * is dropped; a removal is confirmed by a later check, and uncertain checks
- * retry until the video counts as unverified.
+ * is dropped; a removal is confirmed by a matching check half an hour later,
+ * and uncertain checks retry until the video counts as unverified.
  * @param {unknown} results
  * @returns {Promise<object[]>} the removals to announce
  */
@@ -192,11 +192,15 @@ function applyResults(results) {
         update = attempts > RETRY_DELAYS_MS.length
           ? { status: 'unverified', checkedAt: now, attempts }
           : { attempts, nextCheckAt: now + RETRY_DELAYS_MS[attempts - 1] }
-      } else if (doc.firstResult) {
+      } else if (doc.firstResult && now - doc.firstCheckedAt < CONFIRMATION_DELAY_MS) {
+        // A late report from a lease that ended says nothing new so soon
+        continue
+      } else if (doc.firstResult === status) {
         update = { status, checkedAt: now }
         confirmed.push({ ...doc, status })
       } else {
-        update = { firstResult: status, nextCheckAt: now + CONFIRMATION_DELAY_MS }
+        // The first result, or one the confirmation contradicted, waits for a matching check
+        update = { firstResult: status, firstCheckedAt: now, nextCheckAt: now + CONFIRMATION_DELAY_MS }
       }
       if (update.status) listChanged = true
       await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: update })
