@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { fetchMissingPublicationDates } from '../../src/renderer/helpers/api/missing-publication.js'
+import { setYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 
 const player = (videoId, publishDate) => ({
   videoDetails: { videoId },
@@ -45,6 +46,19 @@ test('falls back to the watch page date when the player is bot-checked', async (
   }), async videoId => watchNext(videoId, 'Sep 23, 2019'))
 
   assert.deepEqual([...dates], [['topic', Date.parse('Sep 23, 2019')]])
+})
+
+test('reads the watch page date in the language it was requested in', async (t) => {
+  t.after(() => setYouTubeTextLanguage('en'))
+  const dates = await fetchMissingPublicationDates([
+    { type: 'video', videoId: 'topic' },
+  ], async () => ({}), async videoId => {
+    // The setting changes while the request loads
+    setYouTubeTextLanguage('en')
+    return watchNext(videoId, '03.06.2008')
+  }, 'de')
+
+  assert.deepEqual([...dates], [['topic', new Date(2008, 5, 3).getTime()]])
 })
 
 test('skips videos whose metadata fails, mismatches, or has no date', async () => {

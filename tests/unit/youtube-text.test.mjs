@@ -34,20 +34,21 @@ test('the content language follows the app language where YouTube offers it', ()
 test('parses relative publication times in the content language and in English', (t) => {
   inLanguage(t, 'de')
   const now = Date.now()
-  assert.ok(Math.abs(calculatePublishedDate('vor 3 Tagen') - (now - 3 * DAY)) < 1000)
-  assert.ok(Math.abs(calculatePublishedDate('Vor 2 Wochen live übertragen') - (now - 14 * DAY)) < 1000)
+  t.mock.timers.enable({ apis: ['Date'], now })
+  assert.equal(calculatePublishedDate('vor 3 Tagen'), now - 3 * DAY)
+  assert.equal(calculatePublishedDate('Vor 2 Wochen live übertragen'), now - 14 * DAY)
   // Cached and background feeds stay English
-  assert.ok(Math.abs(calculatePublishedDate('3 days ago') - (now - 3 * DAY)) < 1000)
+  assert.equal(calculatePublishedDate('3 days ago'), now - 3 * DAY)
   assert.equal(calculatePublishedDate('35.538 Aufrufe'), undefined)
 
   setYouTubeTextLanguage('ja')
-  assert.ok(Math.abs(calculatePublishedDate('11 時間前') - (now - 11 * 3_600_000)) < 1000)
+  assert.equal(calculatePublishedDate('11 時間前'), now - 11 * 3_600_000)
   // Spelled out amounts, such as "one hour ago"
   setYouTubeTextLanguage('ar')
-  assert.ok(Math.abs(calculatePublishedDate('قبل ساعة واحدة') - (now - 3_600_000)) < 1000)
+  assert.equal(calculatePublishedDate('قبل ساعة واحدة'), now - 3_600_000)
   // YouTube's wording can differ from Intl's after the time unit
   setYouTubeTextLanguage('az')
-  assert.ok(Math.abs(calculatePublishedDate('6 ay əvvəl') - (now - 6 * 30 * DAY)) < 1000)
+  assert.equal(calculatePublishedDate('6 ay əvvəl'), now - 6 * 30 * DAY)
   // YouTube abbreviates units that Intl spells out
   assert.equal(isLocalizedRelativeTime('4 hft əvvəl'), true)
   assert.equal(isLocalizedRelativeTime('6 ay əvvəl'), true)

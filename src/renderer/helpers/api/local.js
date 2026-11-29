@@ -1017,6 +1017,7 @@ async function useEnglishPlayabilityReason(info, videoId) {
  *   isPremiere: boolean | undefined,
  *   isLiveDvrEnabled: boolean | undefined,
  *   watchPageIpBlocked: boolean,
+ *   isAgeRestricted?: boolean,
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
  *   getVrHlsManifest: () => Promise<string | null>,
@@ -1340,6 +1341,8 @@ export async function getLocalVideoInfo(id, { shouldGeneratePoToken = () => true
       androidLiveHlsManifestUrl,
       androidLiveDashManifestUrl,
       watchPageIpBlocked,
+      // The reason is localized when the English request failed
+      isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
       musicMediaType,
       contentDisclosures: extractLocalContentDisclosures(info),
       infoPanels: extractLocalInfoPanels(info),
@@ -2792,12 +2795,14 @@ export async function createLocalPlaylistAvailabilityChecker(signal) {
  * @param {any[]} entries
  */
 export function getLocalMissingPublicationDates(entries) {
+  const language = getLocalContentLanguage()
   let innertube
-  const getInnertube = () => (innertube ??= createInnertube())
+  const getInnertube = () => (innertube ??= createInnertube({ language }))
   return fetchMissingPublicationDates(
     entries,
     async videoId => fetchPublicPlayerMetadata(await getInnertube(), videoId),
-    async videoId => (await (await getInnertube()).actions.execute('/next', { videoId, parse: false })).data
+    async videoId => (await (await getInnertube()).actions.execute('/next', { videoId, parse: false })).data,
+    language
   )
 }
 

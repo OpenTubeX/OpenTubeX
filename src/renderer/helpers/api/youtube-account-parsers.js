@@ -358,8 +358,10 @@ export function parseTile(tile) {
   // Other languages translate "views" and "ago", so their counts and relative times are recognized instead
   const isPublished = text => /\bago\b/i.test(text) || isLocalizedRelativeTime(text)
   const isViews = text => /\b(?:views?|watching)\b/i.test(text) || (!isPublished(text) && isLocalizedCountText(text))
+  // Channel names such as "71K" look like abbreviated counts, so those only count when no later line has the views
+  const laterLineHasViews = lineTexts.slice(1).flat().some(isViews)
   const isDetail = text => /\b(?:views?|watching|ago)\b/i.test(text) || isPublished(text) ||
-    (parseCompactNumber(text) !== null && isLocalizedCountText(text))
+    (!laterLineHasViews && parseCompactNumber(text) !== null && isLocalizedCountText(text))
   const hasAuthorLine = lineTexts.length > 1 && !lineTexts[0].some(isDetail)
   const author = hasAuthorLine ? (lineTexts[0][0] ?? '') : ''
   const details = (hasAuthorLine ? lineTexts.slice(1) : lineTexts).flat()

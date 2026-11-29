@@ -3748,6 +3748,7 @@ export default defineComponent({
           isPremiere,
           isLiveDvrEnabled,
           watchPageIpBlocked,
+          isAgeRestricted,
           musicMediaType,
           contentDisclosures,
           infoPanels,
@@ -4090,7 +4091,7 @@ export default defineComponent({
         if (!metadataOnly && (playabilityStatus.status === 'UNPLAYABLE' || playabilityStatus.status === 'LOGIN_REQUIRED' || isDrmProtected)) {
           if (playabilityStatus.error_screen?.offer_id === 'sponsors_only_video') {
             this.setRestrictedPlaybackError('members')
-          } else if (playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
+          } else if (isAgeRestricted || playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
             this.setRestrictedPlaybackError('age')
           } else if (isDrmProtected) {
             // DRM protected videos (e.g. movies) cannot be played in FreeTube,

@@ -349,7 +349,14 @@ test('reads videos and the next page from TV Home shelves', () => {
                         ]
                       ]
                     }),
-                    tile({ videoId: 'video000002', title: 'Live video', duration: 'LIVE', style: 'LIVE', lines: [[{ text: { simpleText: 'Live Channel' } }], [{ text: { simpleText: '20 watching' } }]] }),
+                    tile({
+                      videoId: 'video000002',
+                      title: 'Live video',
+                      duration: 'LIVE',
+                      style: 'LIVE',
+                      // A channel name that looks like an abbreviated count
+                      lines: [[{ text: { simpleText: '71K' } }], [{ text: { simpleText: '20 watching' } }]]
+                    }),
                     { adSlotRenderer: {} },
                     tile({ videoId: 'playlist001', title: 'Not a video', contentType: 'TILE_CONTENT_TYPE_PLAYLIST' })
                   ),
@@ -376,6 +383,7 @@ test('reads videos and the next page from TV Home shelves', () => {
   assert.equal(video.is4k, true)
   assert.ok(Math.abs(video.published - (Date.now() - 3 * 86400000)) < 60000)
   assert.equal(live.liveNow, true)
+  assert.equal(live.author, '71K')
   assert.equal(live.lengthSeconds, '')
   assert.equal(live.viewCount, 20)
   assert.equal(short.isShort, true)
