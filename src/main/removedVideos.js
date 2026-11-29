@@ -261,7 +261,8 @@ function list() {
         kept: doc.kept === true,
         // The last thumbnail the metadata history saved, as the video's own may be gone.
         thumbnail: metadata?.thumbnail ?? null,
-        hasHistory: (metadata?.count ?? 0) + titles.length > 1
+        // A saved revision has more than the title, while a single feed title is the one shown
+        hasHistory: (metadata?.count ?? 0) > 0 || titles.length > 1
       }
     })
   })
