@@ -18,6 +18,22 @@ const enqueue = createSerialQueue()
 // Feeds fetched before a clear may finish saving after it.
 let clearedAt = 0
 
+/**
+ * Runs an operation on the cache after the ones before it, so it cannot
+ * write again what a clear removed.
+ * @template T
+ * @param {() => Promise<T>} operation
+ * @returns {Promise<T>}
+ */
+export function enqueueVideoMetadataCacheTask(operation) {
+  return enqueue(operation)
+}
+
+/** When the cache was last cleared, so observations made before can be dropped. */
+export function getVideoMetadataCacheClearedAt() {
+  return clearedAt
+}
+
 function normalizeText(value, maximumLength) {
   return typeof value === 'string' ? value.slice(0, maximumLength) : ''
 }

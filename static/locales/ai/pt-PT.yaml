@@ -104,6 +104,11 @@ Home Page:
   Familiar: "Familiar"
   Balanced: "Equilibrado"
   Explore: "Explorar"
+  Hide saved videos: Ocultar vídeos guardados
+  Hide saved off: Desativado
+  Hide saved favorites and Watch Later: Favoritos e Ver mais tarde
+  Hide saved all playlists: Todas as listas de reprodução
+  Hide saved videos description: Os vídeos guardados continuam a influenciar as suas recomendações.
   Related to: "Relacionado com {title}"
   More from: "Mais de {channel}"
   Matches interest: "Corresponde ao teu interesse em {topic}"
@@ -1307,6 +1312,7 @@ Settings:
     History Data: Históricos guardados
     Video Metadata Description: Guarda títulos, miniaturas e descrições anteriores dos vídeos suportados. Não é possível recriar versões antigas depois de as eliminar.
     Video Metadata Effect: As versões de metadados guardadas serão eliminadas permanentemente. Os detalhes atuais dos vídeos podem voltar a ser obtidos.
+    Removed Videos Effect: "Os vídeos removidos encontrados nas suas subscrições também serão eliminados, incluindo os que manteve."
     Watch History: Histórico e estatísticas de visualização
     Watch History Description: O histórico de reprodução regista os vídeos vistos e o progresso. As estatísticas de visualização guardam os totais diários. A retenção só se aplica ao histórico de reprodução.
     Clear Watch Statistics: Limpar estatísticas de visualização
@@ -1355,6 +1361,10 @@ Settings:
       Enable Twitch Page: Ativar a página da Twitch
       Notify When Live: Notificar quando os canais da Twitch seguidos entrarem em direto
       Auto Refresh Interval: Intervalo de atualização automática de outras plataformas
+    Track Removed Videos: Monitorizar vídeos removidos
+    Notify About Removed Videos: Notificar sobre vídeos removidos
+    Keep Removed Videos For: Manter vídeos removidos durante
+    Show Removed Videos: Mostrar vídeos removidos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos visualizados na pesquisa e nas recomendações"
     Hide Full Screen Video Title: Ocultar título do vídeo em janela inteira ou ecrã inteiro
@@ -2637,6 +2647,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente os canais que segue noutras plataformas enquanto a aplicação está aberta.
     Enable Twitch Page: Permite-lhe abrir a página da Twitch a partir da navegação e da paleta de comandos. Aí pode explorar categorias populares e canais em direto e pesquisar na Twitch.
     Twitch Notify When Live: Avisa-o quando um dos canais da Twitch que segue começa a transmitir. O OpenTubeX verifica a cada poucos minutos enquanto está aberto, e também enquanto está fechado se nessa altura atualizar as subscrições.
+    Track Removed Videos: Quando um vídeo desaparece dos carregamentos mais recentes de um canal subscrito, o OpenTubeX verifica-o duas vezes e lista-o em Vídeos removidos se tiver sido eliminado, tornado privado ou não listado, ou se já não estiver disponível. Só consegue detetar vídeos que os feeds apresentaram antes, enquanto estão entre os carregamentos mais recentes do canal. Requer o histórico de metadados, que é ativado em conjunto. Este guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
   Theme Settings:
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.
@@ -3162,3 +3173,27 @@ Thumbnail Saved: Miniatura guardada
 Thumbnail Save Failed: Não foi possível guardar a miniatura. {error}
 Thumbnail File Not Found: Não foi possível encontrar a miniatura guardada.
 Automatic Thumbnail Save Failed: Não foi possível guardar a miniatura de «{title}»
+Removed Videos:
+  Removed Videos: Vídeos removidos
+  Description: Vídeos que desapareceram dos carregamentos mais recentes das suas subscrições, com o que o OpenTubeX encontrou ao verificá-los. Os vídeos que mantiver permanecem após o período de retenção.
+  Tracking Off: A monitorização de vídeos removidos está desativada.
+  Open Settings: Abrir definições
+  Empty: Ainda não foram encontrados vídeos removidos
+  Empty Filter Message: Nenhum vídeo removido corresponde a estes filtros.
+  Status Filter: Estado
+  All Statuses: Todos os estados
+  Detected Filter: Detetado
+  Detected: Detetado a {date}
+  Last Seen: Visto pela última vez a {date}
+  Keep: Manter
+  Statuses:
+    Deleted: Eliminado
+    Private: Privado
+    Unlisted: Não listado
+    Unavailable: Já não está disponível
+    Unverified: Não foi possível verificar
+  Notifications:
+    Deleted: "{channel} eliminou um vídeo"
+    Private: "{channel} tornou um vídeo privado"
+    Unlisted: "{channel} tornou um vídeo não listado"
+    Unavailable: Um vídeo de {channel} já não está disponível

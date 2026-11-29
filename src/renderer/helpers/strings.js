@@ -9,6 +9,7 @@ const WINDOW_TITLE_TRANSLATION_KEYS = {
   'Your Playlists': 'User Playlists.Your Playlists',
   History: 'History.History',
   Stats: 'Stats.Stats',
+  'Removed Videos': 'Removed Videos.Removed Videos',
   Twitch: 'Twitch Page.Twitch'
 }
 

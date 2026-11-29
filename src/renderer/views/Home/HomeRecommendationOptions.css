@@ -20,7 +20,7 @@
   font-weight: 600;
 }
 
-.recommendationDiscoveryChoices {
+.recommendationChoices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
@@ -29,14 +29,14 @@
   background: var(--secondary-card-bg-color);
 }
 
-.recommendationDiscoveryChoice {
+.recommendationChoice {
   position: relative;
   display: flex;
   min-inline-size: 0;
   cursor: pointer;
 }
 
-.recommendationDiscoveryChoice input {
+.recommendationChoice input {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -46,7 +46,7 @@
   cursor: pointer;
 }
 
-.recommendationDiscoveryChoice > span {
+.recommendationChoice > span {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -63,19 +63,29 @@
   transition: background-color var(--motion-fast-effects), color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-.recommendationDiscoveryChoice:active > span {
+.recommendationChoice:active > span {
   border-radius: var(--shape-corner-small);
 }
 
-.recommendationDiscoveryChoice .ft-icon {
+.recommendationChoice .ft-icon {
   font-size: 20px;
 }
 
-.recommendationDiscoveryDescriptions {
+.recommendationDiscoveryDescriptions,
+.recommendationSettingDescription {
   display: grid;
   margin-block-start: 12px;
   color: var(--secondary-text-color);
   line-height: 1.5;
+}
+
+.recommendationSettingDescription {
+  margin-block-end: 0;
+}
+
+.recommendationSettingHeading {
+  padding-block: 20px 8px;
+  font-weight: 600;
 }
 
 /* Reserve space for every description so changing modes does not move the actions. */
@@ -89,18 +99,18 @@
   visibility: visible;
 }
 
-.recommendationDiscoveryChoice:hover > span {
+.recommendationChoice:hover > span {
   background: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
 }
 
-.recommendationDiscoveryChoice input:checked + span {
+.recommendationChoice input:checked + span {
   background: var(--selected-container-color);
   color: var(--on-selected-container-color);
   font-weight: 600;
 }
 
-.recommendationDiscoveryChoice input:focus-visible + span {
+.recommendationChoice input:focus-visible + span {
   outline: 2px solid var(--primary-text-color);
   outline-offset: 2px;
 }

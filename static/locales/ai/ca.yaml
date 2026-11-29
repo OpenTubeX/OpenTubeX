@@ -192,6 +192,11 @@ Home Page:
   Familiar: "Familiar"
   Balanced: "Equilibrat"
   Explore: "Explora"
+  Hide saved videos: Amaga els vídeos desats
+  Hide saved off: Desactivat
+  Hide saved favorites and Watch Later: Preferits i Per a més tard
+  Hide saved all playlists: Totes les llistes de reproducció
+  Hide saved videos description: Els vídeos desats continuen influint en les teves recomanacions.
   Related to: "Relacionat amb {title}"
   More from: "Més de {channel}"
   Matches interest: "Coincideix amb el teu interès en {topic}"
@@ -1611,6 +1616,7 @@ Settings:
     History Data: Historials desats
     Video Metadata Description: Desa títols, miniatures i descripcions anteriors dels vídeos admesos. Les revisions antigues no es poden tornar a crear després de suprimir-les.
     Video Metadata Effect: Les revisions de metadades desades se suprimiran permanentment. Les dades actuals dels vídeos encara es podran tornar a obtenir.
+    Removed Videos Effect: "També se suprimiran els vídeos eliminats trobats a les teves subscripcions, inclosos els que has conservat."
     Watch History: Historial i estadístiques de reproducció
     Watch History Description: L'historial de reproducció registra els vídeos vistos i el progrés. Les estadístiques de reproducció desen els totals diaris. La conservació només s'aplica a l'historial.
     Clear Watch Statistics: Neteja les estadístiques de reproducció
@@ -1662,6 +1668,10 @@ Settings:
       Enable Twitch Page: Activa la pàgina de Twitch
       Notify When Live: Notifica quan els canals de Twitch seguits comencin una emissió en directe
       Auto Refresh Interval: Interval d'actualització automàtica d'altres plataformes
+    Track Removed Videos: Segueix els vídeos retirats
+    Notify About Removed Videos: Notifica els vídeos retirats
+    Keep Removed Videos For: Conserva els vídeos retirats durant
+    Show Removed Videos: Mostra els vídeos retirats
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
@@ -3201,6 +3211,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
     Enable Twitch Page: Permet obrir la pàgina de Twitch des de la navegació i la paleta d'ordres. Hi podeu explorar categories populars i canals en directe i cercar a Twitch.
     Twitch Notify When Live: Et notifica quan un dels canals de Twitch que segueixes comença a emetre. OpenTubeX ho comprova cada pocs minuts mentre és obert, i també mentre és tancat si llavors actualitza les subscripcions.
+    Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, mentre siguin entre les darreres pujades del canal. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
   Theme Settings:
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
@@ -3814,3 +3825,27 @@ Invidious:
     Unreachable: No s’ha pogut accedir a la instància d’Invidious ({instance}). Pot estar fora de servei o bloquejar la vostra connexió. Proveu una altra instància a Configuració → Avançat.
     Unreachable Web: No s’ha pogut accedir a la instància d’Invidious ({instance}). Pot estar fora de servei, bloquejar la vostra connexió (com ara una VPN) o no tenir capçaleres CORS. Proveu una altra instància a Configuració → Avançat.
     Server error: La instància d’Invidious ({instance}) ha retornat un error (HTTP {status}).
+Removed Videos:
+  Removed Videos: Vídeos retirats
+  Description: Vídeos que han desaparegut de les darreres pujades de les teves subscripcions, amb el que l'OpenTubeX ha trobat en comprovar-los. Els vídeos que conservis es mantenen després del període de conservació.
+  Tracking Off: El seguiment de vídeos retirats està desactivat.
+  Open Settings: Obre la configuració
+  Empty: Encara no s'ha trobat cap vídeo retirat
+  Empty Filter Message: Cap vídeo retirat coincideix amb aquests filtres.
+  Status Filter: Estat
+  All Statuses: Tots els estats
+  Detected Filter: Detectat
+  Detected: Detectat {date}
+  Last Seen: Vist per darrera vegada {date}
+  Keep: Conserva
+  Statuses:
+    Deleted: Suprimit
+    Private: Privat
+    Unlisted: Ocult
+    Unavailable: Ja no està disponible
+    Unverified: No s'ha pogut verificar
+  Notifications:
+    Deleted: "{channel} ha suprimit un vídeo"
+    Private: "{channel} ha fet privat un vídeo"
+    Unlisted: "{channel} ha ocultat un vídeo"
+    Unavailable: Un vídeo de {channel} ja no està disponible

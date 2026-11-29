@@ -116,6 +116,11 @@ const props = defineProps({
   history: {
     type: Object,
     required: true
+  },
+  /** Also lists the latest values, which pages of removed videos no longer show. */
+  includeLatest: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -177,7 +182,7 @@ function createFieldHistory(valueForRevision) {
 
   // The latest value is already visible on the watch page; this modal only
   // presents values which the video used previously.
-  versions.pop()
+  if (!props.includeLatest) versions.pop()
   return versions.reverse()
 }
 

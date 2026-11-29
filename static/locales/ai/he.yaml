@@ -152,6 +152,11 @@ Home Page:
   Familiar: "מוכר"
   Balanced: "מאוזן"
   Explore: "חקירה"
+  Hide saved videos: הסתרת סרטונים שמורים
+  Hide saved off: כבוי
+  Hide saved favorites and Watch Later: מועדפים ולצפייה בהמשך
+  Hide saved all playlists: כל רשימות הנגינה
+  Hide saved videos description: סרטונים שמורים עדיין משפיעים על ההמלצות שלך.
   Related to: "קשור ל־{title}"
   More from: "עוד מאת {channel}"
   Matches interest: "תואם לעניין שלך בנושא {topic}"
@@ -1359,6 +1364,7 @@ Settings:
     History Data: היסטוריות שמורות
     Video Metadata Description: שומר כותרות, תמונות ממוזערות ותיאורים קודמים של סרטונים נתמכים. לא ניתן ליצור מחדש גרסאות ישנות לאחר מחיקתן.
     Video Metadata Effect: גרסאות מטא-נתונים שמורות יימחקו לצמיתות. עדיין ניתן לקבל שוב את פרטי הסרטון הנוכחיים.
+    Removed Videos Effect: "גם סרטונים שהוסרו ונמצאו במינויים שלך יימחקו, כולל אלה ששמרת."
     Watch History: היסטוריית צפייה וסטטיסטיקות
     Watch History Description: היסטוריית הצפייה מתעדת סרטונים שנצפו ואת ההתקדמות בהם. סטטיסטיקות הצפייה שומרות את סיכומי הצפייה היומיים. תקופת השמירה חלה רק על היסטוריית הצפייה.
     Clear Watch Statistics: ניקוי סטטיסטיקות הצפייה
@@ -1407,6 +1413,10 @@ Settings:
       Enable Twitch Page: הפעלת דף Twitch
       Notify When Live: להודיע כשערוצי Twitch במעקב מתחילים שידור חי
       Auto Refresh Interval: מרווח ריענון אוטומטי של פלטפורמות אחרות
+    Track Removed Videos: מעקב אחר סרטונים שהוסרו
+    Notify About Removed Videos: התראה על סרטונים שהוסרו
+    Keep Removed Videos For: משך שמירת סרטונים שהוסרו
+    Show Removed Videos: הצגת סרטונים שהוסרו
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
@@ -2695,6 +2705,7 @@ Tooltips:
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
     Enable Twitch Page: מאפשר לפתוח את דף Twitch מהניווט ומלוח הפקודות. שם אפשר לעיין בקטגוריות פופולריות ובערוצים בשידור חי ולחפש ב-Twitch.
     Twitch Notify When Live: מודיע כשאחד מערוצי ה־Twitch שבמעקב מתחיל לשדר. OpenTubeX בודק כל כמה דקות כל עוד הוא פתוח, וגם כשהוא סגור אם הוא מרענן אז את המינויים.
+    Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, כל עוד הם נמנים עם ההעלאות האחרונות של הערוץ. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
   Theme Settings:
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
@@ -3232,3 +3243,27 @@ Thumbnail Saved: התמונה הממוזערת נשמרה
 Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
 Thumbnail File Not Found: לא ניתן למצוא את התמונה הממוזערת שנשמרה.
 Automatic Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת של „{title}”
+Removed Videos:
+  Removed Videos: סרטונים שהוסרו
+  Description: סרטונים שנעלמו מההעלאות האחרונות של המינויים שלך, יחד עם מה ש-OpenTubeX מצא כשבדק אותם. סרטונים שבחרת לשמור נשארים גם אחרי תקופת השמירה.
+  Tracking Off: המעקב אחר סרטונים שהוסרו כבוי.
+  Open Settings: פתיחת ההגדרות
+  Empty: עדיין לא נמצאו סרטונים שהוסרו
+  Empty Filter Message: אין סרטונים שהוסרו שתואמים למסננים האלה.
+  Status Filter: מצב
+  All Statuses: כל המצבים
+  Detected Filter: מועד זיהוי
+  Detected: "זוהה: {date}"
+  Last Seen: "נראה לאחרונה: {date}"
+  Keep: שמירה
+  Statuses:
+    Deleted: נמחק
+    Private: פרטי
+    Unlisted: לא מופיע
+    Unavailable: כבר לא זמין
+    Unverified: לא ניתן לאמת
+  Notifications:
+    Deleted: הערוץ {channel} מחק סרטון
+    Private: הערוץ {channel} הפך סרטון לפרטי
+    Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
+    Unavailable: סרטון מהערוץ {channel} כבר לא זמין

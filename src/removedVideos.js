@@ -1,0 +1,107 @@
+// @ts-check
+
+/**
+ * The statuses a removed video can have once it was checked. `unverified`
+ * videos stayed uncertain after every retry, so they are listed without a
+ * notification.
+ */
+export const REMOVED_VIDEO_STATUSES = /** @type {const} */ (['deleted', 'private', 'unlisted', 'unavailable', 'unverified'])
+
+/**
+ * @typedef {typeof REMOVED_VIDEO_STATUSES[number]} RemovedVideoStatus
+ * @typedef {Exclude<RemovedVideoStatus, 'unverified'> | 'available' | 'uncertain'} VideoAvailability
+ */
+
+/** The subscription feeds that list videos. */
+export const REMOVED_VIDEO_FEEDS = new Set(['videos', 'liveStreams', 'shorts'])
+
+const VIDEO_ID = /^[\w-]{11}$/
+
+/** @typedef {{ videoId: string, isCollaboration?: boolean, isMembersOnly?: boolean, [field: string]: unknown }} FeedVideo */
+
+/**
+ * @param {any} entry
+ * @returns {entry is FeedVideo}
+ */
+function isOwnVideo(entry) {
+  return typeof entry?.videoId === 'string' && VIDEO_ID.test(entry.videoId) && entry.isCollaboration !== true
+}
+
+/**
+ * The entries of a channel's previous feed that its new feed no longer lists,
+ * although they are newer than an entry it still lists. Older entries fall off
+ * the end of the feed as the channel uploads, so only this window tells
+ * anything. A feed without overlap replaced the list, for example after a
+ * source change, and members-only entries can disappear with the setting
+ * that shows them, so both give no candidates.
+ * @param {unknown[] | undefined} previous newest first
+ * @param {unknown[] | undefined} current newest first
+ * @returns {FeedVideo[]}
+ */
+export function findMissingFeedEntries(previous, current) {
+  if (!Array.isArray(previous) || !Array.isArray(current)) return []
+  const before = previous.filter(isOwnVideo)
+  const currentIds = new Set(current.filter(isOwnVideo).map(entry => entry.videoId))
+  const lastKept = before.findLastIndex(entry => currentIds.has(entry.videoId))
+  return before.slice(0, Math.max(lastKept, 0))
+    .filter(entry => !currentIds.has(entry.videoId) && entry.isMembersOnly !== true)
+}
+
+// Copyright and other blocks that apply only in some countries
+const REGION = /\bin your (?:country|region|location)\b/i
+const PRIVATE = /\bprivate\b/i
+const DELETED = /\bremoved by the uploader\b|\bvideo (?:has been |was )?deleted\b|\bdoes not exist\b/i
+// YouTube's own removals and terminated accounts
+const UNAVAILABLE = /\bterminated\b|\bviolat|\bcopyright\b|\bno longer available\b|\bisn't available anymore\b|\bhas been removed\b/i
+
+/**
+ * @param {string} reason
+ * @returns {VideoAvailability | null}
+ */
+function classifyReason(reason) {
+  if (REGION.test(reason)) return null
+  if (PRIVATE.test(reason)) return 'private'
+  if (DELETED.test(reason)) return 'deleted'
+  if (UNAVAILABLE.test(reason)) return 'unavailable'
+  return null
+}
+
+/**
+ * Classifies a YouTube player response, which needs an English session for
+ * its reasons. Region blocks, age checks, bot checks and members-only videos
+ * say nothing about the video being removed.
+ * @param {any} response
+ * @param {string} videoId
+ * @returns {VideoAvailability}
+ */
+export function classifyPlayerAvailability(response, videoId) {
+  const playability = response?.playabilityStatus
+  const status = playability?.status
+  if (response?.videoDetails?.videoId === videoId && (status === 'OK' || status === 'LIVE_STREAM_OFFLINE')) {
+    return response.microformat?.playerMicroformatRenderer?.isUnlisted === true ? 'unlisted' : 'available'
+  }
+  const errorReason = playability?.errorScreen?.playerErrorMessageRenderer
+  const reason = [
+    playability?.reason,
+    errorReason?.reason?.simpleText,
+    ...(errorReason?.reason?.runs?.map(run => run.text) ?? []),
+    errorReason?.subreason?.simpleText,
+    ...(errorReason?.subreason?.runs?.map(run => run.text) ?? [])
+  ].filter(text => typeof text === 'string').join(' ')
+  // Region blocks are errors too, with a bare "Video unavailable" among them.
+  return classifyReason(reason) ?? 'uncertain'
+}
+
+/**
+ * Classifies an Invidious or Yattee video response. Their errors pass on
+ * YouTube's reason, but a bare "Video unavailable" can also mean that the
+ * instance is blocked, so it stays uncertain.
+ * @param {any} response
+ * @param {string} videoId
+ * @returns {VideoAvailability}
+ */
+export function classifyInvidiousAvailability(response, videoId) {
+  if (response?.videoId === videoId) return response.isListed === false ? 'unlisted' : 'available'
+  const reason = [response?.error, response?.detail].filter(text => typeof text === 'string').join(' ')
+  return classifyReason(reason) ?? 'uncertain'
+}

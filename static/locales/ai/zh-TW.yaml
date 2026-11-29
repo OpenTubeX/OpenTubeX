@@ -152,6 +152,11 @@ Home Page:
   Familiar: "熟悉內容"
   Balanced: "均衡"
   Explore: "探索"
+  Hide saved videos: 隱藏已儲存的影片
+  Hide saved off: 關閉
+  Hide saved favorites and Watch Later: 收藏和稍後觀看
+  Hide saved all playlists: 所有播放清單
+  Hide saved videos description: 已儲存的影片仍會影響你的推薦。
   Related to: "與 {title} 相關"
   More from: "來自 {channel} 的更多內容"
   Matches interest: "符合你對 {topic} 的興趣"
@@ -1344,6 +1349,7 @@ Settings:
     History Data: 已儲存的記錄
     Video Metadata Description: 儲存支援影片過往的標題、縮圖和說明。刪除後無法重建舊版本。
     Video Metadata Effect: 已儲存的中繼資料版本將永久刪除。目前的影片詳細資料仍可重新擷取。
+    Removed Videos Effect: "在你的訂閱中發現的已移除影片也會一併刪除，包括你保留的影片。"
     Watch History: 觀看記錄與統計
     Watch History Description: 觀看記錄會記下已觀看的影片和播放進度。觀看統計會儲存每日觀看總計。保留期間僅適用於觀看記錄。
     Clear Watch Statistics: 清除觀看統計
@@ -1392,6 +1398,10 @@ Settings:
       Enable Twitch Page: 啟用 Twitch 頁面
       Notify When Live: 追隨的 Twitch 頻道開始直播時通知
       Auto Refresh Interval: 其他平台自動重新整理間隔
+    Track Removed Videos: 追蹤已移除的影片
+    Notify About Removed Videos: 已移除影片通知
+    Keep Removed Videos For: 已移除影片保留時間
+    Show Removed Videos: 顯示已移除的影片
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"
     Hide Full Screen Video Title: 在全視窗／全螢幕模式隱藏影片標題
@@ -2639,6 +2649,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
     Enable Twitch Page: 讓你從導覽和命令選擇區開啟 Twitch 頁面。你可以在該頁面瀏覽熱門分類和直播頻道，並搜尋 Twitch。
     Twitch Notify When Live: 你追隨的某個 Twitch 頻道開始直播時通知你。OpenTubeX 開啟時每隔幾分鐘檢查一次；關閉時若仍會重新整理訂閱內容，也會檢查。
+    Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過、且仍在該頻道最新上傳之列的影片。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
   Theme Settings:
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
@@ -3171,3 +3182,27 @@ Thumbnail Saved: 已儲存縮圖
 Thumbnail Save Failed: 無法儲存縮圖。{error}
 Thumbnail File Not Found: 找不到已儲存的縮圖。
 Automatic Thumbnail Save Failed: 無法儲存「{title}」的縮圖
+Removed Videos:
+  Removed Videos: 已移除的影片
+  Description: 從你訂閱頻道的最新上傳中消失的影片，以及 OpenTubeX 檢查它們時的結果。你保留的影片在保留期過後仍會保留。
+  Tracking Off: 已關閉追蹤已移除的影片。
+  Open Settings: 開啟設定
+  Empty: 尚未發現已移除的影片
+  Empty Filter Message: 沒有符合這些篩選條件的已移除影片。
+  Status Filter: 狀態
+  All Statuses: 所有狀態
+  Detected Filter: 發現時間
+  Detected: 發現於 {date}
+  Last Seen: 最後一次看到於 {date}
+  Keep: 保留
+  Statuses:
+    Deleted: 已刪除
+    Private: 私人
+    Unlisted: 未公開
+    Unavailable: 已無法觀看
+    Unverified: 無法驗證
+  Notifications:
+    Deleted: "{channel} 刪除了一部影片"
+    Private: "{channel} 將一部影片設為私人"
+    Unlisted: "{channel} 將一部影片設為未公開"
+    Unavailable: "{channel} 的一部影片已無法觀看"

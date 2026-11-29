@@ -189,6 +189,11 @@ Home Page:
   Familiar: Bekend
   Balanced: Gebalanseerd
   Explore: Verken
+  Hide saved videos: Versteek gestoorde video’s
+  Hide saved off: Af
+  Hide saved favorites and Watch Later: Gunstelinge en Kyk later
+  Hide saved all playlists: Alle snitlyste
+  Hide saved videos description: Gestoorde video’s vorm steeds jou aanbevelings.
   Related to: Verwant aan {title}
   More from: Meer van {channel}
   Matches interest: Pas by u belangstelling in {topic}
@@ -1532,6 +1537,7 @@ Settings:
     History Data: Gestoorde geskiedenisse
     Video Metadata Description: Stoor vorige titels, duimnaels en beskrywings vir ondersteunde video’s. Ou hersienings kan nie na skrapping herskep word nie.
     Video Metadata Effect: Gestoorde metadatahersienings sal permanent geskrap word. Huidige videobesonderhede kan steeds weer opgehaal word.
+    Removed Videos Effect: "Verwyderde video's wat in jou intekeninge gevind is, sal ook geskrap word, insluitend dié wat jy gehou het."
     Watch History: Kykgeskiedenis en statistieke
     Watch History Description: Kykgeskiedenis teken gekykte video’s en voortgang aan. Kykstatistieke stoor daaglikse kyktotale. Behoud geld slegs vir kykgeskiedenis.
     Clear Watch Statistics: Wis kykstatistieke
@@ -1580,6 +1586,10 @@ Settings:
       Enable Twitch Page: Aktiveer Twitch-bladsy
       Notify When Live: Stel in kennis wanneer gevolgde Twitch-kanale regstreeks gaan
       Auto Refresh Interval: Interval vir outomatiese verfrissing van ander platforms
+    Track Removed Videos: Spoor verwyderde video’s na
+    Notify About Removed Videos: Stel in kennis oor verwyderde video’s
+    Keep Removed Videos For: Hou verwyderde video’s vir
+    Show Removed Videos: Wys verwyderde video’s
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Versteek gekykte video’s in soektogte en aanbevelings"
     Hide Full Screen Video Title: Versteek videotitel in volle venster / volskerm
@@ -2900,6 +2910,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hoe gereeld OpenTubeX die kanale wat u op ander platforms volg, outomaties verfris terwyl die toep oop is.
     Enable Twitch Page: Laat jou die Twitch-bladsy vanaf die navigasie en die opdragpalet oopmaak. Daar kan jy gewilde kategorieë en regstreekse kanale deursoek en Twitch deursoek.
     Twitch Notify When Live: Stel jou in kennis wanneer een van jou gevolgde Twitch-kanale begin uitsaai. OpenTubeX kyk elke paar minute terwyl dit oop is, en ook terwyl dit toe is as dit dan intekeninge verfris.
+    Track Removed Videos: Wanneer ’n video uit die nuutste oplaaie van ’n kanaal waarop u ingeteken is verdwyn, gaan OpenTubeX dit twee keer na en lys dit onder Verwyderde video’s as dit geskrap, privaat gemaak of ongelys gemaak is, of nie meer beskikbaar is nie. Dit kan net video’s opmerk wat voorheen in die voere verskyn het, terwyl hulle onder die kanaal se nuutste oplaaie is. Vereis die metadatageskiedenis, wat saam daarmee aangeskakel word. Dit hou hul titels en duimnaels, en as u dit uitvee, word die verwyderde video’s ook uitgevee.
   Theme Settings:
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
@@ -3379,3 +3390,27 @@ Thumbnail Saved: Duimnael bewaar
 Thumbnail Save Failed: Kon nie die duimnael bewaar nie. {error}
 Thumbnail File Not Found: Die bewaarde duimnael kon nie gevind word nie.
 Automatic Thumbnail Save Failed: Kon nie die duimnael van ‘{title}’ bewaar nie
+Removed Videos:
+  Removed Videos: Verwyderde video’s
+  Description: Video’s wat uit die nuutste oplaaie van u intekeninge verdwyn het, met wat OpenTubeX gevind het toe dit hulle nagegaan het. Video’s wat u hou, bly ná die bewaartydperk.
+  Tracking Off: Die nasporing van verwyderde video’s is afgeskakel.
+  Open Settings: Maak instellings oop
+  Empty: Nog geen verwyderde video’s gevind nie
+  Empty Filter Message: Geen verwyderde video’s pas by hierdie filters nie.
+  Status Filter: Status
+  All Statuses: Alle statusse
+  Detected Filter: Bespeur
+  Detected: Bespeur {date}
+  Last Seen: Laas gesien {date}
+  Keep: Hou
+  Statuses:
+    Deleted: Geskrap
+    Private: Privaat
+    Unlisted: Ongelys
+    Unavailable: Nie meer beskikbaar nie
+    Unverified: Kon nie verifieer nie
+  Notifications:
+    Deleted: "{channel} het ’n video geskrap"
+    Private: "{channel} het ’n video privaat gemaak"
+    Unlisted: "{channel} het ’n video ongelys gemaak"
+    Unavailable: ’n Video van {channel} is nie meer beskikbaar nie

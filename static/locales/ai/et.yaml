@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Tuttav"
   Balanced: "Tasakaalustatud"
   Explore: "Avasta"
+  Hide saved videos: Peida salvestatud videod
+  Hide saved off: Väljas
+  Hide saved favorites and Watch Later: Lemmikud ja Vaata hiljem
+  Hide saved all playlists: Kõik esitusloendid
+  Hide saved videos description: Salvestatud videod mõjutavad endiselt sinu soovitusi.
   Related to: "Seotud videoga {title}"
   More from: "Rohkem kanalilt {channel}"
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
@@ -1344,6 +1349,7 @@ Settings:
     History Data: Salvestatud ajalooandmed
     Video Metadata Description: Salvestab toetatud videote varasemad pealkirjad, pisipildid ja kirjeldused. Pärast kustutamist ei saa vanu versioone taastada.
     Video Metadata Effect: Salvestatud metaandmete versioonid kustutatakse jäädavalt. Video praegused andmed saab endiselt uuesti hankida.
+    Removed Videos Effect: "Ka sinu tellimustest leitud eemaldatud videod kustutatakse, sealhulgas need, mille sa alles jätsid."
     Watch History: Vaatamisajalugu ja statistika
     Watch History Description: Vaatamisajalugu talletab vaadatud videod ja edenemise. Vaatamisstatistika talletab päevased vaatamiste koguarvud. Säilitusaeg kehtib ainult vaatamisajaloole.
     Clear Watch Statistics: Tühjenda vaatamisstatistika
@@ -1392,6 +1398,10 @@ Settings:
       Enable Twitch Page: Luba Twitchi leht
       Notify When Live: Teavita, kui jälgitavad Twitchi kanalid alustavad otseülekannet
       Auto Refresh Interval: Teiste platvormide automaatse värskendamise intervall
+    Track Removed Videos: Jälgi eemaldatud videoid
+    Notify About Removed Videos: Teavita eemaldatud videotest
+    Keep Removed Videos For: Säilita eemaldatud videoid
+    Show Removed Videos: Näita eemaldatud videoid
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -2639,6 +2649,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
+    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, seni kuni need on kanali viimaste üleslaadimiste hulgas. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
   Theme Settings:
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
@@ -3171,3 +3182,27 @@ Thumbnail Saved: Pisipilt on salvestatud
 Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
 Thumbnail File Not Found: Salvestatud pisipilti ei leitud.
 Automatic Thumbnail Save Failed: Video „{title}“ pisipilti ei õnnestunud salvestada
+Removed Videos:
+  Removed Videos: Eemaldatud videod
+  Description: Videod, mis kadusid sinu tellimuste viimaste üleslaadimiste hulgast, koos sellega, mida OpenTubeX nende kontrollimisel leidis. Säilitatud videod jäävad alles ka pärast säilitusaja lõppu.
+  Tracking Off: Eemaldatud videote jälgimine on välja lülitatud.
+  Open Settings: Ava seadistused
+  Empty: Eemaldatud videoid pole veel leitud
+  Empty Filter Message: Nendele filtritele ei vasta ükski eemaldatud video.
+  Status Filter: Olek
+  All Statuses: Kõik olekud
+  Detected Filter: Tuvastatud
+  Detected: "Tuvastatud: {date}"
+  Last Seen: "Viimati nähtud: {date}"
+  Keep: Säilita
+  Statuses:
+    Deleted: Kustutatud
+    Private: Privaatne
+    Unlisted: Registriväline
+    Unavailable: Pole enam saadaval
+    Unverified: Ei õnnestunud kontrollida
+  Notifications:
+    Deleted: "{channel} kustutas video"
+    Private: "{channel} muutis video privaatseks"
+    Unlisted: "{channel} muutis video registriväliseks"
+    Unavailable: Kanali {channel} video pole enam saadaval

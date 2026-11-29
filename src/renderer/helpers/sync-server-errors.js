@@ -8,11 +8,43 @@
  */
 
 export class SyncServerError extends Error {
-  constructor(message, status = null) {
+  /**
+   * @param {string} message
+   * @param {number | null} [status]
+   * @param {number | null} [retryAfterMs] How long a busy server asked to wait
+   */
+  constructor(message, status = null, retryAfterMs = null) {
     super(message)
     this.name = 'SyncServerError'
     this.status = status
+    this.retryAfterMs = retryAfterMs
   }
+}
+
+/**
+ * The delay a 503 or 429 reply asks for in its Retry-After header, or null.
+ * The sync server sends it only when it rolled back a request because SQLite
+ * was busy, so retrying cannot apply the request twice. Proxies answer gateway
+ * errors without it, after the server may have applied part of the request.
+ * @param {number} status
+ * @param {string | null} retryAfter
+ * @param {number} [now]
+ * @returns {number | null}
+ */
+export function serverBusyRetryAfterMs(status, retryAfter, now = Date.now()) {
+  if ((status !== 503 && status !== 429) || !retryAfter?.trim()) return null
+  const value = retryAfter.trim()
+  if (/^\d+$/.test(value)) return Number(value) * 1000
+  const date = Date.parse(value)
+  return Number.isNaN(date) ? null : Math.max(0, date - now)
+}
+
+/**
+ * Whether a busy server rejected the request and asked to be retried later.
+ * @param {unknown} error
+ */
+export function isServerBusyError(error) {
+  return error instanceof SyncServerError && error.retryAfterMs != null
 }
 
 export const SYNC_SERVER_RESTORED_DEVICE_MESSAGE =

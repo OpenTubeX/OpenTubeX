@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Familiar"
   Balanced: "Echilibrat"
   Explore: "Explorează"
+  Hide saved videos: Ascunde videoclipurile salvate
+  Hide saved off: Dezactivat
+  Hide saved favorites and Watch Later: Favorite și Vizionează mai târziu
+  Hide saved all playlists: Toate listele de redare
+  Hide saved videos description: Videoclipurile salvate influențează în continuare recomandările tale.
   Related to: "Legat de {title}"
   More from: "Mai multe de la {channel}"
   Matches interest: "Corespunde interesului tău pentru {topic}"
@@ -1346,6 +1351,7 @@ Settings:
     History Data: Istorice stocate
     Video Metadata Description: Stochează titluri, miniaturi și descrieri anterioare pentru videoclipurile acceptate. Versiunile vechi nu pot fi recreate după ștergere.
     Video Metadata Effect: Versiunile salvate ale metadatelor vor fi șterse definitiv. Detaliile actuale ale videoclipului pot fi preluate din nou.
+    Removed Videos Effect: "Vor fi șterse și videoclipurile eliminate găsite în abonamentele tale, inclusiv cele pe care le-ai păstrat."
     Watch History: Istoric și statistici de vizionare
     Watch History Description: Istoricul vizionărilor înregistrează videoclipurile vizionate și progresul. Statisticile de vizionare stochează totalurile zilnice. Perioada de păstrare se aplică numai istoricului vizionărilor.
     Clear Watch Statistics: Șterge statisticile de vizionare
@@ -1394,6 +1400,10 @@ Settings:
       Enable Twitch Page: Activează pagina Twitch
       Notify When Live: Notifică atunci când canalele Twitch urmărite intră live
       Auto Refresh Interval: Interval de reîmprospătare automată a altor platforme
+    Track Removed Videos: Urmărește videoclipurile eliminate
+    Notify About Removed Videos: Notifică despre videoclipurile eliminate
+    Keep Removed Videos For: Păstrează videoclipurile eliminate timp de
+    Show Removed Videos: Afișează videoclipurile eliminate
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
@@ -2691,6 +2701,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: Îți permite să deschizi pagina Twitch din navigare și din paleta de comenzi. Acolo poți răsfoi categoriile populare și canalele live și poți căuta pe Twitch.
     Twitch Notify When Live: Te anunță când unul dintre canalele Twitch pe care le urmărești începe o transmisiune. OpenTubeX verifică la fiecare câteva minute cât timp este deschis, și de asemenea cât timp este închis, dacă atunci actualizează abonamentele.
+    Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, cât timp se află printre cele mai recente încărcări ale canalului. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
   Theme Settings:
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
@@ -3226,3 +3237,27 @@ Thumbnail Saved: Miniatura a fost salvată
 Thumbnail Save Failed: Miniatura nu a putut fi salvată. {error}
 Thumbnail File Not Found: Miniatura salvată nu a putut fi găsită.
 Automatic Thumbnail Save Failed: Miniatura pentru „{title}” nu a putut fi salvată
+Removed Videos:
+  Removed Videos: Videoclipuri eliminate
+  Description: Videoclipuri care au dispărut din cele mai recente încărcări ale abonamentelor tale, împreună cu ce a găsit OpenTubeX când le-a verificat. Videoclipurile pe care le păstrezi rămân și după perioada de păstrare.
+  Tracking Off: Urmărirea videoclipurilor eliminate este dezactivată.
+  Open Settings: Deschide setările
+  Empty: Nu s-au găsit încă videoclipuri eliminate
+  Empty Filter Message: Niciun videoclip eliminat nu corespunde acestor filtre.
+  Status Filter: Stare
+  All Statuses: Toate stările
+  Detected Filter: Detectat
+  Detected: Detectat pe {date}
+  Last Seen: Văzut ultima dată pe {date}
+  Keep: Păstrează
+  Statuses:
+    Deleted: Șters
+    Private: Privat
+    Unlisted: Nelistat
+    Unavailable: Nu mai este disponibil
+    Unverified: Nu s-a putut verifica
+  Notifications:
+    Deleted: "{channel} a șters un videoclip"
+    Private: "{channel} a făcut privat un videoclip"
+    Unlisted: "{channel} a făcut nelistat un videoclip"
+    Unavailable: Un videoclip de la {channel} nu mai este disponibil

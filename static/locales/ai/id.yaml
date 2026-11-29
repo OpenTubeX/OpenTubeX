@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Familier"
   Balanced: "Seimbang"
   Explore: "Jelajahi"
+  Hide saved videos: Sembunyikan video tersimpan
+  Hide saved off: Nonaktif
+  Hide saved favorites and Watch Later: Favorit dan Tonton Nanti
+  Hide saved all playlists: Semua daftar putar
+  Hide saved videos description: Video tersimpan tetap memengaruhi rekomendasi Anda.
   Related to: "Terkait dengan {title}"
   More from: "Lainnya dari {channel}"
   Matches interest: "Sesuai minat Anda pada {topic}"
@@ -1347,6 +1352,7 @@ Settings:
     History Data: Riwayat tersimpan
     Video Metadata Description: Menyimpan judul, gambar mini, dan deskripsi terdahulu untuk video yang didukung. Revisi lama tidak dapat dibuat ulang setelah dihapus.
     Video Metadata Effect: Revisi metadata yang tersimpan akan dihapus permanen. Detail video saat ini masih dapat diambil ulang.
+    Removed Videos Effect: "Video yang dihapus yang ditemukan di langganan Anda juga akan dihapus, termasuk yang Anda simpan."
     Watch History: Riwayat dan statistik tontonan
     Watch History Description: Riwayat tontonan mencatat video yang ditonton dan progresnya. Statistik tontonan menyimpan total tontonan harian. Masa penyimpanan hanya berlaku untuk riwayat tontonan.
     Clear Watch Statistics: Bersihkan statistik tontonan
@@ -1395,6 +1401,10 @@ Settings:
       Enable Twitch Page: Aktifkan Halaman Twitch
       Notify When Live: Beri Tahu Saat Kanal Twitch yang Diikuti Mulai Siaran Langsung
       Auto Refresh Interval: Interval Pembaruan Otomatis Platform Lain
+    Track Removed Videos: Lacak Video yang Hilang
+    Notify About Removed Videos: Beri Notifikasi Video yang Hilang
+    Keep Removed Videos For: Simpan Video yang Hilang Selama
+    Show Removed Videos: Tampilkan Video yang Hilang
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
@@ -2663,6 +2673,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: Memungkinkan Anda membuka halaman Twitch dari navigasi dan palet perintah. Di sana Anda dapat menjelajahi kategori populer dan kanal langsung serta mencari di Twitch.
     Twitch Notify When Live: Memberi tahu Anda saat salah satu kanal Twitch yang Anda ikuti mulai bersiaran. OpenTubeX memeriksa setiap beberapa menit saat terbuka, dan juga saat ditutup jika saat itu memperbarui langganan.
+    Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, selama video tersebut masih termasuk unggahan terbaru kanal. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
   Theme Settings:
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
@@ -3195,3 +3206,27 @@ Thumbnail Saved: Thumbnail disimpan
 Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
 Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.
 Automatic Thumbnail Save Failed: Tidak dapat menyimpan thumbnail "{title}"
+Removed Videos:
+  Removed Videos: Video yang Hilang
+  Description: Video yang hilang dari unggahan terbaru langganan Anda, beserta hasil pemeriksaan OpenTubeX terhadapnya. Video yang Anda simpan tetap ada setelah masa penyimpanan berakhir.
+  Tracking Off: Pelacakan video yang hilang dinonaktifkan.
+  Open Settings: Buka Pengaturan
+  Empty: Belum ada video hilang yang ditemukan
+  Empty Filter Message: Tidak ada video hilang yang cocok dengan filter ini.
+  Status Filter: Status
+  All Statuses: Semua status
+  Detected Filter: Terdeteksi
+  Detected: "Terdeteksi: {date}"
+  Last Seen: "Terakhir terlihat: {date}"
+  Keep: Simpan
+  Statuses:
+    Deleted: Dihapus
+    Private: Pribadi
+    Unlisted: Tidak terdaftar
+    Unavailable: Tidak tersedia lagi
+    Unverified: Tidak dapat diverifikasi
+  Notifications:
+    Deleted: "{channel} menghapus sebuah video"
+    Private: "{channel} menjadikan sebuah video pribadi"
+    Unlisted: "{channel} menjadikan sebuah video tidak terdaftar"
+    Unavailable: Sebuah video dari {channel} tidak tersedia lagi

@@ -1500,9 +1500,14 @@ function isSyncSettingsVisible() {
   return settingsWindowOpen.value && section !== null && section.getClientRects().length > 0
 }
 
-watch([dataReady, () => store.getters.getSyncServerError], ([ready, error]) => {
+watch([
+  dataReady,
+  () => store.getters.getSyncServerError,
+  // An automatic sync that fails again with the same error only stops being quiet.
+  () => store.getters.getSyncServerErrorQuiet,
+], ([ready, error, quiet]) => {
   // Blocked deletions have their own notification that opens their review.
-  if (!ready || error === '' || isSyncSettingsVisible() || store.getters.getSyncServerPendingDeletion) return
+  if (!ready || error === '' || quiet || isSyncSettingsVisible() || store.getters.getSyncServerPendingDeletion) return
 
   showToast({
     message: t('Settings.Sync Settings.Sync failed', { error }),
@@ -2272,6 +2277,7 @@ onBeforeUnmount(() => {
   rssFeedAutoRefresh.stop()
   platformFeedAutoRefresh.stop()
   stopTwitchLiveNotifications?.()
+  stopRemovedVideoChecks?.()
   stopCommentReplyNotifications?.()
   stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
@@ -2443,8 +2449,18 @@ let stopTwitchLiveNotifications = null
 let stopCommentReplyNotifications = null
 let commentReplyNotificationsLoading = false
 let stopAndroidNotificationSuppressions = null
+let stopRemovedVideoChecks = null
 watch(dataReady, (ready) => {
   if (ready && stopTwitchLiveNotifications === null) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+  if (ready && process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
+    // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
+    stopRemovedVideoChecks = () => {}
+    import('./helpers/removedVideos')
+      .then(({ startRemovedVideoChecks }) => {
+        if (!appUnmounted) stopRemovedVideoChecks = startRemovedVideoChecks()
+      })
+      .catch(error => console.error('Failed to start removed video checks', error))
+  }
   if (ready && stopAndroidNotificationSuppressions === null) {
     stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
   }
