@@ -1,5 +1,5 @@
 import { mapConcurrently } from '../concurrent-map.js'
-import { getYouTubeTextLanguage, parseYouTubeDate, withYouTubeTextLanguage } from '../youtube-text.js'
+import { getYouTubeTextLanguage, normalizeYouTubeText, parseYouTubeDate, withYouTubeTextLanguage } from '../youtube-text.js'
 
 const CHANNEL_ID_REGEX = /^UC[\w-]{22}$/
 
@@ -27,12 +27,13 @@ function getMissingFields(entry) {
 }
 
 /**
- * @param {string | undefined} text e.g. "2,139,102 views" or "No views"
+ * @param {string | undefined} text e.g. "2,139,102 views", "١٬٢٣٤ مشاهدة", or "No views"
  */
 function parseViewCountText(text) {
   if (typeof text !== 'string') return NaN
   if (/^no views?$/i.test(text.trim())) return 0
-  const digits = text.replaceAll(/\D/g, '')
+  // Watch pages in the content language can use native digits, such as Arabic ones.
+  const digits = normalizeYouTubeText(text).replaceAll(/\D/g, '')
   return digits === '' ? NaN : Number(digits)
 }
 

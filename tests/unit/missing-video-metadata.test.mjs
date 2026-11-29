@@ -94,6 +94,14 @@ test('reads the watch page in the language it was requested in', async (t) => {
   }]])
 })
 
+test('reads watch page view counts written in native digits', async () => {
+  const metadata = await fetchMissingVideoMetadata([
+    { type: 'video', videoId: 'arabic', published: 1, authorId: CHANNEL_ID },
+  ], async () => ({}), async videoId => watchNext(videoId, undefined, { viewCount: '١٬٢٣٤ مشاهدة' }), 'ar')
+
+  assert.deepEqual([...metadata], [['arabic', { viewCount: 1234 }]])
+})
+
 test('requests the watch page only for fields the player lacks', async () => {
   const metadata = await fetchMissingVideoMetadata([
     { type: 'video', videoId: 'undated', authorId: OTHER_CHANNEL_ID },
