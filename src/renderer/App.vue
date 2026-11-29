@@ -1500,9 +1500,14 @@ function isSyncSettingsVisible() {
   return settingsWindowOpen.value && section !== null && section.getClientRects().length > 0
 }
 
-watch([dataReady, () => store.getters.getSyncServerError], ([ready, error]) => {
+watch([
+  dataReady,
+  () => store.getters.getSyncServerError,
+  // An automatic sync that fails again with the same error only stops being quiet.
+  () => store.getters.getSyncServerErrorQuiet,
+], ([ready, error, quiet]) => {
   // Blocked deletions have their own notification that opens their review.
-  if (!ready || error === '' || isSyncSettingsVisible() || store.getters.getSyncServerPendingDeletion) return
+  if (!ready || error === '' || quiet || isSyncSettingsVisible() || store.getters.getSyncServerPendingDeletion) return
 
   showToast({
     message: t('Settings.Sync Settings.Sync failed', { error }),

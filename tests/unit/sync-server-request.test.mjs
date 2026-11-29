@@ -281,3 +281,69 @@ test('watch history paging terminates when the advertised page size is unusable'
   assert.ok(!requests.some(request => request.url.includes('page_size=0')))
   assert.ok(requests.length <= 2, `expected at most two pages, sent ${requests.length}`)
 })
+
+// The server asks busy clients to wait 30 seconds.
+const busyBody = 'database busy: database is locked'
+for (const [platform, env, respond] of [
+  ['Electron', { IS_ELECTRON: true }, busy => [null, () => busy()
+    ? new Response(busyBody, { status: 503, headers: { 'Retry-After': '30' } })
+    : new Response('{"revision":2}')]],
+  ['Android', { IS_CAPACITOR: true }, busy => [() => busy()
+    ? { status: 503, data: busyBody, headers: { 'Retry-After': '30' } }
+    : { status: 200, data: '{"revision":2}', headers: {} }]],
+]) {
+  test(`${platform} sync retries a busy server after a capped Retry-After delay`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const requests = []
+    const client = await loadClient(env, '0.36.0', requests, ...respond(() => requests.length < 3))
+    let settled = false
+    const result = client.putEncryptedSyncCollection('watchStats', 1, 'encrypted').finally(() => { settled = true })
+    for (const expectedRequests of [1, 2]) {
+      await nextEventLoopTurn()
+      assert.equal(requests.length, expectedRequests)
+      t.mock.timers.tick(4_999)
+      await nextEventLoopTurn()
+      assert.equal(requests.length, expectedRequests)
+      t.mock.timers.tick(1)
+    }
+    assert.equal((await result).revision, 2)
+    assert.equal(settled, true)
+    assert.equal(requests.length, 3)
+    assert.equal(client.requestControllers.size, 0)
+  })
+}
+
+test('sync gives up on a server that stays busy and does not retry 503s without Retry-After', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let response
+  const requests = []
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, () => response())
+
+  // A proxy's gateway error may follow a partly applied request.
+  response = () => new Response('<html>Bad gateway</html>', { status: 503 })
+  await assert.rejects(client.getEncryptedSyncManifest(), { status: 503 })
+  assert.equal(requests.length, 1)
+
+  requests.length = 0
+  response = () => new Response(busyBody, { status: 503, headers: { 'Retry-After': '1' } })
+  const result = assert.rejects(client.getEncryptedSyncManifest(), { status: 503, message: busyBody })
+  for (let retry = 0; retry < 2; retry++) {
+    await nextEventLoopTurn()
+    t.mock.timers.tick(1_000)
+  }
+  await result
+  assert.equal(requests.length, 3)
+})
+
+test('cancelling sync while it waits to retry a busy server stops it at once', async () => {
+  const requests = []
+  const client = await loadClient({ IS_ELECTRON: true }, '0.36.0', requests, null, () =>
+    new Response('Too many requests', { status: 429, headers: { 'Retry-After': '5' } }))
+  const result = assert.rejects(client.getEncryptedSyncManifest(), errors.SyncServerCancelledError)
+  await nextEventLoopTurn()
+  assert.equal(requests.length, 1)
+  client.cancel()
+  await result
+  assert.equal(requests.length, 1)
+  assert.equal(client.requestControllers.size, 0)
+})

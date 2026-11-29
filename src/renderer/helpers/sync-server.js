@@ -26,7 +26,9 @@ import {
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
+  isServerBusyError,
   isSessionExpiredError,
+  serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
 import { getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
@@ -83,6 +85,10 @@ const REQUEST_TIMEOUT_MS = 60_000
 // The server holds /changes open for 25 seconds before rereading the cursor.
 const CHANGES_WAIT_TIMEOUT_MS = 25_000 + REQUEST_TIMEOUT_MS
 const MAX_ENCRYPTED_SYNC_TIMEOUT_MS = 5 * 60 * 1000
+// The server asks busy clients to wait 30 seconds, but its busy spells are
+// usually short, and a manual sync should not stall for minutes.
+const SERVER_BUSY_RETRIES = 2
+const SERVER_BUSY_MAX_RETRY_DELAY_MS = 5_000
 
 function syncServerFetch(input, init, timeoutMs) {
   return process.env.IS_CAPACITOR
@@ -108,6 +114,7 @@ export {
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
+  isServerBusyError,
   isSessionExpiredError,
 }
 
@@ -149,7 +156,36 @@ export class SyncServerClient {
     for (const controller of this.requestControllers) controller.abort()
   }
 
-  async request(path, { timeoutMs = REQUEST_TIMEOUT_MS, ...options } = {}) {
+  async request(path, options = {}) {
+    for (let retries = 0; ; retries++) {
+      try {
+        return await this.requestOnce(path, options)
+      } catch (error) {
+        if (error?.retryAfterMs == null || retries >= SERVER_BUSY_RETRIES) throw error
+        await this.waitToRetry(Math.min(error.retryAfterMs, SERVER_BUSY_MAX_RETRY_DELAY_MS))
+      }
+    }
+  }
+
+  async waitToRetry(ms) {
+    if (this.cancelled) throw new SyncServerCancelledError()
+    const controller = new AbortController()
+    this.requestControllers.add(controller)
+    try {
+      await new Promise(resolve => {
+        const cancelTimeout = setActiveTimeout(resolve, ms)
+        controller.signal.addEventListener('abort', () => {
+          cancelTimeout()
+          resolve()
+        }, { once: true })
+      })
+    } finally {
+      this.requestControllers.delete(controller)
+    }
+    if (this.cancelled) throw new SyncServerCancelledError()
+  }
+
+  async requestOnce(path, { timeoutMs = REQUEST_TIMEOUT_MS, ...options }) {
     if (this.cancelled) throw new SyncServerCancelledError()
     const controller = new AbortController()
     this.requestControllers.add(controller)
@@ -178,7 +214,11 @@ export class SyncServerClient {
       const text = await response.text()
 
       if (!response.ok) {
-        throw new SyncServerError(syncServerResponseErrorMessage(response.status, text), response.status)
+        throw new SyncServerError(
+          syncServerResponseErrorMessage(response.status, text),
+          response.status,
+          serverBusyRetryAfterMs(response.status, response.headers.get('Retry-After'))
+        )
       }
 
       if (!text) return null
