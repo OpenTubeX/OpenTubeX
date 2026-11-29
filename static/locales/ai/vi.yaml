@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Ảnh thẻ có thể biến mất trong giây lát và sẽ được tạo lại khi dùng thẻ tương ứng.
     Playback Caches: Bộ nhớ đệm phát
     Playback Caches Description: Lưu URL luồng yt-dlp giữa các phiên ứng dụng cùng với tệp trình phát YouTube. Bộ nhớ đệm URL chỉ áp dụng cho luồng lấy bằng yt-dlp.
-    Playback URL Cache Entry Size: Giới hạn bộ nhớ đệm URL luồng yt-dlp
+    Playback URL Cache Entry Size: Kích thước bộ nhớ đệm URL luồng yt-dlp cho mỗi video
     Playback URL Cache Entry Size Tooltip: Đặt kích thước tối đa cho từng mục luồng yt-dlp trong bộ nhớ đệm. Đặt thành 0 MB để tắt lưu bền vững cho luồng yt-dlp.
     Clear Playback Caches: Xóa bộ nhớ đệm phát
     Clear Playback Caches Confirmation: Xóa bộ nhớ đệm yt-dlp và trình phát?

@@ -1358,7 +1358,7 @@ Settings:
     Tab Image Cache Effect: Afbeeldingen van tabbladen kunnen kort verdwijnen en worden opnieuw aangemaakt wanneer de tabbladen worden gebruikt.
     Playback Caches: Afspeelcaches
     Playback Caches Description: Bewaart URL's van yt-dlp-streams tussen appsessies en YouTube-spelerbestanden. De URL-cache geldt alleen voor streams die met yt-dlp zijn opgehaald.
-    Playback URL Cache Entry Size: Cachelimiet voor URL van yt-dlp-stream
+    Playback URL Cache Entry Size: Cachegrootte voor URL's van yt-dlp-streams per video
     Playback URL Cache Entry Size Tooltip: Stelt de maximale grootte van elk gecacht item voor een yt-dlp-stream in. Stel dit in op 0 MB om permanente caching van yt-dlp-streams uit te schakelen.
     Clear Playback Caches: Afspeelcaches wissen
     Clear Playback Caches Confirmation: Caches van yt-dlp en de speler wissen?

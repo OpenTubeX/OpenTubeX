@@ -1456,7 +1456,7 @@ Settings:
     Tab Image Cache Effect: Fanebileta kan forsvinne ei kort stund og blir oppretta på nytt når fanene blir brukte.
     Playback Caches: Avspelingsmellomlager
     Playback Caches Description: Lagrar straum-URL-ar frå yt-dlp mellom appøkter, i tillegg til spelarfiler frå YouTube. URL-mellomlageret gjeld berre straumar som er henta med yt-dlp.
-    Playback URL Cache Entry Size: Grense for straum-URL-ar frå yt-dlp i mellomlageret
+    Playback URL Cache Entry Size: Storleik på mellomlageret for straum-URL-ar frå yt-dlp per video
     Playback URL Cache Entry Size Tooltip: Vel den største storleiken for kvar mellomlagra straumoppføring frå yt-dlp. Vel 0 MB for å slå av varig mellomlagring av straumar frå yt-dlp.
     Clear Playback Caches: Tøm avspelingsmellomlagera
     Clear Playback Caches Confirmation: Tømme mellomlagera for yt-dlp og spelaren?

@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Fanebilder kan forsvinne en kort stund og opprettes på nytt når fanene brukes.
     Playback Caches: Hurtigbuffere for avspilling
     Playback Caches Description: Lagrer strømme-URL-er fra yt-dlp mellom programøkter samt YouTube-spillerfiler. URL-hurtigbufferen gjelder bare strømmer som er hentet med yt-dlp.
-    Playback URL Cache Entry Size: Grense for strømme-URL-er fra yt-dlp i hurtigbufferen
+    Playback URL Cache Entry Size: Hurtigbufferstørrelse for strømme-URL-er fra yt-dlp per video
     Playback URL Cache Entry Size Tooltip: Angir maksimal størrelse for hver bufrede yt-dlp-strøm. Sett den til 0 MB for å slå av permanent hurtigbufring av yt-dlp-strømmer.
     Clear Playback Caches: Tøm hurtigbufferne for avspilling
     Clear Playback Caches Confirmation: Vil du tømme hurtigbufferne for yt-dlp og spilleren?

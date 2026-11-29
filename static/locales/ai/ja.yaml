@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: タブ画像が一時的に消える場合があります。各タブを使用すると再作成されます。
     Playback Caches: 再生キャッシュ
     Playback Caches Description: yt-dlpのストリームURLとYouTubeプレーヤーファイルをアプリのセッションをまたいで保存します。URLキャッシュはyt-dlpで取得したストリームにのみ適用されます。
-    Playback URL Cache Entry Size: yt-dlpストリームURLのキャッシュ上限
+    Playback URL Cache Entry Size: 動画あたりのyt-dlpストリームURLキャッシュサイズ
     Playback URL Cache Entry Size Tooltip: キャッシュするyt-dlpストリーム1件あたりの最大サイズを設定します。0 MBにすると、yt-dlpストリームの永続キャッシュを無効にします。
     Clear Playback Caches: 再生キャッシュを消去
     Clear Playback Caches Confirmation: yt-dlpとプレーヤーのキャッシュを消去しますか？

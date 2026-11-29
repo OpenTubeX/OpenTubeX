@@ -1537,7 +1537,7 @@ Settings:
     Tab Image Cache Effect: 탭 이미지가 잠시 사라질 수 있으며 해당 탭을 사용하면 다시 생성됩니다.
     Playback Caches: 재생 캐시
     Playback Caches Description: 앱 세션 사이에 yt-dlp 스트림 URL과 YouTube 플레이어 파일을 저장합니다. URL 캐시는 yt-dlp로 가져온 스트림에만 적용됩니다.
-    Playback URL Cache Entry Size: yt-dlp 스트림 URL 캐시 제한
+    Playback URL Cache Entry Size: 동영상당 yt-dlp 스트림 URL 캐시 크기
     Playback URL Cache Entry Size Tooltip: 캐시된 각 yt-dlp 스트림 항목의 최대 크기를 설정합니다. yt-dlp 스트림의 영구 캐시를 비활성화하려면 0 MB로 설정하세요.
     Clear Playback Caches: 재생 캐시 지우기
     Clear Playback Caches Confirmation: yt-dlp 및 플레이어 캐시를 지우시겠습니까?

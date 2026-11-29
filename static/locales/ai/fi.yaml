@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Välilehtien kuvat saattavat kadota hetkeksi. Ne luodaan uudelleen, kun välilehtiä käytetään.
     Playback Caches: Toiston välimuistit
     Playback Caches Description: Tallentaa yt-dlp-suoratoisto-osoitteet sovelluksen istuntojen välillä sekä YouTube-soittimen tiedostot. URL-välimuisti koskee vain yt-dlp:llä haettuja suoratoistoja.
-    Playback URL Cache Entry Size: yt-dlp-suoratoisto-osoitteen välimuistiraja
+    Playback URL Cache Entry Size: yt-dlp-suoratoisto-osoitteiden välimuistin koko videota kohden
     Playback URL Cache Entry Size Tooltip: Määrittää kunkin välimuistiin tallennetun yt-dlp-suoratoistotietueen enimmäiskoon. Poista yt-dlp-suoratoistojen pysyvä välimuisti käytöstä asettamalla arvoksi 0 Mt.
     Clear Playback Caches: Tyhjennä toiston välimuistit
     Clear Playback Caches Confirmation: Tyhjennetäänkö yt-dlp:n ja soittimen välimuistit?

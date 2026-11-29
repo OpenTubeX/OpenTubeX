@@ -1610,7 +1610,7 @@ Settings:
     Tab Image Cache Effect: Les imatges de les pestanyes poden desaparèixer breument i es tornaran a crear a mesura que s'utilitzin.
     Playback Caches: Memòries cau de reproducció
     Playback Caches Description: Desa els URL dels fluxos de yt-dlp entre sessions de l'aplicació, a més dels fitxers del reproductor de YouTube. La memòria cau d'URL només s'aplica als fluxos obtinguts amb yt-dlp.
-    Playback URL Cache Entry Size: Límit de la memòria cau d'URL de fluxos de yt-dlp
+    Playback URL Cache Entry Size: Mida de la memòria cau d'URL de fluxos de yt-dlp per vídeo
     Playback URL Cache Entry Size Tooltip: Defineix la mida màxima de cada entrada de flux de yt-dlp desada a la memòria cau. Establiu-la en 0 MB per desactivar la memòria cau persistent dels fluxos de yt-dlp.
     Clear Playback Caches: Neteja les memòries cau de reproducció
     Clear Playback Caches Confirmation: Voleu netejar les memòries cau de yt-dlp i del reproductor?

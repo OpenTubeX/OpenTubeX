@@ -1354,7 +1354,7 @@ Settings:
     Tab Image Cache Effect: As imaxes das lapelas poden desaparecer brevemente e volverán crearse ao usar cada lapela.
     Playback Caches: Cachés de reprodución
     Playback Caches Description: Garda entre sesións as URL das emisións de yt-dlp, ademais dos ficheiros do reprodutor de YouTube. A caché de URL só se aplica ás emisións obtidas con yt-dlp.
-    Playback URL Cache Entry Size: Límite da caché de URL de emisións de yt-dlp
+    Playback URL Cache Entry Size: Tamaño da caché de URL de emisións de yt-dlp por vídeo
     Playback URL Cache Entry Size Tooltip: Establece o tamaño máximo de cada entrada de emisión de yt-dlp gardada na caché. Usa 0 MB para desactivar a caché persistente das emisións de yt-dlp.
     Clear Playback Caches: Baleirar as cachés de reprodución
     Clear Playback Caches Confirmation: Queres baleirar as cachés de yt-dlp e do reprodutor?

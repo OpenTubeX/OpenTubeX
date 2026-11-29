@@ -968,6 +968,16 @@ export default {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, videoId, cacheKey, expiryTime, source)
   },
 
+  /**
+   * @param {string[]} videoIds
+   * @param {string} cacheKey
+   * @param {boolean} requireSubtitles
+   * @returns {Promise<number | null>} until when every video has a reusable stored source
+   */
+  ytDlpPlaybackCacheUsableUntil: (videoIds, cacheKey, requireSubtitles) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_USABLE_UNTIL, videoIds, cacheKey, requireSubtitles)
+  },
+
   ytDlpPlaybackCacheDelete: (videoId) => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_DELETE, videoId)
   },

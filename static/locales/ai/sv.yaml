@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Flikbilder kan försvinna en kort stund och återskapas när respektive flik används.
     Playback Caches: Cacheminnen för uppspelning
     Playback Caches Description: Lagrar URL:er till yt-dlp-strömmar mellan appsessioner samt filer för YouTube-spelaren. URL-cacheminnet gäller endast strömmar som hämtas med yt-dlp.
-    Playback URL Cache Entry Size: Cachegräns för URL:er till yt-dlp-strömmar
+    Playback URL Cache Entry Size: Cachestorlek för URL:er till yt-dlp-strömmar per video
     Playback URL Cache Entry Size Tooltip: Anger den största storleken för varje cachad yt-dlp-strömpost. Ange 0 MB för att inaktivera beständig cachelagring av yt-dlp-strömmar.
     Clear Playback Caches: Rensa cacheminnen för uppspelning
     Clear Playback Caches Confirmation: Rensa cacheminnena för yt-dlp och spelaren?

@@ -1377,7 +1377,7 @@ Settings:
     Tab Image Cache Effect: Выявы ва ўкладках могуць ненадоўга знікнуць і будуць створаны нанова падчас выкарыстання гэтых укладак.
     Playback Caches: Кэшы прайгравання
     Playback Caches Description: Захоўвае URL патокаў yt-dlp паміж сеансамі праграмы, а таксама файлы прайгравальніка YouTube. Кэш URL дзейнічае толькі для патокаў, атрыманых праз yt-dlp.
-    Playback URL Cache Entry Size: Абмежаванне кэша URL патокаў yt-dlp
+    Playback URL Cache Entry Size: Памер кэша URL патокаў yt-dlp на відэа
     Playback URL Cache Entry Size Tooltip: Вызначае найбольшы памер кожнага кэшаванага запісу патоку yt-dlp. Задайце 0 МБ, каб адключыць пастаяннае кэшаванне патокаў yt-dlp.
     Clear Playback Caches: Ачысціць кэшы прайгравання
     Clear Playback Caches Confirmation: Ачысціць кэшы yt-dlp і прайгравальніка?

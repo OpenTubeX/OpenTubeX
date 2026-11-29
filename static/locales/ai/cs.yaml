@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Obrázky karet mohou krátce zmizet. Při používání příslušných karet se znovu vytvoří.
     Playback Caches: Mezipaměti přehrávání
     Playback Caches Description: Mezi relacemi aplikace uchovává adresy URL streamů získané pomocí yt-dlp a soubory přehrávače YouTube. Mezipaměť adres URL se používá jen pro streamy získané nástrojem yt-dlp.
-    Playback URL Cache Entry Size: Limit mezipaměti adres URL streamů yt-dlp
+    Playback URL Cache Entry Size: Velikost mezipaměti adres URL streamů yt-dlp na video
     Playback URL Cache Entry Size Tooltip: Nastavuje maximální velikost každé položky streamu yt-dlp uložené v mezipaměti. Hodnota 0 MB zakáže trvalé ukládání streamů yt-dlp do mezipaměti.
     Clear Playback Caches: Vymazat mezipaměti přehrávání
     Clear Playback Caches Confirmation: Vymazat mezipaměti yt-dlp a přehrávače?

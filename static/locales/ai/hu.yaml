@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: A lapok képei rövid időre eltűnhetnek, majd a lapok használatakor újra létrejönnek.
     Playback Caches: Lejátszási gyorsítótárak
     Playback Caches Description: Az yt-dlp adatfolyam-URL-jeit tárolja az alkalmazás munkamenetei között, valamint a YouTube lejátszófájljait. Az URL-gyorsítótár csak az yt-dlp használatával lekért adatfolyamokra vonatkozik.
-    Playback URL Cache Entry Size: yt-dlp adatfolyam-URL gyorsítótárának korlátja
+    Playback URL Cache Entry Size: yt-dlp adatfolyam-URL gyorsítótár mérete videónként
     Playback URL Cache Entry Size Tooltip: Beállítja az yt-dlp gyorsítótárazott adatfolyam-bejegyzéseinek legnagyobb méretét. Az yt-dlp adatfolyamok tartós gyorsítótárazásának kikapcsolásához állítsa 0 MB-ra.
     Clear Playback Caches: Lejátszási gyorsítótárak törlése
     Clear Playback Caches Confirmation: Törli az yt-dlp és a lejátszó gyorsítótárait?

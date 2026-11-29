@@ -1366,7 +1366,7 @@ Settings:
     Tab Image Cache Effect: Слике картица могу накратко нестати и биће поново направљене при коришћењу тих картица.
     Playback Caches: Кешеви репродукције
     Playback Caches Description: Чува URL адресе yt-dlp стримова између сесија апликације, као и датотеке YouTube плејера. URL кеш важи само за стримове преузете помоћу програма yt-dlp.
-    Playback URL Cache Entry Size: Ограничење URL кеша yt-dlp стрима
+    Playback URL Cache Entry Size: Величина URL кеша yt-dlp стрима по видеу
     Playback URL Cache Entry Size Tooltip: Поставља највећу величину сваког кешираног уноса yt-dlp стрима. Поставите на 0 MB да бисте онемогућили трајно кеширање yt-dlp стримова.
     Clear Playback Caches: Обриши кешеве репродукције
     Clear Playback Caches Confirmation: Желите ли да обришете кешеве програма yt-dlp и плејера?

@@ -1346,7 +1346,7 @@ Settings:
     Tab Image Cache Effect: Gall delweddau tabiau ddiflannu am ychydig a chânt eu hail-greu wrth i'w tabiau gael eu defnyddio.
     Playback Caches: Storfeydd chwarae
     Playback Caches Description: Mae'n storio URLau ffrydiau yt-dlp rhwng sesiynau'r ap, ynghyd â ffeiliau chwaraewr YouTube. Dim ond i ffrydiau a gyrchir gydag yt-dlp y mae'r storfa URL yn berthnasol.
-    Playback URL Cache Entry Size: Terfyn storfa URL ffrwd yt-dlp
+    Playback URL Cache Entry Size: Maint storfa URL ffrwd yt-dlp fesul fideo
     Playback URL Cache Entry Size Tooltip: Mae'n gosod maint mwyaf pob cofnod ffrwd yt-dlp yn y storfa. Gosodwch 0 MB i analluogi storio parhaol ar gyfer ffrydiau yt-dlp.
     Clear Playback Caches: Clirio storfeydd chwarae
     Clear Playback Caches Confirmation: Clirio storfeydd yt-dlp a'r chwaraewr?

@@ -1345,7 +1345,7 @@ Settings:
     Tab Image Cache Effect: Vərəq şəkilləri qısa müddətə yox ola bilər və vərəqlər istifadə olunduqca yenidən yaradılacaq.
     Playback Caches: Oxutma keşləri
     Playback Caches Description: Tətbiq sessiyaları arasında yt-dlp yayım URL-lərini və YouTube pleyer fayllarını saxlayır. URL keşi yalnız yt-dlp ilə alınmış yayımlara aiddir.
-    Playback URL Cache Entry Size: yt-dlp yayım URL keşi limiti
+    Playback URL Cache Entry Size: Hər video üçün yt-dlp yayım URL keşinin ölçüsü
     Playback URL Cache Entry Size Tooltip: Keşlənən hər yt-dlp yayım qeydinin maksimum ölçüsünü təyin edir. yt-dlp yayımları üçün daimi keşləməni söndürmək üçün 0 MB təyin edin.
     Clear Playback Caches: Oxutma keşlərini təmizlə
     Clear Playback Caches Confirmation: yt-dlp və pleyer keşləri təmizlənsin?

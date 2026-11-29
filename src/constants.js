@@ -256,6 +256,7 @@ const IpcChannels = {
   YT_DLP_SEARCH: 'yt-dlp-search',
   YT_DLP_PLAYBACK_CACHE_GET: 'yt-dlp-playback-cache-get',
   YT_DLP_PLAYBACK_CACHE_SET: 'yt-dlp-playback-cache-set',
+  YT_DLP_PLAYBACK_CACHE_USABLE_UNTIL: 'yt-dlp-playback-cache-usable-until',
   YT_DLP_PLAYBACK_CACHE_DELETE: 'yt-dlp-playback-cache-delete',
   YT_DLP_PLAYBACK_CACHE_CLEAR: 'yt-dlp-playback-cache-clear',
   YT_DLP_CHECK_BINARY_UPDATE: 'yt-dlp-check-binary-update',

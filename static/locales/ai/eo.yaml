@@ -1385,7 +1385,7 @@ Settings:
     Tab Image Cache Effect: Langetaj bildoj eble malaperos mallonge kaj estos rekreitaj dum iliaj langetoj estas uzataj.
     Playback Caches: Ludadaj kaŝmemoroj
     Playback Caches Description: Konservas URL-ojn de yt-dlp-fluoj inter seancoj de la aplikaĵo, plus ludilajn dosierojn de YouTube. La URL-kaŝmemoro validas nur por fluoj venigitaj per yt-dlp.
-    Playback URL Cache Entry Size: Limo de URL-kaŝmemoro de yt-dlp-fluoj
+    Playback URL Cache Entry Size: Grando de URL-kaŝmemoro de yt-dlp-fluoj po video
     Playback URL Cache Entry Size Tooltip: Difinas la maksimuman grandecon de ĉiu kaŝmemorita yt-dlp-flua ero. Agordu ĝin al 0 MB por malŝalti daŭran kaŝmemoradon de yt-dlp-fluoj.
     Clear Playback Caches: Viŝi ludadajn kaŝmemorojn
     Clear Playback Caches Confirmation: Ĉu viŝi la kaŝmemorojn de yt-dlp kaj de la ludilo?

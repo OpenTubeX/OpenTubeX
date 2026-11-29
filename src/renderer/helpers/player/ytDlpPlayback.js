@@ -111,6 +111,55 @@ export function getYtDlpPlaybackSourcesUsableUntil(
 }
 
 /**
+ * Like getYtDlpPlaybackSourcesUsableUntil, but also counts the sources an
+ * earlier app session stored, which are only read from disk when played.
+ * @param {string[]} videoIds
+ * @param {string} cacheKey
+ * @param {boolean} useAuthentication
+ * @param {boolean} [requireSubtitles]
+ * @returns {Promise<number | null>}
+ */
+export async function getStoredYtDlpPlaybackSourcesUsableUntil(
+  videoIds,
+  cacheKey,
+  useAuthentication,
+  requireSubtitles = true
+) {
+  const uniqueVideoIds = [...new Set(videoIds)]
+  if (uniqueVideoIds.length === 0) return null
+
+  const effectiveCacheKey = effectivePlaybackSourceCacheKey(cacheKey, useAuthentication)
+  let usableUntil = Infinity
+  const storedVideoIds = []
+
+  for (const videoId of uniqueVideoIds) {
+    const sourceUsableUntil = playbackSourceCache.getUsableUntil(
+      videoId,
+      effectiveCacheKey,
+      requireSubtitles
+    )
+    if (sourceUsableUntil === null) {
+      storedVideoIds.push(videoId)
+    } else {
+      usableUntil = Math.min(usableUntil, sourceUsableUntil)
+    }
+  }
+  if (storedVideoIds.length === 0) return usableUntil
+
+  try {
+    const storedUsableUntil = await ytDlp.ytDlpPlaybackCacheUsableUntil(
+      storedVideoIds,
+      effectiveCacheKey,
+      requireSubtitles
+    )
+    return Number.isFinite(storedUsableUntil) ? Math.min(usableUntil, storedUsableUntil) : null
+  } catch (error) {
+    console.warn('Could not read the persistent yt-dlp playback cache', error)
+    return null
+  }
+}
+
+/**
  * Keeps every source requested by an explicit playlist preload available for
  * the rest of the app session, even when the playlist exceeds the normal LRU
  * limit.
@@ -150,19 +199,23 @@ export function invalidateYtDlpPlaybackSource(videoId) {
   if (playbackSourceCache.delete(videoId)) {
     notifyPlaybackSourceCacheChanged()
   }
-  ytDlp.ytDlpPlaybackCacheDelete(videoId).catch(error => {
-    console.warn('Could not remove an entry from the persistent yt-dlp playback cache', error)
-  })
+  // Listeners also check the stored sources, so they check again once it is removed.
+  ytDlp.ytDlpPlaybackCacheDelete(videoId)
+    .then(notifyPlaybackSourceCacheChanged, error => {
+      console.warn('Could not remove an entry from the persistent yt-dlp playback cache', error)
+    })
 }
 
 export function invalidateAllYtDlpPlaybackSources() {
   if (playbackSourceCache.clear()) {
     notifyPlaybackSourceCacheChanged()
   }
-  return ytDlp.ytDlpPlaybackCacheClear().catch(error => {
-    console.warn('Could not clear the persistent yt-dlp playback cache', error)
-    return false
-  })
+  return ytDlp.ytDlpPlaybackCacheClear()
+    .catch(error => {
+      console.warn('Could not clear the persistent yt-dlp playback cache', error)
+      return false
+    })
+    .finally(notifyPlaybackSourceCacheChanged)
 }
 
 /**

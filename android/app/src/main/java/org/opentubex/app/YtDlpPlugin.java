@@ -350,31 +350,7 @@ public final class YtDlpPlugin extends Plugin {
                 }
             }
             directory.mkdirs();
-            String action = call.getString("action", "");
-            if (action.equals("clear")) { YtDlpFiles.deleteTree(directory); return new JSONObject(); }
-            String videoId = call.getString("videoId", "");
-            if (!videoId.matches("[\\w-]{11}")) throw new IllegalArgumentException("Invalid video ID");
-            File file = new File(directory, videoId + ".json");
-            if (action.equals("delete")) file.delete();
-            if (action.equals("set")) {
-                JSONObject data = call.getData();
-                byte[] content = data.toString().getBytes(StandardCharsets.UTF_8);
-                int limit = Math.max(0, Math.min(16 * 1024 * 1024, call.getInt("maxEntryBytes", 5 * 1024 * 1024)));
-                if (content.length <= limit) {
-                    YtDlpFiles.write(file, content);
-                    File[] entries = directory.listFiles();
-                    if (entries != null && entries.length > 128) {
-                        Arrays.sort(entries, Comparator.comparingLong(File::lastModified));
-                        for (int i = 0; i < entries.length - 128; i++) entries[i].delete();
-                    }
-                } else file.delete();
-            }
-            if (action.equals("get") && file.isFile()) {
-                JSONObject data = new JSONObject(new String(YtDlpFiles.readFile(file), StandardCharsets.UTF_8));
-                if (data.optLong("expiryTime") > System.currentTimeMillis() && data.optString("cacheKey").equals(call.getString("cacheKey"))) return new JSONObject().put("entry", data);
-                file.delete();
-            }
-            return new JSONObject();
+            return new YtDlpPlaybackCache(directory).handle(call);
             }
         });
     }

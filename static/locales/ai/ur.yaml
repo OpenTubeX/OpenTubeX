@@ -1409,7 +1409,7 @@ Settings:
     Tab Image Cache Effect: ٹیب کی تصاویر تھوڑی دیر کے لیے غائب ہو سکتی ہیں اور ٹیبز کے استعمال پر دوبارہ بن جائیں گی۔
     Playback Caches: پلے بیک کیشز
     Playback Caches Description: ایپ سیشنز کے درمیان yt-dlp اسٹریم URLs کے ساتھ YouTube پلیئر فائلیں محفوظ کرتا ہے۔ URL کیش صرف yt-dlp کے ذریعے حاصل کردہ اسٹریمز پر لاگو ہوتا ہے۔
-    Playback URL Cache Entry Size: yt-dlp اسٹریم URL کیش کی حد
+    Playback URL Cache Entry Size: فی ویڈیو yt-dlp اسٹریم URL کیش کا سائز
     Playback URL Cache Entry Size Tooltip: ہر کیش شدہ yt-dlp اسٹریم اندراج کا زیادہ سے زیادہ سائز مقرر کرتا ہے۔ yt-dlp اسٹریمز کے لیے مستقل کیشنگ غیر فعال کرنے کے لیے اسے 0 MB پر سیٹ کریں۔
     Clear Playback Caches: پلے بیک کیشز صاف کریں
     Clear Playback Caches Confirmation: yt-dlp اور پلیئر کیشز صاف کریں؟

@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: 分頁圖片可能會短暫消失，並在使用相應分頁時重新建立。
     Playback Caches: 播放快取
     Playback Caches Description: 在不同應用程式工作階段之間儲存 yt-dlp 串流 URL，以及 YouTube 播放器檔案。URL 快取僅適用於透過 yt-dlp 擷取的串流。
-    Playback URL Cache Entry Size: yt-dlp 串流 URL 快取上限
+    Playback URL Cache Entry Size: 每部影片的 yt-dlp 串流 URL 快取大小
     Playback URL Cache Entry Size Tooltip: 設定每筆 yt-dlp 串流快取項目的大小上限。設為 0 MB 可停用 yt-dlp 串流的保留快取。
     Clear Playback Caches: 清除播放快取
     Clear Playback Caches Confirmation: 要清除 yt-dlp 和播放器快取嗎？

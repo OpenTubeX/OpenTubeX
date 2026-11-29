@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Fitxen irudiak une batez desager daitezke, eta fitxak erabili ahala birsortuko dira.
     Playback Caches: Erreprodukzio-cacheak
     Playback Caches Description: yt-dlp korronteen URLak aplikazioaren saioen artean gordetzen ditu, baita YouTube erreproduzigailuaren fitxategiak ere. URLen cachea yt-dlp bidez eskuratutako korronteei soilik aplikatzen zaie.
-    Playback URL Cache Entry Size: yt-dlp korronteen URLen cache-muga
+    Playback URL Cache Entry Size: yt-dlp korronteen URLen cachearen tamaina bideo bakoitzeko
     Playback URL Cache Entry Size Tooltip: Cacheko yt-dlp korronte-sarrera bakoitzaren gehieneko tamaina ezartzen du. Ezarri 0 MB yt-dlp korronteen cache iraunkorra desgaitzeko.
     Clear Playback Caches: Garbitu erreprodukzio-cacheak
     Clear Playback Caches Confirmation: yt-dlp eta erreproduzigailuaren cacheak garbitu?

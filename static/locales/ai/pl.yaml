@@ -877,7 +877,7 @@ Settings:
     Tab Image Cache Effect: Obrazy kart mogą na chwilę zniknąć. Zostaną odtworzone podczas korzystania z kart.
     Playback Caches: Pamięci podręczne odtwarzania
     Playback Caches Description: Przechowuje między sesjami adresy URL strumieni z yt-dlp oraz pliki odtwarzacza YouTube. Pamięć adresów URL dotyczy tylko strumieni pobieranych za pomocą yt-dlp.
-    Playback URL Cache Entry Size: Limit pamięci adresów URL strumieni z yt-dlp
+    Playback URL Cache Entry Size: Rozmiar pamięci adresów URL strumieni z yt-dlp na film
     Playback URL Cache Entry Size Tooltip: Określa maksymalny rozmiar każdego zapisanego wpisu strumienia z yt-dlp. Ustaw 0 MB, aby wyłączyć zapisywanie strumieni z yt-dlp między sesjami.
     Clear Playback Caches: Wyczyść pamięci podręczne odtwarzania
     Clear Playback Caches Confirmation: Wyczyścić pamięci podręczne yt-dlp i odtwarzacza?

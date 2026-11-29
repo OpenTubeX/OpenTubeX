@@ -1346,7 +1346,7 @@ Settings:
     Tab Image Cache Effect: Gambar tab mungkin menghilang sesaat dan akan dibuat ulang saat tab digunakan.
     Playback Caches: Cache pemutaran
     Playback Caches Description: Menyimpan URL stream yt-dlp di antara sesi aplikasi beserta berkas pemutar YouTube. Cache URL hanya berlaku untuk stream yang diambil dengan yt-dlp.
-    Playback URL Cache Entry Size: Batas cache URL stream yt-dlp
+    Playback URL Cache Entry Size: Ukuran cache URL stream yt-dlp per video
     Playback URL Cache Entry Size Tooltip: Menetapkan ukuran maksimum setiap entri stream yt-dlp dalam cache. Atur ke 0 MB untuk menonaktifkan cache persisten bagi stream yt-dlp.
     Clear Playback Caches: Bersihkan cache pemutaran
     Clear Playback Caches Confirmation: Bersihkan cache yt-dlp dan pemutar?

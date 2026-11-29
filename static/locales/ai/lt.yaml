@@ -1557,7 +1557,7 @@ Settings:
     Tab Image Cache Effect: Skirtukų vaizdai gali trumpam dingti ir bus atkurti naudojant atitinkamus skirtukus.
     Playback Caches: Atkūrimo podėliai
     Playback Caches Description: Tarp programos seansų jame saugomi yt-dlp srauto URL ir YouTube leistuvo failai. URL podėlis taikomas tik per yt-dlp gautiems srautams.
-    Playback URL Cache Entry Size: yt-dlp srauto URL podėlio riba
+    Playback URL Cache Entry Size: yt-dlp srauto URL podėlio dydis vienam vaizdo įrašui
     Playback URL Cache Entry Size Tooltip: Nustatomas didžiausias kiekvieno podėlyje laikomo yt-dlp srauto įrašo dydis. Nustatykite 0 MB, kad išjungtumėte nuolatinį yt-dlp srautų kaupimą podėlyje.
     Clear Playback Caches: Išvalyti atkūrimo podėlius
     Clear Playback Caches Confirmation: Išvalyti yt-dlp ir leistuvo podėlius?

@@ -1561,7 +1561,7 @@ Settings:
     Tab Image Cache Effect: Slike zavihkov bodo morda za kratek čas izginile in se bodo med uporabo zavihkov znova ustvarile.
     Playback Caches: Predpomnilniki predvajanja
     Playback Caches Description: Med sejami aplikacije shranjuje URL-je tokov yt-dlp in datoteke predvajalnika YouTube. Predpomnilnik URL-jev velja le za tokove, pridobljene z orodjem yt-dlp.
-    Playback URL Cache Entry Size: Omejitev predpomnilnika URL-jev tokov yt-dlp
+    Playback URL Cache Entry Size: Velikost predpomnilnika URL-jev tokov yt-dlp na videoposnetek
     Playback URL Cache Entry Size Tooltip: Nastavi največjo velikost posameznega predpomnjenega vnosa toka yt-dlp. Če želite onemogočiti trajno predpomnjenje tokov yt-dlp, nastavite 0 MB.
     Clear Playback Caches: Počisti predpomnilnike predvajanja
     Clear Playback Caches Confirmation: Želite počistiti predpomnilnika orodja yt-dlp in predvajalnika?

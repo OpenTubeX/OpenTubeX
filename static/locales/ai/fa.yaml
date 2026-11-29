@@ -1380,7 +1380,7 @@ Settings:
     Tab Image Cache Effect: تصاویر زبانه‌ها ممکن است لحظه‌ای ناپدید شوند و هنگام استفاده از هر زبانه دوباره ساخته می‌شوند.
     Playback Caches: حافظه‌های نهان پخش
     Playback Caches Description: نشانی‌های پخش yt-dlp را بین نشست‌های برنامه، همراه فایل‌های پخش‌کنندهٔ YouTube نگه می‌دارد. حافظهٔ نهان نشانی فقط برای پخش‌های دریافت‌شده با yt-dlp است.
-    Playback URL Cache Entry Size: محدودیت حافظهٔ نهان نشانی پخش yt-dlp
+    Playback URL Cache Entry Size: اندازهٔ حافظهٔ نهان نشانی پخش yt-dlp برای هر ویدیو
     Playback URL Cache Entry Size Tooltip: بیشترین اندازهٔ هر ورودی ذخیره‌شدهٔ پخش yt-dlp را تعیین می‌کند. برای غیرفعال‌کردن ذخیره‌سازی پایدار پخش‌های yt-dlp، آن را روی 0 MB بگذارید.
     Clear Playback Caches: پاک‌کردن حافظه‌های نهان پخش
     Clear Playback Caches Confirmation: حافظه‌های نهان yt-dlp و پخش‌کننده پاک شوند؟

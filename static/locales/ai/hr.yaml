@@ -1348,7 +1348,7 @@ Settings:
     Tab Image Cache Effect: Slike kartica mogu nakratko nestati i ponovno će se stvoriti tijekom uporabe tih kartica.
     Playback Caches: Predmemorije reprodukcije
     Playback Caches Description: Pohranjuje URL-ove yt-dlp tokova između sesija aplikacije i datoteke YouTube reproduktora. Predmemorija URL-ova primjenjuje se samo na tokove dohvaćene pomoću yt-dlp-a.
-    Playback URL Cache Entry Size: Ograničenje predmemorije URL-ova yt-dlp tokova
+    Playback URL Cache Entry Size: Veličina predmemorije URL-ova yt-dlp tokova po videozapisu
     Playback URL Cache Entry Size Tooltip: Postavlja najveću veličinu svakog predmemoriranog unosa yt-dlp toka. Postavite na 0 MB kako biste isključili trajno predmemoriranje yt-dlp tokova.
     Clear Playback Caches: Očisti predmemorije reprodukcije
     Clear Playback Caches Confirmation: Očistiti predmemorije yt-dlp-a i reproduktora?

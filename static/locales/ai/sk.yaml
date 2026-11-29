@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Obrázky kariet môžu nakrátko zmiznúť. Pri používaní kariet sa znova vytvoria.
     Playback Caches: Vyrovnávacie pamäte prehrávania
     Playback Caches Description: Medzi reláciami aplikácie uchováva adresy URL streamov získané cez yt-dlp a súbory prehrávača YouTube. Vyrovnávacia pamäť adries URL sa používa len pre streamy získané cez yt-dlp.
-    Playback URL Cache Entry Size: Limit vyrovnávacej pamäte adries URL streamov yt-dlp
+    Playback URL Cache Entry Size: Veľkosť vyrovnávacej pamäte adries URL streamov yt-dlp na video
     Playback URL Cache Entry Size Tooltip: Nastaví maximálnu veľkosť každej uloženej položky streamu yt-dlp. Hodnota 0 MB vypne trvalé ukladanie streamov yt-dlp do vyrovnávacej pamäte.
     Clear Playback Caches: Vymazať vyrovnávacie pamäte prehrávania
     Clear Playback Caches Confirmation: Vymazať vyrovnávacie pamäte yt-dlp a prehrávača?

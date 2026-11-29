@@ -20,11 +20,11 @@ import { writeFileAtomic } from './writeFileAtomic'
 const CACHE_DIRECTORY = 'yt-dlp-playback-cache'
 const INDEX_FILENAME = 'index.json'
 const LEGACY_CACHE_FILENAME = 'yt-dlp-playback-cache.json'
-const MAX_ENTRIES = 50
 const EXPIRY_MARGIN_MS = 2 * 60 * 1000
 const BYTES_PER_MEGABYTE = 1_000_000
-// Sources can be up to 16 MB each, so the count alone does not bound the disk use.
-const MAX_TOTAL_BYTES = 200 * BYTES_PER_MEGABYTE
+// Stream URLs expire within hours, which bounds the number of entries, so the
+// cache keeps every source a large playlist preload stores until this limit.
+const MAX_TOTAL_BYTES = 500 * BYTES_PER_MEGABYTE
 const MAX_CACHE_KEY_LENGTH = 20_000
 const VIDEO_ID_REGEX = /^[\w-]{11}$/
 const CACHE_KEY_HASH_REGEX = /^[a-f\d]{64}$/
@@ -42,6 +42,7 @@ const CACHE_KEY_HASH_REGEX = /^[a-f\d]{64}$/
  * @property {string} videoId
  * @property {string} cacheKeyHash
  * @property {number} expiryTime
+ * @property {boolean} subtitlesIncluded
  * @property {number} size serialized length of the entry's file in bytes
  */
 
@@ -159,6 +160,7 @@ function isValidRecord(record) {
     VIDEO_ID_REGEX.test(record.videoId) &&
     CACHE_KEY_HASH_REGEX.test(record.cacheKeyHash) &&
     Number.isFinite(record.expiryTime) &&
+    (record.subtitlesIncluded === undefined || typeof record.subtitlesIncluded === 'boolean') &&
     Number.isInteger(record.size) &&
     record.size > 0
 }
@@ -178,10 +180,10 @@ async function loadEntries() {
         const stored = JSON.parse(await readFile(join(cacheDirectory(), INDEX_FILENAME), 'utf8'))
         if (Array.isArray(stored)) {
           const now = Date.now()
-          for (const record of stored.slice(-MAX_ENTRIES)) {
+          for (const record of stored) {
             if (isValidRecord(record) && isUsable(record, now)) {
               const { videoId, cacheKeyHash, expiryTime, size } = record
-              records.set(videoId, { videoId, cacheKeyHash, expiryTime, size })
+              records.set(videoId, { videoId, cacheKeyHash, expiryTime, subtitlesIncluded: record.subtitlesIncluded === true, size })
             }
           }
         }
@@ -344,7 +346,7 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
   if (!cacheEnabled || !isValidEntry(entry, size)) return false
   records.delete(videoId)
   // Expired entries are otherwise only dropped when read, so they would stay
-  // on disk until 50 newer entries push them out.
+  // on disk until newer entries push them out.
   const evicted = []
   let totalSize = size
   const now = Date.now()
@@ -357,13 +359,19 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
     }
   }
   const openVideoIds = TabManager.getOpenVideoIds()
-  while (records.size > 0 && (records.size >= MAX_ENTRIES || totalSize > MAX_TOTAL_BYTES)) {
+  while (records.size > 0 && totalSize > MAX_TOTAL_BYTES) {
     const evictedId = Array.from(records.keys()).find(id => !openVideoIds.has(id)) ?? records.keys().next().value
     totalSize -= records.get(evictedId).size
     records.delete(evictedId)
     evicted.push(evictedId)
   }
-  const record = { videoId, cacheKeyHash: entry.cacheKeyHash, expiryTime: entry.expiryTime, size }
+  const record = {
+    videoId,
+    cacheKeyHash: entry.cacheKeyHash,
+    expiryTime: entry.expiryTime,
+    subtitlesIncluded: entry.source.subtitlesIncluded === true,
+    size
+  }
   records.set(videoId, record)
 
   const write = enqueueWrite(async () => {
@@ -383,6 +391,43 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
   }
   await Promise.all([removeEntryFiles(evicted), saveIndex()])
   return true
+}
+
+/**
+ * Returns until when every listed video has a reusable stored source, or null
+ * when one has none. Reads only the index, so a large playlist stays cheap.
+ * @param {import('electron').IpcMainInvokeEvent} event
+ * @param {unknown} videoIds
+ * @param {unknown} cacheKey
+ * @param {unknown} requireSubtitles
+ * @returns {Promise<number | null>}
+ */
+export async function handleYtDlpPlaybackCacheUsableUntil(event, videoIds, cacheKey, requireSubtitles) {
+  if (
+    !isTrustedSender(event) ||
+    !Array.isArray(videoIds) ||
+    videoIds.length === 0 ||
+    !isValidCacheKey(cacheKey)
+  ) return null
+  await settingsApplied.catch(() => {})
+  if (!cacheEnabled) return null
+
+  await loadEntries()
+  const cacheKeyHash = hashCacheKey(cacheKey)
+  const now = Date.now()
+  let usableUntil = Infinity
+  for (const videoId of videoIds) {
+    const record = typeof videoId === 'string' ? records.get(videoId) : undefined
+    if (
+      record === undefined ||
+      record.cacheKeyHash !== cacheKeyHash ||
+      !isUsable(record, now) ||
+      (requireSubtitles === true && !record.subtitlesIncluded)
+    ) return null
+
+    usableUntil = Math.min(usableUntil, record.expiryTime - EXPIRY_MARGIN_MS)
+  }
+  return usableUntil
 }
 
 export async function handleYtDlpPlaybackCacheDelete(event, videoId) {

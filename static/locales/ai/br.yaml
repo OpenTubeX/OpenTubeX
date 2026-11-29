@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: "Gallout a ra skeudennoù an ivinelloù mont diwar wel berr-ha-berr. Adkrouet e vint pa vo implijet an ivinelloù."
     Playback Caches: "Krubuilhoù lenn"
     Playback Caches Description: "Kadaviñ a ra URLioù gwazh yt-dlp etre estezioù an arload, hag ivez restroù lenner YouTube. Ar grubuilh URL a dalvez hepken evit ar gwazhioù adtapet gant yt-dlp."
-    Playback URL Cache Entry Size: "Bevenn krubuilh URL gwazh yt-dlp"
+    Playback URL Cache Entry Size: Ment krubuilh URL gwazh yt-dlp dre video
     Playback URL Cache Entry Size Tooltip: "Termenañ a ra ment brasañ pep elfenn gwazh yt-dlp er grubuilh. Lakit 0 MB evit diweredekaat ar grubuilh padus evit gwazhioù yt-dlp."
     Clear Playback Caches: "Skarzhañ ar c'hrubuilhoù lenn"
     Clear Playback Caches Confirmation: "Skarzhañ krubuilhoù yt-dlp hag al lenner?"

@@ -297,6 +297,7 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
   getYtDlpPlaybackSource,
+  getStoredYtDlpPlaybackSourcesUsableUntil,
   getYtDlpPlaybackSourcesUsableUntil,
   onYtDlpPlaybackSourceCacheChange,
   reserveYtDlpPlaybackSourceCache,
@@ -393,6 +394,8 @@ const playlistBookmarkPending = ref(false)
 const playlistPreloadPending = ref(false)
 const playlistPreloadComplete = ref(false)
 let playlistPreloadExpiryTimer = null
+// Discards disk cache checks that a newer refresh replaced.
+let playlistPreloadCompleteGeneration = 0
 let playlistPreloadRun = null
 /** @type {AbortController | null} */
 let undoToastAbortController = null
@@ -425,23 +428,30 @@ const ytDlpPlaybackUseAuthentication = computed(() =>
 function clearPlaylistPreloadComplete() {
   clearTimeout(playlistPreloadExpiryTimer)
   playlistPreloadExpiryTimer = null
+  playlistPreloadCompleteGeneration++
   playlistPreloadComplete.value = false
 }
 
-function refreshPlaylistPreloadComplete() {
+async function refreshPlaylistPreloadComplete() {
   clearTimeout(playlistPreloadExpiryTimer)
   playlistPreloadExpiryTimer = null
+  const generation = ++playlistPreloadCompleteGeneration
 
   if (isLoading.value || playlistPreloadHasUnknownVideos.value) {
     playlistPreloadComplete.value = false
     return
   }
 
-  const usableUntil = getYtDlpPlaybackSourcesUsableUntil(
-    playlistPreloadVideoIds.value,
-    ytDlpPlaybackCacheKey.value,
-    ytDlpPlaybackUseAuthentication.value
-  )
+  const videoIds = playlistPreloadVideoIds.value
+  const cacheKey = ytDlpPlaybackCacheKey.value
+  const useAuthentication = ytDlpPlaybackUseAuthentication.value
+  // A running preload changes the cache for every video, so it only checks
+  // the disk cache once it finishes.
+  const usableUntil = playlistPreloadAvailable.value && !playlistPreloadPending.value
+    ? await getStoredYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication)
+    : getYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication)
+  if (generation !== playlistPreloadCompleteGeneration) return
+
   playlistPreloadComplete.value = usableUntil !== null
   if (usableUntil === null) return
 

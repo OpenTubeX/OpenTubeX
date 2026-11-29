@@ -1345,7 +1345,7 @@ Settings:
     Tab Image Cache Effect: Myndir flipa kunna að hverfa um stund og verða endurgerðar þegar fliparnir eru notaðir.
     Playback Caches: Spilunarskyndiminni
     Playback Caches Description: Geymir vefslóðir yt-dlp-strauma milli forritsseta ásamt skrám YouTube-spilarans. Vefslóðaskyndiminnið á aðeins við um strauma sem eru sóttir með yt-dlp.
-    Playback URL Cache Entry Size: Stærðartakmörk vefslóðafærslna yt-dlp-strauma
+    Playback URL Cache Entry Size: Skyndiminnisstærð vefslóða yt-dlp-strauma fyrir hvert myndskeið
     Playback URL Cache Entry Size Tooltip: Stillir hámarksstærð hverrar færslu yt-dlp-straums í skyndiminni. Stilltu á 0 MB til að slökkva á varanlegri skyndivistun yt-dlp-strauma.
     Clear Playback Caches: Hreinsa spilunarskyndiminni
     Clear Playback Caches Confirmation: Hreinsa skyndiminni yt-dlp og spilarans?

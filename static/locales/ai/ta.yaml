@@ -1364,7 +1364,7 @@ Settings:
     Tab Image Cache Effect: தாவல் படங்கள் சிறிது நேரம் மறையலாம். தாவல்களைப் பயன்படுத்தும்போது அவை மீண்டும் உருவாக்கப்படும்.
     Playback Caches: இயக்கத் தேக்ககங்கள்
     Playback Caches Description: செயலி அமர்வுகளுக்கு இடையே yt-dlp ஸ்ட்ரீம் URL-களையும் YouTube இயக்கிக் கோப்புகளையும் சேமிக்கும். URL தேக்ககம் yt-dlp மூலம் பெற்ற ஸ்ட்ரீம்களுக்கு மட்டுமே பொருந்தும்.
-    Playback URL Cache Entry Size: yt-dlp ஸ்ட்ரீம் URL தேக்கக வரம்பு
+    Playback URL Cache Entry Size: ஒரு வீடியோவுக்கான yt-dlp ஸ்ட்ரீம் URL தேக்கக அளவு
     Playback URL Cache Entry Size Tooltip: தேக்கப்படும் ஒவ்வொரு yt-dlp ஸ்ட்ரீம் உள்ளீட்டின் அதிகபட்ச அளவை அமைக்கும். yt-dlp ஸ்ட்ரீம்களுக்கான நிலையான தேக்கத்தை முடக்க 0 MB என அமைக்கவும்.
     Clear Playback Caches: இயக்கத் தேக்ககங்களை அழி
     Clear Playback Caches Confirmation: yt-dlp மற்றும் இயக்கித் தேக்ககங்களை அழிக்கவா?

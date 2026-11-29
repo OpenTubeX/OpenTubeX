@@ -1354,7 +1354,7 @@ Settings:
     Tab Image Cache Effect: قد تختفي صور علامات التبويب لفترة وجيزة وسيتم إعادة إنشائها عند استخدام علامات التبويب الخاصة بها.
     Playback Caches: ذاكرات التخزين المؤقت للتشغيل
     Playback Caches Description: يخزن عناوين URL لدفق yt-dlp بين جلسات التطبيق، بالإضافة إلى ملفات مشغل YouTube. تنطبق ذاكرة التخزين المؤقت لعنوان URL فقط على التدفقات التي تم جلبها باستخدام yt-dlp.
-    Playback URL Cache Entry Size: الحد الأقصى لذاكرة التخزين المؤقت لعنوان URL لدفق yt-dlp
+    Playback URL Cache Entry Size: حجم ذاكرة التخزين المؤقت لعناوين URL لدفق yt-dlp لكل فيديو
     Playback URL Cache Entry Size Tooltip: يضبط الحد الأقصى لحجم كل إدخال دفق yt-dlp مخبأ. اضبطه على 0 ميغابايت لتعطيل التخزين المؤقت المستمر لتدفقات yt-dlp.
     Clear Playback Caches: مسح ذاكرة التخزين المؤقت للتشغيل
     Clear Playback Caches Confirmation: هل تريد مسح yt-dlp وذاكرة التخزين المؤقت للمشغل؟

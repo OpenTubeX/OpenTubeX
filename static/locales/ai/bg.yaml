@@ -1348,7 +1348,7 @@ Settings:
     Tab Image Cache Effect: Изображенията на разделите може да изчезнат за кратко и ще бъдат създадени отново при използване на съответните раздели.
     Playback Caches: Кешове за възпроизвеждане
     Playback Caches Description: Съхранява URL адресите на потоците от yt-dlp между сесиите на приложението, както и файловете на плейъра на YouTube. Кешът за URL адреси се отнася само за потоци, заредени чрез yt-dlp.
-    Playback URL Cache Entry Size: Ограничение за кеша на URL адресите на потоци от yt-dlp
+    Playback URL Cache Entry Size: Размер на кеша на URL адресите на потоци от yt-dlp за видеоклип
     Playback URL Cache Entry Size Tooltip: Задава максималния размер на всеки кеширан запис за поток от yt-dlp. Задайте 0 MB, за да изключите постоянното кеширане на потоците от yt-dlp.
     Clear Playback Caches: Изчистване на кешовете за възпроизвеждане
     Clear Playback Caches Confirmation: Да се изчистят ли кешовете на yt-dlp и плейъра?

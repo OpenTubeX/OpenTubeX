@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Le immagini delle schede potrebbero scomparire brevemente e verranno ricreate durante l'uso delle schede.
     Playback Caches: Cache di riproduzione
     Playback Caches Description: Memorizza gli URL dei flussi di yt-dlp tra le sessioni dell'app e i file del lettore YouTube. La cache degli URL riguarda solo i flussi recuperati con yt-dlp.
-    Playback URL Cache Entry Size: Limite della cache degli URL dei flussi di yt-dlp
+    Playback URL Cache Entry Size: Dimensione della cache degli URL dei flussi di yt-dlp per video
     Playback URL Cache Entry Size Tooltip: Imposta la dimensione massima di ogni voce dei flussi di yt-dlp nella cache. Imposta 0 MB per disabilitare la cache persistente dei flussi di yt-dlp.
     Clear Playback Caches: Cancella cache di riproduzione
     Clear Playback Caches Confirmation: Cancellare le cache di yt-dlp e del lettore?

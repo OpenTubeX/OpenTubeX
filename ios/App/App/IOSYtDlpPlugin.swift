@@ -3,6 +3,7 @@ import Darwin
 import ffmpegkit
 import AVFoundation
 import AVKit
+import CryptoKit
 import Foundation
 import UIKit
 
@@ -11,6 +12,160 @@ import UIKit
 @_silgen_name("PyGILState_Ensure") private func pyEnsureGIL() -> Int32
 @_silgen_name("PyGILState_Release") private func pyReleaseGIL(_ state: Int32)
 @_silgen_name("PyRun_SimpleStringFlags") private func pyRun(_ code: UnsafePointer<CChar>, _ flags: UnsafeMutableRawPointer?) -> Int32
+
+/// Stores each video's playback source in its own file, next to an index that
+/// the size limit and the playlist preload status read instead of every entry.
+enum IOSYtDlpPlaybackCache {
+    static let lock = NSLock()
+    private static let expiryMarginMs = 2.0 * 60 * 1000
+    private static let maxEntryBytes = 16 * 1024 * 1024
+    private static let defaultMaxEntryBytes = 5 * 1024 * 1024
+    // Stream URLs expire within hours, which bounds the number of entries, so
+    // the cache keeps every source a large playlist preload stores until this limit.
+    private static let maxTotalBytes = 500_000_000
+    private static var removedPreferenceCache = false
+
+    static var directory: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("yt-dlp-playback-cache", isDirectory: true)
+    }
+    private static var indexURL: URL { directory.appendingPathComponent("index.json") }
+    private static func entryURL(_ videoId: String) -> URL { directory.appendingPathComponent(videoId + ".json") }
+    private static var now: Double { Date().timeIntervalSince1970 * 1000 }
+
+    static func clear() {
+        lock.lock()
+        defer { lock.unlock() }
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    static func handle(_ call: CAPPluginCall) -> [String: Any] {
+        lock.lock()
+        defer { lock.unlock() }
+        if !removedPreferenceCache {
+            // Earlier versions kept every source in one preference value.
+            UserDefaults.standard.removeObject(forKey: "iosYtDlpPlaybackCache")
+            removedPreferenceCache = true
+        }
+        let action = call.getString("action") ?? ""
+        let cacheKey = call.getString("cacheKey") ?? ""
+        if action == "clear" {
+            try? FileManager.default.removeItem(at: directory)
+            return ["ok": true]
+        }
+        if action == "usableUntil" {
+            let videoIds = (call.getArray("videoIds") ?? []).compactMap { $0 as? String }
+            return usableUntil(videoIds, cacheKey: cacheKey, requireSubtitles: call.getBool("requireSubtitles") ?? false)
+        }
+        let videoId = call.getString("videoId") ?? ""
+        guard videoId.range(of: "^[A-Za-z0-9_-]{11}$", options: .regularExpression) != nil else { return ["ok": false] }
+        switch action {
+        case "get":
+            guard let data = try? Data(contentsOf: entryURL(videoId)) else { return ["entry": NSNull()] }
+            if let entry = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+               let expiryTime = entry["expiryTime"] as? Double, expiryTime > now,
+               entry["cacheKey"] as? String == cacheKey {
+                return ["entry": ["expiryTime": expiryTime, "source": entry["source"] ?? NSNull()]]
+            }
+            remove(videoId)
+            return ["entry": NSNull()]
+        case "set":
+            return ["ok": set(videoId, cacheKey: cacheKey, call: call)]
+        case "delete":
+            remove(videoId)
+            return ["ok": true]
+        default:
+            return ["ok": false]
+        }
+    }
+
+    private static func set(_ videoId: String, cacheKey: String, call: CAPPluginCall) -> Bool {
+        let expiryTime = call.getDouble("expiryTime") ?? 0
+        let source = call.getObject("source") ?? [:]
+        let limit = max(0, min(maxEntryBytes, call.getInt("maxEntryBytes") ?? defaultMaxEntryBytes))
+        guard let data = try? JSONSerialization.data(withJSONObject: ["cacheKey": cacheKey, "expiryTime": expiryTime, "source": source]),
+              data.count <= limit else {
+            remove(videoId)
+            return false
+        }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try data.write(to: entryURL(videoId), options: .atomic)
+        } catch {
+            remove(videoId)
+            return false
+        }
+        var records = readIndex().filter { $0["videoId"] as? String != videoId }
+        records.append([
+            "videoId": videoId,
+            "cacheKeyHash": hash(cacheKey),
+            "expiryTime": expiryTime,
+            "subtitlesIncluded": source["subtitlesIncluded"] as? Bool ?? false,
+            "size": data.count
+        ])
+        // Expired entries are otherwise only dropped when read.
+        let currentTime = now
+        var evicted = records.filter { currentTime >= ($0["expiryTime"] as? Double ?? 0) - expiryMarginMs }
+        records.removeAll { currentTime >= ($0["expiryTime"] as? Double ?? 0) - expiryMarginMs }
+        // The least recently stored entries go first.
+        var totalSize = records.reduce(0) { $0 + ($1["size"] as? Int ?? 0) }
+        while totalSize > maxTotalBytes, records.count > 1 {
+            let record = records.removeFirst()
+            totalSize -= record["size"] as? Int ?? 0
+            evicted.append(record)
+        }
+        writeIndex(records)
+        for record in evicted {
+            if let id = record["videoId"] as? String { try? FileManager.default.removeItem(at: entryURL(id)) }
+        }
+        return true
+    }
+
+    private static func remove(_ videoId: String) {
+        try? FileManager.default.removeItem(at: entryURL(videoId))
+        let records = readIndex()
+        let remaining = records.filter { $0["videoId"] as? String != videoId }
+        if remaining.count != records.count { writeIndex(remaining) }
+    }
+
+    private static func usableUntil(_ videoIds: [String], cacheKey: String, requireSubtitles: Bool) -> [String: Any] {
+        guard !videoIds.isEmpty else { return ["usableUntil": NSNull()] }
+        var records: [String: [String: Any]] = [:]
+        for record in readIndex() {
+            if let id = record["videoId"] as? String { records[id] = record }
+        }
+        let cacheKeyHash = hash(cacheKey)
+        let currentTime = now
+        var usableUntil = Double.infinity
+        for videoId in videoIds {
+            guard let record = records[videoId],
+                  record["cacheKeyHash"] as? String == cacheKeyHash,
+                  let expiryTime = record["expiryTime"] as? Double,
+                  currentTime < expiryTime - expiryMarginMs,
+                  !requireSubtitles || record["subtitlesIncluded"] as? Bool == true,
+                  FileManager.default.fileExists(atPath: entryURL(videoId).path) else {
+                return ["usableUntil": NSNull()]
+            }
+            usableUntil = min(usableUntil, expiryTime - expiryMarginMs)
+        }
+        return ["usableUntil": usableUntil]
+    }
+
+    /// The stored entries, least recently stored first.
+    private static func readIndex() -> [[String: Any]] {
+        guard let data = try? Data(contentsOf: indexURL) else { return [] }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+    }
+
+    private static func writeIndex(_ records: [[String: Any]]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: records) else { return }
+        try? data.write(to: indexURL, options: .atomic)
+    }
+
+    private static func hash(_ value: String) -> String {
+        SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
 
 private enum IOSYtDlpRuntime {
     private static let initialization = NSLock()
@@ -798,29 +953,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func cache(_ call: CAPPluginCall) {
-        let action = call.getString("action") ?? ""
-        let id = call.getString("videoId") ?? ""
-        let key = call.getString("cacheKey") ?? ""
-        let saved = UserDefaults.standard.data(forKey: "iosYtDlpPlaybackCache")
-        var entries = (saved.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any]) ?? [:]
-        if action == "get" {
-            let entry = entries[id + ":" + key] as? [String: Any]
-            let current: Any
-            if (entry?["expiryTime"] as? Double ?? 0) > Date().timeIntervalSince1970 * 1000 {
-                current = (entry as Any?) ?? NSNull()
-            } else {
-                current = NSNull()
-            }
-            call.resolve(["entry": current])
-        } else {
-            if action == "set" { entries[id + ":" + key] = ["expiryTime": call.getDouble("expiryTime") ?? 0, "source": call.getObject("source") ?? [:]] }
-            if action == "delete" { entries = entries.filter { !$0.key.hasPrefix(id + ":") } }
-            if action == "clear" { entries.removeAll() }
-            if let data = try? JSONSerialization.data(withJSONObject: entries) {
-                UserDefaults.standard.set(data, forKey: "iosYtDlpPlaybackCache")
-            }
-            call.resolve(["ok": true])
-        }
+        call.resolve(IOSYtDlpPlaybackCache.handle(call))
     }
 
     @objc func fetchRumblePage(_ call: CAPPluginCall) {

@@ -1531,7 +1531,7 @@ Settings:
     Tab Image Cache Effect: Oortjieprente kan kortliks verdwyn en sal weer geskep word soos hul oortjies gebruik word.
     Playback Caches: Afspeelkasse
     Playback Caches Description: Stoor yt-dlp-stroom-URL’s tussen toepsessies, asook YouTube-spelerlêers. Die URL-kas geld slegs vir strome wat met yt-dlp opgehaal is.
-    Playback URL Cache Entry Size: Limiet van yt-dlp-stroom-URL-kas
+    Playback URL Cache Entry Size: Grootte van yt-dlp-stroom-URL-kas per video
     Playback URL Cache Entry Size Tooltip: Stel die maksimum grootte van elke gekaste yt-dlp-stroominskrywing. Stel dit op 0 MB om blywende kasgebruik vir yt-dlp-strome te deaktiveer.
     Clear Playback Caches: Wis afspeelkasse
     Clear Playback Caches Confirmation: Wis die yt-dlp- en spelerkasse?

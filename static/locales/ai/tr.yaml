@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Sekme görselleri kısa süreliğine kaybolabilir ve sekmeler kullanıldıkça yeniden oluşturulur.
     Playback Caches: Oynatma önbellekleri
     Playback Caches Description: Uygulama oturumları arasında yt-dlp akış URL'lerini ve YouTube oynatıcı dosyalarını saklar. URL önbelleği yalnızca yt-dlp ile getirilen akışlar için geçerlidir.
-    Playback URL Cache Entry Size: yt-dlp akış URL'si önbellek sınırı
+    Playback URL Cache Entry Size: Video başına yt-dlp akış URL'si önbellek boyutu
     Playback URL Cache Entry Size Tooltip: Önbelleğe alınan her yt-dlp akış kaydının en büyük boyutunu belirler. yt-dlp akışlarında kalıcı önbelleği devre dışı bırakmak için 0 MB olarak ayarlayın.
     Clear Playback Caches: Oynatma önbelleklerini temizle
     Clear Playback Caches Confirmation: yt-dlp ve oynatıcı önbellekleri temizlensin mi?

@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: 标签页图片可能会短暂消失，并在使用相应标签页时重新创建。
     Playback Caches: 播放缓存
     Playback Caches Description: 在应用会话之间存储 yt-dlp 流 URL，以及 YouTube 播放器文件。URL 缓存仅适用于通过 yt-dlp 获取的流。
-    Playback URL Cache Entry Size: yt-dlp 流 URL 缓存上限
+    Playback URL Cache Entry Size: 每个视频的 yt-dlp 流 URL 缓存大小
     Playback URL Cache Entry Size Tooltip: 设置每个已缓存 yt-dlp 流条目的最大大小。设为 0 MB 可禁用 yt-dlp 流的持久缓存。
     Clear Playback Caches: 清除播放缓存
     Clear Playback Caches Confirmation: 清除 yt-dlp 和播放器缓存吗？

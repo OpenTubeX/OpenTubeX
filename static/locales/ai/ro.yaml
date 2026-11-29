@@ -1345,7 +1345,7 @@ Settings:
     Tab Image Cache Effect: Imaginile filelor pot dispărea pentru scurt timp și vor fi recreate pe măsură ce filele sunt folosite.
     Playback Caches: Memorii cache pentru redare
     Playback Caches Description: Stochează adresele URL ale fluxurilor yt-dlp între sesiunile aplicației, împreună cu fișierele playerului YouTube. Memoria cache pentru adrese URL se aplică numai fluxurilor preluate cu yt-dlp.
-    Playback URL Cache Entry Size: Limita memoriei cache pentru adresele URL ale fluxurilor yt-dlp
+    Playback URL Cache Entry Size: Dimensiunea memoriei cache pentru adresele URL ale fluxurilor yt-dlp per videoclip
     Playback URL Cache Entry Size Tooltip: Stabilește dimensiunea maximă a fiecărei înregistrări de flux yt-dlp din memoria cache. Setați 0 MB pentru a dezactiva stocarea persistentă în cache a fluxurilor yt-dlp.
     Clear Playback Caches: Golește memoriile cache pentru redare
     Clear Playback Caches Confirmation: Goliți memoriile cache yt-dlp și ale playerului?

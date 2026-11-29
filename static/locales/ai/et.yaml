@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Vahekaartide pildid võivad korraks kaduda ja need luuakse vahekaartide kasutamisel uuesti.
     Playback Caches: Esituse vahemälud
     Playback Caches Description: Salvestab rakenduse seansside vahel yt-dlp voogude URL-id ja YouTube'i mängija failid. URL-i vahemälu kehtib ainult yt-dlp abil hangitud voogudele.
-    Playback URL Cache Entry Size: yt-dlp voo URL-i vahemälu piirang
+    Playback URL Cache Entry Size: yt-dlp voo URL-ide vahemälu suurus video kohta
     Playback URL Cache Entry Size Tooltip: Määrab iga vahemällu salvestatud yt-dlp voo kirje suurima mahu. yt-dlp voogude püsiva vahemälu keelamiseks määrake väärtuseks 0 MB.
     Clear Playback Caches: Tühjenda esituse vahemälud
     Clear Playback Caches Confirmation: Kas tühjendada yt-dlp ja mängija vahemälud?

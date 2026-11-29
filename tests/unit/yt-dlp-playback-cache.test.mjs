@@ -193,10 +193,13 @@ test('caching a large playlist preload does not recheck every source on each wri
   assert.equal(cache.sources.has('preloaded-1'), true)
 })
 
-async function loadPersistentCache (directory, stringified) {
-  const source = (await readFile(new URL('../../src/main/ytDlpPlaybackCache.js', import.meta.url), 'utf8'))
+async function loadPersistentCache (directory, stringified, maxTotalBytes = null) {
+  let source = (await readFile(new URL('../../src/main/ytDlpPlaybackCache.js', import.meta.url), 'utf8'))
     .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
     .replace(/^export (?=(async )?function)/gm, '')
+  if (maxTotalBytes !== null) {
+    source = source.replace(/^const MAX_TOTAL_BYTES = .*$/m, `const MAX_TOTAL_BYTES = ${maxTotalBytes}`)
+  }
   const dependencies = {
     app: { getPath: () => directory },
     Buffer,
@@ -216,7 +219,7 @@ async function loadPersistentCache (directory, stringified) {
     // Counts serialized entries; the index write passes an array.
     JSON: { parse: JSON.parse, stringify: value => { if (!Array.isArray(value)) stringified.push(value.videoId); return JSON.stringify(value) } },
   }
-  return compileFunction(`${source}\nreturn { handleYtDlpPlaybackCacheGet, handleYtDlpPlaybackCacheSet, handleYtDlpPlaybackCacheDelete, applyYtDlpPlaybackCacheSettings }`, Object.keys(dependencies))(...Object.values(dependencies))
+  return compileFunction(`${source}\nreturn { handleYtDlpPlaybackCacheGet, handleYtDlpPlaybackCacheSet, handleYtDlpPlaybackCacheUsableUntil, handleYtDlpPlaybackCacheDelete, applyYtDlpPlaybackCacheSettings }`, Object.keys(dependencies))(...Object.values(dependencies))
 }
 
 test('persistent cache entries are serialized once and stored in their own files', async t => {
@@ -282,9 +285,14 @@ test('a persistent cache entry stored again while it is evicted keeps its file',
   const event = { senderFrame: { url: 'app://bundle/index.html' } }
   const playbackSource = { manifestSrc: 'data:application/dash+xml;base64,PE1QRD4=', manifestMimeType: 'application/dash+xml', legacyFormats: [], title: null, isLive: false }
   const expiryTime = Date.now() + 60 * 60 * 1000
-  const cache = await loadPersistentCache(directory, [])
-  await cache.applyYtDlpPlaybackCacheSettings()
   const videoId = index => `v${String(index).padStart(10, '0')}`
+  // Every entry has the same size, so the limit holds exactly 50 of them.
+  const measured = await loadPersistentCache(directory, [])
+  await measured.applyYtDlpPlaybackCacheSettings()
+  await measured.handleYtDlpPlaybackCacheSet(event, videoId(0), 'key', expiryTime, playbackSource)
+  const entrySize = Buffer.byteLength(await readFile(join(directory, 'yt-dlp-playback-cache', `${videoId(0)}.json`), 'utf8'))
+  const cache = await loadPersistentCache(directory, [], 50 * entrySize)
+  await cache.applyYtDlpPlaybackCacheSettings()
   for (let index = 0; index < 50; index++) {
     assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, videoId(index), 'key', expiryTime, playbackSource), true)
   }
@@ -294,6 +302,31 @@ test('a persistent cache entry stored again while it is evicted keeps its file',
     cache.handleYtDlpPlaybackCacheSet(event, videoId(0), 'key', expiryTime, playbackSource),
   ]), [true, true])
   assert.equal((await cache.handleYtDlpPlaybackCacheGet(event, videoId(0), 'key'))?.source.manifestSrc, playbackSource.manifestSrc)
+})
+
+test('a playlist preload larger than the in-memory limit survives a restart', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'opentubex-ytdlp-cache-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const event = { senderFrame: { url: 'app://bundle/index.html' } }
+  const playbackSource = { manifestSrc: 'data:application/dash+xml;base64,PE1QRD4=', manifestMimeType: 'application/dash+xml', legacyFormats: [], title: null, isLive: false, subtitlesIncluded: true }
+  const expiryTime = Date.now() + 60 * 60 * 1000
+  const videoIds = Array.from({ length: 120 }, (_, index) => `v${String(index).padStart(10, '0')}`)
+  const cache = await loadPersistentCache(directory, [])
+  await cache.applyYtDlpPlaybackCacheSettings()
+  for (const [index, videoId] of videoIds.entries()) {
+    assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, videoId, 'key', expiryTime + index, playbackSource), true)
+  }
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'nosubtitles', 'key', expiryTime, { ...playbackSource, subtitlesIncluded: false }), true)
+
+  const restarted = await loadPersistentCache(directory, [])
+  await restarted.applyYtDlpPlaybackCacheSettings()
+  assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, videoIds, 'key', true), expiryTime - 2 * 60 * 1000)
+  assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, videoIds, 'other key', true), null, 'other settings need new sources')
+  assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, [...videoIds, 'nosubtitles'], 'key', true), null, 'preloads need subtitles')
+  assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, [...videoIds, 'nosubtitles'], 'key', false), expiryTime - 2 * 60 * 1000)
+  assert.equal((await restarted.handleYtDlpPlaybackCacheGet(event, videoIds[0], 'key'))?.source.manifestSrc, playbackSource.manifestSrc)
+  assert.equal(await restarted.handleYtDlpPlaybackCacheDelete(event, videoIds[1]), true)
+  assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, videoIds, 'key', true), null)
 })
 
 test('reading a persistent cache entry while it is first written keeps it', async t => {

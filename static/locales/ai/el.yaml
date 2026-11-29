@@ -1343,7 +1343,7 @@ Settings:
     Tab Image Cache Effect: Οι εικόνες καρτελών μπορεί να εξαφανιστούν για λίγο και θα αναδημιουργηθούν καθώς χρησιμοποιούνται οι καρτέλες τους.
     Playback Caches: Κρυφές μνήμες αναπαραγωγής
     Playback Caches Description: Αποθηκεύει URL ροών του yt-dlp μεταξύ συνεδριών της εφαρμογής, καθώς και αρχεία του προγράμματος αναπαραγωγής YouTube. Η κρυφή μνήμη URL ισχύει μόνο για ροές που ανακτήθηκαν με το yt-dlp.
-    Playback URL Cache Entry Size: Όριο κρυφής μνήμης URL ροής yt-dlp
+    Playback URL Cache Entry Size: Μέγεθος κρυφής μνήμης URL ροής yt-dlp ανά βίντεο
     Playback URL Cache Entry Size Tooltip: Ορίζει το μέγιστο μέγεθος κάθε προσωρινά αποθηκευμένης καταχώρισης ροής yt-dlp. Ορίστε το σε 0 MB για να απενεργοποιήσετε τη μόνιμη προσωρινή αποθήκευση ροών yt-dlp.
     Clear Playback Caches: Εκκαθάριση κρυφών μνημών αναπαραγωγής
     Clear Playback Caches Confirmation: Εκκαθάριση των κρυφών μνημών yt-dlp και προγράμματος αναπαραγωγής;

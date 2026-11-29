@@ -1367,7 +1367,7 @@ Settings:
     Tab Image Cache Effect: Fanebilleder kan forsvinde kortvarigt og gendannes, når fanerne bruges.
     Playback Caches: Afspilningscacher
     Playback Caches Description: Gemmer URL'er til yt-dlp-streams mellem appsessioner samt YouTube-afspillerfiler. URL-cachen gælder kun streams, der er hentet med yt-dlp.
-    Playback URL Cache Entry Size: Cachegrænse for URL'er til yt-dlp-streams
+    Playback URL Cache Entry Size: Cachestørrelse for URL'er til yt-dlp-streams pr. video
     Playback URL Cache Entry Size Tooltip: Angiver den maksimale størrelse for hver cachelagret post til en yt-dlp-stream. Angiv 0 MB for at slå vedvarende caching af yt-dlp-streams fra.
     Clear Playback Caches: Ryd afspilningscacher
     Clear Playback Caches Confirmation: Ryd cacherne til yt-dlp og afspilleren?

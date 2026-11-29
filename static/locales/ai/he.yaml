@@ -1358,7 +1358,7 @@ Settings:
     Tab Image Cache Effect: תמונות הכרטיסיות עשויות להיעלם לזמן קצר וייווצרו מחדש במהלך השימוש בהן.
     Playback Caches: מטמוני הפעלה
     Playback Caches Description: שומר כתובות URL של זרמי yt-dlp בין הפעלות היישום, וגם קובצי נגן של YouTube. מטמון הכתובות חל רק על זרמים שהתקבלו באמצעות yt-dlp.
-    Playback URL Cache Entry Size: מגבלת מטמון כתובות זרמי yt-dlp
+    Playback URL Cache Entry Size: גודל מטמון כתובות זרמי yt-dlp לכל סרטון
     Playback URL Cache Entry Size Tooltip: מגדיר את הגודל המרבי של כל רשומת זרם yt-dlp במטמון. הגדירו 0 MB כדי להשבית שמירה קבועה במטמון של זרמי yt-dlp.
     Clear Playback Caches: ניקוי מטמוני ההפעלה
     Clear Playback Caches Confirmation: לנקות את מטמוני yt-dlp והנגן?
