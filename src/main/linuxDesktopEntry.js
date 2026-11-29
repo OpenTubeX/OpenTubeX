@@ -1,12 +1,26 @@
 // @ts-check
-import { access, readFile, realpath, rm, mkdir } from 'node:fs/promises'
+import { access, lstat, readFile, realpath, rm, mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
 import { writeFileAtomic } from './writeFileAtomic.js'
 
 const MAIN_GROUP = '[Desktop Entry]'
-const MARKER = 'X-OpenTubeX-Icon-Override=true'
+// Names the executable whose copy it is, since PATH can resolve Exec to
+// another installation's program.
+const MARKER_KEY = 'X-OpenTubeX-Icon-Override'
+
+/**
+ * @param {string} entry
+ * @returns {string | null} the executable that made the copy, or null for an entry it did not make
+ */
+function getOverrideOwner(entry) {
+  for (const line of entry.split('\n')) {
+    const trimmed = line.trim()
+    if (trimmed.startsWith(`${MARKER_KEY}=`)) return trimmed.slice(MARKER_KEY.length + 1)
+  }
+  return null
+}
 
 /**
  * @param {string} entry
@@ -32,8 +46,9 @@ export function getDesktopEntryProgram(entry) {
  * @param {string} entry
  * @param {string} iconPath
  * @param {string} program
+ * @param {string} owner the executable making the copy
  */
-export function createDesktopEntryOverride(entry, iconPath, program) {
+export function createDesktopEntryOverride(entry, iconPath, program, owner) {
   const lines = []
   let group = ''
   for (const line of entry.replaceAll('\r\n', '\n').split('\n')) {
@@ -41,7 +56,7 @@ export function createDesktopEntryOverride(entry, iconPath, program) {
     if (trimmed.startsWith('[')) {
       group = trimmed
       lines.push(line)
-      if (group === MAIN_GROUP) lines.push(MARKER, `Icon=${iconPath}`, `TryExec=${program}`)
+      if (group === MAIN_GROUP) lines.push(`${MARKER_KEY}=${owner}`, `Icon=${iconPath}`, `TryExec=${program}`)
       continue
     }
     if (group === MAIN_GROUP && /^(Icon|TryExec)(\[[^\]]*\])?\s*=/.test(trimmed)) continue
@@ -92,7 +107,11 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, environme
   /** @param {string} executable */
   async function findInstalledEntry(executable) {
     for (const directory of dataDirectories) {
-      const entry = await readFile(path.join(directory, 'applications', desktopName), 'utf8').catch(() => null)
+      // Stop on other errors, which would otherwise remove the copy.
+      const entry = await readFile(path.join(directory, 'applications', desktopName), 'utf8').catch(error => {
+        if (error.code === 'ENOENT') return null
+        throw error
+      })
       if (entry === null) continue
       const program = getDesktopEntryProgram(entry)
       const resolved = program === null ? null : await resolveProgram(program, environment)
@@ -110,23 +129,22 @@ export function createLinuxDesktopEntry({ desktopName, executablePath, environme
       if (error.code === 'ENOENT') return null
       throw error
     })
+    // A symlink to a missing file is the user's too.
+    if (current === null && await lstat(target).then(() => true, () => false)) return
+    const owner = current === null ? null : getOverrideOwner(current)
     // Leave the user's own entry alone, such as one from a menu editor.
-    if (current !== null && !current.split('\n').some(line => line.trim() === MARKER)) return
+    if (current !== null && owner === null) return
     const executable = await realpath(executablePath).catch(() => null)
     if (executable === null) return
-    if (current !== null) {
-      // Leave another installation's copy alone, such as the installed app's
-      // while a development build runs. A copy whose program is gone is stale.
-      const program = getDesktopEntryProgram(current)
-      const owner = program === null ? null : await resolveProgram(program, environment)
-      if (owner !== null && owner !== executable) return
-    }
+    // Leave another installation's copy alone, such as the installed app's
+    // while a development build runs. A copy whose executable is gone is stale.
+    if (owner !== null && owner !== executable && await exists(owner)) return
     const installed = iconPath === null ? null : await findInstalledEntry(executable)
     if (iconPath === null || installed === null) {
       if (current !== null) await rm(target, { force: true })
       return
     }
-    const override = createDesktopEntryOverride(installed.entry, iconPath, installed.program)
+    const override = createDesktopEntryOverride(installed.entry, iconPath, installed.program, executable)
     if (override !== current) {
       await mkdir(path.dirname(target), { recursive: true })
       await writeFileAtomic(target, override)

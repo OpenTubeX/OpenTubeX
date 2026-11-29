@@ -90,9 +90,13 @@ export function encodeNetWmIcon(images) {
 
 /**
  * @param {Electron.NativeImage} image
+ * @param {number} maxRequestLength in four-byte units
  */
-function encodeIcon(image) {
-  return encodeNetWmIcon(ICON_SIZES.map(size => ({
+function encodeIcon(image, maxRequestLength) {
+  // A ChangeProperty request has 6 units besides the data.
+  let units = 6
+  const sizes = ICON_SIZES.filter(size => (units += 2 + size * size) <= maxRequestLength)
+  return encodeNetWmIcon(sizes.map(size => ({
     width: size,
     height: size,
     bitmap: image.resize({ width: size, height: size, quality: 'best' }).toBitmap()
@@ -339,6 +343,6 @@ export function findX11PictureInPictureWindow(excluded, environment = process.en
 export function setX11WindowIcon(window, image, environment = process.env) {
   return withX11Connection(async connection => {
     const iconAtom = await connection.internAtom('_NET_WM_ICON')
-    await connection.changeProperty32(window, iconAtom, CARDINAL, encodeIcon(image))
+    await connection.changeProperty32(window, iconAtom, CARDINAL, encodeIcon(image, connection.maxRequestLength))
   }, environment)
 }

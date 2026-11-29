@@ -196,11 +196,16 @@ export function createAppIconManager({ userDataPath, defaultIconPath, executable
   async function applyToDesktopEntry(data) {
     if (desktopEntry === null) return
     const iconPath = data === null ? null : getIconFilePath(data, 'png')
-    if (data !== null && iconPath !== null && !await asyncFs.access(iconPath).then(() => true, () => false)) {
-      await writeFileAtomic(iconPath, data)
+    try {
+      if (data !== null && iconPath !== null && !await asyncFs.access(iconPath).then(() => true, () => false)) {
+        await writeFileAtomic(iconPath, data)
+      }
+      await desktopEntry.apply(iconPath)
+      await removeOldIconFiles(iconPath)
+    } catch (error) {
+      // The desktop entry is optional; windows and the cache still use the icon.
+      console.error('Unable to update the desktop entry icon', error)
     }
-    await desktopEntry.apply(iconPath)
-    await removeOldIconFiles(iconPath)
   }
 
   /**

@@ -26,7 +26,7 @@ async function setup(t) {
   return { root, executable, installed, target, desktopEntry }
 }
 
-test('the installed desktop entry gets the app icon until it is reset', async t => {
+test('the installed desktop entry gets the app icon until it is reset', { skip: process.platform === 'win32' }, async t => {
   const { installed, target, desktopEntry } = await setup(t)
   await writeFile(installed, [
     '[Desktop Entry]',
@@ -42,15 +42,15 @@ test('the installed desktop entry gets the app icon until it is reset', async t 
 
   await desktopEntry.apply('/data/app-icon-1.png')
   const override = await readFile(target, 'utf8')
-  assert.match(override, /^\[Desktop Entry\]\nX-OpenTubeX-Icon-Override=true\nIcon=\/data\/app-icon-1\.png\nTryExec=app\nName=App\nExec=app %U\n/)
-  assert.doesNotMatch(override, /Icon\[de\]/)
-  assert.match(override, /\[Desktop Action new-window\]\nExec=app --new-window\nIcon=window-new/)
+  const [main, action] = override.split('[Desktop Action new-window]').map(group => group.split('\n').filter(Boolean))
+  assert.deepEqual(main.filter(line => /^(Exec|Icon|TryExec)\b/.test(line)).sort(), ['Exec=app %U', 'Icon=/data/app-icon-1.png', 'TryExec=app'])
+  assert.deepEqual(action, ['Exec=app --new-window', 'Icon=window-new'])
 
   await desktopEntry.apply(null)
   await assert.rejects(readFile(target), { code: 'ENOENT' })
 })
 
-test('desktop entries of the user and of other programs stay as they are', async t => {
+test('desktop entries of the user and of other programs stay as they are', { skip: process.platform === 'win32' }, async t => {
   const { installed, target, desktopEntry } = await setup(t)
   await writeFile(installed, '[Desktop Entry]\nExec=/usr/lib/electron/electron /usr/lib/app\nIcon=app\n')
   await desktopEntry.apply('/data/app-icon-1.png')
@@ -66,7 +66,7 @@ test('desktop entries of the user and of other programs stay as they are', async
   assert.equal(await readFile(target, 'utf8'), own)
 })
 
-test('another build leaves the installed app\'s desktop entry copy alone', async t => {
+test('another build leaves the installed app\'s desktop entry copy alone', { skip: process.platform === 'win32' }, async t => {
   const { installed, target, desktopEntry, root } = await setup(t)
   await writeFile(installed, '[Desktop Entry]\nExec=app\nIcon=app\n')
   await desktopEntry.apply('/data/app-icon-1.png')

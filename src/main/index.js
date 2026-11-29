@@ -990,7 +990,11 @@ function runApp() {
       const native = loadWindowsShare(__dirname, process.env.NODE_ENV === 'development')
       pictureInPictureIcon = createPictureInPictureIcon({
         findWindow: () => native.findPictureInPictureWindow(getAppWindowHandles()),
-        setIcon: handle => native.setWindowIcon(handle, appIcon.getIcoPath() ?? process.execPath)
+        setIcon: handle => {
+          if (!native.setWindowIcon(handle, appIcon.getIcoPath() ?? process.execPath)) {
+            throw new Error('Windows did not accept the icon')
+          }
+        }
       })
     } else if (process.platform === 'linux' && !isWaylandPlatform) {
       // Wayland offers no way to set another client's icon. Taskbars show the
@@ -1005,7 +1009,17 @@ function runApp() {
   }
   if (pictureInPictureIcon !== null) {
     const { shown, hidden, refresh } = pictureInPictureIcon
-    onTrusted(IpcChannels.PICTURE_IN_PICTURE_SHOWN, event => shown(event.sender))
+    const watchedSenders = new WeakSet()
+    onTrusted(IpcChannels.PICTURE_IN_PICTURE_SHOWN, event => {
+      const sender = event.sender
+      // A crashed or closed page never reports that its window hid.
+      if (!watchedSenders.has(sender)) {
+        watchedSenders.add(sender)
+        sender.once('destroyed', () => hidden(sender))
+        sender.on('render-process-gone', () => hidden(sender))
+      }
+      shown(sender)
+    })
     onTrusted(IpcChannels.PICTURE_IN_PICTURE_HIDDEN, event => hidden(event.sender))
     appIcon.onChange(refresh)
   }
