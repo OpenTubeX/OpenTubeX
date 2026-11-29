@@ -49,7 +49,8 @@ export function downloadErrorMessage(error, translate) {
 export function downloadStartFailedMessage(result, customArgs, globalArgs, translate) {
   if (result?.error === 'unsupported-custom-argument') {
     const option = [...splitArguments(globalArgs || ''), ...splitArguments(customArgs || '')].find(isDeniedCustomArgument)
-    if (option !== undefined) return translate('Downloads.Unsupported yt-dlp Option', { option })
+    // Non-breaking hyphens keep a line break out of the option's leading dashes.
+    if (option !== undefined) return translate('Downloads.Unsupported yt-dlp Option', { option: option.replaceAll('-', '\u2011') })
   }
   return translate('Downloads.Download Failed')
 }
