@@ -1568,13 +1568,15 @@ function handlePlayerError(error) {
   if (loading.value || !source.value) return
   // Also without a saved position, such as with the history turned off. Media
   // that failed before it had a position, such as during a reload, keeps where
-  // it started. Separate tracks restore their start themselves.
+  // it started. Separate tracks restore their start themselves, once both have loaded.
+  const pendingCompanionStart = source.value.separateAudioUrl ? startTime.value : null
   const position = source.value.isLive
     ? null
-    : player.value?.hasPlaybackPosition
+    : pendingCompanionStart ?? (player.value?.hasPlaybackPosition
       ? getPlaybackPosition()
-      : player.value?.getLoadStartTime() ?? startTime.value ?? failedPlayback?.position
-  failedPlayback = position == null ? null : { position, timestamp: route.query.timestamp }
+      : player.value?.getLoadStartTime() ?? failedPlayback?.position)
+  // A link that is still waiting for the media to load replaces the position
+  failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp }
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
