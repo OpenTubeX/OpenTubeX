@@ -202,6 +202,22 @@
   transition-delay: var(--ft-control-fade-duration);
 }
 
+/* Hidden controls resize at once for a new chapter title or a collapsing
+   highlight label, instead of laying out the page on every frame. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-controls-container:not([shown='true'], [casting='true']) .shaka-controls-button-panel > :is(.ft-chapters-button, .ft-shaka-highlight-button)) {
+  transition: none;
+}
+
+/* The default controls fade the label through the variable, the classic and
+   Shorts controls through its own transition. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-controls-container:not([shown='true'], [casting='true']) .ft-shaka-highlight-button-label) {
+  --ft-control-content-transition: opacity 150ms ease, transform 200ms ease;
+
+  transition: var(--ft-control-content-transition);
+}
+
 /* stylelint-disable-next-line selector-max-compound-selectors */
 .ftVideoPlayer:not(.shortsPlayer, .classicPlayerControls) :deep(.shaka-controls-button-panel:not(.ft-controls-measuring) > :is(button, .ft-volume-control-group, .ft-time-display-group) > :not(.ft-control-glass)) {
   filter: opacity(var(--ft-controls-fade));
