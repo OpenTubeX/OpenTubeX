@@ -160,11 +160,12 @@ for (const [name, route, expected] of [
 ]) {
   test(`queue advancement ${name}`, async () => {
     const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-    const { playNextQueuedVideo: playNext, watchRouteWithoutTimestamp, watchRouteForVideo } = watchMethods(source, ['playNextQueuedVideo', 'watchRouteWithoutTimestamp', 'watchRouteForVideo'])
+    const { playNextQueuedVideo: playNext, queuedRoutePath, watchRouteWithoutTimestamp, watchRouteForVideo } = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'watchRouteWithoutTimestamp', 'watchRouteForVideo'])
     const navigations = []
     const removed = []
     const videoId = expected?.path.split('/').at(-1) ?? 'saved'
     const watch = {
+      queuedRoutePath,
       watchRouteWithoutTimestamp,
       watchRouteForVideo,
       nextQueuedVideo: { videoId, queueItemId: 1, route },
@@ -252,7 +253,7 @@ test('a queued video from another playlist keeps the interrupted playlist to con
     { videoId: 'c', queueItemId: 2, route: { path: '/watch/c', query: { downloadId: '7' } } },
   ]
   const watch = {
-    ...watchMethods(source, ['playNextQueuedVideo', 'watchRouteWithoutTimestamp', 'watchRouteForVideo']),
+    ...watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'watchRouteWithoutTimestamp', 'watchRouteForVideo']),
     get nextQueuedVideo() { return queue[0] },
     playlistAfterQueue: null,
     watchingPlaylist: true,
@@ -272,11 +273,13 @@ test('a queued video from another playlist keeps the interrupted playlist to con
   watch.playNextQueuedVideo()
   assert.equal(watch.playlistAfterQueue.route, original, 'the playlist the queue interrupted continues')
   assert.equal(watch.playlistAfterQueue.queuedPath, '/watch/c?downloadId=7')
+  // A reload after a stream error resumes the queued video at its position
+  assert.equal(watch.queuedRoutePath('/watch/c?downloadId=7&oneTimeTimestamp=12'), watch.playlistAfterQueue.queuedPath)
 })
 
 test('queued downloads explicitly start after loading even when general autoplay is disabled', async () => {
   const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-  const methods = watchMethods(source, ['playNextQueuedVideo', 'handleVideoLoaded', 'watchRouteWithoutTimestamp'])
+  const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'handleVideoLoaded', 'watchRouteWithoutTimestamp'])
   const watch = {
     ...methods,
     nextQueuedVideo: { videoId: 'saved', queueItemId: 1, route: { path: '/watch/saved', query: { downloadId: '42' } } },
@@ -354,7 +357,7 @@ test('playlist and recommendation autoplay start the next video even when genera
 for (const timestamp of ['', '&timestamp=0.25']) {
   test(`a queued duplicate of the current download replays${timestamp ? ' from a timestamped route' : ' without a route change'}`, async () => {
     const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-    const methods = watchMethods(source, ['playNextQueuedVideo', 'restartCurrentVideo', 'watchRouteWithoutTimestamp'])
+    const methods = watchMethods(source, ['playNextQueuedVideo', 'queuedRoutePath', 'restartCurrentVideo', 'watchRouteWithoutTimestamp'])
     const route = { path: '/watch/saved', query: { downloadId: '42' } }
     const actions = []
     const watch = {

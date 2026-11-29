@@ -2783,7 +2783,7 @@ export default defineComponent({
       // Opening anything but the route the queue opened, even the same video from
       // another playlist, leaves the interrupted playlist behind. Before the first
       // await, so a skip during the load cannot go back to it.
-      if (this.playlistAfterQueue && this.playlistAfterQueue.queuedPath !== this.watchRouteWithoutTimestamp(this.tabRoute.fullPath)) {
+      if (this.playlistAfterQueue && this.playlistAfterQueue.queuedPath !== this.queuedRoutePath(this.tabRoute.fullPath)) {
         this.playlistAfterQueue = null
       }
       this.loadingTheatreMode = this.useTheatreMode
@@ -3182,6 +3182,13 @@ export default defineComponent({
     watchRouteWithoutTimestamp: function (fullPath) {
       const url = new URL(fullPath, 'https://opentubex.invalid')
       url.searchParams.delete('timestamp')
+      return `${url.pathname}${url.search}${url.hash}`
+    },
+
+    /** The route of a queued video, which a reload at its playback position keeps */
+    queuedRoutePath: function (fullPath) {
+      const url = new URL(this.watchRouteWithoutTimestamp(fullPath), 'https://opentubex.invalid')
+      url.searchParams.delete('oneTimeTimestamp')
       return `${url.pathname}${url.search}${url.hash}`
     },
 
@@ -6411,7 +6418,7 @@ export default defineComponent({
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.
-        const queuedPath = this.watchRouteWithoutTimestamp(nextFullPath)
+        const queuedPath = this.queuedRoutePath(nextFullPath)
         if (this.playlistAfterQueue) {
           this.playlistAfterQueue = { ...this.playlistAfterQueue, queuedPath }
         } else if (this.watchingPlaylist) {
