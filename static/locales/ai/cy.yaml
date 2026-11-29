@@ -1408,6 +1408,7 @@ Settings:
     Notify About Removed Videos: Hysbysu am fideos wedi'u tynnu
     Keep Removed Videos For: Cadw fideos wedi'u tynnu am
     Show Removed Videos: Dangos fideos wedi'u tynnu
+    Check Older Videos: Gwirio fideos hŷn
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
@@ -1939,6 +1940,7 @@ Channel:
     Shows: Sioeau
     This channel does not currently have any shows: Nid oes gan y sianel hon unrhyw sioeau ar hyn o bryd
   Show refresh errors: "Dangos gwallau adnewyddu"
+  Track removed videos: Tracio fideos wedi'u tynnu
 Video:
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
@@ -2688,7 +2690,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: Yn eich galluogi i agor tudalen Twitch o'r llywio a'r palet gorchmynion. Yno gallwch bori categorïau poblogaidd a sianeli byw a chwilio Twitch.
     Twitch Notify When Live: Yn eich hysbysu pan fydd un o'r sianeli Twitch rydych yn eu dilyn yn dechrau ffrydio. Mae OpenTubeX yn gwirio bob ychydig funudau tra bo ar agor, a hefyd tra bo ar gau os yw'n adnewyddu tanysgrifiadau bryd hynny.
-    Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, tra eu bod ymhlith uwchlwythiadau diweddaraf y sianel. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
+    Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
+    Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.
   Theme Settings:
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.

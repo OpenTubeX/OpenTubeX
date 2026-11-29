@@ -1405,6 +1405,7 @@ Settings:
     Notify About Removed Videos: Varsle om fjernede videoer
     Keep Removed Videos For: Behold fjernede videoer i
     Show Removed Videos: Vis fjernede videoer
+    Check Older Videos: Sjekk eldre videoer
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindu / fullskjerm
@@ -1921,6 +1922,7 @@ Channel:
     Correct: "Riktig"
     Incorrect: "Feil"
   Show refresh errors: "Vis oppdateringsfeil"
+  Track removed videos: Spor fjernede videoer
 Video:
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'
@@ -2655,7 +2657,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk oppdaterer kanalene du følger på andre plattformer mens appen er åpen.
     Enable Twitch Page: Lar deg åpne Twitch-siden fra navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategorier og direktesendende kanaler og søke på Twitch.
     Twitch Notify When Live: Varsler deg når en av Twitch-kanalene du følger, begynner å strømme. OpenTubeX sjekker med noen minutters mellomrom mens det er åpent, og også mens det er lukket hvis det da oppdaterer abonnementer.
-    Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, mens de er blant kanalens nyeste opplastinger. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
+    Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, og sjekker de eldre fra tid til annen. Du kan slå det av for en kanal i abonnementsinnstillingene dens. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
+    Check Older Videos: Hvor ofte OpenTubeX sjekker noen av videoene som ikke lenger er blant de nyeste opplastingene til sporede kanaler, og det totale antallet visninger for noen kanaler. Når antallet visninger for en kanal synker, sjekkes videoene dens tidligere, men bare sjekken av hver video avgjør om den ble fjernet.
   Theme Settings:
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.

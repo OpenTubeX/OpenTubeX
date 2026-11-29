@@ -1990,6 +1990,7 @@ Settings:
     Track Removed Videos: Track Removed Videos
     Notify About Removed Videos: Notify About Removed Videos
     Keep Removed Videos For: Keep Removed Videos For
+    Check Older Videos: Check Older Videos
     Show Removed Videos: Show Removed Videos
     Refresh These Feeds Together: Refresh These Feeds Together
     Faster Subscription Refresh: Faster Subscription Refresh
@@ -2727,6 +2728,7 @@ Channel:
   Notify about new uploads: Notify about new uploads
   Show members-only videos: Show members-only videos
   Show refresh errors: Show refresh errors
+  Track removed videos: Track removed videos
   Upload Notifications On: "You'll be notified about new uploads from {channelName} when your subscriptions refresh"
   Upload Notifications Off: "You won't be notified about new uploads from {channelName}"
   Upload Notifications Disabled In Settings: "Notifications for {channelName} are on, but upload notifications are turned off in your settings"
@@ -3817,7 +3819,8 @@ Tooltips:
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
     Refresh Subscriptions While App Is Closed: "Refreshes feeds using your selected settings. On desktop, OpenTubeX stays in the system tray until you quit. Android controls when background refreshes run."
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."
-    Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, while they are among the channel's latest uploads. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
+    Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
+    Check Older Videos: "How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed."
     Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
     Show Collaborations From Other Channels: Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API.

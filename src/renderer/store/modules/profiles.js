@@ -39,7 +39,8 @@ function mergeRootChannelSettings(channel, other) {
     ...channel,
     feedTypes: [...new Set([...a.feedTypes, ...b.feedTypes])],
     notificationFeedTypes: [...new Set([...notifies(a), ...notifies(b)])],
-    showMembersOnly: a.showMembersOnly || b.showMembersOnly
+    showMembersOnly: a.showMembersOnly || b.showMembersOnly,
+    trackRemovedVideos: a.trackRemovedVideos || b.trackRemovedVideos
   }
 }
 

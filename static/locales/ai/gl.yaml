@@ -1416,6 +1416,7 @@ Settings:
     Notify About Removed Videos: Notificar vídeos retirados
     Keep Removed Videos For: Conservar vídeos retirados durante
     Show Removed Videos: Mostrar vídeos retirados
+    Check Older Videos: Comprobar vídeos anteriores
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
     Hide Full Screen Video Title: Agochar o título do vídeo en xanela completa ou pantalla completa
@@ -1962,6 +1963,7 @@ Channel:
     Shows: Programas
     This channel does not currently have any shows: Esta canle non ten programas actualmente
   Show refresh errors: "Mostrar os erros de actualización"
+  Track removed videos: Rexistrar vídeos retirados
 Video:
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fonte: {source}'
@@ -2712,7 +2714,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
     Enable Twitch Page: Permíteche abrir a páxina de Twitch desde a navegación e a paleta de ordes. Alí podes explorar categorías populares e canles en directo, e buscar en Twitch.
     Twitch Notify When Live: Avísate cando unha das canles de Twitch que segues comeza a emitir. OpenTubeX compróbao cada poucos minutos mentres está aberto, e tamén mentres está pechado se entón actualiza as subscricións.
-    Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, mentres estaban entre as últimas subidas da canle. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
+    Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
+    Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
   Theme Settings:
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
     Only Show Important Notifications: Oculta as notificacións da aplicación que só confirman unha acción ou informan dun estado, incluídas as que ofrecen Desfacer. Os erros, os avisos, os recordatorios que configuraches e as notificacións que piden unha decisión, como as solicitudes de actualización, seguen aparecendo. O progreso das operacións en segundo plano, como a actualización das subscricións, móstrase na barra de progreso global en lugar dunha notificación. As notificacións do sistema non se ven afectadas.

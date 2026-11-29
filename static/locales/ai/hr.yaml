@@ -1410,6 +1410,7 @@ Settings:
     Notify About Removed Videos: Obavijesti o uklonjenim videima
     Keep Removed Videos For: Čuvaj uklonjena videa
     Show Removed Videos: Prikaži uklonjena videa
+    Check Older Videos: Provjeravaj starija videa
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
@@ -1944,6 +1945,7 @@ Channel:
     Shows: Emisije
     This channel does not currently have any shows: Ovaj kanal trenutno nema emisije
   Show refresh errors: "Prikaži pogreške osvježavanja"
+  Track removed videos: Prati uklonjena videa
 Video:
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'
@@ -2688,7 +2690,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: Omogućuje otvaranje stranice Twitch iz navigacije i palete naredbi. Ondje možete pregledavati popularne kategorije i kanale uživo te pretraživati Twitch.
     Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
-    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, dok su među najnovijim objavama kanala. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
+    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
+    Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.

@@ -1602,6 +1602,7 @@ Settings:
     Notify About Removed Videos: 사라진 동영상 알림
     Keep Removed Videos For: 사라진 동영상 보관 기간
     Show Removed Videos: 사라진 동영상 표시
+    Check Older Videos: 이전 동영상 확인
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"
     Hide Full Screen Video Title: 전체 창 / 전체 화면에서 동영상 제목 숨기기
@@ -2228,6 +2229,7 @@ Channel:
     Shows: 프로그램
     This channel does not currently have any shows: 이 채널에는 현재 프로그램이 없습니다
   Show refresh errors: "새로 고침 오류 표시"
+  Track removed videos: 사라진 동영상 추적
 Video:
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'
@@ -3042,7 +3044,8 @@ Tooltips:
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
     Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
-    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 채널의 최신 업로드에 포함되어 있는 동안 피드에 표시된 적이 있는 동영상만 감지할 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
+    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
+    Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
   Theme Settings:
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.

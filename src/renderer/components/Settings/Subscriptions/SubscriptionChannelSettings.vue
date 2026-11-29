@@ -73,9 +73,11 @@
             :notification-feed-type-states="uploadNotificationsAvailable ? selectedNotificationFeedTypeStates : null"
             :daily-video-limit="selectedDailyVideoLimit"
             :show-members-only="restrictedPlaybackConfigured ? selectedMembersOnlyState : null"
+            :track-removed-videos="removedVideoTrackingEnabled ? selectedTrackRemovedVideosState : null"
             @toggle-feed-type="updateSelectedFeedType"
             @update-daily-video-limit="updateSelectedChannelLimit"
             @update-show-members-only="updateSelectedShowMembersOnly"
+            @update-track-removed-videos="updateSelectedTrackRemovedVideos"
           />
         </div>
       </div>
@@ -153,9 +155,11 @@
               :daily-video-limit="channelSettings(channel).dailyVideoLimit"
               :show-members-only="restrictedPlaybackConfigured ? channelSettings(channel).showMembersOnly : null"
               :refresh-errors-hidden="!channelSettings(channel).showRefreshErrors"
+              :track-removed-videos="removedVideoTrackingEnabled ? channelSettings(channel).trackRemovedVideos : null"
               @toggle-feed-type="(feedType, key) => updateFeedType(channel, feedType, !isFeedTypeEnabled(channel, feedType, key), key)"
               @update-daily-video-limit="value => updateChannelLimit(channel, value)"
               @update-show-members-only="value => updateShowMembersOnly(channel, value)"
+              @update-track-removed-videos="value => persistChannelSettings(channel, { trackRemovedVideos: value })"
               @show-refresh-errors="persistChannelSettings(channel, { showRefreshErrors: true })"
             />
           </li>
@@ -223,6 +227,10 @@ const optimisticChannelSettings = shallowRef(new Map())
 const selectedChannelIds = shallowRef(new Set())
 const restrictedPlaybackConfigured = computed(() => (
   hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+))
+// Removed videos are tracked on desktop, with the metadata history.
+const removedVideoTrackingEnabled = computed(() => (
+  !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
 ))
 
 let contentResizeObserver = null
@@ -310,6 +318,9 @@ const allVisibleChannelsSelected = computed(() => (
 const selectedMembersOnlyState = computed(() => selectedState(channel => (
   channelSettings(channel).showMembersOnly
 )))
+const selectedTrackRemovedVideosState = computed(() => selectedState(channel => (
+  channelSettings(channel).trackRemovedVideos
+)))
 const selectedDailyVideoLimit = computed(() => {
   const [first, ...others] = selectedChannels.value.map(channel => channelSettings(channel).dailyVideoLimit)
   return others.every(limit => limit === first) ? first : 'mixed'
@@ -334,6 +345,7 @@ watch(channels, (channelList) => {
  * @property {number|null|undefined} dailyVideoLimit
  * @property {boolean|undefined} showMembersOnly
  * @property {boolean|undefined} showRefreshErrors
+ * @property {boolean|undefined} trackRemovedVideos
  */
 
 /**
@@ -470,6 +482,15 @@ function updateSelectedShowMembersOnly(enabled) {
 }
 
 /**
+ * @param {boolean} enabled
+ */
+function updateSelectedTrackRemovedVideos(enabled) {
+  persistChannelSettingsUpdates(selectedChannels.value
+    .filter(channel => channelSettings(channel).trackRemovedVideos !== enabled)
+    .map(channel => ({ channel, patch: { trackRemovedVideos: enabled } })))
+}
+
+/**
  * @param {string} value
  */
 function updateSelectedChannelLimit(value) {
@@ -523,7 +544,7 @@ function channelSettings(channel) {
 
 /**
  * @param {SubscriptionChannel} channel
- * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, showRefreshErrors?: boolean }} patch
+ * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, showRefreshErrors?: boolean, trackRemovedVideos?: boolean }} patch
  */
 function persistChannelSettings(channel, patch) {
   persistChannelSettingsUpdates([{ channel, patch }])

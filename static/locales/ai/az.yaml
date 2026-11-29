@@ -1407,6 +1407,7 @@ Settings:
     Notify About Removed Videos: Silinmiş videolar barədə bildiriş göndər
     Keep Removed Videos For: Silinmiş videoları saxlama müddəti
     Show Removed Videos: Silinmiş videoları göstər
+    Check Older Videos: Köhnə videoları yoxla
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarışda və tövsiyələrdə gizlət"
     Hide Full Screen Video Title: Tam pəncərədə / tam ekranda video başlığını gizlət
@@ -1924,6 +1925,7 @@ Channel:
     Correct: "Düzgün"
     Incorrect: "Səhv"
   Show refresh errors: "Yeniləmə xətalarını göstər"
+  Track removed videos: Silinmiş videoları izlə
 Video:
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'
@@ -2663,7 +2665,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: Twitch səhifəsini naviqasiyadan və əmr palitrasından açmağa imkan verir. Orada məşhur kateqoriyalara və canlı kanallara baxa, Twitch-də axtarış edə bilərsiniz.
     Twitch Notify When Live: İzlədiyiniz Twitch kanallarından biri yayına başlayanda sizə bildiriş göndərir. OpenTubeX açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, bağlı olarkən isə abunəlikləri yeniləyirsə, onda da yoxlayır.
-    Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları, onlar kanalın son yükləmələri arasında olduğu müddətdə aşkar edə bilər. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
+    Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
+    Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.
   Theme Settings:
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.

@@ -1407,6 +1407,7 @@ Settings:
     Notify About Removed Videos: Notifică despre videoclipurile eliminate
     Keep Removed Videos For: Păstrează videoclipurile eliminate timp de
     Show Removed Videos: Afișează videoclipurile eliminate
+    Check Older Videos: Verifică videoclipurile mai vechi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
@@ -1956,6 +1957,7 @@ Channel:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
+  Track removed videos: Urmărește videoclipurile eliminate
 Video:
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'
@@ -2705,7 +2707,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: Îți permite să deschizi pagina Twitch din navigare și din paleta de comenzi. Acolo poți răsfoi categoriile populare și canalele live și poți căuta pe Twitch.
     Twitch Notify When Live: Te anunță când unul dintre canalele Twitch pe care le urmărești începe o transmisiune. OpenTubeX verifică la fiecare câteva minute cât timp este deschis, și de asemenea cât timp este închis, dacă atunci actualizează abonamentele.
-    Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, cât timp se află printre cele mai recente încărcări ale canalului. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
+    Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
+    Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
   Theme Settings:
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.

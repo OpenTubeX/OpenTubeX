@@ -105,3 +105,38 @@ export function classifyInvidiousAvailability(response, videoId) {
   const reason = [response?.error, response?.detail].filter(text => typeof text === 'string').join(' ')
   return classifyReason(reason) ?? 'uncertain'
 }
+
+/**
+ * Whether a channel's total view count fell by more than view-count audits
+ * usually take off: 0.1% of the total, and at least 100 views. Audits remove
+ * invalid views in small steps, while a removed video takes all of its views
+ * with it. This only asks for a check of the channel's known videos; only
+ * their own checks tell whether one was removed.
+ * @param {unknown} previous
+ * @param {unknown} current
+ */
+export function isMeaningfulViewCountDrop(previous, current) {
+  if (!isViewCount(previous) || !isViewCount(current)) return false
+  return previous - current >= Math.max(100, previous * 0.001)
+}
+
+/**
+ * @param {unknown} count
+ * @returns {count is number}
+ */
+export function isViewCount(count) {
+  return Number.isSafeInteger(count) && /** @type {number} */ (count) > 0
+}
+
+/**
+ * A channel's total view count from the text of its About page, such as
+ * "1,234,567 views". Rounded counts such as "1.2M views" are too coarse to
+ * show a drop, so they give null like missing ones.
+ * @param {unknown} text
+ * @returns {number | null}
+ */
+export function parseChannelViewCount(text) {
+  if (typeof text !== 'string' || !/\d/.test(text) || /\d\s*[KMB]\b/i.test(text)) return null
+  const count = Number(text.replaceAll(/\D+/g, ''))
+  return isViewCount(count) ? count : null
+}

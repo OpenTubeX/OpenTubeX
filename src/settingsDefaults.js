@@ -129,6 +129,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     removedVideoNotifications: true,
     // 0 keeps them until they are dismissed
     removedVideoRetentionDays: 90,
+    // How often videos that left the latest uploads and channel view counts are checked, 0 for never
+    removedVideoCheckIntervalHours: 24,
     enableWatchStats: true,
     statsWeekStartsOn: '1',
     enableSearchSuggestions: true,

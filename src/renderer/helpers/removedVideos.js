@@ -1,7 +1,7 @@
 import store from '../store/index'
-import { classifyInvidiousAvailability, classifyPlayerAvailability } from '../../removedVideos.js'
-import { createLocalPlaylistAvailabilityChecker } from './api/local'
-import { getInvidiousVideoAvailability } from './api/invidious'
+import { classifyInvidiousAvailability, classifyPlayerAvailability, isViewCount, parseChannelViewCount } from '../../removedVideos.js'
+import { createLocalPlaylistAvailabilityChecker, getLocalChannel } from './api/local'
+import { getInvidiousVideoAvailability, invidiousGetChannelInfo } from './api/invidious'
 import { requestWithFallback } from './api/fallback'
 
 const CHECK_TIMEOUT_MS = 20_000
@@ -39,6 +39,35 @@ async function checkVideo(videoId, getLocalChecker) {
   }
 }
 
+/**
+ * A channel's total view count, from its About page with the Local API, or
+ * null when no API gave an exact one.
+ * @param {string} channelId
+ * @returns {Promise<number | null>}
+ */
+async function getChannelViewCount(channelId) {
+  const exact = count => {
+    if (!isViewCount(count)) throw new Error(`No view count for ${channelId}`)
+    return count
+  }
+  try {
+    const { result } = await requestWithFallback({
+      local: async () => {
+        const channel = await getLocalChannel(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS))
+        if (typeof channel?.getAbout !== 'function') throw new Error(channel?.alert ?? `Could not load ${channelId}`)
+        const about = await channel.getAbout()
+        // Channels have one of two About layouts.
+        return exact(parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count))
+      },
+      invidious: async () => exact((await invidiousGetChannelInfo(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS)))?.totalViews)
+    }, { backend: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback })
+    return result
+  } catch (error) {
+    console.warn('Could not check the view count of a tracked channel', channelId, error)
+    return null
+  }
+}
+
 let checking = null
 let checkAgain = false
 
@@ -51,17 +80,20 @@ async function checkClaimedVideos() {
   }))
   while (isRemovedVideoTrackingEnabled()) {
     const claimed = await window.ftElectron.removedVideos.claim()
-    if (!claimed || claimed.videoIds.length === 0) return
+    if (!claimed || (claimed.videoIds.length === 0 && claimed.channelIds.length === 0)) return
     const results = []
     // One at a time, as a channel can remove many videos at once.
     for (const videoId of claimed.videoIds) results.push({ videoId, status: await checkVideo(videoId, getLocalChecker) })
-    await window.ftElectron.removedVideos.report(claimed.claim, results)
+    const channelResults = []
+    for (const channelId of claimed.channelIds) channelResults.push({ channelId, viewCount: await getChannelViewCount(channelId) })
+    await window.ftElectron.removedVideos.report(claimed.claim, results, channelResults)
   }
 }
 
 /**
  * Checks the videos the main process found missing from subscription feeds
- * and that are due. Other windows check the ones they claimed.
+ * or queued for a scheduled check, and the view counts of the channels it
+ * asks for, when they are due. Other windows check the ones they claimed.
  */
 export function checkRemovedVideos() {
   if (!isRemovedVideoTrackingEnabled()) return Promise.resolve()
