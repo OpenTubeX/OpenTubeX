@@ -21,7 +21,8 @@
       </p>
       <FtInput
         class="playlistSearch"
-        variant="filled"
+        variant="rounded"
+        :icon="['fas', 'magnifying-glass']"
         input-type="search"
         :value="search"
         :placeholder="t('User Playlists.AddVideoPrompt.Search in Playlists')"
