@@ -1436,6 +1436,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Заустави аутоматско пуштање током времена за спавање и после дневног ограничења"
     Hide Popularity Graph: "Сакриј графикон популарности"
     AI Video Summaries: ВИ сажеци видеа
+    Video Card AI Summaries:
+      Video Card AI Summaries: "ВИ сажеци на картицама видеа"
+      Context Menu: "Контекстни мени"
+      Hover: "При преласку миша"
     Hide: Сакриј
     Collapsed: Скупљени
     Expanded: Проширени
@@ -1962,6 +1966,9 @@ Video:
   Mark As Fully Watched: Означи као одгледано до краја
   AI-generated video summary: "Сажетак видеа генерисан вештачком интелигенцијом"
   Quality and accuracy may vary: "Квалитет и тачност могу да варирају"
+  Show AI Summary: "Прикажи ВИ сажетак"
+  No AI summary: "YouTube нема ВИ сажетак за овај видео"
+  Failed to load AI summary: "Учитавање ВИ сажетка није успело"
   Includes paid promotion: Садржи плаћену промоцију
   Age Restricted Badge: Ограничено према узрасту
   Music Video Badge: Музички спот

@@ -1413,6 +1413,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Lopeta automaattinen toisto nukkumaanmenoaikana ja päivittäisen rajan jälkeen"
     Hide Popularity Graph: "Piilota suosiokaavio"
     AI Video Summaries: Tekoälyn videoyhteenvedot
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Tekoälyn yhteenvedot videoiden korteissa"
+      Context Menu: "Pikavalikko"
+      Hover: "Osoitettaessa"
     Hide: Piilota
     Collapsed: Supistettu
     Expanded: Laajennettu
@@ -1904,6 +1908,9 @@ Video:
   Mark As Fully Watched: Merkitse kokonaan katsotuksi
   AI-generated video summary: "Tekoälyn luoma videoyhteenveto"
   Quality and accuracy may vary: "Laatu ja tarkkuus voivat vaihdella"
+  Show AI Summary: "Näytä tekoälyn yhteenveto"
+  No AI summary: "YouTubella ei ole tekoälyn yhteenvetoa tästä videosta"
+  Failed to load AI summary: "Tekoälyn yhteenvedon lataaminen epäonnistui"
   Includes paid promotion: Sisältää maksettua mainontaa
   Age Restricted Badge: Ikärajoitettu
   Music Video Badge: Musiikkivideo

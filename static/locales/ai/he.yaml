@@ -1428,6 +1428,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "עצירת הניגון האוטומטי בשעת השינה ואחרי המגבלה היומית"
     Hide Popularity Graph: "הסתרת גרף הפופולריות"
     AI Video Summaries: סיכומי סרטונים מבינה מלאכותית
+    Video Card AI Summaries:
+      Video Card AI Summaries: "סיכומי בינה מלאכותית בכרטיסי סרטונים"
+      Context Menu: "תפריט הקשר"
+      Hover: "ריחוף"
     Hide: הסתרה
     Collapsed: מכווצים
     Expanded: מורחבים
@@ -1943,6 +1947,9 @@ Video:
   Mark As Fully Watched: סימון כנצפה במלואו
   AI-generated video summary: "סיכום סרטון שנוצר באמצעות בינה מלאכותית"
   Quality and accuracy may vary: "האיכות והדיוק עשויים להשתנות"
+  Show AI Summary: "הצגת סיכום בינה מלאכותית"
+  No AI summary: "ל-YouTube אין סיכום בינה מלאכותית לסרטון הזה"
+  Failed to load AI summary: "טעינת סיכום הבינה המלאכותית נכשלה"
   Includes paid promotion: כולל תוכן שיווקי בתשלום
   Age Restricted Badge: מוגבל לפי גיל
   Music Video Badge: קליפ מוזיקלי

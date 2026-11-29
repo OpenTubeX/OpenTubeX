@@ -940,6 +940,10 @@ Settings:
     Hide Popularity Graph: "Ukryj wykres popularności"
     Hide End-Screen Recommendations: "Ukryj rekomendacje na ekranie końcowym"
     AI Video Summaries: Podsumowania filmów SI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Podsumowania SI na kartach filmów"
+      Context Menu: "Menu kontekstowe"
+      Hover: "Po najechaniu kursorem"
     Hide: Ukryj
     Collapsed: Zwinięte
     Expanded: Rozwinięte
@@ -1361,6 +1365,9 @@ Video:
   Mark As Fully Watched: Oznacz jako obejrzany w całości
   AI-generated video summary: "Podsumowanie filmu wygenerowane przez SI"
   Quality and accuracy may vary: "Jakość i dokładność mogą się różnić"
+  Show AI Summary: "Pokaż podsumowanie SI"
+  No AI summary: "YouTube nie ma podsumowania SI dla tego filmu"
+  Failed to load AI summary: "Nie udało się wczytać podsumowania SI"
   Includes paid promotion: Zawiera płatną promocję
   Age Restricted Badge: Ograniczenie wiekowe
   Music Video Badge: Teledysk

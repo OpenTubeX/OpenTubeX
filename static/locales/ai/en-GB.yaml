@@ -1401,6 +1401,10 @@ Settings:
       Blocked Content: Blocked content
     Hide Popularity Graph: "Hide Popularity Graph"
     AI Video Summaries: AI video summaries
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI summaries on video cards"
+      Context Menu: "Context menu"
+      Hover: "Hover"
     Hide: Hide
     Collapsed: Collapsed
     Expanded: Expanded
@@ -1892,6 +1896,9 @@ Video:
   Mark As Fully Watched: Mark As Fully Watched
   AI-generated video summary: "AI-generated video summary"
   Quality and accuracy may vary: "Quality and accuracy may vary"
+  Show AI Summary: "Show AI Summary"
+  No AI summary: "YouTube has no AI summary for this video"
+  Failed to load AI summary: "Failed to load the AI summary"
   Includes paid promotion: Includes paid promotion
   Age Restricted Badge: Age restricted
   Music Video Badge: Music video

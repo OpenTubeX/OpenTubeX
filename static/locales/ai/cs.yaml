@@ -1413,6 +1413,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Zastavit automatické přehrávání v době spánku a po dosažení denního limitu"
     Hide Popularity Graph: "Skrýt graf popularity"
     AI Video Summaries: Shrnutí videí od AI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Shrnutí od AI na kartách videí"
+      Context Menu: "Místní nabídka"
+      Hover: "Při najetí myší"
     Hide: Skrýt
     Collapsed: Sbalená
     Expanded: Rozbalená
@@ -1898,6 +1902,9 @@ Video:
   Mark As Fully Watched: Označit jako zcela zhlédnuté
   AI-generated video summary: "Shrnutí videa vytvořené AI"
   Quality and accuracy may vary: "Kvalita a přesnost se mohou lišit"
+  Show AI Summary: "Zobrazit shrnutí od AI"
+  No AI summary: "YouTube pro toto video nemá žádné shrnutí od AI"
+  Failed to load AI summary: "Shrnutí od AI se nepodařilo načíst"
   Includes paid promotion: Obsahuje placenou propagaci
   Age Restricted Badge: Věkové omezení
   Music Video Badge: Hudební video

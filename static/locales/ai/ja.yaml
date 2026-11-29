@@ -1413,6 +1413,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "就寝時間中と1日の上限に達した後は自動再生を停止"
     Hide Popularity Graph: "人気度グラフを非表示"
     AI Video Summaries: AI による動画概要
+    Video Card AI Summaries:
+      Video Card AI Summaries: "動画カードの AI 概要"
+      Context Menu: "コンテキストメニュー"
+      Hover: "ホバー時"
     Hide: 非表示
     Collapsed: 折りたたむ
     Expanded: 展開する
@@ -1898,6 +1902,9 @@ Video:
   Mark As Fully Watched: 最後まで視聴済みにする
   AI-generated video summary: "AI 生成の動画概要"
   Quality and accuracy may vary: "品質と精度は異なる場合があります"
+  Show AI Summary: "AI 概要を表示"
+  No AI summary: "YouTube にはこの動画の AI 概要がありません"
+  Failed to load AI summary: "AI 概要を読み込めませんでした"
   Includes paid promotion: 有料プロモーションを含みます
   Age Restricted Badge: 年齢制限あり
   Music Video Badge: ミュージックビデオ

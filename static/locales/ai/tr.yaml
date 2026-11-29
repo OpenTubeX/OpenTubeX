@@ -1413,6 +1413,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Uyku Vaktinde ve Günlük Sınırdan Sonra Otomatik Oynatmayı Durdur"
     Hide Popularity Graph: "Popülerlik Grafiğini Gizle"
     AI Video Summaries: Yapay zekâ video özetleri
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Videoların kartlarında yapay zekâ özetleri"
+      Context Menu: "Bağlam menüsü"
+      Hover: "Üzerine gelindiğinde"
     Hide: Gizle
     Collapsed: Daraltılmış
     Expanded: Genişletilmiş
@@ -1898,6 +1902,9 @@ Video:
   Mark As Fully Watched: Tamamı izlendi olarak işaretle
   AI-generated video summary: "Yapay zekâ tarafından oluşturulan video özeti"
   Quality and accuracy may vary: "Kalite ve doğruluk değişebilir"
+  Show AI Summary: "Yapay Zekâ Özetini Göster"
+  No AI summary: "YouTube'un bu video için yapay zekâ özeti yok"
+  Failed to load AI summary: "Yapay zekâ özeti yüklenemedi"
   Includes paid promotion: Ücretli tanıtım içeriyor
   Age Restricted Badge: Yaş kısıtlamalı
   Music Video Badge: Müzik videosu
