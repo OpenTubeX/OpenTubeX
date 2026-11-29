@@ -928,9 +928,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizar o volume'
-    Show Mono Audio Toggle: 'Amosar o interruptor de audio mono'
-    Show Mirror Video Toggle: "Amosar o interruptor para espellar o vídeo"
-    Show Rotate Video Menu: "Amosar o menú Rotar o vídeo"
     Default Media Format:
       Default Media Format: 'Formato multimedia predeterminado'
     Pause on Stream Recovery: "Pausar ao recuperar a emisión"
@@ -956,13 +953,10 @@ Settings:
       Quality Limit on Metered Networks: "Calidade máxima en redes con límite de datos"
       No Limit: "Sen límite"
       Tooltip: "Con datos móbiles e outras redes con límite de datos, os vídeos comezan con esta calidade ou unha inferior. Aínda podes escoller unha calidade máis alta no reprodutor."
-    Show Music Mode Toggle: "Mostrar o interruptor do modo de música"
     Enable DLNA Casting: "Activar a transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir vídeos non dispoñibles nas listas de reprodución"
     Lights Off: Luces apagadas
     Mirror Video: "Espellar o vídeo"
-    Show Lights Off Toggle: Amosar o interruptor para apagar as luces
-    Show Volume Boost Toggle: "Amosar o interruptor de amplificación do volume"
     Swipe Gestures:
       Fullscreen Brightness: Brillo máximo en pantalla completa
       Left: Deslizar no lado esquerdo
@@ -1045,11 +1039,9 @@ Settings:
     Autoplay Next Short: Reproducir automaticamente o seguinte vídeo curto
     Remember Volume: Lembrar o volume
     Skip Silence: Saltar os silencios
-    Show Skip Silence Toggle: Amosar o botón para saltar os silencios
     Enable Skip Silence by Default: Activar de maneira predeterminada o salto de silencios
     Enable Video Zoom: Activar a ampliación do vídeo
     Enable Seek History: Activar o historial de saltos
-    Show Seek Bar Filmstrip: "Amosar a tira de fotogramas da barra de busca"
     Voice-over Translation:
       Title: Tradución de voz
       Attribution: (con tecnoloxía de Yandex)
@@ -1130,6 +1122,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV e reprodutores multimedia na túa rede
       Cast To: Transmitir a
+      Hide Video Description: Escurece o vídeo mentres segue reproducíndose
   Channel Settings:
     Channel Settings: Configuración das canles
     Channel Settings Description: Lembrar por separado os axustes escollidos mentres ves vídeos de cada canle para aplicalos de novo a próxima vez que vexas un dos seus vídeos.
@@ -2312,6 +2305,7 @@ Video:
       Copy as Markdown: Copiar como Markdown
       Copied: Nota copiada como Markdown
       Obsidian Failed: Non se puido abrir Obsidian
+    Hide Video: Ocultar o vídeo
   Station: Estación
   Playlist:
     Unavailable videos are hidden: 1 vídeo non dispoñible está oculto | {count} vídeos non dispoñibles están ocultos

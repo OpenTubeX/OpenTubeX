@@ -924,9 +924,6 @@ Settings:
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
     Mono Audio: 'Sain mono'
     Normalize Loudness: 'Normaleiddio cryfder sain'
-    Show Mono Audio Toggle: 'Dangos y togl sain mono'
-    Show Mirror Video Toggle: "Dangos togl drychu'r fideo"
-    Show Rotate Video Menu: "Dangos dewislen Cylchdroi'r Fideo"
     Default Media Format:
       Default Media Format: 'Fformat Cyfryngau Rhagosodedig'
     Pause on Stream Recovery: "Seibio wrth adfer ffrwd"
@@ -952,13 +949,10 @@ Settings:
       Quality Limit on Metered Networks: "Terfyn Ansawdd ar Rwydweithiau â Mesurydd"
       No Limit: "Dim Terfyn"
       Tooltip: "Ar ddata symudol a rhwydweithiau eraill â mesurydd, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
-    Show Music Mode Toggle: "Dangos switsh modd cerddoriaeth"
     Enable DLNA Casting: "Galluogi castio DLNA"
     Skip Unavailable Playlist Videos: "Hepgor fideos nad ydynt ar gael mewn rhestri chwarae"
     Lights Off: Diffodd y goleuadau
     Mirror Video: "Drychu'r fideo"
-    Show Lights Off Toggle: Dangos togl diffodd y goleuadau
-    Show Volume Boost Toggle: "Dangos y togl hwb i’r sain"
     Swipe Gestures:
       Fullscreen Brightness: Disgleirdeb llawn ar sgrin lawn
       Left: Sweipio ar yr ochr chwith
@@ -1037,11 +1031,9 @@ Settings:
     Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
     Remember Volume: Cofio lefel y sain
     Skip Silence: Hepgor distawrwydd
-    Show Skip Silence Toggle: Dangos y togl hepgor distawrwydd
     Enable Skip Silence by Default: Galluogi hepgor distawrwydd yn ddiofyn
     Enable Video Zoom: Galluogi chwyddo fideo
     Enable Seek History: Galluogi hanes neidio
-    Show Seek Bar Filmstrip: "Dangos stribed ffilm y bar chwilio"
     Voice-over Translation:
       Title: Cyfieithu troslais
       Attribution: (wedi'i bweru gan Yandex)
@@ -1122,6 +1114,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Setiau teledu clyfar a chwaraewyr cyfryngau ar eich rhwydwaith
       Cast To: Castio i
+      Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
     Channel Settings Description: Cofiwch y gosodiadau a ddewiswch wrth wylio ar gyfer pob sianel ar wahân, fel eu bod yn cael eu gosod eto y tro nesaf y byddwch yn gwylio un o'i fideos.
@@ -2288,6 +2281,7 @@ Video:
       Copy as Markdown: Copïo fel Markdown
       Copied: Copïwyd y nodyn fel Markdown
       Obsidian Failed: Methu agor Obsidian
+    Hide Video: Cuddio'r fideo
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio

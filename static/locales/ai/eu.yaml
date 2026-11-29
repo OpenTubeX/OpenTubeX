@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Atzera egin aurreko gutxieneko pausa"
     Mono Audio: 'Audio monoa'
     Normalize Loudness: 'Normalizatu bolumena'
-    Show Mono Audio Toggle: 'Erakutsi audio monoaren etengailua'
-    Show Mirror Video Toggle: "Erakutsi bideoa ispilatzeko etengailua"
-    Show Rotate Video Menu: "Erakutsi Biratu bideoa menua"
     Pause on Stream Recovery: "Pausatu jarioa berreskuratzean"
     Buffering:
       Buffering: Bufferra
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Kalitate-muga sare neurtuetan"
       No Limit: "Mugarik ez"
       Tooltip: "Datu mugikorretan eta beste sare neurtu batzuetan, bideoak kalitate honetan edo txikiagoan hasten dira. Erreproduzigailuan kalitate handiagoa aukera dezakezu oraindik ere."
-    Show Music Mode Toggle: "Erakutsi musika-moduaren etengailua"
     Enable DLNA Casting: "Gaitu DLNA bidezko igorpena"
     Skip Unavailable Playlist Videos: "Saltatu erabilgarri ez dauden bideoak erreprodukzio-zerrendetan"
     Lights Off: Argiak itzali
     Mirror Video: "Bideoa ispilatu"
-    Show Lights Off Toggle: Erakutsi argiak itzaltzeko etengailua
-    Show Volume Boost Toggle: "Erakutsi bolumen-igoeraren etengailua"
     Swipe Gestures:
       Fullscreen Brightness: Distira maximoa pantaila osoan
       Left: Irristatu ezkerreko aldean
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Erreproduzitu automatikoki hurrengo Shorts bideoa
     Remember Volume: Gogoratu bolumena
     Skip Silence: Saltatu isiluneak
-    Show Skip Silence Toggle: Erakutsi isiluneak saltatzeko etengailua
     Enable Skip Silence by Default: Gaitu isiluneak saltatzea modu lehenetsian
     Enable Video Zoom: Gaitu bideoaren zooma
     Enable Seek History: Gaitu jauzien historia
-    Show Seek Bar Filmstrip: "Erakutsi bilaketa-barraren fotograma-zerrenda"
     Voice-over Translation:
       Title: Ahots bidezko itzulpena
       Attribution: (Yandexek eskainia)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Zure sareko telebista adimendunak eta multimedia-erreproduzitzaileak
       Cast To: Igorri hona
+      Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
   Channel Settings:
     Channel Settings: Kanalen ezarpenak
     Channel Settings Description: Gogoratu kanal bakoitzerako bideoak ikustean aukeratutako ezarpenak, kanal horretako beste bideo bat ikusten duzunean berriro aplikatzeko.
@@ -2266,6 +2259,7 @@ Video:
       Copy as Markdown: Kopiatu Markdown gisa
       Copied: Oharra Markdown gisa kopiatu da
       Obsidian Failed: Ezin izan da Obsidian ireki
+    Hide Video: Ezkutatu bideoa
   External Media:
     Open Local Network Link: "{url} ireki? Esteka honek ordenagailu honetara edo zure sare lokalera darama."
     Dislikes: "Desatsegitea | Desatsegiteak"

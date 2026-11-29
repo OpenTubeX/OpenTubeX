@@ -16,6 +16,7 @@ export const PLAYER_MENU_CONTROL_DEFINITIONS = Object.freeze([
   { id: 'musicMode', labelKey: 'Video.Player.Music Mode', icon: ['fas', 'headphones'], settingKey: 'showMusicModeToggle' },
   { id: 'ambientMode', labelKey: 'Global.Ambient Mode', icon: ['fas', 'sun'] },
   { id: 'lightsOff', labelKey: 'Settings.Player Settings.Lights Off', icon: ['fas', 'moon'], settingKey: 'showLightsOffToggle' },
+  { id: 'hideVideo', labelKey: 'Video.Player.Hide Video', icon: ['fas', 'video-slash'], settingKey: 'showHideVideoToggle' },
   { id: 'videoZoom', labelKey: 'Video.Player.Zoom.Zoom', icon: ['fas', 'magnifying-glass'], settingKey: 'enableVideoZoom' },
   { id: 'mirrorVideo', labelKey: 'Settings.Player Settings.Mirror Video', icon: ['fas', 'flip-horizontal'], settingKey: 'showMirrorVideoToggle' },
   { id: 'rotateVideo', labelKey: 'Video.Player.Rotate Video.Rotate Video', icon: ['fas', 'rotate-right'], settingKey: 'showRotateVideoMenu' },

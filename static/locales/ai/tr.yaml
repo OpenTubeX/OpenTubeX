@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Geri sarmadan önce en kısa duraklatma"
     Mono Audio: 'Mono ses'
     Normalize Loudness: 'Ses yüksekliğini normalleştir'
-    Show Mono Audio Toggle: 'Mono ses düğmesini göster'
-    Show Mirror Video Toggle: "Video aynalama düğmesini göster"
-    Show Rotate Video Menu: "Videoyu döndür menüsünü göster"
     Pause on Stream Recovery: "Akış kurtarmada duraklat"
     Buffering:
       Buffering: Arabelleğe Alma
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Sınırlı Ağlarda Kalite Sınırı"
       No Limit: "Sınır Yok"
       Tooltip: "Mobil veride ve diğer sınırlı ağlarda videolar bu kalitede veya daha düşük kalitede başlar. Oynatıcıda yine de daha yüksek bir kalite seçebilirsiniz."
-    Show Music Mode Toggle: "Müzik modu düğmesini göster"
     Enable DLNA Casting: "DLNA yayınını etkinleştir"
     Skip Unavailable Playlist Videos: "Oynatma listelerindeki kullanılamayan videoları atla"
     Lights Off: Işıkları kapat
     Mirror Video: "Videoyu aynala"
-    Show Lights Off Toggle: Işıkları kapatma düğmesini göster
-    Show Volume Boost Toggle: "Ses yükseltme düğmesini göster"
     Swipe Gestures:
       Fullscreen Brightness: Tam ekranda en yüksek parlaklık
       Left: Sol tarafta kaydırma
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
     Remember Volume: Ses Düzeyini Hatırla
     Skip Silence: Sessizliği Atla
-    Show Skip Silence Toggle: Sessizliği Atlama Düğmesini Göster
     Enable Skip Silence by Default: Sessizliği Atlamayı Varsayılan Olarak Etkinleştir
     Enable Video Zoom: Video Yakınlaştırmayı Etkinleştir
     Enable Seek History: Atlama Geçmişini Etkinleştir
-    Show Seek Bar Filmstrip: "Sarma çubuğu kare şeridini göster"
     Voice-over Translation:
       Title: Seslendirme çevirisi
       Attribution: (Yandex tarafından desteklenmektedir)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
+      Hide Video Description: Video oynatılmaya devam ederken görüntüyü karartır
   Channel Settings:
     Channel Settings: Kanal Ayarları
     Channel Settings Description: İzlerken seçtiğiniz ayarları her kanal için ayrı ayrı hatırlayarak kanalın bir sonraki videosunda yeniden uygular.
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Markdown Olarak Kopyala
       Copied: Not Markdown olarak kopyalandı
       Obsidian Failed: Obsidian açılamadı
+    Hide Video: Videoyu gizle
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
     Dislikes: "Beğenmeme | Beğenmeme"

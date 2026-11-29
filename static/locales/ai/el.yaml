@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Ελάχιστη παύση πριν την επαναφορά πίσω"
     Mono Audio: 'Μονοφωνικός ήχος'
     Normalize Loudness: 'Κανονικοποίηση έντασης'
-    Show Mono Audio Toggle: 'Εμφάνιση διακόπτη μονοφωνικού ήχου'
-    Show Mirror Video Toggle: "Εμφάνιση διακόπτη κατοπτρισμού βίντεο"
-    Show Rotate Video Menu: "Εμφάνιση μενού Περιστροφή βίντεο"
     Pause on Stream Recovery: "Παύση κατά την ανάκτηση ροής"
     Buffering:
       Buffering: Προσωρινή αποθήκευση
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Όριο ποιότητας σε δίκτυα με χρέωση δεδομένων"
       No Limit: "Χωρίς όριο"
       Tooltip: "Σε δεδομένα κινητής και άλλα δίκτυα με χρέωση δεδομένων, τα βίντεο ξεκινούν σε αυτήν ή χαμηλότερη ποιότητα. Μπορείτε ακόμα να επιλέξετε υψηλότερη ποιότητα στο πρόγραμμα αναπαραγωγής."
-    Show Music Mode Toggle: "Εμφάνιση διακόπτη λειτουργίας μουσικής"
     Enable DLNA Casting: "Ενεργοποίηση μετάδοσης DLNA"
     Skip Unavailable Playlist Videos: "Παράλειψη μη διαθέσιμων βίντεο σε λίστες αναπαραγωγής"
     Lights Off: Σβήσιμο φώτων
     Mirror Video: "Κατοπτρισμός βίντεο"
-    Show Lights Off Toggle: Εμφάνιση διακόπτη σβησίματος φώτων
-    Show Volume Boost Toggle: "Εμφάνιση διακόπτη ενίσχυσης έντασης"
     Swipe Gestures:
       Fullscreen Brightness: Μέγιστη φωτεινότητα σε πλήρη οθόνη
       Left: Σύρσιμο στην αριστερή πλευρά
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Αυτόματη αναπαραγωγή επόμενου σύντομου βίντεο
     Remember Volume: Απομνημόνευση έντασης ήχου
     Skip Silence: Παράλειψη σιωπής
-    Show Skip Silence Toggle: Εμφάνιση διακόπτη παράλειψης σιωπής
     Enable Skip Silence by Default: Προεπιλεγμένη ενεργοποίηση παράλειψης σιωπής
     Enable Video Zoom: Ενεργοποίηση μεγέθυνσης βίντεο
     Enable Seek History: Ενεργοποίηση ιστορικού μεταβάσεων
-    Show Seek Bar Filmstrip: "Εμφάνιση ταινίας καρέ γραμμής αναζήτησης"
     Voice-over Translation:
       Title: Μετάφραση εκφώνησης
       Attribution: (με την υποστήριξη της Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Έξυπνες τηλεοράσεις και συσκευές πολυμέσων στο δίκτυό σας
       Cast To: Μετάδοση σε
+      Hide Video Description: Μαυρίζει το βίντεο ενώ συνεχίζει να αναπαράγεται
   Channel Settings:
     Channel Settings: Ρυθμίσεις καναλιών
     Channel Settings Description: Απομνημόνευση των ρυθμίσεων που επιλέγετε κατά την παρακολούθηση, ξεχωριστά για κάθε κανάλι, ώστε να εφαρμόζονται ξανά την επόμενη φορά που θα παρακολουθήσετε κάποιο βίντεό του.
@@ -2272,6 +2265,7 @@ Video:
       Copy as Markdown: Αντιγραφή ως Markdown
       Copied: Η σημείωση αντιγράφηκε ως Markdown
       Obsidian Failed: Δεν ήταν δυνατό το άνοιγμα του Obsidian
+    Hide Video: Απόκρυψη βίντεο
   External Media:
     Open Local Network Link: "Άνοιγμα του {url}; Αυτός ο σύνδεσμος οδηγεί σε αυτόν τον υπολογιστή ή στο τοπικό σας δίκτυο."
     Dislikes: "Αρνητική ψήφος | Αρνητικές ψήφοι"

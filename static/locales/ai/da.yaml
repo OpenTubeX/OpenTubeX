@@ -937,9 +937,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimumspause før tilbagespoling"
     Mono Audio: 'Monolyd'
     Normalize Loudness: 'Normaliser lydstyrke'
-    Show Mono Audio Toggle: 'Vis knap til monolyd'
-    Show Mirror Video Toggle: "Vis kontakt til at spejlvende video"
-    Show Rotate Video Menu: "Vis menuen Rotér video"
     Default Media Format:
       Default Media Format: 'Standardmedieformat'
     Pause on Stream Recovery: "Sæt på pause ved genopretning af stream"
@@ -965,13 +962,10 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgrænse på netværk med datamåling"
       No Limit: "Ingen grænse"
       Tooltip: "På mobildata og andre netværk med datamåling starter videoer i denne kvalitet eller lavere. Du kan stadig vælge en højere kvalitet i afspilleren."
-    Show Music Mode Toggle: "Vis kontakt til musiktilstand"
     Enable DLNA Casting: "Aktivér DLNA-casting"
     Skip Unavailable Playlist Videos: "Spring utilgængelige videoer over i afspilningslister"
     Lights Off: Sluk lyset
     Mirror Video: "Spejlvend video"
-    Show Lights Off Toggle: Vis kontakt til at slukke lyset
-    Show Volume Boost Toggle: "Vis knap til lydstyrkeforstærkning"
     Swipe Gestures:
       Fullscreen Brightness: Fuld lysstyrke i fuld skærm
       Left: Stryg i venstre side
@@ -1054,11 +1048,9 @@ Settings:
     Autoplay Next Short: Afspil næste Short automatisk
     Remember Volume: Husk lydstyrke
     Skip Silence: Spring stilhed over
-    Show Skip Silence Toggle: Vis knappen Spring stilhed over
     Enable Skip Silence by Default: Slå Spring stilhed over til som standard
     Enable Video Zoom: Slå videozoom til
     Enable Seek History: Slå spolehistorik til
-    Show Seek Bar Filmstrip: "Vis statuslinjens filmstrimmel"
     Voice-over Translation:
       Title: Voiceoveroversættelse
       Attribution: (leveret af Yandex)
@@ -1143,6 +1135,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-tv’er og medieafspillere på dit netværk
       Cast To: Cast til
+      Hide Video Description: Gør videoen sort, mens den fortsætter med at spille
   Channel Settings:
     Channel Settings: Kanalindstillinger
     Channel Settings Description: Husk de indstillinger, du vælger under afspilning, for hver kanal, så de anvendes igen, næste gang du ser en af kanalens videoer.
@@ -2332,6 +2325,7 @@ Video:
       Copy as Markdown: Kopiér som Markdown
       Copied: Note kopieret som Markdown
       Obsidian Failed: Kunne ikke åbne Obsidian
+    Hide Video: Skjul video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tid for preroll-annonce: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-ventetid: {remindingTimeSeconds}s'

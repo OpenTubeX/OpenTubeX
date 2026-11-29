@@ -1085,9 +1085,6 @@ Settings:
     Minimum Pause Before Rewinding: "되감기 전 최소 일시 정지 시간"
     Mono Audio: '모노 오디오'
     Normalize Loudness: '음량 평준화'
-    Show Mono Audio Toggle: '모노 오디오 토글 표시'
-    Show Mirror Video Toggle: "동영상 좌우 반전 토글 표시"
-    Show Rotate Video Menu: "동영상 회전 메뉴 표시"
     Default Media Format:
       Default Media Format: '기본 미디어 포맷'
     Pause on Stream Recovery: "스트림 복구 시 일시 정지"
@@ -1113,13 +1110,10 @@ Settings:
       Quality Limit on Metered Networks: "종량제 네트워크 화질 제한"
       No Limit: "제한 없음"
       Tooltip: "모바일 데이터 및 기타 종량제 네트워크에서는 동영상이 이 화질 이하로 시작됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
-    Show Music Mode Toggle: "음악 모드 전환 표시"
     Enable DLNA Casting: "DLNA 전송 활성화"
     Skip Unavailable Playlist Videos: "재생목록에서 볼 수 없는 동영상 건너뛰기"
     Lights Off: 조명 끄기
     Mirror Video: "동영상 좌우 반전"
-    Show Lights Off Toggle: 조명 끄기 토글 표시
-    Show Volume Boost Toggle: "볼륨 증폭 토글 표시"
     Swipe Gestures:
       Fullscreen Brightness: 전체 화면에서 최대 밝기 사용
       Left: 왼쪽 스와이프
@@ -1208,11 +1202,9 @@ Settings:
     Autoplay Interruption Timer: 자동 재생 중단 타이머
     Remember Volume: 음량 기억
     Skip Silence: 무음 구간 건너뛰기
-    Show Skip Silence Toggle: 무음 구간 건너뛰기 전환 버튼 표시
     Enable Skip Silence by Default: 무음 구간 건너뛰기를 기본으로 활성화
     Enable Video Zoom: 동영상 확대/축소 활성화
     Enable Seek History: 탐색 기록 활성화
-    Show Seek Bar Filmstrip: "탐색 바 필름 스트립 표시"
     Voice-over Translation:
       Title: 음성 번역
       Attribution: Yandex 제공
@@ -1297,6 +1289,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 네트워크의 스마트 TV 및 미디어 플레이어
       Cast To: 전송 대상
+      Hide Video Description: 재생을 계속하면서 동영상을 검게 가립니다
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -2612,6 +2605,7 @@ Video:
       Copy as Markdown: Markdown으로 복사
       Copied: 메모를 Markdown으로 복사했습니다
       Obsidian Failed: Obsidian을 열 수 없습니다
+    Hide Video: 동영상 숨기기
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR 대기 남은 시간: {remindingTimeSeconds}초'

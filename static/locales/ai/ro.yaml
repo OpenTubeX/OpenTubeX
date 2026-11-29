@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pauză minimă înainte de derulare"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizează volumul'
-    Show Mono Audio Toggle: 'Afișează comutatorul audio mono'
-    Show Mirror Video Toggle: "Afișează comutatorul pentru oglindirea videoclipului"
-    Show Rotate Video Menu: "Afișează meniul Rotește videoclipul"
     Pause on Stream Recovery: "Pauză la recuperarea fluxului"
     Buffering:
       Buffering: Memorie tampon
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Limită de calitate în rețelele contorizate"
       No Limit: "Fără limită"
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
-    Show Music Mode Toggle: "Afișează comutatorul modului muzică"
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
     Lights Off: Stinge luminile
     Mirror Video: "Oglindește videoclipul"
-    Show Lights Off Toggle: Afișează comutatorul pentru stingerea luminilor
-    Show Volume Boost Toggle: "Afișează comutatorul de amplificare a volumului"
     Swipe Gestures:
       Fullscreen Brightness: Luminozitate maximă pe ecran complet
       Left: Glisare pe partea stângă
@@ -1036,11 +1030,9 @@ Settings:
     Autoplay Next Short: Redă automat următorul videoclip Shorts
     Remember Volume: Reține volumul
     Skip Silence: Omite liniștea
-    Show Skip Silence Toggle: Afișează comutatorul pentru omiterea liniștii
     Enable Skip Silence by Default: Activează implicit omiterea liniștii
     Enable Video Zoom: Activează mărirea videoclipului
     Enable Seek History: Activează istoricul salturilor
-    Show Seek Bar Filmstrip: "Afișează banda de cadre a barei de derulare"
     Voice-over Translation:
       Title: Traducere vocală
       Attribution: (oferită de Yandex)
@@ -1121,6 +1113,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
+      Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -2298,6 +2291,7 @@ Video:
       Copy as Markdown: Copiază ca Markdown
       Copied: Nota a fost copiată ca Markdown
       Obsidian Failed: Obsidian nu a putut fi deschis
+    Hide Video: Ascunde videoclipul
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Timp rămas din reclama de început: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Timp rămas din așteptarea SABR: {remindingTimeSeconds}s'

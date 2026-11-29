@@ -411,6 +411,15 @@
           @change="store.dispatch('updateShowLightsOffToggle', $event)"
         />
         <FtToggleSwitch
+          :label="t('Video.Player.Hide Video')"
+          :description="t('Settings.Player Settings.Player Controls.Hide Video Description')"
+          :icon="['fas', 'video-slash']"
+          :compact="true"
+          :default-value="store.getters.getShowHideVideoToggle"
+          setting-key="showHideVideoToggle"
+          @change="store.dispatch('updateShowHideVideoToggle', $event)"
+        />
+        <FtToggleSwitch
           :label="t('Settings.Player Settings.Mirror Video')"
           :description="t('Settings.Player Settings.Player Controls.Mirror Video Description')"
           :icon="['fas', 'flip-horizontal']"

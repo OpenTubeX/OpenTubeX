@@ -17,11 +17,12 @@ export class BooleanSettingButton extends shaka.ui.Element {
    * @param {string} options.className
    * @param {string} [options.icon]
    * @param {string} [options.mappedIcon]
+   * @param {string} [options.activeMappedIcon] replaces `mappedIcon` while the value is on
    * @param {() => string} options.getLabel
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor({ value, updateValue, events, className, icon, mappedIcon, getLabel }, parent, controls) {
+  constructor({ value, updateValue, events, className, icon, mappedIcon, activeMappedIcon, getLabel }, parent, controls) {
     super(parent, controls)
 
     /** @private */
@@ -42,10 +43,11 @@ export class BooleanSettingButton extends shaka.ui.Element {
     this.icon_.getSvgElement().setAttribute('aria-hidden', 'true')
 
     /** @private */
-    this.stopIconWatch_ = mappedIcon && watch(currentIconPack, () => {
+    this.stopIconWatch_ = mappedIcon && watch(() => [currentIconPack.value, value.value], () => {
       const svg = this.icon_.getSvgElement()
       svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId(mappedIcon), width: 24, height: 24 }), svg)
+      const iconName = activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
+      render(h(Icon, { icon: resolveIconifyId(iconName), width: 24, height: 24 }), svg)
     }, { immediate: true })
 
     const label = document.createElement('label')

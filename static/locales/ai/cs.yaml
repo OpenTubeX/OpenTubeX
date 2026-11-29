@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimální pauza před přetočením"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normalizovat hlasitost'
-    Show Mono Audio Toggle: 'Zobrazit přepínač mono zvuku'
-    Show Mirror Video Toggle: "Zobrazit přepínač zrcadlení videa"
-    Show Rotate Video Menu: "Zobrazit nabídku Otočit video"
     Pause on Stream Recovery: "Pozastavit při obnově streamu"
     Buffering:
       Buffering: Vyrovnávací paměť
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Omezení kvality v měřených sítích"
       No Limit: "Bez omezení"
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
-    Show Music Mode Toggle: "Zobrazit přepínač hudebního režimu"
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
     Lights Off: Zhasnout
     Mirror Video: "Zrcadlit video"
-    Show Lights Off Toggle: Zobrazit přepínač zhasnutí
-    Show Volume Boost Toggle: "Zobrazit přepínač zesílení hlasitosti"
     Swipe Gestures:
       Fullscreen Brightness: Maximální jas na celé obrazovce
       Left: Přejetí na levé straně
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Automaticky přehrát další krátké video
     Remember Volume: Pamatovat si hlasitost
     Skip Silence: Přeskakovat ticho
-    Show Skip Silence Toggle: Zobrazovat přepínač přeskakování ticha
     Enable Skip Silence by Default: Ve výchozím nastavení přeskakovat ticho
     Enable Video Zoom: Povolit přiblížení videa
     Enable Seek History: Povolit historii přeskoků
-    Show Seek Bar Filmstrip: "Zobrazit filmový pás posuvníku"
     Voice-over Translation:
       Title: Překlad dabingu
       Attribution: (používá Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Chytré televizory a přehrávače médií ve vaší síti
       Cast To: Vysílat do
+      Hide Video Description: Zatemní video, zatímco se dál přehrává
   Channel Settings:
     Channel Settings: Nastavení kanálů
     Channel Settings Description: Zapamatuje nastavení zvolená při sledování pro každý kanál zvlášť a znovu je použije při příštím sledování některého z jeho videí.
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Kopírovat jako Markdown
       Copied: Poznámka zkopírována jako Markdown
       Obsidian Failed: Obsidian se nepodařilo otevřít
+    Hide Video: Skrýt video
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"

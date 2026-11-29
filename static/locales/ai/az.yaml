@@ -925,9 +925,6 @@ Settings:
     Minimum Pause Before Rewinding: "Geri çəkməzdən əvvəl minimum fasilə"
     Mono Audio: 'Mono səs'
     Normalize Loudness: 'Səs səviyyəsini normallaşdır'
-    Show Mono Audio Toggle: 'Mono səs açarını göstər'
-    Show Mirror Video Toggle: "Videonu güzgüləmə keçidini göstər"
-    Show Rotate Video Menu: "«Videonu döndər» menyusunu göstər"
     Pause on Stream Recovery: "Yayım bərpasında fasilə ver"
     Buffering:
       Buffering: Buferləmə
@@ -951,13 +948,10 @@ Settings:
       Quality Limit on Metered Networks: "Limitli şəbəkələrdə keyfiyyət həddi"
       No Limit: "Məhdudiyyət yoxdur"
       Tooltip: "Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
-    Show Music Mode Toggle: "Musiqi rejimi keçidini göstər"
     Enable DLNA Casting: "DLNA yayımını aktivləşdir"
     Skip Unavailable Playlist Videos: "Pleylistdə əlçatan olmayan videoları keç"
     Lights Off: İşıqları söndür
     Mirror Video: "Videonu güzgülə"
-    Show Lights Off Toggle: İşıqları söndürmə keçidini göstər
-    Show Volume Boost Toggle: "Səs gücləndirmə düyməsini göstər"
     Swipe Gestures:
       Fullscreen Brightness: Tam ekranda tam parlaqlıq
       Left: Sol tərəfdə sürüşdürmə
@@ -1037,11 +1031,9 @@ Settings:
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
-    Show Skip Silence Toggle: Səssiz hissələri keçmə düyməsini göstər
     Enable Skip Silence by Default: Səssiz hissələri keçməni ilkin olaraq aktivləşdir
     Enable Video Zoom: Videonun yaxınlaşdırılmasını aktivləşdir
     Enable Seek History: Keçid tarixçəsini aktivləşdir
-    Show Seek Bar Filmstrip: "İrəliləmə zolağı kadr lentini göstər"
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
@@ -1121,6 +1113,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Şəbəkənizdəki smart televizorlar və media pleyerlər
       Cast To: Yayım hədəfi
+      Hide Video Description: Video oynamağa davam edərkən onu qaraldır
   Channel Settings:
     Channel Settings: Kanal tənzimləmələri
     Channel Settings Description: Baxış zamanı seçdiyiniz tənzimləmələri hər kanal üçün ayrıca yadda saxlayın ki, həmin kanalın növbəti videosuna baxanda yenidən tətbiq edilsin.
@@ -2268,6 +2261,7 @@ Video:
       Copy as Markdown: Markdown kimi kopyala
       Copied: Qeyd Markdown kimi kopyalandı
       Obsidian Failed: Obsidian açıla bilmədi
+    Hide Video: Videonu gizlət
   External Media:
     Open Local Network Link: "{url} açılsın? Bu keçid bu kompüterə və ya yerli şəbəkənizə yönəlir."
     Dislikes: "Bəyənməmə | Bəyənməmə"

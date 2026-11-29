@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima antes de recuar"
     Mono Audio: 'Áudio mono'
     Normalize Loudness: 'Normalizar o volume'
-    Show Mono Audio Toggle: 'Mostrar o botão de áudio mono'
-    Show Mirror Video Toggle: "Mostrar botão para espelhar o vídeo"
-    Show Rotate Video Menu: "Mostrar o menu Rodar vídeo"
     Pause on Stream Recovery: "Pausar na recuperação da transmissão"
     Buffering:
       Buffering: Armazenamento em buffer
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Qualidade máxima em redes limitadas"
       No Limit: "Sem limite"
       Tooltip: "Em dados móveis e noutras redes limitadas, os vídeos começam nesta qualidade ou inferior. Pode continuar a escolher uma qualidade superior no reprodutor."
-    Show Music Mode Toggle: "Mostrar interruptor do modo de música"
     Enable DLNA Casting: "Ativar a transmissão DLNA"
     Skip Unavailable Playlist Videos: "Ignorar vídeos indisponíveis nas listas de reprodução"
     Lights Off: Apagar as luzes
     Mirror Video: "Espelhar vídeo"
-    Show Lights Off Toggle: Mostrar botão para apagar as luzes
-    Show Volume Boost Toggle: "Mostrar o botão de amplificação do volume"
     Swipe Gestures:
       Fullscreen Brightness: Brilho máximo em ecrã inteiro
       Left: Deslizar no lado esquerdo
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Reproduzir automaticamente o próximo Short
     Remember Volume: Memorizar volume
     Skip Silence: Saltar silêncio
-    Show Skip Silence Toggle: Mostrar botão para saltar silêncio
     Enable Skip Silence by Default: Ativar «Saltar silêncio» por predefinição
     Enable Video Zoom: Ativar ampliação do vídeo
     Enable Seek History: Ativar histórico de saltos
-    Show Seek Bar Filmstrip: "Mostrar tira de fotogramas da barra de progresso"
     Voice-over Translation:
       Title: Tradução de voz
       Attribution: (fornecida pela Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TVs e leitores multimédia na sua rede
       Cast To: Transmitir para
+      Hide Video Description: Escurece o vídeo enquanto continua a ser reproduzido
   Channel Settings:
     Channel Settings: Definições dos canais
     Channel Settings Description: Memorizar individualmente para cada canal as definições escolhidas durante a visualização, para que sejam aplicadas quando voltar a ver um dos seus vídeos.
@@ -2257,6 +2250,7 @@ Video:
       Copy as Markdown: Copiar como Markdown
       Copied: Nota copiada como Markdown
       Obsidian Failed: Não foi possível abrir o Obsidian
+    Hide Video: Ocultar vídeo
   External Media:
     Open Local Network Link: "Abrir {url}? Esta ligação aponta para este computador ou para a sua rede local."
     Dislikes: "Voto negativo | Votos negativos | Votos negativos"

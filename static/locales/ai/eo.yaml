@@ -975,12 +975,6 @@ Settings:
       Timestamp Notes: Tempomarkaj notoj
     Lights Off: Lumoj estingitaj
     Mirror Video: "Speguli videon"
-    Show Lights Off Toggle: Montri baskulon de estingitaj lumoj
-    Show Volume Boost Toggle: Montri baskulon de laŭteca plifortigo
-    Show Mono Audio Toggle: Montri baskulon de monofonia sono
-    Show Mirror Video Toggle: "Montri baskulon por speguli videon"
-    Show Rotate Video Menu: "Montri menuon Turni videon"
-    Show Music Mode Toggle: Montri baskulon de muzika reĝimo
     Swipe Gestures:
       Fullscreen Brightness: Plena heleco en plenekrana reĝimo
       Left: Ŝovo sur la maldekstra flanko
@@ -1063,12 +1057,10 @@ Settings:
     Mono Audio: Monofonia sono
     Normalize Loudness: 'Normigi laŭtecon'
     Skip Silence: Salti silenton
-    Show Skip Silence Toggle: Montri baskulon de silento-saltado
     Enable DLNA Casting: Ŝalti elsendadon per DLNA
     Enable Skip Silence by Default: Defaŭlte ŝalti silento-saltadon
     Enable Video Zoom: Ŝalti videaĵan zomon
     Enable Seek History: Ŝalti historion de saltoj
-    Show Seek Bar Filmstrip: "Montri filmstrion de la serĉbreto"
     Pause on Stream Recovery: Paŭzigi je restariĝo de fluo
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
@@ -1161,6 +1153,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
+      Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -2341,6 +2334,7 @@ Video:
       Copy as Markdown: Kopii kiel Markdown
       Copied: Noto kopiita kiel Markdown
       Obsidian Failed: Ne eblis malfermi Obsidian
+    Hide Video: Kaŝi videon
   Info panel source: 'Fonto: {source}'
   External Player:
     LaunchFailedTemplate: Ne eblis lanĉi {externalPlayer}. Kontrolu, ke ĝi estas instalita, aŭ agordu la vojon al ĝia plenumebla dosiero en la agordoj de ekstera ludilo.

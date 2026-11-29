@@ -928,9 +928,6 @@ Settings:
     Minimum Pause Before Rewinding: "השהיה מינימלית לפני הרצה לאחור"
     Mono Audio: 'שמע מונו'
     Normalize Loudness: 'נרמול עוצמת קול'
-    Show Mono Audio Toggle: 'הצגת מתג שמע מונו'
-    Show Mirror Video Toggle: "הצגת מתג להיפוך הסרטון"
-    Show Rotate Video Menu: "הצגת תפריט סיבוב הסרטון"
     Default Media Format:
       Default Media Format: 'תצורת המדיה כברירת המחדל'
     Pause on Stream Recovery: "השהה בעת שחזור הזרם"
@@ -956,13 +953,10 @@ Settings:
       Quality Limit on Metered Networks: "איכות מרבית ברשתות עם הגבלת נתונים"
       No Limit: "ללא הגבלה"
       Tooltip: "בחבילת גלישה סלולרית וברשתות אחרות עם הגבלת נתונים, סרטונים מתחילים באיכות זו או נמוכה ממנה. עדיין אפשר לבחור איכות גבוהה יותר בנגן."
-    Show Music Mode Toggle: "הצגת מתג מצב מוזיקה"
     Enable DLNA Casting: "הפעלת שידור DLNA"
     Skip Unavailable Playlist Videos: "דילוג על סרטונים לא זמינים ברשימות השמעה"
     Lights Off: כיבוי אורות
     Mirror Video: "היפוך הסרטון"
-    Show Lights Off Toggle: הצגת מתג לכיבוי האורות
-    Show Volume Boost Toggle: "הצגת מתג הגברת עוצמת קול"
     Swipe Gestures:
       Fullscreen Brightness: בהירות מרבית במסך מלא
       Left: החלקה בצד שמאל
@@ -1045,11 +1039,9 @@ Settings:
     Autoplay Next Short: הפעלה אוטומטית של סרטון ה־Shorts הבא
     Remember Volume: זכירת עוצמת הקול
     Skip Silence: דילוג על קטעים שקטים
-    Show Skip Silence Toggle: הצגת מתג לדילוג על קטעים שקטים
     Enable Skip Silence by Default: הפעלת דילוג על קטעים שקטים כברירת מחדל
     Enable Video Zoom: הפעלת הגדלת וידאו
     Enable Seek History: הפעלת היסטוריית קפיצות
-    Show Seek Bar Filmstrip: "הצגת רצועת פריימים בסרגל ההתקדמות"
     Voice-over Translation:
       Title: תרגום קולי
       Attribution: (מופעל על ידי Yandex)
@@ -1134,6 +1126,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: טלוויזיות חכמות ונגני מדיה ברשת שלך
       Cast To: שידור אל
+      Hide Video Description: מחשיך את הסרטון בזמן שהוא ממשיך להתנגן
   Channel Settings:
     Channel Settings: הגדרות ערוץ
     Channel Settings Description: שמירת ההגדרות שנבחרו בזמן צפייה לכל ערוץ בנפרד, כדי שיוחלו שוב בצפייה הבאה באחד מסרטוניו.
@@ -2309,6 +2302,7 @@ Video:
       Copy as Markdown: העתקה כ־Markdown
       Copied: ההערה הועתקה כ־Markdown
       Obsidian Failed: לא ניתן לפתוח את Obsidian
+    Hide Video: הסתרת הסרטון
   Station: תחנה
   Playlist:
     Unavailable videos are hidden: סרטון אחד שאינו זמין מוסתר | {count} סרטונים לא זמינים מוסתרים | {count} סרטונים לא זמינים מוסתרים

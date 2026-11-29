@@ -1427,6 +1427,7 @@ Settings:
       On by Default: On by Default
       On by Default Description: Applies to new tabs
       Lights Off Description: Dims the page around the video
+      Hide Video Description: Blacks out the video while it keeps playing
       Mirror Video Description: Flips the video horizontally
       Rotate Video Description: Turns videos recorded sideways or upside down
       Seek Bar Filmstrip: Seek Bar Filmstrip
@@ -1442,12 +1443,6 @@ Settings:
       Cast To: Cast To
     Lights Off: Lights Off
     Mirror Video: Mirror Video
-    Show Lights Off Toggle: Show Lights Off Toggle
-    Show Volume Boost Toggle: Show Volume Boost Toggle
-    Show Mono Audio Toggle: Show Mono Audio Toggle
-    Show Mirror Video Toggle: Show Mirror Video Toggle
-    Show Rotate Video Menu: Show Rotate Video Menu
-    Show Music Mode Toggle: Show Music Mode Toggle
     Swipe Gestures:
       Fullscreen Brightness: Full brightness in fullscreen
       Left: Left-side swipe
@@ -1555,12 +1550,10 @@ Settings:
     Mono Audio: Mono Audio
     Normalize Loudness: Normalize Loudness
     Skip Silence: Skip Silence
-    Show Skip Silence Toggle: Show Skip Silence Toggle
     Enable DLNA Casting: "Enable DLNA casting"
     Enable Skip Silence by Default: Enable Skip Silence by Default
     Enable Video Zoom: Enable Video Zoom
     Enable Seek History: Enable Seek History
-    Show Seek Bar Filmstrip: Show seek bar filmstrip
     Pause on Stream Recovery: Pause on Stream Recovery
     Rewind on Resume: Rewind on Resume
     Minimum Pause Before Rewinding: Minimum Pause Before Rewinding
@@ -3149,6 +3142,7 @@ Video:
     Exit Theatre Mode: Exit Theater Mode
     Full Window: Full Window
     Exit Full Window: Exit Full Window
+    Hide Video: Hide Video
     Take Screenshot: Take Screenshot
     Timestamp Notes:
       Take Note: Take Timestamp Note

@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "巻き戻しまでの最小一時停止時間"
     Mono Audio: 'モノラル音声'
     Normalize Loudness: 'ラウドネスを正規化'
-    Show Mono Audio Toggle: 'モノラル音声の切り替えを表示'
-    Show Mirror Video Toggle: "動画の左右反転の切り替えを表示"
-    Show Rotate Video Menu: "「動画を回転」メニューを表示"
     Pause on Stream Recovery: "ストリーム復旧時に一時停止"
     Buffering:
       Buffering: バッファリング
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "従量制ネットワークでの画質上限"
       No Limit: "上限なし"
       Tooltip: "モバイルデータやその他の従量制ネットワークでは、動画はこの画質以下で再生を開始します。プレーヤーでより高い画質を選ぶこともできます。"
-    Show Music Mode Toggle: "音楽モードの切り替えを表示"
     Enable DLNA Casting: "DLNAキャストを有効にする"
     Skip Unavailable Playlist Videos: "再生リスト内の視聴できない動画をスキップ"
     Lights Off: 照明を消す
     Mirror Video: "動画を左右反転"
-    Show Lights Off Toggle: 照明を消す切り替えを表示
-    Show Volume Boost Toggle: "音量ブーストの切り替えを表示"
     Swipe Gestures:
       Fullscreen Brightness: 全画面表示で明るさを最大にする
       Left: 左側のスワイプ
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: 次のショート動画を自動再生
     Remember Volume: 音量を記憶
     Skip Silence: 無音部分をスキップ
-    Show Skip Silence Toggle: 無音スキップの切り替えを表示
     Enable Skip Silence by Default: 無音スキップを既定で有効化
     Enable Video Zoom: 動画のズームを有効化
     Enable Seek History: シーク履歴を有効化
-    Show Seek Bar Filmstrip: "シークバーのフィルムストリップを表示"
     Voice-over Translation:
       Title: 吹き替え翻訳
       Attribution: （Yandex提供）
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: ネットワーク上のスマートテレビやメディアプレーヤー
       Cast To: キャスト先
+      Hide Video Description: 再生を続けたまま動画を黒く表示します
   Channel Settings:
     Channel Settings: チャンネル設定
     Channel Settings Description: 視聴中に選んだ設定をチャンネルごとに記憶し、次回そのチャンネルの動画を見るときに再度適用します。
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Markdown としてコピー
       Copied: メモを Markdown としてコピーしました
       Obsidian Failed: Obsidian を開けませんでした
+    Hide Video: 動画を非表示
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
     Dislikes: "低評価"

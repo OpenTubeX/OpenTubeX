@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Vähimmäistauko ennen kelausta"
     Mono Audio: 'Monoääni'
     Normalize Loudness: 'Normalisoi äänenvoimakkuus'
-    Show Mono Audio Toggle: 'Näytä monoäänen valitsin'
-    Show Mirror Video Toggle: "Näytä videon peilauskytkin"
-    Show Rotate Video Menu: "Näytä Kierrä videota -valikko"
     Pause on Stream Recovery: "Keskeytä striimin palautuksessa"
     Buffering:
       Buffering: Puskurointi
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Laaturaja rajoitetuissa verkoissa"
       No Limit: "Ei rajaa"
       Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
-    Show Music Mode Toggle: "Näytä musiikkitilan kytkin"
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
     Lights Off: Valot pois
     Mirror Video: "Peilaa video"
-    Show Lights Off Toggle: Näytä valojen sammutuskytkin
-    Show Volume Boost Toggle: "Näytä äänenvoimakkuuden vahvistuksen valitsin"
     Swipe Gestures:
       Fullscreen Brightness: Täysi kirkkaus koko näytössä
       Left: Pyyhkäisy vasemmalla
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
     Remember Volume: Muista äänenvoimakkuus
     Skip Silence: Ohita hiljaisuus
-    Show Skip Silence Toggle: Näytä hiljaisuuden ohituksen kytkin
     Enable Skip Silence by Default: Ota hiljaisuuden ohitus oletuksena käyttöön
     Enable Video Zoom: Ota videon zoomaus käyttöön
     Enable Seek History: Ota siirtymähistoria käyttöön
-    Show Seek Bar Filmstrip: "Näytä hakupalkin filminauha"
     Voice-over Translation:
       Title: Päällepuhuttu käännös
       Attribution: (Yandexin tarjoama)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
+      Hide Video Description: Pimentää videon sen toiston jatkuessa
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -2264,6 +2257,7 @@ Video:
       Copy as Markdown: Kopioi Markdownina
       Copied: Muistiinpano kopioitiin Markdownina
       Obsidian Failed: Obsidianin avaaminen epäonnistui
+    Hide Video: Piilota video
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."

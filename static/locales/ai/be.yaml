@@ -947,9 +947,6 @@ Settings:
     Minimum Pause Before Rewinding: "Мінімальная паўза перад перамоткай"
     Mono Audio: 'Мона-гук'
     Normalize Loudness: 'Нармалізаваць гучнасць'
-    Show Mono Audio Toggle: 'Паказваць пераключальнік мона-гуку'
-    Show Mirror Video Toggle: "Паказваць пераключальнік люстэркавага адлюстравання відэа"
-    Show Rotate Video Menu: "Паказваць меню «Павярнуць відэа»"
     Default Media Format:
       Default Media Format: 'Фармат медыя па змаўчанні'
     Pause on Stream Recovery: "Прыпыняць пры аднаўленні патоку"
@@ -975,13 +972,10 @@ Settings:
       Quality Limit on Metered Networks: "Абмежаванне якасці ў лімітных сетках"
       No Limit: "Без абмежавання"
       Tooltip: "У мабільнай сетцы і іншых лімітных сетках відэа пачынаецца з гэтай або ніжэйшай якасці. Больш высокую якасць усё роўна можна выбраць у прайгравальніку."
-    Show Music Mode Toggle: "Паказваць пераключальнік музычнага рэжыму"
     Enable DLNA Casting: "Уключыць трансляцыю DLNA"
     Skip Unavailable Playlist Videos: "Прапускаць недаступныя відэа ў плэйлістах"
     Lights Off: Выключыць святло
     Mirror Video: "Люстэркава адлюстраваць відэа"
-    Show Lights Off Toggle: Паказваць пераключальнік выключэння святла
-    Show Volume Boost Toggle: "Паказваць пераключальнік узмацнення гучнасці"
     Swipe Gestures:
       Fullscreen Brightness: Максімальная яркасць у поўнаэкранным рэжыме
       Left: Правядзенне злева
@@ -1064,11 +1058,9 @@ Settings:
     Autoplay Next Short: Аўтапрайграванне наступнага Short
     Remember Volume: Запамінаць гучнасць
     Skip Silence: Прапускаць цішыню
-    Show Skip Silence Toggle: Паказваць пераключальнік пропуску цішыні
     Enable Skip Silence by Default: Прадвызначана прапускаць цішыню
     Enable Video Zoom: Уключыць маштабаванне відэа
     Enable Seek History: Уключыць гісторыю перамотвання
-    Show Seek Bar Filmstrip: "Паказваць стужку кадраў на паласе перамоткі"
     Voice-over Translation:
       Title: Закадравы пераклад
       Attribution: (працуе на аснове Yandex)
@@ -1153,6 +1145,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт-тэлевізары і медыяплееры ў вашай сетцы
       Cast To: Трансляваць на
+      Hide Video Description: Робіць відэа чорным, пакуль яно працягвае прайграванне
   Channel Settings:
     Channel Settings: Налады каналаў
     Channel Settings Description: Запамінаць асобныя налады, абраныя падчас прагляду кожнага канала, і ўжываць іх пры наступным праглядзе відэа з гэтага канала.
@@ -2346,6 +2339,7 @@ Video:
       Copy as Markdown: Скапіяваць як Markdown
       Copied: Нататка скапіявана як Markdown
       Obsidian Failed: Не ўдалося адкрыць Obsidian
+    Hide Video: Схаваць відэа
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Да канца рэкламы перад відэа: {remindingTimeSeconds} с'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Да паўторнай спробы SABR: {remindingTimeSeconds} с'

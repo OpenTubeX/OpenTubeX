@@ -926,9 +926,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimalna pauza prije premotavanja"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normaliziraj glasnoću'
-    Show Mono Audio Toggle: 'Prikaži prekidač za mono zvuk'
-    Show Mirror Video Toggle: "Prikaži prekidač za zrcaljenje videozapisa"
-    Show Rotate Video Menu: "Prikaži izbornik Zakreni videozapis"
     Default Media Format:
       Default Media Format: 'Standardni format medija'
     Pause on Stream Recovery: "Pauziraj pri oporavku streama"
@@ -954,13 +951,10 @@ Settings:
       Quality Limit on Metered Networks: "Najveća kvaliteta na mrežama s ograničenjem podataka"
       No Limit: "Bez ograničenja"
       Tooltip: "Na mobilnim podacima i drugim mrežama s ograničenjem podataka videozapisi počinju u ovoj ili nižoj kvaliteti. U playeru i dalje možete odabrati višu kvalitetu."
-    Show Music Mode Toggle: "Prikaži prekidač glazbenog načina"
     Enable DLNA Casting: "Omogući DLNA emitiranje"
     Skip Unavailable Playlist Videos: "Preskoči nedostupne videozapise na popisima za reprodukciju"
     Lights Off: Ugasi svjetla
     Mirror Video: "Zrcali videozapis"
-    Show Lights Off Toggle: Prikaži prekidač za gašenje svjetala
-    Show Volume Boost Toggle: "Prikaži prekidač za pojačanje glasnoće"
     Swipe Gestures:
       Fullscreen Brightness: Najveća svjetlina preko cijelog zaslona
       Left: Povlačenje s lijeve strane
@@ -1039,11 +1033,9 @@ Settings:
     Autoplay Next Short: Automatski reproduciraj sljedeći Short
     Remember Volume: Zapamti glasnoću
     Skip Silence: Preskoči tišinu
-    Show Skip Silence Toggle: Prikaži prekidač za preskakanje tišine
     Enable Skip Silence by Default: Zadano omogući preskakanje tišine
     Enable Video Zoom: Omogući zumiranje videozapisa
     Enable Seek History: Omogući povijest premotavanja
-    Show Seek Bar Filmstrip: "Prikaži filmsku traku trake za premotavanje"
     Voice-over Translation:
       Title: Glasovni prijevod
       Attribution: (pokreće Yandex)
@@ -1124,6 +1116,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Pametni televizori i medijski reproduktori na vašoj mreži
       Cast To: Emitiraj na
+      Hide Video Description: Zatamnjuje videozapis dok se nastavlja reproducirati
   Channel Settings:
     Channel Settings: Postavke kanala
     Channel Settings Description: Postavke koje odaberete tijekom gledanja pamte se zasebno za svaki kanal kako bi se ponovno primijenile kada sljedeći put gledate neki njegov videozapis.
@@ -2288,6 +2281,7 @@ Video:
       Copy as Markdown: Kopiraj kao Markdown
       Copied: Bilješka kopirana kao Markdown
       Obsidian Failed: Nije moguće otvoriti Obsidian
+    Hide Video: Sakrij videozapis
   Station: Postaja
   Playlist:
     Unavailable videos are hidden: '{count} nedostupan videozapis je skriven | {count} nedostupna videozapisa su skrivena | {count} nedostupnih videozapisa je skriveno'

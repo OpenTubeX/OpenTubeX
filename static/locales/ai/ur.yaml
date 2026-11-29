@@ -989,12 +989,6 @@ Settings:
       Timestamp Notes: ٹائم اسٹیمپ نوٹس
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
-    Show Lights Off Toggle: لائٹس بند کا ٹوگل دکھائیں
-    Show Volume Boost Toggle: والیوم بوسٹ کا ٹوگل دکھائیں
-    Show Mono Audio Toggle: مونو آڈیو کا ٹوگل دکھائیں
-    Show Mirror Video Toggle: "ویڈیو آئینہ کرنے کا ٹوگل دکھائیں"
-    Show Rotate Video Menu: "ویڈیو گھمائیں مینو دکھائیں"
-    Show Music Mode Toggle: میوزک موڈ کا ٹوگل دکھائیں
     Swipe Gestures:
       Fullscreen Brightness: فل اسکرین میں پوری چمک
       Left: بائیں جانب سوائپ
@@ -1081,12 +1075,10 @@ Settings:
     Mono Audio: مونو آڈیو
     Normalize Loudness: 'آواز کی بلندی معمول پر لائیں'
     Skip Silence: خاموشی چھوڑ دیں
-    Show Skip Silence Toggle: خاموشی چھوڑنے کا ٹوگل دکھائیں
     Enable DLNA Casting: DLNA کاسٹنگ فعال کریں
     Enable Skip Silence by Default: ڈیفالٹ کے طور پر خاموشی چھوڑنا فعال کریں
     Enable Video Zoom: ویڈیو زوم فعال کریں
     Enable Seek History: سیک ہسٹری فعال کریں
-    Show Seek Bar Filmstrip: "سیک بار کی فریم پٹی دکھائیں"
     Pause on Stream Recovery: اسٹریم بحال ہونے پر روکیں
     Continue Playback When Screen Is Locked: اسکرین لاک ہونے پر بھی پلے بیک جاری رکھیں
     Switch to Audio in Background: 'پس منظر میں آڈیو فارمیٹس پر سوئچ کریں'
@@ -1185,6 +1177,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: آپ کے نیٹ ورک پر اسمارٹ ٹی وی اور میڈیا پلیئرز
       Cast To: اس پر کاسٹ کریں
+      Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
   Channel Settings:
     Channel Settings: چینل سیٹنگز
     Channel Settings Description: دیکھتے وقت منتخب کردہ سیٹنگز کو ہر چینل کے لیے الگ الگ یاد رکھیں، تاکہ اگلی بار اس کی کوئی ویڈیو دیکھنے پر وہ دوبارہ لاگو ہو جائیں۔
@@ -2402,6 +2395,7 @@ Video:
       Copy as Markdown: Markdown کے طور پر کاپی کریں
       Copied: نوٹ Markdown کے طور پر کاپی ہو گیا
       Obsidian Failed: Obsidian نہیں کھل سکا
+    Hide Video: ویڈیو چھپائیں
   Playlist:
     Unavailable videos are hidden: 1 غیر دستیاب ویڈیو پوشیدہ ہے | {count} غیر دستیاب ویڈیوز پوشیدہ ہیں
   How this was made: یہ کیسے بنایا گیا

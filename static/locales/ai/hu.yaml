@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
     Mono Audio: 'Monó hang'
     Normalize Loudness: 'Hangerő kiegyenlítése'
-    Show Mono Audio Toggle: 'Monó hang kapcsoló megjelenítése'
-    Show Mirror Video Toggle: "Videótükrözés kapcsolójának megjelenítése"
-    Show Rotate Video Menu: "Videó elforgatása menü megjelenítése"
     Pause on Stream Recovery: "Szüneteltetés a stream helyreállításakor"
     Buffering:
       Buffering: Pufferelés
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Felbontáskorlát forgalomkorlátos hálózatokon"
       No Limit: "Nincs korlát"
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
-    Show Music Mode Toggle: "Zenei mód kapcsolójának megjelenítése"
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
     Lights Off: Fények lekapcsolása
     Mirror Video: "Videó tükrözése"
-    Show Lights Off Toggle: Fények lekapcsolása kapcsolójának megjelenítése
-    Show Volume Boost Toggle: "Hangerő-erősítés kapcsoló megjelenítése"
     Swipe Gestures:
       Fullscreen Brightness: Maximális fényerő teljes képernyőn
       Left: Bal oldali húzás
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Következő Shorts automatikus lejátszása
     Remember Volume: Hangerő megjegyzése
     Skip Silence: Csend átugrása
-    Show Skip Silence Toggle: Csendátugrás kapcsolójának megjelenítése
     Enable Skip Silence by Default: Csendátugrás alapértelmezett engedélyezése
     Enable Video Zoom: Videónagyítás engedélyezése
     Enable Seek History: Ugrási előzmények engedélyezése
-    Show Seek Bar Filmstrip: "Tekerősáv filmszalagjának megjelenítése"
     Voice-over Translation:
       Title: Szinkronfordítás
       Attribution: (a Yandex szolgáltatásával)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
+      Hide Video Description: Elsötétíti a videót, miközben a lejátszás folytatódik
   Channel Settings:
     Channel Settings: Csatornabeállítások
     Channel Settings Description: Csatornánként megjegyzi a videónézés közben kiválasztott beállításokat, és a csatorna következő videójánál újra alkalmazza őket.
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Másolás Markdownként
       Copied: Jegyzet Markdownként másolva
       Obsidian Failed: Nem sikerült megnyitni az Obsidiant
+    Hide Video: Videó elrejtése
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"

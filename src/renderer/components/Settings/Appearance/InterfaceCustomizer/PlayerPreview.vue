@@ -142,7 +142,16 @@
                 :class="{ open: button.id === 'menu' && menuOpen }"
                 :data-preview-control="button.id"
               >
-                <PreviewIcon :path="button.path" />
+                <PreviewIcon
+                  v-if="button.path"
+                  :path="button.path"
+                />
+                <FtIcon
+                  v-else
+                  class="previewFtIcon"
+                  :icon="button.icon"
+                  aria-hidden="true"
+                />
                 <span
                   v-if="button.id === 'captions'"
                   class="previewCaptionSlash"
@@ -242,13 +251,19 @@ const CONTROL_BAR_ICONS = {
   fullWindow: PlayerIcons.OPEN_IN_FULL_FILLED,
 }
 
+// Buttons that use the app's icon pack, like the player, in their off state.
+const CONTROL_BAR_FT_ICONS = {
+  hideVideo: ['fas', 'video'],
+}
+
 // The other buttons move into the compact controls' menu.
 const COMPACT_CONTROL_BAR_BUTTONS = ['captions', 'menu', 'fullscreen', ...(IS_CAPACITOR ? ['pictureInPicture'] : [])]
 
 const controlBarButtons = computed(() => store.getters.getControlBarButtons
-  // The screenshot and timestamp note buttons only show while their features
-  // are enabled, and the chapters button sits next to the time.
+  // The screenshot, Hide Video and timestamp note buttons only show while their
+  // features are enabled, and the chapters button sits next to the time.
   .filter(id => (id !== 'screenshot' || enableScreenshot.value) &&
+    (id !== 'hideVideo' || store.getters.getShowHideVideoToggle) &&
     (id !== 'timestampNote' || enableTimestampNotes.value) && id !== 'chapters')
   // Like the player, fullscreen hides the theatre mode and full window buttons.
   .filter(id => compact.value
@@ -259,6 +274,7 @@ const controlBarButtons = computed(() => store.getters.getControlBarButtons
     path: id === 'fullscreen'
       ? (fullscreen.value ? SHAKA_PREVIEW_ICONS.EXIT_FULLSCREEN : SHAKA_PREVIEW_ICONS.FULLSCREEN)
       : CONTROL_BAR_ICONS[id],
+    icon: CONTROL_BAR_FT_ICONS[id],
   })))
 
 function controlBarMenuItem(id) {
@@ -266,6 +282,7 @@ function controlBarMenuItem(id) {
   return {
     id,
     path: CONTROL_BAR_ICONS[id],
+    icon: CONTROL_BAR_FT_ICONS[id],
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
     label: t(labelKey),
     value: id === 'pictureInPicture' ? '' : t('Settings.Interface Customizer.Off'),
@@ -308,7 +325,7 @@ const SUBMENU_CONTROLS = new Set(['audioTracks', 'captions', 'playbackRate', 'qu
 // The entries that turn something on or off, which the list layout shows as a
 // switch. Android's picture-in-picture entry has no state.
 const TOGGLE_CONTROLS = new Set([
-  'autoplay', 'musicVisualizer', 'skipSilence', 'musicMode', 'ambientMode', 'lightsOff', 'mirrorVideo', 'monoAudio', 'loop', 'theatreMode', 'fullWindow',
+  'autoplay', 'musicVisualizer', 'skipSilence', 'musicMode', 'ambientMode', 'lightsOff', 'hideVideo', 'mirrorVideo', 'monoAudio', 'loop', 'theatreMode', 'fullWindow',
   ...(IS_CAPACITOR && !process.env.IS_IOS ? [] : ['pictureInPicture']),
 ])
 
@@ -331,6 +348,7 @@ const overflowItems = computed(() => {
     musicMode: store.getters.getShowMusicModeToggle && { icon: ['fas', 'headphones'], label: t('Video.Player.Music Mode'), value: off },
     ambientMode: { path: PlayerIcons.LIGHT_MODE_FILLED, label: t('Global.Ambient Mode'), value: off },
     lightsOff: store.getters.getShowLightsOffToggle && { icon: ['fas', 'moon'], label: t('Settings.Player Settings.Lights Off'), value: off },
+    hideVideo: store.getters.getShowHideVideoToggle && controlBarMenuItem('hideVideo'),
     videoZoom: store.getters.getEnableVideoZoom && { path: PlayerIcons.ZOOM_IN_ROUNDED, viewBox: ZOOM_IN_ICON_VIEWBOX, label: t('Video.Player.Zoom.Zoom'), value: off },
     mirrorVideo: store.getters.getShowMirrorVideoToggle && { icon: ['fas', 'flip-horizontal'], label: t('Settings.Player Settings.Mirror Video'), value: off },
     rotateVideo: store.getters.getShowRotateVideoMenu && { icon: ['fas', 'rotate-right'], label: t('Video.Player.Rotate Video.Rotate Video'), value: t('Video.Player.Rotate Video.Off') },

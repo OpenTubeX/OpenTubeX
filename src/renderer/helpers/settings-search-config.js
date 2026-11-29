@@ -207,7 +207,12 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
-    include: new Set(['Center Play Button'])
+    include: new Set(['Seek Bar Filmstrip', 'Center Play Button'])
+  }, {
+    // Player Controls switches that use their player control's own label
+    type: 'player-control-labels',
+    key: 'Video.Player',
+    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video'])
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
@@ -379,23 +384,26 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
     'Settings.Subscription Settings.Live Auto Refresh Interval': 'subscriptionLiveAutoRefreshInterval',
     'Settings.Subscription Settings.Posts Auto Refresh Interval': 'subscriptionPostsAutoRefreshInterval'
   },
-  // The Player Controls switches show short labels, so their full labels
-  // find them by setting.
+  // The Player Controls switches show the names of the player controls they
+  // add, so these labels find them by setting.
   player: {
-    'Settings.Player Settings.Show Volume Boost Toggle': 'showVolumeBoostToggle',
-    'Settings.Player Settings.Show Mono Audio Toggle': 'showMonoAudioToggle',
-    'Settings.Player Settings.Show Music Mode Toggle': 'showMusicModeToggle',
-    'Settings.Player Settings.Show Skip Silence Toggle': 'showSkipSilenceButton',
+    'Settings.Player Settings.Mono Audio': 'showMonoAudioToggle',
+    'Settings.Player Settings.Skip Silence': 'showSkipSilenceButton',
     'Settings.Player Settings.Enable Skip Silence by Default': 'enableSkipSilenceByDefault',
     'Settings.Player Settings.Enable Google Cast': 'castProtocols',
     'Settings.Player Settings.Enable FCast': 'castProtocols',
     'Settings.Player Settings.Enable DLNA Casting': 'castProtocols',
-    'Settings.Player Settings.Show Lights Off Toggle': 'showLightsOffToggle',
-    'Settings.Player Settings.Show Mirror Video Toggle': 'showMirrorVideoToggle',
-    'Settings.Player Settings.Show Rotate Video Menu': 'showRotateVideoMenu',
-    'Settings.Player Settings.Show Seek Bar Filmstrip': 'showSeekBarFilmstrip'
+    'Settings.Player Settings.Lights Off': 'showLightsOffToggle',
+    'Settings.Player Settings.Mirror Video': 'showMirrorVideoToggle'
+  },
+  'player-control-labels': {
+    'Video.Player.Volume Boost.Volume Boost': 'showVolumeBoostToggle',
+    'Video.Player.Music Mode': 'showMusicModeToggle',
+    'Video.Player.Hide Video': 'showHideVideoToggle',
+    'Video.Player.Rotate Video.Rotate Video': 'showRotateVideoMenu'
   },
   'player-controls': {
+    'Settings.Player Settings.Player Controls.Seek Bar Filmstrip': 'showSeekBarFilmstrip',
     'Settings.Player Settings.Player Controls.Center Play Button': 'displayVideoPlayButton'
   },
   // The System Tray options only show in its menu.
@@ -416,6 +424,11 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
 }
 
 export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
+  // Leaves out the menus' options, such as Off and 90° right.
+  'player-control-labels': {
+    'Volume Boost': ['Volume Boost'],
+    'Rotate Video': ['Rotate Video']
+  },
   // Leaves out select options such as Off and Always.
   'digital-wellbeing': {
     '': [
@@ -559,7 +572,7 @@ export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   distraction: new Set(['Sections.Digital Wellbeing', 'Sections.Visible While Paused']),
   general: new Set(['System Default']),
   'context-menu-search': new Set(['Engine Name', 'Search URL']),
-  player: new Set(['Lights Off', 'Skip Silence', 'Playback Speed Name', 'Use Automatic Playback Speed Name']),
+  player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),
   subscription: new Set(['Auto Refresh Interval']),
   'caption-appearance': new Set(['Application Language', 'Default']),

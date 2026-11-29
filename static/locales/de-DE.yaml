@@ -1181,6 +1181,7 @@ Settings:
       On by Default: Standardmäßig an
       On by Default Description: Gilt für neue Tabs
       Lights Off Description: Dunkelt die Seite um das Video ab
+      Hide Video Description: Schwärzt das Video ab, während es weiterläuft
       Mirror Video Description: Spiegelt das Video horizontal
       Rotate Video Description: Dreht seitlich oder kopfüber aufgenommene Videos
       Seek Bar Filmstrip: Filmstreifen der Zeitleiste
@@ -1196,12 +1197,6 @@ Settings:
       Cast To: Übertragen an
     Lights Off: Licht aus
     Mirror Video: Video spiegeln
-    Show Lights Off Toggle: Schalter für „Licht aus“ anzeigen
-    Show Volume Boost Toggle: Schalter für Lautstärkeverstärkung anzeigen
-    Show Mono Audio Toggle: Schalter für Mono-Audio anzeigen
-    Show Mirror Video Toggle: Schalter für „Video spiegeln“ anzeigen
-    Show Rotate Video Menu: Menü „Video drehen“ anzeigen
-    Show Music Mode Toggle: Schalter für den Musikmodus anzeigen
     Swipe Gestures:
       Fullscreen Brightness: Volle Helligkeit im Vollbild
       Left: Wischen auf der linken Seite
@@ -1328,7 +1323,6 @@ Settings:
     Video Playback Rate Interval: Intervall für Geschwindigkeitseinstellung
     Max Video Playback Rate: Maximale Wiedergabegeschwindigkeit
     Skip Silence: Stille überspringen
-    Show Skip Silence Toggle: Schalter „Stille überspringen“ anzeigen
     Enable DLNA Casting: "DLNA-Casting aktivieren"
     Enable Skip Silence by Default: „Stille überspringen“ standardmäßig aktivieren
     Hold to Speed Up:
@@ -1404,7 +1398,6 @@ Settings:
     Autoplay Next Short: Nächsten Short automatisch abspielen
     Enable Video Zoom: Videozoom aktivieren
     Enable Seek History: Sprungverlauf aktivieren
-    Show Seek Bar Filmstrip: Filmstreifen der Zeitleiste anzeigen
     Pause on Stream Recovery: Bei Stream-Wiederherstellung pausieren
     Rewind on Resume: Beim Fortsetzen zurückspulen
     Minimum Pause Before Rewinding: Mindestpause vor dem Zurückspulen
@@ -2744,6 +2737,7 @@ Video:
     Theatre Mode: Kinomodus
     Exit Theatre Mode: Kinomodus beenden
     Full Window: Vollständiges Fenster
+    Hide Video: Video ausblenden
     Take Screenshot: Screenshot aufnehmen
     Timestamp Notes:
       Take Note: Zeitstempel-Notiz erstellen

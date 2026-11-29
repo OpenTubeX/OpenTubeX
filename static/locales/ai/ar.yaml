@@ -928,9 +928,6 @@ Settings:
     Minimum Pause Before Rewinding: "الحد الأدنى للإيقاف قبل الترجيع"
     Mono Audio: 'صوت أحادي'
     Normalize Loudness: 'توحيد مستوى الصوت'
-    Show Mono Audio Toggle: 'إظهار مفتاح الصوت الأحادي'
-    Show Mirror Video Toggle: "إظهار مفتاح عكس الفيديو"
-    Show Rotate Video Menu: "إظهار قائمة تدوير الفيديو"
     Default Media Format:
       Default Media Format: 'تنسيق الوسائط الافتراضي'
     Pause on Stream Recovery: "الإيقاف المؤقت عند استعادة البث"
@@ -956,13 +953,10 @@ Settings:
       Quality Limit on Metered Networks: "حد الجودة على الشبكات المحدودة"
       No Limit: "بلا حد"
       Tooltip: "على بيانات الجوال والشبكات المحدودة الأخرى، تبدأ الفيديوهات بهذه الجودة أو أقل. يمكنك مع ذلك اختيار جودة أعلى في المشغل."
-    Show Music Mode Toggle: "إظهار مفتاح وضع الموسيقى"
     Enable DLNA Casting: "تفعيل البث عبر DLNA"
     Skip Unavailable Playlist Videos: "تخطي الفيديوهات غير المتاحة في قوائم التشغيل"
     Lights Off: إطفاء الأنوار
     Mirror Video: "عكس الفيديو"
-    Show Lights Off Toggle: إظهار مفتاح إطفاء الأنوار
-    Show Volume Boost Toggle: "إظهار مفتاح تعزيز الصوت"
     Swipe Gestures:
       Fullscreen Brightness: أقصى سطوع في وضع ملء الشاشة
       Left: السحب على الجانب الأيسر
@@ -1045,11 +1039,9 @@ Settings:
     Autoplay Next Short: التشغيل التلقائي للفيديو القصير التالي
     Remember Volume: تذكر مستوى الصوت
     Skip Silence: تخطي الصمت
-    Show Skip Silence Toggle: إظهار تخطي تبديل الصمت
     Enable Skip Silence by Default: تمكين تخطي الصمت بشكل افتراضي
     Enable Video Zoom: تمكين تكبير الفيديو
     Enable Seek History: تمكين سجل التنقل
-    Show Seek Bar Filmstrip: "إظهار شريط إطارات شريط التقدم"
     Voice-over Translation:
       Title: الترجمة الصوتية
       Attribution: (مدعوم من ياندكس)
@@ -1130,6 +1122,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: أجهزة التلفاز الذكية ومشغلات الوسائط على شبكتك
       Cast To: البث إلى
+      Hide Video Description: يجعل الفيديو أسود مع استمرار تشغيله
   Channel Settings:
     Channel Settings: إعدادات القناة
     Channel Settings Description: تذكر الإعدادات التي تختارها أثناء المشاهدة لكل قناة على حدة، بحيث يتم تطبيقها مرة أخرى في المرة التالية التي تشاهد فيها أحد مقاطع الفيديو الخاصة بها.
@@ -2303,6 +2296,7 @@ Video:
       Copy as Markdown: نسخ بصيغة Markdown
       Copied: نُسخت الملاحظة بصيغة Markdown
       Obsidian Failed: تعذّر فتح Obsidian
+    Hide Video: إخفاء الفيديو
   Station: محطة
   Playlist:
     Unavailable videos are hidden: تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء فيديو واحد غير متاح | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة

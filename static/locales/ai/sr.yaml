@@ -936,9 +936,6 @@ Settings:
     Minimum Pause Before Rewinding: "Минимална пауза пре премотавања"
     Mono Audio: 'Моно звук'
     Normalize Loudness: 'Нормализуј јачину звука'
-    Show Mono Audio Toggle: 'Прикажи прекидач за моно звук'
-    Show Mirror Video Toggle: "Прикажи прекидач за пресликавање видеа"
-    Show Rotate Video Menu: "Прикажи мени „Ротирај видео“"
     Default Media Format:
       Default Media Format: 'Подразумевани формат медија'
     Pause on Stream Recovery: "Паузирај при опоравку стрима"
@@ -964,13 +961,10 @@ Settings:
       Quality Limit on Metered Networks: "Највиши квалитет на мрежама са ограничењем података"
       No Limit: "Без ограничења"
       Tooltip: "На мобилним подацима и другим мрежама са ограничењем података видео снимци почињу у овом или нижем квалитету. У плејеру и даље можете изабрати виши квалитет."
-    Show Music Mode Toggle: "Прикажи прекидач музичког режима"
     Enable DLNA Casting: "Омогући DLNA емитовање"
     Skip Unavailable Playlist Videos: "Прескочи недоступне видео-снимке у плејлистама"
     Lights Off: Угаси светла
     Mirror Video: "Пресликај видео"
-    Show Lights Off Toggle: Прикажи прекидач за гашење светала
-    Show Volume Boost Toggle: "Прикажи прекидач за појачање јачине звука"
     Swipe Gestures:
       Fullscreen Brightness: Највећа осветљеност на целом екрану
       Left: Превлачење на левој страни
@@ -1053,11 +1047,9 @@ Settings:
     Autoplay Next Short: Аутоматски пусти следећи Short
     Remember Volume: Запамти јачину звука
     Skip Silence: Прескачи тишину
-    Show Skip Silence Toggle: Прикажи прекидач за прескакање тишине
     Enable Skip Silence by Default: Подразумевано омогући прескакање тишине
     Enable Video Zoom: Омогући увећање видео-снимка
     Enable Seek History: Омогући историју премотавања
-    Show Seek Bar Filmstrip: "Прикажи филмску траку траке за премотавање"
     Voice-over Translation:
       Title: Гласовни превод
       Attribution: (омогућава Yandex)
@@ -1142,6 +1134,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Паметни телевизори и медија плејери на вашој мрежи
       Cast To: Емитуј на
+      Hide Video Description: Затамњује видео док се репродукција наставља
   Channel Settings:
     Channel Settings: Подешавања канала
     Channel Settings Description: За сваки канал засебно запамти подешавања која изабереш током гледања, како би поново била примењена када следећи пут гледаш неки његов видео-снимак.
@@ -2327,6 +2320,7 @@ Video:
       Copy as Markdown: Копирај као Markdown
       Copied: Белешка је копирана као Markdown
       Obsidian Failed: Није могуће отворити Obsidian
+    Hide Video: Сакриј видео
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Преостало време уводног огласа: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Преостало време до поновног покушаја SABR-а: {remindingTimeSeconds}s'

@@ -924,9 +924,6 @@ Settings:
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalkan kenyaringan'
-    Show Mono Audio Toggle: 'Tampilkan sakelar audio mono'
-    Show Mirror Video Toggle: "Tampilkan tombol cerminkan video"
-    Show Rotate Video Menu: "Tampilkan menu Rotasi Video"
     Default Media Format:
       Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda saat pemulihan streaming"
@@ -952,13 +949,10 @@ Settings:
       Quality Limit on Metered Networks: "Batas Kualitas di Jaringan Terukur"
       No Limit: "Tanpa Batas"
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
-    Show Music Mode Toggle: "Tampilkan tombol mode musik"
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
     Lights Off: Matikan lampu
     Mirror Video: "Cerminkan video"
-    Show Lights Off Toggle: Tampilkan tombol matikan lampu
-    Show Volume Boost Toggle: "Tampilkan sakelar penguat volume"
     Swipe Gestures:
       Fullscreen Brightness: Kecerahan penuh dalam layar penuh
       Left: Usap sisi kiri
@@ -1037,11 +1031,9 @@ Settings:
     Autoplay Next Short: Putar Otomatis Shorts Berikutnya
     Remember Volume: Ingat Volume
     Skip Silence: Lewati Bagian Hening
-    Show Skip Silence Toggle: Tampilkan Tombol Lewati Bagian Hening
     Enable Skip Silence by Default: Aktifkan Lewati Bagian Hening Secara Bawaan
     Enable Video Zoom: Aktifkan Zoom Video
     Enable Seek History: Aktifkan Riwayat Lompatan
-    Show Seek Bar Filmstrip: "Tampilkan strip bingkai bilah progres"
     Voice-over Translation:
       Title: Terjemahan sulih suara
       Attribution: (didukung oleh Yandex)
@@ -1122,6 +1114,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
+      Hide Video Description: Menghitamkan video sementara video tetap diputar
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -2279,6 +2272,7 @@ Video:
       Copy as Markdown: Salin sebagai Markdown
       Copied: Catatan disalin sebagai Markdown
       Obsidian Failed: Tidak dapat membuka Obsidian
+    Hide Video: Sembunyikan Video
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'

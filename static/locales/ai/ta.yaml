@@ -936,9 +936,6 @@ Settings:
     Minimum Pause Before Rewinding: "பின்னோக்கிச் செல்லும் முன் குறைந்தபட்ச இடைநிறுத்தம்"
     Mono Audio: 'மோனோ ஆடியோ'
     Normalize Loudness: 'ஒலியளவை இயல்பாக்கு'
-    Show Mono Audio Toggle: 'மோனோ ஆடியோ நிலைமாற்றியைக் காட்டு'
-    Show Mirror Video Toggle: "வீடியோ பிரதிபலிப்பு நிலைமாற்றியைக் காட்டு"
-    Show Rotate Video Menu: "வீடியோவைச் சுழற்று மெனுவைக் காட்டு"
     Default Media Format:
       Default Media Format: 'இயல்புநிலை ஊடக வடிவம்'
     Pause on Stream Recovery: "ஸ்ட்ரீம் மீட்டெடுப்பின்போது இடைநிறுத்து"
@@ -964,13 +961,10 @@ Settings:
       Quality Limit on Metered Networks: "அளவிடப்பட்ட நெட்வொர்க்குகளில் தர வரம்பு"
       No Limit: "வரம்பு இல்லை"
       Tooltip: "மொபைல் டேட்டா மற்றும் பிற அளவிடப்பட்ட நெட்வொர்க்குகளில், வீடியோக்கள் இந்தத் தரத்திலோ அதைவிடக் குறைவான தரத்திலோ தொடங்கும். பிளேயரில் இன்னும் அதிகத் தரத்தைத் தேர்வுசெய்யலாம்."
-    Show Music Mode Toggle: "இசைப் பயன்முறை மாற்றியைக் காட்டு"
     Enable DLNA Casting: "DLNA ஒளிபரப்பை இயக்கு"
     Skip Unavailable Playlist Videos: "பிளேலிஸ்ட்களில் கிடைக்காத காணொளிகளைத் தவிர்"
     Lights Off: விளக்குகளை அணை
     Mirror Video: "வீடியோவைப் பிரதிபலிப்பு செய்"
-    Show Lights Off Toggle: விளக்குகளை அணைக்கும் நிலைமாற்றியைக் காட்டு
-    Show Volume Boost Toggle: "ஒலியளவு அதிகரிப்பு மாற்றியைக் காட்டு"
     Swipe Gestures:
       Fullscreen Brightness: முழுத்திரையில் அதிகபட்ச ஒளிர்வு
       Left: இடப்புற ஸ்வைப்
@@ -1051,11 +1045,9 @@ Settings:
     Autoplay Next Short: அடுத்த Short-ஐத் தானாக இயக்கு
     Remember Volume: ஒலியளவை நினைவில் கொள்
     Skip Silence: அமைதியைத் தவிர்
-    Show Skip Silence Toggle: அமைதியைத் தவிர்க்கும் நிலைமாற்றியைக் காட்டு
     Enable Skip Silence by Default: இயல்பாக அமைதியைத் தவிர்ப்பதை இயக்கு
     Enable Video Zoom: காணொளிப் பெரிதாக்கலை இயக்கு
     Enable Seek History: நகர்வு வரலாற்றை இயக்கு
-    Show Seek Bar Filmstrip: "சீக் பட்டியின் பிரேம் பட்டையைக் காட்டு"
     Voice-over Translation:
       Title: குரல்வழி மொழிபெயர்ப்பு
       Attribution: (Yandex வழங்குகிறது)
@@ -1140,6 +1132,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: உங்கள் நெட்வொர்க்கில் உள்ள ஸ்மார்ட் டிவிகள், மீடியா பிளேயர்கள்
       Cast To: இதற்கு ஒளிபரப்பு
+      Hide Video Description: வீடியோ தொடர்ந்து இயங்கும்போது அதைக் கருப்பாக்குகிறது
   Channel Settings:
     Channel Settings: சேனல் அமைப்புகள்
     Channel Settings Description: ஒவ்வொரு சேனலையும் பார்க்கும்போது தேர்ந்தெடுக்கும் அமைப்புகளைத் தனித்தனியாக நினைவில் கொண்டு, அதன் காணொளியை அடுத்த முறை பார்க்கும்போது மீண்டும் பயன்படுத்தும்.
@@ -2317,6 +2310,7 @@ Video:
       Copy as Markdown: Markdown ஆக நகலெடு
       Copied: குறிப்பு Markdown ஆக நகலெடுக்கப்பட்டது
       Obsidian Failed: Obsidian-ஐத் திறக்க முடியவில்லை
+    Hide Video: வீடியோவை மறை
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'தொடக்க விளம்பரத்தில் மீதமுள்ள நேரம்: {remindingTimeSeconds}வி.'
   Station: நிலையம்

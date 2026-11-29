@@ -1142,9 +1142,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima abans de rebobinar"
     Mono Audio: 'Àudio mono'
     Normalize Loudness: 'Normalitza el volum'
-    Show Mono Audio Toggle: 'Mostra el commutador d''àudio mono'
-    Show Mirror Video Toggle: "Mostra el commutador per emmirallar el vídeo"
-    Show Rotate Video Menu: "Mostra el menú Gira el vídeo"
     Default Media Format:
       Default Media Format: 'Format multimèdia predeterminat'
     Pause on Stream Recovery: "Posa en pausa en recuperar el flux"
@@ -1170,13 +1167,10 @@ Settings:
       Quality Limit on Metered Networks: "Qualitat màxima en xarxes amb límit de dades"
       No Limit: "Sense límit"
       Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
-    Show Music Mode Toggle: "Mostra el commutador del mode de música"
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
     Lights Off: Llums apagats
     Mirror Video: "Emmiralla el vídeo"
-    Show Lights Off Toggle: Mostra el commutador per apagar els llums
-    Show Volume Boost Toggle: "Mostra el commutador d'amplificació del volum"
     Swipe Gestures:
       Fullscreen Brightness: Brillantor màxima a pantalla completa
       Left: Lliscar al costat esquerre
@@ -1267,11 +1261,9 @@ Settings:
     Autoplay Interruption Timer: Temporitzador d'interrupció de la reproducció automàtica
     Remember Volume: Recorda el volum
     Skip Silence: Omet els silencis
-    Show Skip Silence Toggle: Mostra el commutador per ometre silencis
     Enable Skip Silence by Default: Omet els silencis de manera predeterminada
     Enable Video Zoom: Activa el zoom del vídeo
     Enable Seek History: Activa l'historial de salts
-    Show Seek Bar Filmstrip: "Mostra la tira de fotogrames de la barra de cerca"
     Voice-over Translation:
       Title: Traducció de veu en off
       Attribution: (amb tecnologia de Yandex)
@@ -1367,6 +1359,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
+      Hide Video Description: Enfosqueix el vídeo mentre continua reproduint-se
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -2751,6 +2744,7 @@ Video:
       Copy as Markdown: Copia com a Markdown
       Copied: S'ha copiat la nota com a Markdown
       Obsidian Failed: No s'ha pogut obrir Obsidian
+    Hide Video: Amaga el vídeo
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'

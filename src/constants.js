@@ -504,6 +504,7 @@ const DefaultKeyboardShortcuts = {
       TOGGLE_QUICK_BOOKMARK: 'b',
       OPEN_ADD_TO_PLAYLIST: 'shift+s',
       TAKE_TIMESTAMP_NOTE: 'n',
+      TOGGLE_HIDE_VIDEO: '',
     },
     PLAYBACK: {
       PLAY: 'k',

@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
     Normalize Loudness: 'Jafna hljóðstyrk'
-    Show Mono Audio Toggle: 'Sýna rofa fyrir einóma hljóð'
-    Show Mirror Video Toggle: "Sýna rofa til að spegla myndskeið"
-    Show Rotate Video Menu: "Sýna valmyndina Snúa myndskeiði"
     Pause on Stream Recovery: "Gera hlé við endurheimt streymis"
     Buffering:
       Buffering: Biðminni
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Gæðamörk á mældum netum"
       No Limit: "Engin mörk"
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
-    Show Music Mode Toggle: "Sýna rofa fyrir tónlistarham"
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
     Lights Off: Slökkva ljósin
     Mirror Video: "Spegla myndskeið"
-    Show Lights Off Toggle: Sýna rofa til að slökkva ljósin
-    Show Volume Boost Toggle: "Sýna rofa fyrir hljóðstyrksaukningu"
     Swipe Gestures:
       Fullscreen Brightness: Hámarksbirta í skjáfylli
       Left: Strjúka vinstra megin
@@ -1036,11 +1030,9 @@ Settings:
     Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
-    Show Skip Silence Toggle: Sýna rofa fyrir að sleppa þögn
     Enable Skip Silence by Default: Sleppa þögn sjálfgefið
     Enable Video Zoom: Virkja aðdrátt í myndbandi
     Enable Seek History: Virkja stökkferil
-    Show Seek Bar Filmstrip: "Sýna myndræmu leitarstiku"
     Voice-over Translation:
       Title: Talsetningarþýðing
       Attribution: (með tækni frá Yandex)
@@ -1121,6 +1113,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Snjallsjónvörp og margmiðlunarspilarar á netinu þínu
       Cast To: Streyma í
+      Hide Video Description: Myrkvar myndskeiðið á meðan það heldur áfram að spilast
   Channel Settings:
     Channel Settings: Rásarstillingar
     Channel Settings Description: Muna stillingarnar sem þú velur við áhorf fyrir hverja rás, svo þær verði notaðar aftur næst þegar þú horfir á myndband frá henni.
@@ -2272,6 +2265,7 @@ Video:
       Copy as Markdown: Afrita sem Markdown
       Copied: Glósa afrituð sem Markdown
       Obsidian Failed: Ekki tókst að opna Obsidian
+    Hide Video: Fela myndskeið
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"

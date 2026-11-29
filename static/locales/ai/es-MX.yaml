@@ -1024,9 +1024,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizar volumen'
-    Show Mono Audio Toggle: 'Mostrar el interruptor de audio mono'
-    Show Mirror Video Toggle: "Mostrar interruptor para reflejar el video"
-    Show Rotate Video Menu: "Mostrar el menú Girar video"
     Default Media Format:
       Default Media Format: 'Formato multimedia predeterminado'
     Pause on Stream Recovery: "Pausar al recuperar la transmisión"
@@ -1052,13 +1049,10 @@ Settings:
       Quality Limit on Metered Networks: "Límite de calidad en redes con medición"
       No Limit: "Sin límite"
       Tooltip: "Con datos móviles y otras redes con medición, los videos comienzan con esta calidad o una inferior. Aún puedes elegir una calidad más alta en el reproductor."
-    Show Music Mode Toggle: "Mostrar el interruptor del modo de música"
     Enable DLNA Casting: "Activar la transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir videos no disponibles en listas de reproducción"
     Lights Off: Luces apagadas
     Mirror Video: "Reflejar video"
-    Show Lights Off Toggle: Mostrar interruptor para apagar las luces
-    Show Volume Boost Toggle: "Mostrar el interruptor de amplificación de volumen"
     Swipe Gestures:
       Fullscreen Brightness: Brillo máximo en pantalla completa
       Left: Deslizar en el lado izquierdo
@@ -1143,11 +1137,9 @@ Settings:
     Autoplay Interruption Timer: Temporizador de interrupción de reproducción automática
     Remember Volume: Recordar el volumen
     Skip Silence: Omitir silencios
-    Show Skip Silence Toggle: Mostrar el interruptor para omitir silencios
     Enable Skip Silence by Default: Activar la omisión de silencios de forma predeterminada
     Enable Video Zoom: Activar el zoom del video
     Enable Seek History: Activar el historial de saltos
-    Show Seek Bar Filmstrip: "Mostrar tira de fotogramas de la barra de búsqueda"
     Voice-over Translation:
       Title: Traducción por voz superpuesta
       Attribution: (con tecnología de Yandex)
@@ -1239,6 +1231,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV y reproductores multimedia en tu red
       Cast To: Transmitir a
+      Hide Video Description: Oscurece el video mientras sigue reproduciéndose
   Channel Settings:
     Channel Settings: Ajustes de canales
     Channel Settings Description: Recuerda por separado los ajustes que elijas al ver cada canal para volver a aplicarlos la próxima vez que veas uno de sus videos.
@@ -2577,6 +2570,7 @@ Video:
       Copy as Markdown: Copiar como Markdown
       Copied: Nota copiada como Markdown
       Obsidian Failed: No se pudo abrir Obsidian
+    Hide Video: Ocultar video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Tiempo restante previo al anuncio: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Tiempo restante de retroceso de SABR: {remindingTimeSeconds} s'

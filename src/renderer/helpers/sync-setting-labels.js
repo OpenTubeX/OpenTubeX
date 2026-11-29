@@ -99,7 +99,10 @@ export const SYNC_SETTING_LABELS = {
   enableSearchSuggestions: 'Settings.General Settings.Enable Search Suggestions',
   enableSeekHistory: 'Settings.Player Settings.Enable Seek History',
   enableThumbnailSaving: 'Settings.Thumbnail Saving.Enable',
-  showSeekBarFilmstrip: 'Settings.Player Settings.Show Seek Bar Filmstrip',
+  showSeekBarFilmstrip: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Player Controls.Seek Bar Filmstrip'
+  ],
   pauseOnStreamRecovery: 'Settings.Player Settings.Pause on Stream Recovery',
   enableSkipSilenceByDefault: 'Settings.Player Settings.Enable Skip Silence by Default',
   enableSubtitlesByDefault: 'Settings.Player Settings.Turn on Subtitles by Default',
@@ -298,13 +301,35 @@ export const SYNC_SETTING_LABELS = {
   showDistractionFreeTitles: 'Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation',
   showFamilyFriendlyOnly: 'Settings.Parental Control Settings.Show Family Friendly Only',
   showFullscreenActionsWhenPaused: 'Settings.Distraction Free Settings.Show Bottom Right Actions Dock',
-  showLightsOffToggle: 'Settings.Player Settings.Show Lights Off Toggle',
-  showVolumeBoostToggle: 'Settings.Player Settings.Show Volume Boost Toggle',
-  showMonoAudioToggle: 'Settings.Player Settings.Show Mono Audio Toggle',
-  showMirrorVideoToggle: 'Settings.Player Settings.Show Mirror Video Toggle',
-  showRotateVideoMenu: 'Settings.Player Settings.Show Rotate Video Menu',
+  showLightsOffToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Lights Off'
+  ],
+  showHideVideoToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Hide Video'
+  ],
+  showVolumeBoostToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Volume Boost.Volume Boost'
+  ],
+  showMonoAudioToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Mono Audio'
+  ],
+  showMirrorVideoToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Mirror Video'
+  ],
+  showRotateVideoMenu: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Rotate Video.Rotate Video'
+  ],
   showLiveChatTimestamps: 'Video.Show Live Chat Timestamps',
-  showMusicModeToggle: 'Settings.Player Settings.Show Music Mode Toggle',
+  showMusicModeToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Music Mode'
+  ],
   showNewSubscriptionFeed: 'Settings.Subscription Settings.Show New Content Feed',
   showNewSubscriptionFeedIndicators: 'Settings.Subscription Settings.Show New Content Indicators',
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',
@@ -312,7 +337,10 @@ export const SYNC_SETTING_LABELS = {
   showPlayerControlsWhenPaused: 'Settings.Distraction Free Settings.Show Player Controls',
   showProgressBarToast: 'Settings.Theme Settings.Show Progress as Notification',
   showScheduledLiveStreamsFirst: 'Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First',
-  showSkipSilenceButton: 'Settings.Player Settings.Show Skip Silence Toggle',
+  showSkipSilenceButton: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Skip Silence'
+  ],
   showTabIcons: 'Settings.Theme Settings.Show Tab Icons',
   showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',

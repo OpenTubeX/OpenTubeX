@@ -480,6 +480,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     enableVideoZoom: true,
     enableSeekHistory: false,
     showLightsOffToggle: false,
+    showHideVideoToggle: false,
     showVolumeBoostToggle: false,
     normalizeLoudness: true,
     showMonoAudioToggle: false,

@@ -416,10 +416,13 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   // Player controls that iOS lacks, and casting, which needs the app.
+  if (sectionType === 'player-control-labels' && isIos && group === 'Volume Boost') {
+    return false
+  }
+
   if (sectionType === 'player' && isIos && [
-    'Show Volume Boost Toggle',
-    'Show Mono Audio Toggle',
-    'Show Skip Silence Toggle',
+    'Mono Audio',
+    'Skip Silence',
     'Enable Skip Silence by Default',
     'Enable Google Cast',
     'Enable FCast',

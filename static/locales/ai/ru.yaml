@@ -882,9 +882,6 @@ Settings:
     Minimum Pause Before Rewinding: "Минимальная пауза перед перемоткой"
     Mono Audio: 'Монозвук'
     Normalize Loudness: 'Нормализовать громкость'
-    Show Mono Audio Toggle: 'Показывать переключатель монозвука'
-    Show Mirror Video Toggle: "Показывать переключатель зеркального отражения видео"
-    Show Rotate Video Menu: "Показывать меню «Повернуть видео»"
     Pause on Stream Recovery: "Приостанавливать при восстановлении потока"
     Buffering:
       Buffering: Буферизация
@@ -908,13 +905,10 @@ Settings:
       Quality Limit on Metered Networks: "Ограничение качества в лимитных сетях"
       No Limit: "Без ограничения"
       Tooltip: "В мобильной сети и других лимитных сетях видео начинаются в этом или более низком качестве. В проигрывателе по-прежнему можно выбрать более высокое качество."
-    Show Music Mode Toggle: "Показывать переключатель музыкального режима"
     Enable DLNA Casting: "Включить трансляцию DLNA"
     Skip Unavailable Playlist Videos: "Пропускать недоступные видео в плейлистах"
     Lights Off: Выключить свет
     Mirror Video: "Зеркально отразить видео"
-    Show Lights Off Toggle: Показывать переключатель выключения света
-    Show Volume Boost Toggle: "Показывать переключатель усиления громкости"
     Swipe Gestures:
       Fullscreen Brightness: Максимальная яркость в полноэкранном режиме
       Left: Смахивание слева
@@ -993,11 +987,9 @@ Settings:
     Autoplay Next Short: Автовоспроизведение следующего Shorts
     Remember Volume: Запоминать громкость
     Skip Silence: Пропускать тишину
-    Show Skip Silence Toggle: Показывать переключатель пропуска тишины
     Enable Skip Silence by Default: Включать пропуск тишины по умолчанию
     Enable Video Zoom: Включить масштабирование видео
     Enable Seek History: Включить историю перемотки
-    Show Seek Bar Filmstrip: "Показывать ленту кадров на полосе перемотки"
     Voice-over Translation:
       Title: Закадровый перевод
       Attribution: (на базе Yandex)
@@ -1078,6 +1070,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт-телевизоры и медиаплееры в вашей сети
       Cast To: Транслировать на
+      Hide Video Description: Затемняет видео, пока оно продолжает воспроизводиться
   Channel Settings:
     Channel Settings: Настройки каналов
     Channel Settings Description: Запоминать выбранные при просмотре настройки отдельно для каждого канала и применять их снова при следующем просмотре видео с этого канала.
@@ -2224,6 +2217,7 @@ Video:
       Copy as Markdown: Копировать как Markdown
       Copied: Заметка скопирована как Markdown
       Obsidian Failed: Не удалось открыть Obsidian
+    Hide Video: Скрыть видео
   External Media:
     Open Local Network Link: "Открыть {url}? Эта ссылка ведёт на этот компьютер или в вашу локальную сеть."
     Dislikes: "Дизлайк | Дизлайки | Дизлайков"

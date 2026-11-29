@@ -30,6 +30,7 @@ const state = {
   volumeBoostByTabId: {},
   monoAudioByTabId: {},
   lightsOffByTabId: {},
+  hideVideoByTabId: {},
   // Kept for the video they were set for, so the next video in the tab starts without them.
   /** @type {Record<string, { videoId: string, value: boolean }>} */
   mirrorVideoByTabId: {},
@@ -44,6 +45,7 @@ const getters = {
   // The web build opens links in browser tabs, which cannot keep the history out
   getIncognitoTabsEnabled: (_state, getters) => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && getters.getTabsEnabled,
   getTabLightsOff: (state) => (tabId) => state.lightsOffByTabId[tabId] ?? false,
+  getTabHideVideo: (state) => (tabId) => state.hideVideoByTabId[tabId] ?? false,
   getTabMirrorVideo: (state) => (tabId, videoId) => {
     const mirror = state.mirrorVideoByTabId[tabId]
     return mirror?.videoId === videoId && mirror.value
@@ -177,6 +179,11 @@ const mutations = {
     for (const tabId of Object.keys(state.lightsOffByTabId)) {
       if (tabId !== 'web' && !incomingIds.has(tabId)) {
         delete state.lightsOffByTabId[tabId]
+      }
+    }
+    for (const tabId of Object.keys(state.hideVideoByTabId)) {
+      if (tabId !== 'web' && !incomingIds.has(tabId)) {
+        delete state.hideVideoByTabId[tabId]
       }
     }
     for (const tabId of Object.keys(state.mirrorVideoByTabId)) {
@@ -336,6 +343,10 @@ const mutations = {
 
   setTabLightsOff(state, { tabId, value }) {
     state.lightsOffByTabId[tabId] = value === true
+  },
+
+  setTabHideVideo(state, { tabId, value }) {
+    state.hideVideoByTabId[tabId] = value === true
   },
 
   setTabMirrorVideo(state, { tabId, videoId, value }) {

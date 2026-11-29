@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimálna pauza pred pretočením"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normalizovať hlasitosť'
-    Show Mono Audio Toggle: 'Zobraziť prepínač mono zvuku'
-    Show Mirror Video Toggle: "Zobraziť prepínač zrkadlenia videa"
-    Show Rotate Video Menu: "Zobraziť ponuku Otočiť video"
     Pause on Stream Recovery: "Pozastaviť pri obnove streamu"
     Buffering:
       Buffering: Vyrovnávacia pamäť
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Obmedzenie kvality v meraných sieťach"
       No Limit: "Bez obmedzenia"
       Tooltip: "Pri mobilných dátach a iných meraných sieťach sa videá spúšťajú v tejto alebo nižšej kvalite. V prehrávači môžete stále zvoliť vyššiu kvalitu."
-    Show Music Mode Toggle: "Zobraziť prepínač hudobného režimu"
     Enable DLNA Casting: "Povoliť vysielanie DLNA"
     Skip Unavailable Playlist Videos: "Preskakovať nedostupné videá v zoznamoch skladieb"
     Lights Off: Zhasnúť
     Mirror Video: "Zrkadliť video"
-    Show Lights Off Toggle: Zobraziť prepínač zhasnutia
-    Show Volume Boost Toggle: "Zobraziť prepínač zosilnenia hlasitosti"
     Swipe Gestures:
       Fullscreen Brightness: Maximálny jas na celej obrazovke
       Left: Potiahnutie na ľavej strane
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Automaticky prehrať ďalšie krátke video
     Remember Volume: Zapamätať si hlasitosť
     Skip Silence: Preskakovať ticho
-    Show Skip Silence Toggle: Zobraziť prepínač preskakovania ticha
     Enable Skip Silence by Default: Predvolene zapnúť preskakovanie ticha
     Enable Video Zoom: Zapnúť priblíženie videa
     Enable Seek History: Zapnúť históriu posunov
-    Show Seek Bar Filmstrip: "Zobraziť filmový pás posúvača"
     Voice-over Translation:
       Title: Preklad hlasového komentára
       Attribution: (technológiu poskytuje Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV a prehrávače médií vo vašej sieti
       Cast To: Vysielať do
+      Hide Video Description: Zatemní video, kým sa ďalej prehráva
   Channel Settings:
     Channel Settings: Nastavenia kanálov
     Channel Settings Description: Nastavenia, ktoré vyberiete pri sledovaní, sa zapamätajú pre každý kanál samostatne a znova sa použijú pri ďalšom sledovaní jeho videa.
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Kopírovať ako Markdown
       Copied: Poznámka bola skopírovaná ako Markdown
       Obsidian Failed: Obsidian sa nepodarilo otvoriť
+    Hide Video: Skryť video
   External Media:
     Open Local Network Link: "Otvoriť {url}? Tento odkaz smeruje na tento počítač alebo do vašej miestnej siete."
     Dislikes: "Negatívne hodnotenie | Negatívne hodnotenia | Negatívnych hodnotení"

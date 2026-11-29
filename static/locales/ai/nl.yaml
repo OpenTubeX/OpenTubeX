@@ -928,9 +928,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimale pauze voor terugspoelen"
     Mono Audio: 'Mono-audio'
     Normalize Loudness: 'Volume normaliseren'
-    Show Mono Audio Toggle: 'Schakelaar voor mono-audio tonen'
-    Show Mirror Video Toggle: "Schakelaar voor 'Video spiegelen' tonen"
-    Show Rotate Video Menu: "Menu Video draaien weergeven"
     Default Media Format:
       Default Media Format: 'Standaardmediaformaat'
     Pause on Stream Recovery: "Pauzeren bij streamherstel"
@@ -956,13 +953,10 @@ Settings:
       Quality Limit on Metered Networks: "Maximale kwaliteit op netwerken met datalimiet"
       No Limit: "Geen limiet"
       Tooltip: "Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
-    Show Music Mode Toggle: "Schakelaar voor muziekmodus tonen"
     Enable DLNA Casting: "DLNA-casting inschakelen"
     Skip Unavailable Playlist Videos: "Niet-beschikbare video's in afspeellijsten overslaan"
     Lights Off: Lichten uit
     Mirror Video: "Video spiegelen"
-    Show Lights Off Toggle: Schakelaar voor 'Lichten uit' tonen
-    Show Volume Boost Toggle: "Schakelaar voor volumeversterking tonen"
     Swipe Gestures:
       Fullscreen Brightness: Maximale helderheid op volledig scherm
       Left: Vegen aan de linkerkant
@@ -1045,11 +1039,9 @@ Settings:
     Autoplay Next Short: Volgende Short automatisch afspelen
     Remember Volume: Volume onthouden
     Skip Silence: Stiltes overslaan
-    Show Skip Silence Toggle: Schakelaar voor stiltes overslaan tonen
     Enable Skip Silence by Default: Stiltes standaard overslaan
     Enable Video Zoom: Videozoom inschakelen
     Enable Seek History: Spoelgeschiedenis inschakelen
-    Show Seek Bar Filmstrip: "Filmstrip van zoekbalk tonen"
     Voice-over Translation:
       Title: Voice-oververtaling
       Attribution: (mogelijk gemaakt door Yandex)
@@ -1134,6 +1126,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-tv's en mediaspelers in je netwerk
       Cast To: Casten naar
+      Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
   Channel Settings:
     Channel Settings: Kanaalinstellingen
     Channel Settings Description: Onthoud de instellingen die je tijdens het kijken kiest afzonderlijk voor elk kanaal, zodat ze weer worden toegepast wanneer je een andere video van dat kanaal bekijkt.
@@ -2315,6 +2308,7 @@ Video:
       Copy as Markdown: Kopiëren als Markdown
       Copied: Notitie gekopieerd als Markdown
       Obsidian Failed: Kan Obsidian niet openen
+    Hide Video: Video verbergen
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-wachttijd: {remindingTimeSeconds}s'

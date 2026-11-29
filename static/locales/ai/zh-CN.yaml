@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "后退前的最短暂停时间"
     Mono Audio: '单声道音频'
     Normalize Loudness: '响度标准化'
-    Show Mono Audio Toggle: '显示单声道音频开关'
-    Show Mirror Video Toggle: "显示镜像视频开关"
-    Show Rotate Video Menu: "显示“旋转视频”菜单"
     Pause on Stream Recovery: "流恢复时暂停"
     Buffering:
       Buffering: 缓冲
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "按流量计费网络的质量上限"
       No Limit: "无上限"
       Tooltip: "使用移动数据和其他按流量计费的网络时，视频将以此质量或更低质量开始播放。你仍可以在播放器中选择更高的质量。"
-    Show Music Mode Toggle: "显示音乐模式开关"
     Enable DLNA Casting: "启用 DLNA 投屏"
     Skip Unavailable Playlist Videos: "跳过播放列表中无法播放的视频"
     Lights Off: 关灯
     Mirror Video: "镜像视频"
-    Show Lights Off Toggle: 显示关灯开关
-    Show Volume Boost Toggle: "显示音量增强开关"
     Swipe Gestures:
       Fullscreen Brightness: 全屏时使用最高亮度
       Left: 左侧滑动
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: 自动播放下一个短视频
     Remember Volume: 记住音量
     Skip Silence: 跳过静音片段
-    Show Skip Silence Toggle: 显示“跳过静音片段”开关
     Enable Skip Silence by Default: 默认启用“跳过静音片段”
     Enable Video Zoom: 启用视频缩放
     Enable Seek History: 启用跳转历史
-    Show Seek Bar Filmstrip: "显示进度条帧画面条"
     Voice-over Translation:
       Title: 旁白翻译
       Attribution: （由 Yandex 提供支持）
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 网络中的智能电视和媒体播放器
       Cast To: 投屏到
+      Hide Video Description: 在视频继续播放时将画面变黑
   Channel Settings:
     Channel Settings: 频道设置
     Channel Settings Description: 分别记住观看各频道时选择的设置，以便下次观看该频道的视频时再次应用。
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: 复制为 Markdown
       Copied: 已将笔记复制为 Markdown
       Obsidian Failed: 无法打开 Obsidian
+    Hide Video: 隐藏视频
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
     Dislikes: "点踩"

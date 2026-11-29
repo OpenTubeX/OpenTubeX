@@ -905,9 +905,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimum pause before rewinding"
     Mono Audio: 'Mono Audio'
     Normalize Loudness: 'Normalise Loudness'
-    Show Mono Audio Toggle: 'Show Mono Audio Toggle'
-    Show Mirror Video Toggle: "Show Mirror Video Toggle"
-    Show Rotate Video Menu: "Show Rotate Video Menu"
     Pause on Stream Recovery: "Pause on Stream Recovery"
     Buffering:
       Buffering: Buffering
@@ -931,13 +928,10 @@ Settings:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       No Limit: "No limit"
       Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
-    Show Music Mode Toggle: "Show Music Mode Toggle"
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip Unavailable Playlist Videos"
     Lights Off: Lights Off
     Mirror Video: "Mirror Video"
-    Show Lights Off Toggle: Show Lights Off Toggle
-    Show Volume Boost Toggle: "Show Volume Boost Toggle"
     Swipe Gestures:
       Fullscreen Brightness: Full brightness in fullscreen
       Left: Left-side swipe
@@ -1016,11 +1010,9 @@ Settings:
     Autoplay Next Short: Autoplay Next Short
     Remember Volume: Remember Volume
     Skip Silence: Skip Silence
-    Show Skip Silence Toggle: Show Skip Silence Toggle
     Enable Skip Silence by Default: Enable Skip Silence by Default
     Enable Video Zoom: Enable Video Zoom
     Enable Seek History: Enable Seek History
-    Show Seek Bar Filmstrip: "Show seek bar filmstrip"
     Voice-over Translation:
       Title: Voice-over translation
       Attribution: "(powered by Yandex)"
@@ -1101,6 +1093,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TVs and media players on your network
       Cast To: Cast To
+      Hide Video Description: Blacks out the video while it keeps playing
   Channel Settings:
     Channel Settings: Channel Settings
     Channel Settings Description: Remember the settings you pick while watching for each channel individually, so they are applied again the next time you watch one of its videos.
@@ -2243,6 +2236,7 @@ Video:
       Copy as Markdown: Copy as Markdown
       Copied: Note copied as Markdown
       Obsidian Failed: Could not open Obsidian
+    Hide Video: Hide Video
   Station: Station
   Playlist:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden

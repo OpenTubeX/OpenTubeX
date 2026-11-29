@@ -926,9 +926,6 @@ Settings:
     Minimum Pause Before Rewinding: "Минимална пауза преди превъртане назад"
     Mono Audio: 'Моно звук'
     Normalize Loudness: 'Нормализиране на силата на звука'
-    Show Mono Audio Toggle: 'Показване на превключвател за моно звук'
-    Show Mirror Video Toggle: "Показване на превключвателя за огледално видео"
-    Show Rotate Video Menu: "Показване на менюто „Завъртане на видеото“"
     Default Media Format:
       Default Media Format: 'Формат на медията'
     Pause on Stream Recovery: "Пауза при възстановяване на потока"
@@ -954,13 +951,10 @@ Settings:
       Quality Limit on Metered Networks: "Ограничение на качеството в таксувани мрежи"
       No Limit: "Без ограничение"
       Tooltip: "При мобилни данни и други таксувани мрежи видеоклиповете започват с това или по-ниско качество. Все пак можете да изберете по-високо качество в плейъра."
-    Show Music Mode Toggle: "Показване на превключвателя за музикален режим"
     Enable DLNA Casting: "Активиране на предаване чрез DLNA"
     Skip Unavailable Playlist Videos: "Пропускане на недостъпните видеоклипове в плейлистите"
     Lights Off: Изгасване на светлините
     Mirror Video: "Огледално видео"
-    Show Lights Off Toggle: Показване на превключвателя за изгасване на светлините
-    Show Volume Boost Toggle: "Показване на превключвател за усилване на звука"
     Swipe Gestures:
       Fullscreen Brightness: Максимална яркост на цял екран
       Left: Плъзгане отляво
@@ -1039,11 +1033,9 @@ Settings:
     Autoplay Next Short: Автоматично пускане на следващия Short
     Remember Volume: Запомняне на силата на звука
     Skip Silence: Пропускане на тишината
-    Show Skip Silence Toggle: Показване на превключвателя за пропускане на тишината
     Enable Skip Silence by Default: Включване на пропускането на тишината по подразбиране
     Enable Video Zoom: Включване на мащабирането на видеоклипа
     Enable Seek History: Включване на историята на превъртанията
-    Show Seek Bar Filmstrip: "Показване на филмова лента на лентата за превъртане"
     Voice-over Translation:
       Title: Гласов превод
       Attribution: (осъществено чрез Yandex)
@@ -1124,6 +1116,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт телевизори и мултимедийни плейъри във вашата мрежа
       Cast To: Предаване към
+      Hide Video Description: Затъмнява видеото, докато то продължава да се възпроизвежда
   Channel Settings:
     Channel Settings: Настройки за каналите
     Channel Settings Description: Запомняне на избраните при гледане настройки поотделно за всеки канал, за да бъдат приложени отново следващия път, когато гледате негов видеоклип.
@@ -2284,6 +2277,7 @@ Video:
       Copy as Markdown: Копиране като Markdown
       Copied: Бележката е копирана като Markdown
       Obsidian Failed: Obsidian не можа да се отвори
+    Hide Video: Скриване на видеото
   Station: Станция
   Playlist:
     Unavailable videos are hidden: 1 недостъпен видеоклип е скрит | {count} недостъпни видеоклипа са скрити

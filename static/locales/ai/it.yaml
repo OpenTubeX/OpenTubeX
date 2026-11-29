@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa minima prima di riavvolgere"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizza il volume'
-    Show Mono Audio Toggle: 'Mostra l''interruttore dell''audio mono'
-    Show Mirror Video Toggle: "Mostra l'interruttore per specchiare il video"
-    Show Rotate Video Menu: "Mostra il menu Ruota video"
     Pause on Stream Recovery: "Metti in pausa al ripristino dello stream"
     Buffering:
       Buffering: Buffering
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Limite di qualità sulle reti a consumo"
       No Limit: "Nessun limite"
       Tooltip: "Con i dati mobili e le altre reti a consumo, i video iniziano con questa qualità o inferiore. Puoi comunque scegliere una qualità più alta nel lettore."
-    Show Music Mode Toggle: "Mostra interruttore modalità musica"
     Enable DLNA Casting: "Abilita la trasmissione DLNA"
     Skip Unavailable Playlist Videos: "Salta i video non disponibili nelle playlist"
     Lights Off: Spegni le luci
     Mirror Video: "Specchia video"
-    Show Lights Off Toggle: Mostra l'interruttore per spegnere le luci
-    Show Volume Boost Toggle: "Mostra l'interruttore di amplificazione del volume"
     Swipe Gestures:
       Fullscreen Brightness: Luminosità massima a schermo intero
       Left: Scorrimento sul lato sinistro
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Riproduci automaticamente lo Short successivo
     Remember Volume: Ricorda il volume
     Skip Silence: Salta silenzi
-    Show Skip Silence Toggle: Mostra interruttore Salta silenzi
     Enable Skip Silence by Default: Abilita Salta silenzi per impostazione predefinita
     Enable Video Zoom: Abilita zoom del video
     Enable Seek History: Abilita cronologia dei salti
-    Show Seek Bar Filmstrip: "Mostra la striscia di fotogrammi della barra di avanzamento"
     Voice-over Translation:
       Title: Traduzione vocale
       Attribution: (fornita da Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV e lettori multimediali nella tua rete
       Cast To: Trasmetti a
+      Hide Video Description: Oscura il video mentre continua la riproduzione
   Channel Settings:
     Channel Settings: Impostazioni dei canali
     Channel Settings Description: Ricorda separatamente per ogni canale le impostazioni scelte durante la visione e le riapplica quando guardi un altro video dello stesso canale.
@@ -2256,6 +2249,7 @@ Video:
       Copy as Markdown: Copia come Markdown
       Copied: Nota copiata come Markdown
       Obsidian Failed: Impossibile aprire Obsidian
+    Hide Video: Nascondi video
   External Media:
     Open Local Network Link: "Aprire {url}? Questo link punta a questo computer o alla tua rete locale."
     Dislikes: "Non mi piace | Non mi piace | Non mi piace"

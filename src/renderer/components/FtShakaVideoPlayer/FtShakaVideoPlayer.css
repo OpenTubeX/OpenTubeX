@@ -154,6 +154,13 @@
   rotate: y 180deg;
 }
 
+/* Hide Video leaves the player black, keeping playback, captions and the
+   controls. The poster keeps its Picture-in-Picture message. */
+.ftVideoPlayer.videoHidden > :is(.player, .musicAudioSurface),
+.ftVideoPlayer.videoHidden > .countdownPoster :is(img, .retryImagePlaceholder) {
+  visibility: hidden;
+}
+
 /*
   Holding shift over a zoomed video turns the pointer into a handle for moving
   the visible part of the frame. shaka-player's controls cover the video, so

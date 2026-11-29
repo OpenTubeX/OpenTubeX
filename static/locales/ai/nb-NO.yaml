@@ -923,9 +923,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minste pause før tilbakespoling"
     Mono Audio: 'Monolyd'
     Normalize Loudness: 'Normaliser lydstyrke'
-    Show Mono Audio Toggle: 'Vis bryter for monolyd'
-    Show Mirror Video Toggle: "Vis bryteren for å speilvende video"
-    Show Rotate Video Menu: "Vis menyen Roter video"
     Pause on Stream Recovery: "Sett på pause ved gjenoppretting av strøm"
     Buffering:
       Buffering: Bufring
@@ -949,13 +946,10 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgrense på nettverk med datamåling"
       No Limit: "Ingen grense"
       Tooltip: "På mobildata og andre nettverk med datamåling starter videoer i denne kvaliteten eller lavere. Du kan fortsatt velge høyere kvalitet i avspilleren."
-    Show Music Mode Toggle: "Vis bryter for musikkmodus"
     Enable DLNA Casting: "Aktiver DLNA-casting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelige videoer i spillelister"
     Lights Off: Slå av lyset
     Mirror Video: "Speilvend video"
-    Show Lights Off Toggle: Vis bryteren for å slå av lyset
-    Show Volume Boost Toggle: "Vis bryter for volumforsterkning"
     Swipe Gestures:
       Fullscreen Brightness: Full lysstyrke i fullskjerm
       Left: Sveip på venstre side
@@ -1034,11 +1028,9 @@ Settings:
     Autoplay Next Short: Spill av neste Short automatisk
     Remember Volume: Husk lydstyrken
     Skip Silence: Hopp over stillhet
-    Show Skip Silence Toggle: Vis bryteren for å hoppe over stillhet
     Enable Skip Silence by Default: Hopp over stillhet som standard
     Enable Video Zoom: Slå på videozoom
     Enable Seek History: Slå på hopphistorikk
-    Show Seek Bar Filmstrip: "Vis filmstripe for tidslinjen"
     Voice-over Translation:
       Title: Taleoversettelse
       Attribution: (levert av Yandex)
@@ -1119,6 +1111,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-TV-er og mediespillere på nettverket ditt
       Cast To: Cast til
+      Hide Video Description: Gjør videoen svart mens den fortsetter å spille
   Channel Settings:
     Channel Settings: Kanalinnstillinger
     Channel Settings Description: Husk innstillingene du velger mens du ser på hver kanal, slik at de brukes igjen neste gang du ser en av videoene fra kanalen.
@@ -2261,6 +2254,7 @@ Video:
       Copy as Markdown: Kopier som Markdown
       Copied: Notatet ble kopiert som Markdown
       Obsidian Failed: Kunne ikke åpne Obsidian
+    Hide Video: Skjul video
   External Media:
     Open Local Network Link: "Åpne {url}? Denne lenken peker til denne datamaskinen eller ditt lokale nettverk."
     Dislikes: "Misliking | Mislikinger"

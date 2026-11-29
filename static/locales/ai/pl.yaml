@@ -605,9 +605,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimalna pauza przed przewinięciem"
     Mono Audio: 'Dźwięk mono'
     Normalize Loudness: 'Normalizuj głośność'
-    Show Mono Audio Toggle: 'Pokaż przełącznik dźwięku mono'
-    Show Mirror Video Toggle: "Pokaż przełącznik odbicia lustrzanego wideo"
-    Show Rotate Video Menu: "Pokaż menu Obróć wideo"
     Pause on Stream Recovery: "Wstrzymaj przy odzyskiwaniu strumienia"
     Buffering:
       Buffering: Buforowanie
@@ -628,18 +625,14 @@ Settings:
       Buffer Before Playing: Bufor przed odtwarzaniem
       Buffer Before Playing Tooltip: 'Jaka część filmu musi zostać wczytana, zanim odtwarzanie się rozpocznie lub zostanie wznowione po zatrzymaniu. Domyślnie: {value}'
     Enable Seek History: Włącz historię przewijania
-    Show Seek Bar Filmstrip: "Pokazuj pasek klatek paska przewijania"
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Limit jakości w sieciach z pomiarem użycia danych"
       No Limit: "Bez limitu"
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
-    Show Music Mode Toggle: "Pokaż przełącznik trybu muzyki"
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
     Lights Off: Zgaś światło
     Mirror Video: "Odbicie lustrzane wideo"
-    Show Lights Off Toggle: Pokaż przełącznik gaszenia światła
-    Show Volume Boost Toggle: "Pokaż przełącznik wzmocnienia głośności"
     Swipe Gestures:
       Fullscreen Brightness: Maksymalna jasność na pełnym ekranie
       Left: Przesunięcie po lewej stronie
@@ -738,6 +731,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
+      Hide Video Description: Zaciemnia wideo, które nadal jest odtwarzane
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
@@ -1597,6 +1591,7 @@ Video:
       Copy as Markdown: Kopiuj jako Markdown
       Copied: Skopiowano notatkę jako Markdown
       Obsidian Failed: Nie można otworzyć Obsidiana
+    Hide Video: Ukryj wideo
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"

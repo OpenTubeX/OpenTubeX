@@ -77,6 +77,7 @@ function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
     videoZoomPossible: ref(false),
     volumeBoostPossible: true,
     showLightsOffToggle: ref(false),
+    showHideVideoToggle: ref(false),
     mirrorVideoPossible: ref(false),
     rotateVideoPossible: ref(false),
     showMonoAudioToggle: ref(false),
