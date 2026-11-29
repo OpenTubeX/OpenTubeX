@@ -22,6 +22,9 @@ public class AutomaticThumbnailsTest {
         JSONObject upcoming = new JSONObject(video.toString()).put("isUpcoming", true);
         assertTrue(AutomaticThumbnails.matches(upcoming, "videos", rule, 2_000_000));
         assertFalse(YtDlpAutomaticDownloads.matches(upcoming, "videos", rule, 2_000_000));
+        // Lockups give upcoming streams no date, and they are newer than any rule.
+        assertTrue(AutomaticThumbnails.matches(new JSONObject(upcoming.toString()).put("published", 0), "videos", rule, 2_000_000));
+        assertFalse(AutomaticThumbnails.matches(new JSONObject(video.toString()).put("published", 0), "videos", rule, 2_000_000));
         assertFalse(AutomaticThumbnails.matches(video, "videos", new JSONObject(rule.toString()).put("enabledAt", 0), 2_000_000));
     }
 

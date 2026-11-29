@@ -107,7 +107,16 @@ final class AutomaticThumbnails {
 
     /** Like matchesClosedAppThumbnailRule in src/renderer/helpers/automaticDownloadRules.js */
     static boolean matches(JSONObject video, String source, JSONObject rule, long now) {
-        return rule.optLong("enabledAt") > 0 && YtDlpAutomaticDownloads.matches(video, source, rule, now, true, true);
+        if (rule.optLong("enabledAt") <= 0) return false;
+        // An upcoming stream without a parsed date, such as one in a lockup, is newer than any rule.
+        if ((video.optBoolean("isUpcoming") || video.optBoolean("premiere")) && video.optLong("published") <= 0) {
+            try {
+                video = new JSONObject(video.toString()).put("published", now / 1000);
+            } catch (org.json.JSONException error) {
+                return false;
+            }
+        }
+        return YtDlpAutomaticDownloads.matches(video, source, rule, now, true, true);
     }
 
     interface UrlFetcher {
