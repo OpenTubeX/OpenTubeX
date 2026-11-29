@@ -1298,14 +1298,15 @@ export default {
   },
 
   removedVideos: {
-    /** @returns {Promise<string[]>} the IDs of the videos this window should check now */
+    /** @returns {Promise<{ claim: string, videoIds: string[] } | null>} the videos this window should check now */
     claim: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_CLAIM),
 
     /**
+     * @param {string} claim
      * @param {{ videoId: string, status: import('../removedVideos.js').VideoAvailability }[]} results
      * @returns {Promise<void>}
      */
-    report: (results) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, results),
+    report: (claim, results) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, claim, results),
 
     /** @returns {Promise<object[]>} */
     list: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_LIST),

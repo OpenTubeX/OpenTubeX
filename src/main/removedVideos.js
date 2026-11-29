@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { IpcChannels } from '../constants'
 import { settings, videoMetadataCache } from '../datastores'
 import { REMOVED_VIDEO_FEEDS, REMOVED_VIDEO_STATUSES, findMissingFeedEntries } from '../removedVideos.js'
@@ -144,19 +146,25 @@ export async function observeSubscriptionFeedReplacements(replacements) {
   }
 }
 
-/** The videos due for a check, which the calling window checks within the lease. */
+/**
+ * The videos due for a check, which the calling window checks within the
+ * lease and reports with the claim. A due confirmation is half an hour after
+ * the first check, so only reports for live claims may confirm a removal.
+ * @returns {Promise<{ claim: string, videoIds: string[] }>}
+ */
 function claim() {
   return enqueue(async () => {
-    if (!await isTrackingEnabled()) return []
+    const claimId = randomUUID()
+    if (!await isTrackingEnabled()) return { claim: claimId, videoIds: [] }
     const now = Date.now()
     const due = (await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' }))
       .filter(doc => doc.nextCheckAt <= now)
       .sort((left, right) => left.nextCheckAt - right.nextCheckAt)
       .slice(0, CLAIM_LIMIT)
     for (const doc of due) {
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS } })
+      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
     }
-    return due.map(videoIdOf)
+    return { claim: claimId, videoIds: due.map(videoIdOf) }
   })
 }
 
@@ -164,17 +172,19 @@ function claim() {
  * Applies the results of a window's checks. A video that is available again
  * is dropped; a removal is confirmed by a matching check half an hour later,
  * and uncertain checks retry until the video counts as unverified.
+ * Reports for claims that ended or were reported already are ignored.
+ * @param {unknown} claimId
  * @param {unknown} results
  * @returns {Promise<object[]>} the removals to announce
  */
-function applyResults(results) {
+function applyResults(claimId, results) {
   const valid = Array.isArray(results)
     ? results.filter(result => VIDEO_ID.test(result?.videoId) && CHECK_RESULTS.has(result.status))
     : []
   return enqueue(async () => {
     const now = Date.now()
     const docs = new Map((await videoMetadataCache.findAsync({ _id: { $in: valid.map(({ videoId }) => removedVideoId(videoId)) } }))
-      .filter(doc => doc.status === 'pending')
+      .filter(doc => doc.status === 'pending' && typeof claimId === 'string' && doc.claim === claimId && doc.nextCheckAt > now)
       .map(doc => [videoIdOf(doc), doc]))
     const confirmed = []
     let listChanged = false
@@ -192,18 +202,15 @@ function applyResults(results) {
         update = attempts > RETRY_DELAYS_MS.length
           ? { status: 'unverified', checkedAt: now, attempts }
           : { attempts, nextCheckAt: now + RETRY_DELAYS_MS[attempts - 1] }
-      } else if (doc.firstResult && now - doc.firstCheckedAt < CONFIRMATION_DELAY_MS) {
-        // A late report from a lease that ended says nothing new so soon
-        continue
       } else if (doc.firstResult === status) {
         update = { status, checkedAt: now }
         confirmed.push({ ...doc, status })
       } else {
         // The first result, or one the confirmation contradicted, waits for a matching check
-        update = { firstResult: status, firstCheckedAt: now, nextCheckAt: now + CONFIRMATION_DELAY_MS }
+        update = { firstResult: status, nextCheckAt: now + CONFIRMATION_DELAY_MS }
       }
       if (update.status) listChanged = true
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: update })
+      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { ...update, claim: null } })
     }
     if (listChanged) notifyListChanged()
     return confirmed
@@ -281,14 +288,14 @@ function getHistory(videoId) {
  */
 export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
   handleTrusted(IpcChannels.REMOVED_VIDEOS_CLAIM, async () => {
-    const videoIds = await claim()
+    const claimed = await claim()
     // Retries the claimed videos once their lease ends, in case the window closes before it reports them.
-    if (videoIds.length > 0) await scheduleChecks()
-    return videoIds
-  }, [])
+    if (claimed.videoIds.length > 0) await scheduleChecks()
+    return claimed
+  }, null)
 
-  handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, results) => {
-    const confirmed = await applyResults(results)
+  handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, claimId, results) => {
+    const confirmed = await applyResults(claimId, results)
     await scheduleChecks()
     if (confirmed.length === 0 || await readSetting('removedVideoNotifications', true) !== true) return
     const t = await getTranslator()

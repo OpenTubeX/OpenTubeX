@@ -50,12 +50,12 @@ async function checkClaimedVideos() {
     throw error
   }))
   while (isRemovedVideoTrackingEnabled()) {
-    const videoIds = await window.ftElectron.removedVideos.claim()
-    if (videoIds.length === 0) return
+    const claimed = await window.ftElectron.removedVideos.claim()
+    if (!claimed || claimed.videoIds.length === 0) return
     const results = []
     // One at a time, as a channel can remove many videos at once.
-    for (const videoId of videoIds) results.push({ videoId, status: await checkVideo(videoId, getLocalChecker) })
-    await window.ftElectron.removedVideos.report(results)
+    for (const videoId of claimed.videoIds) results.push({ videoId, status: await checkVideo(videoId, getLocalChecker) })
+    await window.ftElectron.removedVideos.report(claimed.claim, results)
   }
 }
 
@@ -87,5 +87,13 @@ export function checkRemovedVideos() {
 export function startRemovedVideoChecks() {
   if (!supportsRemovedVideoTracking) return () => {}
   checkRemovedVideos()
-  return window.ftElectron.removedVideos.onPending(checkRemovedVideos)
+  // Checks that came due while tracking was off wait for it to be turned on again.
+  const stopWatching = store.watch(() => isRemovedVideoTrackingEnabled(), (enabled) => {
+    if (enabled) checkRemovedVideos()
+  })
+  const stopListening = window.ftElectron.removedVideos.onPending(checkRemovedVideos)
+  return () => {
+    stopWatching()
+    stopListening()
+  }
 }

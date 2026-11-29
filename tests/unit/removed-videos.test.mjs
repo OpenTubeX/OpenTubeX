@@ -102,32 +102,39 @@ test('a removal is announced once a second check confirms it, and a returning vi
     channelId: 'UCchannel', field: 'videos', previous: [video('a'), removed, video('c')], previousTimestamp: 0, entries
   }])
   await replace([video('a'), video('c')])
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
+  const claim = async () => {
+    const claimed = await call(IpcChannels.REMOVED_VIDEOS_CLAIM)
+    return { ...claimed, report: status => call(IpcChannels.REMOVED_VIDEOS_REPORT, claimed.claim, [{ videoId: removed.videoId, status }]) }
+  }
+  const abandoned = await claim()
+  assert.deepEqual(abandoned.videoIds, [removed.videoId])
   // Claimed videos wait for the window that checks them, until it would have reported them
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [])
+  assert.deepEqual((await claim()).videoIds, [])
   broadcasts.length = 0
   t.mock.timers.tick(10 * 60_000)
   // The windows hear when a lease ends, as the window that claimed the video may have closed
   for (let turn = 0; turn < 100 && broadcasts.length === 0; turn++) await new Promise(resolve => setImmediate(resolve))
   assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
-  // A late report from the window whose lease ended is no confirmation
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
+  const first = await claim()
+  assert.deepEqual(first.videoIds, [removed.videoId])
+  await first.report('private')
+  // Reports for a claim that ended, or that was reported already, are no confirmation
+  t.mock.timers.tick(30 * 60_000)
+  await abandoned.report('private')
+  await first.report('private')
   assert.equal(shown.length, 0)
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [])
 
   // A contradicting check needs its own confirmation
-  t.mock.timers.tick(30 * 60_000)
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
+  const contradicting = await claim()
+  assert.deepEqual(contradicting.videoIds, [removed.videoId])
+  await contradicting.report('deleted')
   assert.equal(shown.length, 0)
 
   t.mock.timers.tick(30 * 60_000)
-  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
-  // A late duplicate report does not announce it again
-  await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'deleted' }])
+  const confirming = await claim()
+  assert.deepEqual(confirming.videoIds, [removed.videoId])
+  await confirming.report('deleted')
+  await confirming.report('deleted')
   // System notifications open the page, as the video may be gone
   assert.deepEqual(shown.map(({ title, body, url }) => [title, body, url]),
     [['Removed Videos.Notifications.Deleted Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
