@@ -686,6 +686,9 @@ Settings:
       Language and Region: Iaith a rhanbarth
       System: System
       Browsing: Pori
+    Content Language:
+      Content Language: Iaith y cynnwys
+      App Language: Iaith yr ap
   Context Menu Search Settings:
     Context Menu Search Settings: Chwilio o'r ddewislen cyd-destun
     Description: Dewiswch pa beiriannau chwilio sy'n ymddangos pan fyddwch yn de-glicio testun a ddewiswyd. Mae chwiliadau'n agor yn eich porwr rhagosodedig.
@@ -2570,6 +2573,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
     Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
+    Content Language: Yr iaith y mae YouTube yn cyfieithu teitlau a disgrifiadau fideos iddi, os oes cyfieithiad, ac yn ei defnyddio ar gyfer dyddiadau a rhifau. Yn berthnasol i'r API lleol yn unig.
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:

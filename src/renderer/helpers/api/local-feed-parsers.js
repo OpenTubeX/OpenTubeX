@@ -1,10 +1,23 @@
 import { YTNodes, Utils, YT, Mixins, Misc } from 'youtubei.js'
 import Autolinker from 'autolinker'
-import { extractNumberFromString, calculatePublishedDate, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl } from '../feed-metadata.js'
+import { extractNumberFromString, calculatePublishedDate, parseViewCountText, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl } from '../feed-metadata.js'
+import { getYouTubeTextLanguage, isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber, parseYouTubeDate } from '../youtube-text.js'
 import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../video-collaborators.js'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
+
+/**
+ * Whether youtubei.js failed to load a playlist because YouTube shows an error alert,
+ * such as that it doesn't exist or that its type is unviewable. Only the alert's type
+ * says that, as YouTube translates its message.
+ * @param {any} error
+ * @returns {boolean}
+ */
+export function isLocalPlaylistAlertError(error) {
+  return error?.message === 'The playlist does not exist.' ||
+    (error?.info?.type === 'Alert' && error.info.alert_type === 'ERROR')
+}
 
 /**
  * Whether text runs show the original text rather than YouTube's translation of it,
@@ -294,10 +307,18 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           // YouTube has already changed the indexes for where the information is stored once,
           // so we should search for it instead of using hardcoded indexes, just to be safe for the future
 
-          subscriberText = header.content.metadata.metadata_rows
+          const partTexts = header.content.metadata.metadata_rows
             .flatMap(row => row.metadata_parts ? row.metadata_parts : [])
-            .find(part => part.text?.text?.includes('subscriber'))
-            ?.text?.text
+            .map(part => part.text?.text)
+            .filter(text => typeof text === 'string')
+          subscriberText = partTexts.find(text => text.includes('subscriber'))
+
+          // Other languages translate "subscribers", but the count comes before the video count.
+          // Channels that hide their subscriber count only have the video count.
+          const counts = partTexts.filter(text => !text.startsWith('@') && /\p{Nd}/u.test(text))
+          if (!subscriberText && counts.length >= 2) {
+            subscriberText = counts[0]
+          }
         }
 
         break
@@ -430,7 +451,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    */
   function getShortsLockupAccessibleTitle(short) {
     const text = short.accessibility_text ?? ''
-    const end = text.lastIndexOf(', ')
+    // The last list separator, which other languages write as "、" or "، "
+    const end = Math.max(...[', ', '、', '، ', '，'].map(separator => text.lastIndexOf(separator)))
     return end === -1 ? text : text.slice(0, end)
   }
 
@@ -580,11 +602,18 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
       let viewCount = null
 
-      // the accessiblity text is the only place with the view count
-      if (shortsLockupView.accessibility_text) {
+      if (shortsLockupView.overlay_metadata.secondary_text?.text) {
+        const views = parseLocalSubscriberCount(shortsLockupView.overlay_metadata.secondary_text.text)
+        if (!isNaN(views)) viewCount = views
+      } else if (shortsLockupView.accessibility_text) {
+        // Without the secondary text, the accessiblity text is the only place with the view count.
+        // It follows the title, which can contain a count too.
+        const title = shortsLockupView.overlay_metadata.primary_text?.text ?? ''
+        const text = shortsLockupView.accessibility_text
+        const countText = title && text.startsWith(title) ? text.slice(title.length) : text
         // the `.*\s+` at the start of the regex, ensures we match the last occurence
         // just in case the video title also contains that pattern
-        const match = shortsLockupView.accessibility_text.match(/.*\s+(\d+(?:[,.]\d+)?\s?(?:[BKMbkm]|thousand|[bm]illion)?|no)\s+views?/)
+        const match = countText.match(/.*\s+(\d+(?:[,.]\d+)?\s?(?:[BKMbkm]|thousand|[bm]illion)?|no)\s+views?/)
 
         if (match) {
           const count = match[1]
@@ -600,6 +629,10 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
               viewCount = views
             }
           }
+        } else if (countText !== text) {
+          // Other languages translate "views"
+          const views = /\p{Nd}/u.test(countText) ? parseLocalSubscriberCount(countText) : NaN
+          if (!isNaN(views)) viewCount = views
         }
       }
 
@@ -726,7 +759,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         publishedText = video.published.text
       }
 
-      const isLive = video.duration.text === 'LIVE'
+      // The duration's "LIVE" is translated, but not the overlay's style
+      const isLive = video.duration.text === 'LIVE' ||
+        (video.thumbnail_overlays?.some(overlay => overlay.is(YTNodes.ThumbnailOverlayTimeStatus) && overlay.style === 'LIVE') ?? false)
 
       const published = calculatePublishedDate(
         publishedText,
@@ -775,8 +810,11 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       const video = item
       const isMembersOnly = video.badges.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY')
 
-      // When video is passed in via like community post attachment
-      if (video.title?.text === 'This video isn\'t publicly available') {
+      // When video is passed in via like community post attachment. Its title is translated,
+      // but such a video has neither a channel nor a publication time nor views.
+      if (video.title?.text === 'This video isn\'t publicly available' ||
+        ((!video.author?.id || video.author.id === 'N/A') && video.author?.name === 'N/A' && (video.published?.isEmpty() ?? true) &&
+          !video.view_count?.text && !video.short_view_count?.text && !video.upcoming)) {
         return null
       }
 
@@ -796,9 +834,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       let viewCount = null
 
       if (video.view_count?.text) {
-        viewCount = video.view_count.text.toLowerCase() === 'no views' ? 0 : extractNumberFromString(video.view_count.text)
+        viewCount = parseViewCountText(video.view_count.text)
       } else if (video.short_view_count?.text) {
-        viewCount = video.short_view_count.text.toLowerCase() === 'no views' ? 0 : parseLocalSubscriberCount(video.short_view_count.text)
+        viewCount = parseViewCountText(video.short_view_count.text)
       }
 
       return {
@@ -844,13 +882,23 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
   const PUBLISH_TIME_REGEX = /^(streamed\s+)?\d+\s?\w+\s+ago/i
 
+  const DURATION_BADGE_REGEX = /^[\d:,]+$/
+
   /**
    * @param {string | undefined} text
    */
   function isViewCountText(text) {
     if (typeof text !== 'string') { return false }
 
-    return VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text)
+    return VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text) || isLocalizedCountText(text)
+  }
+
+  /**
+   * Unlike `isViewCountText`, doesn't take a channel name with a number, such as "Studio 71", for views
+   * @param {string} text
+   */
+  function isStrictViewCountText(text) {
+    return VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text) || parseCompactNumber(text) !== null
   }
 
   /**
@@ -868,7 +916,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
   function isPublishTimeText(text) {
     if (typeof text !== 'string') { return false }
 
-    return PUBLISH_TIME_REGEX.test(text)
+    return PUBLISH_TIME_REGEX.test(text) || isLocalizedRelativeTime(text)
   }
 
   /**
@@ -899,7 +947,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         let verification = getTextVerification(undefined)
 
         if (maybeChannelText && maybeChannelText.endpoint?.metadata.page_type === 'WEB_PAGE_TYPE_CHANNEL') {
-          if (maybeChannelText.text !== 'Playlist' || !channelName) {
+          // Albums can name the channel "Playlist", in the app's language. The
+          // caller's name of that channel is already the right one.
+          if ((maybeChannelText.text !== 'Playlist' && maybeChannelText.endpoint.payload.browseId !== channelId) || !channelName) {
             channelName = maybeChannelText.text
           }
           channelId = maybeChannelText.endpoint.payload.browseId
@@ -955,8 +1005,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         //   - 1 row:  [views]                           (e.g. live streams with watching count only)
         // Detect the uploader row structurally (only when 2+ rows are present),
         // and search every part dynamically for views and dates so the part order doesn't matter.
-        const metadataRows = lockupView.metadata?.metadata?.metadata_rows ?? []
+        // Rows of badges alone, such as "Members only", are neither the author's nor the stats'
+        const metadataRows = (lockupView.metadata?.metadata?.metadata_rows ?? []).filter(row => row.metadata_parts?.length)
         const metadataParts = metadataRows.flatMap(row => row.metadata_parts ?? [])
+
+        // The first of several rows is the byline, whose "and 2 more" or "2 Minute Papers" isn't a stat
+        const statsParts = metadataRows.length >= 2 ? metadataRows.slice(1).flatMap(row => row.metadata_parts ?? []) : metadataParts
 
         const findPartText = (predicate) => metadataParts
           .find(part => part.text?.text && predicate(part.text.text))?.text?.text
@@ -970,7 +1024,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           if (liveBadge) {
             liveNow = true
             isPremiere = /premiere/i.test(liveBadge.text ?? '')
-          } else if (thumbnailBottomOverlayView.badges.some(badge => badge.text?.toLowerCase() === 'upcoming')) {
+          } else if (thumbnailBottomOverlayView.badges.some(badge => badge.text?.toLowerCase() === 'upcoming') ||
+            // The translated "Upcoming" badge replaces the duration, and a date replaces the publication time
+            (lockupView.content_type === 'VIDEO' && thumbnailBottomOverlayView.badges.length > 0 &&
+              !thumbnailBottomOverlayView.badges.some(badge => DURATION_BADGE_REGEX.test(badge.text ?? '')) &&
+              !metadataParts.some(part => isPublishTimeText(part.text?.text)) &&
+              metadataParts.some(part => parseYouTubeDate(part.text?.text) !== null))) {
             isUpcoming = true
             isPremiere = metadataParts.some(part => PREMIERE_TIME_REGEX.test(part.text?.text ?? ''))
 
@@ -979,13 +1038,17 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
             // part (with and without the prefix stripped) and keep the first one that parses.
             for (const part of metadataParts) {
               const text = part.text?.text
-              if (!text || VIEWS_OR_WATCHING_REGEX.test(text) || text.endsWith('ago')) continue
+              if (!text || VIEWS_OR_WATCHING_REGEX.test(text) || isPublishTimeText(text)) continue
 
-              let parsed = new Date(text)
-              if (isNaN(parsed.getTime())) {
-                const stripped = text.replace(/^(premieres?|premiered|scheduled for)\s+/i, '').trim()
-                if (stripped && stripped !== text) {
-                  parsed = new Date(stripped)
+              // Date reads "03.04.26" as March 4, so only English text falls back to it
+              let parsed = new Date(parseYouTubeDate(text) ?? NaN)
+              if (isNaN(parsed.getTime()) && getYouTubeTextLanguage() === 'en') {
+                parsed = new Date(text)
+                if (isNaN(parsed.getTime())) {
+                  const stripped = text.replace(/^(premieres?|premiered|scheduled for)\s+/i, '').trim()
+                  if (stripped && stripped !== text) {
+                    parsed = new Date(stripped)
+                  }
                 }
               }
 
@@ -995,19 +1058,23 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
               }
             }
           } else {
-            const durationBadge = thumbnailBottomOverlayView.badges.find(badge => /^[\d:,]+$/.test(badge.text))
+            const durationBadge = thumbnailBottomOverlayView.badges.find(badge => DURATION_BADGE_REGEX.test(badge.text))
 
             if (durationBadge) {
               lengthSeconds = Utils.timeToSeconds(durationBadge.text)
             }
 
-            publishedText = findPartText(isPublishTimeText)
+            // Without a full match, accept the time unit alone, as YouTube's wording can differ from Intl's
+            publishedText = findPartText(isPublishTimeText) ??
+              statsParts.find(part => part.text?.text && !isStrictViewCountText(part.text.text) &&
+                isLocalizedRelativeTime(part.text.text, true))?.text?.text
           }
         }
 
         let viewCount = null
 
-        const viewsText = findPartText(isViewCountText)
+        const viewsText = findPartText(text => VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text)) ??
+          statsParts.find(part => part.text?.text && isViewCountText(part.text.text))?.text?.text
 
         if (viewsText) {
           const views = parseLocalSubscriberCount(viewsText)
@@ -1029,7 +1096,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           const firstPart = metadataRows[0].metadata_parts?.[0]
           const firstPartText = firstPart?.text?.text
 
-          if (firstPartText && !isViewCountText(firstPartText) && !firstPartText.endsWith('ago') && !isPremieresTimeText(firstPartText)) {
+          if (firstPartText && !isStrictViewCountText(firstPartText) && !isPublishTimeText(firstPartText) && !firstPartText.endsWith('ago') && !isPremieresTimeText(firstPartText)) {
             authorMetadataPart = firstPart
           }
         }
@@ -1058,7 +1125,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         // Read the handle from the same endpoint as the ID so they always describe the same channel
         const authorHandle = getChannelHandleFromEndpoint(authorEndpoint)
         // The fallback channel name is the uploader's own, even when it contains "and"
-        const hasCollaborators = authorPart?.endpoint == null && author !== channelName && isCollaborativeVideoAuthor(author)
+        // An avatar that links to one channel isn't a collaboration, even when the name joins words with "and"
+        const hasCollaborators = collaborators.length > 1 ||
+          (authorPart?.endpoint == null && !imageAuthorId && author !== channelName && isCollaborativeVideoAuthor(author))
 
         return {
           type: 'video',
@@ -1263,40 +1332,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    * @param {string} text
    */
   function parseLocalSubscriberCount(text) {
-    const match = text.match(/(\d+)(?:[,.](\d+))?\s?([BKMbkm]|thousand|[bm]illion)\b/)
-
-    if (match) {
-      let multiplier = 0
-
-      switch (match[3]) {
-        case 'K':
-        case 'k':
-        case 'thousand':
-          multiplier = 3
-          break
-        case 'M':
-        case 'm':
-        case 'million':
-          multiplier = 6
-          break
-        case 'B':
-        case 'b':
-        case 'billion':
-          multiplier = 9
-          break
-      }
-
-      let parsedDecimals
-      if (typeof match[2] === 'undefined') {
-        parsedDecimals = '0'.repeat(multiplier)
-      } else {
-        parsedDecimals = match[2].padEnd(multiplier, '0')
-      }
-
-      return parseInt(match[1] + parsedDecimals)
-    } else {
-      return extractNumberFromString(text)
-    }
+    return parseCompactNumber(text) ?? extractNumberFromString(text)
   }
 
   /**
@@ -1317,8 +1353,10 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       texts = [header.hashtag_info?.text]
     }
 
-    for (const segment of (texts ?? []).flatMap(text => text?.split('•') ?? [])) {
-      const key = /video/i.test(segment) ? 'videoCount' : /channel/i.test(segment) ? 'channelCount' : null
+    const segments = (texts ?? []).flatMap(text => text?.split('•') ?? [])
+    for (const [index, segment] of segments.entries()) {
+      // Other languages translate "videos" and "channels", but keep their order
+      const key = /video/i.test(segment) ? 'videoCount' : /channel/i.test(segment) ? 'channelCount' : ['videoCount', 'channelCount'][index] ?? null
       const count = key && parseLocalSubscriberCount(segment)
 
       if (Number.isFinite(count)) {

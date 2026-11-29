@@ -685,6 +685,9 @@ Settings:
       Language and Region: Keel ja piirkond
       System: Süsteem
       Browsing: Sirvimine
+    Content Language:
+      Content Language: Sisu keel
+      App Language: Rakenduse keel
   Context Menu Search Settings:
     Context Menu Search Settings: Kontekstimenüü otsing
     Description: Valige otsingumootorid, mis kuvatakse valitud tekstil paremklõpsamisel. Otsingud avanevad vaikebrauseris.
@@ -2535,6 +2538,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
     Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
+    Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:

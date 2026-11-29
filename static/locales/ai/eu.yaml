@@ -685,6 +685,9 @@ Settings:
       Language and Region: Hizkuntza eta eskualdea
       System: Sistema
       Browsing: Nabigazioa
+    Content Language:
+      Content Language: Edukiaren hizkuntza
+      App Language: Aplikazioaren hizkuntza
   Context Menu Search Settings:
     Context Menu Search Settings: Laster-menuko bilaketa
     Description: Aukeratu hautatutako testuan eskuineko klik egitean agertuko diren bilaketa-motorrak. Bilaketak arakatzaile lehenetsian irekiko dira.
@@ -2542,6 +2545,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
+    Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:

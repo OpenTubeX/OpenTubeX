@@ -146,6 +146,22 @@
       </FtSettingsRow>
       <FtSettingsRow
         v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback)"
+        :description="t('Tooltips.General Settings.Content Language')"
+        :title="t('Settings.General Settings.Content Language.Content Language')"
+        :icon="['fas', 'file-lines']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Content Language.Content Language')"
+          :value="contentLanguage"
+          setting-key="contentLanguage"
+          :select-names="contentLanguageNames"
+          :select-values="contentLanguageValues"
+          @change="updateContentLanguage"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback)"
         :tooltip="t('Tooltips.General Settings.Avoid translation')"
         :title="t('Settings.General Settings.Avoid translation.Avoid translation')"
         :icon="['fas', 'font']"
@@ -391,6 +407,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 import { localeTranslationPercentages } from '../../../i18n/index'
+import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
 
 import allLocales from '../../../../../static/locales/activeLocales.json'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
@@ -796,6 +813,36 @@ const notificationModeNames = computed(() => [
   t('Settings.General Settings.Notifications.System Only'),
   t('Settings.General Settings.Notifications.Off')
 ])
+
+/** @type {import('vue').ComputedRef<string>} */
+const contentLanguage = computed(() => store.getters.getContentLanguage)
+
+/**
+ * The app language, then YouTube's languages sorted by their names in the app language
+ * @type {import('vue').ComputedRef<{ value: string, name: string }[]>}
+ */
+const contentLanguageOptions = computed(() => {
+  const displayNames = new Intl.DisplayNames([locale.value, 'en'], { type: 'language' })
+  const getName = language => displayNames.of(getContentLanguageTag(language)) ?? language
+  const collator = new Intl.Collator([locale.value, 'en'])
+  return [
+    {
+      value: 'app',
+      name: `${t('Settings.General Settings.Content Language.App Language')} (${getName(resolveContentLanguage('app', locale.value))})`
+    },
+    ...YOUTUBE_CONTENT_LANGUAGES
+      .map(language => ({ value: language, name: getName(language) }))
+      .sort((a, b) => collator.compare(a.name, b.name))
+  ]
+})
+
+const contentLanguageValues = computed(() => contentLanguageOptions.value.map(option => option.value))
+const contentLanguageNames = computed(() => contentLanguageOptions.value.map(option => option.name))
+
+/** @param {string} value */
+function updateContentLanguage(value) {
+  store.dispatch('updateContentLanguage', value)
+}
 
 /** @type {import('vue').ComputedRef<'disabled' | 'watch_only' | 'entire_app'>} */
 const avoidTranslation = computed(() => store.getters.getAvoidTranslation)

@@ -31,6 +31,7 @@ function loader(redirectedPages) {
     sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     parseLooseJSON: JSON.parse,
     buildSessionFromYtConfig: () => ({}),
+    getLocalContentLanguage: () => 'en',
     console: { warn() {}, error() {} },
   }
   const load = compileFunction(
@@ -40,8 +41,8 @@ function loader(redirectedPages) {
   return { load: videoId => load(videoId, fetchFunc), requests, storage }
 }
 
-const WATCH_URL = 'https://www.youtube.com/watch?v=testVideo01&bpctr=9999999999&has_verified=1'
-const HOME_URL = 'https://www.youtube.com'
+const WATCH_URL = 'https://www.youtube.com/watch?v=testVideo01&bpctr=9999999999&has_verified=1&hl=en'
+const HOME_URL = 'https://www.youtube.com/?hl=en'
 
 test('a redirected home page is reported as an IP block instead of a fetch error', async () => {
   const { load, requests, storage } = loader({ [HOME_URL]: true })

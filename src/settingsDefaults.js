@@ -335,6 +335,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     videoIpBlockScriptPath: '',
     proxyVideos: !supportsLocalApi,
     region: 'US',
+    // `app` follows the app's display language
+    contentLanguage: 'app',
     rememberHistory: true,
     // Empty means history is retained indefinitely.
     historyRetentionDays: '',

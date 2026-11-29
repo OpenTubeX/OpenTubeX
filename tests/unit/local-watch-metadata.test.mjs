@@ -7,7 +7,8 @@ import { createLocalFeedParsers, getAuthorVerification, isOriginalLocalText } fr
 import { parseLocalVideoSummary } from '../../src/renderer/helpers/video-summary.js'
 import { parseLocalVideoGames } from '../../src/renderer/helpers/video-games.js'
 import { parseLocalVideoDescriptionSections } from '../../src/renderer/helpers/video-description-sections.js'
-import { escapeHTML } from '../../src/renderer/helpers/feed-metadata.js'
+import { escapeHTML, parseViewCountText } from '../../src/renderer/helpers/feed-metadata.js'
+import { getYouTubeTextLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
 import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-music.js'
 import { parseLocalVideoCollaborators } from '../../src/renderer/helpers/video-collaborators.js'
 import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
@@ -50,6 +51,9 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     MANIFEST_TYPE_HLS: 'hls',
     parseLocalVideoCollaborators,
     parseLocalSubscriberCount,
+    parseViewCountText,
+    parseYouTubeDate,
+    getYouTubeTextLanguage,
     getAuthorVerification,
     isOriginalLocalText,
     window: { innerWidth: options.windowWidth ?? 1000 },

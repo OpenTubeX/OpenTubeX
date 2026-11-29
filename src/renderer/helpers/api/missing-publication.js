@@ -1,4 +1,5 @@
 import { mapConcurrently } from '../concurrent-map.js'
+import { getYouTubeTextLanguage, parseYouTubeDate } from '../youtube-text.js'
 
 /** YouTube omits publication dates from some search results, such as auto-generated Topic videos. */
 function lacksPublicationDate(entry) {
@@ -14,8 +15,9 @@ function parseWatchNextPublicationDate(next, videoId) {
   if (next?.currentVideoEndpoint?.watchEndpoint?.videoId !== videoId) return NaN
   const primaryInfo = next.contents?.twoColumnWatchNextResults?.results?.results?.contents
     ?.find(content => content.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
-  // Text date such as "Sep 23, 2019", less accurate than the player's timestamp.
-  return Date.parse(primaryInfo?.dateText?.simpleText)
+  // Text date such as "Sep 23, 2019" or "23.09.2019", less accurate than the player's timestamp.
+  const dateText = primaryInfo?.dateText?.simpleText
+  return parseYouTubeDate(dateText) ?? (getYouTubeTextLanguage() === 'en' ? Date.parse(dateText) : NaN)
 }
 
 async function tryParse(videoId, fetchResponse, parse) {

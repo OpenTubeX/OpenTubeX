@@ -6,6 +6,11 @@ import { ref, shallowRef } from 'vue'
 
 const source = readFileSync(new URL('../../src/renderer/views/Channel/Channel.vue', import.meta.url), 'utf8')
 
+/** youtubei.js keeps a channel's tabs in the page's memo */
+function pageWithFirstTab(url) {
+  return { contents_memo: { getType: () => [{ endpoint: { metadata: { url } } }] } }
+}
+
 function slice(start, end) {
   const from = source.indexOf(start)
   const to = source.indexOf(end, from)
@@ -95,6 +100,7 @@ function channelView({ routeTab, tabs = ['videos', 'shorts', 'live', 'playlists'
         memo: new Map(),
         metadata: {},
         tabs: ['Videos'],
+        page: pageWithFirstTab('/@channel/videos'),
         has_about: true,
         has_search: true,
         has_videos: tabs.includes('videos'),
@@ -184,7 +190,7 @@ test('the local home tab is parsed once at load for related channels, not refetc
   const view = channelView()
   view.context.ensureChannelInstance = async () => {
     view.context.channelInstance = {
-      memo: new Map(), metadata: {}, tabs: ['Home'], has_home: true, has_about: true, has_videos: true,
+      memo: new Map(), metadata: {}, tabs: ['Home'], page: pageWithFirstTab('/@channel/featured'), has_home: true, has_about: true, has_videos: true,
     }
   }
   await view.context.getChannelLocal()

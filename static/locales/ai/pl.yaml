@@ -449,6 +449,9 @@ Settings:
       Language and Region: Język i region
       System: System
       Browsing: Przeglądanie
+    Content Language:
+      Content Language: Język treści
+      App Language: Język aplikacji
   Context Menu Search Settings:
     Rename Engine: Zmień nazwę wyszukiwarki {engine}
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
@@ -1775,6 +1778,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Przesyła strumienie wideo i audio przez serwer. Pozostaw tę opcję włączoną, chyba że serwer korzysta z tego samego połączenia internetowego co Ty, ponieważ YouTube udostępnia strumienie tylko adresowi, który o nie poprosił. Miniatury są zawsze wczytywane bezpośrednio z YouTube.
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
     Ignore System Haptics Setting: Wibruj przy długim naciśnięciu i gestach, nawet gdy reakcja na dotyk jest wyłączona w ustawieniach Androida.
+    Content Language: Język, na który YouTube tłumaczy tytuły i opisy filmów, jeśli mają tłumaczenie, i którego używa dla dat i liczb. Dotyczy tylko lokalnego API.
   Player Settings:
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."

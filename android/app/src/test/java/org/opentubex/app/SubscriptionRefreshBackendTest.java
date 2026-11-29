@@ -370,6 +370,38 @@ public class SubscriptionRefreshBackendTest {
     }
 
     @Test
+    public void downloadsReadLockupsInTheContentLanguage() throws Exception {
+        // Patterns as the app builds them for German
+        SubscriptionRefreshDownloadMetadata.configureRelativeTimes(new JSONArray()
+            .put(new JSONObject().put("pattern", "(?<![\\p{L}\\p{M}])vor\\s*(\\d+)\\s*tagen(?![\\p{L}\\p{M}])").put("seconds", 86400))
+            .put(new JSONObject().put("pattern", "\\s*(\\d+)\\s*tagen(?![\\p{L}\\p{M}])").put("seconds", 86400)));
+        try {
+            JSONObject lockup = new JSONObject("{\"contentId\":\"abcdefghijk\",\"contentType\":\"LOCKUP_CONTENT_TYPE_VIDEO\",\"metadata\":{\"lockupMetadataViewModel\":{\"title\":{\"content\":\"Video\"},\"metadata\":{\"contentMetadataViewModel\":{\"metadataRows\":[{\"metadataParts\":[{\"text\":{\"content\":\"35.538 Aufrufe\"}},{\"text\":{\"content\":\"Vor\u00a03 Tagen\"}}]}]}}}},\"contentImage\":{\"thumbnailViewModel\":{\"overlays\":[{\"thumbnailBottomOverlayViewModel\":{\"badges\":[{\"thumbnailBadgeViewModel\":{\"text\":\"24:58\",\"badgeStyle\":\"THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT\"}}]}}]}}}");
+            JSONObject response = new JSONObject().put("backgroundFormat", "local")
+                .put("data", new JSONObject().put("contents", new JSONObject().put("lockupViewModel", lockup)));
+            JSONObject parsed = SubscriptionRefreshDownloadMetadata.forDownloads(response, 4000000000L).getJSONArray("videos").getJSONObject(0);
+            assertEquals(4000000 - 3 * 86400, parsed.getLong("published"));
+            assertFalse(parsed.optBoolean("isUpcoming"));
+            assertFalse(parsed.has("textBadge"));
+            // English text still parses, such as from feeds saved before the language changed
+            assertEquals(4000000 - 3600, SubscriptionRefreshDownloadMetadata.published("1 hour ago", 4000000000L));
+
+            // An upcoming stream has a translated badge instead of its duration, and a date instead of a relative time
+            lockup.getJSONObject("contentImage").getJSONObject("thumbnailViewModel").getJSONArray("overlays").getJSONObject(0)
+                .getJSONObject("thumbnailBottomOverlayViewModel").getJSONArray("badges").getJSONObject(0)
+                .getJSONObject("thumbnailBadgeViewModel").put("text", "Anstehend");
+            lockup.getJSONObject("metadata").getJSONObject("lockupMetadataViewModel").getJSONObject("metadata")
+                .getJSONObject("contentMetadataViewModel").getJSONArray("metadataRows").getJSONObject(0).getJSONArray("metadataParts")
+                .getJSONObject(1).getJSONObject("text").put("content", "Geplant für: 29.11.26, 16:25");
+            parsed = SubscriptionRefreshDownloadMetadata.forDownloads(response, 4000000000L).getJSONArray("videos").getJSONObject(0);
+            assertTrue(parsed.getBoolean("isUpcoming"));
+            assertFalse(parsed.has("textBadge"));
+        } finally {
+            SubscriptionRefreshDownloadMetadata.configureRelativeTimes(null);
+        }
+    }
+
+    @Test
     public void ordinaryTitlesDoNotBecomeUpcomingOrLiveDownloadEntries() throws Exception {
         JSONObject video = new JSONObject().put("videoId", "abcdefghijk")
             .put("title", new JSONObject().put("simpleText", "UPCOMING games and BADGE_STYLE_TYPE_LIVE_NOW explained"))

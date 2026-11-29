@@ -1,10 +1,20 @@
 import { Mixins, Utils, YT } from 'youtubei.js'
 import { createLocalFeedParsers } from '../renderer/helpers/api/local-feed-parsers.js'
+import { withYouTubeTextLanguage } from '../renderer/helpers/youtube-text.js'
 import { parseSubscriptionRss } from '../renderer/helpers/api/feed-rss.js'
 import { getEmptyLiveContinuation } from '../subscriptionBackgroundRequests.js'
 
-/** Parse foreground responses in the same process as hidden-window refreshes. */
-export function processSubscriptionFeed({ format, data: serializedData, text, feedType, channelId, channelName, hideMembersOnly = true, preferOriginalChannelNames = false }) {
+/**
+ * Parse foreground responses in the same process as hidden-window refreshes.
+ * @param {object} input
+ * @param {string} [input.language] the YouTube `hl` code that the response's text is in
+ */
+export function processSubscriptionFeed({ language = 'en', ...input }) {
+  // Parsing is synchronous, so the language can't leak into other feeds
+  return withYouTubeTextLanguage(language, () => parseSubscriptionFeed(input))
+}
+
+function parseSubscriptionFeed({ format, data: serializedData, text, feedType, channelId, channelName, hideMembersOnly = true, preferOriginalChannelNames = false }) {
   if (format === 'rss') return parseSubscriptionRss(text, channelId)
   const data = JSON.parse(serializedData)
   const parsers = createLocalFeedParsers(isMembersOnly => isMembersOnly && hideMembersOnly, () => preferOriginalChannelNames)
@@ -27,7 +37,7 @@ export function processSubscriptionFeed({ format, data: serializedData, text, fe
       thumbnailUrl,
       handle,
       videos: selected ? parsers.parseLocalChannelVideos(channel.videos, id, name) : [],
-      needsUploadsPlaylist: feedType === 'videos' && !selected && name.endsWith('- Topic') && !!channel.metadata.music_artist_name,
+      needsUploadsPlaylist: feedType === 'videos' && !selected && !!channel.metadata.music_artist_name,
       continuation: feedType === 'live' && selected ? getEmptyLiveContinuation(data) : null,
     }
   } catch (error) {

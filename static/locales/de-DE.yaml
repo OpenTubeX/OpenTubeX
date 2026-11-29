@@ -761,6 +761,9 @@ Settings:
       At the end: Am Ende
       After current tab: Nach dem aktuellen Tab
       After current tab in opened order: Nach dem aktuellen Tab, in geöffneter Reihenfolge
+    Content Language:
+      Content Language: Inhaltssprache
+      App Language: App-Sprache
     Avoid translation:
       Avoid translation: Originaltext beibehalten
       Disabled: Deaktiviert
@@ -3296,6 +3299,7 @@ Tooltips:
     Open Deep Links In New Window: URLs, die an OpenTubeX übergeben werden, z. B. durch Redirect-Browser-Erweiterungen oder Befehlszeilenargumente, werden in einem neuen Fenster geöffnet.
     Close Window With Last Tab: Wenn deaktiviert, öffnet das Schließen des letzten Tabs stattdessen einen neuen Tab, sodass das Fenster geöffnet bleibt, bis du es schließt.
     Remember Tab Navigation History: Der Vor- und Zurück-Navigationsverlauf jedes Tabs wird gespeichert und beim Neustart von OpenTubeX wiederhergestellt.
+    Content Language: Die Sprache, in die YouTube Videotitel und -beschreibungen übersetzt, sofern es eine Übersetzung gibt, und in der es Datumsangaben und Zahlen anzeigt. Gilt nur für die lokale API.
     Avoid translation: |
       YouTubes automatische Übersetzung von Videotiteln, -beschreibungen und -kapiteln deaktivieren.
       „Komplette Anwendung“ zeigt auch Kanalnamen und -beschreibungen in ihrer Originalsprache.

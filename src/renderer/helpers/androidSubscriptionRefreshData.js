@@ -1,6 +1,7 @@
 import { Constants } from 'youtubei.js'
 import { createBackgroundSubscriptionRequests } from '../../subscriptionBackgroundRequests.js'
 import { normalizeAutomaticDownloadRule } from './automaticDownloadRules.js'
+import { getRelativeTimePatternSources } from './youtube-text.js'
 
 const FEED_TYPES = ['videos', 'shorts', 'live', 'posts']
 
@@ -74,6 +75,7 @@ export { createSubscriptionRefreshStartController } from './androidSubscriptionR
  *   useRss?: boolean,
  *   fallback?: boolean,
  *   region?: string,
+ *   language?: string,
  *   intervals: Record<string, string | number>,
  *   hiddenFeedTypes: string[],
  *   instanceUrl: string,
@@ -131,6 +133,9 @@ export function createAndroidSubscriptionRefreshConfiguration(input) {
 
   return {
     requests: createBackgroundSubscriptionRequests({ ...input, clientVersion: Constants.CLIENTS.WEB.VERSION }),
+    // The YouTube language of the local API's responses, and how Android reads their relative times
+    language: input.language ?? 'en',
+    relativeTimes: getRelativeTimePatternSources(input.language ?? 'en'),
     instanceUrl: input.instanceUrl,
     authorization: input.authorization,
     intervals,

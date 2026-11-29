@@ -47,7 +47,7 @@ const scheduler = createSubscriptionBackgroundScheduler({
   fetchChannel: async (configuration, feed, channel, signal) => {
     const cachedShorts = feed === 'shorts' ? shortDates.get(channel) : undefined
     const payload = await fetchBackgroundSubscriptionChannel(configuration, feed, channel, signal, fetchText, async payload => ({
-      backgroundFormat: 'entries', entries: await parseAndEnrichBackgroundFeed(payload, feed, channel, configuration.instanceUrl, fetchText, signal, cachedShorts)
+      backgroundFormat: 'entries', entries: await parseAndEnrichBackgroundFeed(payload, feed, channel, configuration.instanceUrl, fetchText, signal, cachedShorts, configuration.language)
     }))
     if (feed === 'shorts' && payload?.backgroundFormat === 'entries') {
       const dates = new Map((cachedShorts ?? []).map(({ videoId, published }) => [videoId, published]))

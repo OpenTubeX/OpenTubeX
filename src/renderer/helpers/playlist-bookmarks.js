@@ -1,4 +1,5 @@
 import { calculatePublishedDate } from './feed-metadata.js'
+import { isLocalizedRelativeTime, parseRelativeDay, parseYouTubeDate } from './youtube-text.js'
 
 const YOUTUBE_THUMBNAIL_ORIGIN = 'https://i.ytimg.com'
 const YOUTUBE_AVATAR_ORIGIN = 'https://yt3.googleusercontent.com'
@@ -89,12 +90,9 @@ export function updatePlaylistBookmarkMetadata(bookmark, metadata) {
   return JSON.stringify(updated) === JSON.stringify(bookmark) ? bookmark : updated
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const LAST_UPDATED_ON_REGEX = /\b([a-z]{3})[a-z]*\.?\s+(\d{1,2}),\s+(\d{4})\b/i
-
 /**
- * Parses the English update text of a YouTube playlist, such as
- * "Last updated on Jun 17, 2014", "Updated today" or "Updated 3 days ago".
+ * Parses the update text of a YouTube playlist, such as "Last updated on Jun 17, 2014",
+ * "Zuletzt am 17.06.2014 aktualisiert", "Updated today" or "Updated 3 days ago".
  * The text names a day, so this returns the start of that local day, which
  * stays the same however often the playlist is refreshed that day.
  * @param {unknown} text
@@ -104,20 +102,19 @@ export function parseLocalPlaylistLastUpdated(text) {
   if (typeof text !== 'string') return null
 
   let date
-  if (/\btoday\b/i.test(text)) {
+  const dayOffset = parseRelativeDay(text)
+  const timestamp = dayOffset === null ? parseYouTubeDate(text) : null
+  if (dayOffset !== null) {
     date = new Date()
-  } else if (/\byesterday\b/i.test(text)) {
-    date = new Date()
-    date.setDate(date.getDate() - 1)
-  } else if (/\bago\b/i.test(text)) {
+    date.setDate(date.getDate() + dayOffset)
+  } else if (timestamp !== null) {
+    date = new Date(timestamp)
+  } else if (/\bago\b/i.test(text) || isLocalizedRelativeTime(text, true)) {
     const published = calculatePublishedDate(text)
     if (published === undefined) return null
     date = new Date(published)
   } else {
-    const match = text.match(LAST_UPDATED_ON_REGEX)
-    const month = match ? MONTHS.indexOf(match[1].toLowerCase()) : -1
-    if (month === -1) return null
-    date = new Date(Number(match[3]), month, Number(match[2]))
+    return null
   }
 
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()

@@ -1,4 +1,5 @@
 import { calculatePublishedDate } from '../feed-metadata.js'
+import { isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber } from '../youtube-text.js'
 import { createLocalFeedParsers } from './local-feed-parsers.js'
 
 // Signed-in requests use the YouTube TV client, the only one that accepts
@@ -354,12 +355,17 @@ export function parseTile(tile) {
   const badges = lines.flat().map(item => item?.badge?.metadataBadgeRenderer).filter(Boolean)
 
   // The first line names the channel, unless it is the views and date line.
-  const isDetail = text => /\b(?:views?|watching|ago)\b/i.test(text)
+  // Other languages translate "views" and "ago", so their counts and relative times are recognized instead
+  const isPublished = text => /\bago\b/i.test(text) || isLocalizedRelativeTime(text)
+  const isViews = text => /\b(?:views?|watching)\b/i.test(text) || (!isPublished(text) && isLocalizedCountText(text))
+  const isDetail = text => /\b(?:views?|watching|ago)\b/i.test(text) || isPublished(text) ||
+    (parseCompactNumber(text) !== null && isLocalizedCountText(text))
   const hasAuthorLine = lineTexts.length > 1 && !lineTexts[0].some(isDetail)
   const author = hasAuthorLine ? (lineTexts[0][0] ?? '') : ''
   const details = (hasAuthorLine ? lineTexts.slice(1) : lineTexts).flat()
-  const viewsText = details.find(text => /\b(?:views?|watching)\b/i.test(text))
-  const publishedText = details.find(text => /\bago\b/i.test(text))
+  const viewsText = details.find(isViews)
+  const publishedText = details.find(isPublished) ??
+    details.find(text => !isViews(text) && isLocalizedRelativeTime(text, true))
 
   const timeStatus = (tile.header?.tileHeaderRenderer?.thumbnailOverlays ?? [])
     .map(overlay => overlay?.thumbnailOverlayTimeStatusRenderer)

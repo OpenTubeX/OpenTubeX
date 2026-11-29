@@ -1,6 +1,6 @@
 import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, parsePollResults } from './youtube-account-parsers.js'
-import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId } from './local-feed-parsers'
+import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingPublicationDates } from './missing-publication.js'
 import { runBackgroundJob } from '../background-jobs.js'
@@ -12,6 +12,9 @@ import { checkHistoryRepairResponse } from '../../../historyRepair'
 
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import store from '../../store/index'
+import i18n from '../../i18n/index'
+import { resolveContentLanguage } from '../content-language.js'
+import { setYouTubeTextLanguage } from '../youtube-text.js'
 import { PlayerCache } from './PlayerCache'
 import { createBackgroundPlayer } from './background-player.js'
 import { loadSearchContinuation } from '../search-continuation'
@@ -33,7 +36,7 @@ import { normalizeVideoPopularityResponse } from '../player/videoPopularity'
 import { parseLocalCollaboratorItems, parseLocalVideoChannels } from '../video-collaborators'
 
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
-import { disableDirectPlayer, getDirectPlayerFallbackReason, isDirectPlayerEnabled } from './direct-player.js'
+import { disableDirectPlayer, getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled } from './direct-player.js'
 import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
@@ -62,7 +65,7 @@ const {
   isMembersOnly => shouldHideMembersOnlyContent(isMembersOnly, store.getters),
   preferOriginalChannelNames
 )
-export { normalizeLocalSubscriptionFeed, parseLocalPlaylistVideos, parseLocalPlaylistVideo, parseLocalSubscriberCount, parseLocalHashtagHeader, parseLocalChannelHeader, parseLocalChannelShorts, parseShort, parseLocalCommunityPosts, parseLocalTextRuns, parseLocalListVideo, parseLocalListPlaylist, parseLocalListPlaylists, parseLocalChannelVideos }
+export { isLocalPlaylistAlertError, normalizeLocalSubscriptionFeed, parseLocalPlaylistVideos, parseLocalPlaylistVideo, parseLocalSubscriberCount, parseLocalHashtagHeader, parseLocalChannelHeader, parseLocalChannelShorts, parseShort, parseLocalCommunityPosts, parseLocalTextRuns, parseLocalListVideo, parseLocalListPlaylist, parseLocalListPlaylists, parseLocalChannelVideos }
 
 /**
  * Uses native HTTP on Android, where YouTube does not allow WebView CORS access.
@@ -96,6 +99,29 @@ if (process.env.SUPPORTS_LOCAL_API) {
 }
 
 /**
+ * The language that YouTube translates titles, descriptions and its own text into.
+ * Also makes the parsers expect relative dates and counts in it.
+ * @returns {string} a YouTube `hl` code
+ */
+export function getLocalContentLanguage() {
+  const language = resolveContentLanguage(store.getters.getContentLanguage, i18n.global.locale.value)
+  setYouTubeTextLanguage(language)
+  return language
+}
+
+// Responses that arrive without a new session, such as Android's background refreshes,
+// are parsed in the current language too
+if (process.env.SUPPORTS_LOCAL_API) {
+  let contentLanguage = getLocalContentLanguage()
+  store.watch(() => [store.getters.getContentLanguage, i18n.global.locale.value], () => {
+    const language = getLocalContentLanguage()
+    // Cached searches are in the previous language
+    if (language !== contentLanguage) store.dispatch('clearSessionSearchHistory')
+    contentLanguage = language
+  })
+}
+
+/**
  * Creates a lightweight Innertube instance, which is faster to create or
  * an instance that can decode the streaming URLs, which is slower to create
  * the lightweight one only needs a single web request to create the new session
@@ -111,9 +137,10 @@ if (process.env.SUPPORTS_LOCAL_API) {
  * @param {boolean} options.generateSessionLocally generate the session locally or let YouTube generate it (local is faster, remote is more accurate)
  * @param {?import('youtubei.js').FetchFunction} options.fetchFunc optional custom fetch function
  * @param {AbortSignal} [options.signal] cancels requests made by this instance
+ * @param {string} [options.language] the YouTube `hl` code, instead of the content language
  * @returns the Innertube instance
  */
-async function createInnertube({ withPlayer = false, location = undefined, safetyMode = false, clientType = undefined, generateSessionLocally = true, fetchFunc = null, signal } = {}) {
+async function createInnertube({ withPlayer = false, location = undefined, safetyMode = false, clientType = undefined, generateSessionLocally = true, fetchFunc = null, signal, language = getLocalContentLanguage() } = {}) {
   let cache
   if (withPlayer) {
     if (process.env.IS_ELECTRON) {
@@ -143,6 +170,7 @@ async function createInnertube({ withPlayer = false, location = undefined, safet
     user_agent: navigator.userAgent,
 
     retrieve_player: !!withPlayer,
+    lang: language,
     location: location,
     enable_safety_mode: !!safetyMode,
     client_type: clientType,
@@ -522,8 +550,9 @@ export async function getLocalSearchContinuation(continuationData) {
  * @param {string} url
  * @param {string} kind
  * @param {(input, init) => Promise<Response>} fetchFunc
+ * @param {string} language the YouTube `hl` code that the page's text and its session use
  */
-async function getHTMLPage(url, kind, fetchFunc) {
+async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
   const timeZone = process.env.IS_ELECTRON ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined
   // This returns session/tracking cookies but they get removed in onHeadersReceived in the main process before they are saved by Electron
   const htmlResponse = await fetchFunc(url,
@@ -534,8 +563,7 @@ async function getHTMLPage(url, kind, fetchFunc) {
       // a lost connection, which stalls every YouTube request for minutes.
       redirect: 'manual',
       headers: {
-        // We need to be able to parse the localised strings in the /next response data (e.g. view counts and published dates)
-        'Accept-Language': 'en-US',
+        'Accept-Language': language,
         ...(
           // The "Cookie" header is forbidden by the fetch spec, so we set it as X-Cookie here
           // and then convert it to the Cookie header in the main process
@@ -612,12 +640,13 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   let playerResponse, nextResponse
   /** @type {string | undefined} */
   let playerId
+  const language = getLocalContentLanguage()
 
   if (sessionStorage.getItem('playerHtmlHomepageFallback') === '1') {
-    ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage('https://www.youtube.com', 'home', fetchFunc))
+    ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
   } else {
     try {
-      ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1`, 'watch', fetchFunc))
+      ({ htmlPage, ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1&hl=${language}`, 'watch', fetchFunc, language))
 
       const playerResponseStr = htmlPage.match(/ytInitialPlayerResponse\s*=\s*(\{.+?\});/)?.[1]
 
@@ -651,7 +680,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
       // assuming that getting the watch page captcha once is a sign that it will continue happening
       sessionStorage.setItem('playerHtmlHomepageFallback', '1')
 
-      ;({ ytConfig, initialAttestationData, playerId } = await getHTMLPage('https://www.youtube.com', 'home', fetchFunc))
+      ;({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
     }
   }
 
@@ -768,7 +797,8 @@ async function getLocalVrHlsManifest(videoId, session, poToken) {
  * @type {{ client: any, playerId: string | undefined } | null}
  */
 let lastWatchPageClient = null
-const DIRECT_PLAYER_CLIENT_FIELDS = ['hl', 'gl', 'clientVersion', 'osName', 'osVersion', 'browserName', 'browserVersion', 'platform', 'clientFormFactor']
+// The session already requests the content language, which the watch page may predate
+const DIRECT_PLAYER_CLIENT_FIELDS = ['gl', 'clientVersion', 'osName', 'osVersion', 'browserName', 'browserVersion', 'platform', 'clientFormFactor']
 
 // visionOS usually answers within half a second. A slower answer delays the WEB streams' token.
 const VISIONOS_STREAMS_TIMEOUT_MS = 5000
@@ -831,10 +861,8 @@ async function requestVisionOsStreams(videoId) {
       createInnertube({ generateSessionLocally: true, signal })
     ])
     session.context.client.visitorData = visitorData
-    // Keeps the caption and audio track names in the watch page's language
-    for (const field of ['hl', 'gl']) {
-      if (lastWatchPageClient?.client?.[field] !== undefined) session.context.client[field] = lastWatchPageClient.client[field]
-    }
+    // The session already requests the content language, which the watch page may predate
+    if (lastWatchPageClient?.client?.gl !== undefined) session.context.client.gl = lastWatchPageClient.client.gl
 
     const { data } = await session.actions.execute('/player', {
       videoId,
@@ -938,6 +966,34 @@ export function mergeLateWatchNext(info, playerResponse, nextResponse, actions) 
     info: merged,
     contentDisclosures: extractLocalContentDisclosures(merged),
     infoPanels: extractLocalInfoPanels(merged),
+  }
+}
+
+/**
+ * Replaces the reason why a video can't play with YouTube's English one, as only English
+ * reasons such as "Private video" or "Sign in to confirm your age" are recognized.
+ * Keeps the reason in the content language when the English request fails or disagrees.
+ * @param {YT.VideoInfo} info
+ * @param {string} videoId
+ */
+async function useEnglishPlayabilityReason(info, videoId) {
+  try {
+    const innertube = await createInnertube({ language: 'en' })
+    const { data } = await innertube.actions.execute('/player', {
+      videoId,
+      racyCheckOk: true,
+      contentCheckOk: true,
+      parse: false
+    })
+    const playability = data?.playabilityStatus
+    if (playability?.status !== info.playability_status.status) return
+
+    // Only the reason, as the English screen can lack the original's trailer or offer
+    const errorReason = playability.errorScreen?.playerErrorMessageRenderer?.reason
+    const reason = playability.reason || errorReason?.simpleText || errorReason?.runs?.map(run => run.text).join('')
+    if (reason) info.playability_status.reason = reason
+  } catch (error) {
+    console.warn(`Could not get the English reason why ${videoId} can't play`, error)
   }
 }
 
@@ -1179,6 +1235,10 @@ export async function getLocalVideoInfo(id, { shouldGeneratePoToken = () => true
   if (nextResponse) normalizeVideoPopularityResponse(nextResponse.data)
   const isLiveDvrEnabled = getLiveDvrEnabled(playerResponse.data.videoDetails)
   const info = new YT.VideoInfo([playerResponse, nextResponse], htmlExtracts.session.actions, cpn)
+  if ((info.playability_status.status === 'LOGIN_REQUIRED' || info.playability_status.status === 'UNPLAYABLE') &&
+    (context.client.hl ?? 'en') !== 'en') {
+    await useEnglishPlayabilityReason(info, id)
+  }
   // A video that is unavailable either way says nothing about the direct requests
   if (directFallback?.sessionWide && info.playability_status.status === 'OK') {
     disableDirectPlayer(directFallback.fallbackReason)
@@ -1228,7 +1288,7 @@ export async function getLocalVideoInfo(id, { shouldGeneratePoToken = () => true
 
   if (
     ((info.playability_status.status === 'UNPLAYABLE' || info.playability_status.status === 'LOGIN_REQUIRED') &&
-      info.playability_status.reason === 'Sign in to confirm your age') ||
+      (info.playability_status.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playerResponse.data.playabilityStatus))) ||
     (hasTrailer && trailerIsAgeRestricted)
   ) {
     try {
@@ -1444,13 +1504,21 @@ export function extractLocalContentDisclosures(info) {
 
     if (structuredDescPanel?.content?.is(YTNodes.StructuredDescriptionContent)) {
       const LEARN_MORE_REGEX = /\s*Learn more\.?$/i
+      // The "Made with AI" and "Altered or synthetic content" disclosures
+      const AI_CONTENT_HELP_REGEX = /support\.google\.com\/youtube\/answer\/(?:15447836|14328491)\b/
+      // Drops the trailing "Learn more" link in any language
+      const getLinkFreeEnd = (runs = []) => runs.length > 1 && runs.at(-1).endpoint
+        ? runs.slice(0, -1).map(run => run.text).join('')
+        : undefined
 
       const items = structuredDescPanel.content.items
         .filterType(YTNodes.HowThisWasMadeSectionView)
         .map(item => ({
           label: item.body_header?.text ?? '',
-          description: item.body_text?.text?.replace(LEARN_MORE_REGEX, '').trim() ?? '',
+          description: (getLinkFreeEnd(item.body_text?.runs) ?? item.body_text?.text)?.replace(LEARN_MORE_REGEX, '').trim() ?? '',
           attribution: item.attribution_text?.text ?? '',
+          // The label is translated, but its "Learn more" link leads to the help article about AI content
+          isAiGenerated: item.body_text?.runs?.some(run => AI_CONTENT_HELP_REGEX.test(run.endpoint?.metadata?.url ?? '')) ?? false,
         }))
 
       return items.length > 0 ? items : null
@@ -1837,6 +1905,7 @@ async function processForegroundSubscriptionResponse(input) {
       data,
       hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
       preferOriginalChannelNames: preferOriginalChannelNames(),
+      language: getLocalContentLanguage(),
     })
   } catch (error) {
     console.warn('Background feed processing failed; parsing in the renderer:', error)
@@ -1888,7 +1957,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
           const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
           result.videos = parseLocalPlaylistVideos(playlist.items)
         } catch (error) {
-          if (error.message !== 'The playlist does not exist.') throw error
+          if (!isLocalPlaylistAlertError(error)) throw error
         }
       }
       if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
@@ -1903,7 +1972,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
     // so we need to check that we got the right tab
     if (videosTab.current_tab?.endpoint.metadata.url?.endsWith('/videos')) {
       videos = parseLocalChannelVideos(videosTab.videos, channelId, name)
-    } else if (name.endsWith('- Topic') && !!videosTab.metadata.music_artist_name) {
+    } else if (videosTab.metadata.music_artist_name) {
       try {
         const playlist = await innertube.getPlaylist(getChannelPlaylistId(channelId, 'videos', 'newest'))
 
@@ -1912,7 +1981,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel
         // doesn't have any videos.
-        if (error.message === 'The playlist does not exist.') {
+        if (isLocalPlaylistAlertError(error)) {
           videos = []
         } else {
           throw error
@@ -2585,8 +2654,10 @@ export function parseLocalComment(comment, commentThread = undefined) {
   }
 
   const commentTextRuns = comment.voice_reply_container?.transcript_text?.runs ?? comment.content?.runs ?? []
-  const publishedText = comment.published_time ?? ''
-  const published = calculatePublishedDate(publishedText.replace('(edited)', '').trim())
+  // Edited comments end with a translated "(edited)", which can use full-width parentheses
+  const publishedTime = (comment.published_time ?? '').normalize('NFKC')
+  const editedMatch = publishedTime.match(/\s*\([^()]*\)\s*$/)
+  const published = calculatePublishedDate(editedMatch ? publishedTime.slice(0, editedMatch.index) : publishedTime)
   const authorId = comment.author?.id ?? ''
 
   return {
@@ -2614,7 +2685,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     memberIconUrl: comment.member_badge?.url ?? '',
     time: getRelativeTimeFromDate(published, false),
     published,
-    isEdited: publishedText.includes('(edited)'),
+    isEdited: editedMatch !== null,
     likes: parseLocalSubscriberCount(String(comment.like_count ?? '0').trim() || '0'),
     numReplies: hasReplyToken
       ? parseLocalSubscriberCount(String(comment.reply_count_a11y ?? comment.reply_count ?? '0'))
@@ -2709,6 +2780,8 @@ export async function getLocalHistoryMetadata(videoId, signal) {
 export async function createLocalPlaylistAvailabilityChecker(signal) {
   const innertube = await createInnertube({
     signal,
+    // isUnavailablePlayerResponse recognizes YouTube's English reasons
+    language: 'en',
     fetchFunc: async (input, init) => checkHistoryRepairResponse(await localApiFetch(input, init)),
   })
   return (videoId, requestSignal) => fetchPublicPlayerMetadata(innertube, videoId, requestSignal)

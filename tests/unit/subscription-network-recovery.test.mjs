@@ -6,7 +6,7 @@ import { shallowReactive } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { load } from 'js-yaml'
 import { YTNodes } from 'youtubei.js'
-import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { createLocalFeedParsers, isLocalPlaylistAlertError } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from '../../src/renderer/helpers/api/feed-rss.js'
 
 import { createNetworkRecovery } from '../../src/renderer/helpers/networkRecovery.js'
@@ -179,6 +179,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getLocalChannel: async () => channelInfo,
     getLocalPlaylist: async () => { if (playlistError) throw playlistError; return { items: playlistItems } },
     parseLocalPlaylistVideos,
+    isLocalPlaylistAlertError,
     parseLocalChannelShorts,
     parseSubscriptionRss,
     parseRssUpcomingInfo,

@@ -955,6 +955,9 @@ Settings:
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read.
       Remove Language: Translate {language} text again
+    Content Language:
+      Content Language: Content Language
+      App Language: App Language
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -3597,6 +3600,7 @@ Tooltips:
     Built-in Streams: |
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
+    Content Language: The language that YouTube translates video titles and descriptions into, if they have a translation, and uses for dates and counts. Only applies to the local API.
     Avoid translation: |
       Disable YouTube's autotranslation of video titles, descriptions and chapters.
       Entire App also shows channel names and descriptions in their original language.

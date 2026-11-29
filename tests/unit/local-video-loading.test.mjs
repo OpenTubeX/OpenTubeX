@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
+import { isAgeRestrictedPlayability } from '../../src/renderer/helpers/api/direct-player.js'
 import { ClientType, Constants, Utils, YT } from 'youtubei.js'
 
 import { getPaidPromotionDurationMs } from '../../src/renderer/helpers/player/paidPromotion.js'
@@ -59,6 +60,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     backgroundAttestation: null,
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
     disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
+    isAgeRestrictedPlayability,
     mergeLateWatchNext,
     localApiFetch: () => assert.fail('Unexpected network request'),
     Player: { create: createPlayer },

@@ -1,5 +1,7 @@
 import { computed, watch } from 'vue'
 import store from '../store/index'
+import i18n from '../i18n/index'
+import { resolveContentLanguage } from '../helpers/content-language'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
@@ -178,6 +180,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       useRss: store.getters.getUseRssFeeds,
       fallback: store.getters.getBackendFallback,
       region: store.getters.getRegion,
+      language: resolveContentLanguage(store.getters.getContentLanguage, i18n.global.locale.value),
       intervals: {
         videos: subscriptionFeedAutoRefreshInterval.value,
         shorts: subscriptionShortsAutoRefreshInterval.value,

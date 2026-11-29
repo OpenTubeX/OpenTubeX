@@ -401,8 +401,10 @@ import {
   getLocalPlaylist,
   getLocalPlaylistContinuation,
   parseLocalPlaylistVideos,
-  parseChannelHomeTab
+  parseChannelHomeTab,
+  isLocalPlaylistAlertError
 } from '../../helpers/api/local'
+import { parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
@@ -1041,8 +1043,8 @@ async function getChannelLocal() {
     channelHandle.value = parsedHeader.handle ?? savedHandle.value
     bannerUrl.value = parsedHeader.bannerUrl ?? null
     isFamilyFriendly.value = !!channelInstance.metadata.is_family_safe
-    // The original profile name may not have the suffix
-    isArtistTopicChannel.value = pageName.endsWith('- Topic') && !!channelInstance.metadata.music_artist_name
+    // Only artist topic channels name their artist. Their "- Topic" suffix is translated.
+    isArtistTopicChannel.value = !!channelInstance.metadata.music_artist_name
 
     mayContainContentFromOtherChannels = isArtistTopicChannel.value ||
       !!channelInstance.header?.is(YTNodes.CarouselHeader, YTNodes.InteractiveTabbedHeader) ||
@@ -1086,7 +1088,8 @@ async function getChannelLocal() {
     const tabs = ['about']
 
     // we'll count it as home page if it's not video. This will help us support some special channels
-    if ((channelInstance.has_home || channelInstance.tabs[0] !== 'Videos')) {
+    const firstTabUrl = channelInstance.page.contents_memo?.getType(YTNodes.Tab)?.[0]?.endpoint?.metadata?.url
+    if (channelInstance.has_home || !firstTabUrl?.endsWith('/videos')) {
       if (!hideChannelHome.value) {
         tabs.push('home')
       }
@@ -1191,7 +1194,7 @@ async function getChannelAboutLocal() {
 
       videoCount.value = null
 
-      joined.value = about.joined_date.isEmpty() ? 0 : Date.parse(about.joined_date.text.replace('Joined', '').trim())
+      joined.value = about.joined_date.isEmpty() ? 0 : parseYouTubeDate(about.joined_date.text) ?? 0
 
       location.value = about.country.isEmpty() ? null : about.country.text
     } else {
@@ -1203,7 +1206,7 @@ async function getChannelAboutLocal() {
       const videoCount_ = extractNumberFromString(about.metadata.video_count)
       videoCount.value = isNaN(videoCount_) ? null : videoCount_
 
-      joined.value = about.metadata.joined_date && !about.metadata.joined_date.isEmpty() ? Date.parse(about.metadata.joined_date.text.replace('Joined', '').trim()) : 0
+      joined.value = about.metadata.joined_date && !about.metadata.joined_date.isEmpty() ? parseYouTubeDate(about.metadata.joined_date.text) ?? 0 : 0
 
       location.value = about.metadata.country ?? null
     }
@@ -1502,7 +1505,7 @@ async function getChannelVideosLocal() {
       return
     }
     setElementListLoading('videos', false)
-    if (isArtistTopicChannel.value && err.message === 'The playlist does not exist.') {
+    if (isArtistTopicChannel.value && isLocalPlaylistAlertError(err)) {
       // If this artist topic channel doesn't have any videos, ignore the error.
       return
     }
