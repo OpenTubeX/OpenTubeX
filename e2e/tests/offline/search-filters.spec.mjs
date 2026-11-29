@@ -70,6 +70,9 @@ test('right-clicking the search filter button clears only the active tab', async
 test('changing filters on a search page re-runs the search', async ({ page }) => {
   const requests = []
   await page.route(/^https?:\/\//, abortUnmockedRequest)
+  // The results lack metadata that the search page looks up per video. An
+  // aborted lookup counts as a lost connection and holds the next search.
+  await page.route(/^https:\/\/www\.youtube\.com\/youtubei\/v1\/(?:player|next)\b/, route => route.fulfill({ status: 404, json: {} }))
   await page.route('https://www.youtube.com/youtubei/v1/search**', async route => {
     const request = route.request().postDataJSON()
     requests.push(request)
