@@ -46,7 +46,8 @@ for (const [label, age] of [
   })
 }
 
-for (const name of ['Preview Channel', 'WatchingToday']) {
+// Including a name that looks like an abbreviated count
+for (const name of ['Preview Channel', 'WatchingToday', 'Studio 40K']) {
   test(`preserves the recommendation channel ${name} and its view count`, () => {
     const raw = structuredClone(fixture)
     raw.metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows[0].metadataParts[0].text.content = name

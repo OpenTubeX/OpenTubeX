@@ -1096,7 +1096,11 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           const firstPart = metadataRows[0].metadata_parts?.[0]
           const firstPartText = firstPart?.text?.text
 
-          if (firstPartText && !isStrictViewCountText(firstPartText) && !isPublishTimeText(firstPartText) && !firstPartText.endsWith('ago') && !isPremieresTimeText(firstPartText)) {
+          // Channel names such as "Studio 40K" look like abbreviated counts, so those only count when the later rows lack the views
+          const isFirstRowViews = text => VIEWS_OR_WATCHING_REGEX.test(text) || VIEWS_IN_NUMBER_ONLY.test(text) ||
+            (!statsParts.some(part => isViewCountText(part.text?.text)) && parseCompactNumber(text) !== null)
+
+          if (firstPartText && !isFirstRowViews(firstPartText) && !isPublishTimeText(firstPartText) && !firstPartText.endsWith('ago') && !isPremieresTimeText(firstPartText)) {
             authorMetadataPart = firstPart
           }
         }
