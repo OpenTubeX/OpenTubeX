@@ -728,7 +728,7 @@ function handleVideoSelectionToggle(event) {
 const runningDownload = findActiveDownload(store.getters.getYtDlpDownloads, props)
 const downloadId = ref(runningDownload?.id ?? null)
 const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
-const downloadFolderRequired = computed(() => (process.env.IS_CAPACITOR || window.ftElectron?.isFlatpak) && downloadFolderPath.value === '')
+const downloadFolderRequired = computed(() => process.env.IS_CAPACITOR && downloadFolderPath.value === '')
 const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPath.value) || (downloadFolderRequired.value
   ? t('Downloads.Folder Required')
   : t('Downloads.System Downloads Folder')))
