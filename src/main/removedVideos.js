@@ -271,11 +271,17 @@ function getHistory(videoId) {
 /**
  * @param {{
  *   show: (notification: { title: string, body: string, url: string, target: import('../notificationHistory.js').NotificationHistoryTarget }) => unknown,
- *   getTranslator: () => Promise<(key: string, parameters?: Record<string, string>) => string>
+ *   getTranslator: () => Promise<(key: string, parameters?: Record<string, string>) => string>,
+ *   getAppUrl: (path: string, query: Record<string, string>) => string
  * }} options
  */
-export function setupRemovedVideosIpc({ show, getTranslator }) {
-  handleTrusted(IpcChannels.REMOVED_VIDEOS_CLAIM, () => claim(), [])
+export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
+  handleTrusted(IpcChannels.REMOVED_VIDEOS_CLAIM, async () => {
+    const videoIds = await claim()
+    // Retries the claimed videos once their lease ends, in case the window closes before it reports them.
+    if (videoIds.length > 0) await scheduleChecks()
+    return videoIds
+  }, [])
 
   handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, results) => {
     const confirmed = await applyResults(results)
@@ -283,12 +289,12 @@ export function setupRemovedVideosIpc({ show, getTranslator }) {
     if (confirmed.length === 0 || await readSetting('removedVideoNotifications', true) !== true) return
     const t = await getTranslator()
     for (const video of confirmed) {
-      const videoId = videoIdOf(video)
+      const target = { kind: 'video-removed', path: '/removed-videos', query: { video: videoIdOf(video) } }
       await show({
         title: notificationTitle(t, video.status, video.channelName || video.channelId),
         body: video.title,
-        url: `https://www.youtube.com/watch?v=${videoId}`,
-        target: { kind: 'video-removed', path: '/removed-videos', query: { video: videoId } }
+        url: getAppUrl(target.path, target.query),
+        target
       })
     }
   })

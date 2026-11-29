@@ -66,9 +66,10 @@ test('a removal is announced once a second check confirms it, and a returning vi
     videoMetadataCache: new Datastore()
   }
   const handlers = globalThis.__removedVideoHandlers = new Map()
+  const broadcasts = globalThis.__removedVideoBroadcasts = []
   const stubs = {
     '../datastores': 'export const { settings, videoMetadataCache } = globalThis.__removedVideoStores',
-    './ipc': 'export const handleTrusted = (channel, handler) => globalThis.__removedVideoHandlers.set(channel, handler); export const sendToAppWindows = () => {}',
+    './ipc': 'export const handleTrusted = (channel, handler) => globalThis.__removedVideoHandlers.set(channel, handler); export const sendToAppWindows = channel => globalThis.__removedVideoBroadcasts.push(channel)',
     './videoMetadataCache': 'let queue = Promise.resolve(); export const enqueueVideoMetadataCacheTask = operation => (queue = queue.then(operation)); export const getVideoMetadataCacheClearedAt = () => 0'
   }
   const hooks = registerHooks({
@@ -88,7 +89,11 @@ test('a removal is announced once a second check confirms it, and a returning vi
   await settings.insertAsync([{ _id: 'enableVideoMetadataCache', value: true }, { _id: 'trackRemovedVideos', value: true }])
   const shown = []
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_000_000 })
-  setupRemovedVideosIpc({ show: notification => shown.push(notification), getTranslator: async () => (key, { channel }) => `${key} ${channel}` })
+  setupRemovedVideosIpc({
+    show: notification => shown.push(notification),
+    getTranslator: async () => (key, { channel }) => `${key} ${channel}`,
+    getAppUrl: (path, { video }) => `app://bundle/index.html#${path}?video=${video}`
+  })
   const call = (channel, ...args) => handlers.get(channel)(null, ...args)
 
   const removed = video('b', { title: 'Removed', author: 'Channel' })
@@ -97,8 +102,14 @@ test('a removal is announced once a second check confirms it, and a returning vi
   }])
   await replace([video('a'), video('c')])
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
-  // Claimed videos wait for the window that checks them
+  // Claimed videos wait for the window that checks them, until it would have reported them
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [])
+  broadcasts.length = 0
+  t.mock.timers.tick(10 * 60_000)
+  // The windows hear when a lease ends, as the window that claimed the video may have closed
+  for (let turn = 0; turn < 100 && broadcasts.length === 0; turn++) await new Promise(resolve => setImmediate(resolve))
+  assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
+  assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [removed.videoId])
   await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
   assert.equal(shown.length, 0)
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_CLAIM), [])
@@ -108,8 +119,9 @@ test('a removal is announced once a second check confirms it, and a returning vi
   await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
   // A late duplicate report does not announce it again
   await call(IpcChannels.REMOVED_VIDEOS_REPORT, [{ videoId: removed.videoId, status: 'private' }])
-  assert.deepEqual(shown.map(({ title, body, target }) => [title, body, target.query.video]),
-    [['Removed Videos.Notifications.Private Channel', 'Removed', removed.videoId]])
+  // System notifications open the page, as the video may be gone
+  assert.deepEqual(shown.map(({ title, body, url }) => [title, body, url]),
+    [['Removed Videos.Notifications.Private Channel', 'Removed', `app://bundle/index.html#/removed-videos?video=${removed.videoId}`]])
   assert.deepEqual((await call(IpcChannels.REMOVED_VIDEOS_LIST)).map(({ videoId, status }) => [videoId, status]), [[removed.videoId, 'private']])
 
   // The video is public again
