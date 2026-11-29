@@ -40,6 +40,15 @@ test('the tracker attributes time to the playing channel and video and records c
     // Completing a video records no time of its own
     ['2026-10-20', 0, { id: 'UCb', name: 'B', videoId: 'video-b', completed: true }],
   ])
+
+  // A completion counts once a day, so replaying the video the next day counts again.
+  recorded.length = 0
+  tracker.markCompleted()
+  await tracker.flush()
+  now += 86_400_000
+  tracker.markCompleted()
+  await tracker.flush()
+  assert.deepEqual(recorded, [['2026-10-21', 0, { id: 'UCb', name: 'B', videoId: 'video-b', completed: true }]])
 })
 
 for (const [name, createDatastore] of Object.entries({

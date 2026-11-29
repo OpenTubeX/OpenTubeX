@@ -1751,15 +1751,15 @@ export default defineComponent({
       }
     },
     watchStatsResetAt() {
-      this.clearWatchTime()
+      this.watchTimeTracker.clear()
     },
     // Buffered time follows the recording policy it was watched under, so
     // private playback never reaches the statistics after they turn on.
     rememberHistory() {
-      this.clearWatchTime()
+      this.watchTimeTracker.clear()
     },
     '$store.getters.getEnableWatchStats'() {
-      this.clearWatchTime()
+      this.watchTimeTracker.clear()
     },
     wellbeingPauseRequest(request) {
       if (request && (!request.shortsOnly || this.isShort) && !this.isPlaybackPaused()) {
@@ -1802,7 +1802,6 @@ export default defineComponent({
         }),
       }
     )
-    this.watchTimeCompletedVideoId = null
     retainIosMediaSources(() => this.legacyFormats.map(format => format.url))
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
@@ -5433,12 +5432,6 @@ export default defineComponent({
       }
     },
 
-    clearWatchTime() {
-      this.watchTimeTracker.clear()
-      // A cleared completion counts again when the video reaches the threshold.
-      this.watchTimeCompletedVideoId = null
-    },
-
     /**
      * Counts the video as completed in the watch statistics once it reaches
      * the watched threshold, even when the history marked it watched before.
@@ -5446,7 +5439,7 @@ export default defineComponent({
      * @param {boolean} isFinished
      */
     markWatchTimeCompleted(currentSeconds, isFinished) {
-      if (this.watchTimeCompletedVideoId === this.videoId || this.isUpcoming || this.isLive) return
+      if (this.isUpcoming || this.isLive) return
       if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
         currentSeconds,
         this.videoLengthSeconds,
@@ -5454,7 +5447,6 @@ export default defineComponent({
       ))) {
         return
       }
-      this.watchTimeCompletedVideoId = this.videoId
       this.watchTimeTracker.markCompleted()
     },
 

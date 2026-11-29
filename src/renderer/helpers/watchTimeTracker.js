@@ -33,6 +33,9 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
   let unsaved = new Map()
   // Writes that fail after a clear() must not restore the cleared time.
   let generation = 0
+  // The videos already counted as completed on their day
+  /** @type {Set<string>} */
+  let completed = new Set()
 
   function currentSource() {
     const source = getSource()
@@ -109,10 +112,15 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
         persistPending()
       }
     },
-    /** Counts the playing video as completed today, with the next write. */
+    /** Counts the playing video as completed today, with the next write. Later calls on the same day do nothing. */
     markCompleted() {
       const source = currentSource()
-      if (source) entryFor(pending, localDateKey(now()), { ...source, completed: true })
+      if (!source) return
+      const date = localDateKey(now())
+      const key = JSON.stringify([date, source.id, source.videoId])
+      if (completed.has(key)) return
+      completed.add(key)
+      entryFor(pending, date, { ...source, completed: true })
     },
     /** Persists pending time and starts a new baseline, e.g. when playback stops. */
     flush() {
@@ -123,6 +131,7 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
       lastTick = null
       pending = new Map()
       unsaved = new Map()
+      completed = new Set()
       generation++
     },
   }

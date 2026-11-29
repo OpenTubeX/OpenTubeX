@@ -725,15 +725,9 @@ const watchTimeTracker = createWatchTimeTracker(
     }),
   }
 )
-// The media whose completion the statistics counted
-let watchTimeCompletedId = null
-function clearWatchTime() {
-  watchTimeTracker.clear()
-  watchTimeCompletedId = null
-}
-watch(() => store.getters.getWatchStatsResetAt, clearWatchTime)
+watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
-watch(() => [savesHistory.value, store.getters.getEnableWatchStats], clearWatchTime)
+watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
 watch(() => store.getters.getWellbeingPauseRequest, request => {
   if (request && !request.shortsOnly && player.value?.isPaused() === false) player.value.pause()
 })
@@ -1286,11 +1280,10 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
  * @param {boolean} isFinished
  */
 function markWatchTimeCompleted(seconds, isFinished) {
-  if (!source.value || source.value.isLive || watchTimeCompletedId === historyId.value) return
+  if (!source.value || source.value.isLive) return
   if (!isFinished && (player.value?.isPaused() !== false ||
     (source.value.separateAudioUrl && !hasCompanionMetadata()) ||
     !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold))) return
-  watchTimeCompletedId = historyId.value
   watchTimeTracker.markCompleted()
 }
 
