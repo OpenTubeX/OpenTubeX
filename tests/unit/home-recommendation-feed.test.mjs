@@ -222,10 +222,15 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
     await feed.loadMore()
     assert.equal(shownIds().length, 48)
     assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
+    // Unsaving the card restores it in place, even in a full feed.
+    getters.getAllPlaylists[1].videos.pop()
+    getters.getPlaylistVideoCounts.delete(saved)
+    assert.equal(shownIds()[2], saved)
+    await waitForRanking(() => shownIds().length === 49)
 
     getters.getHideSavedRecommendations = 'allPlaylists'
     await waitForRanking(() => !shownIds().includes('candidate-1'))
-    assert.ok(!shownIds().some(id => id === saved || id === 'candidate-0'))
+    assert.ok(!shownIds().includes('candidate-0'))
     getters.getHideSavedRecommendations = 'off'
     await waitForRanking(() => ['candidate-0', 'candidate-1', saved].every(id => shownIds().includes(id)))
     assert.ok(learned.every(ids => ids.includes('candidate-0') && ids.includes('candidate-1')))

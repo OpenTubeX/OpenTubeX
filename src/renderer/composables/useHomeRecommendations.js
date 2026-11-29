@@ -133,9 +133,11 @@ export function useHomeRecommendations(visible) {
   const recommendations = computed(() => enabled.value && hasHistory.value ? visibleRanked.value : [])
 
   function isShown(video) {
+    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId)
+  }
+  function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
-    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId) &&
-      !isSavedHidden(video.videoId)
+    return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId)
   }
   async function makeProfile(isCancelled) {
     // Snapshot only the bounded learning inputs. Do not track every field of
@@ -172,9 +174,11 @@ export function useHomeRecommendations(visible) {
         : record]))
     }
     // Hidden or watched cards would otherwise take slots and diversity from the new ones.
-    kept = kept.filter(video => isShown(video) && !store.getters.getHistoryCacheById[video.videoId])
+    // Saved cards stay in place without a slot, so removing them from the playlist restores them.
+    kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
+    const savedKept = kept.filter(video => isSavedHidden(video.videoId)).length
     const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
-      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept }, isCancelled)
+      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit: limit + savedKept, exploration: exploration.value, kept }, isCancelled)
     if (!result || isCancelled()) return
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
@@ -387,8 +391,9 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
-  // Saving a shown video frees its slot. Fill it below the shown cards instead
-  // of reshuffling the feed the viewer is choosing from.
+  // Saving a shown video frees its slot, and unsaving one restores it in place.
+  // Fill freed slots below the shown cards instead of reshuffling the feed the
+  // viewer is choosing from.
   async function backfillSaved() {
     if (!initialized || isLoading.value) return
     await rerank(null, ranked.value)
