@@ -1,7 +1,10 @@
 <template>
   <FtMobileSheet
+    class="playlistMobileSheet"
     :below-player="belowPlayer"
     :enabled="phoneLayout"
+    :compact="!docked"
+    :bottom="!docked"
     :open="sheetOpen"
     :title="t('User Playlists.Save to')"
     @close="sheetOpen = false"
@@ -11,7 +14,7 @@
       ref="root"
       class="addToPlaylistDropdown"
       :class="{ phonePlaylistPicker: phoneLayout }"
-      :style="searchSize && { minInlineSize: searchSize.inlineSize }"
+      :style="searchSize && !phoneLayout && { minInlineSize: searchSize.inlineSize }"
     >
       <p class="dropdownHeader">
         {{ t('User Playlists.Save to') }}
@@ -87,7 +90,7 @@
 <script setup>
 import FtInput from '../FtInput/FtInput.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -119,6 +122,9 @@ function closeDropdown() {
   emit('closed')
 }
 const sheetOpen = ref(true)
+// On the watch page the sheet docks below the player like its other panels;
+// elsewhere it is a bottom sheet that grows with the playlists
+const docked = props.belowPlayer && inject('phonePanelPlayer', null) !== null
 const listScroller = useTemplateRef('listScroller')
 const listContent = useTemplateRef('listContent')
 useScrollClamp(listScroller, listContent)
@@ -126,12 +132,20 @@ const processedSearch = computed(() => search.value.trim().toLocaleLowerCase())
 const filteredPlaylists = computed(() => playlists.value.filter(playlist =>
   playlist.playlistName.toLocaleLowerCase().includes(processedSearch.value)))
 
-// The dropdown sizes itself to its rows, so keep the size it had before searching instead of
-// letting it shrink and move around while typing. The phone sheet has a fixed size already.
+// The dropdown and bottom sheet size themselves to their rows, so keep the size they had before
+// searching instead of letting them shrink and move around while typing. The docked sheet has a
+// fixed size already.
 const root = useTemplateRef('root')
 /** @type {import('vue').Ref<{ inlineSize: string, listBlockSize: string } | null>} */
 const lockedSearchSize = ref(null)
-const searchSize = computed(() => phoneLayout.value ? null : lockedSearchSize.value)
+const searchSize = computed(() => phoneLayout.value && docked ? null : lockedSearchSize.value)
+
+// The kept size no longer fits a resized window
+function releaseSearchSize() {
+  lockedSearchSize.value = null
+}
+window.addEventListener('resize', releaseSearchSize)
+onBeforeUnmount(() => window.removeEventListener('resize', releaseSearchSize))
 
 // The watcher runs before the DOM updates, so this measures the rows shown before searching
 watch(processedSearch, (processedSearch_) => {

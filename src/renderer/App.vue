@@ -267,8 +267,15 @@
       @open="openSharedYoutubeLink"
       @close="sharedYoutubeLink = null"
     />
+    <!-- Phones pick playlists for a single video in the same sheet as the video's own Save button -->
+    <FtAddToPlaylistDropdown
+      v-if="addToPlaylistSheetVideo"
+      :video-data="addToPlaylistSheetVideo"
+      force-sheet
+      @closed="store.dispatch('hideAddToPlaylistPrompt')"
+    />
     <FtPlaylistAddVideoPrompt
-      v-if="showAddToPlaylistPrompt"
+      v-else-if="showAddToPlaylistPrompt"
     />
     <FtCreatePlaylistPrompt
       v-if="showCreatePlaylistPrompt"
@@ -832,6 +839,7 @@ import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
+const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
 const FtCreatePlaylistPrompt = defineAsyncComponent(() => import('./components/FtCreatePlaylistPrompt/FtCreatePlaylistPrompt.vue'))
 const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearchFilters/FtSearchFilters.vue'))
@@ -1183,6 +1191,22 @@ const settingsWindowMorphing = computed(() => store.getters.getSettingsWindowMor
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showAddToPlaylistPrompt = computed(() => store.getters.getShowAddToPlaylistPrompt)
+
+/**
+ * The single video to show in the phone playlist sheet instead of the prompt.
+ * Loading videos, several videos, and copies of a playlist (which name the new playlist) keep the prompt.
+ * It is chosen when the prompt opens, so resizing the window does not swap one for the other.
+ * @type {import('vue').ShallowRef<object | null>}
+ */
+const addToPlaylistSheetVideo = shallowRef(null)
+watch(showAddToPlaylistPrompt, (show) => {
+  const videos = store.getters.getToBeAddedToPlaylistVideoList
+  addToPlaylistSheetVideo.value = show && phoneLayout.value && videos.length === 1 &&
+    store.getters.getToBeAddedToPlaylistPendingVideos == null &&
+    Object.keys(store.getters.getNewPlaylistDefaultProperties).length === 0
+    ? videos[0]
+    : null
+})
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showCreatePlaylistPrompt = computed(() => store.getters.getShowCreatePlaylistPrompt)
