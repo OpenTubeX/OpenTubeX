@@ -1028,6 +1028,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Prikaži vremensku oznaku prilagođenu brzini reprodukcije
     Use YouTube-style Shorts: Upotrebljavaj Shorts u stilu YouTubea
     Loop Shorts: Ponavljaj Shorts
+    Autoplay Next Short: Automatski reproduciraj sljedeći Short
     Remember Volume: Zapamti glasnoću
     Skip Silence: Preskoči tišinu
     Show Skip Silence Toggle: Prikaži prekidač za preskakanje tišine
@@ -2585,6 +2586,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Kada je omogućeno i brzina reprodukcije nije 1x, reproduktor iza uobičajenog prikaza vremena u zagradama prikazuje vremenske oznake prilagođene brzini reprodukcije.
     Use YouTube-style Shorts: Prikazuje Shorts videozapise u okomitoj mreži na stranicama pretplata i kanala te upotrebljava reproduktor za Shorts videozapise u stilu YouTubea.
     Loop Shorts: Kada je omogućeno, Shorts videozapisi automatski se ponovno pokreću. Kada je isključeno, zaustavljaju se na kraju i prikazuju gumb za ponovnu reprodukciju.
+    Autoplay Next Short: Kad je uključeno, nakon završetka jednog Shorta reproducira se sljedeći Short u feedu. Posljednji Short i Short s otvorenim komentarima ili drugom pločom umjesto toga prate postavku Ponavljaj Shorts.
     Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora te omogućuje njezine tipkovne prečace i kontrole pomicanja.
     Enable Seek History: Pamti odakle ste premotali u svakom videozapisu dok se aplikacija ne zatvori. Prikazuje popis povijesti premotavanja u izborniku postavki reproduktora i omogućuje njegove tipkovničke prečace.
     Voice-over Translation: Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda. Prema zadanim je postavkama isključena.

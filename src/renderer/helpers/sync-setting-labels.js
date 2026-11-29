@@ -18,6 +18,7 @@ export const SYNC_SETTING_LABELS = {
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
   autoUpdateChannelVolumes: 'Settings.Channel Settings.Auto Save Volume',
+  autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',

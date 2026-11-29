@@ -1217,6 +1217,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Rodyti pagal atkūrimo greitį pakoreguotą laiko žymą
     Use YouTube-style Shorts: Naudoti „YouTube“ stiliaus „Shorts“
     Loop Shorts: Kartoti „Shorts“
+    Autoplay Next Short: Automatiškai leisti kitą „Shorts“
     Autoplay Interruption Timer: Automatinio atkūrimo pertraukimo laikmatis
     Remember Volume: Įsiminti garsumą
     Skip Silence: Praleisti tylą
@@ -2971,6 +2972,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Įjungus ir atkūrimo greičiui nesant 1x, leistuvas skliaustuose po įprasta laiko žyma rodo pagal atkūrimo greitį pakoreguotą laiko žymą.
     Use YouTube-style Shorts: Prenumeratų ir kanalų puslapiuose rodo Shorts vertikaliame tinklelyje ir naudoja YouTube stiliaus Shorts leistuvą.
     Loop Shorts: Įjungus Shorts automatiškai paleidžiami iš naujo. Išjungus Shorts pabaigoje sustoja ir rodomas pakartojimo mygtukas.
+    Autoplay Next Short: Įjungus, pasibaigus vienam „Shorts“ vaizdo įrašui, paleidžiamas kitas sklaidos kanale. Paskutinis „Shorts“ ir „Shorts“ su atidarytais komentarais ar kitu skydeliu vietoj to laikosi nustatymo Kartoti „Shorts“.
     Enable Video Zoom: Leistuvo nustatymų meniu rodo mastelio valdiklį ir įjungia jo sparčiuosius klavišus bei slinkimo valdiklius.
     Enable Seek History: Iki programos uždarymo įsimena, iš kur peršokote kiekviename vaizdo įraše. Rodo peršokimų istorijos sąrašą grotuvo nustatymų meniu ir įjungia jos sparčiuosius klavišus.
     Voice-over Translation: Paprašius vertimo siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai. Pagal numatymą išjungta.

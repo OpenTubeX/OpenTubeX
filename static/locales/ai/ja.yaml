@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: 再生速度を反映した時刻を表示
     Use YouTube-style Shorts: YouTube形式のショート動画を使用
     Loop Shorts: ショート動画をループ再生
+    Autoplay Next Short: 次のショート動画を自動再生
     Remember Volume: 音量を記憶
     Skip Silence: 無音部分をスキップ
     Show Skip Silence Toggle: 無音スキップの切り替えを表示
@@ -2547,6 +2548,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: 有効で再生速度が1倍以外の場合、通常の時刻表示の後に、再生速度を反映した時刻を括弧内に表示します。
     Use YouTube-style Shorts: 登録チャンネルとチャンネルのページでショート動画を縦長のグリッドに表示し、YouTube形式のショート動画プレーヤーを使用します。
     Loop Shorts: 有効にするとショート動画を自動的に最初から再生します。無効にすると最後で停止し、再生ボタンを表示します。
+    Autoplay Next Short: 有効にすると、ショート動画が終わったときにフィードの次のショート動画を再生します。最後のショート動画や、コメントなどのパネルを開いているショート動画では、代わりに「ショート動画をループ再生」の設定に従います。
     Enable Video Zoom: プレーヤーの設定メニューにズーム操作を表示し、キーボードショートカットとパン操作を有効にします。
     Enable Seek History: アプリを閉じるまで、各動画でどこからジャンプしたかを記憶します。プレーヤーの設定メニューにシーク履歴の一覧を表示し、キーボードショートカットを有効にします。
     Voice-over Translation: 翻訳を要求すると、動画ID、長さ、選択した言語を非公式のYandex吹き替え翻訳サービスへ送信します。既定では無効です。

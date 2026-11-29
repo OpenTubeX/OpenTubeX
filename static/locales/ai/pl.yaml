@@ -730,6 +730,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
+    Autoplay Next Short: Automatycznie odtwarzaj następny film short
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
     Auto Save Changes: Automatycznie zapisuj zmiany
@@ -1785,6 +1786,7 @@ Tooltips:
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.
+    Autoplay Next Short: Po włączeniu, gdy film short się skończy, odtwarzany jest następny film short z kanału. Ostatni film short oraz film short z otwartymi komentarzami lub innym panelem zamiast tego stosują ustawienie Zapętlaj filmy short.
     Enable Video Zoom: Wyświetla opcję powiększenia w menu ustawień odtwarzacza oraz włącza jej skróty klawiszowe i sterowanie przesuwaniem obrazu.
     Enable Seek History: Zapamiętuje, skąd przeskoczono w każdym filmie, do czasu zamknięcia aplikacji. Wyświetla listę historii przewijania w menu ustawień odtwarzacza i włącza jej skróty klawiszowe.
     Voice-over Translation: Po wybraniu tłumaczenia wysyła identyfikator i czas trwania filmu oraz wybrany język do nieoficjalnej usługi tłumaczenia lektorskiego Yandex. Funkcja jest domyślnie wyłączona.

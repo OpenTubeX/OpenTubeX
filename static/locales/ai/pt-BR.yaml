@@ -976,6 +976,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Mostrar marca temporal ajustada à velocidade de reprodução
     Use YouTube-style Shorts: Usar Shorts ao estilo do YouTube
     Loop Shorts: Repetir Shorts
+    Autoplay Next Short: Reproduzir automaticamente o próximo Short
     Remember Volume: Memorizar volume
     Skip Silence: Saltar silêncio
     Show Skip Silence Toggle: Mostrar botão para saltar silêncio
@@ -2501,6 +2502,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Quando esta opção está ativada e a velocidade de reprodução é diferente de 1x, o reprodutor mostra entre parênteses as marcas temporais ajustadas à velocidade de reprodução após as marcas temporais normais.
     Use YouTube-style Shorts: Mostra os Shorts numa grelha vertical nas páginas de inscrições e canais e utiliza o reprodutor de Shorts ao estilo do YouTube.
     Loop Shorts: Quando esta opção está ativada, os Shorts recomeçam automaticamente. Quando está desativada, param no fim e mostram um botão para os reproduzir novamente.
+    Autoplay Next Short: Quando ativado, o próximo Short do feed é reproduzido quando um termina. O último Short, e um Short com os comentários ou outro painel abertos, seguem a opção Repetir Shorts.
     Enable Video Zoom: Mostra o controlo de ampliação no menu de configurações do reprodutor e ativa os respectivos atalhos de teclado e controlos de deslocação.
     Enable Seek History: Lembra de onde você saltou em cada vídeo até o app ser fechado. Mostra a lista do histórico de saltos no menu de configurações do reprodutor e ativa os atalhos de teclado dele.
     Voice-over Translation: Quando solicita uma tradução, envia o ID e a duração do vídeo e o idioma selecionado para o serviço não oficial de tradução por voz da Yandex. Está desativado por preconfiguração.

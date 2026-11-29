@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Vis tidsstempel justert etter avspillingshastigheten
     Use YouTube-style Shorts: Bruk Shorts i YouTube-stil
     Loop Shorts: Gjenta Shorts
+    Autoplay Next Short: Spill av neste Short automatisk
     Remember Volume: Husk lydstyrken
     Skip Silence: Hopp over stillhet
     Show Skip Silence Toggle: Vis bryteren for å hoppe over stillhet
@@ -2552,6 +2553,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Når dette er slått på og avspillingshastigheten avviker fra 1x, viser spilleren hastighetsjusterte tidsstempler i parentes etter den vanlige tidsvisningen.
     Use YouTube-style Shorts: Viser Shorts i et stående rutenett på abonnements- og kanalsider og bruker Shorts-spilleren i YouTube-stil.
     Loop Shorts: Når dette er slått på, starter Shorts automatisk på nytt. Når det er slått av, stopper Shorts på slutten og viser en knapp for å spille av på nytt.
+    Autoplay Next Short: Når dette er på, spilles neste Short i feeden av når en slutter. Den siste Shorten, og en Short med kommentarer eller et annet panel åpent, følger i stedet Gjenta Shorts.
     Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spilleren og slår på hurtigtastene og panoreringskontrollene.
     Enable Seek History: Husker hvor du hoppet fra i hver video til appen lukkes. Viser hopphistorikklisten i avspillerens innstillingsmeny og slår på hurtigtastene for den.
     Voice-over Translation: Sender video-ID-en, varigheten og valgt språk til Yandex' uoffisielle tjeneste for taleoversettelse når du ber om en oversettelse. Slått av som standard.

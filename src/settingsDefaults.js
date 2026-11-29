@@ -114,6 +114,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showPlaybackRateAdjustedTimestamp: false,
     useCustomShortsPlayer: true,
     loopShorts: true,
+    autoplayNextShort: false,
     defaultViewingMode: 'default',
     defaultVideoFormat: 'dash',
     disableSmoothScrolling: false,

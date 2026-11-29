@@ -1026,6 +1026,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Tampilkan Stempel Waktu yang Disesuaikan dengan Kecepatan Pemutaran
     Use YouTube-style Shorts: Gunakan Shorts Bergaya YouTube
     Loop Shorts: Putar Ulang Shorts
+    Autoplay Next Short: Putar Otomatis Shorts Berikutnya
     Remember Volume: Ingat Volume
     Skip Silence: Lewati Bagian Hening
     Show Skip Silence Toggle: Tampilkan Tombol Lewati Bagian Hening
@@ -2574,6 +2575,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Jika diaktifkan dan kecepatan pemutaran bukan 1x, pemutar menampilkan stempel waktu yang disesuaikan dengan kecepatan pemutaran dalam tanda kurung setelah stempel waktu biasa.
     Use YouTube-style Shorts: Menampilkan Shorts dalam kisi potret pada halaman langganan dan saluran, serta menggunakan pemutar Shorts bergaya YouTube.
     Loop Shorts: Jika diaktifkan, Shorts dimulai ulang secara otomatis. Jika dinonaktifkan, Shorts berhenti di akhir dan menampilkan tombol putar ulang.
+    Autoplay Next Short: Jika diaktifkan, Shorts berikutnya di feed diputar saat satu Shorts berakhir. Shorts terakhir, serta Shorts dengan komentar atau panel lain yang terbuka, mengikuti Putar Ulang Shorts sebagai gantinya.
     Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan mengaktifkan pintasan papan ketik serta kontrol gesernya.
     Enable Seek History: Mengingat posisi tempat Anda melompat di setiap video hingga aplikasi ditutup. Menampilkan daftar riwayat lompatan di menu pengaturan pemutar dan mengaktifkan pintasan keyboard-nya.
     Voice-over Translation: Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan. Nonaktif secara bawaan.

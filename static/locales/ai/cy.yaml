@@ -1026,6 +1026,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Dangos stamp amser wedi'i addasu yn ôl y gyfradd chwarae
     Use YouTube-style Shorts: Defnyddio Byrion yn arddull YouTube
     Loop Shorts: Ailadrodd Byrion
+    Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
     Remember Volume: Cofio lefel y sain
     Skip Silence: Hepgor distawrwydd
     Show Skip Silence Toggle: Dangos y togl hepgor distawrwydd
@@ -2585,6 +2586,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Pan fydd wedi'i alluogi a bod y cyflymder chwarae'n wahanol i 1x, mae'r chwaraewr yn dangos stampiau amser wedi'u haddasu yn ôl y gyfradd chwarae mewn cromfachau ar ôl y stamp amser arferol.
     Use YouTube-style Shorts: Mae'n dangos Byrion mewn grid portread ar dudalennau tanysgrifiadau a sianeli ac yn defnyddio'r chwaraewr Byrion yn arddull YouTube.
     Loop Shorts: Pan fydd wedi'i alluogi, mae Byrion yn ailgychwyn yn awtomatig. Pan fydd wedi'i analluogi, mae Byrion yn stopio ar y diwedd ac yn dangos botwm ailchwarae.
+    Autoplay Next Short: Pan fydd wedi’i alluogi, mae’r Byr nesaf yn y ffrwd yn chwarae pan fydd un yn gorffen. Mae’r Byr olaf, a Byr gyda sylwadau neu banel arall ar agor, yn dilyn Ailadrodd Byrion yn lle hynny.
     Enable Video Zoom: Mae'n dangos y rheolydd Chwyddo yn newislen gosodiadau'r chwaraewr ac yn galluogi ei lwybrau byr bysellfwrdd a'i reolyddion padellu.
     Enable Seek History: Yn cofio o ble y neidioch chi ym mhob fideo nes i'r ap gau. Yn dangos y rhestr hanes neidio yn newislen gosodiadau'r chwaraewr ac yn galluogi ei llwybrau byr bysellfwrdd.
     Voice-over Translation: Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth cyfieithu troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad. Mae wedi'i analluogi yn ddiofyn.

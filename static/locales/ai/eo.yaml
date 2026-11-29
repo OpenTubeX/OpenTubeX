@@ -1048,6 +1048,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Montri tempindikon alĝustigitan laŭ ludrapido
     Use YouTube-style Shorts: Uzi videaĵetojn laŭ stilo de YouTube
     Loop Shorts: Ripeti videaĵetojn
+    Autoplay Next Short: Aŭtomate ludi la sekvan videaĵeton
     Upcoming Videos to Preload: Venontaj videaĵoj antaŭŝargotaj
     Concurrent Preloads: Samtempaj antaŭŝargoj
     Remember Volume: Memori laŭtecon
@@ -2600,6 +2601,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Kiam ŝaltita kaj la ludrapido malsamas ol 1x, la ludilo montras tempindikojn alĝustigitajn laŭ ludrapido inter krampoj post la normala tempindiko.
     Use YouTube-style Shorts: Montras videaĵetojn en vertikala krado sur abonaj kaj kanalaj paĝoj kaj uzas ludilon de videaĵetoj laŭ stilo de YouTube.
     Loop Shorts: Kiam ŝaltita, videaĵetoj rekomenciĝas aŭtomate. Kiam malŝaltita, videaĵetoj haltas ĉe la fino kaj montras butonon por reludi.
+    Autoplay Next Short: Kiam ŝaltita, la sekva videaĵeto en la fluo ludiĝas kiam unu finiĝas. La lasta videaĵeto, kaj videaĵeto kun malfermitaj komentoj aŭ alia panelo, anstataŭe sekvas Ripeti videaĵetojn.
     Enable Video Zoom: Montras la zoman regilon en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn kaj panoramajn regilojn.
     Enable Seek History: Memoras de kie vi saltis en ĉiu videaĵo ĝis la aplikaĵo fermiĝas. Montras la liston de historio de saltoj en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn.
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.

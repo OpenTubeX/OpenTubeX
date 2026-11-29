@@ -1023,6 +1023,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Oynatma Hızına Göre Ayarlanmış Zaman Damgasını Göster
     Use YouTube-style Shorts: YouTube Tarzı Kısa Videoları Kullan
     Loop Shorts: Kısa Videoları Döngüye Al
+    Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
     Remember Volume: Ses Düzeyini Hatırla
     Skip Silence: Sessizliği Atla
     Show Skip Silence Toggle: Sessizliği Atlama Düğmesini Göster
@@ -2547,6 +2548,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Etkinleştirildiğinde ve oynatma hızı 1x'ten farklı olduğunda oynatıcı, normal zaman damgasından sonra parantez içinde oynatma hızına göre ayarlanmış zaman damgalarını gösterir.
     Use YouTube-style Shorts: Kısa Videoları abonelik ve kanal sayfalarında dikey bir ızgarada gösterir ve YouTube tarzı Kısa Video oynatıcısını kullanır.
     Loop Shorts: Etkinleştirildiğinde Kısa Videolar otomatik olarak yeniden başlar. Devre dışı bırakıldığında sonunda durur ve yeniden oynatma düğmesi gösterir.
+    Autoplay Next Short: Etkinleştirildiğinde, bir kısa video bittiğinde akıştaki sonraki kısa video oynatılır. Son kısa video ve yorumları ya da başka bir paneli açık olan kısa video bunun yerine Kısa Videoları Döngüye Al ayarını izler.
     Enable Video Zoom: Oynatıcının ayarlar menüsünde Yakınlaştırma denetimini gösterir; klavye kısayollarını ve kaydırma denetimlerini etkinleştirir.
     Enable Seek History: Uygulama kapanana kadar her videoda nereden atladığınızı hatırlar. Oynatıcının ayarlar menüsünde atlama geçmişi listesini gösterir ve klavye kısayollarını etkinleştirir.
     Voice-over Translation: Çeviri istediğinizde video kimliğini, süresini ve seçili dili resmî olmayan Yandex seslendirme çevirisi hizmetine gönderir. Varsayılan olarak devre dışıdır.

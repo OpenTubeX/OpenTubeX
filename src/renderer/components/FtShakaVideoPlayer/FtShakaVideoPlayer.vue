@@ -13970,6 +13970,11 @@ function getCurrentTime() {
   return video.value.currentTime
 }
 
+/** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
+function hasEnded() {
+  return playbackEnded.value
+}
+
 /**
  * @param {number} time
  * @param {boolean} [recordSeekHistory] Whether this is the viewer's own seek, so leaving the current position adds to the seek history
@@ -14187,6 +14192,7 @@ defineExpose({
   pause,
   suspendForShortsNavigation,
   getCurrentTime,
+  hasEnded,
   getCurrentPlaybackRate,
   setCurrentTime,
   getSabrReloadState,

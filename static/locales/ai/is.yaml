@@ -1025,6 +1025,7 @@ Settings:
     Show Playback Rate Adjusted Timestamp: Sýna tímamerki aðlagað að spilunarhraða
     Use YouTube-style Shorts: Nota Shorts að hætti YouTube
     Loop Shorts: Endurtaka Shorts-myndbönd
+    Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
     Show Skip Silence Toggle: Sýna rofa fyrir að sleppa þögn
@@ -2563,6 +2564,7 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: Þegar þetta er virkt og spilunarhraðinn er ekki 1x sýnir spilarinn tímamerki leiðrétt eftir spilunarhraða í sviga á eftir venjulega tímamerkinu.
     Use YouTube-style Shorts: Sýnir Shorts í reitaneti með lóðréttum smámyndum á áskriftar- og rásarsíðum og notar Shorts-spilara að hætti YouTube.
     Loop Shorts: Þegar þetta er virkt hefjast Shorts sjálfkrafa aftur. Ef slökkt er á þessu stöðvast þau í lokin og hnappur til að spila aftur birtist.
+    Autoplay Next Short: Þegar kveikt er á þessu spilast næsta Shorts-myndband í straumnum þegar eitt lýkur. Síðasta Shorts-myndbandið, og Shorts-myndband með athugasemdir eða annað spjald opið, fylgja í staðinn stillingunni Endurtaka Shorts-myndbönd.
     Enable Video Zoom: Sýnir aðdráttarstillingu í stillingavalmynd spilarans og virkjar flýtilykla og hliðrunarstjórnun fyrir hana.
     Enable Seek History: Man hvaðan þú stökkst í hverju myndbandi þar til forritinu er lokað. Sýnir stökkferilinn í stillingavalmynd spilarans og virkjar flýtilykla hans.
     Voice-over Translation: Sendir auðkenni og lengd myndbandsins ásamt völdu tungumáli til óopinberrar talsetningarþjónustu Yandex þegar beðið er um þýðingu. Sjálfgefið er slökkt á þessu.

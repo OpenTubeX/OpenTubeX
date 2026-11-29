@@ -307,7 +307,7 @@ test('Shorts navigation resumes a previous position and saves the current one', 
     customShortsPlayerActive: true,
     videoId: 'current',
     shortsPlaybackCache: cache,
-    $refs: { player: { hasPlaybackPosition: true, getCurrentTime: () => 12.5 } },
+    $refs: { player: { hasPlaybackPosition: true, getCurrentTime: () => 12.5, hasEnded: () => false } },
     tabRoute: { query: { shortSource: 'subscriptions' } },
     tabRouter: { push(route) { destination = route } },
   }
@@ -316,6 +316,11 @@ test('Shorts navigation resumes a previous position and saves the current one', 
   assert.equal(cache.getPosition('current'), 12.5)
   assert.equal(destination.path, '/watch/previous')
   assert.equal(destination.query.oneTimeTimestamp, '4.25')
+
+  // Resuming an ended Short at its end would end it again right away.
+  watch.$refs.player = { hasPlaybackPosition: true, getCurrentTime: () => 30, hasEnded: () => true }
+  watch.openSubscriptionShort({ videoId: 'previous' })
+  assert.equal(cache.getPosition('current'), 0)
 })
 
 const playerSource = await readFile(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url), 'utf8')
