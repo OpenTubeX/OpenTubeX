@@ -19,6 +19,13 @@
   background-color: #181818 !important;
 }
 
+/* Shaka moves the seek bar eight times a second while the video plays. Its
+   size comes from its container, so contain it, and each move lays out the
+   bar alone instead of the page around it. */
+:deep(.shaka-seek-bar) {
+  contain: size layout;
+}
+
 :deep(.shaka-seek-bar-container .shaka-range-element::-webkit-slider-thumb) {
   box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
 }
