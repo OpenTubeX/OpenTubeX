@@ -41,7 +41,7 @@ test('tray icon choices persist and follow the active app palette', async ({ app
   await choices.locator('input[value="theme"]').check()
   await expect.poll(async () => [null, fixedIcon].includes(await cachedIcon(app))).toBe(false)
   const lightIcon = await cachedIcon(app)
-  await setSetting(page, 'BaseTheme', 'dark')
+  await setSetting(page, 'BaseTheme', 'openTubeXDark')
   await expect.poll(async () => [null, lightIcon].includes(await cachedIcon(app))).toBe(false)
   const darkIcon = await cachedIcon(app)
   ;({ page } = await app.relaunch())
@@ -140,7 +140,7 @@ test('app icon choices persist and follow the active app palette', async ({ app,
   await choices.locator('input[value="theme"]').check()
   await expect.poll(() => cachedIcon(app, 'app-icon.png')).not.toBeNull()
   const lightIcon = await cachedIcon(app, 'app-icon.png')
-  await setSetting(page, 'BaseTheme', 'dark')
+  await setSetting(page, 'BaseTheme', 'openTubeXDark')
   await expect.poll(async () => [null, lightIcon].includes(await cachedIcon(app, 'app-icon.png'))).toBe(false)
   const darkIcon = await cachedIcon(app, 'app-icon.png')
   // Theme changes during startup must not reset the saved icon.

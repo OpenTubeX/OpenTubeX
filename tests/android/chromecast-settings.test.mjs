@@ -23,10 +23,8 @@ test('Android enables Google Cast from settings and opens the native device menu
       const values = {
         CurrentLocale: 'en-US',
         BaseTheme: 'system',
-        SystemDarkTheme: 'dark',
-        SystemLightTheme: 'light',
-        MainColor: 'Red',
-        SecColor: 'Blue',
+        SystemDarkTheme: 'openTubeXDark',
+        SystemLightTheme: 'openTubeXLight',
         CastProtocols: [],
         VideoPlaybackEngine: 'built-in',
         AutoplayVideos: false,

@@ -65,10 +65,8 @@ test('Android organizer pull follows the finger, settles into its card and prese
         NewTabPosition: 'afterCurrent',
         AnimationSpeed: 100,
         BaseTheme: 'system',
-        SystemDarkTheme: 'dark',
-        SystemLightTheme: 'light',
-        MainColor: 'Red',
-        SecColor: 'Blue',
+        SystemDarkTheme: 'openTubeXDark',
+        SystemLightTheme: 'openTubeXLight',
       }
       const settings = Object.fromEntries(Object.keys(values).map(key => [key, store.getters['get' + key]]))
       const tabs = JSON.parse(JSON.stringify(store.state.tabs))

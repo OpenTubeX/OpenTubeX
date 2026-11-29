@@ -182,10 +182,8 @@ export async function verifySyncDeviceRemoval(page, { phone = false, current = f
         SyncServerSharedTabs: false,
         SyncServerSnapshot: JSON.stringify({ sessionsV2: snapshot }),
         BaseTheme: 'system',
-        SystemDarkTheme: 'dark',
-        SystemLightTheme: 'light',
-        MainColor: 'Red',
-        SecColor: 'Blue',
+        SystemDarkTheme: 'openTubeXDark',
+        SystemLightTheme: 'openTubeXLight',
         CurrentLocale: 'en-US',
         ...(phone ? { CapacitorLayoutMode: 'phone', EnableMobileTabs: true } : {}),
       }
