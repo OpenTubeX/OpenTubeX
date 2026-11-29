@@ -263,18 +263,7 @@ export default defineComponent({
       phonePanelPlayer: () => this.$refs.player?.$refs.container,
       phonePanelInlinePlayer: () => this.$refs.player?.scrollMiniPlayerActive
         ? this.$refs.player.$refs.scrollMiniPlaceholder
-        : this.$refs.player?.$refs.container,
-      expandPhonePanel: () => {
-        const player = this.$refs.player
-        if (!player || player.isPaused()) return null
-        const videoId = this.videoId
-        player.pause()
-        return () => {
-          if (this.$refs.player === player && this.videoId === videoId && this.isTabPresented) {
-            player.play()?.catch(() => {})
-          }
-        }
-      }
+        : this.$refs.player?.$refs.container
     }
   },
   setup: function () {
