@@ -8,7 +8,7 @@ import { getAndroidBackSheet, registerAndroidBackSheet, settleAndroidBackAnimati
 const source = (await readFile(new URL('../../src/renderer/components/FtMobileSheet/FtMobileSheet.vue', import.meta.url), 'utf8'))
   .split('<script setup>')[1].split('</script>')[0].replace(/^import .*\n/gm, '')
 
-function mountSheet(t, expandPanel = null, { reducedMotion = false } = {}) {
+function mountSheet(t, { reducedMotion = false } = {}) {
   const scope = effectScope()
   const cleanup = []
   const landscape = ref(false)
@@ -102,7 +102,7 @@ function mountSheet(t, expandPanel = null, { reducedMotion = false } = {}) {
       ? () => player
       : name === 'phonePanelInlinePlayer'
         ? () => inlineElement.value
-        : name === 'expandPhonePanel' ? expandPanel : null,
+        : null,
     performance,
     onBeforeUnmount: callback => cleanup.push(callback),
     onUpdated() {},
@@ -214,23 +214,6 @@ test('suspending or unmounting a held sheet cancels its preview without dismissi
   assert.deepEqual(sheet.events.map(([event]) => event), ['suspend'])
   sheet.unmount()
   assert.equal(getAndroidBackSheet(sheet.element), null)
-})
-
-test('a Shorts sheet keeps playback running while it opens and closes', async t => {
-  let pauses = 0
-  let resumes = 0
-  const sheet = mountSheet(t, () => {
-    pauses++
-    return () => { resumes++ }
-  })
-  sheet.player.shorts = true
-  sheet.props.open = true
-  await sheet.settle()
-  assert.equal(sheet.state.expanded.value, true)
-  assert.equal(pauses, 0)
-  sheet.props.open = false
-  await sheet.settle()
-  assert.equal(resumes, 0)
 })
 
 test('sheet header controls allow dragging without capturing ordinary taps', async t => {
@@ -365,33 +348,6 @@ test('ordinary modal sheets remain available while the player is fullscreen', as
   assert.deepEqual(sheet.events, [])
 })
 
-test('unmounting a suspended expanded sheet restores playback', async t => {
-  let restorations = 0
-  const sheet = mountSheet(t, () => () => { restorations++ })
-  sheet.props.open = true
-  await sheet.settle()
-  const event = {
-    button: 0,
-    pointerId: 1,
-    clientY: 400,
-    target: { closest: () => null },
-    currentTarget: { setPointerCapture() {} }
-  }
-  sheet.state.startDrag(event)
-  sheet.state.moveDrag({ ...event, clientY: 300 })
-  sheet.state.endDrag(event)
-  await sheet.settle()
-  assert.equal(sheet.state.expanded.value, true)
-  sheet.player.coversWindow = true
-  sheet.state.updatePresentation()
-  await sheet.settle()
-  assert.equal(sheet.element.open, false)
-  assert.equal(restorations, 0, 'suspension must preserve the playback callback')
-  sheet.unmount()
-  assert.equal(restorations, 1, 'unmount must restore retained playback')
-  assert.equal(sheet.state.expanded.value, false)
-})
-
 test('reopening a sheet as its closing animation resolves keeps it open', async t => {
   const sheet = mountSheet(t)
   sheet.props.open = true
@@ -471,7 +427,7 @@ test('handoff exits modal mode immediately without stealing focus and closes onc
 })
 
 test('handoff closes immediately without keeping the sheet behind under reduced motion', async t => {
-  const sheet = mountSheet(t, null, { reducedMotion: true })
+  const sheet = mountSheet(t, { reducedMotion: true })
   sheet.props.belowPlayer = false
   sheet.props.open = true
   await sheet.settle()

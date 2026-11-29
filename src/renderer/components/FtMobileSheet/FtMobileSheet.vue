@@ -111,7 +111,6 @@ let previousFocus = null
 
 const getPlayer = inject('phonePanelPlayer', null)
 const getInlinePlayer = inject('phonePanelInlinePlayer', null)
-const expandPanel = inject('expandPhonePanel', null)
 const landscape = usePhoneLayout('(orientation: landscape)')
 const expanded = ref(false)
 // A moving sheet holds its layout at this top edge and follows the gesture
@@ -178,7 +177,6 @@ let drag = null
 let suppressDragClick = false
 let animation
 let closing = false
-let resumePlayback = null
 let openingSequence = 0
 let presentationSuspended = false
 let backAnimation = null
@@ -303,11 +301,6 @@ watch(dialog, (element, _previous, onCleanup) => {
   })
 }, { immediate: true, flush: 'post' })
 
-function restorePlayback() {
-  resumePlayback?.()
-  resumePlayback = null
-}
-
 function measurePlayer(event) {
   if (event?.type === 'scroll' && event.target && dialog.value?.contains?.(event.target)) {
     return
@@ -352,7 +345,6 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
   if (presentationSuspended && (!enabled || !open)) {
     presentationSuspended = false
     expanded.value = false
-    restorePlayback()
     emit('closed')
   }
   if (element.open && (docked.value !== previous[3] || fullscreenElement.value !== previous[4])) {
@@ -504,13 +496,8 @@ function endDrag(event) {
     return
   }
   const element = dialog.value
-  if (expand) {
-    expanded.value = true
-    if (!landscape.value) resumePlayback = expandPanel?.()
-  } else if (collapse) {
-    expanded.value = false
-    restorePlayback()
-  }
+  if (expand) expanded.value = true
+  else if (collapse) expanded.value = false
   // Settle in the held layout, and lay out at the resting size afterward.
   const to = resolveTop(element, restingTop.value)
   if (to < motionLayoutTop) holdLayout('0px', 0)
@@ -563,10 +550,7 @@ function handleClick(event) {
 function release(preservePresentation = false, { restoreFocus = true } = {}) {
   cancelBackGesture()
   closing = false
-  if (!preservePresentation) {
-    expanded.value = false
-    restorePlayback()
-  }
+  if (!preservePresentation) expanded.value = false
   if (!locked) return
   const anotherPanelOpen = document.querySelector('.dockedSheet[open]') !== null
   if (!anotherPanelOpen) getPlayer?.()?.removeAttribute('data-phone-panel-video')
