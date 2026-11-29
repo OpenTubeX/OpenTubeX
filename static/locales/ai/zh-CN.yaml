@@ -152,6 +152,11 @@ Home Page:
   Familiar: "熟悉内容"
   Balanced: "均衡"
   Explore: "探索"
+  Hide saved videos: 隐藏已保存的视频
+  Hide saved off: 关闭
+  Hide saved favorites and Watch Later: 收藏和稍后观看
+  Hide saved all playlists: 所有播放列表
+  Hide saved videos description: 已保存的视频仍会影响你的推荐。
   Related to: "与 {title} 相关"
   More from: "来自 {channel} 的更多内容"
   Matches interest: "符合你对 {topic} 的兴趣"
@@ -1333,6 +1338,7 @@ Settings:
     History Data: 已存储的历史记录
     Video Metadata Description: 存储受支持视频的旧标题、缩略图和说明。删除后无法重新创建旧版本。
     Video Metadata Effect: 已保存的元数据版本将被永久删除，仍可重新获取当前视频详情。
+    Removed Videos Effect: "在你的订阅中发现的已移除视频也会被删除，包括你保留的视频。"
     Watch History: 观看历史记录和统计数据
     Watch History Description: 观看历史记录会记录看过的视频和播放进度，观看统计会存储每天的观看总时长。保留期限仅适用于观看历史记录。
     Clear Watch Statistics: 清除观看统计
@@ -1381,6 +1387,10 @@ Settings:
       Enable Twitch Page: 启用 Twitch 页面
       Notify When Live: 关注的 Twitch 频道开播时通知
       Auto Refresh Interval: 其他平台自动刷新间隔
+    Track Removed Videos: 跟踪已移除的视频
+    Notify About Removed Videos: 已移除视频通知
+    Keep Removed Videos For: 已移除视频保留时长
+    Show Removed Videos: 显示已移除的视频
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
     Hide Full Screen Video Title: 在全窗口或全屏时隐藏视频标题
@@ -1416,6 +1426,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "在就寝时间内和达到每日限额后停止自动播放"
     Hide Popularity Graph: "隐藏热度图"
     AI Video Summaries: AI 视频摘要
+    Video Card AI Summaries:
+      Video Card AI Summaries: "视频卡片上的 AI 摘要"
+      Context Menu: "右键菜单"
+      Hover: "悬停时"
     Hide: 隐藏
     Collapsed: 折叠
     Expanded: 展开
@@ -1901,6 +1915,9 @@ Video:
   Mark As Fully Watched: 标记为已完整观看
   AI-generated video summary: "AI 生成的视频摘要"
   Quality and accuracy may vary: "质量和准确性可能有所不同"
+  Show AI Summary: "显示 AI 摘要"
+  No AI summary: "YouTube 没有此视频的 AI 摘要"
+  Failed to load AI summary: "无法加载 AI 摘要"
   Includes paid promotion: 包含付费宣传内容
   Age Restricted Badge: 年龄限制
   Music Video Badge: 音乐视频
@@ -2618,6 +2635,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: 允许你从导航和命令面板打开 Twitch 页面。你可以在该页面浏览热门分类和直播频道，并搜索 Twitch。
     Twitch Notify When Live: 你关注的某个 Twitch 频道开播时通知你。OpenTubeX 打开时每隔几分钟检查一次；关闭时如果仍会刷新订阅，也会检查。
+    Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过、且仍在该频道最新上传之列的视频。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
   Theme Settings:
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
     Only Show Important Notifications: 隐藏仅用于确认操作或报告状态的应用内通知，包括提供撤销的通知。错误、警告、你设置的提醒以及需要你做出决定的通知（如更新提示）仍会显示。后台操作（如刷新订阅）的进度会显示在全局进度条中，而不是通知中。系统通知不受影响。
@@ -3146,3 +3164,27 @@ Invidious:
     Unreachable: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线或屏蔽了你的连接。请在“设置 → 高级”中尝试其他实例。
     Unreachable Web: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线、屏蔽了你的连接（例如 VPN）或缺少 CORS 响应头。请在“设置 → 高级”中尝试其他实例。
     Server error: Invidious 实例（{instance}）返回了错误（HTTP {status}）。
+Removed Videos:
+  Removed Videos: 已移除的视频
+  Description: 从你订阅频道的最新上传中消失的视频，以及 OpenTubeX 检查它们时的结果。你保留的视频在保留期过后仍会保留。
+  Tracking Off: 已关闭跟踪已移除的视频。
+  Open Settings: 打开设置
+  Empty: 尚未发现已移除的视频
+  Empty Filter Message: 没有符合这些筛选条件的已移除视频。
+  Status Filter: 状态
+  All Statuses: 所有状态
+  Detected Filter: 发现时间
+  Detected: 发现于 {date}
+  Last Seen: 最后一次看到于 {date}
+  Keep: 保留
+  Statuses:
+    Deleted: 已删除
+    Private: 私密
+    Unlisted: 不公开列出
+    Unavailable: 已不可用
+    Unverified: 无法验证
+  Notifications:
+    Deleted: "{channel} 删除了一个视频"
+    Private: "{channel} 将一个视频设为私密"
+    Unlisted: "{channel} 将一个视频设为不公开列出"
+    Unavailable: "{channel} 的一个视频已不可用"

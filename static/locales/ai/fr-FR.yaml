@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Familier"
   Balanced: "Équilibré"
   Explore: "Explorer"
+  Hide saved videos: Masquer les vidéos enregistrées
+  Hide saved off: Désactivé
+  Hide saved favorites and Watch Later: Favoris et À regarder plus tard
+  Hide saved all playlists: Toutes les playlists
+  Hide saved videos description: Les vidéos enregistrées continuent d’orienter vos recommandations.
   Related to: "En rapport avec {title}"
   More from: "Plus de {channel}"
   Matches interest: "Correspond à votre intérêt pour {topic}"
@@ -1333,6 +1338,7 @@ Settings:
     History Data: Historiques stockés
     Video Metadata Description: Stocke les anciens titres, miniatures et descriptions des vidéos prises en charge. Les anciennes versions ne peuvent pas être recréées après leur suppression.
     Video Metadata Effect: Les versions de métadonnées enregistrées seront supprimées définitivement. Les informations actuelles des vidéos pourront toujours être récupérées.
+    Removed Videos Effect: "Les vidéos retirées trouvées dans vos abonnements seront aussi supprimées, y compris celles que vous avez conservées."
     Watch History: Historique et statistiques de visionnage
     Watch History Description: L’historique de visionnage enregistre les vidéos regardées et la progression. Les statistiques de visionnage conservent les totaux quotidiens. La durée de conservation s’applique uniquement à l’historique.
     Clear Watch Statistics: Effacer les statistiques de visionnage
@@ -1381,6 +1387,10 @@ Settings:
       Enable Twitch Page: Activer la page Twitch
       Notify When Live: Notifier quand les chaînes Twitch suivies passent en direct
       Auto Refresh Interval: Intervalle d’actualisation automatique des autres plateformes
+    Track Removed Videos: Suivre les vidéos retirées
+    Notify About Removed Videos: Notifier les vidéos retirées
+    Keep Removed Videos For: Conserver les vidéos retirées pendant
+    Show Removed Videos: Afficher les vidéos retirées
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"
     Hide Full Screen Video Title: Masquer le titre de la vidéo en mode pleine fenêtre ou plein écran
@@ -1416,6 +1426,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Arrêter la lecture automatique à l’heure du coucher et après la limite quotidienne"
     Hide Popularity Graph: "Masquer le graphique de popularité"
     AI Video Summaries: Résumés vidéo générés par l’IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Résumés IA sur les cartes des vidéos"
+      Context Menu: "Menu contextuel"
+      Hover: "Au survol"
     Hide: Masquer
     Collapsed: Réduits
     Expanded: Développés
@@ -1900,6 +1914,9 @@ Video:
   Mark As Fully Watched: Marquer comme entièrement vue
   AI-generated video summary: "Résumé vidéo généré par l’IA"
   Quality and accuracy may vary: "La qualité et la précision peuvent varier"
+  Show AI Summary: "Afficher le résumé IA"
+  No AI summary: "YouTube n’a pas de résumé IA pour cette vidéo"
+  Failed to load AI summary: "Impossible de charger le résumé IA"
   Includes paid promotion: Contient une promotion rémunérée
   Age Restricted Badge: Soumise à une limite d’âge
   Music Video Badge: Clip musical
@@ -2616,6 +2633,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Fréquence à laquelle OpenTubeX actualise automatiquement les chaînes que vous suivez sur d’autres plateformes lorsque l’application est ouverte.
     Enable Twitch Page: Vous permet d’ouvrir la page Twitch depuis la navigation et la palette de commandes. Vous y parcourez les catégories populaires et les chaînes en direct, et vous pouvez effectuer des recherches sur Twitch.
     Twitch Notify When Live: Vous avertit lorsqu’une de vos chaînes Twitch suivies commence un stream. OpenTubeX vérifie toutes les quelques minutes tant qu’il est ouvert, et aussi lorsqu’il est fermé s’il actualise alors les abonnements.
+    Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, tant qu'elles figurent parmi les dernières mises en ligne de la chaîne. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
   Theme Settings:
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
     Only Show Important Notifications: Masque les notifications de l’application qui se contentent de confirmer une action ou de signaler un état, y compris celles qui proposent Annuler. Les erreurs, les avertissements, les rappels que vous avez configurés et les notifications qui demandent une décision, comme les invitations à mettre à jour, continuent de s’afficher. La progression des opérations en arrière-plan, comme l’actualisation des abonnements, s’affiche dans la barre de progression globale plutôt que dans une notification. Les notifications du système ne sont pas concernées.
@@ -3144,3 +3162,27 @@ Invidious:
     Unreachable: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne ou bloque votre connexion. Essayez une autre instance dans Paramètres → Avancé.
     Unreachable Web: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne, bloque votre connexion (par exemple un VPN) ou ne renvoie pas les en-têtes CORS. Essayez une autre instance dans Paramètres → Avancé.
     Server error: L’instance Invidious ({instance}) a renvoyé une erreur (HTTP {status}).
+Removed Videos:
+  Removed Videos: Vidéos retirées
+  Description: Vidéos disparues des dernières mises en ligne de vos abonnements, avec ce qu'OpenTubeX a constaté en les vérifiant. Les vidéos que vous conservez restent après la période de conservation.
+  Tracking Off: Le suivi des vidéos retirées est désactivé.
+  Open Settings: Ouvrir les paramètres
+  Empty: Aucune vidéo retirée trouvée pour l'instant
+  Empty Filter Message: Aucune vidéo retirée ne correspond à ces filtres.
+  Status Filter: Statut
+  All Statuses: Tous les statuts
+  Detected Filter: Détection
+  Detected: "Détectée : {date}"
+  Last Seen: "Vue pour la dernière fois : {date}"
+  Keep: Conserver
+  Statuses:
+    Deleted: Supprimée
+    Private: Privée
+    Unlisted: Non répertoriée
+    Unavailable: Plus disponible
+    Unverified: Vérification impossible
+  Notifications:
+    Deleted: "{channel} a supprimé une vidéo"
+    Private: "{channel} a rendu une vidéo privée"
+    Unlisted: "{channel} a rendu une vidéo non répertoriée"
+    Unavailable: Une vidéo de {channel} n'est plus disponible

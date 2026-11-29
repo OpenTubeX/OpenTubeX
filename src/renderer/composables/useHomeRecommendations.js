@@ -42,6 +42,16 @@ function * savedPlaylistVideos() {
     if (playlist._id !== 'favorites') yield * playlist.videos
   }
 }
+// Saved videos stay learning inputs; this only keeps their cards off Home.
+const quickSavedIds = computed(() => new Set(['favorites', 'watchLater']
+  .flatMap(id => store.getters.getPlaylist(id)?.videos.map(video => video.videoId) ?? [])))
+function isSavedHidden(videoId) {
+  switch (store.getters.getHideSavedRecommendations) {
+    case 'favoritesAndWatchLater': return quickSavedIds.value.has(videoId)
+    case 'allPlaylists': return store.getters.getPlaylistVideoCounts.has(videoId)
+    default: return false
+  }
+}
 const subscriptions = computed(() => recommendationSubscriptionIds(store.getters.getActiveProfile?.subscriptions))
 const records = computed(() => store.getters.getRecommendationRecords.filter(isVisible))
 const sourceIdentity = videos => videos.map(video => [video.videoId, video.timeWatched, video.title])
@@ -64,6 +74,7 @@ const context = computed(() => JSON.stringify({
 }))
 const rankingContext = computed(() => JSON.stringify({
   exploration: recommendationExploration(),
+  hideSaved: store.getters.getHideSavedRecommendations,
   blockLists: store.getters.getBlockListsActive,
   hideLiveStreams: store.getters.getHideLiveStreams,
   hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
@@ -122,6 +133,9 @@ export function useHomeRecommendations(visible) {
   const recommendations = computed(() => enabled.value && hasHistory.value ? visibleRanked.value : [])
 
   function isShown(video) {
+    return isShownUnlessSaved(video) && !isSavedHidden(video.videoId)
+  }
+  function isShownUnlessSaved(video) {
     const record = store.state.recommendations.recommendationRecords[video.videoId]
     return isVisible(video) && record?.feedback !== 'blockChannel' && !blockedChannelIds.value.has(video.authorId)
   }
@@ -160,9 +174,11 @@ export function useHomeRecommendations(visible) {
         : record]))
     }
     // Hidden or watched cards would otherwise take slots and diversity from the new ones.
-    kept = kept.filter(video => isShown(video) && !store.getters.getHistoryCacheById[video.videoId])
+    // Saved cards stay in place without a slot or diversity share, so removing
+    // them from the playlist restores them.
+    kept = kept.filter(video => isShownUnlessSaved(video) && !store.getters.getHistoryCacheById[video.videoId])
     const result = await rankRecommendationCandidatesAsync(candidates.filter(video => isShown(video) &&
-      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept }, isCancelled)
+      !store.getters.getHistoryCacheById[video.videoId]), learned, { limit, exploration: exploration.value, kept: kept.filter(isShown) }, isCancelled)
     if (!result || isCancelled()) return
     // History can change while ranking yields to the event loop.
     ranked.value = [...kept, ...result.map(item => ({ ...item.video, recommendationReason: item.reason }))]
@@ -375,6 +391,19 @@ export function useHomeRecommendations(visible) {
     else rerank()
   }
   watch(exploration, updateRanking)
+  // Saving a shown video frees its slot, and unsaving one restores it in place.
+  // Fill freed slots below the shown cards instead of reshuffling the feed the
+  // viewer is choosing from.
+  async function backfillSaved() {
+    if (!initialized || isLoading.value) return
+    await rerank(null, ranked.value)
+    if (cachedCandidates?.feedId === feedId) cachedCandidates = { ...cachedCandidates, ranked: ranked.value }
+  }
+  watch(() => {
+    const scope = store.getters.getHideSavedRecommendations
+    if (scope === 'favoritesAndWatchLater') return [scope, quickSavedIds.value]
+    return [scope, scope === 'allPlaylists' ? store.getters.getPlaylistVideoCounts : null]
+  }, ([scope], [previousScope]) => scope === previousScope ? backfillSaved() : updateRanking(), { deep: 2 })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
   onBeforeUnmount(cancelRequest)
@@ -392,6 +421,8 @@ export function useHomeRecommendations(visible) {
     feedback,
     recordImpression,
     setExploration: value => store.dispatch('updateRecommendationExploration', Number(value)),
+    hideSaved: computed(() => store.getters.getHideSavedRecommendations),
+    setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }

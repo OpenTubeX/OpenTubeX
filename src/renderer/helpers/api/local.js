@@ -34,6 +34,7 @@ import { shouldHideMembersOnlyContent } from '../restricted-playback'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview'
 import { normalizeVideoPopularityResponse } from '../player/videoPopularity'
 import { parseLocalCollaboratorItems, parseLocalVideoChannels } from '../video-collaborators'
+import { parseLocalVideoSummary } from '../video-summary'
 
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { disableDirectPlayer, getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled } from './direct-player.js'
@@ -1648,57 +1649,72 @@ export async function getLocalRelatedVideos(id, safetyMode = false, signal) {
     .map(parseLocalWatchNextVideo).filter(Boolean) ?? []
 }
 
-const LOCAL_VIDEO_CHANNELS_CACHE_SIZE = 100
-const LOCAL_VIDEO_CHANNELS_TIMEOUT_MS = 15_000
-const localVideoChannelsCache = new Map()
+const WATCH_NEXT_LOOKUP_CACHE_SIZE = 100
+const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 15_000
 
 /**
- * Loads only the watch-next metadata needed to resolve a video's channels.
+ * Creates a cached lookup that loads only a video's watch-next metadata.
  * Unlike getLocalVideoInfo, this avoids player setup, proof-token generation,
  * playback requests, and paid-promotion metadata.
- * @param {string} id
- * @returns {Promise<ReturnType<typeof parseLocalVideoChannels>>}
+ * @template T
+ * @param {(response: any) => T} parse
+ * @returns {(id: string) => Promise<T>}
  */
-export function getLocalVideoChannels(id) {
-  const cachedRequest = localVideoChannelsCache.get(id)
-  if (cachedRequest) {
-    return cachedRequest
-  }
+function createWatchNextLookup(parse) {
+  const cache = new Map()
 
-  const request = (async () => {
-    const abortController = new AbortController()
-    const timeout = setTimeout(() => abortController.abort(), LOCAL_VIDEO_CHANNELS_TIMEOUT_MS)
-
-    try {
-      const innertube = await createInnertube({
-        fetchFunc: (input, init) => localApiFetch(input, { ...init, signal: abortController.signal })
-      })
-      const response = await innertube.actions.execute('/next', {
-        videoId: id,
-        racyCheckOk: true,
-        contentCheckOk: true,
-        parse: true,
-      })
-      const secondaryInfo = response.contents_memo
-        ?.getType(YTNodes.VideoSecondaryInfo)[0]
-
-      return parseLocalVideoChannels({ secondary_info: secondaryInfo })
-    } finally {
-      clearTimeout(timeout)
+  return (id) => {
+    const cachedRequest = cache.get(id)
+    if (cachedRequest) {
+      return cachedRequest
     }
-  })().catch((error) => {
-    if (localVideoChannelsCache.get(id) === request) {
-      localVideoChannelsCache.delete(id)
-    }
-    throw error
-  })
 
-  localVideoChannelsCache.set(id, request)
-  if (localVideoChannelsCache.size > LOCAL_VIDEO_CHANNELS_CACHE_SIZE) {
-    localVideoChannelsCache.delete(localVideoChannelsCache.keys().next().value)
+    const request = (async () => {
+      const abortController = new AbortController()
+      const timeout = setTimeout(() => abortController.abort(), WATCH_NEXT_LOOKUP_TIMEOUT_MS)
+
+      try {
+        const innertube = await createInnertube({
+          fetchFunc: (input, init) => localApiFetch(input, { ...init, signal: abortController.signal })
+        })
+        const response = await innertube.actions.execute('/next', {
+          videoId: id,
+          racyCheckOk: true,
+          contentCheckOk: true,
+          parse: true,
+        })
+        return parse(response)
+      } finally {
+        clearTimeout(timeout)
+      }
+    })().catch((error) => {
+      if (cache.get(id) === request) {
+        cache.delete(id)
+      }
+      throw error
+    })
+
+    cache.set(id, request)
+    if (cache.size > WATCH_NEXT_LOOKUP_CACHE_SIZE) {
+      cache.delete(cache.keys().next().value)
+    }
+    return request
   }
-  return request
 }
+
+/**
+ * Resolves the channels of a video, including all collaborators.
+ * @type {(id: string) => Promise<ReturnType<typeof parseLocalVideoChannels>>}
+ */
+export const getLocalVideoChannels = createWatchNextLookup(response => parseLocalVideoChannels({
+  secondary_info: response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]
+}))
+
+/**
+ * Loads YouTube's AI summary of a video, or an empty list if it has none.
+ * @type {(id: string) => Promise<string[]>}
+ */
+export const getLocalVideoSummary = createWatchNextLookup(parseLocalVideoSummary)
 
 export { parseLocalVideoCollaborators } from '../video-collaborators'
 

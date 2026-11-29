@@ -3848,7 +3848,7 @@ export default defineComponent({
           return
         }
 
-        this.videoSummary = parseLocalVideoSummary(result)
+        this.videoSummary = parseLocalVideoSummary(result.page[1])
 
         // YouTube can omit the main watch panels while retaining metadata in the description panel.
         /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */

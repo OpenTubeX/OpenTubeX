@@ -124,6 +124,11 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     musicVisualizer: true,
     showMusicModeToggle: false,
     enableVideoMetadataCache: false,
+    // Needs the metadata history, which keeps what the removed videos looked like
+    trackRemovedVideos: false,
+    removedVideoNotifications: true,
+    // 0 keeps them until they are dismissed
+    removedVideoRetentionDays: 90,
     enableWatchStats: true,
     statsWeekStartsOn: '1',
     enableSearchSuggestions: true,
@@ -227,6 +232,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showAddedForbiddenTitles: true,
     videoDescriptionMode: 'collapsed',
     aiVideoSummaryMode: 'hide',
+    // Where video cards offer YouTube's AI summary: 'menu' and 'hover'
+    videoCardAiSummaries: [],
     hideLiveChat: false,
     hideLiveChatReplay: false,
     hideLiveStreams: false,
@@ -282,6 +289,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     homeSectionLayout: DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section })),
     enableHomeRecommendations: false,
     recommendationExploration: 0.2,
+    hideSavedRecommendations: 'off',
     showDistractionFreeTitles: false,
     showPlayerControlsWhenPaused: true,
     showVideoTitleWhenPaused: true,

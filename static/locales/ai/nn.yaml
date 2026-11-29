@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Kjent"
   Balanced: "Balansert"
   Explore: "Utforsk"
+  Hide saved videos: Gøym lagra videoar
+  Hide saved off: Av
+  Hide saved favorites and Watch Later: Favorittar og Sjå seinare
+  Hide saved all playlists: Alle spelelistar
+  Hide saved videos description: Lagra videoar påverkar framleis tilrådingane dine.
   Related to: "Relatert til {title}"
   More from: "Meir frå {channel}"
   Matches interest: "Samsvarar med interessa di for {topic}"
@@ -1446,6 +1451,7 @@ Settings:
     History Data: Lagra historikk
     Video Metadata Description: Lagrar tidlegare titlar, miniatyrbilete og skildringar for støtta videoar. Gamle versjonar kan ikkje opprettast på nytt etter sletting.
     Video Metadata Effect: Lagra metadataversjonar blir sletta for godt. Gjeldande videoopplysningar kan framleis hentast på nytt.
+    Removed Videos Effect: "Fjerna videoar funne i abonnementa dine vert òg sletta, inkludert dei du har teke vare på."
     Watch History: Visingshistorikk og statistikk
     Watch History Description: Visingshistorikken registrerer viste videoar og framdrift. Visingsstatistikken lagrar daglege visingstal. Oppbevaringstida gjeld berre visingshistorikken.
     Clear Watch Statistics: Tøm visingsstatistikken
@@ -1497,6 +1503,10 @@ Settings:
       Enable Twitch Page: Aktiver Twitch-sida
       Notify When Live: Varsle når følgde Twitch-kanalar startar direktesending
       Auto Refresh Interval: Intervall for automatisk oppdatering av andre plattformer
+    Track Removed Videos: Spor fjerna videoar
+    Notify About Removed Videos: Varsle om fjerna videoar
+    Keep Removed Videos For: Ta vare på fjerna videoar i
+    Show Removed Videos: Vis fjerna videoar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoar i søk og tilrådingar"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindauge eller på fullskjerm
@@ -1532,6 +1542,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Stopp automatisk avspeling ved leggjetid og etter den daglege grensa"
     Hide Popularity Graph: "Gøym popularitetsgrafen"
     AI Video Summaries: KI-videosamandrag
+    Video Card AI Summaries:
+      Video Card AI Summaries: "KI-samandrag på korta for videoar"
+      Context Menu: "Høgreklikkmeny"
+      Hover: "Ved peiking"
     Hide: Gøym
     Collapsed: Samanfalda
     Expanded: Utvida
@@ -2128,6 +2142,9 @@ Video:
   Mark As Fully Watched: Merk som ferdig sett
   AI-generated video summary: "KI-generert videosamandrag"
   Quality and accuracy may vary: "Kvalitet og nøyaktigheit kan variere"
+  Show AI Summary: "Vis KI-samandrag"
+  No AI summary: "YouTube har ikkje noko KI-samandrag for denne videoen"
+  Failed to load AI summary: "Kunne ikkje laste inn KI-samandraget"
   Includes paid promotion: Inneheld betalt marknadsføring
   Age Restricted Badge: Aldersgrense
   Music Video Badge: Musikkvideo
@@ -2934,6 +2951,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: Lèt deg opne Twitch-sida frå navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategoriar og kanalar som sender direkte, og søkje på Twitch.
     Twitch Notify When Live: Varslar deg når ein av Twitch-kanalane du følgjer, byrjar å strøyma. OpenTubeX sjekkar med nokre minutts mellomrom medan det er ope, og òg medan det er lukka dersom det då oppdaterer abonnement.
+    Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, medan dei er blant dei nyaste opplastingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
   Theme Settings:
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.
@@ -3541,3 +3559,27 @@ Invidious:
     Unreachable: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede eller blokkera tilkoplinga di. Prøv ein annan instans under Innstillingar → Avansert.
     Unreachable Web: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede, blokkera tilkoplinga di (til dømes ein VPN) eller mangla CORS-hovud. Prøv ein annan instans under Innstillingar → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte ein feil (HTTP {status}).
+Removed Videos:
+  Removed Videos: Fjerna videoar
+  Description: Videoar som har forsvunne frå dei nyaste opplastingane til abonnementa dine, med det OpenTubeX fann då det sjekka dei. Videoar du tek vare på, blir verande etter oppbevaringsperioden.
+  Tracking Off: Sporing av fjerna videoar er slått av.
+  Open Settings: Opne innstillingar
+  Empty: Ingen fjerna videoar funne enno
+  Empty Filter Message: Ingen fjerna videoar samsvarar med desse filtera.
+  Status Filter: Status
+  All Statuses: Alle statusar
+  Detected Filter: Oppdaga
+  Detected: Oppdaga {date}
+  Last Seen: Sist sett {date}
+  Keep: Ta vare på
+  Statuses:
+    Deleted: Sletta
+    Private: Privat
+    Unlisted: Ikkje oppført
+    Unavailable: Ikkje lenger tilgjengeleg
+    Unverified: Kunne ikkje stadfestast
+  Notifications:
+    Deleted: "{channel} sletta ein video"
+    Private: "{channel} gjorde ein video privat"
+    Unlisted: "{channel} gjorde ein video ikkje oppført"
+    Unavailable: Ein video frå {channel} er ikkje lenger tilgjengeleg

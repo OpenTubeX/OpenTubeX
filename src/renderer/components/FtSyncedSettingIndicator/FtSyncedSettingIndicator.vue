@@ -56,9 +56,16 @@ import { useI18n } from 'vue-i18n'
 import {
   DEFAULT_SETTINGS,
   isSettingSyncEnabled,
-  isSettingSyncable
+  isSettingSyncable,
+  settingSyncOption
 } from '../../store/modules/settings'
 import store from '../../store/index'
+
+const SYNC_OPTION_REASONS = {
+  syncServerSyncSettings: 'settings',
+  syncServerSyncSubscriptions: 'subscriptionSettings',
+  syncServerSyncPlaylists: 'playlists',
+}
 
 const props = defineProps({
   settingKey: {
@@ -100,8 +107,9 @@ const canConfigureSync = computed(() => {
   const settings = store.state.settings
   return settings.syncServerEnabled &&
     settings.syncServerToken !== '' &&
-    settings.syncServerSyncSettings &&
-    syncableSettingKeys.value.length > 0
+    // Settings and the settings of channels and playlists only sync with enhanced privacy.
+    settings.syncServerPrivacyMode === 'enhanced' &&
+    syncableSettingKeys.value.some(settingKey => settings[settingSyncOption(settingKey)])
 })
 
 const isSynced = computed(() => {
@@ -181,7 +189,9 @@ async function toggleSync() {
     : excluded.filter(settingKey => !settingKeys.has(settingKey))
   await store.dispatch('updateSyncServerSettingsExcluded', next)
   if (enableSync) {
-    store.dispatch('scheduleSyncServer', 'settings')
+    for (const option of new Set(Array.from(settingKeys, settingSyncOption))) {
+      store.dispatch('scheduleSyncServer', SYNC_OPTION_REASONS[option])
+    }
   }
 }
 </script>

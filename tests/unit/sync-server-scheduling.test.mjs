@@ -51,6 +51,9 @@ test('requires enhanced privacy and the collection toggle for private collection
   assert.equal(isSyncReasonEnabled(settings({ syncServerSyncNotifications: true }), 'automatic'), true)
   assert.equal(isSyncReasonEnabled(settings({ syncServerPrivacyMode: 'legacy', syncServerSyncNotifications: true }), 'notificationDismissals'), false)
   assert.equal(isSyncReasonEnabled(settings({ syncServerSyncSettings: true }), 'settings'), true)
+  // Channel settings sync in the settings collection with the subscriptions
+  assert.equal(isSyncReasonEnabled(settings({ syncServerSyncSubscriptions: true }), 'subscriptionSettings'), true)
+  assert.equal(isSyncReasonEnabled(settings({ syncServerPrivacyMode: 'legacy', syncServerSyncSubscriptions: true }), 'subscriptionSettings'), false)
   assert.equal(isSyncReasonEnabled(settings({ syncServerSyncSessions: true }), 'sessions'), true)
   assert.equal(isSyncReasonEnabled(settings({
     syncServerPrivacyMode: 'legacy',

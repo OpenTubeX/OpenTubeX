@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Quen thuộc"
   Balanced: "Cân bằng"
   Explore: "Khám phá mới"
+  Hide saved videos: Ẩn video đã lưu
+  Hide saved off: Tắt
+  Hide saved favorites and Watch Later: Yêu thích và Xem sau
+  Hide saved all playlists: Tất cả danh sách phát
+  Hide saved videos description: Video đã lưu vẫn tiếp tục định hình đề xuất của bạn.
   Related to: "Liên quan đến {title}"
   More from: "Thêm từ {channel}"
   Matches interest: "Phù hợp với sự quan tâm của bạn về {topic}"
@@ -1333,6 +1338,7 @@ Settings:
     History Data: Lịch sử đã lưu
     Video Metadata Description: Lưu tiêu đề, hình thu nhỏ và mô tả trước đây của các video được hỗ trợ. Không thể tạo lại các bản cũ sau khi xóa.
     Video Metadata Effect: Các bản siêu dữ liệu đã lưu sẽ bị xóa vĩnh viễn. Vẫn có thể tải lại thông tin hiện tại của video.
+    Removed Videos Effect: "Các video đã bị gỡ được tìm thấy trong kênh đăng ký của bạn cũng sẽ bị xóa, kể cả những video bạn đã giữ lại."
     Watch History: Lịch sử xem và thống kê
     Watch History Description: Lịch sử xem ghi lại video đã xem và tiến độ. Thống kê xem lưu tổng thời gian xem mỗi ngày. Thời hạn lưu chỉ áp dụng cho lịch sử xem.
     Clear Watch Statistics: Xóa thống kê xem
@@ -1381,6 +1387,10 @@ Settings:
       Enable Twitch Page: Bật trang Twitch
       Notify When Live: Thông báo khi các kênh Twitch đang theo dõi bắt đầu phát trực tiếp
       Auto Refresh Interval: Khoảng tự động làm mới nền tảng khác
+    Track Removed Videos: Theo dõi video đã bị gỡ
+    Notify About Removed Videos: Thông báo về video đã bị gỡ
+    Keep Removed Videos For: Giữ video đã bị gỡ trong
+    Show Removed Videos: Hiện video đã bị gỡ
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
@@ -1416,6 +1426,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Dừng tự động phát trong giờ đi ngủ và sau khi đạt giới hạn hằng ngày"
     Hide Popularity Graph: "Ẩn biểu đồ mức độ phổ biến"
     AI Video Summaries: Bản tóm tắt video bằng AI
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Bản tóm tắt AI trên thẻ video"
+      Context Menu: "Menu ngữ cảnh"
+      Hover: "Khi di chuột"
     Hide: Ẩn
     Collapsed: Thu gọn
     Expanded: Mở rộng
@@ -1910,6 +1924,9 @@ Video:
   Mark As Fully Watched: Đánh dấu là đã xem hết
   AI-generated video summary: "Bản tóm tắt video do AI tạo"
   Quality and accuracy may vary: "Chất lượng và độ chính xác có thể khác nhau"
+  Show AI Summary: "Hiện bản tóm tắt AI"
+  No AI summary: "YouTube không có bản tóm tắt AI cho video này"
+  Failed to load AI summary: "Không thể tải bản tóm tắt AI"
   Includes paid promotion: Có quảng cáo trả phí
   Age Restricted Badge: Giới hạn độ tuổi
   Music Video Badge: Video âm nhạc
@@ -2635,6 +2652,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: Cho phép bạn mở trang Twitch từ thanh điều hướng và bảng lệnh. Tại đó bạn có thể duyệt các danh mục phổ biến và kênh đang phát trực tiếp, đồng thời tìm kiếm trên Twitch.
     Twitch Notify When Live: Thông báo cho bạn khi một trong các kênh Twitch bạn theo dõi bắt đầu phát. OpenTubeX kiểm tra vài phút một lần khi đang mở, và cả khi đã đóng nếu lúc đó ứng dụng làm mới mục đăng ký.
+    Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, khi chúng còn nằm trong nội dung tải lên mới nhất của kênh. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
   Theme Settings:
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.
@@ -3164,3 +3182,27 @@ Invidious:
     Unreachable: Không thể kết nối đến máy chủ Invidious ({instance}). Máy chủ có thể đang ngừng hoạt động hoặc chặn kết nối của bạn. Hãy thử máy chủ khác trong Cài đặt → Nâng cao.
     Unreachable Web: Không thể kết nối đến máy chủ Invidious ({instance}). Máy chủ có thể đang ngừng hoạt động, chặn kết nối của bạn (chẳng hạn VPN) hoặc thiếu tiêu đề CORS. Hãy thử máy chủ khác trong Cài đặt → Nâng cao.
     Server error: Máy chủ Invidious ({instance}) đã trả về lỗi (HTTP {status}).
+Removed Videos:
+  Removed Videos: Video đã bị gỡ
+  Description: Các video đã biến mất khỏi nội dung tải lên mới nhất của các kênh bạn đăng ký, kèm theo kết quả OpenTubeX tìm thấy khi kiểm tra. Các video bạn giữ lại sẽ vẫn còn sau thời gian lưu giữ.
+  Tracking Off: Tính năng theo dõi video đã bị gỡ đang tắt.
+  Open Settings: Mở cài đặt
+  Empty: Chưa tìm thấy video nào đã bị gỡ
+  Empty Filter Message: Không có video đã bị gỡ nào khớp với các bộ lọc này.
+  Status Filter: Trạng thái
+  All Statuses: Tất cả trạng thái
+  Detected Filter: Phát hiện
+  Detected: Phát hiện {date}
+  Last Seen: Thấy lần cuối {date}
+  Keep: Giữ lại
+  Statuses:
+    Deleted: Đã xóa
+    Private: Riêng tư
+    Unlisted: Không liệt kê
+    Unavailable: Không còn khả dụng
+    Unverified: Không thể xác minh
+  Notifications:
+    Deleted: "{channel} đã xóa một video"
+    Private: "{channel} đã chuyển một video sang riêng tư"
+    Unlisted: "{channel} đã chuyển một video sang không liệt kê"
+    Unavailable: Một video của {channel} không còn khả dụng

@@ -190,7 +190,7 @@ function getRemainingUrlQuery(url, excludedKeys) {
  * @param {Record<string, string | number | null | undefined>} [query]
  * @returns {string}
  */
-function createAppRouteUrl(rootAppUrl, path, query = {}) {
+export function createAppRouteUrl(rootAppUrl, path, query = {}) {
   const searchParams = new URLSearchParams()
 
   for (const [key, value] of Object.entries(query)) {

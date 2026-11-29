@@ -90,14 +90,27 @@ export async function updateTrayIcon(presetId) {
   await window.ftElectron.setTrayIcon(image, presetId === MONOCHROME_TRAY_ICON_PRESET)
 }
 
+/**
+ * Chromium shows the page's icon in the title bar of the Picture-in-Picture window.
+ * @param {string | null} image a PNG data URL, or null for the bundled icon
+ */
+function setFavicon(image) {
+  const link = document.querySelector('link[rel="icon"]')
+  if (!link) return
+  link.type = image === null ? 'image/svg+xml' : 'image/png'
+  link.href = image ?? 'icon.svg'
+}
+
 export async function updateAppIcon(presetId) {
   const currentRevision = ++appRevision
   // A monochrome glyph without a tile disappears on taskbars that match its color.
   if (usesBundledIcon(presetId) || presetId === MONOCHROME_TRAY_ICON_PRESET) {
+    setFavicon(null)
     await window.ftElectron.setAppIcon(null)
     return
   }
   const image = await drawIcon(presetId, APP_ICON_SIZE, process.platform === 'darwin' ? MAC_APP_ICON_TILE_SCALE : 1)
   if (currentRevision !== appRevision) return
+  setFavicon(image)
   await window.ftElectron.setAppIcon(image)
 }

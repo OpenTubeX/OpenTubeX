@@ -151,6 +151,11 @@ Home Page:
   Familiar: "Familiar"
   Balanced: "Balanced"
   Explore: "Explore"
+  Hide saved videos: Hide saved videos
+  Hide saved off: 'Off'
+  Hide saved favorites and Watch Later: Favourites and Watch Later
+  Hide saved all playlists: All playlists
+  Hide saved videos description: Saved videos still shape your recommendations.
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -1315,6 +1320,7 @@ Settings:
     History Data: Stored histories
     Video Metadata Description: Stores past titles, thumbnails, and descriptions for supported videos. Old revisions cannot be recreated after deletion.
     Video Metadata Effect: Saved metadata revisions will be deleted permanently. Current video details can still be fetched again.
+    Removed Videos Effect: "Removed videos found in your subscriptions will be deleted too, including the ones you kept."
     Watch History: Watch history and statistics
     Watch History Description: Watch history records viewed videos and progress. Watch statistics store daily viewing totals. Retention only applies to watch history.
     Clear Watch Statistics: Clear watch statistics
@@ -1362,6 +1368,10 @@ Settings:
       Enable Twitch Page: Enable Twitch page
       Notify When Live: Notify when followed Twitch channels go live
       Auto Refresh Interval: Other platforms auto refresh interval
+    Track Removed Videos: Track Removed Videos
+    Notify About Removed Videos: Notify About Removed Videos
+    Keep Removed Videos For: Keep Removed Videos For
+    Show Removed Videos: Show Removed Videos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Hide Watched Videos in Search and Recommendations"
     Hide Full Screen Video Title: Hide Video Title in Full Window / Full Screen
@@ -1401,6 +1411,10 @@ Settings:
       Blocked Content: Blocked content
     Hide Popularity Graph: "Hide Popularity Graph"
     AI Video Summaries: AI video summaries
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI summaries on video cards"
+      Context Menu: "Context menu"
+      Hover: "Hover"
     Hide: Hide
     Collapsed: Collapsed
     Expanded: Expanded
@@ -1892,6 +1906,9 @@ Video:
   Mark As Fully Watched: Mark As Fully Watched
   AI-generated video summary: "AI-generated video summary"
   Quality and accuracy may vary: "Quality and accuracy may vary"
+  Show AI Summary: "Show AI Summary"
+  No AI summary: "YouTube has no AI summary for this video"
+  Failed to load AI summary: "Failed to load the AI summary"
   Includes paid promotion: Includes paid promotion
   Age Restricted Badge: Age restricted
   Music Video Badge: Music video
@@ -2609,6 +2626,7 @@ Tooltips:
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: Lets you open the Twitch page from the navigation and the command palette. There you can browse popular categories and live channels and search Twitch.
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
+    Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, while they are among the channel's latest uploads. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
   Theme Settings:
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
@@ -3136,3 +3154,27 @@ Invidious:
     Unreachable: Could not reach the Invidious instance ({instance}). It may be down or blocking your connection. Try another instance in Settings → Advanced.
     Unreachable Web: Could not reach the Invidious instance ({instance}). It may be down, blocking your connection (such as a VPN), or missing CORS headers. Try another instance in Settings → Advanced.
     Server error: The Invidious instance ({instance}) returned an error (HTTP {status}).
+Removed Videos:
+  Removed Videos: Removed Videos
+  Description: Videos that disappeared from the latest uploads of your subscriptions, with what OpenTubeX found when it checked them. Videos you keep stay after the retention period.
+  Tracking Off: Tracking removed videos is turned off.
+  Open Settings: Open Settings
+  Empty: No removed videos found yet
+  Empty Filter Message: No removed videos match these filters.
+  Status Filter: Status
+  All Statuses: All statuses
+  Detected Filter: Detected
+  Detected: Detected {date}
+  Last Seen: Last seen {date}
+  Keep: Keep
+  Statuses:
+    Deleted: Deleted
+    Private: Private
+    Unlisted: Unlisted
+    Unavailable: No longer available
+    Unverified: Could not verify
+  Notifications:
+    Deleted: "{channel} deleted a video"
+    Private: "{channel} made a video private"
+    Unlisted: "{channel} unlisted a video"
+    Unavailable: A video from {channel} is no longer available

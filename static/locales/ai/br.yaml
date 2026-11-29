@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Anavezet"
   Balanced: "Kempouezet"
   Explore: "Ergerzhout"
+  Hide saved videos: Kuzhat ar videoioù enrollet
+  Hide saved off: Diweredekaet
+  Hide saved favorites and Watch Later: Ma re well ha Da sellet diwezhatoc’h
+  Hide saved all playlists: An holl rolloù videoioù
+  Hide saved videos description: Ar videoioù enrollet a levezon c’hoazh hoc’h erbedadennoù.
   Related to: "Liammet ouzh {title}"
   More from: "Muioc’h digant {channel}"
   Matches interest: "Klotañ a ra gant hoc’h dedenn evit {topic}"
@@ -1333,6 +1338,7 @@ Settings:
     History Data: "Istorioù kadavet"
     Video Metadata Description: "Kadaviñ a ra titloù, skeudennigoù ha deskrivadurioù kozh ar videoioù skoret. Ne c'hall ket ar stummoù kozh bezañ adkrouet goude bezañ dilamet."
     Video Metadata Effect: "Dilamet e vo da viken ar stummoù metaroadennoù enrollet. Gallout a reer adtapout munudoù bremanel ar video en-dro."
+    Removed Videos Effect: "Ar videoioù dilamet kavet en ho koumanantoù a vo dilamet ivez, en o zouez ar re ho peus miret."
     Watch History: "Istor ha stadegoù sellout"
     Watch History Description: "Enrollañ a ra an istor sellout ar videoioù gwelet hag an araokadur. Kadaviñ a ra ar stadegoù sellout an holladoù bemdeziek. An istor sellout hepken a vez levezonet gant ar padelezh mirout."
     Clear Watch Statistics: "Skarzhañ ar stadegoù sellout"
@@ -1381,6 +1387,10 @@ Settings:
       Enable Twitch Page: Gweredekaat pajenn Twitch
       Notify When Live: Kemenn pa grog ar chadennoù Twitch heuliet da skignañ war-eeun
       Auto Refresh Interval: Etrevez adkargañ emgefreek ar savennoù all
+    Track Removed Videos: Heuliañ ar videoioù dilamet
+    Notify About Removed Videos: Rebuadiñ diwar-benn ar videoioù dilamet
+    Keep Removed Videos For: Mirout ar videoioù dilamet e-pad
+    Show Removed Videos: Diskouez ar videoioù dilamet
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
@@ -1416,6 +1426,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Paouez al lenn emgefreek da vare kousket ha goude ar vevenn bemdeziek"
     Hide Popularity Graph: "Kuzhat ar graf poblegezh"
     AI Video Summaries: Diverradennoù video an IA
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Diverradennoù an IA war kartennoù ar videoioù"
+      Context Menu: "Roll lañser"
+      Hover: "P'emañ ar logodenn warnañ"
     Hide: Kuzhat
     Collapsed: Serret
     Expanded: Digoret
@@ -1903,6 +1917,9 @@ Video:
   Mark As Fully Watched: Merkañ evel gwelet penn-da-benn
   AI-generated video summary: "Diverradenn ar video ganet gant an IA"
   Quality and accuracy may vary: "Gallout a ra ar perzhded hag ar resisted cheñch"
+  Show AI Summary: "Diskouez diverradenn an IA"
+  No AI summary: "N'eus diverradenn IA ebet gant YouTube evit ar video-mañ"
+  Failed to load AI summary: "C'hwitet eo bet kargadur diverradenn an IA"
   Includes paid promotion: "Enderc'hel a ra bruderezh paeet"
   Age Restricted Badge: "Bevennet diouzh an oad"
   Music Video Badge: Video sonerezh
@@ -2629,6 +2646,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: Ma c'hallit digeriñ pajenn Twitch dre ar merdeiñ ha paled arc'hadoù. Enni e c'hallit furchal er rummadoù brudet hag er chadennoù war-eeun ha klask war Twitch.
     Twitch Notify When Live: Ho kemenn a ra pa grog unan eus ar chadennoù Twitch a heuliit da skignañ. Gwiriañ a ra OpenTubeX bep un nebeud munutennoù keit ha ma vez digor, hag ivez keit ha ma vez serret ma nevesa ar c'houmanantoù neuze.
+    Track Removed Videos: Pa steuz ur video eus pellgargadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, keit ha ma emaint e-touez pellgargadennoù nevesañ ar chadenn. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
   Theme Settings:
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
@@ -3157,3 +3175,27 @@ Invidious:
     Unreachable: Dibosupl eo tizhout an erounez Invidious ({instance}). Marteze emañ war-sav pe e stank ho kevreadenn. Klaskit un erounez all e Arventennoù → Araokaet.
     Unreachable Web: Dibosupl eo tizhout an erounez Invidious ({instance}). Marteze emañ war-sav, e stank ho kevreadenn (evel ur VPN), pe e vank talbennoù CORS. Klaskit un erounez all e Arventennoù → Araokaet.
     Server error: An erounez Invidious ({instance}) he deus distroet ur fazi (HTTP {status}).
+Removed Videos:
+  Removed Videos: Videoioù dilamet
+  Description: Videoioù aet kuit eus pellgargadennoù nevesañ ho koumanantoù, gant ar pezh en deus kavet OpenTubeX pa en deus o gwiriet. Ar videoioù a virit a chom goude ar marevezh mirout.
+  Tracking Off: Diweredekaet eo heuliañ ar videoioù dilamet.
+  Open Settings: Digeriñ an arventennoù
+  Empty: N'eus bet kavet video dilamet ebet c'hoazh
+  Empty Filter Message: Video dilamet ebet ne glot gant ar siloù-mañ.
+  Status Filter: Statud
+  All Statuses: An holl statudoù
+  Detected Filter: Dinoet
+  Detected: Dinoet {date}
+  Last Seen: Gwelet da ziwezhañ {date}
+  Keep: Mirout
+  Statuses:
+    Deleted: Diverket
+    Private: Prevez
+    Unlisted: Anlistennet
+    Unavailable: N'eo ket hegerz ken
+    Unverified: Dibosupl gwiriañ
+  Notifications:
+    Deleted: "{channel} en deus diverket ur video"
+    Private: "{channel} en deus lakaet ur video da vezañ prevez"
+    Unlisted: "{channel} en deus anlistennet ur video"
+    Unavailable: Ur video eus {channel} n'eo ket hegerz ken

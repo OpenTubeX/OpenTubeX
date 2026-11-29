@@ -187,6 +187,11 @@ Home Page:
   Familiar: مانوس
   Balanced: متوازن
   Explore: دریافت کریں
+  Hide saved videos: محفوظ کردہ ویڈیوز چھپائیں
+  Hide saved off: بند
+  Hide saved favorites and Watch Later: پسندیدہ اور بعد میں دیکھیں
+  Hide saved all playlists: تمام پلے لسٹس
+  Hide saved videos description: محفوظ کردہ ویڈیوز اب بھی آپ کی تجاویز پر اثر انداز ہوتی ہیں۔
   Related to: '{title} سے متعلق'
   More from: '{channel} کی مزید ویڈیوز'
   Matches interest: '{topic} میں آپ کی دلچسپی سے مطابقت رکھتی ہے'
@@ -1399,6 +1404,7 @@ Settings:
     History Data: محفوظ شدہ ہسٹریز
     Video Metadata Description: معاون ویڈیوز کے پرانے عنوانات، تھمب نیلز اور تفصیلات محفوظ کرتا ہے۔ حذف کرنے کے بعد پرانی ترامیم دوبارہ نہیں بنائی جا سکتیں۔
     Video Metadata Effect: محفوظ شدہ میٹا ڈیٹا ترامیم مستقل طور پر حذف ہو جائیں گی۔ ویڈیو کی موجودہ تفصیلات پھر بھی دوبارہ حاصل کی جا سکتی ہیں۔
+    Removed Videos Effect: "آپ کی سبسکرپشنز میں ملنے والی ہٹائی گئی ویڈیوز بھی حذف کر دی جائیں گی، بشمول وہ جو آپ نے رکھی تھیں۔"
     Watch History: دیکھنے کی ہسٹری اور اعداد و شمار
     Watch History Description: دیکھنے کی ہسٹری دیکھی گئی ویڈیوز اور پیش رفت ریکارڈ کرتی ہے۔ دیکھنے کے اعداد و شمار روزانہ دیکھنے کے مجموعے محفوظ کرتے ہیں۔ برقرار رکھنے کی مدت صرف دیکھنے کی ہسٹری پر لاگو ہوتی ہے۔
     Clear Watch Statistics: دیکھنے کے اعداد و شمار صاف کریں
@@ -1447,6 +1453,10 @@ Settings:
       Enable Twitch Page: Twitch صفحہ فعال کریں
       Notify When Live: فالو کیے گئے Twitch چینلز کے لائیو ہونے پر مطلع کریں
       Auto Refresh Interval: دیگر پلیٹ فارمز کی خودکار ریفریش کا وقفہ
+    Track Removed Videos: ہٹائی گئی ویڈیوز ٹریک کریں
+    Notify About Removed Videos: ہٹائی گئی ویڈیوز کی اطلاع دیں
+    Keep Removed Videos For: ہٹائی گئی ویڈیوز کتنی دیر رکھیں
+    Show Removed Videos: ہٹائی گئی ویڈیوز دکھائیں
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "تلاش اور تجاویز میں دیکھی گئی ویڈیوز چھپائیں"
     Hide Full Screen Video Title: پوری ونڈو / فل اسکرین میں ویڈیو کا عنوان چھپائیں
@@ -1481,6 +1491,10 @@ Settings:
       Silence Upload Notifications at Bedtime: سونے کے وقت اپ لوڈ کی اطلاعات خاموش کریں
       Stop Autoplay at Bedtime and After the Daily Limit: سونے کے وقت اور روزانہ حد کے بعد آٹو پلے روکیں
     AI Video Summaries: AI ویڈیو خلاصے
+    Video Card AI Summaries:
+      Video Card AI Summaries: "ویڈیو کارڈز پر AI خلاصے"
+      Context Menu: "کانٹیکسٹ مینو"
+      Hover: "ماؤس لے جانے پر"
     Hide: چھپائیں
     Collapsed: سمٹے ہوئے
     Expanded: پھیلے ہوئے
@@ -2001,6 +2015,9 @@ Video:
   Mark As Fully Watched: مکمل دیکھی گئی نشان زد کریں
   AI-generated video summary: AI سے تیار کردہ ویڈیو کا خلاصہ
   Quality and accuracy may vary: معیار اور درستگی مختلف ہو سکتی ہے
+  Show AI Summary: "AI خلاصہ دکھائیں"
+  No AI summary: "YouTube کے پاس اس ویڈیو کا کوئی AI خلاصہ نہیں ہے"
+  Failed to load AI summary: "AI خلاصہ لوڈ نہیں ہو سکا"
   Includes paid promotion: معاوضہ شدہ تشہیر شامل ہے
   Age Restricted Badge: عمر کی پابندی
   Music Video Badge: میوزک ویڈیو
@@ -2742,6 +2759,7 @@ Tooltips:
     Platforms Auto Refresh Interval: ایپ کھلی ہونے کے دوران OpenTubeX دیگر پلیٹ فارمز پر آپ کے فالو کیے گئے چینلز کو کتنی بار خودکار طور پر ریفریش کرتا ہے۔
     Enable Twitch Page: آپ کو نیویگیشن اور کمانڈ پیلیٹ سے Twitch صفحہ کھولنے دیتا ہے۔ وہاں آپ مقبول زمروں اور لائیو چینلز کو براؤز کر سکتے ہیں اور Twitch میں تلاش کر سکتے ہیں۔
     Twitch Notify When Live: جب آپ کے فالو کیے گئے Twitch چینلز میں سے کوئی اسٹریمنگ شروع کرے تو آپ کو مطلع کرتا ہے۔ OpenTubeX کھلا ہونے کے دوران ہر چند منٹ بعد چیک کرتا ہے، اور بند ہونے کے دوران بھی اگر اس وقت سبسکرپشنز ریفریش کرتا ہو۔
+    Track Removed Videos: جب کسی سبسکرائب شدہ چینل کی تازہ ترین اپ لوڈز سے کوئی ویڈیو غائب ہو جاتی ہے تو OpenTubeX اسے دو بار چیک کرتا ہے اور اگر وہ حذف، نجی یا ان لسٹڈ کر دی گئی ہو یا اب دستیاب نہ ہو تو اسے ہٹائی گئی ویڈیوز میں درج کرتا ہے۔ یہ صرف وہی ویڈیوز نوٹ کر سکتا ہے جو فیڈز میں پہلے درج تھیں، جب تک وہ چینل کی تازہ ترین اپ لوڈز میں شامل ہوں۔ اس کے لیے میٹا ڈیٹا ہسٹری ضروری ہے، جو اس کے ساتھ آن ہو جاتی ہے۔ یہ ان کے عنوانات اور تھمب نیلز محفوظ رکھتی ہے، اور اسے صاف کرنے سے ہٹائی گئی ویڈیوز بھی صاف ہو جاتی ہیں۔
   Theme Settings:
     Toggle Playback With Tab Icon: چلتی یا رکی ہوئی ویڈیو والے ٹیب کے آئیکن پر کلک کرنے سے وہ اس ٹیب پر جائے بغیر رک جاتی ہے یا دوبارہ چلنے لگتی ہے۔
     Only Show Important Notifications: ایپ کے اندر وہ اطلاعات چھپاتا ہے جو صرف کسی کارروائی کی تصدیق کرتی ہیں یا کسی حالت کی اطلاع دیتی ہیں، بشمول وہ جو پہلے جیسا کریں پیش کرتی ہیں۔ غلطیاں، انتباہات، آپ کی ترتیب دی ہوئی یاد دہانیاں، اور ایسی اطلاعات جو آپ سے فیصلہ مانگتی ہیں، جیسے اپ ڈیٹ کی درخواستیں، بدستور ظاہر ہوتی ہیں۔ پس منظر کے کاموں کی پیش رفت، جیسے سبسکرپشنز کو تازہ کرنا، اطلاع کے بجائے عمومی پیش رفت بار میں دکھائی جاتی ہے۔ سسٹم کی اطلاعات متاثر نہیں ہوتیں۔
@@ -3217,3 +3235,27 @@ Invidious:
     Unreachable: Invidious انسٹینس ({instance}) تک رسائی ممکن نہیں ہوئی۔ ہو سکتا ہے یہ بند ہو یا آپ کے کنکشن کو بلاک کر رہا ہو۔ ترتیبات ← جدید میں کوئی دوسرا انسٹینس آزمائیں۔
     Unreachable Web: Invidious انسٹینس ({instance}) تک رسائی ممکن نہیں ہوئی۔ ہو سکتا ہے یہ بند ہو، آپ کے کنکشن (مثلاً VPN) کو بلاک کر رہا ہو، یا CORS ہیڈرز غائب ہوں۔ ترتیبات ← جدید میں کوئی دوسرا انسٹینس آزمائیں۔
     Server error: Invidious انسٹینس ({instance}) نے ایک خرابی واپس کی (HTTP {status})۔
+Removed Videos:
+  Removed Videos: ہٹائی گئی ویڈیوز
+  Description: وہ ویڈیوز جو آپ کی سبسکرپشنز کی تازہ ترین اپ لوڈز سے غائب ہو گئیں، اور انہیں چیک کرنے پر OpenTubeX کو جو ملا۔ جو ویڈیوز آپ رکھتے ہیں وہ برقرار رکھنے کی مدت کے بعد بھی موجود رہتی ہیں۔
+  Tracking Off: ہٹائی گئی ویڈیوز کی ٹریکنگ بند ہے۔
+  Open Settings: سیٹنگز کھولیں
+  Empty: ابھی تک کوئی ہٹائی گئی ویڈیو نہیں ملی
+  Empty Filter Message: ان فلٹرز سے کوئی ہٹائی گئی ویڈیو مماثل نہیں ہے۔
+  Status Filter: اسٹیٹس
+  All Statuses: تمام اسٹیٹس
+  Detected Filter: دریافت ہوئی
+  Detected: "{date} کو دریافت ہوئی"
+  Last Seen: آخری بار {date} کو دیکھی گئی
+  Keep: رکھیں
+  Statuses:
+    Deleted: حذف شدہ
+    Private: نجی
+    Unlisted: ان لسٹڈ
+    Unavailable: اب دستیاب نہیں
+    Unverified: تصدیق نہیں ہو سکی
+  Notifications:
+    Deleted: "{channel} نے ایک ویڈیو حذف کر دی"
+    Private: "{channel} نے ایک ویڈیو نجی کر دی"
+    Unlisted: "{channel} نے ایک ویڈیو ان لسٹڈ کر دی"
+    Unavailable: "{channel} کی ایک ویڈیو اب دستیاب نہیں ہے"

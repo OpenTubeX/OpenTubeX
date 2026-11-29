@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Poznato"
   Balanced: "Uravnoteženo"
   Explore: "Istraži"
+  Hide saved videos: Sakrij spremljene videozapise
+  Hide saved off: Isključeno
+  Hide saved favorites and Watch Later: Favoriti i Pogledaj kasnije
+  Hide saved all playlists: Sve zbirke
+  Hide saved videos description: Spremljeni videozapisi i dalje oblikuju tvoje preporuke.
   Related to: "Povezano s {title}"
   More from: "Više s kanala {channel}"
   Matches interest: "Odgovara vašem interesu za {topic}"
@@ -1338,6 +1343,7 @@ Settings:
     History Data: Pohranjeni podaci povijesti
     Video Metadata Description: Pohranjuje prethodne naslove, minijature i opise podržanih videozapisa. Stare se inačice nakon brisanja ne mogu ponovno stvoriti.
     Video Metadata Effect: Spremljene inačice metapodataka trajno će se izbrisati. Trenutačni podaci o videozapisu i dalje se mogu ponovno dohvatiti.
+    Removed Videos Effect: "Uklonjeni videozapisi pronađeni u vašim pretplatama također će biti izbrisani, uključujući one koje ste zadržali."
     Watch History: Povijest gledanja i statistika
     Watch History Description: Povijest gledanja bilježi pogledane videozapise i napredak. Statistika gledanja pohranjuje dnevne zbirne podatke o gledanju. Razdoblje čuvanja primjenjuje se samo na povijest gledanja.
     Clear Watch Statistics: Očisti statistiku gledanja
@@ -1386,6 +1392,10 @@ Settings:
       Enable Twitch Page: Omogući stranicu Twitch
       Notify When Live: Obavijesti kada praćeni Twitch kanali počnu prijenos uživo
       Auto Refresh Interval: Razmak automatskog osvježavanja drugih platformi
+    Track Removed Videos: Prati uklonjena videa
+    Notify About Removed Videos: Obavijesti o uklonjenim videima
+    Keep Removed Videos For: Čuvaj uklonjena videa
+    Show Removed Videos: Prikaži uklonjena videa
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
@@ -1421,6 +1431,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Zaustavi automatsku reprodukciju tijekom vremena za spavanje i nakon dnevnog ograničenja"
     Hide Popularity Graph: "Sakrij grafikon popularnosti"
     AI Video Summaries: AI sažeci videozapisa
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI sažeci na karticama videozapisa"
+      Context Menu: "Kontekstni izbornik"
+      Hover: "Pri prelasku mišem"
     Hide: Sakrij
     Collapsed: Sažeti
     Expanded: Prošireni
@@ -1924,6 +1938,9 @@ Video:
   Mark As Fully Watched: Označi kao pogledano do kraja
   AI-generated video summary: "Sažetak videozapisa generiran umjetnom inteligencijom"
   Quality and accuracy may vary: "Kvaliteta i točnost mogu varirati"
+  Show AI Summary: "Prikaži AI sažetak"
+  No AI summary: "YouTube nema AI sažetak za ovaj videozapis"
+  Failed to load AI summary: "Učitavanje AI sažetka nije uspjelo"
   Includes paid promotion: Sadržava plaćenu promociju
   Age Restricted Badge: Dobno ograničeno
   Music Video Badge: Glazbeni video
@@ -2656,6 +2673,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: Omogućuje otvaranje stranice Twitch iz navigacije i palete naredbi. Ondje možete pregledavati popularne kategorije i kanale uživo te pretraživati Twitch.
     Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
+    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, dok su među najnovijim objavama kanala. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
@@ -3187,3 +3205,27 @@ Invidious:
     Unreachable: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi ili blokira vašu vezu. Pokušajte drugu instancu u Postavke → Napredno.
     Unreachable Web: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi, blokira vašu vezu (npr. VPN) ili nedostaju CORS zaglavlja. Pokušajte drugu instancu u Postavke → Napredno.
     Server error: Invidious instanca ({instance}) vratila je pogrešku (HTTP {status}).
+Removed Videos:
+  Removed Videos: Uklonjena videa
+  Description: Videa koja su nestala iz najnovijih objava tvojih pretplata, uz ono što je OpenTubeX utvrdio kad ih je provjerio. Videa koja zadržiš ostaju i nakon razdoblja čuvanja.
+  Tracking Off: Praćenje uklonjenih videa je isključeno.
+  Open Settings: Otvori postavke
+  Empty: Još nisu pronađena uklonjena videa
+  Empty Filter Message: Nijedan uklonjeni video ne odgovara ovim filtrima.
+  Status Filter: Status
+  All Statuses: Svi statusi
+  Detected Filter: Otkriveno
+  Detected: "Otkriveno: {date}"
+  Last Seen: "Zadnji put viđeno: {date}"
+  Keep: Zadrži
+  Statuses:
+    Deleted: Izbrisan
+    Private: Privatan
+    Unlisted: Skriven za javnost
+    Unavailable: Više nije dostupan
+    Unverified: Provjera nije uspjela
+  Notifications:
+    Deleted: Kanal {channel} je izbrisao video
+    Private: Kanal {channel} je postavio video kao privatan
+    Unlisted: Kanal {channel} je skrio video za javnost
+    Unavailable: Video s kanala {channel} više nije dostupan

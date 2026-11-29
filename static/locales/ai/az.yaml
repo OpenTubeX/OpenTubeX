@@ -152,6 +152,11 @@ Home Page:
   Familiar: Tanış
   Balanced: Balanslı
   Explore: Kəşf et
+  Hide saved videos: Saxlanmış videoları gizlət
+  Hide saved off: Sönülü
+  Hide saved favorites and Watch Later: Sevimlilər və Sonra bax
+  Hide saved all playlists: Bütün pleylistlər
+  Hide saved videos description: Saxlanmış videolar tövsiyələrinizə təsir etməyə davam edir.
   Related to: "{title} ilə əlaqəli"
   More from: "{channel} kanalından daha çox"
   Matches interest: "{topic} mövzusuna marağınıza uyğundur"
@@ -1335,6 +1340,7 @@ Settings:
     History Data: Saxlanmış tarixçələr
     Video Metadata Description: Dəstəklənən videoların əvvəlki başlıqlarını, miniatürlərini və təsvirlərini saxlayır. Köhnə versiyalar silindikdən sonra bərpa edilə bilməz.
     Video Metadata Effect: Saxlanmış metaməlumat versiyaları həmişəlik silinəcək. Videonun cari məlumatları yenidən alına bilər.
+    Removed Videos Effect: "Abunəliklərinizdə tapılan silinmiş videolar da, saxladıqlarınız daxil olmaqla, silinəcək."
     Watch History: Baxış tarixçəsi və statistikası
     Watch History Description: Baxış tarixçəsi baxılmış videoları və irəliləyişi qeyd edir. Baxış statistikası gündəlik baxış cəmlərini saxlayır. Saxlanma müddəti yalnız baxış tarixçəsinə aiddir.
     Clear Watch Statistics: Baxış statistikasını təmizlə
@@ -1383,6 +1389,10 @@ Settings:
       Enable Twitch Page: Twitch səhifəsini aktiv et
       Notify When Live: İzlənilən Twitch kanalları canlı yayına başlayanda bildiriş göndər
       Auto Refresh Interval: Digər platformaların avtomatik yenilənmə aralığı
+    Track Removed Videos: Silinmiş videoları izlə
+    Notify About Removed Videos: Silinmiş videolar barədə bildiriş göndər
+    Keep Removed Videos For: Silinmiş videoları saxlama müddəti
+    Show Removed Videos: Silinmiş videoları göstər
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Baxılmış videoları axtarışda və tövsiyələrdə gizlət"
     Hide Full Screen Video Title: Tam pəncərədə / tam ekranda video başlığını gizlət
@@ -1418,6 +1428,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Yatma Vaxtında və Gündəlik Limitdən Sonra Avtomatik Oynatmanı Dayandır"
     Hide Popularity Graph: "Populyarlıq qrafikini gizlət"
     AI Video Summaries: Süni intellekt video xülasələri
+    Video Card AI Summaries:
+      Video Card AI Summaries: "Videoların kartlarında süni intellekt xülasələri"
+      Context Menu: "Kontekst menyusu"
+      Hover: "Üzərinə gətirdikdə"
     Hide: Gizlət
     Collapsed: Yığılmış
     Expanded: Genişləndirilmiş
@@ -1904,6 +1918,9 @@ Video:
   Mark As Fully Watched: Tam baxılmış kimi işarələ
   AI-generated video summary: "Süni intellektlə yaradılmış video xülasəsi"
   Quality and accuracy may vary: "Keyfiyyət və dəqiqlik dəyişə bilər"
+  Show AI Summary: "Süni intellekt xülasəsini göstər"
+  No AI summary: "YouTube-da bu video üçün süni intellekt xülasəsi yoxdur"
+  Failed to load AI summary: "Süni intellekt xülasəsini yükləmək alınmadı"
   Includes paid promotion: Ödənişli tanıtım daxildir
   Age Restricted Badge: Yaş məhdudiyyətli
   Music Video Badge: Musiqi videosu
@@ -2631,6 +2648,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: Twitch səhifəsini naviqasiyadan və əmr palitrasından açmağa imkan verir. Orada məşhur kateqoriyalara və canlı kanallara baxa, Twitch-də axtarış edə bilərsiniz.
     Twitch Notify When Live: İzlədiyiniz Twitch kanallarından biri yayına başlayanda sizə bildiriş göndərir. OpenTubeX açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, bağlı olarkən isə abunəlikləri yeniləyirsə, onda da yoxlayır.
+    Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları, onlar kanalın son yükləmələri arasında olduğu müddətdə aşkar edə bilər. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
   Theme Settings:
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
@@ -3156,3 +3174,27 @@ Invidious:
     Unreachable: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir və ya bağlantınızı bloklayır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Unreachable Web: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir, bağlantınızı bloklayır (məsələn, VPN) və ya CORS başlıqları çatışmır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Server error: Invidious instansiyası ({instance}) xəta qaytardı (HTTP {status}).
+Removed Videos:
+  Removed Videos: Silinmiş videolar
+  Description: Abunəliklərinizin son yükləmələrindən yox olan videolar və onları yoxlayarkən OpenTubeX tərəfindən tapılan nəticələr. Saxladığınız videolar saxlama müddəti bitdikdən sonra da qalır.
+  Tracking Off: Silinmiş videoların izlənməsi söndürülüb.
+  Open Settings: Tənzimləmələri aç
+  Empty: Hələ silinmiş video tapılmayıb
+  Empty Filter Message: Bu filtrlərə uyğun silinmiş video yoxdur.
+  Status Filter: Status
+  All Statuses: Bütün statuslar
+  Detected Filter: Aşkarlanma
+  Detected: "Aşkarlanıb: {date}"
+  Last Seen: "Son görülmə: {date}"
+  Keep: Saxla
+  Statuses:
+    Deleted: Silinib
+    Private: Şəxsi
+    Unlisted: Siyahıda olmayan
+    Unavailable: Artıq mövcud deyil
+    Unverified: Yoxlamaq mümkün olmadı
+  Notifications:
+    Deleted: "{channel} bir videonu sildi"
+    Private: "{channel} bir videonu şəxsi etdi"
+    Unlisted: "{channel} bir videonu siyahıdan çıxardı"
+    Unavailable: "{channel} kanalından bir video artıq mövcud deyil"

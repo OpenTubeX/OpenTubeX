@@ -19,6 +19,7 @@ import {
   isExpiredSessionReauthentication,
   isAccountDeletedError,
   isSessionExpiredError,
+  isServerBusyError,
   normalizeSyncServerUrl,
   syncHistory,
   syncPlaylistBookmarks,
@@ -133,6 +134,8 @@ let reconnectSync = null
 let reminderSyncListenerStarted = false
 let notificationSyncListenerStarted = false
 let deviceRefreshId = 0
+// Automatic syncs in a row that failed because the server stayed busy.
+let automaticBusyFailures = 0
 let syncServerEnabledChange = Promise.resolve()
 
 /** @type {ReturnType<typeof createSyncScheduler> | null} */
@@ -243,6 +246,8 @@ const state = {
   syncServerStatus: 'idle',
   syncServerProgress: null,
   syncServerError: '',
+  /** Whether the error should not be notified because the next sync retries it */
+  syncServerErrorQuiet: false,
   syncServerLastResult: null,
   syncServerHistorySupported: null,
   syncServerWatchStatsSupported: null,
@@ -274,6 +279,7 @@ const getters = {
     : state.syncServerError === SYNC_SERVER_RESTORED_DEVICE_MESSAGE
       ? i18n.global.t('Settings.Sync Settings.Signed Out After Restore')
       : state.syncServerError,
+  getSyncServerErrorQuiet: state => state.syncServerErrorQuiet,
   getSyncServerLastResult: state => state.syncServerLastResult,
   getSyncServerPendingDeletion: state => state.syncServerPendingDeletion,
   getSyncServerOidcPending: state => state.syncServerOidcPending,
@@ -643,7 +649,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       settings.syncServerSyncSessions
       ? ['sessionsV2']
       : []),
-    ...(encrypted && settings.syncServerSyncSettings
+    // The settings collection also holds the settings of channels and
+    // playlists, which sync with them.
+    ...(encrypted && (settings.syncServerSyncSettings || settings.syncServerSyncSubscriptions || settings.syncServerSyncPlaylists)
       ? ['settings']
       : []),
     ...(encrypted ? ['upload'] : []),
@@ -661,6 +669,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   }
 
   function finishProgress() {
+    automaticBusyFailures = 0
     if (!progressStarted && context.state.syncServerStatus !== 'error') return
     commit('setSyncServerError', '')
     commit('setSyncServerProgress', null)
@@ -1249,8 +1258,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           // Untouched collections are still the downloaded value, and history
           // merges only write changed entries. Sending a collection to a worker
           // for comparison would cost more than serializing it here.
-          if (revision > 0 && (!client.touched.has(collection) || (collection !== 'history' &&
-              JSON.stringify(data) === JSON.stringify(encryptedCollections.original[collection])))) {
+          // Accounts that only sync channel or playlist settings, which have
+          // none yet, need no settings collection.
+          if ((revision > 0 && (!client.touched.has(collection) || (collection !== 'history' &&
+              JSON.stringify(data) === JSON.stringify(encryptedCollections.original[collection])))) ||
+              (revision === 0 && collection === 'settings' && data.length === 0)) {
             await persistUploaded()
             uploadedCollections.add(collection)
             continue
@@ -1469,7 +1481,10 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       await dispatch('expireSyncServerSession')
       throw new Error(SYNC_SERVER_SESSION_EXPIRED_MESSAGE, { cause: error })
     }
-    commit('setSyncServerError', error.message)
+    // Automatic syncs retry a failed sync soon, which usually outlasts a short
+    // busy spell of the server, so only a second failure in a row is notified.
+    automaticBusyFailures = automatic && isServerBusyError(error) ? automaticBusyFailures + 1 : 0
+    commit(automaticBusyFailures === 1 ? 'setSyncServerQuietError' : 'setSyncServerError', error.message)
     commit('setSyncServerStatus', 'error')
     // Sync settings reviews these deletions when it opens. The review accepts
     // a choice only after the sync stopped.
@@ -2626,6 +2641,11 @@ const mutations = {
   },
   setSyncServerError(state, error) {
     state.syncServerError = error
+    state.syncServerErrorQuiet = false
+  },
+  setSyncServerQuietError(state, error) {
+    state.syncServerError = error
+    state.syncServerErrorQuiet = true
   },
   setSyncServerLastResult(state, result) {
     state.syncServerLastResult = result

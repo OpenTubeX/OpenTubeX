@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Vertrouwd"
   Balanced: "Evenwichtig"
   Explore: "Verkennen"
+  Hide saved videos: Opgeslagen video’s verbergen
+  Hide saved off: Uit
+  Hide saved favorites and Watch Later: Favorieten en Later bekijken
+  Hide saved all playlists: Alle afspeellijsten
+  Hide saved videos description: Opgeslagen video’s blijven je aanbevelingen bepalen.
   Related to: "Gerelateerd aan {title}"
   More from: "Meer van {channel}"
   Matches interest: "Past bij je interesse in {topic}"
@@ -1348,6 +1353,7 @@ Settings:
     History Data: Opgeslagen geschiedenis
     Video Metadata Description: Bewaart eerdere titels, miniaturen en beschrijvingen van ondersteunde video's. Oude versies kunnen na verwijdering niet opnieuw worden aangemaakt.
     Video Metadata Effect: Opgeslagen metadataversies worden definitief verwijderd. De huidige videogegevens kunnen nog steeds opnieuw worden opgehaald.
+    Removed Videos Effect: "Verwijderde video's die in je abonnementen zijn gevonden, worden ook gewist, inclusief de video's die je hebt bewaard."
     Watch History: Kijkgeschiedenis en statistieken
     Watch History Description: De kijkgeschiedenis registreert bekeken video's en voortgang. Kijkstatistieken bewaren dagelijkse kijktotalen. De bewaartermijn geldt alleen voor de kijkgeschiedenis.
     Clear Watch Statistics: Kijkstatistieken wissen
@@ -1396,6 +1402,10 @@ Settings:
       Enable Twitch Page: Twitch-pagina inschakelen
       Notify When Live: Melden wanneer gevolgde Twitch-kanalen live gaan
       Auto Refresh Interval: Interval voor automatisch vernieuwen van andere platforms
+    Track Removed Videos: Verwijderde video's bijhouden
+    Notify About Removed Videos: Melden bij verwijderde video's
+    Keep Removed Videos For: Verwijderde video's bewaren gedurende
+    Show Removed Videos: Verwijderde video's tonen
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
@@ -1431,6 +1441,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "Automatisch afspelen stoppen tijdens bedtijd en na de daglimiet"
     Hide Popularity Graph: "Populariteitsgrafiek verbergen"
     AI Video Summaries: AI-videosamenvattingen
+    Video Card AI Summaries:
+      Video Card AI Summaries: "AI-samenvattingen op de kaarten van video's"
+      Context Menu: "Contextmenu"
+      Hover: "Bij hover"
     Hide: Verbergen
     Collapsed: Ingeklapt
     Expanded: Uitgeklapt
@@ -1949,6 +1963,9 @@ Video:
   Mark As Fully Watched: Markeren als volledig bekeken
   AI-generated video summary: "Door AI gegenereerde videosamenvatting"
   Quality and accuracy may vary: "Kwaliteit en nauwkeurigheid kunnen variëren"
+  Show AI Summary: "AI-samenvatting tonen"
+  No AI summary: "YouTube heeft geen AI-samenvatting voor deze video"
+  Failed to load AI summary: "Kan de AI-samenvatting niet laden"
   Includes paid promotion: Bevat betaalde promotie
   Age Restricted Badge: Leeftijdsbeperking
   Music Video Badge: Muziekvideo
@@ -2686,6 +2703,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: Laat je de Twitch-pagina openen vanuit de navigatie en het opdrachtpalet. Daar kun je populaire categorieën en live kanalen bekijken en op Twitch zoeken.
     Twitch Notify When Live: Geeft een melding wanneer een van je gevolgde Twitch-kanalen begint met streamen. OpenTubeX controleert om de paar minuten zolang het geopend is, en ook wanneer het gesloten is als het dan abonnementen vernieuwt.
+    Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden terwijl ze bij de nieuwste uploads van het kanaal hoorden, kunnen worden opgemerkt. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
   Theme Settings:
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
@@ -3219,3 +3237,27 @@ Invidious:
     Unreachable: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline of blokkeert hij je verbinding. Probeer een andere instantie in Instellingen → Geavanceerd.
     Unreachable Web: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline, blokkeert hij je verbinding (zoals een VPN) of ontbreken CORS-headers. Probeer een andere instantie in Instellingen → Geavanceerd.
     Server error: De Invidious-instantie ({instance}) heeft een fout teruggegeven (HTTP {status}).
+Removed Videos:
+  Removed Videos: Verwijderde video's
+  Description: Video's die uit de nieuwste uploads van je abonnementen zijn verdwenen, met wat OpenTubeX bij de controle heeft gevonden. Video's die je bewaart, blijven ook na de bewaartermijn staan.
+  Tracking Off: Het bijhouden van verwijderde video's staat uit.
+  Open Settings: Instellingen openen
+  Empty: Nog geen verwijderde video's gevonden
+  Empty Filter Message: Geen verwijderde video's die aan deze filters voldoen.
+  Status Filter: Status
+  All Statuses: Alle statussen
+  Detected Filter: Gedetecteerd
+  Detected: Gedetecteerd op {date}
+  Last Seen: Laatst gezien op {date}
+  Keep: Bewaren
+  Statuses:
+    Deleted: Verwijderd
+    Private: Privé
+    Unlisted: Verborgen
+    Unavailable: Niet meer beschikbaar
+    Unverified: Kon niet worden gecontroleerd
+  Notifications:
+    Deleted: "{channel} heeft een video verwijderd"
+    Private: "{channel} heeft een video privé gemaakt"
+    Unlisted: "{channel} heeft een video verborgen"
+    Unavailable: Een video van {channel} is niet meer beschikbaar

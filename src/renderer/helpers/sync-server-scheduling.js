@@ -51,8 +51,8 @@ export const SYNC_ACTION_REASONS = new Map([
   ['updateHistory', 'history'],
   ['updateSubscriptionHistory', 'history'],
   ['updateCustomThemes', 'settings'],
-  ['updateChannelSettings', 'settings'],
-  ['batchUpdateChannelSettings', 'settings'],
+  ['updateChannelSettings', 'subscriptionSettings'],
+  ['batchUpdateChannelSettings', 'subscriptionSettings'],
   ['setProfileOwnSettingsEnabled', 'settings'],
   ['useSharedSettingValue', 'settings'],
   ['restoreProfileSettings', 'settings'],
@@ -77,7 +77,7 @@ export const SYNC_MUTATION_REASONS = new Map([
   ['setCustomThemes', 'settings'],
   ['setProfileOwnSettings', 'settings'],
   ['setProfileSettingValue', 'settings'],
-  ['updateChannelSettings', 'settings'],
+  ['updateChannelSettings', 'subscriptionSettings'],
   ['addProfileToList', 'profiles'],
   ['addChannelToProfiles', 'profilesOrSubscriptions'],
   ['removeChannelFromProfiles', 'profilesOrSubscriptions'],
@@ -138,6 +138,10 @@ export function isSyncReasonEnabled(settings, reason) {
     case 'settings':
       return settings.syncServerPrivacyMode === 'enhanced' &&
         settings.syncServerSyncSettings
+    // Channel settings sync in the settings collection.
+    case 'subscriptionSettings':
+      return settings.syncServerPrivacyMode === 'enhanced' &&
+        settings.syncServerSyncSubscriptions
     case 'data':
     case 'automatic':
       return settings.syncServerSyncSubscriptions ||

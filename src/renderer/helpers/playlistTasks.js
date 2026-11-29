@@ -5,7 +5,7 @@ import i18n from '../i18n/index'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getPlaylistSnapshot } from './api/playlist-snapshot'
 import { createLocalPlaylistAvailabilityChecker } from './api/local'
-import { getInvidiousPlaylistAvailability } from './api/invidious'
+import { getInvidiousVideoAvailability } from './api/invidious'
 import { findDeadPlaylistItems, isUnavailableInvidiousResponse, isUnavailablePlayerResponse } from './playlist-dead-videos'
 import { startProgressBarOperation } from './progressBar'
 import { isVideoHiddenByPreferences } from './subscriptions'
@@ -136,7 +136,7 @@ export async function scanPlaylistForUnavailableVideos(playlistId) {
         const response = await checkLocal(videoId, timeoutSignal)
         return isUnavailablePlayerResponse(response, videoId)
       }
-      return isUnavailableInvidiousResponse(await getInvidiousPlaylistAvailability(videoId, timeoutSignal), videoId)
+      return isUnavailableInvidiousResponse(await getInvidiousVideoAvailability(videoId, timeoutSignal), videoId)
     }, signal, (progress) => {
       Object.assign(scan, progress)
       progressOperation.update({

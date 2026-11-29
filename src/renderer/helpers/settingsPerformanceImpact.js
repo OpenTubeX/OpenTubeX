@@ -37,6 +37,8 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['showTabPreviews', { level: 'moderate', resources: ['CPU', 'Memory', 'Disk'] }],
   // keeps every title, description, and thumbnail revision found for visited videos
   ['enableVideoMetadataCache', { level: 'moderate', resources: ['Disk', 'Network'] }],
+  // checks each video that disappears from a subscription feed, twice before it is reported
+  ['trackRemovedVideos', { level: 'moderate', resources: ['Network'] }],
   // keeps a process running after the last window closes, or schedules background work on mobile, to fetch the feeds
   ['enableClosedAppSubscriptionRefresh', { level: 'moderate', resources: ['Network', 'Memory'] }],
   // syncs on a timer and keeps a long-polling request open for changes from other devices

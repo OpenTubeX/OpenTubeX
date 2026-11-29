@@ -103,6 +103,9 @@ export const SYNC_SETTING_LABELS = {
   enableSkipSilenceByDefault: 'Settings.Player Settings.Enable Skip Silence by Default',
   enableSubtitlesByDefault: 'Settings.Player Settings.Turn on Subtitles by Default',
   enableVideoMetadataCache: 'Settings.Privacy Settings.Cache Video Metadata',
+  trackRemovedVideos: 'Settings.Subscription Settings.Track Removed Videos',
+  removedVideoNotifications: 'Settings.Subscription Settings.Notify About Removed Videos',
+  removedVideoRetentionDays: 'Settings.Subscription Settings.Keep Removed Videos For',
   enableVideoZoom: 'Settings.Player Settings.Enable Video Zoom',
   enableWatchStats: 'Settings.Privacy Settings.Enable Watch Statistics',
   enterFullscreenOnDisplayRotate: 'Settings.Player Settings.Enter Fullscreen on Display Rotate',
@@ -252,6 +255,7 @@ export const SYNC_SETTING_LABELS = {
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
+  hideSavedRecommendations: 'Home Page.Hide saved videos',
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
@@ -437,6 +441,7 @@ export const SYNC_SETTING_LABELS = {
     'User Playlists.Pin to Top'
   ],
   verticalTabHeight: 'Settings.Theme Settings.Vertical Tab Height',
+  videoCardAiSummaries: 'Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries',
   videoDescriptionMode: 'Settings.Distraction Free Settings.Video Descriptions',
   videoPlaybackRateInterval: 'Settings.Player Settings.Video Playback Rate Interval',
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',
@@ -505,6 +510,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     openYoutube: `${general}Extra Thumbnail Action Button.Open in YouTube`,
     download: 'Downloads.Download Video',
   },
+  hideSavedRecommendations: { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' },
   holdPlaybackRateMultiplier: { 0: `${player}Hold to Speed Up.Off` },
   iconPack: { material: `${theme}Icon Pack.Material Symbols`, remix: `${theme}Icon Pack.Remix Icon` },
   landingPage: {

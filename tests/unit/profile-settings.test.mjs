@@ -119,6 +119,7 @@ function createDevice(overrides) {
     hideComments: false,
     syncServerSettingsExcluded: ['uiScale', 'subscriptionChannelSettings'],
     syncServerSettingUpdatedAt: {},
+    syncServerSyncSettings: true,
     profileSettingsState: { applied: null, shared: {}, overrides },
   }
   return {
@@ -193,6 +194,16 @@ test('a profile that arrives after a sync gets the settings waiting for it on th
   await context.syncSettings(client, device, snapshot)
   assert.deepEqual(JSON.parse(JSON.stringify(client.entries.find(item => item.key === car))), entry)
   assert.deepEqual(JSON.parse(JSON.stringify(device.state.settings.profileSettingsState.overrides)), { car: { hideComments: true } })
+})
+
+test('a profile keeps its settings baseline while Settings sync is off', async () => {
+  const car = profileSettingsId('car')
+  const client = createClient()
+  const device = createDevice({ car: { hideComments: true } })
+  const snapshot = await context.syncSettings(client, device)
+  device.state.settings.syncServerSyncSettings = false
+  const offSnapshot = await context.syncSettings(client, device, snapshot)
+  assert.deepEqual(JSON.parse(JSON.stringify(offSnapshot[car])), JSON.parse(JSON.stringify(snapshot[car])))
 })
 
 test('an upload keeps the profile settings that only other devices sync', async () => {

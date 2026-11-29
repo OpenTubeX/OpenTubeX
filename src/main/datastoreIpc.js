@@ -8,6 +8,7 @@ import { numberSyncMessage, readSynced, settingSyncMessage, writeSynced } from '
 import { canRendererWriteSetting } from './settingWriteGuard'
 import { TabManager } from './tabs/TabManager'
 import { recordSubscriptionFeedTitles } from './videoMetadataCache'
+import { observeSubscriptionFeedReplacements } from './removedVideos'
 import { seenMarksSettingId } from '../subscriptionSeenMarkSettings.js'
 import { hasSeenMarkChanges } from '../seenMarks.js'
 
@@ -698,9 +699,11 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           return null
 
         case DBActions.SUBSCRIPTION_CACHE.UPDATE_FEEDS: {
-          const applied = await baseHandlers.subscriptionCache.updateFeeds(data)
+          const replacements = []
+          const applied = await baseHandlers.subscriptionCache.updateFeeds(data, replacement => replacements.push(replacement))
           const updates = data.filter((_, index) => applied[index])
           recordSubscriptionFeedTitles(updates)
+          observeSubscriptionFeedReplacements(replacements)
           if (updates.length > 0) {
             syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_FEEDS, data: updates })
           }

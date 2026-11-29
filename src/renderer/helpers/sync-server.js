@@ -26,7 +26,9 @@ import {
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
+  isServerBusyError,
   isSessionExpiredError,
+  serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
 import { getSyncableSettingKeys, isSettingSyncEnabled, settingWritesSettled, sharedSettingValue, syncedProfileSettings, withSharedSettings } from '../store/modules/settings'
@@ -83,6 +85,10 @@ const REQUEST_TIMEOUT_MS = 60_000
 // The server holds /changes open for 25 seconds before rereading the cursor.
 const CHANGES_WAIT_TIMEOUT_MS = 25_000 + REQUEST_TIMEOUT_MS
 const MAX_ENCRYPTED_SYNC_TIMEOUT_MS = 5 * 60 * 1000
+// The server asks busy clients to wait 30 seconds, but its busy spells are
+// usually short, and a manual sync should not stall for minutes.
+const SERVER_BUSY_RETRIES = 2
+const SERVER_BUSY_MAX_RETRY_DELAY_MS = 5_000
 
 function syncServerFetch(input, init, timeoutMs) {
   return process.env.IS_CAPACITOR
@@ -108,6 +114,7 @@ export {
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
+  isServerBusyError,
   isSessionExpiredError,
 }
 
@@ -149,7 +156,36 @@ export class SyncServerClient {
     for (const controller of this.requestControllers) controller.abort()
   }
 
-  async request(path, { timeoutMs = REQUEST_TIMEOUT_MS, ...options } = {}) {
+  async request(path, options = {}) {
+    for (let retries = 0; ; retries++) {
+      try {
+        return await this.requestOnce(path, options)
+      } catch (error) {
+        if (error?.retryAfterMs == null || retries >= SERVER_BUSY_RETRIES) throw error
+        await this.waitToRetry(Math.min(error.retryAfterMs, SERVER_BUSY_MAX_RETRY_DELAY_MS))
+      }
+    }
+  }
+
+  async waitToRetry(ms) {
+    if (this.cancelled) throw new SyncServerCancelledError()
+    const controller = new AbortController()
+    this.requestControllers.add(controller)
+    try {
+      await new Promise(resolve => {
+        const cancelTimeout = setActiveTimeout(resolve, ms)
+        controller.signal.addEventListener('abort', () => {
+          cancelTimeout()
+          resolve()
+        }, { once: true })
+      })
+    } finally {
+      this.requestControllers.delete(controller)
+    }
+    if (this.cancelled) throw new SyncServerCancelledError()
+  }
+
+  async requestOnce(path, { timeoutMs = REQUEST_TIMEOUT_MS, ...options }) {
     if (this.cancelled) throw new SyncServerCancelledError()
     const controller = new AbortController()
     this.requestControllers.add(controller)
@@ -178,7 +214,11 @@ export class SyncServerClient {
       const text = await response.text()
 
       if (!response.ok) {
-        throw new SyncServerError(syncServerResponseErrorMessage(response.status, text), response.status)
+        throw new SyncServerError(
+          syncServerResponseErrorMessage(response.status, text),
+          response.status,
+          serverBusyRetryAfterMs(response.status, response.headers.get('Retry-After'))
+        )
       }
 
       if (!text) return null
@@ -1885,10 +1925,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   // Migrate the last synced snapshot too, so local edits made before the first sync keep their edit time.
   const previous = migrateLegacySyncedSettings(previousSnapshot)
   const previousLists = migrateLegacySyncedSettings(listSnapshot)
-  const remote = migrateLegacySyncedSettings(Object.fromEntries(remoteEntries.map(entry => [entry.key, entry])))
+  const remoteByKey = Object.fromEntries(remoteEntries.map(entry => [entry.key, entry]))
+  const remote = migrateLegacySyncedSettings(remoteByKey)
+  // The settings of channels and playlists also sync without the app settings,
+  // whose legacy entries this device then leaves as they are.
+  const syncsAppSettings = store.state.settings.syncServerSyncSettings
   // Keep the server's entry order even when devices sync different keys.
   // Reordering unchanged settings would create revisions that wake each other.
-  const merged = { ...remote }
+  const merged = { ...(syncsAppSettings ? remote : remoteByKey) }
   const now = Date.now()
   // Edits save a new object, so this holds the times as this sync read them.
   const editTimes = () => {
@@ -1900,20 +1944,22 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     const saved = await store.readSavedSettingEditTimes?.() ?? {}
     return Object.hasOwn(saved, key) && saved[key] !== localUpdatedAt[key]
   }
-  const local = Object.fromEntries([
-    [CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)],
-    // A profile with its own settings may show other values, which sync with that profile.
-    ...getSyncableSettingKeys(store.state.settings).map(key => (
-      [key, deepCopy(sharedSettingValue(store.state.settings, key))]
-    )),
-  ])
+  const local = Object.fromEntries(syncsAppSettings
+    ? [
+        [CUSTOM_THEMES_SYNC_KEY, normalizeCustomThemes(store.state.utils.customThemes)],
+        // A profile with its own settings may show other values, which sync with that profile.
+        ...getSyncableSettingKeys(store.state.settings).map(key => (
+          [key, deepCopy(sharedSettingValue(store.state.settings, key))]
+        )),
+      ]
+    : [])
 
   // The own settings of each profile, by their settings key. Those of a
   // profile this device lacks wait on the server until it syncs the profile.
   const isSynced = key => isSettingSyncEnabled(store.state.settings, key)
   const syncedOwnSettingsOf = profileId => syncedProfileSettings(ownSettingsOf(store.state.settings.profileSettingsState?.overrides, profileId), isSynced)
   const profileSettingsProfiles = new Map()
-  for (const profile of store.state.profiles.profileList) {
+  for (const profile of syncsAppSettings ? store.state.profiles.profileList : []) {
     if (!canHaveOwnSettings(profile._id)) continue
     const key = profileSettingsId(profile._id)
     const value = syncedOwnSettingsOf(profile._id)
@@ -1923,13 +1969,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     profileSettingsProfiles.set(key, profile._id)
     local[key] = value
   }
-  for (const id of removedProfileIds) {
+  for (const id of syncsAppSettings ? removedProfileIds : []) {
     if (canHaveOwnSettings(id)) delete merged[profileSettingsId(id)]
   }
 
   // The profiles whose channel settings sync, by their settings key
   const channelSettingsProfiles = new Map()
-  if (isSettingSyncEnabled(store.state.settings, SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY)) {
+  if (store.state.settings.syncServerSyncSubscriptions &&
+      isSettingSyncEnabled(store.state.settings, SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY)) {
     channelSettingsProfiles.set(SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY, store.state.profiles.profileList[0])
     const separateProfile = dataScope === null
       ? null
@@ -1944,6 +1991,10 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     }
   }
   const itemKeys = new Set([...channelSettingsProfiles.keys(), ...PLAYLIST_PREFERENCES_SYNC_KEYS])
+  // Channels and playlists with untouched settings need no entry until another device adds one.
+  for (const key of itemKeys) {
+    if (local[key] && Object.keys(local[key]).length === 0 && !remote[key]) delete local[key]
+  }
 
   // Set when another window changed the themes, so the ones the server's
   // theme selections name may be missing here
@@ -2083,11 +2134,20 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   await client.putSettings(Object.values(merged))
   const snapshot = { ...merged }
   for (const key of Object.keys(snapshot)) {
-    if (!isProfileSettingsId(key)) continue
-    // Settings waiting for a profile this device lacks have no baseline, so
-    // when the profile arrives, they apply instead of looking turned off here.
-    if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
-    else delete snapshot[key]
+    if (isProfileSettingsId(key)) {
+      // Settings waiting for a profile this device lacks have no baseline, so
+      // when the profile arrives, they apply instead of looking turned off here.
+      if (profileSettingsProfiles.has(key)) snapshot[key] = baselineOf(key, snapshot[key])
+      // Without Settings sync, they keep the baseline of their last merge.
+      else if (!syncsAppSettings && previous[key]) snapshot[key] = previous[key]
+      else delete snapshot[key]
+    } else if (!Object.hasOwn(local, key)) {
+      // A setting this device doesn't sync keeps the baseline of its last
+      // merge, so once it syncs, its local value only replaces the server's
+      // when edited since.
+      if (previous[key]) snapshot[key] = previous[key]
+      else delete snapshot[key]
+    }
   }
   // Items from the server that this device never applied must not count as removed here next time.
   for (const key of skippedSettings) {

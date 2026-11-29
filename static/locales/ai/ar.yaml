@@ -152,6 +152,11 @@ Home Page:
   Familiar: "مألوف"
   Balanced: "متوازن"
   Explore: "استكشاف"
+  Hide saved videos: إخفاء الفيديوهات المحفوظة
+  Hide saved off: إيقاف
+  Hide saved favorites and Watch Later: المفضلة والمشاهدة لاحقًا
+  Hide saved all playlists: كل قوائم التشغيل
+  Hide saved videos description: تظل الفيديوهات المحفوظة تؤثر في توصياتك.
   Related to: "مرتبط بـ {title}"
   More from: "المزيد من {channel}"
   Matches interest: "يطابق اهتمامك بـ {topic}"
@@ -1344,6 +1349,7 @@ Settings:
     History Data: بيانات السجل المخزنة
     Video Metadata Description: يخزن العناوين والصور المصغرة والأوصاف السابقة لمقاطع الفيديو المدعومة. لا يمكن إعادة إنشاء المراجعات القديمة بعد الحذف.
     Video Metadata Effect: سيتم حذف مراجعات البيانات التعريفية المحفوظة نهائيًا. لا يزال من الممكن جلب تفاصيل الفيديو الحالية مرة أخرى.
+    Removed Videos Effect: "سيتم أيضًا حذف الفيديوهات المحذوفة التي عُثر عليها في اشتراكاتك، بما فيها التي احتفظت بها."
     Watch History: سجل المشاهدة والإحصائيات
     Watch History Description: سجل المشاهدة يسجل مقاطع الفيديو التي تم مشاهدتها والتقدم. مشاهدة الإحصائيات تخزن إجماليات المشاهدة اليومية. ينطبق الاحتفاظ فقط على سجل المشاهدة.
     Clear Watch Statistics: مسح إحصائيات المشاهدة
@@ -1392,6 +1398,10 @@ Settings:
       Enable Twitch Page: تفعيل صفحة Twitch
       Notify When Live: الإشعار عند بدء بث قنوات Twitch المتابَعة
       Auto Refresh Interval: الفاصل الزمني للتحديث التلقائي للمنصات الأخرى
+    Track Removed Videos: تتبّع الفيديوهات المُزالة
+    Notify About Removed Videos: الإشعار بالفيديوهات المُزالة
+    Keep Removed Videos For: الاحتفاظ بالفيديوهات المُزالة لمدة
+    Show Removed Videos: إظهار الفيديوهات المُزالة
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "إخفاء الفيديوهات التي شاهدتها من البحث والتوصيات"
     Hide Full Screen Video Title: إخفاء عنوان الفيديو في نافذة كاملة/شاشة كاملة
@@ -1427,6 +1437,10 @@ Settings:
       Stop Autoplay at Bedtime and After the Daily Limit: "إيقاف التشغيل التلقائي أثناء وقت النوم وبعد بلوغ الحد اليومي"
     Hide Popularity Graph: "إخفاء مخطط الشعبية"
     AI Video Summaries: ملخصات الفيديو بالذكاء الاصطناعي
+    Video Card AI Summaries:
+      Video Card AI Summaries: "ملخصات الذكاء الاصطناعي على بطاقات مقاطع الفيديو"
+      Context Menu: "قائمة السياق"
+      Hover: "عند تمرير المؤشر"
     Hide: إخفاء
     Collapsed: مطوية
     Expanded: موسعة
@@ -1942,6 +1956,9 @@ Video:
   Mark As Fully Watched: وضع علامة على أنه تمت مشاهدته بالكامل
   AI-generated video summary: "ملخص فيديو تم إنشاؤه بالذكاء الاصطناعي"
   Quality and accuracy may vary: "قد تختلف الجودة والدقة"
+  Show AI Summary: "عرض ملخص الذكاء الاصطناعي"
+  No AI summary: "لا يتوفر ملخص بالذكاء الاصطناعي لهذا الفيديو على YouTube"
+  Failed to load AI summary: "تعذر تحميل ملخص الذكاء الاصطناعي"
   Includes paid promotion: يشمل الترويج المدفوع
   Age Restricted Badge: العمر مقيد
   Music Video Badge: فيديو موسيقي
@@ -2678,6 +2695,7 @@ Tooltips:
     Platforms Auto Refresh Interval: عدد مرات تحديث OpenTubeX للقنوات التي تتابعها على منصات أخرى تلقائيًا أثناء فتح التطبيق.
     Enable Twitch Page: تتيح لك فتح صفحة Twitch من التنقل ولوحة الأوامر. يمكنك هناك تصفح الفئات الشائعة والقنوات المباشرة والبحث في Twitch.
     Twitch Notify When Live: يُعلمك عندما تبدأ إحدى قنوات Twitch التي تتابعها البث. يتحقق OpenTubeX كل بضع دقائق أثناء فتحه، وكذلك أثناء إغلاقه إذا كان يحدّث الاشتراكات حينها.
+    Track Removed Videos: عندما يختفي فيديو من أحدث التحميلات لقناة مشترك فيها، يتحقق منه OpenTubeX مرتين ويدرجه ضمن الفيديوهات المُزالة إذا كان قد حُذف أو جُعل خاصًا أو أُلغي إدراجه أو لم يعد متاحًا. لا يمكنه ملاحظة إلا الفيديوهات التي ظهرت سابقًا في الخلاصات، ما دامت ضمن أحدث تحميلات القناة. يتطلب سجل البيانات الوصفية، الذي يُفعَّل معه. يحتفظ السجل بعناوينها وصورها المصغرة، ومسحه يمسح الفيديوهات المُزالة أيضًا.
   Theme Settings:
     Toggle Playback With Tab Icon: يؤدي النقر على أيقونة علامة تبويب تحتوي على فيديو قيد التشغيل أو متوقف مؤقتًا إلى إيقافه مؤقتًا أو استئنافه دون الانتقال إلى علامة التبويب تلك.
     Only Show Important Notifications: يخفي الإشعارات داخل التطبيق التي تقتصر على تأكيد إجراء أو الإبلاغ عن حالة، بما فيها تلك التي توفر التراجع. تظل الأخطاء والتحذيرات والتذكيرات التي أعددتها والإشعارات التي تطلب منك اتخاذ قرار، مثل مطالبات التحديث، ظاهرة. يظهر تقدم العمليات في الخلفية، مثل تحديث الاشتراكات، في شريط التقدم العام بدلًا من إشعار. لا تتأثر إشعارات النظام.
@@ -3209,3 +3227,27 @@ Invidious:
     Unreachable: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Unreachable Web: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك (مثل VPN) أو يفتقر إلى ترويسات CORS. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Server error: أعاد خادم Invidious ({instance}) خطأً (HTTP {status}).
+Removed Videos:
+  Removed Videos: الفيديوهات المُزالة
+  Description: الفيديوهات التي اختفت من أحدث التحميلات في اشتراكاتك، مع ما وجده OpenTubeX عند التحقق منها. تبقى الفيديوهات التي تحتفظ بها بعد انقضاء مدة الاحتفاظ.
+  Tracking Off: تتبّع الفيديوهات المُزالة متوقف.
+  Open Settings: فتح الإعدادات
+  Empty: لم يُعثر على فيديوهات مُزالة بعد
+  Empty Filter Message: لا توجد فيديوهات مُزالة تطابق عوامل التصفية هذه.
+  Status Filter: الحالة
+  All Statuses: كل الحالات
+  Detected Filter: تاريخ الاكتشاف
+  Detected: اكتُشف {date}
+  Last Seen: آخر ظهور {date}
+  Keep: احتفاظ
+  Statuses:
+    Deleted: محذوف
+    Private: خاص
+    Unlisted: غير مدرج
+    Unavailable: لم يعد متاحًا
+    Unverified: تعذّر التحقق
+  Notifications:
+    Deleted: حذفت {channel} فيديو
+    Private: جعلت {channel} فيديو خاصًا
+    Unlisted: ألغت {channel} إدراج فيديو
+    Unavailable: لم يعد فيديو من {channel} متاحًا
