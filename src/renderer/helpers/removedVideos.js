@@ -55,7 +55,7 @@ async function getChannelViewCount(channelId) {
       local: async () => {
         const channel = await getLocalChannel(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS))
         if (typeof channel?.getAbout !== 'function') throw new Error(channel?.alert ?? `Could not load ${channelId}`)
-        const about = await channel.getAbout()
+        const about = await withTimeout(channel.getAbout(), CHECK_TIMEOUT_MS)
         // Channels have one of two About layouts.
         return exact(parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count))
       },
@@ -66,6 +66,20 @@ async function getChannelViewCount(channelId) {
     console.warn('Could not check the view count of a tracked channel', channelId, error)
     return null
   }
+}
+
+/**
+ * @template T
+ * @param {Promise<T>} promise
+ * @param {number} ms
+ * @returns {Promise<T>}
+ */
+function withTimeout(promise, ms) {
+  let timer
+  return Promise.race([
+    promise,
+    new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error('Timed out')), ms) })
+  ]).finally(() => clearTimeout(timer))
 }
 
 let checking = null

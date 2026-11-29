@@ -14,8 +14,12 @@ const CHANNEL_TYPE = 'removed-video-channel'
 const SCAN_ID = 'removed-video-scan'
 const VIDEO_ID = /^[\w-]{11}$/
 const CHECK_RESULTS = new Set(['available', 'uncertain', ...REMOVED_VIDEO_STATUSES.filter(status => status !== 'unverified')])
-/** How long a window has to check the videos it claimed before another one may. */
-const CLAIM_LEASE_MS = 10 * 60_000
+/**
+ * How long a window has to check the videos and channels it claimed before
+ * another one may. A full claim can take 10 videos and 5 channels at 20
+ * seconds per request and backend; this stays below the confirmation delay.
+ */
+const CLAIM_LEASE_MS = 20 * 60_000
 const CLAIM_LIMIT = 10
 const CHANNEL_CLAIM_LIMIT = 5
 /** How often the main process looks whether a scheduled scan is due. */
@@ -352,7 +356,8 @@ async function applyChannelResults(claimId, results, now) {
     if (!doc) continue
     docs.delete(channelId)
     if (viewCount === null) {
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: null, claim: null } })
+      // Failed channels take their turn in the rotation, so they cannot hold up the others.
+      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { viewsCheckedAt: now, nextCheckAt: null, claim: null } })
       continue
     }
     if (isMeaningfulViewCountDrop(doc.viewCount, viewCount)) dropped.add(channelId)

@@ -157,7 +157,7 @@ test('a removal is announced once a second check confirms it, and a returning vi
   // Claimed videos wait for the window that checks them, until it would have reported them
   assert.deepEqual((await claim()).videoIds, [])
   broadcasts.length = 0
-  t.mock.timers.tick(10 * 60_000)
+  t.mock.timers.tick(20 * 60_000)
   // The windows hear when a lease ends, as the window that claimed the video may have closed
   await settle(() => broadcasts.length > 0)
   assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
@@ -264,13 +264,14 @@ test('scheduled scans check the older videos and view counts of tracked channels
   await settle(async () => await scanned() > firstScan)
   await settle()
   const rescan = await claim()
-  // The channel whose count failed comes first
-  assert.deepEqual([rescan.videoIds, rescan.channelIds], [['p'.repeat(11)], ['UCown']])
-  await report(rescan, { UCown: 500 })
+  // A failed count takes its turn too, so the channel counted longest ago comes first
+  assert.deepEqual([rescan.videoIds, rescan.channelIds], [['p'.repeat(11)], ['UCtracked']])
+  await report(rescan, { UCtracked: 990_000 })
+  // The drop checks the channel's known videos again, even the one just found available
   const dropped = await next()
-  assert.deepEqual([dropped.videoIds, dropped.channelIds], [['o'.repeat(11)], ['UCtracked']])
-  await report(dropped, { UCtracked: 990_000 })
-  assert.deepEqual((await claim()).videoIds, ['p'.repeat(11)])
+  assert.deepEqual([dropped.videoIds, dropped.channelIds], [['p'.repeat(11), 'o'.repeat(11)], ['UCown']])
+  await report(dropped, { UCown: 500 })
+  assert.deepEqual((await claim()).videoIds, [])
 
   // Turning tracking off for a channel drops its checks
   await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
