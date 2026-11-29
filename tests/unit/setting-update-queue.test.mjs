@@ -6,6 +6,9 @@ import vm from 'node:vm'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../src/renderer/helpers/settingUpdateQueue.js'
 import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
 
+// The sync options that merge the settings collection
+const SYNC_OPTIONS = { syncServerSyncSettings: true, syncServerSyncSubscriptions: true, syncServerSyncPlaylists: true }
+
 const settingsSource = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
 const settingsSection = (start, end) => settingsSource.slice(settingsSource.indexOf(start), settingsSource.indexOf(end))
 const generatedSettingActions = settingsSection('const getters = {}', '// Add all custom data')
@@ -544,7 +547,7 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
 
   const now = Date.now()
   const previous = { [key]: { key, value: ['first'], updatedAt: now - 2000 } }
-  const settings = { [key]: ['first'], syncServerSettingUpdatedAt: { [key]: now - 2000 }, syncServerSettingsExcluded: [] }
+  const settings = { [key]: ['first'], syncServerSettingUpdatedAt: { [key]: now - 2000 }, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
   const dispatched = []
   const store = {
     state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
