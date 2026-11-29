@@ -133,3 +133,28 @@ export function getTwitchCreatorUrl(info) {
     return null
   }
 }
+
+/**
+ * Dailymotion media name their owner's xid, whose page redirects to the
+ * owner's username.
+ * @param {Record<string, unknown>} info
+ */
+export function getDailymotionCreatorUrl(info) {
+  try {
+    const pageUrl = new URL(info.webpage_url)
+    if (pageUrl.protocol !== 'https:' || !['dailymotion.com', 'www.dailymotion.com'].includes(pageUrl.hostname)) return null
+    return typeof info.uploader_id === 'string' && /^x[a-z\d]{1,19}$/i.test(info.uploader_id)
+      ? `https://www.dailymotion.com/${info.uploader_id}`
+      : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The creator's page on platforms whose metadata from yt-dlp doesn't link it.
+ * @param {Record<string, unknown>} info
+ */
+export function getCreatorUrl(info) {
+  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info)
+}
