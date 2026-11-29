@@ -87,9 +87,11 @@ function getTerms(value) {
  * @param {'videos' | 'shorts' | 'live'} source
  * @param {object} rawRule
  * @param {number} [now]
- * @param {boolean} [includeUpcoming] whether upcoming streams match, which have a thumbnail but no media yet
+ * @param {{ includeUpcoming?: boolean, requireKnownDuration?: boolean }} [options] Thumbnails match upcoming
+ *   streams, which have one but no media yet. They need a known duration for duration filters, which only
+ *   yt-dlp checks again for media.
  */
-export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.now(), includeUpcoming = false) {
+export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.now(), { includeUpcoming = false, requireKnownDuration = false } = {}) {
   if (video?.isNewInSubscriptionFeed !== true || typeof video.videoId !== 'string') {
     return false
   }
@@ -107,6 +109,10 @@ export function matchesAutomaticDownloadRule(video, source, rawRule, now = Date.
   }
 
   const duration = getDurationSeconds(video)
+  if (duration === null && requireKnownDuration &&
+    (rule.minDurationSeconds !== null || rule.maxDurationSeconds !== null)) {
+    return false
+  }
   // RSS feeds do not provide a usable duration. Keep the candidate so yt-dlp
   // can apply the same min/max constraints after it extracts real metadata.
   if (duration !== null && (

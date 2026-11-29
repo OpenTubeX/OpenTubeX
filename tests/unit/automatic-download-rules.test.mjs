@@ -67,6 +67,8 @@ test('applies content-type, duration, age, and title filters', () => {
   assert.equal(matchesAutomaticDownloadRule(video({ lengthSeconds: '2:00' }), 'videos', rule, now), false)
   assert.equal(matchesAutomaticDownloadRule(video({ lengthSeconds: 1200 }), 'videos', rule, now), false)
   assert.equal(matchesAutomaticDownloadRule(video({ lengthSeconds: '0:00' }), 'videos', rule, now), true)
+  // Only yt-dlp checks unknown durations again, so thumbnails skip them.
+  assert.equal(matchesAutomaticDownloadRule(video({ lengthSeconds: '0:00' }), 'videos', rule, now, { requireKnownDuration: true }), false)
   assert.equal(matchesAutomaticDownloadRule(video({ published: now - 3 * DAY }), 'videos', rule, now), false)
   assert.equal(matchesAutomaticDownloadRule(video({ title: 'A sponsored open source roundup' }), 'videos', rule, now), false)
   assert.equal(matchesAutomaticDownloadRule(video({ title: 'Unrelated update' }), 'videos', rule, now), false)

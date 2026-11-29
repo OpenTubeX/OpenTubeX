@@ -215,8 +215,7 @@ export async function saveAutomaticThumbnails(channel, videos, source, rule) {
   if (!rule.saveThumbnail || !automaticThumbnailSavingEnabled()) return
 
   for (const video of videos) {
-    // Upcoming streams already have their thumbnail.
-    if (!matchesAutomaticDownloadRule(video, source, rule, Date.now(), true) || pendingAutomaticVideoIds.has(video.videoId)) {
+    if (!matchesAutomaticDownloadRule(video, source, rule, Date.now(), { includeUpcoming: true, requireKnownDuration: true }) || pendingAutomaticVideoIds.has(video.videoId)) {
       continue
     }
 
