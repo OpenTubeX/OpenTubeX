@@ -3937,8 +3937,34 @@ Stats:
   Week by week: Woche für Woche
   Last 14 days: Letzte 14 Tage
   Last 8 weeks: Letzte 8 Wochen
-  Daily chart aria: Tägliche Wiedergabezeit der letzten 14 Tage
   Weekly chart aria: Wöchentliche Wiedergabezeit der letzten 8 Wochen
+  Period: Zeitraum
+  Last 7 days: Letzte 7 Tage
+  Last 30 days: Letzte 30 Tage
+  Last 90 days: Letzte 90 Tage
+  Last 12 months: Letzte 12 Monate
+  All time: Gesamter Zeitraum
+  Month by month: Monat für Monat
+  Week of: Woche vom {date}
+  Period chart aria: 'Diagramm der Wiedergabezeit: {period}'
+  Unknown channel: Unbekannter Kanal
+  Breakdown: Kanäle und Gruppen
+  In total: '{duration} insgesamt'
+  Channels: Kanäle
+  Groups: Gruppen
+  Sort by: Sortieren nach
+  Watch time: Wiedergabezeit
+  Videos: Videos
+  Completion rate: Abschlussrate
+  Video count: '{count} Video | {count} Videos'
+  Channel count: '{count} Kanal | {count} Kanäle'
+  Completed share: '{percent} abgeschlossen'
+  Average per video: '{duration} pro Video'
+  No channel data: In diesem Zeitraum gibt es noch keine Wiedergabezeit mit bekanntem Kanal. Kanäle werden ab jetzt für die Videos aufgezeichnet, die du dir ansiehst.
+  Show all: Alle anzeigen ({count})
+  Show fewer: Weniger anzeigen
+  Group totals overlap: Kanäle können zu mehreren Gruppen gehören, daher können die Gruppensummen zusammen mehr als die gesamte Wiedergabezeit ergeben.
+  Unattributed time: '{duration} dieses Zeitraums haben keinen bekannten Kanal, etwa Zeit, die vor der Aufzeichnung der Kanäle geschaut wurde.'
   No data: Die Wiedergabezeit wird hier angezeigt, wenn du dir Videos ansiehst.
   Estimate note: Die Wiedergabezeit vor diesem Update wird anhand deines gespeicherten Wiedergabefortschritts geschätzt.
   Adjust imported watch time: Importierte Wiedergabezeit anpassen

@@ -125,8 +125,34 @@ Stats:
   Week by week: Па тыднях
   Last 14 days: Апошнія 14 дзён
   Last 8 weeks: Апошнія 8 тыдняў
-  Daily chart aria: Час прагляду па днях за апошнія 14 дзён
   Weekly chart aria: Час прагляду па тыднях за апошнія 8 тыдняў
+  Period: Перыяд
+  Last 7 days: Апошнія 7 дзён
+  Last 30 days: Апошнія 30 дзён
+  Last 90 days: Апошнія 90 дзён
+  Last 12 months: Апошнія 12 месяцаў
+  All time: За ўвесь час
+  Month by month: Па месяцах
+  Week of: 'Тыдзень з {date}'
+  Period chart aria: 'Дыяграма часу прагляду: {period}'
+  Unknown channel: Невядомы канал
+  Breakdown: Каналы і групы
+  In total: 'Усяго {duration}'
+  Channels: Каналы
+  Groups: Групы
+  Sort by: Сартаваць па
+  Watch time: Час прагляду
+  Videos: Відэа
+  Completion rate: Доля дагледжаных
+  Video count: '{count} відэа | {count} відэа | {count} відэа'
+  Channel count: '{count} канал | {count} каналы | {count} каналаў'
+  Completed share: 'Дагледжана {percent}'
+  Average per video: '{duration} на відэа'
+  No channel data: У гэтым перыядзе пакуль няма часу прагляду з вядомым каналам. Каналы запісваюцца для відэа, якія вы глядзіце з гэтага моманту.
+  Show all: 'Паказаць усе ({count})'
+  Show fewer: Паказаць менш
+  Group totals overlap: Каналы могуць належаць да некалькіх груп, таму сума па групах можа перавышаць агульны час прагляду.
+  Unattributed time: '{duration} за гэты перыяд не маюць вядомага канала, напрыклад час, прагледжаны да пачатку запісу каналаў.'
   No data: Час прагляду з'явіцца тут пасля прагляду відэа.
   Estimate note: Час да гэтага абнаўлення разлічаны прыблізна паводле захаванага ходу прайгравання.
   Adjust imported watch time: Скарэктаваць імпартаваны час прагляду

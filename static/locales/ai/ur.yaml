@@ -147,8 +147,34 @@ Stats:
   Week by week: ہفتہ بہ ہفتہ
   Last 14 days: پچھلے 14 دن
   Last 8 weeks: پچھلے 8 ہفتے
-  Daily chart aria: پچھلے 14 دنوں کا روزانہ دیکھنے کا وقت
   Weekly chart aria: پچھلے 8 ہفتوں کا ہفتہ وار دیکھنے کا وقت
+  Period: مدت
+  Last 7 days: پچھلے 7 دن
+  Last 30 days: پچھلے 30 دن
+  Last 90 days: پچھلے 90 دن
+  Last 12 months: پچھلے 12 مہینے
+  All time: تمام وقت
+  Month by month: مہینہ بہ مہینہ
+  Week of: '{date} کا ہفتہ'
+  Period chart aria: 'دیکھنے کے وقت کا چارٹ: {period}'
+  Unknown channel: نامعلوم چینل
+  Breakdown: چینلز اور گروپس
+  In total: 'کل {duration}'
+  Channels: چینلز
+  Groups: گروپس
+  Sort by: ترتیب بلحاظ
+  Watch time: دیکھنے کا وقت
+  Videos: ویڈیوز
+  Completion rate: مکمل دیکھنے کی شرح
+  Video count: '{count} ویڈیو | {count} ویڈیوز'
+  Channel count: '{count} چینل | {count} چینلز'
+  Completed share: '{percent} مکمل دیکھی گئیں'
+  Average per video: 'فی ویڈیو {duration}'
+  No channel data: اس مدت میں ابھی تک کسی معلوم چینل کے ساتھ دیکھنے کا وقت نہیں ہے۔ اب سے آپ جو ویڈیوز دیکھیں گے ان کے چینلز ریکارڈ کیے جائیں گے۔
+  Show all: 'سب دکھائیں ({count})'
+  Show fewer: کم دکھائیں
+  Group totals overlap: چینلز کئی گروپس میں شامل ہو سکتے ہیں، اس لیے گروپس کا مجموعی وقت کل دیکھنے کے وقت سے زیادہ ہو سکتا ہے۔
+  Unattributed time: 'اس مدت کے {duration} کا کوئی معلوم چینل نہیں ہے، جیسے چینلز ریکارڈ ہونے سے پہلے دیکھا گیا وقت۔'
   No data: ویڈیوز دیکھنے کے ساتھ ساتھ دیکھنے کا وقت یہاں ظاہر ہوگا۔
   Estimate note: اس اپ ڈیٹ سے پہلے کا دیکھنے کا وقت آپ کی محفوظ شدہ پلے بیک پیش رفت سے اندازاً لگایا گیا ہے۔
   Adjust imported watch time: امپورٹ شدہ دیکھنے کا وقت ایڈجسٹ کریں

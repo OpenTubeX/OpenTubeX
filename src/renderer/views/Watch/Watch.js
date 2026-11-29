@@ -1751,15 +1751,15 @@ export default defineComponent({
       }
     },
     watchStatsResetAt() {
-      this.watchTimeTracker.clear()
+      this.clearWatchTime()
     },
     // Buffered time follows the recording policy it was watched under, so
     // private playback never reaches the statistics after they turn on.
     rememberHistory() {
-      this.watchTimeTracker.clear()
+      this.clearWatchTime()
     },
     '$store.getters.getEnableWatchStats'() {
-      this.watchTimeTracker.clear()
+      this.clearWatchTime()
     },
     wellbeingPauseRequest(request) {
       if (request && (!request.shortsOnly || this.isShort) && !this.isPlaybackPaused()) {
@@ -1792,8 +1792,17 @@ export default defineComponent({
     this.watchTimeIsShort = false
     this.watchTimeTracker = createWatchTimeTracker(
       () => !this.isPlaybackPaused() && !this.chromecastStatus?.buffering,
-      (date, seconds, retry) => this.$store.dispatch('recordPlaybackTime', { date, seconds, isShort: this.watchTimeIsShort, incognito: this.isIncognitoTab, retry })
+      (date, seconds, retry, source) => this.$store.dispatch('recordPlaybackTime', { date, seconds, isShort: this.watchTimeIsShort, incognito: this.isIncognitoTab, retry, source }),
+      {
+        // Local files can play before their channel metadata loads.
+        getSource: () => ({
+          id: this.channelId || this.historyEntry?.authorId,
+          name: this.channelName || this.historyEntry?.author,
+          videoId: this.videoId,
+        }),
+      }
     )
+    this.watchTimeCompletedVideoId = null
     retainIosMediaSources(() => this.legacyFormats.map(format => format.url))
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
@@ -5384,6 +5393,7 @@ export default defineComponent({
 
     markAsWatchedIfFinished(currentSeconds, isFinished = false) {
       this.removeFromPlaylistIfWatched(currentSeconds, isFinished)
+      this.markWatchTimeCompleted(currentSeconds, isFinished)
 
       // A video that ends within the first seconds of playback still counts as played
       if (isFinished && this.historyPlaybackSeconds > 0) this.engageHistory()
@@ -5421,6 +5431,31 @@ export default defineComponent({
           this.watchedMarkPendingVideoIds.delete(videoId)
         })
       }
+    },
+
+    clearWatchTime() {
+      this.watchTimeTracker.clear()
+      // A cleared completion counts again when the video reaches the threshold.
+      this.watchTimeCompletedVideoId = null
+    },
+
+    /**
+     * Counts the video as completed in the watch statistics once it reaches
+     * the watched threshold, even when the history marked it watched before.
+     * @param {number} currentSeconds
+     * @param {boolean} isFinished
+     */
+    markWatchTimeCompleted(currentSeconds, isFinished) {
+      if (this.watchTimeCompletedVideoId === this.videoId || this.isUpcoming || this.isLive) return
+      if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
+        currentSeconds,
+        this.videoLengthSeconds,
+        this.watchedPercentageThreshold
+      ))) {
+        return
+      }
+      this.watchTimeCompletedVideoId = this.videoId
+      this.watchTimeTracker.markCompleted()
     },
 
     /**

@@ -112,8 +112,34 @@ Stats:
   Week by week: 每周
   Last 14 days: 最近 14 天
   Last 8 weeks: 最近 8 周
-  Daily chart aria: 最近 14 天的每日观看时长
   Weekly chart aria: 最近 8 周的每周观看时长
+  Period: 时间段
+  Last 7 days: 最近 7 天
+  Last 30 days: 最近 30 天
+  Last 90 days: 最近 90 天
+  Last 12 months: 最近 12 个月
+  All time: 全部时间
+  Month by month: 每月
+  Week of: '{date} 当周'
+  Period chart aria: '观看时长图表：{period}'
+  Unknown channel: 未知频道
+  Breakdown: 频道和分组
+  In total: '共 {duration}'
+  Channels: 频道
+  Groups: 分组
+  Sort by: 排序方式
+  Watch time: 观看时长
+  Videos: 视频数
+  Completion rate: 完播率
+  Video count: '{count} 个视频'
+  Channel count: '{count} 个频道'
+  Completed share: '{percent} 已看完'
+  Average per video: '每个视频 {duration}'
+  No channel data: 此时间段内还没有已知频道的观看时长。从现在起，你观看的视频都会记录频道。
+  Show all: '显示全部（{count}）'
+  Show fewer: 收起
+  Group totals overlap: 一个频道可以属于多个分组，因此各分组时长相加可能超过总观看时长。
+  Unattributed time: '此时间段中有 {duration} 没有已知频道，例如开始记录频道之前的观看时长。'
   No data: 观看视频后，观看时长将显示在此处。
   Estimate note: 本次更新前的观看时长根据已保存的播放进度估算。
   Adjust imported watch time: 调整导入的观看时长

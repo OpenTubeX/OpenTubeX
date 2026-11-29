@@ -112,8 +112,34 @@ Stats:
   Week by week: Pe săptămâni
   Last 14 days: Ultimele 14 zile
   Last 8 weeks: Ultimele 8 săptămâni
-  Daily chart aria: Durata zilnică de vizionare din ultimele 14 zile
   Weekly chart aria: Durata săptămânală de vizionare din ultimele 8 săptămâni
+  Period: Perioadă
+  Last 7 days: Ultimele 7 zile
+  Last 30 days: Ultimele 30 de zile
+  Last 90 days: Ultimele 90 de zile
+  Last 12 months: Ultimele 12 luni
+  All time: Toată perioada
+  Month by month: Pe luni
+  Week of: 'Săptămâna din {date}'
+  Period chart aria: 'Grafic cu durata de vizionare: {period}'
+  Unknown channel: Canal necunoscut
+  Breakdown: Canale și grupuri
+  In total: '{duration} în total'
+  Channels: Canale
+  Groups: Grupuri
+  Sort by: Sortează după
+  Watch time: Durată de vizionare
+  Videos: Videoclipuri
+  Completion rate: Rată de finalizare
+  Video count: '{count} videoclip | {count} videoclipuri | {count} de videoclipuri'
+  Channel count: '{count} canal | {count} canale | {count} de canale'
+  Completed share: '{percent} vizionate integral'
+  Average per video: '{duration} per videoclip'
+  No channel data: Încă nu există durată de vizionare cu un canal cunoscut în această perioadă. Canalele sunt înregistrate pentru videoclipurile pe care le vizionați de acum înainte.
+  Show all: 'Afișează tot ({count})'
+  Show fewer: Afișează mai puține
+  Group totals overlap: Canalele pot aparține mai multor grupuri, așa că totalurile grupurilor pot depăși împreună durata totală de vizionare.
+  Unattributed time: '{duration} din această perioadă nu are un canal cunoscut, de exemplu timpul vizionat înainte ca canalele să fie înregistrate.'
   No data: Durata de vizionare va apărea aici pe măsură ce vizionați videoclipuri.
   Estimate note: Durata de vizionare anterioară acestei actualizări este estimată pe baza progresului de redare salvat.
   Adjust imported watch time: Ajustează durata de vizionare importată

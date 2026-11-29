@@ -112,8 +112,34 @@ Stats:
   Week by week: Həftəbəhəftə
   Last 14 days: Son 14 gün
   Last 8 weeks: Son 8 həftə
-  Daily chart aria: Son 14 gün ərzində gündəlik baxış müddəti
   Weekly chart aria: Son 8 həftə ərzində həftəlik baxış müddəti
+  Period: Dövr
+  Last 7 days: Son 7 gün
+  Last 30 days: Son 30 gün
+  Last 90 days: Son 90 gün
+  Last 12 months: Son 12 ay
+  All time: Bütün vaxt
+  Month by month: Aybaay
+  Week of: '{date} həftəsi'
+  Period chart aria: 'Baxış müddəti qrafiki: {period}'
+  Unknown channel: Naməlum kanal
+  Breakdown: Kanallar və qruplar
+  In total: 'Cəmi {duration}'
+  Channels: Kanallar
+  Groups: Qruplar
+  Sort by: Sırala
+  Watch time: Baxış müddəti
+  Videos: Videolar
+  Completion rate: Tamamlanma faizi
+  Video count: '{count} video | {count} video'
+  Channel count: '{count} kanal | {count} kanal'
+  Completed share: '{percent} tamamlanıb'
+  Average per video: 'Hər videoya {duration}'
+  No channel data: Bu dövrdə hələ məlum kanalla bağlı baxış müddəti yoxdur. Kanallar bundan sonra baxdığınız videolar üçün qeydə alınacaq.
+  Show all: 'Hamısını göstər ({count})'
+  Show fewer: Daha az göstər
+  Group totals overlap: Kanallar bir neçə qrupa aid ola bilər, buna görə qrupların cəmi ümumi baxış müddətindən çox ola bilər.
+  Unattributed time: 'Bu dövrün {duration} hissəsinin məlum kanalı yoxdur, məsələn, kanallar qeydə alınmazdan əvvəl baxılan vaxt.'
   No data: Videolara baxdıqca baxış müddəti burada görünəcək.
   Estimate note: Bu yeniləmədən əvvəlki baxış müddəti saxlanılmış oynatma irəliləyişiniz əsasında təxmin edilir.
   Adjust imported watch time: İdxal edilmiş baxış müddətini tənzimlə

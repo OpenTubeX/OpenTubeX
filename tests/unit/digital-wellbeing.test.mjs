@@ -57,14 +57,20 @@ test('playback time counts toward limits and is only recorded when watch statist
   const recording = createContext({ getRememberHistory: true, getEnableWatchStats: true })
   const date = recording.state.day.date
   wellbeing.actions.recordPlaybackTime(recording.context, { date, seconds: 30, isShort: true })
-  assert.deepEqual(recording.dispatched, [['recordWatchTime', { date, seconds: 30 }]])
+  assert.deepEqual(recording.dispatched, [['recordWatchTime', { date, seconds: 30, source: null }]])
   assert.equal(recording.state.day.unrecordedSeconds, 0)
   assert.equal(recording.state.day.shortsSeconds, 30)
   assert.equal(recording.state.sessionSeconds, 30)
   wellbeing.actions.recordPlaybackTime(recording.context, { date, seconds: 30, isShort: true, retry: true })
-  assert.deepEqual(recording.dispatched[1], ['recordWatchTime', { date, seconds: 30 }], 'A retry writes the statistics again')
+  assert.deepEqual(recording.dispatched[1], ['recordWatchTime', { date, seconds: 30, source: null }], 'A retry writes the statistics again')
   assert.equal(recording.state.day.shortsSeconds, 30, 'A retry does not count toward the limits again')
   assert.equal(recording.state.sessionSeconds, 30)
+  const completion = { id: 'UCchannel', name: 'Channel', videoId: 'video', completed: true }
+  wellbeing.actions.recordPlaybackTime(recording.context, { date, seconds: 0, isShort: true, source: completion })
+  assert.deepEqual(recording.dispatched[2], ['recordWatchTime', { date, seconds: 0, source: completion }], 'A completed video is recorded')
+  assert.equal(recording.state.day.shortsSeconds, 30, 'Completing a video adds no time to the limits')
+  wellbeing.actions.recordPlaybackTime(recording.context, { date, seconds: 0, isShort: true })
+  assert.equal(recording.dispatched.length, 3, 'No time and no completion records nothing')
 
   const private_ = createContext({ getRememberHistory: true, getEnableWatchStats: false })
   wellbeing.actions.recordPlaybackTime(private_.context, { date, seconds: 45, isShort: false })

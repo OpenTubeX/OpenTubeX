@@ -205,7 +205,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-block-end: 20px;
+}
+
+.periodHeading {
+  min-inline-size: 0;
+}
+
+/* The period stands in for the chart's title. */
+.rangeSelect {
+  --settings-stacked-field-min: 0;
+
+  margin-block: 6px 0;
 }
 
 .chartHeading h2 {
@@ -216,6 +228,7 @@
 }
 
 .chartScale {
+  flex-shrink: 0;
   padding-block: 7px;
   padding-inline: 12px;
   border-radius: var(--shape-corner-full);
@@ -292,7 +305,7 @@
   /* Pops in as the sweeping curve reaches it. Filling only backwards lets
      the hover transitions take over once it has played. */
   animation: stats-point-pop var(--motion-default-spatial) backwards;
-  animation-delay: calc(var(--point-index) * 20ms);
+  animation-delay: calc(var(--point-index) * var(--point-delay, 20ms));
 }
 
 @keyframes stats-point-pop {
@@ -324,6 +337,17 @@
 .chartPoint.current:focus-visible::before {
   rotate: 60deg;
   scale: 1.2;
+}
+
+/* Points of long periods are too close for their targets and dots: only the
+   current dot shows until another point is pointed at or focused. */
+.dense .chartPoint {
+  inline-size: 12px;
+}
+
+.dense .chartPoint:not(.current, :hover, :focus-visible)::before {
+  animation: none;
+  scale: 0;
 }
 
 .chartTooltip {
@@ -360,6 +384,24 @@
   font-weight: 700;
 }
 
+.chartTooltip .tooltipChannel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-start: 2px;
+  opacity: 0.8;
+}
+
+.tooltipChannel > span {
+  max-inline-size: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chartTooltip > :not(.tooltipChannel) + .tooltipChannel {
+  margin-block-start: 6px;
+}
+
 .tooltipStart .chartTooltip {
   inset-inline-start: 0;
   transform: translateY(4px);
@@ -376,10 +418,16 @@
 
 .dailyLabels {
   display: grid;
-  grid-template-columns: repeat(14, 1fr);
+  grid-template-columns: repeat(var(--label-count), minmax(0, 1fr));
   color: var(--tertiary-text-color);
   font-size: 0.72rem;
-  text-align: center;
+  white-space: nowrap;
+}
+
+/* A label wider than its column stays centered below its point. */
+.dailyLabels > span {
+  display: flex;
+  justify-content: center;
 }
 
 .currentLabel,

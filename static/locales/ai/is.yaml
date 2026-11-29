@@ -112,8 +112,34 @@ Stats:
   Week by week: Eftir vikum
   Last 14 days: Síðustu 14 dagar
   Last 8 weeks: Síðustu 8 vikur
-  Daily chart aria: Daglegur áhorfstími síðustu 14 daga
   Weekly chart aria: Vikulegur áhorfstími síðustu 8 vikna
+  Period: Tímabil
+  Last 7 days: Síðustu 7 dagar
+  Last 30 days: Síðustu 30 dagar
+  Last 90 days: Síðustu 90 dagar
+  Last 12 months: Síðustu 12 mánuðir
+  All time: Allur tíminn
+  Month by month: Eftir mánuðum
+  Week of: 'Vikan frá {date}'
+  Period chart aria: 'Graf yfir áhorfstíma: {period}'
+  Unknown channel: Óþekkt rás
+  Breakdown: Rásir og hópar
+  In total: '{duration} alls'
+  Channels: Rásir
+  Groups: Hópar
+  Sort by: Raða eftir
+  Watch time: Áhorfstími
+  Videos: Myndbönd
+  Completion rate: Hlutfall kláraðra
+  Video count: '{count} myndband | {count} myndbönd'
+  Channel count: '{count} rás | {count} rásir'
+  Completed share: '{percent} kláruð'
+  Average per video: '{duration} á myndband'
+  No channel data: Enginn áhorfstími með þekktri rás á þessu tímabili enn. Rásir eru skráðar fyrir myndbönd sem þú horfir á héðan í frá.
+  Show all: 'Sýna allt ({count})'
+  Show fewer: Sýna færri
+  Group totals overlap: Rásir geta tilheyrt mörgum hópum, svo samtölur hópa geta orðið hærri en heildaráhorfstíminn.
+  Unattributed time: '{duration} af þessu tímabili hefur enga þekkta rás, t.d. tími sem horft var á áður en rásir voru skráðar.'
   No data: Áhorfstími birtist hér þegar þú horfir á myndbönd.
   Estimate note: Áhorfstími frá því fyrir þessa uppfærslu er áætlaður út frá vistaðri framvindu spilunar.
   Adjust imported watch time: Leiðrétta innfluttan áhorfstíma

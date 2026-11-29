@@ -19,6 +19,7 @@ import * as seenPosts from '../../src/subscriptionSeenPosts.js'
 import { migrateStoredSettings } from '../../src/datastores/settingsMigrations.js'
 import * as secretSettings from '../../src/datastores/secretSettings.js'
 import { getSecretCipher } from '../../src/datastores/secretCipher.js'
+import * as watchStatsChannels from '../../src/renderer/helpers/watchStatsChannels.js'
 
 const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
 function section(start, end) {
@@ -55,6 +56,7 @@ function fixture() {
   }
   const handlers = vm.runInNewContext(`${handlerSource}\n({ scopedHandlers, onScopeDataDeleted, Profiles, Settings })`, {
     db,
+    ...watchStatsChannels,
     ...seenVideos,
     ...seenMarks,
     migrateLegacyHistoryRecord,

@@ -112,8 +112,34 @@ Stats:
   Week by week: Po týdnech
   Last 14 days: Posledních 14 dní
   Last 8 weeks: Posledních 8 týdnů
-  Daily chart aria: Denní doba sledování za posledních 14 dní
   Weekly chart aria: Týdenní doba sledování za posledních 8 týdnů
+  Period: Období
+  Last 7 days: Posledních 7 dní
+  Last 30 days: Posledních 30 dní
+  Last 90 days: Posledních 90 dní
+  Last 12 months: Posledních 12 měsíců
+  All time: Celé období
+  Month by month: Po měsících
+  Week of: 'Týden od {date}'
+  Period chart aria: 'Graf doby sledování: {period}'
+  Unknown channel: Neznámý kanál
+  Breakdown: Kanály a skupiny
+  In total: 'Celkem {duration}'
+  Channels: Kanály
+  Groups: Skupiny
+  Sort by: Seřadit podle
+  Watch time: Doba sledování
+  Videos: Videa
+  Completion rate: Míra dokončení
+  Video count: '{count} video | {count} videa | {count} videí'
+  Channel count: '{count} kanál | {count} kanály | {count} kanálů'
+  Completed share: '{percent} dokončeno'
+  Average per video: '{duration} na video'
+  No channel data: V tomto období zatím není žádná doba sledování se známým kanálem. Kanály se zaznamenávají u videí, která sledujete od teď.
+  Show all: 'Zobrazit vše ({count})'
+  Show fewer: Zobrazit méně
+  Group totals overlap: Kanály mohou patřit do více skupin, takže součet skupin může být vyšší než celková doba sledování.
+  Unattributed time: '{duration} z tohoto období nemá známý kanál, například čas sledování před tím, než se kanály začaly zaznamenávat.'
   No data: Doba sledování se zde zobrazí, až začnete sledovat videa.
   Estimate note: Doba sledování před touto aktualizací je odhadnuta z uloženého průběhu přehrávání.
   Adjust imported watch time: Upravit importovanou dobu sledování

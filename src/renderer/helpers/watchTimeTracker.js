@@ -5,43 +5,79 @@ const MAX_TICK_GAP_MS = 5000
 const FLUSH_THRESHOLD_MS = 10000
 
 /**
- * Accumulates played time per local day for the watch statistics.
+ * @typedef {object} PendingWatchTime
+ * @property {string} date
+ * @property {number} milliseconds
+ * @property {import('./watchStatsChannels.js').WatchTimeSource | null} source
+ */
+
+/**
+ * Accumulates played time per local day, and per channel and video, for the watch statistics.
  *
  * @param {() => boolean} isCounting whether elapsed time currently counts as watched
- * @param {(date: string, seconds: number, retry: boolean) => Promise<unknown>} record persists watched seconds
- *   for a day and resolves to `false` when the write failed. `retry` marks seconds that were already counted
- *   once and are only written again.
- * @param {() => number} [now]
+ * @param {(date: string, seconds: number, retry: boolean, source: import('./watchStatsChannels.js').WatchTimeSource | null) => Promise<unknown>} record
+ *   persists watched seconds for a day and resolves to `false` when the write failed. `retry` marks seconds that were
+ *   already counted once and are only written again. Zero seconds only mark the source's video as completed.
+ * @param {object} [options]
+ * @param {() => number} [options.now]
+ * @param {() => { id?: string, name?: string, videoId?: string } | null} [options.getSource]
+ *   the channel and video that are playing, or null when the playback has no known channel
  */
-export function createWatchTimeTracker(isCounting, record, now = Date.now) {
+export function createWatchTimeTracker(isCounting, record, { now = Date.now, getSource = () => null } = {}) {
   /** @type {number|null} */
   let lastTick = null
-  /** @type {Record<string, number>} */
-  let pendingByDate = {}
+  /** @type {Map<string, PendingWatchTime>} */
+  let pending = new Map()
   // Time that was counted but failed to save.
-  /** @type {Record<string, number>} */
-  let unsavedByDate = {}
+  /** @type {Map<string, PendingWatchTime>} */
+  let unsaved = new Map()
   // Writes that fail after a clear() must not restore the cleared time.
   let generation = 0
 
+  function currentSource() {
+    const source = getSource()
+    return source?.id && source.videoId ? { id: source.id, name: source.name ?? '', videoId: source.videoId } : null
+  }
+
+  /**
+   * @param {Map<string, PendingWatchTime>} entries
+   * @param {string} date
+   * @param {PendingWatchTime['source']} source
+   */
+  function entryFor(entries, date, source) {
+    const key = JSON.stringify([date, source?.id ?? null, source?.videoId ?? null])
+    let entry = entries.get(key)
+    if (!entry) {
+      entry = { date, milliseconds: 0, source }
+      entries.set(key, entry)
+    } else if (source) {
+      // Keep the name that loaded last, and a completion counted before
+      entry.source = { ...source, name: source.name || entry.source?.name || '', ...(source.completed || entry.source?.completed ? { completed: true } : {}) }
+    }
+    return entry
+  }
+
   function persistPending() {
     const batches = [
-      ...Object.entries(pendingByDate).map(([date, milliseconds]) => ({ date, milliseconds, retry: false })),
-      ...Object.entries(unsavedByDate).map(([date, milliseconds]) => ({ date, milliseconds, retry: true })),
+      ...[...pending.values()].map(entry => ({ entry, retry: false })),
+      ...[...unsaved.values()].map(entry => ({ entry, retry: true })),
     ]
-    pendingByDate = {}
-    unsavedByDate = {}
+    pending = new Map()
+    unsaved = new Map()
     const written = generation
-    return Promise.all(batches.map(async ({ date, milliseconds, retry }) => {
-      if (await record(date, milliseconds / 1000, retry) === false && written === generation) {
-        unsavedByDate[date] = (unsavedByDate[date] ?? 0) + milliseconds
+    return Promise.all(batches.map(async ({ entry, retry }) => {
+      if (await record(entry.date, entry.milliseconds / 1000, retry, entry.source) === false && written === generation) {
+        const failed = entryFor(unsaved, entry.date, entry.source)
+        failed.milliseconds += entry.milliseconds
       }
     }))
   }
 
-  /** @param {Record<string, number>} byDate */
-  function sum(byDate) {
-    return Object.values(byDate).reduce((total, milliseconds) => total + milliseconds, 0)
+  /** @param {Map<string, PendingWatchTime>} entries */
+  function sum(entries) {
+    let total = 0
+    for (const entry of entries.values()) total += entry.milliseconds
+    return total
   }
 
   const tracker = {
@@ -49,7 +85,7 @@ export function createWatchTimeTracker(isCounting, record, now = Date.now) {
       return lastTick
     },
     get pendingMilliseconds() {
-      return sum(pendingByDate) + sum(unsavedByDate)
+      return sum(pending) + sum(unsaved)
     },
     /** Call on every playback time update. */
     track() {
@@ -62,17 +98,21 @@ export function createWatchTimeTracker(isCounting, record, now = Date.now) {
       if (lastTick !== null) {
         const elapsed = time - lastTick
         if (elapsed > 0 && elapsed <= MAX_TICK_GAP_MS) {
-          const date = localDateKey(time)
-          pendingByDate[date] = (pendingByDate[date] ?? 0) + elapsed
+          entryFor(pending, localDateKey(time), currentSource()).milliseconds += elapsed
         }
       }
       lastTick = time
 
       // Keep the baseline so continuous playback does not lose the next interval.
       // Only new time triggers a write, so failed writes retry with the next batch instead of on every tick.
-      if (sum(pendingByDate) >= FLUSH_THRESHOLD_MS) {
+      if (sum(pending) >= FLUSH_THRESHOLD_MS) {
         persistPending()
       }
+    },
+    /** Counts the playing video as completed today, with the next write. */
+    markCompleted() {
+      const source = currentSource()
+      if (source) entryFor(pending, localDateKey(now()), { ...source, completed: true })
     },
     /** Persists pending time and starts a new baseline, e.g. when playback stops. */
     flush() {
@@ -81,8 +121,8 @@ export function createWatchTimeTracker(isCounting, record, now = Date.now) {
     },
     clear() {
       lastTick = null
-      pendingByDate = {}
-      unsavedByDate = {}
+      pending = new Map()
+      unsaved = new Map()
       generation++
     },
   }

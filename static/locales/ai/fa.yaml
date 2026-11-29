@@ -129,8 +129,34 @@ Stats:
   Week by week: هفته‌به‌هفته
   Last 14 days: 14 روز گذشته
   Last 8 weeks: 8 هفته گذشته
-  Daily chart aria: زمان تماشای روزانه در 14 روز گذشته
   Weekly chart aria: زمان تماشای هفتگی در 8 هفته گذشته
+  Period: بازه زمانی
+  Last 7 days: 7 روز گذشته
+  Last 30 days: 30 روز گذشته
+  Last 90 days: 90 روز گذشته
+  Last 12 months: 12 ماه گذشته
+  All time: کل زمان
+  Month by month: ماه‌به‌ماه
+  Week of: 'هفته {date}'
+  Period chart aria: 'نمودار زمان تماشا: {period}'
+  Unknown channel: کانال ناشناخته
+  Breakdown: کانال‌ها و گروه‌ها
+  In total: 'در مجموع {duration}'
+  Channels: کانال‌ها
+  Groups: گروه‌ها
+  Sort by: مرتب‌سازی بر اساس
+  Watch time: زمان تماشا
+  Videos: ویدیوها
+  Completion rate: نرخ تکمیل
+  Video count: '{count} ویدیو | {count} ویدیو'
+  Channel count: '{count} کانال | {count} کانال'
+  Completed share: '{percent} تکمیل‌شده'
+  Average per video: '{duration} برای هر ویدیو'
+  No channel data: هنوز در این بازه زمان تماشایی با کانال مشخص وجود ندارد. کانال‌ها برای ویدیوهایی که از این پس تماشا می‌کنید ثبت می‌شوند.
+  Show all: 'نمایش همه ({count})'
+  Show fewer: نمایش کمتر
+  Group totals overlap: کانال‌ها می‌توانند به چند گروه تعلق داشته باشند، بنابراین مجموع گروه‌ها ممکن است از کل زمان تماشا بیشتر شود.
+  Unattributed time: '{duration} از این بازه کانال مشخصی ندارد، مانند زمانی که پیش از ثبت کانال‌ها تماشا شده است.'
   No data: با تماشای ویدیوها، زمان تماشا اینجا نمایش داده می‌شود.
   Estimate note: زمان تماشای پیش از این به‌روزرسانی بر پایه پیشرفت پخش ذخیره‌شده تخمین زده شده است.
   Adjust imported watch time: تنظیم زمان تماشای واردشده

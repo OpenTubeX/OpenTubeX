@@ -112,8 +112,34 @@ Stats:
   Week by week: Astez aste
   Last 14 days: Azken 14 egunak
   Last 8 weeks: Azken 8 asteak
-  Daily chart aria: Azken 14 egunetako eguneroko ikustaldi-denbora
   Weekly chart aria: Azken 8 asteetako asteko ikustaldi-denbora
+  Period: Aldia
+  Last 7 days: Azken 7 egunak
+  Last 30 days: Azken 30 egunak
+  Last 90 days: Azken 90 egunak
+  Last 12 months: Azken 12 hilabeteak
+  All time: Denbora guztia
+  Month by month: Hilabetez hilabete
+  Week of: '{date} hasitako astea'
+  Period chart aria: 'Ikustaldi-denboraren diagrama: {period}'
+  Unknown channel: Kanal ezezaguna
+  Breakdown: Kanalak eta taldeak
+  In total: '{duration} guztira'
+  Channels: Kanalak
+  Groups: Taldeak
+  Sort by: Ordenatu honen arabera
+  Watch time: Ikustaldi-denbora
+  Videos: Bideoak
+  Completion rate: Osatze-tasa
+  Video count: '{count} bideo | {count} bideo'
+  Channel count: '{count} kanal | {count} kanal'
+  Completed share: '{percent} osatuta'
+  Average per video: '{duration} bideoko'
+  No channel data: Oraindik ez dago kanal ezagun bateko ikustaldi-denborarik aldi honetan. Hemendik aurrera ikusten dituzun bideoen kanalak erregistratuko dira.
+  Show all: 'Erakutsi guztiak ({count})'
+  Show fewer: Erakutsi gutxiago
+  Group totals overlap: Kanalak hainbat taldetakoak izan daitezke; beraz, taldeen guztizkoak ikustaldi-denbora osoa baino handiagoak izan daitezke.
+  Unattributed time: 'Aldi honetako {duration} kanal ezagunik gabe dago, adibidez kanalak erregistratu aurretik ikusitako denbora.'
   No data: Bideoak ikusi ahala agertuko da hemen ikustaldi-denbora.
   Estimate note: Eguneratze honen aurreko ikustaldi-denbora gordetako erreprodukzio-aurrerapenetik kalkulatu da.
   Adjust imported watch time: Doitu inportatutako ikustaldi-denbora

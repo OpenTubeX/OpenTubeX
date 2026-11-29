@@ -112,8 +112,34 @@ Stats:
   Week by week: Veke for veke
   Last 14 days: Siste 14 dagar
   Last 8 weeks: Siste 8 veker
-  Daily chart aria: Dagleg sjåtid dei siste 14 dagane
   Weekly chart aria: Sjåtid per veke dei siste 8 vekene
+  Period: Periode
+  Last 7 days: Siste 7 dagar
+  Last 30 days: Siste 30 dagar
+  Last 90 days: Siste 90 dagar
+  Last 12 months: Siste 12 månader
+  All time: Heile perioden
+  Month by month: Månad for månad
+  Week of: 'Veka frå {date}'
+  Period chart aria: 'Diagram over sjåtid: {period}'
+  Unknown channel: Ukjend kanal
+  Breakdown: Kanalar og grupper
+  In total: '{duration} totalt'
+  Channels: Kanalar
+  Groups: Grupper
+  Sort by: Sorter etter
+  Watch time: Sjåtid
+  Videos: Videoar
+  Completion rate: Fullføringsgrad
+  Video count: '{count} video | {count} videoar'
+  Channel count: '{count} kanal | {count} kanalar'
+  Completed share: '{percent} sett ferdig'
+  Average per video: '{duration} per video'
+  No channel data: Ingen sjåtid med kjend kanal i denne perioden enno. Kanalar blir registrerte for videoar du ser frå no av.
+  Show all: 'Vis alle ({count})'
+  Show fewer: Vis færre
+  Group totals overlap: Kanalar kan høyre til fleire grupper, så summen av gruppene kan bli høgare enn den samla sjåtida.
+  Unattributed time: '{duration} av denne perioden har ingen kjend kanal, til dømes tid sett før kanalar vart registrerte.'
   No data: Sjåtida blir vist her etter kvart som du ser videoar.
   Estimate note: Sjåtid frå før denne oppdateringa er rekna ut frå den lagra avspelingsframdrifta di.
   Adjust imported watch time: Juster importert sjåtid

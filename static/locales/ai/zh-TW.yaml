@@ -112,8 +112,34 @@ Stats:
   Week by week: 每週
   Last 14 days: 最近 14 天
   Last 8 weeks: 最近 8 週
-  Daily chart aria: 最近 14 天的每日觀看時間
   Weekly chart aria: 最近 8 週的每週觀看時間
+  Period: 期間
+  Last 7 days: 最近 7 天
+  Last 30 days: 最近 30 天
+  Last 90 days: 最近 90 天
+  Last 12 months: 最近 12 個月
+  All time: 所有時間
+  Month by month: 每月
+  Week of: '{date} 當週'
+  Period chart aria: '觀看時間圖表：{period}'
+  Unknown channel: 未知頻道
+  Breakdown: 頻道與群組
+  In total: '共 {duration}'
+  Channels: 頻道
+  Groups: 群組
+  Sort by: 排序依據
+  Watch time: 觀看時間
+  Videos: 影片數
+  Completion rate: 看完率
+  Video count: '{count} 部影片'
+  Channel count: '{count} 個頻道'
+  Completed share: '{percent} 已看完'
+  Average per video: '每部影片 {duration}'
+  No channel data: 此期間內尚無已知頻道的觀看時間。從現在起，你觀看的影片都會記錄頻道。
+  Show all: '顯示全部（{count}）'
+  Show fewer: 顯示較少
+  Group totals overlap: 頻道可以屬於多個群組，因此各群組的時間加總可能超過總觀看時間。
+  Unattributed time: '此期間中有 {duration} 沒有已知頻道，例如開始記錄頻道之前的觀看時間。'
   No data: 觀看影片後，觀看時間會顯示在這裡。
   Estimate note: 此次更新前的觀看時間會根據儲存的播放進度估算。
   Adjust imported watch time: 調整匯入的觀看時間

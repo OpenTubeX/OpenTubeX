@@ -253,8 +253,34 @@ Stats:
   Week by week: Week by week
   Last 14 days: Last 14 days
   Last 8 weeks: Last 8 weeks
-  Daily chart aria: Daily watch time for the last 14 days
   Weekly chart aria: Weekly watch time for the last 8 weeks
+  Period: Period
+  Last 7 days: Last 7 days
+  Last 30 days: Last 30 days
+  Last 90 days: Last 90 days
+  Last 12 months: Last 12 months
+  All time: All time
+  Month by month: Month by month
+  Week of: Week of {date}
+  Period chart aria: 'Watch time chart: {period}'
+  Unknown channel: Unknown channel
+  Breakdown: Channels and groups
+  In total: '{duration} in total'
+  Channels: Channels
+  Groups: Groups
+  Sort by: Sort by
+  Watch time: Watch time
+  Videos: Videos
+  Completion rate: Completion rate
+  Video count: '{count} video | {count} videos'
+  Channel count: '{count} channel | {count} channels'
+  Completed share: '{percent} completed'
+  Average per video: '{duration} per video'
+  No channel data: No watch time with a known channel in this period yet. Channels are recorded for videos you watch from now on.
+  Show all: Show all ({count})
+  Show fewer: Show fewer
+  Group totals overlap: Channels can belong to several groups, so group totals can add up to more than the total watch time.
+  Unattributed time: '{duration} of this period has no known channel, such as time watched before channels were recorded.'
   No data: Watch time will appear here as you watch videos.
   Estimate note: Watch time from before this update is estimated from your saved playback progress.
   Adjust imported watch time: Adjust imported watch time

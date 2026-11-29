@@ -112,8 +112,34 @@ Stats:
   Week by week: أسبوع بعد أسبوع
   Last 14 days: آخر 14 يومًا
   Last 8 weeks: آخر 8 أسابيع
-  Daily chart aria: وقت المشاهدة اليومي لآخر 14 يومًا
   Weekly chart aria: وقت المشاهدة الأسبوعي لآخر 8 أسابيع
+  Period: الفترة
+  Last 7 days: آخر 7 أيام
+  Last 30 days: آخر 30 يومًا
+  Last 90 days: آخر 90 يومًا
+  Last 12 months: آخر 12 شهرًا
+  All time: كل الوقت
+  Month by month: شهرًا بعد شهر
+  Week of: 'أسبوع {date}'
+  Period chart aria: 'مخطط وقت المشاهدة: {period}'
+  Unknown channel: قناة غير معروفة
+  Breakdown: القنوات والمجموعات
+  In total: '{duration} إجمالًا'
+  Channels: القنوات
+  Groups: المجموعات
+  Sort by: الترتيب حسب
+  Watch time: وقت المشاهدة
+  Videos: مقاطع الفيديو
+  Completion rate: معدل الإكمال
+  Video count: '{count} فيديو | فيديو واحد ({count}) | فيديوهان ({count}) | {count} فيديوهات | {count} فيديو | {count} فيديو'
+  Channel count: '{count} قناة | قناة واحدة ({count}) | قناتان ({count}) | {count} قنوات | {count} قناة | {count} قناة'
+  Completed share: 'اكتمل {percent}'
+  Average per video: '{duration} لكل فيديو'
+  No channel data: لا يوجد بعد وقت مشاهدة لقناة معروفة في هذه الفترة. يتم تسجيل القنوات للفيديوهات التي تشاهدها من الآن فصاعدًا.
+  Show all: 'عرض الكل ({count})'
+  Show fewer: عرض أقل
+  Group totals overlap: يمكن أن تنتمي القنوات إلى عدة مجموعات، لذلك قد يتجاوز مجموع المجموعات إجمالي وقت المشاهدة.
+  Unattributed time: '{duration} من هذه الفترة بلا قناة معروفة، مثل الوقت الذي شوهد قبل بدء تسجيل القنوات.'
   No data: سيظهر وقت المشاهدة هنا أثناء مشاهدة مقاطع الفيديو.
   Estimate note: يتم تقدير وقت المشاهدة قبل هذا التحديث من خلال تقدم التشغيل المحفوظ.
   Adjust imported watch time: ضبط وقت المشاهدة المستورد

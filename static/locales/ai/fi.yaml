@@ -112,8 +112,34 @@ Stats:
   Week by week: Viikoittain
   Last 14 days: Viimeiset 14 päivää
   Last 8 weeks: Viimeiset 8 viikkoa
-  Daily chart aria: Päivittäinen katseluaika viimeisten 14 päivän ajalta
   Weekly chart aria: Viikoittainen katseluaika viimeisten 8 viikon ajalta
+  Period: Ajanjakso
+  Last 7 days: Viimeiset 7 päivää
+  Last 30 days: Viimeiset 30 päivää
+  Last 90 days: Viimeiset 90 päivää
+  Last 12 months: Viimeiset 12 kuukautta
+  All time: Koko aika
+  Month by month: Kuukausittain
+  Week of: 'Viikko alkaen {date}'
+  Period chart aria: 'Katseluaikakaavio: {period}'
+  Unknown channel: Tuntematon kanava
+  Breakdown: Kanavat ja ryhmät
+  In total: '{duration} yhteensä'
+  Channels: Kanavat
+  Groups: Ryhmät
+  Sort by: Lajittele
+  Watch time: Katseluaika
+  Videos: Videot
+  Completion rate: Loppuun katsottujen osuus
+  Video count: '{count} video | {count} videota'
+  Channel count: '{count} kanava | {count} kanavaa'
+  Completed share: '{percent} katsottu loppuun'
+  Average per video: '{duration} videota kohden'
+  No channel data: Tällä ajanjaksolla ei ole vielä katseluaikaa tunnetulta kanavalta. Kanavat tallennetaan videoille, joita katsot tästä eteenpäin.
+  Show all: 'Näytä kaikki ({count})'
+  Show fewer: Näytä vähemmän
+  Group totals overlap: Kanava voi kuulua useaan ryhmään, joten ryhmien summat voivat ylittää kokonaiskatseluajan.
+  Unattributed time: '{duration} tästä ajanjaksosta ei liity tunnettuun kanavaan, esimerkiksi ennen kanavien tallentamista katsottu aika.'
   No data: Katseluaika näkyy täällä, kun katsot videoita.
   Estimate note: Ennen tätä päivitystä kertynyt katseluaika on arvioitu tallennetun katselukohdan perusteella.
   Adjust imported watch time: Säädä tuotua katseluaikaa

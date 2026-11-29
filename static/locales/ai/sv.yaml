@@ -112,8 +112,34 @@ Stats:
   Week by week: Vecka för vecka
   Last 14 days: Senaste 14 dagarna
   Last 8 weeks: Senaste 8 veckorna
-  Daily chart aria: Daglig visningstid under de senaste 14 dagarna
   Weekly chart aria: Visningstid per vecka under de senaste 8 veckorna
+  Period: Period
+  Last 7 days: Senaste 7 dagarna
+  Last 30 days: Senaste 30 dagarna
+  Last 90 days: Senaste 90 dagarna
+  Last 12 months: Senaste 12 månaderna
+  All time: Hela tiden
+  Month by month: Månad för månad
+  Week of: 'Veckan från {date}'
+  Period chart aria: 'Diagram över visningstid: {period}'
+  Unknown channel: Okänd kanal
+  Breakdown: Kanaler och grupper
+  In total: '{duration} totalt'
+  Channels: Kanaler
+  Groups: Grupper
+  Sort by: Sortera efter
+  Watch time: Visningstid
+  Videos: Videor
+  Completion rate: Andel färdigsedda
+  Video count: '{count} video | {count} videor'
+  Channel count: '{count} kanal | {count} kanaler'
+  Completed share: '{percent} färdigsedda'
+  Average per video: '{duration} per video'
+  No channel data: Ingen visningstid med känd kanal under den här perioden ännu. Kanaler registreras för videor som du tittar på från och med nu.
+  Show all: 'Visa alla ({count})'
+  Show fewer: Visa färre
+  Group totals overlap: Kanaler kan tillhöra flera grupper, så gruppernas summor kan tillsammans bli högre än den totala visningstiden.
+  Unattributed time: '{duration} av den här perioden saknar känd kanal, till exempel tid som sågs innan kanaler registrerades.'
   No data: Visningstiden visas här när du tittar på videor.
   Estimate note: Visningstid från före den här uppdateringen uppskattas utifrån dina sparade uppspelningsförlopp.
   Adjust imported watch time: Justera importerad visningstid

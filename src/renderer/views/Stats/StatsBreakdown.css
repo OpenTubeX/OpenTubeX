@@ -1,0 +1,252 @@
+.breakdownCard {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 14px;
+  border-radius: var(--shape-corner-large-increased);
+  background-color: var(--secondary-card-bg-color);
+  backdrop-filter: var(--card-bg-blur, none);
+  min-inline-size: 0;
+  padding-block: 22px;
+  padding-inline: 22px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--primary-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chartHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.chartHeading h2 {
+  margin-block: 4px 0;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.chartScale {
+  flex-shrink: 0;
+  padding-block: 7px;
+  padding-inline: 12px;
+  border-radius: var(--shape-corner-full);
+  color: var(--tertiary-text-color);
+  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--secondary-card-bg-color));
+  font-size: 0.75rem;
+}
+
+.breakdownControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+
+.breakdownControls:empty {
+  display: none;
+}
+
+.sortSelect {
+  --settings-stacked-field-min: 160px;
+
+  margin-block: 0;
+  margin-inline-start: auto;
+}
+
+/* Narrow cards stack the heading's total and the controls instead of squeezing them. */
+@container (width < 520px) {
+  .breakdownHeading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .breakdownControls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sortSelect {
+    margin-inline-start: 0;
+  }
+}
+
+.breakdownList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breakdownRow {
+  display: flex;
+  box-sizing: border-box;
+  inline-size: 100%;
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.breakdownRow.interactive {
+  cursor: pointer;
+}
+
+.breakdownRow.interactive:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.breakdownRow.interactive:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.rowAvatar {
+  --avatar-size: 36px;
+
+  flex-basis: var(--avatar-size);
+  block-size: var(--avatar-size);
+  inline-size: var(--avatar-size);
+}
+
+.rowAvatar :deep(.channelAvatarImage),
+.rowAvatar :deep(.channelAvatarFallback) {
+  block-size: var(--avatar-size);
+  inline-size: var(--avatar-size);
+  font-size: var(--avatar-size);
+}
+
+.groupIcon {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 36px;
+  block-size: 36px;
+  inline-size: 36px;
+  place-items: center;
+  color: var(--text-with-main-color);
+  isolation: isolate;
+}
+
+.groupIcon::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--primary-color);
+  content: '';
+}
+
+.rowMain {
+  display: grid;
+  flex: 1;
+
+  /* Long names shorten instead of widening the row. */
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: 6px;
+}
+
+.rowTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rowName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTime {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowBar {
+  display: block;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: var(--shape-corner-full);
+  background-color: color-mix(in srgb, var(--tertiary-text-color) 12%, transparent);
+}
+
+.rowBar > span {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 6px;
+  border-radius: inherit;
+  background-color: var(--primary-color);
+  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- the bars change length when the period or devices change */
+  transition: inline-size var(--motion-default-spatial);
+
+  @starting-style {
+    inline-size: 0 !important;
+  }
+}
+
+.rowMeta {
+  overflow: hidden;
+  color: var(--tertiary-text-color);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breakdownEmpty {
+  margin-block: 24px;
+  color: var(--tertiary-text-color);
+  font-weight: 600;
+  text-align: center;
+}
+
+.showAllButton {
+  align-self: center;
+  margin-block: 12px 0;
+}
+
+.breakdownNote {
+  margin-block: 12px 0;
+  color: var(--tertiary-text-color);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@media only screen and (width <= 680px) {
+  .breakdownCard {
+    border-radius: var(--shape-corner-large);
+    padding-block: 16px;
+    padding-inline: 16px;
+  }
+
+  .breakdownRow {
+    gap: 10px;
+    padding-inline: 8px;
+  }
+
+  /* The details wrap instead of hiding behind an ellipsis on phones. */
+  .rowMeta {
+    white-space: normal;
+  }
+}

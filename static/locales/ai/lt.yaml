@@ -141,8 +141,34 @@ Stats:
   Week by week: Pagal savaites
   Last 14 days: Pastarosios 14 dienų
   Last 8 weeks: Pastarosios 8 savaitės
-  Daily chart aria: Pastarųjų 14 dienų žiūrėjimo laikas pagal dienas
   Weekly chart aria: Pastarųjų 8 savaičių žiūrėjimo laikas pagal savaites
+  Period: Laikotarpis
+  Last 7 days: Pastarosios 7 dienos
+  Last 30 days: Pastarosios 30 dienų
+  Last 90 days: Pastarosios 90 dienų
+  Last 12 months: Pastarieji 12 mėnesių
+  All time: Visas laikas
+  Month by month: Pagal mėnesius
+  Week of: '{date} savaitė'
+  Period chart aria: 'Žiūrėjimo laiko diagrama: {period}'
+  Unknown channel: Nežinomas kanalas
+  Breakdown: Kanalai ir grupės
+  In total: 'Iš viso {duration}'
+  Channels: Kanalai
+  Groups: Grupės
+  Sort by: Rikiuoti pagal
+  Watch time: Žiūrėjimo laikas
+  Videos: Vaizdo įrašai
+  Completion rate: Peržiūrėtų iki galo dalis
+  Video count: '{count} vaizdo įrašas | {count} vaizdo įrašai | {count} vaizdo įrašų'
+  Channel count: '{count} kanalas | {count} kanalai | {count} kanalų'
+  Completed share: '{percent} peržiūrėta iki galo'
+  Average per video: '{duration} vienam vaizdo įrašui'
+  No channel data: Šiuo laikotarpiu dar nėra žiūrėjimo laiko su žinomu kanalu. Kanalai įrašomi vaizdo įrašams, kuriuos žiūrėsite nuo šiol.
+  Show all: 'Rodyti viską ({count})'
+  Show fewer: Rodyti mažiau
+  Group totals overlap: Kanalai gali priklausyti kelioms grupėms, todėl grupių sumos kartu gali viršyti visą žiūrėjimo laiką.
+  Unattributed time: '{duration} šio laikotarpio neturi žinomo kanalo, pavyzdžiui, laikas, žiūrėtas prieš pradedant įrašyti kanalus.'
   No data: Žiūrint vaizdo įrašus čia bus rodomas žiūrėjimo laikas.
   Estimate note: Iki šio naujinimo žiūrėjimo laikas apskaičiuotas pagal išsaugotą atkūrimo eigą.
   Adjust imported watch time: Koreguoti importuotą žiūrėjimo laiką

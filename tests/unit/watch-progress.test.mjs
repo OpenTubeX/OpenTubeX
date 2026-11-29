@@ -24,7 +24,7 @@ test('receiver buffering resets watched-time accounting without changing pause s
   const tracker = createWatchTimeTracker(
     () => !view.isPlaybackPaused() && !view.chromecastStatus?.buffering,
     async () => {},
-    () => now
+    { now: () => now }
   )
   tracker.track()
   now += 1000
@@ -55,7 +55,7 @@ test('receiver buffering resets watched-time accounting without changing pause s
 test('watch time ignores delayed ticks and records pending seconds per day', async () => {
   let now = new Date(2026, 9, 20, 12).getTime()
   const recorded = []
-  const tracker = createWatchTimeTracker(() => true, async (date, seconds) => { recorded.push([date, seconds]) }, () => now)
+  const tracker = createWatchTimeTracker(() => true, async (date, seconds) => { recorded.push([date, seconds]) }, { now: () => now })
   tracker.track()
   now += 6000
   tracker.track()
@@ -83,7 +83,7 @@ test('failed watch-time writes stay pending and retry without counting the time 
   const tracker = createWatchTimeTracker(() => true, async (date, seconds, retry) => {
     calls.push([date, seconds, retry])
     return !fails
-  }, () => now)
+  }, { now: () => now })
   tracker.track()
   now += 3000
   tracker.track()

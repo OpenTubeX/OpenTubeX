@@ -186,10 +186,10 @@ class WatchStats {
     return dbWatchStats(DBActions.WATCH_STATS.MERGE_BACKUP, backup)
   }
 
-  static addWatchTime(date, seconds) {
+  static addWatchTime(date, seconds, source = null) {
     return dbWatchStats(
       DBActions.WATCH_STATS.ADD_WATCH_TIME,
-      { date, seconds }
+      { date, seconds, source }
     )
   }
 
