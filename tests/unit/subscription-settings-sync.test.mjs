@@ -116,12 +116,14 @@ test('channel settings sync with the subscriptions, without the app settings or 
   Object.assign(store.state.settings, { first: 'local', syncServerSyncSettings: false })
   const remoteSetting = { key: 'first', value: 'remote', updatedAt: 5 }
   const client = createClient()
-  client.entries.push(remoteSetting)
+  // A legacy app setting stays as it is instead of gaining its migrated key.
+  client.entries.push(remoteSetting, { key: 'hideVideoDescription', value: true, updatedAt: 5 })
 
   const snapshot = await context.syncSettings(client, store)
 
   assert.deepEqual(client.entries.find(entry => entry.key === key).value.channel.value.feedTypes, ['shorts'])
   assert.deepEqual(client.entries.find(entry => entry.key === 'first'), remoteSetting)
+  assert.equal(client.entries.some(entry => entry.key === 'videoDescriptionMode'), false)
   assert.equal(store.state.settings.first, 'local')
   assert.equal(snapshot.first, undefined)
 

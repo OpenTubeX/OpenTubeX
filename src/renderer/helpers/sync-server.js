@@ -1885,10 +1885,14 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
   // Migrate the last synced snapshot too, so local edits made before the first sync keep their edit time.
   const previous = migrateLegacySyncedSettings(previousSnapshot)
   const previousLists = migrateLegacySyncedSettings(listSnapshot)
-  const remote = migrateLegacySyncedSettings(Object.fromEntries(remoteEntries.map(entry => [entry.key, entry])))
+  const remoteByKey = Object.fromEntries(remoteEntries.map(entry => [entry.key, entry]))
+  const remote = migrateLegacySyncedSettings(remoteByKey)
+  // The settings of channels and playlists also sync without the app settings,
+  // whose legacy entries this device then leaves as they are.
+  const syncsAppSettings = store.state.settings.syncServerSyncSettings
   // Keep the server's entry order even when devices sync different keys.
   // Reordering unchanged settings would create revisions that wake each other.
-  const merged = { ...remote }
+  const merged = { ...(syncsAppSettings ? remote : remoteByKey) }
   const now = Date.now()
   // Edits save a new object, so this holds the times as this sync read them.
   const editTimes = () => {
@@ -1896,8 +1900,6 @@ export async function syncSettings(client, store, previousSnapshot = {}, playlis
     return times !== null && typeof times === 'object' && !Array.isArray(times) ? times : {}
   }
   const localUpdatedAt = editTimes()
-  // The settings of channels and playlists also sync without the app settings.
-  const syncsAppSettings = store.state.settings.syncServerSyncSettings
   const savedEditTimeChanged = async key => {
     const saved = await store.readSavedSettingEditTimes?.() ?? {}
     return Object.hasOwn(saved, key) && saved[key] !== localUpdatedAt[key]
