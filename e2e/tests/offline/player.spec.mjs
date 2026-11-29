@@ -1756,6 +1756,9 @@ test.describe('scroll mini player', () => {
         await scrollBelowPlayer(player)
         await expect(player).toHaveClass(/scrollMiniPlayer/)
         await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
+        // A mini player that docks during playback keeps its controls, and the
+        // handle contrast they need, hidden until the pointer reaches it.
+        if (uiScale !== 100) await revealScrollMiniControls(page, player)
         await expect.poll(() => page.evaluate(() => window.miniSettledReadbacks)).toBeGreaterThan(0)
         await page.evaluate(() => window.scrollTo(0, 0))
         await expect(player).not.toHaveClass(/scrollMiniPlayer/)
