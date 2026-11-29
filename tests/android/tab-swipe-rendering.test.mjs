@@ -2,21 +2,20 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import { chromium } from '@playwright/test'
-import { appPage } from '../helpers/android-app-page.mjs'
+import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // For Android, acquire the lab device lock and forward its WebView debug socket,
 // then set ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> when running this test.
 let browser
-let context
 let host
 before(async () => {
-  browser = process.env.ANDROID_CDP_URL
-    ? await chromium.connectOverCDP(process.env.ANDROID_CDP_URL, { noDefaults: true })
-    : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-  context = process.env.ANDROID_CDP_URL
-    ? browser.contexts()[0]
-    : await browser.newContext({ viewport: { width: 400, height: 700 } })
-  host = process.env.ANDROID_CDP_URL ? appPage(browser) : await context.newPage()
+  // The script runner has just restarted the app, whose page has no body until it loads.
+  if (process.env.ANDROID_CDP_URL) {
+    ({ browser, page: host } = await connectAndroidApp())
+  } else {
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+    host = await (await browser.newContext({ viewport: { width: 400, height: 700 } })).newPage()
+  }
 })
 after(async () => { await browser?.close() })
 

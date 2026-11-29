@@ -4,16 +4,19 @@ import { after, before, test } from 'node:test'
 import { chromium } from '@playwright/test'
 import { compileStyle } from 'vue/compiler-sfc'
 import { readScopedStyles } from '../helpers/component-styles.mjs'
-import { appPage } from '../helpers/android-app-page.mjs'
+import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 let browser
 let host
 let styles
 before(async () => {
-  browser = process.env.ANDROID_CDP_URL
-    ? await chromium.connectOverCDP(process.env.ANDROID_CDP_URL, { noDefaults: true })
-    : await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
-  host = process.env.ANDROID_CDP_URL ? appPage(browser) : await browser.newPage()
+  // The script runner has just restarted the app, whose page has no body until it loads.
+  if (process.env.ANDROID_CDP_URL) {
+    ({ browser, page: host } = await connectAndroidApp())
+  } else {
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+    host = await browser.newPage()
+  }
   const sources = {
     'App.css': await readFile(new URL('../../src/renderer/App.css', import.meta.url), 'utf8'),
     'FtShakaVideoPlayer.css': await readScopedStyles(new URL('../../src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', import.meta.url)),
