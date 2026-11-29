@@ -551,3 +551,20 @@ KeyboardShortcutPrompt:
   Zoom Out: Zmanjšaj
   Fullscreen: Preklopi celoten zaslon
 New Tab: Nov zavihek
+Color Picker:
+  Hue: Odtenek
+  Opacity: Neprosojnost
+  Backdrop Blur: Zameglitev ozadja
+  Hex Color: Heksadecimalna barva
+  Apply Color: Uporabi
+  Reset Color: Ponastavi
+  Copy Color: Kopiraj
+  Copy From Another Color: Kopiraj iz druge barve
+  Color Copied: Barva kopirana
+  Invalid Color: Vnesi veljavno heksadecimalno barvno kodo
+  Clipboard Unavailable: Odložišče ni na voljo
+  Saturation and Brightness: Nasičenost in svetlost
+New Incognito Tab: Nov zavihek brez beleženja zgodovine
+Incognito Tab: Zavihek brez beleženja zgodovine
+Maximize: Povečaj
+Restore: Obnovi
