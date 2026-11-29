@@ -43,6 +43,8 @@ test('replaces what yt-dlp knows about a media file with the metadata of its fee
   assert.equal(isMediaFileTitle('Episode 12.mp3', url), true)
   assert.equal(isMediaFileTitle(null, url), true)
   assert.equal(isMediaFileTitle('A real title', url), false)
+  // yt-dlp adds the start time to the titles of live streams
+  assert.equal(isMediaFileTitle('playlist 2026-01-01 12:00', 'https://cdn.example.test/live/playlist.m3u8'), true)
 
   const info = {
     title: 'Episode 12',

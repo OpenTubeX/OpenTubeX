@@ -83,7 +83,8 @@ export async function searchPodcasts(query, signal) {
 
 /**
  * yt-dlp names direct media files, such as podcast episodes, after their file,
- * since they carry no title of their own.
+ * since they carry no title of their own. Live streams also get the time they
+ * started, such as `playlist 2026-01-01 12:00`.
  * @param {string | null} title
  * @param {string} url
  */
@@ -91,7 +92,8 @@ export function isMediaFileTitle(title, url) {
   if (!title) return true
   try {
     const name = decodeURIComponent(new URL(url).pathname.split('/').at(-1) ?? '')
-    return title === name || title === name.replace(/\.[^.]*$/, '')
+    const fileTitle = title.replace(/ \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, '')
+    return [title, fileTitle].some(candidate => candidate === name || candidate === name.replace(/\.[^.]*$/, ''))
   } catch {
     return false
   }

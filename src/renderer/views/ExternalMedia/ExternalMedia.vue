@@ -1197,7 +1197,8 @@ function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
       ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
       : (entry?.authorId ?? ''),
     ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
-    thumbnail: thumbnail.value,
+    // A later extraction can lack the image that the feed of a media file supplied
+    thumbnail: thumbnail.value || entry?.thumbnail || '',
     published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
     description: info.value.description ?? '',
     ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),

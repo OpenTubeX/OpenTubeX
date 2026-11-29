@@ -1776,9 +1776,11 @@ test.describe('without followed feeds', () => {
     expect(searches).toEqual(['nothing', 'example', 'example'])
   })
 
-  test('plays podcast episodes from their audio enclosure with the metadata of their feed', async ({ app, page }) => {
+  test('plays podcast episodes and streams from their enclosure with the metadata of their feed', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const mediaUrl = 'https://cdn.example.test/episode-1.m4a'
+    // Streams link their HLS playlist, which yt-dlp also knows nothing about
+    const streamUrl = 'https://cdn.example.test/live/playlist.m3u8'
     // Like yt-dlp for a direct media file, which names it after the file and has no codec names for M4A files
     const executable = path.join(app.userDataDir, 'podcast-yt-dlp.sh')
     const response = JSON.stringify({
@@ -1798,15 +1800,21 @@ test.describe('without followed feeds', () => {
     await page.route(/^https?:\/\//, abortUnmockedRequest)
     await page.route('https://rss.example.test/podcast.xml', route => route.fulfill({
       contentType: 'application/rss+xml',
-      body: `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Podcast</title>
+      body: `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Podcast</title>
         <itunes:image href="https://rss.example.test/cover.jpg"/>
         <item><title>Episode 1</title><link>https://rss.example.test/episodes/1</link>
           <enclosure url="${mediaUrl}" type="audio/mp4" length="1"/>
           <itunes:duration>1:02:03</itunes:duration>
           <pubDate>${new Date(now).toUTCString()}</pubDate></item>
+        <item><title>Live stream</title><link>${streamUrl}</link>
+          <enclosure url="${streamUrl}" type="application/x-mpegURL" length="0"/>
+          <media:content url="${streamUrl}" type="application/x-mpegURL" medium="video">
+            <media:thumbnail url="https://rss.example.test/stream.jpg"/>
+          </media:content>
+          <pubDate>${new Date(now - 60_000).toUTCString()}</pubDate></item>
       </channel></rss>`
     }))
-    await page.route('https://rss.example.test/cover.jpg', route => route.fulfill({ path: THUMBNAIL_PATH }))
+    await page.route(/^https:\/\/rss\.example\.test\/(?:cover|stream)\.jpg$/, route => route.fulfill({ path: THUMBNAIL_PATH }))
     await page.route(mediaUrl, async route => route.fulfill({
       contentType: 'audio/mp4',
       body: Buffer.from((await readFile(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'post-live-audio.m4a.b64'), 'utf8')).replaceAll('\n', ''), 'base64')
@@ -1837,6 +1845,20 @@ test.describe('without followed feeds', () => {
     await expect.poll(() => page.evaluate(url => Object.values(window.$store.getters.getHistoryCacheById)
       .find(entry => entry.videoId.includes(encodeURIComponent(url)) || entry.videoId.includes(url))?.title, mediaUrl))
       .toBe('Episode 1')
+
+    // Streams take their title and image from the feed too, and keep them in the history
+    await page.getByRole('button', { name: /^Back/ }).click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    const stream = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Live stream' })
+    await expect(stream.locator('img.thumbnailImage')).toHaveAttribute('src', 'https://rss.example.test/stream.jpg')
+    await stream.locator('.h3Title').click()
+    await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.url)).toBe(streamUrl)
+    await waitForPlayback(page)
+    await expect.poll(() => page.evaluate(url => {
+      const entry = Object.values(window.$store.getters.getHistoryCacheById)
+        .find(entry => entry.videoId.includes(encodeURIComponent(url)) || entry.videoId.includes(url))
+      return entry && { title: entry.title, thumbnail: entry.thumbnail }
+    }, streamUrl)).toEqual({ title: 'Live stream', thumbnail: 'https://rss.example.test/stream.jpg' })
   })
 
   test('imports and exports feeds as OPML from the RSS feed settings', async ({ page }) => {
