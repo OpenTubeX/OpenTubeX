@@ -1573,6 +1573,8 @@ test('external media reports undecodable audio and retries from where it failed'
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-audio-video'])
   await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
   await page.locator(sel.searchInput).press('Enter')
+  // A seek consumes the timestamp link, of which there is none
+  await (await waitForPlayback(page)).evaluate(seekAsViewer, 1)
   const error = page.locator(`${activeTab} .externalMediaError`)
   await expect(error).toBeVisible({ timeout: 30_000 })
   // A retry whose extraction fails keeps the position for the next one

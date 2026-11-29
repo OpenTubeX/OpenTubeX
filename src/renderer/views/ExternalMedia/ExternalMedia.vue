@@ -1576,7 +1576,8 @@ function handlePlayerError(error) {
       ? getPlaybackPosition()
       : player.value?.getLoadStartTime() ?? failedPlayback?.position)
   // A link that is still waiting for the media to load replaces the position
-  failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp }
+  // Without a link, or after consuming it, the position follows none
+  failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp ?? null }
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
@@ -1701,7 +1702,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     applyChannelPreferences()
     if (!result.source?.isLive) {
       // A timestamp link opened since playback failed replaces the position
-      startTimestamp = retriedPlayback !== null && route.query.timestamp === retriedPlayback.timestamp
+      startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
         ? retriedPlayback.position
         : getQueryTimestamp()
       // Separate tracks wait for their metadata before choosing the position.
