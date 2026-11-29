@@ -33,6 +33,8 @@ final class SubscriptionRefreshConfiguration {
         final String title;
         final String cancelLabel;
         JSONArray requests;
+        /** What AutomaticThumbnails needs to save thumbnails, or null */
+        JSONObject thumbnails;
 
         Feed(
             String profileId,
@@ -176,6 +178,7 @@ final class SubscriptionRefreshConfiguration {
                 );
                 JSONObject requests = configuration.optJSONObject("requests");
                 feed.requests = requests == null ? null : requests.optJSONArray(type);
+                feed.thumbnails = configuration.optJSONObject("thumbnails");
                 if (feed.requests != null || instanceUrl.startsWith("https://")) feeds.add(feed);
             }
         }

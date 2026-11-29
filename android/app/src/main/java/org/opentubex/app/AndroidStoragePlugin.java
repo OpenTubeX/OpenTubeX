@@ -174,6 +174,36 @@ public class AndroidStoragePlugin extends Plugin {
         }
     }
 
+    /** Saves a thumbnail into the chosen folder and records it, like the closed-app refresh does. */
+    @PluginMethod
+    public void saveThumbnail(PluginCall call) {
+        String videoId = call.getString("videoId", "");
+        String name = call.getString("fileName", "");
+        String data = call.getString("data");
+        if (!videoId.matches("[\\w-]{11}") || name.isEmpty() || name.equals(".") || name.equals("..") ||
+            name.contains("/") || name.contains("\\") || name.indexOf('\0') >= 0 || data == null) {
+            call.reject("Invalid thumbnail");
+            return;
+        }
+        try {
+            Uri saved = SavedThumbnails.get(getContext()).save(videoId, call.getString("directory"), name,
+                call.getString("mimeType", "application/octet-stream"), Base64.decode(data, Base64.DEFAULT),
+                call.getBoolean("automatic", false));
+            call.resolve(new JSObject().put("saved", saved != null));
+        } catch (Exception error) {
+            call.reject("Unable to save file: " + error.getMessage(), error);
+        }
+    }
+
+    @PluginMethod
+    public void hasSavedThumbnail(PluginCall call) {
+        try {
+            call.resolve(new JSObject().put("saved", SavedThumbnails.get(getContext()).has(call.getString("videoId", ""))));
+        } catch (Exception error) {
+            call.reject("Unable to read the saved thumbnails", error);
+        }
+    }
+
     private boolean openPicker(PluginCall call, Intent intent, String callbackName) {
         // Capacitor keeps only one activity-result call per plugin, including across picker types.
         if (pickerOpen) {

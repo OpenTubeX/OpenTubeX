@@ -152,7 +152,7 @@
                 :label="t('Settings.Download Settings.Automatic Downloads Save Thumbnails')"
                 :compact="true"
                 :default-value="ruleFor(channel.id).saveThumbnail"
-                @change="value => updateRule(channel.id, 'saveThumbnail', value)"
+                @change="value => updateSaveThumbnail(channel.id, value)"
               />
               <div class="filterGrid">
                 <FtInput
@@ -434,6 +434,10 @@ function setChannelEnabled(channelId, enabled) {
 }
 
 function updateRule(channelId, key, value) {
+  updateRuleFields(channelId, { [key]: value })
+}
+
+function updateRuleFields(channelId, changes) {
   saveRules(currentRules => {
     // A field edit must not re-enable a rule removed by another writer.
     if (currentRules[channelId] === undefined) return currentRules
@@ -441,10 +445,20 @@ function updateRule(channelId, key, value) {
       ...currentRules,
       [channelId]: {
         ...normalizeAutomaticDownloadRule(currentRules[channelId]),
-        [key]: value
+        ...changes
       }
     }
   })
+}
+
+/**
+ * Thumbnails are saved for uploads published from now on, like media from
+ * when the rule was enabled.
+ * @param {string} channelId
+ * @param {boolean} value
+ */
+function updateSaveThumbnail(channelId, value) {
+  updateRuleFields(channelId, value ? { saveThumbnail: true, saveThumbnailEnabledAt: Date.now() } : { saveThumbnail: false })
 }
 
 function updateNumber(channelId, key, value) {

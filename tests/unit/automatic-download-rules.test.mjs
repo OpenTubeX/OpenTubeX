@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import {
   DEFAULT_AUTOMATIC_DOWNLOAD_RULE,
+  getAutomaticThumbnailRule,
   matchesAutomaticDownloadRule,
+  matchesClosedAppThumbnailRule,
   normalizeAutomaticDownloadRule,
   parseAutomaticDownloadRules
 } from '../../src/renderer/helpers/automaticDownloadRules.js'
@@ -88,4 +90,16 @@ test('allows opted-in Shorts and started livestreams but not upcoming streams', 
   assert.equal(matchesAutomaticDownloadRule(video({ liveNow: true }), 'live', rule, now), true)
   assert.equal(matchesAutomaticDownloadRule(video({ isUpcoming: true }), 'live', rule, now), false)
   assert.equal(matchesAutomaticDownloadRule(video({ premiere: true }), 'videos', rule, now), false)
+})
+
+test('closed-app refreshes save the thumbnails of uploads published since saving them was turned on', () => {
+  const rule = getAutomaticThumbnailRule({ enabledAt: now - 10 * DAY, saveThumbnail: true, saveThumbnailEnabledAt: now - 2 * DAY, includeLivestreams: true })
+
+  // They can't tell which uploads are new in the feed.
+  assert.equal(matchesClosedAppThumbnailRule(video({ isNewInSubscriptionFeed: false }), 'videos', rule, now), true)
+  assert.equal(matchesClosedAppThumbnailRule(video({ published: now - 3 * DAY }), 'videos', rule, now), false)
+  assert.equal(matchesClosedAppThumbnailRule(video({ isUpcoming: true, published: now + DAY }), 'live', rule, now), true)
+  assert.equal(matchesClosedAppThumbnailRule(video(), 'videos', getAutomaticThumbnailRule({ saveThumbnail: true }), now), false)
+  // Rules saved before the thumbnail time existed start with the rule.
+  assert.equal(getAutomaticThumbnailRule({ enabledAt: now - 10 * DAY, saveThumbnail: true }).enabledAt, now - 10 * DAY)
 })

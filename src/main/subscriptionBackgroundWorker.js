@@ -5,6 +5,7 @@ import { parseAndEnrichBackgroundFeed } from '../renderer/helpers/api/background
 import { fetchBackgroundSubscriptionChannel } from '../subscriptionBackgroundRequests'
 import { processSubscriptionFeed } from './subscriptionFeedProcessing.js'
 import { normalizeUploadEntries } from '../newUploadNotifications.js'
+import { matchesClosedAppThumbnailRule } from '../renderer/helpers/automaticDownloadRules.js'
 
 const results = createSubscriptionBackgroundResults(process.argv[2])
 const requests = new Map()
@@ -57,6 +58,14 @@ const scheduler = createSubscriptionBackgroundScheduler({
     }
     if (payload?.backgroundFormat === 'entries' && uploadChannels?.[channel]?.feedTypes.includes(feed)) {
       process.parentPort.postMessage({ type: 'uploads', channelId: channel, feedType: feed, entries: normalizeUploadEntries(payload.entries) })
+    }
+    const thumbnails = configuration.thumbnails?.channels?.[channel]
+    if (thumbnails && feed !== 'posts' && payload?.backgroundFormat === 'entries') {
+      // The main process saves them, skipping those saved before.
+      const videos = payload.entries
+        .filter(entry => matchesClosedAppThumbnailRule(entry, feed, thumbnails.rule))
+        .map(({ videoId, title, author, published }) => ({ videoId, title, author, published }))
+      if (videos.length > 0) process.parentPort.postMessage({ type: 'thumbnails', channelName: thumbnails.name, videos })
     }
     return payload
   },

@@ -1,0 +1,185 @@
+package org.opentubex.app;
+
+import android.content.Context;
+import android.graphics.BitmapFactory;
+import android.util.Log;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Locale;
+import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Saves the thumbnails of uploads that closed-app refreshes find, like the
+ * app's automatic thumbnail saving in src/renderer/helpers/thumbnailSaving.js:
+ * into the same folder, with the same file names and record. The refresh can't
+ * tell which uploads are new in the feed, so it takes those published since
+ * thumbnail saving was turned on for the channel (matchesClosedAppThumbnailRule
+ * in src/renderer/helpers/automaticDownloadRules.js).
+ */
+final class AutomaticThumbnails {
+    private static final String TAG = "OpenTubeXThumbnails";
+    private static final int TIMEOUT_MILLIS = 20_000;
+    private static final int MAX_THUMBNAIL_BYTES = 16 * 1024 * 1024;
+    // Saves one at a time, without holding up the refresh. One that is lost
+    // when Android stops the process is saved by the next refresh.
+    private static final ExecutorService SAVING = Executors.newSingleThreadExecutor();
+
+    private AutomaticThumbnails() {}
+
+    /** Loads a thumbnail, for tests without network access. */
+    interface Fetcher {
+        Image fetch(String url, String authorization) throws IOException;
+    }
+
+    static final class Image {
+        final byte[] data;
+        final String mimeType;
+        final int width;
+        final int height;
+
+        Image(byte[] data, String mimeType, int width, int height) {
+            this.data = data;
+            this.mimeType = mimeType;
+            this.width = width;
+            this.height = height;
+        }
+    }
+
+    /** Queues the thumbnails that a channel's rule asks for in a fetched feed. */
+    static void saveLater(Context context, SubscriptionRefreshConfiguration.Feed feed, String channelId, JSONObject payload) {
+        JSONObject channels = feed.thumbnails == null ? null : feed.thumbnails.optJSONObject("channels");
+        if (channels == null || channels.optJSONObject(channelId) == null || feed.type.equals("posts")) return;
+        JSONArray videos;
+        try {
+            videos = SubscriptionRefreshDownloadMetadata.forDownloads(payload, System.currentTimeMillis()).optJSONArray("videos");
+        } catch (Exception error) {
+            Log.w(TAG, "Unable to read the uploads for thumbnails", error);
+            return;
+        }
+        if (videos == null) return;
+        Context application = context.getApplicationContext();
+        SAVING.execute(() -> save(SavedThumbnails.get(application), feed.thumbnails, feed.instanceUrl, feed.authorization,
+            channelId, feed.type, videos, System.currentTimeMillis(), TimeZone.getDefault(), AutomaticThumbnails::fetch));
+    }
+
+    /** @return how many thumbnails were saved */
+    static int save(SavedThumbnails saved, JSONObject thumbnails, String instanceUrl, String authorization,
+                    String channelId, String feedType, JSONArray videos, long now, TimeZone zone, Fetcher fetcher) {
+        JSONObject channel = thumbnails.optJSONObject("channels") == null ? null : thumbnails.optJSONObject("channels").optJSONObject(channelId);
+        JSONObject rule = channel == null ? null : channel.optJSONObject("rule");
+        String baseUrl = thumbnails.optString("baseUrl").replaceAll("/+$", "");
+        if (rule == null || !baseUrl.matches("https?://.+")) return 0;
+        int count = 0;
+        for (int i = 0; i < videos.length(); i++) {
+            JSONObject video = videos.optJSONObject(i);
+            if (video == null || !matches(video, feedType, rule, now)) continue;
+            String videoId = video.optString("videoId");
+            try {
+                if (saved.has(videoId)) continue;
+                String fileName = ThumbnailFileName.parse(
+                    thumbnails.optString("pattern", ThumbnailFileName.DEFAULT_PATTERN),
+                    ThumbnailFileName.fileDate(video.optLong("published") * 1000, now),
+                    zone,
+                    videoId,
+                    video.optString("title"),
+                    // The renderer prefers the video's author, which is the channel in its own feed.
+                    channel.optString("name")
+                );
+                String[] urls = ThumbnailFileName.urls(baseUrl, videoId);
+                Image image = fetchLargest(urls, url -> fetcher.fetch(url, sameInstance(url, instanceUrl) ? authorization : null));
+                // Every size's URL ends in the same extension.
+                String extension = ThumbnailFileName.extension(image.mimeType, urls[0]);
+                if (saved.save(videoId, thumbnails.optString("folder"), fileName + "." + extension, image.mimeType, image.data, true) != null) count++;
+            } catch (Exception error) {
+                // A later refresh tries again.
+                Log.w(TAG, "Unable to save the thumbnail of " + videoId, error);
+            }
+        }
+        return count;
+    }
+
+    /** Like matchesClosedAppThumbnailRule in src/renderer/helpers/automaticDownloadRules.js */
+    static boolean matches(JSONObject video, String source, JSONObject rule, long now) {
+        return rule.optLong("enabledAt") > 0 && YtDlpAutomaticDownloads.matches(video, source, rule, now, true, true);
+    }
+
+    interface UrlFetcher {
+        Image fetch(String url) throws IOException;
+    }
+
+    /** YouTube answers a missing size with a 120x90 placeholder, so this tries the next size. */
+    static Image fetchLargest(String[] urls, UrlFetcher fetcher) throws IOException {
+        IOException lastError = new IOException("No thumbnail");
+        for (int index = 0; index < urls.length; index++) {
+            try {
+                Image image = fetcher.fetch(urls[index]);
+                if (index < urls.length - 1 && image.width == 120 && image.height == 90) {
+                    lastError = new IOException("Missing thumbnail size");
+                    continue;
+                }
+                return image;
+            } catch (IOException error) {
+                lastError = error;
+            }
+        }
+        throw lastError;
+    }
+
+    /** Whether a URL belongs to the configured instance, which alone receives its credentials. */
+    static boolean sameInstance(String url, String instanceUrl) {
+        if (instanceUrl == null || instanceUrl.isEmpty()) return false;
+        try {
+            URL request = new URL(url);
+            URL instance = new URL(instanceUrl);
+            if (!request.getProtocol().equals(instance.getProtocol()) || !request.getHost().equalsIgnoreCase(instance.getHost()) ||
+                port(request) != port(instance)) return false;
+            String path = instance.getPath().replaceAll("/+$", "");
+            return path.isEmpty() || request.getPath().equals(path) || request.getPath().startsWith(path + "/");
+        } catch (IOException invalid) {
+            return false;
+        }
+    }
+
+    private static int port(URL url) {
+        return url.getPort() == -1 ? url.getDefaultPort() : url.getPort();
+    }
+
+    /** Loads an image through the app's proxy settings. */
+    private static Image fetch(String url, String authorization) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) AndroidProxy.openConnection(new URL(url));
+        connection.setConnectTimeout(TIMEOUT_MILLIS);
+        connection.setReadTimeout(TIMEOUT_MILLIS);
+        // Never forward credentials to a redirect target.
+        connection.setInstanceFollowRedirects(authorization == null);
+        if (authorization != null) connection.setRequestProperty("Authorization", authorization);
+        try {
+            int status = connection.getResponseCode();
+            String contentType = connection.getContentType();
+            String mimeType = contentType == null ? "" : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+            if (status < 200 || status >= 300 || !mimeType.startsWith("image/")) throw new IOException("HTTP " + status);
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            try (InputStream input = connection.getInputStream()) {
+                byte[] buffer = new byte[16 * 1024];
+                for (int read; (read = input.read(buffer)) != -1;) {
+                    if (output.size() + read > MAX_THUMBNAIL_BYTES) throw new IOException("Thumbnail is too large");
+                    output.write(buffer, 0, read);
+                }
+            }
+            byte[] data = output.toByteArray();
+            // Formats Android cannot decode report no size and are saved as they are.
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+            return new Image(data, mimeType, bounds.outWidth, bounds.outHeight);
+        } finally {
+            connection.disconnect();
+        }
+    }
+}

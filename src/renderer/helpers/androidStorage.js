@@ -88,6 +88,31 @@ export async function saveAndroidFile(fileName, content, mimeType, directory) {
   return result.saved === true
 }
 
+/**
+ * Saves a video's thumbnail into the chosen folder and records it natively,
+ * where the closed-app refresh records the thumbnails it saves.
+ * @param {string} videoId
+ * @param {string} fileName
+ * @param {Blob} blob
+ * @param {string} mimeType
+ * @param {string} directory Persisted Android document-tree URI
+ * @param {boolean} automatic Skips a video whose thumbnail was saved before.
+ * @returns {Promise<boolean>}
+ */
+export async function saveAndroidThumbnail(videoId, fileName, blob, mimeType, directory, automatic) {
+  const dataUrl = await blobToDataUrl(blob)
+  const result = await AndroidStorage.saveThumbnail({ videoId, fileName, data: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType, directory, automatic })
+  return result.saved === true
+}
+
+/**
+ * @param {string} videoId
+ * @returns {Promise<boolean>}
+ */
+export async function hasSavedAndroidThumbnail(videoId) {
+  return (await AndroidStorage.hasSavedThumbnail({ videoId })).saved === true
+}
+
 function storageBytes(value) {
   return Number.isFinite(value) && value >= 0 ? value : null
 }

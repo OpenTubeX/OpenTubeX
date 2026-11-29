@@ -5,6 +5,8 @@ import { resolveContentLanguage } from '../helpers/content-language'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
+import { automaticThumbnailSavingEnabled, getThumbnailBaseUrl } from '../helpers/thumbnailSaving'
+import { DEFAULT_THUMBNAIL_FILENAME_PATTERN } from '../helpers/thumbnailFileName'
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
 import {
@@ -172,13 +174,19 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   const androidSubscriptionRefreshConfiguration = computed(() => {
     if (process.env.IS_IOS || (!isCapacitor && !isElectron) || !dataReady.value) return null
 
+    const downloadsMedia = supportsYtDlp && store.getters.getEnableDownloads
+    const savesThumbnails = automaticThumbnailSavingEnabled()
     return createAndroidSubscriptionRefreshConfiguration({
       profiles: store.getters.getProfileList,
-      // Closed-app refreshes only download media, not thumbnails
-      automaticDownloadRules: supportsYtDlp && store.getters.getEnableDownloads
-        ? Object.fromEntries(Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
-            .filter(([, rule]) => rule?.template !== NO_MEDIA_TEMPLATE))
-        : {},
+      automaticDownloadRules: Object.fromEntries(Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
+        .filter(([, rule]) => (downloadsMedia && rule?.template !== NO_MEDIA_TEMPLATE) || (savesThumbnails && rule?.saveThumbnail === true))),
+      thumbnails: savesThumbnails
+        ? {
+            folder: store.getters.getThumbnailFolderPath,
+            pattern: store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN,
+            baseUrl: getThumbnailBaseUrl()
+          }
+        : null,
       closedAppRefreshEnabled: enableClosedAppSubscriptionRefresh.value,
       backend: store.getters.getBackendPreference,
       useRss: store.getters.getUseRssFeeds,

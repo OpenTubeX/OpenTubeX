@@ -1,25 +1,21 @@
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { capacitorHttpFetch } from './api/capacitor-http'
-import { chooseAndroidDirectory, saveAndroidFile } from './androidStorage'
-import { matchesAutomaticDownloadRule } from './automaticDownloadRules'
+import { chooseAndroidDirectory, hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
+import { getAutomaticThumbnailRule, matchesAutomaticThumbnailRule } from './automaticDownloadRules'
 import { showToast, showToastOnAllTabs, writeFileWithPicker } from './utils'
-import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from './thumbnailFileName'
+import {
+  DEFAULT_THUMBNAIL_FILENAME_PATTERN,
+  getThumbnailExtension,
+  getThumbnailFileDate,
+  getThumbnailUrls,
+  MISSING_THUMBNAIL_SIZE,
+  parseThumbnailFileName
+} from './thumbnailFileName'
 
 export const supportsThumbnailSaving = !!(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)
 // iOS can only write to a folder by overwriting files of the same name, so it asks every time.
 export const supportsThumbnailFolder = !!(process.env.IS_ELECTRON || (process.env.IS_CAPACITOR && !process.env.IS_IOS))
-
-const IMAGE_EXTENSIONS = {
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/png': 'png',
-  'image/avif': 'avif',
-  'image/gif': 'gif'
-}
-
-const ANDROID_RECORD_KEY = 'opentubex-saved-thumbnails'
-const MAX_RECORDED_THUMBNAILS = 10_000
 
 // Feed refreshes can overlap, so remember the videos being saved in this session.
 const pendingAutomaticVideoIds = new Set()
@@ -36,10 +32,17 @@ export function getThumbnailCandidates(videoId, shownThumbnail = null) {
     return [shownThumbnail]
   }
 
-  const baseUrl = store.getters.getBackendPreference === 'invidious'
+  return getThumbnailUrls(getThumbnailBaseUrl(), videoId)
+}
+
+/**
+ * Where thumbnails are loaded from, also by closed-app refreshes.
+ * @returns {string}
+ */
+export function getThumbnailBaseUrl() {
+  return store.getters.getBackendPreference === 'invidious'
     ? store.getters.getCurrentInvidiousInstanceUrl
     : 'https://i.ytimg.com'
-  return ['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'].map(name => `${baseUrl}/vi/${videoId}/${name}.jpg`)
 }
 
 /**
@@ -66,7 +69,7 @@ function instanceRequestOptions(url) {
 async function isMissingSizePlaceholder(blob) {
   try {
     const bitmap = await createImageBitmap(blob)
-    const placeholder = bitmap.width === 120 && bitmap.height === 90
+    const placeholder = bitmap.width === MISSING_THUMBNAIL_SIZE.width && bitmap.height === MISSING_THUMBNAIL_SIZE.height
     bitmap.close()
     return placeholder
   } catch {
@@ -99,36 +102,12 @@ async function fetchThumbnail(urls) {
         lastError = new Error('Missing thumbnail size')
         continue
       }
-      const extension = IMAGE_EXTENSIONS[mimeType] ?? new URL(url).pathname.match(/\.(\w{3,4})$/)?.[1] ?? 'jpg'
-      return { blob, mimeType, extension }
+      return { blob, mimeType, extension: getThumbnailExtension(mimeType, url) }
     } catch (error) {
       lastError = error
     }
   }
   throw lastError
-}
-
-function readAndroidRecord() {
-  try {
-    const record = JSON.parse(localStorage.getItem(ANDROID_RECORD_KEY) ?? '{}')
-    return record !== null && typeof record === 'object' && !Array.isArray(record) ? record : {}
-  } catch {
-    return {}
-  }
-}
-
-/**
- * @param {string} videoId
- */
-function recordAndroidThumbnail(videoId) {
-  const record = readAndroidRecord()
-  delete record[videoId]
-  record[videoId] = Date.now()
-  const videoIds = Object.keys(record)
-  for (const oldVideoId of videoIds.slice(0, Math.max(0, videoIds.length - MAX_RECORDED_THUMBNAILS))) {
-    delete record[oldVideoId]
-  }
-  localStorage.setItem(ANDROID_RECORD_KEY, JSON.stringify(record))
 }
 
 /**
@@ -137,7 +116,7 @@ function recordAndroidThumbnail(videoId) {
  */
 async function hasSavedThumbnail(videoId) {
   if (process.env.IS_ELECTRON) return window.ftElectron.hasSavedThumbnail(videoId)
-  return Object.hasOwn(readAndroidRecord(), videoId)
+  return hasSavedAndroidThumbnail(videoId)
 }
 
 /**
@@ -147,10 +126,8 @@ async function hasSavedThumbnail(videoId) {
  * @returns {Promise<{ saved: boolean, path?: string }>}
  */
 async function saveThumbnail(video, shownThumbnail, automatic) {
-  const published = Number(video.published)
   const fileName = parseThumbnailFileName(store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN, {
-    // The upload date when it is known, otherwise the time it was saved
-    date: new Date(Number.isFinite(published) && published > 0 && published <= Date.now() ? published : Date.now()),
+    date: getThumbnailFileDate(video.published),
     videoId: video.videoId,
     title: video.title,
     channelName: video.channelName
@@ -174,9 +151,7 @@ async function saveThumbnail(video, shownThumbnail, automatic) {
 
   if (supportsThumbnailFolder) {
     // Android adds a number to the name of an existing file instead of replacing it.
-    const saved = await saveAndroidFile(fileNameWithExtension, blob, mimeType, folder)
-    if (saved) recordAndroidThumbnail(video.videoId)
-    return { saved }
+    return { saved: await saveAndroidThumbnail(video.videoId, fileNameWithExtension, blob, mimeType, folder, automatic) }
   }
 
   return {
@@ -226,7 +201,8 @@ export function automaticThumbnailSavingEnabled() {
 
 /**
  * Saves the thumbnails of new uploads that a channel's automatic rule asks for.
- * Each video is saved once, so later refreshes and restarts skip it.
+ * Each video is saved once, here or by a refresh while the app was closed, so
+ * later refreshes and restarts skip it.
  * @param {{ id: string, name?: string }} channel
  * @param {object[]} videos
  * @param {'videos' | 'shorts' | 'live'} source
@@ -235,8 +211,9 @@ export function automaticThumbnailSavingEnabled() {
 export async function saveAutomaticThumbnails(channel, videos, source, rule) {
   if (!rule.saveThumbnail || !automaticThumbnailSavingEnabled()) return
 
+  const thumbnailRule = getAutomaticThumbnailRule(rule)
   for (const video of videos) {
-    if (!matchesAutomaticDownloadRule(video, source, rule, Date.now(), { includeUpcoming: true, requireKnownDuration: true }) || pendingAutomaticVideoIds.has(video.videoId)) {
+    if (!matchesAutomaticThumbnailRule(video, source, thumbnailRule) || pendingAutomaticVideoIds.has(video.videoId)) {
       continue
     }
 

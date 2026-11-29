@@ -78,3 +78,49 @@ export function parseThumbnailFileName(pattern, { date, videoId, title, channelN
   }
   return fileName
 }
+
+// The renderer's automatic saves, the desktop main process and the Android
+// worker (AutomaticThumbnails.java) use the helpers below, so the closed-app
+// refreshes save the same files.
+
+export const THUMBNAIL_IMAGE_EXTENSIONS = Object.freeze({
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/png': 'png',
+  'image/avif': 'avif',
+  'image/gif': 'gif'
+})
+
+/** YouTube answers a missing thumbnail size with an image of this size. */
+export const MISSING_THUMBNAIL_SIZE = Object.freeze({ width: 120, height: 90 })
+
+/**
+ * The sizes of a video's thumbnail to try in order, largest first.
+ * @param {string} baseUrl `https://i.ytimg.com` or the Invidious instance
+ * @param {string} videoId
+ * @returns {string[]}
+ */
+export function getThumbnailUrls(baseUrl, videoId) {
+  return ['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'].map(name => `${baseUrl}/vi/${videoId}/${name}.jpg`)
+}
+
+/**
+ * @param {string} mimeType
+ * @param {string} url
+ * @returns {string}
+ */
+export function getThumbnailExtension(mimeType, url) {
+  return THUMBNAIL_IMAGE_EXTENSIONS[mimeType] ?? new URL(url).pathname.match(/\.(\w{3,4})$/)?.[1] ?? 'jpg'
+}
+
+/**
+ * The date a thumbnail's file name shows: the upload date when it is known,
+ * otherwise the time it was saved.
+ * @param {unknown} published in milliseconds
+ * @param {number} [now]
+ * @returns {Date}
+ */
+export function getThumbnailFileDate(published, now = Date.now()) {
+  const time = Number(published)
+  return new Date(Number.isFinite(time) && time > 0 && time <= now ? time : now)
+}

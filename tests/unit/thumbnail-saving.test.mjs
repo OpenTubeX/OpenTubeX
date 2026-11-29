@@ -8,24 +8,21 @@ import { parseThumbnailFileName } from '../../src/renderer/helpers/thumbnailFile
 import { createSavedThumbnailRecords } from '../../src/main/savedThumbnailRecords.js'
 import { writeNewFile } from '../../src/main/writeNewFile.js'
 
-const t = key => key
-const date = new Date(2026, 0, 2, 3, 4, 5)
+// The Android worker's ThumbnailFileName.java is tested against the same cases.
+const fileNameCases = JSON.parse(await readFile(new URL('fixtures/thumbnail-file-names.json', import.meta.url), 'utf8'))
 
 test('thumbnail file names keep video titles and channel names inside the folder', () => {
-  assert.equal(
-    parseThumbnailFileName('%c - %v [%i] %Y%M%D-%H%N%S', {
-      date,
-      videoId: 'abcdefghijk',
-      title: '../../Part 1/2: "Intro"\u0000',
-      channelName: 'Some\\Channel'
-    }, t),
-    'Some＼Channel - ..／..／Part 1／2： ＂Intro＂ [abcdefghijk] 20260102-030405'
-  )
-  assert.throws(() => parseThumbnailFileName('%v', { date, videoId: 'abcdefghijk', title: '..' }, t), /Empty File Name/)
-  assert.throws(() => parseThumbnailFileName('folder/%i', { date, videoId: 'abcdefghijk' }, t), /Forbidden Characters/)
-  // Names stay within the 255 bytes file systems allow, even for multibyte titles.
-  const long = parseThumbnailFileName('%v', { date, videoId: 'abcdefghijk', title: '動画'.repeat(100) }, t)
-  assert.ok(new TextEncoder().encode(long).length <= 200)
+  const t = key => key.split('.').at(-1)
+  for (const { pattern, date, videoId, title, channelName, expected, error } of fileNameCases) {
+    const name = () => parseThumbnailFileName(pattern, { date: new Date(date), videoId, title, channelName }, t)
+    if (error) {
+      assert.throws(name, { message: error }, pattern)
+    } else {
+      assert.equal(name(), expected)
+      // Names stay within the 255 bytes file systems allow, even for multibyte titles.
+      assert.ok(new TextEncoder().encode(expected).length <= 200)
+    }
+  }
 })
 
 test('saving a thumbnail never replaces an existing file', async () => {
