@@ -405,6 +405,7 @@ export default defineComponent({
       downloadedMetadataLoading: false,
       isOffline: getConnectionState() === 'offline',
       waitingOrigins: getWaitingOrigins(),
+      retryingConnection: false,
       thumbnail: '',
       videoId: '',
       videoTitle: '',
@@ -1948,7 +1949,16 @@ export default defineComponent({
     updateWaitingOrigins({ detail }) {
       this.waitingOrigins = detail
     },
-    retryWaitingRequests,
+    async retryConnection() {
+      if (this.retryingConnection) return
+      this.retryingConnection = true
+      try {
+        // A failure can come back at once, so keep the spinner long enough to notice
+        await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+      } finally {
+        this.retryingConnection = false
+      }
+    },
     handleDownloadConnectionChange({ detail }) {
       this.isOffline = detail === 'offline'
       if (this.isOffline && !this.watchingPlaylist) {

@@ -85,12 +85,18 @@
             >
               <span>{{ $t('Video.Waiting For Connection') }}</span>
               <FtButton
-                :label="$t('Video.Retry Now')"
-                :icon="['fas', 'arrows-rotate']"
                 background-color="var(--primary-color)"
                 text-color="var(--text-with-main-color)"
-                @click="retryWaitingRequests"
-              />
+                :aria-disabled="retryingConnection"
+                @click="retryConnection"
+              >
+                <FtIcon
+                  :icon="['fas', 'arrows-rotate']"
+                  :spin="retryingConnection"
+                  aria-hidden="true"
+                />
+                {{ $t('Video.Retry Now') }}
+              </FtButton>
             </div>
             <ft-loader
               v-else
@@ -111,12 +117,18 @@
             >
               <span>{{ $t('Video.Waiting For Connection') }}</span>
               <FtButton
-                :label="$t('Video.Retry Now')"
-                :icon="['fas', 'arrows-rotate']"
                 background-color="var(--primary-color)"
                 text-color="var(--text-with-main-color)"
-                @click="retryWaitingRequests"
-              />
+                :aria-disabled="retryingConnection"
+                @click="retryConnection"
+              >
+                <FtIcon
+                  :icon="['fas', 'arrows-rotate']"
+                  :spin="retryingConnection"
+                  aria-hidden="true"
+                />
+                {{ $t('Video.Retry Now') }}
+              </FtButton>
             </div>
             <ft-loader
               v-else

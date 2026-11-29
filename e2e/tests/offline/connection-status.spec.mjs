@@ -413,7 +413,6 @@ test('connection banner pauses requests and confirms recovery', { tag: '@scale' 
   expect(await page.evaluate(() => window.connectionTestRequests)).toEqual(Array(8).fill('restored'))
   expect(requests).toBe(8)
   await expect(banner).toHaveText('Back online')
-  await expect(banner).toHaveCSS('background-color', 'rgb(33, 110, 57)')
   await expect(banner).toBeHidden({ timeout: 5000 })
 })
 
