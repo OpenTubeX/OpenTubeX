@@ -60,12 +60,28 @@ function instanceRequestOptions(url) {
 }
 
 /**
+ * @param {Blob} blob
+ * @returns {Promise<boolean>}
+ */
+async function isMissingSizePlaceholder(blob) {
+  try {
+    const bitmap = await createImageBitmap(blob)
+    const placeholder = bitmap.width === 120 && bitmap.height === 90
+    bitmap.close()
+    return placeholder
+  } catch {
+    // Formats the browser cannot decode are saved as they are.
+    return false
+  }
+}
+
+/**
  * @param {string[]} urls
  * @returns {Promise<{ blob: Blob, mimeType: string, extension: string }>}
  */
 async function fetchThumbnail(urls) {
   let lastError = new Error('No thumbnail')
-  for (const url of urls) {
+  for (const [index, url] of urls.entries()) {
     try {
       // The native client avoids the WebView's CORS checks; images need its binary response type.
       const response = process.env.IS_CAPACITOR
@@ -78,6 +94,11 @@ async function fetchThumbnail(urls) {
       }
 
       const blob = await response.blob()
+      // YouTube answers a missing size with a 120x90 placeholder, so try the next size.
+      if (index < urls.length - 1 && await isMissingSizePlaceholder(blob)) {
+        lastError = new Error('Missing thumbnail size')
+        continue
+      }
       const extension = IMAGE_EXTENSIONS[mimeType] ?? new URL(url).pathname.match(/\.(\w{3,4})$/)?.[1] ?? 'jpg'
       return { blob, mimeType, extension }
     } catch (error) {
