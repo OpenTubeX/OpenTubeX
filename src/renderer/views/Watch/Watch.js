@@ -6554,8 +6554,10 @@ export default defineComponent({
       const sameVideo = this.videoId === this.tabRoute.params.id
       if (sameVideo) {
         this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
+        await this.reloadViewAtPlaybackPosition()
+      } else {
+        await this.reloadView()
       }
-      await this.reloadView({ preserveTitle: sameVideo })
       return true
     },
 
@@ -6723,11 +6725,7 @@ export default defineComponent({
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
       this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
       this.initializeVideoQuality()
-
-      const timestamp = this.getTimestamp()
-      if (timestamp > 0) {
-        this.oneTimeTimestamp = timestamp
-      }
+      this.keepPlaybackPositionForNextPlayer()
 
       if (this.$refs.player) {
         await this.destroyPlayer()
@@ -7056,6 +7054,7 @@ export default defineComponent({
         this.playbackEngineFallbackAttemptedForCurrentVideo = true
         this.playbackEngineFallbackTarget = 'built-in'
         console.warn(`Switching stream extraction to built-in for ${videoId} after ${reason}`)
+        this.keepPlaybackPositionForNextPlayer()
 
         if (this.$refs.player) {
           await this.destroyPlayer()
@@ -7096,6 +7095,7 @@ export default defineComponent({
       this.playbackEngineFallbackAttemptedForCurrentVideo = true
       this.playbackEngineFallbackTarget = 'yt-dlp'
       console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
+      this.keepPlaybackPositionForNextPlayer()
 
       if (this.$refs.player) {
         await this.destroyPlayer()
@@ -7737,7 +7737,8 @@ export default defineComponent({
       }
       const player = this.$refs.player
 
-      if (!this.isLoading && player?.hasLoaded) {
+      // A player whose stream failed to load reports the position it was loading from
+      if (!this.isLoading && player) {
         return player.getCurrentTime()
       }
 
@@ -7746,6 +7747,14 @@ export default defineComponent({
 
     getTimestamp: function () {
       return Math.floor(this.getWatchedProgress())
+    },
+
+    /** The player that replaces the current one starts where it is, also without saved progress */
+    keepPlaybackPositionForNextPlayer: function () {
+      const timestamp = this.getTimestamp()
+      if (timestamp > 0) {
+        this.oneTimeTimestamp = timestamp
+      }
     },
 
     getPlaylistState: function () {
@@ -8072,10 +8081,6 @@ export default defineComponent({
         this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_RELOAD]' }))
         this.enableLegacyFormat()
       } else {
-        const timestamp = this.getTimestamp()
-        if (timestamp > 0) {
-          this.oneTimeTimestamp = timestamp
-        }
         this.setPlayerReloadState(payload)
         let fallbackStarted = false
         try {
@@ -8119,13 +8124,18 @@ export default defineComponent({
         ? { videoId: this.videoId, context: payload.reloadPlaybackContext }
         : null
       this.setPlayerReloadState(payload)
-      this.preserveTitleOnNextReload = true
       if (failure) {
         this.showStreamRecoveryNotice(message)
       } else {
         this.showTabToast({ message, icon: ['fas', 'arrows-rotate'] })
       }
 
+      await this.reloadViewAtPlaybackPosition()
+    },
+
+    /** Reloads the current video where it is playing, also without saved progress */
+    async reloadViewAtPlaybackPosition() {
+      this.preserveTitleOnNextReload = true
       const timestamp = this.getTimestamp()
       if (timestamp > 0) {
         // Reload at the middle should restart at current timestamp
