@@ -21,6 +21,9 @@ test('encrypted subscription retries retain concurrent remote edits', async ({ p
       response = { sessions: [] }
     } else if (pathname === '/v1/encrypted_sync') {
       response = { collections: [{ collection: 'subscriptions' }] }
+    } else if (pathname === '/v1/encrypted_sync/settings' && request.method() === 'GET') {
+      // Channel settings sync with the subscriptions. With none set, nothing is uploaded.
+      response = { revision: 0 }
     } else if (pathname === '/v1/encrypted_sync/subscriptions' && request.method() === 'GET') {
       response = { revision, payload: await encryptSyncDocument(remote, key, salt, syncCollectionContext('subscriptions')) }
     } else if (pathname === '/v1/encrypted_sync/subscriptions' && request.method() === 'PUT') {
