@@ -78,8 +78,11 @@ function handlePointerEnter(event) {
   hovered = true
   window.clearTimeout(showTimer)
   showTimer = window.setTimeout(show, SHOW_DELAY_MS)
-  // Only hovered cards listen globally, so long feeds add no window listeners
+  // Listen from the start of the delay, so dismissing cancels a pending lookup too.
+  // Only hovered cards listen globally, so long feeds add no document listeners.
   window.addEventListener('blur', dismiss)
+  document.addEventListener('scroll', handleScroll, { capture: true, passive: true })
+  document.addEventListener('keydown', dismiss, { capture: true })
 }
 
 function dismiss() {
@@ -121,8 +124,6 @@ async function show() {
   if (popover.value.matches(':popover-open')) popover.value.hidePopover()
   popover.value.showPopover()
   position()
-  document.addEventListener('scroll', handleScroll, { capture: true, passive: true })
-  document.addEventListener('keydown', dismiss, { capture: true })
 }
 
 /**
