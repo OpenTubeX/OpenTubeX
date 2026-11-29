@@ -43,6 +43,23 @@ export function getThumbnailCandidates(videoId, shownThumbnail = null) {
 }
 
 /**
+ * The configured Invidious instance may use plain HTTP and require credentials,
+ * which only its own URLs receive.
+ * @param {string} url
+ * @returns {{ allowHttp?: boolean, headers?: Record<string, string> }}
+ */
+function instanceRequestOptions(url) {
+  const instanceUrl = store.getters.getCurrentInvidiousInstanceUrl
+  try {
+    if (!instanceUrl || new URL(url).origin !== new URL(instanceUrl).origin) return {}
+  } catch {
+    return {}
+  }
+  const authorization = store.getters.getApiServerAuthorization
+  return { allowHttp: true, ...(authorization ? { headers: { Authorization: authorization } } : {}) }
+}
+
+/**
  * @param {string[]} urls
  * @returns {Promise<{ blob: Blob, mimeType: string, extension: string }>}
  */
@@ -52,7 +69,7 @@ async function fetchThumbnail(urls) {
     try {
       // The native client avoids the WebView's CORS checks; images need its binary response type.
       const response = process.env.IS_CAPACITOR
-        ? await capacitorHttpFetch(url, { responseType: 'arraybuffer' })
+        ? await capacitorHttpFetch(url, { responseType: 'arraybuffer', ...instanceRequestOptions(url) })
         : await fetch(url)
       const mimeType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() ?? ''
       if (!response.ok || !mimeType.startsWith('image/')) {

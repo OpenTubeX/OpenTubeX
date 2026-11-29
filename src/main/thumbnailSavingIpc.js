@@ -13,8 +13,6 @@ import { writeNewFile } from './writeNewFile'
 const VIDEO_ID_REGEX = /^[\w-]{11}$/
 const MAX_RECORDED_THUMBNAILS = 10_000
 
-/** @type {Map<string, { path: string, savedAt: number }> | null} */
-let records = null
 let recordWrite = Promise.resolve()
 // Videos whose automatic save is in progress, which windows refreshing at the same time skip
 const automaticSaves = new Set()
@@ -23,10 +21,17 @@ function getRecordPath() {
   return path.join(app.getPath('userData'), 'saved-thumbnails.json')
 }
 
-async function loadRecords() {
-  if (records !== null) return records
+/** @type {Promise<Map<string, { path: string, savedAt: number }>> | null} */
+let recordsLoad = null
 
-  records = new Map()
+/** Windows that ask while the file is read share the read, so none sees an incomplete record. */
+function loadRecords() {
+  recordsLoad ??= readRecords()
+  return recordsLoad
+}
+
+async function readRecords() {
+  const records = new Map()
   try {
     const parsed = JSON.parse(await asyncFs.readFile(getRecordPath(), 'utf8'))
     for (const [videoId, record] of Object.entries(parsed)) {
@@ -89,10 +94,12 @@ export function setupThumbnailSavingIpc() {
       return null
     }
     if (automatic === true) {
-      if (automaticSaves.has(videoId) || (await loadRecords()).has(videoId)) return null
+      // Claim the video before waiting, so a window refreshing at the same time skips it.
+      if (automaticSaves.has(videoId)) return null
       automaticSaves.add(videoId)
     }
     try {
+      if (automatic === true && (await loadRecords()).has(videoId)) return null
       return await saveThumbnail(event, videoId, fileName, data, automatic === true)
     } finally {
       if (automatic === true) automaticSaves.delete(videoId)
