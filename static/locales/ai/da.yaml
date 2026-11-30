@@ -663,13 +663,16 @@ Settings:
       Enable Post Translations: Slå oversættelse af opslag til
       Never Translate: Oversæt aldrig tekst på
       Choose Language: Vælg et sprog
-      Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse.
+      Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse. Uoversat videotekst og automatisk eftersynkronisering bruger også denne liste.
       Remove Language: Oversæt tekst på {language} igen
     Avoid translation:
       Avoid translation: Foretræk uoversat videotekst
       Disabled: Slået fra
       Watch Only: Kun videobrugerfladen
       Entire App: Hele appen
+      Untranslated Languages: Uoversatte sprog
+      All Languages: Alle sprog
+      Readable Languages: Sprog, du læser
     Playlist View Type:
       Playlist View Type: Visningstype for playlister
     Show Thumbnail Previews: Vis forhåndsvisninger af miniaturebilleder
@@ -1170,6 +1173,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-tv’er og medieafspillere på dit netværk
       Cast To: Cast til
+    Auto Select Dubs: Afspil eftersynkronisering for sprog, du ikke læser
   Channel Settings:
     Channel Settings: Kanalindstillinger
     Channel Settings Description: Husk de indstillinger, du vælger under afspilning, for hver kanal, så de anvendes igen, næste gang du ser en af kanalens videoer.
@@ -2687,6 +2691,7 @@ Tooltips:
     Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Fra skjuler også notifikationsindstillingerne.
     Ignore System Haptics Setting: Vibrer ved lange tryk og bevægelser, selv når berøringsfeedback er slået fra i Androids indstillinger.
     Content Language: Det sprog, YouTube oversætter videotitler og -beskrivelser til, hvis de har en oversættelse, og bruger til datoer og antal. Gælder kun den lokale API.
+    Untranslated Languages: '"Sprog, du læser" beholder YouTubes oversættelser af videotitler, -beskrivelser og -kapitler på andre sprog. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". Afspilningssiden kender en videos sprog fra dens lyd, mens lister registrerer det ud fra titlen. Kanalnavne beholder altid deres originale tekst.'
   Proxy Settings:
     IP Block Recovery Script Path: Stien til den scriptfil, der skal køres, når der registreres en IP-blokering. OpenTubeX venter på, at den bliver færdig, og genindlæser derefter videoen. Hvis reservekilden er slået til, køres scriptet kun, når den også mislykkes.
   Player Settings:
@@ -2723,6 +2728,7 @@ Tooltips:
     Enable Timestamp Notes: "Tilføjer en afspillerknap og genvejen N, der sætter videoen på pause og åbner en note, der linker til det aktuelle øjeblik. Noter kan kopieres som Markdown eller på computeren føjes til Obsidian."
     Obsidian Vault: Navnet på Obsidian-boksen til tidsstempelnoter. Når den er angivet, kan noter føjes til Obsidian. Noterne for hver video samles i en note opkaldt efter videoen i boksens mappe til nye noter.
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre i højre side af videoen for at springe til næste kapitel, eller i venstre side for at gå tilbage til starten af det aktuelle kapitel. I de første 3 sekunder af et kapitel går venstre side i stedet til det forrige kapitel, så når du gentager det, går du baglæns gennem kapitlerne."
+    Auto Select Dubs: Når en videos originale lyd er på et sprog, du ikke læser, afspilles dens eftersynkronisering på et sprog, du læser, hvis den har en. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". Du kan stadig vælge et andet lydspor i afspilleren.
   Download Settings:
     Download Folder: Videoer gemmes i denne mappe. Lad feltet stå tomt for at bruge systemets Downloads-mappe.
     Global Additional yt-dlp Arguments: Yderligere kommandolinjeargumenter, der sendes til yt-dlp ved hver download, f.eks. --cookies-from-browser firefox.

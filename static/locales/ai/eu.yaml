@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Gaitu argitalpenen itzulpena
       Never Translate: Ez itzuli hizkuntza honetako testua
       Choose Language: Aukeratu hizkuntza
-      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak.
+      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
       Remove Language: Itzuli berriro {language} hizkuntzako testua
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
       Watch Only: Bideoaren interfazean soilik
       Entire App: Aplikazio osoan
+      Untranslated Languages: Itzuli gabeko hizkuntzak
+      All Languages: Hizkuntza guztiak
+      Readable Languages: Irakur ditzakezun hizkuntzak
     Playlist View Type:
       Playlist View Type: Erreprodukzio-zerrendaren ikuspegi mota
     Show Thumbnail Previews: Erakutsi koadro txikien aurrebistak
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Zure sareko telebista adimendunak eta multimedia-erreproduzitzaileak
       Cast To: Igorri hona
+    Auto Select Dubs: Erreproduzitu bikoizketak irakur ez ditzakezun hizkuntzetako bideoetan
   Channel Settings:
     Channel Settings: Kanalen ezarpenak
     Channel Settings Description: Gogoratu kanal bakoitzerako bideoak ikustean aukeratutako ezarpenak, kanal horretako beste bideo bat ikusten duzunean berriro aplikatzeko.
@@ -2608,6 +2612,7 @@ Tooltips:
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
+    Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren orriak bideoaren hizkuntza audiotik ezagutzen du; zerrendek izenburutik detektatzen dute. Kanalen izenek beti mantentzen dute jatorrizko testua.'
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
@@ -2644,6 +2649,7 @@ Tooltips:
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat eta N lasterbidea gehitzen dizkio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen dutenak. Oharrak Markdown gisa kopia daitezke edo, mahaigainean, Obsidian-era gehitu."
     Obsidian Vault: Denbora-zigiludun oharretarako Obsidian biltegiaren izena. Ezartzen bada, oharrak Obsidian-era gehi daitezke. Bideo bakoitzaren oharrak bideoaren izena duen ohar batean biltzen dira, biltegiaren ohar berrien karpetan.
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
+    Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.

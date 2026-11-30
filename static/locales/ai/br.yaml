@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Gweredekaat treiñ ar pennadoù
       Never Translate: "Na dreiñ morse an testennoù e"
       Choose Language: "Dibab ur yezh"
-      Description: "Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn."
+      Description: "Laosket e vez a-gostez dija an testennoù e yezh an arload. Ouzhpennit ar yezhoù all a c'hallit lenn. Testenn ar videoioù hep treiñ hag an advouezhiañ emgefreek a implij ar roll-mañ ivez."
       Remove Language: "Adkregiñ da dreiñ an testennoù e {language}"
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
       Watch Only: "Etrefas ar videoioù hepken"
       Entire App: "An arload a-bezh"
+      Untranslated Languages: Yezhoù hep treiñ
+      All Languages: An holl yezhoù
+      Readable Languages: Yezhoù a lennit
     Playlist View Type:
       Playlist View Type: "Doare diskouez ar rolloù-videoioù"
     Show Thumbnail Previews: "Diskouez rakwelioù ar skeudennigoù"
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Skinweleoù speredek ha lennerioù media war ho rouedad
       Cast To: Skignañ war-zu
+    Auto Select Dubs: Implijout an advouezhiañ evit ar yezhoù na lennit ket
   Channel Settings:
     Channel Settings: "Arventennoù ar chadennoù"
     Channel Settings Description: "Derc'hel soñj, evit pep chadenn, eus an arventennoù a zibabit pa sellit. Arloet e vint en-dro ar wech da-heul ma sellot ouzh unan eus he videoioù."
@@ -2609,6 +2613,7 @@ Tooltips:
     Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
     Content Language: Ar yezh ma tro YouTube titloù ha deskrivadurioù ar videoioù enni, mard eus un droidigezh, hag a implij evit an deiziadoù hag an niveroù. Evit an API lec'hel hepken.
+    Untranslated Languages: "\"Yezhoù a lennit\" a vir troidigezhioù YouTube evit titloù, deskrivadurioù ha chabistroù ar videoioù e yezhoù all. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan \"Troidigezh\". Pajenn ar video a anavez yezh ur video diouzh e son, ar rolloù a zinoe anezhi diouzh an titl. Anvioù ar chadennoù a vir atav o zestenn orin."
   Proxy Settings:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:
@@ -2645,6 +2650,7 @@ Tooltips:
     Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner hag ar verradenn N a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ. Gallout a reer eilañ an notennoù e Markdown pe, war an urzhiataer, o ouzhpennañ da Obsidian."
     Obsidian Vault: Anv kell Obsidian evit an notennoù gant merk-amzer. Pa vez termenet, e c'haller ouzhpennañ notennoù da Obsidian. Dastumet e vez notennoù pep video en un notenn anvet diwar ar video, e teuliad ar gell evit an notennoù nevez.
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
+    Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."

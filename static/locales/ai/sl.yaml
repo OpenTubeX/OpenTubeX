@@ -768,13 +768,16 @@ Settings:
       Enable Post Translations: Omogoči prevajanje objav
       Never Translate: Ne prevajaj besedila v jeziku
       Choose Language: Izberite jezik
-      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete.
+      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
       Remove Language: Znova prevajaj besedilo v jeziku {language}
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
       Watch Only: Samo uporabniški vmesnik videoposnetka
       Entire App: Celotna aplikacija
+      Untranslated Languages: Neprevedeni jeziki
+      All Languages: Vsi jeziki
+      Readable Languages: Jeziki, ki jih razumete
     Playlist View Type:
       Playlist View Type: Vrsta pogleda seznama predvajanja
     Thumbnail Preference:
@@ -1347,6 +1350,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
+    Auto Select Dubs: Predvajaj sinhronizacijo za jezike, ki jih ne razumete
   Channel Settings:
     Channel Settings: Nastavitve kanalov
     Channel Settings Description: Zapomni si nastavitve, ki jih med gledanjem izberete za vsak kanal posebej, in jih znova uporabi ob naslednjem ogledu enega od njegovih videoposnetkov.
@@ -3093,6 +3097,7 @@ Tooltips:
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
+    Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Stran videoposnetka prepozna jezik videoposnetka po zvoku, seznami pa ga zaznajo po naslovu. Imena kanalov vedno ohranijo izvirno besedilo.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
@@ -3132,6 +3137,7 @@ Tooltips:
     Enable Timestamp Notes: "V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka. Opombe lahko kopirate kot Markdown ali jih na računalniku dodate v Obsidian."
     Obsidian Vault: Ime trezorja Obsidian za opombe s časovnimi oznakami. Ko je nastavljeno, lahko opombe dodajate v Obsidian. Opombe posameznega videoposnetka se zbirajo v opombi, poimenovani po videoposnetku, v mapi trezorja za nove opombe.
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
+    Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
     External Player: Če izberete zunanji predvajalnik, se na sličici prikaže ikona za odpiranje videoposnetka oziroma seznama predvajanja, če je podprt, v zunanjem predvajalniku. Nastavitve Invidious ne vplivajo na zunanje predvajalnike.
     Custom External Player Executable: OpenTubeX privzeto predvideva, da je izbrani zunanji predvajalnik mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.

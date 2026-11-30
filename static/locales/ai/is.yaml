@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Virkja þýðingar færslna
       Never Translate: Aldrei þýða texta á
       Choose Language: Veldu tungumál
-      Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið.
+      Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
       Remove Language: Þýða texta á {language} aftur
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
       Watch Only: Aðeins myndbandsviðmót
       Entire App: Allt forritið
+      Untranslated Languages: Óþýdd tungumál
+      All Languages: Öll tungumál
+      Readable Languages: Tungumál sem þú lest
     Playlist View Type:
       Playlist View Type: Útlit spilunarlista
     Show Thumbnail Previews: Sýna forskoðun smámynda
@@ -1148,6 +1151,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Snjallsjónvörp og margmiðlunarspilarar á netinu þínu
       Cast To: Streyma í
+    Auto Select Dubs: Spila talsetningu fyrir tungumál sem þú lest ekki
   Channel Settings:
     Channel Settings: Rásarstillingar
     Channel Settings Description: Muna stillingarnar sem þú velur við áhorf fyrir hverja rás, svo þær verði notaðar aftur næst þegar þú horfir á myndband frá henni.
@@ -2614,6 +2618,7 @@ Tooltips:
     Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
+    Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Áhorfssíðan greinir tungumál myndbands út frá hljóði þess, listar greina það út frá titlinum. Heiti rása halda alltaf upprunalegum texta sínum.
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
@@ -2650,6 +2655,7 @@ Tooltips:
     Enable Timestamp Notes: "Bætir við hnappi í spilarann og flýtilyklinum N sem gera hlé á myndskeiðinu og opna glósu sem tengir á núverandi augnablik. Hægt er að afrita glósur sem Markdown eða, á tölvu, bæta þeim við Obsidian."
     Obsidian Vault: Heiti Obsidian-hvelfingarinnar fyrir tímamerktar glósur. Þegar það er stillt er hægt að bæta glósum við Obsidian. Glósur hvers myndskeiðs eru teknar saman í glósu sem nefnd er eftir myndskeiðinu, í möppu hvelfingarinnar fyrir nýjar glósur.
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
+    Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.

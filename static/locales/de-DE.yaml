@@ -755,7 +755,7 @@ Settings:
       Enable Post Translations: Beitragsübersetzungen aktivieren
       Never Translate: Texte in diesen Sprachen nie übersetzen
       Choose Language: Sprache auswählen
-      Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst.
+      Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst. Auch nicht übersetzte Videotexte und automatische Synchronisationen verwenden diese Liste.
       Remove Language: Texte auf {language} wieder übersetzen
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
@@ -798,6 +798,9 @@ Settings:
       Disabled: Deaktiviert
       Watch Only: Nur in der Videoansicht
       Entire App: Komplette Anwendung
+      Untranslated Languages: Nicht übersetzte Sprachen
+      All Languages: Alle Sprachen
+      Readable Languages: Sprachen, die du verstehst
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: Zusätzliche Aktion auf Vorschaubildern
       None: Keine
@@ -1390,6 +1393,7 @@ Settings:
     Remember Volume: Lautstärke beibehalten
     Mono Audio: Mono-Audio
     Normalize Loudness: Lautstärke normalisieren
+    Auto Select Dubs: Synchronisationen für Sprachen abspielen, die du nicht verstehst
     Customize Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste anpassen
     Quick Playback Speed Bar Manager: Schnelle Wiedergabegeschwindigkeitsleiste
     Add Playback Speed: Wiedergabegeschwindigkeit hinzufügen
@@ -3368,6 +3372,7 @@ Tooltips:
       „Komplette Anwendung“ zeigt auch Kanalnamen und -beschreibungen in ihrer Originalsprache.
       Zu viele Anfragen, wie Videotitel in Listen abfragen kann die Zuverlässigkeit der
       Anwendung temporär beeinträchtigen.
+    Untranslated Languages: „Sprachen, die du verstehst“ behält YouTubes Übersetzungen von Videotiteln, -beschreibungen und -kapiteln in anderen Sprachen bei. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Die Videoansicht erkennt die Sprache eines Videos an seinem Ton, Listen erkennen sie am Titel. Kanalnamen behalten immer ihren Originaltext.
     Automatically switch stream extraction methods: Versucht yt-dlp, wenn die integrierte Wiedergabe fehlschlägt, oder die integrierte Wiedergabe, wenn yt-dlp fehlschlägt.
     Stream Extraction Method: |
       Lege fest, wie OpenTubeX Videostreams abruft. Bei Auswahl von yt-dlp muss es verfügbar sein.
@@ -3412,6 +3417,7 @@ Tooltips:
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
+    Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
     Default Volume: Deaktiviert, wenn Lautstärke beibehalten aktiviert ist. Schalte Lautstärke beibehalten aus, um eine feste Lautstärke beim Start jedes Videos zu setzen.
     Use YouTube-style Shorts: Zeigt Shorts auf Abo- und Kanalseiten in einem Hochformatraster an und verwendet den Shorts-Player im YouTube-Stil.
     Loop Shorts: >-

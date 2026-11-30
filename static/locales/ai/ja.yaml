@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: 投稿の翻訳を有効化
       Never Translate: 次の言語のテキストは翻訳しない
       Choose Language: 言語を選択
-      Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。
+      Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
       Remove Language: '{language}のテキストを再び翻訳する'
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
       Watch Only: 動画画面のみ
       Entire App: アプリ全体
+      Untranslated Languages: 原文を表示する言語
+      All Languages: すべての言語
+      Readable Languages: 読める言語
     Playlist View Type:
       Playlist View Type: プレイリストの表示形式
     Show Thumbnail Previews: サムネイルのプレビューを表示
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: ネットワーク上のスマートテレビやメディアプレーヤー
       Cast To: キャスト先
+    Auto Select Dubs: 読めない言語の動画で吹き替えを再生
   Channel Settings:
     Channel Settings: チャンネル設定
     Channel Settings Description: 視聴中に選んだ設定をチャンネルごとに記憶し、次回そのチャンネルの動画を見るときに再度適用します。
@@ -2598,6 +2602,7 @@ Tooltips:
     Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
     Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
+    Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターはYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。視聴ページでは音声から動画の言語を判断し、一覧ではタイトルから検出します。チャンネル名は常に元のテキストのままです。
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
@@ -2634,6 +2639,7 @@ Tooltips:
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカットを追加します。メモは Markdown としてコピーするか、デスクトップでは Obsidian に追加できます。"
     Obsidian Vault: タイムスタンプメモに使用する Obsidian の保管庫の名前。設定すると、メモを Obsidian に追加できます。各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートにまとめられます。
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
+    Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'

@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Zapnúť preklady príspevkov
       Never Translate: Nikdy neprekladať text v jazyku
       Choose Language: Vyberte jazyk
-      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete.
+      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
       Remove Language: Znova prekladať text v jazyku {language}
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
       Watch Only: Len rozhranie videa
       Entire App: Celá aplikácia
+      Untranslated Languages: Nepreložené jazyky
+      All Languages: Všetky jazyky
+      Readable Languages: Jazyky, ktorým rozumiete
     Playlist View Type:
       Playlist View Type: Spôsob zobrazenia zoznamov videí
     Show Thumbnail Previews: Zobraziť náhľady miniatúr
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV a prehrávače médií vo vašej sieti
       Cast To: Vysielať do
+    Auto Select Dubs: Prehrávať dabing pre jazyky, ktorým nerozumiete
   Channel Settings:
     Channel Settings: Nastavenia kanálov
     Channel Settings Description: Nastavenia, ktoré vyberiete pri sledovaní, sa zapamätajú pre každý kanál samostatne a znova sa použijú pri ďalšom sledovaní jeho videa.
@@ -2598,6 +2602,7 @@ Tooltips:
     Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Content Language: Jazyk, do ktorého YouTube prekladá názvy a popisy videí, ak majú preklad, a ktorý používa pre dátumy a počty. Platí len pre lokálne API.
+    Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Stránka videa pozná jazyk videa podľa zvuku, zoznamy ho zisťujú z názvu. Názvy kanálov si vždy ponechávajú pôvodný text.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:
@@ -2634,6 +2639,7 @@ Tooltips:
     Enable Timestamp Notes: "Pridá do prehrávača tlačidlo a skratku N, ktoré pozastavia video a otvoria poznámku s odkazom na aktuálny okamih. Poznámky možno skopírovať ako Markdown alebo ich na počítači pridať do Obsidianu."
     Obsidian Vault: Názov trezoru Obsidian pre poznámky s časovými pečiatkami. Ak je nastavený, poznámky možno pridávať do Obsidianu. Poznámky ku každému videu sa zhromažďujú v poznámke pomenovanej podľa videa, v priečinku trezoru pre nové poznámky.
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
+    Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
   Download Settings:
     Download Folder: Videá sa ukladajú do tohto priečinka. Ak chcete použiť systémový priečinok Stiahnuté súbory, ponechajte pole prázdne.
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.

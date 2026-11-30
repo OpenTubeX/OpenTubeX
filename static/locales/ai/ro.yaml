@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Activează traducerea postărilor
       Never Translate: Nu traduce niciodată textul în
       Choose Language: Alegeți o limbă
-      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi.
+      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Remove Language: Tradu din nou textul în {language}
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
       Watch Only: Numai interfața videoclipului
       Entire App: Întreaga aplicație
+      Untranslated Languages: Limbi netraduse
+      All Languages: Toate limbile
+      Readable Languages: Limbi pe care le citiți
     Playlist View Type:
       Playlist View Type: Tipul vizualizării playlistului
     Show Thumbnail Previews: Afișează previzualizările miniaturilor
@@ -1148,6 +1151,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
+    Auto Select Dubs: Redă dublaje pentru limbile pe care nu le citiți
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -2653,6 +2657,7 @@ Tooltips:
     Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
+    Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Pagina videoclipului cunoaște limba unui videoclip după sunet, iar listele o detectează după titlu. Numele canalelor își păstrează întotdeauna textul original.
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
@@ -2689,6 +2694,7 @@ Tooltips:
     Enable Timestamp Notes: "Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent. Notele pot fi copiate ca Markdown sau, pe desktop, adăugate în Obsidian."
     Obsidian Vault: Numele seifului Obsidian pentru notele cu marcaj temporal. Când este setat, notele pot fi adăugate în Obsidian. Notele fiecărui videoclip sunt adunate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
+    Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.

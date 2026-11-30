@@ -177,6 +177,22 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="SUPPORTS_LOCAL_API && (backendPreference === 'local' || backendFallback) && avoidTranslation !== 'disabled'"
+        :tooltip="t('Tooltips.General Settings.Untranslated Languages')"
+        :title="t('Settings.General Settings.Avoid translation.Untranslated Languages')"
+        :icon="['fas', 'language']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Avoid translation.Untranslated Languages')"
+          :value="store.getters.getAvoidTranslationLanguages"
+          setting-key="avoidTranslationLanguages"
+          :select-names="avoidTranslationLanguageNames"
+          :select-values="AVOID_TRANSLATION_LANGUAGE_VALUES"
+          @change="store.dispatch('updateAvoidTranslationLanguages', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="regionDataLoaded"
         :description="t('Tooltips.General Settings.Region for Trending')"
         :title="t('Settings.General Settings.Region for Trending')"
@@ -860,6 +876,13 @@ const avoidTranslationNames = computed(() => [
   t('Settings.General Settings.Avoid translation.Disabled'),
   t('Settings.General Settings.Avoid translation.Watch Only'),
   t('Settings.General Settings.Avoid translation.Entire App')
+])
+
+const AVOID_TRANSLATION_LANGUAGE_VALUES = ['all', 'readable']
+
+const avoidTranslationLanguageNames = computed(() => [
+  t('Settings.General Settings.Avoid translation.All Languages'),
+  t('Settings.General Settings.Avoid translation.Readable Languages')
 ])
 
 /** @type {import('vue').ComputedRef<string[]>} */

@@ -85,7 +85,6 @@ import {
   formatDurationAsTimestamp,
   formatNumber,
   formatSubscriberCount,
-  getCachedOembedTitle,
   getOembedTitle,
   getShortThumbnailUrl,
   isUnloadedBackgroundTabClick,
@@ -108,6 +107,12 @@ import {
 } from '../../helpers/api/local'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
+import {
+  getCachedPreferredVideoTitle,
+  getOriginalVideoLanguage,
+  getPreferredVideoTitle,
+  showsOriginalText
+} from '../../helpers/original-text'
 import {
   convertInvidiousToLocalFormat,
   generateInvidiousDashManifestLocally,
@@ -3801,6 +3806,38 @@ export default defineComponent({
           }
         }
 
+        // YouTube can omit the main watch panels while retaining metadata in the description panel.
+        /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
+        const structuredDescription = result.page[1]?.engagement_panels
+          ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+        const titleHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoTitleHeaderView))
+        const descriptionHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionHeader))
+        const descriptionChannel = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
+        const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
+        const localizedTitle = result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim()
+        const localizedDescription = result.secondary_info?.description?.text?.trim()
+          ? result.secondary_info.description
+          : descriptionBody?.attributed_description_body_text
+
+        // Whether to show the original title, description and chapters instead of YouTube's translation
+        let avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
+        if (avoidTranslation) {
+          const originalTitle = result.basic_info.title?.trim() ?? ''
+          const originalDescription = result.basic_info.short_description ?? ''
+          const showsOriginal = showsOriginalText(
+            `${originalTitle}\n${originalDescription}`,
+            `${localizedTitle || originalTitle}\n${localizedDescription?.text ?? originalDescription}`,
+            getOriginalVideoLanguage(result)
+          )
+          // Detection only runs for videos without speech captions or audio tracks that name their language
+          if (showsOriginal instanceof Promise) {
+            avoidTranslation = await showsOriginal
+            if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+          } else {
+            avoidTranslation = showsOriginal
+          }
+        }
+
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
 
@@ -3827,7 +3864,6 @@ export default defineComponent({
 
         this.isFamilyFriendly = result.basic_info.is_family_safe
         this.commentsDisabled = areLocalCommentsDisabled(result)
-        const avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
 
         // The settings can change the content language while the video loads
         this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
@@ -3840,18 +3876,18 @@ export default defineComponent({
           .sort(this.sortWatchedVideosLast) ?? [])
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
-        if (avoidTranslation) {
+        if (this.$store.getters.getAvoidTranslation !== 'disabled') {
           this.videoAnnotations = this.videoAnnotations.map((annotation) => {
             if (!annotation.videoId) {
               return annotation
             }
 
-            const cachedTitle = getCachedOembedTitle(annotation.videoId)
+            const cachedTitle = getCachedPreferredVideoTitle(annotation.videoId, annotation.title)
             if (cachedTitle !== null) {
               return { ...annotation, title: cachedTitle }
             }
 
-            getOembedTitle(annotation.videoId).then((title) => {
+            getPreferredVideoTitle(annotation.videoId, annotation.title).then((title) => {
               if (!title || this.$store.getters.getAvoidTranslation === 'disabled' ||
                   !this.isCurrentVideoLoad(loadGeneration, videoId)) {
                 return
@@ -3876,23 +3912,11 @@ export default defineComponent({
 
         this.videoSummary = parseLocalVideoSummary(result.page[1])
 
-        // YouTube can omit the main watch panels while retaining metadata in the description panel.
-        /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
-        const structuredDescription = result.page[1]?.engagement_panels
-          ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
-        const titleHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoTitleHeaderView))
-        const descriptionHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionHeader))
-        const descriptionChannel = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
-        const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
-        const localizedDescription = result.secondary_info?.description?.text?.trim()
-          ? result.secondary_info.description
-          : descriptionBody?.attributed_description_body_text
-
         if (avoidTranslation) {
           this.videoTitle = result.basic_info.title?.trim() ?? ''
         } else {
           // extract localised title first and fall back to the not localised one
-          this.videoTitle = result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || result.basic_info.title?.trim() || ''
+          this.videoTitle = localizedTitle || result.basic_info.title?.trim() || ''
         }
         this.hasResolvedVideoTitle = this.videoTitle.length > 0
         if (!this.hasResolvedVideoTitle) {
@@ -6342,11 +6366,11 @@ export default defineComponent({
         const autoplayVideo = { ...nextVideo }
 
         if (this.$store.getters.getAvoidTranslation === 'entire_app') {
-          const cachedTitle = getCachedOembedTitle(nextVideo.videoId)
+          const cachedTitle = getCachedPreferredVideoTitle(nextVideo.videoId, nextVideo.title)
           if (cachedTitle !== null) {
             autoplayVideo.title = cachedTitle
           } else {
-            getOembedTitle(nextVideo.videoId).then((title) => {
+            getPreferredVideoTitle(nextVideo.videoId, nextVideo.title).then((title) => {
               if (title && this.autoplayCountdown?.video?.videoId === nextVideo.videoId) {
                 this.autoplayCountdown = {
                   ...this.autoplayCountdown,

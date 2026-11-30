@@ -791,13 +791,16 @@ Settings:
       Enable Post Translations: Activa la traducció de les publicacions
       Never Translate: No tradueixis mai el text en
       Choose Language: Trieu una llengua
-      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu.
+      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Remove Language: Torna a traduir el text en {language}
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
       Watch Only: Només la interfície de vídeo
       Entire App: Tota l'aplicació
+      Untranslated Languages: Llengües sense traduir
+      All Languages: Totes les llengües
+      Readable Languages: Llengües que llegiu
     Playlist View Type:
       Playlist View Type: Tipus de vista de la llista de reproducció
     Thumbnail Preference:
@@ -1394,6 +1397,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
+    Auto Select Dubs: Reprodueix el doblatge per a les llengües que no llegiu
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -3147,6 +3151,7 @@ Tooltips:
     Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
     Content Language: L'idioma al qual YouTube tradueix els títols i les descripcions dels vídeos, si en tenen traducció, i que fa servir per a les dates i els recomptes. Només s'aplica a l'API local.
+    Untranslated Languages: «Llengües que llegiu» manté les traduccions de YouTube dels títols, les descripcions i els capítols dels vídeos en altres llengües. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». La pàgina de reproducció coneix la llengua d'un vídeo pel seu àudio, i les llistes la detecten pel títol. Els noms dels canals sempre mantenen el text original.
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
@@ -3187,6 +3192,7 @@ Tooltips:
     Enable Timestamp Notes: "Afegeix un botó al reproductor i la drecera N, que posen en pausa el vídeo i obren una nota que enllaça amb el moment actual. Les notes es poden copiar com a Markdown o, a l'escriptori, afegir a Obsidian."
     Obsidian Vault: Nom del magatzem d'Obsidian per a les notes amb marca de temps. Si s'estableix, les notes es poden afegir a Obsidian. Les notes de cada vídeo es recullen en una nota amb el nom del vídeo, a la carpeta del magatzem per a notes noves.
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
+    Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:
     External Player: En triar un reproductor extern, es mostrarà a la miniatura una icona per obrir-hi el vídeo o, si s'admet, la llista de reproducció. La configuració d'Invidious no afecta els reproductors externs.
     Custom External Player Executable: De manera predeterminada, l'OpenTubeX suposa que el reproductor extern triat es pot trobar mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.

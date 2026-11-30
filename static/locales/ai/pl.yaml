@@ -399,7 +399,7 @@ Settings:
       Enable Post Translations: Włącz tłumaczenie wpisów
       Never Translate: Nigdy nie tłumacz tekstu w języku
       Choose Language: Wybierz język
-      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz.
+      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
       Remove Language: Ponownie tłumacz tekst w języku {language}
     Playlist View Type:
       Playlist View Type: Sposób wyświetlania playlisty
@@ -458,6 +458,10 @@ Settings:
     Content Language:
       Content Language: Język treści
       App Language: Język aplikacji
+    Avoid translation:
+      Untranslated Languages: Nietłumaczone języki
+      All Languages: Wszystkie języki
+      Readable Languages: Języki, które rozumiesz
   Context Menu Search Settings:
     Rename Engine: Zmień nazwę wyszukiwarki {engine}
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
@@ -740,6 +744,7 @@ Settings:
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
+    Auto Select Dubs: Odtwarzaj dubbing dla języków, których nie rozumiesz
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
     Auto Save Changes: Automatycznie zapisuj zmiany
@@ -1815,6 +1820,7 @@ Tooltips:
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
     Ignore System Haptics Setting: Wibruj przy długim naciśnięciu i gestach, nawet gdy reakcja na dotyk jest wyłączona w ustawieniach Androida.
     Content Language: Język, na który YouTube tłumaczy tytuły i opisy filmów, jeśli mają tłumaczenie, i którego używa dla dat i liczb. Dotyczy tylko lokalnego API.
+    Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Strona odtwarzacza rozpoznaje język filmu po jego dźwięku, a listy po tytule. Nazwy kanałów zawsze zachowują oryginalny tekst.
   Player Settings:
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
@@ -1843,6 +1849,7 @@ Tooltips:
     Enable Timestamp Notes: "Dodaje do odtwarzacza przycisk i skrót N, które wstrzymują film i otwierają notatkę z linkiem do bieżącego momentu. Notatki można skopiować jako Markdown lub na komputerze dodać do Obsidiana."
     Obsidian Vault: Nazwa sejfu Obsidiana dla notatek ze znacznikami czasu. Po jej ustawieniu notatki można dodawać do Obsidiana. Notatki z każdego filmu są zbierane w notatce nazwanej tak jak film, w folderze sejfu na nowe notatki.
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
+    Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.

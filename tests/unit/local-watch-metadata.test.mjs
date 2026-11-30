@@ -36,6 +36,8 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
       contentDisclosures: options.contentDisclosures,
     }),
     getOembedTitle: options.getOembedTitle ?? (async () => null),
+    showsOriginalText: options.showsOriginalText ?? (() => true),
+    getOriginalVideoLanguage: () => undefined,
     areLocalCommentsDisabled: () => true,
     parseLocalEndscreen: () => [],
     parseLocalVideoGames,
@@ -382,6 +384,15 @@ test('honors the original-language preference with description-panel metadata', 
   assert.equal(watch.videoDescription, 'Original description')
   assert.equal(watch.videoViewCount, 0)
   assert.equal(watch.channelSubscriptionCountText, '123')
+
+  // Original text in a language the user doesn't read keeps YouTube's translation
+  const translated = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Original title', short_description: 'Original description', view_count: 0 },
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content: descriptionPanel() }] }],
+  }, 'enabled', { showsOriginalText: async () => false })
+  assert.equal(translated.videoTitle, 'Description-panel title')
+  assert.equal(translated.videoDescription, 'Localized description')
 })
 
 test('keeps link titles and icons of an untranslated description with the original-language preference', async () => {

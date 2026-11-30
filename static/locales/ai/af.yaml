@@ -826,13 +826,16 @@ Settings:
       Enable Post Translations: Aktiveer plasingvertalings
       Never Translate: Moet nooit teks vertaal in
       Choose Language: Kies ’n taal
-      Description: Teks in die toeptaal word reeds uitgesluit. Voeg enige ander tale by wat u kan lees.
+      Description: Teks in die toeptaal word reeds uitgesluit. Voeg enige ander tale by wat u kan lees. Onvertaalde videoteks en outomatiese oorklankings gebruik ook hierdie lys.
       Remove Language: Vertaal {language}-teks weer
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
       Watch Only: Slegs video-koppelvlak
       Entire App: Hele toep
+      Untranslated Languages: Onvertaalde tale
+      All Languages: Alle tale
+      Readable Languages: Tale wat u lees
     Preferred API Backend:
       Yattee Server: Yattee-bediener
       Local API Extension Required: Die webtoep kan die plaaslike API slegs met die OpenTubeX Local API-blaaieruitbreiding gebruik.
@@ -1328,6 +1331,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
+    Auto Select Dubs: Speel oorklankings vir tale wat u nie lees nie
   Channel Settings:
     Channel Settings: Kanaalinstellings
     Channel Settings Description: Onthou die instellings wat u tydens kyk kies vir elke kanaal afsonderlik, sodat hulle weer toegepas word die volgende keer dat u een van sy video’s kyk.
@@ -2862,6 +2866,7 @@ Tooltips:
     Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
+    Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. Die kykbladsy ken ’n video se taal aan die hand van sy oudio; lyste bespeur dit uit die titel. Kanaalname behou altyd hul oorspronklike teks.
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
@@ -2898,6 +2903,7 @@ Tooltips:
     Enable Timestamp Notes: "Voeg 'n spelerknoppie en die N-kortpad by wat die video laat wag en 'n notas oopmaak wat na die huidige oomblik skakel. Notas kan as Markdown gekopieer word of, op die rekenaar, by Obsidian gevoeg word."
     Obsidian Vault: Naam van die Obsidian-kluis vir tydstempelnotas. Wanneer dit gestel is, kan notas by Obsidian gevoeg word. Die notas van elke video word versamel in 'n nota wat na die video vernoem is, in die kluis se vouer vir nuwe notas.
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
+    Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.

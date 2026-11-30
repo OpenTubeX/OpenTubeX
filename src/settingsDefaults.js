@@ -58,6 +58,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     scrollSpeed: DEFAULT_SCROLL_SPEED,
     visibleSearchSuggestions: 10,
     avoidTranslation: 'disabled',
+    // 'all' | 'readable': only replace translations of text in the languages the user reads
+    avoidTranslationLanguages: 'all',
     backendFallback: false,
     diagnosticLogging: false,
     backendPreference: !supportsLocalApi ? 'invidious' : 'local',
@@ -488,6 +490,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showLightsOffToggle: false,
     showVolumeBoostToggle: false,
     normalizeLoudness: true,
+    // Play a dub in a language the user reads when the original audio is in another language
+    autoSelectDubs: false,
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,

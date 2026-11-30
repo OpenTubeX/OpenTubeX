@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   formatCommentTranslation,
+  isTextInUnreadableLanguage,
   requestCommentTranslation,
   shouldOfferCommentTranslation,
   terminateCommentTranslationLanguageDetector,
@@ -21,6 +22,16 @@ test('offers translation for a confidently detected different language', async (
   assert.equal(await shouldOfferCommentTranslation('Este comentario está escrito en español.', 'en'), true)
   // eld's default reliability threshold rejects most Korean text.
   assert.equal(await shouldOfferCommentTranslation('오늘의 주인공은 바로 나! 생일 축하해 줘서 고마워요', 'en'), true)
+})
+
+test('tells titles in unreadable languages from ones in readable languages', async () => {
+  const readable = ['en', 'de']
+  assert.equal(await isTextInUnreadableLanguage('Ho provato il nuovo server di casa', readable), true)
+  assert.equal(await isTextInUnreadableLanguage('Распаковка нового ноутбука', readable), true)
+  assert.equal(await isTextInUnreadableLanguage('Ich habe meinen Server neu aufgesetzt', readable), false)
+  // eld scores German and Danish equally here
+  assert.equal(await isTextInUnreadableLanguage('Der beste Linux Desktop?', readable), false)
+  assert.equal(await isTextInUnreadableLanguage('https://example.com', readable), false)
 })
 
 test('terminates in-flight language detection with its worker', async (t) => {

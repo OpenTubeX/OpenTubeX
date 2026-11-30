@@ -2,6 +2,7 @@ import Autolinker from 'autolinker'
 
 import {
   detectCommentTranslationAvailability,
+  detectUnreadableText,
   URL_PATTERN_SOURCE,
 } from './comment-language-detection.js'
 
@@ -84,17 +85,38 @@ export async function shouldOfferCommentTranslation(text, targetLanguage, ignore
     )
   }
 
+  return await detectInWorker({
+    text,
+    targetLanguage,
+    ignoredLanguages: [...ignoredLanguages],
+  })
+}
+
+/**
+ * Whether local detection is confident that text is in none of the readable languages.
+ * @param {string} text
+ * @param {string[]} readableLanguages
+ * @returns {Promise<boolean>}
+ */
+export async function isTextInUnreadableLanguage(text, readableLanguages) {
+  if (typeof Worker === 'undefined') {
+    return detectUnreadableText(await getLanguageDetector(), text, readableLanguages)
+  }
+
+  return await detectInWorker({ text, readableLanguages: [...readableLanguages] })
+}
+
+/**
+ * @param {object} message
+ * @returns {Promise<boolean>}
+ */
+function detectInWorker(message) {
   const id = ++nextLanguageDetectionId
   const worker = getLanguageDetectorWorker()
-  return await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     pendingLanguageDetections.set(id, { resolve, reject })
     try {
-      worker.postMessage({
-        id,
-        text,
-        targetLanguage,
-        ignoredLanguages: [...ignoredLanguages],
-      })
+      worker.postMessage({ id, ...message })
     } catch (error) {
       pendingLanguageDetections.delete(id)
       reject(error)
