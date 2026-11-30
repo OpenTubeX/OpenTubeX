@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { shallowReactive, watch } from 'vue'
+import { isAppHidden } from '../helpers/appVisibility.js'
 import { getCapacitorTabPreviewRegion } from '../helpers/capacitorTabPreviewRegion.js'
 import { isRendered } from '../helpers/rendered.js'
 import { canCaptureCapacitorTab, createCapacitorPreviewCache } from './capacitorPreviewCache.js'
@@ -48,7 +49,7 @@ export function prepareForTabOrganizer() {
 export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Promise.resolve(), isTabLoading = () => false) {
   if (!process.env.IS_CAPACITOR || !Capacitor.isPluginAvailable('Screenshot')) return () => {}
   let disposed = false
-  const canCapture = () => !pageSwipe.value && canCaptureCapacitorTab(store.getters, document.visibilityState === 'visible') && !hasVisibleOverlay()
+  const canCapture = () => !pageSwipe.value && canCaptureCapacitorTab(store.getters, !isAppHidden()) && !hasVisibleOverlay()
   const captureCurrent = async () => {
     clearTimeout(timer)
     if (!canCapture()) return
@@ -92,7 +93,10 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
   // Images and video can become ready after the route's initial screenshot.
   // Keep the last-seen image current without capturing when the organizer opens.
   const contentEvents = ['scroll', 'load', 'loadeddata', 'playing', 'seeked']
-  for (const event of contentEvents) document.addEventListener(event, schedule, true)
+  const scheduleForContent = event => {
+    if (canChangeCapture(event)) schedule()
+  }
+  for (const event of contentEvents) document.addEventListener(event, scheduleForContent, true)
   document.addEventListener('visibilitychange', schedule)
   window.addEventListener('resize', schedule)
   return () => {
@@ -102,10 +106,23 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
     stopSwipe()
     clearTimeout(timer)
     cache.clear()
-    for (const event of contentEvents) document.removeEventListener(event, schedule, true)
+    for (const event of contentEvents) document.removeEventListener(event, scheduleForContent, true)
     document.removeEventListener('visibilitychange', schedule)
     window.removeEventListener('resize', schedule)
   }
+}
+
+/**
+ * Images and videos outside the viewport, including those of background tabs
+ * and lazy loading below the fold, cannot change the screenshot.
+ * @param {Event} event
+ */
+function canChangeCapture(event) {
+  const target = event.target
+  if (event.type === 'scroll' || !(target instanceof Element)) return true
+  if (!isRendered(target)) return false
+  const rect = target.getBoundingClientRect()
+  return rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth
 }
 
 function hasVisibleOverlay() {

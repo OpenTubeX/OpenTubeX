@@ -16,6 +16,7 @@ import android.os.IBinder;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -47,6 +48,8 @@ public class AndroidMediaSessionService extends Service {
     };
     private MediaSession mediaSession;
     private JSONObject currentState;
+    // When the renderer sent currentState, to advance its position on later re-applies.
+    private long currentStateAtMs;
     private Bitmap artwork;
     private String artworkUrl = "";
     private String metadataSignature = "";
@@ -156,6 +159,7 @@ public class AndroidMediaSessionService extends Service {
         try {
             JSONObject nextState = new JSONObject(serializedState);
             currentState = nextState;
+            currentStateAtMs = SystemClock.elapsedRealtime();
             mediaSession.setActive(true);
             applyState(currentState, startId);
         } catch (JSONException error) {
@@ -177,8 +181,14 @@ public class AndroidMediaSessionService extends Service {
 
         Set<String> actions = readActions(state.optJSONArray("actions"));
         long durationMs = secondsToMillis(state.optDouble("duration", 0));
-        long positionMs = Math.min(durationMs, secondsToMillis(state.optDouble("position", 0)));
         float playbackRate = (float) Math.max(0, state.optDouble("playbackRate", 1));
+        long positionMs = secondsToMillis(state.optDouble("position", 0));
+        // The renderer only sends positions that drift from the rate, so state
+        // re-applied later, such as after the artwork loads, must not go back.
+        if ("playing".equals(playbackState)) {
+            positionMs += (long) ((SystemClock.elapsedRealtime() - currentStateAtMs) * playbackRate);
+        }
+        positionMs = Math.min(durationMs, positionMs);
         loadArtwork(state.optString("artwork", ""));
 
         String nextMetadataSignature = AndroidMediaNotificationState.metadataSignature(

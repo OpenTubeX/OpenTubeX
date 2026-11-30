@@ -86,6 +86,7 @@
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import store from '../../store'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { isAppHidden } from '../../helpers/appVisibility'
 import { useTabContext } from '../../tabs/TabContext'
 import FtRetryImage from '../FtRetryImage.vue'
 
@@ -100,14 +101,14 @@ const previews = computed(() => props.comments.slice(0, 5))
 const currentIndex = ref(0)
 const currentComment = computed(() => previews.value[currentIndex.value])
 const hideCommentPhotos = computed(() => store.getters.getHideCommentPhotos)
-const documentVisible = ref(!document.hidden)
+const documentVisible = ref(!isAppHidden())
 const { isTabPresented } = useTabContext()
 const systemReducedMotion = usePhoneLayout('(prefers-reduced-motion: reduce)')
 const reducedMotion = computed(() => store.getters.getReducedMotion === 'on' ||
   (store.getters.getReducedMotion === 'system' && systemReducedMotion.value))
 
 function updateDocumentVisibility() {
-  documentVisible.value = !document.hidden
+  documentVisible.value = !isAppHidden()
 }
 document.addEventListener('visibilitychange', updateDocumentVisibility)
 

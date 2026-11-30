@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { getLiveReminderTarget } from '../../notificationHistory.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
+import { isAppHidden } from './appVisibility.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-live-reminders'
 // Whether the system schedule is paused because notifications are off.
@@ -172,8 +173,9 @@ const foregroundTimers = new Map()
 /** @type {((entry: import('../../notificationHistory').NotificationHistoryEntry) => void) | null} */
 let showForegroundReminder = null
 
+// Android keeps Chromium visible during background playback.
 function isAppVisible() {
-  return document.visibilityState === 'visible'
+  return !isAppHidden()
 }
 
 let armGeneration = 0
@@ -448,8 +450,9 @@ export async function initializeCapacitorLiveReminderActions(openVideo, showInAp
         return
       }
       // Without an entry to show in the app, the system notification stays,
-      // unless another device removed the reminder.
-      if (notificationMode === 'both' && entry === undefined) {
+      // unless another device removed the reminder. It also stays for an unread
+      // reminder when the app left the screen while the history was read.
+      if (notificationMode === 'both' && (entry === undefined || (entry && !entry.read && !isAppVisible()))) {
         handledAlarms.delete(id)
         emitUpdated(videoId, false)
         return
