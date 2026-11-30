@@ -92,13 +92,15 @@ test('saves the original title and description instead of the translation the wa
   })
 
   // Saved before the history kept the original texts.
-  await observe({ title: 'Translated title', description: 'Translated description' }, 1000)
-  await observe({ title: 'Translated renamed title', description: 'Translated description' }, 2000)
+  documents.push(
+    { _id: 'translated-1', videoId: 'video000002', title: 'Translated title', description: 'Translated description', thumbnailUrl: '', thumbnail: null, cachedAt: 1000, hasThumbnailChange: true },
+    { _id: 'translated-2', videoId: 'video000002', title: 'Translated renamed title', description: 'Translated description', thumbnailUrl: '', thumbnail: null, cachedAt: 2000, hasThumbnailChange: false }
+  )
   const history = await observe({
     title: 'Original renamed title',
     description: 'Original description',
     localizedTitle: 'Translated renamed title',
-    localizedDescription: 'Translated description'
+    localizedDescriptionHtml: 'Translated description'
   }, 3000)
 
   assert.deepEqual(history.revisions.map(({ title, description }) => [title, description]), [
@@ -108,8 +110,8 @@ test('saves the original title and description instead of the translation the wa
   ], 'the saved translations of the current texts become the originals, without a new revision')
 
   // The creator rewrites the title in another language that YouTube translates the same.
-  await observe({ title: 'Hello', description: '', localizedTitle: 'Hello', localizedDescription: '' }, 4000)
-  const renamed = await observe({ title: 'Hola', description: '', localizedTitle: 'Hello', localizedDescription: '' }, 5000)
+  await observe({ title: 'Hello', description: '', localizedTitle: 'Hello', localizedDescriptionHtml: '' }, 4000)
+  const renamed = await observe({ title: 'Hola', description: '', localizedTitle: 'Hello', localizedDescriptionHtml: '' }, 5000)
   assert.deepEqual(renamed.revisions.slice(-2).map(({ title }) => title), ['Hello', 'Hola'],
     'a revision saved with its original texts keeps them')
 
@@ -119,20 +121,52 @@ test('saves the original title and description instead of the translation the wa
   await observeLegacy('video000009', { title: 'Earlier title' }, 1000)
   await observeLegacy('video000009', { title: 'Translated title' }, 2000)
   await observeLegacy('video000009', { title: 'Original title' }, 3000)
-  const repaired = await observeLegacy('video000009', { title: 'Original title', localizedTitle: 'Translated title', localizedDescription: '' }, 4000)
+  const repaired = await observeLegacy('video000009', { title: 'Original title', localizedTitle: 'Translated title', localizedDescriptionHtml: '' }, 4000)
   assert.deepEqual(repaired?.revisions.map(({ title }) => title), ['Earlier title', 'Original title', 'Original title'],
     'an earlier title stays in the history when the latest revisions become equal')
 
   await observeLegacy('video000010', { title: 'Hello' }, 1000)
-  await observeLegacy('video000010', { title: 'Hello', localizedTitle: 'Hello', localizedDescription: '' }, 2000)
-  const confirmed = await observeLegacy('video000010', { title: 'Hola', localizedTitle: 'Hello', localizedDescription: '' }, 3000)
+  await observeLegacy('video000010', { title: 'Hello', localizedTitle: 'Hello', localizedDescriptionHtml: '' }, 2000)
+  const confirmed = await observeLegacy('video000010', { title: 'Hola', localizedTitle: 'Hello', localizedDescriptionHtml: '' }, 3000)
   assert.deepEqual(confirmed?.revisions.map(({ title }) => title), ['Hello', 'Hola'],
     'a revision that the original texts confirmed keeps them')
 
   await observeLegacy('video000011', { title: 'Hello' }, 3000)
-  await observeLegacy('video000011', { title: 'Hola', localizedTitle: 'Hello', localizedDescription: '' }, 2000)
+  await observeLegacy('video000011', { title: 'Hola', localizedTitle: 'Hello', localizedDescriptionHtml: '' }, 2000)
   assert.deepEqual(documents.filter(doc => doc.videoId === 'video000011').map(({ title }) => title), ['Hello'],
     'a late older observation does not replace saved texts')
+})
+
+test('saves descriptions as plain text and keeps renderings saved by earlier versions from looking like edits', async () => {
+  const observe = (texts, observedAt) => updateVideoMetadataCache({
+    videoId: 'video000012', title: 'Title', thumbnailUrl: '', thumbnail: null, observedAt, ...texts
+  })
+  const description = 'Original video: https://youtu.be/linked00001\nQ&A <live>'
+  const renderedLink = title => `<a href="https://www.youtube.com/watch?v=linked00001" data-link-icon="youtube">${title}</a>`
+
+  // Earlier versions saved the rendering, with the title that YouTube cut off.
+  documents.push({
+    _id: 'legacy-description',
+    videoId: 'video000012',
+    title: 'Title',
+    description: `Original video: ${renderedLink('Linked video title that YouTube cuts ...')}\nQ&amp;A &lt;live&gt;`,
+    thumbnailUrl: '',
+    thumbnail: null,
+    cachedAt: 1000,
+    hasThumbnailChange: true
+  })
+  const repaired = await observe({
+    description,
+    descriptionHtml: `Original video: ${renderedLink('Linked video title that YouTube cuts off &amp; the app now shows in full')}\nQ&amp;A &lt;live&gt;`,
+    localizedTitle: 'Title',
+    localizedDescriptionHtml: ''
+  }, 2000)
+  assert.equal(repaired, null, 'a changed link title is not an edit of the description')
+  assert.deepEqual(documents.filter(doc => doc.videoId === 'video000012').map(doc => [doc.description, doc.plainDescription]),
+    [[description, true]], 'the saved rendering becomes the plain text')
+
+  const edited = await observe({ description: `${description}\nNew line`, localizedTitle: 'Title', localizedDescriptionHtml: '' }, 3000)
+  assert.deepEqual(edited?.revisions.map(revision => revision.description), [description, `${description}\nNew line`])
 })
 
 test('saves the original titles of translated subscription feed titles', async () => {

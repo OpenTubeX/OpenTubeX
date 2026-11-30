@@ -73,6 +73,7 @@ import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
+import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
@@ -428,8 +429,9 @@ export default defineComponent({
       /**
        * The creator's title and description, and YouTube's translation of them,
        * when the local API resolved them. The metadata history keeps the originals
-       * whichever of them the page shows.
-       * @type {{ title: string, description: string, localizedTitle: string, localizedDescription: string } | null}
+       * whichever of them the page shows. The description is plain text, the HTML
+       * ones are how the page renders the original and the translation.
+       * @type {{ title: string, description: string, descriptionHtml: string, localizedTitle: string, localizedDescriptionHtml: string } | null}
        */
       videoMetadataTexts: null,
       videoCategory: '',
@@ -2201,17 +2203,21 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
-      const texts = this.videoMetadataTexts
+      // The local API's description is HTML, Invidious sends its HTML separately.
+      const texts = this.videoMetadataTexts ?? (this.videoDescriptionHtml === ''
+        ? { description: getDescriptionText(this.videoDescription ?? ''), descriptionHtml: this.videoDescription ?? '' }
+        : { description: this.videoDescription ?? '' })
 
       try {
         const history = await window.ftElectron.videoMetadataCache.update({
           videoId,
           // The history tracks the creator's edits, so it keeps the original
           // title and description, not YouTube's translation of them.
-          title: texts?.title || this.videoTitle,
-          description: texts ? texts.description : this.videoDescription ?? '',
-          localizedTitle: texts?.localizedTitle,
-          localizedDescription: texts?.localizedDescription,
+          title: texts.title || this.videoTitle,
+          description: texts.description,
+          descriptionHtml: texts.descriptionHtml,
+          localizedTitle: texts.localizedTitle,
+          localizedDescriptionHtml: texts.localizedDescriptionHtml,
           thumbnailUrl: this.thumbnail ?? '',
           observedAt: Date.now()
         })
@@ -4092,9 +4098,10 @@ export default defineComponent({
         this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
           ? {
               title: originalTitle,
-              description: originalDescription,
+              description: result.basic_info.short_description,
+              descriptionHtml: originalDescription,
               localizedTitle,
-              localizedDescription: localizedDescriptionText
+              localizedDescriptionHtml: localizedDescriptionText
             }
           : null
 

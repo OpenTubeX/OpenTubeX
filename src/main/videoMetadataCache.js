@@ -92,31 +92,60 @@ function materializeRevision(revisions, index) {
 
 const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
 export const FEED_TITLES_TYPE = 'feed-titles'
+const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' }
+
+/**
+ * The text of a description rendered as HTML, like `getDescriptionText` in the
+ * renderer. Links shown as an icon and a title become their URL, as those
+ * titles change with the linked pages and with how the app shows them, not
+ * with the description.
+ * @param {string} html
+ */
+function getRenderedDescriptionText(html) {
+  return html
+    .replaceAll(/<a href="([^"]*)" data-link-icon="[a-z\d]+">[^<]*<\/a>/g, '$1')
+    .replaceAll(/<br\b[^>]*>/gi, '\n')
+    .replaceAll(/<[^>]*>/g, '')
+    .replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name) => HTML_ENTITIES[name])
+}
+
 /**
  * The history used to keep the title and description that the watch page
- * showed, which YouTube may have translated. A saved translation of the
- * current text is that text, not an earlier one, so it becomes the original.
- * Revisions saved with known original texts are left alone, as the creator
- * may have rewritten the text in another language that translates the same.
+ * showed, which YouTube may have translated, and the description as the HTML
+ * that the page rendered. A saved rendering or translation of the current
+ * text is that text, not an earlier one, so it becomes the plain original.
+ * Revisions saved with known original texts are not taken for translations,
+ * as the creator may have rewritten the text in another language that
+ * translates the same.
  * @param {object[]} revisions
- * @param {{ title: string, description: string, localizedTitle?: string, localizedDescription?: string }} input
+ * @param {{ title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescriptionHtml?: string }} input
  */
 async function replaceSavedTranslations(revisions, input) {
   const title = normalizeText(input.title, MAX_TITLE_LENGTH)
   const description = normalizeText(input.description, MAX_DESCRIPTION_LENGTH)
   const localizedTitle = normalizeText(input.localizedTitle, MAX_TITLE_LENGTH)
-  const localizedDescription = typeof input.localizedDescription === 'string'
-    ? normalizeText(input.localizedDescription, MAX_DESCRIPTION_LENGTH)
+  const renderedText = typeof input.descriptionHtml === 'string'
+    ? getRenderedDescriptionText(input.descriptionHtml)
+    : null
+  const localizedRenderedText = typeof input.localizedDescriptionHtml === 'string'
+    ? getRenderedDescriptionText(input.localizedDescriptionHtml)
     : null
 
   for (const revision of revisions) {
-    if (revision.originalTexts === true) continue
     const replacement = {}
-    if (title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
+    if (revision.originalTexts !== true && title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
       replacement.title = title
     }
-    if (localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription) {
-      replacement.description = description
+    if (revision.plainDescription !== true) {
+      const savedText = getRenderedDescriptionText(revision.description ?? '')
+      if (
+        savedText === description ||
+        savedText === renderedText ||
+        (revision.originalTexts !== true && localizedRenderedText !== null && localizedRenderedText !== renderedText && savedText === localizedRenderedText)
+      ) {
+        replacement.description = description
+        replacement.plainDescription = true
+      }
     }
     if (Object.keys(replacement).length === 0) continue
 
@@ -160,10 +189,12 @@ async function findFeedTitles(videoId) {
  * bytes are supplied by the main process so a replacement is detected even when
  * YouTube reuses the same thumbnail URL.
  *
- * The title and description are the creator's originals. The localized ones
- * are YouTube's translation of them, if known.
+ * The title and description are the creator's originals, the description as
+ * plain text, so that the history does not change with how it is rendered.
+ * The HTML description is the watch page's rendering of the original, and the
+ * localized texts are YouTube's translation of them, if known.
  *
- * @param {{ videoId: string, title: string, description: string, localizedTitle?: string, localizedDescription?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
+ * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
   return enqueue(async () => {
@@ -196,6 +227,7 @@ export function updateVideoMetadataCache(input) {
     const current = {
       title: normalizeText(input.title, MAX_TITLE_LENGTH),
       description: normalizeText(input.description, MAX_DESCRIPTION_LENGTH),
+      plainDescription: true,
       thumbnailUrl,
       thumbnail,
       cachedAt: observedAt
@@ -255,7 +287,7 @@ export function updateVideoMetadataCache(input) {
       const latest = revisions.at(-1)
       // Original texts that confirm the latest revision keep it from being
       // taken for a saved translation later.
-      const confirmed = { lastObservedAt: current.cachedAt, ...originalTexts }
+      const confirmed = { lastObservedAt: current.cachedAt, plainDescription: true, ...originalTexts }
       await videoMetadataCache.updateAsync({ _id: latest._id }, { $set: confirmed })
       Object.assign(latest, confirmed)
     }

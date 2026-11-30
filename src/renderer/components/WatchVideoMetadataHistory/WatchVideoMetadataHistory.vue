@@ -105,6 +105,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { formatDateTime } from '../../helpers/dateFormat'
 import store from '../../store'
@@ -198,7 +199,10 @@ const titleHistory = computed(() => {
 
   return versions.sort((a, b) => b.cachedAt - a.cachedAt)
 })
-const descriptionHistory = computed(() => createFieldHistory(revision => revision.description))
+// Earlier versions saved descriptions as the HTML that the watch page rendered.
+const descriptionHistory = computed(() => createFieldHistory(revision =>
+  revision.plainDescription ? revision.description : getDescriptionText(revision.description ?? '')
+))
 const thumbnailHistory = computed(() => createFieldHistory(revision => revision.thumbnail ?? revision.thumbnailUrl))
 
 function versionLabel(index) {
