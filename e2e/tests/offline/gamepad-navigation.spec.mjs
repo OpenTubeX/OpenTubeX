@@ -405,9 +405,8 @@ test('scrolls with the right stick and moves on from what shows', async ({ app, 
   await video.evaluate(element => element.pause())
   await page.bringToFront()
   await connectMockGamepad(page)
-  await page.locator('.topNav a.logo').focus()
-  await pressGamepadButton(page, 'down')
-
+  // Not the video, which stays in view as the mini player once the page scrolls.
+  await page.locator(`${activeTab} a.channelName`).first().focus()
   const focusedElement = await page.evaluateHandle(() => document.activeElement)
   const viewportHeight = await page.evaluate(() => window.innerHeight)
   await page.evaluate(() => { window.__e2eGamepad.axes[3] = 1 })
