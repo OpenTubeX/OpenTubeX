@@ -383,12 +383,15 @@ class Transaction extends EventTarget {
     this.error = error ?? new DOMException('The transaction was aborted', 'AbortError')
     // The requests that have not run fail, without running.
     this._waiting = []
-    for (const request of [...this._outstanding]) {
-      request._fail(new DOMException('The transaction was aborted', 'AbortError'))
-    }
+    const outstanding = [...this._outstanding]
     this._outstanding.clear()
-    this.dispatchEvent(new Event('abort'))
-    this.db._finish(this)
+    // As in browsers, the events follow once abort() returned, so handlers
+    // attached right after it still get them.
+    Promise.resolve().then(() => {
+      for (const request of outstanding) request._fail(new DOMException('The transaction was aborted', 'AbortError'))
+      this.dispatchEvent(new Event('abort'))
+      this.db._finish(this)
+    })
   }
 
   commit() {

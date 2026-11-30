@@ -121,6 +121,15 @@ test('keeps the writes of overlapping IndexedDB transactions and saves them', as
   await assert.rejects(settle(duplicate), { name: 'ConstraintError' })
   assert.equal(await settle(database.transaction('channels').objectStore('channels').count()), 2)
 
+  // An aborted transaction fails its queued requests, also for handlers attached after abort().
+  const aborted = database.transaction('channels', 'readwrite')
+  const queued = aborted.objectStore('channels').put({ _id: 'channelD', videos: 6 })
+  aborted.abort()
+  const abortEvent = new Promise(resolve => { aborted.onabort = resolve })
+  await assert.rejects(settle(queued), { name: 'AbortError' })
+  await abortEvent
+  assert.equal(await settle(database.transaction('channels').objectStore('channels').count()), 2)
+
   flushIndexedDB()
   const { indexedDB: reloaded } = await import('../../src/tvos/runtime/indexeddb.js?reloaded')
   const reopened = await settle(reloaded.open('test cache_1', 1))
