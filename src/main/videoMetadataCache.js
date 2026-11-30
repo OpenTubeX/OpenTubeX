@@ -476,12 +476,12 @@ export async function recordSubscriptionFeedTitles(updates) {
   try {
     const setting = async (id, defaultValue) => (await settings.findOneAsync({ _id: id }))?.value ?? defaultValue
     if (await setting('enableVideoMetadataCache', false) !== true) return
-    // Feed cards then look up the original titles, and report them.
-    const cardsLookUpTitles = await setting('avoidTranslation', 'disabled') === 'entire_app'
     // Users who only allow an Invidious-compatible backend keep the feed's own
     // titles, as the lookups would contact YouTube.
     const contactsYouTube = getApiOrder(await setting('backendPreference', 'local'), await setting('backendFallback', false), true)
       .includes('local')
+    // Feed cards then look up the original titles, and report them.
+    const cardsLookUpTitles = contactsYouTube && await setting('avoidTranslation', 'disabled') === 'entire_app'
 
     await recordFeedVideoTitles(updates
       .filter(({ field, entries }) => VIDEO_FEED_FIELDS.has(field) && Array.isArray(entries))
@@ -492,7 +492,7 @@ export async function recordSubscriptionFeedTitles(updates) {
           videoId: entry?.videoId,
           title: entry?.title,
           observedAt,
-          original: entry?.isRSS === true || (!cardsLookUpTitles && !contactsYouTube),
+          original: entry?.isRSS === true || !contactsYouTube,
           // Collaborations belong to another channel, and members-only videos leave the feed with their setting.
           ...(entry?.isCollaboration !== true && entry?.isMembersOnly !== true && {
             channel: { channelId, channelName: entry.author, feed: field, published: entry.published, lengthSeconds: entry.lengthSeconds }

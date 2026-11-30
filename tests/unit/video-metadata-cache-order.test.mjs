@@ -207,7 +207,8 @@ test('saves the original titles that feed cards looked up instead of looking the
 })
 
 test('does not contact YouTube for feed titles when only Invidious may be used', async () => {
-  Object.assign(settings, { enableVideoMetadataCache: true, backendPreference: 'invidious', backendFallback: false })
+  // Avoid translation is hidden then, but keeps its saved value.
+  Object.assign(settings, { enableVideoMetadataCache: true, backendPreference: 'invidious', backendFallback: false, avoidTranslation: 'entire_app' })
   const requests = oembedRequests.length
   oembedTitles.video000008 = 'Original title'
 
