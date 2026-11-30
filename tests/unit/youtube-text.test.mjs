@@ -5,8 +5,10 @@ import {
   isLocalizedListText,
   isLocalizedRelativeTime,
   parseCompactNumber,
+  parseInRequestLanguage,
   parseRelativeDay,
   parseYouTubeDate,
+  setRequestLanguage,
   setYouTubeTextLanguage
 } from '../../src/renderer/helpers/youtube-text.js'
 import { calculatePublishedDate, parseViewCountText } from '../../src/renderer/helpers/feed-metadata.js'
@@ -120,4 +122,19 @@ test('recognizes today and yesterday, counts and bylines in the content language
 
   assert.equal(isLocalizedListText('Kanal A und Kanal B'), true)
   assert.equal(isLocalizedListText('Undine'), false)
+})
+
+test('parses a response in the language it was requested in after the content language changed', (t) => {
+  // The setting changed from German to French while a German response loaded
+  inLanguage(t, 'fr')
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const innertube = { session: { lang: 'de' } }
+  assert.equal(parseInRequestLanguage(innertube, () => calculatePublishedDate('vor 3 Tagen')), now - 3 * DAY)
+  // A response keeps its session, such as a continuation that a cached search restored
+  assert.equal(parseInRequestLanguage({ actions: innertube }, () => parseCompactNumber('1,2 Mio. Aufrufe')), 1_200_000)
+  // Comments keep their session private, so their loader remembers its language
+  const comments = setRequestLanguage({}, innertube.session.lang)
+  assert.equal(parseInRequestLanguage(comments, () => parseCompactNumber('1,2 Mio. Aufrufe')), 1_200_000)
+  assert.equal(calculatePublishedDate('vor 3 Tagen'), undefined)
 })

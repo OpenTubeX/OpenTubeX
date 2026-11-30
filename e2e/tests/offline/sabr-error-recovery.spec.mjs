@@ -1485,6 +1485,32 @@ for (const wasPlaying of [false, true]) {
   })
 }
 
+// Streaming URLs also return 403 after a reconnect changes the IP address
+test('a streaming URL 403 reloads the video at its position without saved progress', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(view => view.$store.commit('setWatchedProgressSavingMode', 'never'))
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 5.25
+  })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  const player = page.locator('.ftVideoPlayer')
+  await player.evaluate(element => { element.outgoing = true })
+
+  // 1001 = BAD_HTTP_STATUS
+  await watchView.evaluate(view => view.handlePlayerError({
+    severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403]
+  }))
+
+  await expect(page).toHaveURL(/[?&]oneTimeTimestamp=5(?:&|$)/)
+  await expect.poll(() => player.evaluate(element => element.outgoing === true)).toBe(false)
+  await expect.poll(() => player.locator('video').evaluate(element =>
+    element.readyState >= 2 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
+  )).toEqual({ paused: true, currentTime: 5 })
+})
+
 test('a SABR failure refetches when no 360p fallback is available', async ({ app, page }) => {
   await mockUnplayableWatchPage(app, page)
   await goTo(page, 'history')

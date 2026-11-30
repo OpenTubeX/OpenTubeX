@@ -3,6 +3,7 @@ import test from 'node:test'
 import { expect } from '@playwright/test'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { mockWatchPage } from '../../e2e/helpers/watch.mjs'
+import { recordFullscreenRequests, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Run with a current debug APK on an exclusively locked emulator, forwarding
@@ -138,6 +139,7 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       if (await miniPlayerReturn.isVisible()) await miniPlayerReturn.click()
       await expect(page.locator('.ftVideoPlayer')).not.toHaveClass(/mobileMiniBar/)
       watch = await page.evaluateHandle(findWatchComponent)
+      await recordFullscreenRequests(page)
       await page.locator('.ftVideoPlayer').evaluate(element => element.requestFullscreen())
       await expect.poll(() => page.locator('.ftVideoPlayer').evaluate(element => document.fullscreenElement === element)).toBe(true)
       await page.mouse.move(0, 0)
@@ -159,6 +161,20 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       await initScript.send('Page.removeScriptToEvaluateOnNewDocument', { identifier })
       await initScript.detach()
     }
+  } catch (error) {
+    await rethrowWithAndroidState(error, page, 'comments-startup', () => {
+      const player = document.querySelector('.ftVideoPlayer')
+      return {
+        now: Math.round(performance.now()),
+        route: location.hash,
+        visibility: document.visibilityState,
+        focus: document.hasFocus(),
+        fullscreenElement: document.fullscreenElement?.className ?? null,
+        fullscreenRequests: window.__fullscreenRequests ?? null,
+        player: player && { className: player.className, rect: player.getBoundingClientRect().toJSON() },
+        openSheets: [...document.querySelectorAll('.mobileSheet[open]')].map(sheet => sheet.className),
+      }
+    })
   } finally {
     page.off('console', recordError)
     if (saved) {

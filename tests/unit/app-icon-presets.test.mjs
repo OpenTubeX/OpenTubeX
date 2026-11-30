@@ -23,6 +23,8 @@ test('every app icon preset has a unique launcher alias, translations and packag
     const alias = aliases.find(alias => alias.includes(`org.opentubex.app.launcher.${id}"`))
     assert.ok(alias, id)
     assert.match(alias, /android:targetActivity=".LauncherActivity"/)
+    // Android TV and Google TV list only apps in their own launcher category.
+    assert.match(alias, /android.intent.category.LEANBACK_LAUNCHER/)
     for (const variant of ['main', 'dev', 'debug']) {
       const svg = read(`previews/${variant}/${id}.svg`)
       assert.match(svg, /<path /)

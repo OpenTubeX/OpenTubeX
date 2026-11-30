@@ -37,7 +37,8 @@ export function getKwinScriptPluginName(prefix, owner) {
  * KWin script source of a function that tells whether a KWin window belongs to
  * the owner. Inside Flatpak, a window without an app ID, such as Chromium's
  * Picture-in-Picture window, matches by sharing the PID of a window that has
- * the Flatpak app ID.
+ * the Flatpak app ID. Scripts list windows with `workspace.stackingOrder`:
+ * KWin 6.8 with Qt 6.12 gives them an empty `workspace.windowList()`.
  *
  * @param {KwinWindowOwner} owner
  * @returns {string}
@@ -45,7 +46,7 @@ export function getKwinScriptPluginName(prefix, owner) {
 export function createKwinWindowOwnerCheck(owner) {
   if (owner.flatpakId === null) return `window => window.pid === ${owner.processId}`
 
-  return `window => workspace.windowList().some(other => other.pid === window.pid && other.desktopFileName === ${JSON.stringify(owner.flatpakId)})`
+  return `window => workspace.stackingOrder.some(other => other.pid === window.pid && other.desktopFileName === ${JSON.stringify(owner.flatpakId)})`
 }
 
 /**

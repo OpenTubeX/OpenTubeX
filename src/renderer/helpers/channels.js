@@ -1,5 +1,6 @@
 import { invidiousGetChannelId, invidiousGetChannelInfo, youtubeImageUrlToInvidious } from './api/invidious'
 import { getLocalChannel, getLocalChannelId, parseLocalChannelHeader, parseLocalSubscriberCount } from './api/local'
+import { parseInRequestLanguage } from './youtube-text'
 import { requestWithFallback } from './api/fallback'
 import { waitUnlessAborted } from './abortable'
 import { usesInvidiousApi } from '../../apiBackends'
@@ -121,7 +122,7 @@ export async function loadChannelSummary(channelId, url, backendOptions, signal)
     const channel = await getLocalChannel(id, signal)
     if (channel.alert) return null
     const { name, thumbnailUrl, handle, subscriberText } = parseLocalChannelHeader(channel)
-    const subscriberCount = subscriberText ? parseLocalSubscriberCount(subscriberText) : NaN
+    const subscriberCount = subscriberText ? parseInRequestLanguage(channel, () => parseLocalSubscriberCount(subscriberText)) : NaN
     return {
       name,
       thumbnail: thumbnailUrl?.startsWith('//') ? `https:${thumbnailUrl}` : thumbnailUrl ?? null,

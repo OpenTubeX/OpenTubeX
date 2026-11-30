@@ -490,6 +490,7 @@ Settings:
     All Settings: Semua pengaturan
     Profile Selector Hint: Anda juga dapat mengeklik kanan ikon profil untuk berganti profil
     Profile Selector Touch Hint: Anda juga dapat mengetuk lama ikon profil untuk berganti profil
+    Profile Selector Remote Hint: Anda juga dapat menekan lama ikon profil untuk berganti profil
   Categories:
     General Description: Bahasa, saat mulai, tab, dan terjemahan
     Appearance: Tampilan
@@ -1848,6 +1849,7 @@ Tutorial:
     Title: Pengaturan dan profil
     Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Klik kanan menu tersebut untuk beralih profil.
     Touch Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Ketuk dan tahan menu tersebut untuk beralih profil.
+    Remote Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Tekan dan tahan menu tersebut untuk beralih profil.
 About:
   Project: Proyek
   Community: Komunitas

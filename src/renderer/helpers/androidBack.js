@@ -53,7 +53,7 @@ export async function initializeAndroidBack({ getPreview, back, shouldIntercept 
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['open', 'class', 'aria-expanded']
+    attributeFilter: ['open', 'class', 'aria-expanded', 'data-gamepad-active']
   })
   document.addEventListener('fullscreenchange', update)
   return () => {

@@ -74,7 +74,7 @@ import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedP
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
-import { getYouTubeTextLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
+import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
@@ -2793,7 +2793,7 @@ export default defineComponent({
       // Opening anything but the route the queue opened, even the same video from
       // another playlist, leaves the interrupted playlist behind. Before the first
       // await, so a skip during the load cannot go back to it.
-      if (this.playlistAfterQueue && this.playlistAfterQueue.queuedPath !== this.watchRouteWithoutTimestamp(this.tabRoute.fullPath)) {
+      if (this.playlistAfterQueue && this.playlistAfterQueue.queuedPath !== this.queuedRoutePath(this.tabRoute.fullPath)) {
         this.playlistAfterQueue = null
       }
       this.loadingTheatreMode = this.useTheatreMode
@@ -3192,6 +3192,13 @@ export default defineComponent({
     watchRouteWithoutTimestamp: function (fullPath) {
       const url = new URL(fullPath, 'https://opentubex.invalid')
       url.searchParams.delete('timestamp')
+      return `${url.pathname}${url.search}${url.hash}`
+    },
+
+    /** The route of a queued video, which a reload at its playback position keeps */
+    queuedRoutePath: function (fullPath) {
+      const url = new URL(this.watchRouteWithoutTimestamp(fullPath), 'https://opentubex.invalid')
+      url.searchParams.delete('oneTimeTimestamp')
       return `${url.pathname}${url.search}${url.hash}`
     },
 
@@ -3814,14 +3821,15 @@ export default defineComponent({
         this.commentsDisabled = areLocalCommentsDisabled(result)
         const avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
 
-        this.recommendedVideos = result.watch_next_feed
+        // The settings can change the content language while the video loads
+        this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
           ?.filter((item) => {
             return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
               (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION'))
           })
           .map(parseLocalWatchNextVideo).filter(_ => _)
           // place watched recommended videos last
-          .sort(this.sortWatchedVideosLast) ?? []
+          .sort(this.sortWatchedVideosLast) ?? [])
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
         if (avoidTranslation) {
@@ -3891,7 +3899,7 @@ export default defineComponent({
         const localizedViews = result.primary_info?.view_count?.text || descriptionHeader?.views.text
         const viewCount = Number.isFinite(result.basic_info.view_count)
           ? result.basic_info.view_count
-          : localizedViews ? parseViewCountText(localizedViews) : NaN
+          : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
         this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
@@ -3900,7 +3908,7 @@ export default defineComponent({
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)
         this.videoMusicTracks = parseLocalVideoMusicTracks(result)
 
-        this.channelCollaborators = parseLocalVideoCollaborators(result)
+        this.channelCollaborators = parseInRequestLanguage(result, () => parseLocalVideoCollaborators(result))
         const primaryCollaborator = this.channelCollaborators[0]
         const ownerAuthor = result.secondary_info?.owner?.author
         // YouTube.js uses N/A for an owner whose identifying fields were omitted.
@@ -3942,8 +3950,8 @@ export default defineComponent({
           // text date Jan 1, 2000, not as accurate but better than nothing
           const publishedText = result.primary_info?.published?.text || descriptionHeader?.publish_date.text
           // Date.parse reads "03.04.2026" as March 4, so only English text falls back to it
-          published = parseYouTubeDate(publishedText) ??
-            (getYouTubeTextLanguage() === 'en' ? Date.parse(publishedText) : NaN)
+          published = parseInRequestLanguage(result, () => parseYouTubeDate(publishedText) ??
+            (getYouTubeTextLanguage() === 'en' ? Date.parse(publishedText) : NaN))
         }
         this.videoPublished = Number.isFinite(published) ? published : 0
 
@@ -3987,7 +3995,7 @@ export default defineComponent({
             (factoids[0]?.is(YTNodes.Factoid) && factoids[1]?.is(YTNodes.ViewCountFactoid) ? factoids[0] : undefined)
           const likeCount = Number.isFinite(result.basic_info.like_count)
             ? result.basic_info.like_count
-            : parseLocalSubscriberCount(descriptionLikes?.accessibility_text ?? descriptionLikes?.value.text ?? '')
+            : parseInRequestLanguage(result, () => parseLocalSubscriberCount(descriptionLikes?.accessibility_text ?? descriptionLikes?.value.text ?? ''))
           // Only /next has the like count
           this.videoLikeCount = !result.page[1] ? null : isNaN(likeCount) ? 0 : likeCount
 
@@ -4020,7 +4028,7 @@ export default defineComponent({
         }
 
         const subscriberCountText = result.secondary_info?.owner?.subscriber_count?.text?.trim() || descriptionChannel?.section_subtitle.text
-        const subCount = parseLocalSubscriberCount(subscriberCountText ?? '')
+        const subCount = parseInRequestLanguage(result, () => parseLocalSubscriberCount(subscriberCountText ?? ''))
 
         if (!isNaN(subCount)) {
           this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)
@@ -6414,14 +6422,11 @@ export default defineComponent({
       this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
       const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
-      if (
-        this.watchRouteWithoutTimestamp(nextFullPath) ===
-        this.watchRouteWithoutTimestamp(this.tabRoute.fullPath)
-      ) {
+      if (this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)) {
         this.restartCurrentVideo()
       } else {
         // The playlist continues after the queue, from where the queue interrupted it.
-        const queuedPath = this.watchRouteWithoutTimestamp(nextFullPath)
+        const queuedPath = this.queuedRoutePath(nextFullPath)
         if (this.playlistAfterQueue) {
           this.playlistAfterQueue = { ...this.playlistAfterQueue, queuedPath }
         } else if (this.watchingPlaylist) {
@@ -6564,8 +6569,10 @@ export default defineComponent({
       const sameVideo = this.videoId === this.tabRoute.params.id
       if (sameVideo) {
         this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
+        await this.reloadViewAtPlaybackPosition()
+      } else {
+        await this.reloadView()
       }
-      await this.reloadView({ preserveTitle: sameVideo })
       return true
     },
 
@@ -6733,11 +6740,7 @@ export default defineComponent({
       const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
       this.setPlayerReloadState(this.$refs.player?.getSabrReloadState())
       this.initializeVideoQuality()
-
-      const timestamp = this.getTimestamp()
-      if (timestamp > 0) {
-        this.oneTimeTimestamp = timestamp
-      }
+      this.keepPlaybackPositionForNextPlayer()
 
       if (this.$refs.player) {
         await this.destroyPlayer()
@@ -7066,6 +7069,7 @@ export default defineComponent({
         this.playbackEngineFallbackAttemptedForCurrentVideo = true
         this.playbackEngineFallbackTarget = 'built-in'
         console.warn(`Switching stream extraction to built-in for ${videoId} after ${reason}`)
+        this.keepPlaybackPositionForNextPlayer()
 
         if (this.$refs.player) {
           await this.destroyPlayer()
@@ -7106,6 +7110,7 @@ export default defineComponent({
       this.playbackEngineFallbackAttemptedForCurrentVideo = true
       this.playbackEngineFallbackTarget = 'yt-dlp'
       console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
+      this.keepPlaybackPositionForNextPlayer()
 
       if (this.$refs.player) {
         await this.destroyPlayer()
@@ -7747,7 +7752,8 @@ export default defineComponent({
       }
       const player = this.$refs.player
 
-      if (!this.isLoading && player?.hasLoaded) {
+      // A player whose stream failed to load reports the position it was loading from
+      if (!this.isLoading && player) {
         return player.getCurrentTime()
       }
 
@@ -7756,6 +7762,14 @@ export default defineComponent({
 
     getTimestamp: function () {
       return Math.floor(this.getWatchedProgress())
+    },
+
+    /** The player that replaces the current one starts where it is, also without saved progress */
+    keepPlaybackPositionForNextPlayer: function () {
+      const timestamp = this.getTimestamp()
+      if (timestamp > 0) {
+        this.oneTimeTimestamp = timestamp
+      }
     },
 
     getPlaylistState: function () {
@@ -8082,10 +8096,6 @@ export default defineComponent({
         this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_RELOAD]' }))
         this.enableLegacyFormat()
       } else {
-        const timestamp = this.getTimestamp()
-        if (timestamp > 0) {
-          this.oneTimeTimestamp = timestamp
-        }
         this.setPlayerReloadState(payload)
         let fallbackStarted = false
         try {
@@ -8129,13 +8139,18 @@ export default defineComponent({
         ? { videoId: this.videoId, context: payload.reloadPlaybackContext }
         : null
       this.setPlayerReloadState(payload)
-      this.preserveTitleOnNextReload = true
       if (failure) {
         this.showStreamRecoveryNotice(message)
       } else {
         this.showTabToast({ message, icon: ['fas', 'arrows-rotate'] })
       }
 
+      await this.reloadViewAtPlaybackPosition()
+    },
+
+    /** Reloads the current video where it is playing, also without saved progress */
+    async reloadViewAtPlaybackPosition() {
+      this.preserveTitleOnNextReload = true
       const timestamp = this.getTimestamp()
       if (timestamp > 0) {
         // Reload at the middle should restart at current timestamp

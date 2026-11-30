@@ -122,7 +122,7 @@ import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './i
 import { setupPlayerCacheIpc } from './playerCacheIpc'
 import { setupPowerSaveBlockerIpc } from './powerSaveBlockerIpc'
 import { setupScreenshotFolderIpc } from './screenshotFolderIpc'
-import { setupThumbnailSavingIpc } from './thumbnailSavingIpc'
+import { saveClosedAppThumbnails, setupThumbnailSavingIpc } from './thumbnailSavingIpc'
 import { setupBackupIpc } from './backupIpc'
 import { setupLibraryNotices } from './libraryNotices'
 import { setupLiveReminderIpc } from './liveReminderIpc'
@@ -885,7 +885,8 @@ function runApp() {
     isWatched: videoId => baseHandlers.history._includesInAnyScope(videoId)
   })
   const backgroundSubscriptions = createSubscriptionBackgroundService(userDataPath, {
-    onUploads: value => uploadNotifier.observe(value).catch(() => {})
+    onUploads: value => uploadNotifier.observe(value).catch(() => {}),
+    onThumbnails: (found, configuration) => saveClosedAppThumbnails(found, configuration).catch(error => console.error(error))
   })
   // Builds archives in a worker from read-only database snapshots, so neither
   // this process nor the renderer stalls on large libraries.

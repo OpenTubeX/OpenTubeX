@@ -31,6 +31,15 @@ export function parseBackgroundFeed(payload, feedType, channelId, instanceUrl, t
 }
 
 /**
+ * Whether a failed watch-page lookup left an RSS entry that could still be an
+ * upcoming premiere or a live stream rather than an upload
+ * @param {{ isRSS?: boolean, viewCount?: number | string, isUpcoming?: boolean }} entry
+ */
+export function isUnresolvedRssEntry(entry) {
+  return entry.isRSS === true && isRssUpcomingPremiereCandidate(entry.viewCount) && typeof entry.isUpcoming !== 'boolean'
+}
+
+/**
  * Complete RSS metadata in the utility process before committing its cache result.
  * `cachedShorts` are earlier entries whose dates spare those Shorts a watch page.
  */

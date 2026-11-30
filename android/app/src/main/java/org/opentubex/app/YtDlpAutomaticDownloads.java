@@ -15,8 +15,18 @@ final class YtDlpAutomaticDownloads {
     }
 
     static boolean matches(JSONObject video, String source, JSONObject rule, long now) {
-        if (!video.optString("videoId").matches("[\\w-]{11}") || video.optBoolean("isUpcoming") || video.optBoolean("premiere")) return false;
-        String kind = source.equals("shorts") ? "includeShorts" : source.equals("live") || video.optBoolean("liveNow") ? "includeLivestreams" : "includeVideos";
+        return matches(video, source, rule, now, false, false);
+    }
+
+    /**
+     * Like matchesAutomaticDownloadRule in src/renderer/helpers/automaticDownloadRules.js.
+     * @param includeUpcoming whether upcoming streams match, which have a thumbnail but no media yet
+     * @param requireKnownDuration whether duration filters reject unknown durations, which only yt-dlp checks again for media
+     */
+    static boolean matches(JSONObject video, String source, JSONObject rule, long now, boolean includeUpcoming, boolean requireKnownDuration) {
+        boolean upcoming = video.optBoolean("isUpcoming") || video.optBoolean("premiere");
+        if (!video.optString("videoId").matches("[\\w-]{11}") || !includeUpcoming && upcoming) return false;
+        String kind = source.equals("shorts") ? "includeShorts" : source.equals("live") || video.optBoolean("liveNow") || upcoming ? "includeLivestreams" : "includeVideos";
         if (!rule.optBoolean(kind)) return false;
         long published = video.optLong("published") * 1000;
         long enabled = rule.optLong("enabledAt");
@@ -25,7 +35,7 @@ final class YtDlpAutomaticDownloads {
         if (age > 0 && published < now - age * 86_400_000) return false;
         double duration = video.optDouble("lengthSeconds", 0);
         double min = rule.optDouble("minDurationSeconds", 0), max = rule.optDouble("maxDurationSeconds", 0);
-        if (duration > 0 && (min > 0 && duration < min || max > 0 && duration > max)) return false;
+        if (duration > 0 ? min > 0 && duration < min || max > 0 && duration > max : requireKnownDuration && (min > 0 || max > 0)) return false;
         String title = video.optString("title").toLowerCase(Locale.ROOT);
         Predicate<String> contains = term -> title.contains(term.trim().toLowerCase(Locale.ROOT));
         String included = rule.optString("titleIncludes").trim();

@@ -50,14 +50,14 @@
                 class="externalMediaRetry"
                 :label="t('User Playlists.SinglePlaylistView.Retry')"
                 :icon="['fas', 'arrows-rotate']"
-                @click="loadMedia(route.query.url)"
+                @click="retryMedia(route.query.url)"
               />
               <FtButton
                 v-if="canRetryWithCookies"
                 class="externalMediaRetry"
                 :label="t('Video.Try With Configured Cookies')"
                 :icon="['fas', 'cookie']"
-                @click="loadMedia(mediaUrl, true)"
+                @click="retryMedia(mediaUrl, true)"
               />
             </div>
           </div>
@@ -622,6 +622,12 @@ const currentTime = ref(0)
 const startTime = ref(null)
 /** @type {number | null} where a timestamp link starts the media, instead of the saved position */
 let startTimestamp = null
+/**
+ * Where playback failed, for a retry to continue there, and the timestamp link
+ * it followed. A link opened since then replaces the position.
+ * @type {{ position: number, timestamp: unknown } | null}
+ */
+let failedPlayback = null
 /** @type {string | undefined | null} the timestamp query the position already follows */
 let appliedQueryTimestamp = null
 /** @type {number | null} where the viewer seeked to, until the media joins the history */
@@ -915,7 +921,7 @@ function handleSeeked(time) {
   currentTime.value = time
   syncCompanionAudio(time, 0)
   // Joining the history saves the chosen position as well
-  if (!addToHistoryOnce(getPositionMedia()?.currentTime ?? time) &&
+  if (!addToHistoryOnce(getPlaybackPosition() ?? time) &&
     (store.getters.getWatchedProgressSavingMode === 'auto' || player.value?.isPaused())) savePosition()
   if (seekTimer !== null) clearTimeout(seekTimer)
   seekTimer = setTimeout(() => {
@@ -1110,6 +1116,14 @@ function getCompanionVideo() {
 function getPositionMedia() {
   const video = getCompanionVideo()
   return companionAudioNeeded.value && video?.loop ? companionAudio.value : video
+}
+
+/** @returns {number | undefined} */
+function getPlaybackPosition() {
+  const media = getPositionMedia()
+  if (!media) return undefined
+  // The player keeps the position while it replaces the video's media
+  return media === companionAudio.value ? media.currentTime : player.value.getCurrentTime()
 }
 
 function restoreCompanionPosition() {
@@ -1432,7 +1446,7 @@ function updateCurrentTime(seconds) {
   syncCompanionAudio(seconds)
   watchTimeTracker.track()
   const media = getPositionMedia()
-  const position = media?.currentTime ?? seconds
+  const position = getPlaybackPosition() ?? seconds
   // A looping soundtrack, as on Coub, starts over without ending.
   const duration = getMediaDuration()
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
@@ -1452,7 +1466,7 @@ function savePosition() {
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
     loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
-  const seconds = getPositionMedia()?.currentTime ?? player.value.getCurrentTime()
+  const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
   if (seconds === lastSavedPosition) return
   const duration = getMediaDuration()
@@ -1477,7 +1491,7 @@ function savePositionOnExit() {
 
 /** @param {boolean} [sleepTimerEnded] */
 function handleMediaEnded(sleepTimerEnded = false) {
-  markAsWatchedIfFinished(getPositionMedia()?.currentTime ?? currentTime.value, true)
+  markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
   handlePlaybackStopped()
   // Android keeps its playback service for the next item until this reports
   // that nothing follows.
@@ -1552,6 +1566,18 @@ function copyChapterTimestamp(seconds) { player.value?.copyChapterTimestamp(seco
 
 function handlePlayerError(error) {
   if (loading.value || !source.value) return
+  // Also without a saved position, such as with the history turned off. Media
+  // that failed before it had a position, such as during a reload, keeps where
+  // it started. Separate tracks restore their start themselves, once both have loaded.
+  const pendingCompanionStart = source.value.separateAudioUrl ? startTime.value : null
+  const position = source.value.isLive
+    ? null
+    : pendingCompanionStart ?? (player.value?.hasPlaybackPosition
+      ? getPlaybackPosition()
+      : player.value?.getLoadStartTime() ?? failedPlayback?.position)
+  // A link that is still waiting for the media to load replaces the position
+  // Without a link, or after consuming it, the position follows none
+  failedPlayback = position == null ? null : { position, timestamp: appliedQueryTimestamp ?? null }
   savePosition()
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
@@ -1592,7 +1618,20 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   })
 }
 
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback')) {
+/**
+ * @param {unknown} url
+ * @param {boolean} [useCookies]
+ */
+function retryMedia(url, useCookies) {
+  loadMedia(url, useCookies, failedPlayback)
+}
+
+/**
+ * @param {unknown} url
+ * @param {boolean} [useCookies]
+ * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
+ */
+async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   showDownloadPrompt.value = false
@@ -1620,6 +1659,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   currentTime.value = 0
   startTime.value = null
   startTimestamp = null
+  // A retry whose extraction fails keeps the position for the next one
+  failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
   historyChosenSeconds = null
   lastPositionSave = 0
@@ -1660,7 +1701,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     info.value = withMediaFileMetadataFor(url, result.info)
     applyChannelPreferences()
     if (!result.source?.isLive) {
-      startTimestamp = getQueryTimestamp()
+      // A timestamp link opened since playback failed replaces the position
+      startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
+        ? retriedPlayback.position
+        : getQueryTimestamp()
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0

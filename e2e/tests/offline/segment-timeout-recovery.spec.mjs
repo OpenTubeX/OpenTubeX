@@ -121,6 +121,46 @@ test('keeps streaming after a segment request times out', async ({ app, page }) 
   }
 })
 
+// A stream that fails before it loads any media has no media position yet,
+// so the legacy fallback started the video over, and played a paused one,
+// instead of resuming the state the failed stream was loading.
+test('the legacy fallback keeps the position of a stream that failed before playing', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 4
+  })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+
+  // Like a connection that drops while the DASH stream reloads
+  await page.route(SEGMENT_URL, route => route.abort('internetdisconnected'))
+  await page.route(MANIFEST_URL, route => route.fulfill({ contentType: 'application/dash+xml', body: MANIFEST }))
+  await page.locator(`${activeTab} .ftVideoPlayer`).evaluate(element => {
+    element.ui.getControls().getPlayer().configure('streaming.retryParameters', {
+      maxAttempts: 1,
+      baseDelay: 100,
+      backoffFactor: 1,
+      fuzzFactor: 0,
+      timeout: 0,
+      stallTimeout: 0,
+      connectionTimeout: 1000,
+    })
+  })
+
+  // Switch the format of the current player, like the fallback after a failed stream
+  const watch = await page.evaluateHandle(findWatchComponent)
+  await watch.evaluate((component, url) => {
+    component.proxy.manifestMimeType = 'application/dash+xml'
+    component.proxy.manifestSrc = url
+    component.proxy.activeFormat = 'dash'
+  }, MANIFEST_URL)
+  await expect.poll(() => watch.evaluate(component => component.proxy.activeFormat)).toBe('legacy')
+  await expect.poll(() => page.locator(`${activeTab} video`).evaluate(element =>
+    element.readyState > 0 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
+  )).toEqual({ paused: true, currentTime: 4 })
+})
+
 // Android's WebView reports an unreadable caption response as a failed fetch. That
 // reloaded the video and dropped it to the legacy formats in a loop (#3510)
 test.describe('caption request failures', () => {

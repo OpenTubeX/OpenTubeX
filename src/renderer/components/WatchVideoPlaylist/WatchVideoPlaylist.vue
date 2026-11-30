@@ -305,6 +305,7 @@ import {
   getLocalPlaylistContinuation,
   parseLocalPlaylistPage,
 } from '../../helpers/api/local'
+import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import { invidiousGetPlaylistInfo } from '../../helpers/api/invidious'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { navigationDownloadId } from '../../helpers/downloadPlayback'
@@ -1274,7 +1275,7 @@ function localPlaylistPageLoader(playlist, cachedContinuation, offset = 0) {
     if (playlist == null) return { videos: [], hasMore: false }
     const pageOffset = offset
     offset += playlist.items.length
-    return { videos: parseVisibleLocalPlaylistVideos(playlist.items, pageOffset), hasMore: playlist.has_continuation }
+    return { videos: parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, pageOffset)), hasMore: playlist.has_continuation }
   }
 }
 
@@ -1381,7 +1382,7 @@ async function getPlaylistInformationLocal() {
     if (isPlaylistSortOrder(props.playlistSortOrder)) {
       remotePlaylistSortOrder.value = props.playlistSortOrder
     }
-    const firstPageVideos = parseVisibleLocalPlaylistVideos(playlist.items, 0)
+    const firstPageVideos = parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0))
     playlistItems.value = remotePlaylistSortOrder.value !== SORT_BY_VALUES.Custom
       ? sortPlaylistItemsForDisplay(firstPageVideos, remotePlaylistSortOrder.value)
       : applyReversePlaylistState(firstPageVideos)

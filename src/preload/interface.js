@@ -357,7 +357,6 @@ export default {
      */
     run: action => ipcRenderer.send(IpcChannels.WINDOW_CONTROL_ACTION, action)
   },
-  isFlatpak: process.env.FLATPAK_ID !== undefined,
   /**
    * @returns {{ usedHeapSize: number, heapSizeLimit: number }} V8 heap usage of this renderer in KB
    */

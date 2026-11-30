@@ -56,6 +56,13 @@ final class SubscriptionRefreshDownloadMetadata {
         relativeTimes = Collections.unmodifiableList(parsed);
     }
 
+    /** The badge of a live premiere in the content language, such as "ESTRENO", normalized */
+    private static volatile String premiereBadge = "";
+
+    static void configurePremiereBadge(String badge) {
+        premiereBadge = badge == null ? "" : normalize(badge);
+    }
+
     /** Matches the app's normalizeYouTubeText, which the configured patterns expect. */
     static String normalize(String text) {
         String normalized = Normalizer.normalize(text, Normalizer.Form.NFKC);
@@ -71,6 +78,14 @@ final class SubscriptionRefreshDownloadMetadata {
     }
 
     static JSONObject forDownloads(JSONObject response, long now) throws Exception {
+        return forDownloads(response, now, false);
+    }
+
+    /**
+     * @param keepLowViews whether RSS entries with zero or one view stay, marked
+     *     `lowViews`, for callers that can tell premieres from uploads themselves
+     */
+    static JSONObject forDownloads(JSONObject response, long now, boolean keepLowViews) throws Exception {
         String format = response.optString("backgroundFormat");
         if (format.isEmpty()) return response;
         JSONArray videos = new JSONArray();
@@ -87,11 +102,13 @@ final class SubscriptionRefreshDownloadMetadata {
                 // Leave those to the foreground's existing watch-page enrichment.
                 NodeList statistics = entry.getElementsByTagName("media:statistics");
                 if (statistics.getLength() == 0) continue;
+                boolean lowViews;
                 try {
-                    if (Long.parseLong(((Element) statistics.item(0)).getAttribute("views")) <= 1) continue;
+                    lowViews = Long.parseLong(((Element) statistics.item(0)).getAttribute("views")) <= 1;
                 } catch (NumberFormatException invalidViews) {
                     continue;
                 }
+                if (lowViews && !keepLowViews) continue;
                 String videoId = text(entry, "yt:videoId");
                 String title = text(entry, "title");
                 if (videoId.isEmpty() || title.isEmpty()) continue;
@@ -99,7 +116,8 @@ final class SubscriptionRefreshDownloadMetadata {
                     videos.put(new JSONObject()
                         .put("videoId", videoId)
                         .put("title", title)
-                        .put("published", Instant.parse(text(entry, "published")).getEpochSecond()));
+                        .put("published", Instant.parse(text(entry, "published")).getEpochSecond())
+                        .put("lowViews", lowViews));
                 } catch (java.time.format.DateTimeParseException invalidDate) {
                     // A malformed entry must not discard other download candidates.
                 }
@@ -251,7 +269,9 @@ final class SubscriptionRefreshDownloadMetadata {
                 if (seconds > 0) video.put("lengthSeconds", seconds);
                 if (text.equalsIgnoreCase("upcoming")) video.put("isUpcoming", true);
                 else if (seconds == 0 && !text.isEmpty()) video.put("textBadge", true);
-                if (text.toLowerCase(java.util.Locale.ROOT).contains("premiere")) video.put("premiere", true);
+                if (text.toLowerCase(java.util.Locale.ROOT).contains("premiere") || (!premiereBadge.isEmpty() && normalize(text).equals(premiereBadge))) {
+                    video.put("premiere", true);
+                }
                 if (badge.optString("badgeStyle").equals("THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE") || badge.optString("iconName").equals("LIVE")) video.put("liveNow", true);
                 return;
             }

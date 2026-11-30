@@ -29,6 +29,7 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
   const closed = []
   const moved = []
   const errors = []
+  const actions = []
   let unmount
   let layouts = 0
   const tabs = ref(Array.from({ length: 100 }, (_, i) => ({ id: `tab-${i}`, isPinned: pinned && i === 0 })))
@@ -79,7 +80,7 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
     getCapacitorTabService: () => ({ moveTab(tabId, index) { moved.push({ tabId, index }); return true } }),
     openTabsContentRef: ref({ querySelectorAll: () => rows, getBoundingClientRect: () => ({ bottom: 12025 }) }),
     openTabsScrollRef: ref({ scrollTop: 0, clientHeight: 600, getBoundingClientRect: () => ({ top: 0, bottom: 600 }) }),
-    openTabActions() {},
+    openTabActions(tabId) { actions.push(tabId) },
     closeTabActions() {},
     lightHaptic() {},
     clampOverlayScrollTop() {},
@@ -102,6 +103,7 @@ function fixture({ reducedMotion = false, close = null, pinned = false } = {}) {
     closed,
     moved,
     errors,
+    actions,
     frames,
     rows,
     unmount: () => unmount(),
@@ -229,6 +231,8 @@ test('long-press reorder coalesces pointer bursts into one layout per frame', as
   const f = fixture()
   f.start()
   await f.tick(400)
+  f.frame()
+  assert.deepEqual(f.actions, ['tab-0'], 'A held card opens its actions once the hold reaches a frame')
   for (let i = 0; i < 50; i++) f.move(10 + i)
   assert.equal(f.layouts, 0, 'Pointer handlers only record the newest position')
   assert.equal(f.frames.size, 1)
@@ -310,10 +314,21 @@ test('a pinned card cannot be swiped closed', async () => {
   assert.equal(f.rows[0].style['--tab-swipe-transform'], undefined)
 })
 
+test('a release that waited behind the hold timer stays a tap', async () => {
+  const f = fixture()
+  f.start()
+  // A busy page can run the hold timer before the release it already received.
+  await f.tick(400)
+  f.finish(0)
+  f.frame()
+  assert.deepEqual(f.actions, [], 'the tap must not open the tab actions')
+})
+
 test('release before the reorder frame still commits the newest drop slot', async () => {
   const f = fixture()
   f.start()
   await f.tick(400)
+  f.frame()
   f.move(10)
   f.move(192.5)
   f.finish(192.5)

@@ -492,6 +492,7 @@ Settings:
     All Settings: Sve postavke
     Profile Selector Hint: Profil možete promijeniti i desnim klikom na ikonu profila
     Profile Selector Touch Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
+    Profile Selector Remote Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
   Categories:
     General Description: Jezik, pokretanje, kartice i prijevod
     Appearance: Izgled
@@ -1854,6 +1855,7 @@ Tutorial:
     Title: Postavke i profili
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.
+    Remote Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Pritisnite ga i zadržite za promjenu profila.
 About:
   Project: Projekt
   Community: Zajednica

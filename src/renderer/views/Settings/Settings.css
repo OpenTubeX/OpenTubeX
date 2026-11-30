@@ -28,7 +28,7 @@
 }
 
 .settingsWindow.maximized {
-  padding-inline: var(--app-safe-area-inset-left, 0) var(--app-safe-area-inset-right, 0);
+  padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 
   /* WebKit can retain an old vw size after native sheets close. Percentage
      widths still follow the fixed-position containing viewport. */

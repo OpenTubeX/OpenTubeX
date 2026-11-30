@@ -489,6 +489,7 @@ Settings:
     All Settings: Tous les paramètres
     Profile Selector Hint: Vous pouvez aussi faire un clic droit sur l’icône du profil pour changer de profil
     Profile Selector Touch Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
+    Profile Selector Remote Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
   Categories:
     General Description: Langue, démarrage, onglets et traduction
     Appearance: Apparence
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Paramètres et profils
     Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Faites un clic droit dessus pour changer de profil.
     Touch Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Appuyez longuement dessus pour changer de profil.
+    Remote Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Appuyez longuement dessus pour changer de profil.
 About:
   Project: Projet
   Community: Communauté

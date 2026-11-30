@@ -207,13 +207,14 @@ test('closed-app refresh includes subscribed automatic-download channels filtere
       { _id: 'all', subscriptions: [{ id: 'UC-auto', feedTypes: ['posts'] }] },
       { _id: 'filtered', subscriptions: [] },
       // A separate profile's channels aren't in the all channels profile.
-      { _id: 'separate', separate: true, subscriptions: [{ id: 'UC-separate', feedTypes: [] }] }
+      { _id: 'separate', separate: true, subscriptions: [{ id: 'UC-separate', name: 'Separate channel', feedTypes: [] }] }
     ],
     automaticDownloadRules: {
       'UC-auto': { includeVideos: true, includeShorts: true, includeLivestreams: false },
-      'UC-separate': { includeVideos: true },
-      'UC-unsubscribed': { includeVideos: true }
+      'UC-separate': { includeVideos: true, saveThumbnail: true, enabledAt: 1000, saveThumbnailEnabledAt: 2000 },
+      'UC-unsubscribed': { includeVideos: true, saveThumbnail: true, enabledAt: 1000 }
     },
+    thumbnails: { folder: 'content://folder', pattern: '%c - %v', baseUrl: 'https://i.ytimg.com' },
     closedAppRefreshEnabled: true,
     intervals: { videos: 1800000, shorts: 1800000, live: 0, posts: 0 },
     hiddenFeedTypes: [],
@@ -228,4 +229,10 @@ test('closed-app refresh includes subscribed automatic-download channels filtere
   assert.deepEqual(configuration.profiles[2].channels, {
     videos: ['UC-separate'], shorts: [], live: [], posts: []
   })
+  // Thumbnails are saved for subscribed channels, named like in the app.
+  const { channels, ...thumbnails } = configuration.thumbnails
+  assert.deepEqual(thumbnails, { folder: 'content://folder', pattern: '%c - %v', baseUrl: 'https://i.ytimg.com' })
+  assert.deepEqual(Object.keys(channels), ['UC-separate'])
+  assert.equal(channels['UC-separate'].name, 'Separate channel')
+  assert.equal(channels['UC-separate'].rule.enabledAt, 2000)
 })

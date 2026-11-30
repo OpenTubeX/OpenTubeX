@@ -110,6 +110,10 @@ export async function loadSubscriptionAutoRefresh(env) {
       showToast: () => {},
     },
     [sourceUrl('src/renderer/helpers/capacitorUi.js')]: { openNotificationSettings: () => {} },
+    [sourceUrl('src/renderer/helpers/thumbnailSaving.js')]: {
+      automaticThumbnailSavingEnabled: () => false,
+      getThumbnailBaseUrl: () => 'https://i.ytimg.com',
+    },
     [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: {
       acknowledgeAndroidSubscriptionRefreshResult: call('acknowledge'),
       addAndroidSubscriptionRefreshCancelledListener: call('addCancelledListener'),

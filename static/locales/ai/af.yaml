@@ -653,6 +653,7 @@ Settings:
     All Settings: Alle instellings
     Profile Selector Hint: U kan ook regs op die profielikoon klik om profiele te wissel
     Profile Selector Touch Hint: U kan ook die profielikoon druk en hou om profiele te wissel
+    Profile Selector Remote Hint: U kan ook die profielikoon ingedruk hou om profiele te wissel
   Categories:
     General Description: Taal, opstart, oortjies en vertaling
     Appearance: Voorkoms
@@ -2064,6 +2065,7 @@ Tutorial:
     Title: Instellings en profiele
     Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Regskliek daarop om van profiel te wissel.
     Touch Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Tik en hou daarop om van profiel te wissel.
+    Remote Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Hou dit ingedruk om van profiel te wissel.
 About:
   Project: Projek
   Community: Gemeenskap

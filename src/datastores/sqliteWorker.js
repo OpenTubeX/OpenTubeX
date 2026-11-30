@@ -40,6 +40,9 @@ async function getPool() {
     name: 'opentubex-library',
     directory: '/opentubex-library',
     initialCapacity: 32,
+    // A failed start, for example while a reloading worker still holds the
+    // files, would otherwise delete every database in the pool.
+    preserveOnInitFailure: true,
   })).catch(error => {
     pool = null
     // The pool keeps each file open, so a second tab cannot use it.

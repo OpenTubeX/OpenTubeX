@@ -489,6 +489,7 @@ Settings:
     All Settings: Alle innstillinger
     Profile Selector Hint: Du kan også høyreklikke på profilikonet for å bytte profil
     Profile Selector Touch Hint: Du kan også trykke lenge på profilikonet for å bytte profil
+    Profile Selector Remote Hint: Du kan også trykke og holde på profilikonet for å bytte profil
   Categories:
     General Description: Språk, oppstart, faner og oversettelse
     Appearance: Utseende
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Innstillinger og profiler
     Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Høyreklikk på den for å bytte profil.
     Touch Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
+    Remote Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
 About:
   Project: Prosjekt
   Community: Fellesskap

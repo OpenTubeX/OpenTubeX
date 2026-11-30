@@ -490,6 +490,7 @@ Settings:
     All Settings: Pob gosodiad
     Profile Selector Hint: Gallwch hefyd dde-glicio eicon y proffil i newid proffil
     Profile Selector Touch Hint: Gallwch hefyd dapio a dal eicon y proffil i newid proffil
+    Profile Selector Remote Hint: Gallwch hefyd bwyso a dal eicon y proffil i newid proffil
   Categories:
     General Description: Iaith, cychwyn, tabiau a chyfieithu
     Appearance: Golwg
@@ -1849,6 +1850,7 @@ Tutorial:
     Title: Gosodiadau a phroffiliau
     Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. De-gliciwch arni i newid proffil.
     Touch Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Tapiwch a daliwch hi i newid proffil.
+    Remote Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Pwyswch a daliwch hi i newid proffil.
 About:
   Project: Prosiect
   Community: Cymuned

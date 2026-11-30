@@ -1284,11 +1284,20 @@ test.describe('with seek history enabled', () => {
     })
 
     // Resting the pointer on a visible control bar still keeps the controls shown.
-    await player.locator('.shaka-controls-button-panel').hover()
+    // The hidden bar ignores the pointer, so a hover on it would wait for the
+    // video to end. Moving onto its spot shows the controls first.
+    const buttonPanel = player.locator('.shaka-controls-button-panel')
+    const panelBox = await buttonPanel.boundingBox()
+    await page.mouse.move(panelBox.x + panelBox.width / 2, panelBox.y + panelBox.height / 2)
     await expect(controls).toHaveAttribute('shown', 'true')
+    await buttonPanel.hover()
     await video.evaluate(element => element.ui.getControls().hideUI())
     await expect(controls).toHaveAttribute('shown', 'true')
     await expect(player).not.toHaveClass(/no-cursor/)
+    expect(await video.evaluate(element => ({ paused: element.paused, ended: element.ended }))).toEqual({
+      paused: false,
+      ended: false,
+    })
   })
 })
 

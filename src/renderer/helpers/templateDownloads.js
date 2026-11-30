@@ -92,7 +92,7 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
  * @param {{ t: Function, locale: string }} i18n
  */
 async function requestTemplateDownload(templateValue, target, { t, locale }) {
-  const folderRequired = (process.env.IS_CAPACITOR || window.ftElectron?.isFlatpak) &&
+  const folderRequired = process.env.IS_CAPACITOR &&
     store.getters.getYtDlpDownloadFolderPath === ''
   if (folderRequired) {
     let folder = null

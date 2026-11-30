@@ -489,6 +489,7 @@ Settings:
     All Settings: Toate setările
     Profile Selector Hint: Puteți schimba profilul și făcând clic dreapta pe pictograma profilului
     Profile Selector Touch Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
+    Profile Selector Remote Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
   Categories:
     General Description: Limbă, pornire, file și traducere
     Appearance: Aspect
@@ -1862,6 +1863,7 @@ Tutorial:
     Title: Setări și profiluri
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
+    Remote Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Apăsați lung pe meniu pentru a schimba profilul.
 About:
   Project: Proiect
   Community: Comunitate

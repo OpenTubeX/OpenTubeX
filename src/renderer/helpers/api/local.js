@@ -2,7 +2,7 @@ import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedComment
 import { createPostCommentsContinuation, createPostPageParams, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
-import { fetchMissingPublicationDates } from './missing-publication.js'
+import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Player, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
@@ -14,7 +14,7 @@ import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import store from '../../store/index'
 import i18n from '../../i18n/index'
 import { resolveContentLanguage } from '../content-language.js'
-import { setYouTubeTextLanguage } from '../youtube-text.js'
+import { parseInRequestLanguage, setRequestLanguage, setYouTubeTextLanguage } from '../youtube-text.js'
 import { PlayerCache } from './PlayerCache'
 import { createBackgroundPlayer } from './background-player.js'
 import { loadSearchContinuation } from '../search-continuation'
@@ -110,8 +110,7 @@ export function getLocalContentLanguage() {
   return language
 }
 
-// Responses that arrive without a new session, such as Android's background refreshes,
-// are parsed in the current language too
+// Parsers that aren't given their response's language use the current one
 if (process.env.SUPPORTS_LOCAL_API) {
   let contentLanguage = getLocalContentLanguage()
   store.watch(() => [store.getters.getContentLanguage, i18n.global.locale.value], () => {
@@ -461,7 +460,7 @@ export async function getLocalTrending(location, tab) {
       }
 
       const playlist = await innertube.getPlaylist(playlistId)
-      return parseLocalPlaylistVideos(playlist.items)
+      return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
     }
     case 'gaming':
       // https://www.youtube.com/gaming/trending
@@ -491,7 +490,7 @@ export async function getLocalTrending(location, tab) {
   const response = await innertube.actions.execute('/browse', args)
   const feed = new Mixins.Feed(innertube.actions, response)
 
-  return feed.videos.map(video => parseLocalListVideo(video)).filter(_ => _)
+  return parseInRequestLanguage(innertube, () => feed.videos.map(video => parseLocalListVideo(video)).filter(_ => _))
 }
 
 /**
@@ -522,11 +521,11 @@ export async function getLocalSearchResults(query, filters, safetyMode, signal, 
   })
   const response = await innertube.search(query, convertSearchFilters(filters))
 
-  return {
+  return parseInRequestLanguage(innertube, () => ({
     ...handleSearchResponse(response),
     searchCorrection: parseSearchCorrection(response.results),
     searchParams
-  }
+  }))
 }
 
 /**
@@ -544,7 +543,8 @@ export async function getLocalSearchContinuation(continuationData) {
     }
   }
 
-  return handleSearchResponse(response)
+  // Continues in the language of the first page, which a cached continuation keeps in its session
+  return parseInRequestLanguage(response, () => handleSearchResponse(response))
 }
 
 /**
@@ -1645,9 +1645,9 @@ export async function getLocalRelatedVideos(id, safetyMode = false, signal) {
     signal,
   })
   const response = await innertube.actions.execute('/next', { videoId: id, parse: true })
-  return response.contents_memo?.getType(YTNodes.CompactVideo, YTNodes.CompactMovie, YTNodes.LockupView)
+  return parseInRequestLanguage(innertube, () => response.contents_memo?.getType(YTNodes.CompactVideo, YTNodes.CompactMovie, YTNodes.LockupView)
     .filter(video => video.type !== 'LockupView' || ['VIDEO', 'STATION'].includes(video.content_type))
-    .map(parseLocalWatchNextVideo).filter(Boolean) ?? []
+    .map(parseLocalWatchNextVideo).filter(Boolean) ?? [])
 }
 
 const WATCH_NEXT_LOOKUP_CACHE_SIZE = 100
@@ -1684,7 +1684,7 @@ function createWatchNextLookup(parse) {
           contentCheckOk: true,
           parse: true,
         })
-        return parse(response)
+        return parseInRequestLanguage(innertube, () => parse(response))
       } finally {
         clearTimeout(timeout)
       }
@@ -1725,7 +1725,8 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {string | undefined} commentId
  */
 export async function getLocalComments(id, sortBy = undefined, commentId = undefined) {
-  return (await createLocalCommentsClient()).getComments(id, sortBy, commentId)
+  const innertube = await createLocalCommentsClient()
+  return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
 }
 
 /**
@@ -1746,12 +1747,12 @@ export async function getLocalTimedComments(videoId) {
     parse: false
   })
 
-  return getTimedCommentPayloads(data).map(({ seconds, comment, toolbarState }) => {
+  return parseInRequestLanguage(innertube, () => getTimedCommentPayloads(data).map(({ seconds, comment, toolbarState }) => {
     const view = new YTNodes.CommentView({ commentId: comment.properties.commentId })
     view.applyMutations(comment, toolbarState)
     const numReplies = parseLocalSubscriberCount(String(view.reply_count ?? '0'))
     return { ...parseLocalComment(view), numReplies, timedSeconds: seconds }
-  })
+  }))
 }
 
 /**
@@ -1915,6 +1916,10 @@ export async function getLocalChannel(id, signal) {
   return result
 }
 
+/**
+ * @param {object} input
+ * @param {string} input.language the YouTube `hl` code of the request
+ */
 async function processForegroundSubscriptionResponse(input) {
   try {
     // Passing the raw response through Electron's context bridge copies its
@@ -1925,7 +1930,6 @@ async function processForegroundSubscriptionResponse(input) {
       data,
       hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
       preferOriginalChannelNames: preferOriginalChannelNames(),
-      language: getLocalContentLanguage(),
     })
   } catch (error) {
     console.warn('Background feed processing failed; parsing in the renderer:', error)
@@ -1943,11 +1947,11 @@ export async function getLocalChannelCollaborations(id, signal) {
   const response = await innertube.actions.execute('/browse', { browseId: id })
 
   if (process.env.IS_ELECTRON) {
-    const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'collaborations', channelId: id })
+    const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
     if (result) return result.videos
   }
 
-  return parseLocalChannelCollaborations(new YT.Channel(null, response).videos, id)
+  return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, response).videos, id))
 }
 
 /**
@@ -1970,12 +1974,12 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
     })
 
     if (process.env.IS_ELECTRON) {
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'videos', channelId: id })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
       if (result === null) return null
       if (result?.needsUploadsPlaylist) {
         try {
           const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
-          result.videos = parseLocalPlaylistVideos(playlist.items)
+          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
         } catch (error) {
           if (!isLocalPlaylistAlertError(error)) throw error
         }
@@ -1991,12 +1995,12 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
     // if the channel doesn't have a videos tab, YouTube returns the home tab instead
     // so we need to check that we got the right tab
     if (videosTab.current_tab?.endpoint.metadata.url?.endsWith('/videos')) {
-      videos = parseLocalChannelVideos(videosTab.videos, channelId, name)
+      videos = parseInRequestLanguage(innertube, () => parseLocalChannelVideos(videosTab.videos, channelId, name))
     } else if (videosTab.metadata.music_artist_name) {
       try {
         const playlist = await innertube.getPlaylist(getChannelPlaylistId(channelId, 'videos', 'newest'))
 
-        videos = parseLocalPlaylistVideos(playlist.items)
+        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
       } catch (error) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel
@@ -2043,7 +2047,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
     })
 
     if (process.env.IS_ELECTRON) {
-      let result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'live', channelId: id })
+      let result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'live', channelId: id, language: innertube.session.lang })
       if (result === null) return null
       while (result && result.videos.length === 0 && result.continuation) {
         const page = await innertube.actions.execute('/browse', { continuation: result.continuation })
@@ -2053,6 +2057,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
           feedType: 'live',
           channelId: result.channelId,
           channelName: result.name,
+          language: innertube.session.lang,
         })
         if (!next) {
           result = undefined
@@ -2081,7 +2086,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
         tempVideos = liveStreamsTab.videos
       }
 
-      videos = parseLocalChannelVideos(tempVideos, channelId, name)
+      videos = parseInRequestLanguage(innertube, () => parseLocalChannelVideos(tempVideos, channelId, name))
     } else {
       videos = []
     }
@@ -2114,7 +2119,7 @@ export async function getLocalChannelCommunity(id, signal) {
     })
 
     if (process.env.IS_ELECTRON) {
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'posts', channelId: id })
+      const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
       if (result !== undefined) return result?.posts ?? null
     }
 
@@ -2123,7 +2128,7 @@ export async function getLocalChannelCommunity(id, signal) {
     // if the channel doesn't have a community tab, YouTube returns the home tab instead
     // so we need to check that we got the right tab
     if (communityTab.current_tab?.endpoint.metadata.url?.endsWith('/posts')) {
-      return parseLocalCommunityPosts(communityTab)
+      return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(communityTab))
     } else {
       return []
     }
@@ -2145,7 +2150,7 @@ export async function getLocalArtistTopicChannelReleases(channel) {
 
   if (!rawEngagementPanel) {
     return {
-      releases: parseLocalListPlaylists(channel.playlists),
+      releases: parseInRequestLanguage(channel, () => parseLocalListPlaylists(channel.playlists)),
       continuationData: null
     }
   }
@@ -2158,7 +2163,7 @@ export async function getLocalArtistTopicChannelReleases(channel) {
 
   if (!continuationItem) {
     return {
-      releases: parseLocalListPlaylists(channel.playlists),
+      releases: parseInRequestLanguage(channel, () => parseLocalListPlaylists(channel.playlists)),
       continuationData: null
     }
   }
@@ -2181,7 +2186,7 @@ export async function getLocalArtistTopicChannelReleasesContinuation(channel, co
   const continuationItem = memo.get('ContinuationItem')?.[0] ?? null
 
   return {
-    releases: playlists ? parseLocalListPlaylists(playlists) : [],
+    releases: playlists ? parseInRequestLanguage(channel, () => parseLocalListPlaylists(playlists)) : [],
     continuationData: continuationItem
   }
 }
@@ -2752,7 +2757,7 @@ export async function getLocalCommunityPost(postId, channelId) {
   }
 
   const postPage = await innertube.getPost(postId, channelId)
-  return parseLocalCommunityPosts(postPage)[0]
+  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0])
 }
 
 /**
@@ -2767,7 +2772,7 @@ export async function getLocalCommunityPostComments(postId, channelId, sortBy, c
   innertube ??= await createLocalCommentsClient()
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
-  return new YT.Comments(innertube.actions, response.data)
+  return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)
 }
 
 /**
@@ -2808,14 +2813,15 @@ export async function createLocalPlaylistAvailabilityChecker(signal) {
 }
 
 /**
- * Fetch the publication dates YouTube omits from search results, such as for auto-generated Topic videos.
+ * Fetch the publication dates, views, and channels missing from search results,
+ * such as the dates of auto-generated Topic videos.
  * @param {any[]} entries
  */
-export function getLocalMissingPublicationDates(entries) {
+export function getLocalMissingVideoMetadata(entries) {
   const language = getLocalContentLanguage()
   let innertube
   const getInnertube = () => (innertube ??= createInnertube({ language }))
-  return fetchMissingPublicationDates(
+  return fetchMissingVideoMetadata(
     entries,
     async videoId => fetchPublicPlayerMetadata(await getInnertube(), videoId),
     async videoId => (await (await getInnertube()).actions.execute('/next', { videoId, parse: false })).data,

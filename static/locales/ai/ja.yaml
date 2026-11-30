@@ -489,6 +489,7 @@ Settings:
     All Settings: すべての設定
     Profile Selector Hint: プロフィールアイコンを右クリックしてプロフィールを切り替えることもできます
     Profile Selector Touch Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
+    Profile Selector Remote Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
   Categories:
     General Description: 言語、起動、タブ、翻訳
     Appearance: 外観
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: 設定とプロファイル
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
+    Remote Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
 About:
   Project: プロジェクト
   Community: コミュニティ

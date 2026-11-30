@@ -144,3 +144,30 @@ export function isOpenTubeXUrl(url) {
     return url_ !== null && url_.protocol === 'app:' && url_.host === 'bundle' && (url_.pathname === '/' || url_.pathname === '/index.html')
   }
 }
+
+/**
+ * Reads at most `limit` bytes of a response body and cancels the rest.
+ * @param {Response} response
+ * @param {number} limit
+ * @returns {Promise<{ data: Buffer, complete: boolean }>}
+ */
+export async function readAtMost(response, limit) {
+  const chunks = []
+  let size = 0
+  if (!response.body) return { data: Buffer.alloc(0), complete: true }
+
+  const reader = response.body.getReader()
+  try {
+    for (let read = await reader.read(); !read.done; read = await reader.read()) {
+      chunks.push(read.value)
+      size += read.value.byteLength
+      if (size > limit) {
+        reader.cancel().catch(() => {})
+        return { data: Buffer.concat(chunks).subarray(0, limit), complete: false }
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return { data: Buffer.concat(chunks), complete: true }
+}

@@ -380,7 +380,8 @@ export function applyRssPremiereVerdict(video, upcomingInfo) {
   if (!upcomingInfo.isUpcoming) {
     return {
       ...video,
-      isUpcoming: false
+      isUpcoming: false,
+      ...(upcomingInfo.isLive && { liveNow: true })
     }
   }
 

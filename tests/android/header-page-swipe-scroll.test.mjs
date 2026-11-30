@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { connectAndroidApp } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -62,10 +62,7 @@ test('Android header swipes reveal the next tab at its own scroll position', {
       for (const [key, value] of Object.entries(values)) await store.dispatch('update' + key, value)
       return { settings, tabs, route, scrollTop: window.scrollY }
     })
-    if (await page.locator('#capacitor-phone-tab-dialog').count()) {
-      await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-      await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
-    }
+    await closeTabOrganizer(page)
     await goTo(page, 'userplaylists')
     const first = await presented()
     await tap('.capacitorPhoneTabSwitcherButton')

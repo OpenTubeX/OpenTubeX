@@ -489,6 +489,7 @@ Settings:
     All Settings: 所有設定
     Profile Selector Hint: 您也可以在個人檔案圖示上按一下滑鼠右鍵來切換個人檔案
     Profile Selector Touch Hint: 您也可以長按個人檔案圖示來切換個人檔案
+    Profile Selector Remote Hint: 您也可以長按個人檔案圖示來切換個人檔案
   Categories:
     General Description: 語言、啟動、分頁與翻譯
     Appearance: 外觀
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: 設定與設定檔
     Description: 設定檔選單包含快速設定、下載及所有其他設定。按右鍵即可切換設定檔。
     Touch Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
+    Remote Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
 About:
   Project: 專案
   Community: 社群
