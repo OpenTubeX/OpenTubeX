@@ -56,7 +56,7 @@ pacman_retry -Syu --noconfirm \
 	zsync
 
 mkdir -p /usr/local/bin
-TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/63759aceda3a0cb9446a4e3c2aebe3af5e5c697d/useful-tools
+TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/63dba184cf7adc08e4b26682ffe1f39e3c6ca487/useful-tools
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
 	"$TOOLS_SOURCE"/quick-sharun.sh -O /usr/local/bin/quick-sharun
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
