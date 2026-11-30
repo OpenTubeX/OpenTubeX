@@ -3105,6 +3105,7 @@ Yattee Server:
     HTTPS required: Android yalnız HTTPS istifadə edən Yattee serverlərindəki videoları oynada bilər.
     Streams unavailable: Bu videonun axınları Yattee serverindən yüklənə bilmədi. Serveri yoxlamaq üçün Tənzimləmələr → Qabaqcıl bölməsində “Bağlantını yoxla” düyməsindən istifadə edin.
     Unreachable: Yattee serverinə ({instance}) qoşulmaq olmadı. Ayarlar → Əlavə bölməsində URL-i və serverin işlədiyini yoxlayın.
+    Invalid response: Yattee serveri ({instance}) tələb olunan məlumatların əvəzinə veb səhifə və ya başqa oxunmayan cavab göndərdi. Ayarlar → Əlavə bölməsində URL-i və serverin qarşısındakı proksinin sorğunu bloklayıb-bloklamadığını yoxlayın.
 Yattee Fallback Warning: Bu sorğu konfiqurasiya etdiyiniz Yattee serverindən yan keçərək birbaşa YouTube-a qoşulur və IP ünvanınızı açıqlayır.
 Update With Package Manager: '{packageManager} ilə yeniləyin:'
 Update Command Copied: 'Yeniləmə əmri kopyalandı'
@@ -3221,6 +3222,7 @@ Invidious:
     Unreachable: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir və ya bağlantınızı bloklayır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Unreachable Web: Invidious instansiyasına ({instance}) qoşulmaq olmadı. O, işləmir, bağlantınızı bloklayır (məsələn, VPN) və ya CORS başlıqları çatışmır ola bilər. Ayarlar → Əlavə bölməsindən başqa instansiya sınayın.
     Server error: Invidious instansiyası ({instance}) xəta qaytardı (HTTP {status}).
+    Invalid response: Invidious instansiyası ({instance}) tələb olunan məlumatların əvəzinə veb səhifə və ya başqa oxunmayan cavab göndərdi. O, sorğuları məhdudlaşdırır və ya bot yoxlaması aparır ola bilər. Bir az sonra yenidən cəhd edin və ya Ayarlar → Əlavə bölməsindən başqa instansiya seçin.
 Thumbnail Saved: Miniatür saxlanıldı
 Thumbnail Save Failed: Miniatür saxlanıla bilmədi. {error}
 Thumbnail File Not Found: Saxlanılmış miniatür tapılmadı.

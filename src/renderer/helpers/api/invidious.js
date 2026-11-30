@@ -12,7 +12,7 @@ import autolinker from 'autolinker'
 import { FormatUtils, Misc, Player } from 'youtubei.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { createAbortError } from './requestErrors.js'
-import { createInvidiousHttpError, formatApiFetchError } from './invidiousErrors.js'
+import { createInvalidApiResponseError, createInvidiousHttpError, formatApiFetchError } from './invidiousErrors.js'
 import { waitForRequest } from './requestWait.js'
 import { isRecoverableNetworkError, markNonNetworkError } from '../networkRecovery.js'
 import {
@@ -189,7 +189,10 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
           })
         }
 
-        return response.json()
+        return response.json().catch((error) => {
+          if (signal?.aborted || error?.name === 'AbortError') throw error
+          throw createInvalidApiResponseError(error, { instanceUrl, isYattee, t: i18n.global.t })
+        })
       })
       .then((json) => {
         if (json.error !== undefined) {

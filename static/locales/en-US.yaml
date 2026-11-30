@@ -3884,6 +3884,7 @@ Invidious:
     Unreachable: "Could not reach the Invidious instance ({instance}). It may be down or blocking your connection. Try another instance in Settings → Advanced."
     Unreachable Web: "Could not reach the Invidious instance ({instance}). It may be down, blocking your connection (such as a VPN), or missing CORS headers. Try another instance in Settings → Advanced."
     Server error: "The Invidious instance ({instance}) returned an error (HTTP {status})."
+    Invalid response: "The Invidious instance ({instance}) sent a web page or another unreadable response instead of the requested data. It may be limiting requests or checking for bots. Try again later or select another instance in Settings → Advanced."
 Yattee Server:
   API Error (Click to copy): "Yattee Server Error (Click to copy)"
   Errors:
@@ -3894,6 +3895,7 @@ Yattee Server:
     Not configured: "Enter the URL of your Yattee server in Settings → Advanced."
     HTTPS required: "Android can only play videos from Yattee servers that use HTTPS."
     Streams unavailable: "Could not load the streams of this video from the Yattee server. Use Test Connection in Settings → Advanced to check the server."
+    Invalid response: "The Yattee server ({instance}) sent a web page or another unreadable response instead of the requested data. Check the URL in Settings → Advanced and whether a proxy in front of the server blocks the request."
   Unsupported page: "This page is not available with the Yattee server. Turn on “{fallbackSetting}” to load it with the local API."
   Posts unavailable: "Yattee servers do not provide posts. Turn on “{fallbackSetting}” to load them with the local API."
 Falling back to Invidious API: Falling back to Invidious API

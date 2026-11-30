@@ -3093,6 +3093,7 @@ Yattee Server:
     HTTPS required: Android ne peut lire que les vidéos provenant de serveurs Yattee qui utilisent HTTPS.
     Streams unavailable: Impossible de charger les flux de cette vidéo depuis le serveur Yattee. Utilisez « Tester la connexion » dans Paramètres → Avancé pour vérifier le serveur.
     Unreachable: Impossible de joindre le serveur Yattee ({instance}). Vérifiez l’URL et que le serveur fonctionne dans Paramètres → Avancé.
+    Invalid response: Le serveur Yattee ({instance}) a renvoyé une page web ou une autre réponse illisible au lieu des données demandées. Vérifiez l’URL dans Paramètres → Avancé et qu’aucun proxy placé devant le serveur ne bloque la requête.
 Yattee Fallback Warning: Cette requête contourne votre serveur Yattee configuré et se connecte directement à YouTube, exposant votre adresse IP.
 Update With Package Manager: 'Mettre à jour avec {packageManager} :'
 Update Command Copied: 'Commande de mise à jour copiée'
@@ -3209,6 +3210,7 @@ Invidious:
     Unreachable: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne ou bloque votre connexion. Essayez une autre instance dans Paramètres → Avancé.
     Unreachable Web: Impossible de joindre l’instance Invidious ({instance}). Elle est peut-être hors ligne, bloque votre connexion (par exemple un VPN) ou ne renvoie pas les en-têtes CORS. Essayez une autre instance dans Paramètres → Avancé.
     Server error: L’instance Invidious ({instance}) a renvoyé une erreur (HTTP {status}).
+    Invalid response: L’instance Invidious ({instance}) a renvoyé une page web ou une autre réponse illisible au lieu des données demandées. Elle limite peut-être les requêtes ou effectue une vérification anti-robot. Réessayez plus tard ou sélectionnez une autre instance dans Paramètres → Avancé.
 Thumbnail Saved: Miniature enregistrée
 Thumbnail Save Failed: Impossible d’enregistrer la miniature. {error}
 Thumbnail File Not Found: La miniature enregistrée est introuvable.

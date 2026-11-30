@@ -3664,6 +3664,7 @@ Yattee Server:
     HTTPS required: Android solo puede reproducir videos de servidores de Yattee que usen HTTPS.
     Streams unavailable: No se pudieron cargar las transmisiones de este video desde el servidor de Yattee. Usá «Probar conexión» en Configuraciones → Avanzado para revisar el servidor.
     Unreachable: No se pudo conectar con el servidor Yattee ({instance}). Verificá la URL y si el servidor está funcionando en Configuración → Avanzado.
+    Invalid response: El servidor Yattee ({instance}) envió una página web u otra respuesta ilegible en lugar de los datos solicitados. Verificá la URL en Configuración → Avanzado y si un proxy delante del servidor bloquea la solicitud.
 Yattee Fallback Warning: Esta solicitud omite el servidor de Yattee que configuraste y se conecta directamente a YouTube, exponiendo tu dirección IP.
 Update With Package Manager: 'Actualizar con {packageManager}:'
 Update Command Copied: 'Comando de actualización copiado'
@@ -3780,6 +3781,7 @@ Invidious:
     Unreachable: No se pudo conectar con la instancia de Invidious ({instance}). Puede estar caída o bloqueando tu conexión. Probá otra instancia en Configuración → Avanzado.
     Unreachable Web: No se pudo conectar con la instancia de Invidious ({instance}). Puede estar caída, bloqueando tu conexión (por ejemplo, una VPN) o no tener encabezados CORS. Probá otra instancia en Configuración → Avanzado.
     Server error: La instancia de Invidious ({instance}) devolvió un error (HTTP {status}).
+    Invalid response: La instancia de Invidious ({instance}) envió una página web u otra respuesta ilegible en lugar de los datos solicitados. Puede estar limitando las solicitudes o verificando que no seas un bot. Volvé a intentarlo más tarde o elegí otra instancia en Configuración → Avanzado.
 Removed Videos:
   Removed Videos: Videos retirados
   Description: Videos que desaparecieron de las últimas subidas de tus suscripciones, con lo que OpenTubeX encontró al comprobarlos. Los videos que conserves se mantienen tras el periodo de retención.

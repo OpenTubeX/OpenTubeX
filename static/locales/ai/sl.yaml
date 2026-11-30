@@ -3680,6 +3680,7 @@ Yattee Server:
     HTTPS required: Android lahko predvaja videoposnetke samo s strežnikov Yattee, ki uporabljajo HTTPS.
     Streams unavailable: Pretokov tega videoposnetka ni bilo mogoče naložiti s strežnika Yattee. Strežnik preverite z »Preizkusi povezavo« v razdelku Nastavitve → Napredno.
     Unreachable: Ni bilo mogoče doseči strežnika Yattee ({instance}). Preverite URL in ali strežnik deluje v Nastavitve → Napredno.
+    Invalid response: Strežnik Yattee ({instance}) je namesto zahtevanih podatkov poslal spletno stran ali drug neberljiv odgovor. Preverite URL v Nastavitve → Napredno in ali posredniški strežnik pred strežnikom blokira zahtevo.
 Yattee Fallback Warning: Ta zahteva zaobide nastavljeni strežnik Yattee in se poveže neposredno z YouTubom ter razkrije vaš naslov IP.
 Update With Package Manager: 'Posodobi z upravitljem {packageManager}:'
 Update Command Copied: 'Ukaz za posodobitev je kopiran'
@@ -3794,6 +3795,7 @@ Invidious:
     Unreachable: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje ali blokira vašo povezavo. Poskusite drug primerek v Nastavitve → Napredno.
     Unreachable Web: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje, blokira vašo povezavo (npr. VPN) ali mu manjkajo glave CORS. Poskusite drug primerek v Nastavitve → Napredno.
     Server error: Primerek Invidious ({instance}) je vrnil napako (HTTP {status}).
+    Invalid response: Primerek Invidious ({instance}) je namesto zahtevanih podatkov poslal spletno stran ali drug neberljiv odgovor. Morda omejuje zahteve ali preverja, ali gre za robota. Poskusite znova pozneje ali izberite drug primerek v Nastavitve → Napredno.
 Removed Videos:
   Removed Videos: Odstranjeni videoposnetki
   Description: Videoposnetki, ki so izginili iz najnovejših objav vaših naročnin, skupaj s tem, kar je OpenTubeX ugotovil ob preverjanju. Videoposnetki, ki jih obdržite, ostanejo tudi po izteku obdobja hrambe.

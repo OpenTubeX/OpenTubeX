@@ -51,3 +51,20 @@ export function createInvidiousHttpError(status, { instanceUrl, t }) {
     { status }
   )
 }
+
+/**
+ * Builds an error for a successful Invidious or Yattee response whose body is
+ * not JSON, such as a bot check or rate limit page from a reverse proxy that
+ * answers with HTTP 200.
+ * @param {unknown} cause the JSON parsing error
+ * @param {object} options
+ * @param {string} options.instanceUrl
+ * @param {boolean} options.isYattee
+ * @param {(key: string, params?: Record<string, unknown>) => string} options.t
+ */
+export function createInvalidApiResponseError(cause, { instanceUrl, isYattee, t }) {
+  const message = isYattee
+    ? t('Yattee Server.Errors.Invalid response', { instance: instanceUrl })
+    : t('Invidious.Errors.Invalid response', { instance: instanceUrl })
+  return new Error(message, { cause })
+}

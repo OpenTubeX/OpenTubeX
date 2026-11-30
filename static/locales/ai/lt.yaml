@@ -3597,6 +3597,7 @@ Yattee Server:
     HTTPS required: Android gali leisti vaizdo įrašus tik iš Yattee serverių, kurie naudoja HTTPS.
     Streams unavailable: Nepavyko įkelti šio vaizdo įrašo srautų iš Yattee serverio. Patikrinkite serverį mygtuku „Tikrinti ryšį“ dalyje Nustatymai → Išplėstiniai.
     Unreachable: Nepavyko pasiekti „Yattee“ serverio ({instance}). Patikrinkite URL ir ar serveris veikia skiltyje Nustatymai → Išplėstiniai.
+    Invalid response: „Yattee“ serveris ({instance}) vietoj prašomų duomenų atsiuntė tinklalapį arba kitą neperskaitomą atsakymą. Patikrinkite URL skiltyje Nustatymai → Išplėstiniai ir ar užklausos neblokuoja priešais serverį esantis tarpinis serveris.
 Yattee Fallback Warning: Ši užklausa apeina jūsų sukonfigūruotą Yattee serverį ir jungiasi tiesiogiai prie YouTube, atskleisdama jūsų IP adresą.
 Update With Package Manager: 'Atnaujinti naudojant {packageManager}:'
 Update Command Copied: 'Atnaujinimo komanda nukopijuota'
@@ -3713,6 +3714,7 @@ Invidious:
     Unreachable: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti arba blokuoti jūsų ryšį. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Unreachable Web: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti, blokuoti jūsų ryšį (pvz., VPN) arba neturėti CORS antraščių. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Server error: „Invidious“ egzempliorius ({instance}) grąžino klaidą (HTTP {status}).
+    Invalid response: „Invidious“ egzempliorius ({instance}) vietoj prašomų duomenų atsiuntė tinklalapį arba kitą neperskaitomą atsakymą. Jis gali riboti užklausas arba tikrinti, ar nesate robotas. Bandykite vėliau arba pasirinkite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
 Thumbnail Saved: Miniatiūra išsaugota
 Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
 Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.

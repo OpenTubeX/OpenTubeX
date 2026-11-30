@@ -3745,6 +3745,7 @@ Yattee Server:
     HTTPS required: Android només pot reproduir vídeos de servidors Yattee que utilitzin HTTPS.
     Streams unavailable: No s'han pogut carregar els fluxos d'aquest vídeo des del servidor Yattee. Feu servir «Prova la connexió» a Configuració → Avançat per comprovar el servidor.
     Unreachable: No s’ha pogut accedir al servidor Yattee ({instance}). Comproveu l’URL i si el servidor s’està executant a Configuració → Avançat.
+    Invalid response: El servidor Yattee ({instance}) ha enviat una pàgina web o una altra resposta il·legible en lloc de les dades sol·licitades. Comproveu l’URL a Configuració → Avançat i si un servidor intermediari davant del servidor bloqueja la sol·licitud.
 Yattee Fallback Warning: Aquesta sol·licitud omet el servidor Yattee que heu configurat i es connecta directament a YouTube, exposant la vostra adreça IP.
 Update With Package Manager: 'Actualitza amb {packageManager}:'
 Update Command Copied: 'S''ha copiat l''ordre d''actualització'
@@ -3861,6 +3862,7 @@ Invidious:
     Unreachable: No s’ha pogut accedir a la instància d’Invidious ({instance}). Pot estar fora de servei o bloquejar la vostra connexió. Proveu una altra instància a Configuració → Avançat.
     Unreachable Web: No s’ha pogut accedir a la instància d’Invidious ({instance}). Pot estar fora de servei, bloquejar la vostra connexió (com ara una VPN) o no tenir capçaleres CORS. Proveu una altra instància a Configuració → Avançat.
     Server error: La instància d’Invidious ({instance}) ha retornat un error (HTTP {status}).
+    Invalid response: La instància d’Invidious ({instance}) ha enviat una pàgina web o una altra resposta il·legible en lloc de les dades sol·licitades. Pot ser que estigui limitant les sol·licituds o comprovant si hi ha bots. Torneu-ho a provar més tard o seleccioneu una altra instància a Configuració → Avançat.
 Removed Videos:
   Removed Videos: Vídeos retirats
   Description: Vídeos que han desaparegut de les darreres pujades de les teves subscripcions, amb el que l'OpenTubeX ha trobat en comprovar-los. Els vídeos que conservis es mantenen després del període de conservació.

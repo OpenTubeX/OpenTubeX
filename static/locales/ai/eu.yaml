@@ -3105,6 +3105,7 @@ Yattee Server:
     HTTPS required: Android-ek HTTPS erabiltzen duten Yattee zerbitzarietako bideoak soilik erreproduzi ditzake.
     Streams unavailable: Ezin izan dira bideo honen jarioak Yattee zerbitzaritik kargatu. Erabili «Probatu konexioa» Ezarpenak → Aurreratua atalean zerbitzaria egiaztatzeko.
     Unreachable: Ezin izan da Yattee zerbitzariarekin ({instance}) konektatu. Egiaztatu URLa eta zerbitzaria martxan dagoen Ezarpenak → Aurreratua atalean.
+    Invalid response: Yattee zerbitzariak ({instance}) web-orri bat edo irakurri ezin den beste erantzun bat bidali du eskatutako datuen ordez. Egiaztatu URLa Ezarpenak → Aurreratua atalean, eta zerbitzariaren aurreko proxy batek eskaera blokeatzen duen.
 Yattee Fallback Warning: Eskaera honek konfiguratutako Yattee zerbitzaria saihesten du eta zuzenean YouTubera konektatzen da, zure IP helbidea agerian utziz.
 Update With Package Manager: 'Eguneratu {packageManager} erabiliz:'
 Update Command Copied: 'Eguneratze-komandoa kopiatu da'
@@ -3221,6 +3222,7 @@ Invidious:
     Unreachable: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea edo zure konexioa blokeatzea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Unreachable Web: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea, zure konexioa blokeatzea (adibidez, VPN bat) edo CORS goibururik ez izatea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Server error: Invidious instantziak ({instance}) errorea itzuli du (HTTP {status}).
+    Invalid response: Invidious instantziak ({instance}) web-orri bat edo irakurri ezin den beste erantzun bat bidali du eskatutako datuen ordez. Baliteke eskaerak mugatzen edo botak egiaztatzen aritzea. Saiatu berriro geroago edo hautatu beste instantzia bat Ezarpenak → Aurreratua atalean.
 Thumbnail Saved: Miniatura gorde da
 Thumbnail Save Failed: Ezin izan da miniatura gorde. {error}
 Thumbnail File Not Found: Ezin izan da gordetako miniatura aurkitu.

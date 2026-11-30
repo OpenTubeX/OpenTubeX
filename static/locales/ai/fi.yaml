@@ -3104,6 +3104,7 @@ Yattee Server:
     HTTPS required: Android voi toistaa videoita vain Yattee-palvelimilta, jotka käyttävät HTTPS:ää.
     Streams unavailable: Tämän videon striimejä ei voitu ladata Yattee-palvelimelta. Tarkista palvelin toiminnolla ”Testaa yhteys” kohdassa Asetukset → Lisäasetukset.
     Unreachable: Yattee-palvelimeen ({instance}) ei saatu yhteyttä. Tarkista URL ja että palvelin on käynnissä kohdasta Asetukset → Lisäasetukset.
+    Invalid response: Yattee-palvelin ({instance}) lähetti pyydettyjen tietojen sijaan verkkosivun tai muun lukukelvottoman vastauksen. Tarkista URL kohdasta Asetukset → Lisäasetukset ja estääkö palvelimen edessä oleva välityspalvelin pyynnön.
 Yattee Fallback Warning: Tämä pyyntö ohittaa määrittämäsi Yattee-palvelimen ja muodostaa yhteyden suoraan YouTubeen paljastaen IP-osoitteesi.
 Update With Package Manager: 'Päivitä käyttäen {packageManager}:'
 Update Command Copied: 'Päivityskomento kopioitu'
@@ -3220,6 +3221,7 @@ Invidious:
     Unreachable: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä tai estää yhteytesi. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Unreachable Web: Invidious-instanssiin ({instance}) ei saatu yhteyttä. Se saattaa olla pois käytöstä, estää yhteytesi (esim. VPN) tai siitä puuttuvat CORS-otsikot. Kokeile toista instanssia kohdasta Asetukset → Lisäasetukset.
     Server error: Invidious-instanssi ({instance}) palautti virheen (HTTP {status}).
+    Invalid response: Invidious-instanssi ({instance}) lähetti pyydettyjen tietojen sijaan verkkosivun tai muun lukukelvottoman vastauksen. Se saattaa rajoittaa pyyntöjä tai tarkistaa botteja. Yritä myöhemmin uudelleen tai valitse toinen instanssi kohdasta Asetukset → Lisäasetukset.
 Thumbnail Saved: Pikkukuva tallennettu
 Thumbnail Save Failed: Pikkukuvan tallennus epäonnistui. {error}
 Thumbnail File Not Found: Tallennettua pikkukuvaa ei löytynyt.

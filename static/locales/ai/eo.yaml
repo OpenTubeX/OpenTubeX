@@ -2767,6 +2767,7 @@ Yattee Server:
     HTTPS required: Android povas ludi videaĵojn nur de Yattee-serviloj, kiuj uzas HTTPS.
     Streams unavailable: Ne eblis ŝargi la fluojn de ĉi tiu videaĵo el la Yattee-servilo. Uzu "Kontroli konekton" en Agordoj → Altnivela por kontroli la servilon.
     Unreachable: Ne eblis atingi la Yattee-servilon ({instance}). Kontrolu la URL-on kaj ĉu la servilo funkcias en Agordoj → Altnivelaj.
+    Invalid response: La Yattee-servilo ({instance}) sendis retpaĝon aŭ alian nelegeblan respondon anstataŭ la petitaj datumoj. Kontrolu la URL-on en Agordoj → Altnivelaj kaj ĉu prokurilo antaŭ la servilo blokas la peton.
   Unsupported page: Ĉi tiu paĝo ne disponeblas kun la Yattee-servilo. Ŝaltu “{fallbackSetting}” por ŝargi ĝin per la loka API.
   Posts unavailable: Yattee-serviloj ne provizas afiŝojn. Ŝaltu “{fallbackSetting}” por ŝargi ilin per la loka API.
 The playlist is at the beginning. Enable loop to continue playing: La ludlisto estas ĉe la komenco. Ŝaltu la ripetadon por daŭrigi la ludadon
@@ -3212,6 +3213,7 @@ Invidious:
     Unreachable: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias aŭ blokas vian konekton. Provu alian instancon en Agordoj → Altnivelaj.
     Unreachable Web: Ne eblis atingi la Invidious-instancon ({instance}). Ĝi eble ne funkcias, blokas vian konekton (ekzemple VPN), aŭ mankas CORS-kaplinioj. Provu alian instancon en Agordoj → Altnivelaj.
     Server error: La Invidious-instanco ({instance}) redonis eraron (HTTP {status}).
+    Invalid response: La Invidious-instanco ({instance}) sendis retpaĝon aŭ alian nelegeblan respondon anstataŭ la petitaj datumoj. Ĝi eble limigas petojn aŭ kontrolas pri robotoj. Reprovu poste aŭ elektu alian instancon en Agordoj → Altnivelaj.
 Thumbnail Saved: Bildeto konservita
 Thumbnail Save Failed: Ne eblis konservi la bildeton. {error}
 Thumbnail File Not Found: Ne eblis trovi la konservitan bildeton.

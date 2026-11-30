@@ -3551,6 +3551,7 @@ Yattee Server:
     HTTPS required: Android에서는 HTTPS를 사용하는 Yattee 서버의 동영상만 재생할 수 있습니다.
     Streams unavailable: Yattee 서버에서 이 동영상의 스트림을 불러올 수 없습니다. 설정 → 고급의 “연결 테스트”로 서버를 확인하세요.
     Unreachable: Yattee 서버({instance})에 연결할 수 없습니다. 설정 → 고급에서 URL과 서버가 실행 중인지 확인하세요.
+    Invalid response: Yattee 서버({instance})가 요청한 데이터 대신 웹 페이지 또는 읽을 수 없는 다른 응답을 보냈습니다. 설정 → 고급에서 URL을 확인하고 서버 앞의 프록시가 요청을 차단하는지 확인하세요.
 Yattee Fallback Warning: 이 요청은 설정한 Yattee 서버를 우회하여 YouTube에 직접 연결하므로 IP 주소가 노출됩니다.
 Update With Package Manager: '{packageManager}(으)로 업데이트:'
 Update Command Copied: '업데이트 명령을 복사했습니다'
@@ -3667,6 +3668,7 @@ Invidious:
     Unreachable: Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결이 차단되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요.
     Unreachable Web: "Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결(예: VPN)이 차단되었거나 CORS 헤더가 누락되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요."
     Server error: Invidious 인스턴스({instance})에서 오류를 반환했습니다(HTTP {status}).
+    Invalid response: Invidious 인스턴스({instance})가 요청한 데이터 대신 웹 페이지 또는 읽을 수 없는 다른 응답을 보냈습니다. 요청을 제한하거나 봇 여부를 확인하고 있을 수 있습니다. 나중에 다시 시도하거나 설정 → 고급에서 다른 인스턴스를 선택하세요.
 Thumbnail Saved: 썸네일을 저장했습니다
 Thumbnail Save Failed: 썸네일을 저장할 수 없습니다. {error}
 Thumbnail File Not Found: 저장된 썸네일을 찾을 수 없습니다.

@@ -3136,6 +3136,7 @@ Yattee Server:
     HTTPS required: Android može reproducirati videa samo s Yattee poslužitelja koji koriste HTTPS.
     Streams unavailable: Streamove ovog videozapisa nije moguće učitati s Yattee poslužitelja. Provjerite poslužitelj pomoću „Testiraj vezu” u odjeljku Postavke → Napredno.
     Unreachable: Nije moguće pristupiti Yattee poslužitelju ({instance}). Provjerite URL i radi li poslužitelj u Postavke → Napredno.
+    Invalid response: Yattee poslužitelj ({instance}) poslao je web-stranicu ili neki drugi nečitljiv odgovor umjesto traženih podataka. Provjerite URL u Postavke → Napredno i blokira li zahtjev proxy ispred poslužitelja.
 Yattee Fallback Warning: Ovaj zahtjev zaobilazi postavljeni Yattee poslužitelj i povezuje se izravno s YouTubeom, otkrivajući vašu IP adresu.
 Update With Package Manager: 'Ažuriraj pomoću {packageManager}:'
 Update Command Copied: 'Naredba za ažuriranje kopirana'
@@ -3252,6 +3253,7 @@ Invidious:
     Unreachable: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi ili blokira vašu vezu. Pokušajte drugu instancu u Postavke → Napredno.
     Unreachable Web: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi, blokira vašu vezu (npr. VPN) ili nedostaju CORS zaglavlja. Pokušajte drugu instancu u Postavke → Napredno.
     Server error: Invidious instanca ({instance}) vratila je pogrešku (HTTP {status}).
+    Invalid response: Invidious instanca ({instance}) poslala je web-stranicu ili neki drugi nečitljiv odgovor umjesto traženih podataka. Možda ograničava zahtjeve ili provjerava botove. Pokušajte ponovno kasnije ili odaberite drugu instancu u Postavke → Napredno.
 Thumbnail Saved: Minijatura spremljena
 Thumbnail Save Failed: Nije moguće spremiti minijaturu. {error}
 Thumbnail File Not Found: Spremljena minijatura nije pronađena.

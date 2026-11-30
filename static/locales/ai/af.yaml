@@ -2975,6 +2975,7 @@ Yattee Server:
     HTTPS required: Android kan slegs video’s speel van Yattee-bedieners wat HTTPS gebruik.
     Streams unavailable: Kon nie die strome van hierdie video van die Yattee-bediener laai nie. Gebruik Toets verbinding in Instellings → Gevorderd om die bediener na te gaan.
     Unreachable: Kon nie die Yattee-bediener ({instance}) bereik nie. Kontroleer die URL en of die bediener loop onder Instellings → Gevorderd.
+    Invalid response: Die Yattee-bediener ({instance}) het ’n webblad of ’n ander onleesbare antwoord gestuur in plaas van die gevraagde data. Kontroleer die URL onder Instellings → Gevorderd en of ’n instaanbediener voor die bediener die versoek blokkeer.
   Unsupported page: Hierdie blad is nie met die Yattee-bediener beskikbaar nie. Skakel “{fallbackSetting}” aan om dit met die lokale API te laai.
   Posts unavailable: Yattee-bedieners verskaf nie plasings nie. Skakel “{fallbackSetting}” aan om hulle met die lokale API te laai.
 The playlist is at the beginning. Enable loop to continue playing: Die afspeellys is aan die begin. Aktiveer herhaling om verder te speel
@@ -3422,6 +3423,7 @@ Invidious:
     Unreachable: Kon nie die Invidious-instansie ({instance}) bereik nie. Dit is moontlik af of blokkeer jou verbinding. Probeer ’n ander instansie onder Instellings → Gevorderd.
     Unreachable Web: Kon nie die Invidious-instansie ({instance}) bereik nie. Dit is moontlik af, blokkeer jou verbinding (soos ’n VPN), of kort CORS-koptekste. Probeer ’n ander instansie onder Instellings → Gevorderd.
     Server error: Die Invidious-instansie ({instance}) het ’n fout teruggestuur (HTTP {status}).
+    Invalid response: Die Invidious-instansie ({instance}) het ’n webblad of ’n ander onleesbare antwoord gestuur in plaas van die gevraagde data. Dit beperk moontlik versoeke of kontroleer vir bots. Probeer later weer of kies ’n ander instansie onder Instellings → Gevorderd.
 Thumbnail Saved: Duimnael bewaar
 Thumbnail Save Failed: Kon nie die duimnael bewaar nie. {error}
 Thumbnail File Not Found: Die bewaarde duimnael kon nie gevind word nie.

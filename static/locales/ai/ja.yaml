@@ -3095,6 +3095,7 @@ Yattee Server:
     HTTPS required: Android では、HTTPS を使用する Yattee サーバーの動画しか再生できません。
     Streams unavailable: この動画のストリームを Yattee サーバーから読み込めませんでした。「設定」→「詳細設定」の「接続テスト」でサーバーを確認してください。
     Unreachable: Yattee サーバー ({instance}) に接続できませんでした。設定 → 詳細設定 で URL とサーバーが稼働しているか確認してください。
+    Invalid response: Yattee サーバー ({instance}) から、要求したデータではなくウェブページまたは読み取れない応答が返されました。設定 → 詳細設定 で URL を確認し、サーバーの前段にあるプロキシがリクエストをブロックしていないか確認してください。
 Yattee Fallback Warning: このリクエストは設定した Yattee サーバーを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。
 Update With Package Manager: '{packageManager} で更新:'
 Update Command Copied: '更新コマンドをコピーしました'
@@ -3211,6 +3212,7 @@ Invidious:
     Unreachable: Invidious インスタンス ({instance}) に接続できませんでした。停止しているか、接続がブロックされている可能性があります。設定 → 詳細設定 で別のインスタンスを試してください。
     Unreachable Web: Invidious インスタンス ({instance}) に接続できませんでした。停止しているか、接続（VPN など）がブロックされているか、CORS ヘッダーが不足している可能性があります。設定 → 詳細設定 で別のインスタンスを試してください。
     Server error: Invidious インスタンス ({instance}) がエラーを返しました (HTTP {status})。
+    Invalid response: Invidious インスタンス ({instance}) から、要求したデータではなくウェブページまたは読み取れない応答が返されました。リクエストを制限しているか、ボットの確認を行っている可能性があります。しばらくしてからもう一度試すか、設定 → 詳細設定 で別のインスタンスを選択してください。
 Thumbnail Saved: サムネイルを保存しました
 Thumbnail Save Failed: サムネイルを保存できませんでした。{error}
 Thumbnail File Not Found: 保存したサムネイルが見つかりませんでした。

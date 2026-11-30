@@ -2338,6 +2338,7 @@ Yattee Server:
     HTTPS required: Android może odtwarzać filmy tylko z serwerów Yattee korzystających z HTTPS.
     Streams unavailable: Nie udało się wczytać strumieni tego filmu z serwera Yattee. Sprawdź serwer przyciskiem „Sprawdź połączenie” w sekcji Ustawienia → Zaawansowane.
     Unreachable: Nie udało się połączyć z serwerem Yattee ({instance}). Sprawdź adres URL i czy serwer działa w Ustawienia → Zaawansowane.
+    Invalid response: Serwer Yattee ({instance}) wysłał stronę internetową lub inną nieczytelną odpowiedź zamiast żądanych danych. Sprawdź adres URL w Ustawienia → Zaawansowane i czy żądania nie blokuje serwer proxy przed serwerem.
 Yattee Fallback Warning: To żądanie pomija skonfigurowany serwer Yattee i łączy się bezpośrednio z YouTube, ujawniając Twój adres IP.
 Update With Package Manager: 'Zaktualizuj za pomocą {packageManager}:'
 Update Command Copied: 'Skopiowano polecenie aktualizacji'
@@ -2476,6 +2477,7 @@ Invidious:
     Unreachable: Nie udało się połączyć z instancją Invidious ({instance}). Może być niedostępna lub blokować Twoje połączenie. Spróbuj innej instancji w Ustawienia → Zaawansowane.
     Unreachable Web: Nie udało się połączyć z instancją Invidious ({instance}). Może być niedostępna, blokować Twoje połączenie (np. VPN) lub nie wysyłać nagłówków CORS. Spróbuj innej instancji w Ustawienia → Zaawansowane.
     Server error: Instancja Invidious ({instance}) zwróciła błąd (HTTP {status}).
+    Invalid response: Instancja Invidious ({instance}) wysłała stronę internetową lub inną nieczytelną odpowiedź zamiast żądanych danych. Może ograniczać liczbę żądań lub sprawdzać, czy nie jesteś botem. Spróbuj ponownie później lub wybierz inną instancję w Ustawienia → Zaawansowane.
 Thumbnail Saved: Zapisano miniaturę
 Thumbnail Save Failed: Nie udało się zapisać miniatury. {error}
 Thumbnail File Not Found: Nie można znaleźć zapisanej miniatury.

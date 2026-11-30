@@ -3095,6 +3095,7 @@ Yattee Server:
     HTTPS required: Android yalnızca HTTPS kullanan Yattee sunucularındaki videoları oynatabilir.
     Streams unavailable: Bu videonun akışları Yattee sunucusundan yüklenemedi. Sunucuyu denetlemek için Ayarlar → Gelişmiş bölümündeki “Bağlantıyı Test Et” düğmesini kullanın.
     Unreachable: Yattee sunucusuna ({instance}) ulaşılamadı. Ayarlar → Gelişmiş bölümünden URL’yi ve sunucunun çalışıp çalışmadığını kontrol edin.
+    Invalid response: Yattee sunucusu ({instance}) istenen veriler yerine bir web sayfası veya okunamayan başka bir yanıt gönderdi. Ayarlar → Gelişmiş bölümünden URL’yi ve sunucunun önündeki bir proxy’nin isteği engelleyip engellemediğini kontrol edin.
 Yattee Fallback Warning: Bu istek, yapılandırdığınız Yattee sunucusunu atlayarak doğrudan YouTube'a bağlanır ve IP adresinizi açığa çıkarır.
 Update With Package Manager: '{packageManager} ile güncelle:'
 Update Command Copied: 'Güncelleme komutu kopyalandı'
@@ -3211,6 +3212,7 @@ Invidious:
     Unreachable: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir veya bağlantınızı engelliyor olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Unreachable Web: Invidious örneğine ({instance}) ulaşılamadı. Çevrimdışı olabilir, bağlantınızı (örneğin bir VPN) engelliyor olabilir veya CORS başlıkları eksik olabilir. Ayarlar → Gelişmiş bölümünden başka bir örnek deneyin.
     Server error: Invidious örneği ({instance}) bir hata döndürdü (HTTP {status}).
+    Invalid response: Invidious örneği ({instance}) istenen veriler yerine bir web sayfası veya okunamayan başka bir yanıt gönderdi. İstekleri sınırlıyor veya bot denetimi yapıyor olabilir. Daha sonra tekrar deneyin veya Ayarlar → Gelişmiş bölümünden başka bir örnek seçin.
 Thumbnail Saved: Küçük resim kaydedildi
 Thumbnail Save Failed: Küçük resim kaydedilemedi. {error}
 Thumbnail File Not Found: Kaydedilen küçük resim bulunamadı.

@@ -3158,6 +3158,7 @@ Yattee Server:
     HTTPS required: لا يمكن لنظام Android تشغيل الفيديوهات إلا من خوادم Yattee التي تستخدم HTTPS.
     Streams unavailable: تعذّر تحميل بثوث هذا الفيديو من خادم Yattee. استخدم «اختبار الاتصال» في الإعدادات → متقدم للتحقق من الخادم.
     Unreachable: تعذر الوصول إلى خادم Yattee ({instance}). تحقق من عنوان URL وما إذا كان الخادم يعمل من الإعدادات ← متقدم.
+    Invalid response: أرسل خادم Yattee ({instance}) صفحة ويب أو استجابة أخرى غير مقروءة بدلًا من البيانات المطلوبة. تحقق من عنوان URL في الإعدادات ← متقدم، ومما إذا كان وكيل (proxy) أمام الخادم يحظر الطلب.
 Yattee Fallback Warning: يتجاوز هذا الطلب خادم Yattee الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك.
 Update With Package Manager: 'التحديث باستخدام {packageManager}:'
 Update Command Copied: 'تم نسخ أمر التحديث'
@@ -3274,6 +3275,7 @@ Invidious:
     Unreachable: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Unreachable Web: تعذر الوصول إلى خادم Invidious ({instance}). قد يكون متوقفًا أو يحظر اتصالك (مثل VPN) أو يفتقر إلى ترويسات CORS. جرّب خادمًا آخر من الإعدادات ← متقدم.
     Server error: أعاد خادم Invidious ({instance}) خطأً (HTTP {status}).
+    Invalid response: أرسل خادم Invidious ({instance}) صفحة ويب أو استجابة أخرى غير مقروءة بدلًا من البيانات المطلوبة. قد يكون يحدّ من عدد الطلبات أو يتحقق من الروبوتات. حاول مرة أخرى لاحقًا أو اختر خادمًا آخر من الإعدادات ← متقدم.
 Thumbnail Saved: تم حفظ الصورة المصغرة
 Thumbnail Save Failed: تعذّر حفظ الصورة المصغرة. {error}
 Thumbnail File Not Found: تعذّر العثور على الصورة المصغرة المحفوظة.

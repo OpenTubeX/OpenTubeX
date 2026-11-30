@@ -3168,6 +3168,7 @@ Yattee Server:
     HTTPS required: Android kan alleen video's afspelen van Yattee-servers die HTTPS gebruiken.
     Streams unavailable: De streams van deze video konden niet van de Yattee-server worden geladen. Gebruik ‘Verbinding testen’ via Instellingen → Geavanceerd om de server te controleren.
     Unreachable: Kan de Yattee-server ({instance}) niet bereiken. Controleer de URL en of de server actief is in Instellingen → Geavanceerd.
+    Invalid response: De Yattee-server ({instance}) stuurde een webpagina of een ander onleesbaar antwoord in plaats van de gevraagde gegevens. Controleer de URL in Instellingen → Geavanceerd en of een proxy vóór de server het verzoek blokkeert.
 Yattee Fallback Warning: Dit verzoek omzeilt je ingestelde Yattee-server en maakt rechtstreeks verbinding met YouTube, waardoor je IP-adres wordt blootgesteld.
 Update With Package Manager: 'Bijwerken met {packageManager}:'
 Update Command Copied: 'Bijwerkopdracht gekopieerd'
@@ -3284,6 +3285,7 @@ Invidious:
     Unreachable: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline of blokkeert hij je verbinding. Probeer een andere instantie in Instellingen → Geavanceerd.
     Unreachable Web: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline, blokkeert hij je verbinding (zoals een VPN) of ontbreken CORS-headers. Probeer een andere instantie in Instellingen → Geavanceerd.
     Server error: De Invidious-instantie ({instance}) heeft een fout teruggegeven (HTTP {status}).
+    Invalid response: De Invidious-instantie ({instance}) stuurde een webpagina of een ander onleesbaar antwoord in plaats van de gevraagde gegevens. Mogelijk beperkt deze het aantal verzoeken of controleert hij op bots. Probeer het later opnieuw of kies een andere instantie in Instellingen → Geavanceerd.
 Thumbnail Saved: Miniatuur opgeslagen
 Thumbnail Save Failed: Kan de miniatuur niet opslaan. {error}
 Thumbnail File Not Found: Kan de opgeslagen miniatuur niet vinden.

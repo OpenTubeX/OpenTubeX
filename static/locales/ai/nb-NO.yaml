@@ -3099,6 +3099,7 @@ Yattee Server:
     HTTPS required: Android kan bare spille av videoer fra Yattee-tjenere som bruker HTTPS.
     Streams unavailable: Kunne ikke laste inn strømmene til denne videoen fra Yattee-tjeneren. Bruk «Test tilkobling» under Innstillinger → Avansert for å kontrollere tjeneren.
     Unreachable: Kunne ikke nå Yattee-serveren ({instance}). Sjekk URL-en og om serveren kjører under Innstillinger → Avansert.
+    Invalid response: Yattee-serveren ({instance}) sendte en nettside eller et annet uleselig svar i stedet for de forespurte dataene. Sjekk URL-en under Innstillinger → Avansert, og om en mellomtjener foran serveren blokkerer forespørselen.
 Yattee Fallback Warning: Denne forespørselen omgår den konfigurerte Yattee-tjeneren din og kobler direkte til YouTube, noe som avslører IP-adressen din.
 Update With Package Manager: 'Oppdater med {packageManager}:'
 Update Command Copied: 'Oppdateringskommandoen er kopiert'
@@ -3215,6 +3216,7 @@ Invidious:
     Unreachable: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede eller blokkere tilkoblingen din. Prøv en annen instans under Innstillinger → Avansert.
     Unreachable Web: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede, blokkere tilkoblingen din (for eksempel en VPN) eller mangle CORS-hoder. Prøv en annen instans under Innstillinger → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte en feil (HTTP {status}).
+    Invalid response: Invidious-instansen ({instance}) sendte en nettside eller et annet uleselig svar i stedet for de forespurte dataene. Den kan begrense forespørsler eller sjekke etter roboter. Prøv igjen senere, eller velg en annen instans under Innstillinger → Avansert.
 Thumbnail Saved: Miniatyrbilde lagret
 Thumbnail Save Failed: Kunne ikke lagre miniatyrbildet. {error}
 Thumbnail File Not Found: Fant ikke det lagrede miniatyrbildet.

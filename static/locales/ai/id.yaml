@@ -3122,6 +3122,7 @@ Yattee Server:
     HTTPS required: Android hanya dapat memutar video dari server Yattee yang menggunakan HTTPS.
     Streams unavailable: Tidak dapat memuat stream video ini dari server Yattee. Gunakan “Uji Koneksi” di Pengaturan → Lanjutan untuk memeriksa server.
     Unreachable: Tidak dapat menghubungi server Yattee ({instance}). Periksa URL dan apakah server berjalan di Pengaturan → Lanjutan.
+    Invalid response: Server Yattee ({instance}) mengirim halaman web atau respons lain yang tidak dapat dibaca, bukan data yang diminta. Periksa URL di Pengaturan → Lanjutan dan apakah proksi di depan server memblokir permintaan tersebut.
 Yattee Fallback Warning: Permintaan ini melewati server Yattee yang Anda konfigurasi dan terhubung langsung ke YouTube, sehingga mengungkap alamat IP Anda.
 Update With Package Manager: 'Perbarui dengan {packageManager}:'
 Update Command Copied: 'Perintah pembaruan disalin'
@@ -3238,6 +3239,7 @@ Invidious:
     Unreachable: Tidak dapat menghubungi instans Invidious ({instance}). Instans mungkin sedang mati atau memblokir koneksi Anda. Coba instans lain di Pengaturan → Lanjutan.
     Unreachable Web: Tidak dapat menghubungi instans Invidious ({instance}). Instans mungkin sedang mati, memblokir koneksi Anda (misalnya VPN), atau tidak memiliki header CORS. Coba instans lain di Pengaturan → Lanjutan.
     Server error: Instans Invidious ({instance}) mengembalikan kesalahan (HTTP {status}).
+    Invalid response: Instans Invidious ({instance}) mengirim halaman web atau respons lain yang tidak dapat dibaca, bukan data yang diminta. Instans mungkin sedang membatasi permintaan atau memeriksa bot. Coba lagi nanti atau pilih instans lain di Pengaturan → Lanjutan.
 Thumbnail Saved: Thumbnail disimpan
 Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
 Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.

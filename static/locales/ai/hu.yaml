@@ -3096,6 +3096,7 @@ Yattee Server:
     HTTPS required: Az Android csak HTTPS-t használó Yattee-kiszolgálókról tud videókat lejátszani.
     Streams unavailable: A videó streamjeit nem sikerült betölteni a Yattee-kiszolgálóról. Ellenőrizze a kiszolgálót a Beállítások → Speciális menü „Kapcsolat tesztelése” gombjával.
     Unreachable: Nem érhető el a Yattee-szerver ({instance}). Ellenőrizd az URL-t és hogy fut-e a szerver a Beállítások → Haladó menüben.
+    Invalid response: A Yattee-szerver ({instance}) a kért adatok helyett egy weboldalt vagy más olvashatatlan választ küldött. Ellenőrizd az URL-t a Beállítások → Haladó menüben, és hogy nem blokkolja-e a kérést egy, a szerver előtt álló proxy.
 Yattee Fallback Warning: Ez a kérés megkerüli a beállított Yattee-kiszolgálót, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címét.
 Update With Package Manager: 'Frissítés a(z) {packageManager} segítségével:'
 Update Command Copied: 'Frissítési parancs másolva'
@@ -3212,6 +3213,7 @@ Invidious:
     Unreachable: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik vagy blokkolja a kapcsolatodat. Próbálj másik példányt a Beállítások → Haladó menüben.
     Unreachable Web: Nem érhető el az Invidious-példány ({instance}). Lehet, hogy nem működik, blokkolja a kapcsolatodat (például VPN miatt), vagy hiányoznak a CORS-fejlécek. Próbálj másik példányt a Beállítások → Haladó menüben.
     Server error: Az Invidious-példány ({instance}) hibát adott vissza (HTTP {status}).
+    Invalid response: Az Invidious-példány ({instance}) a kért adatok helyett egy weboldalt vagy más olvashatatlan választ küldött. Lehet, hogy korlátozza a kéréseket, vagy robotellenőrzést végez. Próbáld újra később, vagy válassz másik példányt a Beállítások → Haladó menüben.
 Thumbnail Saved: Bélyegkép mentve
 Thumbnail Save Failed: Nem sikerült menteni a bélyegképet. {error}
 Thumbnail File Not Found: A mentett bélyegkép nem található.

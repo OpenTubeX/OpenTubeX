@@ -3200,6 +3200,7 @@ Invidious:
     Unreachable: "Die Invidious-Instanz ({instance}) ist nicht erreichbar. Sie ist möglicherweise offline oder blockiert deine Verbindung. Probiere eine andere Instanz unter Einstellungen → Erweitert."
     Unreachable Web: "Die Invidious-Instanz ({instance}) ist nicht erreichbar. Sie ist möglicherweise offline, blockiert deine Verbindung (z. B. ein VPN) oder sendet keine CORS-Header. Probiere eine andere Instanz unter Einstellungen → Erweitert."
     Server error: "Die Invidious-Instanz ({instance}) hat einen Fehler zurückgegeben (HTTP {status})."
+    Invalid response: "Die Invidious-Instanz ({instance}) hat statt der angeforderten Daten eine Webseite oder eine andere unlesbare Antwort gesendet. Sie begrenzt möglicherweise Anfragen oder prüft auf Bots. Versuche es später erneut oder wähle eine andere Instanz unter Einstellungen → Erweitert."
 Yattee Server:
   API Error (Click to copy): "Yattee-Server-Fehler (Zum Kopieren anklicken)"
   Errors:
@@ -3210,6 +3211,7 @@ Yattee Server:
     Not configured: "Gib die URL deines Yattee-Servers unter Einstellungen → Erweitert ein."
     HTTPS required: "Android kann nur Videos von Yattee-Servern abspielen, die HTTPS verwenden."
     Streams unavailable: "Die Streams dieses Videos konnten nicht vom Yattee-Server geladen werden. Prüfe den Server mit „Verbindung testen“ unter Einstellungen → Erweitert."
+    Invalid response: "Der Yattee-Server ({instance}) hat statt der angeforderten Daten eine Webseite oder eine andere unlesbare Antwort gesendet. Prüfe die URL unter Einstellungen → Erweitert und ob ein Proxy vor dem Server die Anfrage blockiert."
   Unsupported page: "Diese Seite ist mit dem Yattee-Server nicht verfügbar. Aktiviere „{fallbackSetting}“, um sie mit der lokalen API zu laden."
   Posts unavailable: "Yattee-Server stellen keine Beiträge bereit. Aktiviere „{fallbackSetting}“, um sie mit der lokalen API zu laden."
 Falling back to Invidious API: Es wird auf die Invidious-API zurückgegriffen

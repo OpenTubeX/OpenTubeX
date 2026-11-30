@@ -3095,6 +3095,7 @@ Yattee Server:
     HTTPS required: Android può riprodurre solo video provenienti da server Yattee che usano HTTPS.
     Streams unavailable: Impossibile caricare i flussi di questo video dal server Yattee. Usa «Verifica connessione» in Impostazioni → Avanzate per controllare il server.
     Unreachable: Impossibile raggiungere il server Yattee ({instance}). Controlla l’URL e che il server sia attivo in Impostazioni → Avanzate.
+    Invalid response: Il server Yattee ({instance}) ha inviato una pagina web o un’altra risposta illeggibile invece dei dati richiesti. Controlla l’URL in Impostazioni → Avanzate e se un proxy davanti al server blocca la richiesta.
 Yattee Fallback Warning: Questa richiesta aggira il server Yattee configurato e si connette direttamente a YouTube, esponendo il tuo indirizzo IP.
 Update With Package Manager: 'Aggiorna con {packageManager}:'
 Update Command Copied: 'Comando di aggiornamento copiato'
@@ -3211,6 +3212,7 @@ Invidious:
     Unreachable: Impossibile raggiungere l’istanza Invidious ({instance}). Potrebbe essere offline o bloccare la tua connessione. Prova un’altra istanza in Impostazioni → Avanzate.
     Unreachable Web: Impossibile raggiungere l’istanza Invidious ({instance}). Potrebbe essere offline, bloccare la tua connessione (ad esempio una VPN) o non inviare gli header CORS. Prova un’altra istanza in Impostazioni → Avanzate.
     Server error: L’istanza Invidious ({instance}) ha restituito un errore (HTTP {status}).
+    Invalid response: L’istanza Invidious ({instance}) ha inviato una pagina web o un’altra risposta illeggibile invece dei dati richiesti. Potrebbe limitare le richieste o eseguire controlli anti-bot. Riprova più tardi o seleziona un’altra istanza in Impostazioni → Avanzate.
 Thumbnail Saved: Miniatura salvata
 Thumbnail Save Failed: Impossibile salvare la miniatura. {error}
 Thumbnail File Not Found: Impossibile trovare la miniatura salvata.

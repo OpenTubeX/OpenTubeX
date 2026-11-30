@@ -59,8 +59,9 @@ export function classifyRequestFailure(error) {
     (Number.isInteger(error?.status) && error.status >= 100 && error.status <= 599) ||
     /\bhttp\s+\d{3}\b|\bstatus(?: code)?[: ]+\d{3}\b/.test(signature)
   ) return 'http'
-  // A JSON parse error quotes the response, which can contain any words.
-  if (error instanceof SyntaxError) return 'parsing'
+  // A JSON parse error quotes the response, which can contain any words, and
+  // the translated message that wraps one can too.
+  if (error instanceof SyntaxError || error?.cause instanceof SyntaxError) return 'parsing'
   if (BROKEN_CONNECTION_ERROR.test(message)) return 'network'
   if (/ssl|tls|certificate|certpath|handshake/.test(signature)) return 'tls'
   if (/json|parse|parsing|unexpected token/.test(signature)) return 'parsing'

@@ -3490,6 +3490,7 @@ Yattee Server:
     HTTPS required: Android kan berre spele av videoar frå Yattee-tenarar som brukar HTTPS.
     Streams unavailable: Kunne ikkje laste inn straumane til denne videoen frå Yattee-tenaren. Bruk «Test tilkopling» under Innstillingar → Avansert for å kontrollere tenaren.
     Unreachable: Klarte ikkje å nå Yattee-tenaren ({instance}). Sjekk URL-en og om tenaren køyrer under Innstillingar → Avansert.
+    Invalid response: Yattee-tenaren ({instance}) sende ei nettside eller eit anna uleseleg svar i staden for dei førespurde dataa. Sjekk URL-en under Innstillingar → Avansert, og om ein mellomtenar framfor tenaren blokkerer førespurnaden.
 Yattee Fallback Warning: Denne førespurnaden går utanom den konfigurerte Yattee-tenaren din og koplar direkte til YouTube, noko som avslører IP-adressa di.
 Update With Package Manager: 'Oppdater med {packageManager}:'
 Update Command Copied: 'Oppdateringskommandoen er kopiert'
@@ -3606,6 +3607,7 @@ Invidious:
     Unreachable: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede eller blokkera tilkoplinga di. Prøv ein annan instans under Innstillingar → Avansert.
     Unreachable Web: Klarte ikkje å nå Invidious-instansen ({instance}). Han kan vera nede, blokkera tilkoplinga di (til dømes ein VPN) eller mangla CORS-hovud. Prøv ein annan instans under Innstillingar → Avansert.
     Server error: Invidious-instansen ({instance}) returnerte ein feil (HTTP {status}).
+    Invalid response: Invidious-instansen ({instance}) sende ei nettside eller eit anna uleseleg svar i staden for dei førespurde dataa. Han kan avgrensa førespurnader eller sjekka etter robotar. Prøv igjen seinare, eller vel ein annan instans under Innstillingar → Avansert.
 Thumbnail Saved: Miniatyrbiletet er lagra
 Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet. {error}
 Thumbnail File Not Found: Fann ikkje det lagra miniatyrbiletet.

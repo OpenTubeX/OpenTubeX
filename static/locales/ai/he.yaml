@@ -3159,6 +3159,7 @@ Yattee Server:
     HTTPS required: Android יכול להפעיל רק סרטונים משרתי Yattee שמשתמשים ב־HTTPS.
     Streams unavailable: לא ניתן לטעון את הזרמים של הסרטון הזה משרת Yattee. יש להשתמש ב„בדיקת החיבור” בהגדרות → מתקדם כדי לבדוק את השרת.
     Unreachable: לא ניתן להתחבר לשרת Yattee ({instance}). בדקו את הכתובת והאם השרת פועל בהגדרות ← מתקדם.
+    Invalid response: שרת Yattee ({instance}) שלח דף אינטרנט או תגובה אחרת שלא ניתן לקרוא במקום הנתונים המבוקשים. בדקו את הכתובת בהגדרות ← מתקדם והאם שרת מתווך (proxy) שלפני השרת חוסם את הבקשה.
 Yattee Fallback Warning: בקשה זו עוקפת את שרת Yattee שהגדרת ומתחברת ישירות ל־YouTube, תוך חשיפת כתובת ה־IP שלך.
 Update With Package Manager: 'עדכון באמצעות {packageManager}:'
 Update Command Copied: 'פקודת העדכון הועתקה'
@@ -3275,6 +3276,7 @@ Invidious:
     Unreachable: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל או חוסם את החיבור שלך. נסו שרת אחר בהגדרות ← מתקדם.
     Unreachable Web: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל, חוסם את החיבור שלך (כגון VPN) או חסרות לו כותרות CORS. נסו שרת אחר בהגדרות ← מתקדם.
     Server error: שרת Invidious ({instance}) החזיר שגיאה (HTTP {status}).
+    Invalid response: שרת Invidious ({instance}) שלח דף אינטרנט או תגובה אחרת שלא ניתן לקרוא במקום הנתונים המבוקשים. ייתכן שהוא מגביל בקשות או בודק אם מדובר בבוט. נסו שוב מאוחר יותר או בחרו שרת אחר בהגדרות ← מתקדם.
 Thumbnail Saved: התמונה הממוזערת נשמרה
 Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
 Thumbnail File Not Found: לא ניתן למצוא את התמונה הממוזערת שנשמרה.

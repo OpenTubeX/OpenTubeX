@@ -3095,6 +3095,7 @@ Yattee Server:
     HTTPS required: Android dokáže přehrávat videa pouze ze serverů Yattee, které používají HTTPS.
     Streams unavailable: Streamy tohoto videa se nepodařilo načíst ze serveru Yattee. Server zkontrolujete pomocí „Otestovat připojení“ v Nastavení → Pokročilé.
     Unreachable: Nepodařilo se spojit se serverem Yattee ({instance}). Zkontrolujte URL a zda server běží v Nastavení → Pokročilé.
+    Invalid response: Server Yattee ({instance}) poslal webovou stránku nebo jinou nečitelnou odpověď místo požadovaných dat. Zkontrolujte URL v Nastavení → Pokročilé a zda požadavek neblokuje proxy před serverem.
 Yattee Fallback Warning: Tento požadavek obchází nastavený server Yattee a připojuje se přímo k YouTube, čímž odhaluje vaši IP adresu.
 Update With Package Manager: 'Aktualizovat pomocí {packageManager}:'
 Update Command Copied: 'Příkaz pro aktualizaci zkopírován'
@@ -3211,6 +3212,7 @@ Invidious:
     Unreachable: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná nebo blokovat vaše připojení. Zkuste jinou instanci v Nastavení → Pokročilé.
     Unreachable Web: Nepodařilo se spojit s instancí Invidious ({instance}). Může být nedostupná, blokovat vaše připojení (např. VPN) nebo jí chybí hlavičky CORS. Zkuste jinou instanci v Nastavení → Pokročilé.
     Server error: Instance Invidious ({instance}) vrátila chybu (HTTP {status}).
+    Invalid response: Instance Invidious ({instance}) poslala webovou stránku nebo jinou nečitelnou odpověď místo požadovaných dat. Možná omezuje počet požadavků nebo kontroluje boty. Zkuste to znovu později nebo vyberte jinou instanci v Nastavení → Pokročilé.
 Thumbnail Saved: Miniatura uložena
 Thumbnail Save Failed: Miniaturu se nepodařilo uložit. {error}
 Thumbnail File Not Found: Uloženou miniaturu se nepodařilo najít.

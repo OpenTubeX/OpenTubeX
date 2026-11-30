@@ -3098,6 +3098,7 @@ Yattee Server:
     HTTPS required: Android 只能播放來自使用 HTTPS 的 Yattee 伺服器的影片。
     Streams unavailable: 無法從 Yattee 伺服器載入此影片的串流。請使用「設定」→「進階」中的「測試連線」檢查伺服器。
     Unreachable: 無法連線至 Yattee 伺服器（{instance}）。請在「設定 → 進階」中檢查 URL 以及伺服器是否正在執行。
+    Invalid response: Yattee 伺服器（{instance}）傳回了網頁或其他無法讀取的回應，而非所要求的資料。請在「設定 → 進階」中檢查 URL，並確認伺服器前方的代理伺服器是否封鎖了該請求。
 Yattee Fallback Warning: 此請求繞過了您設定的 Yattee 伺服器，直接連線至 YouTube，因而暴露您的 IP 位址。
 Update With Package Manager: '使用 {packageManager} 更新：'
 Update Command Copied: '已複製更新指令'
@@ -3214,6 +3215,7 @@ Invidious:
     Unreachable: 無法連線至 Invidious 執行個體（{instance}）。該執行個體可能已離線或封鎖了你的連線。請在「設定 → 進階」中嘗試其他執行個體。
     Unreachable Web: 無法連線至 Invidious 執行個體（{instance}）。該執行個體可能已離線、封鎖了你的連線（例如 VPN）或缺少 CORS 標頭。請在「設定 → 進階」中嘗試其他執行個體。
     Server error: Invidious 執行個體（{instance}）傳回了錯誤（HTTP {status}）。
+    Invalid response: Invidious 執行個體（{instance}）傳回了網頁或其他無法讀取的回應，而非所要求的資料。該執行個體可能正在限制請求或進行機器人驗證。請稍後再試，或在「設定 → 進階」中選擇其他執行個體。
 Thumbnail Saved: 已儲存縮圖
 Thumbnail Save Failed: 無法儲存縮圖。{error}
 Thumbnail File Not Found: 找不到已儲存的縮圖。

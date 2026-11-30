@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  createInvalidApiResponseError,
   createInvidiousHttpError,
   formatApiFetchError,
   isFetchTypeError,
@@ -62,6 +63,20 @@ test('builds HTTP errors for non-JSON Invidious error pages with status classifi
   assert.equal(error.status, 502)
   assert.equal(error.message, 'Invidious.Errors.Server error:{"instance":"https://invidious.example","status":502}')
   assert.equal(classifyRequestFailure(error), 'http')
+})
+
+test('reports unreadable successful responses as parsing failures, whatever their translation says', () => {
+  const cause = new SyntaxError('Unexpected token \'<\', "<!doctype "... is not valid JSON')
+  // Translations can contain words that the classifier reads as network failures
+  const translate = (key, { instance }) => `${key} (${instance}): try again later, check the connection`
+  const error = createInvalidApiResponseError(cause, { instanceUrl: 'https://invidious.example', isYattee: false, t: translate })
+  assert.equal(error.cause, cause)
+  assert.equal(error.message, 'Invidious.Errors.Invalid response (https://invidious.example): try again later, check the connection')
+  assert.equal(classifyRequestFailure(error), 'parsing')
+  assert.equal(isRecoverableNetworkError(error), false)
+
+  const yattee = createInvalidApiResponseError(cause, { instanceUrl: 'https://yattee.example', isYattee: true, t })
+  assert.equal(yattee.message, 'Yattee Server.Errors.Invalid response:{"instance":"https://yattee.example"}')
 })
 
 test('preserves recoverable vs non-network status across wrapped fetch errors', () => {

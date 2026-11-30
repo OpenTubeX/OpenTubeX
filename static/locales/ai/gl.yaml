@@ -3160,6 +3160,7 @@ Yattee Server:
     HTTPS required: Android só pode reproducir vídeos de servidores Yattee que usen HTTPS.
     Streams unavailable: Non se puideron cargar as transmisións deste vídeo desde o servidor Yattee. Usa «Probar a conexión» en Axustes → Avanzado para comprobar o servidor.
     Unreachable: Non se puido contactar co servidor Yattee ({instance}). Comproba o URL e se o servidor está en execución en Configuración → Avanzado.
+    Invalid response: O servidor Yattee ({instance}) enviou unha páxina web ou outra resposta ilexible en lugar dos datos solicitados. Comproba o URL en Configuración → Avanzado e se un proxy diante do servidor bloquea a solicitude.
 Yattee Fallback Warning: Esta solicitude omite o servidor Yattee que configuraches e conéctase directamente a YouTube, expoñendo o teu enderezo IP.
 Update With Package Manager: 'Actualizar con {packageManager}:'
 Update Command Copied: 'Copiouse a orde de actualización'
@@ -3276,6 +3277,7 @@ Invidious:
     Unreachable: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída ou bloqueando a túa conexión. Proba outra instancia en Configuración → Avanzado.
     Unreachable Web: Non se puido contactar coa instancia de Invidious ({instance}). Pode estar caída, bloqueando a túa conexión (como unha VPN) ou sen cabeceiras CORS. Proba outra instancia en Configuración → Avanzado.
     Server error: A instancia de Invidious ({instance}) devolveu un erro (HTTP {status}).
+    Invalid response: A instancia de Invidious ({instance}) enviou unha páxina web ou outra resposta ilexible en lugar dos datos solicitados. Pode estar limitando as solicitudes ou comprobando se es un bot. Téntao de novo máis tarde ou selecciona outra instancia en Configuración → Avanzado.
 Thumbnail Saved: Miniatura gardada
 Thumbnail Save Failed: Non se puido gardar a miniatura. {error}
 Thumbnail File Not Found: Non se puido atopar a miniatura gardada.

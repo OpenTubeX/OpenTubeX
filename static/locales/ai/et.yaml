@@ -3098,6 +3098,7 @@ Yattee Server:
     HTTPS required: Android saab esitada videoid ainult Yattee serveritest, mis kasutavad HTTPS-i.
     Streams unavailable: Selle video vooge ei õnnestunud Yattee serverist laadida. Kontrolli serverit nupuga „Testi ühendust“ jaotises Seadistused → Täpsemad seaded.
     Unreachable: Yattee serveriga ({instance}) ei saadud ühendust. Kontrolli URL-i ja kas server töötab jaotises Seaded → Täpsemad.
+    Invalid response: Yattee server ({instance}) saatis soovitud andmete asemel veebilehe või muu loetamatu vastuse. Kontrolli URL-i jaotises Seaded → Täpsemad ja seda, kas serveri ees olev puhverserver blokeerib päringu.
 Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist mööda ja ühendub otse YouTube'iga, avaldades sinu IP-aadressi.
 Update With Package Manager: 'Uuenda {packageManager} abil:'
 Update Command Copied: 'Uuenduskäsk kopeeriti'
@@ -3214,6 +3215,7 @@ Invidious:
     Unreachable: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas või blokeerida sinu ühendust. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Unreachable Web: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas, blokeerida sinu ühendust (nt VPN) või sellel võivad puududa CORS-päised. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Server error: Invidious-i eksemplar ({instance}) tagastas vea (HTTP {status}).
+    Invalid response: Invidious-i eksemplar ({instance}) saatis soovitud andmete asemel veebilehe või muu loetamatu vastuse. See võib piirata päringuid või kontrollida, kas tegu on robotiga. Proovi hiljem uuesti või vali teine eksemplar jaotises Seaded → Täpsemad.
 Thumbnail Saved: Pisipilt on salvestatud
 Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
 Thumbnail File Not Found: Salvestatud pisipilti ei leitud.

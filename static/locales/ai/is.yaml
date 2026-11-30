@@ -3111,6 +3111,7 @@ Yattee Server:
     HTTPS required: Android getur aðeins spilað myndskeið frá Yattee-netþjónum sem nota HTTPS.
     Streams unavailable: Ekki tókst að hlaða streymum þessa myndskeiðs frá Yattee-netþjóninum. Notaðu „Prófa tengingu“ í Stillingar → Ítarlegt til að athuga netþjóninn.
     Unreachable: Ekki tókst að ná sambandi við Yattee-þjóninn ({instance}). Athugaðu slóðina og hvort þjónninn sé í gangi í Stillingar → Ítarlegt.
+    Invalid response: Yattee-þjónninn ({instance}) sendi vefsíðu eða annað ólæsilegt svar í stað umbeðinna gagna. Athugaðu slóðina í Stillingar → Ítarlegt og hvort milliþjónn fyrir framan þjóninn loki á beiðnina.
 Yattee Fallback Warning: Þessi beiðni fer fram hjá Yattee-netþjóninum sem þú stilltir og tengist beint við YouTube, sem afhjúpar IP-töluna þína.
 Update With Package Manager: 'Uppfæra með {packageManager}:'
 Update Command Copied: 'Uppfærsluskipun afrituð'
@@ -3227,6 +3228,7 @@ Invidious:
     Unreachable: Ekki tókst að ná sambandi við Invidious-tilvikið ({instance}). Það gæti verið niðri eða lokað á tenginguna þína. Prófaðu annað tilvik í Stillingar → Ítarlegt.
     Unreachable Web: Ekki tókst að ná sambandi við Invidious-tilvikið ({instance}). Það gæti verið niðri, lokað á tenginguna þína (t.d. VPN) eða vantað CORS-hausa. Prófaðu annað tilvik í Stillingar → Ítarlegt.
     Server error: Invidious-tilvikið ({instance}) skilaði villu (HTTP {status}).
+    Invalid response: Invidious-tilvikið ({instance}) sendi vefsíðu eða annað ólæsilegt svar í stað umbeðinna gagna. Það gæti verið að takmarka beiðnir eða leita að vélmennum. Reyndu aftur síðar eða veldu annað tilvik í Stillingar → Ítarlegt.
 Thumbnail Saved: Smámynd vistuð
 Thumbnail Save Failed: Ekki tókst að vista smámyndina. {error}
 Thumbnail File Not Found: Vistaða smámyndin fannst ekki.
