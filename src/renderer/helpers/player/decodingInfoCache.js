@@ -11,6 +11,9 @@
 
 // Enough for the formats of many videos. The answers don't change while the app runs.
 const MAX_CACHED_TRACKS = 1000
+// Some Android WebViews never answer a query. Shaka stops waiting for one after
+// five seconds, so a later query asks again instead of waiting for it too.
+const PENDING_QUERY_TIMEOUT_MS = 5000
 
 /** @type {Map<string, Promise<MediaCapabilitiesDecodingInfo>>} */
 const trackInfos = new Map()
@@ -68,8 +71,14 @@ function queryTrack(key, config) {
       const oldest = trackInfos.keys().next().value
       if (oldest !== undefined) trackInfos.delete(oldest)
     }
+    const query = info
+    const forget = () => { if (trackInfos.get(key) === query) trackInfos.delete(key) }
+    const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
     // A failed query is asked again
-    info.catch(() => { if (trackInfos.get(key) === info) trackInfos.delete(key) })
+    query.then(() => clearTimeout(timer), () => {
+      clearTimeout(timer)
+      forget()
+    })
   }
   return info
 }
@@ -90,11 +99,11 @@ function cachedDecodingInfo(config) {
   const tracks = []
   if (video) tracks.push(queryTrack(videoKey(type, video), { type, video: { ...video, contentType: normalizeContentType(video.contentType) } }))
   if (audio) tracks.push(queryTrack(audioKey(type, audio), { type, audio: { ...audio, contentType: normalizeContentType(audio.contentType) } }))
+  // Like a query for both tracks, the video track decides whether playback is
+  // smooth and power efficient. WebKit leaves both false for audio tracks.
   return Promise.all(tracks).then(infos => ({
     ...infos[0],
     supported: infos.every(info => info.supported),
-    smooth: infos.every(info => info.smooth),
-    powerEfficient: infos.every(info => info.powerEfficient),
   }))
 }
 

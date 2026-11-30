@@ -23,11 +23,10 @@ const audio = (codecs, bitrate) => ({ contentType: `audio/webm; codecs="${codecs
 
 test('each track is asked about once for all of its pairings', async () => {
   const { installDecodingInfoCache } = await load()
-  const mediaCapabilities = fakeMediaCapabilities(config => ({
-    supported: config.video?.height !== 2160,
-    smooth: config.video?.height !== 1440,
-    powerEfficient: true,
-  }))
+  const mediaCapabilities = fakeMediaCapabilities(config => config.video
+    ? { supported: config.video.height !== 2160, smooth: config.video.height !== 1440, powerEfficient: true }
+    // Like WebKit, which sets neither flag for audio
+    : { supported: true, smooth: false, powerEfficient: false })
   installDecodingInfoCache(mediaCapabilities)
   const videos = [video('vp09.00.41.08', 2160, 18e6), video('vp09.00.41.08', 1440, 9e6), video('vp09.00.41.08', 720, 9e5)]
   const audios = [audio('opus', 50e3), audio('opus', 70e3), audio('opus', 160e3)]
@@ -37,10 +36,11 @@ test('each track is asked about once for all of its pairings', async () => {
   }
   // Three videos and one audio track, as the bitrate doesn't change the answer
   assert.equal(mediaCapabilities.queries.length, 4)
-  assert.deepEqual(answers.map(answer => [answer.supported, answer.smooth]), [
-    [false, true], [false, true], [false, true],
-    [true, false], [true, false], [true, false],
-    [true, true], [true, true], [true, true],
+  // The video track decides the flags, like a query for both tracks
+  assert.deepEqual(answers.map(answer => [answer.supported, answer.smooth, answer.powerEfficient]), [
+    [false, true, true], [false, true, true], [false, true, true],
+    [true, false, true], [true, false, true], [true, false, true],
+    [true, true, true], [true, true, true], [true, true, true],
   ])
 })
 
@@ -78,22 +78,29 @@ test('the tracks of a DASH manifest are asked about before Shaka pairs them', as
   assert.equal(mediaCapabilities.queries.length, 2)
 })
 
-test('encrypted media keeps its own query, and a failed one is asked again', async () => {
+test('encrypted media keeps its own query, and a failed or unanswered one is asked again', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { installDecodingInfoCache } = await load()
-  let fail = true
+  let answer = 'never'
   const queries = []
   const mediaCapabilities = {
-    decodingInfo: async config => {
+    decodingInfo: config => {
       queries.push(config)
-      if (fail) throw new Error('decoder unavailable')
-      return { supported: true, smooth: true, powerEfficient: true, keySystemAccess: null }
+      // Some Android WebViews never answer
+      if (answer === 'never') return new Promise(() => {})
+      if (answer === 'fail') return Promise.reject(new Error('decoder unavailable'))
+      return Promise.resolve({ supported: true, smooth: true, powerEfficient: true, keySystemAccess: null })
     }
   }
   installDecodingInfoCache(mediaCapabilities)
   const config = { type: 'media-source', video: video('vp09.00.41.08', 720, 9e5) }
+  mediaCapabilities.decodingInfo(config)
+  t.mock.timers.tick(5000)
+  answer = 'fail'
   await assert.rejects(mediaCapabilities.decodingInfo(config), /decoder unavailable/)
-  fail = false
+  answer = 'answer'
   assert.equal((await mediaCapabilities.decodingInfo(config)).supported, true)
+  assert.equal(queries.length, 3)
   const encrypted = { ...config, keySystemConfiguration: { keySystem: 'com.widevine.alpha' } }
   await mediaCapabilities.decodingInfo(encrypted)
   await mediaCapabilities.decodingInfo(encrypted)

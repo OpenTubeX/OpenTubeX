@@ -3726,9 +3726,8 @@ export default defineComponent({
      */
     preloadNextVideoStreams: function (currentSeconds) {
       if (this.nextVideoStreamsPreloaded || this.isLive || this.customShortsPlayerActive || this.videoLengthSeconds <= 0 ||
-        this.videoLengthSeconds - currentSeconds > NEXT_VIDEO_STREAMS_PRELOAD_SECONDS) return
-      this.nextVideoStreamsPreloaded = true
-      if (this.backendPreference !== 'local' || this.activePlaybackEngine !== 'built-in') return
+        this.videoLengthSeconds - currentSeconds > NEXT_VIDEO_STREAMS_PRELOAD_SECONDS ||
+        this.backendPreference !== 'local' || this.activePlaybackEngine !== 'built-in') return
 
       const queued = this.nextQueuedVideo
       let nextVideoId = null
@@ -3739,8 +3738,11 @@ export default defineComponent({
         const nextVideo = this.watchingPlaylist ? this.$refs.watchVideoPlaylist?.nextVideo : this.nextRecommendedVideo
         nextVideoId = nextVideo?.videoId
       }
+      // Recommendations that arrive later can still provide the next video
+      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId) return
+      this.nextVideoStreamsPreloaded = true
       // It only plays after the countdown, so its connection would close before then
-      if (typeof nextVideoId === 'string' && nextVideoId !== this.videoId) prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
+      prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
     },
 
     /**
@@ -6899,7 +6901,6 @@ export default defineComponent({
      */
     handlePlayerError: async function (error) {
       // the error is logged to the console inside the player so we don't have to do it here
-      this.playbackStartGate?.open()
 
       // The player is only rendered while loading is false. An error received
       // after loading starts belongs to the outgoing player during its unmount
@@ -6907,6 +6908,9 @@ export default defineComponent({
       if (this.isLoading) {
         return
       }
+
+      // The video won't play, so its held requests needn't wait for it
+      this.playbackStartGate?.open()
 
       const { Code } = shaka.util.Error
       const errorLabel = `[PLAYER_ERROR: ${error.code === Code.BAD_HTTP_STATUS ? error.data[1] : error.code}]`
