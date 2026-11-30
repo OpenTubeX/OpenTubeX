@@ -100,6 +100,7 @@ export async function saveAndroidFile(fileName, content, mimeType, directory) {
  * @returns {Promise<boolean>}
  */
 export async function saveAndroidThumbnail(videoId, fileName, blob, mimeType, directory, automatic) {
+  await importLegacyThumbnailRecord()
   const dataUrl = await blobToDataUrl(blob)
   const result = await AndroidStorage.saveThumbnail({ videoId, fileName, data: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType, directory, automatic })
   return result.saved === true
@@ -110,7 +111,39 @@ export async function saveAndroidThumbnail(videoId, fileName, blob, mimeType, di
  * @returns {Promise<boolean>}
  */
 export async function hasSavedAndroidThumbnail(videoId) {
+  await importLegacyThumbnailRecord()
   return (await AndroidStorage.hasSavedThumbnail({ videoId })).saved === true
+}
+
+// Where builds before the native record, which closed-app refreshes share, kept it
+const LEGACY_THUMBNAIL_RECORD_KEY = 'opentubex-saved-thumbnails'
+/** @type {Promise<void> | null} */
+let legacyThumbnailRecordImport = null
+
+/**
+ * Moves the saved thumbnails that earlier builds recorded in localStorage into the
+ * native record, so their automatic saves don't repeat. Retried after a failure.
+ * @returns {Promise<void>}
+ */
+export function importLegacyThumbnailRecord() {
+  legacyThumbnailRecordImport ??= (async () => {
+    const json = localStorage.getItem(LEGACY_THUMBNAIL_RECORD_KEY)
+    if (json === null) return
+    let record = null
+    try {
+      record = JSON.parse(json)
+    } catch {
+      // A corrupted record only lets automatic saves repeat.
+    }
+    if (record !== null && typeof record === 'object' && !Array.isArray(record)) {
+      await AndroidStorage.importSavedThumbnails({ record })
+    }
+    localStorage.removeItem(LEGACY_THUMBNAIL_RECORD_KEY)
+  })().catch(error => {
+    legacyThumbnailRecordImport = null
+    console.error('Unable to import the saved thumbnails', error)
+  })
+  return legacyThumbnailRecordImport
 }
 
 function storageBytes(value) {

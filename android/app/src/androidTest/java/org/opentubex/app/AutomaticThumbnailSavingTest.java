@@ -71,6 +71,14 @@ public class AutomaticThumbnailSavingTest {
             assertTrue(requested.isEmpty());
             assertNull(restarted.save("freshvideo0", folderUri.toString(), "Again.jpg", "image/jpeg", image, true));
             assertEquals(1, folder.listFiles().length);
+
+            // Videos that earlier builds recorded in localStorage are skipped too, after a restart.
+            restarted.importRecords(new JSONObject().put("oldsaved000", now - 1).put("freshvideo0", 1).put("invalid", 1));
+            SavedThumbnails imported = new SavedThumbnails(context, record);
+            assertTrue(imported.has("oldsaved000"));
+            assertTrue(imported.has("freshvideo0"));
+            assertNull(imported.save("oldsaved000", folderUri.toString(), "Again.jpg", "image/jpeg", image, true));
+            assertEquals(1, folder.listFiles().length);
         } finally {
             for (DocumentFile file : folder.listFiles()) file.delete();
             folder.delete();

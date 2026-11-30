@@ -23,12 +23,16 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 @CapacitorPlugin(name = "AndroidStorage")
 public class AndroidStoragePlugin extends Plugin {
     private volatile boolean pickerOpen;
     private AndroidRecordStore records;
+    // Saves thumbnails off the plugin thread, in order
+    private final ExecutorService thumbnails = Executors.newSingleThreadExecutor();
 
     @Override
     public void load() {
@@ -185,23 +189,47 @@ public class AndroidStoragePlugin extends Plugin {
             call.reject("Invalid thumbnail");
             return;
         }
-        try {
-            Uri saved = SavedThumbnails.get(getContext()).save(videoId, call.getString("directory"), name,
-                call.getString("mimeType", "application/octet-stream"), Base64.decode(data, Base64.DEFAULT),
-                call.getBoolean("automatic", false));
-            call.resolve(new JSObject().put("saved", saved != null));
-        } catch (Exception error) {
-            call.reject("Unable to save file: " + error.getMessage(), error);
-        }
+        // Writing to a document provider can be slow, so other plugin calls don't wait for it.
+        thumbnails.execute(() -> {
+            try {
+                Uri saved = SavedThumbnails.get(getContext()).save(videoId, call.getString("directory"), name,
+                    call.getString("mimeType", "application/octet-stream"), Base64.decode(data, Base64.DEFAULT),
+                    call.getBoolean("automatic", false));
+                call.resolve(new JSObject().put("saved", saved != null));
+            } catch (Exception error) {
+                call.reject("Unable to save file: " + error.getMessage(), error);
+            }
+        });
     }
 
     @PluginMethod
     public void hasSavedThumbnail(PluginCall call) {
-        try {
-            call.resolve(new JSObject().put("saved", SavedThumbnails.get(getContext()).has(call.getString("videoId", ""))));
-        } catch (Exception error) {
-            call.reject("Unable to read the saved thumbnails", error);
+        // After the saves before it, which hold the record
+        thumbnails.execute(() -> {
+            try {
+                call.resolve(new JSObject().put("saved", SavedThumbnails.get(getContext()).has(call.getString("videoId", ""))));
+            } catch (Exception error) {
+                call.reject("Unable to read the saved thumbnails", error);
+            }
+        });
+    }
+
+    /** Takes over the record that builds before the native one kept in localStorage. */
+    @PluginMethod
+    public void importSavedThumbnails(PluginCall call) {
+        JSObject record = call.getObject("record");
+        if (record == null) {
+            call.reject("Invalid record");
+            return;
         }
+        thumbnails.execute(() -> {
+            try {
+                SavedThumbnails.get(getContext()).importRecords(record);
+                call.resolve();
+            } catch (Exception error) {
+                call.reject("Unable to import the saved thumbnails", error);
+            }
+        });
     }
 
     private boolean openPicker(PluginCall call, Intent intent, String callbackName) {

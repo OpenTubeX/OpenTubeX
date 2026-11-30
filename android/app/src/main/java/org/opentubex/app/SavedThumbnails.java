@@ -76,35 +76,60 @@ final class SavedThumbnails {
     /** The image is saved, so a failed record only lets a later automatic save repeat it. */
     private void record(String videoId) {
         try {
-            Map<String, Long> loaded = load();
+            LinkedHashMap<String, Long> loaded = load();
             // Keep the newest entries last, so the oldest ones go first.
             loaded.remove(videoId);
             loaded.put(videoId, System.currentTimeMillis());
-            Iterator<String> oldest = loaded.keySet().iterator();
-            while (loaded.size() > MAX_RECORDED_THUMBNAILS) {
-                oldest.next();
-                oldest.remove();
-            }
-            JSONObject json = new JSONObject();
-            for (Map.Entry<String, Long> entry : loaded.entrySet()) json.put(entry.getKey(), entry.getValue());
-            FileOutputStream output = file.startWrite();
-            try {
-                output.write(json.toString().getBytes(StandardCharsets.UTF_8));
-                file.finishWrite(output);
-            } catch (IOException error) {
-                file.failWrite(output);
-                throw error;
-            }
+            write(loaded);
         } catch (IOException | JSONException error) {
             Log.e(TAG, "Unable to record the saved thumbnail", error);
         }
     }
 
     /**
+     * Adds the record that builds before this one kept in the app's localStorage,
+     * in the same format, behind the videos recorded here since.
+     */
+    synchronized void importRecords(JSONObject legacy) throws IOException, JSONException {
+        Map<String, Long> loaded = load();
+        java.util.List<Map.Entry<String, Long>> imported = new java.util.ArrayList<>();
+        for (Iterator<String> keys = legacy.keys(); keys.hasNext();) {
+            String videoId = keys.next();
+            if (videoId.matches("[\\w-]{11}") && !loaded.containsKey(videoId)) imported.add(new java.util.AbstractMap.SimpleEntry<>(videoId, legacy.optLong(videoId)));
+        }
+        if (imported.isEmpty()) return;
+        imported.sort(Map.Entry.comparingByValue());
+        LinkedHashMap<String, Long> merged = new LinkedHashMap<>();
+        for (Map.Entry<String, Long> entry : imported) merged.put(entry.getKey(), entry.getValue());
+        merged.putAll(loaded);
+        write(merged);
+    }
+
+    /** Keeps the newest entries, which are last. */
+    private void write(LinkedHashMap<String, Long> loaded) throws IOException, JSONException {
+        Iterator<String> oldest = loaded.keySet().iterator();
+        while (loaded.size() > MAX_RECORDED_THUMBNAILS) {
+            oldest.next();
+            oldest.remove();
+        }
+        JSONObject json = new JSONObject();
+        for (Map.Entry<String, Long> entry : loaded.entrySet()) json.put(entry.getKey(), entry.getValue());
+        FileOutputStream output = file.startWrite();
+        try {
+            output.write(json.toString().getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(output);
+        } catch (IOException error) {
+            file.failWrite(output);
+            throw error;
+        }
+        records = loaded;
+    }
+
+    /**
      * A failed read is retried later, so a save does not replace the record
      * with an empty one.
      */
-    private Map<String, Long> load() throws IOException {
+    private LinkedHashMap<String, Long> load() throws IOException {
         if (records != null) return records;
         LinkedHashMap<String, Long> loaded = new LinkedHashMap<>();
         if (file.getBaseFile().exists()) {

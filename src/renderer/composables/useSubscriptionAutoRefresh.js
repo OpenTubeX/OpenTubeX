@@ -7,6 +7,7 @@ import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
 import { automaticThumbnailSavingEnabled, getThumbnailBaseUrl } from '../helpers/thumbnailSaving'
+import { importLegacyThumbnailRecord } from '../helpers/androidStorage'
 import { DEFAULT_THUMBNAIL_FILENAME_PATTERN } from '../helpers/thumbnailFileName'
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
@@ -229,6 +230,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         })
         return
       }
+      // Closed-app refreshes skip the thumbnails that earlier builds saved.
+      if (configuration.thumbnails) await importLegacyThumbnailRecord()
       await configureAndroidSubscriptionRefresh(configuration)
       if (Object.values(configuration.intervals).some(interval => interval > 0)) {
         const denied = await requestAndroidSubscriptionRefreshNotificationPermission()
