@@ -226,6 +226,32 @@ test('saves the original titles that feed cards looked up instead of looking the
   assert.equal(oembedRequests.length, requests)
 })
 
+test('does not save an original title that a shared lookup fetched before a feed showed a new one', async () => {
+  const fetchOembed = globalThis.__oembedFetch
+  let requested
+  const request = new Promise(resolve => { requested = resolve })
+  let respond
+  globalThis.__oembedFetch = () => {
+    requested()
+    return new Promise(resolve => { respond = resolve })
+  }
+  const observe = (title, original = false) =>
+    recordFeedVideoTitles([{ videoId: 'video000014', title, observedAt: Date.now(), original }])
+
+  const earlier = observe('Translated title')
+  await request
+  await observe('Renamed original title', true)
+  // A later refresh shares the lookup that is still in flight.
+  const later = observe('Translated title')
+  respond(Response.json({ title: 'Old original title' }))
+  await Promise.all([earlier, later])
+  globalThis.__oembedFetch = fetchOembed
+
+  const doc = documents.find(({ _id }) => _id === 'feed-titles:video000014')
+  assert.deepEqual(doc.titles.map(({ title }) => title), ['Renamed original title'])
+  assert.equal(doc.pendingTitle?.feedTitle, 'Translated title', 'the next refresh looks the title up again')
+})
+
 test('does not contact YouTube for feed titles when only Invidious may be used', async () => {
   // Avoid translation is hidden then, but keeps its saved value.
   Object.assign(settings, { enableVideoMetadataCache: true, backendPreference: 'invidious', backendFallback: false, avoidTranslation: 'entire_app' })

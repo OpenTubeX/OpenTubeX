@@ -275,12 +275,13 @@ const cardTitles = new Map()
 let runningLookups = 0
 /** @type {(() => void)[]} */
 const waitingLookups = []
-/** @type {Map<string, Promise<string | null | undefined>>} */
+/** @type {Map<string, Promise<{ title: string | null | undefined, lookedUpAt: number }>>} */
 const pendingLookups = new Map()
 
 /**
- * Looks up a video's original title. Feeds refreshed together share a few
- * requests at a time, and one request per video.
+ * Looks up a video's original title, with the time the request started.
+ * Feeds refreshed together share a few requests at a time, and one request
+ * per video.
  * @param {string} videoId
  */
 function lookUpOriginalTitle(videoId) {
@@ -294,7 +295,8 @@ function lookUpOriginalTitle(videoId) {
         await new Promise(resolve => waitingLookups.push(resolve))
       }
       try {
-        return await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId)
+        const lookedUpAt = Date.now()
+        return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
       } finally {
         const next = waitingLookups.shift()
         if (next) next()
@@ -408,11 +410,12 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
       } else {
         if (doc.pendingTitle?.feedTitle !== feedTitle) doc.pendingTitle = { feedTitle, observedAt }
         const cardTitle = cardTitles.get(observation.videoId)
-        const cardTitleCurrent = cardTitle?.feedTitle === feedTitle && isCardTitleCurrent(doc, cardTitle)
-        // null when YouTube has no original title, undefined when the lookup failed
-        const lookedUp = feedTitle === latestFeedTitles.get(observation.videoId)
+        const cardTitleCurrent = cardTitle?.feedTitle === feedTitle && isLookupCurrent(doc, cardTitle)
+        const lookup = feedTitle === latestFeedTitles.get(observation.videoId)
           ? originalTitles.get(observation.videoId)
           : undefined
+        // null when YouTube has no original title, undefined when the lookup failed
+        const lookedUp = lookup && isLookupCurrent(doc, lookup) ? lookup.title : undefined
         const title = lookedUp !== undefined
           ? lookedUp
           : cardTitleCurrent ? cardTitle.title : undefined
@@ -440,13 +443,13 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
 }
 
 /**
- * Whether a card looked up an original title after another feed last showed
- * a new original title. A lookup in the same millisecond may have started
+ * Whether an original title was looked up after another feed last showed a
+ * new original title. A lookup in the same millisecond may have started
  * before, so it counts as earlier.
  * @param {object} doc the video's feed titles
- * @param {{ lookedUpAt: number }} cardTitle
+ * @param {{ lookedUpAt: number }} lookup
  */
-function isCardTitleCurrent(doc, { lookedUpAt }) {
+function isLookupCurrent(doc, { lookedUpAt }) {
   return lookedUpAt > (doc.originalChangedAt ?? 0)
 }
 
@@ -481,7 +484,7 @@ export function recordOriginalFeedTitles(titles) {
       // Cards also show videos outside the subscription feeds, and titles
       // the feeds no longer show.
       if (doc?.pendingTitle?.feedTitle !== normalizeText(feedTitle, MAX_TITLE_LENGTH)) continue
-      if (!isCardTitleCurrent(doc, cardTitle)) continue
+      if (!isLookupCurrent(doc, cardTitle)) continue
 
       resolveFeedTitle(doc, doc.pendingTitle.feedTitle, normalizeText(title, MAX_TITLE_LENGTH), doc.pendingTitle.observedAt)
       changed.set(doc._id, doc)
