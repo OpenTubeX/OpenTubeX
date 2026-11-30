@@ -263,6 +263,14 @@ test('sends no request that was aborted while its body was read, and serves ever
   assert.equal((await fetch(original)).status, 200)
   assert.deepEqual([...bodies.at(-1)], [1, 2])
 
+  // A HEAD response has no body, also for the app's files, found or not.
+  assert.equal((await fetch('https://example.com/', { method: 'HEAD' })).body, null)
+  t.mock.method(host, 'readResource', name => name === 'found.json' ? '{}' : null)
+  for (const [path, status] of [['/static/found.json', 200], ['/static/missing.json', 404]]) {
+    const response = await fetch(path, { method: 'HEAD' })
+    assert.deepEqual([response.status, response.body], [status, null])
+  }
+
   // A source that enqueues one chunk per pull serves reads that wait at the same time.
   let next = 0
   const reader = new ReadableStream({ pull(stream) { stream.enqueue(next++) } }).getReader()

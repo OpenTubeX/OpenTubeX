@@ -400,8 +400,10 @@ function readAppFile(request) {
   const { pathname } = new URL(request.url)
   const path = decodeURIComponent(pathname).replace(/^\/static\//, '')
   const contents = /^\/static\//.test(pathname) && !path.split('/').includes('..') ? native.readResource(path) : null
-  if (contents === null) return new Response('Not found', { status: 404 })
-  const response = new Response(contents, {
+  // A HEAD response has no body.
+  const head = request.method === 'HEAD'
+  if (contents === null) return new Response(head ? null : 'Not found', { status: 404 })
+  const response = new Response(head ? null : contents, {
     status: 200,
     headers: { 'content-type': path.endsWith('.json') ? 'application/json' : 'text/plain' }
   })
