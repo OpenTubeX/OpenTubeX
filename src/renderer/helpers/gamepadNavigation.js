@@ -89,7 +89,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   const heldActions = new Map()
   let animationFrame = null
   let stopped = false
-  /** @type {{ target: Element | null, timestamp: number } | null} */
+  /** @type {{ target: Element | null, focus: Element | null, root: Element | Document, timestamp: number } | null} */
   let stickScroll = null
 
   function startPolling() {
@@ -152,10 +152,18 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
       return
     }
 
+    const focus = document.activeElement
+    const root = getNavigationRoot()
     if (stickScroll === null) {
-      // Looked up once per tilt, since the focus stays while the stick scrolls.
-      stickScroll = { target: getStickScrollTarget(), timestamp }
+      stickScroll = { target: getStickScrollTarget(), focus, root, timestamp }
       return
+    }
+    // Looked up again only when the focus or the open layer changes, such as
+    // when the D-pad moves on while the stick stays tilted.
+    if (stickScroll.focus !== focus || stickScroll.root !== root) {
+      stickScroll.target = getStickScrollTarget()
+      stickScroll.focus = focus
+      stickScroll.root = root
     }
     const elapsed = Math.min(timestamp - stickScroll.timestamp, GAMEPAD_SCROLL_MAX_FRAME)
     stickScroll.timestamp = timestamp
@@ -168,7 +176,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   function runAction(action) {
     if (DIRECTION_ACTIONS.has(action)) {
       onNavigate()
-      if (!dispatchGamepadAction(action)) {
+      // A focus that scrolled away, such as an inline video, moves to what shows instead.
+      if (isFocusScrolledAway() || !dispatchGamepadAction(action)) {
         moveGamepadFocus(action)
       }
     } else if (action === 'primary') {
@@ -202,13 +211,15 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 /**
  * Lets the focused element handle a gamepad action first. Only a focus that
  * shows counts: the player also focuses its video for its shortcuts after
- * clicks, and an active slider takes the D-pad itself.
+ * clicks. An active slider takes left, right and A itself, but up and down
+ * still leave it, such as from the seek bar to the video.
  * @param {string} action
  * @returns {boolean} whether the element handled it
  */
 function dispatchGamepadAction(action) {
   const focused = document.activeElement
-  if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') || focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)) {
+  if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') ||
+    (focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) && action !== 'up' && action !== 'down')) {
     return false
   }
   return !focused.dispatchEvent(new CustomEvent(GAMEPAD_ACTION_EVENT, {
@@ -824,7 +835,12 @@ function findOnScreenCandidate(candidates, direction, scroller) {
     : candidates.filter(candidate => scroller.contains(candidate))
   const pool = inScroller.length > 0 ? inScroller : candidates
   const area = getVisibleArea(scroller)
-  const onScreen = pool.filter(candidate => rectsOverlap(getNavigationRect(candidate), area))
+  let onScreen = pool.filter(candidate => rectsOverlap(getNavigationRect(candidate), area))
+  // The whole list can scroll out of view with the page, which then shows other stops.
+  if (onScreen.length === 0 && scroller !== null) {
+    const viewport = getVisibleArea(null)
+    onScreen = candidates.filter(candidate => rectsOverlap(getNavigationRect(candidate), viewport))
+  }
   if (onScreen.length === 0) return pool[0] ?? null
   // Up and left continue from the end of what shows, down and right from its start.
   const fromEnd = direction === 'up' || direction === 'left'
@@ -838,6 +854,13 @@ function findOnScreenCandidate(candidates, direction, scroller) {
     }
   }
   return best
+}
+
+/** Whether the focused element is visible but scrolled out of view, see isScrolledAway(). */
+function isFocusScrolledAway() {
+  const focused = document.activeElement
+  return focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
+    isScrolledAway(focused, getScrollContainer(focused))
 }
 
 /**
@@ -864,24 +887,38 @@ function getScrollContainer(element) {
 }
 
 /**
- * What shows of the scroll container, or of the window for the page.
+ * What shows of the scroll container, or of the window for the page. Outer
+ * containers that clip it, such as a list that the page's own list scrolled
+ * partly away, cut it further. Nothing showing leaves an empty rectangle.
  * @param {Element | null} scroller
  */
 function getVisibleArea(scroller) {
-  const viewport = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
-  if (scroller === null) return viewport
-  const rect = scroller.getBoundingClientRect()
-  const left = Math.max(rect.left, 0)
-  const top = Math.max(rect.top, 0)
-  return new DOMRect(left, top, Math.min(rect.right, viewport.right) - left, Math.min(rect.bottom, viewport.bottom) - top)
+  let left = 0
+  let top = 0
+  let right = window.innerWidth
+  let bottom = window.innerHeight
+  for (let element = scroller; element !== null && element !== document.body; element = element.parentElement) {
+    if (element !== scroller) {
+      const { overflowX, overflowY } = getComputedStyle(element)
+      if (overflowX === 'visible' && overflowY === 'visible') continue
+    }
+    const rect = element.getBoundingClientRect()
+    left = Math.max(left, rect.left)
+    top = Math.max(top, rect.top)
+    right = Math.min(right, rect.right)
+    bottom = Math.min(bottom, rect.bottom)
+  }
+  return new DOMRect(left, top, Math.max(right - left, 0), Math.max(bottom - top, 0))
 }
 
 /**
+ * Whether the rectangles share an area. Empty ones share none.
  * @param {DOMRect} first
  * @param {DOMRect} second
  */
 function rectsOverlap(first, second) {
-  return rangesOverlap(first.left, first.right, second.left, second.right) &&
+  return first.width > 0 && first.height > 0 && second.width > 0 && second.height > 0 &&
+    rangesOverlap(first.left, first.right, second.left, second.right) &&
     rangesOverlap(first.top, first.bottom, second.top, second.bottom)
 }
 

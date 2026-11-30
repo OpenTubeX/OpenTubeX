@@ -350,19 +350,32 @@ test('plays, seeks and reaches the controls from the video', async ({ app, page 
   await pressGamepadButton(page, 'primary')
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 
-  // Down shows the controls and moves into them, and they stay while they have the focus.
+  // Down shows the controls and moves into them, and they stay while they have
+  // the focus, also after a seek from the seek bar. A short hide delay lets
+  // them fade quickly once the focus leaves.
+  await container.evaluate(element => { element.dataset.playingInterfaceHideDelay = '0.1' })
   await pressGamepadButton(page, 'down')
   await expect(seekBar).toBeFocused()
-  await expect(controls).toHaveClass(/\bshaka-keyboard-navigation\b/)
+  await expect(controls).toHaveAttribute('shown', 'true')
+  const seekStart = await time()
+  await pressGamepadButton(page, 'right')
+  await expect.poll(time).toBeGreaterThan(seekStart + 1)
+  await expect(seekBar).toBeFocused()
+  // Give the controls a chance to fade before checking that they stay.
+  await page.waitForTimeout(1000)
   await expect(controls).toHaveAttribute('shown', 'true')
   await pressGamepadButton(page, 'down')
   await expect(container.locator(':focus')).toHaveCount(1)
   await expect(seekBar).not.toBeFocused()
   await pressGamepadButton(page, 'up')
   await expect(seekBar).toBeFocused()
+
+  // An activated seek bar takes left and right, but up still returns to the video.
+  await pressGamepadButton(page, 'primary')
+  await expect(seekBar).toHaveAttribute('data-gamepad-active', 'true')
   await pressGamepadButton(page, 'up')
   await expect(container).toBeFocused()
-  await expect(controls).not.toHaveClass(/\bshaka-keyboard-navigation\b/)
+  await expect(controls).not.toHaveAttribute('shown')
 
   // Shaka focuses the video for its shortcuts after clicks, where the first
   // press only shows the focus instead of pausing.
@@ -418,8 +431,9 @@ test('scrolls with the right stick and moves on from what shows', async ({ app, 
   await pressGamepadButton(page, 'down')
   expect(await focusedElement.evaluate(element => element === document.activeElement)).toBe(false)
   expect(await page.evaluate(() => {
-    const rect = document.activeElement.getBoundingClientRect()
-    return rect.bottom > 0 && rect.top < window.innerHeight
+    const focused = document.activeElement
+    const rect = focused.getBoundingClientRect()
+    return focused !== document.body && focused.tabIndex >= 0 && rect.bottom > 0 && rect.top < window.innerHeight
   })).toBe(true)
   expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollY)).toBeLessThan(viewportHeight)
 })

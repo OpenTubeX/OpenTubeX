@@ -14621,7 +14621,15 @@ function setShowUiOnPaused(value) {
 
 function showOverlayControls() {
   // Fullscreen can end after a playback-engine fallback released the UI.
-  ui?.getControls()?.showUI()
+  const controls = ui?.getControls()
+  if (!controls) return
+  controls.showUI()
+  // showUI() acts like a pointer move, which ends Shaka's keyboard navigation.
+  // A gamepad seek from the seek bar shows its result this way, while the
+  // focus stays in the controls, see keepControlsShownForNavigation().
+  if (controlsKeptForNavigation) {
+    controls.getControlsContainer().classList.add('shaka-keyboard-navigation')
+  }
 }
 
 /**
