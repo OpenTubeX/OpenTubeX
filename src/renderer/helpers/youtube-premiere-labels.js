@@ -34,6 +34,7 @@ export const PREMIERE_LABELS = {
   hr: ['Premijera: {date}', 'PREMIJERA'],
   zu: ['Iqala ngomhlaka-{date}', 'UMBUKISO WOKUQALA'],
   is: ['Frumsýnt {date}', 'FRUMSÝNING'],
+  // YouTube's Italian badge spells it with a Cyrillic Ѐ (U+0400).
   it: ['Première: {date}', 'PREMIЀRE'],
   sw: ['Itaonyeshwa mara ya kwanza tarehe {date}', 'TOLEO LA KWANZA'],
   lv: ['Pirmizrādes datums: {date}', 'PIRMIZRĀDE'],
