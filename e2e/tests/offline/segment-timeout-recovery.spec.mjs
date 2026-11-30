@@ -1,53 +1,11 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
-import { test, expect, repoRoot } from '../../helpers/app.mjs'
+import { test, expect } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { DASH_DEMO_FIRST_CLUSTER, dashDemoManifest, fulfillDashDemoRange, requestedDashDemoRange } from '../../helpers/media.mjs'
 
 const MANIFEST_URL = 'https://media.test/segment-timeout.mpd'
 const SEGMENT_URL = 'https://media.test/segment-timeout.webm'
-const MEDIA = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
-const FIRST_CLUSTER = MEDIA.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75]))
-// The demo stream's Cues come right before its first cluster, the SeekHead also mentions their ID
-const CUES = MEDIA.lastIndexOf(Buffer.from([0x1C, 0x53, 0xBB, 0x6B]), FIRST_CLUSTER)
-
-const MANIFEST = `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT6S" minBufferTime="PT0.1S">
-  <Period>
-    <AdaptationSet mimeType="video/webm" codecs="vp9">
-      <Representation id="demo" bandwidth="300000" width="640" height="360">
-        <BaseURL>${SEGMENT_URL}</BaseURL>
-        <SegmentBase indexRange="${CUES}-${FIRST_CLUSTER - 1}">
-          <Initialization range="0-${CUES - 1}"/>
-        </SegmentBase>
-      </Representation>
-    </AdaptationSet>
-  </Period>
-</MPD>`
-
-/**
- * Answers the demo stream's byte range requests.
- * @param {import('@playwright/test').Route} route
- * @param {number} start
- * @param {number} end
- */
-function fulfillRange(route, start, end) {
-  return route.fulfill({
-    status: 206,
-    contentType: 'video/webm',
-    headers: { 'content-range': `bytes ${start}-${end}/${MEDIA.length}` },
-    body: MEDIA.subarray(start, end + 1)
-  })
-}
-
-/**
- * Parses a segment request's byte range. The last segment runs to the end of the file.
- * @param {import('@playwright/test').Route} route
- */
-function requestedRange(route) {
-  const [, rawStart, rawEnd] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range)
-  return [Number(rawStart), rawEnd === '' ? MEDIA.length - 1 : Number(rawEnd)]
-}
+const MANIFEST = dashDemoManifest(SEGMENT_URL)
 
 /**
  * Reloads the open video from the demo DASH manifest.
@@ -75,14 +33,14 @@ test('keeps streaming after a segment request times out', async ({ app, page }) 
   let timedOutRange = null
   let timedOutRangeRequests = 0
   await page.route(SEGMENT_URL, async route => {
-    const [start, end] = requestedRange(route)
+    const [start, end] = requestedDashDemoRange(route)
     // Leave the first media segment unanswered once, like a server that's too slow to respond.
     // Playback resumes where the previous player stopped, so it doesn't have to be the first one.
-    if (start >= FIRST_CLUSTER) {
+    if (start >= DASH_DEMO_FIRST_CLUSTER) {
       timedOutRange ??= start
       if (start === timedOutRange && ++timedOutRangeRequests === 1) return
     }
-    await fulfillRange(route, start, end)
+    await fulfillDashDemoRange(route, [start, end])
   })
 
   let releaseManifest
@@ -170,7 +128,7 @@ test.describe('caption request failures', () => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
     await openMockedVideo(page)
 
-    await page.route(SEGMENT_URL, route => fulfillRange(route, ...requestedRange(route)))
+    await page.route(SEGMENT_URL, route => fulfillDashDemoRange(route))
     await page.route(MANIFEST_URL, route => route.fulfill({ contentType: 'application/dash+xml', body: MANIFEST }))
     await page.route('https://www.youtube.com/api/timedtext**', route => route.abort('failed'))
     const captionError = page.waitForEvent('console', message => message.type() === 'error' &&
@@ -207,8 +165,8 @@ test.describe('redirected segments', () => {
     const redirected = new Promise(resolve => { redirectRequested = resolve })
     await page.route(redirectUrl, () => redirectRequested())
     await page.route(SEGMENT_URL, (route) => {
-      const [start, end] = requestedRange(route)
-      if (start < FIRST_CLUSTER) return fulfillRange(route, start, end)
+      const [start, end] = requestedDashDemoRange(route)
+      if (start < DASH_DEMO_FIRST_CLUSTER) return fulfillDashDemoRange(route, [start, end])
       return route.fulfill({ contentType: 'text/plain', body: redirectUrl })
     })
     let releaseManifest

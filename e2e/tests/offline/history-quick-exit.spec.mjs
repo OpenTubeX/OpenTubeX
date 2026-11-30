@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-
-import { test, expect, sel, readDatastore, repoRoot } from '../../helpers/app.mjs'
+import { test, expect, sel, readDatastore } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, playWhenLoaded, seekAsViewer } from '../../helpers/player.mjs'
-import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
+import { DASH_DEMO_FIRST_CLUSTER, DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange, requestedDashDemoRange } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({
@@ -376,24 +373,7 @@ test('native audio loading preserves a seek made during buffering', async ({ app
   expect(manifestWarnings).toEqual([])
 })
 
-// demo.webm interleaves its blocks out of timecode order, which only progressive playback accepts
 const DASH_MEDIA_URL = 'https://media.test/seek-while-loading.webm'
-const DASH_MEDIA = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
-const DASH_FIRST_CLUSTER = DASH_MEDIA.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75]))
-// The demo stream's Cues come right before its first cluster, the SeekHead also mentions their ID
-const DASH_CUES = DASH_MEDIA.lastIndexOf(Buffer.from([0x1C, 0x53, 0xBB, 0x6B]), DASH_FIRST_CLUSTER)
-const DASH_MANIFEST = `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT6S" minBufferTime="PT0.1S">
-  <Period>
-    <AdaptationSet mimeType="video/webm" codecs="vp9">
-      <Representation id="demo" bandwidth="300000" width="640" height="360">
-        <BaseURL>${DASH_MEDIA_URL}</BaseURL>
-        <SegmentBase indexRange="${DASH_CUES}-${DASH_FIRST_CLUSTER - 1}">
-          <Initialization range="0-${DASH_CUES - 1}"/>
-        </SegmentBase>
-      </Representation>
-    </AdaptationSet>
-  </Period>
-</MPD>`
 
 for (const action of ['chapter', 'timeline']) {
   test(`starts DASH at a ${action} seek made while loading`, async ({ app, page }) => {
@@ -407,19 +387,13 @@ for (const action of ['chapter', 'timeline']) {
     let reached
     const requested = new Promise(resolve => { reached = resolve })
     await page.route(DASH_MEDIA_URL, async route => {
-      const [, rawStart, rawEnd] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range)
-      const end = rawEnd === '' ? DASH_MEDIA.length - 1 : Number(rawEnd)
+      const range = requestedDashDemoRange(route)
       // Hold the media, after the initialization segment and index have loaded
-      if (Number(rawStart) >= DASH_FIRST_CLUSTER) {
+      if (range[0] >= DASH_DEMO_FIRST_CLUSTER) {
         reached()
         await pending
       }
-      await route.fulfill({
-        status: 206,
-        contentType: 'video/webm',
-        headers: { 'content-range': `bytes ${rawStart}-${end}/${DASH_MEDIA.length}` },
-        body: DASH_MEDIA.subarray(Number(rawStart), end + 1)
-      })
+      await fulfillDashDemoRange(route, range)
     })
     try {
       const watch = await page.evaluateHandle(findWatchComponent)
@@ -428,7 +402,7 @@ for (const action of ['chapter', 'timeline']) {
         view.manifestMimeType = 'application/dash+xml'
         view.manifestSrc = `data:application/dash+xml,${encodeURIComponent(manifest)}`
         view.activeFormat = 'dash'
-      }, DASH_MANIFEST)
+      }, dashDemoManifest(DASH_MEDIA_URL))
       await requested
       await expect.poll(() => page.locator('.ftVideoPlayer').evaluate(element => element.ui?.getControls().getPlayer().getManifestType() != null)).toBe(true)
       await watch.evaluate((component, action) => {

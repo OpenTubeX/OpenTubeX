@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -26,6 +26,61 @@ export const POST_LIVE_AUDIO_URL = 'https://post-live-audio.test/videoplayback?e
  */
 export const DEMO_MEDIA_URL =
   'https://rr1---sn-opentubex-e2e.googlevideo.com/videoplayback?id=opentubex-e2e-demo&itag=43&mime=video%2Fwebm'
+
+/**
+ * The demo video as a DASH stream (VP9, 640x360, 6s). Unlike demo.webm, whose
+ * blocks are out of timecode order, Media Source Extensions accept it, so
+ * Shaka plays it instead of falling back to the legacy formats.
+ */
+export const DASH_DEMO_VIDEO = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
+/** Byte offset of the first media cluster, which ends the initialization segment and index */
+export const DASH_DEMO_FIRST_CLUSTER = DASH_DEMO_VIDEO.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75]))
+// The Cues come right before the first cluster, the SeekHead also mentions their ID
+const DASH_DEMO_CUES = DASH_DEMO_VIDEO.lastIndexOf(Buffer.from([0x1C, 0x53, 0xBB, 0x6B]), DASH_DEMO_FIRST_CLUSTER)
+
+/**
+ * A DASH manifest that streams {@link DASH_DEMO_VIDEO} from `mediaUrl`, which
+ * {@link fulfillDashDemoRange} can answer.
+ * @param {string} mediaUrl
+ */
+export function dashDemoManifest(mediaUrl) {
+  return `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT6S" minBufferTime="PT0.1S">
+  <Period>
+    <AdaptationSet mimeType="video/webm" codecs="vp9">
+      <Representation id="demo" bandwidth="300000" width="640" height="360">
+        <BaseURL>${mediaUrl}</BaseURL>
+        <SegmentBase indexRange="${DASH_DEMO_CUES}-${DASH_DEMO_FIRST_CLUSTER - 1}">
+          <Initialization range="0-${DASH_DEMO_CUES - 1}"/>
+        </SegmentBase>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>`
+}
+
+/**
+ * Parses a request for {@link DASH_DEMO_VIDEO}'s byte range. The last segment runs to the end of the file.
+ * @param {import('@playwright/test').Route} route
+ * @returns {[number, number]}
+ */
+export function requestedDashDemoRange(route) {
+  const [, rawStart, rawEnd] = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range)
+  return [Number(rawStart), rawEnd === '' ? DASH_DEMO_VIDEO.length - 1 : Number(rawEnd)]
+}
+
+/**
+ * Answers a byte range request for {@link DASH_DEMO_VIDEO}.
+ * @param {import('@playwright/test').Route} route
+ * @param {[number, number]} [range] defaults to the requested range
+ */
+export function fulfillDashDemoRange(route, [start, end] = requestedDashDemoRange(route)) {
+  return route.fulfill({
+    status: 206,
+    contentType: 'video/webm',
+    headers: { 'content-range': `bytes ${start}-${end}/${DASH_DEMO_VIDEO.length}` },
+    body: DASH_DEMO_VIDEO.subarray(start, end + 1)
+  })
+}
 
 let demoMedia
 let postLiveVideo
