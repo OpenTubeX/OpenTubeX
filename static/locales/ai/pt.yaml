@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Ativar tradução de posts
       Never Translate: Nunca traduzir texto em
       Choose Language: Escolher um idioma
-      Description: O texto no idioma da aplicação já está excluído. Adicione outros idiomas que consiga ler.
+      Description: O texto no idioma da aplicação já está excluído. Adicione outros idiomas que consiga ler. O texto de vídeos sem tradução e as dobragens automáticas também usam esta lista.
       Remove Language: Voltar a traduzir texto em {language}
     Avoid translation:
       Avoid translation: Preferir texto de vídeos sem tradução
       Disabled: Desativado
       Watch Only: Apenas na interface de vídeo
       Entire App: Em toda a aplicação
+      Untranslated Languages: Idiomas sem tradução
+      All Languages: Todos os idiomas
+      Readable Languages: Idiomas que consegue ler
     Playlist View Type:
       Playlist View Type: Exibição das listas de reprodução
     Show Thumbnail Previews: Mostrar pré-visualizações das miniaturas
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TVs e leitores multimédia na sua rede
       Cast To: Transmitir para
+    Auto Select Dubs: Reproduzir dobrados os vídeos em idiomas que não consegue ler
   Channel Settings:
     Channel Settings: Definições dos canais
     Channel Settings Description: Memorizar individualmente para cada canal as definições escolhidas durante a visualização, para que sejam aplicadas quando voltar a ver um dos seus vídeos.
@@ -2599,6 +2603,7 @@ Tooltips:
     Notifications: Escolha como o OpenTubeX o avisa sobre transmissões em direto, novos carregamentos e transferências automáticas. Com Sistema e na aplicação, as notificações aparecem no OpenTubeX enquanto o utiliza e, caso contrário, como notificações do sistema, e o sino guarda-as. Desativadas também oculta as opções de notificação.
     Ignore System Haptics Setting: Vibrar ao manter premido e nos gestos, mesmo quando o feedback tátil está desativado nas definições do Android.
     Content Language: O idioma para o qual o YouTube traduz os títulos e as descrições dos vídeos, se tiverem tradução, e que utiliza para datas e contagens. Aplica-se apenas à API local.
+    Untranslated Languages: '"Idiomas que consegue ler" mantém as traduções do YouTube de títulos, descrições e capítulos de vídeos, e de descrições de canais, noutros idiomas. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". O idioma de um vídeo vem do áudio quando o YouTube o indica; caso contrário, é detetado a partir do texto. Os nomes dos canais mantêm sempre o texto original.'
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do ficheiro de script a executar quando é detetado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:
@@ -2635,6 +2640,7 @@ Tooltips:
     Enable Timestamp Notes: "Adiciona um botão ao reprodutor e o atalho N, que colocam o vídeo em pausa e abrem uma nota com ligação para o momento atual. As notas podem ser copiadas como Markdown ou, no computador, adicionadas ao Obsidian."
     Obsidian Vault: Nome do cofre do Obsidian para as notas com marca temporal. Quando definido, as notas podem ser adicionadas ao Obsidian. As notas de cada vídeo são reunidas numa nota com o nome do vídeo, na pasta do cofre para novas notas.
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para saltar para o capítulo seguinte, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, pelo que repetir o gesto recua pelos capítulos um a um."
+    Auto Select Dubs: Quando o áudio original de um vídeo está num idioma que não consegue ler, reproduz a dobragem num idioma que consegue ler, se existir. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". Pode continuar a escolher outra faixa de áudio no leitor.
   Download Settings:
     Download Folder: Os vídeos são guardados nesta pasta. Deixe em branco para utilizar a pasta Transferências do sistema.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.

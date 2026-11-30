@@ -2,6 +2,7 @@ import Autolinker from 'autolinker'
 
 import {
   detectCommentTranslationAvailability,
+  detectUnreadableText,
   URL_PATTERN_SOURCE,
 } from './comment-language-detection.js'
 
@@ -59,7 +60,7 @@ export function terminateCommentTranslationLanguageDetector() {
   languageDetectorWorker = undefined
 
   for (const { resolve } of pendingLanguageDetections.values()) {
-    resolve(false)
+    resolve(null)
   }
   pendingLanguageDetections.clear()
 }
@@ -84,17 +85,41 @@ export async function shouldOfferCommentTranslation(text, targetLanguage, ignore
     )
   }
 
+  // A cancelled detection offers nothing
+  return await detectInWorker({
+    text,
+    targetLanguage,
+    ignoredLanguages: [...ignoredLanguages],
+  }) === true
+}
+
+/**
+ * Whether local detection is confident that text is in none of the readable languages.
+ * @param {string} text
+ * @param {string[]} readableLanguages
+ * @returns {Promise<boolean>} rejects when the detection is cancelled, which decides nothing
+ */
+export async function isTextInUnreadableLanguage(text, readableLanguages) {
+  if (typeof Worker === 'undefined') {
+    return detectUnreadableText(await getLanguageDetector(), text, readableLanguages)
+  }
+
+  const unreadable = await detectInWorker({ text, readableLanguages: [...readableLanguages] })
+  if (unreadable === null) throw new Error('Language detection was cancelled')
+  return unreadable
+}
+
+/**
+ * @param {object} message
+ * @returns {Promise<boolean | null>} null when the detector was released first
+ */
+function detectInWorker(message) {
   const id = ++nextLanguageDetectionId
   const worker = getLanguageDetectorWorker()
-  return await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     pendingLanguageDetections.set(id, { resolve, reject })
     try {
-      worker.postMessage({
-        id,
-        text,
-        targetLanguage,
-        ignoredLanguages: [...ignoredLanguages],
-      })
+      worker.postMessage({ id, ...message })
     } catch (error) {
       pendingLanguageDetections.delete(id)
       reject(error)

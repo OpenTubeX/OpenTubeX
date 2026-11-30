@@ -460,7 +460,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Tab Close Focus': ['Tab Close Focus'],
     'Startup Behavior': ['Startup Behavior'],
     'Reduced Motion': ['Reduced Motion'],
-    'Avoid translation': ['Avoid translation'],
+    'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
     'Comment Translation': ['Translation', 'Offer Translations For', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],

@@ -31,6 +31,8 @@ test('external media downloads use their web URL without treating it as a YouTub
   assert.equal(args.at(-1), externalUrl)
   assert.ok(args.includes('--no-playlist'))
   assert.equal(buildYtDlpDownloadArguments({ externalUrl: 'HTTPS://VIMEO.COM/123456789', mode: 'video' }).args.at(-1), externalUrl)
+  const peerTubeUrl = 'https://video.example.org/w/aBcDeFgHiJkLmNoPqRsTuV'
+  assert.equal(buildYtDlpDownloadArguments({ externalUrl: peerTubeUrl, mode: 'video' }).args.at(-1), 'peertube:video.example.org:aBcDeFgHiJkLmNoPqRsTuV')
 
   for (const invalidUrl of ['file:///tmp/video.mp4', 'https://user:pass@example.com/video', 'https://example.com/a b', 'https://example.com/'.padEnd(8200, 'a')]) {
     assert.throws(() => buildYtDlpDownloadArguments({ externalUrl: invalidUrl, mode: 'video' }), /invalid-media-url/)

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { getDefaultAudioVariants } from '../../src/renderer/helpers/player/defaultAudioTrack.js'
 import { preferOriginalHlsAudio } from '../../src/renderer/helpers/player/hlsAudioTracks.js'
+import { getReadableLanguages } from '../../src/renderer/helpers/readable-languages.js'
 
 test('prefers the original HLS audio within each group and preserves quoted commas', () => {
   const dub = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="234",NAME="Arabic, dubbed",URI="ar.m3u8?a=1,b=2",YT-EXT-AUDIO-CONTENT-ID="ar.10",DEFAULT=YES,AUTOSELECT=YES'
@@ -37,4 +38,23 @@ test('selects DASH/SABR main audio and HLS primary audio without discarding unla
 test('keeps muxed HLS variants, which have no audio roles', () => {
   const muxed = [{ audioRoles: null, primary: false }, { audioRoles: null, primary: false }]
   assert.deepEqual(getDefaultAudioVariants(muxed), muxed)
+})
+
+test('plays a dub in the most preferred readable language when the original audio is in none', () => {
+  const readableLanguages = getReadableLanguages({ appLocale: 'en-US', contentLanguage: 'iw', languages: ['de'] })
+  assert.deepEqual(readableLanguages, ['he', 'en', 'de'])
+
+  const original = { language: 'it', label: 'Italian original', audioRoles: ['main'] }
+  const descriptive = { language: 'en', label: 'English descriptive', audioRoles: ['description'] }
+  const germanDub = { language: 'de-DE', label: 'German', audioRoles: ['dubbed-auto'] }
+  const englishDub = { language: 'en-US', label: 'English', audioRoles: ['dub'] }
+  const englishDub360p = { ...englishDub }
+  const variants = [original, descriptive, germanDub, englishDub, englishDub360p]
+
+  assert.deepEqual(getDefaultAudioVariants(variants, readableLanguages), [englishDub, englishDub360p])
+  assert.deepEqual(getDefaultAudioVariants(variants, ['de']), [germanDub])
+  // Without a setting, a readable original or a readable dub, the original audio plays
+  assert.deepEqual(getDefaultAudioVariants(variants), [original])
+  assert.deepEqual(getDefaultAudioVariants(variants, ['it', 'en']), [original])
+  assert.deepEqual(getDefaultAudioVariants(variants, ['fr']), [original])
 })

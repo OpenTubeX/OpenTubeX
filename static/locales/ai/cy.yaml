@@ -653,13 +653,16 @@ Settings:
       Enable Post Translations: Galluogi cyfieithiadau postiadau
       Never Translate: Peidio byth â chyfieithu testun yn
       Choose Language: Dewis iaith
-      Description: Mae testun yn iaith yr ap eisoes wedi'i hepgor. Ychwanegwch unrhyw ieithoedd eraill rydych yn gallu eu darllen.
+      Description: Mae testun yn iaith yr ap eisoes wedi'i hepgor. Ychwanegwch unrhyw ieithoedd eraill rydych yn gallu eu darllen. Mae testun fideo heb ei gyfieithu a throsleisio awtomatig hefyd yn defnyddio'r rhestr hon.
       Remove Language: Cyfieithu testun {language} eto
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
       Watch Only: Rhyngwyneb y fideo yn unig
       Entire App: Yr ap cyfan
+      Untranslated Languages: Ieithoedd heb eu cyfieithu
+      All Languages: Pob iaith
+      Readable Languages: Ieithoedd rydych yn eu darllen
     Playlist View Type:
       Playlist View Type: Math o olwg rhestr chwarae
     Show Thumbnail Previews: Dangos rhagolygon mân-luniau
@@ -1149,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Setiau teledu clyfar a chwaraewyr cyfryngau ar eich rhwydwaith
       Cast To: Castio i
+    Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
     Channel Settings Description: Cofiwch y gosodiadau a ddewiswch wrth wylio ar gyfer pob sianel ar wahân, fel eu bod yn cael eu gosod eto y tro nesaf y byddwch yn gwylio un o'i fideos.
@@ -2636,6 +2640,7 @@ Tooltips:
     Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
     Content Language: Yr iaith y mae YouTube yn cyfieithu teitlau a disgrifiadau fideos iddi, os oes cyfieithiad, ac yn ei defnyddio ar gyfer dyddiadau a rhifau. Yn berthnasol i'r API lleol yn unig.
+    Untranslated Languages: Mae "Ieithoedd rydych yn eu darllen" yn cadw cyfieithiadau YouTube o deitlau, disgrifiadau a phenodau fideos, ac o ddisgrifiadau sianeli, mewn ieithoedd eraill. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Daw iaith fideo o'i sain pan fydd YouTube yn ei henwi, fel arall caiff ei chanfod o'r testun. Mae enwau sianeli bob amser yn cadw eu testun gwreiddiol.
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
@@ -2672,6 +2677,7 @@ Tooltips:
     Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol. Gellir copïo nodiadau fel Markdown neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Obsidian Vault: Enw'r gladdgell Obsidian ar gyfer nodiadau stamp amser. Pan gaiff ei gosod, gellir ychwanegu nodiadau at Obsidian. Caiff nodiadau pob fideo eu casglu mewn nodyn wedi'i enwi ar ôl y fideo, yn ffolder y gladdgell ar gyfer nodiadau newydd.
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
+    Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.

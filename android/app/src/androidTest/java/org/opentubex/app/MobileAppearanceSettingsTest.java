@@ -37,9 +37,11 @@ public class MobileAppearanceSettingsTest {
                     """);
                 awaitCondition(view, "!!document.querySelector('.settingsMenu [data-section=general]')");
                 // A labeled switch with help, which Playback has, and a switch whose
-                // label is a settings row's title, which General has.
+                // label is a settings row's title, which General has. The row shows
+                // its switch's badge beside its title.
                 String control = "document.querySelector('.settingsContent [data-setting-key=ambientMode]')";
                 String rowSwitch = "document.querySelector('.settingsContent .settingsRow [data-setting-key=generalAutoLoadMorePaginatedItemsEnabled]')";
+                String rowBadge = rowSwitch + "?.closest('.settingsRow').querySelector('.settingsRowTitle .performanceImpact')";
                 for (int scale : new int[] {100, 125, 150}) {
                     evaluate(view, String.format("""
                         (() => {
@@ -83,11 +85,10 @@ public class MobileAppearanceSettingsTest {
                         layout.getDouble("badgeRight") <= layout.getDouble("helpLeft") + 1 ||
                             layout.getDouble("badgeTop") >= layout.getDouble("helpBottom") - 1);
                     evaluate(view, "document.querySelector('.settingsMenu [data-section=general]').click()");
-                    awaitCondition(view, "!!" + rowSwitch + "?.querySelector('.performanceImpact')");
-                    assertRowBadgeLayout(view, rowSwitch, scale + "%");
+                    awaitCondition(view, "!!" + rowBadge);
+                    assertRowSwitchLayout(view, rowSwitch, scale + "%");
                 }
-                // On a 320dp phone at 150%, the text column is too narrow for the
-                // badge, which may then also use the space below the row's icon.
+                // On a 320dp phone at 150%, the switch still fits beside the text.
                 String density = shell("wm density");
                 java.util.regex.Matcher override = java.util.regex.Pattern.compile("Override density: (\\d+)").matcher(density);
                 String originalDensity = override.find() ? override.group(1) : "reset";
@@ -100,7 +101,7 @@ public class MobileAppearanceSettingsTest {
                     }
                     shell("wm density " + Math.round(width * 160 / 320.0));
                     awaitCondition(view, "Math.abs(window.innerWidth * window.visualViewport.scale - 320) < 2");
-                    assertRowBadgeLayout(view, rowSwitch, "150% on a 320dp phone");
+                    assertRowSwitchLayout(view, rowSwitch, "150% on a 320dp phone");
                 } finally {
                     shell("wm density " + originalDensity);
                 }
@@ -111,41 +112,34 @@ public class MobileAppearanceSettingsTest {
         }
     }
 
-    private static void assertRowBadgeLayout(WebView view, String rowSwitch, String condition) throws Exception {
+    private static void assertRowSwitchLayout(WebView view, String rowSwitch, String condition) throws Exception {
         JSONObject row = json(view, String.format("""
             (() => {
                 const element = %s;
-                const badge = element.querySelector('.performanceImpact');
-                const text = badge.querySelector('.performanceImpactLabel').firstChild;
-                const splitWords = Array.from(text.data.matchAll(/\\S+/g), word => {
-                    const range = document.createRange();
-                    range.setStart(text, word.index);
-                    range.setEnd(text, word.index + word[0].length);
-                    return range.getClientRects().length > 1 ? word[0] : null;
-                }).filter(Boolean);
-                const bounds = badge.getBoundingClientRect();
+                const row = element.closest('.settingsRow');
                 // The track is the label text's ::before, centered on the text.
                 const labelText = element.querySelector('.switch-label-text');
                 const labelBounds = labelText.getBoundingClientRect();
                 const track = getComputedStyle(labelText, '::before');
                 const trackLeft = labelBounds.left + parseFloat(track.left);
-                const trackTop = labelBounds.top + (labelBounds.height - parseFloat(track.height)) / 2;
-                const row = element.closest('.settingsRow');
+                const trackCenter = labelBounds.top + labelBounds.height / 2;
+                const text = row.querySelector('.settingsRowText').getBoundingClientRect();
                 const rowBounds = row.getBoundingClientRect();
-                return {splitWords, badgeLeft: bounds.left, badgeTop: bounds.top, badgeRight: bounds.right,
-                    trackLeft, trackTop, trackRight: trackLeft + parseFloat(track.width),
-                    trackBottom: trackTop + parseFloat(track.height),
+                return {switchInside: !!element.querySelector('.performanceImpact'),
+                    trackLeft, trackRight: trackLeft + parseFloat(track.width), trackCenter,
+                    textRight: text.right, textTop: text.top, textBottom: text.bottom,
                     rowLeft: rowBounds.left, rowRight: rowBounds.right};
             })()
             """, rowSwitch));
-        assertEquals("The row's badge keeps its words whole at " + condition + ": " + row,
-            0, row.getJSONArray("splitWords").length());
-        assertTrue("The row's badge stays inside the row at " + condition + ": " + row,
-            row.getDouble("badgeLeft") >= row.getDouble("rowLeft") - 1 &&
-                row.getDouble("badgeRight") <= row.getDouble("rowRight") + 1);
-        assertTrue("The row's badge sits beside the track or below it at " + condition + ": " + row,
-            row.getDouble("badgeLeft") >= row.getDouble("trackRight") ||
-                row.getDouble("badgeTop") >= row.getDouble("trackBottom"));
+        assertTrue("The row's badge sits beside its title, not in its switch, at " + condition + ": " + row,
+            !row.getBoolean("switchInside"));
+        assertTrue("The row's switch stays inside the row at " + condition + ": " + row,
+            row.getDouble("trackLeft") >= row.getDouble("rowLeft") - 1 &&
+                row.getDouble("trackRight") <= row.getDouble("rowRight") + 1);
+        assertTrue("The row's switch sits beside its text at " + condition + ": " + row,
+            row.getDouble("trackLeft") >= row.getDouble("textRight") - 1 &&
+                row.getDouble("trackCenter") >= row.getDouble("textTop") &&
+                row.getDouble("trackCenter") <= row.getDouble("textBottom"));
     }
 
     @Test

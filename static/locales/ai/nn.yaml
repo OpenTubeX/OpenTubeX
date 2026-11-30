@@ -669,13 +669,16 @@ Settings:
       Enable Post Translations: Slå på omsetjing av innlegg
       Never Translate: Omset aldri tekst på
       Choose Language: Vel eit språk
-      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese.
+      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
       Remove Language: Omset tekst på {language} igjen
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
       Watch Only: Berre videogrensesnittet
       Entire App: Heile appen
+      Untranslated Languages: Uomsette språk
+      All Languages: Alle språk
+      Readable Languages: Språk du kan lese
     Playlist View Type:
       Playlist View Type: Visningstype for speleliste
     Thumbnail Preference:
@@ -1243,6 +1246,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-TV-ar og mediespelarar på nettverket ditt
       Cast To: Kast til
+    Auto Select Dubs: Spel av videoar på språk du ikkje kan lese, med dubbing
   Channel Settings:
     Channel Settings: Kanalinnstillingar
     Channel Settings Description: Hugs innstillingane du vel medan du ser på kvar einskild kanal, slik at dei blir brukte att neste gong du ser ein av videoane til kanalen.
@@ -2909,6 +2913,7 @@ Tooltips:
     Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Av gøymer òg varselvala.
     Ignore System Haptics Setting: Vibrer ved lange trykk og rørsler sjølv når berøringstilbakemelding er slått av i Android-innstillingane.
     Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
+    Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:
@@ -2945,6 +2950,7 @@ Tooltips:
     Enable Timestamp Notes: "Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken. Notat kan kopierast som Markdown eller, på datamaskina, leggjast til i Obsidian."
     Obsidian Vault: Namnet på Obsidian-kvelven for tidsstempelnotat. Når det er sett, kan notat leggjast til i Obsidian. Notata for kvar video vert samla i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
+    Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
   External Player Settings:
     Ignore Default Arguments: Ikkje send andre standardargument enn URL-en til videoen til den eksterne spelaren, til dømes avspelingsfart eller URL til spelelista. Eigne argument vert framleis sende vidare.
   Download Settings:

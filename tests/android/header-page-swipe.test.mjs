@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -23,12 +23,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     assert.ok(box, `${selector} must be visible`)
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   }
-  const tap = async selector => {
-    await touch('touchStart', await pointFor(selector))
-    // Give Chromium a real tap duration rather than back-to-back CDP events.
-    await page.waitForTimeout(60)
-    await touch('touchEnd')
-  }
+  const tap = async selector => tapOnInputClock(session, await pointFor(selector))
   const swipe = async (selector, distance, slow = false) => {
     const point = await pointFor(selector)
     await touch('touchStart', point)

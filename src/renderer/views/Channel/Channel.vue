@@ -29,7 +29,9 @@
     />
     <FtCard
       v-if="!isLoading && !errorMessage && (isFamilyFriendly || !showFamilyFriendlyOnly)"
+      ref="channelContent"
       class="card channelContent"
+      :style="loadingTabMinHeight === null ? null : { minBlockSize: `${loadingTabMinHeight}px` }"
     >
       <ChannelAbout
         v-if="currentTab === 'about' && !isElementListLoading"
@@ -340,7 +342,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { YTNodes } from 'youtubei.js'
@@ -419,6 +421,7 @@ import {
 } from './channel-search'
 import { getChannelAboutLinks } from './channel-about-links'
 import { getOriginalChannelProfile } from '../../helpers/api/original-channel-name'
+import { showsOriginalText } from '../../helpers/original-text'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -494,6 +497,17 @@ const isCurrentTabLoading = computed(() => {
   return currentTab.value === 'search' ? isSearchTabLoading.value : isElementListLoading.value
 })
 
+const channelContent = useTemplateRef('channelContent')
+/**
+ * The height the content keeps while the next tab loads, so that the page
+ * does not shrink to its loader and clamp the scroll position to the top.
+ * @type {import('vue').Ref<number | null>}
+ */
+const loadingTabMinHeight = ref(null)
+watch(isCurrentTabLoading, (loading) => {
+  if (!loading) loadingTabMinHeight.value = null
+})
+
 const id = ref('')
 const channelName = ref('')
 const channelVerified = ref(false)
@@ -532,9 +546,13 @@ watch(thumbnailUrl, (thumbnail) => {
   }
 })
 
-// Settings open over the channel page. Reload so the name, its saved copy and loaded items all follow the preference.
+// Settings open over the channel page. Reload so the name, its saved copy and loaded items all follow the preference,
+// including the languages whose text stays untranslated.
 let preferenceReloads = 0
-watch(() => store.getters.getAvoidTranslation === 'entire_app', async () => {
+watch(() => store.getters.getAvoidTranslation === 'entire_app' &&
+  (store.getters.getAvoidTranslationLanguages === 'readable'
+    ? `readable\n${store.getters.getCommentTranslationIgnoredLanguages}`
+    : 'all'), async () => {
   if (apiUsed !== 'local') return
 
   // The route keeps the query only while the search is shown, and reloading leaves the route alone
@@ -1182,7 +1200,6 @@ async function getChannelAboutLocal() {
     const about = await channelInstance.getAbout()
     if (!isCurrentRoute()) return
 
-    setElementListLoading('about', false)
     links.value = getChannelAboutLinks(about)
 
     let aboutDescription
@@ -1213,8 +1230,14 @@ async function getChannelAboutLocal() {
       location.value = about.metadata.country ?? null
     }
 
-    aboutDescription = getOriginalChannelText().description || aboutDescription
+    const originalDescription = getOriginalChannelText().description
+    if (originalDescription) {
+      const showsOriginal = await showsOriginalText(originalDescription, aboutDescription)
+      if (!isCurrentRoute()) return
+      if (showsOriginal) aboutDescription = originalDescription
+    }
     description.value = aboutDescription ?? ''
+    setElementListLoading('about', false)
   } catch (err) {
     if (!isCurrentRoute()) return
 
@@ -2859,7 +2882,8 @@ async function replaceOwnRoute(location) {
   }
   try {
     // A failed navigation leaves the route unchanged, so the watcher won't consume the path.
-    if (await router.replace(location)) forget()
+    // Switching tabs or searching keeps the channel header where it is.
+    if (await router.replace({ ...location, state: { preserveScroll: true } })) forget()
   } catch (failure) {
     forget()
     throw failure
@@ -3160,9 +3184,11 @@ function hasFetchedTab(tab) {
 function changeTab(tab, moveFocus = true) {
   // `newTabNode` can be `null` when `tab` === "search"
   const newTabNode = document.getElementById(`${tab}Tab`)
+  const contentHeight = channelContent.value?.$el.getBoundingClientRect().height ?? null
   currentTab.value = tab
   autoLoadPaused.value = false
   fetchTab(tab)
+  loadingTabMinHeight.value = isCurrentTabLoading.value ? contentHeight : null
 
   if (moveFocus && newTabNode != null) {
     newTabNode.focus()

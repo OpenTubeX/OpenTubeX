@@ -63,6 +63,15 @@ async function clearScreenshotSearch(page) {
 }
 
 /**
+ * Android keeps the page a tab left, here the channel page, mounted but hidden
+ * before the current one, so its videos would come first.
+ * @param {import('@playwright/test').Page} page
+ */
+function visibleVideos(page) {
+  return page.locator('.ft-list-video').filter({ visible: true })
+}
+
+/**
  * Load the same public subscription feed for README and discussion screenshots.
  * @param {import('@playwright/test').Page} page
  * @param {{ playbackEngine?: 'built-in' | 'yt-dlp' }} [options] fixture replays play a local file with the built-in engine
@@ -82,7 +91,7 @@ export async function openScreenshotSubscriptions(page, { playbackEngine = 'yt-d
   await clearScreenshotSearch(page)
   await goTo(page, 'subscriptions')
   await page.locator('.subscriptionsHeaderRefreshWidget .refreshButton').click()
-  await expect(page.locator('.ft-list-video').nth(3)).toBeVisible({ timeout: 60_000 })
+  await expect(visibleVideos(page).nth(3)).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('.subscriptionsHeaderRefreshWidget .refreshButton button'))
     .toHaveAttribute('title', /Refresh/)
 }
@@ -146,7 +155,7 @@ export async function prepareAppScreenshot(page, view) {
   // removes the img elements entirely. Settings has no required imagery.
   if (view === 'subscriptions') {
     // The phone layout only renders the videos near its smaller viewport.
-    const videos = page.locator('.ft-list-video')
+    const videos = visibleVideos(page)
     await expect(videos.nth(3)).toBeVisible()
     const count = await videos.evaluateAll(items => items.filter(item => item.getBoundingClientRect().top < innerHeight).length)
     for (let index = 0; index < count; index++) {

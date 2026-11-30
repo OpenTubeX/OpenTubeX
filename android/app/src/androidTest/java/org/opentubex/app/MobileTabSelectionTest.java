@@ -111,7 +111,7 @@ public class MobileTabSelectionTest {
                             assertEquals("Back restores focus to the current tab card", "true", evaluate(view,
                                 "document.activeElement === document.querySelector('.capacitorPhoneTabTarget[aria-selected=\"true\"]')"));
                         } else {
-                            evaluate(view, "document.querySelector('.capacitorTabActionsBackdrop').click()");
+                            evaluate(view, "document.querySelector('.capacitorTabActionsBackdrop [data-bottom-sheet-backdrop]').click()");
                             await(view, "!document.querySelector('.capacitorTabActionsBackdrop')");
                         }
                         evaluate(view, "document.querySelector('.capacitorPhoneTabTarget[data-tab-id=\"tab-history-neighbor\"]')" +
@@ -119,7 +119,7 @@ public class MobileTabSelectionTest {
                         await(view, "!!document.querySelector('.capacitorTabActions')");
                         assertEquals("Background tabs keep their existing history availability", "false",
                             evaluate(view, "!!(" + historyAction + ")"));
-                        evaluate(view, "document.querySelector('.capacitorTabActionsBackdrop').click()");
+                        evaluate(view, "document.querySelector('.capacitorTabActionsBackdrop [data-bottom-sheet-backdrop]').click()");
                         await(view, "!document.querySelector('.capacitorTabActionsBackdrop')");
                     }
                 }

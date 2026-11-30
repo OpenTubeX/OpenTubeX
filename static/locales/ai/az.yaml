@@ -659,13 +659,16 @@ Settings:
       Enable Post Translations: Post tərcümələrini aktivləşdir
       Never Translate: Bu dillərdəki mətnləri heç vaxt tərcümə etmə
       Choose Language: Dil seçin
-      Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin.
+      Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
       Remove Language: '{language} dilindəki mətnləri yenidən tərcümə et'
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
       Watch Only: Yalnız video interfeysi
       Entire App: Bütün tətbiq
+      Untranslated Languages: Tərcümə edilməyən dillər
+      All Languages: Bütün dillər
+      Readable Languages: Oxuduğunuz dillər
     Playlist View Type:
       Playlist View Type: Pleylist görünüş növü
     Show Thumbnail Previews: Miniatür önizləmələrini göstər
@@ -1148,6 +1151,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Şəbəkənizdəki smart televizorlar və media pleyerlər
       Cast To: Yayım hədəfi
+    Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
   Channel Settings:
     Channel Settings: Kanal tənzimləmələri
     Channel Settings Description: Baxış zamanı seçdiyiniz tənzimləmələri hər kanal üçün ayrıca yadda saxlayın ki, həmin kanalın növbəti videosuna baxanda yenidən tətbiq edilsin.
@@ -2611,6 +2615,7 @@ Tooltips:
     Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
     Ignore System Haptics Setting: Android ayarlarında toxunma rəyi söndürülsə belə, uzun basma və jestlərdə titrə.
     Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
+    Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
@@ -2647,6 +2652,7 @@ Tooltips:
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi və N qısayolu əlavə edir. Qeydləri Markdown kimi kopyalamaq və ya masaüstündə Obsidian-a əlavə etmək olar."
     Obsidian Vault: Zaman nişanlı qeydlər üçün Obsidian anbarının adı. Təyin edildikdə qeydləri Obsidian-a əlavə etmək olar. Hər videonun qeydləri anbarın yeni qeydlər qovluğunda videonun adını daşıyan bir qeyddə toplanır.
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
+    Auto Select Dubs: Videonun orijinal səsi oxumadığınız dildədirsə və oxuduğunuz dildə dublyajı varsa, həmin dublyaj oynadılır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. Pleyerdə yenə də başqa səs parçası seçə bilərsiniz.
   Download Settings:
     Download Folder: Videolar bu qovluqda saxlanır. Sistemin Yükləmələr qovluğunu istifadə etmək üçün boş buraxın.
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.

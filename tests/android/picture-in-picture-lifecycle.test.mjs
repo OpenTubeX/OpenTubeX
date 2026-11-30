@@ -387,7 +387,13 @@ function waitForStableVideo() {
   }))).toBe(true)
 }
 
-for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'home', 'pinned']]) {
+// The pinned entry runs before the tests that double-tap the PiP window. A
+// double tap leaves Android's saved PiP position stale, so the next automatic
+// entry lands there and Android then moves the window. A move that starts
+// before the app has redrawn at the PiP size shows the app's last full-window
+// frame, cropped to the window's corner. Only the enlarged entry, which tests
+// reusing the double-tapped size, enters after a double tap.
+for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button'], [125, 'home']]) {
   const label = scroll ? `${trigger}-${scroll}` : trigger
   test(`native PiP preserves the real inline player at ${scale}% UI scale through ${label}`, { skip: !enabled }, async () => {
     await page.evaluate(scale => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setUiScale', scale), scale)
@@ -469,6 +475,22 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
         videoCallback = video.requestVideoFrameCallback(trackVideo)
       }
       videoCallback = video.requestVideoFrameCallback(trackVideo)
+      // The media element's own events tell a decoder that ran dry (waiting,
+      // then playing) from a reloaded pipeline (emptied, loadstart), and its
+      // playback quality whether the decoder dropped frames.
+      const mediaEvents = []
+      const onMedia = event => {
+        const quality = video.getVideoPlaybackQuality()
+        mediaEvents.push({
+          at: Date.now(),
+          type: event.type,
+          currentTime: Number(video.currentTime.toFixed(3)),
+          readyState: video.readyState,
+          frames: [quality.totalVideoFrames, quality.droppedVideoFrames],
+        })
+      }
+      const mediaTypes = ['waiting', 'stalled', 'playing', 'pause', 'seeking', 'seeked', 'emptied', 'loadstart', 'suspend', 'ratechange']
+      for (const type of mediaTypes) video.addEventListener(type, onMedia)
       const pipEvents = []
       const onPip = event => {
         nativeSize = [event.windowWidth, event.windowHeight]
@@ -503,13 +525,22 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       // failure sets around entry.
       window.__pipVideoGaps = (from = -Infinity, to = Infinity) => {
         const within = entry => entry.at >= from && entry.at <= to
-        return { ...videoGaps, pipEvents, stalls: stalls.filter(within), longFrames: longFrames.filter(within) }
+        const quality = video.getVideoPlaybackQuality()
+        return {
+          ...videoGaps,
+          pipEvents,
+          stalls: stalls.filter(within),
+          longFrames: longFrames.filter(within),
+          mediaEvents: mediaEvents.filter(within),
+          frames: [quality.totalVideoFrames, quality.droppedVideoFrames],
+        }
       }
       window.__beginPipReturn = () => { returning = true }
       window.__stopPipLifecycleTrace = () => {
         cancelAnimationFrame(frame)
         if (videoCallback !== undefined) video.cancelVideoFrameCallback(videoCallback)
         longFrameObserver.disconnect()
+        for (const type of mediaTypes) video.removeEventListener(type, onMedia)
         window.removeEventListener('opentubex:android-pip', onPip)
         delete window.__pipLifecycleFrames
         delete window.__pipVideoGaps

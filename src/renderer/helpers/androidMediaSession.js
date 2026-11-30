@@ -52,9 +52,19 @@ export function createAndroidMediaSessionState({
   }
 }
 
+// Android advances a playing position from its rate on its own, so only a
+// seek or a stall needs a position update.
+const POSITION_DRIFT_TOLERANCE_SECONDS = 1
+
 export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
-  if (!previous || elapsedMs >= 1000) return true
-  return JSON.stringify({ ...previous, position: 0 }) !== JSON.stringify({ ...next, position: 0 })
+  if (!previous) return true
+  if (JSON.stringify({ ...previous, position: 0 }) !== JSON.stringify({ ...next, position: 0 })) return true
+  // iOS restarts the position's clock when late artwork arrives. Its updates
+  // stay in the app, so they keep correcting that every second.
+  if (process.env.IS_IOS) return elapsedMs >= 1000
+  if (previous.playbackState !== 'playing') return next.position !== previous.position
+  const expected = Math.min(previous.duration, previous.position + elapsedMs / 1000 * previous.playbackRate)
+  return Math.abs(next.position - expected) > POSITION_DRIFT_TOLERANCE_SECONDS
 }
 
 export function updateAndroidMediaSession(state) {
@@ -62,7 +72,6 @@ export function updateAndroidMediaSession(state) {
 
   const payload = createAndroidMediaSessionState(state)
   const now = performance.now()
-  // The session's playback rate advances its position between updates.
   if (!shouldSendAndroidMediaSessionState(lastSentPayload, payload, now - lastSentAt)) return
   lastSentPayload = payload
   lastSentAt = now

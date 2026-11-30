@@ -410,6 +410,25 @@ function parsePage(input) {
 }
 
 /**
+ * The video pages of instances, with the full UUIDs and the 22-character short
+ * UUIDs that yt-dlp's PeerTube extractor takes
+ */
+const VIDEO_PATH_PATTERN = /^(?:w|videos\/(?:watch|embed))\/([\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|[1-9A-HJ-NP-Za-km-z]{22})\/?$/i
+
+/**
+ * yt-dlp only recognizes the instances on its list by their URLs, and others
+ * by their pages, which instances behind bot checks don't show it. Its
+ * `peertube:<host>:<id>` form loads the video from the API of any instance.
+ * @param {string} url
+ * @returns {string | null}
+ */
+export function peerTubeYtDlpUrl(url) {
+  const page = parsePage(url)
+  const id = page?.segments.join('/').match(VIDEO_PATH_PATTERN)?.[1]
+  return page && id ? `peertube:${page.host}:${id}` : null
+}
+
+/**
  * @param {string} url
  * @returns {string | null}
  */

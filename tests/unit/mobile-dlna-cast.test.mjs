@@ -338,7 +338,7 @@ test('an explicit native stop cannot be recovered as a mux failure', async () =>
   await setup.cast.discover()
   await setup.cast.start({ ...payload, audioUrl: 'https://media.example/audio' })
   setup.native.hasFailed = async () => ({ failed: true, stopped: true })
-  assert.equal(await setup.cast.hasStopped('cast-1'), true)
+  assert.deepEqual(await setup.cast.relayState('cast-1'), { stopped: true, failed: false })
   assert.equal(await setup.cast.hasFailed('cast-1'), false)
   assert.ok((await setup.cast.recover('cast-1', payload)).error)
   assert.equal(setup.calls.filter(call => call.start).length, 1)

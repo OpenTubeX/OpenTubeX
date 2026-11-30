@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
 import { androidAppId, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run with _scripts/androidCastReceiverTest.mjs, which builds a debug sender
 // that also trusts a temporary test root, gives unmodified openchromecast + mpv
@@ -106,10 +106,17 @@ test('Android casts MP4, DASH and HLS to the open source receiver', {
       await tutorial.locator('.tutorialSkip button').click()
       await expect(tutorial).toBeHidden()
     }
-    await expect.poll(async () => { const h = await page.evaluateHandle(findWatchComponent); try { return await h.evaluate(c => !!c && c.proxy.preparingVideoLoadGeneration === null) } finally { await h.dispose() } }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((c, media) => { const w = c.proxy; w.videoLoadGeneration++; Object.assign(w, { isLoading: false, ytDlpStreamsPending: false, errorMessage: null, manifestSrc: null, manifestMimeType: null, isUpcoming: false, isLive: false, localFilePlayback: false, activeFormat: 'legacy', videoTitle: 'Android Google Cast test', videoLengthSeconds: 30, author: 'Test channel', legacyFormats: [{ itag: 0, qualityLabel: 'Test', mimeType: 'video/webm', width: 640, height: 360, bitrate: 0, localFile: true, url: `data:video/webm;base64,${media}` }] }) }, media)
+    watch = await replaceWatchVideo(page, {
+      manifestSrc: null,
+      manifestMimeType: null,
+      localFilePlayback: false,
+      activeFormat: 'legacy',
+      videoTitle: 'Android Google Cast test',
+      videoLengthSeconds: 30,
+      author: 'Test channel',
+      legacyFormats: [{ itag: 0, qualityLabel: 'Test', mimeType: 'video/webm', width: 640, height: 360, bitrate: 0, localFile: true, url: `data:video/webm;base64,${media}` }],
+    })
     const button = page.locator('.chromecastControl > button')
     await expect(button).toBeVisible()
     await expect(page.locator('.ftVideoPlayer video')).toBeVisible()

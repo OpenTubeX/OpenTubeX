@@ -675,13 +675,16 @@ Settings:
       Enable Post Translations: Activar la traducción de publicaciones
       Never Translate: No traducir nunca texto en
       Choose Language: Elegir un idioma
-      Description: El texto en el idioma de la aplicación ya se excluye. Agregá los demás idiomas que puedas leer.
+      Description: El texto en el idioma de la aplicación ya se excluye. Agregá los demás idiomas que puedas leer. El texto sin traducir de los videos y los doblajes automáticos también usan esta lista.
       Remove Language: Volver a traducir el texto en {language}
     Avoid translation:
       Avoid translation: Preferir el texto del video sin traducir
       Disabled: Desactivado
       Watch Only: Solo en la interfaz del video
       Entire App: En toda la aplicación
+      Untranslated Languages: Idiomas sin traducir
+      All Languages: Todos los idiomas
+      Readable Languages: Idiomas que leés
     Playlist View Type:
       Playlist View Type: Tipo de vista de las listas de reproducción
     Show Thumbnail Previews: Mostrar vistas previas de las miniaturas
@@ -1232,6 +1235,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV y reproductores multimedia en tu red
       Cast To: Transmitir a
+    Auto Select Dubs: Reproducir doblados los videos en idiomas que no leés
   Channel Settings:
     Channel Settings: Ajustes de canales
     Channel Settings Description: Recuerda por separado los ajustes que elijas al ver cada canal para volver a aplicarlos la próxima vez que veas uno de sus videos.
@@ -3056,6 +3060,7 @@ Tooltips:
     Notifications: Elegí cómo te avisa OpenTubeX sobre transmisiones en vivo, videos nuevos y descargas automáticas. Con Sistema y en la app, las notificaciones aparecen dentro de OpenTubeX mientras lo usás y como notificaciones del sistema en otro caso, y la campana las guarda. Desactivadas también oculta las opciones de notificación.
     Ignore System Haptics Setting: Vibrar al mantener presionado y con gestos aunque la respuesta táctil esté desactivada en la configuración de Android.
     Content Language: El idioma al que YouTube traduce los títulos y las descripciones de los videos, si tienen traducción, y que usa para las fechas y los recuentos. Solo se aplica a la API local.
+    Untranslated Languages: «Idiomas que leés» mantiene las traducciones de YouTube de los títulos, las descripciones y los capítulos de los videos, y de las descripciones de los canales, en otros idiomas. Leés el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». El idioma de un video se toma de su audio cuando YouTube lo indica; si no, se detecta a partir del texto. Los nombres de los canales siempre mantienen su texto original.
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el video. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:
@@ -3096,6 +3101,7 @@ Tooltips:
     Enable Timestamp Notes: "Agrega un botón al reproductor y el atajo N, que pausan el video y abren una nota que enlaza al momento actual. Las notas se pueden copiar como Markdown o, en la computadora, agregar a Obsidian."
     Obsidian Vault: Nombre de la bóveda de Obsidian para las notas con marca de tiempo. Si se define, las notas se pueden agregar a Obsidian. Las notas de cada video se juntan en una nota con el nombre del video, en la carpeta de la bóveda para notas nuevas.
     Double-Tap With Two Fingers to Skip Chapters: "Tocá dos veces con dos dedos el lado derecho del video para saltar al siguiente capítulo, o el lado izquierdo para volver al inicio del capítulo actual. En los primeros 3 segundos de un capítulo, el lado izquierdo va en cambio al capítulo anterior, así que si lo repetís vas retrocediendo por los capítulos."
+    Auto Select Dubs: Cuando el audio original de un video está en un idioma que no leés, se reproduce su doblaje en uno que sí leés, si lo tiene. Leés el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». Podés seguir eligiendo otra pista de audio en el reproductor.
   External Player Settings:
     External Player: La elección de un reproductor externo mostrará un icono, para abrir el video (lista de reproducción si es compatible) en el reproductor externo, en la miniatura. Atención, los ajustes de Invidious no afectan a los reproductores externos.
     Custom External Player Executable: Por defecto, OpenTubeX buscará el reproductor externo seleccionado mediante la variable de entorno PATH, de no encontrarlo, podrás especificar una ruta personalizada acá.

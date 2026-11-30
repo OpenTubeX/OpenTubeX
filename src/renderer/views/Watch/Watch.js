@@ -85,7 +85,6 @@ import {
   formatDurationAsTimestamp,
   formatNumber,
   formatSubscriberCount,
-  getCachedOembedTitle,
   getOembedTitle,
   getShortThumbnailUrl,
   isUnloadedBackgroundTabClick,
@@ -110,6 +109,12 @@ import {
 import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
+import {
+  getCachedPreferredVideoTitle,
+  getOriginalVideoLanguage,
+  getPreferredVideoTitle,
+  showsOriginalText
+} from '../../helpers/original-text'
 import {
   convertInvidiousToLocalFormat,
   generateInvidiousDashManifestLocally,
@@ -225,6 +230,8 @@ const ANDROID_HTTP_ERROR_RETRY_DELAY_MS = 750
 // Network recovery retries unreachable YouTube metadata indefinitely while the
 // internet check succeeds, so a completed download stops waiting for it.
 const DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS = 3000
+// Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
+const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
 
 export default defineComponent({
@@ -418,6 +425,13 @@ export default defineComponent({
       videoSummary: [],
       videoDescriptionHtml: '',
       videoMetadataHistory: null,
+      /**
+       * The creator's title and description, and YouTube's translation of them,
+       * when the local API resolved them. The metadata history keeps the originals
+       * whichever of them the page shows.
+       * @type {{ title: string, description: string, localizedTitle: string, localizedDescription: string } | null}
+       */
+      videoMetadataTexts: null,
       videoCategory: '',
       videoTags: [],
       /** @type {import('../../helpers/video-games').LocalVideoGame[]} */
@@ -2187,12 +2201,17 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
+      const texts = this.videoMetadataTexts
 
       try {
         const history = await window.ftElectron.videoMetadataCache.update({
           videoId,
-          title: this.videoTitle,
-          description: this.videoDescription ?? '',
+          // The history tracks the creator's edits, so it keeps the original
+          // title and description, not YouTube's translation of them.
+          title: texts?.title || this.videoTitle,
+          description: texts ? texts.description : this.videoDescription ?? '',
+          localizedTitle: texts?.localizedTitle,
+          localizedDescription: texts?.localizedDescription,
           thumbnailUrl: this.thumbnail ?? '',
           observedAt: Date.now()
         })
@@ -2996,6 +3015,7 @@ export default defineComponent({
       this.videoDescription = ''
       this.videoDescriptionHtml = ''
       this.videoMetadataHistory = null
+      this.videoMetadataTexts = null
       this.videoCategory = ''
       this.videoTags = []
       this.videoGames = []
@@ -3868,6 +3888,45 @@ export default defineComponent({
           }
         }
 
+        // YouTube can omit the main watch panels while retaining metadata in the description panel.
+        /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
+        const structuredDescription = result.page[1]?.engagement_panels
+          ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+        const titleHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoTitleHeaderView))
+        const descriptionHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionHeader))
+        const descriptionChannel = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
+        const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
+        const originalTitle = result.basic_info.title?.trim() ?? ''
+        // extract localised title first and fall back to the not localised one
+        const localizedTitle = result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || originalTitle
+        const localizedDescription = result.secondary_info?.description?.text?.trim()
+          ? result.secondary_info.description
+          : descriptionBody?.attributed_description_body_text
+
+        // Whether to show the original title, description and chapters instead of YouTube's translation
+        let avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
+        if (avoidTranslation) {
+          const originalDescription = result.basic_info.short_description ?? ''
+          const showsOriginal = showsOriginalText(
+            `${originalTitle}\n${originalDescription}`,
+            `${localizedTitle}\n${localizedDescription?.text ?? originalDescription}`,
+            getOriginalVideoLanguage(result)
+          )
+          // Detection only runs for videos without speech captions or audio tracks that name their language
+          if (showsOriginal instanceof Promise) {
+            // A stalled detector must not hold up playback, and the setting prefers the original text
+            let timeout
+            avoidTranslation = await Promise.race([
+              showsOriginal,
+              new Promise((resolve) => { timeout = setTimeout(resolve, LANGUAGE_DETECTION_TIMEOUT_MS, true) })
+            ])
+            clearTimeout(timeout)
+            if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+          } else {
+            avoidTranslation = showsOriginal
+          }
+        }
+
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
 
@@ -3894,7 +3953,6 @@ export default defineComponent({
 
         this.isFamilyFriendly = result.basic_info.is_family_safe
         this.commentsDisabled = areLocalCommentsDisabled(result)
-        const avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
 
         // The settings can change the content language while the video loads
         this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
@@ -3907,18 +3965,18 @@ export default defineComponent({
           .sort(this.sortWatchedVideosLast) ?? [])
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
-        if (avoidTranslation) {
+        if (this.$store.getters.getAvoidTranslation !== 'disabled') {
           this.videoAnnotations = this.videoAnnotations.map((annotation) => {
             if (!annotation.videoId) {
               return annotation
             }
 
-            const cachedTitle = getCachedOembedTitle(annotation.videoId)
+            const cachedTitle = getCachedPreferredVideoTitle(annotation.videoId, annotation.title)
             if (cachedTitle !== null) {
               return { ...annotation, title: cachedTitle }
             }
 
-            getOembedTitle(annotation.videoId).then((title) => {
+            getPreferredVideoTitle(annotation.videoId, annotation.title).then((title) => {
               if (!title || this.$store.getters.getAvoidTranslation === 'disabled' ||
                   !this.isCurrentVideoLoad(loadGeneration, videoId)) {
                 return
@@ -3943,24 +4001,7 @@ export default defineComponent({
 
         this.videoSummary = parseLocalVideoSummary(result.page[1])
 
-        // YouTube can omit the main watch panels while retaining metadata in the description panel.
-        /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
-        const structuredDescription = result.page[1]?.engagement_panels
-          ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
-        const titleHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoTitleHeaderView))
-        const descriptionHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionHeader))
-        const descriptionChannel = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
-        const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
-        const localizedDescription = result.secondary_info?.description?.text?.trim()
-          ? result.secondary_info.description
-          : descriptionBody?.attributed_description_body_text
-
-        if (avoidTranslation) {
-          this.videoTitle = result.basic_info.title?.trim() ?? ''
-        } else {
-          // extract localised title first and fall back to the not localised one
-          this.videoTitle = result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || result.basic_info.title?.trim() || ''
-        }
+        this.videoTitle = avoidTranslation ? originalTitle : localizedTitle
         this.hasResolvedVideoTitle = this.videoTitle.length > 0
         if (!this.hasResolvedVideoTitle) {
           // Reuse the cache and in-flight request used by original-language list titles.
@@ -4032,18 +4073,30 @@ export default defineComponent({
 
         // The description is HTML, like the parsed text runs, while the short description is plain text
         const shortDescription = escapeHTML(result.basic_info.short_description ?? '')
-        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated
-        if (localizedDescription?.runs &&
-          (!avoidTranslation || isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description ?? ''))) {
+        let parsedDescription = null
+        if (localizedDescription?.runs) {
           try {
-            this.videoDescription = parseLocalTextRuns(localizedDescription.runs)
+            parsedDescription = parseLocalTextRuns(localizedDescription.runs)
           } catch (error) {
             console.error('Failed to extract the localised description, falling back to the standard one.', error, JSON.stringify(localizedDescription.runs))
-            this.videoDescription = shortDescription
           }
-        } else {
-          this.videoDescription = shortDescription
         }
+        const localizedDescriptionText = parsedDescription ?? shortDescription
+        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated
+        const originalDescription = parsedDescription !== null &&
+          isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description ?? '')
+          ? parsedDescription
+          : shortDescription
+        this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
+        // Without the player response, the original texts are unknown.
+        this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
+          ? {
+              title: originalTitle,
+              description: originalDescription,
+              localizedTitle,
+              localizedDescription: localizedDescriptionText
+            }
+          : null
 
         switch (this.thumbnailPreference) {
           case 'start':
@@ -6425,11 +6478,11 @@ export default defineComponent({
         const autoplayVideo = { ...nextVideo }
 
         if (this.$store.getters.getAvoidTranslation === 'entire_app') {
-          const cachedTitle = getCachedOembedTitle(nextVideo.videoId)
+          const cachedTitle = getCachedPreferredVideoTitle(nextVideo.videoId, nextVideo.title)
           if (cachedTitle !== null) {
             autoplayVideo.title = cachedTitle
           } else {
-            getOembedTitle(nextVideo.videoId).then((title) => {
+            getPreferredVideoTitle(nextVideo.videoId, nextVideo.title).then((title) => {
               if (title && this.autoplayCountdown?.video?.videoId === nextVideo.videoId) {
                 this.autoplayCountdown = {
                   ...this.autoplayCountdown,

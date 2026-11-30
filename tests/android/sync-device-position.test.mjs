@@ -102,7 +102,7 @@ test('Android sends live tab progress and receives it ahead of stale history', {
     const preparePlayer = async () => {
       await expect.poll(async () => {
         const handle = await page.evaluateHandle(findWatchComponent)
-        try { return await handle.evaluate(component => !!component?.proxy.onMountedRun && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
+        try { return await handle.evaluate(component => !!component?.proxy.onMountedRun && !component.proxy.isLoading && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
       }, { timeout: 20000 }).toBe(true)
       const watch = await page.evaluateHandle(findWatchComponent)
       await watch.evaluate((component, media) => {

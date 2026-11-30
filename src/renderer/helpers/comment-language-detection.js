@@ -4,6 +4,9 @@ const MIN_LANGUAGE_SCORE_MARGIN = 0.3
 // keep it well below that average. The margin against the target language
 // still keeps ambiguous text button-free.
 const MIN_RELIABILITY_RATIO = 0.5
+// Titles whose readable and unreadable scores are this close, such as German
+// detected as Danish, keep their original text.
+const MIN_UNREADABLE_SCORE_MARGIN = 0.1
 
 const CJK_CHARACTERS = String.raw`\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}\u3000-\u303F\uFF00-\uFFEF`
 /**
@@ -58,6 +61,28 @@ export function normalizeCommentTranslationLanguageCode(language) {
   }
 
   return baseLanguage
+}
+
+/**
+ * Whether text is clearly in a language outside `readableLanguages`. Short
+ * titles rarely reach eld's reliability threshold, so this only requires the
+ * detected language to beat every readable one by a margin.
+ * @param {import('eld')} detector
+ * @param {string} text
+ * @param {string[]} readableLanguages
+ * @returns {boolean}
+ */
+export function detectUnreadableText(detector, text, readableLanguages) {
+  const detectedText = text.replaceAll(IGNORED_FOR_DETECTION_PATTERN, ' ')
+  if (!detectedText.trim()) return false
+
+  const result = detector.detect(detectedText)
+  const readable = new Set(readableLanguages.map(normalizeCommentTranslationLanguageCode))
+  if (!result.language || readable.has(result.language)) return false
+
+  const scores = result.getScores()
+  const bestReadableScore = Math.max(0, ...[...readable].map(language => scores[language] ?? 0))
+  return scores[result.language] - bestReadableScore >= MIN_UNREADABLE_SCORE_MARGIN
 }
 
 /**

@@ -644,7 +644,7 @@ async function saveStateInRouter() {
   }
 
   try {
-    await router.replace(location)
+    await router.replace({ ...location, state: { preserveScroll: true } })
   } catch (failure) {
     if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
       return

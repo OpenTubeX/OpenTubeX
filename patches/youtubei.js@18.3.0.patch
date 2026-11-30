@@ -518,6 +518,57 @@ index f310e850d6f41c9e85457d6bfad62c4dc80af605..f1c1acb6b21af0d33cd153b058b3ec09
          this.overflow_menu_on_tap = new NavigationEndpoint(data.overflowMenuOnTap);
          this.overflow_menu_a11y_label = data.overflowMenuA11yLabel;
      }
+diff --git a/dist/src/parser/classes/misc/Text.js b/dist/src/parser/classes/misc/Text.js
+index 996db9df5b18076e197dc47ef621a21fdfe45baa..715f2c2d460418aca0efe3e7a99adadcc1c686cb 100644
+--- a/dist/src/parser/classes/misc/Text.js
++++ b/dist/src/parser/classes/misc/Text.js
+@@ -152,8 +152,10 @@ export default class Text {
+                     });
+                     continue;
+                 }
++                const accessibility_label = command_run.onTapOptions?.accessibilityInfo?.accessibilityLabel;
+                 insertSubRun(runs, matching_run, command_run, {
+-                    navigationEndpoint: command_run.onTap
++                    navigationEndpoint: command_run.onTap,
++                    ...(accessibility_label && { accessibilityLabel: accessibility_label })
+                 });
+             }
+             else {
+diff --git a/dist/src/parser/classes/misc/TextRun.d.ts b/dist/src/parser/classes/misc/TextRun.d.ts
+index 9902e64b899333270558443a6a966cc58f43950e..8a0b189e37127f7a9faae02f2e1c19a29b523be2 100644
+--- a/dist/src/parser/classes/misc/TextRun.d.ts
++++ b/dist/src/parser/classes/misc/TextRun.d.ts
+@@ -15,6 +15,8 @@ export default class TextRun implements Run {
+     underline: boolean;
+     font_face?: 'FONT_FACE_UNKNOWN' | 'FONT_FACE_YT_SANS_MEDIUM' | 'FONT_FACE_ROBOTO_MEDIUM' | 'FONT_FACE_YOUTUBE_SANS_LIGHT' | 'FONT_FACE_YOUTUBE_SANS_REGULAR' | 'FONT_FACE_YOUTUBE_SANS_MEDIUM' | 'FONT_FACE_YOUTUBE_SANS_SEMIBOLD' | 'FONT_FACE_YOUTUBE_SANS_BOLD' | 'FONT_FACE_YOUTUBE_SANS_EXTRABOLD' | 'FONT_FACE_YOUTUBE_SANS_BLACK' | 'FONT_FACE_YT_SANS_BOLD' | 'FONT_FACE_ROBOTO_REGULAR';
+     attachment: any;
++    /** The link's accessibility label, which can hold text that YouTube cut off in the visible text */
++    accessibility_label?: string;
+     constructor(data: RawNode);
+     toString(): string;
+     toHTML(): string;
+diff --git a/dist/src/parser/classes/misc/TextRun.js b/dist/src/parser/classes/misc/TextRun.js
+index 4f5594b0df155a5d5275643f135e3cad684a95d7..7474b77b685b1e4ccacd80d4ab5b68e37e632cfe 100644
+--- a/dist/src/parser/classes/misc/TextRun.js
++++ b/dist/src/parser/classes/misc/TextRun.js
+@@ -14,6 +14,7 @@ export default class TextRun {
+     underline;
+     font_face;
+     attachment;
++    accessibility_label;
+     constructor(data) {
+         this.text = data.text;
+         this.bold = Boolean(data.bold);
+@@ -36,6 +37,9 @@ export default class TextRun {
+             this.font_face = data.fontFace;
+         }
+         this.attachment = data.attachment;
++        if ('accessibilityLabel' in data) {
++            this.accessibility_label = data.accessibilityLabel;
++        }
+     }
+     toString() {
+         return this.text;
 diff --git a/dist/src/parser/nodes.d.ts b/dist/src/parser/nodes.d.ts
 index e10e14e8d4f8e84ad3c309dc3b75afd56f0fb07f..a10263982711a9e24d591fdefa5fd3ad83ce9ef3 100644
 --- a/dist/src/parser/nodes.d.ts

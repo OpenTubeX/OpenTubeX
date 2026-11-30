@@ -47,8 +47,9 @@
 
 .headingActions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .breakdownTabs {
@@ -64,9 +65,11 @@
 
 /* Narrow cards stack the heading's title and its total and sort instead of squeezing them. */
 @container (width < 520px) {
+  /* Extra room for the select's floating label. */
   .breakdownHeading {
     flex-direction: column;
     align-items: flex-start;
+    gap: 20px;
   }
 }
 

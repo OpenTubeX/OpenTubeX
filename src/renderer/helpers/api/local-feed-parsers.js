@@ -1188,7 +1188,32 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
     const imageUrl = run.attachment.element?.type?.imageType?.image?.sources?.[0]?.url ?? ''
     const icon = /\/social_media\/([a-z\d]+)_/.exec(imageUrl)?.[1] ?? (imageUrl.includes('/yt_favicon') ? 'youtube' : 'link')
-    return `<a href="${escapeHTML(url)}" data-link-icon="${icon}">${label}</a>`
+    return `<a href="${escapeHTML(url)}" data-link-icon="${icon}">${getFullIconLinkLabel(label, run.accessibility_label)}</a>`
+  }
+
+  /**
+   * YouTube cuts long labels off with `...`, but keeps the whole text in the run's accessibility label,
+   * e.g. `YouTube Channel Link: Full video title`.
+   * @param {string} label the escaped visible label
+   * @param {string | undefined} accessibilityLabel
+   * @returns {string} the escaped full label, or the visible one if the accessibility label doesn't continue it
+   */
+  function getFullIconLinkLabel(label, accessibilityLabel) {
+    const visibleStart = /^(.+?)\s*(?:\.\.\.|…)$/su.exec(label)?.[1]
+    if (!visibleStart || !accessibilityLabel) {
+      return label
+    }
+
+    // The visible label separates words with non-breaking spaces, the accessibility label with normal ones
+    const normalizeSpaces = (/** @type {string} */ text) => text.replaceAll(/\s+/gu, ' ')
+    const fullLabel = normalizeSpaces(escapeHTML(accessibilityLabel))
+    const normalizedStart = normalizeSpaces(visibleStart)
+    // The title follows the label's description, e.g. `YouTube Channel Link: `, so skip matches inside the description
+    const titleStart = fullLabel.indexOf(`: ${normalizedStart}`)
+    if (titleStart !== -1) {
+      return fullLabel.slice(titleStart + 2).trim()
+    }
+    return fullLabel.startsWith(normalizedStart) ? fullLabel.trim() : label
   }
 
   /**

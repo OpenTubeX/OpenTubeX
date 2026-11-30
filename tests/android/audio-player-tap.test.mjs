@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator with its WebView
 // socket forwarded to ANDROID_CDP_URL.
@@ -46,54 +46,35 @@ test('audio surface taps toggle controls without interrupting playback', {
       location.hash = '#/watch/jNQXAC9IVRw'
       return saved
     })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo-audio.mp3', import.meta.url))).toString('base64')
     const thumbnail = (await readFile(new URL('../../e2e/fixtures/media/video-thumbnail.svg', import.meta.url))).toString('base64')
-    await watch.evaluate((component, { media, thumbnail }) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: true,
-        activeFormat: 'audio',
-        legacyFormats: [],
-        manifestSrc: `data:audio/mpeg;base64,${media}`,
-        manifestMimeType: 'audio/mpeg',
-        videoTitle: 'Audio player tap test',
-        channelName: 'Offline test channel',
-        videoLengthSeconds: 60,
-        thumbnail: `data:image/svg+xml;base64,${thumbnail}`,
-      })
-    }, { media, thumbnail })
+    watch = await replaceWatchVideo(page, {
+      activeFormat: 'audio',
+      legacyFormats: [],
+      manifestSrc: `data:audio/mpeg;base64,${media}`,
+      manifestMimeType: 'audio/mpeg',
+      videoTitle: 'Audio player tap test',
+      channelName: 'Offline test channel',
+      videoLengthSeconds: 60,
+      thumbnail: `data:image/svg+xml;base64,${thumbnail}`,
+    })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
     const controls = player.locator('.shaka-controls-container')
     await expect(player).toHaveClass(/musicAudioPlayer/)
-    await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)
     await video.evaluate(element => { element.loop = true; return element.play() })
     // A failure shows each tap's events and when the controls showed or hid.
     await controls.evaluate(element => {
       const events = window.__audioTapEvents = []
       const describe = target => target?.className?.baseVal ?? target?.className ?? null
-      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'dblclick']) {
-        document.addEventListener(type, event => events.push({ type, at: Math.round(performance.now()), target: describe(event.target), x: Math.round(event.clientX), y: Math.round(event.clientY) }), true)
+      // `input` is the event's input time, which tells how long a touch lasted
+      // for Chromium's gesture detection; a long press ends in a contextmenu.
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'dblclick', 'contextmenu']) {
+        document.addEventListener(type, event => events.push({ type, at: Math.round(performance.now()), input: Math.round(event.timeStamp), target: describe(event.target), x: Math.round(event.clientX), y: Math.round(event.clientY) }), true)
       }
       new MutationObserver(() => events.push({ type: 'controls', at: Math.round(performance.now()), shown: element.getAttribute('shown') })).observe(element, { attributes: true, attributeFilter: ['shown'] })
     })
-    const tapAt = async (x, y) => {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x, y }],
-      })
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    }
+    const tapAt = (x, y) => tapOnInputClock(session, { x, y })
     for (const fullscreen of [false, true]) {
       if (fullscreen) {
         await controls.evaluate(element => element.setAttribute('shown', 'true'))

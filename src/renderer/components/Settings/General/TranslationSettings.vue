@@ -35,35 +35,39 @@
           setting-key="commentTranslationIgnoredLanguages"
           :select-names="languageNames"
           :select-values="languageValues"
-          :disabled="!anyTranslationEnabled"
+          :disabled="!readableLanguagesUsed"
           :is-locale-selector="true"
           @change="addLanguage"
         />
+        <template
+          v-if="selectedLanguages.length > 0"
+          #details
+        >
+          <ul
+            class="translationLanguages"
+            :aria-label="t('Settings.General Settings.Comment Translation.Never Translate')"
+          >
+            <li
+              v-for="language in selectedLanguages"
+              :key="language.code"
+              class="translationLanguage"
+            >
+              <bdi :lang="language.code">{{ language.name }}</bdi>
+              <button
+                type="button"
+                class="translationLanguageRemove"
+                :disabled="!readableLanguagesUsed"
+                :aria-label="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
+                :title="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
+                @click="removeLanguage(language.code)"
+              >
+                <FtIcon :icon="['fas', 'xmark']" />
+              </button>
+            </li>
+          </ul>
+        </template>
       </FtSettingsRow>
     </div>
-    <ul
-      v-if="selectedLanguages.length > 0"
-      class="translationLanguages"
-      :aria-label="t('Settings.General Settings.Comment Translation.Never Translate')"
-    >
-      <li
-        v-for="language in selectedLanguages"
-        :key="language.code"
-        class="translationLanguage"
-      >
-        <bdi :lang="language.code">{{ language.name }}</bdi>
-        <button
-          type="button"
-          class="translationLanguageRemove"
-          :disabled="!anyTranslationEnabled"
-          :aria-label="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
-          :title="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
-          @click="removeLanguage(language.code)"
-        >
-          <FtIcon :icon="['fas', 'xmark']" />
-        </button>
-      </li>
-    </ul>
   </FtSettingsSection>
 </template>
 
@@ -99,7 +103,9 @@ function updateTranslations(values) {
     if (store.state.settings[key] !== enabled.has(key)) store.dispatch(defaultUpdaterId(key), enabled.has(key))
   }
 }
-const anyTranslationEnabled = computed(() => enabledTranslations.value.length > 0)
+// The list also limits untranslated video text and automatic dubs to other languages
+const readableLanguagesUsed = computed(() => enabledTranslations.value.length > 0 || store.getters.getAutoSelectDubs ||
+  (store.getters.getAvoidTranslation !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable'))
 const translationsChanged = computed(() => TRANSLATION_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
 
 function resetTranslations() {
