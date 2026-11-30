@@ -380,6 +380,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   if (sectionType === 'theme') {
     if (group === 'Always Show Mobile Search Bar') return isCapacitor
+    // Mobile apps never blur behind dialogs and sheets.
+    if (group === 'Modal Backdrop') return !isCapacitor
     if (isCapacitor && group === 'Show Progress as Notification') {
       return false
     }

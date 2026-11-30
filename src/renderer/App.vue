@@ -3084,8 +3084,10 @@ watch(() => store.getters.getLinkUnderline, value => {
   document.documentElement.dataset.linkUnderline = value
 }, { flush: 'sync', immediate: true })
 
+// Mobile apps only dim behind dialogs and sheets: Android WebViews blur the page
+// again on every frame a sheet moves or the page under it changes, which stutters.
 watch(() => store.getters.getModalBackdrop, value => {
-  document.documentElement.dataset.modalBackdrop = value
+  document.documentElement.dataset.modalBackdrop = isCapacitor ? 'dim' : value
 }, { flush: 'sync', immediate: true })
 
 watch(() => store.getters.getUiDensity, value => {

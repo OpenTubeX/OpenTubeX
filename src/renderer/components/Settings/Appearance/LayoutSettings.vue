@@ -18,7 +18,9 @@
         :icon="['fas', 'display']"
         @change="store.dispatch('updateCapacitorLayoutMode', $event)"
       />
+      <!-- Mobile apps never blur behind dialogs and sheets (see App.vue). -->
       <FtSelect
+        v-if="!IS_CAPACITOR"
         size-to-content
         :placeholder="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
         :value="modalBackdrop"
