@@ -62,7 +62,11 @@ wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
 	"$TOOLS_SOURCE"/get-debloated-pkgs.sh -O /usr/local/bin/get-debloated-pkgs
 chmod +x /usr/local/bin/quick-sharun /usr/local/bin/get-debloated-pkgs
-GITHUB_TOKEN=$github_token get-debloated-pkgs --add-common --prefer-nano
+# Chromium decodes video on the GPU through VA-API on Linux, and can only
+# decode HEVC that way. The AppImage only looks for VA-API drivers inside
+# itself, and Mesa ships the AMD ones but not Intel's. The Intel driver only
+# exists for x86_64, so arm64 builds skip it.
+GITHUB_TOKEN=$github_token get-debloated-pkgs --add-common --prefer-nano intel-media-driver-mini
 # Drop superseded package versions, so CI's cached package directory keeps
 # only what this run installed.
 pacman -Sc --noconfirm >/dev/null
