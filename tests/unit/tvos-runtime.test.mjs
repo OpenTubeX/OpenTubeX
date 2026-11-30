@@ -21,7 +21,7 @@ globalThis.__opentubexNative = host
 const { subtle, getRandomValues } = await import('../../src/tvos/runtime/crypto.js')
 const { TextDecoder, TextEncoder, atob, btoa } = await import('../../src/tvos/runtime/encoding.js')
 const { CompressionStream, DecompressionStream } = await import('../../src/tvos/runtime/streams.js')
-const { Blob, Response, fetch } = await import('../../src/tvos/runtime/fetch.js')
+const { Blob, Request, Response, fetch } = await import('../../src/tvos/runtime/fetch.js')
 const { AbortController } = await import('../../src/tvos/runtime/events.js')
 const { ReadableStream } = await import('../../src/tvos/runtime/streams.js')
 
@@ -230,6 +230,17 @@ test('sends no request that was aborted while its body was read, and serves ever
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(sent, [])
   assert.equal((await fetch('https://example.com/', { method: 'POST', body: 'data' })).status, 200)
+  assert.deepEqual(sent, ['POST'])
+
+  // An abort stops the upload source of a request whose body is still being
+  // read, also when the body comes from another Request.
+  let cancelled
+  const upload = new Request('https://example.com/', { method: 'POST', body: new ReadableStream({ pull() {}, cancel(reason) { cancelled = reason } }) })
+  const uploadController = new AbortController()
+  const uploading = fetch(upload, { signal: uploadController.signal })
+  uploadController.abort('stop')
+  await assert.rejects(uploading, error => error === 'stop')
+  assert.equal(cancelled, 'stop')
   assert.deepEqual(sent, ['POST'])
 
   // A source that enqueues one chunk per pull serves reads that wait at the same time.
