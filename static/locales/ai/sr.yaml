@@ -3179,6 +3179,7 @@ Digital Wellbeing:
   Time for bed: "Време је за спавање"
   Bedtime started at: "Ваше време за спавање почело је у {time}."
   Remind Me in 10 Minutes: "Подсети ме за 10 минута"
+  Skip Tonight: "Прескочи вечерас"
 Notification Center:
   Notifications: "Обавештења"
   Notifications With Unread: "Обавештења (непрочитано: {count})"

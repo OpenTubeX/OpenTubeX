@@ -92,6 +92,8 @@ const state = {
   resetAt: Number.isFinite(saved.resetAt) ? saved.resetAt : 0,
   day: createDay(localDateKey(Date.now()), saved),
   bedtimeDismissedNight: typeof saved.bedtimeDismissedNight === 'string' ? saved.bedtimeDismissedNight : null,
+  // A skipped night also lets autoplay continue.
+  bedtimeSkippedNight: typeof saved.bedtimeSkippedNight === 'string' ? saved.bedtimeSkippedNight : null,
   bedtimeSnoozedUntil: 0,
   // Played seconds since the last break reminder or a long pause.
   sessionSeconds: 0,
@@ -107,6 +109,7 @@ const state = {
     watch: 'off',
     /** @type {'off' | 'ok' | 'warning' | 'reached'} */
     shorts: 'off',
+    // Bedtime that the user has not skipped tonight
     bedtime: false,
     // Bedtime started during a video that the reminder waits for.
     bedtimeWaiting: false,
@@ -132,6 +135,7 @@ function persist(state) {
       ignored,
       resetAt: state.resetAt,
       bedtimeDismissedNight: state.bedtimeDismissedNight,
+      bedtimeSkippedNight: state.bedtimeSkippedNight,
     }))
   } catch (error) {
     console.error('Failed to save digital wellbeing state', error)
@@ -191,12 +195,12 @@ function joinWellbeingDay(state, day) {
 
 // The limits count playback in every window, so windows share these changes.
 // The break reminder counts each window's own session.
-const SHARED_MUTATIONS = new Set(['extendWellbeingLimit', 'setWellbeingBedtimeDismissed'])
+const SHARED_MUTATIONS = new Set(['extendWellbeingLimit', 'setWellbeingBedtimeDismissed', 'setWellbeingBedtimeSkipped'])
 // Changes to this window's time, which it shares as its current counts
 const TIME_MUTATIONS = new Set(['addWellbeingPlayback', 'clearWellbeingTime'])
 
 /**
- * Store plugin that shares the limits' day and the bedtime dismissal with the
+ * Store plugin that shares the limits' day and the bedtime dismissal or skip with the
  * other windows. Time that watch statistics do not record stays in memory, so
  * the windows tell each other instead of saving it, and a new window asks the
  * open ones for their day.
@@ -303,6 +307,12 @@ const actions = {
     persist(state)
   },
 
+  /** @param {string} night */
+  skipBedtime({ commit, state }, night) {
+    commit('setWellbeingBedtimeSkipped', night)
+    persist(state)
+  },
+
   /** @param {number} resetAt when the watch statistics were cleared */
   clearWellbeingTime({ commit, state }, resetAt) {
     commit('clearWellbeingTime', resetAt)
@@ -334,6 +344,9 @@ const mutations = {
       mutations.setWellbeingBedtimeDismissed(state, payload)
       // The reminder was dismissed in another window
       if (state.prompt === 'bedtime') state.prompt = null
+    } else if (type === 'setWellbeingBedtimeSkipped' && !(payload <= state.bedtimeSkippedNight)) {
+      mutations.setWellbeingBedtimeSkipped(state, payload)
+      if (state.prompt === 'bedtime') state.prompt = null
     }
   },
 
@@ -359,6 +372,11 @@ const mutations = {
   setWellbeingBedtimeDismissed(state, night) {
     state.bedtimeDismissedNight = night
     state.bedtimeSnoozedUntil = 0
+  },
+
+  setWellbeingBedtimeSkipped(state, night) {
+    mutations.setWellbeingBedtimeDismissed(state, night)
+    state.bedtimeSkippedNight = night
   },
 
   snoozeWellbeingBedtime(state, until) {

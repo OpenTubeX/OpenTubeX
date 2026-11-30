@@ -3090,6 +3090,7 @@ Digital Wellbeing:
   Time for bed: "Dags att gå och lägga sig"
   Bedtime started at: "Din läggdags började kl. {time}."
   Remind Me in 10 Minutes: "Påminn mig om 10 minuter"
+  Skip Tonight: "Hoppa över i kväll"
 Notification Center:
   Notifications: "Aviseringar"
   Notifications With Unread: "Aviseringar (olästa: {count})"

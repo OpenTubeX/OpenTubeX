@@ -3187,6 +3187,7 @@ Digital Wellbeing:
   Time for bed: "Det er sengetid"
   Bedtime started at: "Din sengetid begyndte kl. {time}."
   Remind Me in 10 Minutes: "Påmind mig om 10 minutter"
+  Skip Tonight: "Spring over i aften"
 Notification Center:
   Notifications: "Notifikationer"
   Notifications With Unread: "Notifikationer (ulæste: {count})"

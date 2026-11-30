@@ -3090,6 +3090,7 @@ Digital Wellbeing:
   Time for bed: "そろそろ寝る時間です"
   Bedtime started at: "就寝時間は{time}に始まりました。"
   Remind Me in 10 Minutes: "10分後にリマインド"
+  Skip Tonight: "今夜はスキップ"
 Notification Center:
   Notifications: "通知"
   Notifications With Unread: "通知（未読 {count} 件）"

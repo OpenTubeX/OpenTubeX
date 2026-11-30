@@ -3093,6 +3093,7 @@ Digital Wellbeing:
   Time for bed: "On aeg magama minna"
   Bedtime started at: "Sinu magamaminekuaeg algas kell {time}."
   Remind Me in 10 Minutes: "Tuleta meelde 10 minuti pärast"
+  Skip Tonight: "Jäta täna õhtul vahele"
 Notification Center:
   Notifications: "Teavitused"
   Notifications With Unread: "Teavitused ({count} lugemata)"

@@ -3090,6 +3090,7 @@ Digital Wellbeing:
   Time for bed: "Je čas jít spát"
   Bedtime started at: "Váš čas spánku začal v {time}."
   Remind Me in 10 Minutes: "Připomenout za 10 minut"
+  Skip Tonight: "Dnes večer přeskočit"
 Notification Center:
   Notifications: "Oznámení"
   Notifications With Unread: "Oznámení (nepřečtená: {count})"

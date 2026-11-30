@@ -3485,6 +3485,7 @@ Digital Wellbeing:
   Time for bed: "Det er leggjetid"
   Bedtime started at: "Leggjetida di starta kl. {time}."
   Remind Me in 10 Minutes: "Minn meg på det om 10 minutt"
+  Skip Tonight: "Hopp over i kveld"
 Notification Center:
   Notifications: "Varsel"
   Notifications With Unread: "Varsel (ulesne: {count})"

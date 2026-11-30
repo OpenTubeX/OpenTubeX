@@ -3058,6 +3058,7 @@ Digital Wellbeing:
   Time for bed: "Пора спать"
   Bedtime started at: "Ваше время сна началось в {time}."
   Remind Me in 10 Minutes: "Напомнить через 10 минут"
+  Skip Tonight: "Пропустить сегодня"
 Notification Center:
   Notifications: "Уведомления"
   Notifications With Unread: "Уведомления (непрочитанных: {count})"

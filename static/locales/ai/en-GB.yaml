@@ -3080,6 +3080,7 @@ Digital Wellbeing:
   Time for bed: "It's time for bed"
   Bedtime started at: "Your bedtime started at {time}."
   Remind Me in 10 Minutes: "Remind Me in 10 Minutes"
+  Skip Tonight: "Skip Tonight"
 Notification Center:
   Notifications: "Notifications"
   Notifications With Unread: "Notifications ({count} unread)"

@@ -3099,6 +3099,7 @@ Digital Wellbeing:
   Time for bed: "On aika mennä nukkumaan"
   Bedtime started at: "Nukkumaanmenoaikasi alkoi klo {time}."
   Remind Me in 10 Minutes: "Muistuta 10 minuutin kuluttua"
+  Skip Tonight: "Ohita tänä iltana"
 Notification Center:
   Notifications: "Ilmoitukset"
   Notifications With Unread: "Ilmoitukset (lukemattomia: {count})"

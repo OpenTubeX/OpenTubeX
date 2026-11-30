@@ -3088,6 +3088,7 @@ Digital Wellbeing:
   Time for bed: "C’est l’heure d’aller au lit"
   Bedtime started at: "Votre heure du coucher a commencé à {time}."
   Remind Me in 10 Minutes: "Me le rappeler dans 10 minutes"
+  Skip Tonight: "Ignorer ce soir"
 Notification Center:
   Notifications: "Notifications"
   Notifications With Unread: "Notifications (non lues : {count})"

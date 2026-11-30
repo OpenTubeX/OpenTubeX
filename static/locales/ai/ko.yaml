@@ -3546,6 +3546,7 @@ Digital Wellbeing:
   Time for bed: "잠자리에 들 시간입니다"
   Bedtime started at: "취침 시간이 {time}에 시작되었습니다."
   Remind Me in 10 Minutes: "10분 후에 다시 알림"
+  Skip Tonight: "오늘 밤은 건너뛰기"
 Notification Center:
   Notifications: "알림"
   Notifications With Unread: "알림(읽지 않음 {count}개)"

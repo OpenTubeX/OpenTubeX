@@ -3090,6 +3090,7 @@ Digital Wellbeing:
   Time for bed: "该睡觉了"
   Bedtime started at: "你的就寝时间已于 {time} 开始。"
   Remind Me in 10 Minutes: "10 分钟后提醒我"
+  Skip Tonight: "今晚跳过"
 Notification Center:
   Notifications: "通知"
   Notifications With Unread: "通知（{count} 条未读）"
