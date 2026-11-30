@@ -1331,7 +1331,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
-    Auto Select Dubs: Speel oorklankings vir tale wat u nie lees nie
+    Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
   Channel Settings:
     Channel Settings: Kanaalinstellings
     Channel Settings Description: Onthou die instellings wat u tydens kyk kies vir elke kanaal afsonderlik, sodat hulle weer toegepas word die volgende keer dat u een van sy video’s kyk.
@@ -2866,7 +2866,7 @@ Tooltips:
     Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
-    Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. Die kykbladsy ken ’n video se taal aan die hand van sy oudio; lyste bespeur dit uit die titel. Kanaalname behou altyd hul oorspronklike teks.
+    Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke, en van kanaalbeskrywings, in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. ’n Video se taal kom uit sy oudio wanneer YouTube dit noem, anders word dit uit die teks bespeur. Kanaalname behou altyd hul oorspronklike teks.
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:

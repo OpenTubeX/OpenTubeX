@@ -66,12 +66,15 @@ test('terminates in-flight language detection with its worker', async (t) => {
     'Das ist ein deutscher Kommentar.',
     'en'
   )
+  // A cancelled title detection must not count as readable text, which callers cache
+  const titleDetection = isTextInUnreadableLanguage('Ho provato il nuovo server di casa', ['en'])
   assert.equal(worker.terminated, false)
 
   terminateCommentTranslationLanguageDetector()
 
   assert.equal(worker.terminated, true)
   assert.equal(await detection, false)
+  await assert.rejects(titleDetection)
 })
 
 test('requests a translation with sanitized text', async () => {

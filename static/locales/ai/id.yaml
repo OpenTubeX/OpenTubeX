@@ -1152,7 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
-    Auto Select Dubs: Putar Sulih Suara untuk Bahasa yang Tidak Anda Baca
+    Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -2629,7 +2629,7 @@ Tooltips:
     Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
-    Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Halaman tontonan mengenali bahasa video dari audionya, sedangkan daftar mendeteksinya dari judul. Nama kanal selalu mempertahankan teks aslinya.'
+    Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:

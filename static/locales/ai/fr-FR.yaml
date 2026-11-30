@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Téléviseurs connectés et lecteurs multimédias sur votre réseau
       Cast To: Diffuser vers
-    Auto Select Dubs: Lire le doublage pour les langues que vous ne comprenez pas
+    Auto Select Dubs: Lire en version doublée les vidéos en langues que vous ne comprenez pas
   Channel Settings:
     Channel Settings: Paramètres des chaînes
     Channel Settings Description: Mémorisez séparément pour chaque chaîne les paramètres choisis pendant le visionnage afin de les appliquer de nouveau à la prochaine vidéo de cette chaîne.
@@ -2600,7 +2600,7 @@ Tooltips:
     Notifications: Choisissez comment OpenTubeX vous avertit des diffusions en direct, des nouvelles mises en ligne et des téléchargements automatiques. Avec Système et dans l’application, les notifications s’affichent dans OpenTubeX pendant que vous l’utilisez, et sinon en notifications système, et la cloche les conserve. Désactivées masque aussi les options de notification.
     Ignore System Haptics Setting: Vibrer lors des appuis longs et des gestes, même lorsque le retour tactile est désactivé dans les paramètres d’Android.
     Content Language: La langue dans laquelle YouTube traduit les titres et descriptions des vidéos, s’ils ont une traduction, et qu’il utilise pour les dates et les nombres. S’applique uniquement à l’API locale.
-    Untranslated Languages: « Langues que vous comprenez » conserve les traductions par YouTube des titres, descriptions et chapitres des vidéos dans d’autres langues. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». La page de lecture détermine la langue d’une vidéo à partir de son audio, les listes la détectent à partir du titre. Les noms des chaînes conservent toujours leur texte d’origine.
+    Untranslated Languages: « Langues que vous comprenez » conserve les traductions par YouTube des titres, descriptions et chapitres des vidéos, ainsi que des descriptions des chaînes, dans d’autres langues. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». La langue d’une vidéo provient de son audio lorsque YouTube l’indique, sinon elle est détectée à partir du texte. Les noms des chaînes conservent toujours leur texte d’origine.
   Proxy Settings:
     IP Block Recovery Script Path: Chemin du script à exécuter lorsqu’un blocage d’IP est détecté. OpenTubeX attend la fin de son exécution, puis recharge la vidéo. Si le recours à une autre source est activé, le script ne s’exécute que si cette solution échoue également.
   Player Settings:

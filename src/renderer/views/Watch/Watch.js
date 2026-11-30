@@ -230,6 +230,8 @@ const ANDROID_HTTP_ERROR_RETRY_DELAY_MS = 750
 // Network recovery retries unreachable YouTube metadata indefinitely while the
 // internet check succeeds, so a completed download stops waiting for it.
 const DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS = 3000
+// Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
+const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
 
 export default defineComponent({
@@ -3912,7 +3914,13 @@ export default defineComponent({
           )
           // Detection only runs for videos without speech captions or audio tracks that name their language
           if (showsOriginal instanceof Promise) {
-            avoidTranslation = await showsOriginal
+            // A stalled detector must not hold up playback, and the setting prefers the original text
+            let timeout
+            avoidTranslation = await Promise.race([
+              showsOriginal,
+              new Promise((resolve) => { timeout = setTimeout(resolve, LANGUAGE_DETECTION_TIMEOUT_MS, true) })
+            ])
+            clearTimeout(timeout)
             if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
           } else {
             avoidTranslation = showsOriginal

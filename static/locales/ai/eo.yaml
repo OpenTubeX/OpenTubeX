@@ -1191,7 +1191,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
-    Auto Select Dubs: Ludi dublaĵojn por lingvoj, kiujn vi ne legas
+    Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -2660,7 +2660,7 @@ Tooltips:
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
-    Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La spekta paĝo konas la lingvon de videaĵo laŭ ĝia sono, listoj detektas ĝin laŭ la titolo. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
+    Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:

@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
-    Auto Select Dubs: Okuyamadığınız diller için dublajları oynat
+    Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
   Channel Settings:
     Channel Settings: Kanal Ayarları
     Channel Settings Description: İzlerken seçtiğiniz ayarları her kanal için ayrı ayrı hatırlayarak kanalın bir sonraki videosunda yeniden uygular.
@@ -2602,7 +2602,7 @@ Tooltips:
     Notifications: OpenTubeX’in sizi canlı yayınlar, yeni yüklemeler ve otomatik indirmeler hakkında nasıl bilgilendireceğini seçin. Sistem ve uygulama içi seçeneğinde bildirimler OpenTubeX’i kullanırken uygulamanın içinde, aksi hâlde sistem bildirimi olarak görünür ve zil onları saklar. Kapalı, bildirim seçeneklerini de gizler.
     Ignore System Haptics Setting: Android ayarlarında dokunma geri bildirimi kapalı olsa bile uzun basmalarda ve hareketlerde titreşim ver.
     Content Language: YouTube'un video başlıklarını ve açıklamalarını, çevirileri varsa, çevirdiği ve tarihler ile sayılar için kullandığı dil. Yalnızca yerel API için geçerlidir.
-    Untranslated Languages: "\"Okuyabildiğiniz Diller\", diğer dillerdeki video başlıkları, açıklamaları ve bölümleri için YouTube'un çevirilerini korur. Uygulama dilini, içerik dilini ve \"Çeviri\" altında eklenen dilleri okuyabildiğiniz kabul edilir. İzleme sayfası bir videonun dilini sesinden bilir, listeler ise başlığından algılar. Kanal adları her zaman orijinal metinlerini korur."
+    Untranslated Languages: "\"Okuyabildiğiniz Diller\", diğer dillerdeki video başlıkları, açıklamaları ve bölümleri ile kanal açıklamaları için YouTube'un çevirilerini korur. Uygulama dilini, içerik dilini ve \"Çeviri\" altında eklenen dilleri okuyabildiğiniz kabul edilir. Bir videonun dili, YouTube belirttiğinde sesinden alınır, aksi halde metinden algılanır. Kanal adları her zaman orijinal metinlerini korur."
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli algılandığında çalıştırılacak betik dosyasının yolu. OpenTubeX betiğin tamamlanmasını bekler ve videoyu yeniden yükler. Yedek arka uç etkinse yalnızca yedek arka uç da başarısız olduğunda çalışır.
   Player Settings:

@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 网络中的智能电视和媒体播放器
       Cast To: 投屏到
-    Auto Select Dubs: 为您读不懂的语言播放配音
+    Auto Select Dubs: 以配音播放您读不懂的语言的视频
   Channel Settings:
     Channel Settings: 频道设置
     Channel Settings Description: 分别记住观看各频道时选择的设置，以便下次观看该频道的视频时再次应用。
@@ -2602,7 +2602,7 @@ Tooltips:
     Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。“关闭”还会隐藏通知选项。
     Ignore System Haptics Setting: 即使在 Android 设置中关闭了触摸反馈，长按和手势时也会振动。
     Content Language: YouTube 将视频标题和说明翻译成的语言（如有翻译），也用于日期和数量。仅适用于本地 API。
-    Untranslated Languages: “您能读懂的语言”会对其他语言的视频标题、简介和章节保留 YouTube 的翻译。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。观看页面根据音频确定视频语言，列表则根据标题检测。频道名称始终保留原文。
+    Untranslated Languages: “您能读懂的语言”会对其他语言的视频标题、简介和章节以及频道简介保留 YouTube 的翻译。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。YouTube 标明音频语言时，视频语言取自音频，否则根据文本检测。频道名称始终保留原文。
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:

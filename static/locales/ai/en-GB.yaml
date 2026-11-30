@@ -1131,7 +1131,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TVs and media players on your network
       Cast To: Cast To
-    Auto Select Dubs: Play Dubs for Languages You Don't Read
+    Auto Select Dubs: Dub Videos in Languages You Don't Read
   Channel Settings:
     Channel Settings: Channel Settings
     Channel Settings Description: Remember the settings you pick while watching for each channel individually, so they are applied again the next time you watch one of its videos.
@@ -2594,7 +2594,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube.
     Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
-    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters in other languages. You read the app and content languages and the languages added under Translation. The watch page knows a video's language from its audio, lists detect it from the title. Channel names always keep their original text.
+    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:

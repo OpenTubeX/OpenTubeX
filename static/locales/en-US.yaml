@@ -1584,7 +1584,7 @@ Settings:
     Remember Volume: Remember Volume
     Mono Audio: Mono Audio
     Normalize Loudness: Normalize Loudness
-    Auto Select Dubs: Play Dubs for Languages You Don't Read
+    Auto Select Dubs: Dub Videos in Languages You Don't Read
     Skip Silence: Skip Silence
     Show Skip Silence Toggle: Show Skip Silence Toggle
     Enable DLNA Casting: "Enable DLNA casting"
@@ -3699,7 +3699,7 @@ Tooltips:
       Entire App also shows channel names and descriptions in their original language.
       Too many requests, such as fetching video titles across lists, may temporarily
       impact app reliability.
-    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters in other languages. You read the app and content languages and the languages added under Translation. The watch page knows a video's language from its audio, lists detect it from the title. Channel names always keep their original text.
+    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text.
     Preferred API Backend: Choose the backend that OpenTubeX uses to obtain data. The
       local API is a built-in extractor. The Invidious API requires an Invidious server
       to connect to.

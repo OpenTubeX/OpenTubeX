@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Chytré televizory a přehrávače médií ve vaší síti
       Cast To: Vysílat do
-    Auto Select Dubs: Přehrávat dabing u jazyků, které nečtete
+    Auto Select Dubs: Přehrávat dabing u videí v jazycích, které nečtete
   Channel Settings:
     Channel Settings: Nastavení kanálů
     Channel Settings Description: Zapamatuje nastavení zvolená při sledování pro každý kanál zvlášť a znovu je použije při příštím sledování některého z jeho videí.
@@ -2602,7 +2602,7 @@ Tooltips:
     Notifications: Vyberte, jak vás OpenTubeX upozorňuje na živé přenosy, nová videa a automatická stahování. S volbou Systém a v aplikaci se oznámení zobrazují v OpenTubeX, když ho používáte, jinak jako systémová oznámení, a zvonek je uchovává. Vypnuto skryje i možnosti oznámení.
     Ignore System Haptics Setting: Vibrovat při dlouhém stisknutí a gestech, i když je v nastavení Androidu vypnutá odezva při dotyku.
     Content Language: Jazyk, do kterého YouTube překládá názvy a popisy videí, pokud mají překlad, a který používá pro data a počty. Platí jen pro místní API.
-    Untranslated Languages: Možnost „Jazyky, které čtete“ ponechá překlady názvů, popisů a kapitol videí od YouTube v ostatních jazycích. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. Stránka přehrávání zná jazyk videa podle jeho zvuku, seznamy ho rozpoznávají z názvu. Názvy kanálů vždy zůstávají v původním znění.
+    Untranslated Languages: Možnost „Jazyky, které čtete“ ponechá překlady názvů, popisů a kapitol videí a popisů kanálů od YouTube v ostatních jazycích. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. Jazyk videa se určuje podle jeho zvuku, pokud ho YouTube uvádí, jinak se rozpozná z textu. Názvy kanálů vždy zůstávají v původním znění.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k souboru skriptu, který se spustí při zjištění blokování IP adresy. OpenTubeX počká na jeho dokončení a poté znovu načte video. Pokud je povolen záložní poskytovatel, skript se spustí až po jeho selhání.
   Player Settings:

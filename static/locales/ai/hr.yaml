@@ -1154,7 +1154,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Pametni televizori i medijski reproduktori na vašoj mreži
       Cast To: Emitiraj na
-    Auto Select Dubs: Reproduciraj sinkronizaciju za jezike koje ne razumijete
+    Auto Select Dubs: Reproduciraj sinkronizirano videozapise na jezicima koje ne razumijete
   Channel Settings:
     Channel Settings: Postavke kanala
     Channel Settings Description: Postavke koje odaberete tijekom gledanja pamte se zasebno za svaki kanal kako bi se ponovno primijenile kada sljedeći put gledate neki njegov videozapis.
@@ -2640,7 +2640,7 @@ Tooltips:
     Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
     Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
-    Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Stranica za gledanje prepoznaje jezik videozapisa po zvuku, a popisi po naslovu. Nazivi kanala uvijek zadržavaju izvorni tekst.
+    Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:

@@ -1350,7 +1350,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
-    Auto Select Dubs: Predvajaj sinhronizacijo za jezike, ki jih ne razumete
+    Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
   Channel Settings:
     Channel Settings: Nastavitve kanalov
     Channel Settings Description: Zapomni si nastavitve, ki jih med gledanjem izberete za vsak kanal posebej, in jih znova uporabi ob naslednjem ogledu enega od njegovih videoposnetkov.
@@ -3097,7 +3097,7 @@ Tooltips:
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
-    Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Stran videoposnetka prepozna jezik videoposnetka po zvoku, seznami pa ga zaznajo po naslovu. Imena kanalov vedno ohranijo izvirno besedilo.
+    Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:

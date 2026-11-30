@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV a prehrávače médií vo vašej sieti
       Cast To: Vysielať do
-    Auto Select Dubs: Prehrávať dabing pre jazyky, ktorým nerozumiete
+    Auto Select Dubs: Prehrávať dabing pri videách v jazykoch, ktorým nerozumiete
   Channel Settings:
     Channel Settings: Nastavenia kanálov
     Channel Settings Description: Nastavenia, ktoré vyberiete pri sledovaní, sa zapamätajú pre každý kanál samostatne a znova sa použijú pri ďalšom sledovaní jeho videa.
@@ -2602,7 +2602,7 @@ Tooltips:
     Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Content Language: Jazyk, do ktorého YouTube prekladá názvy a popisy videí, ak majú preklad, a ktorý používa pre dátumy a počty. Platí len pre lokálne API.
-    Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Stránka videa pozná jazyk videa podľa zvuku, zoznamy ho zisťujú z názvu. Názvy kanálov si vždy ponechávajú pôvodný text.
+    Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí a opisy kanálov v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Jazyk videa sa určuje podľa zvuku, ak ho YouTube uvádza, inak sa zisťuje z textu. Názvy kanálov si vždy ponechávajú pôvodný text.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:

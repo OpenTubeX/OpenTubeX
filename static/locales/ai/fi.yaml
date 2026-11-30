@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
-    Auto Select Dubs: Toista jälkiäänitys, jos et osaa lukea videon kieltä
+    Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -2611,7 +2611,7 @@ Tooltips:
     Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
-    Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Katselusivu tunnistaa videon kielen sen äänestä, luettelot tunnistavat sen nimestä. Kanavien nimet näytetään aina alkuperäisinä.
+    Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:

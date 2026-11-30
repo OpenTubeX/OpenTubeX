@@ -1327,7 +1327,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 네트워크의 스마트 TV 및 미디어 플레이어
       Cast To: 전송 대상
-    Auto Select Dubs: 읽을 수 없는 언어의 동영상에서 더빙 재생
+    Auto Select Dubs: 읽을 수 없는 언어의 동영상을 더빙으로 재생
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -2989,7 +2989,7 @@ Tooltips:
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
-    Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터는 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 시청 페이지는 오디오로 동영상 언어를 판단하고, 목록은 제목으로 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
+    Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:

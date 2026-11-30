@@ -1095,7 +1095,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV y reproductores multimedia en tu red
       Cast To: Transmitir a
-    Auto Select Dubs: Reproducir doblajes para idiomas que no lees
+    Auto Select Dubs: Reproducir doblados los vídeos en idiomas que no lees
   Channel Settings:
     Channel Settings: Ajustes de canales
     Channel Settings Description: Recuerda por separado los ajustes que elijas al ver cada canal para volver a aplicarlos la próxima vez que veas uno de sus vídeos.
@@ -2563,7 +2563,7 @@ Tooltips:
     Notifications: Elige cómo te avisa OpenTubeX de directos, vídeos nuevos y descargas automáticas. Con Sistema y en la aplicación, las notificaciones aparecen dentro de OpenTubeX mientras lo usas y como notificaciones del sistema en otro caso, y la campana las guarda. Desactivadas también oculta las opciones de notificación.
     Ignore System Haptics Setting: Vibrar al mantener pulsado y con gestos aunque la respuesta táctil esté desactivada en los ajustes de Android.
     Content Language: El idioma al que YouTube traduce los títulos y las descripciones de los vídeos, si tienen traducción, y que usa para las fechas y los recuentos. Solo se aplica a la API local.
-    Untranslated Languages: «Idiomas que lees» mantiene las traducciones de YouTube de los títulos, las descripciones y los capítulos de los vídeos en otros idiomas. Lees el idioma de la aplicación, el idioma del contenido y los idiomas añadidos en «Traducción». La página de reproducción conoce el idioma de un vídeo por su audio; las listas lo detectan por el título. Los nombres de los canales siempre mantienen su texto original.
+    Untranslated Languages: «Idiomas que lees» mantiene las traducciones de YouTube de los títulos, las descripciones y los capítulos de los vídeos, y de las descripciones de los canales, en otros idiomas. Lees el idioma de la aplicación, el idioma del contenido y los idiomas añadidos en «Traducción». El idioma de un vídeo se toma de su audio cuando YouTube lo indica; si no, se detecta a partir del texto. Los nombres de los canales siempre mantienen su texto original.
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el vídeo. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:

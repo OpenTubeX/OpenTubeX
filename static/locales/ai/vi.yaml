@@ -1149,7 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: TV thông minh và trình phát đa phương tiện trong mạng của bạn
       Cast To: Truyền đến
-    Auto Select Dubs: Phát bản lồng tiếng cho ngôn ngữ bạn không đọc được
+    Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
   Channel Settings:
     Channel Settings: Cài đặt kênh
     Channel Settings Description: Ghi nhớ riêng các cài đặt bạn chọn khi xem từng kênh để áp dụng lại vào lần sau khi bạn xem video của kênh đó.
@@ -2619,7 +2619,7 @@ Tooltips:
     Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
-    Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Trang xem video biết ngôn ngữ của video qua âm thanh, còn danh sách nhận diện qua tiêu đề. Tên kênh luôn giữ nguyên văn bản gốc.'
+    Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:

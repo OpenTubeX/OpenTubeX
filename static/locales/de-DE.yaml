@@ -1393,7 +1393,7 @@ Settings:
     Remember Volume: Lautstärke beibehalten
     Mono Audio: Mono-Audio
     Normalize Loudness: Lautstärke normalisieren
-    Auto Select Dubs: Synchronisationen für Sprachen abspielen, die du nicht verstehst
+    Auto Select Dubs: Videos in Sprachen, die du nicht verstehst, synchronisiert abspielen
     Customize Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste anpassen
     Quick Playback Speed Bar Manager: Schnelle Wiedergabegeschwindigkeitsleiste
     Add Playback Speed: Wiedergabegeschwindigkeit hinzufügen
@@ -3372,7 +3372,7 @@ Tooltips:
       „Komplette Anwendung“ zeigt auch Kanalnamen und -beschreibungen in ihrer Originalsprache.
       Zu viele Anfragen, wie Videotitel in Listen abfragen kann die Zuverlässigkeit der
       Anwendung temporär beeinträchtigen.
-    Untranslated Languages: „Sprachen, die du verstehst“ behält YouTubes Übersetzungen von Videotiteln, -beschreibungen und -kapiteln in anderen Sprachen bei. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Die Videoansicht erkennt die Sprache eines Videos an seinem Ton, Listen erkennen sie am Titel. Kanalnamen behalten immer ihren Originaltext.
+    Untranslated Languages: „Sprachen, die du verstehst“ behält YouTubes Übersetzungen von Videotiteln, -beschreibungen und -kapiteln sowie von Kanalbeschreibungen in anderen Sprachen bei. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Die Sprache eines Videos ergibt sich aus seinem Ton, wenn YouTube sie angibt, sonst wird sie am Text erkannt. Kanalnamen behalten immer ihren Originaltext.
     Automatically switch stream extraction methods: Versucht yt-dlp, wenn die integrierte Wiedergabe fehlschlägt, oder die integrierte Wiedergabe, wenn yt-dlp fehlschlägt.
     Stream Extraction Method: |
       Lege fest, wie OpenTubeX Videostreams abruft. Bei Auswahl von yt-dlp muss es verfügbar sein.

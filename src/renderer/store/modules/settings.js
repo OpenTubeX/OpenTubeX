@@ -258,7 +258,12 @@ function terminateUnusedTranslationLanguageDetector({ getters }, value, changedG
   const languages = changedGetter === 'getAvoidTranslationLanguages' ? 'all' : getters.getAvoidTranslationLanguages
   if (avoidTranslation !== 'disabled' && languages === 'readable') return
   import('../../helpers/comment-translations')
-    .then(({ terminateCommentTranslationLanguageDetector }) => terminateCommentTranslationLanguageDetector())
+    .then(({ terminateCommentTranslationLanguageDetector }) => {
+      // The setting is saved by now, and another one may need the detector again
+      if (TEXT_TRANSLATION_GETTERS.some(getter => getters[getter]) ||
+        (getters.getAvoidTranslation !== 'disabled' && getters.getAvoidTranslationLanguages === 'readable')) return
+      terminateCommentTranslationLanguageDetector()
+    })
     .catch(() => {})
 }
 
