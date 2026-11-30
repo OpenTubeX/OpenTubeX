@@ -367,7 +367,8 @@ function claim() {
     }
     if (next) {
       await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
-      lastClaimAt = now
+      // After the writes, which can take a while, so the spacing counts from the hand-off
+      lastClaimAt = Date.now()
     }
     return {
       claim: claimId,
