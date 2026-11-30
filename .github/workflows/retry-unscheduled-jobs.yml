@@ -58,4 +58,12 @@ jobs:
           exit 0
         fi
 
-        gh run rerun "$RUN_ID" --failed
+        # Someone may have rerun it already.
+        if ! output="$(gh run rerun "$RUN_ID" --failed 2>&1)"; then
+          if grep --quiet 'already running' <<< "$output"; then
+            echo "Run $RUN_ID is already running; not retrying."
+            exit 0
+          fi
+          echo "$output" >&2
+          exit 1
+        fi
