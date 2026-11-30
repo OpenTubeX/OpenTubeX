@@ -1,6 +1,6 @@
 // @ts-check
 
-import { parseCompactNumber } from './renderer/helpers/youtube-text.js'
+import { normalizeYouTubeText, parseCompactNumber } from './renderer/helpers/youtube-text.js'
 
 /**
  * The statuses a removed video can have once it was checked. `unverified`
@@ -140,7 +140,10 @@ export function isViewCount(count) {
  * @returns {number | null}
  */
 export function parseChannelViewCount(text) {
-  if (typeof text !== 'string' || !/\d/.test(text) || parseCompactNumber(text) !== null) return null
-  const count = Number(text.replaceAll(/\D+/g, ''))
+  if (typeof text !== 'string') return null
+  // Such as Arabic-Indic digits
+  const normalized = normalizeYouTubeText(text)
+  if (!/\d/.test(normalized) || parseCompactNumber(normalized) !== null) return null
+  const count = Number(normalized.replaceAll(/\D+/g, ''))
   return isViewCount(count) ? count : null
 }

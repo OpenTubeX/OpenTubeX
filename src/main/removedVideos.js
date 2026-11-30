@@ -525,8 +525,9 @@ function getHistory(videoId) {
 export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
   handleTrusted(IpcChannels.REMOVED_VIDEOS_CLAIM, async () => {
     const claimed = await claim()
-    // Retries the claimed videos once their lease ends, in case the window closes before it reports them.
-    if (claimed.videoIds.length > 0 || claimed.channelIds.length > 0) await scheduleChecks()
+    // Retries the claimed check once its lease ends, in case the window closes before it reports it, and
+    // keeps the timer for the next check after a claim that only dropped the checks of untracked channels.
+    await scheduleChecks()
     return claimed
   }, null)
 

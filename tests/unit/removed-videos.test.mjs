@@ -83,6 +83,7 @@ test('channel view counts are read only from exact About page counts', () => {
   assert.equal(parseChannelViewCount('No views'), null)
   // A channel that took down all its videos lost all its views.
   assert.equal(parseChannelViewCount('0 views'), 0)
+  assert.equal(withYouTubeTextLanguage('ar', () => parseChannelViewCount('١٢٣ مشاهدة')), 123)
   assert.equal(isMeaningfulViewCountDrop(1_000_000, 0), true)
   assert.equal(parseChannelViewCount(undefined), null)
 })
@@ -301,7 +302,15 @@ test('scheduled scans check the older videos and view counts of tracked channels
 
   // Turning tracking off for a channel drops its checks
   await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
-  t.mock.timers.tick(60_000)
+  t.mock.timers.tick(30_000)
+  const untracked = await claim()
+  assert.deepEqual([untracked.videoIds, untracked.channelIds], [[], []])
+  // The other channel's check still comes due
+  const broadcasts = globalThis.__removedVideoBroadcasts
+  broadcasts.length = 0
+  t.mock.timers.tick(30_000)
+  await settle(() => broadcasts.length > 0)
+  assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
   const off = await claim()
   assert.deepEqual([off.videoIds, off.channelIds], [[], ['UCown']])
   assert.equal(await videoMetadataCache.countAsync({ channelId: 'UCtracked', type: { $in: ['removed-video', 'removed-video-channel'] }, status: { $ne: 'unverified' } }), 0)
