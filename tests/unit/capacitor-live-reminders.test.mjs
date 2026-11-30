@@ -320,6 +320,31 @@ test('a reminder the app cannot record keeps its system notification', async () 
   assert.deepEqual(calls, [])
 })
 
+test('a reminder delivered as the app leaves the screen keeps its system notification', async () => {
+  const listeners = {}
+  const calls = []
+  const document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} }
+  const entry = { id: '1', kind: 'live-reminder', path: '/watch/premiere00a', read: false }
+  const loaded = await loadCapacitorReminder({
+    checkPermissions: async () => ({ display: 'granted' }),
+    registerActionTypes: async () => {},
+    addListener: async (name, listener) => { listeners[name] = listener; return { remove() {} } },
+    getAll: async () => ({ notifications: [] }),
+    removeDeliveredNotifications: async ({ notifications }) => calls.push(['removeDelivered', notifications[0].id]),
+  }, {
+    document,
+    capacitorNotificationHistory: {
+      // The app leaves the screen while it looks up the collected reminder.
+      list: async () => { document.visibilityState = 'hidden'; return [entry] },
+    },
+  })
+  const shown = []
+  await loaded.initializeCapacitorLiveReminderActions(() => {}, shownEntry => shown.push(shownEntry))
+  await listeners.localNotificationReceived({ id: 7, extra: { videoId: 'premiere00a' } })
+  assert.deepEqual(calls, [])
+  assert.deepEqual(shown, [])
+})
+
 test('rescheduling a reminder keeps its old foreground timer from cancelling the new alarm', async () => {
   const calls = []
   const timers = []

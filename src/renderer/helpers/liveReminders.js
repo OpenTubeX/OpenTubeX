@@ -450,8 +450,9 @@ export async function initializeCapacitorLiveReminderActions(openVideo, showInAp
         return
       }
       // Without an entry to show in the app, the system notification stays,
-      // unless another device removed the reminder.
-      if (notificationMode === 'both' && entry === undefined) {
+      // unless another device removed the reminder. It also stays when the
+      // app left the screen while the history was read.
+      if (notificationMode === 'both' && (entry === undefined || (entry && !isAppVisible()))) {
         handledAlarms.delete(id)
         emitUpdated(videoId, false)
         return

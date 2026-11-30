@@ -109,7 +109,8 @@ const actions = {
         pendingLoad = null
         if (refreshAfterPendingLoad) {
           refreshAfterPendingLoad = false
-          if (rootGetters.getUseAiSlopList) dispatch('loadAiSlopList')
+          // A hidden app retries once it is shown again.
+          if (rootGetters.getUseAiSlopList && !isAppHidden()) dispatch('loadAiSlopList')
         }
       }
     })()
