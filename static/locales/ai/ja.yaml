@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "個別のデータ"
     Import: "インポート"
     Export: "エクスポート"
+    Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
   Sync Settings:
     Signed Out After Restore: 'このアプリのデータがバックアップまたは別のデバイスから復元されたため、同期からサインアウトしました。このデバイスを同期するには、もう一度サインインしてください。'
     Revoke Session Tabs Warning: "このデバイスの同期されたタブセットも削除されます。"

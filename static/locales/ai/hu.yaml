@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "Egyes adatok"
     Import: "Importálás"
     Export: "Exportálás"
+    Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
   Sync Settings:
     Signed Out After Restore: 'A szinkronizálás kijelentkezett, mert ezeket az alkalmazásadatokat biztonsági mentésből vagy másik eszközről állították vissza. Jelentkezz be újra az eszköz szinkronizálásához.'
     Revoke Session Tabs Warning: "Az eszköz szinkronizált lapkészletei is törlődnek."

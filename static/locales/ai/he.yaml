@@ -1628,6 +1628,7 @@ Settings:
     Individual data: "נתונים בודדים"
     Import: "ייבוא"
     Export: "ייצוא"
+    Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'הסנכרון נותק כי נתוני האפליקציה האלה שוחזרו מגיבוי או ממכשיר אחר. יש להתחבר שוב כדי לסנכרן את המכשיר הזה.'
     Revoke Session Tabs Warning: "גם קבוצות הכרטיסיות המסונכרנות של המכשיר הזה יימחקו."

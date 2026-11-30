@@ -48,6 +48,17 @@ export function previewBackupImport(data, current) {
 }
 
 /**
+ * The sections of a NewPipe backup, which import into the active profile like a Takeout's
+ * @param {Record<string, object[]>} data
+ * @param {Record<string, object[]>} current
+ */
+export function previewNewPipeImport(data, current) {
+  const keys = { subscriptions: record => record.id, playlists: record => record.playlistName, history: record => record.videoId, searchHistory: getSearchHistoryEntryKeyFromEntry }
+  const effects = { subscriptions: 'Subscriptions effect', playlists: 'Details effect', history: 'History merge effect', searchHistory: 'Merge effect' }
+  return Object.keys(data).map(category => ({ category, ...countRecords(data[category], current[category], keys[category]), effect: effects[category] }))
+}
+
+/**
  * Find the localized text around watched titles, such as "Watched " in
  * English. Removed videos are titled with their URL, which shows the template
  * exactly; otherwise use the start all titles share. Ads are not imported,

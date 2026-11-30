@@ -1613,6 +1613,7 @@ Settings:
     Individual data: "Date individuale"
     Import: "Importă"
     Export: "Exportă"
+    Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sincronizarea a fost deconectată deoarece aceste date ale aplicației au fost restaurate dintr-o copie de rezervă sau de pe alt dispozitiv. Conectează-te din nou pentru a sincroniza acest dispozitiv.'
     Revoke Session Tabs Warning: "Seturile de file sincronizate ale acestui dispozitiv vor fi și ele șterse."

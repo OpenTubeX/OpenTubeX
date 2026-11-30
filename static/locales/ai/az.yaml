@@ -1603,6 +1603,7 @@ Settings:
     Individual data: "Ayrı-ayrı məlumatlar"
     Import: "İdxal et"
     Export: "İxrac et"
+    Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinxronizasiyadan çıxış edildi, çünki bu tətbiq məlumatları ehtiyat nüsxədən və ya başqa cihazdan bərpa olunub. Bu cihazı sinxronlaşdırmaq üçün yenidən daxil olun.'
     Revoke Session Tabs Warning: "Bu cihazın sinxronlaşdırılmış vərəq dəstləri də silinəcək."

@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "Banakako datuak"
     Import: "Inportatu"
     Export: "Esportatu"
+    Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronizazioaren saioa itxi da, aplikazioaren datu hauek babeskopia batetik edo beste gailu batetik leheneratu direlako. Hasi saioa berriro gailu hau sinkronizatzeko.'
     Revoke Session Tabs Warning: "Gailu honen sinkronizatutako fitxa multzoak ere ezabatuko dira."

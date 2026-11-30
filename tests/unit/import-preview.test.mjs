@@ -157,6 +157,7 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
   )
   const context = vm.createContext({
     backupBusy: { value: false },
+    backupSource: { value: 'opentubex' },
     backupData: { value: data },
     selectedBackupSections: { value: ['profiles', 'playlists'] },
     authorizeAutomaticDownloadRulesWrite: () => null,
@@ -214,6 +215,7 @@ test('a backup whose settings fail to save reports them instead of the backup as
   const toasts = []
   const context = vm.createContext({
     backupBusy: { value: false },
+    backupSource: { value: 'opentubex' },
     backupData: { value: { settings: { uiScale: 125, rememberHistory: false } } },
     selectedBackupSections: { value: ['settings'] },
     authorizeAutomaticDownloadRulesWrite: () => null,

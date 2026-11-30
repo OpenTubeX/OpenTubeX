@@ -1841,6 +1841,7 @@ Settings:
     Individual data: "개별 데이터"
     Import: "가져오기"
     Export: "내보내기"
+    Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
   Sync Settings:
     Signed Out After Restore: '이 앱 데이터가 백업이나 다른 기기에서 복원되어 동기화에서 로그아웃되었습니다. 이 기기를 동기화하려면 다시 로그인하세요.'
     Revoke Session Tabs Warning: "이 기기의 동기화된 탭 모음도 삭제됩니다."

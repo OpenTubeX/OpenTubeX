@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "Enkeltdata"
     Import: "Importer"
     Export: "Eksporter"
+    Import backup formats: "Støttede formater: OpenTubeX (.zip), NewPipe-sikkerhetskopi (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Synkroniseringen ble logget ut fordi disse appdataene ble gjenopprettet fra en sikkerhetskopi eller en annen enhet. Logg på igjen for å synkronisere denne enheten.'
     Revoke Session Tabs Warning: "Denne enhetens synkroniserte fanesett vil også bli slettet."

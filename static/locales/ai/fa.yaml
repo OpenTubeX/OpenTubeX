@@ -1656,6 +1656,7 @@ Settings:
     Individual data: "داده‌های جداگانه"
     Import: "وارد کردن"
     Export: "صادر کردن"
+    Import backup formats: "قالب‌های پشتیبانی‌شده: OpenTubeX (.zip)، پشتیبان NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'همگام‌سازی از حساب خارج شد، چون این داده‌های برنامه از یک نسخهٔ پشتیبان یا دستگاهی دیگر بازیابی شده‌اند. برای همگام‌سازی این دستگاه دوباره وارد شوید.'
     Revoke Session Tabs Warning: "مجموعه‌های برگهٔ همگام‌شدهٔ این دستگاه نیز حذف خواهند شد."

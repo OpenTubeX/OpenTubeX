@@ -1810,6 +1810,7 @@ Settings:
     Individual data: "Individuele data"
     Import: "Voer in"
     Export: "Voer uit"
+    Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronisering is afgemeld omdat hierdie toepassingsdata vanaf ''n rugsteun of ''n ander toestel herstel is. Meld weer aan om hierdie toestel te sinkroniseer.'
     Revoke Session Tabs Warning: Hierdie toestel se gesinkroniseerde oortjiestelle sal ook geskrap word.

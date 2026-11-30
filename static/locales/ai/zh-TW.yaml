@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "個別資料"
     Import: "匯入"
     Export: "匯出"
+    Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
   Sync Settings:
     Signed Out After Restore: '由於此應用程式資料是從備份或其他裝置還原的，同步已登出。請重新登入以同步此裝置。'
     Revoke Session Tabs Warning: "此裝置已同步的分頁集合也將被刪除。"

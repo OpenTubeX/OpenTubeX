@@ -1679,6 +1679,7 @@ Settings:
     Individual data: "انفرادی ڈیٹا"
     Import: "درآمد کریں"
     Export: "برآمد کریں"
+    Import backup formats: "معاون فارمیٹس: OpenTubeX (.zip)، NewPipe بیک اپ (.zip)"
   Sync Settings:
     Signed Out After Restore: 'مطابقت سے سائن آؤٹ کر دیا گیا کیونکہ اس ایپ کا ڈیٹا بیک اپ یا کسی دوسرے آلے سے بحال کیا گیا تھا۔ اس آلے کو مطابقت پذیر کرنے کے لیے دوبارہ سائن ان کریں۔'
     Revoke Session Tabs Warning: اس ڈیوائس کے سنک شدہ ٹیب سیٹس بھی حذف ہو جائیں گے۔

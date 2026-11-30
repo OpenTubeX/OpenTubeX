@@ -1642,6 +1642,7 @@ Settings:
     Individual data: "Појединачни подаци"
     Import: "Увези"
     Export: "Извези"
+    Import backup formats: "Подржани формати: OpenTubeX (.zip), NewPipe резервна копија (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Синхронизација је одјављена јер су ови подаци апликације враћени из резервне копије или са другог уређаја. Пријавите се поново да бисте синхронизовали овај уређај.'
     Revoke Session Tabs Warning: "Синхронизовани скупови картица овог уређаја такође ће бити избрисани."

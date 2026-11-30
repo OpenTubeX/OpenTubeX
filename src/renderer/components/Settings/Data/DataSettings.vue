@@ -15,6 +15,7 @@
         <h4>{{ t('Settings.Data Settings.Complete backup') }}</h4>
         <p class="dataDescription">
           {{ t('Settings.Data Settings.Backup description') }}
+          <span class="dataFormats">{{ t('Settings.Data Settings.Import backup formats') }}</span>
         </p>
         <div class="dataActions">
           <FtButton
@@ -314,7 +315,7 @@ import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../
 import { updateChannelPreferences } from '../../../helpers/channel-preferences'
 import { checkYoutubeChannelId, resolveChannelId } from '../../../helpers/channels'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
-import { previewBackupImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
+import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import { BACKUP_SECTIONS, PROFILE_DATA_SECTIONS } from '../../../helpers/unifiedBackup'
@@ -413,6 +414,8 @@ const showBackupExport = ref(false)
 const selectedExportSections = ref([...BACKUP_SECTIONS])
 const backupFilename = ref('')
 const backupData = shallowRef(null)
+// The backup import also takes NewPipe's backups, whose data goes to the active profile
+const backupSource = ref('opentubex')
 const backupPreview = shallowRef([])
 const selectedBackupSections = ref([...BACKUP_SECTIONS])
 const backupLabels = computed(() => [
@@ -424,8 +427,19 @@ const backupLabels = computed(() => [
   t('Home Page.Watch statistics'),
 ])
 
-const backupImportSections = computed(() => BACKUP_SECTIONS.filter(section => Object.hasOwn(backupData.value ?? {}, section)))
-const backupImportLabels = computed(() => backupImportSections.value.map(section => backupLabels.value[BACKUP_SECTIONS.indexOf(section)]))
+const importSectionLabels = computed(() => ({
+  subscriptions: t('Subscriptions.Subscriptions'),
+  history: t('History.History'),
+  searchHistory: t('Settings.Data Settings.Search history'),
+  playlists: t('Playlists'),
+}))
+
+const backupImportSections = computed(() => backupSource.value === 'newpipe'
+  ? Object.keys(backupData.value ?? {})
+  : BACKUP_SECTIONS.filter(section => Object.hasOwn(backupData.value ?? {}, section)))
+const backupImportLabels = computed(() => backupImportSections.value.map(section => backupSource.value === 'newpipe'
+  ? importSectionLabels.value[section]
+  : backupLabels.value[BACKUP_SECTIONS.indexOf(section)]))
 
 /** Separate profiles whose data a backup holds, see `profileData` in `createUnifiedBackup` */
 const backupProfileDataCount = computed(() => Object.keys(backupData.value?.profileData ?? {}).length)
@@ -565,10 +579,18 @@ async function selectUnifiedBackup() {
   try {
     const file = await pickFileWithPicker(t('Settings.Data Settings.Complete backup'), { 'application/zip': '.zip' }, IMPORT_DIRECTORY_ID, START_IN_DIRECTORY)
     if (file === null) return
-    const { data } = await runBackgroundJob('readUnifiedBackup', file)
+    let backup
+    try {
+      backup = await runBackgroundJob('readUnifiedBackup', file)
+    } catch (error) {
+      if (await openNewPipeBackupImport(file)) return
+      throw error
+    }
+    const { data } = backup
     const current = await readImportState(Object.keys(data))
     backupPreview.value = previewBackupImport(data, current)
     backupFilename.value = file.name
+    backupSource.value = 'opentubex'
     backupData.value = data
     selectedBackupSections.value = [...backupImportSections.value]
     showBackupImport.value = true
@@ -579,8 +601,53 @@ async function selectUnifiedBackup() {
   }
 }
 
+/**
+ * Shows what a NewPipe backup holds for import. NewPipe users look for its
+ * backup ZIP under the complete backup or the Takeout ZIP import as well.
+ * @param {File} file
+ * @returns {Promise<boolean>} false when the file is no NewPipe backup
+ */
+async function openNewPipeBackupImport(file) {
+  const backup = await runBackgroundJob('readNewPipeBackup', { file })
+  if (backup === null) return false
+  const data = Object.fromEntries(Object.entries(backup).filter(([, records]) => records.length > 0))
+  if (Object.keys(data).length === 0) {
+    showToast({ message: t('Settings.Data Settings.No supported Takeout data'), icon: ['fas', 'circle-exclamation'] })
+    return true
+  }
+  const current = await readImportState(Object.keys(data), store.getters.getActiveDataScope)
+  backupPreview.value = previewNewPipeImport(data, { ...current, subscriptions: primaryProfile.value.subscriptions })
+  backupFilename.value = file.name
+  backupSource.value = 'newpipe'
+  backupData.value = data
+  selectedBackupSections.value = [...backupImportSections.value]
+  showBackupImport.value = true
+  return true
+}
+
+async function importNewPipeBackup() {
+  backupBusy.value = true
+  const selected = new Set(selectedBackupSections.value)
+  const data = backupData.value
+  try {
+    if (selected.has('subscriptions')) await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(data.subscriptions))
+    if (selected.has('history')) await importNewPipeHistoryRecords(data.history)
+    if (selected.has('playlists')) await importPlaylistsByVideoId(data.playlists)
+    if (selected.has('searchHistory')) await importExternalSearchHistory(data.searchHistory)
+    closeBackupImport()
+  } catch (error) {
+    showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
+  } finally {
+    backupBusy.value = false
+  }
+}
+
 async function importUnifiedBackup() {
   if (backupBusy.value || !backupData.value) return
+  if (backupSource.value === 'newpipe') {
+    await importNewPipeBackup()
+    return
+  }
   const authorizedRulesWrite = authorizeAutomaticDownloadRulesWrite()
   backupBusy.value = true
   const selected = new Set(selectedBackupSections.value)
@@ -629,14 +696,7 @@ const takeoutPreview = shallowRef([])
 const selectedTakeoutTypes = ref([])
 const takeoutPreviewReady = computed(() => selectedTakeoutTypes.value.length > 0 && selectedTakeoutTypes.value.every(type => takeoutPreview.value.some(row => row.category === type)))
 const takeoutTypes = computed(() => [...new Set(takeoutEntries.value.map(entry => entry.type))])
-const takeoutLabels = computed(() => takeoutTypes.value.map(type => {
-  return {
-    subscriptions: t('Subscriptions.Subscriptions'),
-    history: t('History.History'),
-    searchHistory: t('Settings.Data Settings.Search history'),
-    playlists: t('Playlists'),
-  }[type]
-}))
+const takeoutLabels = computed(() => takeoutTypes.value.map(type => importSectionLabels.value[type]))
 
 function closeTakeoutImport() {
   showTakeoutImport.value = false
@@ -659,6 +719,7 @@ async function selectTakeoutZip() {
     if (file === null) { return }
     const entries = await listYouTubeTakeoutZipEntries(file)
     if (entries.length === 0) {
+      if (await openNewPipeBackupImport(file)) return
       showToast({ message: t('Settings.Data Settings.No supported Takeout data'), icon: ['fas', 'circle-exclamation'] })
       return
     }
@@ -826,11 +887,12 @@ function isJsonObject(value) {
  * @returns {Promise<object[] | null>}
  */
 async function readNewPipeBackupSection(file, section) {
-  const data = await runBackgroundJob('readNewPipeBackup', { file, section })
+  const data = await runBackgroundJob('readNewPipeBackup', { file, sections: [section] })
   if (data === null) {
     showToast({ message: t('Settings.Data Settings.Not a NewPipe backup'), icon: ['fas', 'circle-exclamation'] })
+    return null
   }
-  return data
+  return data[section]
 }
 
 const subscriptionsExportOptions = computed(() => {
@@ -1642,6 +1704,13 @@ async function importNewPipeWatchHistory(file) {
     showToast({ message: t('Settings.Data Settings.Invalid history file'), icon: ['fas', 'circle-exclamation'] })
     return
   }
+  await importNewPipeHistoryRecords(records)
+}
+
+/**
+ * @param {object[]} records
+ */
+async function importNewPipeHistoryRecords(records) {
   // NewPipe saves watch times and resume positions, which merge like Takeout's
   if (await store.dispatch('importHistory', { records, rule: 'takeout' }) !== true) {
     throw new Error('Could not import history')

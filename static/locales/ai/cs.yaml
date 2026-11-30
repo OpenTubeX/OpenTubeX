@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "Jednotlivá data"
     Import: "Importovat"
     Export: "Exportovat"
+    Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Synchronizace byla odhlášena, protože tato data aplikace byla obnovena ze zálohy nebo z jiného zařízení. Přihlaste se znovu, abyste toto zařízení synchronizovali.'
     Revoke Session Tabs Warning: "Synchronizované sady karet tohoto zařízení budou také odstraněny."

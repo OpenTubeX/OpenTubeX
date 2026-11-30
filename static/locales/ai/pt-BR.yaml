@@ -1553,6 +1553,7 @@ Settings:
     Individual data: "Dados individuais"
     Import: "Importar"
     Export: "Exportar"
+    Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'A sincronização foi desconectada porque estes dados do app foram restaurados de um backup ou de outro dispositivo. Entre novamente para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Os conjuntos de abas sincronizados deste dispositivo também serão excluídos."

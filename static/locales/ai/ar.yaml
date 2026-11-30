@@ -1624,6 +1624,7 @@ Settings:
     Individual data: "بيانات فردية"
     Import: "استيراد"
     Export: "تصدير"
+    Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'تم تسجيل الخروج من المزامنة لأن بيانات التطبيق هذه استُعيدت من نسخة احتياطية أو من جهاز آخر. سجّل الدخول مجددًا لمزامنة هذا الجهاز.'
     Revoke Session Tabs Warning: "ستُحذف أيضًا مجموعات علامات التبويب المتزامنة لهذا الجهاز."

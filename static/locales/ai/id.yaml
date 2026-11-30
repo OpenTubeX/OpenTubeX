@@ -1605,6 +1605,7 @@ Settings:
     Individual data: "Data individual"
     Import: "Impor"
     Export: "Ekspor"
+    Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronisasi dikeluarkan karena data aplikasi ini dipulihkan dari cadangan atau perangkat lain. Masuk lagi untuk menyinkronkan perangkat ini.'
     Revoke Session Tabs Warning: "Kumpulan tab tersinkronisasi perangkat ini juga akan dihapus."

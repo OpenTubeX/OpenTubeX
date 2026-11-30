@@ -1579,6 +1579,7 @@ Settings:
     Individual data: "Individual data"
     Import: "Import"
     Export: "Export"
+    Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.'
     Revoke Session Tabs Warning: "This device's synced tab sets will also be deleted."

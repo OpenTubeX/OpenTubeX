@@ -2205,6 +2205,7 @@ Settings:
     Import backup: Import backup
     Export backup: Export backup
     Backup description: Save profiles, playlists, history, statistics, and transferable settings in one ZIP file. Importing merges them with data already on this device.
+    Import backup formats: 'Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)'
     Backup separate profile data: This backup also contains the data of {count} separate profile, which is restored into that profile. | This backup also contains the data of {count} separate profiles, which is restored into those profiles.
     Select backup data: Select the data to import
     Profiles and subscriptions: Profiles and subscriptions

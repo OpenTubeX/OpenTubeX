@@ -1707,6 +1707,7 @@ Settings:
     Individual data: "Datos individuales"
     Import: "Importar"
     Export: "Exportar"
+    Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguridad de NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Se cerró la sesión de sincronización porque estos datos de la aplicación se restauraron desde una copia de seguridad o desde otro dispositivo. Volvé a iniciar sesión para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "También se eliminarán los conjuntos de pestañas sincronizados de este dispositivo."

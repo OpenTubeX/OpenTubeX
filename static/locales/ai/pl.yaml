@@ -1096,6 +1096,7 @@ Settings:
     Individual data: "Poszczególne dane"
     Import: "Importuj"
     Export: "Eksportuj"
+    Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
   Sync Settings:
     Automatic Sync Paused: 'Automatyczna synchronizacja jest wstrzymana, ponieważ synchronizacja usunęłaby wcześniej zsynchronizowane elementy. Przejrzyj usunięcia, aby ją wznowić.'
     Review Deletions: 'Przejrzyj usunięcia'

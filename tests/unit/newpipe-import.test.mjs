@@ -61,16 +61,17 @@ async function createBackup() {
   }
 }
 
-const backup = await createBackup()
+// Read at once, as importing a whole NewPipe backup does
+const backup = await readNewPipeBackup({ file: await createBackup() })
 
-test('NewPipe subscriptions keep their groups', async () => {
-  assert.deepEqual(await readNewPipeBackup({ file: backup, section: 'subscriptions' }), [
+test('NewPipe subscriptions keep their groups', () => {
+  assert.deepEqual(backup.subscriptions, [
     { id: CHANNEL, name: 'Channel', thumbnail: 'https://yt3.example/avatar', groups: ['Music'] },
   ])
 })
 
-test('NewPipe watch history keeps the last watch time and resume position of YouTube videos', async () => {
-  const records = await readNewPipeBackup({ file: backup, section: 'history' })
+test('NewPipe watch history keeps the last watch time and resume position of YouTube videos', () => {
+  const records = backup.history
   assert.deepEqual(records.map(({ videoId, timeWatched, watchProgress, isWatched, lengthSeconds, isLive, published }) =>
     ({ videoId, timeWatched, watchProgress, isWatched, lengthSeconds, isLive, published })), [
     { videoId: 'aaaaaaaaaaa', timeWatched: 4000, watchProgress: 30, isWatched: false, lengthSeconds: 600, isLive: false, published: 1_600_000_000_000 },
@@ -81,8 +82,8 @@ test('NewPipe watch history keeps the last watch time and resume position of You
   assert.equal(records[0].authorId, CHANNEL)
 })
 
-test('NewPipe playlists keep their order and skip other services', async () => {
-  const playlists = await readNewPipeBackup({ file: backup, section: 'playlists' })
+test('NewPipe playlists keep their order and skip other services', () => {
+  const playlists = backup.playlists
   assert.deepEqual(playlists.map(({ playlistName, videos }) => [playlistName, videos.map(video => video.videoId)]), [
     ['Mix', ['aaaaaaaaaaa', 'bbbbbbbbbbb', 'aaaaaaaaaaa']],
     ['Empty', []],
@@ -94,14 +95,14 @@ test('NewPipe playlists keep their order and skip other services', async () => {
   })
 })
 
-test('NewPipe search history keeps the latest time of each YouTube search', async () => {
-  assert.deepEqual(await readNewPipeBackup({ file: backup, section: 'searchHistory' }), [
+test('NewPipe search history keeps the latest time of each YouTube search', () => {
+  assert.deepEqual(backup.searchHistory, [
     { _id: 'first', query: 'first', lastUpdatedAt: 300 },
     { _id: 'second', query: 'second', lastUpdatedAt: 200 },
   ])
 })
 
 test('ZIP files without a NewPipe database are no NewPipe backup', async () => {
-  assert.equal(await readNewPipeBackup({ file: new Blob([zipSync({ 'other.json': strToU8('{}') })]), section: 'history' }), null)
-  assert.equal(await readNewPipeBackup({ file: new Blob([strToU8('not a zip')]), section: 'history' }), null)
+  assert.equal(await readNewPipeBackup({ file: new Blob([zipSync({ 'other.json': strToU8('{}') })]), sections: ['history'] }), null)
+  assert.equal(await readNewPipeBackup({ file: new Blob([strToU8('not a zip')]), sections: ['history'] }), null)
 })

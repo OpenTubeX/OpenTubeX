@@ -1624,6 +1624,7 @@ Settings:
     Individual data: "Окремі дані"
     Import: "Імпортувати"
     Export: "Експортувати"
+    Import backup formats: "Підтримувані формати: OpenTubeX (.zip), резервна копія NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Виконано вихід із синхронізації, бо ці дані застосунку відновлено з резервної копії або з іншого пристрою. Увійдіть знову, щоб синхронізувати цей пристрій.'
     Revoke Session Tabs Warning: "Синхронізовані набори вкладок цього пристрою також буде видалено."

@@ -1600,6 +1600,7 @@ Settings:
     Individual data: "单项数据"
     Import: "导入"
     Export: "导出"
+    Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
   Sync Settings:
     Signed Out After Restore: '由于此应用数据是从备份或其他设备恢复的，同步已退出登录。请重新登录以同步此设备。'
     Revoke Session Tabs Warning: "此设备已同步的标签页集合也将被删除。"
