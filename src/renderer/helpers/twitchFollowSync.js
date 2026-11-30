@@ -88,13 +88,15 @@ function errorMessage(error) {
  * @returns {Promise<boolean>} whether channels were added
  */
 async function syncFollows(account) {
+  const isTwitch = channel => channel.platform === 'twitch'
+  const twitchIds = () => new Set(getFollowedChannels().filter(isTwitch).map(channel => channel.id))
+  // Follows made here while Twitch answers only reach it afterwards.
+  const localIdsAtRead = twitchIds()
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
   if (!store.getters.getTwitchAccountSyncFollows) return false
 
-  const isTwitch = channel => channel.platform === 'twitch'
-  const localIds = new Set(getFollowedChannels().filter(isTwitch).map(channel => channel.id))
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, localIds)
+  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead)
 
   if (added.length > 0 || removedIds.length > 0) {
     const removed = new Set(removedIds)

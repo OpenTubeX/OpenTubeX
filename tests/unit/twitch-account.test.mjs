@@ -61,6 +61,9 @@ test('reads every page of followed channels, and reports an ended sign-in', asyn
     fetchTwitchFollowedChannels(async () => new Response('', { status: 401 }), TOKEN, '42'),
     TwitchUnauthorizedError
   )
+  // A list that stops early would unfollow the channels it leaves out
+  const repeating = async () => Response.json({ data: [{ broadcaster_id: '1', broadcaster_login: 'first', broadcaster_name: 'First' }], pagination: { cursor: 'same' } })
+  await assert.rejects(fetchTwitchFollowedChannels(repeating, TOKEN, '42'), /repeated/)
 })
 
 test('a follow fails when Twitch refuses it', async () => {

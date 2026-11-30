@@ -187,7 +187,9 @@ export async function fetchTwitchFollowedChannels(fetcher, accessToken, userId, 
       if (channel) channels.set(channel.id, { id: channel.id, login: channel.login, name: channel.name })
     }
     const next = data.pagination?.cursor
-    if (typeof next !== 'string' || next === '' || next === cursor) return [...channels.values()]
+    if (typeof next !== 'string' || next === '') return [...channels.values()]
+    // An incomplete list would unfollow the channels it leaves out.
+    if (next === cursor) throw new Error('Twitch repeated a page of followed channels')
     cursor = next
   }
   throw new Error('Twitch returned too many pages of followed channels')

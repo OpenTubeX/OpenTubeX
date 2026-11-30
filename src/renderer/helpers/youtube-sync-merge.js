@@ -17,17 +17,21 @@
  * @template {{ id: string }} T
  * @param {string[] | null} previousIds the channels the account had at the last sync, null before the first
  * @param {T[]} remoteChannels the channels the account has now
- * @param {Set<string>} localIds the channels saved in OpenTubeX
+ * @param {Set<string>} localIds the channels saved in OpenTubeX now
+ * @param {Set<string>} [localIdsAtRead] the ones saved when the account's list was read. A channel
+ *   removed or added here since is a change made here, which the account's list does not show yet.
  * @returns {{ added: T[], removedIds: string[], nextIds: string[] }} the channels to add, the saved ones
  *   to remove, and the channels the next sync compares with
  */
-export function diffAccountChannels(previousIds, remoteChannels, localIds) {
+export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds) {
   const previous = previousIds === null ? null : new Set(previousIds)
   const remoteIds = new Set(remoteChannels.map(channel => channel.id))
   const misread = previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0
   return {
-    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !previous?.has(channel.id)),
-    removedIds: previous === null || misread ? [] : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id)),
+    added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) && !previous?.has(channel.id)),
+    removedIds: previous === null || misread
+      ? []
+      : [...previous].filter(id => !remoteIds.has(id) && localIds.has(id) && localIdsAtRead.has(id)),
     nextIds: misread ? previousIds : [...remoteIds]
   }
 }

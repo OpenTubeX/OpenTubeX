@@ -57,6 +57,18 @@ test('subscription sync applies only the changes made on YouTube since the last 
     diffAccountChannels(misread.nextIds, [channel('A')], new Set(['A', 'B'])),
     { added: [], removedIds: ['B'], nextIds: ['A'] }
   )
+
+  // Changes made here while the account's list loaded are not undone: A was
+  // unsubscribed from and B subscribed to here, and neither has reached the
+  // account yet.
+  assert.deepEqual(
+    diffAccountChannels(null, [channel('A')], new Set(['B']), new Set(['A'])),
+    { added: [], removedIds: [], nextIds: ['A'] }
+  )
+  assert.deepEqual(
+    diffAccountChannels(['B'], [channel('A')], new Set(['B']), new Set(['A'])),
+    { added: [], removedIds: [], nextIds: ['A'] }
+  )
 })
 
 test('playlist sync keeps saved entries and confirms the ones added here', () => {
