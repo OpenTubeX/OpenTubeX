@@ -59,7 +59,11 @@ async function getChannelViewCount(channelId) {
         // Channels have one of two About layouts.
         return exact(parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count))
       },
-      invidious: async () => exact((await invidiousGetChannelInfo(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS)))?.totalViews)
+      invidious: async () => {
+        const views = (await invidiousGetChannelInfo(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS)))?.totalViews
+        // Invidious reports 0 when it can't read the count.
+        return exact(views === 0 ? null : views)
+      }
     }, { backend: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback })
     return result
   } catch (error) {

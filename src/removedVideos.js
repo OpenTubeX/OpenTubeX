@@ -123,11 +123,12 @@ export function isMeaningfulViewCountDrop(previous, current) {
 }
 
 /**
+ * Zero counts, as a channel that removed or hid all of its videos can have
  * @param {unknown} count
  * @returns {count is number}
  */
 export function isViewCount(count) {
-  return Number.isSafeInteger(count) && /** @type {number} */ (count) > 0
+  return Number.isSafeInteger(count) && /** @type {number} */ (count) >= 0
 }
 
 /**
