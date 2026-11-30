@@ -275,3 +275,40 @@ for (const method of ['requestSubscriptionRefreshCancellation']) {
     assert.deepEqual(deadlines(), { stored: null, scheduled: [null] })
   })
 }
+
+test('cancelling an automatic refresh keeps the other overdue feeds from starting in its place', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  localStorage.clear()
+  const overdue = Date.now() - 1000
+  const later = Date.now() + 120000
+  localStorage.setItem(deadlineKey('all', 'videos'), String(overdue))
+  localStorage.setItem(deadlineKey('all', 'shorts'), String(overdue))
+  localStorage.setItem(deadlineKey('all', 'live'), String(later))
+  hooks.store = createStore({
+    getSubscriptionFeedAutoRefreshInterval: '60000',
+    getSubscriptionShortsAutoRefreshInterval: '60000',
+    getSubscriptionLiveAutoRefreshInterval: '60000',
+  })
+  hooks.isAppHidden = () => false
+  hooks.getAndroidState = async () => ({ inProgress: false, ownedByRenderer: false })
+  hooks.getNextResult = async () => null
+  let refreshes = 0
+  hooks.refresh = async () => {
+    refreshes++
+    // The user cancels the refresh that the queue started first.
+    window.dispatchEvent(new CustomEvent(events.cancelled, { detail: { tab: 'videos', profileId: 'all' } }))
+    return null
+  }
+  const autoRefresh = useSubscriptionAutoRefresh({ dataReady: ref(true), t: key => key })
+  autoRefresh.start()
+  t.after(() => autoRefresh.stop())
+  const before = Date.now()
+  t.mock.timers.tick(0)
+  for (let i = 0; i < 10; i++) await settle()
+  t.mock.timers.tick(1000)
+  for (let i = 0; i < 10; i++) await settle()
+
+  assert.equal(refreshes, 1, 'the queued Shorts refresh must not start after the cancellation')
+  assert.ok(Number(localStorage.getItem(deadlineKey('all', 'shorts'))) >= before + 60000)
+  assert.equal(Number(localStorage.getItem(deadlineKey('all', 'live'))), later, 'feeds that are not due keep their deadline')
+})
