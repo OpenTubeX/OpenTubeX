@@ -9,8 +9,6 @@ import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
 
 import java.io.ByteArrayInputStream;
-import java.io.DataOutputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -19,14 +17,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import okhttp3.Call;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 public class OpenTubeXWebViewClient extends BridgeWebViewClient {
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/", Pattern.CASE_INSENSITIVE);
-    private static final int CONNECT_TIMEOUT_MS = 15_000;
-    private static final int READ_TIMEOUT_MS = 30_000;
     /** Read by SabrSchemePlugin.js */
     static final String SABR_CONNECTION_FAILED_HEADER = "X-OpenTubeX-Connection-Failed";
     private final SabrRequestRegistry sabrRequests;
@@ -88,42 +85,14 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
                 externalStreams.isHttpStoryboardUrl(url) || externalStreams.isTwitchVodPath(url));
         }
 
-        HttpURLConnection connection = null;
+        Response response;
         try {
-            connection = (HttpURLConnection) AndroidProxy.openConnection(url);
-            connection.setRequestMethod(request.getMethod());
-            connection.setConnectTimeout(15_000);
-            connection.setReadTimeout(30_000);
-            for (Map.Entry<String, String> header : request.getRequestHeaders().entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
-            }
-
-            int statusCode = connection.getResponseCode();
-            InputStream stream = statusCode >= 400
-                ? connection.getErrorStream()
-                : connection.getInputStream();
-            if (stream == null) {
-                stream = new ByteArrayInputStream(new byte[0]);
-            }
-
-            Map<String, String> responseHeaders = AndroidHttpUtils.flattenHeaders(
-                connection.getHeaderFields()
-            );
-            String responseMessage = connection.getResponseMessage();
-            return mediaResponse(
-                request,
-                AndroidHttpUtils.mimeType(connection.getContentType(), "application/octet-stream"),
-                statusCode,
-                responseMessage == null ? "" : responseMessage,
-                responseHeaders,
-                AndroidHttpUtils.disconnectOnClose(stream, connection)
-            );
+            response = GoogleVideoHttp.mediaClient().newCall(GoogleVideoHttp.request(
+                url.toString(), request.getMethod(), request.getRequestHeaders(), null)).execute();
         } catch (IOException exception) {
-            if (connection != null) {
-                connection.disconnect();
-            }
             return super.shouldInterceptRequest(view, request);
         }
+        return mediaResponse(request, response);
     }
 
     private WebResourceResponse interceptExternalStream(WebResourceRequest webRequest,
@@ -141,25 +110,33 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
 
         try {
             Response response = ExternalStreamRedirects.fetchForWebView(builder.build(), externalStreamClient);
-            int statusCode = response.code();
-            ResponseBody body = response.body();
-            InputStream stream = body == null ? new ByteArrayInputStream(new byte[0]) : body.byteStream();
-            Map<String, String> responseHeaders = AndroidHttpUtils.flattenHeaders(response.headers().toMultimap());
-            String responseMessage = response.message();
-            if (responseMessage == null || responseMessage.isEmpty()) responseMessage = "HTTP " + statusCode;
-            return mediaResponse(
-                webRequest,
-                AndroidHttpUtils.mimeType(response.header("Content-Type"), "application/octet-stream"),
-                statusCode, responseMessage, responseHeaders,
-                new FilterInputStream(stream) {
-                    @Override public void close() throws IOException {
-                        try { super.close(); } finally { if (body != null) response.close(); }
-                    }
-                }
-            );
+            return mediaResponse(webRequest, response);
         } catch (IOException error) {
             return errorResponse(502, "Bad Gateway");
         }
+    }
+
+    /**
+     * Hands an OkHttp response to the WebView. Closing its stream closes the
+     * response, which returns its connection to the pool.
+     */
+    private static WebResourceResponse mediaResponse(WebResourceRequest request, Response response) {
+        ResponseBody body = response.body();
+        InputStream stream = body == null ? new ByteArrayInputStream(new byte[0]) : body.byteStream();
+        return mediaResponse(
+            request,
+            AndroidHttpUtils.mimeType(response.header("Content-Type"), "application/octet-stream"),
+            response.code(),
+            reasonPhrase(response),
+            AndroidHttpUtils.flattenHeaders(response.headers().toMultimap()),
+            AndroidHttpUtils.closeOnClose(stream, response, () -> {})
+        );
+    }
+
+    /** HTTP/2 has no reason phrases, which WebResourceResponse requires. */
+    private static String reasonPhrase(Response response) {
+        String message = response.message();
+        return message == null || message.isEmpty() ? "HTTP " + response.code() : message;
     }
 
     private WebResourceResponse interceptSabrRequest(
@@ -179,65 +156,30 @@ public class OpenTubeXWebViewClient extends BridgeWebViewClient {
             return errorResponse(404, "Not Found");
         }
 
-        HttpURLConnection connection = null;
+        Call call = GoogleVideoHttp.sabrClient().newCall(GoogleVideoHttp.request(
+            request.url().toString(), "POST", request.headers(), request.body()));
+        if (!sabrRequests.activate(request, call)) {
+            return errorResponse(410, "Gone");
+        }
         try {
-            connection = (HttpURLConnection) AndroidProxy.openConnection(request.url());
-            connection.setRequestMethod("POST");
-            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            connection.setReadTimeout(READ_TIMEOUT_MS);
-            connection.setInstanceFollowRedirects(false);
-            connection.setDoOutput(true);
-            connection.setFixedLengthStreamingMode(request.body().length);
-            for (Map.Entry<String, String> header : request.headers().entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
-            }
-
-            if (!sabrRequests.activate(request, connection)) {
-                return errorResponse(410, "Gone");
-            }
-
-            try (DataOutputStream output = new DataOutputStream(connection.getOutputStream())) {
-                output.write(request.body());
-            }
-
-            int statusCode = connection.getResponseCode();
-            InputStream stream = statusCode >= 400
-                ? connection.getErrorStream()
-                : connection.getInputStream();
-            if (stream == null) {
-                stream = new ByteArrayInputStream(new byte[0]);
-            }
-
-            Map<String, String> responseHeaders = AndroidHttpUtils.flattenHeaders(
-                connection.getHeaderFields()
-            );
-            String responseMessage = connection.getResponseMessage();
-
+            Response response = call.execute();
+            int statusCode = response.code();
             if (isRedirect(statusCode)) {
-                stream.close();
-                connection.disconnect();
+                response.close();
                 sabrRequests.complete(request);
                 return errorResponse(502, "Bad Gateway");
             }
+            ResponseBody body = response.body();
+            InputStream stream = body == null ? new ByteArrayInputStream(new byte[0]) : body.byteStream();
             return new WebResourceResponse(
-                AndroidHttpUtils.mimeType(
-                    connection.getContentType(),
-                    "application/vnd.yt-ump"
-                ),
+                AndroidHttpUtils.mimeType(response.header("Content-Type"), "application/vnd.yt-ump"),
                 null,
                 statusCode,
-                responseMessage == null ? "Unknown" : responseMessage,
-                responseHeaders,
-                AndroidHttpUtils.disconnectOnClose(
-                    stream,
-                    connection,
-                    () -> sabrRequests.complete(request)
-                )
+                reasonPhrase(response),
+                AndroidHttpUtils.flattenHeaders(response.headers().toMultimap()),
+                AndroidHttpUtils.closeOnClose(stream, response, () -> sabrRequests.complete(request))
             );
         } catch (IOException exception) {
-            if (connection != null) {
-                connection.disconnect();
-            }
             sabrRequests.complete(request);
             // Fetch cannot fail an intercepted request, so tell the renderer
             // that YouTube did not answer, unlike its own 502 responses.

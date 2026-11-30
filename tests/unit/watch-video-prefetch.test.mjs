@@ -31,6 +31,8 @@ function watchFor(methods, { backendPreference = 'local', short = false } = {}) 
   let current = true
   let releaseRouteChange
   const watch = {
+    getAfterPlaybackStarts: () => async () => {},
+    startPlaybackStartGate() {},
     ...methods,
     tabId: 'tab',
     videoId: 'previous001',

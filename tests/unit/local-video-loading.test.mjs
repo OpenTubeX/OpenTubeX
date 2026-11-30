@@ -6,22 +6,24 @@ import { isAgeRestrictedPlayability } from '../../src/renderer/helpers/api/direc
 import { ClientType, Constants, Utils, YT } from 'youtubei.js'
 
 import { getPaidPromotionDurationMs } from '../../src/renderer/helpers/player/paidPromotion.js'
+import { classifyMusicMediaType } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { getLocalPremiereState } from '../../src/renderer/helpers/premiere.js'
 import { getVideoPopularity, normalizeVideoPopularityResponse } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../../src/renderer/helpers/player/liveManifest.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-const start = source.indexOf('export async function getLocalVideoInfo(')
-const end = source.indexOf('\n}\n', start) + 2
-const mergeStart = source.indexOf('export function mergeLateWatchNext(')
-const mergeEnd = source.indexOf('\n}\n', mergeStart) + 2
+/** @param {string} name */
+function functionSource(name) {
+  const start = source.search(new RegExp(`^(?:export )?(?:async )?function ${name}\\(`, 'm'))
+  assert.notEqual(start, -1, name)
+  return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
+}
+const loadingSource = ['adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+  'createVisionOsVideoInfo', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const mergeLateWatchNext = compileFunction(
-  `${source.slice(mergeStart, mergeEnd).replace('export ', '')}\nreturn mergeLateWatchNext`,
+  `${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
   ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels']
 )(normalizeVideoPopularityResponse, YT, () => null, () => null)
-const captionStart = source.indexOf('function prepareCaptionUrls(')
-const captionEnd = source.indexOf('\n}\n', captionStart) + 2
-const prepareCaptionUrls = compileFunction(`${source.slice(captionStart, captionEnd)}\nreturn prepareCaptionUrls`)()
 
 function deferred() {
   let resolve
@@ -30,7 +32,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0 } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -51,27 +53,31 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
       }
     }
   }
+  const warmedConnections = []
   const dependencies = {
     getWatchHTMLWatchPage: async () => {
       watchPageLoads.count++
+      await watchPage
       return { session, playerResponse: embeddedPlayer ? playerResponse : undefined, nextResponse: embeddedNext ? {} : undefined }
     },
     isDirectPlayerEnabled: () => true,
-    store: { getters: { getBuiltInStreams: builtInStreams } },
+    store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly } },
     isVisionOsStreamsEnabled: () => true,
-    requestVisionOsStreams: async () => { requests.push('VISIONOS'); return visionOs },
+    wantsVisionOsStreams: () => builtInStreams !== 'sabr',
+    getVisionOsStreams: async () => {
+      requests.push('VISIONOS')
+      const data = await visionOs
+      return data && { data, session, receivedAt: Date.now() }
+    },
+    warmGoogleVideoConnection: data => warmedConnections.push(data),
+    refreshVisionOsVideoInfo: async () => null,
     backgroundAttestation: null,
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
     disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
     isAgeRestrictedPlayability,
     mergeLateWatchNext,
-    prepareCaptionUrls,
     localApiFetch: () => assert.fail('Unexpected network request'),
-    Player: { create: createPlayer },
-    createBackgroundPlayer: createPlayer,
-    runBackgroundJob: () => assert.fail('Unexpected background job'),
-    PlayerCache: class {},
-    UniversalCache: class {},
+    loadPlayerScript: createPlayer,
     generateContentPoToken: () => { requests.push('token'); return token },
     prewarmPlayerScriptEvaluator: () => {},
     process: { env: { IS_ELECTRON: true } },
@@ -81,7 +87,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     getLiveDvrEnabled,
     getAndroidLiveHlsManifestUrl,
     getAndroidLiveDashManifestUrl,
-    resolveMusicMediaType: async () => 'unknown',
+    resolveMusicMediaType: musicMediaType,
+    classifyMusicMediaType,
     decipherManifestUrl: async url => url,
     decipherFormats: async () => {},
     extractTotalAdTimeMilliseconds: adTimeMs,
@@ -95,8 +102,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     Response,
     console,
   }
-  const load = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn getLocalVideoInfo`, Object.keys(dependencies))(...Object.values(dependencies))
-  return { load, requests, session, playerRequests, directPlayerFallbacks, watchPageLoads }
+  const load = compileFunction(`${loadingSource}\nreturn getLocalVideoInfo`, Object.keys(dependencies))(...Object.values(dependencies))
+  return { load, requests, session, playerRequests, directPlayerFallbacks, watchPageLoads, warmedConnections }
 }
 
 test('SABR reloads bypass the embedded player response and return the server context', async () => {
@@ -380,15 +387,18 @@ test('a cold load plays the visionOS streams without waiting for BotGuard', asyn
   })
   const result = await load('testVideo01', { lateWatchNext: true })
   assert.ok(result.adEndTimeUnixMs <= Date.now(), 'The WEB preroll must not delay the visionOS streams')
-  assert.ok(requests.includes('token'), 'Later videos need the attestation for their direct /player request')
   assert.equal(result.poToken, undefined)
   assert.equal(result.info.streaming_data.adaptive_formats[0].url, visionOsResponse.streamingData.adaptiveFormats[0].url)
   assert.equal(result.info.streaming_data.server_abr_streaming_url, undefined)
   const captionUrl = new URL(result.info.captions.caption_tracks[0].base_url)
   assert.equal(captionUrl.searchParams.get('c'), 'VISIONOS')
   assert.equal(captionUrl.searchParams.has('pot'), false)
+  const late = await result.watchNextPromise
+  assert.ok(requests.includes('token'), 'Later videos need the attestation for their direct /player request')
+  assert.equal(late.poToken, undefined)
 
-  await load('testVideo01', { lateWatchNext: true })
+  const second = await load('testVideo01', { lateWatchNext: true })
+  await second.watchNextPromise
   assert.equal(requests.filter(request => request === 'token').length, 1, 'Loads during BotGuard share its run')
   token.resolve('late-token')
 })
@@ -401,8 +411,97 @@ test('a warm load keeps the minted token off the visionOS streams', async () => 
   })
   const result = await load('testVideo01', { lateWatchNext: true })
   assert.equal(result.poToken, undefined)
-  assert.equal(player.po_token, undefined)
   assert.equal(result.info.streaming_data.adaptive_formats[0].itag, 137)
+  const late = await result.watchNextPromise
+  assert.equal(late.poToken, undefined)
+  assert.equal(player.po_token, undefined)
+})
+
+test('playback starts from the visionOS streams while the watch page and player script still load', async () => {
+  const watchPage = deferred()
+  const script = deferred()
+  const { load, warmedConnections } = loader({
+    visionOs: visionOsResponse,
+    watchPage: watchPage.promise,
+    createPlayer: () => script.promise,
+    embeddedNext: true,
+  })
+  const result = await load('testVideo01', { lateWatchNext: true })
+  assert.equal(result.info.basic_info.title, 'Ready video')
+  assert.equal(result.info.page[1], undefined, 'The /next data comes later')
+  assert.deepEqual(warmedConnections, [visionOsResponse], 'The connection to the streams opens with the first response')
+
+  watchPage.resolve()
+  script.resolve({ signature_timestamp: 1, decipher: async url => url })
+  const late = await result.watchNextPromise
+  assert.notEqual(late.info.page[1], undefined)
+  assert.equal(late.watchPageIpBlocked, false)
+  // The late metadata keeps the streams that already play
+  assert.equal(late.info.streaming_data, result.info.streaming_data)
+  assert.equal(late.info.captions, result.info.captions)
+  assert.equal(late.watchNextPromise, undefined)
+})
+
+test('playback waits for the WEB metadata when the visionOS streams cannot start it', async (t) => {
+  const panoramic = {
+    ...visionOsResponse,
+    streamingData: {
+      ...visionOsResponse.streamingData,
+      adaptiveFormats: [{ ...visionOsResponse.streamingData.adaptiveFormats[0], projectionType: 'MESH' }]
+    }
+  }
+  for (const [name, options] of [
+    ['for a panoramic video', { visionOs: panoramic }],
+    ['without them', { visionOs: null }],
+    ['while only family friendly videos are shown', { visionOs: visionOsResponse, familyFriendlyOnly: true }],
+  ]) {
+    await t.test(name, async () => {
+      const { load, watchPageLoads } = loader({ ...options, embeddedNext: true })
+      const result = await load('testVideo01', { lateWatchNext: true })
+      assert.equal(watchPageLoads.count, 1)
+      assert.notEqual(result.info.page[1], undefined)
+      assert.equal(result.watchNextPromise, undefined)
+    })
+  }
+})
+
+test('a late WEB metadata failure keeps the visionOS playback', async () => {
+  const watchPage = deferred()
+  const { load } = loader({ visionOs: visionOsResponse, watchPage: watchPage.promise })
+  const result = await load('testVideo01', { lateWatchNext: true })
+  watchPage.reject(new Error('watch page unavailable'))
+  await assert.rejects(result.watchNextPromise, /watch page unavailable/)
+  assert.equal(await result.paidPromotionPromise, null)
+})
+
+test('the promotion lookup of a video waits until playback has started', async () => {
+  const started = deferred()
+  const { load, requests } = loader()
+  const result = await load('testVideo01', { afterPlaybackStarts: () => started.promise })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.ok(!requests.includes('ANDROID'), 'The lookup must not compete with the first media requests')
+  started.resolve()
+  assert.equal(await result.paidPromotionPromise, null)
+  assert.ok(requests.includes('ANDROID'))
+})
+
+test('live streams request their Android manifest without waiting for playback', async () => {
+  const { load, requests } = loader({
+    details: { isLive: true },
+    android: Promise.resolve({ data: { streamingData: { hlsManifestUrl: 'https://example.com/live.m3u8' } } }),
+  })
+  const result = await load('testVideo01', { afterPlaybackStarts: () => new Promise(() => {}) })
+  assert.ok(requests.includes('ANDROID'))
+  assert.equal(result.androidLiveHlsManifestUrl, 'https://example.com/live.m3u8')
+})
+
+test('the YouTube Music lookup does not hold up playback', async () => {
+  const lookup = deferred()
+  const { load } = loader({ musicMediaType: () => lookup.promise })
+  const result = await load('testVideo01')
+  assert.equal(result.musicMediaType, 'unknown')
+  lookup.resolve('audioTrack')
+  assert.equal(await result.musicMediaTypePromise, 'audioTrack')
 })
 
 test('only playback loads without a SABR reload or the SABR only setting request the visionOS streams', async () => {
@@ -418,9 +517,6 @@ test('only playback loads without a SABR reload or the SABR only setting request
   }
 })
 
-const appleTvStart = source.indexOf('export async function getLocalAppleTvVideoInfo(')
-const appleTvEnd = source.indexOf('\n}\n', appleTvStart) + 2
-
 function appleTvLoader(visionOs) {
   const requests = []
   const next = deferred()
@@ -435,15 +531,17 @@ function appleTvLoader(visionOs) {
   const dependencies = {
     requestVisionOsStreams: async (id, fallbackReason) => {
       requests.push('VISIONOS')
-      return visionOs && fallbackReason(visionOs, id) === null ? visionOs : null
+      return visionOs && fallbackReason(visionOs, id) === null ? { data: visionOs, session, receivedAt: Date.now() } : null
     },
     createInnertube: async () => ({ session }),
     normalizeVideoPopularityResponse,
-    prepareCaptionUrls,
     YT,
     Utils,
   }
-  const load = compileFunction(`${source.slice(appleTvStart, appleTvEnd).replace('export ', '')}\nreturn getLocalAppleTvVideoInfo`, Object.keys(dependencies))(...Object.values(dependencies))
+  const load = compileFunction(
+    `${['prepareCaptionUrls', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
+    Object.keys(dependencies)
+  )(...Object.values(dependencies))
   return { load, requests, next }
 }
 
@@ -489,4 +587,38 @@ test('the Apple TV plays live streams from the visionOS HLS manifest', async () 
   const info = await load('testVideo01')
   assert.equal(info.basic_info.is_live, true)
   assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1')
+})
+
+test('reuses a recent visionOS response with the validity its streams have left', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const requested = []
+  const dependencies = {
+    visionOsStreamsCache: new Map(),
+    VISIONOS_STREAMS_REUSE_MS: 10 * 60 * 1000,
+    VISIONOS_STREAMS_CACHE_SIZE: 8,
+    isVisionOsStreamsEnabled: () => true,
+    requestVisionOsStreams: async videoId => {
+      requested.push(videoId)
+      return videoId === 'refusedVid1' ? null : { data: visionOsResponse, session: {}, receivedAt: Date.now() }
+    },
+  }
+  const { getVisionOsStreams, getVisionOsStreamsData } = compileFunction(
+    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData'].map(functionSource).join('\n')}
+return { getVisionOsStreams, getVisionOsStreamsData }`,
+    Object.keys(dependencies)
+  )(...Object.values(dependencies))
+
+  const first = await getVisionOsStreams('testVideo01')
+  t.mock.timers.tick(60_000)
+  assert.equal(await getVisionOsStreams('testVideo01'), first)
+  assert.equal(getVisionOsStreamsData(first).streamingData.expiresInSeconds, '21480', 'Its streams expire as they would have')
+  assert.equal(visionOsResponse.streamingData.expiresInSeconds, '21540')
+
+  await getVisionOsStreams('refusedVid1')
+  await getVisionOsStreams('refusedVid1')
+  assert.deepEqual(requested, ['testVideo01', 'refusedVid1', 'refusedVid1'], 'A video without streams asks again')
+
+  t.mock.timers.tick(10 * 60 * 1000)
+  await getVisionOsStreams('testVideo01')
+  assert.equal(requested.filter(videoId => videoId === 'testVideo01').length, 2)
 })

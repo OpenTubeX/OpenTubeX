@@ -4,9 +4,13 @@ function readClipboard(app) {
   return app.electronApp.evaluate(({ clipboard }) => clipboard.readText())
 }
 
+// The controls sit just above the toasts, and the toast stack can grow over
+// them. A click would park the mouse on a toast, which keeps it open, so the
+// click would wait for it forever. Use the keyboard, which works wherever the
+// toasts are.
 async function copyFreshReport(app, copyButton) {
   await app.electronApp.evaluate(({ clipboard }) => clipboard.writeText(''))
-  await copyButton.click()
+  await copyButton.press('Enter')
   await expect.poll(() => readClipboard(app)).not.toBe('')
   return readClipboard(app)
 }
@@ -41,7 +45,7 @@ test('diagnostic logging records redacted renderer and main process logs only wh
   await expect(copyButton).toBeEnabled()
   await logFailures(page, app, 'during')
 
-  await copyButton.click()
+  await copyButton.press('Enter')
   await expect.poll(() => readClipboard(app)).toContain('Renderer rejection during')
   const report = await readClipboard(app)
   await testInfo.attach('diagnostic-report.txt', { body: report, contentType: 'text/plain' })
@@ -58,17 +62,16 @@ test('diagnostic logging records redacted renderer and main process logs only wh
   }
   await testInfo.attach('diagnostics-settings.png', { body: await section.screenshot(), contentType: 'image/png' })
 
-  await section.getByRole('button', { name: 'Clear log' }).click()
+  await section.getByRole('button', { name: 'Clear log' }).press('Enter')
   await expect(page.getByText('Diagnostic log cleared')).toBeVisible()
   await expect.poll(() => copyFreshReport(app, copyButton)).toContain('Log (0 entries')
 
   // Turning logging off discards entries, and nothing is recorded until it is on again
-  const label = section.locator('label.switch-label').filter({ hasText: 'Enable diagnostic logging' })
   await logFailures(page, app, 'discarded')
-  await label.click()
+  await toggle.press('Space')
   await expect(copyButton).toBeDisabled()
   await logFailures(page, app, 'while off')
-  await label.click()
+  await toggle.press('Space')
   await expect(copyButton).toBeEnabled()
   await expect.poll(() => copyFreshReport(app, copyButton)).toContain('Log (0 entries')
 })

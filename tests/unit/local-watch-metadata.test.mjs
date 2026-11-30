@@ -13,6 +13,7 @@ import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-mus
 import { parseLocalVideoCollaborators } from '../../src/renderer/helpers/video-collaborators.js'
 import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudnessNormalization.js'
+import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
 
 const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -49,6 +50,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     parseLocalTextRuns,
     MANIFEST_TYPE_DASH: 'dash',
     MANIFEST_TYPE_HLS: 'hls',
+    MUSIC_MEDIA_TYPE,
     parseLocalVideoCollaborators,
     parseLocalSubscriberCount,
     parseViewCountText,
@@ -66,6 +68,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   const load = compileFunction(`return ({${source.slice(start, end)}\n} }).getVideoInformationLocal`, Object.keys(dependencies))(...Object.values(dependencies))
   let completed = false
   const watch = Object.assign(options.watch ?? {}, {
+    getAfterPlaybackStarts: () => async () => {},
     restrictedPlaybackError: null,
     createLocalDashManifest: options.createLocalDashManifest ?? (async () => 'manifest'),
     createLocalStoryboardUrls: storyboard => {
@@ -195,7 +198,8 @@ for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
     if (change === 'hide chapters') watch.hideChapters = true
     const result = [{ title: 'Community chapter', startSeconds: 0, endSeconds: 42 }]
     finishChapters(result)
-    await chapters
+    // The request waits for playback to start, which these loads report at once
+    await new Promise(resolve => setImmediate(resolve))
     assert.deepEqual(watch.videoChapters, change === 'none' ? result : [])
     assert.equal(watch.isLoading, false)
     assert.equal(watch.videoLoadGeneration, generation + (change === 'reload' ? 1 : 0))

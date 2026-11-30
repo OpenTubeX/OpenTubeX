@@ -34,6 +34,7 @@ for (const backend of ['local', 'invidious']) {
         console: { error() {} },
       })
       const watch = {
+        getAfterPlaybackStarts: () => async () => {},
         ...methods,
         firstLoad: true,
         isLoading: true,
