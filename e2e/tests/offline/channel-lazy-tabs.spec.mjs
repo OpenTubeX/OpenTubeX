@@ -145,3 +145,52 @@ for (const listTab of ['shows']) {
     await expect(content.locator('.ft-list-item')).toHaveCount(0)
   })
 }
+
+test('switching channel tabs keeps the scroll position', async ({ page }) => {
+  const playlists = Array.from({ length: 40 }, (_, index) => ({
+    type: 'playlist',
+    title: `Playlist ${index}`,
+    playlistId: `PL${index}`,
+    playlistThumbnail: '',
+    author: 'Channel',
+    authorId: CHANNEL_ID,
+    videoCount: 3
+  }))
+  await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.split('/')[5]
+      ? { playlists, videos: [], continuation: null }
+      : {
+          author: 'Channel',
+          authorId: CHANNEL_ID,
+          authorThumbnails: [],
+          authorBanners: [],
+          description: '',
+          subCount: 0,
+          totalViews: 0,
+          joined: 0,
+          tabs: ['videos', 'playlists', 'shows'],
+          relatedChannels: []
+        }
+  }))
+
+  const tab = await page.evaluate(id => window.ftElectron.tabs.create({
+    route: `/channel/${id}/playlists`,
+    makeActive: false
+  }), CHANNEL_ID)
+  await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+  const channel = page.locator('.channelDetails:visible')
+  const content = page.locator('.channelContent:visible')
+  await expect(content.locator('.ft-list-item').first()).toBeVisible()
+
+  const scrollTop = await page.evaluate(() => {
+    window.scrollTo(0, 100)
+    return window.scrollY
+  })
+  expect(scrollTop).toBeGreaterThan(0)
+  await channel.locator('#showsTab').click()
+  await expect(content.locator('.ft-list-item').first()).toBeVisible()
+  // The tab's navigation restores the scroll position a frame after it shows the new route.
+  await expect(page).toHaveURL(/\/channel\/[^/]+\/shows$/)
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollTop)
+})

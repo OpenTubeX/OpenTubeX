@@ -344,7 +344,8 @@ function changePlatform(platform) {
   const { searchQueryText: _, ...otherQuery } = route.query
   router.replace({
     name: 'subscribedChannels',
-    query: { ...otherQuery, platform, ...(query.value === '' ? {} : { searchQueryText: query.value }) }
+    query: { ...otherQuery, platform, ...(query.value === '' ? {} : { searchQueryText: query.value }) },
+    state: { preserveScroll: true }
   })
 }
 
@@ -874,6 +875,7 @@ async function saveStateInRouter(query) {
   await router.replace({
     name: 'subscribedChannels',
     query: query === '' ? otherQuery : { ...otherQuery, searchQueryText: query },
+    state: { preserveScroll: true },
   }).catch(failure => {
     if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
       return

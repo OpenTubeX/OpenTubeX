@@ -118,7 +118,8 @@ function updateTitleAndRoute() {
       query: {
         ...route.query,
         authorId: authorId.value
-      }
+      },
+      state: { preserveScroll: true }
     })
   }
 }
