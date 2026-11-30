@@ -48,14 +48,19 @@ function rememberContinuation(kind, data, offset) {
 }
 
 /**
+ * Loads the next page of a list. The token stays valid until the page loaded,
+ * so the app can try again after a failure.
+ * @template T
  * @param {string} token
  * @param {string} kind
+ * @param {(continuation: { data: any, offset?: number }) => Promise<T>} load
  */
-function takeContinuation(token, kind) {
+async function continueList(token, kind, load) {
   const continuation = continuations.get(token)
   if (!continuation || continuation.kind !== kind) throw new Error('This list can no longer be continued')
+  const page = await load(continuation)
   continuations.delete(token)
-  return continuation
+  return page
 }
 
 /** @param {string} videoId */
@@ -145,7 +150,7 @@ export async function search({ query }) {
  * @param {{ continuation: string }} input
  */
 export async function searchMore({ continuation }) {
-  const response = await getLocalSearchContinuation(takeContinuation(continuation, 'search').data)
+  const response = await continueList(continuation, 'search', ({ data }) => getLocalSearchContinuation(data))
   return { items: toListItems(response.results), continuation: rememberContinuation('search', response.continuationData) }
 }
 
@@ -191,9 +196,10 @@ export async function playlist({ id }) {
  * @param {{ continuation: string }} input
  */
 export async function playlistMore({ continuation }) {
-  const { data, offset = 0 } = takeContinuation(continuation, 'playlist')
-  const page = await getLocalPlaylistContinuation(data)
-  return page ? playlistVideos(page, offset) : { items: [], continuation: null }
+  return await continueList(continuation, 'playlist', async ({ data, offset = 0 }) => {
+    const page = await getLocalPlaylistContinuation(data)
+    return page ? playlistVideos(page, offset) : { items: [], continuation: null }
+  })
 }
 
 /**
@@ -229,18 +235,27 @@ export async function channel({ id }) {
  * @param {{ continuation: string }} input
  */
 export async function channelMore({ continuation }) {
-  const { data } = takeContinuation(continuation, 'uploads')
-  /** @type {{ playlist: any, shown: Set<string>, started?: boolean }} */
-  const state = data
-  // The first call returns the rest of the playlist's first page.
-  const page = state.started ? await getLocalPlaylistContinuation(state.playlist) : state.playlist
-  if (!page) return { items: [], continuation: null }
-  const videos = parseLocalPlaylistPage(page.items, 0).map(toVideo).filter(video => !state.shown.has(video.id))
-  for (const video of videos) state.shown.add(video.id)
-  return {
-    items: videos,
-    continuation: page.has_continuation ? rememberContinuation('uploads', { playlist: page, shown: state.shown, started: true }) : null,
-  }
+  return await continueList(continuation, 'uploads', async ({ data }) => {
+    /** @type {{ playlist: any, shown: Set<string>, started?: boolean }} */
+    const state = data
+    const shown = new Set(state.shown)
+    // The first call returns the rest of the playlist's first page.
+    let page = state.started ? await getLocalPlaylistContinuation(state.playlist) : state.playlist
+    let videos = []
+    // A page of videos the channel page already showed adds nothing for the
+    // app to scroll to, which would then not ask for more.
+    for (let pages = 0; page; pages++) {
+      videos = parseLocalPlaylistPage(page.items, 0).map(toVideo).filter(video => !shown.has(video.id))
+      if (videos.length > 0 || !page.has_continuation || pages === 4) break
+      page = await getLocalPlaylistContinuation(page)
+    }
+    if (!page) return { items: [], continuation: null }
+    for (const video of videos) shown.add(video.id)
+    return {
+      items: videos,
+      continuation: page.has_continuation ? rememberContinuation('uploads', { playlist: page, shown, started: true }) : null,
+    }
+  })
 }
 
 /** @param {string} channelId */

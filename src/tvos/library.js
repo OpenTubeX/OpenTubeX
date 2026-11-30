@@ -2,10 +2,12 @@
 // The library part of the Apple TV app's core API: the shared store with the
 // profiles, subscriptions, history and playlists, loaded as App.vue loads it.
 
+import { nextTick } from 'vue'
 import store from '../renderer/store/index'
 import i18n from '../renderer/i18n/index'
 import { MAIN_PROFILE_ID } from '../constants'
 import { setDataScope } from '../datastores/handlers/dataScope.js'
+import { dataScopeLoading } from '../renderer/helpers/sync-data-scope.js'
 import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
@@ -146,6 +148,10 @@ export function profiles() {
 export async function switchProfile({ id }) {
   if (!store.getters.profileById(id)) throw new Error('This profile does not exist')
   await store.dispatch('updateActiveProfile', id)
+  // The watcher in `start` loads the profile's data. The switch ends once the
+  // store shows it, so that the app does not read the previous profile's history.
+  await nextTick()
+  for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
   return profiles()
 }
 

@@ -4,15 +4,24 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
-const core = new URL('dist/tvos/core.js', root)
+// The build that `pnpm run pack:tvos` just made, see _scripts/rspack.tvos.config.js.
+const dist = new URL('dist/tvos/', root)
+if (process.env.TVOS_CORE_OUTPUT) throw new Error('TVOS_CORE_OUTPUT is for tests. Unset it to prepare the app.')
+const core = new URL('core.js', dist)
 if (!existsSync(core)) throw new Error('dist/tvos/core.js is missing. Run pnpm run pack:tvos first.')
+// The minifier moves the licenses of the core's libraries into this file. A
+// debug core (TVOS_CORE_DEBUG=1) keeps them in its comments.
+const licenses = new URL('core.js.LICENSE.txt', dist)
 const generated = new URL('tvos/Generated/', root)
 rmSync(generated, { recursive: true, force: true })
 mkdirSync(generated, { recursive: true })
 cpSync(core, new URL('core.js', generated))
-// The licenses of the libraries in the core, which the minifier moves out of it.
-cpSync(new URL('dist/tvos/core.js.LICENSE.txt', root), new URL('core.js.LICENSE.txt', generated))
-cpSync(new URL('dist/tvos/static/', root), new URL('static/', generated), { recursive: true })
+if (existsSync(licenses)) {
+  cpSync(licenses, new URL('core.js.LICENSE.txt', generated))
+} else {
+  writeFileSync(new URL('core.js.LICENSE.txt', generated), 'The licenses of the libraries in this debug build are in the comments of core.js.\n')
+}
+cpSync(new URL('static/', dist), new URL('static/', generated), { recursive: true })
 
 const { version } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
 const nightly = /-nightly-(\d+)$/.exec(version)

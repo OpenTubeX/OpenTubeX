@@ -69,7 +69,13 @@ function createScriptContext({ bundle, files, plugins, log, fetch, staticDirecto
   vm.runInContext('delete globalThis.SharedArrayBuffer; delete globalThis.Atomics', context)
   const { host, dispose } = createNativeHost({ files, plugins, log, fetch, context, staticDirectory })
   context.__opentubexNative = host
-  vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
+  try {
+    vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
+  } catch (error) {
+    // Timers and requests of a core that failed to start must not keep running.
+    dispose()
+    throw error
+  }
   return { context, dispose }
 }
 
@@ -111,26 +117,30 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
     request(request, body, callback) {
       const controller = new AbortController()
       requests.set(request.id, controller)
-      fetch(request.url, {
-        method: request.method,
-        headers: request.headers,
-        body: body ? bytesOf(body) : undefined,
-        redirect: request.redirect,
-        signal: controller.signal,
-      }).then(async response => {
-        const bytes = new Uint8Array(await response.arrayBuffer())
-        requests.delete(request.id)
-        callback(null, toContextArray(JSON.stringify({
-          status: response.status,
-          statusText: response.statusText,
-          url: response.url,
-          redirected: response.redirected,
-          headers: [...response.headers],
-        })), toContextBytes(bytes))
-      }, error => {
-        requests.delete(request.id)
-        if (!controller.signal.aborted) callback(String(error.cause ?? error), null, null)
-      })
+      const send = async () => {
+        try {
+          const response = await fetch(request.url, {
+            method: request.method,
+            headers: request.headers,
+            body: body ? bytesOf(body) : undefined,
+            redirect: request.redirect,
+            signal: controller.signal,
+          })
+          const bytes = new Uint8Array(await response.arrayBuffer())
+          requests.delete(request.id)
+          callback(null, toContextArray(JSON.stringify({
+            status: response.status,
+            statusText: response.statusText,
+            url: response.url,
+            redirected: response.redirected,
+            headers: [...response.headers],
+          })), toContextBytes(bytes))
+        } catch (error) {
+          requests.delete(request.id)
+          if (!controller.signal.aborted) callback(String(error.cause ?? error), null, null)
+        }
+      }
+      send()
     },
     cancelRequest(id) {
       requests.get(id)?.abort()
@@ -225,7 +235,8 @@ function createPlugins({ dataDirectory, fetch }) {
   // The app encrypts secrets with a Keychain key; the harness keeps its key in a file.
   const secretKey = () => {
     const file = path.join(dataDirectory, 'secret-storage.key')
-    if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32))
+    if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32), { mode: 0o600 })
+    else fs.chmodSync(file, 0o600)
     return fs.readFileSync(file)
   }
   return {
@@ -318,13 +329,29 @@ function createPlugins({ dataDirectory, fetch }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const dataIndex = args.indexOf('--data')
-  const dataDirectory = dataIndex === -1
+  const temporary = dataIndex === -1
+  const dataDirectory = temporary
     ? fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'opentubex-tvos-'))
     : args.splice(dataIndex, 2)[1]
-  const { core, dispose } = createTvosCore({ dataDirectory })
+  // A data directory the harness made goes away with it.
+  const removeData = () => {
+    if (temporary) fs.rmSync(dataDirectory, { recursive: true, force: true })
+  }
+  let started
+  try {
+    started = createTvosCore({ dataDirectory })
+  } catch (error) {
+    removeData()
+    throw error
+  }
+  const { core } = started
+  const dispose = () => {
+    started.dispose()
+    removeData()
+  }
   if (args[0]) {
-    const { default: run } = await import(path.resolve(args[0]))
     try {
+      const { default: run } = await import(path.resolve(args[0]))
       await run(core)
     } finally {
       dispose()

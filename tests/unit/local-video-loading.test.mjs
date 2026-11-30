@@ -531,7 +531,8 @@ function appleTvLoader(visionOs) {
   const dependencies = {
     requestVisionOsStreams: async (id, fallbackReason) => {
       requests.push('VISIONOS')
-      return visionOs && fallbackReason(visionOs, id) === null ? { data: visionOs, session, receivedAt: Date.now() } : null
+      const data = await visionOs
+      return data && fallbackReason(data, id) === null ? { data, session, receivedAt: Date.now() } : null
     },
     createInnertube: async () => ({ session }),
     normalizeVideoPopularityResponse,
@@ -546,15 +547,17 @@ function appleTvLoader(visionOs) {
 }
 
 test('the Apple TV loads the visionOS HLS manifest and captions with /next, without the watch page', async () => {
-  const { load, requests, next } = appleTvLoader({
+  const visionOs = deferred()
+  const { load, requests, next } = appleTvLoader(visionOs.promise)
+  const loading = load('testVideo01')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(requests.sort(), ['/next', 'VISIONOS'], '/next must not wait for the streams')
+  visionOs.resolve({
     playabilityStatus: { status: 'OK' },
     videoDetails: { videoId: 'testVideo01', title: 'Ready video', lengthSeconds: '30' },
     streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1', formats: [], adaptiveFormats: [] },
     captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=testVideo01&lang=en&xosf=1', name: { simpleText: 'English' }, languageCode: 'en' }] } },
   })
-  const loading = load('testVideo01')
-  await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(requests.sort(), ['/next', 'VISIONOS'], '/next must not wait for the streams')
   next.resolve({ data: {} })
   const info = await loading
   assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1')
@@ -563,12 +566,12 @@ test('the Apple TV loads the visionOS HLS manifest and captions with /next, with
   assert.equal(caption.searchParams.has('xosf'), false)
 })
 
-test('the Apple TV gets the reason when visionOS refuses a video', async () => {
+test('the Apple TV gets the reason when visionOS refuses a video, without waiting for /next', async () => {
   const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Not available' }, videoDetails: { videoId: 'testVideo01' } })
-  next.resolve({ data: {} })
   const info = await load('testVideo01')
   assert.equal(info.playability_status.status, 'UNPLAYABLE')
   assert.equal(info.playability_status.reason, 'Not available')
+  next.reject(new Error('offline'))
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {

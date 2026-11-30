@@ -47,6 +47,9 @@ export async function syncNow() {
 
 export async function disconnect() {
   cancelPairing()
+  // A confirmation that already saves the account finishes first, so that the
+  // disconnect is what stays.
+  await confirming?.catch(() => {})
   await store.dispatch('disconnectSyncServer')
   return status()
 }
@@ -74,6 +77,11 @@ async function ensureDeviceIdentity() {
 
 /** @type {Receiver | null} */
 let receiver = null
+// Counts the pairings started and cancelled, so that a pairing that was still
+// starting when it was cancelled does not show its code.
+let attempt = 0
+/** @type {Promise<void> | null} the confirmation that saves the account */
+let confirming = null
 /** @type {{ stage: string, error?: string, verificationCode?: string, expiresAt?: number }} */
 let pairingState = { stage: 'idle' }
 
@@ -102,6 +110,7 @@ export function pairing() {
  */
 export async function startPairing({ serverUrl }) {
   cancelPairing()
+  const current = attempt
   const origin = normalizeSyncServerUrl(serverUrl || store.getters.getSyncServerUrl)
   // Pairing transfers the privacy key, which needs an encrypted connection.
   if (!origin.startsWith('https://')) throw new Error(t('Settings.Sync Settings.Pairing Unsupported'))
@@ -119,6 +128,10 @@ export async function startPairing({ serverUrl }) {
     const session = await client.createPairingSession(recipient)
     const request = createPairingRequest(recipient, origin)
     if (!pairingSessionMatchesRequest(session, request)) throw new Error(t('Settings.Sync Settings.Pairing Failed'))
+    if (attempt !== current) {
+      await client.cancelPairingSession(request.sessionId, recipient.recipientToken).catch(() => {})
+      throw new Error(t('Settings.Sync Settings.Pairing Failed'))
+    }
     const active = { client, recipient, request }
     receiver = active
     setPairingState({ stage: 'waiting', expiresAt: session.expires_at })
@@ -135,7 +148,7 @@ function schedulePoll(active) {
   active.timer = setTimeout(() => {
     poll(active).catch(error => {
       if (receiver !== active) return
-      releaseReceiver()
+      releaseReceiver(active)
       setPairingState({ stage: 'error', error: error?.message || t('Settings.Sync Settings.Pairing Failed') })
     })
   }, 2000)
@@ -198,38 +211,55 @@ export async function confirmPairing() {
   const active = receiver
   if (!active?.transfer || pairingState.stage !== 'confirm') throw new Error(t('Settings.Sync Settings.Pairing Failed'))
   setPairingState({ stage: 'finishing' })
-  const privacy = active.transfer
+  const saving = saveAccount(active)
+  confirming = saving
   try {
-    const { name, ...deviceSystemInfo } = await getCurrentSyncServerDeviceInfo()
-    await store.dispatch('completeSyncServerPairing', {
-      serverUrl: active.request.origin,
-      username: privacy.username,
-      token: privacy.token,
-      privacyKey: privacy.key,
-      privacySalt: privacy.salt,
-      deviceId: active.recipient.recipientDeviceId,
-      deviceName: active.recipient.recipientDeviceName,
-      deviceSystemInfo,
-    })
+    await saving
   } catch (error) {
-    releaseReceiver()
-    setPairingState({ stage: 'error', error: error?.message || t('Settings.Sync Settings.Pairing Failed') })
+    // A pairing that was cancelled in the meantime keeps the state of the next one.
+    if (receiver === active) {
+      releaseReceiver(active)
+      setPairingState({ stage: 'error', error: error?.message || t('Settings.Sync Settings.Pairing Failed') })
+    }
     throw error
+  } finally {
+    if (confirming === saving) confirming = null
   }
-  releaseReceiver()
-  setPairingState({ stage: 'done' })
-  store.dispatch('syncWithSyncServer').catch(error => console.error(error))
+  if (receiver === active) {
+    releaseReceiver(active)
+    setPairingState({ stage: 'done' })
+    store.dispatch('syncWithSyncServer').catch(error => console.error(error))
+  }
   return status()
 }
 
-function releaseReceiver() {
-  if (!receiver) return
-  clearTimeout(receiver.timer)
-  receiver.client.cancel()
+/** @param {Receiver} active */
+async function saveAccount(active) {
+  const privacy = active.transfer
+  const { name, ...deviceSystemInfo } = await getCurrentSyncServerDeviceInfo()
+  if (receiver !== active) throw new Error(t('Settings.Sync Settings.Pairing Failed'))
+  await store.dispatch('completeSyncServerPairing', {
+    serverUrl: active.request.origin,
+    username: privacy.username,
+    token: privacy.token,
+    privacyKey: privacy.key,
+    privacySalt: privacy.salt,
+    deviceId: active.recipient.recipientDeviceId,
+    deviceName: active.recipient.recipientDeviceName,
+    deviceSystemInfo,
+  })
+}
+
+/** @param {Receiver} active */
+function releaseReceiver(active) {
+  if (receiver !== active) return
+  clearTimeout(active.timer)
+  active.client.cancel()
   receiver = null
 }
 
 export function cancelPairing() {
+  attempt++
   const active = receiver
   if (active) {
     clearTimeout(active.timer)

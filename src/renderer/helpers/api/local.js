@@ -1172,7 +1172,7 @@ export async function getLocalAppleTvVideoInfo(id) {
     session,
     nextResponse: await session.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
   }))
-  // A refused video needs no metadata from here.
+  // A refused video comes back without its metadata from here.
   nextRequest.catch(() => {})
   // Unlike the other apps, which use the direct streams, this needs only the
   // manifest, which live streams have too.
@@ -1183,6 +1183,10 @@ export async function getLocalAppleTvVideoInfo(id) {
     return playability?.status && (playerResponse.videoDetails?.videoId ?? videoId) === videoId ? null : 'response for another video'
   })
   if (!visionOsStreams) return null
+  const status = visionOsStreams.data.playabilityStatus.status
+  if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
+    return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+  }
   const { session, nextResponse } = await nextRequest
   normalizeVideoPopularityResponse(nextResponse.data)
   const info = new YT.VideoInfo([{ data: visionOsStreams.data }, nextResponse], session.actions, Utils.generateRandomString(16))
