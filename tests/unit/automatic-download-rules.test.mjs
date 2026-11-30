@@ -99,8 +99,9 @@ test('closed-app refreshes save the thumbnails of uploads published since saving
   assert.equal(matchesClosedAppThumbnailRule(video({ isNewInSubscriptionFeed: false }), 'videos', rule, now), true)
   assert.equal(matchesClosedAppThumbnailRule(video({ published: now - 3 * DAY }), 'videos', rule, now), false)
   assert.equal(matchesClosedAppThumbnailRule(video({ isUpcoming: true, published: now + DAY }), 'live', rule, now), true)
-  // Upcoming streams whose date didn't parse are newer than any rule
+  // Upcoming streams whose date didn't parse are newer than any rule, even after the clock moved back
   assert.equal(matchesClosedAppThumbnailRule(video({ isUpcoming: true, published: undefined }), 'live', rule, now), true)
+  assert.equal(matchesClosedAppThumbnailRule(video({ isUpcoming: true, published: undefined }), 'live', rule, now - 3 * DAY), true)
   assert.equal(matchesClosedAppThumbnailRule(video({ published: undefined }), 'videos', rule, now), false)
   assert.equal(matchesClosedAppThumbnailRule(video(), 'videos', getAutomaticThumbnailRule({ saveThumbnail: true }), now), false)
   // Rules saved before the thumbnail time existed start with the rule.

@@ -30,18 +30,20 @@ public class AutomaticThumbnailsTest {
 
     @Test public void datesNewShortsFromTheirWatchPagesUntilAnOlderOne() throws Exception {
         org.json.JSONArray videos = new org.json.JSONArray();
-        for (String id : new String[] { "savedshort1", "newshort001", "oldshort001", "oldshort002" }) {
+        for (String id : new String[] { "savedshort1", "brokenshort", "newshort001", "oldshort001", "oldshort002" }) {
             videos.put(new JSONObject().put("videoId", id).put("published", 0));
         }
         List<String> requested = new ArrayList<>();
         AutomaticThumbnails.fillShortDates(videos, 1_000_000, id -> id.equals("savedshort1"), id -> {
             requested.add(id);
+            if (id.startsWith("broken")) throw new IOException("No publication date for " + id);
             return id.startsWith("new") ? 1_500 : 500;
         });
-        // Saved Shorts need no date, and the list is newest first.
-        assertEquals(List.of("newshort001", "oldshort001"), requested);
-        assertEquals(1_500, videos.getJSONObject(1).getLong("published"));
-        assertEquals(0, videos.getJSONObject(3).getLong("published"));
+        // Saved Shorts need no date, one without a date leaves the others, and the list is newest first.
+        assertEquals(List.of("brokenshort", "newshort001", "oldshort001"), requested);
+        assertEquals(0, videos.getJSONObject(1).getLong("published"));
+        assertEquals(1_500, videos.getJSONObject(2).getLong("published"));
+        assertEquals(0, videos.getJSONObject(4).getLong("published"));
 
         String html = "var ytInitialPlayerResponse = {\"videoDetails\":{\"videoId\":\"newshort001\"},\"microformat\":{\"playerMicroformatRenderer\":{\"publishDate\":\"2026-11-28T09:00:05-08:00\"}}};";
         assertEquals(java.time.OffsetDateTime.parse("2026-11-28T17:00:05Z").toEpochSecond(), AutomaticThumbnails.parsePublishDate(html, "newshort001"));
@@ -52,7 +54,7 @@ public class AutomaticThumbnailsTest {
 
     @Test public void tellsLowViewRssPremieresFromUploadsBeforeMatching() throws Exception {
         StringBuilder xml = new StringBuilder("<feed xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\" xmlns:media=\"http://search.yahoo.com/mrss/\">");
-        for (String[] entry : new String[][] { { "premiere001", "0" }, { "freshupload", "1" }, { "savedvideo1", "0" }, { "popularvid1", "50" } }) {
+        for (String[] entry : new String[][] { { "premiere001", "0" }, { "freshupload", "1" }, { "savedvideo1", "0" }, { "popularvid1", "50" }, { "livestream1", "0" } }) {
             xml.append("<entry><yt:videoId>").append(entry[0]).append("</yt:videoId><title>Title</title><published>2026-11-29T10:00:00+00:00</published>")
                 .append("<media:group><media:community><media:statistics views=\"").append(entry[1]).append("\"/></media:community></media:group></entry>");
         }
@@ -60,19 +62,21 @@ public class AutomaticThumbnailsTest {
         // Media downloads leave low-view entries to the app, which can look them up.
         assertEquals(1, SubscriptionRefreshDownloadMetadata.forDownloads(payload, 0).getJSONArray("videos").length());
         org.json.JSONArray videos = SubscriptionRefreshDownloadMetadata.forDownloads(payload, 0, true).getJSONArray("videos");
-        assertEquals(4, videos.length());
+        assertEquals(5, videos.length());
 
         JSONObject rule = new JSONObject().put("enabledAt", 1_000).put("includeVideos", true);
         List<String> requested = new ArrayList<>();
         AutomaticThumbnails.classifyLowViews(videos, rule, id -> id.equals("savedvideo1"), id -> {
             requested.add(id);
-            return id.equals("premiere001") ? "{\"videoDetails\":{\"isUpcoming\": true}}" : "{\"videoDetails\":{}}";
+            if (id.equals("premiere001")) return "{\"videoDetails\":{\"isUpcoming\": true}}";
+            return id.equals("livestream1") ? "{\"videoDetails\":{\"isLive\":true}}" : "{\"videoDetails\":{}}";
         });
-        assertEquals(List.of("premiere001", "freshupload"), requested);
+        assertEquals(List.of("premiere001", "freshupload", "livestream1"), requested);
         long now = java.time.Instant.parse("2026-11-29T12:00:00Z").toEpochMilli();
-        // A rule for videos only leaves out the premiere and saves the upload.
+        // A rule for videos only leaves out the premiere and the live stream, and saves the upload.
         assertFalse(AutomaticThumbnails.matches(videos.getJSONObject(0), "videos", rule, now));
         assertTrue(AutomaticThumbnails.matches(videos.getJSONObject(1), "videos", rule, now));
+        assertFalse(AutomaticThumbnails.matches(videos.getJSONObject(4), "videos", rule, now));
         assertTrue(videos.getJSONObject(2).optBoolean("lowViews"));
 
         // A rule that takes both needs no lookup.

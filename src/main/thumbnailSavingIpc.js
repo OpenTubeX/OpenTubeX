@@ -18,6 +18,7 @@ import {
 import { createSavedThumbnailRecords } from './savedThumbnailRecords'
 import { chooseImageFolder } from './screenshotFolderIpc'
 import { writeNewFile } from './writeNewFile'
+import { readAtMost } from './utils'
 
 const VIDEO_ID_REGEX = /^[\w-]{11}$/
 const THUMBNAIL_TIMEOUT_MS = 20_000
@@ -181,8 +182,10 @@ async function fetchThumbnail(urls, authorizationFor) {
         await response.body?.cancel()
         continue
       }
-      const data = await response.arrayBuffer()
-      if (data.byteLength > MAX_THUMBNAIL_BYTES) throw new Error('Thumbnail is too large')
+      // The length can be missing or wrong, so the limit also bounds the read.
+      const { data: body, complete } = await readAtMost(response, MAX_THUMBNAIL_BYTES)
+      if (!complete) throw new Error('Thumbnail is too large')
+      const data = body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength)
       // YouTube answers a missing size with a placeholder, so try the next size.
       // Formats that cannot be decoded are saved as they are.
       const { width, height } = nativeImage.createFromBuffer(Buffer.from(data)).getSize()

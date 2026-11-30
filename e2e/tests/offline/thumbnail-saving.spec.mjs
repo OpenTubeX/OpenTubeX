@@ -185,9 +185,10 @@ test.describe('closed-app refreshes', () => {
     await app.electronApp.evaluate(({ BrowserWindow }) => { for (const window of BrowserWindow.getAllWindows()) window.hide() })
 
     // Only the upload published since thumbnails were turned on, at the next size after the placeholder
+    // The record follows the finished file.
+    await expect.poll(() => page.evaluate(() => window.ftElectron.hasSavedThumbnail('freshvideo0'))).toBe(true)
     const fileName = 'Fresh video： part 1／2 [freshvideo0].png'
-    await expect.poll(() => readdir(closedAppThumbnailFolder)).toEqual([fileName])
+    expect(await readdir(closedAppThumbnailFolder)).toEqual([fileName])
     expect((await readFile(path.join(closedAppThumbnailFolder, fileName))).readUInt32BE(16)).toBe(640)
-    expect(await page.evaluate(() => window.ftElectron.hasSavedThumbnail('freshvideo0'))).toBe(true)
   })
 })

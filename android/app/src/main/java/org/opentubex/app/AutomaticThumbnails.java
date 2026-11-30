@@ -69,7 +69,14 @@ final class AutomaticThumbnails {
         SAVING.execute(() -> {
             SavedThumbnails saved = SavedThumbnails.get(application);
             if (feed.type.equals("shorts") && rule != null && rule.optBoolean("includeShorts")) {
-                fillShortDates(videos, rule.optLong("enabledAt"), saved::has, videoId -> parsePublishDate(fetchWatchPage(videoId), videoId));
+                fillShortDates(videos, rule.optLong("enabledAt"), saved::has, videoId -> {
+                    try {
+                        return parsePublishDate(fetchWatchPage(videoId), videoId);
+                    } catch (IOException error) {
+                        Log.w(TAG, "Unable to load the date of Short " + videoId, error);
+                        throw error;
+                    }
+                });
             }
             if (rule != null) classifyLowViews(videos, rule, saved::has, AutomaticThumbnails::fetchWatchPage);
             save(saved, feed.thumbnails, feed.instanceUrl, feed.authorization,
@@ -105,9 +112,7 @@ final class AutomaticThumbnails {
                 video.put("published", published);
                 if (published * 1000 < enabledAtMillis) return;
             } catch (Exception error) {
-                // A later refresh tries again.
-                Log.w(TAG, "Unable to load the date of Short " + videoId, error);
-                return;
+                // The Short stays undated until a later refresh tries again, and the others still get dates.
             }
         }
     }
@@ -121,8 +126,9 @@ final class AutomaticThumbnails {
      * RSS can't tell an upcoming premiere or stream from a new upload while it
      * has zero or one view, so this looks at the watch page like the desktop
      * worker's parseRssUpcomingInfo in src/renderer/helpers/api/feed-rss.js,
-     * unless the rule takes both. Entries that stay unresolved are skipped
-     * until a later refresh.
+     * unless the rule takes both. It marks live streams too, which RSS lists
+     * like uploads. Entries that stay unresolved are skipped until a later
+     * refresh.
      */
     static void classifyLowViews(JSONArray videos, JSONObject rule, SavedCheck saved, WatchPages pages) {
         boolean takesBoth = rule.optBoolean("includeVideos") && rule.optBoolean("includeLivestreams");
@@ -133,7 +139,9 @@ final class AutomaticThumbnails {
             try {
                 if (saved.has(videoId)) continue;
                 if (!takesBoth) {
-                    if (UPCOMING.matcher(pages.html(videoId)).find()) video.put("isUpcoming", true);
+                    String html = pages.html(videoId);
+                    if (UPCOMING.matcher(html).find()) video.put("isUpcoming", true);
+                    else if (LIVE.matcher(html).find()) video.put("liveNow", true);
                 }
                 video.remove("lowViews");
             } catch (Exception error) {
@@ -143,6 +151,8 @@ final class AutomaticThumbnails {
     }
 
     private static final java.util.regex.Pattern UPCOMING = java.util.regex.Pattern.compile("\"isUpcoming\"\\s*:\\s*true");
+
+    private static final java.util.regex.Pattern LIVE = java.util.regex.Pattern.compile("\"isLive(?:Now)?\"\\s*:\\s*true");
 
     private static final java.util.regex.Pattern PUBLISH_DATE = java.util.regex.Pattern.compile("\"publishDate\"\\s*:\\s*\"([^\"]+)\"");
 
@@ -229,10 +239,11 @@ final class AutomaticThumbnails {
     /** Like matchesClosedAppThumbnailRule in src/renderer/helpers/automaticDownloadRules.js */
     static boolean matches(JSONObject video, String source, JSONObject rule, long now) {
         if (rule.optLong("enabledAt") <= 0) return false;
-        // An upcoming stream without a parsed date, such as one in a lockup, is newer than any rule.
+        // An upcoming stream without a parsed date, such as one in a lockup, is newer
+        // than any rule, even after the clock moved back.
         if ((video.optBoolean("isUpcoming") || video.optBoolean("premiere")) && video.optLong("published") <= 0) {
             try {
-                video = new JSONObject(video.toString()).put("published", now / 1000);
+                video = new JSONObject(video.toString()).put("published", Math.max(now, rule.optLong("enabledAt")) / 1000);
             } catch (org.json.JSONException error) {
                 return false;
             }

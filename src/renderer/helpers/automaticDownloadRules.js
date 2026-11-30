@@ -183,9 +183,14 @@ export function matchesAutomaticThumbnailRule(video, source, thumbnailRule, now 
  * @param {number} [now]
  */
 export function matchesClosedAppThumbnailRule(video, source, thumbnailRule, now = Date.now()) {
-  // An upcoming stream without a parsed date is newer than any rule.
+  // An upcoming stream without a parsed date is newer than any rule, even after the clock moved back.
+  const enabledAt = Number(thumbnailRule?.enabledAt)
   const published = Number(video.subscriptionFeedPublished ?? video.published)
   const undated = (video.isUpcoming === true || video.premiere === true) && !(published > 0)
-  return Number(thumbnailRule?.enabledAt) > 0 &&
-    matchesAutomaticThumbnailRule({ ...video, isNewInSubscriptionFeed: true, ...(undated && { subscriptionFeedPublished: now }) }, source, thumbnailRule, now)
+  return enabledAt > 0 &&
+    matchesAutomaticThumbnailRule({
+      ...video,
+      isNewInSubscriptionFeed: true,
+      ...(undated && { subscriptionFeedPublished: Math.max(now, enabledAt) })
+    }, source, thumbnailRule, now)
 }
