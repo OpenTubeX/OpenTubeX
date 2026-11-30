@@ -74,3 +74,18 @@ test('a saved local API preference falls back to Invidious while the web app has
   assert.equal(getBackendPreference(false)({ backendPreference: 'yattee' }), 'yattee')
   assert.equal(getBackendPreference(true)({ backendPreference: 'local' }), 'local')
 })
+
+test('original titles are not looked up from YouTube while only Invidious may be used', async () => {
+  const { getApiOrder } = await import('../../src/apiBackends.js')
+  const getterSource = await extract('renderer/store/modules/settings.js', 'getAvoidTranslation: (state, getters) =>', "'disabled',\n")
+  const getAvoidTranslation = supportsLocalApi => vm.runInNewContext(`({ ${getterSource} })`, {
+    getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, supportsLocalApi)
+  }).getAvoidTranslation
+  const avoidTranslation = (supportsLocalApi, backendPreference, backendFallback) =>
+    getAvoidTranslation(supportsLocalApi)({ avoidTranslation: 'entire_app', backendFallback }, { getBackendPreference: backendPreference })
+
+  assert.equal(avoidTranslation(true, 'invidious', false), 'disabled')
+  assert.equal(avoidTranslation(false, 'invidious', true), 'disabled')
+  assert.equal(avoidTranslation(true, 'invidious', true), 'entire_app')
+  assert.equal(avoidTranslation(true, 'local', false), 'entire_app')
+})

@@ -133,6 +133,16 @@ async function getListedVideoIds(channelIds) {
 }
 
 /**
+ * The latest title of a video in the feeds: the saved original or, while it
+ * is not resolved, the title the feed showed.
+ * @param {{ titles?: { title: string }[], pendingTitle?: { feedTitle: string }, feedTitle?: string | null }} doc
+ * @returns {string | undefined}
+ */
+function latestFeedTitle(doc) {
+  return doc.titles?.at(-1)?.title || doc.pendingTitle?.feedTitle || doc.feedTitle || undefined
+}
+
+/**
  * Queues checks of videos of the channels that subscription feeds listed
  * before but no longer do, those checked longest ago first, one every
  * `CHECK_SPACING_MS`. Runs in the metadata history's queue.
@@ -145,7 +155,7 @@ async function queueKnownVideos(channelIds, limit, now) {
   if (channelIds.size === 0 || now < getVideoMetadataCacheClearedAt()) return 0
   const listed = await getListedVideoIds(channelIds)
   const known = (await videoMetadataCache.findAsync({ type: FEED_TITLES_TYPE }))
-    .filter(doc => channelIds.has(doc.channelId) && doc.titles?.length > 0 && doc.removalHandled !== true &&
+    .filter(doc => channelIds.has(doc.channelId) && latestFeedTitle(doc) && doc.removalHandled !== true &&
       !listed.has(feedTitlesVideoId(doc)))
   if (known.length === 0) return 0
   // Videos that are pending already, or on the Removed Videos page, need no other check.
@@ -163,7 +173,7 @@ async function queueKnownVideos(channelIds, limit, now) {
       channelId: doc.channelId,
       channelName: doc.channelName,
       feed: doc.feed,
-      title: doc.titles.at(-1).title,
+      title: latestFeedTitle(doc),
       published: doc.published,
       lengthSeconds: doc.lengthSeconds,
       lastSeenAt: doc.observedAt

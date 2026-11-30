@@ -220,7 +220,8 @@ test('scheduled scans check the older videos and view counts of tracked channels
   await videoMetadataCache.insertAsync([
     // Still listed, so available
     known('l', 'UCtracked', 300),
-    known('o', 'UCtracked', 100),
+    // A translated feed title whose original is not looked up yet
+    { ...known('o', 'UCtracked', 100), titles: [], pendingTitle: { feedTitle: 'Video o', observedAt: 100 } },
     known('p', 'UCtracked', 200),
     known('w', 'UCown', 50),
     known('x', 'UCoff', 100),
