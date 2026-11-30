@@ -449,9 +449,58 @@ jobs:
         retention-days: 1
         overwrite: true
 
+  tvos:
+    name: Build Apple TV IPA
+    needs: resolve-target
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-tvos.yml
+    with:
+      ref: ${{ needs.resolve-target.outputs.sha }}
+
+  upload-tvos:
+    name: Attach Apple TV IPA to release
+    needs: tvos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download Apple TV IPA
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ needs.tvos.outputs.artifact-name }}
+        path: release-assets
+    - name: Resolve release tag
+      id: release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_ID: ${{ inputs.releaseId }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .tag_name)"
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+    - name: Upload Apple TV release asset
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ steps.release.outputs.tag }}
+      shell: bash
+      run: gh release upload "$TAG" release-assets/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
+    - name: Record release asset checksums
+      working-directory: release-assets
+      shell: bash
+      run: sha256sum -- *.ipa > "$RUNNER_TEMP/checksums.txt"
+    - name: Upload release asset checksums
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: checksums-tvos
+        path: ${{ runner.temp }}/checksums.txt
+        retention-days: 1
+        overwrite: true
+
   publish-release:
     name: Publish draft release
-    needs: [build, upload-ios]
+    needs: [build, upload-ios, upload-tvos]
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.assets.outputs.tag }}

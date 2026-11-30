@@ -4,6 +4,7 @@
 export const RELEASE_NOTE_PLATFORMS = new Map([
   ['android', 'Android'],
   ['ios', 'iOS'],
+  ['tvos', 'Apple TV'],
   ['linux', 'Linux'],
   ['macos', 'macOS'],
   ['windows', 'Windows'],

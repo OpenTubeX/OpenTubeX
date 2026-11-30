@@ -19,7 +19,8 @@ config.entry = {
 }
 config.output = {
   // Test builds go elsewhere, so they never reach the app.
-  path: path.join(__dirname, process.env.TVOS_CORE_TESTING === '1' ? '../dist/tvos-testing' : '../dist/tvos'),
+  path: process.env.TVOS_CORE_OUTPUT ??
+    path.join(__dirname, process.env.TVOS_CORE_TESTING === '1' ? '../dist/tvos-testing' : '../dist/tvos'),
   filename: '[name].js',
   // JSContext evaluates one script and cannot load chunks or workers.
   asyncChunks: false,

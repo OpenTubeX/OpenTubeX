@@ -19,6 +19,9 @@ const mergeLateWatchNext = compileFunction(
   `${source.slice(mergeStart, mergeEnd).replace('export ', '')}\nreturn mergeLateWatchNext`,
   ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels']
 )(normalizeVideoPopularityResponse, YT, () => null, () => null)
+const captionStart = source.indexOf('function prepareCaptionUrls(')
+const captionEnd = source.indexOf('\n}\n', captionStart) + 2
+const prepareCaptionUrls = compileFunction(`${source.slice(captionStart, captionEnd)}\nreturn prepareCaptionUrls`)()
 
 function deferred() {
   let resolve
@@ -62,6 +65,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
     isAgeRestrictedPlayability,
     mergeLateWatchNext,
+    prepareCaptionUrls,
     localApiFetch: () => assert.fail('Unexpected network request'),
     Player: { create: createPlayer },
     createBackgroundPlayer: createPlayer,
@@ -412,4 +416,54 @@ test('only playback loads without a SABR reload or the SABR only setting request
     assert.ok(!requests.includes('VISIONOS'))
     assert.equal(result.poToken, 'token')
   }
+})
+
+const appleTvStart = source.indexOf('export async function getLocalAppleTvVideoInfo(')
+const appleTvEnd = source.indexOf('\n}\n', appleTvStart) + 2
+
+function appleTvLoader(visionOs) {
+  const requests = []
+  const next = deferred()
+  const session = {
+    actions: {
+      execute(endpoint) {
+        requests.push(endpoint)
+        return next.promise
+      }
+    }
+  }
+  const dependencies = {
+    requestVisionOsStreams: async () => { requests.push('VISIONOS'); return visionOs },
+    createInnertube: async () => ({ session }),
+    normalizeVideoPopularityResponse,
+    prepareCaptionUrls,
+    YT,
+    Utils,
+  }
+  const load = compileFunction(`${source.slice(appleTvStart, appleTvEnd).replace('export ', '')}\nreturn getLocalAppleTvVideoInfo`, Object.keys(dependencies))(...Object.values(dependencies))
+  return { load, requests, next }
+}
+
+test('the Apple TV loads the visionOS HLS manifest and captions with /next, without the watch page', async () => {
+  const { load, requests, next } = appleTvLoader({
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'testVideo01', title: 'Ready video', lengthSeconds: '30' },
+    streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1', formats: [], adaptiveFormats: [] },
+    captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=testVideo01&lang=en&xosf=1', name: { simpleText: 'English' }, languageCode: 'en' }] } },
+  })
+  const loading = load('testVideo01')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(requests.sort(), ['/next', 'VISIONOS'], '/next must not wait for the streams')
+  next.resolve({ data: {} })
+  const info = await loading
+  assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1')
+  const caption = new URL(info.captions.caption_tracks[0].base_url)
+  assert.equal(caption.searchParams.get('c'), 'VISIONOS')
+  assert.equal(caption.searchParams.has('xosf'), false)
+})
+
+test('the Apple TV gets no video info when visionOS refuses the video', async () => {
+  const { load, next } = appleTvLoader(null)
+  next.resolve({ data: {} })
+  assert.equal(await load('testVideo01'), null)
 })

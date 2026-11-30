@@ -43,7 +43,7 @@ export function createTvosCore({
     remove: name => fs.rmSync(filePath(name), { force: true }),
   }
   const plugins = createPlugins({ dataDirectory, fetch })
-  const { context, dispose } = createScriptContext({ bundle, files, plugins, log, fetch })
+  const { context, dispose } = createScriptContext({ bundle, files, plugins, log, fetch, staticDirectory: path.join(path.dirname(bundle), 'static') })
   return {
     context,
     core: context.OpenTubeXCore,
@@ -63,11 +63,11 @@ export function createTvosCore({
  * @param {(level: string, message: string) => void} options.log
  * @param {typeof globalThis.fetch} options.fetch
  */
-function createScriptContext({ bundle, files, plugins, log, fetch }) {
+function createScriptContext({ bundle, files, plugins, log, fetch, staticDirectory }) {
   const context = vm.createContext({})
   // Like a JSContext, which has only the ECMAScript built-ins and no shared memory.
   vm.runInContext('delete globalThis.SharedArrayBuffer; delete globalThis.Atomics', context)
-  const { host, dispose } = createNativeHost({ files, plugins, log, fetch, context })
+  const { host, dispose } = createNativeHost({ files, plugins, log, fetch, context, staticDirectory })
   context.__opentubexNative = host
   vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
   return { context, dispose }
@@ -82,8 +82,9 @@ function createScriptContext({ bundle, files, plugins, log, fetch }) {
  * @param {(level: string, message: string) => void} [options.log]
  * @param {typeof globalThis.fetch} [options.fetch]
  * @param {vm.Context} [options.context] the context values go to, or this realm
+ * @param {string} [options.staticDirectory] the app's `static` folder
  */
-export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = globalThis.fetch, context }) {
+export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = globalThis.fetch, context, staticDirectory = path.join(root, 'dist/tvos/static') }) {
   const timers = new Map()
   const requests = new Map()
   let nextTimer = 1
@@ -185,8 +186,8 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
     removeFile: name => files.remove(name),
     fileExists: name => files.read(name) !== null,
     readResource(resource) {
-      const file = path.join(root, 'dist/tvos/static', resource)
-      return file.startsWith(path.join(root, 'dist/tvos/static/')) && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+      const file = path.join(staticDirectory, resource)
+      return file.startsWith(staticDirectory + path.sep) && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
     },
     evaluateIsolated(code) {
       const isolated = vm.createContext({})
