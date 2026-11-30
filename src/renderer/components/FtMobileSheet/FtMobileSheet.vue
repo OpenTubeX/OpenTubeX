@@ -417,6 +417,8 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
     if (sequence !== openingSequence || !element.open) return
     if (presentationSuspended) {
       presentationSuspended = false
+      // A resumed sheet skips the opening animation that would cover the player after it.
+      updatePlayerCover()
       emit('resume')
     }
     if (docked.value) element.querySelector('button')?.focus({ preventScroll: true })
