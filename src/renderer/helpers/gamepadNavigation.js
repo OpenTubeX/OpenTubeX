@@ -54,6 +54,8 @@ const FOCUSABLE_SELECTOR = [
 ].join(',')
 
 let remoteNavigationActive = false
+/** @type {WeakMap<HTMLElement, { inputMode: string | null, count: number }>} */
+const keyboardlessFocusVisits = new WeakMap()
 
 /**
  * Enables navigation with controllers that follow the standard Gamepad mapping.
@@ -387,8 +389,12 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     nextElement = focusableElements.find(element => element.closest(PAGE_SELECTOR) !== null) ?? focusableElements[0]
   } else if (focusableElements.includes(focused)) {
     nextElement = findSpatialCandidate(focused, focusableElements, direction, remote)
+  } else if (remote) {
+    nextElement = findCandidateFromUnlistedFocus(focused, focusableElements, direction)
   } else {
-    nextElement = findCandidateFromUnlistedFocus(focused, focusableElements, direction, remote)
+    // Gamepads move from other elements, such as the video container that Shaka
+    // focuses for its shortcuts, to the first control, not into hidden player controls.
+    nextElement = focusableElements[0]
   }
 
   if (nextElement === null) {
@@ -413,21 +419,20 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
 
 /**
  * Pages and dialogs move the focus to elements that are no stops themselves,
- * such as a heading or the dialog.
+ * such as a heading or the dialog, from where a TV remote moves on.
  * @param {HTMLElement} focused
  * @param {HTMLElement[]} candidates
  * @param {'up' | 'down' | 'left' | 'right'} direction
- * @param {boolean} remote
  * @returns {HTMLElement | null}
  */
-function findCandidateFromUnlistedFocus(focused, candidates, direction, remote) {
+function findCandidateFromUnlistedFocus(focused, candidates, direction) {
   // A focused container, such as a dialog, starts with its first control.
   const inside = candidates.find(candidate => focused.contains(candidate))
   if (inside !== undefined) return inside
   // The page behind an open layer starts with the layer's first control.
   if (focused.closest(GAMEPAD_LAYER_SELECTOR) !== candidates[0].closest(GAMEPAD_LAYER_SELECTOR)) return candidates[0]
   // Text moves on from where it is.
-  return findSpatialCandidate(focused, candidates, direction, remote)
+  return findSpatialCandidate(focused, candidates, direction, true)
 }
 
 /**
@@ -437,15 +442,20 @@ function findCandidateFromUnlistedFocus(focused, candidates, direction, remote) 
  * @param {HTMLElement} element
  */
 function focusWithoutKeyboard(element) {
-  const inputMode = element.getAttribute('inputmode')
+  // The focus can come back before the previous visit restored the original mode.
+  const visit = keyboardlessFocusVisits.get(element) ?? { inputMode: element.getAttribute('inputmode'), count: 0 }
+  visit.count++
+  keyboardlessFocusVisits.set(element, visit)
   element.setAttribute('inputmode', 'none')
   element.focus({ preventScroll: true, focusVisible: true })
   // The focus is reported with the frame after it.
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (inputMode === null) {
+    if (--visit.count > 0) return
+    keyboardlessFocusVisits.delete(element)
+    if (visit.inputMode === null) {
       element.removeAttribute('inputmode')
     } else {
-      element.setAttribute('inputmode', inputMode)
+      element.setAttribute('inputmode', visit.inputMode)
     }
   }))
 }

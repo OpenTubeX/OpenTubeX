@@ -44,7 +44,7 @@
 /* Fullscreen video fills the screen, and the controls over it keep clear of the margin. */
 :root.appTelevision .ftVideoPlayer.fullWindow > .shaka-controls-container {
   inset-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);
-  inset-inline: var(--safe-area-inset-left) var(--safe-area-inset-right);
+  inset-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
   inline-size: auto;
   block-size: auto;
 }
@@ -55,7 +55,7 @@
 }
 
 :root.appTelevision .ftVideoPlayer.fullWindow:not(.fullscreenDockLayoutOpen) > .fullscreenActions {
-  --fullscreen-actions-inline-end: calc(24px + var(--safe-area-inset-right));
+  --fullscreen-actions-inline-end: calc(24px + var(--safe-area-inset-inline-end));
 
   inset-block-end: calc(82px + var(--safe-area-inset-bottom));
 }

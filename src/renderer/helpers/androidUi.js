@@ -300,12 +300,6 @@ export function restartAndroidApp() {
   return AndroidUi?.restartApp() ?? Promise.resolve()
 }
 
-/** Whether the app runs on Android TV or Google TV, which use a remote's D-pad. */
-export async function getAndroidTelevision() {
-  const result = await (AndroidUi?.getTelevision() ?? Promise.resolve({ television: false }))
-  return result.television === true
-}
-
 export async function getAndroidHardwareKeyboardState() {
   const result = await ((IOSUi ?? AndroidUi)?.getHardwareKeyboardState() ?? Promise.resolve({ attached: false }))
   return result.attached === true

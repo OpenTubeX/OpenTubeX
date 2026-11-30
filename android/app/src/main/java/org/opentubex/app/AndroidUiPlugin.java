@@ -13,7 +13,6 @@ import android.hardware.input.InputManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
-import android.net.Uri;
 import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.os.Handler;
@@ -28,16 +27,12 @@ import android.view.OrientationEventListener;
 import android.view.Surface;
 
 import androidx.annotation.RequiresApi;
-import androidx.webkit.WebViewCompat;
-import androidx.webkit.WebViewFeature;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-
-import java.util.Set;
 
 @CapacitorPlugin(name = "AndroidUi")
 public class AndroidUiPlugin extends Plugin {
@@ -67,11 +62,9 @@ public class AndroidUiPlugin extends Plugin {
         PictureInPictureActions.setListener(applyPictureInPictureActions);
 
         // Settings start with lighter defaults on TVs, which the page needs to
-        // know before its scripts run. Plugins load before the bridge loads the page.
-        if (isTelevision() && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            String origin = Uri.parse(getBridge().getAppUrl()).buildUpon().path(null).fragment(null).clearQuery().build().toString();
-            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(), "globalThis.opentubexTelevision = true", Set.of(origin));
-        }
+        // know before its scripts run. Plugins load before the bridge loads the
+        // page, and the bridge adds the script to its own, which every WebView runs first.
+        if (isTelevision()) getBridge().injectScriptBeforeLoad("android-television.js");
 
         // Capability updates repeat for signal changes, so only report metered changes.
         networkMeteredCallback = new ConnectivityManager.NetworkCallback() {
@@ -139,11 +132,6 @@ public class AndroidUiPlugin extends Plugin {
         // Some fingerprint sensors claim to be joysticks.
         return !"uinput-fpc".equals(name)
             && (sources & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
-    }
-
-    @PluginMethod
-    public void getTelevision(PluginCall call) {
-        call.resolve(new JSObject().put("television", isTelevision()));
     }
 
     /** Android TV and Google TV, which are controlled with a remote's D-pad. */
