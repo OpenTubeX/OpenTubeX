@@ -255,7 +255,7 @@ const platformSearchType = computed(() => platform.value?.searchTypes.includes(s
  */
 function changeSearchPlatform(platform) {
   localStorage.setItem(SEARCH_PLATFORM_STORAGE_KEY, platform)
-  router.replace({ query: { ...route.query, platform } })
+  router.replace({ query: { ...route.query, platform }, state: { preserveScroll: true } })
 }
 const { tabId: injectedTabId } = useTabContext()
 const tabId = injectedTabId ?? 'web'

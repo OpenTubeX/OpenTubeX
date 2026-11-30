@@ -533,17 +533,20 @@
   container-type: inline-size;
 }
 
-/* Phone layouts use the full viewport for page-level cards. Cards stacked
-   inside the watch layout keep its vertical rhythm while remaining full-width. */
-.app.capacitorPhoneLayout > .routerView :deep(.ft-card:not(.watchVideo, .watchVideoSideBar)) {
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: none;
-  margin-block: 0;
-  margin-inline: 0;
-}
-
 @media (width <= 680px) {
+  /* Narrow phone layouts use the full viewport for page-level cards. Cards
+     stacked inside the watch layout keep its vertical rhythm while remaining
+     full-width. Wider phone layouts, such as on a TV or a phone in landscape,
+     keep the page's gutters and rounded cards, so they also keep the gaps
+     between cards. */
+  .app.capacitorPhoneLayout > .routerView :deep(.ft-card:not(.watchVideo, .watchVideoSideBar)) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin-block: 0;
+    margin-inline: 0;
+  }
+
   /* Match the phone layout's removal of the screen and header gaps. Watch
      cards are separated by gaps, so they keep their configured rounding like
      inset sidebar cards and wider layouts. */

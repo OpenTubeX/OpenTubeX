@@ -1012,7 +1012,7 @@ function changeTab(tab) {
     : (visibleTabs.value.length > 0 ? visibleTabs.value[0] : null)
 
   if (route.query.tab !== undefined && route.query.tab !== target) {
-    router.replace({ query: { ...route.query, tab: target } })
+    router.replace({ query: { ...route.query, tab: target }, state: { preserveScroll: true } })
   }
 
   if (target === selectedTab.value) {
