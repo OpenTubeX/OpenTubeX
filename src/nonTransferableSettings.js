@@ -20,6 +20,7 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'historyWatchedStatusMigrated',
   'channelSettingsSyncMigration',
   'controlBarButtonsMigration',
+  'navigationTwitchMigration',
   // Backup locations and schedules belong to this device.
   'scheduledBackupEnabled',
   'scheduledBackupFolderPath',

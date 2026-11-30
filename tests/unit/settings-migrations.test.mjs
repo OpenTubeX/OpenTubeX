@@ -641,31 +641,47 @@ test('migrates the Limit Titles to Two Lines switch to the Title Lines select', 
   assert.deepEqual(migrateLegacySettings({ limitTitlesToTwoLines: false, titleLineLimit: 1 }), { titleLineLimit: 1 })
 })
 
-const controlBarMigrationStart = settingsSource.indexOf('      // The chapters and screenshot buttons used to sit')
-const controlBarMigrationEnd = settingsSource.indexOf('      // Existing logged-in sync users', controlBarMigrationStart)
-
 /**
- * @param {Record<string, unknown>} stored
- * @param {boolean} saves whether saving the control bar succeeds
+ * Runs one of the startup migrations in `grabUserSettings`, from the line that
+ * starts with `startComment` to the one that starts with `endComment`.
+ * @param {string} startComment
+ * @param {string} endComment
+ * @param {string} settingId the list setting it updates
+ * @param {Record<string, unknown>} constants the constants it reads
  */
-async function migrateControlBar(stored, saves = true) {
-  const dispatches = []
-  await vm.runInNewContext(`(async () => {
-    ${settingsSource.slice(controlBarMigrationStart, controlBarMigrationEnd)}
-  })()`, {
-    CONTROL_BAR_BUTTONS_MIGRATION_SETTING: 'controlBarButtonsMigration',
-    userSettings: Object.entries(stored).map(([_id, value]) => ({ _id, value })),
-    dispatch: async (action, value) => {
-      dispatches.push([action, value])
-      if (saves) stored.controlBarButtons = value
-      return saves
-    },
-    DBSettingHandlers: { upsert: async (key, value) => { stored[key] = value } },
-    console: { error() {} },
-  })
-  // Arrays from the script's context have another realm's prototype.
-  return JSON.parse(JSON.stringify(dispatches))
+function startupMigration(startComment, endComment, settingId, constants) {
+  const start = settingsSource.indexOf(`      ${startComment}`)
+  const source = settingsSource.slice(start, settingsSource.indexOf(`      ${endComment}`, start))
+  /**
+   * @param {Record<string, unknown>} stored
+   * @param {boolean} saves whether saving the list succeeds
+   */
+  return async (stored, saves = true) => {
+    const dispatches = []
+    await vm.runInNewContext(`(async () => {
+      ${source}
+    })()`, {
+      ...constants,
+      userSettings: Object.entries(stored).map(([_id, value]) => ({ _id, value })),
+      dispatch: async (action, value) => {
+        dispatches.push([action, value])
+        if (saves) stored[settingId] = value
+        return saves
+      },
+      DBSettingHandlers: { upsert: async (key, value) => { stored[key] = value } },
+      console: { error() {} },
+    })
+    // Arrays from the script's context have another realm's prototype.
+    return JSON.parse(JSON.stringify(dispatches))
+  }
 }
+
+const migrateControlBar = startupMigration(
+  '// The chapters and screenshot buttons used to sit',
+  '// Existing logged-in sync users',
+  'controlBarButtons',
+  { CONTROL_BAR_BUTTONS_MIGRATION_SETTING: 'controlBarButtonsMigration' }
+)
 
 test('saved control bars keep the chapters and screenshot buttons once', async () => {
   const stored = { controlBarButtons: ['captions', 'menu', 'fullscreen'] }
@@ -688,6 +704,34 @@ test('a failed control bar migration retries on the next launch', async () => {
   await migrateControlBar(stored)
   assert.deepEqual([...stored.controlBarButtons], ['chapters', 'screenshot', 'menu'])
   assert.equal(stored.controlBarButtonsMigration, true)
+})
+
+const migrateNavigation = startupMigration(
+  '// Navigation lists saved before the Twitch page joined',
+  '// Playlists inherited the global size',
+  'navigationItems',
+  { NAVIGATION_TWITCH_MIGRATION_SETTING: 'navigationTwitchMigration' }
+)
+
+test('saved navigation lists gain the Twitch page once', async () => {
+  const stored = { navigationItems: ['subscriptions', 'home', 'history'] }
+  assert.deepEqual(await migrateNavigation(stored), [['updateNavigationItems', ['subscriptions', 'home', 'history', 'twitch']]])
+  assert.equal(stored.navigationTwitchMigration, true)
+  // Later launches leave a list without it alone.
+  stored.navigationItems = ['home']
+  assert.deepEqual(await migrateNavigation(stored), [])
+
+  // Without a saved list, the defaults already have it.
+  const fresh = {}
+  assert.deepEqual(await migrateNavigation(fresh), [])
+  assert.equal(fresh.navigationTwitchMigration, true)
+
+  // A failed save leaves the marker unset, so the next launch retries.
+  const failing = { navigationItems: ['home'] }
+  await migrateNavigation(failing, false)
+  assert.equal(failing.navigationTwitchMigration, undefined)
+  await migrateNavigation(failing)
+  assert.deepEqual([...failing.navigationItems], ['home', 'twitch'])
 })
 
 const autoLoadCommentsMigrationStart = settingsSource.indexOf('      // Auto Load Next Page used to control comments too')
