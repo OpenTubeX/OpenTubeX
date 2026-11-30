@@ -24,6 +24,7 @@ function createOrganizer () {
     registerPlugin: () => ({ take: () => { captures++; return frame } }),
     shallowReactive: value => value,
     clearCapacitorTabAvatars () {},
+    tabPreviewFilter: { value: '' },
     readStoredTabImages: async () => new Map(),
     writeStoredTabImage: async () => {},
     removeStoredTabImage: async () => {},

@@ -18,6 +18,7 @@ import { useI18n } from 'vue-i18n'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 
 import store from '../../store/index'
+import { setTabPreviewFilter } from '../../tabs/tabPreviewFilter'
 import { showToast } from '../../helpers/utils'
 import { formatTime } from '../../helpers/dateFormat'
 import { limitWatchSecondsByDate } from '../../helpers/sync-watch-stats'
@@ -102,8 +103,12 @@ watchEffect(() => {
   document.documentElement.classList.toggle('grayscale', grayscale.value && !contentOnly)
   document.documentElement.classList.toggle('grayscaleContent', grayscale.value && contentOnly)
   document.documentElement.classList.toggle('grayscaleExceptDownloads', grayscale.value && scope === 'notDownloaded')
+  setTabPreviewFilter(grayscale.value ? scope : '')
 })
-onBeforeUnmount(() => document.documentElement.classList.remove('grayscale', 'grayscaleContent', 'grayscaleExceptDownloads'))
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove('grayscale', 'grayscaleContent', 'grayscaleExceptDownloads')
+  setTabPreviewFilter('')
+})
 
 /**
  * @param {'watch' | 'shorts'} kind

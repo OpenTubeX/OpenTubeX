@@ -604,7 +604,7 @@
               v-if="getUsableTabSwitcherPreviewUrl(tab)"
               :src="tabSwitcherPreviewUrls[tab.id]"
               :alt="`${tab.title} preview`"
-              class="tabPageCapture"
+              :class="{ tabPageCapture: isPageCapture(tabSwitcherPreviewUrls[tab.id]) }"
               loading="lazy"
               decoding="async"
               draggable="false"
@@ -835,7 +835,7 @@ import { initializeCapacitorTabAvatars } from './tabs/capacitorTabAvatars'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
 import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl } from './tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, isPageCapture } from './tabs/tabPreview'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'

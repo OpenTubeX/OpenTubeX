@@ -4,6 +4,7 @@ import { getCapacitorTabPreviewRegion } from '../helpers/capacitorTabPreviewRegi
 import { isRendered } from '../helpers/rendered.js'
 import { canCaptureCapacitorTab, createCapacitorPreviewCache } from './capacitorPreviewCache.js'
 import { clearCapacitorTabAvatars } from './capacitorTabAvatars.js'
+import { tabPreviewFilter } from './tabPreviewFilter.js'
 import {
   clearStoredTabImages,
   readStoredTabImages,
@@ -17,7 +18,7 @@ const PREVIEW_PREFIX = 'preview-'
 const cache = createCapacitorPreviewCache(capturePage, shallowReactive(new Map()), 24, {
   write: (id, entry) => writeStoredTabImage(PREVIEW_PREFIX + id, entry),
   remove: id => removeStoredTabImage(PREVIEW_PREFIX + id),
-})
+}, () => tabPreviewFilter.value)
 let timer
 // Bumped whenever previews are discarded, so a slow disk read cannot bring them back.
 let discardRevision = 0

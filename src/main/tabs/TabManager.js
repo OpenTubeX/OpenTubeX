@@ -19,7 +19,8 @@ import {
 } from './tabOrder.js'
 import {
   isTabPreviewDataUrl,
-  normalizeTabPreviewFileName
+  normalizeTabPreviewFileName,
+  normalizeTabPreviewFilter
 } from './tabPreviewCache.js'
 import { isTabActivatable } from './tabAvailability.js'
 import {
@@ -90,6 +91,7 @@ const TAB_LOADING_SOURCE_RENDERER = 'renderer'
  * @property {string | null} previewDataUrl
  * @property {number} previewCapturedAt
  * @property {string | null} previewFileName
+ * @property {string} previewFilter the grayscale filter the preview shows, see TabPreviewController.setPreviewFilter
  * @property {ReturnType<typeof setTimeout> | null} previewCaptureTimeoutId
  * @property {Promise<string | null> | null} previewCapturePromise
  * @property {boolean} skipSilence
@@ -324,6 +326,7 @@ export class TabManager {
       stagedTab.previewDataUrl = detached.previewDataUrl
       stagedTab.previewCapturedAt = detached.previewCapturedAt
       stagedTab.previewFileName = detached.previewFileName
+      stagedTab.previewFilter = detached.previewFilter
       stagedTab.skipSilence = detached.skipSilence === true
 
       stagedTab.isTransferStaged = false
@@ -624,6 +627,7 @@ export class TabManager {
       previewDataUrl = null,
       previewCapturedAt = 0,
       previewFileName = null,
+      previewFilter = '',
       makeActive = true,
       openPosition = DEFAULT_NEW_TAB_POSITION,
       lazyLoad = false,
@@ -681,6 +685,7 @@ export class TabManager {
       previewDataUrl: restoredPreviewDataUrl,
       previewCapturedAt: restoredPreviewCapturedAt,
       previewFileName: restoredPreviewFileName,
+      previewFilter: normalizeTabPreviewFilter(previewFilter),
       previewCaptureTimeoutId: null,
       previewCapturePromise: null,
       skipSilence: skipSilence === true,
@@ -1974,6 +1979,7 @@ export class TabManager {
       previewDataUrl: tab.previewDataUrl,
       previewCapturedAt: tab.previewCapturedAt,
       previewFileName: tab.previewFileName,
+      previewFilter: tab.previewFilter,
       skipSilence: tab.skipSilence === true,
       isIncognito: tab.isIncognito === true,
       syncedNavigationRevision: tab.syncedNavigationRevision
@@ -2067,6 +2073,7 @@ export class TabManager {
       previewDataUrl: snapshot.previewDataUrl ?? null,
       previewCapturedAt: snapshot.previewCapturedAt ?? 0,
       previewFileName: normalizeTabPreviewFileName(snapshot.previewFileName),
+      previewFilter: normalizeTabPreviewFilter(snapshot.previewFilter),
       previewCaptureTimeoutId: null,
       previewCapturePromise: null,
       skipSilence: snapshot.skipSilence === true,
@@ -2501,6 +2508,7 @@ export class TabManager {
         if (previewFileName != null && tab.previewCapturedAt > 0) {
           tabData.previewFileName = previewFileName
           tabData.previewCapturedAt = tab.previewCapturedAt
+          if (tab.previewFilter !== '') tabData.previewFilter = tab.previewFilter
         }
 
         const avatarFileName = normalizeTabPreviewFileName(tab.avatarFileName)
@@ -2773,7 +2781,7 @@ export class TabManager {
   }
 
   /**
-   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
+   * @param {{ tabs?: Array<{id?: string, url: string, title?: string, avatarFileName?: string | null, isPinned?: boolean, color?: string | null, skipSilence?: boolean, isUnloaded?: boolean, previewFileName?: string | null, previewCapturedAt?: number, previewFilter?: string, placementOpenerTabId?: string | null, history?: object[], historyIndex?: number}>, activeTabId?: string }} sessionData
    * @param {{ loadInactiveTabs?: boolean, restoreTabLoadState?: boolean, loadLandingPage?: boolean }} [options]
    * @returns {Promise<boolean>}
    */
@@ -2848,6 +2856,7 @@ export class TabManager {
               ? tabData.previewCapturedAt
               : 0,
             previewFileName,
+            previewFilter: tabData.previewFilter,
             history: restoreNavigationHistory ? tabData.history : null,
             historyIndex: restoreNavigationHistory ? tabData.historyIndex : null,
             persistHistory: restoreNavigationHistory,

@@ -1,6 +1,8 @@
 // Last-seen images stay on this device and never enter persisted/synced tabs.
-// `storage` mirrors them to disk so they survive restarts.
-export function createCapacitorPreviewCache(capture, entries = new Map(), limit = 24, storage = null) {
+// `storage` mirrors them to disk so they survive restarts. `getFilter` returns the
+// grayscale filter the page paints with; images keep the one they were captured
+// with and only show while it matches.
+export function createCapacitorPreviewCache(capture, entries = new Map(), limit = 24, storage = null, getFilter = () => '') {
   let generation = 0
   let pending = null
   let pendingGeneration = 0
@@ -15,7 +17,7 @@ export function createCapacitorPreviewCache(capture, entries = new Map(), limit 
     entries,
     get(tab) {
       const entry = entries.get(tab.id)
-      return entry && entry.route === tab.route?.fullPath ? entry.image : null
+      return entry && entry.route === tab.route?.fullPath && entry.filter === getFilter() ? entry.image : null
     },
     invalidate() { generation += 1 },
     clear() { generation += 1; entries.clear() },
@@ -32,9 +34,10 @@ export function createCapacitorPreviewCache(capture, entries = new Map(), limit 
       const current = new Map(entries)
       entries.clear()
       const oldestFirst = [...stored].sort(([, a], [, b]) => (a.capturedAt || 0) - (b.capturedAt || 0))
-      for (const [id, { route, image }] of oldestFirst) {
+      for (const [id, { route, image, filter }] of oldestFirst) {
         if (current.has(id)) continue
-        if (tabs.some(tab => tab.id === id && tab.route.fullPath === route)) entries.set(id, { route, image })
+        // Images stored before filters were tracked show the page without one.
+        if (tabs.some(tab => tab.id === id && tab.route.fullPath === route)) entries.set(id, { route, image, filter: typeof filter === 'string' ? filter : '' })
         else storage?.remove(id)
       }
       for (const [id, entry] of current) entries.set(id, entry)
@@ -53,12 +56,13 @@ export function createCapacitorPreviewCache(capture, entries = new Map(), limit 
       const { id, route: { fullPath: route }, isIncognito } = tab
       pending = (async () => {
         try {
+          const filter = getFilter()
           const image = await capture()
-          if (!image || revision !== generation) return
+          if (!image || revision !== generation || filter !== getFilter()) return
           entries.delete(id)
-          entries.set(id, { route, image })
+          entries.set(id, { route, image, filter })
           // Incognito tabs keep their previews in memory only
-          if (!isIncognito) storage?.write(id, { route, image, capturedAt: Date.now() })
+          if (!isIncognito) storage?.write(id, { route, image, filter, capturedAt: Date.now() })
           evict()
         } catch (error) {
           console.warn('Failed to capture mobile tab preview:', error)

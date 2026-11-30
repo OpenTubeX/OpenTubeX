@@ -210,6 +210,15 @@ export const tabs = {
   },
 
   /**
+   * Report the grayscale filter the page paints with, so previews captured
+   * with another filter are not shown.
+   * @param {string} filter
+   */
+  setPreviewFilter: (filter) => {
+    ipcRenderer.send(IpcChannels.TABS_SET_PREVIEW_FILTER, filter)
+  },
+
+  /**
    * Pause background page captures while preview UI is visible.
    * @param {boolean} paused
    */

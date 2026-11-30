@@ -11,6 +11,7 @@ export class ClosedWindowHistory {
     for (const tab of snapshot.tabs) {
       delete tab.previewFileName
       delete tab.previewCapturedAt
+      delete tab.previewFilter
       delete tab.avatarFileName
     }
     this.sessions.push(snapshot)

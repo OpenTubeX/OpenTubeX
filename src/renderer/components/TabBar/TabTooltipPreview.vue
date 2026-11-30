@@ -4,7 +4,7 @@
       v-if="previewUrl"
       :src="previewUrl"
       alt=""
-      class="tabPageCapture"
+      :class="{ tabPageCapture: isPageCapture(previewUrl) }"
       draggable="false"
       @error="previewUrl = null"
     />
@@ -55,7 +55,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl } from '../../tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, isPageCapture } from '../../tabs/tabPreview'
 
 const props = defineProps({
   tab: { type: Object, required: true },

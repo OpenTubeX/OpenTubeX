@@ -356,6 +356,10 @@ export async function setupTabsIPC(options = {}) {
     })
   })
 
+  ipcMain.on(IpcChannels.TABS_SET_PREVIEW_FILTER, (event, filter) => {
+    getManager(event)?.previews.setPreviewFilter(filter)
+  })
+
   ipcMain.on(IpcChannels.TABS_SET_PREVIEW_CAPTURE_PAUSED, (event, paused) => {
     const manager = getManager(event)
     manager?.setPreviewCapturePaused(paused === true)

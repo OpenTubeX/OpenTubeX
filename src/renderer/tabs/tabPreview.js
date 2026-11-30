@@ -25,6 +25,15 @@ export function getTabPreviewFallbackUrl(tab) {
   return getTabAvatarUrl(tab)
 }
 
+/**
+ * Electron falls back to the video thumbnail when a tab has no screenshot.
+ * Screenshots already show the page's grayscale filter, thumbnails don't.
+ * @param {string | null | undefined} url
+ */
+export function isPageCapture(url) {
+  return typeof url === 'string' && url.startsWith('data:')
+}
+
 export function getTabAvatarUrl(tab) {
   if (tab?.avatarUrl) return tab.avatarUrl
   if (process.env.IS_CAPACITOR) {

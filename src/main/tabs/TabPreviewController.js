@@ -3,6 +3,7 @@ import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 import { tabPreviewStorage } from './TabPreviewStorage.js'
 import {
   normalizeTabPreviewFileName,
+  normalizeTabPreviewFilter,
   TAB_PREVIEW_JPEG_QUALITY,
   tabPreviewBufferToDataUrl
 } from './tabPreviewCache.js'
@@ -75,6 +76,8 @@ export class TabPreviewController {
     this._capturePaused = false
     this._captureRevision = 0
     this.previewsEnabled = true
+    /** The grayscale filter the renderer paints with, see setPreviewFilter. */
+    this.previewFilter = ''
     this._transitionId = 0
     this.avatarsEnabled = true
     /** Tabs whose saved preview stays in memory, least recently used first. */
@@ -152,6 +155,9 @@ export class TabPreviewController {
    */
   async _getCachedDataUrl(tab) {
     while (true) {
+      // A capture shows the page with the filter it had then, so one taken with
+      // another filter no longer matches the page.
+      if (tab.previewFilter !== this.previewFilter) return null
       if (typeof tab.previewDataUrl === 'string' && tab.previewDataUrl.length > 0) {
         this._rememberDataUrl(tab, tab.previewDataUrl)
         return tab.previewDataUrl
@@ -233,6 +239,21 @@ export class TabPreviewController {
       return
     }
 
+    const presentedTab = this.manager.presentedTabId == null ? null : this.manager.tabs.get(this.manager.presentedTabId)
+    if (presentedTab != null && !this.manager._getTabLoadingState(presentedTab)) {
+      this.scheduleRefresh(presentedTab)
+    }
+  }
+
+  /**
+   * Captures keep their filter, so previews taken with this filter show again
+   * once it returns, such as at the next bedtime.
+   * @param {unknown} filter the grayscale scope the renderer paints with, or ''
+   */
+  setPreviewFilter(filter) {
+    const normalized = normalizeTabPreviewFilter(filter)
+    if (normalized === this.previewFilter) return
+    this.previewFilter = normalized
     const presentedTab = this.manager.presentedTabId == null ? null : this.manager.tabs.get(this.manager.presentedTabId)
     if (presentedTab != null && !this.manager._getTabLoadingState(presentedTab)) {
       this.scheduleRefresh(presentedTab)
@@ -356,10 +377,17 @@ export class TabPreviewController {
         if (!this.previewsEnabled || tab.id !== this.manager.presentedTabId || captureRevision !== this._captureRevision) {
           return await this._getCachedDataUrl(tab)
         }
+        const previewFilter = this.previewFilter
         const image = await this.manager.browserWindow.webContents.capturePage()
         // capturePage awaits another round-trip; the presented tab may have
-        // changed again. Never persist a screenshot captured for a stale tab.
-        if (!this.previewsEnabled || tab.id !== this.manager.presentedTabId || captureRevision !== this._captureRevision) {
+        // changed again. Never persist a screenshot captured for a stale tab,
+        // or one whose filter changed while it was taken.
+        if (
+          !this.previewsEnabled ||
+          tab.id !== this.manager.presentedTabId ||
+          captureRevision !== this._captureRevision ||
+          previewFilter !== this.previewFilter
+        ) {
           return await this._getCachedDataUrl(tab)
         }
         if (image.isEmpty()) {
@@ -392,6 +420,7 @@ export class TabPreviewController {
 
         const dataUrl = tabPreviewBufferToDataUrl(previewBuffer)
         this._captureRevisions.set(tab, (this._captureRevisions.get(tab) ?? 0) + 1)
+        tab.previewFilter = previewFilter
         this._rememberDataUrl(tab, dataUrl)
         tab.previewCapturedAt = Date.now()
         // Incognito tabs keep their previews in memory only
