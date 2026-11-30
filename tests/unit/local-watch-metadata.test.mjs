@@ -542,7 +542,7 @@ test('parses links that YouTube shows as an icon and a label', () => {
   // YouTube cuts long titles off and separates their words with non-breaking spaces
   const truncatedVideo = '\u00A0\u00A0\u00A0•\u00A0Example\u00A0video\u00A0<2>\u00A0&\u00A0a\u00A0...\u00A0\u00A0'
   // The visible start also occurs in the accessibility label's description
-  const describedVideo = '   • Channel ...  '
+  const describedVideo = '   • YouTube ...  '
   const mention = '   / @ExampleChannel  '
   const social = '  / example.profile  '
   const content = `Part 1: ${video}\nPart 2: ${truncatedVideo}\nPart 3: ${describedVideo}\nPlain: https://youtu.be/BBBBBBBBBBB\nBy ${mention}\nFollow ${social}`
@@ -568,7 +568,7 @@ test('parses links that YouTube shows as an icon and a label', () => {
       run(truncatedVideo, command('/watch?v=CCCCCCCCCCC', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'CCCCCCCCCCC' } }),
         truncatedVideo.length, 'YouTube Channel Link: Example video <2> & a longer title | Part 2'),
       run(describedVideo, command('/watch?v=DDDDDDDDDDD', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'DDDDDDDDDDD' } }),
-        describedVideo.length, 'YouTube Channel Link: Channel news and updates'),
+        describedVideo.length, 'YouTube Channel Link: YouTube news and updates'),
       run('https', command('/watch?v=BBBBBBBBBBB', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'BBBBBBBBBBB' } }), 28),
       run(mention, command('/@ExampleChannel', 'WEB_PAGE_TYPE_CHANNEL', { browseEndpoint: { browseId: 'UC_TEST_CHANNEL' } })),
       run(social, command(redirect, 'WEB_PAGE_TYPE_UNKNOWN', { urlEndpoint: { url: redirect } }))
@@ -585,7 +585,7 @@ test('parses links that YouTube shows as an icon and a label', () => {
   assert.equal(parseLocalTextRuns(description.runs), [
     'Part 1: <a href="https://www.youtube.com/watch?v=AAAAAAAAAAA&amp;t=5s" data-link-icon="youtube">Example video, part &lt;1&gt; &amp; more...</a>',
     'Part 2: <a href="https://www.youtube.com/watch?v=CCCCCCCCCCC" data-link-icon="youtube">Example video &lt;2&gt; &amp; a longer title | Part 2</a>',
-    'Part 3: <a href="https://www.youtube.com/watch?v=DDDDDDDDDDD" data-link-icon="youtube">Channel news and updates</a>',
+    'Part 3: <a href="https://www.youtube.com/watch?v=DDDDDDDDDDD" data-link-icon="youtube">YouTube news and updates</a>',
     'Plain: https://www.youtube.com/watch?v=BBBBBBBBBBB',
     'By <a href="https://www.youtube.com/channel/UC_TEST_CHANNEL" data-link-icon="youtube">@ExampleChannel</a>',
     'Follow <a href="https://www.instagram.com/example.profile" data-link-icon="instagram">example.profile</a>'

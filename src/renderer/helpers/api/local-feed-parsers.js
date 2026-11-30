@@ -1208,12 +1208,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     const normalizeSpaces = (/** @type {string} */ text) => text.replaceAll(/\s+/gu, ' ')
     const fullLabel = normalizeSpaces(escapeHTML(accessibilityLabel))
     const normalizedStart = normalizeSpaces(visibleStart)
-    // The title follows the label's description, so skip matches inside it, e.g. `Channel` in `YouTube Channel Link: `
-    let start = fullLabel.indexOf(normalizedStart)
-    while (start > 0 && !fullLabel.slice(0, start).endsWith(': ')) {
-      start = fullLabel.indexOf(normalizedStart, start + 1)
+    // The title follows the label's description, e.g. `YouTube Channel Link: `, so skip matches inside the description
+    const titleStart = fullLabel.indexOf(`: ${normalizedStart}`)
+    if (titleStart !== -1) {
+      return fullLabel.slice(titleStart + 2).trim()
     }
-    return start === -1 ? label : fullLabel.slice(start).trim()
+    return fullLabel.startsWith(normalizedStart) ? fullLabel.trim() : label
   }
 
   /**
