@@ -143,6 +143,7 @@ class OpenRequest extends Request {
     this.onblocked = null
     /** @type {unknown} */
     this._upgradeError = undefined
+    this._upgradeFailed = false
   }
 
   get onupgradeneeded() {
@@ -156,7 +157,9 @@ class OpenRequest extends Request {
           try {
             return handler.call(this, event)
           } catch (error) {
-            this._upgradeError ??= error
+            // A handler may throw anything, even `undefined`.
+            if (!this._upgradeFailed) this._upgradeError = error
+            this._upgradeFailed = true
             throw error
           }
         }
@@ -547,7 +550,7 @@ export const indexedDB = {
           request.result = opened
           request.transaction = upgrade
           request.dispatchEvent(Object.assign(new Event('upgradeneeded'), { oldVersion, newVersion }))
-          if (request._upgradeError !== undefined) upgrade.abort(request._upgradeError)
+          if (request._upgradeFailed) upgrade.abort(request._upgradeError)
         })
         upgrade.addEventListener('complete', () => {
           request.transaction = null

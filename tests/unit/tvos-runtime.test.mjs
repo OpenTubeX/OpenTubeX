@@ -128,12 +128,15 @@ test('keeps the writes of overlapping IndexedDB transactions and saves them', as
     [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }])
 })
 
-test('runs an IndexedDB upgrade again after its handler threw', async () => {
+test('runs an IndexedDB upgrade again after its handler threw, and deletes it with its pending save', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { indexedDB } = await import('../../src/tvos/runtime/indexeddb.js?upgrade')
   const failing = indexedDB.open('upgrade test', 1)
   failing.onupgradeneeded = () => {
     failing.result.createObjectStore('first')
-    throw new Error('Interrupted upgrade')
+    // Even a handler that throws nothing in particular fails the upgrade.
+    // eslint-disable-next-line no-throw-literal
+    throw undefined
   }
   await assert.rejects(settle(failing))
 
@@ -146,6 +149,19 @@ test('runs an IndexedDB upgrade again after its handler threw', async () => {
   const database = await settle(open)
   assert.deepEqual([...database.objectStoreNames], ['first', 'second'])
   assert.deepEqual(await settle(database.transaction('second').objectStore('second').get('key')), { k: 'key', v: new Uint8Array([1, 2]) })
+
+  // The upgrade's save is still pending when the database is deleted.
+  const saved = new Set(files.keys())
+  await settle(indexedDB.deleteDatabase('upgrade test'))
+  t.mock.timers.tick(1000)
+  assert.deepEqual(new Set(files.keys()), saved, 'The old instance writes no file after its deletion')
+  const reopen = indexedDB.open('upgrade test', 1)
+  let upgraded = false
+  reopen.onupgradeneeded = () => { upgraded = true }
+  const fresh = await settle(reopen)
+  assert.ok(upgraded)
+  assert.deepEqual([...fresh.objectStoreNames], [])
+  assert.notEqual(fresh, database)
 })
 
 test('keeps an unreadable localStorage file', async () => {
