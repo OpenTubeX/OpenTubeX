@@ -1865,6 +1865,20 @@ Settings:
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."
+  Twitch Account Settings:
+    Twitch Account Settings: Cont Twitch
+    Unofficial App Warning: OpenTubeX nu este o aplicație oficială Twitch. La conectare, ceea ce faceți aici este asociat contului dvs. Twitch, iar Twitch poate restricționa conturile care folosesc aplicații neoficiale.
+    Sign In Explanation: "OpenTubeX se conectează ca aplicația TV a Twitch: aprobați conectarea pe site-ul Twitch, iar OpenTubeX nu vă vede niciodată parola. Conectarea rămâne pe acest dispozitiv și nu este sincronizată sau inclusă în copiile de rezervă. După conectare, puteți scrie în chat, sincroniza canalele pe care le urmăriți și viziona transmisiuni și videoclipuri la orice calitate permisă de contul dvs., cum ar fi 1440p."
+    Sign In Instructions: Deschideți pagina de conectare, conectați-vă la Twitch și introduceți codul de mai jos.
+    Sign In: Conectați-vă
+    Sign Out: Deconectați-vă
+    Signed In As: V-ați conectat la Twitch ca {name}
+    Signed Out: V-ați deconectat de la Twitch
+    Revoke Failed: V-ați deconectat de la Twitch, dar Twitch nu a confirmat încheierea conectării. O puteți deconecta din secțiunea Conexiuni a setărilor Twitch.
+    Signed out by Twitch: Twitch a încheiat conectarea. Conectați-vă din nou din Setări pentru a continua să folosiți contul.
+    Sync Follows: Sincronizați canalele urmărite cu Twitch
+    Synced: Sincronizat cu Twitch
+    Sync Failed: "Sincronizarea cu Twitch nu a reușit: {error}"
 Tutorial:
   Skip: Omite
   Next: Înainte
@@ -2762,6 +2776,8 @@ Tooltips:
     Disable Hardware Acceleration: Dezactivează accelerarea hardware a GPU-ului. Poate rezolva problemele grafice, dar probabil va reduce performanța.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
+  Twitch Account Settings:
+    Sync Follows: Canalele pe care le urmăriți pe Twitch sunt urmărite și aici, iar canalele pe care nu le mai urmăriți acolo nu mai sunt urmărite nici aici. Urmărirea sau anularea urmăririi unui canal Twitch aici face același lucru pe Twitch. Prima sincronizare doar adaugă canale.
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard
@@ -3303,3 +3319,9 @@ Removed Videos:
     Private: "{channel} a făcut privat un videoclip"
     Unlisted: "{channel} a făcut nelistat un videoclip"
     Unavailable: Un videoclip de la {channel} nu mai este disponibil
+Twitch Account:
+  Send a Message: Trimiteți un mesaj ca {name}
+  Send: Trimiteți
+  Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"
+  Unfollow Failed: "Anularea urmăririi canalului {name} pe Twitch nu a reușit: {error}"
+  Follows Synced: "Canale urmărite sincronizate de pe Twitch: {added} adăugate, {removed} eliminate"

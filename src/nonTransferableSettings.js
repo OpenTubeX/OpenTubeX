@@ -9,6 +9,7 @@ export const SECRET_SETTINGS = new Set([
   'syncServerPrivacyKey',
   'yatteePassword',
   'invidiousInstanceCredentials',
+  'twitchAccount',
 ])
 
 export const NON_TRANSFERABLE_SETTINGS = new Set([
@@ -64,6 +65,10 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'youTubeAccountWatchHistory',
   'youTubeAccountVideoRatings',
   'youTubeAccountReplyNotifications',
+  // So is the Twitch account.
+  'twitchAccount',
+  'twitchAccountSyncFollows',
+  'twitchAccountSyncState',
   'ytDlpPlaybackAuthMode',
   'ytDlpPlaybackCookiesPath',
   'ytDlpPlaybackCookiesBrowser',

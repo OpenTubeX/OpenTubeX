@@ -223,6 +223,10 @@
     "ri": "download-cloud-2-line",
     "material": "downloading-rounded"
   },
+  "paper-plane": {
+    "ri": "send-plane-line",
+    "material": "send-outline-rounded"
+  },
   "pen-to-square": {
     "ri": "edit-line",
     "material": "edit-outline"

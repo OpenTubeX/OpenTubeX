@@ -455,6 +455,7 @@ import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtDataScopeNotice from '../../components/FtDataScopeNotice/FtDataScopeNotice.vue'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
+import { supportsTwitchAccount } from '../../helpers/twitchAccount'
 import { useRootClass } from '../../helpers/rootClasses'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
@@ -559,6 +560,7 @@ const LEGACY_SETTINGS_SECTION_MAP = {
   'external-software': 'advanced',
   sync: 'sync',
   'youtube-account': 'sync',
+  'twitch-account': 'sync',
   proxy: 'advanced',
   'context-menu-search': 'general',
   storage: 'data',
@@ -593,6 +595,7 @@ const LEGACY_SETTINGS_SECTION_TABS = {
   storage: 'storage',
   sync: 'sync',
   'youtube-account': 'youtube-account',
+  'twitch-account': 'twitch-account',
   distraction: 'distraction',
   'parental-control': 'parental'
 }
@@ -859,7 +862,14 @@ const settingsComponentsData = computed(() => [
           id: 'youtube-account',
           label: t('Settings.YouTube Account Settings.YouTube Account Settings'),
           icon: ['fas', 'circle-user']
-        }
+        },
+        ...(supportsTwitchAccount
+          ? [{
+              id: 'twitch-account',
+              label: t('Settings.Twitch Account Settings.Twitch Account Settings'),
+              icon: ['fab', 'twitch']
+            }]
+          : [])
       ]
     })
   },

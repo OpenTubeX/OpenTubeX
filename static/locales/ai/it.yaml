@@ -1842,6 +1842,20 @@ Settings:
     Hint: "Cambia l'ordine delle schede nella pagina Iscrizioni. Le schede nascoste mantengono la loro posizione per quando le mostrerai di nuovo."
     Hidden: "(nascosta)"
   Profile Setting: "Usato solo da {profile}. Seleziona per usare invece il valore condiviso."
+  Twitch Account Settings:
+    Twitch Account Settings: Account Twitch
+    Unofficial App Warning: OpenTubeX non è un'app ufficiale di Twitch. Accedendo, ciò che fai qui viene collegato al tuo account Twitch e Twitch può limitare gli account che usano app non ufficiali.
+    Sign In Explanation: "OpenTubeX accede come l'app per TV di Twitch: approvi l'accesso sul sito di Twitch e OpenTubeX non vede mai la tua password. L'accesso resta su questo dispositivo e non viene sincronizzato né incluso nei backup. Una volta effettuato l'accesso, puoi scrivere in chat, sincronizzare i canali che segui e guardare live e video in tutte le qualità disponibili per il tuo account, come 1440p."
+    Sign In Instructions: Apri la pagina di accesso, accedi a Twitch e inserisci il codice qui sotto.
+    Sign In: Accedi
+    Sign Out: Esci
+    Signed In As: Accesso a Twitch effettuato come {name}
+    Signed Out: Disconnessione da Twitch effettuata
+    Revoke Failed: Uscita da Twitch completata, ma Twitch non ha confermato la fine dell'accesso. Puoi scollegarlo in Connessioni nelle impostazioni di Twitch.
+    Signed out by Twitch: Twitch ha chiuso la sessione. Accedi di nuovo nelle Impostazioni per continuare a usare il tuo account.
+    Sync Follows: Sincronizza i canali seguiti con Twitch
+    Synced: Sincronizzato con Twitch
+    Sync Failed: "Impossibile sincronizzare con Twitch: {error}"
 Tutorial:
   Skip: Salta
   Next: Avanti
@@ -2705,6 +2719,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Un clic su una barra di scorrimento al di fuori del cursore scorre di circa una pagina verso il punto del clic. Quando questa opzione è attiva, una barra di scorrimento visibile intercetta i clic destinati agli elementi sottostanti. La barra di scorrimento della barra delle schede funziona sempre così."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse.
+  Twitch Account Settings:
+    Sync Follows: I canali che segui su Twitch vengono seguiti anche qui, e quelli che smetti di seguire lì smettono di essere seguiti anche qui. Seguire o smettere di seguire un canale Twitch qui fa lo stesso su Twitch. La prima sincronizzazione aggiunge solo canali.
 The playlist is at the beginning. Enable loop to continue playing: La playlist è all'inizio. Abilita la ripetizione per continuare la riproduzione
 External link opening has been disabled in Settings → Privacy: L'apertura dei link esterni è stata disabilitata in Impostazioni → Privacy
 KeyboardShortcutPrompt:
@@ -3245,3 +3261,9 @@ Removed Videos:
     Private: "{channel} ha reso privato un video"
     Unlisted: "{channel} ha reso non elencato un video"
     Unavailable: Un video di {channel} non è più disponibile
+Twitch Account:
+  Send a Message: Invia un messaggio come {name}
+  Send: Invia
+  Follow Failed: "Impossibile seguire {name} su Twitch: {error}"
+  Unfollow Failed: "Impossibile smettere di seguire {name} su Twitch: {error}"
+  Follows Synced: "Canali seguiti sincronizzati da Twitch: {added} aggiunti, {removed} rimossi"

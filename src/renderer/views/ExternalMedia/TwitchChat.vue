@@ -183,6 +183,31 @@
         />
       </div>
     </div>
+    <div
+      v-if="account"
+      class="twitchChatComposer"
+    >
+      <p
+        v-if="chatNotice"
+        class="twitchChatNotice"
+        role="status"
+      >
+        {{ chatNotice }}
+      </p>
+      <FtInput
+        ref="composer"
+        variant="rounded"
+        :icon="['fas', 'message']"
+        :show-label="false"
+        :label="t('Twitch Account.Send a Message', { name: account.name })"
+        :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
+        :maxlength="MAX_MESSAGE_LENGTH"
+        :disabled="!joined"
+        :action-button-label="t('Twitch Account.Send')"
+        :force-action-button-icon-name="['fas', 'paper-plane']"
+        @click="sendMessage"
+      />
+    </div>
   </FtCard>
 </template>
 
@@ -192,11 +217,13 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp } from '../../helpers/utils'
 import store from '../../store/index'
-import { parseTwitchIrcMessage, parseTwitchReplayPage } from './twitchChat'
+import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from './twitchChat'
+import { getTwitchAccount, handleEndedTwitchSignIn } from '../../helpers/twitchAccount'
 import { getTwitchReplayPage } from './twitchChatReplay'
 import { isRendered } from '../../helpers/rendered'
 
@@ -244,6 +271,16 @@ const visibleMessages = computed(() => {
 })
 
 let socket = null
+/** Twitch's longest chat message */
+const MAX_MESSAGE_LENGTH = 500
+// The account that writes in a live chat
+const account = computed(() => props.target.type === 'live' ? getTwitchAccount() : null)
+const joined = ref(false)
+const chatNotice = ref('')
+const composer = useTemplateRef('composer')
+/** @type {string[]} the messages sent, until Twitch confirms them */
+let pendingMessages = []
+let ownColor = ''
 let retryTimer = null
 let stopped = false
 let replayGeneration = 0
@@ -358,9 +395,19 @@ function connect() {
   retryTimer = null
   const connection = new WebSocket('wss://irc-ws.chat.twitch.tv:443')
   socket = connection
+  // Signed out, chat is read anonymously.
+  const signedIn = account.value
+  joined.value = false
+  pendingMessages = []
   connection.addEventListener('open', () => {
-    connection.send('CAP REQ :twitch.tv/tags\r\n')
-    connection.send(`NICK justinfan${Math.floor(Math.random() * 90000 + 10000)}\r\n`)
+    if (signedIn) {
+      connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands\r\n')
+      connection.send(`PASS oauth:${signedIn.accessToken}\r\n`)
+      connection.send(`NICK ${signedIn.login}\r\n`)
+    } else {
+      connection.send('CAP REQ :twitch.tv/tags\r\n')
+      connection.send(`NICK justinfan${Math.floor(Math.random() * 90000 + 10000)}\r\n`)
+    }
     connection.send(`JOIN #${props.target.id}\r\n`)
     errorMessage.value = ''
   })
@@ -369,16 +416,60 @@ function connect() {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
       const message = parseTwitchIrcMessage(line)
       if (message) queueLiveMessage(message)
+      else if (signedIn && socket === connection) handleChatCommand(parseTwitchIrcCommand(line), signedIn)
     }
   })
   connection.addEventListener('close', () => {
     if (socket !== connection) return
     socket = null
+    joined.value = false
     if (!stopped) retryTimer = setTimeout(connect, 5000)
   })
   connection.addEventListener('error', () => {
     errorMessage.value = t('Video["Live Chat is unavailable for this stream. It may have been disabled by the uploader."]')
   })
+}
+
+/**
+ * @param {ReturnType<typeof parseTwitchIrcCommand>} command
+ * @param {import('../../helpers/twitchAccount').TwitchAccount} signedIn
+ */
+function handleChatCommand(command, signedIn) {
+  if (command === null) return
+  if (command.command === 'USERSTATE') {
+    // Twitch sends one when the user joins, and confirms each message they
+    // send with one that has the message's ID, without sending it back.
+    joined.value = true
+    if (/^#[\da-f]{6}$/i.test(command.tags.color ?? '')) ownColor = command.tags.color
+    const text = command.tags.id ? pendingMessages.shift() : undefined
+    if (text !== undefined) {
+      queueLiveMessage({ id: command.tags.id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
+    }
+    return
+  }
+  if (command.channel === '*') {
+    // Twitch no longer accepts the sign-in, so chat reconnects without it.
+    if (/authentication failed|improperly formatted auth/i.test(command.text)) handleEndedTwitchSignIn(signedIn)
+    return
+  }
+  // Twitch refused a message, for example in a followers-only chat.
+  if (command.tags['msg-id']?.startsWith('msg_')) pendingMessages.shift()
+  chatNotice.value = command.text
+}
+
+/**
+ * @param {string} text
+ */
+function sendMessage(text) {
+  // IRC ends a message at a line break.
+  const message = text.replaceAll(/[\r\n]+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH)
+  if (!message || !joined.value || socket?.readyState !== WebSocket.OPEN) return
+  socket.send(`PRIVMSG #${props.target.id} :${message}\r\n`)
+  pendingMessages.push(message)
+  chatNotice.value = ''
+  composer.value?.clear()
+  // Shows the message once Twitch confirms it.
+  stayAtEnd = true
 }
 
 async function fetchReplay() {
@@ -454,6 +545,15 @@ watch(scrollport, (viewport, _previous, onCleanup) => {
   })
 }, { flush: 'post' })
 watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetReplay() })
+// Signing in or out reconnects, so chat continues as the account in use.
+watch(() => account.value?.accessToken ?? null, () => {
+  if (props.target.type !== 'live' || stopped) return
+  const previous = socket
+  socket = null
+  previous?.close()
+  chatNotice.value = ''
+  connect()
+})
 if (props.target.type === 'live') connect()
 else fetchReplay()
 

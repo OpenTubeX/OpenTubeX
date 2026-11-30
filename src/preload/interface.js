@@ -916,7 +916,12 @@ export default {
   twitchChatReplayPage: (videoId, position) => ipcRenderer.invoke(IpcChannels.TWITCH_CHAT_REPLAY_PAGE, videoId, position),
   twitchSubOnlyVod: videoId => ipcRenderer.invoke(IpcChannels.TWITCH_SUB_ONLY_VOD, videoId),
   twitchLiveVod: login => ipcRenderer.invoke(IpcChannels.TWITCH_LIVE_VOD, login),
-  twitchAdFreeLivePlaylist: (login, allowAds) => ipcRenderer.invoke(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, login, allowAds),
+  /**
+   * @param {string} login
+   * @param {boolean} allowAds
+   * @param {string | null} accessToken the Twitch account's, which unlocks qualities such as 1440p
+   */
+  twitchAdFreeLivePlaylist: (login, allowAds, accessToken) => ipcRenderer.invoke(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, login, allowAds, accessToken),
   /**
    * Which followed Twitch channels the main process checks for live streams.
    * @param {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} configuration

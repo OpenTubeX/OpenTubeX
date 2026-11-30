@@ -1842,6 +1842,20 @@ Settings:
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch アカウント
+    Unofficial App Warning: OpenTubeX は Twitch の公式アプリではありません。ログインすると、ここでの操作が Twitch アカウントに関連付けられます。Twitch は非公式アプリを使用するアカウントを制限する場合があります。
+    Sign In Explanation: OpenTubeX は Twitch のテレビアプリと同じ方法でログインします。Twitch のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。ログインすると、チャットへの投稿、フォロー中のチャンネルの同期、1440p など、アカウントで利用できるすべての画質での配信や動画の視聴ができます。
+    Sign In Instructions: ログインページを開いて Twitch にログインし、下のコードを入力してください。
+    Sign In: ログイン
+    Sign Out: ログアウト
+    Signed In As: "{name} として Twitch にログインしました"
+    Signed Out: Twitch からログアウトしました
+    Revoke Failed: Twitch からログアウトしましたが、Twitch はログインの終了を確認しませんでした。Twitch の設定の「接続」から接続を解除できます。
+    Signed out by Twitch: Twitch によってログインが終了されました。アカウントを引き続き使用するには、設定から再度ログインしてください。
+    Sync Follows: フォロー中のチャンネルを Twitch と同期する
+    Synced: Twitch と同期しました
+    Sync Failed: "Twitch と同期できませんでした: {error}"
 Tutorial:
   Skip: スキップ
   Next: 次へ
@@ -2705,6 +2719,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "スクロールバーのつまみ以外の部分をクリックすると、クリックした方向へ約 1 ページ分スクロールします。この設定がオンの間は、表示中のスクロールバーがその下にある項目へのクリックを受け取ります。タブバーのスクロールバーは常にこのように動作します。"
   SponsorBlock Settings:
     Always Show DeArrow Badge: DeArrow によってタイトルまたはサムネイルが置き換えられた動画で、ホバー時だけでなく常に DeArrow ボタンを表示します。
+  Twitch Account Settings:
+    Sync Follows: Twitch でフォローしているチャンネルはここでもフォローされ、Twitch でフォローを解除したチャンネルはここでもフォローが解除されます。ここで Twitch チャンネルをフォローまたはフォロー解除すると、Twitch でも同じ操作が行われます。初回の同期ではチャンネルの追加のみを行います。
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:
@@ -3245,3 +3261,9 @@ Removed Videos:
     Private: "{channel}が動画を非公開にしました"
     Unlisted: "{channel}が動画を限定公開にしました"
     Unavailable: "{channel}の動画が利用できなくなりました"
+Twitch Account:
+  Send a Message: "{name} としてメッセージを送信"
+  Send: 送信
+  Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"
+  Unfollow Failed: "Twitch で {name} のフォローを解除できませんでした: {error}"
+  Follows Synced: "Twitch からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"

@@ -1874,6 +1874,20 @@ Settings:
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
+  Twitch Account Settings:
+    Twitch Account Settings: حساب Twitch
+    Unofficial App Warning: OpenTubeX ليس تطبيقًا رسميًا من Twitch. يؤدي تسجيل الدخول إلى ربط ما تفعله هنا بحسابك على Twitch، وقد تقيّد Twitch الحسابات التي تستخدم تطبيقات غير رسمية.
+    Sign In Explanation: "يسجّل OpenTubeX الدخول كما يفعل تطبيق Twitch للتلفاز: توافق على ذلك في موقع Twitch، ولا يرى OpenTubeX كلمة مرورك أبدًا. يبقى تسجيل الدخول على هذا الجهاز ولا تتم مزامنته أو نسخه احتياطيًا. بعد تسجيل الدخول، يمكنك الدردشة ومزامنة القنوات التي تتابعها ومشاهدة البثوث والفيديوهات بكل جودة يتيحها حسابك، مثل 1440p."
+    Sign In Instructions: افتح صفحة تسجيل الدخول، وسجّل الدخول إلى Twitch، ثم أدخل الرمز أدناه.
+    Sign In: تسجيل الدخول
+    Sign Out: تسجيل الخروج
+    Signed In As: تم تسجيل الدخول إلى Twitch باسم {name}
+    Signed Out: تم تسجيل الخروج من Twitch
+    Revoke Failed: تم تسجيل الخروج من Twitch، لكن Twitch لم تؤكد إنهاء تسجيل الدخول. يمكنك فصله من قسم «الاتصالات» في إعدادات Twitch.
+    Signed out by Twitch: أنهت Twitch تسجيل الدخول. سجّل الدخول مجددًا من الإعدادات لمواصلة استخدام حسابك.
+    Sync Follows: مزامنة القنوات المتابَعة مع Twitch
+    Synced: تمت المزامنة مع Twitch
+    Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
 Tutorial:
   Skip: تخطي
   Next: التالي
@@ -2767,6 +2781,8 @@ Tooltips:
     Disable Hardware Acceleration: يعطّل تسريع الأجهزة بواسطة وحدة معالجة الرسومات. قد يحل مشاكل الرسومات، لكنه سيؤدي على الأرجح إلى انخفاض الأداء.
   SponsorBlock Settings:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
+  Twitch Account Settings:
+    Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
@@ -3308,3 +3324,9 @@ Removed Videos:
     Private: جعلت {channel} فيديو خاصًا
     Unlisted: ألغت {channel} إدراج فيديو
     Unavailable: لم يعد فيديو من {channel} متاحًا
+Twitch Account:
+  Send a Message: إرسال رسالة باسم {name}
+  Send: إرسال
+  Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"
+  Unfollow Failed: "تعذّر إلغاء متابعة {name} على Twitch: {error}"
+  Follows Synced: "تمت مزامنة القنوات المتابَعة من Twitch: أُضيف {added} وأُزيل {removed}"

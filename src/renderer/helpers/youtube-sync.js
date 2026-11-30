@@ -13,7 +13,7 @@ import { startProgressBarOperation } from './progressBar'
 import { dataScopeLoading } from './sync-data-scope.js'
 import {
   completeYouTubePlaylistVideos,
-  diffYouTubeSubscriptions,
+  diffAccountChannels,
   mergeYouTubePlaylistDescription,
   mergeYouTubePlaylistVideos,
   planYouTubePlaylistMoves,
@@ -283,7 +283,7 @@ async function syncSubscriptions(account) {
 
   const profiles = store.getters.getProfileList
   const mainIds = new Set(profiles.find(profile => profile._id === MAIN_PROFILE_ID)?.subscriptions.map(channel => channel.id))
-  const { added, removedIds, nextIds } = diffYouTubeSubscriptions(getSyncState(key).subscriptions, remote, mainIds)
+  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(key).subscriptions, remote, mainIds)
 
   if (added.length > 0 && await store.dispatch('mergeImportedProfile', { _id: MAIN_PROFILE_ID, subscriptions: added }) !== true) {
     throw new Error('Could not save the subscriptions from YouTube')

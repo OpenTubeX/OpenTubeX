@@ -8,19 +8,20 @@
  */
 
 /**
- * Changes on YouTube since the last sync. Channels subscribed to or
+ * Changes to an account's channels since the last sync, such as the
+ * subscriptions on YouTube or the follows on Twitch. Channels subscribed to or
  * unsubscribed from only in OpenTubeX stay as they are; the first sync only
  * adds. An empty list is more likely a page that was misread than an
  * unsubscribe from every channel, so it removes nothing and the next sync
  * compares with the last list that had channels.
  * @template {{ id: string }} T
- * @param {string[] | null} previousIds the channels YouTube had at the last sync, null before the first
- * @param {T[]} remoteChannels the channels YouTube has now
- * @param {Set<string>} localIds the channels in All Channels
+ * @param {string[] | null} previousIds the channels the account had at the last sync, null before the first
+ * @param {T[]} remoteChannels the channels the account has now
+ * @param {Set<string>} localIds the channels saved in OpenTubeX
  * @returns {{ added: T[], removedIds: string[], nextIds: string[] }} the channels to add, the saved ones
  *   to remove, and the channels the next sync compares with
  */
-export function diffYouTubeSubscriptions(previousIds, remoteChannels, localIds) {
+export function diffAccountChannels(previousIds, remoteChannels, localIds) {
   const previous = previousIds === null ? null : new Set(previousIds)
   const remoteIds = new Set(remoteChannels.map(channel => channel.id))
   const misread = previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0

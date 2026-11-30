@@ -10,9 +10,11 @@ import { generateAudioTrackField } from '../api/local'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
 import { getEarliestYtDlpFormatExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, getTwitchVodId } from '../../../twitchSubOnlyVod'
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
+import { getTwitchAccessToken } from '../twitchAccount'
+import { appFetch } from '../rssHub'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
@@ -171,8 +173,9 @@ export function invalidateAllYtDlpPlaybackSources() {
  * @param {string} url
  * @param {boolean} useAuthentication
  * @param {Promise<string | null> | null} liveManifestRequest a manifest that replaces yt-dlp's streams of a livestream
+ * @param {Promise<string | null> | null} vodManifestRequest an HLS playlist to try before yt-dlp's for a recording
  */
-async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, liveManifestRequest = null) {
+async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, liveManifestRequest = null, vodManifestRequest = null) {
   const info = await ytDlp.ytDlpGetPlaybackInfo(url, true, useAuthentication)
   if (info === null) throw new Error('yt-dlp is not available')
   if ('error' in info) throw new Error(info.error === 'ENOENT' ? 'yt-dlp could not be found' : info.error)
@@ -226,6 +229,7 @@ async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, l
     ['m3u8', 'm3u8_native'].includes(format.protocol)
   )
   const hlsUrls = new Set([
+    isLive ? null : await vodManifestRequest,
     info.hlsManifestUrl,
     ...hlsFormats.map(format => format.manifestUrl),
     ...hlsFormats.toSorted((a, b) => (b.height ?? 0) - (a.height ?? 0)).map(format => format.url)
@@ -369,10 +373,11 @@ async function getTwitchLiveVod(login) {
  * @returns {Promise<string | null>} the `data:` URL of a master playlist
  */
 export async function getTwitchAdFreeLiveManifest(login, allowAds = false) {
+  const accessToken = getTwitchAccessToken()
   try {
     const playlist = process.env.IS_CAPACITOR
-      ? await fetchTwitchAdFreeLivePlaylist(login, capacitorHttpFetch, allowAds)
-      : await window.ftElectron.twitchAdFreeLivePlaylist(login, allowAds)
+      ? await fetchTwitchAdFreeLivePlaylist(login, capacitorHttpFetch, allowAds, accessToken)
+      : await window.ftElectron.twitchAdFreeLivePlaylist(login, allowAds, accessToken)
     return playlist ? `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(playlist)}` : null
   } catch (error) {
     console.warn('Could not load an ad-free Twitch playlist, ads stay in the stream', error)
@@ -380,14 +385,34 @@ export async function getTwitchAdFreeLiveManifest(login, allowAds = false) {
   }
 }
 
+/**
+ * yt-dlp loads Twitch VODs without the Twitch account, which leaves out what
+ * only the account may watch, such as 1440p.
+ * @param {string} videoId
+ * @returns {Promise<string | null>} the URL of a master playlist
+ */
+async function getSignedInTwitchVodManifest(videoId) {
+  const accessToken = getTwitchAccessToken()
+  if (accessToken === null) return null
+  try {
+    return await fetchTwitchVodManifestUrl(videoId, appFetch, accessToken)
+  } catch (error) {
+    console.warn('Could not load the Twitch VOD with the Twitch account', error)
+    return null
+  }
+}
+
 export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false) {
   const twitchLogin = parseTwitchChannelLogin(url)
+  const twitchVodId = getTwitchVodId(url)
   // Requested alongside yt-dlp, whose live playlist only covers the last few seconds
   const liveVodRequest = twitchLogin === null ? null : getTwitchLiveVod(twitchLogin)
   // iOS cannot play yt-dlp's playlists, which other platforms keep when every session has ads
   const adFreeRequest = twitchLogin === null ? null : getTwitchAdFreeLiveManifest(twitchLogin, !!process.env.IS_IOS)
+  // iOS drops the HLS playlists of other sites, which it cannot load
+  const signedInVodRequest = twitchVodId === null || process.env.IS_IOS ? null : getSignedInTwitchVodManifest(twitchVodId)
   try {
-    const result = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest)
+    const result = await getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, adFreeRequest, signedInVodRequest)
     if (twitchLogin === null || !result.source?.isLive || result.source.manifestMimeType !== MANIFEST_TYPE_HLS) return result
 
     const source = { ...result.source, twitchLiveLogin: twitchLogin }
@@ -406,13 +431,12 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
     }
     return { info: result.info, source }
   } catch (error) {
-    const videoId = getTwitchVodId(url)
-    if (videoId === null) throw error
+    if (twitchVodId === null) throw error
 
     try {
       const result = process.env.IS_CAPACITOR
-        ? await fetchTwitchSubOnlyVod(videoId, capacitorHttpFetch)
-        : await window.ftElectron.twitchSubOnlyVod(videoId)
+        ? await fetchTwitchSubOnlyVod(twitchVodId, capacitorHttpFetch)
+        : await window.ftElectron.twitchSubOnlyVod(twitchVodId)
       if (!result) throw error
 
       const { playlist, video, storyboardVtt } = result

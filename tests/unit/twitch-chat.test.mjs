@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getTwitchChatTarget, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
+import { getTwitchChatTarget, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
 
 test('detects only Twitch live channels and VODs', () => {
@@ -16,6 +16,19 @@ test('parses tagged IRC chat without interpreting message text as markup', () =>
   const message = parseTwitchIrcMessage('@display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
   assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234 })
   assert.equal(parseTwitchIrcMessage('PING :tmi.twitch.tv'), null)
+})
+
+test('parses the confirmations and refusals of messages the account sends', () => {
+  assert.deepEqual(
+    parseTwitchIrcCommand('@badges=;color=#FF0000;display-name=Viewer;emote-sets=0;id=c894a812;mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example'),
+    { command: 'USERSTATE', tags: { badges: '', color: '#FF0000', 'display-name': 'Viewer', 'emote-sets': '0', id: 'c894a812', mod: '0', subscriber: '0', 'user-type': '' }, channel: '#example', text: '' }
+  )
+  assert.deepEqual(
+    parseTwitchIrcCommand('@msg-id=msg_followersonly :tmi.twitch.tv NOTICE #example :This room is in 10 minutes followers-only mode.'),
+    { command: 'NOTICE', tags: { 'msg-id': 'msg_followersonly' }, channel: '#example', text: 'This room is in 10 minutes followers-only mode.' }
+  )
+  assert.equal(parseTwitchIrcCommand(':tmi.twitch.tv NOTICE * :Login authentication failed').channel, '*')
+  assert.equal(parseTwitchIrcCommand('@id=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :USERSTATE #example'), null)
 })
 
 test('parses VOD comments and continuation cursor', () => {

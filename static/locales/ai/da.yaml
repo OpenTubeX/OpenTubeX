@@ -1897,6 +1897,20 @@ Settings:
     Hint: "Skift rækkefølgen af fanerne på siden Abonnementer. Skjulte faner beholder deres plads, til du viser dem igen."
     Hidden: "(skjult)"
   Profile Setting: "Bruges kun af {profile}. Vælg for at bruge den delte værdi i stedet."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX er ikke en officiel Twitch-app. Når du logger ind, knyttes det, du gør her, til din Twitch-konto, og Twitch kan begrænse konti, der bruger uofficielle apps.
+    Sign In Explanation: "OpenTubeX logger ind som Twitchs tv-app: Du godkender det på Twitchs websted, og OpenTubeX ser aldrig din adgangskode. Login forbliver på denne enhed og bliver ikke synkroniseret eller sikkerhedskopieret. Når du er logget ind, kan du chatte, synkronisere de kanaler, du følger, og se streams og videoer i alle de kvaliteter, din konto har adgang til, f.eks. 1440p."
+    Sign In Instructions: Åbn loginsiden, log ind på Twitch, og indtast koden nedenfor.
+    Sign In: Log ind
+    Sign Out: Log ud
+    Signed In As: Logget ind på Twitch som {name}
+    Signed Out: Logget ud af Twitch
+    Revoke Failed: Logget ud af Twitch, men Twitch bekræftede ikke, at login blev afsluttet. Du kan afbryde forbindelsen under Forbindelser i dine Twitch-indstillinger.
+    Signed out by Twitch: Twitch har afsluttet login. Log ind igen i Indstillinger for at fortsætte med at bruge din konto.
+    Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Synced: Synkroniseret med Twitch
+    Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
   Skip: Spring over
   Next: Næste
@@ -2797,6 +2811,8 @@ Tooltips:
     Disable Hardware Acceleration: Deaktiverer GPU-hardwareacceleration. Kan løse grafikproblemer, men vil sandsynligvis forringe ydeevnen.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer, hvis titel eller miniaturebillede er erstattet af DeArrow, i stedet for kun når musen holdes over.
+  Twitch Account Settings:
+    Sync Follows: Kanaler, du følger på Twitch, følges også her, og når du stopper med at følge en kanal der, sker det samme her. Når du følger eller stopper med at følge en Twitch-kanal her, sker det samme på Twitch. Den første synkronisering tilføjer kun kanaler.
 The playlist is at the beginning. Enable loop to continue playing: Playlistens begyndelse er nået. Slå gentagelse til for at fortsætte afspilningen
 External link opening has been disabled in Settings → Privacy: Åbning af eksterne links er slået fra under Indstillinger → Privatliv
 Screenshot Clipboard Success: Skærmbilledet er gemt i udklipsholderen
@@ -3342,3 +3358,9 @@ Removed Videos:
     Private: "{channel} gjorde en video privat"
     Unlisted: "{channel} gjorde en video ikke-noteret"
     Unavailable: En video fra {channel} er ikke længere tilgængelig
+Twitch Account:
+  Send a Message: Send en besked som {name}
+  Send: Send
+  Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
+  Unfollow Failed: "Kunne ikke stoppe med at følge {name} på Twitch: {error}"
+  Follows Synced: "Fulgte kanaler synkroniseret fra Twitch: {added} tilføjet, {removed} fjernet"

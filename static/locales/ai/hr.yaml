@@ -1857,6 +1857,20 @@ Settings:
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch račun
+    Unofficial App Warning: OpenTubeX nije službena Twitch aplikacija. Prijavom se ono što ovdje radiš povezuje s tvojim Twitch računom, a Twitch može ograničiti račune koji koriste neslužbene aplikacije.
+    Sign In Explanation: "OpenTubeX se prijavljuje kao Twitchova TV aplikacija: prijavu odobravaš na Twitchovoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije. Kad si prijavljen, možeš pisati u razgovoru, sinkronizirati kanale koje pratiš te gledati prijenose i videozapise u svim kvalitetama koje tvoj račun podržava, poput 1440p."
+    Sign In Instructions: Otvori stranicu za prijavu, prijavi se na Twitch i unesi kod u nastavku.
+    Sign In: Prijavi se
+    Sign Out: Odjavi se
+    Signed In As: Prijavljeno na Twitch kao {name}
+    Signed Out: Odjavljeno s Twitcha
+    Revoke Failed: Odjava s Twitcha je uspjela, ali Twitch nije potvrdio da je prijava prekinuta. Možeš je prekinuti pod Veze u postavkama Twitcha.
+    Signed out by Twitch: Twitch je prekinuo prijavu. Ponovno se prijavi u postavkama za daljnje korištenje računa.
+    Sync Follows: Sinkroniziraj praćene kanale s Twitchom
+    Synced: Sinkronizirano s Twitchom
+    Sync Failed: "Sinkronizacija s Twitchom nije uspjela: {error}"
 Tutorial:
   Skip: Preskoči
   Next: Dalje
@@ -2745,6 +2759,8 @@ Tooltips:
     Disable Hardware Acceleration: Onemogućuje hardversko ubrzanje GPU-a. Može riješiti grafičke probleme, ali će vjerojatno smanjiti performanse.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
+  Twitch Account Settings:
+    Sync Follows: Kanali koje pratiš na Twitchu prate se i ovdje, a kanali koje tamo prestaneš pratiti prestaju se pratiti i ovdje. Praćenje ili prestanak praćenja Twitch kanala ovdje čini isto i na Twitchu. Prva sinkronizacija samo dodaje kanale.
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:
@@ -3286,3 +3302,9 @@ Removed Videos:
     Private: Kanal {channel} je postavio video kao privatan
     Unlisted: Kanal {channel} je skrio video za javnost
     Unavailable: Video s kanala {channel} više nije dostupan
+Twitch Account:
+  Send a Message: Pošalji poruku kao {name}
+  Send: Pošalji
+  Follow Failed: "Praćenje kanala {name} na Twitchu nije uspjelo: {error}"
+  Unfollow Failed: "Prestanak praćenja kanala {name} na Twitchu nije uspio: {error}"
+  Follows Synced: "Praćeni kanali sinkronizirani s Twitcha: dodano {added}, uklonjeno {removed}"

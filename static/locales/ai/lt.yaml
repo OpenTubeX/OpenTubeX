@@ -2119,6 +2119,20 @@ Settings:
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch paskyra
+    Unofficial App Warning: OpenTubeX nėra oficiali Twitch programa. Prisijungus tai, ką čia darote, susiejama su jūsų Twitch paskyra, o Twitch gali apriboti paskyras, kurios naudoja neoficialias programas.
+    Sign In Explanation: "OpenTubeX prisijungia kaip Twitch TV programėlė: prisijungimą patvirtinate Twitch svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas. Prisijungę galite rašyti pokalbyje, sinchronizuoti sekamus kanalus ir žiūrėti transliacijas bei vaizdo įrašus visomis kokybėmis, kurias leidžia jūsų paskyra, pavyzdžiui, 1440p."
+    Sign In Instructions: Atidarykite prisijungimo puslapį, prisijunkite prie Twitch ir įveskite žemiau esantį kodą.
+    Sign In: Prisijungti
+    Sign Out: Atsijungti
+    Signed In As: Prisijungta prie Twitch kaip {name}
+    Signed Out: Atsijungta nuo Twitch
+    Revoke Failed: Atsijungta nuo Twitch, bet Twitch nepatvirtino, kad prisijungimas baigtas. Jį galite atjungti Twitch nustatymų skiltyje „Ryšiai“.
+    Signed out by Twitch: Twitch nutraukė prisijungimą. Prisijunkite iš naujo nustatymuose, kad galėtumėte toliau naudoti savo paskyrą.
+    Sync Follows: Sinchronizuoti sekamus kanalus su Twitch
+    Synced: Sinchronizuota su Twitch
+    Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
 Tutorial:
   Skip: Praleisti
   Next: Toliau
@@ -3139,6 +3153,8 @@ Tooltips:
     Always Show DeArrow Badge: Palikti DeArrow mygtuką matomą prie vaizdo įrašų, kurių pavadinimą ar miniatiūrą pakeitė DeArrow, užuot rodžius tik užvedus žymiklį.
   Experimental Settings:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
+  Twitch Account Settings:
+    Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:
@@ -3747,3 +3763,9 @@ Removed Videos:
     Private: "{channel} padarė vaizdo įrašą privatų"
     Unlisted: "{channel} padarė vaizdo įrašą neviešą"
     Unavailable: Vaizdo įrašas iš {channel} nebepasiekiamas
+Twitch Account:
+  Send a Message: Siųsti žinutę kaip {name}
+  Send: Siųsti
+  Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
+  Unfollow Failed: "Nepavyko nustoti sekti {name} Twitch: {error}"
+  Follows Synced: "Sekami kanalai sinchronizuoti iš Twitch: pridėta {added}, pašalinta {removed}"

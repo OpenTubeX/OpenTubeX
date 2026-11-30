@@ -182,15 +182,58 @@ async function buildPlaylist(preview, path, fetcher) {
   return `#EXTM3U\n${available.join('\n')}\n`
 }
 
-export async function queryTwitch(query, fetcher) {
+/**
+ * @param {string} query
+ * @param {(url: string, options?: object) => Promise<Response>} fetcher
+ * @param {string | null} [accessToken] the Twitch account's, which unlocks what it may watch, such as 1440p
+ */
+export async function queryTwitch(query, fetcher, accessToken = null) {
   const response = await fetcher('https://gql.twitch.tv/gql', {
     method: 'POST',
-    headers: { 'Client-ID': TWITCH_CHAT_CLIENT_ID, 'Content-Type': 'application/json' },
+    headers: {
+      'Client-ID': TWITCH_CHAT_CLIENT_ID,
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `OAuth ${accessToken}` } : {})
+    },
     body: JSON.stringify({ query }),
     signal: AbortSignal.timeout(10_000)
   })
+  // A sign-in that ended still plays what everyone may watch. The app notices
+  // the ended sign-in when it checks it.
+  if (response.status === 401 && accessToken) return await queryTwitch(query, fetcher)
   if (!response.ok) throw new Error(`Twitch's API returned HTTP ${response.status}`)
   return (await response.json())?.data
+}
+
+/**
+ * The master playlist of a VOD with the qualities the Twitch account may
+ * watch, which include 1440p, unlike the ones yt-dlp loads without it.
+ * @param {string} videoId
+ * @param {(url: string, options?: object) => Promise<Response>} fetcher
+ * @param {string} accessToken
+ * @returns {Promise<string | null>} null when Twitch gives no access to it
+ */
+export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken) {
+  if (!/^\d{1,20}$/.test(videoId)) return null
+  const token = (await queryTwitch(
+    `query { videoPlaybackAccessToken(id: "${videoId}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "site" }) { value signature } }`,
+    fetcher,
+    accessToken
+  ))?.videoPlaybackAccessToken
+  if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
+  const url = new URL(`https://usher.ttvnw.net/vod/${videoId}.m3u8`)
+  url.search = new URLSearchParams({
+    allow_source: 'true',
+    allow_audio_only: 'true',
+    allow_spectre: 'true',
+    platform: 'web',
+    player: 'twitchweb',
+    supported_codecs: 'av1,h265,h264',
+    playlist_include_framerate: 'true',
+    sig: token.signature,
+    token: token.value
+  }).toString()
+  return url.href
 }
 
 /**

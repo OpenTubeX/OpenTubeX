@@ -557,6 +557,20 @@ Settings:
     Sync Now: "Jetzt synchronisieren"
     Synced: "Mit YouTube synchronisiert"
     Sync Failed: "Synchronisierung mit YouTube fehlgeschlagen: {error}"
+  Twitch Account Settings:
+    Twitch Account Settings: "Twitch-Konto"
+    Unofficial App Warning: "OpenTubeX ist keine offizielle Twitch-App. Wenn du dich anmeldest, wird dein Handeln hier mit deinem Twitch-Konto verknüpft, und Twitch kann Konten, die inoffizielle Apps nutzen, einschränken."
+    Sign In Explanation: "OpenTubeX meldet sich wie die TV-App von Twitch an: Du bestätigst die Anmeldung auf der Website von Twitch, und OpenTubeX sieht dein Passwort nie. Die Anmeldung bleibt auf diesem Gerät und wird weder synchronisiert noch gesichert. Angemeldet kannst du chatten, gefolgte Kanäle synchronisieren und Streams und Videos in jeder Qualität ansehen, die dein Konto erhält, etwa 1440p."
+    Sign In Instructions: "Öffne die Anmeldeseite, melde dich bei Twitch an und gib den Code unten ein."
+    Sign In: "Anmelden"
+    Sign Out: "Abmelden"
+    Signed In As: "Bei Twitch als {name} angemeldet"
+    Signed Out: "Von Twitch abgemeldet"
+    Revoke Failed: "Von Twitch abgemeldet, aber Twitch hat nicht bestätigt, dass die Anmeldung beendet ist. Du kannst sie in deinen Twitch-Einstellungen unter „Verbindungen“ trennen."
+    Signed out by Twitch: "Twitch hat die Anmeldung beendet. Melde dich in den Einstellungen erneut an, um dein Konto weiter zu nutzen."
+    Sync Follows: "Gefolgte Kanäle mit Twitch synchronisieren"
+    Synced: "Mit Twitch synchronisiert"
+    Sync Failed: "Synchronisierung mit Twitch fehlgeschlagen: {error}"
   Tab Unloading:
     Automatically unload tabs: "Tabs automatisch entladen"
     Memory threshold: "Speicherschwelle"
@@ -3333,6 +3347,8 @@ Tooltips:
     Add to YouTube Watch History: "Videos, die du abspielst, werden zu deinem YouTube-Verlauf hinzugefügt, damit die Empfehlungen von YouTube daraus lernen. Solange der Verlauf auf YouTube pausiert ist, wird nichts hinzugefügt."
     YouTube Watch History: "Ob YouTube die Videos speichert, die du mit diesem Kanal ansiehst, auf allen Geräten. Wenn du das ausschaltest, wird der Verlauf auf YouTube pausiert."
     Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
+  Twitch Account Settings:
+    Sync Follows: "Kanälen, denen du auf Twitch folgst, folgst du auch hier, und Kanälen, denen du dort entfolgst, entfolgst du auch hier. Wenn du hier einem Twitch-Kanal folgst oder entfolgst, passiert das auch auf Twitch. Die erste Synchronisierung fügt nur Kanäle hinzu."
   General Settings:
     Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
@@ -4448,6 +4464,12 @@ YouTube Account:
   Edit Comment Failed: "Kommentar konnte nicht bearbeitet werden: {error}"
   Recommendations: "YouTube-Empfehlungen"
   Recommendations Failed: "Deine YouTube-Empfehlungen konnten nicht geladen werden."
+Twitch Account:
+  Send a Message: "Nachricht als {name} senden"
+  Send: "Senden"
+  Follow Failed: "Folgen von {name} auf Twitch fehlgeschlagen: {error}"
+  Unfollow Failed: "Entfolgen von {name} auf Twitch fehlgeschlagen: {error}"
+  Follows Synced: "Gefolgte Kanäle von Twitch synchronisiert: {added} hinzugefügt, {removed} entfernt"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

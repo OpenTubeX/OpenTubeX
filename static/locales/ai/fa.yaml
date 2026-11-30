@@ -1906,6 +1906,20 @@ Settings:
     Hint: "ترتیب برگه‌های صفحهٔ اشتراک‌ها را تغییر دهید. برگه‌های پنهان جای خود را برای زمانی که دوباره نمایششان دهید حفظ می‌کنند."
     Hidden: "(پنهان)"
   Profile Setting: "فقط {profile} از آن استفاده می‌کند. برای استفاده از مقدار مشترک انتخاب کنید."
+  Twitch Account Settings:
+    Twitch Account Settings: حساب Twitch
+    Unofficial App Warning: OpenTubeX برنامهٔ رسمی Twitch نیست. با ورود به حساب، کارهایی که اینجا انجام می‌دهید به حساب Twitch شما پیوند می‌خورد و Twitch ممکن است حساب‌هایی را که از برنامه‌های غیررسمی استفاده می‌کنند محدود کند.
+    Sign In Explanation: "OpenTubeX مانند برنامهٔ تلویزیون Twitch وارد می‌شود: شما ورود را در وب‌سایت Twitch تأیید می‌کنید و OpenTubeX هرگز گذرواژهٔ شما را نمی‌بیند. این ورود فقط روی همین دستگاه می‌ماند و همگام‌سازی یا پشتیبان‌گیری نمی‌شود. پس از ورود می‌توانید چت کنید، کانال‌هایی را که دنبال می‌کنید همگام‌سازی کنید و پخش‌های زنده و ویدیوها را با هر کیفیتی که حسابتان اجازه می‌دهد، مانند 1440p، تماشا کنید."
+    Sign In Instructions: صفحهٔ ورود را باز کنید، وارد Twitch شوید و کد زیر را وارد کنید.
+    Sign In: ورود
+    Sign Out: خروج
+    Signed In As: با نام {name} وارد Twitch شدید
+    Signed Out: از Twitch خارج شدید
+    Revoke Failed: از Twitch خارج شدید، اما Twitch پایان ورود را تأیید نکرد. می‌توانید اتصال آن را از بخش «اتصال‌ها» در تنظیمات Twitch خود قطع کنید.
+    Signed out by Twitch: Twitch ورود شما را پایان داد. برای ادامهٔ استفاده از حساب خود، دوباره از تنظیمات وارد شوید.
+    Sync Follows: همگام‌سازی کانال‌های دنبال‌شده با Twitch
+    Synced: با Twitch همگام‌سازی شد
+    Sync Failed: "همگام‌سازی با Twitch ممکن نشد: {error}"
 Tutorial:
   Skip: ردکردن
   Next: بعدی
@@ -2809,6 +2823,8 @@ Tooltips:
     Disable Hardware Acceleration: شتاب‌دهی سخت‌افزاری پردازندهٔ گرافیکی را غیرفعال می‌کند. ممکن است مشکلات گرافیکی را برطرف کند، اما احتمالاً کارایی را کاهش می‌دهد.
   SponsorBlock Settings:
     Always Show DeArrow Badge: دکمه DeArrow را در ویدیوهایی که DeArrow عنوان یا تصویر بندانگشتی آن‌ها را جایگزین کرده است همیشه نشان بده، نه فقط هنگام قرار گرفتن نشانگر روی آن.
+  Twitch Account Settings:
+    Sync Follows: کانال‌هایی که در Twitch دنبال می‌کنید اینجا هم دنبال می‌شوند، و کانال‌هایی که آنجا دنبال کردنشان را لغو می‌کنید اینجا هم لغو می‌شوند. دنبال کردن یا لغو دنبال کردن یک کانال Twitch در اینجا، همین کار را در Twitch نیز انجام می‌دهد. نخستین همگام‌سازی فقط کانال اضافه می‌کند.
 The playlist is at the beginning. Enable loop to continue playing: فهرست پخش در ابتداست. برای ادامه پخش، تکرار را فعال کنید
 External link opening has been disabled in Settings → Privacy: بازکردن پیوندهای خارجی در تنظیمات → حریم خصوصی غیرفعال شده است
 Screenshot Clipboard Success: نماگرفت در بریده‌دان ذخیره شد
@@ -3343,3 +3359,9 @@ Removed Videos:
     Private: "{channel} یک ویدیو را خصوصی کرد"
     Unlisted: "{channel} یک ویدیو را از لیست خارج کرد"
     Unavailable: یک ویدیو از {channel} دیگر در دسترس نیست
+Twitch Account:
+  Send a Message: ارسال پیام با نام {name}
+  Send: ارسال
+  Follow Failed: "دنبال کردن {name} در Twitch ممکن نشد: {error}"
+  Unfollow Failed: "لغو دنبال کردن {name} در Twitch ممکن نشد: {error}"
+  Follows Synced: "کانال‌های دنبال‌شده از Twitch همگام‌سازی شدند: {added} مورد افزوده شد، {removed} مورد حذف شد"

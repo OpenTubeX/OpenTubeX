@@ -788,6 +788,20 @@ Settings:
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
+  Twitch Account Settings:
+    Twitch Account Settings: "Twitch Account"
+    Unofficial App Warning: "OpenTubeX is not an official Twitch app. Signing in links what you do here to your Twitch account, and Twitch can restrict accounts that use unofficial apps."
+    Sign In Explanation: "OpenTubeX signs in like Twitch's TV app: you approve it on Twitch's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up. Signed in, you can chat, sync the channels you follow, and watch streams and videos in every quality your account can, such as 1440p."
+    Sign In Instructions: "Open the sign-in page, sign in to Twitch, and enter the code below."
+    Sign In: "Sign in"
+    Sign Out: "Sign out"
+    Signed In As: "Signed in to Twitch as {name}"
+    Signed Out: "Signed out of Twitch"
+    Revoke Failed: "Signed out of Twitch, but Twitch did not confirm that the sign-in ended. You can disconnect it under Connections in your Twitch settings."
+    Signed out by Twitch: "Twitch ended the sign-in. Sign in again in Settings to keep using your account."
+    Sync Follows: "Sync followed channels with Twitch"
+    Synced: "Synced with Twitch"
+    Sync Failed: "Could not sync with Twitch: {error}"
   Tab Unloading:
     Automatically unload tabs: "Automatically unload tabs"
     Memory threshold: "Memory threshold"
@@ -3671,6 +3685,8 @@ Tooltips:
     Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+  Twitch Account Settings:
+    Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."
   General Settings:
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
@@ -4452,6 +4468,12 @@ YouTube Account:
   Edit Comment Failed: "Could not edit the comment: {error}"
   Recommendations: "YouTube recommendations"
   Recommendations Failed: "Could not load your YouTube recommendations."
+Twitch Account:
+  Send a Message: "Send a message as {name}"
+  Send: "Send"
+  Follow Failed: "Could not follow {name} on Twitch: {error}"
+  Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
+  Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"

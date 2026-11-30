@@ -4,6 +4,10 @@
       v-if="supportsYouTubeAccount && activeTab === 'youtube-account'"
       hide-title
     />
+    <TwitchAccountSettings
+      v-else-if="supportsTwitchAccount && activeTab === 'twitch-account'"
+      hide-title
+    />
     <SyncSettings
       v-else
       :hide-title="supportsYouTubeAccount"
@@ -13,14 +17,16 @@
 
 <script setup>
 import SyncSettings from '../Sync/SyncSettings.vue'
+import TwitchAccountSettings from '../TwitchAccount/TwitchAccountSettings.vue'
 import YouTubeAccountSettings from '../YouTubeAccount/YouTubeAccountSettings.vue'
 import { supportsYouTubeAccount } from '../../../helpers/youtube-account-state'
+import { supportsTwitchAccount } from '../../../helpers/twitchAccount'
 
 defineProps({
   activeTab: {
     type: String,
     default: 'sync',
-    validator: value => ['sync', 'youtube-account'].includes(value)
+    validator: value => ['sync', 'youtube-account', 'twitch-account'].includes(value)
   }
 })
 </script>
