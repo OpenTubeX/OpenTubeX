@@ -4,7 +4,7 @@ import { expect } from '@playwright/test'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { mockWatchPage } from '../../e2e/helpers/watch.mjs'
 import { recordFullscreenRequests, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { connectAndroidApp } from '../helpers/android-webview.mjs'
+import { connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Run with a current debug APK on an exclusively locked emulator, forwarding
 // its WebView socket to ANDROID_CDP_URL.
@@ -146,10 +146,7 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       const controls = page.locator('.shaka-controls-container')
       if (await controls.getAttribute('shown') !== 'true') {
         const playerBounds = await page.locator('.ftVideoPlayer').boundingBox()
-        await initScript.send('Input.dispatchTouchEvent', {
-          type: 'touchStart', touchPoints: [{ x: playerBounds.x + playerBounds.width / 2, y: playerBounds.y + playerBounds.height * 0.35 }]
-        })
-        await initScript.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await tapOnInputClock(initScript, { x: playerBounds.x + playerBounds.width / 2, y: playerBounds.y + playerBounds.height * 0.35 })
       }
       await expect(controls).toHaveAttribute('shown', 'true')
       await page.locator('.fullscreenCommentsToggle').click()

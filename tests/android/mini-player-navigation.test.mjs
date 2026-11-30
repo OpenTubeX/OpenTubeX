@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run on a locked emulator with a current debug APK, ANDROID_SERIAL, and
@@ -18,8 +18,7 @@ async function withMobileVideo(run, { fromChannel = false } = {}) {
     const box = await locator.boundingBox()
     assert.ok(box, 'Touch target must have a visible bounding box')
     const point = { x: box.x + (position?.x ?? box.width / 2), y: box.y + (position?.y ?? box.height / 2) }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await tapOnInputClock(session, point)
   }
   const originalRoute = await page.evaluate(() => location.hash)
   // A video no other test opens. The app reuses a Watch page that an earlier
