@@ -277,16 +277,18 @@ test('scheduled scans check the older videos and view counts of tracked channels
   const recount = await next()
   assert.deepEqual([recount.videoIds, recount.channelIds], [[], ['UCtracked']])
   await report(recount, { UCtracked: 990_000 })
-  // The drop checks the channel's known videos again, even the one just found available
+  // The drop checks the channel's known videos again, even the one just found available.
+  // Checks that are overdue together still come one at a time.
   const dropped = await next()
-  assert.deepEqual([dropped.videoIds, dropped.channelIds], [['p'.repeat(11), 'o'.repeat(11)], ['UCown']])
-  await report(dropped, { UCown: 500 })
-  assert.deepEqual((await claim()).videoIds, [])
+  assert.deepEqual([dropped.videoIds, dropped.channelIds], [['p'.repeat(11)], []])
+  await report(dropped)
+  const early = await claim()
+  assert.deepEqual([early.videoIds, early.channelIds], [[], []])
 
   // Turning tracking off for a channel drops its checks
   await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
   t.mock.timers.tick(60_000)
   const off = await claim()
-  assert.deepEqual([off.videoIds, off.channelIds], [[], []])
+  assert.deepEqual([off.videoIds, off.channelIds], [[], ['UCown']])
   assert.equal(await videoMetadataCache.countAsync({ channelId: 'UCtracked', type: { $in: ['removed-video', 'removed-video-channel'] }, status: { $ne: 'unverified' } }), 0)
 })

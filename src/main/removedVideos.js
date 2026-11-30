@@ -16,13 +16,11 @@ const SCAN_ID = 'removed-video-scan'
 const VIDEO_ID = /^[\w-]{11}$/
 const CHECK_RESULTS = new Set(['available', 'uncertain', ...REMOVED_VIDEO_STATUSES.filter(status => status !== 'unverified')])
 /**
- * How long a window has to check the videos and channels it claimed before
- * another one may. A full claim can take 10 videos and 5 channels at 20
- * seconds per request and backend; this stays below the confirmation delay.
+ * How long a window has to make the check it claimed before another one may.
+ * A channel's takes up to three requests of 20 seconds; this stays below the
+ * confirmation delay.
  */
-const CLAIM_LEASE_MS = 20 * 60_000
-const CLAIM_LIMIT = 10
-const CHANNEL_CLAIM_LIMIT = 5
+const CLAIM_LEASE_MS = 5 * 60_000
 /** How often the main process looks whether a scheduled scan is due. */
 const SCAN_TICK_MS = 15 * 60_000
 /** The older videos a scheduled scan queues, those checked longest ago first. */
@@ -328,8 +326,9 @@ export async function observeSubscriptionFeedReplacements(replacements) {
 }
 
 /**
- * The videos and channels due for a check, which the calling window checks
- * within the lease and reports with the claim. A due confirmation is half an
+ * The video or channel due for a check first, which the calling window checks
+ * within the lease and reports with the claim. Overdue checks, such as after
+ * the app was closed, then come due one every `CHECK_SPACING_MS` again. A due confirmation is half an
  * hour after the first check, so only reports for live claims may confirm a
  * removal. Checks of channels that are no longer tracked are dropped.
  * @returns {Promise<{ claim: string, videoIds: string[], channelIds: string[] }>}
@@ -345,13 +344,16 @@ function claim() {
     const untracked = [...pending, ...channels].filter(doc => !tracked.has(doc.channelId)).map(doc => doc._id)
     if (untracked.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', untracked), { multi: true })
     const isDue = doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && doc.nextCheckAt <= now
-    const byDueTime = (left, right) => left.nextCheckAt - right.nextCheckAt
-    const dueVideos = pending.filter(isDue).sort(byDueTime).slice(0, CLAIM_LIMIT)
-    const dueChannels = channels.filter(isDue).sort(byDueTime).slice(0, CHANNEL_CLAIM_LIMIT)
-    for (const doc of [...dueVideos, ...dueChannels]) {
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
+    const [next, ...overdue] = [...pending, ...channels].filter(isDue).sort((left, right) => left.nextCheckAt - right.nextCheckAt)
+    for (const [index, doc] of overdue.entries()) {
+      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + (index + 1) * CHECK_SPACING_MS } })
     }
-    return { claim: claimId, videoIds: dueVideos.map(videoIdOf), channelIds: dueChannels.map(doc => doc.channelId) }
+    if (next) await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
+    return {
+      claim: claimId,
+      videoIds: next?.type === TYPE ? [videoIdOf(next)] : [],
+      channelIds: next?.type === CHANNEL_TYPE ? [next.channelId] : []
+    }
   })
 }
 
