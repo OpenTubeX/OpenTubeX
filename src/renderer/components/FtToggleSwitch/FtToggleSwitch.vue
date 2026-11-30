@@ -88,20 +88,23 @@
         />
         {{ t('Settings.Experimental Badge') }}
       </span>
-      <FtPerformanceImpact :setting-key="performanceImpactKey || settingKey" />
+      <FtPerformanceImpact
+        v-if="!registerRowSwitch"
+        :setting-key="performanceImpactKey || settingKey"
+      />
     </label>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, onActivated, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, onActivated, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
+import { SETTINGS_ROW_DESCRIPTION_ID, SETTINGS_ROW_SWITCH } from '../FtSettingsRow/settingsRowContext'
 import { cancelLabelFit, fitLabelInNextFrame, fitLabelToLines } from './fitSwitchLabels'
 
 const props = defineProps({
@@ -190,6 +193,12 @@ const id = useId()
 const descriptionId = `${id}-description`
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 const inSettingsRow = rowDescriptionId !== null
+// In a settings row, the badge sits beside the row's title instead.
+const registerRowSwitch = inject(SETTINGS_ROW_SWITCH, null)
+if (registerRowSwitch) {
+  watchEffect(() => registerRowSwitch(props.performanceImpactKey || props.settingKey))
+  onBeforeUnmount(() => registerRowSwitch(null))
+}
 const describedBy = computed(() => [props.description ? descriptionId : null, rowDescriptionId?.value].filter(Boolean).join(' ') || undefined)
 
 const currentValue = ref(props.defaultValue)
