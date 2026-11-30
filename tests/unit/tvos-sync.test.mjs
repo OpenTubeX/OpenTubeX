@@ -116,6 +116,26 @@ test('a disconnect during the confirmation stays disconnected and starts no sync
   assert.ok(!actions.includes('syncWithSyncServer'))
 })
 
+test('a disconnect waits for every confirmation that still saves an account', async () => {
+  const { sync, actions, hooks, reachConfirmation } = createSync()
+  await reachConfirmation()
+  const earlierSave = deferred()
+  hooks.completeSyncServerPairing = earlierSave
+  const earlier = sync.confirmPairing().catch(() => {})
+  await settle()
+  // A later pairing saves its account while the earlier one still does.
+  hooks.completeSyncServerPairing = null
+  await reachConfirmation()
+  await sync.confirmPairing()
+  const disconnecting = sync.disconnect()
+  await settle()
+  assert.ok(!actions.includes('disconnectSyncServer'), 'The disconnect waits for the earlier save')
+  earlierSave.resolve()
+  await earlier
+  await disconnecting
+  assert.equal(actions.at(-1), 'disconnectSyncServer done')
+})
+
 test('an earlier confirmation that finishes leaves the pairing that replaced it alone', async () => {
   const { sync, clients, hooks, reachConfirmation } = createSync()
   await reachConfirmation()

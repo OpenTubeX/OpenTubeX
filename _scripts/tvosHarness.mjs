@@ -72,8 +72,9 @@ function createScriptContext({ bundle, files, plugins, log, fetch, staticDirecto
   try {
     vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
   } catch (error) {
-    // Timers and requests of a core that failed to start must not keep running.
+    // Timers, requests and plugin calls of a core that failed to start must not keep running.
     dispose()
+    plugins.dispose?.()
     throw error
   }
   return { context, dispose }
@@ -94,6 +95,8 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
   const timers = new Map()
   const requests = new Map()
   let nextTimer = 1
+  // Set once the host is disposed, after which it starts no more work
+  let disposed = false
   // Arrays and typed arrays from this realm are not instances of the
   // context's classes, so values cross as the context's own types, as they do
   // from Swift.
@@ -109,12 +112,16 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
         return
       }
       Promise.resolve()
-        .then(() => implementation(JSON.parse(options)))
+        .then(() => {
+          if (disposed) throw new Error('The core was stopped')
+          return implementation(JSON.parse(options))
+        })
         .then(result => callback(null, result === undefined ? null : JSON.stringify(result)),
           error => callback(JSON.stringify({ message: String(error?.message ?? error), code: error?.code }), null))
     },
     hasPlugin: plugin => plugin in plugins,
     request(request, body, callback) {
+      if (disposed) return
       const controller = new AbortController()
       requests.set(request.id, controller)
       const send = async () => {
@@ -137,7 +144,7 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
           })), toContextBytes(bytes))
         } catch (error) {
           requests.delete(request.id)
-          if (!controller.signal.aborted) callback(String(error.cause ?? error), null, null)
+          if (!controller.signal.aborted) callback(String(error?.cause ?? error), null, null)
         }
       }
       send()
@@ -148,6 +155,7 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
     },
     setTimer(milliseconds, callback) {
       const id = nextTimer++
+      if (disposed) return id
       timers.set(id, setTimeout(() => {
         timers.delete(id)
         callback()
@@ -210,6 +218,7 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
   return {
     host,
     dispose() {
+      disposed = true
       for (const timer of timers.values()) clearTimeout(timer)
       for (const request of requests.values()) request.abort()
     },

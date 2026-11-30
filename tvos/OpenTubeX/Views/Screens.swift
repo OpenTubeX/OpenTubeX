@@ -87,6 +87,8 @@ struct SearchView: View {
         }
         .task(id: query) {
             generation += 1
+            // The next page of the previous query does not belong to this one.
+            continuation = nil
             // Suggestions while typing, then the results once the query settles.
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }

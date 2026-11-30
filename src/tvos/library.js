@@ -13,6 +13,7 @@ import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
 import { thumbnailOf, toVideo } from './youtube.js'
+import { status as syncStatus } from './sync.js'
 
 /** @type {(name: string, data: unknown) => void} */
 let emit = () => {}
@@ -86,14 +87,19 @@ async function load() {
 
   // Profile switches load the data of the profile switched to, as in App.vue.
   store.watch(() => store.getters.getActiveDataScope, () => store.dispatch('loadDataScope'))
-  // The app redraws what changed.
-  store.watch(() => store.getters.getActiveProfile?._id, () => emit('profileChanged', {}))
+  // The app redraws what changed. It reloads a switched profile's data once
+  // the store shows it, so that it does not read the previous profile's history.
+  store.watch(() => store.getters.getActiveProfile?._id, async () => {
+    await dataScopeSettled()
+    emit('profileChanged', {})
+  })
   store.watch(() => store.getters.getProfileList, () => emit('profilesChanged', {}), { deep: true })
   store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
   store.watch(() => store.getters.getAllPlaylists, () => emit('playlistsChanged', {}), { deep: true })
   store.watch(() => store.getters.getActiveProfile?.subscriptions, () => emit('subscriptionsChanged', {}))
   store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
   store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))
+  store.watch(syncStatus, status => emit('syncChanged', status))
 
   // As in App.vue, the app does not wait for the sync, which an unreachable
   // server would hold up until its request times out.
@@ -152,9 +158,15 @@ export async function switchProfile({ id }) {
   await store.dispatch('updateActiveProfile', id)
   // The watcher in `start` loads the profile's data. The switch ends once the
   // store shows it, so that the app does not read the previous profile's history.
+  await dataScopeSettled()
+  return profiles()
+}
+
+/** Waits until the store shows the data of the active profile's data scope. */
+async function dataScopeSettled() {
+  // The data scope watcher starts its load in the next tick.
   await nextTick()
   for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
-  return profiles()
 }
 
 export function subscriptions() {

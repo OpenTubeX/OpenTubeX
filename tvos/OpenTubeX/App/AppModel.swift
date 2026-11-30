@@ -71,6 +71,9 @@ final class AppModel: ObservableObject {
         case "pairingChanged":
             if let state = try? JSONDecoder().decode(PairingState.self, from: data) { pairingState = state }
             Task { await reloadLibrary() }
+        case "syncChanged":
+            // Such as the result of the sync that starts with the app
+            if let status = try? JSONDecoder().decode(SyncStatus.self, from: data) { syncStatus = status }
         case "localeChanged":
             Task { await Strings.shared.load() }
         case "historyChanged":

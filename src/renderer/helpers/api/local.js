@@ -1183,7 +1183,10 @@ export async function getLocalAppleTvVideoInfo(id) {
     return playability?.status && (playerResponse.videoDetails?.videoId ?? videoId) === videoId ? null : 'response for another video'
   })
   if (!visionOsStreams) return null
-  const status = visionOsStreams.data.playabilityStatus.status
+  const playability = visionOsStreams.data.playabilityStatus
+  const status = playability.status
+  // VideoInfo rejects this status without its reason.
+  if (status === 'ERROR') throw new Error(typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable')
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
     return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
   }

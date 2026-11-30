@@ -49,7 +49,7 @@ export async function disconnect() {
   cancelPairing()
   // A confirmation that already saves the account finishes first, so that the
   // disconnect is what stays.
-  await confirming?.catch(() => {})
+  await Promise.allSettled([...confirming])
   await store.dispatch('disconnectSyncServer')
   return status()
 }
@@ -80,8 +80,8 @@ let receiver = null
 // Counts the pairings started and cancelled, so that a pairing that was still
 // starting when it was cancelled does not show its code.
 let attempt = 0
-/** @type {Promise<void> | null} the confirmation that saves the account */
-let confirming = null
+/** @type {Set<Promise<void>>} the confirmations that save an account */
+const confirming = new Set()
 /** @type {{ stage: string, error?: string, verificationCode?: string, expiresAt?: number }} */
 let pairingState = { stage: 'idle' }
 
@@ -212,7 +212,7 @@ export async function confirmPairing() {
   if (!active?.transfer || pairingState.stage !== 'confirm') throw new Error(t('Settings.Sync Settings.Pairing Failed'))
   setPairingState({ stage: 'finishing' })
   const saving = saveAccount(active)
-  confirming = saving
+  confirming.add(saving)
   try {
     await saving
   } catch (error) {
@@ -223,7 +223,7 @@ export async function confirmPairing() {
     }
     throw error
   } finally {
-    if (confirming === saving) confirming = null
+    confirming.delete(saving)
   }
   if (receiver === active) {
     releaseReceiver(active)

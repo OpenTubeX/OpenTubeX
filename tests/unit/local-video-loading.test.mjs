@@ -572,6 +572,10 @@ test('the Apple TV gets the reason when visionOS refuses a video, without waitin
   assert.equal(info.playability_status.status, 'UNPLAYABLE')
   assert.equal(info.playability_status.reason, 'Not available')
   next.reject(new Error('offline'))
+
+  const failed = appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
+  await assert.rejects(failed.load('testVideo01'), { message: 'Video unavailable here' })
+  failed.next.reject(new Error('offline'))
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {
