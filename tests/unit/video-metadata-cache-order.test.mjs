@@ -158,6 +158,12 @@ test('saves the original titles of translated subscription feed titles', async (
   assert.deepEqual(feedTitles(), ['Original title', 'Original renamed title', 'RSS title'],
     'RSS titles are originals')
   assert.equal(oembedRequests.length, 3)
+  // The translating feed still shows the translation it showed before the rename.
+  oembedTitles.video000003 = 'RSS title'
+  await observe('Translated renamed title', 7000)
+  assert.deepEqual(feedTitles(), ['Original title', 'Original renamed title', 'RSS title'],
+    'an original from another feed replaces the one saved for a translation')
+  assert.equal(oembedRequests.length, 4)
 
   // Collaboration feeds refreshed together can show a rename at different times.
   oembedTitles.video000012 = 'Original renamed title'
@@ -167,14 +173,14 @@ test('saves the original titles of translated subscription feed titles', async (
   ])
   assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000012')?.titles,
     [{ title: 'Original renamed title', observedAt: 2000 }], 'the original is saved for the title it belongs to')
-  assert.equal(oembedRequests.length, 4)
+  assert.equal(oembedRequests.length, 5)
 
   oembedTitles.video000004 = 401
   await recordFeedVideoTitles([{ videoId: 'video000004', title: 'Members-only title', observedAt: 1000 }])
   await recordFeedVideoTitles([{ videoId: 'video000004', title: 'Members-only title', observedAt: 2000 }])
   assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000004')?.titles, [],
     'a video without an original title keeps none')
-  assert.equal(oembedRequests.length, 5, 'and is not looked up again')
+  assert.equal(oembedRequests.length, 6, 'and is not looked up again')
 })
 
 test('saves the original titles that feed cards looked up instead of looking them up again', async () => {

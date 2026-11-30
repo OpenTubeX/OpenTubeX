@@ -390,6 +390,12 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
 
       if (observation.original === true) {
         delete doc.pendingTitle
+        // A renamed original makes the saved one outdated, even if YouTube
+        // still translates the new title the same.
+        if (doc.originalTitle !== feedTitle) {
+          doc.feedTitle = null
+          doc.originalTitle = null
+        }
         if (doc.titles.at(-1)?.title !== feedTitle) doc.titles.push({ title: feedTitle, observedAt })
       } else if (doc.feedTitle === feedTitle) {
         delete doc.pendingTitle
