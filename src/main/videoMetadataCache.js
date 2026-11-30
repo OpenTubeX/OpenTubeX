@@ -139,10 +139,12 @@ function createMetadataHistory(revisions, feedTitles) {
   // translations, so feed titles are only compared with each other. The latest
   // one is what the feed shows now, not a previous title.
   const previousFeedTitles = feedTitles.filter(({ title }) => !currentTitles.has(title))
-  const hasRevisionChange = revisions.length > 1 && compareRevisions(
-    materializeRevision(revisions, revisions.length - 2),
-    materializeRevision(revisions, revisions.length - 1)
-  ).length > 0
+  // Replacing saved translations can make the latest revisions equal while
+  // an earlier one still differs.
+  const hasRevisionChange = revisions.slice(1).some((_, index) => compareRevisions(
+    materializeRevision(revisions, index),
+    materializeRevision(revisions, index + 1)
+  ).length > 0)
 
   return hasRevisionChange || previousFeedTitles.length > 0
     ? { revisions, feedTitles: previousFeedTitles }
@@ -172,7 +174,14 @@ export function updateVideoMetadataCache(input) {
     const revisions = await videoMetadataCache
       .findAsync({ videoId: input.videoId, cachedAt: { $exists: true } })
       .sort({ cachedAt: 1 })
-    await replaceSavedTranslations(revisions, input)
+    const observedAt = Number.isSafeInteger(input.observedAt) && input.observedAt > 0
+      ? Math.min(input.observedAt, Date.now())
+      : Date.now()
+    const latestRevision = revisions.at(-1)
+    // An older observation must not change texts that a newer one saved.
+    if (!latestRevision || Math.max(latestRevision.cachedAt, latestRevision.lastObservedAt ?? 0) <= observedAt) {
+      await replaceSavedTranslations(revisions, input)
+    }
     const previous = revisions.length > 0
       ? materializeRevision(revisions, revisions.length - 1)
       : null
@@ -189,9 +198,7 @@ export function updateVideoMetadataCache(input) {
       description: normalizeText(input.description, MAX_DESCRIPTION_LENGTH),
       thumbnailUrl,
       thumbnail,
-      cachedAt: Number.isSafeInteger(input.observedAt) && input.observedAt > 0
-        ? Math.min(input.observedAt, Date.now())
-        : Date.now()
+      cachedAt: observedAt
     }
 
     if (!current.title) return null
@@ -246,8 +253,11 @@ export function updateVideoMetadataCache(input) {
       revisions.push(storedRevision)
     } else {
       const latest = revisions.at(-1)
-      await videoMetadataCache.updateAsync({ _id: latest._id }, { $set: { lastObservedAt: current.cachedAt } })
-      latest.lastObservedAt = current.cachedAt
+      // Original texts that confirm the latest revision keep it from being
+      // taken for a saved translation later.
+      const confirmed = { lastObservedAt: current.cachedAt, ...originalTexts }
+      await videoMetadataCache.updateAsync({ _id: latest._id }, { $set: confirmed })
+      Object.assign(latest, confirmed)
     }
 
     return createMetadataHistory(revisions, feedTitles)
@@ -340,6 +350,9 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
   // in any order, and an older observation must not be dropped.
   valid.sort((a, b) => a.observedAt - b.observedAt)
   const ids = [...new Set(valid.map(({ videoId }) => feedTitlesId(videoId)))]
+  // A lookup finds the original of the title that the feeds show now, the
+  // latest one, not of an earlier title in the same batch.
+  const latestFeedTitles = new Map(valid.map(({ videoId, title }) => [videoId, normalizeText(title, MAX_TITLE_LENGTH)]))
 
   let originalTitles = new Map()
   if (lookUpTitles) {
@@ -347,8 +360,11 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
     const resolved = new Map((await videoMetadataCache.findAsync({ _id: { $in: ids } }))
       .map(doc => [doc._id, doc.feedTitle]))
     const lookupIds = [...new Set(valid
-      .filter(({ videoId, title, original }) =>
-        original !== true && resolved.get(feedTitlesId(videoId)) !== normalizeText(title, MAX_TITLE_LENGTH))
+      .filter(({ videoId, title, original }) => {
+        const feedTitle = normalizeText(title, MAX_TITLE_LENGTH)
+        return original !== true && feedTitle === latestFeedTitles.get(videoId) &&
+          resolved.get(feedTitlesId(videoId)) !== feedTitle
+      })
       .map(({ videoId }) => videoId))]
     originalTitles = new Map(await Promise.all(lookupIds.map(async videoId => [videoId, await lookUpOriginalTitle(videoId)])))
   }
@@ -384,7 +400,9 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
         if (doc.pendingTitle?.feedTitle !== feedTitle) doc.pendingTitle = { feedTitle, observedAt }
         const cardTitle = cardTitles.get(observation.videoId)
         // null when YouTube has no original title, undefined when the lookup failed
-        const lookedUp = originalTitles.get(observation.videoId)
+        const lookedUp = feedTitle === latestFeedTitles.get(observation.videoId)
+          ? originalTitles.get(observation.videoId)
+          : undefined
         const title = lookedUp !== undefined
           ? lookedUp
           : cardTitle?.feedTitle === feedTitle ? cardTitle.title : undefined

@@ -2719,7 +2719,8 @@ function parseVideoData() {
       }
     }
     const cachedInfo = getCachedOembedInfo(videoId)
-    // A new title from YouTube means the creator may have renamed the video.
+    // A new title from YouTube means the creator may have renamed the video,
+    // and an original that no card looked up may predate a rename.
     const outdated = typeof feedTitle === 'string' && isOriginalTitleOutdated(videoId, feedTitle)
     if (cachedInfo !== null && !outdated) {
       applyOriginalText(cachedInfo)

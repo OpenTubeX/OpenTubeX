@@ -22,13 +22,13 @@ export function noteOriginalTitleShown(videoId, feedTitle) {
 
 /**
  * Whether YouTube gave the video another title since its original title was
- * looked up, so the creator may have renamed it.
+ * looked up, so the creator may have renamed it. An original that only the
+ * watch page or the player looked up may predate a rename too.
  * @param {string} videoId
  * @param {string} feedTitle
  */
 export function isOriginalTitleOutdated(videoId, feedTitle) {
-  const known = lookedUpFeedTitles.get(videoId)
-  return known !== undefined && known !== feedTitle
+  return lookedUpFeedTitles.get(videoId) !== feedTitle
 }
 
 /**
