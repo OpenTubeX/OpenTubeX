@@ -1,11 +1,11 @@
 package org.opentubex.app;
 
-import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
+import okhttp3.Call;
 
 final class SabrRequestRegistry {
     private static final long DEFAULT_TTL_MS = 30_000;
@@ -23,7 +23,7 @@ final class SabrRequestRegistry {
         private final long expiresAtMs;
         private boolean consumed;
         private boolean cancelled;
-        private HttpURLConnection connection;
+        private Call call;
 
         private PreparedRequest(
             String id,
@@ -129,19 +129,19 @@ final class SabrRequestRegistry {
         return request;
     }
 
-    synchronized boolean activate(PreparedRequest request, HttpURLConnection connection) {
+    synchronized boolean activate(PreparedRequest request, Call call) {
         if (requests.get(request.id) != request || request.cancelled) {
-            connection.disconnect();
+            call.cancel();
             return false;
         }
 
-        request.connection = connection;
+        request.call = call;
         return true;
     }
 
     synchronized void complete(PreparedRequest request) {
         requests.remove(request.id, request);
-        request.connection = null;
+        request.call = null;
     }
 
     synchronized boolean discard(String id) {
@@ -179,9 +179,9 @@ final class SabrRequestRegistry {
 
     private static void cancel(PreparedRequest request) {
         request.cancelled = true;
-        if (request.connection != null) {
-            request.connection.disconnect();
-            request.connection = null;
+        if (request.call != null) {
+            request.call.cancel();
+            request.call = null;
         }
     }
 }
