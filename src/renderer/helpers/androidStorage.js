@@ -100,7 +100,8 @@ export async function saveAndroidFile(fileName, content, mimeType, directory) {
  * @returns {Promise<boolean>}
  */
 export async function saveAndroidThumbnail(videoId, fileName, blob, mimeType, directory, automatic) {
-  await importLegacyThumbnailRecord()
+  // Without the old record, automatic saves could repeat the thumbnails it lists.
+  if (!await importLegacyThumbnailRecord() && automatic) throw new Error('Unable to import the saved thumbnails')
   const dataUrl = await blobToDataUrl(blob)
   const result = await AndroidStorage.saveThumbnail({ videoId, fileName, data: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType, directory, automatic })
   return result.saved === true
@@ -111,24 +112,24 @@ export async function saveAndroidThumbnail(videoId, fileName, blob, mimeType, di
  * @returns {Promise<boolean>}
  */
 export async function hasSavedAndroidThumbnail(videoId) {
-  await importLegacyThumbnailRecord()
+  if (!await importLegacyThumbnailRecord()) throw new Error('Unable to import the saved thumbnails')
   return (await AndroidStorage.hasSavedThumbnail({ videoId })).saved === true
 }
 
 // Where builds before the native record, which closed-app refreshes share, kept it
 const LEGACY_THUMBNAIL_RECORD_KEY = 'opentubex-saved-thumbnails'
-/** @type {Promise<void> | null} */
+/** @type {Promise<boolean> | null} */
 let legacyThumbnailRecordImport = null
 
 /**
  * Moves the saved thumbnails that earlier builds recorded in localStorage into the
  * native record, so their automatic saves don't repeat. Retried after a failure.
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} whether the native record has them
  */
 export function importLegacyThumbnailRecord() {
   legacyThumbnailRecordImport ??= (async () => {
     const json = localStorage.getItem(LEGACY_THUMBNAIL_RECORD_KEY)
-    if (json === null) return
+    if (json === null) return true
     let record = null
     try {
       record = JSON.parse(json)
@@ -139,9 +140,11 @@ export function importLegacyThumbnailRecord() {
       await AndroidStorage.importSavedThumbnails({ record })
     }
     localStorage.removeItem(LEGACY_THUMBNAIL_RECORD_KEY)
+    return true
   })().catch(error => {
     legacyThumbnailRecordImport = null
     console.error('Unable to import the saved thumbnails', error)
+    return false
   })
   return legacyThumbnailRecordImport
 }
