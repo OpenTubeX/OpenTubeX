@@ -216,8 +216,8 @@ test('saves the original titles that feed cards looked up instead of looking the
   // RSS shows a renamed original, which YouTube still translates the same.
   await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Original renamed title', observedAt: 5000, original: true }], { lookUpTitles: false })
   await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Translated new title', observedAt: 6000 }], { lookUpTitles: false })
-  // A card that looked up the original before the rename reports it late.
-  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title', lookedUpAt: 4500 }])
+  // A card that looked up the original as RSS showed the rename reports it late.
+  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title', lookedUpAt: 5000 }])
   assert.deepEqual(newTitles().titles.map(({ title }) => title), ['Original new title', 'Original renamed title'],
     'an original that cards looked up before the rename is not saved again')
   await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original renamed title', lookedUpAt: 6500 }])

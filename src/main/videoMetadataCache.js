@@ -441,12 +441,13 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
 
 /**
  * Whether a card looked up an original title after another feed last showed
- * a new original title.
+ * a new original title. A lookup in the same millisecond may have started
+ * before, so it counts as earlier.
  * @param {object} doc the video's feed titles
  * @param {{ lookedUpAt: number }} cardTitle
  */
 function isCardTitleCurrent(doc, { lookedUpAt }) {
-  return lookedUpAt >= (doc.originalChangedAt ?? 0)
+  return lookedUpAt > (doc.originalChangedAt ?? 0)
 }
 
 /**
