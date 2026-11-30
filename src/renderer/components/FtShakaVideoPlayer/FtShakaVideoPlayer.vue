@@ -4202,7 +4202,14 @@ const savedChannelVolume = computed(() => {
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : null
 })
 
-let applyingInitialVolume = false
+/**
+ * The volume applyInitialVolume set. Browsers fire volumechange
+ * asynchronously, so its events arrive after it returns and must not be
+ * saved as the user's choice, which would replace the remembered volume
+ * with the channel volume.
+ * @type {{ volume: number, muted: boolean } | null}
+ */
+let initialVolumeState = null
 
 watch(defaultPlaybackRate, (newValue) => {
   if (video.value) {
@@ -7806,7 +7813,13 @@ function updateVolume() {
     .forEach(segment => {
       segment.unskipped = !video_.muted
     })
-  if (applyingInitialVolume || sponsorBlockVolumeChange) {
+  if (initialVolumeState !== null) {
+    if (video_.volume === initialVolumeState.volume && video_.muted === initialVolumeState.muted) {
+      return
+    }
+    initialVolumeState = null
+  }
+  if (sponsorBlockVolumeChange) {
     return
   }
 
@@ -7836,12 +7849,9 @@ function updateVolume() {
  * @param {HTMLVideoElement} videoElement
  */
 function applyInitialVolume(videoElement) {
-  applyingInitialVolume = true
-
   if (isCapacitorMobilePlayer()) {
     videoElement.volume = 1
     videoElement.muted = false
-    applyingInitialVolume = false
     emit('volume-updated', 1)
     return
   }
@@ -7865,7 +7875,7 @@ function applyInitialVolume(videoElement) {
     videoElement.muted = defaultVolume.value === 0
   }
 
-  applyingInitialVolume = false
+  initialVolumeState = { volume: videoElement.volume, muted: videoElement.muted }
   emit('volume-updated', videoElement.muted ? 0 : videoElement.volume)
 }
 
