@@ -4,13 +4,14 @@ import PackageDescription
 // DO NOT MODIFY THIS FILE - managed by Capacitor CLI commands
 let package = Package(
     name: "CapApp-SPM",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS("17.4")],
     products: [
         .library(
             name: "CapApp-SPM",
             targets: ["CapApp-SPM"])
     ],
     dependencies: [
+        .package(name: "OpenTubeXFFmpeg", path: "../FFmpegKit"),
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.6.3"),
         .package(name: "CapacitorCommunityKeepAwake", path: "../../../node_modules/.pnpm/@capacitor-community+keep-awake@8.0.1_@capacitor+core@8.6.3/node_modules/@capacitor-community/keep-awake"),
         .package(name: "CapacitorCommunityScreenBrightness", path: "../../../node_modules/.pnpm/@capacitor-community+screen-brightness@8.0.0_patch_hash=92c0cd00ac50c22d0829cec4df0b631_99b9aad5f39b0a20d31e1bbe4b1ef4ee/node_modules/@capacitor-community/screen-brightness"),
@@ -31,6 +32,7 @@ let package = Package(
         .target(
             name: "CapApp-SPM",
             dependencies: [
+                .product(name: "OpenTubeXFFmpeg", package: "OpenTubeXFFmpeg"),
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
                 .product(name: "Cordova", package: "capacitor-swift-pm"),
                 .product(name: "CapacitorCommunityKeepAwake", package: "CapacitorCommunityKeepAwake"),
