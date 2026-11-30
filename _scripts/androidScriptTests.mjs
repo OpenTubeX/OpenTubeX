@@ -156,16 +156,35 @@ let forwardedPort = null
 
 /**
  * Logs the focused window when it isn't the app, and any error dialog. Another
- * app's "isn't responding" dialog takes the input of native keys and taps,
- * such as Back, Home and PiP entry, for every later script until it closes.
+ * app's "isn't responding" or "has stopped" dialog takes the input of native
+ * keys and taps, such as Back, Home and PiP entry, for every later script, so
+ * close it like FailureDiagnostics does for the instrumentation tests. The
+ * app's own dialogs stay open, since they belong to the failure.
  * @param {string} when
  */
-function reportWindowFocus(when) {
-  const windows = adb('shell', 'dumpsys', 'window')
-  const focus = windows.match(/mCurrentFocus=(.*)/)?.[1]?.trim() ?? 'none'
-  const dialogs = [...new Set([...windows.matchAll(/Window\{[0-9a-f]+ u0 ((?:Application Not Responding|Application Error)[^}]*)\}/g)].map(match => match[1]))]
-  if (!focus.includes(applicationId) || dialogs.length > 0) {
-    console.log(`Window focus ${when}: ${focus}${dialogs.length > 0 ? `; error dialogs: ${dialogs.join(', ')}` : ''}`)
+async function settleWindowFocus(when) {
+  const describe = () => {
+    const windows = adb('shell', 'dumpsys', 'window')
+    const focus = windows.match(/mCurrentFocus=(.*)/)?.[1]?.trim() ?? 'none'
+    const dialogs = [...new Set([...windows.matchAll(/Window\{[0-9a-f]+ u0 ((?:Application Not Responding|Application Error): ([^}]*))\}/g)]
+      .filter(match => match[2].trim() !== applicationId).map(match => match[1]))]
+    return { focus, dialogs }
+  }
+  let { focus, dialogs } = describe()
+  if (focus.includes(applicationId) && dialogs.length === 0) return
+  console.log(`Window focus ${when}: ${focus}${dialogs.length > 0 ? `; error dialogs: ${dialogs.join(', ')}` : ''}`)
+  // Only a focused dialog takes the input. Closing it only needs its button
+  // in the active window.
+  const focused = () => dialogs.some(dialog => focus.includes(dialog))
+  for (let attempt = 0; attempt < 3 && focused(); attempt++) {
+    const dump = spawnSync('adb', ['-s', serial, 'exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+    const bounds = dump.stdout?.match(/resource-id="android:id\/aerr_close"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number)
+    if (!bounds) break
+    adb('shell', 'input', 'tap', String(Math.round((bounds[0] + bounds[2]) / 2)), String(Math.round((bounds[1] + bounds[3]) / 2)))
+    const before = focus
+    await waitFor('the error dialog to close', () => describe().focus !== before, 5000).catch(() => {})
+    ;({ focus, dialogs } = describe())
+    console.log(`Closed an error dialog ${when}; focus: ${focus}${dialogs.length > 0 ? `; error dialogs: ${dialogs.join(', ')}` : ''}`)
   }
 }
 
@@ -305,7 +324,7 @@ async function main() {
   for (const [index, file] of files.entries()) {
     // prepareProfile has just started the app for the first file.
     if (index > 0) await startApp()
-    reportWindowFocus(`before ${relative(process.cwd(), file)}`)
+    await settleWindowFocus(`before ${relative(process.cwd(), file)}`)
     const started = Date.now()
     const since = deviceTime()
     const result = await runTests(file)
@@ -319,7 +338,7 @@ async function main() {
   const retry = { failed: [], passed: new Set() }
   for (const file of new Set(failed.map(test => test.file))) {
     await startApp()
-    reportWindowFocus(`before retrying ${relative(process.cwd(), file)}`)
+    await settleWindowFocus(`before retrying ${relative(process.cwd(), file)}`)
     const since = deviceTime()
     const tests = failed.filter(test => test.file === file)
     // A hung file runs again in full, and passes when all its tests do.
