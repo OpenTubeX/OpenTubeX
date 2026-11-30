@@ -12,7 +12,6 @@ import {
   getLocalSearchContinuation,
   getLocalSearchResults,
   getLocalSearchSuggestions,
-  getLocalVideoInfo,
   parseLocalPlaylistPage,
   parseLocalWatchNextVideo,
 } from '../renderer/helpers/api/local'
@@ -277,9 +276,10 @@ function chaptersOf(info) {
  * @param {{ id: string }} input
  */
 export async function playback({ id }) {
-  // Videos that visionOS refuses, such as ones made for kids, load like on
-  // the other apps, which can only play them with a PO token.
-  const info = await getLocalAppleTvVideoInfo(id) ?? (await getLocalVideoInfo(id, { lateWatchNext: true })).info
+  // The other apps play the videos that visionOS refuses, such as ones made
+  // for kids, with a PO token, which BotGuard outside a browser can't attest.
+  const info = await getLocalAppleTvVideoInfo(id)
+  if (!info) throw new Error('This video could not be loaded')
   const status = info.playability_status?.status
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
     throw new Error(info.playability_status?.reason || 'This video is unavailable')

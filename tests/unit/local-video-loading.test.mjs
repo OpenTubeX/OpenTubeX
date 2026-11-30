@@ -465,8 +465,16 @@ test('the Apple TV loads the visionOS HLS manifest and captions with /next, with
   assert.equal(caption.searchParams.has('xosf'), false)
 })
 
-test('the Apple TV gets no video info when visionOS refuses the video', async () => {
-  const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Made for kids' }, videoDetails: { videoId: 'testVideo01' } })
+test('the Apple TV gets the reason when visionOS refuses a video', async () => {
+  const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Not available' }, videoDetails: { videoId: 'testVideo01' } })
+  next.resolve({ data: {} })
+  const info = await load('testVideo01')
+  assert.equal(info.playability_status.status, 'UNPLAYABLE')
+  assert.equal(info.playability_status.reason, 'Not available')
+})
+
+test('the Apple TV gets no video info when the request fails', async () => {
+  const { load, next } = appleTvLoader(null)
   next.resolve({ data: {} })
   assert.equal(await load('testVideo01'), null)
 })

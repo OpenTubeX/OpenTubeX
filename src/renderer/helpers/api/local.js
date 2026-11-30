@@ -1029,7 +1029,8 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
  * page, the player script and a PO token, it needs neither BotGuard, which
  * tvOS cannot attest, nor much script parsing, which is slow there without a JIT.
  * @param {string} id
- * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>} `null` when visionOS cannot play the video
+ * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>} `null` when the request failed. A video
+ *   visionOS cannot play has its playability status and reason.
  */
 export async function getLocalAppleTvVideoInfo(id) {
   const nextRequest = createInnertube({ generateSessionLocally: true }).then(async ({ session }) => ({
@@ -1040,11 +1041,11 @@ export async function getLocalAppleTvVideoInfo(id) {
   nextRequest.catch(() => {})
   // Unlike the other apps, which use the direct streams, this needs only the
   // manifest, which live streams have too.
+  // A refusal, such as for videos made for kids, comes back with its reason.
   const visionOsStreams = await requestVisionOsStreams(id, (playerResponse, videoId) => {
     const playability = playerResponse?.playabilityStatus
-    if (playability?.status !== 'OK') return `playability status ${playability?.status}: ${playability?.reason}`
-    if (playerResponse.videoDetails?.videoId !== videoId) return 'response for another video'
-    return typeof playerResponse.streamingData?.hlsManifestUrl === 'string' ? null : 'no HLS manifest'
+    if (playability?.status === 'OK' && typeof playerResponse.streamingData?.hlsManifestUrl !== 'string') return 'no HLS manifest'
+    return playability?.status && (playerResponse.videoDetails?.videoId ?? videoId) === videoId ? null : 'response for another video'
   })
   if (!visionOsStreams) return null
   const { session, nextResponse } = await nextRequest
