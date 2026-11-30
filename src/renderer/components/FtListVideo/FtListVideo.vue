@@ -2701,11 +2701,11 @@ function parseVideoData() {
   if (store.getters.getAvoidTranslation === 'entire_app' && id.value) {
     const videoId = id.value
     const feedTitle = props.data.title
-    const applyOriginalText = (info) => {
+    const applyOriginalText = (info, { current = true } = {}) => {
       if (info === null || id.value !== videoId) return
       title.value = info.title
-      if (typeof feedTitle === 'string') {
-        noteOriginalTitleShown(videoId, feedTitle)
+      if (current && typeof feedTitle === 'string') {
+        noteOriginalTitleShown(info, feedTitle)
         if (store.getters.getEnableVideoMetadataCache && !isIncognitoTab.value) {
           reportOriginalTitle(videoId, feedTitle, info.title)
         }
@@ -2719,13 +2719,15 @@ function parseVideoData() {
       }
     }
     const cachedInfo = getCachedOembedInfo(videoId)
-    // A new title from YouTube means the creator may have renamed the video,
-    // and an original that no card looked up may predate a rename.
-    const outdated = typeof feedTitle === 'string' && isOriginalTitleOutdated(videoId, feedTitle)
-    if (cachedInfo !== null && !outdated) {
+    if (cachedInfo !== null && (typeof feedTitle !== 'string' || !isOriginalTitleOutdated(cachedInfo, feedTitle))) {
       applyOriginalText(cachedInfo)
     } else {
-      getOembedInfo(videoId, { refresh: outdated }).then(applyOriginalText)
+      // A cached original may predate a rename, so it is looked up again.
+      getOembedInfo(videoId, { refresh: cachedInfo !== null }).then(info => {
+        // If that fails, it is still closer to the creator's title than the translation.
+        if (info === null) applyOriginalText(cachedInfo, { current: false })
+        else applyOriginalText(info)
+      })
     }
   }
   // Collaboration videos have no authorId; the first collaborator is the main author

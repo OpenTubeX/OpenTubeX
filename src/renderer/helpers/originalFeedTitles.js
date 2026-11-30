@@ -2,33 +2,32 @@
 const pendingTitles = new Map()
 let flushTimer = null
 
-// Capped like the oEmbed cache, whose entries it describes.
-const LOOKED_UP_FEED_TITLE_LIMIT = 500
-/** @type {Map<string, string>} the title YouTube gave each card whose original title was shown */
-const lookedUpFeedTitles = new Map()
+/**
+ * The title YouTube gave the card that showed each cached original title.
+ * Keyed by the oEmbed cache entry, so an entry that leaves the cache or is
+ * looked up again starts without one.
+ * @type {WeakMap<object, string>}
+ */
+const shownFeedTitles = new WeakMap()
 
 /**
- * Remembers which title YouTube gave the card that showed a video's original title.
- * @param {string} videoId
+ * Remembers which title YouTube gave the card that showed a cached original title.
+ * @param {object} info the oEmbed cache entry
  * @param {string} feedTitle
  */
-export function noteOriginalTitleShown(videoId, feedTitle) {
-  lookedUpFeedTitles.delete(videoId)
-  lookedUpFeedTitles.set(videoId, feedTitle)
-  if (lookedUpFeedTitles.size > LOOKED_UP_FEED_TITLE_LIMIT) {
-    lookedUpFeedTitles.delete(lookedUpFeedTitles.keys().next().value)
-  }
+export function noteOriginalTitleShown(info, feedTitle) {
+  shownFeedTitles.set(info, feedTitle)
 }
 
 /**
- * Whether YouTube gave the video another title since its original title was
- * looked up, so the creator may have renamed it. An original that only the
- * watch page or the player looked up may predate a rename too.
- * @param {string} videoId
+ * Whether a cached original title may predate a rename: YouTube gave the
+ * video another title since a card showed it, or only the watch page or the
+ * player looked it up.
+ * @param {object} info the oEmbed cache entry
  * @param {string} feedTitle
  */
-export function isOriginalTitleOutdated(videoId, feedTitle) {
-  return lookedUpFeedTitles.get(videoId) !== feedTitle
+export function isOriginalTitleOutdated(info, feedTitle) {
+  return shownFeedTitles.get(info) !== feedTitle
 }
 
 /**
