@@ -60,6 +60,7 @@ const IpcChannels = {
   NOTIFICATION_COMMENT: 'notification-comment',
   NOTIFICATION_RECORD: 'notification-record',
   VIDEO_METADATA_CACHE_UPDATE: 'video-metadata-cache-update',
+  VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES: 'video-metadata-cache-record-original-titles',
   VIDEO_METADATA_CACHE_GET_SIZE: 'video-metadata-cache-get-size',
   VIDEO_METADATA_CACHE_CLEAR: 'video-metadata-cache-clear',
   VIDEO_METADATA_CACHE_CLEARED: 'video-metadata-cache-cleared',

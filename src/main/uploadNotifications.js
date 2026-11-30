@@ -1,11 +1,10 @@
 import { rm } from 'node:fs/promises'
 import { getUploadTarget } from '../notificationHistory.js'
 import { getUploadThumbnailUrl, createUploadNotificationState, forgetUnconfiguredFeeds, getUploadUrl, isWithinQuietHours, takeVisibleUploads } from '../newUploadNotifications.js'
+import { fetchOriginalTitle } from './originalTitle.js'
 import { readJsonState } from './readJsonState.js'
 import { createSerialQueue } from './serialQueue.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
-
-const ORIGINAL_TITLE_TIMEOUT_MS = 5000
 
 /**
  * Whether saved state lists the known upload IDs per feed and the notified ones.
@@ -24,29 +23,6 @@ function isUploadNotificationState(value) {
 function sameIds(a, b) {
   if (a === undefined || b === undefined) return a === b
   return a.length === b.length && a.every((id, index) => id === b[index])
-}
-
-/**
- * Feeds can carry YouTube's auto-translated titles; oEmbed returns the original one.
- * @param {typeof fetch} fetchUrl
- * @param {string} videoId
- * @returns {Promise<string | null>}
- */
-async function fetchOriginalTitle(fetchUrl, videoId) {
-  try {
-    const video = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
-    const response = await fetchUrl(`https://www.youtube.com/oembed?url=${encodeURIComponent(video)}`, {
-      // Without cookies, YouTube cannot link the lookups to the user.
-      credentials: 'omit',
-      signal: AbortSignal.timeout(ORIGINAL_TITLE_TIMEOUT_MS)
-    })
-    if (!response.ok) return null
-    const { title } = await response.json()
-    return typeof title === 'string' && title.length > 0 ? title : null
-  } catch {
-    // Keep the feed title when the video is unavailable or the request fails.
-    return null
-  }
 }
 
 /**

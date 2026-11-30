@@ -3,16 +3,20 @@ import { stat } from 'node:fs/promises'
 import * as http from 'node:http'
 import * as https from 'node:https'
 
+import { getApiOrder } from '../apiBackends'
 import { IpcChannels } from '../constants'
 import { settings, videoMetadataCache } from '../datastores'
 import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
+import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from './serialQueue'
 import { isNonPublicNetworkAddress, isOpenTubeXUrl } from './utils'
 import { isTrustedSender } from './ipc'
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
 const MAX_THUMBNAIL_DATA_URL_LENGTH = 8_000_000
+const ORIGINAL_TITLE_LOOKUP_CONCURRENCY = 4
+const CARD_TITLE_LIMIT = 2000
 
 const enqueue = createSerialQueue()
 // Feeds fetched before a clear may finish saving after it.
@@ -88,6 +92,35 @@ function materializeRevision(revisions, index) {
 
 const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
 export const FEED_TITLES_TYPE = 'feed-titles'
+/**
+ * The history used to keep the title and description that the watch page
+ * showed, which YouTube may have translated. A saved translation of the
+ * current text is that text, not an earlier one, so it becomes the original.
+ * @param {object[]} revisions
+ * @param {{ title: string, description: string, localizedTitle?: string, localizedDescription?: string }} input
+ */
+async function replaceSavedTranslations(revisions, input) {
+  const title = normalizeText(input.title, MAX_TITLE_LENGTH)
+  const description = normalizeText(input.description, MAX_DESCRIPTION_LENGTH)
+  const localizedTitle = normalizeText(input.localizedTitle, MAX_TITLE_LENGTH)
+  const localizedDescription = typeof input.localizedDescription === 'string'
+    ? normalizeText(input.localizedDescription, MAX_DESCRIPTION_LENGTH)
+    : null
+
+  for (const revision of revisions) {
+    const replacement = {}
+    if (title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
+      replacement.title = title
+    }
+    if (localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription) {
+      replacement.description = description
+    }
+    if (Object.keys(replacement).length === 0) continue
+
+    await videoMetadataCache.updateAsync({ _id: revision._id }, { $set: replacement })
+    Object.assign(revision, replacement)
+  }
+}
 
 function feedTitlesId(videoId) {
   return `feed-titles:${videoId}`
@@ -99,8 +132,9 @@ function feedTitlesId(videoId) {
  */
 function createMetadataHistory(revisions, feedTitles) {
   const currentTitles = new Set([revisions.at(-1).title, feedTitles.at(-1)?.title])
-  // Feeds may carry a translated title, so their titles are only compared with
-  // each other. The latest one is what the feed shows now, not a previous title.
+  // Feed titles saved before their originals were looked up may be
+  // translations, so feed titles are only compared with each other. The latest
+  // one is what the feed shows now, not a previous title.
   const previousFeedTitles = feedTitles.filter(({ title }) => !currentTitles.has(title))
   const hasRevisionChange = revisions.length > 1 && compareRevisions(
     materializeRevision(revisions, revisions.length - 2),
@@ -121,7 +155,10 @@ async function findFeedTitles(videoId) {
  * bytes are supplied by the main process so a replacement is detected even when
  * YouTube reuses the same thumbnail URL.
  *
- * @param {{ videoId: string, title: string, description: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
+ * The title and description are the creator's originals. The localized ones
+ * are YouTube's translation of them, if known.
+ *
+ * @param {{ videoId: string, title: string, description: string, localizedTitle?: string, localizedDescription?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
   return enqueue(async () => {
@@ -132,6 +169,7 @@ export function updateVideoMetadataCache(input) {
     const revisions = await videoMetadataCache
       .findAsync({ videoId: input.videoId, cachedAt: { $exists: true } })
       .sort({ cachedAt: 1 })
+    await replaceSavedTranslations(revisions, input)
     const previous = revisions.length > 0
       ? materializeRevision(revisions, revisions.length - 1)
       : null
@@ -210,41 +248,143 @@ export function updateVideoMetadataCache(input) {
 }
 
 /**
+ * The original titles that feed cards looked up recently, by video ID. A card
+ * can show a refreshed feed before its titles are saved.
+ * @type {Map<string, { feedTitle: string, title: string }>}
+ */
+const cardTitles = new Map()
+
+let runningLookups = 0
+/** @type {(() => void)[]} */
+const waitingLookups = []
+/** @type {Map<string, Promise<string | null | undefined>>} */
+const pendingLookups = new Map()
+
+/**
+ * Looks up a video's original title. Feeds refreshed together share a few
+ * requests at a time, and one request per video.
+ * @param {string} videoId
+ */
+function lookUpOriginalTitle(videoId) {
+  let lookup = pendingLookups.get(videoId)
+  if (!lookup) {
+    lookup = (async () => {
+      if (runningLookups < ORIGINAL_TITLE_LOOKUP_CONCURRENCY) {
+        runningLookups += 1
+      } else {
+        // A finished lookup hands its slot to the next one.
+        await new Promise(resolve => waitingLookups.push(resolve))
+      }
+      try {
+        return await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId)
+      } finally {
+        const next = waitingLookups.shift()
+        if (next) next()
+        else runningLookups -= 1
+        pendingLookups.delete(videoId)
+      }
+    })()
+    pendingLookups.set(videoId, lookup)
+  }
+  return lookup
+}
+
+/**
+ * Saves the original title of the title a translating feed shows. The time is
+ * when the feed first showed it.
+ * @param {object} doc the video's feed titles
+ * @param {string} feedTitle
+ * @param {string | null} title null when YouTube has no original title for the video
+ * @param {number} observedAt
+ */
+function resolveFeedTitle(doc, feedTitle, title, observedAt) {
+  // Titles saved before the originals were resolved are the feed's own, so
+  // the latest one may be the translation of the original.
+  const latest = doc.titles.at(-1)
+  if (doc.feedTitle === undefined && title !== null && latest?.title === feedTitle) latest.title = title
+  doc.feedTitle = feedTitle
+  doc.originalTitle = title
+  delete doc.pendingTitle
+  if (title !== null && doc.titles.at(-1)?.title !== title) doc.titles.push({ title, observedAt })
+}
+
+/**
  * Keeps every distinct title that subscription feeds delivered for a video,
  * so a title the feed showed before the first visit, such as one variant of
  * a title A/B test, still reaches the history. Observations of a channel's
  * own videos also keep the channel, which lets removed video tracking check
  * the videos after they left the channel's latest uploads.
- * @param {{ videoId: string, title: string, observedAt: number, channel?: { channelId: string, channelName: string, feed: string, published: number, lengthSeconds: number } }[]} observations
+ *
+ * Feeds other than RSS may carry YouTube's translation of a title, while the
+ * history keeps the creator's original. Each title such a feed shows is
+ * resolved once, either here or, when the app shows original titles, by the
+ * feed card that looks it up anyway. Until then it stays out of the history.
+ * @param {{ videoId: string, title: string, observedAt: number, original?: boolean, channel?: { channelId: string, channelName: string, feed: string, published: number, lengthSeconds: number } }[]} observations
+ * @param {{ lookUpTitles?: boolean }} [options]
  */
-export function recordFeedVideoTitles(observations) {
-  return enqueue(async () => {
-    const valid = observations.filter(({ videoId, title, observedAt }) =>
-      typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId) &&
-      typeof title === 'string' && title !== '' &&
-      Number.isSafeInteger(observedAt) && observedAt > clearedAt
-    )
-    if (valid.length === 0) return
-    // One refresh can list a collaboration video in several channels' feeds,
-    // in any order, and an older observation must not be dropped.
-    valid.sort((a, b) => a.observedAt - b.observedAt)
+export async function recordFeedVideoTitles(observations, { lookUpTitles = true } = {}) {
+  const valid = observations.filter(({ videoId, title, observedAt }) =>
+    typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId) &&
+    typeof title === 'string' && title !== '' &&
+    Number.isSafeInteger(observedAt) && observedAt > clearedAt
+  )
+  if (valid.length === 0) return
+  // One refresh can list a collaboration video in several channels' feeds,
+  // in any order, and an older observation must not be dropped.
+  valid.sort((a, b) => a.observedAt - b.observedAt)
+  const ids = [...new Set(valid.map(({ videoId }) => feedTitlesId(videoId)))]
 
-    const ids = [...new Set(valid.map(({ videoId }) => feedTitlesId(videoId)))]
+  let originalTitles = new Map()
+  if (lookUpTitles) {
+    // Looked up outside the queue, so slow requests do not hold up other cache work.
+    const resolved = new Map((await videoMetadataCache.findAsync({ _id: { $in: ids } }))
+      .map(doc => [doc._id, doc.feedTitle]))
+    const lookupIds = [...new Set(valid
+      .filter(({ videoId, title, original }) =>
+        original !== true && resolved.get(feedTitlesId(videoId)) !== normalizeText(title, MAX_TITLE_LENGTH))
+      .map(({ videoId }) => videoId))]
+    originalTitles = new Map(await Promise.all(lookupIds.map(async videoId => [videoId, await lookUpOriginalTitle(videoId)])))
+  }
+
+  await enqueue(async () => {
     const stored = await videoMetadataCache.findAsync({ _id: { $in: ids } })
     const documents = new Map(stored.map(doc => [doc._id, doc]))
     const changed = new Map()
 
-    for (const observation of valid) {
+    // The cache may have been cleared during the lookups.
+    for (const observation of valid.filter(({ observedAt }) => observedAt > clearedAt)) {
       const id = feedTitlesId(observation.videoId)
-      const doc = documents.get(id) ?? { _id: id, titles: [], observedAt: 0 }
-      const title = normalizeText(observation.title, MAX_TITLE_LENGTH)
+      // feedTitle is the last title that a translating feed showed, and
+      // originalTitle the one resolved for it, or null if YouTube had none.
+      // pendingTitle is a title such a feed showed that is not resolved yet.
+      const doc = documents.get(id) ?? { _id: id, titles: [], observedAt: 0, feedTitle: null, originalTitle: null }
+      const feedTitle = normalizeText(observation.title, MAX_TITLE_LENGTH)
       const observedAt = Math.min(observation.observedAt, Date.now())
       // An older feed refresh that finished late, such as another channel's
       // feed with the same collaboration video, must not undo a newer title.
       // Unchanged titles advance this time too, so it covers every refresh.
       if (doc.observedAt > observedAt) continue
 
-      if (doc.titles.at(-1)?.title !== title) doc.titles.push({ title, observedAt })
+      if (observation.original === true) {
+        delete doc.pendingTitle
+        if (doc.titles.at(-1)?.title !== feedTitle) doc.titles.push({ title: feedTitle, observedAt })
+      } else if (doc.feedTitle === feedTitle) {
+        delete doc.pendingTitle
+        if (doc.originalTitle !== null && doc.titles.at(-1)?.title !== doc.originalTitle) {
+          doc.titles.push({ title: doc.originalTitle, observedAt })
+        }
+      } else {
+        if (doc.pendingTitle?.feedTitle !== feedTitle) doc.pendingTitle = { feedTitle, observedAt }
+        const cardTitle = cardTitles.get(observation.videoId)
+        // null when YouTube has no original title, undefined when the lookup failed
+        const lookedUp = originalTitles.get(observation.videoId)
+        const title = lookedUp !== undefined
+          ? lookedUp
+          : cardTitle?.feedTitle === feedTitle ? cardTitle.title : undefined
+        // Otherwise the title waits for a card, or the next refresh tries again.
+        if (title !== undefined) resolveFeedTitle(doc, feedTitle, title, doc.pendingTitle.observedAt)
+      }
+
       doc.observedAt = observedAt
       // Indexed, so removed video scans find the videos without reading the revisions.
       doc.type = FEED_TITLES_TYPE
@@ -265,28 +405,75 @@ export function recordFeedVideoTitles(observations) {
 }
 
 /**
+ * Saves the original titles that feed cards looked up for the titles a
+ * translating feed showed, if those titles are still waiting for them.
+ * @param {{ videoId: string, feedTitle: string, title: string }[]} titles
+ */
+export function recordOriginalFeedTitles(titles) {
+  const valid = titles.filter(({ videoId, feedTitle, title }) =>
+    typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId) &&
+    typeof feedTitle === 'string' && typeof title === 'string' && title !== ''
+  )
+  if (valid.length === 0) return Promise.resolve()
+
+  for (const { videoId, feedTitle, title } of valid) {
+    cardTitles.delete(videoId)
+    cardTitles.set(videoId, { feedTitle: normalizeText(feedTitle, MAX_TITLE_LENGTH), title: normalizeText(title, MAX_TITLE_LENGTH) })
+    // Map iterates in insertion order, so the first key is the oldest one.
+    if (cardTitles.size > CARD_TITLE_LIMIT) cardTitles.delete(cardTitles.keys().next().value)
+  }
+
+  return enqueue(async () => {
+    const documents = new Map((await videoMetadataCache.findAsync({ _id: { $in: valid.map(({ videoId }) => feedTitlesId(videoId)) } }))
+      .map(doc => [doc._id, doc]))
+    const changed = new Map()
+
+    for (const { videoId, feedTitle, title } of valid) {
+      const doc = documents.get(feedTitlesId(videoId))
+      // Cards also show videos outside the subscription feeds, and titles
+      // the feeds no longer show.
+      if (doc?.pendingTitle?.feedTitle !== normalizeText(feedTitle, MAX_TITLE_LENGTH)) continue
+
+      resolveFeedTitle(doc, doc.pendingTitle.feedTitle, normalizeText(title, MAX_TITLE_LENGTH), doc.pendingTitle.observedAt)
+      changed.set(doc._id, doc)
+    }
+
+    if (changed.size > 0) await videoMetadataCache.replaceManyAsync([...changed.values()])
+  })
+}
+
+/**
  * Records the titles of stored subscription feeds while the metadata history
  * is enabled. Failures only cost the history entries, never the feed write.
  * @param {{ channelId: string, field: string, entries: object[], timestamp: Date | string | number }[]} updates
  */
 export async function recordSubscriptionFeedTitles(updates) {
   try {
-    if ((await settings.findOneAsync({ _id: 'enableVideoMetadataCache' }))?.value !== true) return
+    const setting = async (id, defaultValue) => (await settings.findOneAsync({ _id: id }))?.value ?? defaultValue
+    if (await setting('enableVideoMetadataCache', false) !== true) return
+    // Feed cards then look up the original titles, and report them.
+    const cardsLookUpTitles = await setting('avoidTranslation', 'disabled') === 'entire_app'
+    // Users who only allow an Invidious-compatible backend keep the feed's own
+    // titles, as the lookups would contact YouTube.
+    const contactsYouTube = getApiOrder(await setting('backendPreference', 'local'), await setting('backendFallback', false), true)
+      .includes('local')
 
     await recordFeedVideoTitles(updates
       .filter(({ field, entries }) => VIDEO_FEED_FIELDS.has(field) && Array.isArray(entries))
       .flatMap(({ channelId, field, entries, timestamp }) => {
         const observedAt = new Date(timestamp).getTime()
+        // RSS feeds carry the original titles.
         return entries.map(entry => ({
           videoId: entry?.videoId,
           title: entry?.title,
           observedAt,
+          original: entry?.isRSS === true || (!cardsLookUpTitles && !contactsYouTube),
           // Collaborations belong to another channel, and members-only videos leave the feed with their setting.
           ...(entry?.isCollaboration !== true && entry?.isMembersOnly !== true && {
             channel: { channelId, channelName: entry.author, feed: field, published: entry.published, lengthSeconds: entry.lengthSeconds }
           })
         }))
-      }))
+      }), { lookUpTitles: !cardsLookUpTitles })
   } catch (error) {
     console.error('Failed to record subscription feed titles', error)
   }
@@ -309,6 +496,7 @@ export async function getVideoMetadataCacheSize() {
 
 export function clearVideoMetadataCache() {
   clearedAt = Date.now()
+  cardTitles.clear()
   return enqueue(async () => {
     await videoMetadataCache.dropDatabaseAsync()
   })
@@ -481,6 +669,11 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
     if (generation !== videoMetadataCacheGeneration) return null
 
     return updateVideoMetadataCache({ ...metadata, thumbnail })
+  })
+
+  ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, async (event, titles) => {
+    if (!isTrustedSender(event) || !Array.isArray(titles)) return
+    await recordOriginalFeedTitles(titles)
   })
 
   ipcMain.handle(IpcChannels.VIDEO_METADATA_CACHE_CLEAR, async (event) => {

@@ -1566,11 +1566,12 @@ export function getCachedOembedTitle(videoId) {
 /**
  * The untranslated title and channel name of a video, which YouTube's oEmbed endpoint keeps.
  * @param {string} videoId
+ * @param {{ refresh?: boolean }} [options] refresh: look them up again instead of using the cached ones
  * @returns {Promise<{ title: string, author: string | null } | null>}
  */
-export async function getOembedInfo(videoId) {
+export async function getOembedInfo(videoId, { refresh = false } = {}) {
   const cachedInfo = getCachedOembedInfo(videoId)
-  if (cachedInfo !== null) {
+  if (cachedInfo !== null && !refresh) {
     return cachedInfo
   }
 

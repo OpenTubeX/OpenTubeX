@@ -4,27 +4,49 @@ import test from 'node:test'
 
 const documents = []
 globalThis.__videoMetadataDocuments = documents
+const settings = {}
+globalThis.__settings = settings
+/** @type {Record<string, string | number>} oEmbed titles by video ID, or the HTTP status to answer with */
+const oembedTitles = {}
+const oembedRequests = []
+globalThis.__oembedFetch = async (url) => {
+  const videoId = new URL(new URL(url).searchParams.get('url')).searchParams.get('v')
+  oembedRequests.push(videoId)
+  const answer = oembedTitles[videoId]
+  if (answer === undefined) throw new TypeError('Failed to fetch')
+  return typeof answer === 'number'
+    ? new Response('{}', { status: answer })
+    : Response.json({ title: answer })
+}
 
 const matches = (doc, query) => Object.entries(query).every(([key, value]) =>
-  value?.$exists === undefined ? doc[key] === value : (key in doc) === value.$exists)
+  value?.$in !== undefined
+    ? value.$in.includes(doc[key])
+    : value?.$exists === undefined ? doc[key] === value : (key in doc) === value.$exists)
 
 // An in-memory stand-in for the datastore, with the calls the cache makes.
 const datastoreModule = `
 const documents = globalThis.__videoMetadataDocuments
 const matches = ${matches}
 let nextId = 0
-export const settings = {}
+export const settings = { findOneAsync: async ({ _id }) => _id in globalThis.__settings ? { value: globalThis.__settings[_id] } : null }
+const find = query => documents.filter(doc => matches(doc, query)).map(doc => structuredClone(doc))
 export const videoMetadataCache = {
-  findAsync: query => ({
-    sort: ({ cachedAt }) => Promise.resolve(documents.filter(doc => matches(doc, query))
-      .map(doc => ({ ...doc })).sort((a, b) => (a.cachedAt - b.cachedAt) * cachedAt))
+  findAsync: query => Object.assign(Promise.resolve(find(query)), {
+    sort: ({ cachedAt }) => Promise.resolve(find(query).sort((a, b) => (a.cachedAt - b.cachedAt) * cachedAt))
   }),
-  findOneAsync: async query => documents.find(doc => matches(doc, query)) ?? null,
+  findOneAsync: async query => find(query)[0] ?? null,
   insertAsync: async doc => { const stored = { _id: String(nextId++), ...doc }; documents.push(stored); return { ...stored } },
-  updateAsync: async ({ _id }, { $set }) => { Object.assign(documents.find(doc => doc._id === _id), $set); return 1 }
+  updateAsync: async ({ _id }, { $set }) => { Object.assign(documents.find(doc => doc._id === _id), $set); return 1 },
+  replaceManyAsync: async docs => {
+    for (const doc of docs) {
+      const index = documents.findIndex(stored => stored._id === doc._id)
+      documents.splice(index === -1 ? documents.length : index, 1, structuredClone(doc))
+    }
+  }
 }`
 const stubs = {
-  electron: 'export const app = {}, BrowserWindow = {}, ipcMain = {}, net = {}, session = {}',
+  electron: 'export const app = {}, BrowserWindow = {}, ipcMain = {}, net = { fetch: (...args) => globalThis.__oembedFetch(...args) }, session = {}',
   '../datastores': datastoreModule,
   '../datastores/sqliteNode': 'export const desktopDatastorePaths = {}',
   './castMediaServer': 'export const fetchCastMedia = null, resolveCastMediaAddresses = null',
@@ -43,7 +65,7 @@ const hooks = registerHooks({
     return nextResolve(specifier, context)
   }
 })
-const { updateVideoMetadataCache } = await import('../../src/main/videoMetadataCache.js')
+const { recordFeedVideoTitles, recordOriginalFeedTitles, recordSubscriptionFeedTitles, updateVideoMetadataCache } = await import('../../src/main/videoMetadataCache.js')
 hooks.deregister()
 
 test('a late older observation does not replace metadata that a newer one confirmed', async () => {
@@ -60,4 +82,104 @@ test('a late older observation does not replace metadata that a newer one confir
   const history = await observe('Title B', 4000)
   assert.deepEqual(history.revisions.map(revision => revision.title), ['Title A', 'Title B'],
     'a genuinely newer change is still recorded')
+})
+
+test('saves the original title and description instead of the translation the watch page showed', async () => {
+  const observe = (texts, observedAt) => updateVideoMetadataCache({
+    videoId: 'video000002', thumbnailUrl: '', thumbnail: null, observedAt, ...texts
+  })
+
+  // Saved before the history kept the original texts.
+  await observe({ title: 'Translated title', description: 'Translated description' }, 1000)
+  await observe({ title: 'Translated renamed title', description: 'Translated description' }, 2000)
+  const history = await observe({
+    title: 'Original renamed title',
+    description: 'Original description',
+    localizedTitle: 'Translated renamed title',
+    localizedDescription: 'Translated description'
+  }, 3000)
+
+  assert.deepEqual(history.revisions.map(({ title, description }) => [title, description]), [
+    // A different title's translation stays, as its original is unknown.
+    ['Translated title', 'Original description'],
+    ['Original renamed title', 'Original description']
+  ], 'the saved translations of the current texts become the originals, without a new revision')
+})
+
+test('saves the original titles of translated subscription feed titles', async () => {
+  const feedTitles = () => documents.find(doc => doc._id === 'feed-titles:video000003')?.titles.map(({ title }) => title)
+  const observe = (title, observedAt, original = false) =>
+    recordFeedVideoTitles([{ videoId: 'video000003', title, observedAt, original }])
+
+  // Saved before the titles were looked up.
+  documents.push({ _id: 'feed-titles:video000003', titles: [{ title: 'Translated title', observedAt: 1000 }], observedAt: 1000 })
+
+  oembedTitles.video000003 = 'Original title'
+  await observe('Translated title', 2000)
+  assert.deepEqual(feedTitles(), ['Original title'], 'the saved translation becomes the original')
+  await observe('Translated title', 3000)
+  assert.deepEqual(oembedRequests, ['video000003'], 'an unchanged feed title is looked up once')
+
+  delete oembedTitles.video000003
+  await observe('Translated renamed title', 4000)
+  assert.deepEqual(feedTitles(), ['Original title'], 'a failed lookup saves nothing')
+  oembedTitles.video000003 = 'Original renamed title'
+  await observe('Translated renamed title', 5000)
+  assert.deepEqual(feedTitles(), ['Original title', 'Original renamed title'], 'the next refresh tries again')
+
+  await observe('RSS title', 6000, true)
+  assert.deepEqual(feedTitles(), ['Original title', 'Original renamed title', 'RSS title'],
+    'RSS titles are originals')
+  assert.equal(oembedRequests.length, 3)
+
+  oembedTitles.video000004 = 401
+  await recordFeedVideoTitles([{ videoId: 'video000004', title: 'Members-only title', observedAt: 1000 }])
+  await recordFeedVideoTitles([{ videoId: 'video000004', title: 'Members-only title', observedAt: 2000 }])
+  assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000004')?.titles, [],
+    'a video without an original title keeps none')
+  assert.equal(oembedRequests.length, 4, 'and is not looked up again')
+})
+
+test('saves the original titles that feed cards looked up instead of looking them up again', async () => {
+  const feedTitles = () => documents.find(doc => doc._id === 'feed-titles:video000005')?.titles
+  const requests = oembedRequests.length
+  oembedTitles.video000005 = 'Not requested'
+
+  await recordFeedVideoTitles([{ videoId: 'video000005', title: 'Translated title', observedAt: 1000 }], { lookUpTitles: false })
+  await recordFeedVideoTitles([{ videoId: 'video000005', title: 'Translated title', observedAt: 2000 }], { lookUpTitles: false })
+  assert.deepEqual(feedTitles(), [], 'a translated title waits for its original')
+
+  await recordOriginalFeedTitles([
+    { videoId: 'video000005', feedTitle: 'Translated title', title: 'Original title' },
+    // A card outside the subscription feeds
+    { videoId: 'video000006', feedTitle: 'Search result title', title: 'Original search result title' }
+  ])
+  assert.deepEqual(feedTitles(), [{ title: 'Original title', observedAt: 1000 }],
+    'the original is saved with the time the feed first showed the title')
+  assert.equal(documents.some(doc => doc._id === 'feed-titles:video000006'), false)
+
+  await recordOriginalFeedTitles([{ videoId: 'video000005', feedTitle: 'Translated title', title: 'Other title' }])
+  await recordFeedVideoTitles([{ videoId: 'video000005', title: 'Translated title', observedAt: 3000 }], { lookUpTitles: false })
+  assert.deepEqual(feedTitles().map(({ title }) => title), ['Original title'], 'a resolved title is not replaced')
+
+  // A card can show a refreshed feed before its titles are saved.
+  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title' }])
+  await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Translated new title', observedAt: 4000 }], { lookUpTitles: false })
+  assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000007')?.titles.map(({ title }) => title), ['Original new title'])
+  assert.equal(oembedRequests.length, requests)
+})
+
+test('does not contact YouTube for feed titles when only Invidious may be used', async () => {
+  Object.assign(settings, { enableVideoMetadataCache: true, backendPreference: 'invidious', backendFallback: false })
+  const requests = oembedRequests.length
+  oembedTitles.video000008 = 'Original title'
+
+  await recordSubscriptionFeedTitles([{
+    field: 'videos',
+    entries: [{ videoId: 'video000008', title: 'Invidious title' }],
+    timestamp: 1000
+  }])
+  assert.equal(oembedRequests.length, requests)
+  assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000008')?.titles.map(({ title }) => title),
+    ['Invidious title'], 'the feed title is kept as it is')
 })

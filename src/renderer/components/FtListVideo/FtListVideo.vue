@@ -654,6 +654,7 @@ import { invidiousGetVideoInformation } from '../../helpers/api/invidious.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
@@ -2699,9 +2700,16 @@ function parseVideoData() {
 
   if (store.getters.getAvoidTranslation === 'entire_app' && id.value) {
     const videoId = id.value
+    const feedTitle = props.data.title
     const applyOriginalText = (info) => {
       if (info === null || id.value !== videoId) return
       title.value = info.title
+      if (typeof feedTitle === 'string') {
+        noteOriginalTitleShown(videoId, feedTitle)
+        if (store.getters.getEnableVideoMetadataCache && !isIncognitoTab.value) {
+          reportOriginalTitle(videoId, feedTitle, info.title)
+        }
+      }
       // YouTube translates channel names too. oEmbed only names the uploader,
       // so collaboration bylines keep every channel.
       // The parsers know a single channel by its ID, even when its translated name joins words with "and"
@@ -2711,10 +2719,12 @@ function parseVideoData() {
       }
     }
     const cachedInfo = getCachedOembedInfo(videoId)
-    if (cachedInfo !== null) {
+    // A new title from YouTube means the creator may have renamed the video.
+    const outdated = typeof feedTitle === 'string' && isOriginalTitleOutdated(videoId, feedTitle)
+    if (cachedInfo !== null && !outdated) {
       applyOriginalText(cachedInfo)
     } else {
-      getOembedInfo(videoId).then(applyOriginalText)
+      getOembedInfo(videoId, { refresh: outdated }).then(applyOriginalText)
     }
   }
   // Collaboration videos have no authorId; the first collaborator is the main author
