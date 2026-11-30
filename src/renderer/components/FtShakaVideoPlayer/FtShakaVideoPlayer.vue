@@ -2333,7 +2333,7 @@ import {
 import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
-import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
+import { GAMEPAD_ACTION_EVENT, stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
 import {
   enterAndroidPictureInPicture,
   observeAndroidDisplayRotation,
@@ -3248,6 +3248,9 @@ function revealPausedInterface() {
 
   pausedInterfaceRevealTimeout = window.setTimeout(() => {
     pausedInterfaceRevealTimeout = null
+    // A control with a visible focus keeps the interface until the focus
+    // leaves, see releaseControlsKeptForNavigation().
+    if (controlsKeptForNavigation) return
     pausedInterfaceRevealed.value = false
   }, pausedInterfaceHideDelay.value * 1000)
 }
@@ -9859,6 +9862,51 @@ function handlePlayerMouseMove(event) {
 function handlePlayerFocusIn(event) {
   handleScrollMiniPlayerEnter(event)
   if (!fullscreenDockFocusLost && !isFullscreenDockTarget(event.target)) revealPausedInterface()
+  keepControlsShownForNavigation(event.target)
+}
+
+// Whether a visible focus in the controls holds them, see keepControlsShownForNavigation().
+let controlsKeptForNavigation = false
+
+/**
+ * Shaka keeps its controls shown while the keyboard moves the focus among
+ * them, but it sees no keys from gamepads. Their focus is visible, though.
+ * @param {EventTarget | null} target
+ */
+function keepControlsShownForNavigation(target) {
+  const controlsContainer = container.value?.querySelector('.shaka-controls-container')
+  if (!(target instanceof Element) || !controlsContainer?.contains(target) || !target.matches(':focus-visible')) {
+    return
+  }
+  // Shaka already started it for a focus from the keyboard, such as with Tab,
+  // which a gamepad seek then has to keep too.
+  if (!controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Shows the controls and restarts their timer, which then sees the navigation.
+    showOverlayControls()
+    controlsContainer.classList.add('shaka-keyboard-navigation')
+  }
+  controlsKeptForNavigation = true
+}
+
+/** @param {FocusEvent} event */
+function releaseControlsKeptForNavigation(event) {
+  const controlsContainer = container.value?.querySelector('.shaka-controls-container')
+  if (!controlsKeptForNavigation || controlsContainer == null ||
+    (event.relatedTarget instanceof Node && controlsContainer.contains(event.relatedTarget))) {
+    return
+  }
+  controlsKeptForNavigation = false
+  if (controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Lets them fade like after the pointer leaves.
+    controlsContainer.classList.remove('shaka-keyboard-navigation')
+    showOverlayControls()
+  }
+  // The paused interface's timeout passed while the focus held it, so it
+  // starts again, or the interface hides when nothing reveals it anymore.
+  if (pausedInterfaceRevealed.value && pausedInterfaceRevealTimeout === null) {
+    pausedInterfaceRevealed.value = false
+    revealPausedInterface()
+  }
 }
 
 // Closing a dock hides its focused element, so Shaka and FtMobileSheet move the
@@ -9869,6 +9917,7 @@ let fullscreenDockFocusLost = false
 /** @param {FocusEvent} event */
 function handlePlayerFocusOut(event) {
   handleScrollMiniPlayerLeave(event)
+  releaseControlsKeptForNavigation(event)
   if (event.relatedTarget === null && isFullscreenDockTarget(event.target)) fullscreenDockFocusLost = true
 }
 
@@ -11737,36 +11786,14 @@ function handleTemporaryPlaybackRateVisibilityChange() {
  * @returns {boolean} true when the player's shortcuts must not handle the key
  */
 function handleTelevisionRemoteKey(event) {
-  const seekBar = container.value?.querySelector('.shaka-seek-bar')
-  const onVideo = event.target === container.value
-  const onSeekBar = seekBar != null && event.target === seekBar
   switch (event.key) {
     case 'ArrowLeft':
     case 'ArrowRight':
-      return !onVideo && !onSeekBar
+      return !isVideoOrSeekBar(event.target)
     case 'ArrowUp':
-      if (onSeekBar) {
-        event.preventDefault()
-        container.value.focus({ focusVisible: true })
-      }
-      return true
     case 'ArrowDown':
-      if (onVideo) {
-        showOverlayControls()
-        if (seekBar != null && isElementRendered(seekBar)) {
-          event.preventDefault()
-          const focusSeekBar = () => {
-            if (document.activeElement === container.value && !seekBar.disabled) {
-              seekBar.focus({ focusVisible: true })
-            }
-          }
-          // Shaka enables the seek bar in a task after it shows the controls.
-          if (seekBar.disabled) {
-            setTimeout(focusSeekBar)
-          } else {
-            focusSeekBar()
-          }
-        }
+      if (moveFocusBetweenVideoAndSeekBar(event.target, event.key === 'ArrowUp' ? 'up' : 'down')) {
+        event.preventDefault()
       }
       return true
     default:
@@ -11775,11 +11802,93 @@ function handleTelevisionRemoteKey(event) {
 }
 
 /**
+ * Gamepads send no keys, so gamepadNavigation.js asks the focused element
+ * first. Like a TV remote's D-pad, they play and seek from the video, and move
+ * between it and its seek bar with up and down.
+ * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' }>} event
+ */
+function handleGamepadAction(event) {
+  // Only a focus in this player sends these, which includes its mini player
+  // over another tab.
+  if (!ui || !player) return
+  const { action } = event.detail
+  switch (action) {
+    case 'primary':
+      if (event.target === container.value) {
+        event.preventDefault()
+        video.value.paused ? video.value.play() : video.value.pause()
+      }
+      break
+    case 'left':
+    case 'right':
+      if (isVideoOrSeekBar(event.target)) {
+        event.preventDefault()
+        seekBySkipInterval(action === 'left' ? -1 : 1)
+      }
+      break
+    case 'up':
+    case 'down':
+      if (moveFocusBetweenVideoAndSeekBar(event.target, action)) {
+        event.preventDefault()
+      }
+      break
+  }
+}
+
+/** @param {EventTarget | null} target */
+function isVideoOrSeekBar(target) {
+  return target === container.value || (target instanceof Element && target.matches('.shaka-seek-bar') && container.value?.contains(target))
+}
+
+/**
+ * Down from the video shows its controls and focuses the seek bar, and up from
+ * the seek bar returns to the video.
+ * @param {EventTarget | null} target
+ * @param {'up' | 'down'} direction
+ * @returns {boolean} whether the focus moves
+ */
+function moveFocusBetweenVideoAndSeekBar(target, direction) {
+  const seekBar = container.value?.querySelector('.shaka-seek-bar')
+  if (direction === 'up') {
+    if (seekBar == null || target !== seekBar) return false
+    container.value.focus({ focusVisible: true })
+    return true
+  }
+
+  if (target !== container.value) return false
+  showOverlayControls()
+  if (seekBar == null || !isElementRendered(seekBar)) return false
+  const focusSeekBar = () => {
+    if (document.activeElement === container.value && !seekBar.disabled) {
+      seekBar.focus({ focusVisible: true })
+    }
+  }
+  // Shaka enables the seek bar in a task after it shows the controls.
+  if (seekBar.disabled) {
+    setTimeout(focusSeekBar)
+  } else {
+    focusSeekBar()
+  }
+  return true
+}
+
+/** @param {-1 | 1} direction */
+function seekBySkipInterval(direction) {
+  const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
+  seekBySeconds(direction * defaultSkipInterval.value * multiplier, false, true)
+}
+
+/**
  * @param {KeyboardEvent} event
  */
 async function keyboardShortcutHandler(event) {
   // destroyPlayer() releases ui before the player finishes destroying.
-  if (!ui || !player || !isActiveTab.value) {
+  if (!ui || !player) {
+    return
+  }
+  // A TV remote's D-pad still plays and seeks the mini player that follows to
+  // another tab once it focuses that player.
+  if (!isActiveTab.value && !(store.getters.getTelevision && event.target instanceof Element && container.value?.contains(event.target))) {
     return
   }
 
@@ -12052,20 +12161,14 @@ async function keyboardShortcutHandler(event) {
         showOverlayControls()
       }
       break
-    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_REWIND): {
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_REWIND):
       event.preventDefault()
-      // Rewind by the time-skip interval (in seconds)
-      const smallRewindMultiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
-      seekBySeconds(-defaultSkipInterval.value * smallRewindMultiplier, false, true)
+      seekBySkipInterval(-1)
       break
-    }
-    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_FAST_FORWARD): {
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SMALL_FAST_FORWARD):
       event.preventDefault()
-      // Fast-Forward by the time-skip interval (in seconds)
-      const smallFastForwardMultiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
-      seekBySeconds(defaultSkipInterval.value * smallFastForwardMultiplier, false, true)
+      seekBySkipInterval(1)
       break
-    }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.PICTURE_IN_PICTURE):
       // Toggle picture in picture
       if (!audioOnlyMedia.value) {
@@ -13094,6 +13197,7 @@ onMounted(async () => {
   // Not a template listener: it only swallows the click that shaka-player
   // would otherwise read as play/pause at the end of a pan.
   container.value?.addEventListener('click', handleVideoZoomClickCapture, true)
+  container.value?.addEventListener(GAMEPAD_ACTION_EVENT, handleGamepadAction)
   // Release the hold before mobile gestures consume pointerup on window.
   window.addEventListener('pointerup', handleTemporaryPlaybackRatePointerUp, true)
   window.addEventListener('keydown', clearFullscreenDockFocusLost, { capture: true, passive: true })
@@ -13982,6 +14086,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleVideoZoomModifierKey)
   document.removeEventListener('keyup', handleVideoZoomModifierKey)
   container.value?.removeEventListener('click', handleVideoZoomClickCapture, true)
+  container.value?.removeEventListener(GAMEPAD_ACTION_EVENT, handleGamepadAction)
   window.removeEventListener('pointerup', handleTemporaryPlaybackRatePointerUp, true)
   window.removeEventListener('keydown', clearFullscreenDockFocusLost, true)
   window.removeEventListener('pointerdown', clearFullscreenDockFocusLost, true)
@@ -14535,7 +14640,15 @@ function setShowUiOnPaused(value) {
 
 function showOverlayControls() {
   // Fullscreen can end after a playback-engine fallback released the UI.
-  ui?.getControls()?.showUI()
+  const controls = ui?.getControls()
+  if (!controls) return
+  controls.showUI()
+  // showUI() acts like a pointer move, which ends Shaka's keyboard navigation.
+  // A gamepad seek from the seek bar shows its result this way, while the
+  // focus stays in the controls, see keepControlsShownForNavigation().
+  if (controlsKeptForNavigation) {
+    controls.getControlsContainer().classList.add('shaka-keyboard-navigation')
+  }
 }
 
 /**
