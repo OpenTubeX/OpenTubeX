@@ -539,15 +539,23 @@ test.describe('local player request concurrency', () => {
       await expect.poll(() => video.evaluate(element => element.currentTime > 0)).toBe(true)
       const manifestSrc = await watch.evaluate(vm => vm.manifestSrc)
       expect(decodeURIComponent(manifestSrc)).toContain('c=VISIONOS')
-      const player = await page.locator(`${activeTab} .ftVideoPlayer`).elementHandle()
+      const player = page.locator(`${activeTab} .ftVideoPlayer`)
+      const playerElement = await player.elementHandle()
+      // Keep the controls shown, they can fade out on slow machines
+      await player.hover()
+      await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+      await openPlayerOptions(player)
+      const menu = await player.locator('.shaka-overflow-menu').elementHandle()
 
       finishWatchPage()
       await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
       expect(await watch.evaluate(vm => vm.channelId)).not.toBe('')
-      // The late metadata leaves the player and the streams it plays alone
+      // The late metadata leaves the player, the streams it plays and an open menu alone
       expect(await watch.evaluate(vm => vm.manifestSrc)).toBe(manifestSrc)
-      expect(await player.evaluate(element => element.isConnected)).toBe(true)
-      await player.dispose()
+      expect(await playerElement.evaluate(element => element.isConnected)).toBe(true)
+      expect(await menu.evaluate(element => element.isConnected && !element.classList.contains('shaka-hidden'))).toBe(true)
+      await menu.dispose()
+      await playerElement.dispose()
       await watch.dispose()
     } finally {
       finishWatchPage()

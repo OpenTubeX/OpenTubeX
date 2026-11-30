@@ -1437,7 +1437,9 @@ export default defineComponent({
     autoplayPossible: function () {
       return !this.isStandaloneShort && (
         !!this.nextQueuedVideo || this.returnsToPlaylist ||
-        (!this.watchingPlaylist && !this.hideRecommendedVideos && !!this.nextRecommendedVideo) ||
+        // The recommendations arrive with the late /next data. Adding the
+        // autoplay toggle then would rebuild the controls and close open menus.
+        (!this.watchingPlaylist && !this.hideRecommendedVideos && (!!this.nextRecommendedVideo || this.watchNextPending)) ||
         (this.watchingPlaylist && !this.$refs.watchVideoPlaylist?.shouldStopDueToPlaylistEnd)
       )
     },
