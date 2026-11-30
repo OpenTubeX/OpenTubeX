@@ -1157,26 +1157,39 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
   }
 }
 
+// Set once a video loaded YouTube's player script, which the idle refresh then keeps current
+const PLAYER_SCRIPT_LOADED_KEY = 'playerScriptLoaded'
+
 /**
  * Loads YouTube's player script, parsing an uncached one in a worker.
  * @param {string | undefined} playerId
  * @returns {Promise<import('youtubei.js').Player>}
  */
-function loadPlayerScript(playerId) {
-  return createBackgroundPlayer(
+function loadPlayerScript(playerId, fetch = localApiFetch) {
+  const player = createBackgroundPlayer(
     process.env.IS_ELECTRON ? new PlayerCache() : new UniversalCache(false),
-    localApiFetch,
+    fetch,
     playerId,
     runBackgroundJob
   )
+  player.then(() => {
+    try {
+      globalThis.localStorage?.setItem(PLAYER_SCRIPT_LOADED_KEY, '1')
+    } catch {}
+  }, () => {})
+  return player
 }
 
 /**
  * Loads and caches YouTube's current player script while the app is idle, so
- * the first video after YouTube updates it does not wait for it.
+ * the first video after YouTube updates it does not wait for it. A fresh
+ * install loads its first script with its first video instead. The refresh is
+ * optional, so its requests stay out of the recovery queue that other YouTube
+ * requests would wait in after a failure.
  */
 export async function prepareLocalPlayerScript() {
-  await loadPlayerScript(undefined)
+  if (globalThis.localStorage?.getItem(PLAYER_SCRIPT_LOADED_KEY) !== '1') return
+  await loadPlayerScript(undefined, (input, init) => withoutNetworkRecovery(() => localApiFetch(input, init)))
 }
 
 /**

@@ -1898,6 +1898,7 @@ export default defineComponent({
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
     this.backgroundPlaybackTurnController?.abort()
+    this.playbackStartGate?.cancel()
     this.releasePlaybackStartup?.()
     clearTimeout(this.secondaryContentTimer)
     keepTabLoaded(this.tabId, 'casting', false)
@@ -3705,7 +3706,8 @@ export default defineComponent({
 
     /** Holds back the optional requests of the load that starts until its video plays. */
     startPlaybackStartGate: function () {
-      this.playbackStartGate?.open()
+      // The previous video's held requests are no longer needed
+      this.playbackStartGate?.cancel()
       this.playbackStartGate = createPlaybackStartGate()
     },
 
