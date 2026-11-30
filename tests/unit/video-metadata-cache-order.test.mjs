@@ -193,22 +193,34 @@ test('saves the original titles that feed cards looked up instead of looking the
   assert.deepEqual(feedTitles(), [], 'a translated title waits for its original')
 
   await recordOriginalFeedTitles([
-    { videoId: 'video000005', feedTitle: 'Translated title', title: 'Original title' },
+    { videoId: 'video000005', feedTitle: 'Translated title', title: 'Original title', lookedUpAt: 2500 },
     // A card outside the subscription feeds
-    { videoId: 'video000006', feedTitle: 'Search result title', title: 'Original search result title' }
+    { videoId: 'video000006', feedTitle: 'Search result title', title: 'Original search result title', lookedUpAt: 2500 }
   ])
   assert.deepEqual(feedTitles(), [{ title: 'Original title', observedAt: 1000 }],
     'the original is saved with the time the feed first showed the title')
   assert.equal(documents.some(doc => doc._id === 'feed-titles:video000006'), false)
 
-  await recordOriginalFeedTitles([{ videoId: 'video000005', feedTitle: 'Translated title', title: 'Other title' }])
+  await recordOriginalFeedTitles([{ videoId: 'video000005', feedTitle: 'Translated title', title: 'Other title', lookedUpAt: 2500 }])
   await recordFeedVideoTitles([{ videoId: 'video000005', title: 'Translated title', observedAt: 3000 }], { lookUpTitles: false })
   assert.deepEqual(feedTitles().map(({ title }) => title), ['Original title'], 'a resolved title is not replaced')
 
   // A card can show a refreshed feed before its titles are saved.
-  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title' }])
+  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title', lookedUpAt: 3500 }])
   await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Translated new title', observedAt: 4000 }], { lookUpTitles: false })
-  assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000007')?.titles.map(({ title }) => title), ['Original new title'])
+  const newTitles = () => documents.find(doc => doc._id === 'feed-titles:video000007')
+  assert.deepEqual(newTitles()?.titles.map(({ title }) => title), ['Original new title'])
+
+  // RSS shows a renamed original, which YouTube still translates the same.
+  await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Original renamed title', observedAt: 5000, original: true }], { lookUpTitles: false })
+  await recordFeedVideoTitles([{ videoId: 'video000007', title: 'Translated new title', observedAt: 6000 }], { lookUpTitles: false })
+  // A card that looked up the original before the rename reports it late.
+  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original new title', lookedUpAt: 4500 }])
+  assert.deepEqual(newTitles().titles.map(({ title }) => title), ['Original new title', 'Original renamed title'],
+    'an original that cards looked up before the rename is not saved again')
+  await recordOriginalFeedTitles([{ videoId: 'video000007', feedTitle: 'Translated new title', title: 'Original renamed title', lookedUpAt: 6500 }])
+  assert.deepEqual(newTitles().titles.map(({ title }) => title), ['Original new title', 'Original renamed title'])
+  assert.equal(newTitles().pendingTitle, undefined, 'a later lookup resolves the translation')
   assert.equal(oembedRequests.length, requests)
 })
 

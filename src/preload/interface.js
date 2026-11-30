@@ -1314,8 +1314,8 @@ export default {
     update: (metadata) => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_UPDATE, metadata),
 
     /**
-     * The original titles that feed cards looked up for the titles the feeds show.
-     * @param {{ videoId: string, feedTitle: string, title: string }[]} titles
+     * The original titles that feed cards looked up for the titles the feeds show, and when.
+     * @param {{ videoId: string, feedTitle: string, title: string, lookedUpAt: number }[]} titles
      * @returns {Promise<void>}
      */
     recordOriginalTitles: (titles) => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, titles),

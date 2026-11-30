@@ -1,4 +1,4 @@
-/** @type {Map<string, { videoId: string, feedTitle: string, title: string }>} */
+/** @type {Map<string, { videoId: string, feedTitle: string, title: string, lookedUpAt: number }>} */
 const pendingTitles = new Map()
 let flushTimer = null
 
@@ -38,11 +38,12 @@ export function isOriginalTitleOutdated(info, feedTitle) {
  * @param {string} videoId
  * @param {string} feedTitle the title YouTube gave the card
  * @param {string} title the original title
+ * @param {number} lookedUpAt when the card looked it up, as it may predate a rename
  */
-export function reportOriginalTitle(videoId, feedTitle, title) {
+export function reportOriginalTitle(videoId, feedTitle, title, lookedUpAt) {
   if (typeof window.ftElectron?.videoMetadataCache?.recordOriginalTitles !== 'function') return
 
-  pendingTitles.set(`${videoId}\n${feedTitle}`, { videoId, feedTitle, title })
+  pendingTitles.set(`${videoId}\n${feedTitle}`, { videoId, feedTitle, title, lookedUpAt })
   // A feed page looks up many titles at once, so they are passed on together.
   flushTimer ??= setTimeout(() => {
     flushTimer = null

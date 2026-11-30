@@ -2707,7 +2707,7 @@ function parseVideoData() {
       if (current && typeof feedTitle === 'string') {
         noteOriginalTitleShown(info, feedTitle)
         if (store.getters.getEnableVideoMetadataCache && !isIncognitoTab.value) {
-          reportOriginalTitle(videoId, feedTitle, info.title)
+          reportOriginalTitle(videoId, feedTitle, info.title, info.fetchedAt)
         }
       }
       // YouTube translates channel names too. oEmbed only names the uploader,

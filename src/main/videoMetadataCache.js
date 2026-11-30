@@ -265,9 +265,10 @@ export function updateVideoMetadataCache(input) {
 }
 
 /**
- * The original titles that feed cards looked up recently, by video ID. A card
- * can show a refreshed feed before its titles are saved.
- * @type {Map<string, { feedTitle: string, title: string }>}
+ * The original titles that feed cards looked up recently, by video ID, with
+ * the time of each lookup. A card can show a refreshed feed before its titles
+ * are saved.
+ * @type {Map<string, { feedTitle: string, title: string, lookedUpAt: number }>}
  */
 const cardTitles = new Map()
 
@@ -392,9 +393,11 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
         delete doc.pendingTitle
         // A renamed original makes the saved one outdated, even if YouTube
         // still translates the new title the same.
+        // Cards may still show the outdated one, which they looked up before.
         if (doc.originalTitle !== feedTitle) {
           doc.feedTitle = null
           doc.originalTitle = null
+          doc.originalChangedAt = observedAt
         }
         if (doc.titles.at(-1)?.title !== feedTitle) doc.titles.push({ title: feedTitle, observedAt })
       } else if (doc.feedTitle === feedTitle) {
@@ -405,13 +408,14 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
       } else {
         if (doc.pendingTitle?.feedTitle !== feedTitle) doc.pendingTitle = { feedTitle, observedAt }
         const cardTitle = cardTitles.get(observation.videoId)
+        const cardTitleCurrent = cardTitle?.feedTitle === feedTitle && isCardTitleCurrent(doc, cardTitle)
         // null when YouTube has no original title, undefined when the lookup failed
         const lookedUp = feedTitle === latestFeedTitles.get(observation.videoId)
           ? originalTitles.get(observation.videoId)
           : undefined
         const title = lookedUp !== undefined
           ? lookedUp
-          : cardTitle?.feedTitle === feedTitle ? cardTitle.title : undefined
+          : cardTitleCurrent ? cardTitle.title : undefined
         // Otherwise the title waits for a card, or the next refresh tries again.
         if (title !== undefined) resolveFeedTitle(doc, feedTitle, title, doc.pendingTitle.observedAt)
       }
@@ -436,20 +440,31 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
 }
 
 /**
+ * Whether a card looked up an original title after another feed last showed
+ * a new original title.
+ * @param {object} doc the video's feed titles
+ * @param {{ lookedUpAt: number }} cardTitle
+ */
+function isCardTitleCurrent(doc, { lookedUpAt }) {
+  return lookedUpAt >= (doc.originalChangedAt ?? 0)
+}
+
+/**
  * Saves the original titles that feed cards looked up for the titles a
  * translating feed showed, if those titles are still waiting for them.
- * @param {{ videoId: string, feedTitle: string, title: string }[]} titles
+ * @param {{ videoId: string, feedTitle: string, title: string, lookedUpAt: number }[]} titles
  */
 export function recordOriginalFeedTitles(titles) {
-  const valid = titles.filter(({ videoId, feedTitle, title }) =>
+  const valid = titles.filter(({ videoId, feedTitle, title, lookedUpAt }) =>
     typeof videoId === 'string' && /^[\w-]{11}$/.test(videoId) &&
-    typeof feedTitle === 'string' && typeof title === 'string' && title !== ''
+    typeof feedTitle === 'string' && typeof title === 'string' && title !== '' &&
+    Number.isSafeInteger(lookedUpAt)
   )
   if (valid.length === 0) return Promise.resolve()
 
-  for (const { videoId, feedTitle, title } of valid) {
+  for (const { videoId, feedTitle, title, lookedUpAt } of valid) {
     cardTitles.delete(videoId)
-    cardTitles.set(videoId, { feedTitle: normalizeText(feedTitle, MAX_TITLE_LENGTH), title: normalizeText(title, MAX_TITLE_LENGTH) })
+    cardTitles.set(videoId, { feedTitle: normalizeText(feedTitle, MAX_TITLE_LENGTH), title: normalizeText(title, MAX_TITLE_LENGTH), lookedUpAt })
     // Map iterates in insertion order, so the first key is the oldest one.
     if (cardTitles.size > CARD_TITLE_LIMIT) cardTitles.delete(cardTitles.keys().next().value)
   }
@@ -459,11 +474,13 @@ export function recordOriginalFeedTitles(titles) {
       .map(doc => [doc._id, doc]))
     const changed = new Map()
 
-    for (const { videoId, feedTitle, title } of valid) {
+    for (const cardTitle of valid) {
+      const { videoId, feedTitle, title } = cardTitle
       const doc = documents.get(feedTitlesId(videoId))
       // Cards also show videos outside the subscription feeds, and titles
       // the feeds no longer show.
       if (doc?.pendingTitle?.feedTitle !== normalizeText(feedTitle, MAX_TITLE_LENGTH)) continue
+      if (!isCardTitleCurrent(doc, cardTitle)) continue
 
       resolveFeedTitle(doc, doc.pendingTitle.feedTitle, normalizeText(title, MAX_TITLE_LENGTH), doc.pendingTitle.observedAt)
       changed.set(doc._id, doc)
