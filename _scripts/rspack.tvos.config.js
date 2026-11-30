@@ -44,6 +44,15 @@ config.plugins = config.plugins.filter(plugin => {
 })
 config.plugins.push(
   new rspack.DefinePlugin({ 'process.env.IS_TVOS': true }),
+  // The data files that shared code fetches, such as the Invidious instances.
+  // The locales come from the locale plugins.
+  new rspack.CopyRspackPlugin({
+    patterns: [{
+      from: path.join(__dirname, '../static'),
+      to: 'static',
+      globOptions: { dot: false, ignore: ['**/locales/**', '**/pwabuilder-sw.js', '**/dashFiles/**', '**/storyboards/**', '**/manifest.json'] },
+    }],
+  }),
   // The interface modules that shared helpers import for a few functions the
   // core never calls.
   new rspack.NormalModuleReplacementPlugin(/[\\/]renderer[\\/]router[\\/]index(\.js)?$/, path.join(stubs, 'router.js')),

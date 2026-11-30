@@ -1000,6 +1000,53 @@ async function useEnglishPlayabilityReason(info, videoId) {
 }
 
 /**
+ * @param {import('youtubei.js').YTNodes.PlayerCaptionsTracklist | undefined} captions
+ * @param {string | undefined} poToken
+ * @param {string} captionClientName
+ */
+function prepareCaptionUrls(captions, poToken, captionClientName) {
+  for (const captionTrack of captions?.caption_tracks ?? []) {
+    const url = new URL(captionTrack.base_url)
+
+    if (poToken) {
+      url.searchParams.set('potc', '1')
+      url.searchParams.set('pot', poToken)
+    }
+    url.searchParams.set('c', captionClientName)
+
+    // Remove &xosf=1 as it adds `position:63% line:0%` to the subtitle lines
+    // placing them in the top right corner
+    url.searchParams.delete('xosf')
+
+    captionTrack.base_url = url.toString()
+  }
+}
+
+/**
+ * Loads a video for the Apple TV app, which plays YouTube's HLS manifests:
+ * the visionOS client's streams and the metadata of /next. Without the watch
+ * page, the player script and a PO token, it needs neither BotGuard, which
+ * tvOS cannot attest, nor much script parsing, which is slow there without a JIT.
+ * @param {string} id
+ * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>} `null` when visionOS cannot play the video
+ */
+export async function getLocalAppleTvVideoInfo(id) {
+  const nextRequest = createInnertube({ generateSessionLocally: true }).then(async ({ session }) => ({
+    session,
+    nextResponse: await session.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
+  }))
+  // A refused video needs no metadata from here.
+  nextRequest.catch(() => {})
+  const visionOsStreams = await requestVisionOsStreams(id)
+  if (!visionOsStreams?.streamingData?.hlsManifestUrl) return null
+  const { session, nextResponse } = await nextRequest
+  normalizeVideoPopularityResponse(nextResponse.data)
+  const info = new YT.VideoInfo([{ data: visionOsStreams }, nextResponse], session.actions, Utils.generateRandomString(16))
+  prepareCaptionUrls(info.captions, undefined, 'VISIONOS')
+  return info
+}
+
+/**
  * @param {string} id
  * @param {{ shouldGeneratePoToken?: () => boolean, reloadPlaybackContext?: import('googlevideo/protos').ReloadPlaybackContext, lateWatchNext?: boolean }} [options]
  *   With `lateWatchNext`, a load that already has an attestation can skip the watch page.
@@ -1418,28 +1465,6 @@ export async function getLocalVideoInfo(id, { shouldGeneratePoToken = () => true
     }
   }
 
-  /**
-   * @param {import('youtubei.js').YTNodes.PlayerCaptionsTracklist | undefined} captions
-   * @param {string | undefined} poToken
-   * @param {string} captionClientName
-   */
-  const prepareCaptionUrls = (captions, poToken, captionClientName) => {
-    for (const captionTrack of captions?.caption_tracks ?? []) {
-      const url = new URL(captionTrack.base_url)
-
-      if (poToken) {
-        url.searchParams.set('potc', '1')
-        url.searchParams.set('pot', poToken)
-      }
-      url.searchParams.set('c', captionClientName)
-
-      // Remove &xosf=1 as it adds `position:63% line:0%` to the subtitle lines
-      // placing them in the top right corner
-      url.searchParams.delete('xosf')
-
-      captionTrack.base_url = url.toString()
-    }
-  }
   prepareCaptionUrls(info.captions, streamPoToken, usesVisionOsStreams ? 'VISIONOS' : clientName)
 
   return {

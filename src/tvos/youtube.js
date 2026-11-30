@@ -1,0 +1,311 @@
+// @ts-check
+// The YouTube part of the Apple TV app's core API: the shared local API in
+// src/renderer/helpers/api/local.js, with its results in the shapes of
+// tvos/OpenTubeX/Core/Models.swift.
+
+import {
+  getLocalAppleTvVideoInfo,
+  getLocalChannelVideos,
+  getLocalPlaylist,
+  getLocalPlaylistChannelName,
+  getLocalPlaylistContinuation,
+  getLocalSearchContinuation,
+  getLocalSearchResults,
+  getLocalSearchSuggestions,
+  getLocalVideoInfo,
+  parseLocalPlaylistPage,
+  parseLocalWatchNextVideo,
+} from '../renderer/helpers/api/local'
+import { getChannelPlaylistId, getVideoThumbnailUrl } from '../renderer/helpers/utils'
+import store from '../renderer/store/index'
+
+/**
+ * Continuations hold youtubei.js objects, which stay in the core. The app gets
+ * a token for each.
+ * @type {Map<string, { kind: string, data: any, offset?: number }>}
+ */
+const continuations = new Map()
+let nextContinuation = 1
+const MAX_CONTINUATIONS = 50
+
+/**
+ * @param {string} kind
+ * @param {any} data
+ * @param {number} [offset]
+ */
+function rememberContinuation(kind, data, offset) {
+  /** @type {string | null} */
+  const none = null
+  if (!data) return none
+  const token = `${kind}:${nextContinuation++}`
+  continuations.set(token, { kind, data, offset })
+  // Lists the app left behind keep no responses alive.
+  for (const oldest of continuations.keys()) {
+    if (continuations.size <= MAX_CONTINUATIONS) break
+    continuations.delete(oldest)
+  }
+  return token
+}
+
+/**
+ * @param {string} token
+ * @param {string} kind
+ */
+function takeContinuation(token, kind) {
+  const continuation = continuations.get(token)
+  if (!continuation || continuation.kind !== kind) throw new Error('This list can no longer be continued')
+  continuations.delete(token)
+  return continuation
+}
+
+/** @param {string} videoId */
+export function thumbnailOf(videoId) {
+  return getVideoThumbnailUrl(videoId, 'local', '', store.getters.getThumbnailPreference ?? '')
+}
+
+/** @param {string | undefined} url */
+function httpsUrl(url) {
+  if (typeof url !== 'string' || url === '') return undefined
+  return url.startsWith('//') ? `https:${url}` : url
+}
+
+/**
+ * @param {any} value
+ * @returns {number | undefined}
+ */
+function numberOrUndefined(value) {
+  const number = typeof value === 'string' && value !== '' ? Number(value) : value
+  return typeof number === 'number' && Number.isFinite(number) ? number : undefined
+}
+
+/**
+ * A video of a list, with the profile's progress from its history.
+ * @param {any} video a parsed list video
+ */
+export function toVideo(video) {
+  const id = video.videoId ?? video.id
+  const history = store.getters.getHistoryCacheById?.[id]
+  return {
+    type: 'video',
+    id,
+    title: video.title ?? '',
+    author: video.author ?? video.channelName,
+    authorId: video.authorId ?? video.channelId,
+    lengthSeconds: numberOrUndefined(video.lengthSeconds),
+    viewCount: numberOrUndefined(video.viewCount),
+    published: numberOrUndefined(video.published),
+    publishedText: typeof video.publishedText === 'string' ? video.publishedText : undefined,
+    liveNow: video.liveNow === true,
+    isUpcoming: video.isUpcoming === true,
+    thumbnail: thumbnailOf(id),
+    watchProgress: numberOrUndefined(history?.watchProgress),
+  }
+}
+
+/** @param {any} item a parsed search result or other list entry */
+export function toListItem(item) {
+  switch (item?.type) {
+    case 'video':
+      return item.isShort || !(item.videoId ?? item.id) ? null : toVideo(item)
+    case 'channel':
+      return item.id
+        ? { type: 'channel', id: item.id, name: item.name ?? '', thumbnail: httpsUrl(item.thumbnail), subscriberCount: numberOrUndefined(item.subscribers), handle: item.handle ?? undefined }
+        : null
+    case 'playlist':
+      return item.playlistId
+        ? { type: 'playlist', id: item.playlistId, title: item.title ?? '', author: item.channelName, videoCount: numberOrUndefined(item.videoCount), thumbnail: httpsUrl(item.thumbnail) }
+        : null
+    default:
+      return null
+  }
+}
+
+/** @param {any[]} items */
+function toListItems(items) {
+  return items.map(toListItem).filter(item => item !== null)
+}
+
+/**
+ * @param {{ query: string }} input
+ */
+export async function search({ query }) {
+  const response = await getLocalSearchResults(query, { type: 'all', time: '', duration: '', features: [], prioritize: 'relevance' }, store.getters.getShowFamilyFriendlyOnly)
+  return { items: toListItems(response.results), continuation: rememberContinuation('search', response.continuationData) }
+}
+
+/**
+ * @param {{ continuation: string }} input
+ */
+export async function searchMore({ continuation }) {
+  const response = await getLocalSearchContinuation(takeContinuation(continuation, 'search').data)
+  return { items: toListItems(response.results), continuation: rememberContinuation('search', response.continuationData) }
+}
+
+/**
+ * @param {{ query: string }} input
+ */
+export async function searchSuggestions({ query }) {
+  if (!query.trim()) return []
+  return await getLocalSearchSuggestions(query)
+}
+
+/**
+ * @param {any} playlist a youtubei.js playlist page
+ * @param {number} offset
+ */
+function playlistVideos(playlist, offset) {
+  const videos = parseLocalPlaylistPage(playlist.items, offset).map(toVideo)
+  return {
+    items: videos,
+    continuation: playlist.has_continuation ? rememberContinuation('playlist', playlist, offset + playlist.items.length) : null,
+  }
+}
+
+/**
+ * @param {{ id: string }} input
+ */
+export async function playlist({ id }) {
+  const page = await getLocalPlaylist(id)
+  const first = /** @type {any} */ (page.items.at(0))
+  return {
+    playlist: {
+      id,
+      title: page.info.title ?? '',
+      author: getLocalPlaylistChannelName(page.info),
+      videoCount: numberOrUndefined(page.info.total_items) ?? numberOrUndefined(String(page.info.total_items ?? '').replaceAll(/\D/g, '')),
+      thumbnail: first?.id ? thumbnailOf(first.id) : undefined,
+    },
+    videos: playlistVideos(page, 0),
+  }
+}
+
+/**
+ * @param {{ continuation: string }} input
+ */
+export async function playlistMore({ continuation }) {
+  const { data, offset = 0 } = takeContinuation(continuation, 'playlist')
+  const page = await getLocalPlaylistContinuation(data)
+  return page ? playlistVideos(page, offset) : { items: [], continuation: null }
+}
+
+/**
+ * The channel's newest uploads, with more from its uploads playlist.
+ * @param {{ id: string }} input
+ */
+export async function channel({ id }) {
+  const result = await getLocalChannelVideos(id, store.getters.getShowFamilyFriendlyOnly)
+  if (!result) throw new Error('This channel does not exist')
+  const videos = result.videos.map(toVideo)
+  /** @type {string | null} */
+  let continuation = null
+  if (videos.length > 0) {
+    try {
+      const uploads = await getLocalPlaylist(getChannelPlaylistId(id, 'videos', 'newest'))
+      // The playlist continues after the videos the channel page showed.
+      const page = parseLocalPlaylistPage(uploads.items, 0)
+      if (page.length >= videos.length || uploads.has_continuation) {
+        continuation = rememberContinuation('uploads', { playlist: uploads, shown: new Set(videos.map(video => video.id)) })
+      }
+    } catch {
+      // The channel page's videos are all there is.
+    }
+  }
+  return {
+    channel: { id, name: result.name ?? '', thumbnail: httpsUrl(result.thumbnailUrl), handle: result.handle ?? undefined },
+    videos: { items: videos, continuation },
+    isSubscribed: isSubscribed(id),
+  }
+}
+
+/**
+ * @param {{ continuation: string }} input
+ */
+export async function channelMore({ continuation }) {
+  const { data } = takeContinuation(continuation, 'uploads')
+  /** @type {{ playlist: any, shown: Set<string>, started?: boolean }} */
+  const state = data
+  // The first call returns the rest of the playlist's first page.
+  const page = state.started ? await getLocalPlaylistContinuation(state.playlist) : state.playlist
+  if (!page) return { items: [], continuation: null }
+  const videos = parseLocalPlaylistPage(page.items, 0).map(toVideo).filter(video => !state.shown.has(video.id))
+  for (const video of videos) state.shown.add(video.id)
+  return {
+    items: videos,
+    continuation: page.has_continuation ? rememberContinuation('uploads', { playlist: page, shown: state.shown, started: true }) : null,
+  }
+}
+
+/** @param {string} channelId */
+export function isSubscribed(channelId) {
+  return store.getters.getActiveProfile?.subscriptions?.some(channel => channel.id === channelId) ?? false
+}
+
+/**
+ * The best captions for each language, with automatic ones last.
+ * @param {any[] | undefined} tracks youtubei.js caption tracks
+ */
+function captionsOf(tracks) {
+  return (tracks ?? []).map(track => ({
+    url: `${track.base_url}${track.base_url.includes('fmt=') ? '' : '&fmt=vtt'}`.replace(/([?&])fmt=[^&]*/, '$1fmt=vtt'),
+    label: track.name?.text ?? track.language_code,
+    languageCode: track.language_code,
+    isAutomatic: track.kind === 'asr',
+  })).sort((a, b) => Number(a.isAutomatic) - Number(b.isAutomatic))
+}
+
+/**
+ * @param {any} info youtubei.js video info
+ */
+function chaptersOf(info) {
+  const markers = info.player_overlays?.decorated_player_bar?.player_bar?.markers_map ?? []
+  const chapters = markers.find(marker => marker.marker_key === 'DESCRIPTION_CHAPTERS' || marker.marker_key === 'AUTO_CHAPTERS')?.value?.chapters ?? []
+  return chapters.map(chapter => ({ title: chapter.title?.text ?? '', startSeconds: chapter.time_range_start_millis / 1000 }))
+}
+
+/**
+ * What the player needs: YouTube's HLS manifest, which AVPlayer plays in every
+ * quality it supports, or a muxed stream, with captions and related videos.
+ * @param {{ id: string }} input
+ */
+export async function playback({ id }) {
+  // Videos that visionOS refuses, such as ones made for kids, load like on
+  // the other apps, which can only play them with a PO token.
+  const info = await getLocalAppleTvVideoInfo(id) ?? (await getLocalVideoInfo(id, { lateWatchNext: true })).info
+  const status = info.playability_status?.status
+  if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
+    throw new Error(info.playability_status?.reason || 'This video is unavailable')
+  }
+  const details = info.basic_info
+  const streaming = info.streaming_data
+  const muxed = streaming?.formats?.find(format => format.has_audio && format.has_video && format.url)
+  const related = (info.watch_next_feed ?? []).flatMap(item => {
+    try {
+      return [parseLocalWatchNextVideo(item)]
+    } catch {
+      return []
+    }
+  })
+  const history = store.getters.getHistoryCacheById?.[id]
+  const lengthSeconds = numberOrUndefined(details.duration)
+  return {
+    video: toVideo({
+      videoId: id,
+      title: details.title,
+      author: details.author ?? details.channel?.name,
+      authorId: details.channel_id ?? details.channel?.id,
+      lengthSeconds,
+      viewCount: details.view_count,
+      liveNow: details.is_live === true,
+      isUpcoming: details.is_upcoming === true,
+    }),
+    description: details.short_description ?? '',
+    hlsUrl: streaming?.hls_manifest_url ?? undefined,
+    muxedUrl: muxed?.url ?? undefined,
+    captions: captionsOf(info.captions?.caption_tracks),
+    chapters: chaptersOf(info),
+    related: toListItems(related.filter(Boolean).map(video => ({ type: 'video', ...video }))),
+    // Like the other apps, a finished video starts over.
+    resumeSeconds: history && lengthSeconds && history.watchProgress < lengthSeconds - 10 ? history.watchProgress : undefined,
+    isSubscribed: isSubscribed(details.channel_id ?? details.channel?.id ?? ''),
+  }
+}

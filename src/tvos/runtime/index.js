@@ -12,6 +12,7 @@ import { APP_ORIGIN, Blob, File, Headers, Request, Response, fetch } from './fet
 import { CryptoKey, crypto } from './crypto.js'
 import { Storage, localStorage, sessionStorage } from './storage.js'
 import { Document, Element, InertObserver, Node, matchMedia } from './dom.js'
+import { flushIndexedDB, indexedDB } from './indexeddb.js'
 
 const global = /** @type {any} */ (globalThis)
 
@@ -117,6 +118,7 @@ Object.assign(global, {
   Storage,
   localStorage,
   sessionStorage,
+  indexedDB,
   performance,
   structuredClone,
   navigator,
@@ -157,3 +159,4 @@ global.removeEventListener = windowEvents.removeEventListener.bind(windowEvents)
 global.dispatchEvent = windowEvents.dispatchEvent.bind(windowEvents)
 global.window = globalThis
 global.self = globalThis
+global.addEventListener('pagehide', flushIndexedDB)
