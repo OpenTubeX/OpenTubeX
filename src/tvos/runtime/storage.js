@@ -48,9 +48,11 @@ export class Storage {
 }
 
 let saveScheduled = false
+// Set when the saved file could not be read, so that this session does not replace it
+let keepSavedFile = false
 
 export const localStorage = new Storage(() => {
-  if (saveScheduled) return
+  if (saveScheduled || keepSavedFile) return
   saveScheduled = true
   Promise.resolve().then(() => {
     saveScheduled = false
@@ -58,13 +60,28 @@ export const localStorage = new Storage(() => {
   })
 })
 
+/** @type {string | null} */
+let saved = null
 try {
-  const saved = native.readFile(LOCAL_STORAGE_FILE)
-  if (saved) {
-    for (const [key, value] of Object.entries(JSON.parse(saved))) localStorage._items.set(key, String(value))
-  }
+  saved = native.readFile(LOCAL_STORAGE_FILE)
 } catch (error) {
+  // The file may still hold the items, which a later start can read.
+  keepSavedFile = true
   native.log('error', `Could not read localStorage: ${error}`)
+}
+if (saved) {
+  try {
+    for (const [key, value] of Object.entries(JSON.parse(saved))) localStorage._items.set(key, String(value))
+  } catch (error) {
+    // The items of an unreadable file stay in a copy, and this session starts empty.
+    localStorage._items.clear()
+    native.log('error', `Could not read localStorage, kept as ${LOCAL_STORAGE_FILE}.unreadable: ${error}`)
+    try {
+      native.writeFile(`${LOCAL_STORAGE_FILE}.unreadable`, saved)
+    } catch {
+      keepSavedFile = true
+    }
+  }
 }
 
 export const sessionStorage = new Storage()

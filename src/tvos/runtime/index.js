@@ -34,12 +34,20 @@ function structuredClone(value, seen = new Map()) {
     return value
   }
   if (seen.has(value)) return seen.get(value)
-  if (value instanceof Date) return new Date(value.getTime())
-  if (value instanceof RegExp) return new RegExp(value.source, value.flags)
-  if (value instanceof ArrayBuffer) return value.slice(0)
+  /** @param {any} result */
+  const remember = result => {
+    seen.set(value, result)
+    return result
+  }
+  if (value instanceof Date) return remember(new Date(value.getTime()))
+  if (value instanceof RegExp) return remember(new RegExp(value.source, value.flags))
+  if (value instanceof ArrayBuffer) return remember(value.slice(0))
   if (ArrayBuffer.isView(value)) {
-    // @ts-ignore every typed array has slice
-    return value.slice()
+    // Views of one buffer stay views of one cloned buffer.
+    const buffer = structuredClone(value.buffer, seen)
+    if (value instanceof DataView) return remember(new DataView(buffer, value.byteOffset, value.byteLength))
+    const TypedArray = /** @type {any} */ (value.constructor)
+    return remember(new TypedArray(buffer, value.byteOffset, /** @type {any} */ (value).length))
   }
   if (value instanceof Map) {
     const result = new Map()
@@ -54,16 +62,18 @@ function structuredClone(value, seen = new Map()) {
     return result
   }
   if (value instanceof Error) {
-    const result = new Error(value.message, { cause: value.cause })
+    const result = remember(new Error(value.message))
     result.name = value.name
     result.stack = value.stack
+    if ('cause' in value) result.cause = structuredClone(value.cause, seen)
     return result
   }
   const result = Array.isArray(value) ? [] : {}
   seen.set(value, result)
   for (const key of Object.keys(value)) {
     if (typeof value[key] === 'function') throw new DOMException('The object could not be cloned.', 'DataCloneError')
-    result[key] = structuredClone(value[key], seen)
+    // Defined, so that a field such as `__proto__` stays a field
+    Object.defineProperty(result, key, { value: structuredClone(value[key], seen), writable: true, enumerable: true, configurable: true })
   }
   return result
 }
@@ -152,11 +162,15 @@ Object.assign(global, {
 })
 
 // Shared code reaches some of these through `window` or `self`, and listens
-// for window events, which the app dispatches on the global object.
-const windowEvents = new EventTarget()
-global.addEventListener = windowEvents.addEventListener.bind(windowEvents)
-global.removeEventListener = windowEvents.removeEventListener.bind(windowEvents)
-global.dispatchEvent = windowEvents.dispatchEvent.bind(windowEvents)
+// for window events, which the app dispatches on the global object. The global
+// object is their target, as `window` is in a browser.
+Object.defineProperties(global, {
+  _listeners: { value: new EventTarget()._listeners },
+  _remove: { value: EventTarget.prototype._remove },
+})
+global.addEventListener = EventTarget.prototype.addEventListener.bind(globalThis)
+global.removeEventListener = EventTarget.prototype.removeEventListener.bind(globalThis)
+global.dispatchEvent = EventTarget.prototype.dispatchEvent.bind(globalThis)
 global.window = globalThis
 global.self = globalThis
 global.addEventListener('pagehide', flushIndexedDB)

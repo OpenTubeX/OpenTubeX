@@ -44,10 +44,17 @@ export class TextEncoder {
    * @param {Uint8Array} destination
    */
   encodeInto(source, destination) {
-    const bytes = this.encode(source)
-    const written = Math.min(bytes.length, destination.length)
-    destination.set(bytes.subarray(0, written))
-    return { read: source.length, written }
+    let read = 0
+    let written = 0
+    // One character at a time, so that none is written only in part
+    for (const character of String(source)) {
+      const bytes = this.encode(character)
+      if (written + bytes.length > destination.length) break
+      destination.set(bytes, written)
+      written += bytes.length
+      read += character.length
+    }
+    return { read, written }
   }
 }
 
@@ -86,20 +93,66 @@ export class TextDecoder {
       ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
       : new Uint8Array(input)
     if (this._encoding === 'utf-16le' || this._encoding === 'utf-16be') {
-      const high = this._encoding === 'utf-16be' ? 0 : 1
-      let result = ''
-      for (let index = 0; index + 1 < bytes.length; index += 2) {
-        result += String.fromCharCode((bytes[index + high] << 8) | bytes[index + 1 - high])
-      }
-      return result
+      return decodeUtf16(bytes, this._encoding === 'utf-16be', this._fatal, this._ignoreBOM)
     }
     if (this._encoding === 'windows-1252') {
       let result = ''
-      for (const byte of bytes) result += String.fromCharCode(byte)
+      for (const byte of bytes) {
+        result += String.fromCharCode(byte >= 0x80 && byte <= 0x9f ? WINDOWS_1252[byte - 0x80] : byte)
+      }
       return result
     }
     return decodeUtf8(bytes, this._fatal, this._ignoreBOM)
   }
+}
+
+// What windows-1252 maps the bytes 0x80 to 0x9f to
+const WINDOWS_1252 = [
+  0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, 0x8d, 0x17d, 0x8f,
+  0x90, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122, 0x161, 0x203a, 0x153, 0x9d, 0x17e, 0x178,
+]
+
+/**
+ * @param {Uint8Array} bytes
+ * @param {boolean} bigEndian
+ * @param {boolean} fatal
+ * @param {boolean} ignoreBOM
+ */
+function decodeUtf16(bytes, bigEndian, fatal, ignoreBOM) {
+  const high = bigEndian ? 0 : 1
+  const unitAt = (/** @type {number} */ index) => (bytes[index + high] << 8) | bytes[index + 1 - high]
+  const chunks = []
+  /** @type {number[]} */
+  let codes = []
+  const invalid = () => {
+    if (fatal) throw new TypeError('The encoded data was not valid utf-16')
+    codes.push(0xfffd)
+  }
+  let index = !ignoreBOM && bytes.length >= 2 && unitAt(0) === 0xfeff ? 2 : 0
+  for (; index + 1 < bytes.length; index += 2) {
+    if (codes.length >= 8192) {
+      chunks.push(String.fromCharCode.apply(null, codes))
+      codes = []
+    }
+    const unit = unitAt(index)
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = index + 3 < bytes.length ? unitAt(index + 2) : -1
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        codes.push(unit, next)
+        index += 2
+      } else {
+        invalid()
+      }
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+      invalid()
+    } else {
+      codes.push(unit)
+    }
+  }
+  // An odd byte at the end is an incomplete code unit.
+  if (index < bytes.length) invalid()
+  chunks.push(String.fromCharCode.apply(null, codes))
+  return chunks.join('')
 }
 
 /**
@@ -117,6 +170,12 @@ function decodeUtf8(bytes, fatal, ignoreBOM) {
     codes.push(0xfffd)
   }
   while (index < bytes.length) {
+    // Every path, including runs of invalid bytes, flushes here, so that no
+    // single fromCharCode call gets more arguments than the engine allows.
+    if (codes.length >= 8192) {
+      chunks.push(String.fromCharCode.apply(null, codes))
+      codes = []
+    }
     const byte = bytes[index]
     let needed
     let code
@@ -165,10 +224,6 @@ function decodeUtf8(bytes, fatal, ignoreBOM) {
         codes.push(code)
       }
     }
-    if (codes.length >= 8192) {
-      chunks.push(String.fromCharCode.apply(null, codes))
-      codes = []
-    }
   }
   chunks.push(String.fromCharCode.apply(null, codes))
   return chunks.join('')
@@ -196,7 +251,9 @@ export function btoa(data) {
 
 /** @param {string} data */
 export function atob(data) {
-  const string = String(data).replaceAll(/[\t\n\f\r ]+/g, '').replace(/={1,2}$/, '')
+  let string = String(data).replaceAll(/[\t\n\f\r ]+/g, '')
+  // Padding is only valid when it completes the last group of four
+  if (string.length % 4 === 0) string = string.replace(/={1,2}$/, '')
   if (string.length % 4 === 1) throw new DOMExceptionLike('The string to be decoded is not correctly encoded', 'InvalidCharacterError')
   let result = ''
   let buffer = 0

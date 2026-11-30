@@ -60,14 +60,21 @@ export class ReadableStream {
       this._waiting.push(resolve)
       this._failing.push(reject)
     })
-    if (this._source.pull && !this._pulling) {
-      this._pulling = true
-      Promise.resolve()
-        .then(() => this._source.pull?.(this._controller))
-        .catch(error => this._controller.error(error))
-        .finally(() => { this._pulling = false })
-    }
+    this._pull()
     return result
+  }
+
+  /** Pulls from the source, one pull at a time, while reads wait for chunks. */
+  _pull() {
+    if (!this._source.pull || this._pulling) return
+    this._pulling = true
+    Promise.resolve()
+      .then(() => this._source.pull?.(this._controller))
+      .catch(error => this._controller.error(error))
+      .finally(() => {
+        this._pulling = false
+        if (this._waiting.length > 0 && !this._closed && !this._failed) this._pull()
+      })
   }
 
   getReader() {
@@ -85,6 +92,8 @@ export class ReadableStream {
   async cancel(reason) {
     this._closed = true
     this._queue.length = 0
+    this._failing.length = 0
+    for (const waiting of this._waiting.splice(0)) waiting({ done: true, value: undefined })
     await this._source.cancel?.(reason)
   }
 

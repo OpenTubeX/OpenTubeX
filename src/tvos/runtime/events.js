@@ -68,9 +68,11 @@ export class CustomEvent extends Event {
   }
 }
 
+/** @typedef {{ listener: any, once: boolean, removed: boolean, detach?: () => void }} Registration */
+
 export class EventTarget {
   constructor() {
-    /** @type {Map<string, { listener: any, once: boolean }[]>} */
+    /** @type {Map<string, Registration[]>} */
     this._listeners = new Map()
   }
 
@@ -86,9 +88,16 @@ export class EventTarget {
     if (signal?.aborted) return
     const listeners = this._listeners.get(type) ?? []
     if (listeners.some(entry => entry.listener === listener)) return
-    listeners.push({ listener, once })
+    /** @type {Registration} */
+    const entry = { listener, once, removed: false }
+    listeners.push(entry)
     this._listeners.set(type, listeners)
-    signal?.addEventListener('abort', () => this.removeEventListener(type, listener), { once: true })
+    if (signal) {
+      // The signal removes this registration, not a later one of the same listener.
+      const onAbort = () => this._remove(type, entry)
+      signal.addEventListener('abort', onAbort, { once: true })
+      entry.detach = () => signal.removeEventListener('abort', onAbort)
+    }
   }
 
   /**
@@ -96,10 +105,21 @@ export class EventTarget {
    * @param {any} listener
    */
   removeEventListener(type, listener) {
+    const entry = this._listeners.get(type)?.find(entry => entry.listener === listener)
+    if (entry) this._remove(type, entry)
+  }
+
+  /**
+   * @param {string} type
+   * @param {Registration} entry
+   */
+  _remove(type, entry) {
     const listeners = this._listeners.get(type)
-    if (!listeners) return
-    const index = listeners.findIndex(entry => entry.listener === listener)
-    if (index !== -1) listeners.splice(index, 1)
+    const index = listeners ? listeners.indexOf(entry) : -1
+    if (index === -1) return
+    listeners?.splice(index, 1)
+    entry.removed = true
+    entry.detach?.()
   }
 
   /** @param {Event} event */
@@ -108,9 +128,11 @@ export class EventTarget {
     event.currentTarget = this
     const handler = this[`on${event.type}`]
     const listeners = [...(this._listeners.get(event.type) ?? [])]
-    if (typeof handler === 'function') listeners.unshift({ listener: handler, once: false })
+    if (typeof handler === 'function') listeners.unshift({ listener: handler, once: false, removed: false })
     for (const entry of listeners) {
-      if (entry.once) this.removeEventListener(event.type, entry.listener)
+      // Removed by an earlier listener of this dispatch
+      if (entry.removed) continue
+      if (entry.once) this._remove(event.type, entry)
       try {
         if (typeof entry.listener === 'function') entry.listener.call(this, event)
         else entry.listener.handleEvent(event)
@@ -126,7 +148,11 @@ export class EventTarget {
 
 /** @param {unknown} error */
 export function reportError(error) {
-  console.error(error)
+  try {
+    console.error(error)
+  } catch {
+    // A listener's error never stops the dispatch to the next one.
+  }
 }
 
 export class AbortSignal extends EventTarget {
@@ -137,6 +163,16 @@ export class AbortSignal extends EventTarget {
     this.reason = undefined
     /** @type {((event: Event) => void) | null} */
     this.onabort = null
+    /**
+     * The signals of `AbortSignal.any` that this one aborts
+     * @type {Set<AbortSignal>}
+     */
+    this._dependents = new Set()
+    /**
+     * The signals this one depends on, when it comes from `AbortSignal.any`
+     * @type {AbortSignal[]}
+     */
+    this._sources = []
   }
 
   throwIfAborted() {
@@ -159,15 +195,37 @@ export class AbortSignal extends EventTarget {
 
   /** @param {AbortSignal[]} signals */
   static any(signals) {
-    const controller = new AbortController()
-    for (const signal of signals) {
-      if (signal.aborted) {
-        controller.abort(signal.reason)
-        break
-      }
-      signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true, signal: controller.signal })
+    signals = [...signals]
+    const signal = new AbortSignal()
+    const aborted = signals.find(source => source.aborted)
+    if (aborted) {
+      signal.aborted = true
+      signal.reason = aborted.reason
+      return signal
     }
-    return controller.signal
+    // Like the spec, depend on the original signals, so that no listener of an
+    // intermediate signal can keep the abort from arriving.
+    for (const source of signals.flatMap(source => source._sources.length > 0 ? source._sources : [source])) {
+      if (signal._sources.includes(source)) continue
+      signal._sources.push(source)
+      source._dependents.add(signal)
+    }
+    return signal
+  }
+
+  /** @param {any} reason */
+  _abort(reason) {
+    if (this.aborted) return
+    const signals = [this, ...this._dependents].filter(signal => !signal.aborted)
+    // Every dependent signal is aborted before any listener runs.
+    for (const signal of signals) {
+      signal.aborted = true
+      signal.reason = reason
+      for (const source of signal._sources) source._dependents.delete(signal)
+      signal._sources = []
+    }
+    this._dependents.clear()
+    for (const signal of signals) signal.dispatchEvent(new Event('abort'))
   }
 }
 
@@ -178,9 +236,6 @@ export class AbortController {
 
   /** @param {any} [reason] */
   abort(reason) {
-    if (this.signal.aborted) return
-    this.signal.aborted = true
-    this.signal.reason = reason === undefined ? new DOMException('This operation was aborted', 'AbortError') : reason
-    this.signal.dispatchEvent(new Event('abort'))
+    this.signal._abort(reason === undefined ? new DOMException('This operation was aborted', 'AbortError') : reason)
   }
 }

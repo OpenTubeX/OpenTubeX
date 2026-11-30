@@ -2,8 +2,8 @@
 // The part of IndexedDB that shared code uses: object stores with get, put,
 // delete, clear and getAll in transactions. Each database is kept in memory
 // and written to a file of the app when a read-write transaction completes.
-// The core is the only user of its databases, so transactions run one after
-// another.
+// The core is the only user of its databases, so the transactions of a
+// database run one after another, in the order they were created.
 
 import { native } from './native.js'
 import { DOMException, Event, EventTarget } from './events.js'
@@ -11,8 +11,13 @@ import { setTimeout } from './timers.js'
 
 /** @param {string} name */
 function fileName(name) {
-  return `indexeddb-${encodeURIComponent(name).replaceAll('%', '_')}.json`
+  // Only letters, digits, dots, dashes and underscores, which the native host
+  // allows. Literal underscores are encoded too, so that no two names share a file.
+  const encoded = encodeURIComponent(name).replaceAll(/[!'()*~_]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
+  return `indexeddb-${encoded.replaceAll('%', '_')}.json`
 }
+
+const MARKERS = ['$date', '$buffer', '$bytes', '$object']
 
 /** Keeps Dates and binary data, which structured cloning preserves and JSON does not. */
 function serialize(value) {
@@ -21,6 +26,11 @@ function serialize(value) {
     if (original instanceof Date) return { $date: original.getTime() }
     if (original instanceof ArrayBuffer) return { $buffer: Array.from(new Uint8Array(original)) }
     if (original instanceof Uint8Array) return { $bytes: Array.from(original) }
+    // An object that looks like one of these markers keeps its own shape.
+    if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
+      const keys = Object.keys(item)
+      if (keys.length === 1 && MARKERS.includes(keys[0])) return { $object: Object.entries(item) }
+    }
     return item
   })
 }
@@ -28,10 +38,11 @@ function serialize(value) {
 /** @param {string} text */
 function deserialize(text) {
   return JSON.parse(text, (key, item) => {
-    if (item === null || typeof item !== 'object' || Object.keys(item).length !== 1) return item
+    if (item === null || typeof item !== 'object' || Array.isArray(item) || Object.keys(item).length !== 1) return item
     if (typeof item.$date === 'number') return new Date(item.$date)
     if (Array.isArray(item.$buffer)) return new Uint8Array(item.$buffer).buffer
     if (Array.isArray(item.$bytes)) return new Uint8Array(item.$bytes)
+    if (Array.isArray(item.$object)) return Object.fromEntries(item.$object)
     return item
   })
 }
@@ -48,6 +59,45 @@ function keyString(key) {
   if (key instanceof Date) return `d${key.getTime()}`
   if (Array.isArray(key)) return `a${JSON.stringify(key.map(keyString))}`
   throw new DOMException('The key is not a valid key', 'DataError')
+}
+
+/** @param {any} key */
+function keyType(key) {
+  if (typeof key === 'number') return 0
+  if (key instanceof Date) return 1
+  if (typeof key === 'string') return 2
+  if (Array.isArray(key)) return 3
+  throw new DOMException('The key is not a valid key', 'DataError')
+}
+
+/**
+ * IndexedDB's key order: numbers, then dates, strings and arrays.
+ * @param {any} a
+ * @param {any} b
+ * @returns {number}
+ */
+function compareKeys(a, b) {
+  const type = keyType(a) - keyType(b)
+  if (type !== 0) return Math.sign(type)
+  if (Array.isArray(a)) {
+    for (let index = 0; index < Math.min(a.length, b.length); index++) {
+      const order = compareKeys(a[index], b[index])
+      if (order !== 0) return order
+    }
+    return Math.sign(a.length - b.length)
+  }
+  const left = a instanceof Date ? a.getTime() : a
+  const right = b instanceof Date ? b.getTime() : b
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
+/**
+ * @typedef {{ keyPath: string | null, records: Map<string, { key: any, value: any }> }} StoreData
+ */
+
+/** @param {Map<string, StoreData>} stores */
+function copyStores(stores) {
+  return new Map([...stores].map(([name, data]) => [name, { keyPath: data.keyPath, records: new Map(data.records) }]))
 }
 
 class Request extends EventTarget {
@@ -73,11 +123,44 @@ class Request extends EventTarget {
     this.dispatchEvent(new Event('success'))
   }
 
-  /** @param {any} error */
+  /**
+   * @param {any} error
+   * @returns {boolean} whether no handler prevented the default, which aborts the transaction
+   */
   _fail(error) {
     this.error = error
     this.readyState = 'done'
-    this.dispatchEvent(new Event('error', { cancelable: true }))
+    return this.dispatchEvent(new Event('error', { cancelable: true }))
+  }
+}
+
+class OpenRequest extends Request {
+  constructor() {
+    super()
+    /** @type {((event: Event) => void) | null} */
+    this._onupgradeneeded = null
+    /** @type {((event: Event) => void) | null} */
+    this.onblocked = null
+    /** @type {unknown} */
+    this._upgradeError = undefined
+  }
+
+  get onupgradeneeded() {
+    return this._onupgradeneeded
+  }
+
+  // An upgrade handler that throws aborts the upgrade, so the next open runs it again.
+  set onupgradeneeded(handler) {
+    this._onupgradeneeded = typeof handler === 'function'
+      ? (/** @type {Event} */ event) => {
+          try {
+            return handler.call(this, event)
+          } catch (error) {
+            this._upgradeError ??= error
+            throw error
+          }
+        }
+      : null
   }
 }
 
@@ -85,13 +168,18 @@ class ObjectStore {
   /**
    * @param {Transaction} transaction
    * @param {string} name
-   * @param {{ keyPath: string | null, records: Map<string, { key: any, value: any }> }} data
    */
-  constructor(transaction, name, data) {
+  constructor(transaction, name) {
     this.transaction = transaction
     this.name = name
-    this._data = data
-    this.keyPath = data.keyPath
+    this.keyPath = transaction.db._stores.get(name)?.keyPath ?? null
+  }
+
+  /** The store's data, once the transaction runs. */
+  get _data() {
+    const data = this.transaction.db._stores.get(this.name)
+    if (!data) throw new DOMException(`No object store named ${this.name}`, 'NotFoundError')
+    return data
   }
 
   /**
@@ -105,51 +193,66 @@ class ObjectStore {
 
   /** @param {any} value @param {any} [key] */
   _keyOf(value, key) {
-    if (this.keyPath) return value?.[this.keyPath]
-    return key
+    const recordKey = this.keyPath ? value?.[this.keyPath] : key
+    if (recordKey === undefined) throw new DOMException('The object store requires a key', 'DataError')
+    keyString(recordKey)
+    return clone(recordKey)
   }
 
   /** @param {any} key */
   get(key) {
-    return this._request(() => clone(this._data.records.get(keyString(key))?.value))
+    const id = keyString(key)
+    return this._request(() => clone(this._data.records.get(id)?.value))
+  }
+
+  _sortedRecords() {
+    return [...this._data.records.values()].sort((a, b) => compareKeys(a.key, b.key))
   }
 
   getAll() {
-    return this._request(() => [...this._data.records.entries()]
-      .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-      .map(([, record]) => clone(record.value)))
+    return this._request(() => this._sortedRecords().map(record => clone(record.value)))
   }
 
   getAllKeys() {
-    return this._request(() => [...this._data.records.values()].map(record => clone(record.key)))
+    return this._request(() => this._sortedRecords().map(record => clone(record.key)))
   }
 
   count() {
     return this._request(() => this._data.records.size)
   }
 
-  /** @param {any} value @param {any} [key] */
-  put(value, key) {
+  /**
+   * @param {any} value
+   * @param {any} key
+   * @param {boolean} overwrite
+   */
+  _store(value, key, overwrite) {
     const recordKey = this._keyOf(value, key)
-    if (recordKey === undefined) throw new DOMException('The object store requires a key', 'DataError')
+    const id = keyString(recordKey)
     const stored = clone(value)
     return this._request(() => {
-      this._data.records.set(keyString(recordKey), { key: recordKey, value: stored })
-      return recordKey
+      const records = this._data.records
+      if (!overwrite && records.has(id)) throw new DOMException('The key already exists', 'ConstraintError')
+      records.set(id, { key: recordKey, value: stored })
+      return clone(recordKey)
     }, true)
   }
 
   /** @param {any} value @param {any} [key] */
+  put(value, key) {
+    return this._store(value, key, true)
+  }
+
+  /** @param {any} value @param {any} [key] */
   add(value, key) {
-    const recordKey = this._keyOf(value, key)
-    if (this._data.records.has(keyString(recordKey))) throw new DOMException('The key already exists', 'ConstraintError')
-    return this.put(value, key)
+    return this._store(value, key, false)
   }
 
   /** @param {any} key */
   delete(key) {
+    const id = keyString(key)
     return this._request(() => {
-      this._data.records.delete(keyString(key))
+      this._data.records.delete(id)
     }, true)
   }
 
@@ -163,14 +266,19 @@ class ObjectStore {
 class Transaction extends EventTarget {
   /**
    * @param {Database} database
-   * @param {string[]} storeNames
+   * @param {string[] | null} storeNames `null` for an upgrade, which covers every store
    * @param {string} mode
+   * @param {() => void} [onStart]
    */
-  constructor(database, storeNames, mode) {
+  constructor(database, storeNames, mode, onStart) {
     super()
+    if (database._retired) throw new DOMException('The database was deleted', 'InvalidStateError')
+    for (const name of storeNames ?? []) {
+      if (!database._stores.has(name)) throw new DOMException(`No object store named ${name}`, 'NotFoundError')
+    }
     this.db = database
     this.mode = mode
-    this.objectStoreNames = storeNames
+    this._scope = storeNames
     this.error = null
     /** @type {((event: Event) => void) | null} */
     this.oncomplete = null
@@ -178,23 +286,45 @@ class Transaction extends EventTarget {
     this.onabort = null
     /** @type {((event: Event) => void) | null} */
     this.onerror = null
-    this._pending = 0
+    this._onStart = onStart
+    this._started = false
     this._finished = false
-    // Changes apply to a copy, which replaces the database's data on commit.
-    this._stores = new Map(storeNames.map(name => {
-      const store = database._stores.get(name)
-      if (!store) throw new DOMException(`No object store named ${name}`, 'NotFoundError')
-      return [name, { keyPath: store.keyPath, records: new Map(store.records) }]
-    }))
-    // A transaction without requests completes once the creator's task ends.
-    Promise.resolve().then(() => this._maybeComplete())
+    /** @type {{ request: Request, operation: () => any }[]} the requests made before the transaction started */
+    this._waiting = []
+    /** @type {Set<Request>} the requests that have not run yet */
+    this._outstanding = new Set()
+    this._pending = 0
+    /** @type {{ version: number, stores: Map<string, StoreData> } | null} the data to restore on abort */
+    this._backup = null
+    database._queue.push(this)
+    // A transaction starts once the earlier ones finished. Without requests,
+    // it completes once the creator's task ends.
+    Promise.resolve().then(() => database._startNext())
+  }
+
+  get objectStoreNames() {
+    return this._scope ?? this.db.objectStoreNames
   }
 
   /** @param {string} name */
   objectStore(name) {
-    const data = this._stores.get(name)
-    if (!data) throw new DOMException(`The transaction has no object store named ${name}`, 'NotFoundError')
-    return new ObjectStore(this, name, data)
+    if (this._scope ? !this._scope.includes(name) : !this.db._stores.has(name)) {
+      throw new DOMException(`The transaction has no object store named ${name}`, 'NotFoundError')
+    }
+    return new ObjectStore(this, name)
+  }
+
+  _start() {
+    this._started = true
+    if (this.mode !== 'readonly') {
+      const stores = this._scope
+        ? new Map(this._scope.map(name => [name, /** @type {StoreData} */ (this.db._stores.get(name))]))
+        : this.db._stores
+      this._backup = { version: this.db.version, stores: copyStores(stores) }
+    }
+    this._onStart?.()
+    for (const entry of this._waiting.splice(0)) this._run(entry)
+    Promise.resolve().then(() => this._maybeComplete())
   }
 
   /** @param {() => any} operation */
@@ -203,38 +333,59 @@ class Transaction extends EventTarget {
     const request = new Request()
     request.transaction = this
     this._pending++
+    this._outstanding.add(request)
+    const entry = { request, operation }
+    if (this._started) this._run(entry)
+    else this._waiting.push(entry)
+    return request
+  }
+
+  /** @param {{ request: Request, operation: () => any }} entry */
+  _run({ request, operation }) {
     Promise.resolve().then(() => {
       if (this._finished) return
+      this._outstanding.delete(request)
       try {
         request._succeed(operation())
       } catch (error) {
-        request._fail(error)
-        this.abort(error)
+        if (request._fail(error)) this.abort(error)
       } finally {
         this._pending--
         // Requests made in the success handler run before the commit.
         Promise.resolve().then(() => this._maybeComplete())
       }
     })
-    return request
   }
 
   _maybeComplete() {
-    if (this._finished || this._pending > 0) return
+    if (!this._started || this._finished || this._pending > 0) return
     this._finished = true
-    if (this.mode !== 'readonly') {
-      for (const [name, data] of this._stores) this.db._stores.set(name, data)
-      this.db._save()
-    }
+    if (this.mode !== 'readonly') this.db._save()
     this.dispatchEvent(new Event('complete'))
+    this.db._finish(this)
   }
 
   /** @param {any} [error] */
   abort(error) {
     if (this._finished) return
     this._finished = true
+    if (this._backup) {
+      if (this._scope) {
+        for (const [name, data] of this._backup.stores) this.db._stores.set(name, data)
+      } else {
+        this.db._stores = this._backup.stores
+        this.db.version = this._backup.version
+      }
+    }
     this.error = error ?? new DOMException('The transaction was aborted', 'AbortError')
+    // The requests that have not run fail, without running.
+    this._waiting = []
+    for (const request of [...this._outstanding]) {
+      request._fail(new DOMException('The transaction was aborted', 'AbortError'))
+    }
+    this._outstanding.clear()
     this.dispatchEvent(new Event('abort'))
+    this.db._finish(this)
   }
 
   commit() {
@@ -246,7 +397,7 @@ class Database extends EventTarget {
   /**
    * @param {string} name
    * @param {number} version
-   * @param {Map<string, { keyPath: string | null, records: Map<string, { key: any, value: any }> }>} stores
+   * @param {Map<string, StoreData>} stores
    */
   constructor(name, version, stores) {
     super()
@@ -257,7 +408,13 @@ class Database extends EventTarget {
     this.onversionchange = null
     /** @type {((event: Event) => void) | null} */
     this.onclose = null
-    this._saveScheduled = false
+    /** @type {Transaction[]} the unfinished transactions, in creation order */
+    this._queue = []
+    // Committed changes not yet written to the file
+    this._dirty = false
+    this._saveTimer = false
+    // Set when the database is deleted, so that it no longer writes its file
+    this._retired = false
   }
 
   get objectStoreNames() {
@@ -273,19 +430,41 @@ class Database extends EventTarget {
     return new Transaction(this, Array.isArray(storeNames) ? storeNames : [storeNames], mode)
   }
 
+  _startNext() {
+    const next = this._queue[0]
+    if (next && !next._started && !next._finished) next._start()
+  }
+
+  /** @param {Transaction} transaction */
+  _finish(transaction) {
+    const index = this._queue.indexOf(transaction)
+    if (index !== -1) this._queue.splice(index, 1)
+    Promise.resolve().then(() => this._startNext())
+  }
+
+  /** The upgrade transaction while it runs */
+  _upgrade() {
+    const upgrade = this._queue[0]
+    if (!upgrade || upgrade.mode !== 'versionchange' || !upgrade._started || upgrade._finished) {
+      throw new DOMException('The database is not being upgraded', 'InvalidStateError')
+    }
+    return upgrade
+  }
+
   /**
    * @param {string} name
    * @param {{ keyPath?: string | null }} [options]
    */
   createObjectStore(name, options = {}) {
+    const upgrade = this._upgrade()
     if (this._stores.has(name)) throw new DOMException(`An object store named ${name} exists`, 'ConstraintError')
-    const data = { keyPath: options.keyPath ?? null, records: new Map() }
-    this._stores.set(name, data)
-    return new ObjectStore(/** @type {any} */ ({ mode: 'versionchange', _schedule: () => new Request() }), name, data)
+    this._stores.set(name, { keyPath: options.keyPath ?? null, records: new Map() })
+    return upgrade.objectStore(name)
   }
 
   /** @param {string} name */
   deleteObjectStore(name) {
+    this._upgrade()
     this._stores.delete(name)
   }
 
@@ -293,21 +472,29 @@ class Database extends EventTarget {
 
   // Saves coalesce, as a feed refresh updates one channel after another.
   _save() {
-    if (this._saveScheduled) return
-    this._saveScheduled = true
+    if (this._retired) return
+    this._dirty = true
+    if (this._saveTimer) return
+    this._saveTimer = true
     setTimeout(() => {
-      if (!this._saveScheduled) return
-      this._saveScheduled = false
-      this._write()
+      this._saveTimer = false
+      this._flush()
     }, 1000)
   }
 
-  _write() {
-    const stores = Object.fromEntries([...this._stores].map(([name, data]) => [name, {
-      keyPath: data.keyPath,
-      records: [...data.records.values()],
-    }]))
-    native.writeFile(fileName(this.name), serialize({ version: this.version, stores }))
+  /** Writes the committed changes. A failed write keeps them for the next save. */
+  _flush() {
+    if (!this._dirty || this._retired) return
+    try {
+      const stores = Object.fromEntries([...this._stores].map(([name, data]) => [name, {
+        keyPath: data.keyPath,
+        records: [...data.records.values()],
+      }]))
+      native.writeFile(fileName(this.name), serialize({ version: this.version, stores }))
+      this._dirty = false
+    } catch (error) {
+      native.log('error', `Could not save the database ${this.name}: ${error}`)
+    }
   }
 }
 
@@ -330,12 +517,7 @@ function load(name) {
 
 /** Writes the changes still waiting to be saved, as the app leaves the foreground. */
 export function flushIndexedDB() {
-  for (const database of databases.values()) {
-    if (database._saveScheduled) {
-      database._saveScheduled = false
-      database._write()
-    }
-  }
+  for (const database of databases.values()) database._flush()
 }
 
 export const indexedDB = {
@@ -344,11 +526,7 @@ export const indexedDB = {
    * @param {number} [version]
    */
   open(name, version) {
-    const request = new Request()
-    // @ts-ignore handlers of open requests
-    request.onupgradeneeded = null
-    // @ts-ignore
-    request.onblocked = null
+    const request = new OpenRequest()
     Promise.resolve().then(() => {
       try {
         let database = load(name)
@@ -356,17 +534,32 @@ export const indexedDB = {
         const newVersion = version ?? (oldVersion || 1)
         if (newVersion < oldVersion) throw new DOMException('The requested version is older than the existing one', 'VersionError')
         if (!database) {
-          database = new Database(name, newVersion, new Map())
+          database = new Database(name, 0, new Map())
           databases.set(name, database)
         }
-        if (newVersion > oldVersion) {
-          database.version = newVersion
-          request.result = database
-          const event = Object.assign(new Event('upgradeneeded'), { oldVersion, newVersion })
-          request.dispatchEvent(event)
-          database._save()
+        if (newVersion === oldVersion) {
+          request._succeed(database)
+          return
         }
-        request._succeed(database)
+        const opened = database
+        const upgrade = new Transaction(opened, null, 'versionchange', () => {
+          opened.version = newVersion
+          request.result = opened
+          request.transaction = upgrade
+          request.dispatchEvent(Object.assign(new Event('upgradeneeded'), { oldVersion, newVersion }))
+          if (request._upgradeError !== undefined) upgrade.abort(request._upgradeError)
+        })
+        upgrade.addEventListener('complete', () => {
+          request.transaction = null
+          request._succeed(opened)
+        })
+        upgrade.addEventListener('abort', () => {
+          // The upgrade restored the previous version and stores.
+          if (opened.version === 0 && databases.get(name) === opened) databases.delete(name)
+          request.transaction = null
+          request.result = undefined
+          request._fail(upgrade.error)
+        })
       } catch (error) {
         request._fail(error)
       }
@@ -378,8 +571,16 @@ export const indexedDB = {
   deleteDatabase(name) {
     const request = new Request()
     Promise.resolve().then(() => {
+      try {
+        native.removeFile(fileName(name))
+      } catch (error) {
+        request._fail(error)
+        return
+      }
+      // Its pending saves and old connections no longer write the file.
+      const database = databases.get(name)
+      if (database) database._retired = true
       databases.delete(name)
-      native.removeFile(fileName(name))
       request._succeed(undefined)
     })
     return request
@@ -391,8 +592,6 @@ export const indexedDB = {
 
   /** @param {any} a @param {any} b */
   cmp(a, b) {
-    const left = keyString(a)
-    const right = keyString(b)
-    return left < right ? -1 : left > right ? 1 : 0
+    return compareKeys(a, b)
   },
 }

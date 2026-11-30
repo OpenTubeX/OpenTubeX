@@ -7,6 +7,14 @@ import { DOMException } from './events.js'
 
 const HASHES = new Set(['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'])
 const HASH_BYTES = { 'SHA-1': 20, 'SHA-256': 32, 'SHA-384': 48, 'SHA-512': 64 }
+// The default length of HMAC keys
+const HASH_BLOCK_BITS = { 'SHA-1': 512, 'SHA-256': 512, 'SHA-384': 1024, 'SHA-512': 1024 }
+
+/**
+ * The bytes and allowed usages of each key, which its callers cannot read or change
+ * @type {WeakMap<CryptoKey, { raw: Uint8Array, usages: string[], extractable: boolean }>}
+ */
+const keyData = new WeakMap()
 
 /** @param {any} data */
 function bytesOf(data) {
@@ -44,7 +52,7 @@ export class CryptoKey {
    * @param {string[]} usages
    */
   constructor(raw, algorithm, extractable, usages) {
-    this._raw = raw
+    keyData.set(this, { raw, usages: [...usages], extractable })
     this.type = 'secret'
     this.algorithm = algorithm.name === 'AES-GCM'
       ? { name: 'AES-GCM', length: raw.length * 8 }
@@ -52,8 +60,13 @@ export class CryptoKey {
         ? { name: 'HMAC', hash: { name: algorithm.hash }, length: raw.length * 8 }
         : { name: algorithm.name }
     this.extractable = extractable
-    this.usages = [...usages]
+    this.usages = Object.freeze([...usages])
   }
+}
+
+/** @param {CryptoKey} key */
+function rawOf(key) {
+  return /** @type {{ raw: Uint8Array }} */ (keyData.get(key)).raw
 }
 
 /**
@@ -62,9 +75,10 @@ export class CryptoKey {
  * @param {string} usage
  */
 function checkKey(key, name, usage) {
-  if (!(key instanceof CryptoKey)) throw new TypeError('Expected a CryptoKey')
+  const data = keyData.get(key)
+  if (!data) throw new TypeError('Expected a CryptoKey')
   if (key.algorithm.name !== name) throw new DOMException(`The key is not a ${name} key`, 'InvalidAccessError')
-  if (!key.usages.includes(usage)) throw new DOMException(`The key does not allow ${usage}`, 'InvalidAccessError')
+  if (!data.usages.includes(usage)) throw new DOMException(`The key does not allow ${usage}`, 'InvalidAccessError')
 }
 
 /**
@@ -76,6 +90,8 @@ function checkKey(key, name, usage) {
  */
 function hkdf(salt, material, info, hash, length) {
   const hashLength = HASH_BYTES[hash]
+  // The block counter has one byte.
+  if (length > 255 * hashLength) throw new DOMException('HKDF cannot derive that many bytes', 'OperationError')
   const prk = native.hmac(hash, salt.length ? salt : new Uint8Array(hashLength), material)
   const output = new Uint8Array(Math.ceil(length / hashLength) * hashLength)
   /** @type {Uint8Array} */
@@ -102,8 +118,12 @@ function deriveBytes(algorithm, key, bits, usage) {
   if (bits % 8 !== 0) return Promise.reject(new DOMException('Derived lengths must be whole bytes', 'OperationError'))
   if (algorithm.name === 'PBKDF2') {
     checkKey(key, 'PBKDF2', usage)
+    const { iterations } = algorithm
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 0xffffffff || bits === 0) {
+      return Promise.reject(new DOMException('PBKDF2 needs a positive iteration count and length', 'OperationError'))
+    }
     return new Promise((resolve, reject) => {
-      native.pbkdf2(algorithm.hash, key._raw, bytesOf(algorithm.salt), algorithm.iterations, bits, (error, result) => {
+      native.pbkdf2(algorithm.hash, rawOf(key), bytesOf(algorithm.salt), algorithm.iterations, bits, (error, result) => {
         if (error) reject(new DOMException(error, 'OperationError'))
         else resolve(result)
       })
@@ -111,15 +131,22 @@ function deriveBytes(algorithm, key, bits, usage) {
   }
   if (algorithm.name === 'HKDF') {
     checkKey(key, 'HKDF', usage)
-    return Promise.resolve(hkdf(bytesOf(algorithm.salt), key._raw, bytesOf(algorithm.info), algorithm.hash, bits / 8))
+    try {
+      return Promise.resolve(hkdf(bytesOf(algorithm.salt), rawOf(key), bytesOf(algorithm.info), algorithm.hash, bits / 8))
+    } catch (error) {
+      return Promise.reject(error)
+    }
   }
   return Promise.reject(new DOMException(`Unsupported algorithm ${algorithm.name}`, 'NotSupportedError'))
 }
 
 /** @param {any} algorithm normalized derived key algorithm */
 function derivedKeyBits(algorithm) {
-  if (algorithm.name === 'AES-GCM') return algorithm.length
-  if (algorithm.name === 'HMAC') return algorithm.length ?? HASH_BYTES[algorithm.hash] * 8
+  if (algorithm.name === 'AES-GCM') {
+    if (![128, 192, 256].includes(algorithm.length)) throw new DOMException('AES keys must be 128, 192 or 256 bits long', 'OperationError')
+    return algorithm.length
+  }
+  if (algorithm.name === 'HMAC') return algorithm.length ?? HASH_BLOCK_BITS[algorithm.hash]
   throw new DOMException(`Unsupported derived key ${algorithm.name}`, 'NotSupportedError')
 }
 
@@ -158,8 +185,8 @@ export const subtle = {
    */
   async exportKey(format, key) {
     if (format !== 'raw') throw new DOMException(`Unsupported key format ${format}`, 'NotSupportedError')
-    if (!key.extractable) throw new DOMException('The key is not extractable', 'InvalidAccessError')
-    return bufferOf(key._raw)
+    if (!keyData.get(key)?.extractable) throw new DOMException('The key is not extractable', 'InvalidAccessError')
+    return bufferOf(rawOf(key))
   },
 
   /**
@@ -206,7 +233,7 @@ export const subtle = {
     const normalized = normalizeAlgorithm(algorithm)
     if (normalized.name !== 'HMAC') throw new DOMException(`Unsupported algorithm ${normalized.name}`, 'NotSupportedError')
     checkKey(key, 'HMAC', 'sign')
-    return bufferOf(native.hmac(hmacHash(key), key._raw, bytesOf(data)))
+    return bufferOf(native.hmac(hmacHash(key), rawOf(key), bytesOf(data)))
   },
 
   /**
@@ -219,7 +246,7 @@ export const subtle = {
     const normalized = normalizeAlgorithm(algorithm)
     if (normalized.name !== 'HMAC') throw new DOMException(`Unsupported algorithm ${normalized.name}`, 'NotSupportedError')
     checkKey(key, 'HMAC', 'verify')
-    const expected = native.hmac(hmacHash(key), key._raw, bytesOf(data))
+    const expected = native.hmac(hmacHash(key), rawOf(key), bytesOf(data))
     const actual = bytesOf(signature)
     let difference = expected.length ^ actual.length
     for (let index = 0; index < expected.length; index++) difference |= expected[index] ^ (actual[index] ?? 0)
@@ -257,7 +284,7 @@ function aesGcm(encrypt, algorithm, key, data) {
   checkKey(key, 'AES-GCM', encrypt ? 'encrypt' : 'decrypt')
   const additionalData = normalized.additionalData === undefined ? new Uint8Array(0) : bytesOf(normalized.additionalData)
   try {
-    return bufferOf(native.aesGcm(encrypt, key._raw, bytesOf(normalized.iv), bytesOf(data), additionalData, normalized.tagLength ?? 128))
+    return bufferOf(native.aesGcm(encrypt, rawOf(key), bytesOf(normalized.iv), bytesOf(data), additionalData, normalized.tagLength ?? 128))
   } catch {
     throw new DOMException('The operation failed for an operation-specific reason', 'OperationError')
   }
@@ -268,9 +295,11 @@ function hmacHash(key) {
   return /** @type {{ name: string }} */ (key.algorithm.hash).name
 }
 
+const INTEGER_ARRAYS = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, BigInt64Array, BigUint64Array]
+
 /** @param {ArrayBufferView} array */
 export function getRandomValues(array) {
-  if (!ArrayBuffer.isView(array) || array instanceof Float32Array || array instanceof Float64Array) {
+  if (!INTEGER_ARRAYS.some(type => array instanceof type)) {
     throw new DOMException('The data is not an integer array', 'TypeMismatchError')
   }
   if (array.byteLength > 65536) throw new DOMException('At most 65536 bytes can be requested', 'QuotaExceededError')

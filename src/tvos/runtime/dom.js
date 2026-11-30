@@ -3,7 +3,7 @@
 // they load, for styles, listeners and media queries; the tvOS app draws its
 // interface natively, so nothing here renders.
 
-import { EventTarget } from './events.js'
+import { DOMException, EventTarget } from './events.js'
 
 class ClassList {
   constructor() {
@@ -72,9 +72,7 @@ export class Node extends EventTarget {
 
   /** @param {Node} child */
   appendChild(child) {
-    child.parentNode = this
-    this.childNodes.push(child)
-    return child
+    return this.insertBefore(child, null)
   }
 
   /** @param {Node[]} children */
@@ -92,6 +90,12 @@ export class Node extends EventTarget {
    * @param {Node | null} reference
    */
   insertBefore(child, reference) {
+    if (child.contains(this)) throw new DOMException('A node cannot be inserted into itself', 'HierarchyRequestError')
+    if (reference && reference.parentNode !== this) throw new DOMException('The reference is not a child of this node', 'NotFoundError')
+    // Inserting a node before itself keeps it where it is.
+    if (reference === child) reference = this.childNodes[this.childNodes.indexOf(child) + 1] ?? null
+    // A node has one parent, so it leaves its current one.
+    child.parentNode?.removeChild(child)
     const index = reference ? this.childNodes.indexOf(reference) : -1
     child.parentNode = this
     if (index === -1) this.childNodes.push(child)
@@ -102,7 +106,8 @@ export class Node extends EventTarget {
   /** @param {Node} child */
   removeChild(child) {
     const index = this.childNodes.indexOf(child)
-    if (index !== -1) this.childNodes.splice(index, 1)
+    if (index === -1) throw new DOMException('The node is not a child of this node', 'NotFoundError')
+    this.childNodes.splice(index, 1)
     child.parentNode = null
     return child
   }

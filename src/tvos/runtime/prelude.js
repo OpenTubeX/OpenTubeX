@@ -9,10 +9,17 @@ import { clearInterval, clearTimeout, queueMicrotask, setInterval, setTimeout } 
 
 const global = /** @type {any} */ (globalThis)
 
-/** @param {unknown} value */
-function format(value) {
+/**
+ * @param {unknown} value
+ * @param {Set<unknown>} [errors] the errors of the cause chain so far, which may loop
+ */
+function format(value, errors = new Set()) {
   if (typeof value === 'string') return value
-  if (value instanceof Error) return `${value.name}: ${value.message}${value.stack ? `\n${value.stack}` : ''}${value.cause ? `\nCaused by: ${format(value.cause)}` : ''}`
+  if (value instanceof Error) {
+    if (errors.has(value)) return '[Circular cause]'
+    errors.add(value)
+    return `${value.name}: ${value.message}${value.stack ? `\n${value.stack}` : ''}${value.cause ? `\nCaused by: ${format(value.cause, errors)}` : ''}`
+  }
   try {
     return JSON.stringify(value, (key, item) => typeof item === 'bigint' ? `${item}n` : item) ?? String(value)
   } catch {
@@ -22,7 +29,7 @@ function format(value) {
 
 /** @param {string} level */
 function logger(level) {
-  return (/** @type {unknown[]} */ ...values) => native.log(level, values.map(format).join(' '))
+  return (/** @type {unknown[]} */ ...values) => native.log(level, values.map(value => format(value)).join(' '))
 }
 
 const counters = new Map()
@@ -40,7 +47,7 @@ const console = {
   table: logger('log'),
   dir: logger('log'),
   assert(/** @type {unknown} */ condition, /** @type {unknown[]} */ ...values) {
-    if (!condition) native.log('error', `Assertion failed: ${values.map(format).join(' ')}`)
+    if (!condition) native.log('error', `Assertion failed: ${values.map(value => format(value)).join(' ')}`)
   },
   count(label = 'default') {
     counters.set(label, (counters.get(label) ?? 0) + 1)

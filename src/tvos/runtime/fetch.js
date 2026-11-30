@@ -184,7 +184,8 @@ function extractBody(body) {
   if (typeof body === 'string') return { bytes: encoder.encode(body), type: 'text/plain;charset=UTF-8' }
   if (body instanceof URLSearchParams) return { bytes: encoder.encode(body.toString()), type: 'application/x-www-form-urlencoded;charset=UTF-8' }
   if (body instanceof Blob) return { bytes: body._bytes, type: body.type || null }
-  if (isBufferSource(body)) return { bytes: toBytes(body), type: null }
+  // A copy, so later changes to the caller's buffer change neither the request nor the response
+  if (isBufferSource(body)) return { bytes: toBytes(body).slice(), type: null }
   return { bytes: encoder.encode(String(body)), type: 'text/plain;charset=UTF-8' }
 }
 
@@ -199,11 +200,13 @@ class Body {
 
   get body() {
     if (this._bytes === null) return null
-    const bytes = this._bytes
+    const body = this
     this._streamed ??= new ReadableStream({
-      async start(controller) {
-        const value = await bytes
-        if (value.length > 0) controller.enqueue(value)
+      // Reading the stream uses up the body, as text() and the other methods do.
+      async pull(controller) {
+        body.bodyUsed = true
+        const value = await body._bytes
+        if (value && value.length > 0) controller.enqueue(value)
         controller.close()
       }
     })
@@ -212,7 +215,7 @@ class Body {
 
   /** @returns {Promise<Uint8Array>} */
   _consume() {
-    if (this.bodyUsed) return Promise.reject(new TypeError('Body has already been consumed'))
+    if (this.bodyUsed || this._streamed?.locked) return Promise.reject(new TypeError('Body has already been consumed'))
     this.bodyUsed = true
     return Promise.resolve(this._bytes ?? new Uint8Array(0))
   }
@@ -353,51 +356,68 @@ export function fetch(input, init) {
   } catch (error) {
     return Promise.reject(error)
   }
+  const signal = request.signal
+  if (signal?.aborted) return Promise.reject(signal.reason)
   const { protocol, origin } = new URL(request.url)
-  if (origin === APP_ORIGIN) return Promise.resolve(readAppFile(request))
+  if (origin === APP_ORIGIN) {
+    try {
+      return Promise.resolve(readAppFile(request))
+    } catch (error) {
+      return Promise.reject(new TypeError('The app file could not be read', { cause: error }))
+    }
+  }
   if (protocol !== 'https:' && protocol !== 'http:') {
     return Promise.reject(new TypeError(`fetch does not support ${protocol} URLs`))
   }
-  const signal = request.signal
-  if (signal?.aborted) return Promise.reject(signal.reason)
 
   return new Promise((resolve, reject) => {
     const id = nextRequestId++
     let settled = false
-    const onAbort = () => {
-      if (settled) return
+    let started = false
+    /** @returns {boolean} whether this call settled the request */
+    const settle = () => {
+      if (settled) return false
       settled = true
-      native.cancelRequest(id)
+      signal?.removeEventListener('abort', onAbort)
+      return true
+    }
+    const onAbort = () => {
+      if (!settle()) return
+      if (started) native.cancelRequest(id)
       reject(signal?.reason ?? new DOMException('This operation was aborted', 'AbortError'))
     }
     signal?.addEventListener('abort', onAbort, { once: true })
 
-    Promise.resolve(request._bytes).then(body => native.request({
-      id,
-      method: request.method,
-      url: request.url,
-      headers: [...request.headers],
-      // Cookies are never stored or sent unless the caller sets them itself.
-      redirect: request.redirect,
-    }, body, (error, head, responseBody) => {
+    Promise.resolve(request._bytes).then(body => {
+      // Aborted while the request body was read
       if (settled) return
-      settled = true
-      signal?.removeEventListener('abort', onAbort)
-      if (error) {
-        reject(new TypeError(String(error), { cause: error }))
-        return
-      }
-      const response = new Response(head.status === 204 || head.status === 304 ? null : responseBody, {
-        status: head.status,
-        statusText: head.statusText ?? '',
-        headers: head.headers,
+      started = true
+      native.request({
+        id,
+        method: request.method,
+        url: request.url,
+        headers: [...request.headers],
+        // Cookies are never stored or sent unless the caller sets them itself.
+        redirect: request.redirect,
+      }, body, (error, head, responseBody) => {
+        if (!settle()) return
+        if (error) {
+          reject(new TypeError(String(error), { cause: error }))
+          return
+        }
+        const response = new Response(null, {
+          status: head.status,
+          statusText: head.statusText ?? '',
+          headers: head.headers,
+        })
+        // The host's buffer belongs to the response alone, so it needs no copy.
+        if (head.status !== 204 && head.status !== 304) response._bytes = responseBody
+        response.url = head.url
+        response.redirected = head.redirected === true
+        resolve(response)
       })
-      response.url = head.url
-      response.redirected = head.redirected === true
-      resolve(response)
-    }), error => {
-      settled = true
-      reject(error)
+    }, error => {
+      if (settle()) reject(error)
     })
   })
 }

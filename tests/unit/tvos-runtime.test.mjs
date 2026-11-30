@@ -21,7 +21,9 @@ globalThis.__opentubexNative = host
 const { subtle, getRandomValues } = await import('../../src/tvos/runtime/crypto.js')
 const { TextDecoder, TextEncoder, atob, btoa } = await import('../../src/tvos/runtime/encoding.js')
 const { CompressionStream, DecompressionStream } = await import('../../src/tvos/runtime/streams.js')
-const { Blob, Response } = await import('../../src/tvos/runtime/fetch.js')
+const { Blob, Response, fetch } = await import('../../src/tvos/runtime/fetch.js')
+const { AbortController } = await import('../../src/tvos/runtime/events.js')
+const { ReadableStream } = await import('../../src/tvos/runtime/streams.js')
 
 const encoder = new TextEncoder()
 
@@ -68,6 +70,9 @@ test('encodes and decodes UTF-8, including surrogate pairs and invalid bytes', (
   assert.equal(new TextDecoder().decode(new Uint8Array([0xef, 0xbb, 0xbf, 0x61])), 'a')
   assert.equal(new TextDecoder().decode(new Uint8Array([0x61, 0xff, 0xe2, 0x82])), 'a��')
   assert.throws(() => new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array([0xc3])), TypeError)
+  // A large malformed body, such as a broken response, decodes like Node.js decodes it.
+  const malformed = new Uint8Array(300_000).fill(0xff)
+  assert.equal(new TextDecoder().decode(malformed), Buffer.from(malformed).toString('utf8'))
   assert.equal(new TextDecoder('utf-16be').decode(new Uint8Array([0, 0x41, 0x30, 0x42])), 'Aあ')
   assert.equal(btoa('ÿab'), Buffer.from([0xff, 0x61, 0x62]).toString('base64'))
   assert.equal(atob('/2Fi'), 'ÿab')
@@ -80,4 +85,95 @@ test('compresses gzip that Node.js reads and decompresses it again', async () =>
   assert.equal(gunzipSync(compressed).toString('utf8'), json)
   const restored = await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
   assert.equal(restored, json)
+})
+
+/** @param {any} request */
+const settle = request => new Promise((resolve, reject) => {
+  request.onsuccess = () => resolve(request.result)
+  request.onerror = () => reject(request.error)
+})
+
+test('keeps the writes of overlapping IndexedDB transactions and saves them', async () => {
+  const { indexedDB, flushIndexedDB } = await import('../../src/tvos/runtime/indexeddb.js?overlapping')
+  const open = indexedDB.open('test cache_1', 1)
+  open.onupgradeneeded = () => open.result.createObjectStore('channels', { keyPath: '_id' })
+  const database = await settle(open)
+
+  // Like a feed refresh, which updates channels in parallel transactions.
+  const update = (id, videos) => new Promise((resolve, reject) => {
+    const transaction = database.transaction('channels', 'readwrite')
+    const channels = transaction.objectStore('channels')
+    const request = channels.get(id)
+    request.onsuccess = () => channels.put({ ...request.result, _id: id, videos })
+    transaction.oncomplete = resolve
+    transaction.onabort = () => reject(transaction.error)
+  })
+  const reading = settle(database.transaction('channels').objectStore('channels').getAll())
+  await Promise.all([update('channelA', 1), update('channelB', 2), update('channelA', 3)])
+  assert.deepEqual(await reading, [], 'A reader created first sees the data before the writes')
+  assert.deepEqual(await settle(database.transaction('channels').objectStore('channels').getAll()),
+    [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }])
+
+  // A failed write rolls back its whole transaction, and the next one still runs.
+  const failing = database.transaction('channels', 'readwrite')
+  failing.objectStore('channels').put({ _id: 'channelC', videos: 4 })
+  const duplicate = failing.objectStore('channels').add({ _id: 'channelA', videos: 5 })
+  await assert.rejects(settle(duplicate), { name: 'ConstraintError' })
+  assert.equal(await settle(database.transaction('channels').objectStore('channels').count()), 2)
+
+  flushIndexedDB()
+  const { indexedDB: reloaded } = await import('../../src/tvos/runtime/indexeddb.js?reloaded')
+  const reopened = await settle(reloaded.open('test cache_1', 1))
+  assert.deepEqual(await settle(reopened.transaction('channels').objectStore('channels').getAll()),
+    [{ _id: 'channelA', videos: 3 }, { _id: 'channelB', videos: 2 }])
+})
+
+test('runs an IndexedDB upgrade again after its handler threw', async () => {
+  const { indexedDB } = await import('../../src/tvos/runtime/indexeddb.js?upgrade')
+  const failing = indexedDB.open('upgrade test', 1)
+  failing.onupgradeneeded = () => {
+    failing.result.createObjectStore('first')
+    throw new Error('Interrupted upgrade')
+  }
+  await assert.rejects(settle(failing))
+
+  const open = indexedDB.open('upgrade test', 1)
+  open.onupgradeneeded = () => {
+    open.result.createObjectStore('first')
+    // Rows written during the upgrade are kept.
+    open.result.createObjectStore('second', { keyPath: 'k' }).put({ k: 'key', v: new Uint8Array([1, 2]) })
+  }
+  const database = await settle(open)
+  assert.deepEqual([...database.objectStoreNames], ['first', 'second'])
+  assert.deepEqual(await settle(database.transaction('second').objectStore('second').get('key')), { k: 'key', v: new Uint8Array([1, 2]) })
+})
+
+test('keeps an unreadable localStorage file', async () => {
+  files.set('localStorage.json', '{"setting": "va')
+  const { localStorage } = await import('../../src/tvos/runtime/storage.js?unreadable')
+  localStorage.setItem('other', 'value')
+  await Promise.resolve()
+  assert.equal(files.get('localStorage.json.unreadable'), '{"setting": "va')
+  assert.deepEqual(JSON.parse(files.get('localStorage.json')), { other: 'value' })
+})
+
+test('sends no request that was aborted while its body was read, and serves every pending stream read', async (t) => {
+  const sent = []
+  t.mock.method(host, 'request', (request, body, callback) => {
+    sent.push(request.method)
+    callback(null, { status: 200, headers: [], url: request.url }, new Uint8Array(0))
+  })
+  const controller = new AbortController()
+  const aborted = fetch('https://example.com/', { method: 'POST', body: new ReadableStream({ start(stream) { stream.enqueue(new Uint8Array([1])); stream.close() } }), signal: controller.signal })
+  controller.abort()
+  await assert.rejects(aborted, { name: 'AbortError' })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(sent, [])
+  assert.equal((await fetch('https://example.com/', { method: 'POST', body: 'data' })).status, 200)
+  assert.deepEqual(sent, ['POST'])
+
+  // A source that enqueues one chunk per pull serves reads that wait at the same time.
+  let next = 0
+  const reader = new ReadableStream({ pull(stream) { stream.enqueue(next++) } }).getReader()
+  assert.deepEqual((await Promise.all([reader.read(), reader.read()])).map(result => result.value), [0, 1])
 })
