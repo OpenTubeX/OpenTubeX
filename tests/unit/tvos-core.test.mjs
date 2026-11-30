@@ -18,6 +18,8 @@ test.after(() => fs.rmSync(temporary, { recursive: true, force: true }))
 /** @returns {Promise<string>} the core script */
 async function buildCore() {
   process.env.NODE_ENV = 'production'
+  // With the test API, see src/tvos/testing.js
+  process.env.TVOS_CORE_TESTING = '1'
   process.env.TVOS_CORE_OUTPUT = path.join(temporary, 'dist')
   const { rspack } = require('@rspack/core')
   const config = require('../../_scripts/rspack.tvos.config.js')
@@ -59,6 +61,32 @@ test('starts the library and translates in a bare context, without the network',
     assert.equal(await call('addToPlaylist', { playlistId: 'watchLater', video: { id: 'jNQXAC9IVRw', title: 'Video' } }), true)
     assert.deepEqual(await call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }), ['watchLater'])
     assert.equal((await call('syncStatus')).configured, false)
+
+    // A profile that shares the data switches while a data scope action runs,
+    // and reads go ahead.
+    const shared = await call('testCreateProfile', { name: 'Shared', separate: false })
+    const separate = await call('testCreateProfile', { name: 'Separate', separate: true })
+    await call('testHoldScopedAction')
+    await call('switchProfile', { id: shared })
+    assert.deepEqual(await call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }), ['watchLater'])
+
+    // A switch to a separate profile waits for the action, and so do reads
+    // that start meanwhile, such as those of the app's library events, which
+    // would otherwise get the previous profile's playlists.
+    let switched = false
+    const switching = call('switchProfile', { id: separate }).then(() => { switched = true })
+    await new Promise(resolve => setTimeout(resolve, 50))
+    let read = false
+    const reading = call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }).then(result => {
+      read = true
+      return result
+    })
+    await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(switched, false)
+    assert.equal(read, false)
+    await call('testReleaseScopedAction')
+    assert.deepEqual(await reading, [])
+    await switching
     assert.deepEqual(requests, [])
   } finally {
     dispose()
