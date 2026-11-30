@@ -1,14 +1,13 @@
+/* Below the row's text, where its languages start. */
 .translationLanguages {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
 
   /* Rows stay 48px apart so the remove buttons' touch targets never overlap. */
   gap: 8px;
   list-style: none;
-  margin-block: 18px var(--settings-control-margin);
+  margin-block: 12px 0;
   padding: 0;
-  max-inline-size: 700px;
 }
 
 /* Outlined input chips, 40px tall to match the settings text size, with a

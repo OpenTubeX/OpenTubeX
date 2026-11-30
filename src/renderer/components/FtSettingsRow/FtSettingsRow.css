@@ -20,6 +20,17 @@
   border-block-start: 1px solid var(--divider-color);
 }
 
+/* The whole row toggles its switch, so hovering it shows the switch's halo. */
+.switchRow:not(:has(.switch-ctn.disabled)) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .switchRow:hover :deep(.switch-ctn:not(.disabled) .switch-thumb) {
+    box-shadow: inset 0 0 0 1px var(--toggle-thumb-outline-color, transparent), 0 0 0 6px var(--accent-color-opacity2);
+  }
+}
+
 .settingsRowIcon {
   align-items: center;
   align-self: start;
@@ -178,6 +189,7 @@
 }
 
 .settingsRowDetails {
+  cursor: auto;
   grid-column: 2 / -1;
   grid-row: 2;
   min-inline-size: 0;
@@ -199,25 +211,28 @@
   margin-inline: calc(-1 * var(--settings-row-slider-offset)) 0;
 }
 
-/* Narrow sections put a row's control below its text, like the Data rows. */
+/* Narrow sections put wide controls, such as selects, below a row's text,
+   like the Data rows. A switch stays at the row's end, beside its text, as in
+   Material settings lists. */
 @container settings-content (width <= 560px) {
-  /* Lets a control below measure the text column it sits in. */
-  .settingsRowControl {
-    container: settings-row-control / inline-size;
-  }
-
   :global(.settingsRows) {
     grid-template-columns: 40px minmax(0, 1fr);
   }
 
-  .settingsRow:not(.stacked) .settingsRowControl {
+  /* Each switch row sizes its own control column, so icons appearing beside
+     one switch don't narrow the text of the other rows. */
+  .switchRow {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .settingsRow:not(.stacked, .switchRow) .settingsRowControl {
     grid-column: 2;
     grid-row: 2;
     justify-content: flex-start;
     margin-block-start: 8px;
   }
 
-  .settingsRowDetails {
+  .settingsRow:not(.switchRow) .settingsRowDetails {
     grid-row: 3;
   }
 
@@ -229,19 +244,10 @@
     margin-inline-start: calc(-1 * var(--settings-marker-gutter, 0px));
   }
 
-  /* A switch's track starts 6px into its box, after its touch area. The
-     switch may reach the row's end, so badges beside it keep their width. */
-  .settingsRow .settingsRowControl > :deep(.switch-ctn) {
-    margin-inline: calc(-6px - var(--settings-marker-gutter, 0px)) 0;
-    max-inline-size: calc(100% + 6px + var(--settings-marker-gutter, 0px));
-  }
-}
-
-/* A text column too narrow for a switch's badge on one line would split its
-   words, so the badge may also take the space below the icon, its column and
-   gap, once it wraps below the track. The track stays below the text. */
-@container settings-row-control (width < 9em) {
-  .settingsRowControl > :deep(.switch-ctn) {
-    --switch-label-outdent: 56px;
+  /* Narrow sections stretch other switches across their line. */
+  .switchRow .settingsRowControl > :deep(.switch-ctn) {
+    inline-size: auto;
+    max-inline-size: none;
+    margin-inline: 0;
   }
 }
