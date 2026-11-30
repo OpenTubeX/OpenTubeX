@@ -246,6 +246,17 @@ class Body {
   }
 }
 
+/**
+ * Stops reading a streamed request body once no request that shares it is left.
+ * @param {Request} request
+ * @param {any} reason
+ */
+function stopStreamSource(request, reason) {
+  const source = request._streamSource
+  if (!source?.requests.delete(request) || source.requests.size > 0) return
+  source.stream.cancel(reason).catch(() => {})
+}
+
 export class Request extends Body {
   /**
    * @param {any} input
@@ -260,10 +271,17 @@ export class Request extends Body {
     this.headers = new Headers(init.headers ?? source?.headers)
     if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
     this.signal = init.signal ?? source?.signal ?? null
-    /** @type {ReadableStream | null} The stream the body is read from, if any */
-    this._stream = init.body !== undefined
-      ? (init.body instanceof ReadableStream ? init.body : null)
-      : source?._stream ?? null
+    /**
+     * The stream the body is read from, if any, and the requests that share it,
+     * as clones do. The stream stops only once every one of them was aborted.
+     * @type {{ stream: ReadableStream, requests: Set<Request> } | null}
+     */
+    this._streamSource = init.body !== undefined
+      ? (init.body instanceof ReadableStream ? { stream: init.body, requests: new Set() } : null)
+      : source?._streamSource ?? null
+    // A request made from another one takes over its body; clone() shares it.
+    if (source) this._streamSource?.requests.delete(source)
+    this._streamSource?.requests.add(this)
     this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
     this.redirect = init.redirect ?? source?.redirect ?? 'follow'
     this.cache = init.cache ?? source?.cache ?? 'default'
@@ -273,7 +291,9 @@ export class Request extends Body {
   }
 
   clone() {
-    return new Request(this)
+    const copy = new Request(this)
+    this._streamSource?.requests.add(this)
+    return copy
   }
 }
 
@@ -392,8 +412,7 @@ export function fetch(input, init) {
     const detach = signal?._addAlgorithm(() => {
       if (!settle()) return
       if (started) native.cancelRequest(id)
-      // Stops the reader of a streamed request body.
-      else request._stream?.cancel(signal?.reason).catch(() => {})
+      else stopStreamSource(request, signal?.reason)
       reject(signal?.reason)
     })
 

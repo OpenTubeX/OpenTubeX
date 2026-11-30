@@ -219,8 +219,10 @@ test('keeps an unreadable localStorage file', async () => {
 
 test('sends no request that was aborted while its body was read, and serves every pending stream read', async (t) => {
   const sent = []
+  const bodies = []
   t.mock.method(host, 'request', (request, body, callback) => {
     sent.push(request.method)
+    bodies.push(body)
     callback(null, { status: 200, headers: [], url: request.url }, new Uint8Array(0))
   })
   const controller = new AbortController()
@@ -242,6 +244,22 @@ test('sends no request that was aborted while its body was read, and serves ever
   await assert.rejects(uploading, error => error === 'stop')
   assert.equal(cancelled, 'stop')
   assert.deepEqual(sent, ['POST'])
+
+  // A clone shares the body, so aborting its fetch neither stops the source
+  // nor cuts the body the original request sends.
+  /** @type {any} */
+  let cloneSource
+  cancelled = undefined
+  const original = new Request('https://example.com/', { method: 'POST', body: new ReadableStream({ start(stream) { cloneSource = stream }, cancel(reason) { cancelled = reason } }) })
+  const cloneController = new AbortController()
+  const cloned = fetch(original.clone(), { signal: cloneController.signal })
+  cloneController.abort('stop')
+  await assert.rejects(cloned, error => error === 'stop')
+  assert.equal(cancelled, undefined)
+  cloneSource.enqueue(new Uint8Array([1, 2]))
+  cloneSource.close()
+  assert.equal((await fetch(original)).status, 200)
+  assert.deepEqual([...bodies.at(-1)], [1, 2])
 
   // A source that enqueues one chunk per pull serves reads that wait at the same time.
   let next = 0

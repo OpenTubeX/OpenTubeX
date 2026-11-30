@@ -76,7 +76,9 @@ final class AppModel: ObservableObject {
             if let state = try? JSONDecoder().decode(PairingState.self, from: data) { pairingState = state }
             Task { await reloadLibrary() }
         case "syncChanged":
-            // Such as the result of the sync that starts with the app
+            // Every status change, such as the result of a sync or a disconnect,
+            // arrives here in order, so the actions do not apply their own result,
+            // which a later change could already have replaced.
             if let status = try? JSONDecoder().decode(SyncStatus.self, from: data) {
                 syncStatusRevision += 1
                 syncStatus = status
@@ -165,17 +167,13 @@ final class AppModel: ObservableObject {
 
     func syncNow() {
         perform {
-            let status = try await self.core.invoke("syncNow", as: SyncStatus.self)
-            self.syncStatusRevision += 1
-            self.syncStatus = status
+            _ = try await self.core.invoke("syncNow")
         }
     }
 
     func disconnectSync() {
         perform {
-            let status = try await self.core.invoke("syncDisconnect", as: SyncStatus.self)
-            self.syncStatusRevision += 1
-            self.syncStatus = status
+            _ = try await self.core.invoke("syncDisconnect")
         }
     }
 
