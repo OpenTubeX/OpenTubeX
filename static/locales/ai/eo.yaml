@@ -138,8 +138,34 @@ Stats:
   Week by week: Semajnon post semajno
   Last 14 days: Lastaj 14 tagoj
   Last 8 weeks: Lastaj 8 semajnoj
-  Daily chart aria: Ĉiutaga spekttempo dum la lastaj 14 tagoj
   Weekly chart aria: Ĉiusemajna spekttempo dum la lastaj 8 semajnoj
+  Period: Periodo
+  Last 7 days: Lastaj 7 tagoj
+  Last 30 days: Lastaj 30 tagoj
+  Last 90 days: Lastaj 90 tagoj
+  Last 12 months: Lastaj 12 monatoj
+  All time: Tuta tempo
+  Month by month: Monaton post monato
+  Week of: 'Semajno de {date}'
+  Period chart aria: 'Diagramo de spekttempo: {period}'
+  Unknown channel: Nekonata kanalo
+  Breakdown: Kanaloj kaj grupoj
+  In total: '{duration} entute'
+  Channels: Kanaloj
+  Groups: Grupoj
+  Sort by: Ordigi laŭ
+  Watch time: Spekttempo
+  Videos: Videaĵoj
+  Completion rate: Kompletiga procento
+  Video count: '{count} videaĵo | {count} videaĵoj'
+  Channel count: '{count} kanalo | {count} kanaloj'
+  Completed share: '{percent} finspektitaj'
+  Average per video: '{duration} po videaĵo'
+  No channel data: Ankoraŭ neniu spekttempo kun konata kanalo en ĉi tiu periodo. Kanaloj estas registrataj por videaĵoj, kiujn vi spektos de nun.
+  Show all: 'Montri ĉiujn ({count})'
+  Show fewer: Montri malpli
+  Group totals overlap: Kanaloj povas aparteni al pluraj grupoj, do la sumoj de grupoj povas superi la tutan spekttempon.
+  Unattributed time: 'Sen konata kanalo: {duration}, ekzemple tempo spektita antaŭ ol kanaloj estis registrataj.'
   No data: La spekttempo aperos ĉi tie dum vi spektas videaĵojn.
   Estimate note: La spekttempo de antaŭ ĉi tiu ĝisdatigo estas taksita laŭ via konservita spektoprogreso.
   Adjust imported watch time: Alĝustigi enportitan spekttempon

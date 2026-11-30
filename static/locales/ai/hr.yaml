@@ -112,8 +112,34 @@ Stats:
   Week by week: Po tjednima
   Last 14 days: Posljednjih 14 dana
   Last 8 weeks: Posljednjih 8 tjedana
-  Daily chart aria: Dnevno vrijeme gledanja u posljednjih 14 dana
   Weekly chart aria: Tjedno vrijeme gledanja u posljednjih 8 tjedana
+  Period: Razdoblje
+  Last 7 days: Posljednjih 7 dana
+  Last 30 days: Posljednjih 30 dana
+  Last 90 days: Posljednjih 90 dana
+  Last 12 months: Posljednjih 12 mjeseci
+  All time: Cijelo vrijeme
+  Month by month: Po mjesecima
+  Week of: 'Tjedan od {date}'
+  Period chart aria: 'Grafikon vremena gledanja: {period}'
+  Unknown channel: Nepoznati kanal
+  Breakdown: Kanali i grupe
+  In total: 'Ukupno {duration}'
+  Channels: Kanali
+  Groups: Grupe
+  Sort by: Poredaj po
+  Watch time: Vrijeme gledanja
+  Videos: Videozapisi
+  Completion rate: Stopa dovršenosti
+  Video count: '{count} videozapis | {count} videozapisa | {count} videozapisa'
+  Channel count: '{count} kanal | {count} kanala | {count} kanala'
+  Completed share: '{percent} dovršeno'
+  Average per video: '{duration} po videozapisu'
+  No channel data: U ovom razdoblju još nema vremena gledanja s poznatim kanalom. Kanali se bilježe za videozapise koje gledate od sada.
+  Show all: 'Prikaži sve ({count})'
+  Show fewer: Prikaži manje
+  Group totals overlap: Kanali mogu pripadati u više grupa, pa zbroj grupa može biti veći od ukupnog vremena gledanja.
+  Unattributed time: 'Bez poznatog kanala: {duration}, na primjer vrijeme gledanja prije nego što su se kanali počeli bilježiti.'
   No data: Vrijeme gledanja pojavit će se ovdje dok gledate videozapise.
   Estimate note: Vrijeme gledanja prije ovog ažuriranja procijenjeno je iz spremljenog napretka reprodukcije.
   Adjust imported watch time: Prilagodi uvezeno vrijeme gledanja

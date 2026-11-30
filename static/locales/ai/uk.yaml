@@ -112,8 +112,34 @@ Stats:
   Week by week: За тижнями
   Last 14 days: Останні 14 днів
   Last 8 weeks: Останні 8 тижнів
-  Daily chart aria: Час перегляду за кожен з останніх 14 днів
   Weekly chart aria: Час перегляду за кожен з останніх 8 тижнів
+  Period: Період
+  Last 7 days: Останні 7 днів
+  Last 30 days: Останні 30 днів
+  Last 90 days: Останні 90 днів
+  Last 12 months: Останні 12 місяців
+  All time: За весь час
+  Month by month: За місяцями
+  Week of: 'Тиждень з {date}'
+  Period chart aria: 'Графік часу перегляду: {period}'
+  Unknown channel: Невідомий канал
+  Breakdown: Канали та групи
+  In total: 'Усього {duration}'
+  Channels: Канали
+  Groups: Групи
+  Sort by: Сортувати за
+  Watch time: Час перегляду
+  Videos: Відео
+  Completion rate: Частка переглянутих до кінця
+  Video count: '{count} відео | {count} відео | {count} відео'
+  Channel count: '{count} канал | {count} канали | {count} каналів'
+  Completed share: '{percent} переглянуто до кінця'
+  Average per video: '{duration} на відео'
+  No channel data: За цей період ще немає часу перегляду з відомим каналом. Канали записуються для відео, які ви переглядаєте відтепер.
+  Show all: 'Показати все ({count})'
+  Show fewer: Показати менше
+  Group totals overlap: Канал може належати до кількох груп, тому сума за групами може перевищувати загальний час перегляду.
+  Unattributed time: 'Без відомого каналу: {duration}, наприклад час перегляду до початку запису каналів.'
   No data: Тут з’явиться час перегляду відео.
   Estimate note: Час перегляду до цього оновлення приблизно обчислено зі збереженого поступу відтворення.
   Adjust imported watch time: Скоригувати імпортований час перегляду

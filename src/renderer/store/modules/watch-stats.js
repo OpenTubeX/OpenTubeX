@@ -1,9 +1,12 @@
 import { DBWatchStatsHandlers, getDataScope } from '../../../datastores/handlers/index'
 
 import { createWatchStatsReset, savedWatchStatsReset } from '../../helpers/sync-watch-stats'
+import { addChannelWatchTime, channelWatchDaysFromRecords, normalizeWatchTimeSource } from '../../helpers/watchStatsChannels'
 
 const state = {
   watchSecondsByDate: {},
+  /** @type {Record<string, import('../../helpers/watchStatsChannels').ChannelWatchTime[]>} */
+  watchChannelsByDate: {},
   watchStatsLoaded: false,
   syncedWatchStats: [],
   hasHistoricalWatchTimeEstimate: false,
@@ -20,6 +23,10 @@ const getters = {
 
   getWatchSecondsByDate(state) {
     return state.watchSecondsByDate
+  },
+
+  getWatchChannelsByDate(state) {
+    return state.watchChannelsByDate
   },
 
   getSyncedWatchStats(state) {
@@ -59,14 +66,21 @@ const actions = {
     }
   },
 
-  async recordWatchTime({ commit }, { date, seconds }) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(seconds) || seconds <= 0) {
+  /**
+   * @param {{ commit: Function }} context
+   * @param {{ date: string, seconds: number, source?: import('../../helpers/watchStatsChannels').WatchTimeSource | null }} payload
+   *   Zero seconds only mark the source's video as completed.
+   */
+  async recordWatchTime({ commit }, { date, seconds, source = null }) {
+    source = normalizeWatchTimeSource(source)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(seconds) || seconds < 0 ||
+      (seconds === 0 && !source?.completed)) {
       return
     }
 
     try {
-      await DBWatchStatsHandlers.addWatchTime(date, seconds)
-      commit('addWatchTime', { date, seconds })
+      await DBWatchStatsHandlers.addWatchTime(date, seconds, source)
+      commit('addWatchTime', { date, seconds, source })
       return true
     } catch (errMessage) {
       console.error(errMessage)
@@ -122,6 +136,7 @@ const mutations = {
     state.watchSecondsByDate = Object.fromEntries(
       records.map(({ date, seconds }) => [date, seconds])
     )
+    state.watchChannelsByDate = channelWatchDaysFromRecords(records)
     state.watchStatsLoaded = true
   },
 
@@ -129,8 +144,14 @@ const mutations = {
     state.syncedWatchStats = devices
   },
 
-  addWatchTime(state, { date, seconds }) {
-    state.watchSecondsByDate[date] = (state.watchSecondsByDate[date] ?? 0) + seconds
+  addWatchTime(state, { date, seconds, source = null }) {
+    // Like the datastore, only completing a video does not start a day.
+    if (seconds > 0 || Object.hasOwn(state.watchSecondsByDate, date)) {
+      state.watchSecondsByDate[date] = (state.watchSecondsByDate[date] ?? 0) + seconds
+    }
+    if (source && Object.hasOwn(state.watchSecondsByDate, date)) {
+      state.watchChannelsByDate[date] = addChannelWatchTime(state.watchChannelsByDate[date], seconds, source)
+    }
   },
 
   setHasHistoricalWatchTimeEstimate(state, value) {
@@ -144,6 +165,7 @@ const mutations = {
   /** Until the statistics of the profile switched to load */
   clearWatchStats(state) {
     state.watchSecondsByDate = {}
+    state.watchChannelsByDate = {}
     state.watchStatsLoaded = false
     state.hasHistoricalWatchTimeEstimate = false
     state.historicalWatchTimePlaybackSpeed = null
@@ -151,6 +173,7 @@ const mutations = {
 
   resetWatchStats(state, resetAt) {
     state.watchSecondsByDate = {}
+    state.watchChannelsByDate = {}
     state.hasHistoricalWatchTimeEstimate = false
     state.historicalWatchTimePlaybackSpeed = null
     state.watchStatsResetAt = resetAt

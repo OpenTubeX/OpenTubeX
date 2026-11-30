@@ -2175,6 +2175,33 @@ Stats:
   Replacement changed: "Czas oglądania się zmienił. Zamknij i otwórz ponownie ten podgląd, aby sprawdzić nowe sumy."
   Replacement success: "Statystyki urządzeń połączone"
   All devices: Wszystkie urządzenia
+  Period: Okres
+  Last 7 days: Ostatnie 7 dni
+  Last 30 days: Ostatnie 30 dni
+  Last 90 days: Ostatnie 90 dni
+  Last 12 months: Ostatnie 12 miesięcy
+  All time: Cały czas
+  Month by month: Miesiąc po miesiącu
+  Week of: 'Tydzień od {date}'
+  Period chart aria: 'Wykres czasu oglądania: {period}'
+  Unknown channel: Nieznany kanał
+  Breakdown: Kanały i grupy
+  In total: 'Łącznie {duration}'
+  Channels: Kanały
+  Groups: Grupy
+  Sort by: Sortuj według
+  Watch time: Czas oglądania
+  Videos: Filmy
+  Completion rate: Odsetek ukończonych
+  Video count: '{count} film | {count} filmy | {count} filmów'
+  Channel count: '{count} kanał | {count} kanały | {count} kanałów'
+  Completed share: 'Ukończono {percent}'
+  Average per video: '{duration} na film'
+  No channel data: W tym okresie nie ma jeszcze czasu oglądania ze znanym kanałem. Kanały są zapisywane dla filmów oglądanych od teraz.
+  Show all: 'Pokaż wszystkie ({count})'
+  Show fewer: Pokaż mniej
+  Group totals overlap: Kanały mogą należeć do kilku grup, więc suma czasu grup może przekroczyć całkowity czas oglądania.
+  Unattributed time: 'Bez znanego kanału: {duration}, np. czas oglądania sprzed rozpoczęcia zapisywania kanałów.'
 
 Form Inputs:
   Browse: "Przeglądaj"

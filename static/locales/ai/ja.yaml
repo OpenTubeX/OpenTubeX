@@ -112,8 +112,34 @@ Stats:
   Week by week: 週別
   Last 14 days: 過去14日間
   Last 8 weeks: 過去8週間
-  Daily chart aria: 過去14日間の日別視聴時間
   Weekly chart aria: 過去8週間の週別視聴時間
+  Period: 期間
+  Last 7 days: 過去7日間
+  Last 30 days: 過去30日間
+  Last 90 days: 過去90日間
+  Last 12 months: 過去12か月
+  All time: 全期間
+  Month by month: 月別
+  Week of: '{date}の週'
+  Period chart aria: '視聴時間のグラフ: {period}'
+  Unknown channel: 不明なチャンネル
+  Breakdown: チャンネルとグループ
+  In total: '合計{duration}'
+  Channels: チャンネル
+  Groups: グループ
+  Sort by: 並べ替え
+  Watch time: 視聴時間
+  Videos: 動画数
+  Completion rate: 視聴完了率
+  Video count: '{count}本の動画'
+  Channel count: '{count}チャンネル'
+  Completed share: '{percent}を最後まで視聴'
+  Average per video: '動画あたり{duration}'
+  No channel data: この期間には、チャンネルが判明している視聴時間はまだありません。チャンネルは今後視聴する動画から記録されます。
+  Show all: 'すべて表示（{count}）'
+  Show fewer: 表示を減らす
+  Group totals overlap: チャンネルは複数のグループに属することがあるため、グループの合計が総視聴時間を上回る場合があります。
+  Unattributed time: 'チャンネル不明: {duration}（チャンネルが記録される前の視聴時間など）。'
   No data: 動画を視聴すると、ここに視聴時間が表示されます。
   Estimate note: この更新より前の視聴時間は、保存された再生位置から推定されています。
   Adjust imported watch time: インポートした視聴時間を調整

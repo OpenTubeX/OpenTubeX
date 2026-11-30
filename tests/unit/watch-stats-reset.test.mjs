@@ -4,10 +4,12 @@ import test from 'node:test'
 import { compileFunction, runInNewContext } from 'node:vm'
 import { babelParse } from 'vue/compiler-sfc'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
+import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
 
 const source = readFileSync(new URL('../../src/renderer/store/modules/watch-stats.js', import.meta.url), 'utf8')
-const loadStore = compileFunction(source.replace(/^import .*\n/gm, '').replace('export default', 'return'),
-  ['DBWatchStatsHandlers', 'getDataScope', 'createWatchStatsReset', 'savedWatchStatsReset', 'console'])
+const compiledStore = compileFunction(source.replace(/^import .*\n/gm, '').replace('export default', 'return'),
+  ['DBWatchStatsHandlers', 'getDataScope', 'createWatchStatsReset', 'savedWatchStatsReset', 'console', ...Object.keys(channels)])
+const loadStore = (...args) => compiledStore(...args, ...Object.values(channels))
 const { savedWatchStatsReset } = createWatchStatsHelpers()
 
 function fixture({ saveFails = false, deleteFails = false, dataScope = null } = {}) {
@@ -87,7 +89,7 @@ test('watch-time writes report whether the datastore saved them', async () => {
   assert.deepEqual(commits, [])
   fails = false
   assert.equal(await store.actions.recordWatchTime(context, payload), true)
-  assert.deepEqual(commits, [['addWatchTime', payload]])
+  assert.deepEqual(commits, [['addWatchTime', { ...payload, source: null }]])
 })
 
 test('a separate profile resets its own statistics, replaced devices included, and leaves the shared reset alone', async () => {

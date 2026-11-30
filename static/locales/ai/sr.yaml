@@ -114,8 +114,34 @@ Stats:
   Week by week: По недељама
   Last 14 days: Последњих 14 дана
   Last 8 weeks: Последњих 8 недеља
-  Daily chart aria: Дневно време гледања током последњих 14 дана
   Weekly chart aria: Недељно време гледања током последњих 8 недеља
+  Period: Период
+  Last 7 days: Последњих 7 дана
+  Last 30 days: Последњих 30 дана
+  Last 90 days: Последњих 90 дана
+  Last 12 months: Последњих 12 месеци
+  All time: Све време
+  Month by month: По месецима
+  Week of: 'Недеља од {date}'
+  Period chart aria: 'Графикон времена гледања: {period}'
+  Unknown channel: Непознат канал
+  Breakdown: Канали и групе
+  In total: 'Укупно {duration}'
+  Channels: Канали
+  Groups: Групе
+  Sort by: Сортирај по
+  Watch time: Време гледања
+  Videos: Видео-снимци
+  Completion rate: Удео одгледаних до краја
+  Video count: '{count} видео-снимак | {count} видео-снимка | {count} видео-снимака'
+  Channel count: '{count} канал | {count} канала | {count} канала'
+  Completed share: '{percent} одгледано до краја'
+  Average per video: '{duration} по видео-снимку'
+  No channel data: У овом периоду још нема времена гледања са познатим каналом. Канали се бележе за видео-снимке које гледате од сада.
+  Show all: 'Прикажи све ({count})'
+  Show fewer: Прикажи мање
+  Group totals overlap: Канали могу припадати већем броју група, па збир по групама може бити већи од укупног времена гледања.
+  Unattributed time: 'Без познатог канала: {duration}, на пример време гледања пре него што су канали почели да се бележе.'
   No data: Време гледања ће се приказивати овде док гледате видео-снимке.
   Estimate note: Време гледања пре овог ажурирања процењено је на основу сачуваног напретка репродукције.
   Adjust imported watch time: Прилагоди увезено време гледања

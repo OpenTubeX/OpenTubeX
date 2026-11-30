@@ -112,8 +112,34 @@ Stats:
   Week by week: Hetekre bontva
   Last 14 days: Az elmúlt 14 nap
   Last 8 weeks: Az elmúlt 8 hét
-  Daily chart aria: Napi nézési idő az elmúlt 14 napban
   Weekly chart aria: Heti nézési idő az elmúlt 8 hétben
+  Period: Időszak
+  Last 7 days: Az elmúlt 7 nap
+  Last 30 days: Az elmúlt 30 nap
+  Last 90 days: Az elmúlt 90 nap
+  Last 12 months: Az elmúlt 12 hónap
+  All time: Teljes időszak
+  Month by month: Hónapokra bontva
+  Week of: '{date} kezdetű hét'
+  Period chart aria: 'Nézési idő diagram: {period}'
+  Unknown channel: Ismeretlen csatorna
+  Breakdown: Csatornák és csoportok
+  In total: 'Összesen {duration}'
+  Channels: Csatornák
+  Groups: Csoportok
+  Sort by: Rendezés
+  Watch time: Nézési idő
+  Videos: Videók
+  Completion rate: Végignézési arány
+  Video count: '{count} videó | {count} videó'
+  Channel count: '{count} csatorna | {count} csatorna'
+  Completed share: '{percent} végignézve'
+  Average per video: '{duration} videónként'
+  No channel data: Ebben az időszakban még nincs ismert csatornához tartozó nézési idő. A csatornák a mostantól megnézett videóknál kerülnek rögzítésre.
+  Show all: 'Összes megjelenítése ({count})'
+  Show fewer: Kevesebb megjelenítése
+  Group totals overlap: Egy csatorna több csoportba is tartozhat, így a csoportok összesített ideje meghaladhatja a teljes nézési időt.
+  Unattributed time: 'Ismert csatorna nélkül: {duration}, például a csatornák rögzítése előtt megnézett idő.'
   No data: A videók megtekintése során itt jelenik meg a nézési idő.
   Estimate note: A frissítés előtti nézési idő becslése a mentett lejátszási állapoton alapul.
   Adjust imported watch time: Importált nézési idő módosítása

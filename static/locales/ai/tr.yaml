@@ -112,8 +112,34 @@ Stats:
   Week by week: Haftalara göre
   Last 14 days: Son 14 gün
   Last 8 weeks: Son 8 hafta
-  Daily chart aria: Son 14 günün günlük izleme süresi
   Weekly chart aria: Son 8 haftanın haftalık izleme süresi
+  Period: Dönem
+  Last 7 days: Son 7 gün
+  Last 30 days: Son 30 gün
+  Last 90 days: Son 90 gün
+  Last 12 months: Son 12 ay
+  All time: Tüm zamanlar
+  Month by month: Aylara göre
+  Week of: '{date} haftası'
+  Period chart aria: 'İzleme süresi grafiği: {period}'
+  Unknown channel: Bilinmeyen kanal
+  Breakdown: Kanallar ve gruplar
+  In total: 'Toplam {duration}'
+  Channels: Kanallar
+  Groups: Gruplar
+  Sort by: Sıralama ölçütü
+  Watch time: İzleme süresi
+  Videos: Videolar
+  Completion rate: Tamamlanma oranı
+  Video count: '{count} video | {count} video'
+  Channel count: '{count} kanal | {count} kanal'
+  Completed share: '{percent} tamamlandı'
+  Average per video: 'Video başına {duration}'
+  No channel data: Bu dönemde henüz bilinen bir kanala ait izleme süresi yok. Kanallar bundan sonra izlediğiniz videolar için kaydedilir.
+  Show all: 'Tümünü göster ({count})'
+  Show fewer: Daha az göster
+  Group totals overlap: Kanallar birden fazla gruba ait olabileceğinden grup toplamları toplam izleme süresinden fazla olabilir.
+  Unattributed time: 'Bilinen kanal olmadan: {duration}; örneğin kanallar kaydedilmeye başlamadan önce izlenen süre.'
   No data: Video izledikçe izleme süreniz burada görünecek.
   Estimate note: Bu güncellemeden önceki izleme süresi, kayıtlı oynatma ilerlemenizden tahmin edilir.
   Adjust imported watch time: İçe aktarılan izleme süresini ayarla

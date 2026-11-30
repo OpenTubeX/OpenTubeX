@@ -114,8 +114,34 @@ Stats:
   Week by week: Uge for uge
   Last 14 days: Seneste 14 dage
   Last 8 weeks: Seneste 8 uger
-  Daily chart aria: Daglig visningstid for de seneste 14 dage
   Weekly chart aria: Ugentlig visningstid for de seneste 8 uger
+  Period: Periode
+  Last 7 days: Seneste 7 dage
+  Last 30 days: Seneste 30 dage
+  Last 90 days: Seneste 90 dage
+  Last 12 months: Seneste 12 måneder
+  All time: Hele perioden
+  Month by month: Måned for måned
+  Week of: 'Ugen fra {date}'
+  Period chart aria: 'Diagram over visningstid: {period}'
+  Unknown channel: Ukendt kanal
+  Breakdown: Kanaler og grupper
+  In total: '{duration} i alt'
+  Channels: Kanaler
+  Groups: Grupper
+  Sort by: Sortér efter
+  Watch time: Visningstid
+  Videos: Videoer
+  Completion rate: Gennemførelsesrate
+  Video count: '{count} video | {count} videoer'
+  Channel count: '{count} kanal | {count} kanaler'
+  Completed share: '{percent} set færdig'
+  Average per video: '{duration} pr. video'
+  No channel data: Der er endnu ingen visningstid med en kendt kanal i denne periode. Kanaler registreres for videoer, du ser fra nu af.
+  Show all: 'Vis alle ({count})'
+  Show fewer: Vis færre
+  Group totals overlap: Kanaler kan høre til flere grupper, så gruppernes totaler tilsammen kan overstige den samlede visningstid.
+  Unattributed time: 'Uden kendt kanal: {duration}, f.eks. tid set, før kanaler blev registreret.'
   No data: Visningstiden vises her, efterhånden som du ser videoer.
   Estimate note: Visningstid fra før denne opdatering beregnes ud fra din gemte afspilningsstatus.
   Adjust imported watch time: Juster importeret visningstid

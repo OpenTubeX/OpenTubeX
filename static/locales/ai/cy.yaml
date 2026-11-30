@@ -112,8 +112,34 @@ Stats:
   Week by week: Fesul wythnos
   Last 14 days: Y 14 diwrnod diwethaf
   Last 8 weeks: Yr 8 wythnos diwethaf
-  Daily chart aria: Amser gwylio dyddiol dros y 14 diwrnod diwethaf
   Weekly chart aria: Amser gwylio wythnosol dros yr 8 wythnos diwethaf
+  Period: Cyfnod
+  Last 7 days: Y 7 diwrnod diwethaf
+  Last 30 days: Y 30 diwrnod diwethaf
+  Last 90 days: Y 90 diwrnod diwethaf
+  Last 12 months: Y 12 mis diwethaf
+  All time: Yr holl amser
+  Month by month: Fesul mis
+  Week of: 'Wythnos yn dechrau {date}'
+  Period chart aria: 'Siart amser gwylio: {period}'
+  Unknown channel: Sianel anhysbys
+  Breakdown: Sianeli a grwpiau
+  In total: '{duration} i gyd'
+  Channels: Sianeli
+  Groups: Grwpiau
+  Sort by: Trefnu yn ôl
+  Watch time: Amser gwylio
+  Videos: Fideos
+  Completion rate: Cyfradd cwblhau
+  Video count: '{count} o fideos | {count} fideo | {count} fideo | {count} fideo | {count} fideo | {count} o fideos'
+  Channel count: '{count} o sianeli | {count} sianel | {count} sianel | {count} sianel | {count} sianel | {count} o sianeli'
+  Completed share: "{percent} wedi'u cwblhau"
+  Average per video: '{duration} y fideo'
+  No channel data: Does dim amser gwylio gyda sianel hysbys yn y cyfnod hwn eto. Caiff sianeli eu cofnodi ar gyfer fideos rydych chi'n eu gwylio o hyn ymlaen.
+  Show all: 'Dangos y cyfan ({count})'
+  Show fewer: Dangos llai
+  Group totals overlap: Gall sianeli berthyn i sawl grŵp, felly gall cyfansymiau'r grwpiau fod yn fwy na chyfanswm yr amser gwylio.
+  Unattributed time: "Heb sianel hysbys: {duration}, fel amser a wyliwyd cyn i sianeli gael eu cofnodi."
   No data: Bydd eich amser gwylio yn ymddangos yma wrth i chi wylio fideos.
   Estimate note: Amcangyfrifwyd yr amser gwylio cyn y diweddariad hwn o'ch cynnydd chwarae a gadwyd.
   Adjust imported watch time: Addasu'r amser gwylio a fewnforiwyd

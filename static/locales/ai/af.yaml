@@ -149,8 +149,34 @@ Stats:
   Week by week: Week vir week
   Last 14 days: Laaste 14 dae
   Last 8 weeks: Laaste 8 weke
-  Daily chart aria: Daaglikse kyktyd vir die laaste 14 dae
   Weekly chart aria: Weeklikse kyktyd vir die laaste 8 weke
+  Period: Tydperk
+  Last 7 days: Laaste 7 dae
+  Last 30 days: Laaste 30 dae
+  Last 90 days: Laaste 90 dae
+  Last 12 months: Laaste 12 maande
+  All time: Alle tyd
+  Month by month: Maand vir maand
+  Week of: 'Week van {date}'
+  Period chart aria: 'Kyktydgrafiek: {period}'
+  Unknown channel: Onbekende kanaal
+  Breakdown: Kanale en groepe
+  In total: '{duration} in totaal'
+  Channels: Kanale
+  Groups: Groepe
+  Sort by: Sorteer volgens
+  Watch time: Kyktyd
+  Videos: Video’s
+  Completion rate: Voltooiingskoers
+  Video count: '{count} video | {count} video’s'
+  Channel count: '{count} kanaal | {count} kanale'
+  Completed share: '{percent} voltooi'
+  Average per video: '{duration} per video'
+  No channel data: Nog geen kyktyd met ’n bekende kanaal in hierdie tydperk nie. Kanale word aangeteken vir video’s wat u van nou af kyk.
+  Show all: 'Wys alles ({count})'
+  Show fewer: Wys minder
+  Group totals overlap: Kanale kan aan verskeie groepe behoort, dus kan groeptotale meer as die totale kyktyd beloop.
+  Unattributed time: 'Sonder bekende kanaal: {duration}, soos tyd wat gekyk is voordat kanale aangeteken is.'
   No data: Kyktyd sal hier verskyn soos u video’s kyk.
   Estimate note: Kyktyd van voor hierdie bywerking word geskat op grond van u gestoorde afspeelvoortgang.
   Adjust imported watch time: Pas ingevoerde kyktyd aan

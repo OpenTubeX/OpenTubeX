@@ -112,8 +112,34 @@ Stats:
   Week by week: Per minggu
   Last 14 days: 14 hari terakhir
   Last 8 weeks: 8 minggu terakhir
-  Daily chart aria: Waktu tonton harian selama 14 hari terakhir
   Weekly chart aria: Waktu tonton mingguan selama 8 minggu terakhir
+  Period: Periode
+  Last 7 days: 7 hari terakhir
+  Last 30 days: 30 hari terakhir
+  Last 90 days: 90 hari terakhir
+  Last 12 months: 12 bulan terakhir
+  All time: Sepanjang waktu
+  Month by month: Per bulan
+  Week of: 'Minggu mulai {date}'
+  Period chart aria: 'Grafik waktu tonton: {period}'
+  Unknown channel: Kanal tidak dikenal
+  Breakdown: Kanal dan grup
+  In total: 'Total {duration}'
+  Channels: Kanal
+  Groups: Grup
+  Sort by: Urutkan menurut
+  Watch time: Waktu tonton
+  Videos: Video
+  Completion rate: Tingkat penyelesaian
+  Video count: '{count} video'
+  Channel count: '{count} kanal'
+  Completed share: '{percent} selesai'
+  Average per video: '{duration} per video'
+  No channel data: Belum ada waktu tonton dengan kanal yang dikenal pada periode ini. Kanal dicatat untuk video yang Anda tonton mulai sekarang.
+  Show all: 'Tampilkan semua ({count})'
+  Show fewer: Tampilkan lebih sedikit
+  Group totals overlap: Kanal bisa termasuk dalam beberapa grup, sehingga total grup bisa melebihi total waktu tonton.
+  Unattributed time: 'Tanpa kanal yang dikenal: {duration}, seperti waktu yang ditonton sebelum kanal mulai dicatat.'
   No data: Waktu tonton akan muncul di sini setelah Anda menonton video.
   Estimate note: Waktu tonton sebelum pembaruan ini diperkirakan dari progres pemutaran yang tersimpan.
   Adjust imported watch time: Sesuaikan waktu tonton yang diimpor

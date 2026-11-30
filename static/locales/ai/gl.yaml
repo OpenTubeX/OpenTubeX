@@ -112,8 +112,34 @@ Stats:
   Week by week: Semana a semana
   Last 14 days: Últimos 14 días
   Last 8 weeks: Últimas 8 semanas
-  Daily chart aria: Tempo de visualización diario dos últimos 14 días
   Weekly chart aria: Tempo de visualización semanal das últimas 8 semanas
+  Period: Período
+  Last 7 days: Últimos 7 días
+  Last 30 days: Últimos 30 días
+  Last 90 days: Últimos 90 días
+  Last 12 months: Últimos 12 meses
+  All time: Todo o tempo
+  Month by month: Mes a mes
+  Week of: 'Semana do {date}'
+  Period chart aria: 'Gráfico do tempo de visualización: {period}'
+  Unknown channel: Canle descoñecida
+  Breakdown: Canles e grupos
+  In total: '{duration} en total'
+  Channels: Canles
+  Groups: Grupos
+  Sort by: Ordenar por
+  Watch time: Tempo de visualización
+  Videos: Vídeos
+  Completion rate: Taxa de finalización
+  Video count: '{count} vídeo | {count} vídeos'
+  Channel count: '{count} canle | {count} canles'
+  Completed share: '{percent} completados'
+  Average per video: '{duration} por vídeo'
+  No channel data: Aínda non hai tempo de visualización cunha canle coñecida neste período. As canles rexístranse para os vídeos que vexas a partir de agora.
+  Show all: 'Amosar todo ({count})'
+  Show fewer: Amosar menos
+  Group totals overlap: As canles poden pertencer a varios grupos, polo que a suma dos grupos pode superar o tempo total de visualización.
+  Unattributed time: 'Sen ningunha canle coñecida: {duration}, como o tempo visto antes de que se rexistrasen as canles.'
   No data: O tempo de visualización aparecerá aquí a medida que vexas vídeos.
   Estimate note: O tempo de visualización anterior a esta actualización calcúlase a partir do progreso de reprodución gardado.
   Adjust imported watch time: Axustar o tempo de visualización importado

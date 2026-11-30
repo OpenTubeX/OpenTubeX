@@ -152,8 +152,34 @@ Stats:
   Week by week: Setmana a setmana
   Last 14 days: Darrers 14 dies
   Last 8 weeks: Darreres 8 setmanes
-  Daily chart aria: Temps de reproducció diari dels darrers 14 dies
   Weekly chart aria: Temps de reproducció setmanal de les darreres 8 setmanes
+  Period: Període
+  Last 7 days: Darrers 7 dies
+  Last 30 days: Darrers 30 dies
+  Last 90 days: Darrers 90 dies
+  Last 12 months: Darrers 12 mesos
+  All time: Tot el temps
+  Month by month: Mes a mes
+  Week of: 'Setmana del {date}'
+  Period chart aria: 'Gràfic del temps de reproducció: {period}'
+  Unknown channel: Canal desconegut
+  Breakdown: Canals i grups
+  In total: '{duration} en total'
+  Channels: Canals
+  Groups: Grups
+  Sort by: Ordena per
+  Watch time: Temps de reproducció
+  Videos: Vídeos
+  Completion rate: Taxa de finalització
+  Video count: '{count} vídeo | {count} de vídeos | {count} vídeos'
+  Channel count: '{count} canal | {count} de canals | {count} canals'
+  Completed share: '{percent} completats'
+  Average per video: '{duration} per vídeo'
+  No channel data: Encara no hi ha temps de reproducció amb un canal conegut en aquest període. Els canals es registren per als vídeos que mireu a partir d'ara.
+  Show all: 'Mostra-ho tot ({count})'
+  Show fewer: Mostra'n menys
+  Group totals overlap: Els canals poden pertànyer a diversos grups, de manera que els totals dels grups poden sumar més que el temps total de reproducció.
+  Unattributed time: 'Sense cap canal conegut: {duration}, com ara el temps reproduït abans que es registressin els canals.'
   No data: El temps de reproducció apareixerà aquí a mesura que mireu vídeos.
   Estimate note: El temps de reproducció anterior a aquesta actualització s'estima a partir del progrés de reproducció desat.
   Adjust imported watch time: Ajusta el temps de reproducció importat

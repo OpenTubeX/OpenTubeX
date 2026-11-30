@@ -126,8 +126,34 @@ Stats:
   Week by week: 주별
   Last 14 days: 최근 14일
   Last 8 weeks: 최근 8주
-  Daily chart aria: 최근 14일의 일별 시청 시간
   Weekly chart aria: 최근 8주의 주별 시청 시간
+  Period: 기간
+  Last 7 days: 최근 7일
+  Last 30 days: 최근 30일
+  Last 90 days: 최근 90일
+  Last 12 months: 최근 12개월
+  All time: 전체 기간
+  Month by month: 월별
+  Week of: '{date} 주간'
+  Period chart aria: '시청 시간 차트: {period}'
+  Unknown channel: 알 수 없는 채널
+  Breakdown: 채널 및 그룹
+  In total: '총 {duration}'
+  Channels: 채널
+  Groups: 그룹
+  Sort by: 정렬 기준
+  Watch time: 시청 시간
+  Videos: 동영상 수
+  Completion rate: 시청 완료율
+  Video count: '동영상 {count}개'
+  Channel count: '채널 {count}개'
+  Completed share: '{percent} 끝까지 시청'
+  Average per video: '동영상당 {duration}'
+  No channel data: 이 기간에 채널이 확인된 시청 시간이 아직 없습니다. 지금부터 시청하는 동영상의 채널이 기록됩니다.
+  Show all: '모두 보기({count})'
+  Show fewer: 간단히 보기
+  Group totals overlap: 채널은 여러 그룹에 속할 수 있으므로 그룹 합계를 더하면 총 시청 시간보다 많을 수 있습니다.
+  Unattributed time: '채널을 알 수 없음: {duration}(예: 채널이 기록되기 전에 시청한 시간)'
   No data: 동영상을 시청하면 여기에 시청 시간이 표시됩니다.
   Estimate note: 이번 업데이트 이전의 시청 시간은 저장된 재생 진행률을 바탕으로 추정됩니다.
   Adjust imported watch time: 가져온 시청 시간 조정

@@ -112,8 +112,34 @@ Stats:
   Week by week: Per week
   Last 14 days: Afgelopen 14 dagen
   Last 8 weeks: Afgelopen 8 weken
-  Daily chart aria: Dagelijkse kijktijd van de afgelopen 14 dagen
   Weekly chart aria: Wekelijkse kijktijd van de afgelopen 8 weken
+  Period: Periode
+  Last 7 days: Afgelopen 7 dagen
+  Last 30 days: Afgelopen 30 dagen
+  Last 90 days: Afgelopen 90 dagen
+  Last 12 months: Afgelopen 12 maanden
+  All time: Alles
+  Month by month: Per maand
+  Week of: 'Week van {date}'
+  Period chart aria: 'Grafiek van kijktijd: {period}'
+  Unknown channel: Onbekend kanaal
+  Breakdown: Kanalen en groepen
+  In total: '{duration} in totaal'
+  Channels: Kanalen
+  Groups: Groepen
+  Sort by: Sorteren op
+  Watch time: Kijktijd
+  Videos: Video's
+  Completion rate: Percentage voltooid
+  Video count: '{count} video | {count} video''s'
+  Channel count: '{count} kanaal | {count} kanalen'
+  Completed share: '{percent} voltooid'
+  Average per video: '{duration} per video'
+  No channel data: Nog geen kijktijd met een bekend kanaal in deze periode. Kanalen worden vastgelegd voor video's die je vanaf nu bekijkt.
+  Show all: 'Alles tonen ({count})'
+  Show fewer: Minder tonen
+  Group totals overlap: Kanalen kunnen bij meerdere groepen horen, waardoor de groepstotalen samen hoger kunnen uitvallen dan de totale kijktijd.
+  Unattributed time: 'Zonder bekend kanaal: {duration}, zoals kijktijd van voordat kanalen werden vastgelegd.'
   No data: Je kijktijd verschijnt hier zodra je video's bekijkt.
   Estimate note: De kijktijd van vóór deze update is geschat op basis van je opgeslagen afspeelvoortgang.
   Adjust imported watch time: Geïmporteerde kijktijd aanpassen

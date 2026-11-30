@@ -1793,7 +1793,15 @@ export default defineComponent({
     this.watchTimeIsShort = false
     this.watchTimeTracker = createWatchTimeTracker(
       () => !this.isPlaybackPaused() && !this.chromecastStatus?.buffering,
-      (date, seconds, retry) => this.$store.dispatch('recordPlaybackTime', { date, seconds, isShort: this.watchTimeIsShort, incognito: this.isIncognitoTab, retry })
+      (date, seconds, retry, source) => this.$store.dispatch('recordPlaybackTime', { date, seconds, isShort: this.watchTimeIsShort, incognito: this.isIncognitoTab, retry, source }),
+      {
+        // Local files can play before their channel metadata loads.
+        getSource: () => ({
+          id: this.channelId || this.historyEntry?.authorId,
+          name: this.channelName || this.historyEntry?.author,
+          videoId: this.videoId,
+        }),
+      }
     )
     retainIosMediaSources(() => this.legacyFormats.map(format => format.url))
     this.layoutAnimator = createWatchLayoutAnimator()
@@ -5402,6 +5410,7 @@ export default defineComponent({
 
     markAsWatchedIfFinished(currentSeconds, isFinished = false) {
       this.removeFromPlaylistIfWatched(currentSeconds, isFinished)
+      this.markWatchTimeCompleted(currentSeconds, isFinished)
 
       // A video that ends within the first seconds of playback still counts as played
       if (isFinished && this.historyPlaybackSeconds > 0) this.engageHistory()
@@ -5439,6 +5448,24 @@ export default defineComponent({
           this.watchedMarkPendingVideoIds.delete(videoId)
         })
       }
+    },
+
+    /**
+     * Counts the video as completed in the watch statistics once it reaches
+     * the watched threshold, even when the history marked it watched before.
+     * @param {number} currentSeconds
+     * @param {boolean} isFinished
+     */
+    markWatchTimeCompleted(currentSeconds, isFinished) {
+      if (this.isUpcoming || this.isLive) return
+      if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
+        currentSeconds,
+        this.videoLengthSeconds,
+        this.watchedPercentageThreshold
+      ))) {
+        return
+      }
+      this.watchTimeTracker.markCompleted()
     },
 
     /**

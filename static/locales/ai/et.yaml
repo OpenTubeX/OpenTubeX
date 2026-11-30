@@ -112,8 +112,34 @@ Stats:
   Week by week: Nädalate kaupa
   Last 14 days: Viimased 14 päeva
   Last 8 weeks: Viimased 8 nädalat
-  Daily chart aria: Viimase 14 päeva päevane vaatamisaeg
   Weekly chart aria: Viimase 8 nädala nädalane vaatamisaeg
+  Period: Periood
+  Last 7 days: Viimased 7 päeva
+  Last 30 days: Viimased 30 päeva
+  Last 90 days: Viimased 90 päeva
+  Last 12 months: Viimased 12 kuud
+  All time: Kogu aeg
+  Month by month: Kuude kaupa
+  Week of: '{date} algav nädal'
+  Period chart aria: 'Vaatamisaja diagramm: {period}'
+  Unknown channel: Tundmatu kanal
+  Breakdown: Kanalid ja rühmad
+  In total: '{duration} kokku'
+  Channels: Kanalid
+  Groups: Rühmad
+  Sort by: Sorteeri
+  Watch time: Vaatamisaeg
+  Videos: Videod
+  Completion rate: Lõpuni vaatamise määr
+  Video count: '{count} video | {count} videot'
+  Channel count: '{count} kanal | {count} kanalit'
+  Completed share: '{percent} lõpuni vaadatud'
+  Average per video: '{duration} video kohta'
+  No channel data: Selles perioodis pole veel teadaoleva kanaliga vaatamisaega. Kanaleid salvestatakse videote puhul, mida vaatate edaspidi.
+  Show all: 'Kuva kõik ({count})'
+  Show fewer: Kuva vähem
+  Group totals overlap: Kanalid võivad kuuluda mitmesse rühma, seega võib rühmade summa ületada kogu vaatamisaja.
+  Unattributed time: 'Teadaoleva kanalita: {duration}, näiteks aeg, mida vaadati enne kanalite salvestamist.'
   No data: Videote vaatamisel kuvatakse siin vaatamisaeg.
   Estimate note: Sellele värskendusele eelnev vaatamisaeg on hinnatud salvestatud esituse edenemise põhjal.
   Adjust imported watch time: Kohanda imporditud vaatamisaega

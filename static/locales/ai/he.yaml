@@ -112,8 +112,34 @@ Stats:
   Week by week: לפי שבועות
   Last 14 days: 14 הימים האחרונים
   Last 8 weeks: 8 השבועות האחרונים
-  Daily chart aria: זמן הצפייה היומי ב־14 הימים האחרונים
   Weekly chart aria: זמן הצפייה השבועי ב־8 השבועות האחרונים
+  Period: תקופה
+  Last 7 days: 7 הימים האחרונים
+  Last 30 days: 30 הימים האחרונים
+  Last 90 days: 90 הימים האחרונים
+  Last 12 months: 12 החודשים האחרונים
+  All time: כל הזמן
+  Month by month: לפי חודשים
+  Week of: 'השבוע של {date}'
+  Period chart aria: 'תרשים זמן צפייה: {period}'
+  Unknown channel: ערוץ לא ידוע
+  Breakdown: ערוצים וקבוצות
+  In total: '{duration} בסך הכול'
+  Channels: ערוצים
+  Groups: קבוצות
+  Sort by: מיון לפי
+  Watch time: זמן צפייה
+  Videos: סרטונים
+  Completion rate: שיעור השלמה
+  Video count: '{count} סרטון | {count} סרטונים | {count} סרטונים'
+  Channel count: '{count} ערוץ | {count} ערוצים | {count} ערוצים'
+  Completed share: '{percent} נצפו עד הסוף'
+  Average per video: '{duration} לסרטון'
+  No channel data: עדיין אין זמן צפייה עם ערוץ ידוע בתקופה זו. ערוצים נרשמים עבור סרטונים שנצפים מעכשיו והלאה.
+  Show all: 'הצגת הכול ({count})'
+  Show fewer: הצגת פחות
+  Group totals overlap: ערוצים יכולים להשתייך לכמה קבוצות, ולכן סכומי הקבוצות עשויים לעלות על זמן הצפייה הכולל.
+  Unattributed time: 'ללא ערוץ ידוע: {duration}, למשל זמן שנצפה לפני שהחלו לתעד ערוצים.'
   No data: זמן הצפייה יופיע כאן לאחר צפייה בסרטונים.
   Estimate note: זמן הצפייה מלפני העדכון נאמד לפי התקדמות הצפייה השמורה.
   Adjust imported watch time: התאמת זמן הצפייה שיובא

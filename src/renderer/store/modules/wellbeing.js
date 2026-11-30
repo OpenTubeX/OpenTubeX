@@ -270,18 +270,19 @@ const actions = {
    * Counts played time for the limits and records it in the watch statistics when they are enabled.
    * Incognito tabs count towards the limits without adding to the statistics.
    * Resolves to `false` when the statistics failed to save, so the caller can retry with `retry` set.
-   * @param {{ date: string, seconds: number, isShort: boolean, incognito?: boolean, retry?: boolean }} payload
+   * Zero seconds only mark the source's video as completed in the statistics.
+   * @param {{ date: string, seconds: number, isShort: boolean, incognito?: boolean, retry?: boolean, source?: import('../../helpers/watchStatsChannels').WatchTimeSource | null }} payload
    */
-  recordPlaybackTime({ commit, dispatch, state, rootGetters }, { date, seconds, isShort, incognito = false, retry = false }) {
-    if (!Number.isFinite(seconds) || seconds <= 0) return
+  recordPlaybackTime({ commit, dispatch, state, rootGetters }, { date, seconds, isShort, incognito = false, retry = false, source = null }) {
+    if (!Number.isFinite(seconds) || seconds < 0 || (seconds === 0 && !source?.completed)) return
 
     const recorded = !incognito && recordsWatchStats(rootGetters)
     // A retry only writes the statistics again; the limits counted this time when it was played.
-    if (!retry) {
+    if (!retry && seconds > 0) {
       commit('addWellbeingPlayback', { date, seconds, isShort, recorded, now: Date.now() })
       if (isShort) persist(state)
     }
-    return recorded ? dispatch('recordWatchTime', { date, seconds }) : undefined
+    return recorded ? dispatch('recordWatchTime', { date, seconds, source }) : undefined
   },
 
   /** @param {string} date */

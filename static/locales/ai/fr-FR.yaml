@@ -112,8 +112,34 @@ Stats:
   Week by week: Semaine après semaine
   Last 14 days: 14 derniers jours
   Last 8 weeks: 8 dernières semaines
-  Daily chart aria: Temps de visionnage quotidien des 14 derniers jours
   Weekly chart aria: Temps de visionnage hebdomadaire des 8 dernières semaines
+  Period: Période
+  Last 7 days: 7 derniers jours
+  Last 30 days: 30 derniers jours
+  Last 90 days: 90 derniers jours
+  Last 12 months: 12 derniers mois
+  All time: Depuis le début
+  Month by month: Mois après mois
+  Week of: 'Semaine du {date}'
+  Period chart aria: 'Graphique du temps de visionnage : {period}'
+  Unknown channel: Chaîne inconnue
+  Breakdown: Chaînes et groupes
+  In total: '{duration} au total'
+  Channels: Chaînes
+  Groups: Groupes
+  Sort by: Trier par
+  Watch time: Temps de visionnage
+  Videos: Vidéos
+  Completion rate: Taux d’achèvement
+  Video count: '{count} vidéo | {count} de vidéos | {count} vidéos'
+  Channel count: '{count} chaîne | {count} de chaînes | {count} chaînes'
+  Completed share: '{percent} terminées'
+  Average per video: '{duration} par vidéo'
+  No channel data: Aucun temps de visionnage associé à une chaîne connue pour cette période pour l’instant. Les chaînes sont enregistrées pour les vidéos que vous regardez à partir de maintenant.
+  Show all: 'Tout afficher ({count})'
+  Show fewer: Afficher moins
+  Group totals overlap: Une chaîne peut appartenir à plusieurs groupes, donc la somme des groupes peut dépasser le temps de visionnage total.
+  Unattributed time: 'Sans chaîne connue : {duration}, par exemple le temps regardé avant l’enregistrement des chaînes.'
   No data: Votre temps de visionnage apparaîtra ici à mesure que vous regarderez des vidéos.
   Estimate note: Le temps de visionnage antérieur à cette mise à jour est estimé à partir de votre progression de lecture enregistrée.
   Adjust imported watch time: Ajuster le temps de visionnage importé

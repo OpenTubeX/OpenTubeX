@@ -721,7 +721,18 @@ let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
 const watchTimeTracker = createWatchTimeTracker(
   () => !loading.value && player.value?.isPaused() === false,
-  (date, seconds, retry) => store.dispatch('recordPlaybackTime', { date, seconds, isShort: false, incognito: isIncognitoTab.value, retry })
+  (date, seconds, retry, source) => store.dispatch('recordPlaybackTime', { date, seconds, isShort: false, incognito: isIncognitoTab.value, retry, source }),
+  {
+    // Like the history, only the channels of supported platforms are known,
+    // and a later extraction that lacks the creator keeps the saved one.
+    getSource: () => ({
+      id: creatorChannel.value
+        ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+        : historyEntry.value?.authorId,
+      name: creatorName.value || historyEntry.value?.author,
+      videoId: historyId.value,
+    }),
+  }
 )
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
@@ -1262,6 +1273,7 @@ function addToHistoryOnce(chosenSeconds) {
  * @param {boolean} [isFinished]
  */
 function markAsWatchedIfFinished(seconds, isFinished = false) {
+  markWatchTimeCompleted(seconds, isFinished)
   // Media that ends within the first seconds of playback still counts as played
   if (isFinished && historyPlaybackSeconds > 0) engageHistory()
   if (!hasBeenPresented || !savesHistory.value || source.value?.isLive ||
@@ -1276,6 +1288,20 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   watchedMarkPending = mark
   // Media loaded since then has its own watched write.
   mark.finally(() => { if (watchedMarkPending === mark) watchedMarkPending = null })
+}
+
+/**
+ * Counts the media as completed in the watch statistics once it reaches the
+ * watched threshold, even when the history marked it watched before.
+ * @param {number} seconds
+ * @param {boolean} isFinished
+ */
+function markWatchTimeCompleted(seconds, isFinished) {
+  if (!source.value || source.value.isLive) return
+  if (!isFinished && (player.value?.isPaused() !== false ||
+    (source.value.separateAudioUrl && !hasCompanionMetadata()) ||
+    !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold))) return
+  watchTimeTracker.markCompleted()
 }
 
 function hasCompanionMetadata() {

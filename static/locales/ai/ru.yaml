@@ -71,8 +71,34 @@ Stats:
   Week by week: По неделям
   Last 14 days: Последние 14 дней
   Last 8 weeks: Последние 8 недель
-  Daily chart aria: Время просмотра по дням за последние 14 дней
   Weekly chart aria: Время просмотра по неделям за последние 8 недель
+  Period: Период
+  Last 7 days: Последние 7 дней
+  Last 30 days: Последние 30 дней
+  Last 90 days: Последние 90 дней
+  Last 12 months: Последние 12 месяцев
+  All time: За все время
+  Month by month: По месяцам
+  Week of: 'Неделя с {date}'
+  Period chart aria: 'График времени просмотра: {period}'
+  Unknown channel: Неизвестный канал
+  Breakdown: Каналы и группы
+  In total: 'Всего {duration}'
+  Channels: Каналы
+  Groups: Группы
+  Sort by: Сортировать по
+  Watch time: Время просмотра
+  Videos: Видео
+  Completion rate: Доля досмотренных
+  Video count: '{count} видео | {count} видео | {count} видео'
+  Channel count: '{count} канал | {count} канала | {count} каналов'
+  Completed share: '{percent} досмотрено'
+  Average per video: '{duration} на видео'
+  No channel data: За этот период пока нет времени просмотра с известным каналом. Каналы записываются для видео, которые вы смотрите с этого момента.
+  Show all: 'Показать все ({count})'
+  Show fewer: Показать меньше
+  Group totals overlap: Канал может входить в несколько групп, поэтому сумма по группам может превышать общее время просмотра.
+  Unattributed time: 'Без известного канала: {duration}, например время просмотра до начала записи каналов.'
   No data: Данные о времени просмотра появятся здесь после просмотра видео.
   Estimate note: Время просмотра до этого обновления рассчитано приблизительно по сохранённой позиции воспроизведения.
   Adjust imported watch time: Скорректировать импортированное время просмотра
