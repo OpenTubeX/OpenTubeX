@@ -1561,6 +1561,7 @@ Settings:
       Paid Promotion Badge: Label voor betaalde promotie
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
+    Show Watch Dates: Kijkdatums weergeven
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -2413,6 +2414,7 @@ Video:
   Save Thumbnail: Miniatuur opslaan
   IP block account hint: OpenTubeX kan deze video's ook met uw YouTube-account afspelen. Log in via Instellingen > Accounts en synchronisatie.
   Retry With YouTube Account: Opnieuw proberen met YouTube-account
+  Watched On: Bekeken op {date}
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2760,6 +2762,7 @@ Tooltips:
     Bedtime Reminder: "Pauzeert de video en herinnert je eraan om tussen de begin- en eindtijd te stoppen met kijken."
     Shorten View Counts: Toont aantallen weergaven, reacties en vind-ik-leuks bij reacties die YouTube al verkort heeft afgerond, bijvoorbeeld 14K in plaats van 14.000. Exacte aantallen worden altijd volledig weergegeven.
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
+    Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
   Subscription Settings:
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.

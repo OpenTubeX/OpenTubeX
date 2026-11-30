@@ -1781,6 +1781,7 @@ Settings:
       Paid Promotion Badge: Mokamos reklamos ženklelis
       A-B Repeat: A–B kartojimas
       Full Screen Video Title: Vaizdo įrašo pavadinimas viso lango ir viso ekrano režimu
+    Show Watch Dates: Rodyti žiūrėjimo datas
   Data Settings:
     Backup separate profile data: "Šioje atsarginėje kopijoje taip pat yra {count} atskiro profilio duomenys, kurie atkuriami į tą profilį. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius."
     Subscription cache file: "Šiame faile talpinami tik jūsų prenumeratų vaizdo įrašai, o ne kanalai. Vietoj jo pasirinkite profiles.db arba prenumeratų eksportą."
@@ -2744,6 +2745,7 @@ Video:
   Save Thumbnail: Išsaugoti miniatiūrą
   IP block account hint: OpenTubeX taip pat gali leisti šiuos vaizdo įrašus su jūsų YouTube paskyra. Prisijunkite skiltyje Nustatymai > Paskyros ir sinchronizavimas.
   Retry With YouTube Account: Bandyti dar kartą naudojant YouTube paskyrą
+  Watched On: Žiūrėta {date}
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -3122,6 +3124,7 @@ Tooltips:
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“
     Hide Videos, Playlists and Channels Containing Text: Įveskite žodį, žodžio dalį arba frazę (didžiosios ir mažosios raidės neskiriamos), kad visoje OpenTubeX nebūtų rodomi vaizdo įrašai, grojaraščiai ir kanalai, kurių originaliuose pavadinimuose yra šis tekstas. Filtras netaikomas tik istorijai, jūsų grojaraščiams ir grojaraščiuose esantiems vaizdo įrašams.
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
+    Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
   Subscription Settings:
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
     Fetch Feed on Startup: Įjungus OpenTubeX automatiškai gaus prenumeratų sklaidos kanalą paleidžiant programą ir atvėrus naują langą.

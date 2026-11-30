@@ -1548,6 +1548,7 @@ Settings:
       Paid Promotion Badge: Insigna de promovare plătită
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
+    Show Watch Dates: Afișează datele vizionării
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -2396,6 +2397,7 @@ Video:
   Save Thumbnail: Salvează miniatura
   IP block account hint: OpenTubeX poate reda aceste videoclipuri și cu contul dvs. YouTube. Conectați-vă în Setări > Conturi și sincronizare.
   Retry With YouTube Account: Reîncearcă folosind contul YouTube
+  Watched On: Vizionat pe {date}
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2747,6 +2749,7 @@ Tooltips:
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: Afișează în formă abreviată numărul de vizionări, de comentarii și de aprecieri ale comentariilor pe care YouTube le-a rotunjit deja, de exemplu 14 K în loc de 14.000. Valorile exacte sunt afișate întotdeauna integral.
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
+    Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
   Subscription Settings:
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.

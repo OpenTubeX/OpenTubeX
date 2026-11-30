@@ -295,6 +295,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideVideoLikesAndDislikes: false,
     hideVideoViews: false,
     shortenViewCounts: true,
+    showWatchDates: false,
     hideWatchedSubs: false,
     hideWatchedInSearchAndRecommendations: false,
     hideUploader: false,

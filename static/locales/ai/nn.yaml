@@ -1687,6 +1687,7 @@ Settings:
       Paid Promotion Badge: Merket for betalt marknadsføring
       A-B Repeat: A-B-gjentaking
       Full Screen Video Title: Videotittel i fullt vindauge og på fullskjerm
+    Show Watch Dates: Vis sjådatoar
   Data Settings:
     Backup separate profile data: "Denne tryggingskopien inneheld også dataa til {count} separat profil, som blir gjenoppretta i den profilen. | Denne tryggingskopien inneheld også dataa til {count} separate profilar, som blir gjenoppretta i desse profilane."
     Subscription cache file: "Denne fila mellomlagrar berre videoane frå abonnementa dine, ikkje kanalane. Vel profiles.db eller ein eksport av abonnement i staden."
@@ -2634,6 +2635,7 @@ Video:
   Save Thumbnail: Lagre miniatyrbilete
   IP block account hint: OpenTubeX kan òg spele av desse videoane med YouTube-kontoen din. Logg inn under Innstillingar > Kontoar og synkronisering.
   Retry With YouTube Account: Prøv igjen med YouTube-konto
+  Watched On: Sett {date}
 Playlist:
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
@@ -3008,6 +3010,7 @@ Tooltips:
     Hide Subscriptions Live: Denne innstillinga vert overstyrt av innstillinga "{appWideSetting}" for heile appen i underdelen "{subsection}" under "{settingsSection}"
     Hide Videos, Playlists and Channels Containing Text: Skriv inn eit ord, ein del av eit ord eller ei setning, utan skilnad på store og små bokstavar, for å gøyme alle videoar, spelelister og kanalar med ein originaltittel som inneheld teksten. Dette gjeld i heile OpenTubeX, bortsett frå Historikk, Dine spelelister og videoar i spelelister.
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
+    Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
   Subscription Settings:
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
     Fetch Feed on Startup: Når dette er slått på, hentar OpenTubeX automatisk abonnementsstraumen ved oppstart og når eit nytt vindauge vert opna.

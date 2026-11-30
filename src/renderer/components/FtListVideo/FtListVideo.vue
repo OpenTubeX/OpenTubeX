@@ -430,6 +430,17 @@
               aria-hidden="true"
             />{{ t('Global.Counts.Watching Count', { count: parsedViewCount }, viewCount) }}</span>
           </FtInlineMetadata>
+          <FtInlineMetadata
+            v-if="watchDateText"
+            class="watchDate"
+            icon-labels
+          >
+            <span><FtIcon
+              :icon="['fas', 'clock-rotate-left']"
+              class="statIcon"
+              aria-hidden="true"
+            />{{ watchDateText }}</span>
+          </FtInlineMetadata>
         </div>
         <FtCollaboratorsPrompt
           v-if="showCollaboratorsPrompt"
@@ -666,6 +677,7 @@ import {
 } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
+import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
@@ -889,6 +901,8 @@ const historyEntry = computed(() => store.getters.getHistoryCacheById[id.value])
 const historyEntryExists = computed(() => historyEntry.value !== undefined)
 
 const isWatched = computed(() => isHistoryEntryWatched(historyEntry.value))
+
+const watchDateText = useWatchDate(() => isWatched.value ? historyEntry.value : null)
 
 const premiereTimestamp = computed(() => getUpcomingPremiereTimestamp(props.data))
 const premiereNow = ref(Date.now())

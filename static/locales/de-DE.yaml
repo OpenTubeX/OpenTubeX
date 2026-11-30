@@ -1874,6 +1874,7 @@ Settings:
     Hide Channel Posts: Tab „Beiträge“ im Kanal ausblenden
     Hide Subscriptions Posts: Beiträge aus Abos ausblenden
     Shorten View Counts: Aufrufzahlen, Kommentarzahlen und Kommentar-Likes abkürzen
+    Show Watch Dates: Datum des Ansehens anzeigen
     Hide Live Chat Replay: Livechat-Wiederholung ausblenden
     Hide End-Screen Annotations: Anmerkungen auf dem Abspann ausblenden
     Hide End-Screen Recommendations: Empfehlungen auf dem Abspann ausblenden
@@ -2618,6 +2619,7 @@ Video:
   Copy Invidious Link: Invidious-Link kopieren
   Views: Aufrufe
   Watched: Angesehen
+  Watched On: Angesehen am {date}
   # As in a Live Video
   Live: Livestream
   Live Now: Jetzt live
@@ -3529,6 +3531,7 @@ Tooltips:
     Shorten View Counts: >-
       Zeigt von YouTube bereits gerundete Aufrufzahlen, Kommentarzahlen und Like-Zahlen von Kommentaren in abgekürzter Form an,
       z. B. 14 Tsd. statt 14.000. Exakte Zahlen werden immer vollständig angezeigt.
+    Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.

@@ -1634,6 +1634,7 @@ Settings:
       Paid Promotion Badge: Distintivo de promoción pagada
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título del video en ventana completa y pantalla completa
+    Show Watch Dates: Mostrar fechas de visualización
   Data Settings:
     Backup separate profile data: "Esta copia de seguridad también contiene los datos de {count} perfil separado, que se restaura en ese perfil. | Esta copia de seguridad también contiene los datos de {count} de perfiles separados, que se restauran en esos perfiles. | Esta copia de seguridad también contiene los datos de {count} perfiles separados, que se restauran en esos perfiles."
     Subscription cache file: "Este archivo solo guarda en caché los videos de tus suscripciones, no los canales. Elegí profiles.db o una exportación de suscripciones."
@@ -2731,6 +2732,7 @@ Video:
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: Actualmente el chat no funciona con el servidor de Yattee. Se requiere una conexión directa con YouTube.
   IP block account hint: OpenTubeX también puede reproducir estos videos con tu cuenta de YouTube. Iniciá sesión en Configuraciones > Cuentas y sincronización.
   Retry With YouTube Account: Reintentar con la cuenta de YouTube
+  Watched On: Visto el {date}
 Playlist:
   Playlist Already Preloaded: "Todos los videos de la lista ya están precargados"
   Playlist Preload Progress: "Precargando videos: {completed} de {requested}"
@@ -3164,6 +3166,7 @@ Tooltips:
     Hide Channels: Ingresá un ID del canal para ocultar todos los videos, listas de reproducción y el propio canal para que no aparezcan en las búsquedas, tendencias, más populares y recomendados. El ID del canal introducido debe coincidir completamente y se debe distinguir entre mayúsculas y minúsculas.
     Hide Videos, Playlists and Channels Containing Text: Ingresá una palabra, fragmento de palabra o frase (sin distinguir mayúsculas de minúsculas) para ocultar todos los videos y listas de reproducción cuyos títulos originales la contengan en todo OpenTubeX, excluyendo únicamente Historial, Tus listas de reproducción y los videos dentro de las listas de reproducción.
     Hide Videos on Watch: Oculta los videos vistos de las pestañas de Videos, Shorts y En directo en las páginas de Suscripciones y Canales. Esto no afecta a la pestaña de inicio en las páginas de Canales
+    Show Watch Dates: Muestra debajo de los videos vistos en las listas de videos cuándo los viste por última vez.
   Subscription Settings:
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
     Fetch Feeds from RSS: Cuando se activa, OpenTubeX utiliza RSS en lugar de su método predeterminado para obtener la fuente de suscripciones. RSS es más rápido y evita el bloqueo de IP, pero no proporciona cierta información, como la duración del video, el estado en directo o los mensajes

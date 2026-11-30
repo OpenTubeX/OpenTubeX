@@ -150,6 +150,17 @@
               aria-hidden="true"
             />{{ publishedText }}</span>
           </FtInlineMetadata>
+          <FtInlineMetadata
+            v-if="watchDateText"
+            class="watchDate"
+            icon-labels
+          >
+            <span><FtIcon
+              :icon="['fas', 'clock-rotate-left']"
+              class="statIcon"
+              aria-hidden="true"
+            />{{ watchDateText }}</span>
+          </FtInlineMetadata>
         </div>
         <div class="buttonStack">
           <FtIconButton
@@ -194,6 +205,7 @@ import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
+import { useWatchDate } from '../../composables/useWatchDate'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
@@ -293,6 +305,7 @@ const position = computed(() => {
   return { watched: false, progress: duration > 0 ? Math.min(seconds / duration, 1) : 0, seconds }
 })
 const watchProgress = computed(() => position.value?.progress > 0 ? position.value : null)
+const watchDateText = useWatchDate(() => position.value?.watched ? historyEntry.value : null)
 const to = computed(() => ({ path: '/external-media', query: { url: props.data.url } }))
 // Items from other platforms link to the page of their channel
 const platform = computed(() => getPlatform(props.data.platform))

@@ -1522,6 +1522,7 @@ Settings:
       Paid Promotion Badge: Paid promotion badge
       A-B Repeat: A-B repeat
       Full Screen Video Title: Video title in full window and full screen
+    Show Watch Dates: Show Watch Dates
   Data Settings:
     Backup separate profile data: "This backup also contains the data of {count} separate profile, which is restored into that profile. | This backup also contains the data of {count} separate profiles, which is restored into those profiles."
     Subscription cache file: "This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead."
@@ -2338,6 +2339,7 @@ Video:
   Save Thumbnail: Save thumbnail
   IP block account hint: OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.
   Retry With YouTube Account: Retry with YouTube account
+  Watched On: Watched on {date}
 Playlist:
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"
@@ -2684,6 +2686,7 @@ Tooltips:
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
     Shorten View Counts: Shows view, comment and comment like counts that YouTube has already rounded in a shortened form, e.g. 14K instead of 14,000. Exact counts are always shown in full.
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
+    Show Watch Dates: Shows below watched videos in video lists when you last watched them.
   Subscription Settings:
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.

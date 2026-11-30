@@ -1547,6 +1547,7 @@ Settings:
       Paid Promotion Badge: Lencana promosi berbayar
       A-B Repeat: Pengulangan A-B
       Full Screen Video Title: Judul video dalam jendela penuh dan layar penuh
+    Show Watch Dates: Tampilkan Tanggal Ditonton
   Data Settings:
     Backup separate profile data: "Cadangan ini juga berisi data {count} profil terpisah, yang dipulihkan ke profil tersebut."
     Subscription cache file: "File ini hanya menyimpan cache video dari langganan Anda, bukan salurannya. Pilih profiles.db atau ekspor langganan sebagai gantinya."
@@ -2374,6 +2375,7 @@ Video:
   Save Thumbnail: Simpan Thumbnail
   IP block account hint: OpenTubeX juga dapat memutar video ini dengan akun YouTube Anda. Masuk di Pengaturan > Akun & Sinkronisasi.
   Retry With YouTube Account: Coba lagi dengan akun YouTube
+  Watched On: Ditonton pada {date}
 Playlist:
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"
@@ -2719,6 +2721,7 @@ Tooltips:
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
     Shorten View Counts: Menampilkan jumlah penayangan, komentar dan suka komentar yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis selalu ditampilkan penuh.
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
+    Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
   Subscription Settings:
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
