@@ -12,6 +12,7 @@ import {
   isPlaylistSortOrder,
   SORT_BY_VALUES,
 } from '../../src/renderer/helpers/playlists.js'
+import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 
 const playlistSource = readFileSync(new URL('../../src/renderer/components/WatchVideoPlaylist/WatchVideoPlaylist.vue', import.meta.url), 'utf8')
 
@@ -89,6 +90,7 @@ function harness({ random } = {}) {
     findIndexOfCurrentVideoInPlaylist: videos => videos.findIndex(item => item.videoId === props.videoId),
     parseLocalPlaylistVideos: videos => videos,
     parseVisibleLocalPlaylistVideos: (videos, offset = 0) => videos.map((video, index) => ({ ...video, index: offset + index })),
+    parseInRequestLanguage,
     extractNumberFromString: value => Number(value),
     getLocalPlaylist: () => firstPage.promise,
     getLocalPlaylistContinuation: () => {

@@ -37,6 +37,7 @@ import {
   parseLocalChannelShorts,
   parseLocalPlaylistVideos
 } from './api/local'
+import { parseInRequestLanguage } from './youtube-text'
 import {
   getInvidiousApiErrorMessage,
   showInvidiousFallbackToast,
@@ -1876,7 +1877,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
       if (!channelPage.has_shorts) return { videos: [] }
       try {
         const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-        const videos = parseLocalPlaylistVideos(playlist.items)
+        const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
         videos.forEach(video => {
           video.isShort = true
           // Shorts playlist entries can omit the channel byline.
@@ -1891,7 +1892,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
         if (!isLocalPlaylistAlertError(error)) throw error
         // Some channels have Shorts even though their automatic playlist is missing.
         const shortsTab = await channelPage.getShorts()
-        const videos = parseLocalChannelShorts(shortsTab.videos, channel.id, channel.name)
+        const videos = parseInRequestLanguage(shortsTab, () => parseLocalChannelShorts(shortsTab.videos, channel.id, channel.name))
         return { videos: await fillLocalShortDates(videos, channel.id) }
       }
     }
@@ -1974,7 +1975,7 @@ async function fillLocalShortDates(videos, channelId, newOnly = false) {
 async function getLocalShortThumbnailEntries(playlistId) {
   try {
     const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-    return parseLocalPlaylistVideos(playlist.items)
+    return parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
   } catch (error) {
     console.warn(`Failed to load selected Shorts thumbnails for ${playlistId}`, error)
     return []

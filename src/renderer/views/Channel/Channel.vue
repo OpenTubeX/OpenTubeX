@@ -404,7 +404,7 @@ import {
   parseChannelHomeTab,
   isLocalPlaylistAlertError
 } from '../../helpers/api/local'
-import { parseYouTubeDate } from '../../helpers/youtube-text'
+import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
@@ -1063,7 +1063,7 @@ async function getChannelLocal() {
     tags.value = tags_
 
     if (subscriberText) {
-      const subCount_ = parseLocalSubscriberCount(subscriberText)
+      const subCount_ = parseInRequestLanguage(channelInstance, () => parseLocalSubscriberCount(subscriberText))
 
       if (isNaN(subCount_)) {
         subCount.value = null
@@ -1194,7 +1194,7 @@ async function getChannelAboutLocal() {
 
       videoCount.value = null
 
-      joined.value = about.joined_date.isEmpty() ? 0 : parseYouTubeDate(about.joined_date.text) ?? 0
+      joined.value = about.joined_date.isEmpty() ? 0 : parseInRequestLanguage(channelInstance, () => parseYouTubeDate(about.joined_date.text)) ?? 0
 
       location.value = about.country.isEmpty() ? null : about.country.text
     } else {
@@ -1206,7 +1206,9 @@ async function getChannelAboutLocal() {
       const videoCount_ = extractNumberFromString(about.metadata.video_count)
       videoCount.value = isNaN(videoCount_) ? null : videoCount_
 
-      joined.value = about.metadata.joined_date && !about.metadata.joined_date.isEmpty() ? parseYouTubeDate(about.metadata.joined_date.text) ?? 0 : 0
+      joined.value = about.metadata.joined_date && !about.metadata.joined_date.isEmpty()
+        ? parseInRequestLanguage(channelInstance, () => parseYouTubeDate(about.metadata.joined_date.text)) ?? 0
+        : 0
 
       location.value = about.metadata.country ?? null
     }
@@ -1245,9 +1247,9 @@ function getChannelHomeLocal() {
     let homeData_
 
     if (mayContainContentFromOtherChannels) {
-      homeData_ = parseChannelHomeTab(homeTab)
+      homeData_ = parseInRequestLanguage(homeTab, () => parseChannelHomeTab(homeTab))
     } else {
-      homeData_ = parseChannelHomeTab(homeTab, id.value, channelName.value)
+      homeData_ = parseInRequestLanguage(homeTab, () => parseChannelHomeTab(homeTab, id.value, channelName.value))
     }
 
     const homeShorts = []
@@ -1462,7 +1464,7 @@ async function getChannelVideosLocal() {
         return
       }
 
-      latestVideos.value = parseLocalPlaylistVideos(playlist.items)
+      latestVideos.value = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
       videoContinuationData.value = playlist.has_continuation ? playlist : null
       tabApiUsed.set('videos', 'local')
       setElementListLoading('videos', false)
@@ -1488,7 +1490,7 @@ async function getChannelVideosLocal() {
         return
       }
 
-      latestVideos.value = parseLocalChannelVideos(videosTab.videos, id.value, channelName.value)
+      latestVideos.value = parseInRequestLanguage(videosTab, () => parseLocalChannelVideos(videosTab.videos, id.value, channelName.value))
       videoContinuationData.value = videosTab.has_continuation ? videosTab : null
       tabApiUsed.set('videos', 'local')
       setElementListLoading('videos', false)
@@ -1531,7 +1533,7 @@ async function getChannelVideosLocalMore() {
       if (!isCurrentRequest()) return
 
       if (continuation) {
-        latestVideos.value = latestVideos.value.concat(parseLocalPlaylistVideos(continuation.items))
+        latestVideos.value = latestVideos.value.concat(parseInRequestLanguage(continuation, () => parseLocalPlaylistVideos(continuation.items)))
         videoContinuationData.value = continuation.has_continuation ? continuation : null
       } else {
         videoContinuationData.value = null
@@ -1543,7 +1545,7 @@ async function getChannelVideosLocalMore() {
       const continuation = await videoContinuationData.value.getContinuation()
       if (!isCurrentRequest()) return
 
-      latestVideos.value = latestVideos.value.concat(parseLocalChannelVideos(continuation.videos, id.value, channelName.value))
+      latestVideos.value = latestVideos.value.concat(parseInRequestLanguage(continuation, () => parseLocalChannelVideos(continuation.videos, id.value, channelName.value)))
       videoContinuationData.value = continuation.has_continuation ? continuation : null
     }
   } catch (err) {
@@ -1663,9 +1665,9 @@ async function getChannelShortsLocal() {
     let parsedShorts
 
     if (mayContainContentFromOtherChannels) {
-      parsedShorts = parseLocalChannelShorts(shortsTab.videos)
+      parsedShorts = parseInRequestLanguage(shortsTab, () => parseLocalChannelShorts(shortsTab.videos))
     } else {
-      parsedShorts = parseLocalChannelShorts(shortsTab.videos, id.value, channelName.value)
+      parsedShorts = parseInRequestLanguage(shortsTab, () => parseLocalChannelShorts(shortsTab.videos, id.value, channelName.value))
     }
 
     latestShorts.value = withChannelShortsContext(parsedShorts)
@@ -1709,9 +1711,9 @@ async function getChannelShortsLocalMore() {
     let parsedShorts
 
     if (mayContainContentFromOtherChannels) {
-      parsedShorts = parseLocalChannelShorts(continuation.videos)
+      parsedShorts = parseInRequestLanguage(continuation, () => parseLocalChannelShorts(continuation.videos))
     } else {
-      parsedShorts = parseLocalChannelShorts(continuation.videos, id.value, channelName.value)
+      parsedShorts = parseInRequestLanguage(continuation, () => parseLocalChannelShorts(continuation.videos, id.value, channelName.value))
     }
 
     latestShorts.value = latestShorts.value.concat(withChannelShortsContext(parsedShorts))
@@ -1823,7 +1825,7 @@ async function getChannelLiveLocal() {
       videos = liveTab.videos
     }
 
-    latestLive.value = parseLocalChannelVideos(videos, id.value, channelName.value)
+    latestLive.value = parseInRequestLanguage(liveTab, () => parseLocalChannelVideos(videos, id.value, channelName.value))
     liveContinuationData.value = liveTab.has_continuation ? liveTab : null
     tabApiUsed.set('live', 'local')
     setElementListLoading('live', false)
@@ -1858,7 +1860,7 @@ async function getChannelLiveLocalMore() {
     const continuation = await liveContinuationData.value.getContinuation()
     if (!isCurrentRequest()) return
 
-    latestLive.value = latestLive.value.concat(parseLocalChannelVideos(continuation.videos, id.value, channelName.value))
+    latestLive.value = latestLive.value.concat(parseInRequestLanguage(continuation, () => parseLocalChannelVideos(continuation.videos, id.value, channelName.value)))
     liveContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2515,7 +2517,7 @@ async function getCommunityPostsLocal() {
       posts = communityTab.posts
     }
 
-    latestCommunityPosts.value = parseLocalCommunityPosts(communityTab, channelInstance)
+    latestCommunityPosts.value = parseInRequestLanguage(communityTab, () => parseLocalCommunityPosts(communityTab, channelInstance))
     communityContinuationData.value = communityTab.has_continuation ? communityTab : null
     tabApiUsed.set('community', 'local')
     setElementListLoading('community', false)
@@ -2561,7 +2563,7 @@ async function getCommunityPostsLocalMore() {
       posts = continuation.posts
     }
 
-    latestCommunityPosts.value = latestCommunityPosts.value.concat(parseLocalCommunityPosts(continuation, channelInstance))
+    latestCommunityPosts.value = latestCommunityPosts.value.concat(parseInRequestLanguage(continuation, () => parseLocalCommunityPosts(continuation, channelInstance)))
     communityContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -2688,7 +2690,7 @@ async function searchChannelLocal() {
     }
     if (!isCurrentRequest()) return
 
-    const results = contents
+    const results = parseInRequestLanguage(result, () => contents
       .filter(node => node.type === 'ItemSection')
       .flatMap(itemSection => itemSection.contents)
       .filter(item => item.type === 'Video' || (!hideChannelPlaylists.value && item.type === 'Playlist'))
@@ -2706,7 +2708,7 @@ async function searchChannelLocal() {
             channelSearchResultType,
           }
         }
-      })
+      }))
 
     if (isNewSearch) {
       searchResults.value = results

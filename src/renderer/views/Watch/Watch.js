@@ -74,7 +74,7 @@ import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedP
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
-import { getYouTubeTextLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
+import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import { saveChannelPreference, saveChannelPreferenceWithToast } from '../../helpers/channel-preferences'
@@ -3811,14 +3811,15 @@ export default defineComponent({
         this.commentsDisabled = areLocalCommentsDisabled(result)
         const avoidTranslation = this.$store.getters.getAvoidTranslation !== 'disabled'
 
-        this.recommendedVideos = result.watch_next_feed
+        // The settings can change the content language while the video loads
+        this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
           ?.filter((item) => {
             return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
               (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION'))
           })
           .map(parseLocalWatchNextVideo).filter(_ => _)
           // place watched recommended videos last
-          .sort(this.sortWatchedVideosLast) ?? []
+          .sort(this.sortWatchedVideosLast) ?? [])
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
         if (avoidTranslation) {
@@ -3888,7 +3889,7 @@ export default defineComponent({
         const localizedViews = result.primary_info?.view_count?.text || descriptionHeader?.views.text
         const viewCount = Number.isFinite(result.basic_info.view_count)
           ? result.basic_info.view_count
-          : localizedViews ? parseViewCountText(localizedViews) : NaN
+          : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
         this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
@@ -3897,7 +3898,7 @@ export default defineComponent({
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)
         this.videoMusicTracks = parseLocalVideoMusicTracks(result)
 
-        this.channelCollaborators = parseLocalVideoCollaborators(result)
+        this.channelCollaborators = parseInRequestLanguage(result, () => parseLocalVideoCollaborators(result))
         const primaryCollaborator = this.channelCollaborators[0]
         const ownerAuthor = result.secondary_info?.owner?.author
         // YouTube.js uses N/A for an owner whose identifying fields were omitted.
@@ -3939,8 +3940,8 @@ export default defineComponent({
           // text date Jan 1, 2000, not as accurate but better than nothing
           const publishedText = result.primary_info?.published?.text || descriptionHeader?.publish_date.text
           // Date.parse reads "03.04.2026" as March 4, so only English text falls back to it
-          published = parseYouTubeDate(publishedText) ??
-            (getYouTubeTextLanguage() === 'en' ? Date.parse(publishedText) : NaN)
+          published = parseInRequestLanguage(result, () => parseYouTubeDate(publishedText) ??
+            (getYouTubeTextLanguage() === 'en' ? Date.parse(publishedText) : NaN))
         }
         this.videoPublished = Number.isFinite(published) ? published : 0
 
@@ -3984,7 +3985,7 @@ export default defineComponent({
             (factoids[0]?.is(YTNodes.Factoid) && factoids[1]?.is(YTNodes.ViewCountFactoid) ? factoids[0] : undefined)
           const likeCount = Number.isFinite(result.basic_info.like_count)
             ? result.basic_info.like_count
-            : parseLocalSubscriberCount(descriptionLikes?.accessibility_text ?? descriptionLikes?.value.text ?? '')
+            : parseInRequestLanguage(result, () => parseLocalSubscriberCount(descriptionLikes?.accessibility_text ?? descriptionLikes?.value.text ?? ''))
           // Only /next has the like count
           this.videoLikeCount = !result.page[1] ? null : isNaN(likeCount) ? 0 : likeCount
 
@@ -4017,7 +4018,7 @@ export default defineComponent({
         }
 
         const subscriberCountText = result.secondary_info?.owner?.subscriber_count?.text?.trim() || descriptionChannel?.section_subtitle.text
-        const subCount = parseLocalSubscriberCount(subscriberCountText ?? '')
+        const subCount = parseInRequestLanguage(result, () => parseLocalSubscriberCount(subscriberCountText ?? ''))
 
         if (!isNaN(subCount)) {
           this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)

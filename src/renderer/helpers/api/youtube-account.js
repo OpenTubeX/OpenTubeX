@@ -5,6 +5,7 @@ import i18n from '../../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from '../utils'
 import { getSettingsNotificationTarget, recordNotification, removeOverNotifications } from '../notificationHistory'
 import { getLocalContentLanguage, getLocalSignatureTimestamp, localApiFetch } from './local'
+import { parseInRequestLanguage } from '../youtube-text'
 import { YOUTUBE_USER_AGENT_HEADER, YOUTUBE_USER_AGENTS } from '../../../youTubeUserAgent.js'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from '../youtube-account-state.js'
 import {
@@ -165,6 +166,19 @@ async function createAccountInnertube(credentials, options = {}) {
   }
 
   return innertube
+}
+
+/**
+ * Reads a page in the language the session requested it in, which the settings may have changed since
+ * @template T
+ * @param {Innertube} innertube
+ * @param {object} payload
+ * @param {(data: any) => T} parse
+ * @returns {Promise<T>}
+ */
+async function browse(innertube, payload, parse) {
+  const { data } = await innertube.actions.execute('/browse', payload)
+  return parseInRequestLanguage(innertube, () => parse(data))
 }
 
 // Signing out saves the setting asynchronously. Until then, the old account
@@ -634,13 +648,13 @@ export async function getYouTubeAccountPlaylists(account) {
  */
 export async function getYouTubePlaylistVideos(playlistId, account, isComplete = () => null) {
   return await withAccount(async innertube => {
-    let page = parsePlaylistPage((await innertube.actions.execute('/browse', { browseId: `VL${playlistId}` })).data)
+    let page = await browse(innertube, { browseId: `VL${playlistId}` }, parsePlaylistPage)
     const { title, description } = page
     const videos = [...page.videos]
     while (page.continuation) {
       const completed = isComplete(videos)
       if (completed) return { title, description, videos: completed }
-      page = parsePlaylistPage((await innertube.actions.execute('/browse', { continuation: page.continuation })).data)
+      page = await browse(innertube, { continuation: page.continuation }, parsePlaylistPage)
       videos.push(...page.videos)
     }
     return { title, description, videos }
@@ -694,8 +708,7 @@ export async function editYouTubePlaylist(playlistId, actions, account) {
  */
 export async function getYouTubeAccountRecommendations(continuation = null) {
   return await withAccount(async innertube => {
-    const response = await innertube.actions.execute('/browse', continuation ? { continuation } : { browseId: 'default' })
-    return parseHomeFeed(response.data)
+    return await browse(innertube, continuation ? { continuation } : { browseId: 'default' }, parseHomeFeed)
   })
 }
 
@@ -803,7 +816,7 @@ export async function rateYouTubePost(postId, channelId, action, account) {
 export async function getYouTubeWatchHistory(onProgress) {
   const account = getAccount()
   return await withAccount(async innertube => {
-    let page = parseWatchHistoryPage((await innertube.actions.execute('/browse', { browseId: 'FEhistory' })).data)
+    let page = await browse(innertube, { browseId: 'FEhistory' }, parseWatchHistoryPage)
     const videos = [...page.videos]
     // A repeated page would only lead to itself again.
     const read = new Set()
@@ -811,7 +824,7 @@ export async function getYouTubeWatchHistory(onProgress) {
       read.add(page.continuation)
       onProgress(videos.length)
       throwIfSignedOut(account)
-      page = parseWatchHistoryPage((await innertube.actions.execute('/browse', { continuation: page.continuation })).data)
+      page = await browse(innertube, { continuation: page.continuation }, parseWatchHistoryPage)
       videos.push(...page.videos)
     }
     throwIfSignedOut(account)
@@ -822,7 +835,7 @@ export async function getYouTubeWatchHistory(onProgress) {
 /** @returns {Promise<boolean>} whether the account's watch history is paused, on every device */
 export async function isYouTubeWatchHistoryPaused() {
   return await withAccount(async innertube => {
-    const { paused } = parseWatchHistoryPage((await innertube.actions.execute('/browse', { browseId: 'FEhistory' })).data)
+    const { paused } = await browse(innertube, { browseId: 'FEhistory' }, parseWatchHistoryPage)
     if (paused === null) throw new Error('YouTube did not say whether the watch history is paused')
     return paused
   })

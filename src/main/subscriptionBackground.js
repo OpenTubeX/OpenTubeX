@@ -3,7 +3,14 @@ import path from 'node:path'
 import { existsSync } from 'node:fs'
 
 /** Owns the separate process; HTTP uses Electron's configured proxy/session. */
-export function createSubscriptionBackgroundService(userDataPath, { onUploads } = {}) {
+/**
+ * @param {string} userDataPath
+ * @param {{
+ *   onUploads?: (message: object) => void,
+ *   onThumbnails?: (message: { channelName: string, videos: object[] }, configuration: object) => void
+ * }} [handlers] `onThumbnails` saves the thumbnails that automatic rules ask for, with the current configuration.
+ */
+export function createSubscriptionBackgroundService(userDataPath, { onUploads, onThumbnails } = {}) {
   const resultPath = path.join(userDataPath, 'background-subscription-results')
   let worker = null
   let ready = null
@@ -23,6 +30,10 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads } 
     child.on('message', async message => {
       if (message.type === 'uploads') {
         onUploads?.(message)
+        return
+      }
+      if (message.type === 'thumbnails') {
+        if (configuration?.thumbnails) onThumbnails?.(message, configuration)
         return
       }
       if (message.type === 'abort') {

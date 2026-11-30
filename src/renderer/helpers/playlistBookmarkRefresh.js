@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import store from '../store'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getLocalPlaylist, getLocalPlaylistChannelName, parseLocalPlaylistVideos } from './api/local'
+import { parseInRequestLanguage } from './youtube-text'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from './api/invidious'
 import { mapConcurrently } from './concurrent-map'
 import { extractNumberFromString } from './feed-metadata'
@@ -21,7 +22,8 @@ function firstVideoThumbnail(videoId) {
 // Reads the same metadata as the playlist page, so opening a playlist after
 // a refresh does not change it again.
 async function getLocalMetadata(playlistId, signal) {
-  const { info, items } = await getLocalPlaylist(playlistId, signal)
+  const playlist = await getLocalPlaylist(playlistId, signal)
+  const { info, items } = playlist
   return {
     title: info.title,
     description: info.description ?? '',
@@ -30,7 +32,7 @@ async function getLocalMetadata(playlistId, signal) {
     uploaderId: info.author?.id || playlistId,
     uploaderName: getLocalPlaylistChannelName(info) || info.title,
     uploaderAvatar: info.author?.best_thumbnail?.url ?? null,
-    updatedAt: parseLocalPlaylistLastUpdated(info.last_updated),
+    updatedAt: parseInRequestLanguage(playlist, () => parseLocalPlaylistLastUpdated(info.last_updated)),
   }
 }
 

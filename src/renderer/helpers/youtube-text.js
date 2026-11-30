@@ -1,4 +1,5 @@
 import { getContentLanguageTag } from './content-language.js'
+import { PREMIERE_LABELS } from './youtube-premiere-labels.js'
 
 /** The language YouTube writes its text in, as a YouTube `hl` code */
 let youTubeTextLanguage = 'en'
@@ -32,6 +33,44 @@ export function withYouTubeTextLanguage(language, parse) {
   } finally {
     youTubeTextLanguage = previous
   }
+}
+
+/** @type {WeakMap<object, string>} */
+const requestLanguages = new WeakMap()
+
+/**
+ * Remembers the language of a response that keeps its session private, such as comments
+ * @template {object} T
+ * @param {T} response
+ * @param {string | undefined} language a YouTube `hl` code
+ * @returns {T}
+ */
+export function setRequestLanguage(response, language) {
+  if (language) requestLanguages.set(response, language)
+  return response
+}
+
+/**
+ * @param {{ session?: { lang: string }, actions?: { session: { lang: string } } | null } | null | undefined} source
+ *   the Innertube instance that sent the request, a response that keeps its session, such as a channel page,
+ *   or a response passed to `setRequestLanguage`
+ * @returns {string | undefined} the YouTube `hl` code the request used
+ */
+export function getRequestLanguage(source) {
+  return (source && requestLanguages.get(source)) ?? source?.session?.lang ?? source?.actions?.session?.lang
+}
+
+/**
+ * Parses a response in the language it was requested in. Parsers otherwise expect the content language,
+ * which can change while a response loads.
+ * @template T
+ * @param {Parameters<typeof getRequestLanguage>[0]} source see `getRequestLanguage`
+ * @param {() => T} parse a synchronous parser
+ * @returns {T}
+ */
+export function parseInRequestLanguage(source, parse) {
+  const language = getRequestLanguage(source)
+  return language ? withYouTubeTextLanguage(language, parse) : parse()
 }
 
 /**
@@ -615,4 +654,38 @@ export function isLocalizedListText(text) {
 
   const pattern = listConjunctionPatterns.get(locale)
   return pattern !== null && pattern.test(normalizeYouTubeText(text))
+}
+
+/** @type {Map<string, { upcoming: [prefix: string, suffix: string], live: string } | null>} */
+const premiereLabels = new Map()
+
+/**
+ * @param {string} language a YouTube `hl` code
+ */
+function getPremiereLabels(language) {
+  if (!premiereLabels.has(language)) {
+    const labels = PREMIERE_LABELS[language]
+    const [prefix, suffix] = labels?.[0].split('{date}').map(normalizeYouTubeText) ?? []
+    premiereLabels.set(language, labels ? { upcoming: [prefix, suffix], live: normalizeYouTubeText(labels[1]) } : null)
+  }
+  return premiereLabels.get(language)
+}
+
+/**
+ * Whether a lockup's text marks a premiere rather than a scheduled live stream,
+ * in English or the language set with `setYouTubeTextLanguage`
+ * @param {string | undefined} text an upcoming premiere's time, such as "Premiere am 02.12.26, 03:00",
+ *   or the badge of a premiere that is live, such as "PREMIERE"
+ * @param {'upcoming' | 'live'} state
+ */
+export function isPremiereText(text, state) {
+  if (typeof text !== 'string' || !text) return false
+  const normalized = normalizeYouTubeText(text)
+  return [youTubeTextLanguage, 'en'].some(language => {
+    const labels = getPremiereLabels(language)
+    if (!labels) return false
+    if (state === 'live') return normalized === labels.live
+    const [prefix, suffix] = labels.upcoming
+    return normalized.startsWith(prefix) && normalized.endsWith(suffix)
+  })
 }

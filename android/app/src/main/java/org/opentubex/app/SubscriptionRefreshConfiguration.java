@@ -33,6 +33,8 @@ final class SubscriptionRefreshConfiguration {
         final String title;
         final String cancelLabel;
         JSONArray requests;
+        /** What AutomaticThumbnails needs to save thumbnails, or null */
+        JSONObject thumbnails;
 
         Feed(
             String profileId,
@@ -59,6 +61,7 @@ final class SubscriptionRefreshConfiguration {
 
     static synchronized void save(Context context, JSONObject configuration) {
         SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
+        SubscriptionRefreshDownloadMetadata.configurePremiereBadge(configuration.optString("premiereBadge"));
         write(preferences(context), configuration.toString());
     }
 
@@ -130,6 +133,7 @@ final class SubscriptionRefreshConfiguration {
 
     static List<Feed> parseFeeds(JSONObject configuration) throws JSONException {
         SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
+        SubscriptionRefreshDownloadMetadata.configurePremiereBadge(configuration.optString("premiereBadge"));
         String instanceUrl = configuration.optString("instanceUrl", "").replaceAll("/+$", "");
 
 
@@ -176,6 +180,7 @@ final class SubscriptionRefreshConfiguration {
                 );
                 JSONObject requests = configuration.optJSONObject("requests");
                 feed.requests = requests == null ? null : requests.optJSONArray(type);
+                feed.thumbnails = configuration.optJSONObject("thumbnails");
                 if (feed.requests != null || instanceUrl.startsWith("https://")) feeds.add(feed);
             }
         }
