@@ -14,7 +14,7 @@ import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import store from '../../store/index'
 import i18n from '../../i18n/index'
 import { resolveContentLanguage } from '../content-language.js'
-import { parseInRequestLanguage, setYouTubeTextLanguage } from '../youtube-text.js'
+import { parseInRequestLanguage, setRequestLanguage, setYouTubeTextLanguage } from '../youtube-text.js'
 import { PlayerCache } from './PlayerCache'
 import { createBackgroundPlayer } from './background-player.js'
 import { loadSearchContinuation } from '../search-continuation'
@@ -1725,7 +1725,8 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {string | undefined} commentId
  */
 export async function getLocalComments(id, sortBy = undefined, commentId = undefined) {
-  return (await createLocalCommentsClient()).getComments(id, sortBy, commentId)
+  const innertube = await createLocalCommentsClient()
+  return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
 }
 
 /**
@@ -2771,7 +2772,7 @@ export async function getLocalCommunityPostComments(postId, channelId, sortBy, c
   innertube ??= await createLocalCommentsClient()
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
-  return new YT.Comments(innertube.actions, response.data)
+  return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)
 }
 
 /**

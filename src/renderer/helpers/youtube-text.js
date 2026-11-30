@@ -35,17 +35,41 @@ export function withYouTubeTextLanguage(language, parse) {
   }
 }
 
+/** @type {WeakMap<object, string>} */
+const requestLanguages = new WeakMap()
+
+/**
+ * Remembers the language of a response that keeps its session private, such as comments
+ * @template {object} T
+ * @param {T} response
+ * @param {string | undefined} language a YouTube `hl` code
+ * @returns {T}
+ */
+export function setRequestLanguage(response, language) {
+  if (language) requestLanguages.set(response, language)
+  return response
+}
+
+/**
+ * @param {{ session?: { lang: string }, actions?: { session: { lang: string } } | null } | null | undefined} source
+ *   the Innertube instance that sent the request, a response that keeps its session, such as a channel page,
+ *   or a response passed to `setRequestLanguage`
+ * @returns {string | undefined} the YouTube `hl` code the request used
+ */
+export function getRequestLanguage(source) {
+  return (source && requestLanguages.get(source)) ?? source?.session?.lang ?? source?.actions?.session?.lang
+}
+
 /**
  * Parses a response in the language it was requested in. Parsers otherwise expect the content language,
  * which can change while a response loads.
  * @template T
- * @param {{ session?: { lang: string }, actions?: { session: { lang: string } } | null } | null | undefined} source
- *   the Innertube instance that sent the request, or a response that keeps its session, such as a channel page
+ * @param {Parameters<typeof getRequestLanguage>[0]} source see `getRequestLanguage`
  * @param {() => T} parse a synchronous parser
  * @returns {T}
  */
 export function parseInRequestLanguage(source, parse) {
-  const language = source?.session?.lang ?? source?.actions?.session?.lang
+  const language = getRequestLanguage(source)
   return language ? withYouTubeTextLanguage(language, parse) : parse()
 }
 

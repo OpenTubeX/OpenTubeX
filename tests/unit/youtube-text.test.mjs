@@ -8,6 +8,7 @@ import {
   parseInRequestLanguage,
   parseRelativeDay,
   parseYouTubeDate,
+  setRequestLanguage,
   setYouTubeTextLanguage
 } from '../../src/renderer/helpers/youtube-text.js'
 import { calculatePublishedDate, parseViewCountText } from '../../src/renderer/helpers/feed-metadata.js'
@@ -132,5 +133,8 @@ test('parses a response in the language it was requested in after the content la
   assert.equal(parseInRequestLanguage(innertube, () => calculatePublishedDate('vor 3 Tagen')), now - 3 * DAY)
   // A response keeps its session, such as a continuation that a cached search restored
   assert.equal(parseInRequestLanguage({ actions: innertube }, () => parseCompactNumber('1,2 Mio. Aufrufe')), 1_200_000)
+  // Comments keep their session private, so their loader remembers its language
+  const comments = setRequestLanguage({}, innertube.session.lang)
+  assert.equal(parseInRequestLanguage(comments, () => parseCompactNumber('1,2 Mio. Aufrufe')), 1_200_000)
   assert.equal(calculatePublishedDate('vor 3 Tagen'), undefined)
 })

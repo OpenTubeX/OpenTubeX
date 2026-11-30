@@ -3882,7 +3882,7 @@ export default defineComponent({
         const localizedViews = result.primary_info?.view_count?.text || descriptionHeader?.views.text
         const viewCount = Number.isFinite(result.basic_info.view_count)
           ? result.basic_info.view_count
-          : localizedViews ? parseViewCountText(localizedViews) : NaN
+          : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
         this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
