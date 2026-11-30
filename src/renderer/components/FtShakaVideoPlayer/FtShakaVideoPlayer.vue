@@ -400,6 +400,7 @@
           type="button"
           class="streamRecoveryNoticeButton"
           :aria-disabled="retryingConnection"
+          :aria-busy="retryingConnection"
           @click="retryConnection"
         >
           <ft-icon

@@ -88,6 +88,7 @@
                 background-color="var(--primary-color)"
                 text-color="var(--text-with-main-color)"
                 :aria-disabled="retryingConnection"
+                :aria-busy="retryingConnection"
                 @click="retryConnection"
               >
                 <FtIcon
@@ -120,6 +121,7 @@
                 background-color="var(--primary-color)"
                 text-color="var(--text-with-main-color)"
                 :aria-disabled="retryingConnection"
+                :aria-busy="retryingConnection"
                 @click="retryConnection"
               >
                 <FtIcon
