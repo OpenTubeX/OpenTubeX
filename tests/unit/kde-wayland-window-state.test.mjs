@@ -141,7 +141,7 @@ test('starts the KWin reporter despite a reused script ID and reloads it after r
   const restoredWindow = { internalId: 'window', minimized: false, minimizedChanged: signal() }
   vm.runInNewContext(scripts[1], {
     callDBus: (...args) => calls.push(args.slice(3)),
-    workspace: { activeWindow: null, windowActivated: signal(), windowAdded: signal(), windowList: () => [restoredWindow] },
+    workspace: { activeWindow: null, windowActivated: signal(), windowAdded: signal(), stackingOrder: [restoredWindow] },
   })
   assert.deepEqual(calls.filter(([method]) => method === 'ReportWindowMinimized'), [['ReportWindowMinimized', 'window', false]])
   await backend.close()

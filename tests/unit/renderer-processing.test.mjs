@@ -9,6 +9,7 @@ import { createStore } from 'vuex'
 import { compareHistoryRecordsNewestFirst, migrateLegacyHistoryRecord } from '../../src/history.js'
 import { Utils, YT } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import { executeBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import { BackgroundJobClient } from '../../src/renderer/helpers/background-job-client.js'
 import { SyncServerDataLossError, SyncServerCancelledError } from '../../src/renderer/helpers/sync-server-errors.js'
@@ -406,7 +407,8 @@ test('foreground feeds fall back to local parsing if the utility process fails',
     process: { env: { IS_ELECTRON: true } },
     console: { error() {}, warn() {} },
     window: { ftElectron: { subscriptionAutoRefresh: { processFeed: async () => { throw new Error('Process exited') } } } },
-    createInnertube: async () => ({ actions: { execute: async () => ({ data }) } }),
+    createInnertube: async () => ({ session: { lang: 'de' }, actions: { execute: async () => ({ data }) } }),
+    parseInRequestLanguage,
     store: { getters: {} },
     shouldHideMembersOnlyContent: () => true,
     runBackgroundJob: executeBackgroundJob,

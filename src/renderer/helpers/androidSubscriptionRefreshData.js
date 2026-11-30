@@ -1,7 +1,8 @@
 import { Constants } from 'youtubei.js'
 import { createBackgroundSubscriptionRequests } from '../../subscriptionBackgroundRequests.js'
-import { normalizeAutomaticDownloadRule } from './automaticDownloadRules.js'
+import { getAutomaticThumbnailRule, normalizeAutomaticDownloadRule } from './automaticDownloadRules.js'
 import { getRelativeTimePatternSources } from './youtube-text.js'
+import { PREMIERE_LABELS } from './youtube-premiere-labels.js'
 
 const FEED_TYPES = ['videos', 'shorts', 'live', 'posts']
 
@@ -65,11 +66,13 @@ export function createSubscriptionRefreshStartGuard() {
 export { createSubscriptionRefreshStartController } from './androidSubscriptionRefreshStart.js'
 
 /**
- * Builds the renderer-to-native snapshot used by closed-app Android workers.
- * The native side receives channel IDs only, never browser datastore files.
+ * Builds the renderer-to-native snapshot used by closed-app Android workers
+ * and the desktop background refresh. The native side receives channel IDs
+ * and the names thumbnail file names show, never browser datastore files.
  * @param {{
  *   profiles: object[],
  *   automaticDownloadRules?: Record<string, object>,
+ *   thumbnails?: { folder: string, pattern: string, baseUrl: string } | null,
  *   closedAppRefreshEnabled: boolean,
  *   backend?: string,
  *   useRss?: boolean,
@@ -132,10 +135,13 @@ export function createAndroidSubscriptionRefreshConfiguration(input) {
     : []
 
   return {
+    thumbnails: createClosedAppThumbnailConfiguration(input),
     requests: createBackgroundSubscriptionRequests({ ...input, clientVersion: Constants.CLIENTS.WEB.VERSION }),
     // The YouTube language of the local API's responses, and how Android reads their relative times
     language: input.language ?? 'en',
     relativeTimes: getRelativeTimePatternSources(input.language ?? 'en'),
+    // Android marks live premieres by their badge, which it reads in English otherwise
+    premiereBadge: PREMIERE_LABELS[input.language ?? 'en']?.[1] ?? '',
     instanceUrl: input.instanceUrl,
     authorization: input.authorization,
     intervals,
@@ -143,4 +149,22 @@ export function createAndroidSubscriptionRefreshConfiguration(input) {
     titles: input.titles,
     cancelLabel: input.cancelLabel
   }
+}
+
+/**
+ * What closed-app refreshes need to save thumbnails like the app's automatic
+ * saving: each subscribed channel's thumbnail rule and the name its files show.
+ * Android saves into `folder`; the desktop main process uses its saved folder.
+ * @param {{ profiles: object[], automaticDownloadRules?: Record<string, object>, thumbnails?: { folder: string, pattern: string, baseUrl: string } | null }} input
+ */
+function createClosedAppThumbnailConfiguration(input) {
+  if (!input.thumbnails || !Array.isArray(input.profiles)) return null
+  const channels = {}
+  for (const channel of input.profiles.flatMap(profile => Array.isArray(profile?.subscriptions) ? profile.subscriptions : [])) {
+    const rawRule = input.automaticDownloadRules?.[channel?.id]
+    if (typeof channel?.id !== 'string' || Object.hasOwn(channels, channel.id) || rawRule?.saveThumbnail !== true) continue
+    const rule = getAutomaticThumbnailRule(rawRule)
+    if (rule.enabledAt !== null) channels[channel.id] = { name: typeof channel.name === 'string' ? channel.name : '', rule }
+  }
+  return Object.keys(channels).length === 0 ? null : { ...input.thumbnails, channels }
 }

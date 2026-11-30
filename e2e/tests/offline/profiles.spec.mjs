@@ -541,9 +541,12 @@ test.describe('profile with its own settings', () => {
     await expect.poll(ownSettings).toBeNull()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getHideComments)).toBe(false)
 
-    // Turning them back on in the same editor saves again.
+    // Turning them back on in the same editor saves again. The previous save's
+    // toast slides in over the button's center, and a click checks its target
+    // only when the mouse goes down, so a mouseup on the arriving toast would
+    // swallow it. Enter activates the button wherever the toast is.
     await keepSettingsSeparate.click()
-    await page.getByRole('button', { name: 'Update Profile' }).click()
+    await page.getByRole('button', { name: 'Update Profile' }).press('Enter')
     await expect.poll(ownSettings).toEqual({})
   })
 })

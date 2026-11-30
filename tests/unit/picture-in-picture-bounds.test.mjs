@@ -178,7 +178,7 @@ function runKwinScript(saved, windows, owner = { processId: 42, flatpakId: null 
     screens: [{ geometry: { x: 0, y: 0, width: 1920, height: 1080 } }],
     currentDesktop: {},
     clientArea: () => ({ ...display }),
-    windowList: () => [...windows, ...added.windows].filter(window => window.listed),
+    get stackingOrder() { return [...windows, ...added.windows].filter(window => window.listed) },
     windowAdded: { connect: listener => added.push(listener) }
   }
   added.windows = []

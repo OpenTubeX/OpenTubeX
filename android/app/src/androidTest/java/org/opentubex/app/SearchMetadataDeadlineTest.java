@@ -35,7 +35,7 @@ public class SearchMetadataDeadlineTest {
 
     private static String rejection(YtDlpPlugin plugin, JSObject options) throws Exception {
         CompletableFuture<String> result = new CompletableFuture<>();
-        options.put("args", new JSArray().put("--unsupported-test-argument"));
+        options.put("args", new JSArray().put("--exec"));
         plugin.extract(new PluginCall(null, "YtDlp", "test", "extract", options) {
             @Override public void resolve(JSObject value) { result.complete("unexpected success"); }
             @Override public void reject(String message) { result.complete(message); }

@@ -2224,6 +2224,7 @@ import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPlugin } from '@capacitor/core'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { getUndecodablePacketSkip } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
@@ -3410,6 +3411,24 @@ function toggleQuickBookmark() {
 
 const hasLoaded = ref(false)
 const hasPlaybackPosition = ref(false)
+/** The position the last time the media element had media */
+let lastMediaPosition = 0
+
+/**
+ * Shaka's MediaSource recovery replaces the media, which moves the element to
+ * 0 until Shaka restores the position once the new media has metadata.
+ * @param {HTMLMediaElement} mediaElement
+ */
+function hasLostMediaPosition(mediaElement) {
+  return hasPlaybackPosition.value && mediaElement.readyState === HTMLMediaElement.HAVE_NOTHING &&
+    mediaElement.currentTime === 0 && lastMediaPosition > 0
+}
+
+/**
+ * Where the latest source started loading, `undefined` before the first load.
+ * @type {number|null|undefined}
+ */
+let sourceStartTime
 /** @type {number|null} */
 let pendingMetadataSeek = null
 let seekBarMouseDown = false
@@ -7850,6 +7869,8 @@ function applyInitialVolume(videoElement) {
 function handleTimeupdate() {
   if (shortsNavigationSuspended.value) return
   if (video.value) {
+    if (hasLostMediaPosition(video.value)) return
+    lastMediaPosition = video.value.currentTime
     if (sleepTimer.checkChapterBoundary()) return
     checkAbRepeatBoundary()
     const currentTime = video.value.currentTime
@@ -10472,6 +10493,9 @@ function registerLockControlsButton() {
   })
 }
 
+/** Settles once the latest legacy format has loaded or failed to */
+let legacyFormatSelection = Promise.resolve()
+
 function registerLegacyQualitySelection() {
   let selectionGeneration = 0
   /**
@@ -10482,7 +10506,12 @@ function registerLegacyQualitySelection() {
    */
   let selectionPlaybackState = null
 
-  events.addEventListener('setLegacyFormat', async (/** @type {CustomEvent} */ event) => {
+  events.addEventListener('setLegacyFormat', (/** @type {CustomEvent} */ event) => {
+    legacyFormatSelection = selectLegacyFormat(event)
+  })
+
+  /** @param {CustomEvent} event */
+  async function selectLegacyFormat(event) {
     const currentSelectionGeneration = ++selectionGeneration
     const {
       format,
@@ -10566,7 +10595,7 @@ function registerLegacyQualitySelection() {
     }
 
     mediaElement.autoplay = autoplay
-  })
+  }
 
   /**
    * @implements {shaka.extern.IUIElement.Factory}
@@ -12659,6 +12688,8 @@ onMounted(async () => {
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
   }
+  // Before Shaka's listener, which would recover by decoding the same packet again
+  videoElement.addEventListener('error', skipUndecodablePacket, { capture: true })
   if (process.env.IS_CAPACITOR) {
     // The Watch view survives video changes, so its fullscreen element can
     // remain mounted while the Shaka player is replaced.
@@ -12958,6 +12989,7 @@ onMounted(async () => {
     silenceSkipping.reset()
     hasLoaded.value = false
     hasPlaybackPosition.value = false
+    lastMediaPosition = 0
     rewindOnResumePausedAt = null
     videoLayoutReady.value = false
     annotationVideoAspectRatio.value = null
@@ -13014,6 +13046,7 @@ onMounted(async () => {
 onUnmounted(() => {
   releasePlaybackStartup()
   unbindAndroidMediaErrors?.()
+  video.value?.removeEventListener('error', skipUndecodablePacket, { capture: true })
   clearSabrBackoffTimer()
   clearPreRollTimer()
   cancelSponsorBlockSkipSchedule()
@@ -13080,6 +13113,7 @@ async function loadPlaybackSource(url, startTime, mimeType) {
     mediaElement.addEventListener('loadedmetadata', restoreNativeStart, { once: true })
   }
   loadingPlayer.addEventListener('canupdatestarttime', prepareStartTime, { once: true })
+  sourceStartTime = startTime
   // Diagnostic reports have no other record of which stream each load used
   console.warn(`Loading video ${props.videoId} from ${props.playbackEngine} extraction: ${props.format} (${mimeType}) at ${Math.round(startTime ?? 0)}s`)
   progressivePlayback.value = /^(?:audio|video)\//.test(mimeType ?? '')
@@ -13426,8 +13460,45 @@ let pendingFormatSwitchState = null
 /** @type {number|null} */
 let restartedSourceKey = null
 
+/**
+ * The last restart past packets that the decoder rejected, for further
+ * failures nearby.
+ * @type {import('../../helpers/player/undecodablePackets').UndecodablePacketSkip | null}
+ */
+let undecodablePacketSkip = null
+/**
+ * Where the source reloads after the decoder rejected a packet, and whether it plays.
+ * @type {{ position: number, resume: boolean } | null}
+ */
+let undecodablePacketRestart = null
+const undecodablePacketRestarts = ref(0)
+
+/**
+ * A media element can't continue after its decoder rejects a packet, such as
+ * a corrupt audio frame in a Twitch VOD. Shaka's MediaSource recovery would
+ * resume before it, decode it again and report the error. Reload the source
+ * past it instead.
+ * @param {Event} event
+ */
+function skipUndecodablePacket(event) {
+  const mediaElement = video.value
+  // The first load and format switches keep their error handling
+  if (event.target !== mediaElement || !hasLoaded.value || pendingFormatSwitchState !== null ||
+    undecodablePacketRestart !== null) return
+  const skip = getUndecodablePacketSkip(mediaElement.error, mediaElement.currentTime, undecodablePacketSkip)
+  if (skip === null) return
+
+  event.stopImmediatePropagation()
+  undecodablePacketSkip = skip
+  // The media element pauses before this event, which playerPaused only learns afterwards
+  const awaitingAutoplay = mediaElement.autoplay && mediaElement.played.length === 0 && !initialAutoplayCanceled
+  undecodablePacketRestart = { position: skip.position, resume: !playerPaused.value || awaitingAutoplay }
+  console.warn(`Restarting playback at ${skip.position.toFixed(2)}s after ${mediaElement.error.message}`)
+  undecodablePacketRestarts.value++
+}
+
 watch(
-  () => [props.format, props.playbackSourceKey, twitchLiveRewind.mode.value, twitchLiveRewind.liveManifestSrc.value],
+  () => [props.format, props.playbackSourceKey, twitchLiveRewind.mode.value, twitchLiveRewind.liveManifestSrc.value, undecodablePacketRestarts.value],
   /**
    * Handles changing between formats. It tries its best to backup and restore the settings:
    * - playback position
@@ -13441,11 +13512,15 @@ watch(
    */
   async ([newFormat, newSourceKey], [oldFormat, oldSourceKey]) => {
     const generation = ++formatSwitchGeneration
+    const packetRestart = undecodablePacketRestart
+    undecodablePacketRestart = null
+    // Other sources start without the damage
+    if (packetRestart === null) undecodablePacketSkip = null
     // A queued copy of the same video replaced this player's source, so it
     // starts over, also after format fallbacks. Fallbacks of other queued
     // loads, such as playlist advances, keep their requested start.
     if (props.autoplayRequested && newSourceKey !== oldSourceKey) restartedSourceKey = newSourceKey
-    const queuedSourceSwitch = props.autoplayRequested && newSourceKey === restartedSourceKey
+    const queuedSourceSwitch = packetRestart === null && props.autoplayRequested && newSourceKey === restartedSourceKey
     foregroundLoadAbortController?.abort()
     const isCurrentFormatSwitch = () => generation === formatSwitchGeneration
     ignoreErrors = true
@@ -13453,7 +13528,9 @@ watch(
     // format switch happened before the player loaded, probably because of an error
     // as there are no previous player settings to restore, we should treat it like this was the original format
     if (!hasLoaded.value && pendingFormatSwitchState === null) {
-      const startTime = queuedSourceSwitch ? 0 : props.startTime
+      // A source that failed to load keeps the position it was loading from
+      const startTime = packetRestart?.position ??
+        (queuedSourceSwitch ? 0 : sourceStartTime === undefined ? props.startTime : getCurrentTime())
       await unloadForFormatSwitch()
       if (!isCurrentFormatSwitch()) return
       ensureSabrStream()
@@ -13476,7 +13553,8 @@ watch(
     }
 
     const video_ = video.value
-    const switchStartTime = twitchLiveRewind.takeSwitchStartTime()
+    const twitchSwitchStartTime = twitchLiveRewind.takeSwitchStartTime()
+    const switchStartTime = packetRestart?.position ?? twitchSwitchStartTime
     if (switchStartTime !== undefined) {
       // Seeks queued before the switch use the previous source's timeline
       pendingMetadataSeek = null
@@ -13495,14 +13573,15 @@ watch(
       // replace it instead of being overwritten by a pre-switch snapshot.
       queuePlaybackRateRestore()
       // A new source, such as refreshed streams, can arrive before autoplay starts
-      const pausedByUser = isPausedByUser(video_)
+      // The media element paused for the rejected packet
+      const pausedByUser = packetRestart ? !packetRestart.resume : isPausedByUser(video_)
       pendingFormatSwitchState = {
         oldFormat,
         wasPaused: pausedByUser,
         // Pausing it during the switch only cancels autoplay, as the element is already paused
-        awaitingAutoplay: video_.paused && !pausedByUser,
+        awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
         // Twitch's live playlist and the broadcast's recording have different timelines
-        playbackPosition: switchStartTime === undefined ? video_.currentTime : switchStartTime,
+        playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
         // The legacy formats don't have an ABR configuration to carry over,
         // so fall back to the user's preference when switching away from them.
         useAutoQuality: oldFormat === 'legacy'
@@ -13561,6 +13640,8 @@ watch(
       previousQuality,
       dashQuality
     } = pendingFormatSwitchState
+    // Where the switch resumes, while the media element has no position
+    sourceStartTime = playbackPosition
 
     if (newFormat === 'audio' || newFormat === 'dash') {
       let dimension
@@ -13640,7 +13721,11 @@ watch(
       } catch (error) {
         // The reload of the replaced playlist reuses the state from before the switch
         if (!isCurrentFormatSwitch() || twitchLiveAds.handleLoadError(error)) return
+        activeLegacyFormat.value = null
+        // Nothing loaded, so the next switch, such as the fallback for this
+        // error, restores the paused state and position from before this one.
         handleError(error, 'loading dash/audio manifest for format switch', `${sourceFormat} -> ${newFormat}`)
+        return
       }
       activeLegacyFormat.value = null
     } else {
@@ -13650,6 +13735,9 @@ watch(
       ignoreErrors = false
 
       await setLegacyQuality(playbackPosition, previousQuality)
+      // The autoplay attribute starts the new source, so a paused video is
+      // only paused again once it has loaded.
+      await legacyFormatSelection
       if (!isCurrentFormatSwitch()) return
     }
 
@@ -13969,8 +14057,22 @@ function play() {
   return video.value.play()
 }
 
+/**
+ * The media element reports 0 until a source has loaded media, which a stream
+ * that fails right away never does, so it keeps the position it was loading from.
+ */
 function getCurrentTime() {
-  return video.value.currentTime
+  if (!hasPlaybackPosition.value) return sourceStartTime ?? video.value.currentTime
+  return hasLostMediaPosition(video.value) ? lastMediaPosition : video.value.currentTime
+}
+
+/**
+ * Where the latest source load starts, such as a reload after an error, for
+ * failures before it has a playback position.
+ * @returns {number | null}
+ */
+function getLoadStartTime() {
+  return sourceStartTime ?? null
 }
 
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
@@ -14195,6 +14297,7 @@ defineExpose({
   pause,
   suspendForShortsNavigation,
   getCurrentTime,
+  getLoadStartTime,
   hasEnded,
   getCurrentPlaybackRate,
   setCurrentTime,

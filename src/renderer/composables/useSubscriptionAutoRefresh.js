@@ -2,9 +2,13 @@ import { computed, watch } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { resolveContentLanguage } from '../helpers/content-language'
+import { withYouTubeTextLanguage } from '../helpers/youtube-text'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
+import { automaticThumbnailSavingEnabled, getThumbnailBaseUrl } from '../helpers/thumbnailSaving'
+import { importLegacyThumbnailRecord } from '../helpers/androidStorage'
+import { DEFAULT_THUMBNAIL_FILENAME_PATTERN } from '../helpers/thumbnailFileName'
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
 import {
@@ -172,13 +176,19 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   const androidSubscriptionRefreshConfiguration = computed(() => {
     if (process.env.IS_IOS || (!isCapacitor && !isElectron) || !dataReady.value) return null
 
+    const downloadsMedia = supportsYtDlp && store.getters.getEnableDownloads
+    const savesThumbnails = automaticThumbnailSavingEnabled()
     return createAndroidSubscriptionRefreshConfiguration({
       profiles: store.getters.getProfileList,
-      // Closed-app refreshes only download media, not thumbnails
-      automaticDownloadRules: supportsYtDlp && store.getters.getEnableDownloads
-        ? Object.fromEntries(Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
-            .filter(([, rule]) => rule?.template !== NO_MEDIA_TEMPLATE))
-        : {},
+      automaticDownloadRules: Object.fromEntries(Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
+        .filter(([, rule]) => (downloadsMedia && rule?.template !== NO_MEDIA_TEMPLATE) || (savesThumbnails && rule?.saveThumbnail === true))),
+      thumbnails: savesThumbnails
+        ? {
+            folder: store.getters.getThumbnailFolderPath,
+            pattern: store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN,
+            baseUrl: getThumbnailBaseUrl()
+          }
+        : null,
       closedAppRefreshEnabled: enableClosedAppSubscriptionRefresh.value,
       backend: store.getters.getBackendPreference,
       useRss: store.getters.getUseRssFeeds,
@@ -208,11 +218,14 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   // Both configurations are rebuilt from every subscription whenever a profile
   // changes, such as after each feed refresh. Only send ones that differ.
   let configuredBackground = null
+  // Tells the latest configuration from older ones that are still being sent
+  let backgroundGeneration = 0
   watch(androidSubscriptionRefreshConfiguration, async configuration => {
     if (configuration === null) return
     const fingerprint = JSON.stringify([configuration, enableClosedAppSubscriptionRefresh.value])
     if (fingerprint === configuredBackground) return
     configuredBackground = fingerprint
+    const generation = ++backgroundGeneration
     try {
       if (isElectron) {
         await window.ftElectron.subscriptionAutoRefresh.configureBackground({
@@ -220,13 +233,20 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         })
         return
       }
-      await configureAndroidSubscriptionRefresh(configuration)
+      // Closed-app refreshes skip the thumbnails that earlier builds saved, so they save
+      // none until those are imported, which the next configuration tries again.
+      const imported = !configuration.thumbnails || await importLegacyThumbnailRecord()
+      // A newer configuration may have been sent while this one waited.
+      if (generation !== backgroundGeneration) return
+      if (!imported) configuredBackground = null
+      await configureAndroidSubscriptionRefresh(imported ? configuration : { ...configuration, thumbnails: null })
       if (Object.values(configuration.intervals).some(interval => interval > 0)) {
         const denied = await requestAndroidSubscriptionRefreshNotificationPermission()
         if (denied) showAndroidSubscriptionRefreshNotificationWarning()
       }
     } catch (error) {
-      configuredBackground = null
+      // Retried with the next change, unless a newer configuration replaced it
+      if (generation === backgroundGeneration) configuredBackground = null
       console.error('Failed to configure closed-app subscription refreshes', error)
     }
   }, { immediate: true })
@@ -1066,7 +1086,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           })()
         : normalizeAndroidSubscriptionRefreshPayload(
             result.payload?.backgroundFormat?.startsWith('local')
-              ? (type, payload, id) => normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime())
+              // In the language the refresh requested, which can be an earlier setting's.
+              // Payloads without one come from versions that requested English.
+              ? (type, payload, id) => withYouTubeTextLanguage(payload.language ?? 'en', () =>
+                  normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime()))
               : normalizeInvidiousSubscriptionFeed,
             feedType,
             result.payload,

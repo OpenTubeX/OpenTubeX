@@ -107,6 +107,16 @@ public class SubscriptionRefreshBackendTest {
     }
 
     @Test
+    public void localPayloadsKeepTheLanguageTheyWereRequestedIn() throws Exception {
+        JSONArray requests = new JSONArray().put(new JSONObject().put("format", "local")
+            .put("body", "{\"context\":{\"client\":{\"hl\":\"de\"}},\"browseId\":\"%CHANNEL%\",\"params\":\"videos\"}"));
+        String page = channelPage("UCtest", "videos").toString();
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("videos", requests), "UCtest", (request, type, id) -> page);
+        assertEquals("local", result.getString("backgroundFormat"));
+        assertEquals("de", result.getString("language"));
+    }
+
+    @Test
     public void channelWithoutShortsDoesNotFailItsBackgroundRefresh() throws Exception {
         JSONArray requests = new JSONArray()
             .put(new JSONObject().put("format", "rss"))
@@ -396,8 +406,21 @@ public class SubscriptionRefreshBackendTest {
             parsed = SubscriptionRefreshDownloadMetadata.forDownloads(response, 4000000000L).getJSONArray("videos").getJSONObject(0);
             assertTrue(parsed.getBoolean("isUpcoming"));
             assertFalse(parsed.has("textBadge"));
+
+            // A live premiere's badge, in Spanish
+            SubscriptionRefreshDownloadMetadata.configurePremiereBadge("ESTRENO");
+            JSONObject badge = lockup.getJSONObject("contentImage").getJSONObject("thumbnailViewModel").getJSONArray("overlays").getJSONObject(0)
+                .getJSONObject("thumbnailBottomOverlayViewModel").getJSONArray("badges").getJSONObject(0).getJSONObject("thumbnailBadgeViewModel");
+            badge.put("text", "ESTRENO").put("badgeStyle", "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE");
+            parsed = SubscriptionRefreshDownloadMetadata.forDownloads(response, 4000000000L).getJSONArray("videos").getJSONObject(0);
+            assertTrue(parsed.getBoolean("premiere"));
+            badge.put("text", "EN DIRECTO");
+            parsed = SubscriptionRefreshDownloadMetadata.forDownloads(response, 4000000000L).getJSONArray("videos").getJSONObject(0);
+            assertFalse(parsed.optBoolean("premiere"));
+            assertTrue(parsed.getBoolean("liveNow"));
         } finally {
             SubscriptionRefreshDownloadMetadata.configureRelativeTimes(null);
+            SubscriptionRefreshDownloadMetadata.configurePremiereBadge(null);
         }
     }
 

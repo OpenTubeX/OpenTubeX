@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on an exclusively locked emulator.
@@ -70,6 +71,33 @@ test('Android organizer button morphs into the active card and remains interacti
     await expect(dialog).toBeVisible()
     await expect(moving).toHaveCount(0)
     await expect(page.locator('.organizerGesture')).toHaveCount(0)
+  } catch (error) {
+    // Shows whether the morph's animations are still running, paused or
+    // never finished, and what the organizer and page looked like.
+    await rethrowWithAndroidState(error, page, 'organizer-animation', () => {
+      const describe = element => element && {
+        className: element.className,
+        rect: element.getBoundingClientRect().toJSON(),
+        opacity: getComputedStyle(element).opacity,
+        transform: getComputedStyle(element).transform,
+      }
+      return {
+        now: Math.round(performance.now()),
+        visibility: document.visibilityState,
+        overlay: describe(document.querySelector('.capacitorPhoneTabOverlay')),
+        dialogInert: document.querySelector('#capacitor-phone-tab-dialog')?.inert ?? null,
+        moving: [...document.querySelectorAll('.organizerSwipePage')].map(describe),
+        rootOverflow: getComputedStyle(document.documentElement).overflow,
+        animations: document.getAnimations().map(animation => ({
+          target: animation.effect?.target?.className ?? null,
+          playState: animation.playState,
+          currentTime: animation.currentTime,
+          playbackRate: animation.playbackRate,
+          duration: animation.effect?.getComputedTiming().duration ?? null,
+        })),
+        samples: window.__organizerAnimationSamples?.length ?? null,
+      }
+    })
   } finally {
     await touch('touchCancel').catch(() => {})
     const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })

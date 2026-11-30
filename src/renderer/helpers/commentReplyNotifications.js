@@ -5,7 +5,7 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { createLocalCommentsClient, getLocalCommunityPostComments } from './api/local'
 import { extractNumberFromString } from './feed-metadata'
-import { parseCompactNumber } from './youtube-text'
+import { parseCompactNumber, parseInRequestLanguage } from './youtube-text'
 import {
   deliverAndroidNotification,
   isAndroidBackgroundRenderer,
@@ -289,7 +289,7 @@ async function fetchThread(thread) {
   if (!commentThread) return null
   // Counts can be abbreviated, such as "1.2K"
   const replyCountText = String(commentThread.comment.reply_count ?? '0')
-  const replyCount = parseCompactNumber(replyCountText) ?? (extractNumberFromString(replyCountText) || 0)
+  const replyCount = parseInRequestLanguage(innertube, () => parseCompactNumber(replyCountText)) ?? (extractNumberFromString(replyCountText) || 0)
   const replies = replyCount === thread.replyCount || !commentThread.has_replies ? [] : await fetchReplies(commentThread)
   // Own comments not found so far each need a request that links them.
   for (const { id } of findCommentsToLink(thread, hearts)) {

@@ -192,11 +192,18 @@ export async function chooseSelectOption(select, value) {
  */
 export async function clickInFullscreen(control) {
   let state = null
+  let calls = 0
+  const token = `${Date.now()}-${Math.random()}`
   await expect.poll(async () => {
-    state = await control.evaluate(async element => {
+    calls++
+    state = await control.evaluate(async (element, token) => {
+      // Tells a failure report whether this evaluation reached the page and
+      // which await it stopped at.
+      window.__clickInFullscreenProbe = { token, stage: 'frame', at: performance.now() }
       element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       const before = element.getBoundingClientRect()
       await new Promise(resolve => requestAnimationFrame(resolve))
+      window.__clickInFullscreenProbe = { token, stage: 'measured', at: performance.now() }
       const rect = element.getBoundingClientRect()
       const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
       return {
@@ -212,11 +219,26 @@ export async function clickInFullscreen(control) {
           text: hit.textContent.trim().slice(0, 60),
         },
       }
-    }).catch(error => ({ error: String(error?.message ?? error) }))
+    }, token).catch(error => ({ error: String(error?.message ?? error) }))
     return state.stable && state.inFullscreen && state.receivesPointer
-  }).toBe(true).catch(error => {
-    error.message += `\nLast fullscreen control state: ${JSON.stringify(state)}`
-    if (error.stack) error.stack += `\nLast fullscreen control state: ${JSON.stringify(state)}`
+  }).toBe(true).catch(async error => {
+    // With no state, no evaluation finished: the locator matched nothing it
+    // could act on, or the page never ran the frame callback.
+    const pending = state
+      ? null
+      : {
+          calls,
+          matches: await control.count().catch(countError => String(countError?.message ?? countError)),
+          probe: await control.page().evaluate(token => window.__clickInFullscreenProbe && {
+            ...window.__clickInFullscreenProbe,
+            thisCall: window.__clickInFullscreenProbe.token === token,
+            now: performance.now(),
+            visibility: document.visibilityState,
+          }, token).catch(probeError => String(probeError?.message ?? probeError)),
+        }
+    const report = `\nLast fullscreen control state: ${JSON.stringify(state)}${pending ? `\nPending fullscreen control evaluation: ${JSON.stringify(pending)}` : ''}`
+    error.message += report
+    if (error.stack) error.stack += report
     throw error
   })
   await control.click({ force: true })

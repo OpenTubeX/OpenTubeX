@@ -912,13 +912,13 @@ function startPageSwipe(event) {
     time: event.timeStamp,
     width,
     dragging: false,
-    cancelled: false
+    canceled: false
   }
 }
 
 function movePageSwipe(event) {
   const pointer = pageSwipePointer
-  if (!pointer || pointer.id !== event.pointerId || pointer.cancelled) return
+  if (!pointer || pointer.id !== event.pointerId || pointer.canceled) return
 
   const distance = event.clientX - pointer.x
   const verticalDistance = Math.abs(event.clientY - pointer.y)
@@ -939,7 +939,7 @@ function movePageSwipe(event) {
 
   if (isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId) {
     // Keep tracking the release so cancellation cannot turn a drag into a click.
-    pointer.cancelled = true
+    pointer.canceled = true
     pageSwipe.value = null
     if (pointer.organizer) {
       pointer.organizer.cancel()
@@ -951,7 +951,8 @@ function movePageSwipe(event) {
   if (!pointer.dragging) {
     pointer.dragging = true
     pageSwipeClickPointerId = event.pointerId
-    event.currentTarget.setPointerCapture(event.pointerId)
+    // A drag that starts with the release has nothing left to capture.
+    if (event.type !== 'pointerup') event.currentTarget.setPointerCapture(event.pointerId)
   }
   event.preventDefault()
 
@@ -982,16 +983,20 @@ function suppressPageSwipeClick(event) {
   event.stopPropagation()
 }
 
-async function finishPageSwipe(event, cancelled = false) {
+async function finishPageSwipe(event, canceled = false) {
   const pointer = pageSwipePointer
   if (!pointer || pointer.id !== event.pointerId) return
+  // A busy page can merge its last moves, even the first one past the drag
+  // threshold, into the release, so a drag ends where the finger lifted, not
+  // at the last move the page handled.
+  if (!canceled) movePageSwipe(event)
   pageSwipePointer = null
   // Keep suppression for the click dispatched with pointerup, then expire it
   // even when capture release or cancellation produces no click.
   if (pointer.dragging) pageSwipeClickTimeout = window.setTimeout(clearPageSwipeClick, 0)
   if (pointer.organizer) {
     try {
-      await pointer.organizer.finish(event.timeStamp - pointer.time, cancelled || pointer.cancelled || isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId)
+      await pointer.organizer.finish(event.timeStamp - pointer.time, canceled || pointer.canceled || isAnyPromptOpen.value || activeTabId.value !== pointer.fromId || presentedTabId.value !== pointer.fromId)
     } finally {
       organizerSwipeActive.value = false
     }
@@ -1000,7 +1005,7 @@ async function finishPageSwipe(event, cancelled = false) {
   const swipe = pageSwipe.value
   if (!swipe) return
 
-  const commit = !cancelled && !isAnyPromptOpen.value && shouldFinishPageSwipe(swipe.offset, swipe.width, event.timeStamp - pointer.time) &&
+  const commit = !canceled && !isAnyPromptOpen.value && shouldFinishPageSwipe(swipe.offset, swipe.width, event.timeStamp - pointer.time) &&
     findSwipeTab(store.getters.getTabs, swipe.fromId, swipe.direction)?.id === swipe.toId
   const reducedMotion = document.documentElement.dataset.reducedMotion === 'reduce'
   if (!reducedMotion) {

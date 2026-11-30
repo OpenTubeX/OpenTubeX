@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on a locked emulator with its WebView
@@ -78,6 +79,15 @@ test('audio surface taps toggle controls without interrupting playback', {
     await expect(player).toHaveClass(/musicAudioPlayer/)
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)
     await video.evaluate(element => { element.loop = true; return element.play() })
+    // A failure shows each tap's events and when the controls showed or hid.
+    await controls.evaluate(element => {
+      const events = window.__audioTapEvents = []
+      const describe = target => target?.className?.baseVal ?? target?.className ?? null
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'dblclick']) {
+        document.addEventListener(type, event => events.push({ type, at: Math.round(performance.now()), target: describe(event.target), x: Math.round(event.clientX), y: Math.round(event.clientY) }), true)
+      }
+      new MutationObserver(() => events.push({ type: 'controls', at: Math.round(performance.now()), shown: element.getAttribute('shown') })).observe(element, { attributes: true, attributeFilter: ['shown'] })
+    })
     const tapAt = async (x, y) => {
       await session.send('Input.dispatchTouchEvent', {
         type: 'touchStart', touchPoints: [{ x, y }],
@@ -110,6 +120,19 @@ test('audio surface taps toggle controls without interrupting playback', {
       await tapAt(playButton.x + playButton.width / 2, playButton.y + playButton.height / 2)
       await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
     }
+  } catch (error) {
+    await rethrowWithAndroidState(error, page, 'audio-player-tap', () => {
+      const player = document.querySelector('.ftVideoPlayer')
+      const video = player?.querySelector('video')
+      return {
+        now: Math.round(performance.now()),
+        fullscreenElement: document.fullscreenElement?.className ?? null,
+        player: player && { className: player.className, rect: player.getBoundingClientRect().toJSON() },
+        controls: player?.querySelector('.shaka-controls-container')?.getAttribute('shown') ?? null,
+        video: video && { paused: video.paused, currentTime: video.currentTime, readyState: video.readyState },
+        events: window.__audioTapEvents?.slice(-40) ?? null,
+      }
+    })
   } finally {
     await page.evaluate(async ({ settings, originalRoute }) => {
       if (document.fullscreenElement) await document.exitFullscreen()
