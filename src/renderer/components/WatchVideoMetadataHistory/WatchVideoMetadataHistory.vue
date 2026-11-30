@@ -199,9 +199,12 @@ const titleHistory = computed(() => {
 
   return versions.sort((a, b) => b.cachedAt - a.cachedAt)
 })
-// Earlier versions saved descriptions as the HTML that the watch page rendered.
-const descriptionHistory = computed(() => createFieldHistory(revision =>
-  revision.plainDescription ? revision.description : getDescriptionText(revision.description ?? '')
+// Earlier versions saved descriptions as the HTML that the watch page rendered
+// from the local API, but as plain text from the Invidious API. Only the
+// rendering has links, images, and escaped characters.
+const RENDERED_DESCRIPTION_PATTERN = /<a href="|<img src="|&(?:amp|lt|gt|quot|apos);/
+const descriptionHistory = computed(() => createFieldHistory(({ description = '', plainDescription }) =>
+  !plainDescription && RENDERED_DESCRIPTION_PATTERN.test(description) ? getDescriptionText(description) : description
 ))
 const thumbnailHistory = computed(() => createFieldHistory(revision => revision.thumbnail ?? revision.thumbnailUrl))
 

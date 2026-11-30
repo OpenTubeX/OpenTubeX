@@ -92,21 +92,13 @@ function materializeRevision(revisions, index) {
 
 const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
 export const FEED_TITLES_TYPE = 'feed-titles'
-const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' }
-
 /**
- * The text of a description rendered as HTML, like `getDescriptionText` in the
- * renderer. Links shown as an icon and a title become their URL, as those
- * titles change with the linked pages and with how the app shows them, not
- * with the description.
+ * Link titles that YouTube shows for linked videos and channels change with
+ * those pages and with how the app parses them, not with the description.
  * @param {string} html
  */
-function getRenderedDescriptionText(html) {
-  return html
-    .replaceAll(/<a href="([^"]*)" data-link-icon="[a-z\d]+">[^<]*<\/a>/g, '$1')
-    .replaceAll(/<br\b[^>]*>/gi, '\n')
-    .replaceAll(/<[^>]*>/g, '')
-    .replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name) => HTML_ENTITIES[name])
+function withoutLinkTitles(html) {
+  return html.replaceAll(/<a href="([^"]*)" data-link-icon="[a-z\d]+">[^<]*<\/a>/g, '$1')
 }
 
 /**
@@ -114,6 +106,8 @@ function getRenderedDescriptionText(html) {
  * showed, which YouTube may have translated, and the description as the HTML
  * that the page rendered. A saved rendering or translation of the current
  * text is that text, not an earlier one, so it becomes the plain original.
+ * Descriptions are compared as saved, as those that the Invidious API sent
+ * were already plain text.
  * Revisions saved with known original texts are not taken for translations,
  * as the creator may have rewritten the text in another language that
  * translates the same.
@@ -124,11 +118,11 @@ async function replaceSavedTranslations(revisions, input) {
   const title = normalizeText(input.title, MAX_TITLE_LENGTH)
   const description = normalizeText(input.description, MAX_DESCRIPTION_LENGTH)
   const localizedTitle = normalizeText(input.localizedTitle, MAX_TITLE_LENGTH)
-  const renderedText = typeof input.descriptionHtml === 'string'
-    ? getRenderedDescriptionText(input.descriptionHtml)
+  const descriptionHtml = typeof input.descriptionHtml === 'string'
+    ? withoutLinkTitles(normalizeText(input.descriptionHtml, MAX_DESCRIPTION_LENGTH))
     : null
-  const localizedRenderedText = typeof input.localizedDescriptionHtml === 'string'
-    ? getRenderedDescriptionText(input.localizedDescriptionHtml)
+  const localizedDescriptionHtml = typeof input.localizedDescriptionHtml === 'string'
+    ? withoutLinkTitles(normalizeText(input.localizedDescriptionHtml, MAX_DESCRIPTION_LENGTH))
     : null
 
   for (const revision of revisions) {
@@ -137,11 +131,12 @@ async function replaceSavedTranslations(revisions, input) {
       replacement.title = title
     }
     if (revision.plainDescription !== true) {
-      const savedText = getRenderedDescriptionText(revision.description ?? '')
+      const savedDescription = revision.description ?? ''
+      const savedHtml = withoutLinkTitles(savedDescription)
       if (
-        savedText === description ||
-        savedText === renderedText ||
-        (revision.originalTexts !== true && localizedRenderedText !== null && localizedRenderedText !== renderedText && savedText === localizedRenderedText)
+        savedDescription === description ||
+        savedHtml === descriptionHtml ||
+        (revision.originalTexts !== true && localizedDescriptionHtml !== null && localizedDescriptionHtml !== descriptionHtml && savedHtml === localizedDescriptionHtml)
       ) {
         replacement.description = description
         replacement.plainDescription = true

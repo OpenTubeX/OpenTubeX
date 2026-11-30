@@ -167,6 +167,14 @@ test('saves descriptions as plain text and keeps renderings saved by earlier ver
 
   const edited = await observe({ description: `${description}\nNew line`, localizedTitle: 'Title', localizedDescriptionHtml: '' }, 3000)
   assert.deepEqual(edited?.revisions.map(revision => revision.description), [description, `${description}\nNew line`])
+
+  // The Invidious API sent plain text, which can look like a rendering.
+  documents.push({ _id: 'legacy-plain', videoId: 'video000013', title: 'Title', description: 'Use <b>bold</b>', thumbnailUrl: '', thumbnail: null, cachedAt: 1000, hasThumbnailChange: true })
+  const rewritten = await updateVideoMetadataCache({
+    videoId: 'video000013', title: 'Title', description: 'Use bold', descriptionHtml: 'Use bold', thumbnailUrl: '', thumbnail: null, observedAt: 2000
+  })
+  assert.deepEqual(rewritten?.revisions.map(revision => revision.description), ['Use <b>bold</b>', 'Use bold'],
+    'a plain description saved by an earlier version stays')
 })
 
 test('saves the original titles of translated subscription feed titles', async () => {
