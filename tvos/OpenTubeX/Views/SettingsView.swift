@@ -101,7 +101,7 @@ struct PairingView: View {
                     .font(.system(size: 120, weight: .bold, design: .monospaced))
                 Text(t(.pairingCodeMatchHint)).foregroundStyle(.secondary)
                 HStack(spacing: 40) {
-                    Button(t(.confirm)) {
+                    Button(t(.pairingCodesMatch)) {
                         app.perform { _ = try await app.core.invoke("confirmPairing") }
                     }
                     Button(t(.cancel), role: .cancel) { cancel() }
@@ -125,6 +125,9 @@ struct PairingView: View {
                         .frame(width: 480, height: 480)
                 }
                 Text(t(.pairingHint))
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 1100)
+                Text(t(.pairingWarning))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 1100)

@@ -107,7 +107,24 @@ export function currentLocale() {
  * @param {{ keys: string[] }} input
  */
 export function messages({ keys }) {
-  return { locale: currentLocale(), messages: Object.fromEntries(keys.map(key => [key, translate(key)])) }
+  // The raw messages, with their placeholders such as {date}, which the app fills in.
+  const locales = [currentLocale(), ...fallbackLocales(currentLocale()), 'en-US']
+  /** @param {string} key */
+  const raw = key => {
+    for (const locale of locales) {
+      let value = i18n.global.getLocaleMessage(locale)
+      for (const part of key.split('.')) value = value?.[part]
+      if (typeof value === 'string') return value
+    }
+    return translate(key)
+  }
+  return { locale: currentLocale(), messages: Object.fromEntries(keys.map(key => [key, raw(key)])) }
+}
+
+/** @param {string} locale such as `es-MX` */
+function fallbackLocales(locale) {
+  const base = locale.split('-')[0]
+  return base === locale ? [] : [base]
 }
 
 function activeProfile() {

@@ -27,7 +27,6 @@ enum L: String, CaseIterable {
     case addToPlaylist = "User Playlists.Add to Playlist"
     case removeFromPlaylist = "User Playlists.Remove from Playlist"
     case removeFromHistory = "Video.Remove From History"
-    case views = "Video.Views"
     case live = "Global.Live"
     case videos = "Global.Videos"
     case cancel = "Cancel"
@@ -48,12 +47,13 @@ enum L: String, CaseIterable {
     case pairingCompleted = "Settings.Sync Settings.Pairing Completed"
     case pairingFailed = "Settings.Sync Settings.Pairing Failed"
     case tryAgain = "Settings.Sync Settings.Try Again"
-    case pairingHint = "Apple TV.Pairing Hint"
-    case confirm = "Apple TV.Confirm"
+    case pairingHint = "Settings.Sync Settings.Scan Pairing Code"
+    case pairingWarning = "Settings.Sync Settings.Pairing QR Warning"
+    case pairingCodesMatch = "Settings.Sync Settings.Pairing Codes Match"
     case subtitles = "Search Listing.Label.Subtitles"
     case off = "Global.Off"
     case about = "About.About"
-    case loadingFailed = "Apple TV.Loading Failed"
+    case loadingFailed = "Storage Startup Error.Title"
 
     /// The English text, from `static/locales/en-US.yaml`, for before the core started.
     var english: String {
@@ -81,7 +81,6 @@ enum L: String, CaseIterable {
         case .addToPlaylist: "Add to Playlist"
         case .removeFromPlaylist: "Remove from Playlist"
         case .removeFromHistory: "Remove From History"
-        case .views: "Views"
         case .live: "Live"
         case .videos: "Videos"
         case .cancel: "Cancel"
@@ -102,12 +101,13 @@ enum L: String, CaseIterable {
         case .pairingCompleted: "Device pairing completed"
         case .pairingFailed: "Device pairing failed. Try again with a new code."
         case .tryAgain: "Try again"
-        case .pairingHint: "On a device that already syncs, open Settings → Sync, select Pair another device and scan this code."
-        case .confirm: "Confirm"
+        case .pairingHint: "On an already connected device, open \"Pair another device\" and scan this code."
+        case .pairingWarning: "Show this code only to the trusted, already connected device that will approve this request. It expires after two minutes."
+        case .pairingCodesMatch: "Codes match"
         case .subtitles: "Subtitles"
         case .off: "Off"
         case .about: "About"
-        case .loadingFailed: "OpenTubeX could not start: {error}"
+        case .loadingFailed: "Could not load app data"
         }
     }
 }

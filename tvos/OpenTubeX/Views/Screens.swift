@@ -121,7 +121,25 @@ struct SearchView: View {
     }
 }
 
-/// The watch history, the videos to continue and the profile's playlists.
+/// The profile's own playlists, such as Watch Later.
+struct PlaylistsView: View {
+    @EnvironmentObject private var app: AppModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 40) {
+                SectionTitle(text: t(.playlists))
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4), alignment: .leading, spacing: 60) {
+                    ForEach(app.playlists) { PlaylistCard(playlist: $0) }
+                }
+                .padding(.horizontal, 10)
+            }
+            .padding(.vertical, 40)
+        }
+    }
+}
+
+/// The videos to continue and the watch history.
 struct LibraryView: View {
     @EnvironmentObject private var app: AppModel
     @StateObject private var history = Loader<[Video]> { try await CoreRuntime.shared.invoke("history", as: [Video].self) }
@@ -133,13 +151,6 @@ struct LibraryView: View {
                 if let videos = continuing.value, !videos.isEmpty {
                     SectionTitle(text: t(.continueWatching))
                     VideoGrid(videos: Array(videos.prefix(8)))
-                }
-                if !app.playlists.isEmpty {
-                    SectionTitle(text: t(.playlists))
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4), alignment: .leading, spacing: 60) {
-                        ForEach(app.playlists) { PlaylistCard(playlist: $0) }
-                    }
-                    .padding(.horizontal, 10)
                 }
                 SectionTitle(text: t(.history))
                 LoaderView(loader: history) { videos in
@@ -168,6 +179,7 @@ struct LibraryView: View {
 /// The active profile's subscribed channels.
 struct ChannelsView: View {
     @EnvironmentObject private var app: AppModel
+    @Environment(\.open) private var open
 
     var body: some View {
         ScrollView {
@@ -180,6 +192,12 @@ struct ChannelsView: View {
                 .padding(40)
             }
         }
+        #if DEBUG
+        // `-tab channels -channel <ID>` opens a channel, for testing without the remote.
+        .task {
+            if let id = UserDefaults.standard.string(forKey: "channel") { open(.channel(Channel(id: id, name: ""))) }
+        }
+        #endif
     }
 }
 

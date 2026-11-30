@@ -20,7 +20,7 @@ struct OpenTubeXApp: App {
 }
 
 enum Tab: Hashable {
-    case subscriptions, search, library, channels, settings
+    case subscriptions, search, library, playlists, channels, settings
 }
 
 /// A screen that a list can open.
@@ -40,7 +40,9 @@ struct RootView: View {
                 ProgressView()
             case .failed(let message):
                 VStack(spacing: 40) {
-                    Text(t(.loadingFailed, ["error": message]))
+                    Text(t(.loadingFailed)).font(.title2.weight(.bold))
+                    Text(message)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     Button(t(.retry)) { Task { await app.start() } }
                 }
@@ -56,11 +58,15 @@ struct RootView: View {
                     Screen { LibraryView() }
                         .tabItem { Label(t(.history), systemImage: "clock.arrow.circlepath") }
                         .tag(Tab.library)
+                    Screen { PlaylistsView() }
+                        .tabItem { Label(t(.playlists), systemImage: "list.and.film") }
+                        .tag(Tab.playlists)
                     Screen { ChannelsView() }
                         .tabItem { Label(t(.channels), systemImage: "person.2") }
                         .tag(Tab.channels)
                     Screen { SettingsView() }
-                        .tabItem { Label(t(.settings), systemImage: "gearshape") }
+                        // Only its icon, so all tabs fit on the screen.
+                        .tabItem { Image(systemName: "gearshape").accessibilityLabel(t(.settings)) }
                         .tag(Tab.settings)
                 }
                 #if DEBUG
@@ -71,6 +77,7 @@ struct RootView: View {
                     switch defaults.string(forKey: "tab") {
                     case "search": tab = .search
                     case "library": tab = .library
+                    case "playlists": tab = .playlists
                     case "channels": tab = .channels
                     case "settings": tab = .settings
                     default: break

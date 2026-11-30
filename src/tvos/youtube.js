@@ -16,8 +16,9 @@ import {
   parseLocalPlaylistPage,
   parseLocalWatchNextVideo,
 } from '../renderer/helpers/api/local'
-import { getChannelPlaylistId, getVideoThumbnailUrl } from '../renderer/helpers/utils'
+import { formatViewCount, getChannelPlaylistId, getRelativeTimeFromDate, getVideoThumbnailUrl } from '../renderer/helpers/utils'
 import store from '../renderer/store/index'
+import i18n from '../renderer/i18n/index'
 
 /**
  * Continuations hold youtubei.js objects, which stay in the core. The app gets
@@ -85,6 +86,8 @@ function numberOrUndefined(value) {
 export function toVideo(video) {
   const id = video.videoId ?? video.id
   const history = store.getters.getHistoryCacheById?.[id]
+  const viewCount = numberOrUndefined(video.viewCount)
+  const published = numberOrUndefined(video.published)
   return {
     type: 'video',
     id,
@@ -92,9 +95,15 @@ export function toVideo(video) {
     author: video.author ?? video.channelName,
     authorId: video.authorId ?? video.channelId,
     lengthSeconds: numberOrUndefined(video.lengthSeconds),
-    viewCount: numberOrUndefined(video.viewCount),
-    published: numberOrUndefined(video.published),
-    publishedText: typeof video.publishedText === 'string' ? video.publishedText : undefined,
+    viewCount,
+    published,
+    // Formatted like the lists of the other apps, in the interface language.
+    viewCountText: viewCount === undefined
+      ? undefined
+      : i18n.global.t('Global.Counts.View Count', { count: formatViewCount(viewCount, store.getters.getShortenViewCounts) }, viewCount),
+    publishedText: published !== undefined
+      ? getRelativeTimeFromDate(published, false, true)
+      : typeof video.publishedText === 'string' ? video.publishedText : undefined,
     liveNow: video.liveNow === true,
     isUpcoming: video.isUpcoming === true,
     thumbnail: thumbnailOf(id),

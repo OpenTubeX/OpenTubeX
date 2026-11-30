@@ -1,7 +1,7 @@
 import CommonCrypto
 import CryptoKit
 import Foundation
-import JavaScriptCore
+@preconcurrency import JavaScriptCore
 import os
 
 /// The functions the core's JSContext gets as `__opentubexNative`, documented in

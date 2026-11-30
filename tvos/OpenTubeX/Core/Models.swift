@@ -9,8 +9,11 @@ struct Video: Codable, Hashable, Identifiable, Sendable {
     var authorId: String?
     var lengthSeconds: Double?
     var viewCount: Int?
+    /// Such as "1.2M views", in the interface language
+    var viewCountText: String?
     /// Milliseconds since 1970
     var published: Double?
+    /// Such as "2 days ago", in the interface language
     var publishedText: String?
     var liveNow: Bool?
     var isUpcoming: Bool?

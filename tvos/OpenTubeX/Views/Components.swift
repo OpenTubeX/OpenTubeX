@@ -127,7 +127,6 @@ struct VideoCard: View {
     var extraActions: AnyView?
     @EnvironmentObject private var app: AppModel
     @Environment(\.open) private var open
-    @Environment(\.locale) private var locale
 
     var body: some View {
         Button {
@@ -180,12 +179,8 @@ struct VideoCard: View {
     /// The views and the upload time.
     private var details: String {
         var parts: [String] = []
-        if let views = video.viewCount { parts.append("\(views.formatted(.number.notation(.compactName).locale(locale))) \(t(.views).lowercased())") }
-        if let published = video.published {
-            parts.append(Date(timeIntervalSince1970: published / 1000).formatted(.relative(presentation: .named).locale(locale)))
-        } else if let text = video.publishedText {
-            parts.append(text)
-        }
+        if let views = video.viewCountText { parts.append(views) }
+        if let published = video.publishedText { parts.append(published) }
         return parts.joined(separator: " • ")
     }
 }
@@ -229,6 +224,13 @@ struct Thumbnail<Overlay: View>: View {
     var body: some View {
         Color.gray.opacity(0.2)
             .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                if url == nil {
+                    Image(systemName: "play.rectangle.on.rectangle")
+                        .font(.system(size: 60))
+                        .foregroundStyle(.secondary)
+                }
+            }
             .overlay {
                 AsyncImage(url: failed ? fallback : url) { phase in
                     switch phase {

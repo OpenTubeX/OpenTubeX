@@ -1,5 +1,5 @@
 import Foundation
-import JavaScriptCore
+@preconcurrency import JavaScriptCore
 import os
 
 /// Runs the shared OpenTubeX core, the app's YouTube, library and sync code built
