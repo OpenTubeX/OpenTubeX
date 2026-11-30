@@ -110,6 +110,7 @@ async function loadCapacitorReminder(notifications, context = {}) {
     getLiveReminderTarget: videoId => ({ kind: 'live-reminder', path: `/watch/${videoId}` }),
     setTimeout,
     clearTimeout,
+    isAppHidden: () => context.document?.visibilityState !== 'visible',
     ...context,
   })
   return { liveReminder, applyCapacitorNotificationMode, initializeCapacitorLiveReminderActions, storage, clock }

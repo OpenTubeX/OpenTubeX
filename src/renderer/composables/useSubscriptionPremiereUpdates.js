@@ -1,5 +1,6 @@
 import { onActivated, onBeforeUnmount, onDeactivated, onMounted, watch } from 'vue'
 
+import { isAppHidden } from '../helpers/appVisibility'
 import { refreshSubscriptionPremieres } from '../helpers/subscriptions'
 import { useTabContext } from '../tabs/TabContext'
 
@@ -10,6 +11,7 @@ export function useSubscriptionPremiereUpdates() {
   let active = false
   let timer = null
   let generation = 0
+  let lastRefreshAt = 0
 
   function stop() {
     generation++
@@ -19,21 +21,26 @@ export function useSubscriptionPremiereUpdates() {
 
   function schedule() {
     stop()
-    if (!active || isTabPresented?.value === false || document.hidden) return
+    // Android keeps Chromium visible during background playback, so ask the
+    // activity. A refresh that came due meanwhile runs when the app is shown.
+    if (!active || isTabPresented?.value === false || isAppHidden()) return
     const currentGeneration = generation
     const isCurrent = () => active && generation === currentGeneration
     timer = setTimeout(async () => {
       timer = null
+      lastRefreshAt = Date.now()
       try {
         await refreshSubscriptionPremieres(isCurrent)
       } finally {
         if (isCurrent()) schedule()
       }
-    }, POLL_INTERVAL_MS)
+    }, Math.max(0, lastRefreshAt + POLL_INTERVAL_MS - Date.now()))
   }
 
   function start() {
     active = true
+    // The page loaded its premieres when it was created.
+    if (lastRefreshAt === 0) lastRefreshAt = Date.now()
     schedule()
   }
 

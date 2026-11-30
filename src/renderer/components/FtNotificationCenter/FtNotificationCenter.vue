@@ -99,6 +99,7 @@ import FtNotificationList from './FtNotificationList.vue'
 
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { isAppHidden } from '../../helpers/appVisibility'
 import { addAndroidNotificationsQueuedListener } from '../../helpers/androidSubscriptionRefresh'
 import {
   collectNotificationHistory,
@@ -196,7 +197,7 @@ function openedInTab(entry, event) {
 }
 
 function handleVisibilityChange() {
-  if (document.visibilityState === 'visible') collectNotificationHistory()
+  if (!isAppHidden()) collectNotificationHistory()
 }
 
 // Notifications collected while the bell loads are not new to the user.

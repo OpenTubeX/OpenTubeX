@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { getLiveReminderTarget } from '../../notificationHistory.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
+import { isAppHidden } from './appVisibility.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-live-reminders'
 // Whether the system schedule is paused because notifications are off.
@@ -172,8 +173,9 @@ const foregroundTimers = new Map()
 /** @type {((entry: import('../../notificationHistory').NotificationHistoryEntry) => void) | null} */
 let showForegroundReminder = null
 
+// Android keeps Chromium visible during background playback.
 function isAppVisible() {
-  return document.visibilityState === 'visible'
+  return !isAppHidden()
 }
 
 let armGeneration = 0

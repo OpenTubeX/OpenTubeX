@@ -28,6 +28,7 @@ function mountFeedRefreshWidget(state) {
     store: { getters: state.getters },
     useTabContext: () => ({ isTabPresented: presented }),
     useTabLifecycle: hooks => { unregister = tabLifecycleService.register(state.tab.id, hooks) },
+    isAppHidden: () => state.document.hidden,
     document: state.document
   })
   return { presented, unmount: () => unregister() }

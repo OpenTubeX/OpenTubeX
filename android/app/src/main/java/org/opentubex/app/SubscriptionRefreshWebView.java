@@ -51,6 +51,7 @@ public final class SubscriptionRefreshWebView extends CapacitorWebView {
     }
 
     void setRefreshActive(boolean active) {
+        if (refreshActive == active) return;
         refreshActive = active;
         // This changes Chromium's lifecycle, not Android's window visibility.
         // Renderer UI behavior uses the actual activity state via appVisibility.
@@ -58,11 +59,13 @@ public final class SubscriptionRefreshWebView extends CapacitorWebView {
     }
 
     static void setPlaybackActive(boolean active) {
+        if (playbackActive == active) return;
         playbackActive = active;
         updateActiveView();
     }
 
     static void setSyncActive(boolean active) {
+        if (syncActive == active) return;
         syncActive = active;
         updateActiveView();
     }

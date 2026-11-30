@@ -20,6 +20,7 @@ function createOrganizer () {
   const context = vm.createContext({
     createCapacitorPreviewCache,
     canCaptureCapacitorTab,
+    isAppHidden: () => false,
     Capacitor: { isPluginAvailable: () => true },
     registerPlugin: () => ({ take: () => { captures++; return frame } }),
     shallowReactive: value => value,

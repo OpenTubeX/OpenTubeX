@@ -189,8 +189,14 @@ async function checkCastFailure() {
   const id = castId.value
   let stopped
   try {
-    stopped = process.env.IS_CAPACITOR && await dlnaCast.hasStopped(id)
-    if ((!stopped && !await dlnaCast.hasFailed(id)) || disposed || castId.value !== id || busy.value) return
+    let failed
+    if (process.env.IS_CAPACITOR) {
+      ({ stopped, failed } = await dlnaCast.relayState(id))
+    } else {
+      stopped = false
+      failed = await dlnaCast.hasFailed(id)
+    }
+    if ((!stopped && !failed) || disposed || castId.value !== id || busy.value) return
   } catch { return }
   busy.value = true
   const wasPlaying = resumeLocalPlayback

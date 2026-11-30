@@ -82,6 +82,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import store from '../../store/index'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
 import { addKeyboardShortcutToActionTitle } from '../../helpers/utils'
+import { isAppHidden } from '../../helpers/appVisibility'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 
 const props = defineProps({
@@ -182,10 +183,10 @@ function spinHourglassOnce() {
 }
 
 const { isTabPresented } = useTabContext()
-const documentVisible = ref(typeof document === 'undefined' || !document.hidden)
+const documentVisible = ref(typeof document === 'undefined' || !isAppHidden())
 
 function handleVisibilityChange() {
-  documentVisible.value = !document.hidden
+  documentVisible.value = !isAppHidden()
   if (documentVisible.value) updateCountdown()
 }
 

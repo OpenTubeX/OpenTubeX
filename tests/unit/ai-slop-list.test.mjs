@@ -223,7 +223,8 @@ test('coming back online during a failing download retries once it settles', asy
     saveCachedAiSlopList() {},
     fetchWithTimeout: () => ++fetches <= 2 ? firstDownload : Promise.resolve({ ok: true, text: async () => CHANNEL_ID }),
     window: eventTarget,
-    document: { ...eventTarget, visibilityState: 'visible' },
+    document: eventTarget,
+    isAppHidden: () => false,
     console: { error() {} },
   })
   runInContext(storeSource, context)

@@ -9,6 +9,7 @@ import {
   saveCachedAiSlopList
 } from '../../helpers/aiSlopList'
 import { fetchWithTimeout } from '../../helpers/utils'
+import { isAppHidden } from '../../helpers/appVisibility'
 
 const EMPTY_SET = markRaw(new Set())
 
@@ -62,7 +63,7 @@ const actions = {
       // Retry a failed download, and refresh an outdated list, when the app
       // comes back online or into view. Fresh lists return without a request.
       const refresh = () => {
-        if (!rootGetters.getUseAiSlopList || document.visibilityState !== 'visible') return
+        if (!rootGetters.getUseAiSlopList || isAppHidden()) return
         // A download that started before the connection came back may still fail
         if (pendingLoad) {
           refreshAfterPendingLoad = true
