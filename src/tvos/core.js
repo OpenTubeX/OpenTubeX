@@ -8,6 +8,7 @@
 import * as library from './library.js'
 import * as sync from './sync.js'
 import * as youtube from './youtube.js'
+import * as testing from './testing.js'
 
 /** @type {Record<string, (input: any) => unknown>} */
 const api = {
@@ -47,6 +48,11 @@ const api = {
   pairing: sync.pairing,
   confirmPairing: sync.confirmPairing,
   cancelPairing: sync.cancelPairing,
+}
+
+if (process.env.TVOS_CORE_TESTING) {
+  api.testRegister = testing.register
+  api.testApprovePairing = testing.approvePairing
 }
 
 /**

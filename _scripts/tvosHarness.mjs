@@ -221,7 +221,34 @@ function createPlugins({ dataDirectory, fetch }) {
     }
     return databases.get(name)
   }
+  // The app encrypts secrets with a Keychain key; the harness keeps its key in a file.
+  const secretKey = () => {
+    const file = path.join(dataDirectory, 'secret-storage.key')
+    if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32))
+    return fs.readFileSync(file)
+  }
   return {
+    SecretStorage: {
+      encrypt: ({ values }) => ({
+        values: values.map(value => {
+          const iv = crypto.randomBytes(12)
+          const cipher = crypto.createCipheriv('aes-256-gcm', secretKey(), iv)
+          return Buffer.concat([iv, cipher.update(value, 'utf8'), cipher.final(), cipher.getAuthTag()]).toString('base64')
+        }),
+      }),
+      decrypt: ({ values }) => ({
+        values: values.map(value => {
+          try {
+            const bytes = Buffer.from(value, 'base64')
+            const decipher = crypto.createDecipheriv('aes-256-gcm', secretKey(), bytes.subarray(0, 12))
+            decipher.setAuthTag(bytes.subarray(bytes.length - 16))
+            return Buffer.concat([decipher.update(bytes.subarray(12, bytes.length - 16)), decipher.final()]).toString('utf8')
+          } catch {
+            return null
+          }
+        }),
+      }),
+    },
     IOSHttp: {
       async request({ requestId, url, method = 'GET', headers = {}, data, responseType, disableRedirects, connectTimeout = 30000 }) {
         const controller = new AbortController()

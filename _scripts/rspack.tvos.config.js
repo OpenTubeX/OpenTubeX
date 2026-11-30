@@ -18,7 +18,8 @@ config.entry = {
   ],
 }
 config.output = {
-  path: path.join(__dirname, '../dist/tvos'),
+  // Test builds go elsewhere, so they never reach the app.
+  path: path.join(__dirname, process.env.TVOS_CORE_TESTING === '1' ? '../dist/tvos-testing' : '../dist/tvos'),
   filename: '[name].js',
   // JSContext evaluates one script and cannot load chunks or workers.
   asyncChunks: false,
@@ -43,7 +44,11 @@ config.plugins = config.plugins.filter(plugin => {
     name !== 'VueLoaderPlugin' && name !== 'RelativeImportMetaUrlPlugin'
 })
 config.plugins.push(
-  new rspack.DefinePlugin({ 'process.env.IS_TVOS': true }),
+  new rspack.DefinePlugin({
+    'process.env.IS_TVOS': true,
+    // TVOS_CORE_TESTING=1 adds the API that tests pair two cores with.
+    'process.env.TVOS_CORE_TESTING': process.env.TVOS_CORE_TESTING === '1',
+  }),
   // The data files that shared code fetches, such as the Invidious instances.
   // The locales come from the locale plugins.
   new rspack.CopyRspackPlugin({

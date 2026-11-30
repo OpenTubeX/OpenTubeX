@@ -103,6 +103,8 @@ export function pairing() {
 export async function startPairing({ serverUrl }) {
   cancelPairing()
   const origin = normalizeSyncServerUrl(serverUrl || store.getters.getSyncServerUrl)
+  // Pairing transfers the privacy key, which needs an encrypted connection.
+  if (!origin.startsWith('https://')) throw new Error(t('Settings.Sync Settings.Pairing Unsupported'))
   if (origin !== store.getters.getSyncServerUrl) await store.dispatch('updateSyncServerUrl', origin)
   if (!store.getters.getSyncServerEnabled) await store.dispatch('setSyncServerEnabled', true)
   const device = await ensureDeviceIdentity()

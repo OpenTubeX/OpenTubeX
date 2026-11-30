@@ -48,50 +48,35 @@ enum Zlib {
         }
     }
 
-    /// Decompresses every member of a gzip file.
+    /// Decompresses a gzip file of one member, as CompressionStream writes them.
     private static func gunzip(_ data: Data) throws -> Data {
         let bytes = [UInt8](data)
-        var output = Data()
-        var offset = 0
-        repeat {
-            guard bytes.count - offset >= 18, bytes[offset] == 0x1f, bytes[offset + 1] == 0x8b, bytes[offset + 2] == 8 else {
-                throw FormatError(description: "Invalid gzip data")
-            }
-            let flags = bytes[offset + 3]
-            var position = offset + 10
-            if flags & 4 != 0 {
-                guard position + 2 <= bytes.count else { throw FormatError(description: "Invalid gzip data") }
-                position += 2 + Int(bytes[position]) + Int(bytes[position + 1]) << 8
-            }
-            for flag in [UInt8(8), 16] where flags & flag != 0 {
-                while position < bytes.count && bytes[position] != 0 { position += 1 }
-                position += 1
-            }
-            if flags & 2 != 0 { position += 2 }
-            guard position < bytes.count else { throw FormatError(description: "Invalid gzip data") }
-            let (member, consumed) = try inflate(Data(bytes[position...]))
-            let trailer = position + consumed
-            guard trailer + 8 <= bytes.count else { throw FormatError(description: "Truncated gzip data") }
-            guard littleEndian(crc32(member)) == Data(bytes[trailer..<trailer + 4]) else {
-                throw FormatError(description: "Invalid gzip checksum")
-            }
-            output.append(member)
-            offset = trailer + 8
-        } while offset < bytes.count
+        guard bytes.count >= 18, bytes[0] == 0x1f, bytes[1] == 0x8b, bytes[2] == 8 else {
+            throw FormatError(description: "Invalid gzip data")
+        }
+        let flags = bytes[3]
+        var position = 10
+        if flags & 4 != 0 {
+            guard position + 2 <= bytes.count else { throw FormatError(description: "Invalid gzip data") }
+            position += 2 + Int(bytes[position]) + Int(bytes[position + 1]) << 8
+        }
+        for flag in [UInt8(8), 16] where flags & flag != 0 {
+            while position < bytes.count && bytes[position] != 0 { position += 1 }
+            position += 1
+        }
+        if flags & 2 != 0 { position += 2 }
+        // The decoder reads past the deflate data, so the trailer is found from the end.
+        let trailer = bytes.count - 8
+        guard position <= trailer else { throw FormatError(description: "Truncated gzip data") }
+        let output = try process(Data(bytes[position..<trailer]), operation: COMPRESSION_STREAM_DECODE)
+        guard littleEndian(crc32(output)) == Data(bytes[trailer..<trailer + 4]),
+              littleEndian(UInt32(truncatingIfNeeded: output.count)) == Data(bytes[(trailer + 4)...]) else {
+            throw FormatError(description: "Invalid gzip checksum")
+        }
         return output
     }
 
     private static func process(_ data: Data, operation: compression_stream_operation) throws -> Data {
-        if operation == COMPRESSION_STREAM_DECODE { return try inflate(data).output }
-        return try run(data, operation: operation).output
-    }
-
-    /// Inflates raw deflate data and returns how many input bytes it used, so trailers can be read after it.
-    private static func inflate(_ data: Data) throws -> (output: Data, consumed: Int) {
-        try run(data, operation: COMPRESSION_STREAM_DECODE)
-    }
-
-    private static func run(_ data: Data, operation: compression_stream_operation) throws -> (output: Data, consumed: Int) {
         let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
         defer { stream.deallocate() }
         guard compression_stream_init(stream, operation, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK else {
@@ -117,7 +102,7 @@ enum Zlib {
                         throw FormatError(description: "Truncated deflate data")
                     }
                 case COMPRESSION_STATUS_END:
-                    return (output, input.count - stream.pointee.src_size)
+                    return output
                 default:
                     throw FormatError(description: "Invalid deflate data")
                 }

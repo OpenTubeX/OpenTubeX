@@ -55,15 +55,33 @@ struct SyncSection: View {
         } else {
             TextField(t(.serverUrl), text: $serverUrl)
                 .textContentType(.URL)
-                .onAppear { serverUrl = app.syncStatus?.serverUrl ?? "" }
-            Button(t(.pairWithExistingDevice)) {
-                app.perform {
-                    pairing = try await app.core.invoke("startPairing", ["serverUrl": serverUrl], as: PairingCode.self)
+                .onAppear {
+                    serverUrl = app.syncStatus?.serverUrl ?? ""
+                    #if DEBUG
+                    // `-syncServer <URL> -pair YES` starts pairing at launch and writes the code to
+                    // pairing-code.txt in the app's temporary folder, for testing without the remote.
+                    if let server = UserDefaults.standard.string(forKey: "syncServer") { serverUrl = server }
+                    if UserDefaults.standard.bool(forKey: "pair") { startPairing() }
+                    #endif
                 }
-            }
+            Button(t(.pairWithExistingDevice), action: startPairing)
+                // Pairing transfers the privacy key, so only over an encrypted connection.
+                .disabled(!serverUrl.lowercased().hasPrefix("https://"))
             .fullScreenCover(item: $pairing) { code in
                 PairingView(code: code)
             }
+        }
+    }
+}
+
+extension SyncSection {
+    private func startPairing() {
+        app.perform {
+            let code = try await app.core.invoke("startPairing", ["serverUrl": serverUrl], as: PairingCode.self)
+            #if DEBUG
+            try? code.url.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("pairing-code.txt"), atomically: true, encoding: .utf8)
+            #endif
+            pairing = code
         }
     }
 }
@@ -117,6 +135,16 @@ struct PairingView: View {
             }
         }
         .padding(80)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
+        #if DEBUG
+        // `-confirmPairing YES` confirms the codes, for testing without the remote.
+        .onChange(of: app.pairingState.stage) { _, stage in
+            if stage == "confirm", UserDefaults.standard.bool(forKey: "confirmPairing") {
+                app.perform { _ = try await app.core.invoke("confirmPairing") }
+            }
+        }
+        #endif
     }
 
     private func cancel() {
