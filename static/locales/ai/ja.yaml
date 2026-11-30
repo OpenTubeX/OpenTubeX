@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: 消えた動画を通知
     Keep Removed Videos For: 消えた動画の保持期間
     Show Removed Videos: 消えた動画を表示
+    Check Older Videos: 古い動画を確認
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
@@ -1923,6 +1924,7 @@ Channel:
     Correct: "正解"
     Incorrect: "不正解"
   Show refresh errors: "更新エラーを表示"
+  Track removed videos: 消えた動画を追跡
 Video:
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'
@@ -2652,7 +2654,8 @@ Tooltips:
     Platforms Auto Refresh Interval: アプリを開いている間に OpenTubeX が他のプラットフォームでフォロー中のチャンネルを自動更新する間隔です。
     Enable Twitch Page: ナビゲーションとコマンドパレットから Twitch ページを開けるようにします。このページでは、人気のカテゴリーやライブ中のチャンネルを見たり、Twitch を検索したりできます。
     Twitch Notify When Live: フォロー中の Twitch チャンネルが配信を開始すると通知します。OpenTubeX は開いている間は数分ごとに確認し、閉じている間も登録チャンネルを更新する設定であれば確認します。
-    Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、チャンネルの最新アップロードに含まれている間にフィードに表示されたことのある動画だけです。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
+    Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
+    Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
   Theme Settings:
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。

@@ -1409,6 +1409,7 @@ Settings:
     Notify About Removed Videos: Beri Notifikasi Video yang Hilang
     Keep Removed Videos For: Simpan Video yang Hilang Selama
     Show Removed Videos: Tampilkan Video yang Hilang
+    Check Older Videos: Periksa Video Lama
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
@@ -1939,6 +1940,7 @@ Channel:
     Shows: Acara
     This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
   Show refresh errors: "Tampilkan galat penyegaran"
+  Track removed videos: Lacak video yang hilang
 Video:
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'
@@ -2679,7 +2681,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
     Enable Twitch Page: Memungkinkan Anda membuka halaman Twitch dari navigasi dan palet perintah. Di sana Anda dapat menjelajahi kategori populer dan kanal langsung serta mencari di Twitch.
     Twitch Notify When Live: Memberi tahu Anda saat salah satu kanal Twitch yang Anda ikuti mulai bersiaran. OpenTubeX memeriksa setiap beberapa menit saat terbuka, dan juga saat ditutup jika saat itu memperbarui langganan.
-    Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, selama video tersebut masih termasuk unggahan terbaru kanal. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
+    Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
+    Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
   Theme Settings:
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.

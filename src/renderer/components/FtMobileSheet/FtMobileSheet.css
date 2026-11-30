@@ -194,3 +194,9 @@
     object-fit: contain;
   }
 }
+
+/* Skips layout and paint for the playback updates of controls and captions
+   hidden behind a sheet at full height. */
+:global([data-phone-panel-covered] > :is(.shaka-controls-container, .shaka-text-container)) {
+  content-visibility: hidden;
+}

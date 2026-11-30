@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: 已移除影片通知
     Keep Removed Videos For: 已移除影片保留時間
     Show Removed Videos: 顯示已移除的影片
+    Check Older Videos: 檢查較舊的影片
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"
     Hide Full Screen Video Title: 在全視窗／全螢幕模式隱藏影片標題
@@ -1923,6 +1924,7 @@ Channel:
     Correct: "正確"
     Incorrect: "錯誤"
   Show refresh errors: "顯示重新整理錯誤"
+  Track removed videos: 追蹤已移除的影片
 Video:
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'
@@ -2655,7 +2657,8 @@ Tooltips:
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
     Enable Twitch Page: 讓你從導覽和命令選擇區開啟 Twitch 頁面。你可以在該頁面瀏覽熱門分類和直播頻道，並搜尋 Twitch。
     Twitch Notify When Live: 你追隨的某個 Twitch 頻道開始直播時通知你。OpenTubeX 開啟時每隔幾分鐘檢查一次；關閉時若仍會重新整理訂閱內容，也會檢查。
-    Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過、且仍在該頻道最新上傳之列的影片。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
+    Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
+    Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
   Theme Settings:
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。

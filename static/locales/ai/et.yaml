@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: Teavita eemaldatud videotest
     Keep Removed Videos For: Säilita eemaldatud videoid
     Show Removed Videos: Näita eemaldatud videoid
+    Check Older Videos: Kontrolli vanemaid videoid
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -1923,6 +1924,7 @@ Channel:
     Correct: "Õige"
     Incorrect: "Vale"
   Show refresh errors: "Kuva värskendamise vead"
+  Track removed videos: Jälgi eemaldatud videoid
 Video:
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'
@@ -2655,7 +2657,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
-    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, seni kuni need on kanali viimaste üleslaadimiste hulgas. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
+    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
+    Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
   Theme Settings:
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.

@@ -86,6 +86,9 @@ function materializeRevision(revisions, index) {
   return { ...revision, thumbnail }
 }
 
+const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
+export const FEED_TITLES_TYPE = 'feed-titles'
+
 function feedTitlesId(videoId) {
   return `feed-titles:${videoId}`
 }
@@ -209,8 +212,10 @@ export function updateVideoMetadataCache(input) {
 /**
  * Keeps every distinct title that subscription feeds delivered for a video,
  * so a title the feed showed before the first visit, such as one variant of
- * a title A/B test, still reaches the history.
- * @param {{ videoId: string, title: string, observedAt: number }[]} observations
+ * a title A/B test, still reaches the history. Observations of a channel's
+ * own videos also keep the channel, which lets removed video tracking check
+ * the videos after they left the channel's latest uploads.
+ * @param {{ videoId: string, title: string, observedAt: number, channel?: { channelId: string, channelName: string, feed: string, published: number, lengthSeconds: number } }[]} observations
  */
 export function recordFeedVideoTitles(observations) {
   return enqueue(async () => {
@@ -241,6 +246,16 @@ export function recordFeedVideoTitles(observations) {
 
       if (doc.titles.at(-1)?.title !== title) doc.titles.push({ title, observedAt })
       doc.observedAt = observedAt
+      // Indexed, so removed video scans find the videos without reading the revisions.
+      doc.type = FEED_TITLES_TYPE
+      const channel = observation.channel
+      if (typeof channel?.channelId === 'string' && channel.channelId !== '') {
+        doc.channelId = normalizeText(channel.channelId, 100)
+        doc.channelName = normalizeText(channel.channelName, 1000)
+        doc.feed = VIDEO_FEED_FIELDS.has(channel.feed) ? channel.feed : 'videos'
+        doc.published = Number(channel.published) || 0
+        doc.lengthSeconds = Number(channel.lengthSeconds) || 0
+      }
       documents.set(id, doc)
       changed.set(id, doc)
     }
@@ -249,12 +264,10 @@ export function recordFeedVideoTitles(observations) {
   })
 }
 
-const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
-
 /**
  * Records the titles of stored subscription feeds while the metadata history
  * is enabled. Failures only cost the history entries, never the feed write.
- * @param {{ field: string, entries: object[], timestamp: Date | string | number }[]} updates
+ * @param {{ channelId: string, field: string, entries: object[], timestamp: Date | string | number }[]} updates
  */
 export async function recordSubscriptionFeedTitles(updates) {
   try {
@@ -262,9 +275,17 @@ export async function recordSubscriptionFeedTitles(updates) {
 
     await recordFeedVideoTitles(updates
       .filter(({ field, entries }) => VIDEO_FEED_FIELDS.has(field) && Array.isArray(entries))
-      .flatMap(({ entries, timestamp }) => {
+      .flatMap(({ channelId, field, entries, timestamp }) => {
         const observedAt = new Date(timestamp).getTime()
-        return entries.map(entry => ({ videoId: entry?.videoId, title: entry?.title, observedAt }))
+        return entries.map(entry => ({
+          videoId: entry?.videoId,
+          title: entry?.title,
+          observedAt,
+          // Collaborations belong to another channel, and members-only videos leave the feed with their setting.
+          ...(entry?.isCollaboration !== true && entry?.isMembersOnly !== true && {
+            channel: { channelId, channelName: entry.author, feed: field, published: entry.published, lengthSeconds: entry.lengthSeconds }
+          })
+        }))
       }))
   } catch (error) {
     console.error('Failed to record subscription feed titles', error)

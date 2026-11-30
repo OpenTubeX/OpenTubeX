@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: Ilmoita kadonneista videoista
     Keep Removed Videos For: Säilytä kadonneet videot
     Show Removed Videos: Näytä kadonneet videot
+    Check Older Videos: Tarkista vanhemmat videot
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
@@ -1929,6 +1930,7 @@ Channel:
     Shows: Ohjelmat
     This channel does not currently have any shows: Tällä kanavalla ei ole tällä hetkellä ohjelmia
   Show refresh errors: "Näytä päivitysvirheet"
+  Track removed videos: Seuraa kadonneita videoita
 Video:
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
@@ -2661,7 +2663,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: Voit avata Twitch-sivun navigoinnista ja komentopaletista. Siellä voit selata suosittuja luokkia ja suorassa lähetyksessä olevia kanavia sekä hakea Twitchistä.
     Twitch Notify When Live: Ilmoittaa, kun jokin seuraamistasi Twitch-kanavista aloittaa lähetyksen. OpenTubeX tarkistaa muutaman minuutin välein ollessaan auki, ja myös ollessaan suljettuna, jos se silloin päivittää tilaukset.
-    Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, niin kauan kuin ne ovat kanavan uusimpien latausten joukossa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
+    Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
+    Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
   Theme Settings:
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.

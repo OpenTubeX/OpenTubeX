@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: Jakinarazi kendutako bideoak
     Keep Removed Videos For: Kendutako bideoak gordetzeko epea
     Show Removed Videos: Erakutsi kendutako bideoak
+    Check Older Videos: Egiaztatu bideo zaharragoak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
@@ -1923,6 +1924,7 @@ Channel:
     Correct: "Zuzena"
     Incorrect: "Okerra"
   Show refresh errors: "Erakutsi freskatze-erroreak"
+  Track removed videos: Kendutako bideoen jarraipena
 Video:
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'
@@ -2662,7 +2664,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: Twitch orria nabigaziotik eta komando-paletatik irekitzeko aukera ematen dizu. Han kategoria ezagunak eta zuzeneko kanalak arakatu eta Twitch-en bilatu ditzakezu.
     Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
-    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, kanalaren azken igoeren artean dauden bitartean. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
+    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
+    Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
   Theme Settings:
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.

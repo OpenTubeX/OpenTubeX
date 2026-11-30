@@ -19,6 +19,13 @@
   background-color: #181818 !important;
 }
 
+/* Shaka moves the seek bar eight times a second while the video plays. Its
+   size comes from its container, so contain it, and each move lays out the
+   bar alone instead of the page around it. */
+:deep(.shaka-seek-bar) {
+  contain: size layout;
+}
+
 :deep(.shaka-seek-bar-container .shaka-range-element::-webkit-slider-thumb) {
   box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
 }
@@ -193,6 +200,22 @@
   visibility: hidden;
   pointer-events: none;
   transition-delay: var(--ft-control-fade-duration);
+}
+
+/* Hidden controls resize at once for a new chapter title or a collapsing
+   highlight label, instead of laying out the page on every frame. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-controls-container:not([shown='true'], [casting='true']) .shaka-controls-button-panel > :is(.ft-chapters-button, .ft-shaka-highlight-button)) {
+  transition: none;
+}
+
+/* The default controls fade the label through the variable, the classic and
+   Shorts controls through its own transition. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:deep(.shaka-controls-container:not([shown='true'], [casting='true']) .ft-shaka-highlight-button-label) {
+  --ft-control-content-transition: opacity 150ms ease, transform 200ms ease;
+
+  transition: var(--ft-control-content-transition);
 }
 
 /* stylelint-disable-next-line selector-max-compound-selectors */

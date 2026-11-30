@@ -1522,6 +1522,7 @@ Settings:
     Notify About Removed Videos: Varsle om fjerna videoar
     Keep Removed Videos For: Ta vare på fjerna videoar i
     Show Removed Videos: Vis fjerna videoar
+    Check Older Videos: Sjekk eldre videoar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoar i søk og tilrådingar"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindauge eller på fullskjerm
@@ -2150,6 +2151,7 @@ Channel:
     Shows: Seriar
     This channel does not currently have any shows: Denne kanalen har ingen seriar enno
   Show refresh errors: "Vis oppdateringsfeil"
+  Track removed videos: Spor fjerna videoar
 Video:
   Play in Background: "Spel av i bakgrunnen"
   Info panel source: 'Kjelde: {source}'
@@ -2968,7 +2970,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: Lèt deg opne Twitch-sida frå navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategoriar og kanalar som sender direkte, og søkje på Twitch.
     Twitch Notify When Live: Varslar deg når ein av Twitch-kanalane du følgjer, byrjar å strøyma. OpenTubeX sjekkar med nokre minutts mellomrom medan det er ope, og òg medan det er lukka dersom det då oppdaterer abonnement.
-    Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, medan dei er blant dei nyaste opplastingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
+    Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
+    Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
   Theme Settings:
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.

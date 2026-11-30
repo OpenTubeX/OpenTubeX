@@ -107,6 +107,7 @@ export const SYNC_SETTING_LABELS = {
   trackRemovedVideos: 'Settings.Subscription Settings.Track Removed Videos',
   removedVideoNotifications: 'Settings.Subscription Settings.Notify About Removed Videos',
   removedVideoRetentionDays: 'Settings.Subscription Settings.Keep Removed Videos For',
+  removedVideoCheckIntervalHours: 'Settings.Subscription Settings.Check Older Videos',
   enableVideoZoom: 'Settings.Player Settings.Enable Video Zoom',
   enableWatchStats: 'Settings.Privacy Settings.Enable Watch Statistics',
   enterFullscreenOnDisplayRotate: 'Settings.Player Settings.Enter Fullscreen on Display Rotate',

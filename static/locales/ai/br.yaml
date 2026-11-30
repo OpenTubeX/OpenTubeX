@@ -1406,6 +1406,7 @@ Settings:
     Notify About Removed Videos: Rebuadiñ diwar-benn ar videoioù dilamet
     Keep Removed Videos For: Mirout ar videoioù dilamet e-pad
     Show Removed Videos: Diskouez ar videoioù dilamet
+    Check Older Videos: Gwiriañ ar videoioù koshoc'h
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
@@ -1925,6 +1926,7 @@ Channel:
     Correct: "Reizh"
     Incorrect: "Direizh"
   Show refresh errors: "Diskouez fazioù an adkargañ"
+  Track removed videos: Heuliañ ar videoioù dilamet
 Video:
   Play in Background: "Lenn en drekleur"
   Info panel source: 'Mammenn: {source}'
@@ -2663,7 +2665,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: Ma c'hallit digeriñ pajenn Twitch dre ar merdeiñ ha paled arc'hadoù. Enni e c'hallit furchal er rummadoù brudet hag er chadennoù war-eeun ha klask war Twitch.
     Twitch Notify When Live: Ho kemenn a ra pa grog unan eus ar chadennoù Twitch a heuliit da skignañ. Gwiriañ a ra OpenTubeX bep un nebeud munutennoù keit ha ma vez digor, hag ivez keit ha ma vez serret ma nevesa ar c'houmanantoù neuze.
-    Track Removed Videos: Pa steuz ur video eus pellgargadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, keit ha ma emaint e-touez pellgargadennoù nevesañ ar chadenn. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
+    Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
+    Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
   Theme Settings:
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
@@ -3199,7 +3202,7 @@ Thumbnail File Not Found: N'haller ket kavout ar skeudennig enrollet.
 Automatic Thumbnail Save Failed: N'haller ket enrollañ skeudennig "{title}"
 Removed Videos:
   Removed Videos: Videoioù dilamet
-  Description: Videoioù aet kuit eus pellgargadennoù nevesañ ho koumanantoù, gant ar pezh en deus kavet OpenTubeX pa en deus o gwiriet. Ar videoioù a virit a chom goude ar marevezh mirout.
+  Description: Videoioù aet kuit eus pellgasadennoù nevesañ ho koumanantoù, gant ar pezh en deus kavet OpenTubeX pa en deus o gwiriet. Ar videoioù a virit a chom goude ar marevezh mirout.
   Tracking Off: Diweredekaet eo heuliañ ar videoioù dilamet.
   Open Settings: Digeriñ an arventennoù
   Empty: N'eus bet kavet video dilamet ebet c'hoazh

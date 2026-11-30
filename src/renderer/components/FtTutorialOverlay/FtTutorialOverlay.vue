@@ -659,6 +659,9 @@ function handleDocumentKeydown(event) {
   if (event.key === 'Escape') {
     // A subpage's own popups close first; handleKeydown closes the subpage itself
     if (event.target.closest?.('.tutorialCard .select.open') || currentSubpage.value !== null) return
+    // Sheets and prompts opened above the tutorial, for example from a shared link, close themselves
+    const layer = event.target.closest?.('dialog:modal, .prompt')
+    if (layer && !layer.closest('.tutorialOverlay')) return
 
     event.preventDefault()
     event.stopPropagation()

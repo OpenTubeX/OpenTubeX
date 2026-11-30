@@ -1627,6 +1627,7 @@ Settings:
     Notify About Removed Videos: Obveščaj o odstranjenih videoposnetkih
     Keep Removed Videos For: Hrani odstranjene videoposnetke
     Show Removed Videos: Prikaži odstranjene videoposnetke
+    Check Older Videos: Preverjaj starejše videoposnetke
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -2291,6 +2292,7 @@ Channel:
     Shows: Oddaje
     This channel does not currently have any shows: Ta kanal trenutno nima oddaj
   Show refresh errors: "Prikaži napake osveževanja"
+  Track removed videos: Sledi odstranjenim videoposnetkom
 Video:
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'
@@ -3161,7 +3163,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: Omogoča odpiranje strani Twitch iz navigacije in palete ukazov. Tam lahko brskate po priljubljenih kategorijah in kanalih v živo ter iščete po Twitchu.
     Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
-    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, dokler so med najnovejšimi objavami kanala. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
+    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
+    Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.

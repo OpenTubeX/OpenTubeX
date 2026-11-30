@@ -1,5 +1,7 @@
 // @ts-check
 
+import { normalizeYouTubeText, parseCompactNumber } from './renderer/helpers/youtube-text.js'
+
 /**
  * The statuses a removed video can have once it was checked. `unverified`
  * videos stayed uncertain after every retry, so they are listed without a
@@ -104,4 +106,44 @@ export function classifyInvidiousAvailability(response, videoId) {
   if (response?.videoId === videoId) return response.isListed === false ? 'unlisted' : 'available'
   const reason = [response?.error, response?.detail].filter(text => typeof text === 'string').join(' ')
   return classifyReason(reason) ?? 'uncertain'
+}
+
+/**
+ * Whether a channel's total view count fell by more than view-count audits
+ * usually take off: 0.1% of the total, and at least 100 views. Audits remove
+ * invalid views in small steps, while a removed video takes all of its views
+ * with it. This only asks for a check of the channel's known videos; only
+ * their own checks tell whether one was removed.
+ * @param {unknown} previous
+ * @param {unknown} current
+ */
+export function isMeaningfulViewCountDrop(previous, current) {
+  if (!isViewCount(previous) || !isViewCount(current)) return false
+  return previous - current >= Math.max(100, previous * 0.001)
+}
+
+/**
+ * Zero counts, as a channel that removed or hid all of its videos can have
+ * @param {unknown} count
+ * @returns {count is number}
+ */
+export function isViewCount(count) {
+  return Number.isSafeInteger(count) && /** @type {number} */ (count) >= 0
+}
+
+/**
+ * A channel's total view count from the text of its About page, such as
+ * "1,234,567 views". Rounded counts such as "1.2M views" or, in the language
+ * set with `setYouTubeTextLanguage`, "1,2 Mio. Aufrufe" are too coarse to
+ * show a drop, so they give null like missing ones.
+ * @param {unknown} text
+ * @returns {number | null}
+ */
+export function parseChannelViewCount(text) {
+  if (typeof text !== 'string') return null
+  // Such as Arabic-Indic digits
+  const normalized = normalizeYouTubeText(text)
+  if (!/\d/.test(normalized) || parseCompactNumber(normalized) !== null) return null
+  const count = Number(normalized.replaceAll(/\D+/g, ''))
+  return isViewCount(count) ? count : null
 }

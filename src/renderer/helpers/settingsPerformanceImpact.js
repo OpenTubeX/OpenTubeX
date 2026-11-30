@@ -52,6 +52,8 @@ const SETTING_PERFORMANCE_IMPACTS = new Map([
   ['subscriptionLiveAutoRefreshInterval', { level: 'moderate', resources: ['Network'] }],
   ['subscriptionPostsAutoRefreshInterval', { level: 'moderate', resources: ['Network'] }],
   ['rssFeedsAutoRefreshInterval', { level: 'moderate', resources: ['Network'] }],
+  // checks a batch of older videos and channel view counts of tracked channels
+  ['removedVideoCheckIntervalHours', { level: 'moderate', resources: ['Network'] }],
   ['platformFeedAutoRefreshInterval', { level: 'moderate', resources: ['Network'] }],
   ['twitchLiveNotifications', { level: 'moderate', resources: ['Network'] }],
 

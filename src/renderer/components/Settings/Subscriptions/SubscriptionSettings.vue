@@ -114,6 +114,22 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="IS_ELECTRON && trackRemovedVideos"
+        :tooltip="$t('Tooltips.Subscription Settings.Check Older Videos')"
+        :title="$t('Settings.Subscription Settings.Check Older Videos')"
+        :icon="['fas', 'clock']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="$t('Settings.Subscription Settings.Check Older Videos')"
+          :value="String(removedVideoCheckIntervalHours)"
+          setting-key="removedVideoCheckIntervalHours"
+          :select-names="removedVideoCheckIntervalNames"
+          :select-values="REMOVED_VIDEO_CHECK_INTERVAL_VALUES"
+          @change="updateRemovedVideoCheckIntervalHours"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="IS_ELECTRON && trackRemovedVideos && store.getters.getNotificationMode !== 'off'"
         :title="$t('Settings.Subscription Settings.Notify About Removed Videos')"
         :icon="['fas', 'bell']"
@@ -395,6 +411,27 @@ const removedVideoRetentionDays = computed(() => store.getters.getRemovedVideoRe
  */
 function updateRemovedVideoRetentionDays(value) {
   store.dispatch('updateRemovedVideoRetentionDays', Number(value))
+}
+
+const REMOVED_VIDEO_CHECK_INTERVAL_VALUES = ['0', '6', '12', '24', '72', '168']
+const removedVideoCheckIntervalNames = computed(() => {
+  const hours = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', unitDisplay: 'long' })
+  const days = new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'day', unitDisplay: 'long' })
+  return REMOVED_VIDEO_CHECK_INTERVAL_VALUES.map(value => {
+    const count = Number(value)
+    if (count === 0) return t('Settings.General Settings.Avoid translation.Disabled')
+    return count < 24 ? hours.format(count) : days.format(count / 24)
+  })
+})
+
+/** @type {import('vue').ComputedRef<number>} */
+const removedVideoCheckIntervalHours = computed(() => store.getters.getRemovedVideoCheckIntervalHours)
+
+/**
+ * @param {string} value
+ */
+function updateRemovedVideoCheckIntervalHours(value) {
+  store.dispatch('updateRemovedVideoCheckIntervalHours', Number(value))
 }
 
 function hideSettingsWindow() {

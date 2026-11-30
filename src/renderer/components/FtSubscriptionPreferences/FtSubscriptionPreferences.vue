@@ -121,6 +121,25 @@
         @change="value => emit('update-show-members-only', value)"
       />
     </div>
+    <div
+      v-if="trackRemovedVideos !== null"
+      class="togglePreference"
+    >
+      <FtIcon
+        class="togglePreferenceIcon"
+        :icon="['fas', 'link-slash']"
+        aria-hidden="true"
+      />
+      <FtToggleSwitch
+        :label="t('Channel.Track removed videos')"
+        :default-value="trackRemovedVideos === true"
+        :indeterminate="trackRemovedVideos === 'mixed'"
+        compact
+        trailing
+        controlled
+        @change="value => emit('update-track-removed-videos', value)"
+      />
+    </div>
     <!-- Only errors hidden from the subscriptions page can be shown again here -->
     <div
       v-if="refreshErrorsHidden"
@@ -181,10 +200,15 @@ const props = defineProps({
   refreshErrorsHidden: {
     type: Boolean,
     default: false
+  },
+  /** `null` hides the removed video tracking switch. */
+  trackRemovedVideos: {
+    type: [Boolean, String],
+    default: null
   }
 })
 
-const emit = defineEmits(['toggle-feed-type', 'update-daily-video-limit', 'update-show-members-only', 'show-refresh-errors'])
+const emit = defineEmits(['toggle-feed-type', 'update-daily-video-limit', 'update-show-members-only', 'show-refresh-errors', 'update-track-removed-videos'])
 
 const { t } = useI18n()
 const id = useId()

@@ -85,11 +85,11 @@ function createClient(entries = []) {
 }
 
 test('syncs subscription settings through the existing settings collection to another device', async () => {
-  const first = createStore([{ id: 'channel', name: 'Original', feedTypes: ['shorts'], notificationFeedTypes: ['posts'], dailyVideoLimit: 3, showMembersOnly: true, showRefreshErrors: false }])
+  const first = createStore([{ id: 'channel', name: 'Original', feedTypes: ['shorts'], notificationFeedTypes: ['posts'], dailyVideoLimit: 3, showMembersOnly: true, showRefreshErrors: false, trackRemovedVideos: false }])
   const client = createClient()
   await context.syncSettings(client, first)
   assert.deepEqual(client.entries.find(entry => entry.key === key).value.channel.value, {
-    feedTypes: ['shorts'], notificationFeedTypes: ['posts'], dailyVideoLimit: 3, showMembersOnly: true, showRefreshErrors: false,
+    feedTypes: ['shorts'], notificationFeedTypes: ['posts'], dailyVideoLimit: 3, showMembersOnly: true, showRefreshErrors: false, trackRemovedVideos: false,
   })
   const second = createStore([{ id: 'channel', name: 'Local name', thumbnail: 'local-thumbnail' }])
   await context.syncSettings(client, second)
@@ -103,6 +103,7 @@ test('syncs subscription settings through the existing settings collection to an
       dailyVideoLimit: 3,
       showMembersOnly: true,
       showRefreshErrors: false,
+      trackRemovedVideos: false,
       subscriptionSettingsUpdatedAt: client.entries.find(entry => entry.key === key).value.channel.updatedAt,
     })
   }
@@ -403,13 +404,14 @@ test('explicit resets to defaults remain in the sync payload', () => {
   assert.equal(subscriptionSync.getSubscriptionSettingsForSync(store.state.profiles.profileList[0]).reset.updatedAt, 123)
 })
 
-test('records from clients without notification or refresh error choices keep the local ones', async () => {
-  const store = createStore([{ id: 'channel', notificationFeedTypes: ['videos', 'live'], showRefreshErrors: false }])
+test('records from clients without notification, refresh error or removed video choices keep the local ones', async () => {
+  const store = createStore([{ id: 'channel', notificationFeedTypes: ['videos', 'live'], showRefreshErrors: false, trackRemovedVideos: false }])
   const saved = []
   store.dispatch = async (_, payload) => { saved.push(payload.settings); return true }
   await subscriptionSync.applySubscriptionSettingsSync(store, { channel: { value: { dailyVideoLimit: 2 }, updatedAt: 5 } }, store.state.profiles.profileList[0])
   assert.deepEqual(saved[0].notificationFeedTypes, ['videos', 'live'])
   assert.equal(saved[0].showRefreshErrors, false)
+  assert.equal(saved[0].trackRemovedVideos, false)
   assert.equal(saved[0].dailyVideoLimit, 2)
 
   await subscriptionSync.applySubscriptionSettingsSync(store, { channel: { value: { notificationFeedTypes: null }, updatedAt: 6 } }, store.state.profiles.profileList[0])
