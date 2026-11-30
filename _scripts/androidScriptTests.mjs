@@ -154,6 +154,40 @@ process.env.ANDROID_SERIAL = serial
 process.env.ANDROID_APP_ID = applicationId
 let forwardedPort = null
 
+/**
+ * Logs the focused window when it isn't the app, and any error dialog. Another
+ * app's "isn't responding" dialog takes the input of native keys and taps,
+ * such as Back, Home and PiP entry, for every later script until it closes.
+ * @param {string} when
+ */
+function reportWindowFocus(when) {
+  const windows = adb('shell', 'dumpsys', 'window')
+  const focus = windows.match(/mCurrentFocus=(.*)/)?.[1]?.trim() ?? 'none'
+  const dialogs = [...new Set([...windows.matchAll(/Window\{[0-9a-f]+ u0 ((?:Application Not Responding|Application Error)[^}]*)\}/g)].map(match => match[1]))]
+  if (!focus.includes(applicationId) || dialogs.length > 0) {
+    console.log(`Window focus ${when}: ${focus}${dialogs.length > 0 ? `; error dialogs: ${dialogs.join(', ')}` : ''}`)
+  }
+}
+
+/** The device's clock, in the format `adb logcat -T` takes. */
+const deviceTime = () => adb('shell', 'date', "'+%m-%d %H:%M:%S.000'")
+
+/**
+ * Saves the device log since `since` next to the failed file's other
+ * artifacts, which shows ANRs, crashes and system dialogs around the failure.
+ * @param {string} file
+ * @param {string} since
+ * @param {string} attempt
+ */
+function saveFailureLogcat(file, since, attempt) {
+  const directory = process.env.ANDROID_ARTIFACT_DIR
+  if (!directory) return
+  const result = spawnSync('adb', ['-s', serial, 'logcat', '-d', '-v', 'threadtime', '-b', 'main,system,crash', '-T', since],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const name = relative('tests/android', file).replace(/\.test\.mjs$/, '')
+  writeFileSync(join(directory, `${name}-${attempt}-logcat.txt`), result.stdout || result.stderr)
+}
+
 /** Starts the app from scratch and points the tests at its WebView. */
 async function startApp() {
   // A file stopped for hanging skipped its cleanup, which may have left the
@@ -271,8 +305,12 @@ async function main() {
   for (const [index, file] of files.entries()) {
     // prepareProfile has just started the app for the first file.
     if (index > 0) await startApp()
+    reportWindowFocus(`before ${relative(process.cwd(), file)}`)
     const started = Date.now()
-    failed.push(...(await runTests(file)).failed)
+    const since = deviceTime()
+    const result = await runTests(file)
+    if (result.failed.length > 0) saveFailureLogcat(file, since, 'first-attempt')
+    failed.push(...result.failed)
     console.log(`${relative(process.cwd(), file)} took ${Math.round((Date.now() - started) / 1000)} s`)
   }
   if (failed.length === 0) return true
@@ -281,10 +319,13 @@ async function main() {
   const retry = { failed: [], passed: new Set() }
   for (const file of new Set(failed.map(test => test.file))) {
     await startApp()
+    reportWindowFocus(`before retrying ${relative(process.cwd(), file)}`)
+    const since = deviceTime()
     const tests = failed.filter(test => test.file === file)
     // A hung file runs again in full, and passes when all its tests do.
     const hung = tests.find(test => test.hung)
     const result = await runTests(file, hung ? undefined : tests.map(test => new RegExp(`^${escape(test.name)}$`)))
+    if (result.failed.length > 0) saveFailureLogcat(file, since, 'retry')
     if (hung && result.failed.length === 0) result.passed.add(`${file}\0${hung.name}`)
     retry.failed.push(...result.failed)
     for (const key of result.passed) retry.passed.add(key)
