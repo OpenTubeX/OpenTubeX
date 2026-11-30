@@ -54,6 +54,26 @@ test('restores Android automatic brightness and never dims the screen to zero', 
   assert.equal(levels.brightness, -1)
 })
 
+test('swiping past 1% returns to system brightness until the swipe climbs back past 1%', async () => {
+  const { controls, levels, changes } = fixture({ brightness: 0.3 }, { systemBrightness: true })
+  controls.begin('brightness')
+  for (const [delta, expected] of [[-0.31, 0.01], [-0.5, -1], [-0.48, -1], [-0.4, 0.06]]) {
+    controls.update(delta)
+    await controls.settled()
+    assert.ok(Math.abs(levels.brightness - expected) < 1e-9, `${delta} -> ${levels.brightness}`)
+  }
+  controls.update(-1)
+  controls.finish()
+  await controls.settled()
+  assert.equal(levels.brightness, -1)
+  assert.deepEqual(changes.at(-1), ['brightness', -1])
+  // The next swipe starts a manual level from the middle, as from any system brightness.
+  controls.begin('brightness')
+  controls.update(0.1)
+  await controls.settled()
+  assert.ok(Math.abs(levels.brightness - 0.6) < 1e-9)
+})
+
 test('preserves the original brightness across multiple swipes', async () => {
   const { controls, levels } = fixture({ brightness: 0.3 })
   controls.begin('brightness')

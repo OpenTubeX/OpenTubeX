@@ -1,5 +1,12 @@
+// Android's window brightness override that follows the system brightness.
+export const SYSTEM_BRIGHTNESS = -1
+// How far past 1% a brightness swipe must go to return to system brightness.
+const SYSTEM_BRIGHTNESS_SWIPE = 0.05
+
 // Serialize native calls so a slow read or write cannot undo a newer swipe.
-export function createMobilePlayerAdjustments({ read, write, onChange, onError, getPlaybackRateOptions }) {
+// `systemBrightness` lets swipes below 1% return to the system brightness,
+// which only Android's per-window override supports.
+export function createMobilePlayerAdjustments({ read, write, onChange, onError, getPlaybackRateOptions, systemBrightness = false }) {
   let queue = Promise.resolve()
   let gesture = null
   let generation = 0
@@ -12,7 +19,7 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
   }
 
   function begin(action) {
-    const current = { action, generation, cancelled: false, revision: 0, initial: null, delta: 0, lastValue: null }
+    const current = { action, generation, cancelled: false, revision: 0, initial: null, delta: 0, lastValue: null, system: false }
     gesture = current
     enqueue(async () => {
       if (current.cancelled || current.generation !== generation) return
@@ -34,18 +41,25 @@ export function createMobilePlayerAdjustments({ read, write, onChange, onError, 
     enqueue(async () => {
       if (current.cancelled || current.generation !== generation || current.initial === null) return
       const speed = current.action === 'speed'
+      const brightness = current.action === 'brightness'
       const { maximum = 1, step = 0 } = speed ? getPlaybackRateOptions() : {}
-      const minimum = speed ? Math.max(0.1, step) : current.action === 'brightness' ? 0.01 : 0
+      const minimum = speed ? Math.max(0.1, step) : brightness ? 0.01 : 0
+      // Swiping past 1% crosses a short range that ends in system brightness.
+      // Leaving it takes the same distance back up, so jitter cannot flash 1%.
+      const lowest = brightness && systemBrightness ? minimum - SYSTEM_BRIGHTNESS_SWIPE : minimum
       // A full player-height swipe changes speed by 2x, independently of the
       // configured maximum. Keep sub-step movement until it adds up to a step.
-      const value = Math.max(minimum, Math.min(maximum, current.initial + (delta - current.delta) * (speed ? 2 : 1)))
+      const value = Math.max(lowest, Math.min(maximum, current.initial + (delta - current.delta) * (speed ? 2 : 1)))
       // Anchor at each clamped value so reversing at a limit responds at once.
       // Process coalesced moves too: a quick reversal can cross a limit while
       // the native read or previous write is still pending.
       current.initial = value
       current.delta = delta
+      current.system = value < minimum && (value <= lowest || current.system)
       if (revision !== current.revision) return
-      const output = speed ? Number(Math.max(minimum, Math.min(maximum, Math.round(value / step) * step)).toFixed(2)) : value
+      const output = speed
+        ? Number(Math.max(minimum, Math.min(maximum, Math.round(value / step) * step)).toFixed(2))
+        : current.system ? SYSTEM_BRIGHTNESS : Math.max(minimum, value)
       if (speed && output === current.lastValue) return
       await write(current.action, output)
       current.lastValue = output
