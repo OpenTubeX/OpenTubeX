@@ -654,6 +654,7 @@ import { invidiousGetVideoInformation } from '../../helpers/api/invidious.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
@@ -2699,9 +2700,16 @@ function parseVideoData() {
 
   if (store.getters.getAvoidTranslation === 'entire_app' && id.value) {
     const videoId = id.value
-    const applyOriginalText = (info) => {
+    const feedTitle = props.data.title
+    const applyOriginalText = (info, { current = true } = {}) => {
       if (info === null || id.value !== videoId) return
       title.value = info.title
+      if (current && typeof feedTitle === 'string') {
+        noteOriginalTitleShown(info, feedTitle)
+        if (store.getters.getEnableVideoMetadataCache && !isIncognitoTab.value) {
+          reportOriginalTitle(videoId, feedTitle, info.title, info.fetchedAt)
+        }
+      }
       // YouTube translates channel names too. oEmbed only names the uploader,
       // so collaboration bylines keep every channel.
       // The parsers know a single channel by its ID, even when its translated name joins words with "and"
@@ -2711,10 +2719,15 @@ function parseVideoData() {
       }
     }
     const cachedInfo = getCachedOembedInfo(videoId)
-    if (cachedInfo !== null) {
+    if (cachedInfo !== null && (typeof feedTitle !== 'string' || !isOriginalTitleOutdated(cachedInfo, feedTitle))) {
       applyOriginalText(cachedInfo)
     } else {
-      getOembedInfo(videoId).then(applyOriginalText)
+      // A cached original may predate a rename, so it is looked up again.
+      getOembedInfo(videoId, { refresh: cachedInfo !== null }).then(info => {
+        // If that fails, it is still closer to the creator's title than the translation.
+        if (info === null) applyOriginalText(cachedInfo, { current: false })
+        else applyOriginalText(info)
+      })
     }
   }
   // Collaboration videos have no authorId; the first collaborator is the main author

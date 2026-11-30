@@ -220,6 +220,8 @@ function addCommentImages(body, attachments) {
  * @param {string} [options.mediaUrl] serve the demo video's progressive format from this URL
  * @param {Record<string, number>} [options.loudnessDb] YouTube's loudness above its playback target, by video ID
  * @param {string[]} [options.upcomingVideoIds] serve these videos as scheduled live streams without a trailer
+ * @param {{ title: string, description: string }} [options.originalTexts] the creator's title and description in the player response,
+ * which makes the recorded `/next` ones YouTube's translation of them
  */
 export async function mockWatchPage(app, page, {
   playable = false,
@@ -240,7 +242,8 @@ export async function mockWatchPage(app, page, {
   infoPanels,
   mediaUrl,
   loudnessDb = {},
-  upcomingVideoIds = []
+  upcomingVideoIds = [],
+  originalTexts
 } = {}) {
   const counters = new Map()
   const includeCaptions = captionTranslations || captionCueSettings !== '' ||
@@ -302,6 +305,9 @@ export async function mockWatchPage(app, page, {
       const json = demoPlayerResponse(videoId)
       if (mediaUrl) json.streamingData.formats[0].url = mediaUrl
       json.playerConfig.audioConfig.loudnessDb = loudnessDb[videoId] ?? 0
+      if (originalTexts) {
+        Object.assign(json.videoDetails, { title: originalTexts.title, shortDescription: originalTexts.description })
+      }
 
       if (includeCaptions && (captionVideoIds === null || captionVideoIds.includes(videoId))) {
         const displayNames = new Intl.DisplayNames(['en'], { type: 'language' })
