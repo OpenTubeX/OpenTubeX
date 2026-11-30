@@ -433,7 +433,10 @@ function appleTvLoader(visionOs) {
     }
   }
   const dependencies = {
-    requestVisionOsStreams: async () => { requests.push('VISIONOS'); return visionOs },
+    requestVisionOsStreams: async (id, fallbackReason) => {
+      requests.push('VISIONOS')
+      return visionOs && fallbackReason(visionOs, id) === null ? visionOs : null
+    },
     createInnertube: async () => ({ session }),
     normalizeVideoPopularityResponse,
     prepareCaptionUrls,
@@ -463,7 +466,19 @@ test('the Apple TV loads the visionOS HLS manifest and captions with /next, with
 })
 
 test('the Apple TV gets no video info when visionOS refuses the video', async () => {
-  const { load, next } = appleTvLoader(null)
+  const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Made for kids' }, videoDetails: { videoId: 'testVideo01' } })
   next.resolve({ data: {} })
   assert.equal(await load('testVideo01'), null)
+})
+
+test('the Apple TV plays live streams from the visionOS HLS manifest', async () => {
+  const { load, next } = appleTvLoader({
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'testVideo01', title: 'Live video', isLive: true, isLiveContent: true },
+    streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1' },
+  })
+  next.resolve({ data: {} })
+  const info = await load('testVideo01')
+  assert.equal(info.basic_info.is_live, true)
+  assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1')
 })

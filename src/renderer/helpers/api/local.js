@@ -852,9 +852,10 @@ function takeVisitorData() {
  * Requests the visionOS client's /player response, whose direct streams need
  * neither a PO token nor the player script.
  * @param {string} videoId
+ * @param {(playerResponse: any, videoId: string) => string | null} [fallbackReason] why the response cannot be used, `null` when it can
  * @returns {Promise<any | null>} the raw response, `null` when it cannot provide the streams
  */
-async function requestVisionOsStreams(videoId) {
+async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason) {
   try {
     const signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
     const [visitorData, { session }] = await Promise.all([
@@ -872,9 +873,9 @@ async function requestVisionOsStreams(videoId) {
       contentCheckOk: true,
       parse: false,
     })
-    const fallbackReason = getVisionOsStreamsFallbackReason(data, videoId)
-    if (fallbackReason !== null) {
-      console.warn(`Using the WEB streams for ${videoId}: ${fallbackReason}`)
+    const reason = fallbackReason(data, videoId)
+    if (reason !== null) {
+      console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
     return data
@@ -1037,8 +1038,15 @@ export async function getLocalAppleTvVideoInfo(id) {
   }))
   // A refused video needs no metadata from here.
   nextRequest.catch(() => {})
-  const visionOsStreams = await requestVisionOsStreams(id)
-  if (!visionOsStreams?.streamingData?.hlsManifestUrl) return null
+  // Unlike the other apps, which use the direct streams, this needs only the
+  // manifest, which live streams have too.
+  const visionOsStreams = await requestVisionOsStreams(id, (playerResponse, videoId) => {
+    const playability = playerResponse?.playabilityStatus
+    if (playability?.status !== 'OK') return `playability status ${playability?.status}: ${playability?.reason}`
+    if (playerResponse.videoDetails?.videoId !== videoId) return 'response for another video'
+    return typeof playerResponse.streamingData?.hlsManifestUrl === 'string' ? null : 'no HLS manifest'
+  })
+  if (!visionOsStreams) return null
   const { session, nextResponse } = await nextRequest
   normalizeVideoPopularityResponse(nextResponse.data)
   const info = new YT.VideoInfo([{ data: visionOsStreams }, nextResponse], session.actions, Utils.generateRandomString(16))
