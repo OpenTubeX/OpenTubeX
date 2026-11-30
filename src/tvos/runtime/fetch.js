@@ -1,0 +1,385 @@
+// @ts-check
+// fetch, Headers, Request, Response and Blob on top of the app's native HTTP
+// client, see `native.js`.
+
+import { native } from './native.js'
+import { DOMException } from './events.js'
+import { TextDecoder, TextEncoder } from './encoding.js'
+import { ReadableStream, readAllBytes } from './streams.js'
+
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+
+/** @param {any} value */
+function isBufferSource(value) {
+  return value instanceof ArrayBuffer || ArrayBuffer.isView(value)
+}
+
+/** @param {ArrayBuffer | ArrayBufferView} value */
+function toBytes(value) {
+  if (value instanceof Uint8Array) return value
+  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+  return new Uint8Array(value)
+}
+
+/** @param {Uint8Array} bytes */
+function toArrayBuffer(bytes) {
+  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+    ? bytes.buffer
+    : bytes.slice().buffer
+}
+
+export class Headers {
+  /** @param {any} [init] */
+  constructor(init) {
+    /** @type {Map<string, string[]>} */
+    this._values = new Map()
+    if (init instanceof Headers) {
+      for (const [name, value] of init) this.append(name, value)
+    } else if (Array.isArray(init)) {
+      for (const [name, value] of init) this.append(name, value)
+    } else if (init && typeof init === 'object') {
+      for (const name of Object.keys(init)) this.append(name, init[name])
+    }
+  }
+
+  /**
+   * @param {string} name
+   * @param {string} value
+   */
+  append(name, value) {
+    const key = String(name).toLowerCase()
+    const values = this._values.get(key) ?? []
+    values.push(String(value))
+    this._values.set(key, values)
+  }
+
+  /**
+   * @param {string} name
+   * @param {string} value
+   */
+  set(name, value) {
+    this._values.set(String(name).toLowerCase(), [String(value)])
+  }
+
+  /** @param {string} name */
+  get(name) {
+    const values = this._values.get(String(name).toLowerCase())
+    return values ? values.join(', ') : null
+  }
+
+  getSetCookie() {
+    return [...(this._values.get('set-cookie') ?? [])]
+  }
+
+  /** @param {string} name */
+  has(name) {
+    return this._values.has(String(name).toLowerCase())
+  }
+
+  /** @param {string} name */
+  delete(name) {
+    this._values.delete(String(name).toLowerCase())
+  }
+
+  /** @param {(value: string, name: string, headers: Headers) => void} callback */
+  forEach(callback, thisArg) {
+    for (const [name, value] of this) callback.call(thisArg, value, name, this)
+  }
+
+  * entries() {
+    for (const name of [...this._values.keys()].sort()) {
+      if (name === 'set-cookie') {
+        for (const value of this._values.get(name) ?? []) yield [name, value]
+      } else {
+        yield [name, /** @type {string} */ (this.get(name))]
+      }
+    }
+  }
+
+  * keys() {
+    for (const [name] of this.entries()) yield name
+  }
+
+  * values() {
+    for (const [, value] of this.entries()) yield value
+  }
+
+  [Symbol.iterator]() {
+    return this.entries()
+  }
+}
+
+export class Blob {
+  /**
+   * @param {any[]} [parts]
+   * @param {{ type?: string }} [options]
+   */
+  constructor(parts = [], options = {}) {
+    const chunks = parts.map(part => {
+      if (part instanceof Blob) return part._bytes
+      if (isBufferSource(part)) return toBytes(part)
+      return encoder.encode(String(part))
+    })
+    const size = chunks.reduce((total, chunk) => total + chunk.length, 0)
+    this._bytes = new Uint8Array(size)
+    let offset = 0
+    for (const chunk of chunks) {
+      this._bytes.set(chunk, offset)
+      offset += chunk.length
+    }
+    this.type = options.type ? String(options.type).toLowerCase() : ''
+  }
+
+  get size() {
+    return this._bytes.length
+  }
+
+  /**
+   * @param {number} [start]
+   * @param {number} [end]
+   * @param {string} [type]
+   */
+  slice(start, end, type) {
+    return new Blob([this._bytes.slice(start, end)], { type })
+  }
+
+  async arrayBuffer() {
+    return this._bytes.slice().buffer
+  }
+
+  async bytes() {
+    return this._bytes.slice()
+  }
+
+  async text() {
+    return decoder.decode(this._bytes)
+  }
+
+  stream() {
+    return ReadableStream._fromBytes(this._bytes.slice())
+  }
+}
+
+export class File extends Blob {
+  /**
+   * @param {any[]} parts
+   * @param {string} name
+   * @param {{ type?: string, lastModified?: number }} [options]
+   */
+  constructor(parts, name, options = {}) {
+    super(parts, options)
+    this.name = String(name)
+    this.lastModified = options.lastModified ?? Date.now()
+  }
+}
+
+/**
+ * @param {any} body
+ * @returns {{ bytes: Uint8Array | Promise<Uint8Array> | null, type: string | null }}
+ */
+function extractBody(body) {
+  if (body === undefined || body === null) return { bytes: null, type: null }
+  if (body instanceof ReadableStream) return { bytes: readAllBytes(body), type: null }
+  if (typeof body === 'string') return { bytes: encoder.encode(body), type: 'text/plain;charset=UTF-8' }
+  if (body instanceof URLSearchParams) return { bytes: encoder.encode(body.toString()), type: 'application/x-www-form-urlencoded;charset=UTF-8' }
+  if (body instanceof Blob) return { bytes: body._bytes, type: body.type || null }
+  if (isBufferSource(body)) return { bytes: toBytes(body), type: null }
+  return { bytes: encoder.encode(String(body)), type: 'text/plain;charset=UTF-8' }
+}
+
+class Body {
+  /** @param {Uint8Array | Promise<Uint8Array> | null} bytes */
+  constructor(bytes) {
+    this._bytes = bytes
+    this.bodyUsed = false
+    /** @type {ReadableStream | undefined} */
+    this._streamed = undefined
+  }
+
+  get body() {
+    if (this._bytes === null) return null
+    const bytes = this._bytes
+    this._streamed ??= new ReadableStream({
+      async start(controller) {
+        const value = await bytes
+        if (value.length > 0) controller.enqueue(value)
+        controller.close()
+      }
+    })
+    return this._streamed
+  }
+
+  /** @returns {Promise<Uint8Array>} */
+  _consume() {
+    if (this.bodyUsed) return Promise.reject(new TypeError('Body has already been consumed'))
+    this.bodyUsed = true
+    return Promise.resolve(this._bytes ?? new Uint8Array(0))
+  }
+
+  async arrayBuffer() {
+    return toArrayBuffer(await this._consume())
+  }
+
+  async bytes() {
+    return (await this._consume()).slice()
+  }
+
+  async text() {
+    return decoder.decode(await this._consume())
+  }
+
+  async json() {
+    return JSON.parse(await this.text())
+  }
+
+  async blob() {
+    const bytes = await this._consume()
+    // @ts-ignore Request and Response have headers
+    return new Blob([bytes], { type: this.headers.get('content-type') ?? '' })
+  }
+}
+
+export class Request extends Body {
+  /**
+   * @param {any} input
+   * @param {any} [init]
+   */
+  constructor(input, init = {}) {
+    const source = input instanceof Request ? input : null
+    const { bytes, type } = init.body !== undefined ? extractBody(init.body) : { bytes: source?._bytes ?? null, type: null }
+    super(bytes)
+    this.url = source ? source.url : new URL(String(input)).href
+    this.method = String(init.method ?? source?.method ?? 'GET').toUpperCase()
+    this.headers = new Headers(init.headers ?? source?.headers)
+    if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
+    this.signal = init.signal ?? source?.signal ?? null
+    this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
+    this.redirect = init.redirect ?? source?.redirect ?? 'follow'
+    this.cache = init.cache ?? source?.cache ?? 'default'
+    this.mode = init.mode ?? source?.mode ?? 'cors'
+    this.referrer = init.referrer ?? source?.referrer ?? ''
+    this.keepalive = init.keepalive === true
+  }
+
+  clone() {
+    return new Request(this)
+  }
+}
+
+export class Response extends Body {
+  /**
+   * @param {any} [body]
+   * @param {{ status?: number, statusText?: string, headers?: any }} [init]
+   */
+  constructor(body = null, init = {}) {
+    const { bytes, type } = extractBody(body)
+    super(bytes)
+    this.status = init.status ?? 200
+    this.statusText = init.statusText ?? ''
+    this.headers = new Headers(init.headers)
+    if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
+    this.url = ''
+    this.redirected = false
+    this.type = 'basic'
+  }
+
+  get ok() {
+    return this.status >= 200 && this.status < 300
+  }
+
+  clone() {
+    if (this.bodyUsed) throw new TypeError('Response body is already used')
+    const response = new Response(null, { status: this.status, statusText: this.statusText, headers: this.headers })
+    response._bytes = this._bytes
+    response.url = this.url
+    response.redirected = this.redirected
+    return response
+  }
+
+  static error() {
+    const response = new Response(null, { status: 0 })
+    response.type = 'error'
+    return response
+  }
+
+  /**
+   * @param {any} data
+   * @param {{ status?: number, statusText?: string, headers?: any }} [init]
+   */
+  static json(data, init = {}) {
+    const headers = new Headers(init.headers)
+    if (!headers.has('content-type')) headers.set('content-type', 'application/json')
+    return new Response(JSON.stringify(data), { ...init, headers })
+  }
+
+  /**
+   * @param {string} url
+   * @param {number} [status]
+   */
+  static redirect(url, status = 302) {
+    return new Response(null, { status, headers: { location: String(url) } })
+  }
+}
+
+let nextRequestId = 1
+
+/**
+ * @param {any} input
+ * @param {any} [init]
+ * @returns {Promise<Response>}
+ */
+export function fetch(input, init) {
+  let request
+  try {
+    request = new Request(input, init)
+  } catch (error) {
+    return Promise.reject(error)
+  }
+  const protocol = new URL(request.url).protocol
+  if (protocol !== 'https:' && protocol !== 'http:') {
+    return Promise.reject(new TypeError(`fetch does not support ${protocol} URLs`))
+  }
+  const signal = request.signal
+  if (signal?.aborted) return Promise.reject(signal.reason)
+
+  return new Promise((resolve, reject) => {
+    const id = nextRequestId++
+    let settled = false
+    const onAbort = () => {
+      if (settled) return
+      settled = true
+      native.cancelRequest(id)
+      reject(signal?.reason ?? new DOMException('This operation was aborted', 'AbortError'))
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+
+    Promise.resolve(request._bytes).then(body => native.request({
+      id,
+      method: request.method,
+      url: request.url,
+      headers: [...request.headers],
+      // Cookies are never stored or sent unless the caller sets them itself.
+      redirect: request.redirect,
+    }, body, (error, head, responseBody) => {
+      if (settled) return
+      settled = true
+      signal?.removeEventListener('abort', onAbort)
+      if (error) {
+        reject(new TypeError(String(error), { cause: error }))
+        return
+      }
+      const response = new Response(head.status === 204 || head.status === 304 ? null : responseBody, {
+        status: head.status,
+        statusText: head.statusText ?? '',
+        headers: head.headers,
+      })
+      response.url = head.url
+      response.redirected = head.redirected === true
+      resolve(response)
+    }), error => {
+      settled = true
+      reject(error)
+    })
+  })
+}

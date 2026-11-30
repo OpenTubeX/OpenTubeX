@@ -1,0 +1,157 @@
+// @ts-check
+// Installs the web platform APIs that OpenTubeX's shared code expects and
+// JavaScriptCore lacks. The tvOS bundle runs this before any other module.
+
+import './prelude.js'
+import { URL, URLSearchParams } from 'whatwg-url'
+import { native } from './native.js'
+import { DOMException, EventTarget } from './events.js'
+import { clearTimeout, setTimeout } from './timers.js'
+import { CompressionStream, DecompressionStream, ReadableStream, TransformStream, WritableStream } from './streams.js'
+import { Blob, File, Headers, Request, Response, fetch } from './fetch.js'
+import { CryptoKey, crypto } from './crypto.js'
+import { Storage, localStorage, sessionStorage } from './storage.js'
+import { Document, Element, InertObserver, Node, matchMedia } from './dom.js'
+
+const global = /** @type {any} */ (globalThis)
+
+const startTime = Date.now()
+const performance = {
+  timeOrigin: startTime,
+  now: () => Date.now() - startTime,
+  mark() {},
+  measure() {},
+  getEntriesByName: () => [],
+  clearMarks() {},
+  clearMeasures() {},
+}
+
+/** @param {any} value */
+function structuredClone(value, seen = new Map()) {
+  if (value === null || typeof value !== 'object') {
+    if (typeof value === 'function' || typeof value === 'symbol') throw new DOMException('The object could not be cloned.', 'DataCloneError')
+    return value
+  }
+  if (seen.has(value)) return seen.get(value)
+  if (value instanceof Date) return new Date(value.getTime())
+  if (value instanceof RegExp) return new RegExp(value.source, value.flags)
+  if (value instanceof ArrayBuffer) return value.slice(0)
+  if (ArrayBuffer.isView(value)) {
+    // @ts-ignore every typed array has slice
+    return value.slice()
+  }
+  if (value instanceof Map) {
+    const result = new Map()
+    seen.set(value, result)
+    for (const [key, item] of value) result.set(structuredClone(key, seen), structuredClone(item, seen))
+    return result
+  }
+  if (value instanceof Set) {
+    const result = new Set()
+    seen.set(value, result)
+    for (const item of value) result.add(structuredClone(item, seen))
+    return result
+  }
+  if (value instanceof Error) {
+    const result = new Error(value.message, { cause: value.cause })
+    result.name = value.name
+    result.stack = value.stack
+    return result
+  }
+  const result = Array.isArray(value) ? [] : {}
+  seen.set(value, result)
+  for (const key of Object.keys(value)) {
+    if (typeof value[key] === 'function') throw new DOMException('The object could not be cloned.', 'DataCloneError')
+    result[key] = structuredClone(value[key], seen)
+  }
+  return result
+}
+
+const idleDeadline = Object.freeze({ didTimeout: false, timeRemaining: () => 50 })
+
+const navigator = {
+  userAgent: native.userAgent,
+  language: native.languages[0] ?? 'en-US',
+  languages: Object.freeze([...native.languages]),
+  platform: native.platform,
+  onLine: true,
+  hardwareConcurrency: 2,
+  maxTouchPoints: 0,
+  vendor: 'Apple Computer, Inc.',
+  cookieEnabled: false,
+}
+
+const location = {
+  href: 'opentubex://app/',
+  origin: 'opentubex://app',
+  protocol: 'opentubex:',
+  host: 'app',
+  hostname: 'app',
+  port: '',
+  pathname: '/',
+  search: '',
+  hash: '',
+  reload() {},
+  assign() {},
+  replace() {},
+}
+
+Object.assign(global, {
+  URL,
+  URLSearchParams,
+  ReadableStream,
+  WritableStream,
+  TransformStream,
+  CompressionStream,
+  DecompressionStream,
+  Blob,
+  File,
+  Headers,
+  Request,
+  Response,
+  fetch,
+  crypto,
+  CryptoKey,
+  Storage,
+  localStorage,
+  sessionStorage,
+  performance,
+  structuredClone,
+  navigator,
+  location,
+  document: new Document(),
+  Node,
+  Element,
+  HTMLElement: Element,
+  HTMLVideoElement: Element,
+  HTMLMediaElement: Element,
+  SVGElement: Element,
+  Document,
+  matchMedia,
+  getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  ResizeObserver: InertObserver,
+  MutationObserver: InertObserver,
+  IntersectionObserver: InertObserver,
+  PerformanceObserver: InertObserver,
+  requestAnimationFrame: (/** @type {(time: number) => void} */ callback) => setTimeout(() => callback(performance.now()), 16),
+  cancelAnimationFrame: clearTimeout,
+  requestIdleCallback: (/** @type {Function} */ callback) => setTimeout(() => callback(idleDeadline), 1),
+  cancelIdleCallback: clearTimeout,
+  innerWidth: 1920,
+  innerHeight: 1080,
+  outerWidth: 1920,
+  outerHeight: 1080,
+  devicePixelRatio: 1,
+  screen: { width: 1920, height: 1080, availWidth: 1920, availHeight: 1080, orientation: { type: 'landscape-primary', angle: 0, addEventListener() {}, removeEventListener() {} } },
+  history: { state: null, length: 1, pushState() {}, replaceState() {}, back() {}, forward() {}, go() {} },
+  isSecureContext: true,
+})
+
+// Shared code reaches some of these through `window` or `self`, and listens
+// for window events, which the app dispatches on the global object.
+const windowEvents = new EventTarget()
+global.addEventListener = windowEvents.addEventListener.bind(windowEvents)
+global.removeEventListener = windowEvents.removeEventListener.bind(windowEvents)
+global.dispatchEvent = windowEvents.dispatchEvent.bind(windowEvents)
+global.window = globalThis
+global.self = globalThis

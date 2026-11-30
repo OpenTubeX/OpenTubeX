@@ -134,6 +134,7 @@
     "vue-router": "^5.5.1",
     "vue-sonner": "^2.0.9",
     "vuex": "^4.1.0",
+    "whatwg-url": "^17.3.0",
     "youtubei.js": "^18.3.0"
   },
   "devDependencies": {
