@@ -3,7 +3,6 @@
 // client, see `native.js`.
 
 import { native } from './native.js'
-import { DOMException } from './events.js'
 import { TextDecoder, TextEncoder } from './encoding.js'
 import { ReadableStream, readAllBytes } from './streams.js'
 
@@ -204,6 +203,10 @@ class Body {
     this._streamed ??= new ReadableStream({
       // Reading the stream uses up the body, as text() and the other methods do.
       async pull(controller) {
+        if (body.bodyUsed) {
+          controller.error(new TypeError('Body has already been consumed'))
+          return
+        }
         body.bodyUsed = true
         const value = await body._bytes
         if (value && value.length > 0) controller.enqueue(value)
@@ -257,6 +260,8 @@ export class Request extends Body {
     this.headers = new Headers(init.headers ?? source?.headers)
     if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
     this.signal = init.signal ?? source?.signal ?? null
+    /** @type {ReadableStream | null} The stream the body is read from, if any */
+    this._stream = init.body instanceof ReadableStream ? init.body : null
     this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
     this.redirect = init.redirect ?? source?.redirect ?? 'follow'
     this.cache = init.cache ?? source?.cache ?? 'default'
@@ -378,15 +383,17 @@ export function fetch(input, init) {
     const settle = () => {
       if (settled) return false
       settled = true
-      signal?.removeEventListener('abort', onAbort)
+      detach?.()
       return true
     }
-    const onAbort = () => {
+    // An internal abort step, so that no abort listener can keep it from running
+    const detach = signal?._addAlgorithm(() => {
       if (!settle()) return
       if (started) native.cancelRequest(id)
-      reject(signal?.reason ?? new DOMException('This operation was aborted', 'AbortError'))
-    }
-    signal?.addEventListener('abort', onAbort, { once: true })
+      // Stops the reader of a streamed request body.
+      else request._stream?.cancel(signal?.reason).catch(() => {})
+      reject(signal?.reason)
+    })
 
     Promise.resolve(request._bytes).then(body => {
       // Aborted while the request body was read

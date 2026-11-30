@@ -17,12 +17,16 @@ function fileName(name) {
   return `indexeddb-${encoded.replaceAll('%', '_')}.json`
 }
 
-const MARKERS = ['$date', '$buffer', '$bytes', '$object']
+const MARKERS = ['$date', '$buffer', '$bytes', '$number', '$object']
 
-/** Keeps Dates and binary data, which structured cloning preserves and JSON does not. */
+/**
+ * Keeps Dates, binary data and infinite numbers, which structured cloning
+ * preserves and JSON does not.
+ */
 function serialize(value) {
   return JSON.stringify(value, function (key, item) {
     const original = this[key]
+    if (typeof original === 'number' && !Number.isFinite(original)) return { $number: String(original) }
     if (original instanceof Date) return { $date: original.getTime() }
     if (original instanceof ArrayBuffer) return { $buffer: Array.from(new Uint8Array(original)) }
     if (original instanceof Uint8Array) return { $bytes: Array.from(original) }
@@ -40,6 +44,7 @@ function deserialize(text) {
   return JSON.parse(text, (key, item) => {
     if (item === null || typeof item !== 'object' || Array.isArray(item) || Object.keys(item).length !== 1) return item
     if (typeof item.$date === 'number') return new Date(item.$date)
+    if (typeof item.$number === 'string') return Number(item.$number)
     if (Array.isArray(item.$buffer)) return new Uint8Array(item.$buffer).buffer
     if (Array.isArray(item.$bytes)) return new Uint8Array(item.$bytes)
     if (Array.isArray(item.$object)) return Object.fromEntries(item.$object)
@@ -55,7 +60,7 @@ function clone(value) {
 /** @param {any} key */
 function keyString(key) {
   if (typeof key === 'string') return `s${key}`
-  if (typeof key === 'number') return `n${key}`
+  if (typeof key === 'number' && !Number.isNaN(key)) return `n${key}`
   if (key instanceof Date) return `d${key.getTime()}`
   if (Array.isArray(key)) return `a${JSON.stringify(key.map(keyString))}`
   throw new DOMException('The key is not a valid key', 'DataError')
@@ -319,6 +324,12 @@ class Transaction extends EventTarget {
 
   _start() {
     this._started = true
+    // An upgrade that ran before this transaction deleted one of its stores.
+    const missing = this._scope?.find(name => !this.db._stores.has(name))
+    if (missing !== undefined) {
+      this.abort(new DOMException(`No object store named ${missing}`, 'NotFoundError'))
+      return
+    }
     if (this.mode !== 'readonly') {
       const stores = this._scope
         ? new Map(this._scope.map(name => [name, /** @type {StoreData} */ (this.db._stores.get(name))]))
@@ -421,6 +432,8 @@ class Database extends EventTarget {
     this._saveTimer = false
     // Set when the database is deleted, so that it no longer writes its file
     this._retired = false
+    // Set when a flush waits for the running write transaction to finish
+    this._flushWaiting = false
   }
 
   get objectStoreNames() {
@@ -433,6 +446,9 @@ class Database extends EventTarget {
    * @param {string} [mode]
    */
   transaction(storeNames, mode = 'readonly') {
+    if (this._queue.some(transaction => transaction.mode === 'versionchange' && transaction._started && !transaction._finished)) {
+      throw new DOMException('The database is being upgraded', 'InvalidStateError')
+    }
     return new Transaction(this, Array.isArray(storeNames) ? storeNames : [storeNames], mode)
   }
 
@@ -445,6 +461,10 @@ class Database extends EventTarget {
   _finish(transaction) {
     const index = this._queue.indexOf(transaction)
     if (index !== -1) this._queue.splice(index, 1)
+    if (this._flushWaiting) {
+      this._flushWaiting = false
+      this._flush()
+    }
     Promise.resolve().then(() => this._startNext())
   }
 
@@ -488,9 +508,17 @@ class Database extends EventTarget {
     }, 1000)
   }
 
-  /** Writes the committed changes. A failed write keeps them for the next save. */
+  /**
+   * Writes the committed changes. While a write transaction runs, the stores
+   * hold its uncommitted changes, so the write waits until it committed or
+   * rolled back. A failed write keeps the changes for the next save.
+   */
   _flush() {
     if (!this._dirty || this._retired) return
+    if (this._queue.some(transaction => transaction.mode !== 'readonly' && transaction._started && !transaction._finished)) {
+      this._flushWaiting = true
+      return
+    }
     try {
       const stores = Object.fromEntries([...this._stores].map(([name, data]) => [name, {
         keyPath: data.keyPath,
@@ -526,6 +554,24 @@ export function flushIndexedDB() {
   for (const database of databases.values()) database._flush()
 }
 
+/** @type {Map<string, Promise<void>>} the last open or deletion of each database */
+const connectionQueues = new Map()
+
+/**
+ * Runs the opens and deletions of a database one after another, as each
+ * decides from the state the previous one left.
+ * @param {string} name
+ * @param {() => Promise<void>} task settles once the open or deletion settled
+ */
+function enqueue(name, task) {
+  const previous = connectionQueues.get(name) ?? Promise.resolve()
+  const done = previous.then(task).catch(() => {})
+  connectionQueues.set(name, done)
+  done.then(() => {
+    if (connectionQueues.get(name) === done) connectionQueues.delete(name)
+  })
+}
+
 export const indexedDB = {
   /**
    * @param {string} name
@@ -533,7 +579,7 @@ export const indexedDB = {
    */
   open(name, version) {
     const request = new OpenRequest()
-    Promise.resolve().then(() => {
+    enqueue(name, () => new Promise(resolve => {
       try {
         let database = load(name)
         const oldVersion = database?.version ?? 0
@@ -545,6 +591,7 @@ export const indexedDB = {
         }
         if (newVersion === oldVersion) {
           request._succeed(database)
+          resolve()
           return
         }
         const opened = database
@@ -558,6 +605,7 @@ export const indexedDB = {
         upgrade.addEventListener('complete', () => {
           request.transaction = null
           request._succeed(opened)
+          resolve()
         })
         upgrade.addEventListener('abort', () => {
           // The upgrade restored the previous version and stores.
@@ -565,18 +613,20 @@ export const indexedDB = {
           request.transaction = null
           request.result = undefined
           request._fail(upgrade.error)
+          resolve()
         })
       } catch (error) {
         request._fail(error)
+        resolve()
       }
-    })
+    }))
     return request
   },
 
   /** @param {string} name */
   deleteDatabase(name) {
     const request = new Request()
-    Promise.resolve().then(() => {
+    enqueue(name, async () => {
       try {
         native.removeFile(fileName(name))
       } catch (error) {

@@ -3,6 +3,7 @@
 
 const ERROR_CODES = {
   IndexSizeError: 1,
+  HierarchyRequestError: 3,
   NotFoundError: 8,
   NotSupportedError: 9,
   InvalidStateError: 11,
@@ -93,10 +94,9 @@ export class EventTarget {
     listeners.push(entry)
     this._listeners.set(type, listeners)
     if (signal) {
-      // The signal removes this registration, not a later one of the same listener.
-      const onAbort = () => this._remove(type, entry)
-      signal.addEventListener('abort', onAbort, { once: true })
-      entry.detach = () => signal.removeEventListener('abort', onAbort)
+      // The signal removes this registration, not a later one of the same
+      // listener, before any abort listener runs.
+      entry.detach = signal._addAlgorithm(() => this._remove(type, entry))
     }
   }
 
@@ -142,6 +142,7 @@ export class EventTarget {
       if (event._stopped) break
     }
     event.currentTarget = null
+    event._stopped = false
     return !event.defaultPrevented
   }
 }
@@ -173,6 +174,22 @@ export class AbortSignal extends EventTarget {
      * @type {AbortSignal[]}
      */
     this._sources = []
+    /**
+     * Internal abort steps, which run before the public abort event
+     * @type {Set<() => void>}
+     */
+    this._algorithms = new Set()
+  }
+
+  /**
+   * Runs `algorithm` when this signal aborts, before its abort listeners.
+   * @param {() => void} algorithm
+   * @returns {() => void} Removes the algorithm.
+   */
+  _addAlgorithm(algorithm) {
+    if (this.aborted) return () => {}
+    this._algorithms.add(algorithm)
+    return () => this._algorithms.delete(algorithm)
   }
 
   throwIfAborted() {
@@ -225,7 +242,18 @@ export class AbortSignal extends EventTarget {
       signal._sources = []
     }
     this._dependents.clear()
-    for (const signal of signals) signal.dispatchEvent(new Event('abort'))
+    for (const signal of signals) {
+      const algorithms = [...signal._algorithms]
+      signal._algorithms.clear()
+      for (const algorithm of algorithms) {
+        try {
+          algorithm()
+        } catch (error) {
+          reportError(error)
+        }
+      }
+      signal.dispatchEvent(new Event('abort'))
+    }
   }
 }
 

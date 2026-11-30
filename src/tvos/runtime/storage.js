@@ -75,11 +75,12 @@ if (saved) {
   } catch (error) {
     // The items of an unreadable file stay in a copy, and this session starts empty.
     localStorage._items.clear()
-    native.log('error', `Could not read localStorage, kept as ${LOCAL_STORAGE_FILE}.unreadable: ${error}`)
     try {
       native.writeFile(`${LOCAL_STORAGE_FILE}.unreadable`, saved)
-    } catch {
+      native.log('error', `Could not read localStorage, kept as ${LOCAL_STORAGE_FILE}.unreadable: ${error}`)
+    } catch (backupError) {
       keepSavedFile = true
+      native.log('error', `Could not read localStorage, left ${LOCAL_STORAGE_FILE} in place: ${error}; the copy failed: ${backupError}`)
     }
   }
 }

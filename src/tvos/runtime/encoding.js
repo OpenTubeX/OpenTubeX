@@ -142,6 +142,9 @@ function decodeUtf16(bytes, bigEndian, fatal, ignoreBOM) {
         index += 2
       } else {
         invalid()
+        // A lead surrogate and the odd byte after it end the input as one
+        // incomplete sequence, with one replacement character.
+        if (index + 3 === bytes.length) index += 1
       }
     } else if (unit >= 0xdc00 && unit <= 0xdfff) {
       invalid()

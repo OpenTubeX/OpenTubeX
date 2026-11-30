@@ -173,6 +173,41 @@ test('runs an IndexedDB upgrade again after its handler threw, and deletes it wi
   assert.notEqual(fresh, database)
 })
 
+test('opens a database in order, keeps infinite keys and saves only committed writes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { indexedDB, flushIndexedDB } = await import('../../src/tvos/runtime/indexeddb.js?ordered')
+  // The second open waits for the first one's upgrade, so it needs none.
+  const upgrades = []
+  const opens = [1, 2].map(() => {
+    const open = indexedDB.open('ordered test', 1)
+    open.onupgradeneeded = event => {
+      upgrades.push(event.oldVersion)
+      open.result.createObjectStore('values')
+    }
+    return settle(open)
+  })
+  const [database, again] = await Promise.all(opens)
+  assert.deepEqual(upgrades, [0])
+  assert.equal(again, database)
+
+  const write = database.transaction('values', 'readwrite')
+  write.objectStore('values').put('largest', Infinity)
+  await new Promise(resolve => { write.oncomplete = resolve })
+
+  // A flush while a write runs keeps its changes out of the file until they are committed.
+  const aborted = database.transaction('values', 'readwrite')
+  const put = aborted.objectStore('values').put('aborted', 'key')
+  put.onsuccess = () => {
+    flushIndexedDB()
+    aborted.abort()
+  }
+  await new Promise(resolve => { aborted.onabort = resolve })
+  const { indexedDB: reloaded } = await import('../../src/tvos/runtime/indexeddb.js?ordered-reloaded')
+  const reopened = await settle(reloaded.open('ordered test', 1))
+  assert.deepEqual(await settle(reopened.transaction('values').objectStore('values').getAllKeys()), [Infinity])
+  assert.equal(await settle(reopened.transaction('values').objectStore('values').get(Infinity)), 'largest')
+})
+
 test('keeps an unreadable localStorage file', async () => {
   files.set('localStorage.json', '{"setting": "va')
   const { localStorage } = await import('../../src/tvos/runtime/storage.js?unreadable')
@@ -201,4 +236,15 @@ test('sends no request that was aborted while its body was read, and serves ever
   let next = 0
   const reader = new ReadableStream({ pull(stream) { stream.enqueue(next++) } }).getReader()
   assert.deepEqual((await Promise.all([reader.read(), reader.read()])).map(result => result.value), [0, 1])
+
+  // A source that returns before its data is ready gets one pull, not a busy loop.
+  let pulls = 0
+  /** @type {any} */
+  let waitingSource
+  const waiting = new ReadableStream({ pull(stream) { pulls++; waitingSource = stream } }).getReader()
+  const read = waiting.read()
+  await new Promise(resolve => setImmediate(resolve))
+  waitingSource.enqueue('ready')
+  assert.deepEqual(await read, { done: false, value: 'ready' })
+  assert.equal(pulls, 1)
 })

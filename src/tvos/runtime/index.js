@@ -27,6 +27,15 @@ const performance = {
   clearMeasures() {},
 }
 
+/** @type {Record<string, any>} */
+const TYPED_ARRAYS = Object.fromEntries([
+  Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array,
+  Float32Array, Float64Array, BigInt64Array, BigUint64Array,
+].map(TypedArray => [TypedArray.name, TypedArray]))
+// The getter of %TypedArray%.prototype[Symbol.toStringTag], which returns the
+// built-in type's name even for a subclass
+const typedArrayName = /** @type {() => string | undefined} */ (Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)?.get)
+
 /** @param {any} value */
 function structuredClone(value, seen = new Map()) {
   if (value === null || typeof value !== 'object') {
@@ -46,7 +55,8 @@ function structuredClone(value, seen = new Map()) {
     // Views of one buffer stay views of one cloned buffer.
     const buffer = structuredClone(value.buffer, seen)
     if (value instanceof DataView) return remember(new DataView(buffer, value.byteOffset, value.byteLength))
-    const TypedArray = /** @type {any} */ (value.constructor)
+    // The built-in constructor, as a subclass could choose other bytes
+    const TypedArray = TYPED_ARRAYS[/** @type {string} */ (typedArrayName.call(value))]
     return remember(new TypedArray(buffer, value.byteOffset, /** @type {any} */ (value).length))
   }
   if (value instanceof Map) {

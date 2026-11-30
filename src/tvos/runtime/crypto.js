@@ -11,8 +11,8 @@ const HASH_BYTES = { 'SHA-1': 20, 'SHA-256': 32, 'SHA-384': 48, 'SHA-512': 64 }
 const HASH_BLOCK_BITS = { 'SHA-1': 512, 'SHA-256': 512, 'SHA-384': 1024, 'SHA-512': 1024 }
 
 /**
- * The bytes and allowed usages of each key, which its callers cannot read or change
- * @type {WeakMap<CryptoKey, { raw: Uint8Array, usages: string[], extractable: boolean }>}
+ * The bytes, algorithm and allowed usages of each key, which its callers cannot read or change
+ * @type {WeakMap<CryptoKey, { raw: Uint8Array, usages: string[], extractable: boolean, name: string, hash?: string }>}
  */
 const keyData = new WeakMap()
 
@@ -52,7 +52,8 @@ export class CryptoKey {
    * @param {string[]} usages
    */
   constructor(raw, algorithm, extractable, usages) {
-    keyData.set(this, { raw, usages: [...usages], extractable })
+    // Operations use this private copy of the algorithm, not the public object.
+    keyData.set(this, { raw, usages: [...usages], extractable, name: algorithm.name, hash: algorithm.hash })
     this.type = 'secret'
     this.algorithm = algorithm.name === 'AES-GCM'
       ? { name: 'AES-GCM', length: raw.length * 8 }
@@ -77,7 +78,7 @@ function rawOf(key) {
 function checkKey(key, name, usage) {
   const data = keyData.get(key)
   if (!data) throw new TypeError('Expected a CryptoKey')
-  if (key.algorithm.name !== name) throw new DOMException(`The key is not a ${name} key`, 'InvalidAccessError')
+  if (data.name !== name) throw new DOMException(`The key is not a ${name} key`, 'InvalidAccessError')
   if (!data.usages.includes(usage)) throw new DOMException(`The key does not allow ${usage}`, 'InvalidAccessError')
 }
 
@@ -146,7 +147,10 @@ function derivedKeyBits(algorithm) {
     if (![128, 192, 256].includes(algorithm.length)) throw new DOMException('AES keys must be 128, 192 or 256 bits long', 'OperationError')
     return algorithm.length
   }
-  if (algorithm.name === 'HMAC') return algorithm.length ?? HASH_BLOCK_BITS[algorithm.hash]
+  if (algorithm.name === 'HMAC') {
+    if (algorithm.length === 0) throw new DOMException('HMAC keys cannot be empty', 'OperationError')
+    return algorithm.length ?? HASH_BLOCK_BITS[algorithm.hash]
+  }
   throw new DOMException(`Unsupported derived key ${algorithm.name}`, 'NotSupportedError')
 }
 
@@ -292,7 +296,7 @@ function aesGcm(encrypt, algorithm, key, data) {
 
 /** @param {CryptoKey} key an HMAC key */
 function hmacHash(key) {
-  return /** @type {{ name: string }} */ (key.algorithm.hash).name
+  return /** @type {string} */ (keyData.get(key)?.hash)
 }
 
 const INTEGER_ARRAYS = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, BigInt64Array, BigUint64Array]

@@ -21,13 +21,17 @@ export class ReadableStream {
     this._failed = false
     this._source = source
     this._pulling = false
+    this._pullAgain = false
     this.locked = false
     const controller = {
       enqueue: (/** @type {any} */ chunk) => {
+        // A pull that was still running when the stream was canceled
+        if (this._closed || this._failed) return
         const waiting = this._waiting.shift()
         this._failing.shift()
         if (waiting) waiting({ done: false, value: chunk })
         else this._queue.push(chunk)
+        if (this._waiting.length > 0) this._pull()
       },
       close: () => {
         this._closed = true
@@ -64,16 +68,26 @@ export class ReadableStream {
     return result
   }
 
-  /** Pulls from the source, one pull at a time, while reads wait for chunks. */
+  /**
+   * Pulls from the source, one pull at a time, while reads wait for chunks. As
+   * in the spec, it pulls again only when a read or chunk arrived during the
+   * last pull, so a source that returns before its data is ready gets no
+   * busy loop of pulls.
+   */
   _pull() {
-    if (!this._source.pull || this._pulling) return
+    if (!this._source.pull) return
+    if (this._pulling) {
+      this._pullAgain = true
+      return
+    }
     this._pulling = true
+    this._pullAgain = false
     Promise.resolve()
       .then(() => this._source.pull?.(this._controller))
       .catch(error => this._controller.error(error))
       .finally(() => {
         this._pulling = false
-        if (this._waiting.length > 0 && !this._closed && !this._failed) this._pull()
+        if (this._pullAgain && this._waiting.length > 0 && !this._closed && !this._failed) this._pull()
       })
   }
 
