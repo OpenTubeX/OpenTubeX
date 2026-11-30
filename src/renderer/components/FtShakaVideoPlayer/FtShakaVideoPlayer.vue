@@ -2222,6 +2222,8 @@ import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSeg
 import shaka from 'shaka-player'
 import { getCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../helpers/player/videoCodecPreference'
 import { AutoQualityAbrManager, supportsSmoothCodecSwitching } from '../../helpers/player/AutoQualityAbrManager'
+import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from '../../helpers/player/startQuality'
+import { getDashDecodingConfigs, installDecodingInfoCache, prewarmDecodingInfo } from '../../helpers/player/decodingInfoCache'
 import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPlugin } from '@capacitor/core'
@@ -4844,6 +4846,35 @@ watch(bufferingConfig, (newValue) => {
   player?.configure({ streaming: newValue })
 })
 
+installDecodingInfoCache()
+
+/** @type {AutoQualityAbrManager | null} */
+let abrManager = null
+
+/**
+ * Starts automatic quality at what the last videos measured on this kind of
+ * connection, instead of the browser's coarse guess.
+ * @returns {Partial<shaka.extern.AbrConfiguration>}
+ */
+function getBandwidthEstimateConfig() {
+  const estimate = loadBandwidthEstimate()
+  return estimate === null ? {} : { defaultBandwidthEstimate: estimate, useNetworkInformation: false }
+}
+
+// The estimate needs a few segments before it says more than its default
+const BANDWIDTH_ESTIMATE_MIN_SEGMENTS = 4
+const BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS = 15_000
+let bandwidthEstimateSegments = 0
+let bandwidthEstimateSavedAt = 0
+
+function saveMeasuredBandwidth() {
+  if (++bandwidthEstimateSegments < BANDWIDTH_ESTIMATE_MIN_SEGMENTS ||
+    Date.now() - bandwidthEstimateSavedAt < BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS ||
+    props.localFilePlayback || isSabrPlayback.value) return
+  bandwidthEstimateSavedAt = Date.now()
+  saveBandwidthEstimate(abrManager?.getBandwidthEstimate() ?? NaN)
+}
+
 /**
  * @param {'dash'|'audio'|'legacy'} format
  * @param {boolean} useAutoQuality
@@ -4871,7 +4902,11 @@ function getPlayerConfig(format, useAutoQuality = false) {
       // makes captions work for live streams and doesn't seem to have any negative affect on VOD videos
       segmentRelativeVttTiming: true,
       dash: {
-        manifestPreprocessorTXml
+        manifestPreprocessorTXml: (mpd) => {
+          manifestPreprocessorTXml(mpd)
+          // Shaka checks codec support for each pairing of these tracks before it loads any media
+          prewarmDecodingInfo(getDashDecodingConfigs(mpd))
+        }
       },
       // shaka-player 5.2 stopped defaulting to sequence mode. Without it, HLS segments that
       // restart their timestamps after a discontinuity get appended at the wrong position
@@ -4879,13 +4914,19 @@ function getPlayerConfig(format, useAutoQuality = false) {
         sequenceMode: true
       },
     },
-    abrFactory: () => new AutoQualityAbrManager(preferredCodecs, decodingAttributes, (videoIds) => {
-      autoQualityVideoIds = videoIds
-    }),
+    abrFactory: () => {
+      abrManager = new AutoQualityAbrManager(preferredCodecs, decodingAttributes, (videoIds) => {
+        autoQualityVideoIds = videoIds
+      }, variants => props.format === 'dash' && !preferAutoQuality.value
+        ? chooseStartVariant(variants, preferredVideoQuality.value)
+        : null)
+      return abrManager
+    },
     // Used when Shaka still chooses the codecs, see supportsSmoothCodecSwitching
     preferredDecodingAttributes: decodingAttributes,
     abr: {
       enabled: useAutoQuality,
+      ...getBandwidthEstimateConfig(),
 
       // These only affect the "auto" quality, users can still manually select whatever quality they want.
       restrictToElementSize: true,
@@ -8892,8 +8933,10 @@ function getActiveVariantQuality() {
  * @param {number} quality
  * @param {number | undefined} audioBandwidth
  * @param {string | undefined} label
+ * @param {boolean} [keepActiveQuality] leaves a variant of the same quality playing,
+ *   which the start of playback already chose
  */
-function setDashQuality(quality, audioBandwidth, label) {
+function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false) {
   let variants = player.getVariantTracks()
 
   if (label) {
@@ -8942,6 +8985,12 @@ function setDashQuality(quality, audioBandwidth, label) {
     chosenVariant = findMostSimilarAudioBandwidth(matches, audioBandwidth)
   } else {
     chosenVariant = matches[0]
+  }
+
+  if (keepActiveQuality) {
+    const active = player.getVariantTracks().find(track => track.active)
+    if (active && getDashQualityFromDimensions(active.width, active.height) ===
+      getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
   }
 
   player.selectVariantTrack(chosenVariant)
@@ -12884,6 +12933,8 @@ onMounted(async () => {
   }
   player.addEventListener('loading', resetSegmentTimeouts)
   player.addEventListener('segmentappended', resetSegmentTimeouts)
+  player.addEventListener('loading', () => { bandwidthEstimateSegments = 0 })
+  player.addEventListener('segmentappended', saveMeasuredBandwidth)
 
   player.addEventListener('error', event => handleError(event.detail, 'shaka error handler'))
 
@@ -13236,9 +13287,10 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
       if (!ui || !player || !isCurrentInitialLoad()) return
 
       if (props.format === 'dash') {
-        // Let shaka-player's ABR pick the variant when auto quality is preferred
+        // Let shaka-player's ABR pick the variant when auto quality is preferred.
+        // Otherwise playback already started in the chosen quality, see chooseStartVariant.
         if (!preferAutoQuality.value) {
-          setDashQuality(preferredVideoQuality.value)
+          setDashQuality(preferredVideoQuality.value, undefined, undefined, true)
         }
       } else {
         let variants = player.getVariantTracks()

@@ -88,6 +88,7 @@ for (const sameVideo of [false, true]) {
       videoLoadGeneration: 0,
       tabRoute: { params: { id: nextId } },
       saveShortsPlaybackPosition() {},
+      startPlaybackStartGate() {},
       prefetchLocalVideoInfo: () => null,
       handleRouteChange: () => routeChange,
       isCurrentVideoLoad: () => false,

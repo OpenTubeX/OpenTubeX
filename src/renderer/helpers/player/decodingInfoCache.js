@@ -1,0 +1,195 @@
+// @ts-check
+
+/*
+ * Shaka asks MediaCapabilities about every pairing of a manifest's video and
+ * audio streams, one after another, before it requests any media. YouTube's
+ * 20 or so video and 5 audio formats make that about 100 calls, which take
+ * seconds in Android's WebView. The answers depend on the codec, resolution,
+ * frame rate and color, not on the bitrate or on which track they are paired
+ * with, so each track is asked about once and the answers are combined.
+ */
+
+// Enough for the formats of many videos. The answers don't change while the app runs.
+const MAX_CACHED_TRACKS = 1000
+
+/** @type {Map<string, Promise<MediaCapabilitiesDecodingInfo>>} */
+const trackInfos = new Map()
+
+/** @type {((config: MediaDecodingConfiguration) => Promise<MediaCapabilitiesDecodingInfo>) | null} */
+let queryDecodingInfo = null
+
+/**
+ * Corrects codec strings like Shaka does before asking MediaCapabilities,
+ * which rejects the short forms.
+ * @param {string} contentType
+ */
+export function normalizeContentType(contentType) {
+  const [mimeType, ...parameters] = contentType.split(';')
+  const codecs = parameters.join(';').match(/codecs\s*=\s*"?([^"]*)"?/i)?.[1]
+  if (codecs === undefined) return mimeType.trim().toLowerCase()
+  const corrected = codecs.split(',').map(codec => {
+    const trimmed = codec.trim()
+    if (trimmed.toLowerCase() === 'vp9') return 'vp09.00.41.08'
+    const avc = /^avc1\.(\d+)\.(\d+)$/.exec(trimmed)
+    if (avc) return `avc1.${Number(avc[1]).toString(16)}${`000${Number(avc[2]).toString(16)}`.slice(-4)}`
+    return trimmed.toLowerCase() === 'opus' ? 'opus' : trimmed
+  })
+  return `${mimeType.trim().toLowerCase()}; codecs="${corrected.join(',')}"`
+}
+
+/**
+ * @param {string} type
+ * @param {VideoConfiguration} video
+ */
+function videoKey(type, video) {
+  return JSON.stringify(['video', type, normalizeContentType(video.contentType), video.width, video.height,
+    Math.round(video.framerate * 1000) / 1000, video.transferFunction ?? null, video.colorGamut ?? null, video.hdrMetadataType ?? null])
+}
+
+/**
+ * @param {string} type
+ * @param {AudioConfiguration} audio
+ */
+function audioKey(type, audio) {
+  return JSON.stringify(['audio', type, normalizeContentType(audio.contentType), Number(audio.channels ?? 0),
+    Number(audio.samplerate ?? 0), audio.spatialRendering ?? false])
+}
+
+/**
+ * @param {string} key
+ * @param {MediaDecodingConfiguration} config
+ */
+function queryTrack(key, config) {
+  let info = trackInfos.get(key)
+  if (!info) {
+    info = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)(config)
+    trackInfos.set(key, info)
+    if (trackInfos.size > MAX_CACHED_TRACKS) {
+      const oldest = trackInfos.keys().next().value
+      if (oldest !== undefined) trackInfos.delete(oldest)
+    }
+    // A failed query is asked again
+    info.catch(() => { if (trackInfos.get(key) === info) trackInfos.delete(key) })
+  }
+  return info
+}
+
+/**
+ * @param {MediaDecodingConfiguration} config
+ * @returns {Promise<MediaCapabilitiesDecodingInfo>}
+ */
+function cachedDecodingInfo(config) {
+  const query = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)
+  // Key systems and odd configurations keep their own query
+  if (config.keySystemConfiguration || (!config.video && !config.audio) ||
+    (config.video && !(config.video.width > 0 && config.video.height > 0 && config.video.framerate > 0))) {
+    return query(config)
+  }
+  const { type, video, audio } = config
+  /** @type {Promise<MediaCapabilitiesDecodingInfo>[]} */
+  const tracks = []
+  if (video) tracks.push(queryTrack(videoKey(type, video), { type, video: { ...video, contentType: normalizeContentType(video.contentType) } }))
+  if (audio) tracks.push(queryTrack(audioKey(type, audio), { type, audio: { ...audio, contentType: normalizeContentType(audio.contentType) } }))
+  return Promise.all(tracks).then(infos => ({
+    ...infos[0],
+    supported: infos.every(info => info.supported),
+    smooth: infos.every(info => info.smooth),
+    powerEfficient: infos.every(info => info.powerEfficient),
+  }))
+}
+
+/**
+ * Answers MediaCapabilities queries per track, from a cache.
+ * @param {MediaCapabilities | undefined} [mediaCapabilities]
+ */
+export function installDecodingInfoCache(mediaCapabilities = globalThis.navigator?.mediaCapabilities) {
+  if (!mediaCapabilities || queryDecodingInfo !== null) return
+  queryDecodingInfo = mediaCapabilities.decodingInfo.bind(mediaCapabilities)
+  mediaCapabilities.decodingInfo = cachedDecodingInfo
+}
+
+/**
+ * Asks about all tracks of a manifest at once, before Shaka asks about their
+ * pairings one at a time.
+ * @param {MediaDecodingConfiguration[]} configs single-track configurations
+ */
+export function prewarmDecodingInfo(configs) {
+  if (queryDecodingInfo === null) return
+  for (const config of configs) cachedDecodingInfo(config).catch(() => {})
+}
+
+/**
+ * A parsed XML element, like `shaka.extern.xml.Node`
+ * @typedef {{ tagName: string, attributes: Record<string, string>, children: (XmlNode | string)[] }} XmlNode
+ */
+
+/**
+ * @param {XmlNode | string} node
+ * @returns {node is XmlNode}
+ */
+const isElement = node => typeof node !== 'string'
+
+/** @param {string | undefined} frameRate */
+function parseFrameRate(frameRate) {
+  if (!frameRate) return 30
+  const [numerator, denominator = '1'] = frameRate.split('/')
+  const value = Number(numerator) / Number(denominator)
+  return value > 0 ? value : 30
+}
+
+/**
+ * The single-track configurations Shaka asks MediaCapabilities about for a DASH manifest.
+ * @param {XmlNode} mpd
+ * @returns {MediaDecodingConfiguration[]}
+ */
+export function getDashDecodingConfigs(mpd) {
+  /** @type {MediaDecodingConfiguration[]} */
+  const configs = []
+  for (const period of mpd.children.filter(isElement)) {
+    if (period.tagName !== 'Period') continue
+    for (const adaptationSet of period.children.filter(isElement)) {
+      if (adaptationSet.tagName !== 'AdaptationSet') continue
+      const setChildren = adaptationSet.children.filter(isElement)
+      const property = (/** @type {XmlNode[]} */ children, /** @type {string} */ name) =>
+        children.find(child => /Property$/.test(child.tagName) && child.attributes.schemeIdUri === `urn:mpeg:mpegB:cicp:${name}`)?.attributes.value
+      for (const representation of setChildren) {
+        if (representation.tagName !== 'Representation') continue
+        const children = representation.children.filter(isElement)
+        const attributes = { ...adaptationSet.attributes, ...representation.attributes }
+        const mimeType = attributes.mimeType ?? ''
+        const contentType = attributes.codecs ? `${mimeType}; codecs="${attributes.codecs}"` : mimeType
+        if (mimeType.startsWith('video/')) {
+          const transfer = Number(property(children, 'TransferCharacteristics') ?? property(setChildren, 'TransferCharacteristics'))
+          const primaries = Number(property(children, 'ColourPrimaries') ?? property(setChildren, 'ColourPrimaries'))
+          /** @type {VideoConfiguration} */
+          const video = {
+            contentType,
+            width: Number(attributes.width) || 64,
+            height: Number(attributes.height) || 64,
+            bitrate: Number(attributes.bandwidth) || 1,
+            framerate: parseFrameRate(attributes.frameRate),
+          }
+          if (transfer === 16) video.transferFunction = 'pq'
+          if (transfer === 18) video.transferFunction = 'hlg'
+          if ([1, 5, 6, 7].includes(primaries)) video.colorGamut = 'srgb'
+          if (primaries === 9) video.colorGamut = 'rec2020'
+          if (primaries === 11 || primaries === 12) video.colorGamut = 'p3'
+          configs.push({ type: 'media-source', video })
+        } else if (mimeType.startsWith('audio/')) {
+          const channels = [...children, ...setChildren].find(child => child.tagName === 'AudioChannelConfiguration')?.attributes.value
+          configs.push({
+            type: 'media-source',
+            audio: {
+              contentType,
+              channels: String(Number(channels) || 2),
+              bitrate: Number(attributes.bandwidth) || 1,
+              samplerate: Number(attributes.audioSamplingRate) || 1,
+              spatialRendering: false,
+            }
+          })
+        }
+      }
+    }
+  }
+  return configs
+}

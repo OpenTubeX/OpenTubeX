@@ -31,6 +31,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
       invidiousGetVideoInformation: pendingMetadata,
     })
     const watch = {
+      getAfterPlaybackStarts: () => async () => {},
       ...methods,
       firstLoad: true,
       isLoading: true,
@@ -90,6 +91,7 @@ for (const backend of ['Local', 'Invidious']) {
     })
     let localLoads = 0
     const watch = {
+      getAfterPlaybackStarts: () => async () => {},
       ...methods,
       abortAutoplayCountdown() {},
       firstLoad: true,
@@ -143,6 +145,7 @@ for (const backend of ['Local', 'Invidious']) {
     })
     let localLoads = 0
     const watch = {
+      getAfterPlaybackStarts: () => async () => {},
       ...methods,
       firstLoad: true,
       isLoading: true,

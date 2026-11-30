@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { test, expect, sel, repoRoot } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, repoRoot } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 const videoId = 'jNQXAC9IVRw'
 const instance = 'https://invidious.test'
@@ -520,6 +520,66 @@ test.describe('local player request concurrency', () => {
     await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
   })
 
+  test('plays the visionOS streams before the watch page arrives and fills in its metadata afterwards', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePlayableVisionOsStreams(page)
+    let finishWatchPage
+    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    let watchPagePending = false
+    await page.route('https://www.youtube.com/watch?**', async route => {
+      watchPagePending = true
+      await watchPage
+      return route.fallback()
+    })
+    try {
+      const video = await openMockedVideo(page)
+      expect(watchPagePending).toBe(true)
+      const watch = await watchViewHandle(page)
+      expect(await watch.evaluate(vm => [vm.watchNextPending, vm.channelId])).toEqual([true, ''])
+      await expect.poll(() => video.evaluate(element => element.currentTime > 0)).toBe(true)
+      const manifestSrc = await watch.evaluate(vm => vm.manifestSrc)
+      expect(decodeURIComponent(manifestSrc)).toContain('c=VISIONOS')
+      const player = await page.locator(`${activeTab} .ftVideoPlayer`).elementHandle()
+
+      finishWatchPage()
+      await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
+      expect(await watch.evaluate(vm => vm.channelId)).not.toBe('')
+      // The late metadata leaves the player and the streams it plays alone
+      expect(await watch.evaluate(vm => vm.manifestSrc)).toBe(manifestSrc)
+      expect(await player.evaluate(element => element.isConnected)).toBe(true)
+      await player.dispose()
+      await watch.dispose()
+    } finally {
+      finishWatchPage()
+    }
+  })
+
+  test.describe('opened from a list', () => {
+    test.use({
+      seed: {
+        settings: {
+          videoPlaybackEngine: 'built-in',
+          ytDlpPlaybackEngineDefaultMigration: true,
+          useSponsorBlock: false,
+        },
+        history: [{ ...watchHistoryEntry, watchProgress: 0 }],
+      }
+    })
+
+    test('requests the streams of a pressed video once, before the click opens it', async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page)
+      const visionOsRequests = await routePlayableVisionOsStreams(page)
+      await goTo(page, 'history')
+      await page.getByText(watchHistoryEntry.title, { exact: true }).hover()
+      await page.mouse.down()
+      await expect.poll(() => visionOsRequests).toEqual([videoId])
+      await page.mouse.up()
+      await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${videoId}`))
+      await waitForPlayback(page)
+      expect(visionOsRequests).toEqual([videoId])
+    })
+  })
+
   test.describe('with a fixed quality and subtitles', () => {
     test.use({
       seed: {
@@ -531,6 +591,21 @@ test.describe('local player request concurrency', () => {
           enableSubtitlesByDefault: true,
         }
       }
+    })
+
+    test('starts in the chosen quality instead of switching to it once streaming started', async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page)
+      await routePlayableVisionOsStreams(page)
+      const videoItags = []
+      page.on('request', request => {
+        const url = new URL(request.url())
+        if (url.hostname === 'rr1---sn-opentubex-visionos.googlevideo.com' && url.searchParams.get('kind') === 'video') {
+          videoItags.push(url.searchParams.get('itag'))
+        }
+      })
+      const video = await openMockedVideo(page)
+      await expect.poll(() => video.evaluate(element => element.videoHeight)).toBe(360)
+      expect(new Set(videoItags)).toEqual(new Set(['243']))
     })
 
     test('replaces expired visionOS streams without reloading the page', async ({ app, page }) => {
