@@ -422,12 +422,12 @@ test('suspended rows hold their content and catch up with fresh observations onc
 })
 
 test('held rows stay as they are while the page moves and catch up with fresh observations once released', () => {
-  let intersect
+  let intersect, resize
   const frames = []
   const observed = []
   const windowing = createListWindow({
     IntersectionObserver: class { constructor(fn) { intersect = fn } observe(element) { observed.push(element) } unobserve() {} disconnect() {} },
-    ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
+    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
     requestAnimationFrame(fn) { frames.push(fn); return frames.length },
     cancelAnimationFrame() {},
   })
@@ -479,5 +479,16 @@ test('held rows stay as they are while the page moves and catch up with fresh ob
   intersect([{ target: near, isIntersecting: false }])
   runFrames()
   assert.equal(mounted.get(near), false)
+
+  // A width change queued just before a hold remounts its distant shells only
+  // once the page is in place.
+  resize([near, far, released].map(target => ({ target, contentRect: { width: 300, height: 100 } })))
+  resize([near, far, released].map(target => ({ target, contentRect: { width: 200, height: 100 } })))
+  const releaseRemeasure = holdWindowedLists()
+  runFrames()
+  assert.deepEqual({ mounts, unmounts }, { mounts: 0, unmounts: 1 })
+  releaseRemeasure()
+  runFrames()
+  assert.ok(mounts > 0)
   windowing.disconnect()
 })

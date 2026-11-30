@@ -46,6 +46,9 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   }
   function remeasureWidths() {
     remeasureFrame = null
+    // Remounting rows would rebuild them while the page moves. They wait in
+    // the queue until the last hold is released.
+    if (holds > 0) return
     // Rebuilding every distant card in one frame stalls large desktop feeds.
     let count = 0
     let rowTop
@@ -256,6 +259,7 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     },
     // Observing the rows anew reports where the page has left them.
     catchUp() {
+      if (widthRemeasures.size > 0 && remeasureFrame === null) remeasureFrame = frame(remeasureWidths)
       const held = [...heldItems]
       heldItems.clear()
       for (const item of held) {
