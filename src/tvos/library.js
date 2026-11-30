@@ -163,7 +163,7 @@ export async function switchProfile({ id }) {
 }
 
 /** Waits until the store shows the data of the active profile's data scope. */
-async function dataScopeSettled() {
+export async function dataScopeSettled() {
   // The data scope watcher starts its load in the next tick.
   await nextTick()
   for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})

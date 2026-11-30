@@ -10,6 +10,19 @@ import * as sync from './sync.js'
 import * as youtube from './youtube.js'
 import * as testing from './testing.js'
 
+/**
+ * Reads of a profile's history and playlists wait while a profile switch
+ * loads another data scope, as the store still holds the previous profile's
+ * data until then. Without a switch, they read right away.
+ * @param {(input: any) => unknown} read
+ */
+function afterScopeChange(read) {
+  return async (/** @type {any} */ input) => {
+    await library.dataScopeSettled()
+    return read(input)
+  }
+}
+
 /** @type {Record<string, (input: any) => unknown>} */
 const api = {
   start: library.start,
@@ -30,16 +43,16 @@ const api = {
   subscriptions: library.subscriptions,
   subscribe: library.subscribe,
   unsubscribe: library.unsubscribe,
-  feed: library.feed,
-  history: library.history,
-  continueWatching: library.continueWatching,
+  feed: afterScopeChange(library.feed),
+  history: afterScopeChange(library.history),
+  continueWatching: afterScopeChange(library.continueWatching),
   saveProgress: library.saveProgress,
   removeFromHistory: library.removeFromHistory,
-  playlists: library.playlists,
-  userPlaylist: library.userPlaylist,
+  playlists: afterScopeChange(library.playlists),
+  userPlaylist: afterScopeChange(library.userPlaylist),
   addToPlaylist: library.addToPlaylist,
   removeFromPlaylist: library.removeFromPlaylist,
-  playlistsContaining: library.playlistsContaining,
+  playlistsContaining: afterScopeChange(library.playlistsContaining),
 
   syncStatus: sync.status,
   syncNow: sync.syncNow,
