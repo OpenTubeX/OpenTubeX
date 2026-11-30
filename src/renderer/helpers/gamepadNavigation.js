@@ -459,10 +459,12 @@ function getPressedActions(gamepads) {
  */
 export function moveGamepadFocus(direction, { remote = false } = {}) {
   const activeElement = document.activeElement
+  // A slider that scrolled out of view leaves for what shows instead of changing.
   if (
     activeElement instanceof HTMLInputElement &&
     activeElement.type === 'range' &&
-    activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
+    activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE) &&
+    !isFocusScrolledAway()
   ) {
     if (direction === 'left' || direction === 'right') {
       adjustRangeInput(activeElement, direction)

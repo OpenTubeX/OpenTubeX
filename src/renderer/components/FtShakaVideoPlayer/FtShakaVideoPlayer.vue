@@ -9862,7 +9862,7 @@ function handlePlayerFocusIn(event) {
   keepControlsShownForNavigation(event.target)
 }
 
-// Whether keepControlsShownForNavigation() put Shaka in keyboard navigation.
+// Whether a visible focus in the controls holds them, see keepControlsShownForNavigation().
 let controlsKeptForNavigation = false
 
 /**
@@ -9872,13 +9872,16 @@ let controlsKeptForNavigation = false
  */
 function keepControlsShownForNavigation(target) {
   const controlsContainer = container.value?.querySelector('.shaka-controls-container')
-  if (!(target instanceof Element) || !controlsContainer?.contains(target) || !target.matches(':focus-visible') ||
-    controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+  if (!(target instanceof Element) || !controlsContainer?.contains(target) || !target.matches(':focus-visible')) {
     return
   }
-  // Shows the controls and restarts their timer, which then sees the navigation.
-  showOverlayControls()
-  controlsContainer.classList.add('shaka-keyboard-navigation')
+  // Shaka already started it for a focus from the keyboard, such as with Tab,
+  // which a gamepad seek then has to keep too.
+  if (!controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Shows the controls and restarts their timer, which then sees the navigation.
+    showOverlayControls()
+    controlsContainer.classList.add('shaka-keyboard-navigation')
+  }
   controlsKeptForNavigation = true
 }
 
