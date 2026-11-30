@@ -1200,7 +1200,6 @@ async function getChannelAboutLocal() {
     const about = await channelInstance.getAbout()
     if (!isCurrentRoute()) return
 
-    setElementListLoading('about', false)
     links.value = getChannelAboutLinks(about)
 
     let aboutDescription
@@ -1238,6 +1237,7 @@ async function getChannelAboutLocal() {
       if (showsOriginal) aboutDescription = originalDescription
     }
     description.value = aboutDescription ?? ''
+    setElementListLoading('about', false)
   } catch (err) {
     if (!isCurrentRoute()) return
 
