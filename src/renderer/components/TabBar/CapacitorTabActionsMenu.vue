@@ -9,11 +9,17 @@
       v-if="tab"
       class="capacitorTabActionsBackdrop"
       :class="`mode-${mode}`"
-      @pointerdown.self.stop
-      @click.self.stop="emit('dismiss')"
       @contextmenu.prevent="keepSheetFocus"
       @keydown.esc.stop.prevent="activeMenu ? setMenu(null) : emit('dismiss')"
     >
+      <!-- Escape on the sheet dismisses it from the keyboard. -->
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+      <div
+        class="bottomSheetBackdrop"
+        data-bottom-sheet-backdrop
+        @pointerdown.stop
+        @click.stop="emit('dismiss')"
+      />
       <section
         ref="sheetRef"
         class="capacitorTabActions"

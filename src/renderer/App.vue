@@ -295,9 +295,16 @@
           @touchstart.stop
           @touchend.stop
           @dblclick.stop
-          @click.stop.self="closeMobileLinkActions"
+          @click.stop
           @keydown.esc.stop="backMobileContextMenu"
         >
+          <!-- Escape on the sheet closes it from the keyboard. -->
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          <div
+            class="bottomSheetBackdrop"
+            data-bottom-sheet-backdrop
+            @click="closeMobileLinkActions"
+          />
           <section
             ref="mobileLinkActionsRef"
             class="mobileLinkActions"
@@ -837,6 +844,7 @@ import { initializeHapticFeedback } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
+import { holdWindowedLists } from './helpers/windowedList'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
@@ -884,6 +892,16 @@ const topNav = useTemplateRef('topNav')
 const organizerSwipeActive = ref(false)
 const organizerPrewarming = ref(false)
 const pageSwipe = shallowRef(null)
+// The pages slide out of the viewport sideways, which must not evict their rows.
+let releasePageSwipeWindowedLists = null
+watch(() => pageSwipe.value !== null, swiping => {
+  if (swiping) {
+    releasePageSwipeWindowedLists ??= holdWindowedLists()
+  } else {
+    releasePageSwipeWindowedLists?.()
+    releasePageSwipeWindowedLists = null
+  }
+}, { flush: 'sync' })
 let pageSwipePointer = null
 let pageSwipeClickPointerId = null
 let pageSwipeClickTimeout = null
@@ -2279,6 +2297,7 @@ onBeforeUnmount(() => {
     mobileLinkActionsLocked = false
   }
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
+  releasePageSwipeWindowedLists?.()
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()

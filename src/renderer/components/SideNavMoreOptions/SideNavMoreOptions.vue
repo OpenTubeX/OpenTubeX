@@ -33,9 +33,15 @@
         <div
           v-if="openMoreOptions"
           class="moreOptionBackdrop"
-          @click.self="closeMenu"
           @keydown.esc.prevent.stop="closeMenu"
         >
+          <!-- Escape on the sheet closes it from the keyboard. -->
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          <div
+            class="bottomSheetBackdrop"
+            data-bottom-sheet-backdrop
+            @click="closeMenu"
+          />
           <div
             ref="sheetRef"
             class="moreOptionContainer"

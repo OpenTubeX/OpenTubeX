@@ -906,7 +906,7 @@ const {
 
 let disposed = false
 function openSwitcher() {
-  if (organizerSwipe.begin()) organizerSwipe.finish(0, false, true)
+  if (organizerSwipe.begin(true)) organizerSwipe.finish(0, false, true)
 }
 
 // The header owns pointer capture and direction locking. This component owns
@@ -918,7 +918,12 @@ let organizerHasOpened = false
 // the page shrinks by less than a pixel.
 const PREWARM_PROGRESS = 0.0018
 const organizerSwipe = {
-  begin() {
+  /**
+   * @param {boolean} [committed] Opens the organizer without a gesture that
+   *   could still cancel it, so it is modal from the start instead of turning
+   *   modal (and restyling) once the gesture commits.
+   */
+  begin(committed = false) {
     // A real opening takes over from the prewarm.
     if (organizerTransition?.prewarm) organizerSwipe.cancel()
     if (!props.enabled || open.value || organizerTransition || disposed) return false
@@ -928,7 +933,7 @@ const organizerSwipe = {
     const state = { distance: 0, height: window.innerHeight, animation: null, ready: null, restoreScroll: null, committed: false }
     organizerTransition = state
     window.addEventListener('resize', organizerSwipe.resize)
-    organizerGesture.value = true
+    organizerGesture.value = !committed
     skipDialogTransition.value = true
     activeView.value = 'open'
     state.ready = (async () => {

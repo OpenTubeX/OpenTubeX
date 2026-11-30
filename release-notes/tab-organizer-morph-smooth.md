@@ -3,4 +3,4 @@ category: fix
 platforms: [android, ios]
 ---
 
-The page shrinks into its tab organizer card more smoothly in the Tally themes and keeps its colors while it does.
+Opening and closing the tab organizer and swiping between tabs are smoother, and the page keeps its colors in the Tally themes as it shrinks into its card.
