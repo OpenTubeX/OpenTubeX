@@ -60,6 +60,19 @@
 
 .subscribeButton.justToggled {
   animation: subscribe-pop var(--motion-fast-spatial);
+
+  /* The bell and options segments appear and disappear at once, so the end
+     corners they square off must follow at once. Easing them would show a
+     square end on the lone button, or a rounded one beside the new segments. */
+  /* stylelint-disable opentubex/no-layout-animation-properties -- keeps FtButton's padding easing */
+  transition:
+    background-color var(--motion-default-effects),
+    border-color var(--motion-default-effects),
+    box-shadow var(--motion-default-effects),
+    border-start-start-radius var(--motion-fast-spatial),
+    border-end-start-radius var(--motion-fast-spatial),
+    padding-inline var(--motion-fast-spatial);
+  /* stylelint-enable opentubex/no-layout-animation-properties */
 }
 
 .subscribeButton.justToggled :deep(svg) {
