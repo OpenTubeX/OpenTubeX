@@ -211,6 +211,24 @@ test('Android organizer pull follows the finger, settles into its card and prese
       }
     }
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateUiScale', 100))
+    // A failed first tap shows where each touch landed, when the browser
+    // created it (`timeStamp`) and the page handled it (`at`), and whether a
+    // tab's actions opened instead.
+    await page.evaluate(() => {
+      const events = window.__organizerTapEvents = []
+      const describe = element => element && (element.className?.baseVal ?? element.className)
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) {
+        document.addEventListener(type, event => events.push({
+          type,
+          at: Math.round(performance.now()),
+          timeStamp: Math.round(event.timeStamp),
+          x: Math.round(event.clientX),
+          y: Math.round(event.clientY),
+          target: describe(event.target),
+          tabId: event.target.closest?.('[data-tab-id]')?.dataset.tabId ?? null,
+        }), true)
+      }
+    })
     // A new touch must select a card immediately after release, while the
     // page is still settling. Use real touch input: locator.click() waits for
     // inert overlays to become interactive and would hide this regression.
@@ -229,7 +247,26 @@ test('Android organizer pull follows the finger, settles into its card and prese
       await touch('touchStart', card)
       await page.waitForTimeout(60)
       await touch('touchEnd')
-      await expect.poll(presented, { message: `first tap after releasing a pull must select the card at ${speed}% speed` }).toBe(target)
+      try {
+        await expect.poll(presented, { message: `first tap after releasing a pull must select the card at ${speed}% speed` }).toBe(target)
+      } catch (error) {
+        await rethrowWithAndroidState(error, page, 'header-organizer-first-tap', ({ card, target, first, second }) => {
+          const title = document.querySelector(`.capacitorPhoneTabTarget[data-tab-id="${target}"] .capacitorPhoneTabTitle`)
+          const hit = document.elementFromPoint(card.x, card.y)
+          return {
+            now: Math.round(performance.now()),
+            tabs: { target, first, second },
+            card,
+            hit: hit && { className: hit.className?.baseVal ?? hit.className, tabId: hit.closest('[data-tab-id]')?.dataset.tabId ?? null },
+            targetTitle: title?.getBoundingClientRect().toJSON() ?? null,
+            overlay: document.querySelector('.capacitorPhoneTabOverlay')?.className ?? null,
+            swipePage: !!document.querySelector('.organizerSwipePage'),
+            sheet: document.querySelector('dialog.mobileSheet[open]')?.textContent.trim().slice(0, 200) ?? null,
+            focused: document.activeElement?.className ?? null,
+            events: window.__organizerTapEvents?.slice(-60) ?? null,
+          }
+        }, { card, target, first, second })
+      }
       await expect(dialog).toHaveCount(0)
       await expect(page.locator('dialog.mobileSheet[open]')).toHaveCount(0)
       await page.locator('.capacitorPhoneTabSwitcherButton').click()
