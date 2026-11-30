@@ -1207,7 +1207,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     // The visible label separates words with non-breaking spaces, the accessibility label with normal ones
     const normalizeSpaces = (/** @type {string} */ text) => text.replaceAll(/\s+/gu, ' ')
     const fullLabel = normalizeSpaces(escapeHTML(accessibilityLabel))
-    const start = fullLabel.indexOf(normalizeSpaces(visibleStart))
+    const normalizedStart = normalizeSpaces(visibleStart)
+    // The title follows the label's description, so skip matches inside it, e.g. `Channel` in `YouTube Channel Link: `
+    let start = fullLabel.indexOf(normalizedStart)
+    while (start > 0 && !fullLabel.slice(0, start).endsWith(': ')) {
+      start = fullLabel.indexOf(normalizedStart, start + 1)
+    }
     return start === -1 ? label : fullLabel.slice(start).trim()
   }
 
