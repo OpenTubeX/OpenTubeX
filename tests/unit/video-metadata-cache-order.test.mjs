@@ -104,6 +104,12 @@ test('saves the original title and description instead of the translation the wa
     ['Translated title', 'Original description'],
     ['Original renamed title', 'Original description']
   ], 'the saved translations of the current texts become the originals, without a new revision')
+
+  // The creator rewrites the title in another language that YouTube translates the same.
+  await observe({ title: 'Hello', description: '', localizedTitle: 'Hello', localizedDescription: '' }, 4000)
+  const renamed = await observe({ title: 'Hola', description: '', localizedTitle: 'Hello', localizedDescription: '' }, 5000)
+  assert.deepEqual(renamed.revisions.slice(-2).map(({ title }) => title), ['Hello', 'Hola'],
+    'a revision saved with its original texts keeps them')
 })
 
 test('saves the original titles of translated subscription feed titles', async () => {

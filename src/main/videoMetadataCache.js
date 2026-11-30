@@ -96,6 +96,8 @@ export const FEED_TITLES_TYPE = 'feed-titles'
  * The history used to keep the title and description that the watch page
  * showed, which YouTube may have translated. A saved translation of the
  * current text is that text, not an earlier one, so it becomes the original.
+ * Revisions saved with known original texts are left alone, as the creator
+ * may have rewritten the text in another language that translates the same.
  * @param {object[]} revisions
  * @param {{ title: string, description: string, localizedTitle?: string, localizedDescription?: string }} input
  */
@@ -108,6 +110,7 @@ async function replaceSavedTranslations(revisions, input) {
     : null
 
   for (const revision of revisions) {
+    if (revision.originalTexts === true) continue
     const replacement = {}
     if (title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
       replacement.title = title
@@ -192,6 +195,8 @@ export function updateVideoMetadataCache(input) {
     }
 
     if (!current.title) return null
+    // The watch page knows the original texts when it also sends their translations.
+    const originalTexts = typeof input.localizedTitle === 'string' ? { originalTexts: true } : {}
 
     // If an earlier request detected a new thumbnail URL but could not download
     // its bytes, fill that gap later without inventing another metadata revision.
@@ -220,6 +225,7 @@ export function updateVideoMetadataCache(input) {
       await videoMetadataCache.insertAsync({
         videoId: input.videoId,
         ...current,
+        ...originalTexts,
         hasThumbnailChange: true
       })
       return createMetadataHistory([current], feedTitles)
@@ -234,6 +240,7 @@ export function updateVideoMetadataCache(input) {
         // description-only revision inherits the preceding image instead of
         // storing an identical base64 copy.
         thumbnail: changedFields.includes('thumbnail') ? current.thumbnail : null,
+        ...originalTexts,
         hasThumbnailChange: changedFields.includes('thumbnail')
       })
       revisions.push(storedRevision)
