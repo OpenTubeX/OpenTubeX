@@ -17,6 +17,14 @@
           @change="updateEnableSubtitlesByDefault"
         />
         <FtToggleSwitch
+          :label="t('Settings.Player Settings.Auto Select Dubs')"
+          :compact="true"
+          :default-value="store.getters.getAutoSelectDubs"
+          setting-key="autoSelectDubs"
+          :tooltip="t('Tooltips.Player Settings.Auto Select Dubs')"
+          @change="store.dispatch('updateAutoSelectDubs', $event)"
+        />
+        <FtToggleSwitch
           v-if="!IS_CAPACITOR"
           :label="t('Settings.Player Settings.Automatically Open Chapters')"
           :compact="true"

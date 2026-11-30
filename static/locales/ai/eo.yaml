@@ -138,8 +138,34 @@ Stats:
   Week by week: Semajnon post semajno
   Last 14 days: Lastaj 14 tagoj
   Last 8 weeks: Lastaj 8 semajnoj
-  Daily chart aria: Ĉiutaga spekttempo dum la lastaj 14 tagoj
   Weekly chart aria: Ĉiusemajna spekttempo dum la lastaj 8 semajnoj
+  Period: Periodo
+  Last 7 days: Lastaj 7 tagoj
+  Last 30 days: Lastaj 30 tagoj
+  Last 90 days: Lastaj 90 tagoj
+  Last 12 months: Lastaj 12 monatoj
+  All time: Tuta tempo
+  Month by month: Monaton post monato
+  Week of: 'Semajno de {date}'
+  Period chart aria: 'Diagramo de spekttempo: {period}'
+  Unknown channel: Nekonata kanalo
+  Breakdown: Kanaloj kaj grupoj
+  In total: '{duration} entute'
+  Channels: Kanaloj
+  Groups: Grupoj
+  Sort by: Ordigi laŭ
+  Watch time: Spekttempo
+  Videos: Videaĵoj
+  Completion rate: Kompletiga procento
+  Video count: '{count} videaĵo | {count} videaĵoj'
+  Channel count: '{count} kanalo | {count} kanaloj'
+  Completed share: '{percent} finspektitaj'
+  Average per video: '{duration} po videaĵo'
+  No channel data: Ankoraŭ neniu spekttempo kun konata kanalo en ĉi tiu periodo. Kanaloj estas registrataj por videaĵoj, kiujn vi spektos de nun.
+  Show all: 'Montri ĉiujn ({count})'
+  Show fewer: Montri malpli
+  Group totals overlap: Kanaloj povas aparteni al pluraj grupoj, do la sumoj de grupoj povas superi la tutan spekttempon.
+  Unattributed time: 'Sen konata kanalo: {duration}, ekzemple tempo spektita antaŭ ol kanaloj estis registrataj.'
   No data: La spekttempo aperos ĉi tie dum vi spektas videaĵojn.
   Estimate note: La spekttempo de antaŭ ĉi tiu ĝisdatigo estas taksita laŭ via konservita spektoprogreso.
   Adjust imported watch time: Alĝustigi enportitan spekttempon
@@ -300,11 +326,11 @@ Subscriptions:
     Platform: Platformo
     All Platforms: Ĉiuj platformoj
     Followed Channels: Sekvataj kanaloj en aliaj platformoj
-    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
+    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
-    Invalid Channel: Enigu la adreson de kanala paĝo en Twitch, SoundCloud, PeerTube, Rumble, Odysee aŭ media.ccc.de.
+    Invalid Channel: Enigu la adreson de kanala paĝo en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion aŭ media.ccc.de.
     Channel Not Found: Ne estas kanalo ĉe ĉi tiu adreso.
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
@@ -531,6 +557,7 @@ Settings:
     All Settings: Ĉiuj agordoj
     Profile Selector Hint: Vi ankaŭ povas dekstre alklaki la profilan piktogramon por ŝanĝi profilon
     Profile Selector Touch Hint: Vi ankaŭ povas longe tuŝi la profilan piktogramon por ŝanĝi profilon
+    Profile Selector Remote Hint: Vi ankaŭ povas premi kaj teni la profilan piktogramon por ŝanĝi profilon
   Categories:
     General Description: Lingvo, startigo, langetoj kaj tradukado
     Appearance: Aspekto
@@ -672,13 +699,16 @@ Settings:
       Enable Post Translations: Ŝalti tradukojn de afiŝoj
       Never Translate: Neniam traduki tekston en
       Choose Language: Elektu lingvon
-      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi.
+      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Remove Language: Denove traduki tekston en {language}
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
       Watch Only: Nur videaĵa interfaco
       Entire App: Tuta aplikaĵo
+      Untranslated Languages: Netradukataj lingvoj
+      All Languages: Ĉiuj lingvoj
+      Readable Languages: Lingvoj, kiujn vi legas
     Preferred API Backend:
       Yattee Server: Yattee-servilo
       Local API Extension Required: La retaplikaĵo povas uzi la lokan API-on nur kun la retumila etendaĵo OpenTubeX Local API.
@@ -1154,6 +1184,7 @@ Settings:
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
       Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
+    Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -1440,6 +1471,7 @@ Settings:
     Notify About Removed Videos: Sciigi pri forigitaj videaĵoj
     Keep Removed Videos For: Konservi forigitajn videaĵojn dum
     Show Removed Videos: Montri forigitajn videaĵojn
+    Check Older Videos: Kontroli pli malnovajn videaĵojn
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
     Hide Full Screen Video Title: Kaŝi titolon de videaĵo en plena fenestro / plena ekrano
@@ -1880,6 +1912,7 @@ Tutorial:
     Title: Agordoj kaj profiloj
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.
+    Remote Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Premu kaj tenu ĝin por ŝanĝi profilon.
 About:
   Project: Projekto
   Community: Komunumo
@@ -1962,6 +1995,7 @@ Channel:
     Correct: "Ĝuste"
     Incorrect: "Malĝuste"
   Show refresh errors: "Montri erarojn de aktualigo"
+  Track removed videos: Spuri forigitajn videaĵojn
 Video:
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
@@ -2620,6 +2654,7 @@ Tooltips:
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
+    Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
@@ -2656,6 +2691,7 @@ Tooltips:
     Enable Timestamp Notes: "Aldonas ludilan butonon kaj la klavkombinon N, kiuj paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento. Notojn eblas kopii kiel Markdown aŭ, ĉe labortablo, aldoni al Obsidian."
     Obsidian Vault: Nomo de la Obsidian-trezorejo por tempomarkaj notoj. Se ĝi estas agordita, notoj aldoneblas al Obsidian. La notoj de ĉiu video estas kolektataj en noto nomita laŭ la video, en la dosierujo de la trezorejo por novaj notoj.
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
+    Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
@@ -2702,7 +2738,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: Ebligas al vi malfermi la Twitch-paĝon el la navigado kaj la komanda paletro. Tie vi povas foliumi popularajn kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch.
     Twitch Notify When Live: Sciigas vin kiam unu el viaj sekvataj Twitch-kanaloj komencas elsendi. OpenTubeX kontrolas ĉiujn kelkajn minutojn dum ĝi estas malfermita, kaj ankaŭ dum ĝi estas fermita, se ĝi tiam aktualigas abonojn.
-    Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, dum ili estas inter la plej novaj alŝutoj de la kanalo. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
+    Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
+    Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
   Theme Settings:
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.

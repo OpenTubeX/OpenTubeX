@@ -8,15 +8,19 @@ test.use({
   seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } }
 })
 
-test('drags and settles a phone sheet without laying it out on every frame', async ({ app, page }) => {
+/**
+ * Opens the Comments sheet below the player at phone size.
+ *
+ * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
+ * @param {import('@playwright/test').Page} page
+ */
+async function openCommentsSheet(app, page) {
   await mockPlayableWatchPage(app, page)
   // Failed thumbnails and avatars retry a few seconds later and lay out again,
   // which can land in a measured settle on slow runners.
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
   await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
   const video = await openMockedVideo(page)
-  // Playback updates the time display and progress, which lay out on their own.
-  await video.evaluate(element => element.pause())
   await setWindowSize(app, page, { width: 480, height: 800 })
   // Expanded sheets stop below the status bar, as on phones.
   await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '28px'))
@@ -26,6 +30,13 @@ test('drags and settles a phone sheet without laying it out on every frame', asy
   await expect(sheet.locator('.comment').first()).toBeVisible()
   const settled = () => sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
   await settled()
+  return { video, sheet, settled }
+}
+
+test('drags and settles a phone sheet without laying it out on every frame', async ({ app, page }) => {
+  const { video, sheet, settled } = await openCommentsSheet(app, page)
+  // Playback updates the time display and progress, which lay out on their own.
+  await video.evaluate(element => element.pause())
 
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Performance.enable')
@@ -94,4 +105,78 @@ test('drags and settles a phone sheet without laying it out on every frame', asy
   // Pull it up again, to the top.
   await drag(x, header.y + 5, -200)
   expect(await top()).toBe(28)
+})
+
+// Shaka refreshes the shown controls eight times a second while the video
+// plays, which moves the seek bar each time.
+test('playback refreshes lay out only the seek bar, and nothing behind a sheet at full height', async ({ app, page }) => {
+  const { video, sheet, settled } = await openCommentsSheet(app, page)
+  // Slow playback moves the seek bar on every refresh without changing the time display.
+  const playSlowly = () => video.evaluate(async element => {
+    element.currentTime = 5.2
+    element.playbackRate = 0.1
+    await element.play()
+  })
+  await playSlowly()
+  const controls = page.locator('.shaka-controls-container')
+  await video.evaluate(element => element.ui.getControls().showUI())
+  await expect(controls).toHaveAttribute('shown', 'true')
+  // The controls fade in, which lays out on its own. Wait for animations
+  // that end; scroll-driven ones only end at the end of their scroller.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(animation => animation.playState === 'running' && animation.timeline === document.timeline &&
+      animation.effect?.getComputedTiming().iterations !== Infinity)
+    .map(animation => animation.finished.catch(() => {}))))
+
+  const cdp = await page.context().newCDPSession(page)
+  const events = []
+  cdp.on('Tracing.dataCollected', ({ value }) => events.push(...value))
+  // Returns the layouts during eight refreshes.
+  async function refreshLayouts() {
+    events.length = 0
+    await cdp.send('Tracing.start', { categories: 'devtools.timeline', transferMode: 'ReportEvents' })
+    await video.evaluate(element => new Promise(resolve => {
+      const controls = element.ui.getControls()
+      let refreshes = 0
+      const refreshed = () => {
+        if (++refreshes === 1) console.timeStamp('refreshes start')
+        if (refreshes < 9) return
+        controls.removeEventListener('timeandseekrangeupdated', refreshed)
+        // Let the last refresh render before the end.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          console.timeStamp('refreshes end')
+          resolve()
+        }))
+      }
+      controls.addEventListener('timeandseekrangeupdated', refreshed)
+    }))
+    const complete = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve))
+    await cdp.send('Tracing.end')
+    await complete
+    const stamp = message => events.find(event => event.name === 'TimeStamp' && event.args?.data?.message === message)
+    const start = stamp('refreshes start')
+    const end = stamp('refreshes end')
+    return events.filter(event => event.name === 'Layout' && event.tid === start.tid && event.ts >= start.ts && event.ts <= end.ts)
+  }
+
+  const visible = await refreshLayouts()
+  expect(visible.length, 'seek bar layouts while the player shows').toBeGreaterThan(0)
+  for (const layout of visible) {
+    expect(layout.args.beginData.totalObjects, 'objects in each layout of a refresh').toBeLessThan(20)
+  }
+
+  const header = await sheet.locator('.mobileSheetHeader').boundingBox()
+  const x = header.x + header.width / 2
+  await page.mouse.move(x, header.y + 5)
+  await page.mouse.down()
+  await page.mouse.move(x, header.y - 195, { steps: 10 })
+  await page.mouse.up()
+  await settled()
+  await expect.poll(() => sheet.evaluate(element => element.getBoundingClientRect().top)).toBe(28)
+  // The mouse left the player for the drag, which hid the controls.
+  await playSlowly()
+  await video.evaluate(element => element.ui.getControls().showUI())
+  await expect(controls).toHaveAttribute('shown', 'true')
+  expect((await refreshLayouts()).length, 'layouts behind the sheet').toBe(0)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
 })

@@ -141,8 +141,34 @@ Stats:
   Week by week: Pagal savaites
   Last 14 days: Pastarosios 14 dienų
   Last 8 weeks: Pastarosios 8 savaitės
-  Daily chart aria: Pastarųjų 14 dienų žiūrėjimo laikas pagal dienas
   Weekly chart aria: Pastarųjų 8 savaičių žiūrėjimo laikas pagal savaites
+  Period: Laikotarpis
+  Last 7 days: Pastarosios 7 dienos
+  Last 30 days: Pastarosios 30 dienų
+  Last 90 days: Pastarosios 90 dienų
+  Last 12 months: Pastarieji 12 mėnesių
+  All time: Visas laikas
+  Month by month: Pagal mėnesius
+  Week of: '{date} savaitė'
+  Period chart aria: 'Žiūrėjimo laiko diagrama: {period}'
+  Unknown channel: Nežinomas kanalas
+  Breakdown: Kanalai ir grupės
+  In total: 'Iš viso {duration}'
+  Channels: Kanalai
+  Groups: Grupės
+  Sort by: Rikiuoti pagal
+  Watch time: Žiūrėjimo laikas
+  Videos: Vaizdo įrašai
+  Completion rate: Peržiūrėtų iki galo dalis
+  Video count: '{count} vaizdo įrašas | {count} vaizdo įrašai | {count} vaizdo įrašų'
+  Channel count: '{count} kanalas | {count} kanalai | {count} kanalų'
+  Completed share: '{percent} peržiūrėta iki galo'
+  Average per video: '{duration} vienam vaizdo įrašui'
+  No channel data: Šiuo laikotarpiu dar nėra žiūrėjimo laiko su žinomu kanalu. Kanalai įrašomi vaizdo įrašams, kuriuos žiūrėsite nuo šiol.
+  Show all: 'Rodyti viską ({count})'
+  Show fewer: Rodyti mažiau
+  Group totals overlap: Kanalai gali priklausyti kelioms grupėms, todėl grupių sumos kartu gali viršyti visą žiūrėjimo laiką.
+  Unattributed time: 'Be žinomo kanalo: {duration}, pavyzdžiui, laikas, žiūrėtas prieš pradedant įrašyti kanalus.'
   No data: Žiūrint vaizdo įrašus čia bus rodomas žiūrėjimo laikas.
   Estimate note: Iki šio naujinimo žiūrėjimo laikas apskaičiuotas pagal išsaugotą atkūrimo eigą.
   Adjust imported watch time: Koreguoti importuotą žiūrėjimo laiką
@@ -308,11 +334,11 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Visos platformos
     Followed Channels: Sekami kanalai kitose platformose
-    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
+    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Platform Description: Sekite kanalus {platform} platformoje, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Add Channel: Pridėti kanalą
     Search Or Paste Channel: Ieškokite arba įklijuokite kanalo adresą
-    Invalid Channel: Įveskite kanalo puslapio adresą Twitch, SoundCloud, PeerTube, Rumble, Odysee arba media.ccc.de platformoje.
+    Invalid Channel: Įveskite kanalo puslapio adresą Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion arba media.ccc.de platformoje.
     Channel Not Found: Šiuo adresu kanalo nėra.
     Channel Already Followed: Jūs jau sekate šį kanalą.
     Channel Could Not Be Loaded: Nepavyko įkelti kanalo.
@@ -602,6 +628,7 @@ Settings:
     All Settings: Visi nustatymai
     Profile Selector Hint: Profilį taip pat galite perjungti dešiniuoju pelės mygtuku spustelėję profilio piktogramą
     Profile Selector Touch Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
+    Profile Selector Remote Hint: Profilį taip pat galite perjungti ilgai paspaudę profilio piktogramą
   Categories:
     General Description: Kalba, paleidimas, kortelės ir vertimas
     Appearance: Išvaizda
@@ -744,13 +771,16 @@ Settings:
       Enable Post Translations: Įjungti įrašų vertimą
       Never Translate: Niekada neversti teksto šiomis kalbomis
       Choose Language: Pasirinkti kalbą
-      Description: Tekstas programos kalba jau neverčiamas. Pridėkite kitas kalbas, kurias suprantate.
+      Description: Tekstas programos kalba jau neverčiamas. Pridėkite kitas kalbas, kurias suprantate. Šį sąrašą taip pat naudoja neverstas vaizdo įrašų tekstas ir automatinis įgarsinimas.
       Remove Language: Vėl versti tekstą {language} kalba
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
       Watch Only: Tik vaizdo įrašo sąsajoje
       Entire App: Visoje programoje
+      Untranslated Languages: Neverčiamos kalbos
+      All Languages: Visos kalbos
+      Readable Languages: Kalbos, kurias suprantate
     Playlist View Type:
       Playlist View Type: Grojaraščio rodinys
     Thumbnail Preference:
@@ -1311,6 +1341,7 @@ Settings:
       DLNA Description: Išmanieji televizoriai ir medijos leistuvai jūsų tinkle
       Cast To: Transliuoti į
       Hide Video Description: Užtamsina vaizdo įrašą, kol jis toliau leidžiamas
+    Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
   Channel Settings:
     Channel Settings: Kanalo nustatymai
     Channel Settings Description: Atskirai įsiminti kiekvienam kanalui žiūrint pasirinktus nustatymus, kad jie vėl būtų pritaikyti kitą kartą žiūrint vieną iš jo vaizdo įrašų.
@@ -1615,6 +1646,7 @@ Settings:
     Notify About Removed Videos: Pranešti apie pašalintus vaizdo įrašus
     Keep Removed Videos For: Pašalintus vaizdo įrašus saugoti
     Show Removed Videos: Rodyti pašalintus vaizdo įrašus
+    Check Older Videos: Tikrinti senesnius vaizdo įrašus
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
@@ -2109,6 +2141,7 @@ Tutorial:
     Title: Nustatymai ir profiliai
     Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, spustelėkite jį dešiniuoju pelės mygtuku.
     Touch Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, palieskite ir palaikykite jį.
+    Remote Description: Profilio meniu rasite sparčiuosius nustatymus, atsisiuntimus ir visus kitus nustatymus. Norėdami perjungti profilį, paspauskite ir palaikykite jį.
 About:
   Project: Projektas
   Community: Bendruomenė
@@ -2243,6 +2276,7 @@ Channel:
     Shows: Laidos
     This channel does not currently have any shows: Šiame kanale šiuo metu nėra laidų
   Show refresh errors: "Rodyti atnaujinimo klaidas"
+  Track removed videos: Stebėti pašalintus vaizdo įrašus
 Video:
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'
@@ -2985,6 +3019,7 @@ Tooltips:
     Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
     Content Language: Kalba, į kurią „YouTube“ verčia vaizdo įrašų pavadinimus ir aprašus, jei yra vertimas, ir kurią naudoja datoms bei skaičiams. Taikoma tik vietinei API.
+    Untranslated Languages: „Kalbos, kurias suprantate“ palieka YouTube vertimus kitomis kalbomis esančių vaizdo įrašų pavadinimams, aprašams ir skyriams bei kanalų aprašams. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Vaizdo įrašo kalba imama iš garso, kai YouTube ją nurodo, kitaip ji nustatoma iš teksto. Kanalų pavadinimai visada rodomi originaliu tekstu.
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
@@ -3022,6 +3057,7 @@ Tooltips:
     Enable Timestamp Notes: "Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką. Pastabas galima nukopijuoti kaip Markdown arba kompiuteryje pridėti prie Obsidian."
     Obsidian Vault: Obsidian saugyklos, skirtos laiko žymų pastaboms, pavadinimas. Jį nustačius, pastabas galima pridėti į Obsidian. Kiekvieno vaizdo įrašo pastabos renkamos pagal vaizdo įrašą pavadintoje pastaboje, saugyklos naujų pastabų aplanke.
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
+    Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
   External Player Settings:
     Ignore Default Arguments: Išoriniam leistuvui nesiųsti jokių numatytųjų argumentų, išskyrus vaizdo įrašo URL (pvz., atkūrimo greitį, grojaraščio URL ir kt.). Pasirinktiniai argumentai vis tiek bus perduoti.
   Download Settings:
@@ -3074,7 +3110,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: Leidžia atidaryti Twitch puslapį iš naršymo ir komandų paletės. Ten galite naršyti populiarias kategorijas ir tiesioginius kanalus bei ieškoti Twitch.
     Twitch Notify When Live: Praneša, kai vienas iš jūsų sekamų Twitch kanalų pradeda transliaciją. OpenTubeX tikrina kas kelias minutes, kol yra atidaryta, ir taip pat, kai yra uždaryta, jei tuo metu atnaujina prenumeratas.
-    Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, kol jie yra tarp naujausių kanalo įkėlimų. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
+    Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
+    Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
   Theme Settings:
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.

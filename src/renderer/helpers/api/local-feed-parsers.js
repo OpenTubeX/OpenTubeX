@@ -1,7 +1,7 @@
 import { YTNodes, Utils, YT, Mixins, Misc } from 'youtubei.js'
 import Autolinker from 'autolinker'
 import { extractNumberFromString, calculatePublishedDate, parseViewCountText, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl } from '../feed-metadata.js'
-import { getYouTubeTextLanguage, isLocalizedCountText, isLocalizedRelativeTime, parseCompactNumber, parseYouTubeDate } from '../youtube-text.js'
+import { getYouTubeTextLanguage, isLocalizedCountText, isLocalizedRelativeTime, isPremiereText, parseCompactNumber, parseYouTubeDate } from '../youtube-text.js'
 import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../video-collaborators.js'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
@@ -824,10 +824,14 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         publishedText = video.published.text
       }
 
+      // The "PREMIERE" badge is translated. Unlike a stream, a premiere is an upload, which has a duration before it starts.
+      const isPremiere = video.is_premiere || (!!video.length_text?.toString() &&
+        (video.upcoming !== undefined || video.badges.some(badge => badge.style === 'BADGE_STYLE_TYPE_LIVE_NOW')))
+
       const published = calculatePublishedDate(
         publishedText,
         video.is_live,
-        video.is_upcoming || video.is_premiere,
+        video.is_upcoming || isPremiere,
         video.upcoming
       )
 
@@ -856,8 +860,8 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
         published,
         lengthSeconds: isNaN(video.duration.seconds) ? '' : video.duration.seconds,
         liveNow: video.is_live,
-        isPremiere: video.is_premiere,
-        isUpcoming: video.is_upcoming || video.is_premiere,
+        isPremiere,
+        isUpcoming: video.is_upcoming || isPremiere,
         premiereDate: video.upcoming,
         is4k: video.is_4k,
         is8k: video.badges.some(badge => badge.label === '8K'),
@@ -875,8 +879,6 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
   const VIEWS_OR_WATCHING_REGEX = /\d+(?:\.\d+)?\s?(?:[bkm]|thousand|[bm]illion)?\s(?:views?|watching|waiting)/i
 
   const VIEWS_IN_NUMBER_ONLY = /^\d+(\.\d)?[bkm]?$/i
-
-  const PREMIERE_TIME_REGEX = /^premieres? /i
 
   const UPCOMING_TIME_REGEX = /^(premieres?|scheduled for) /i
 
@@ -1023,7 +1025,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
           if (liveBadge) {
             liveNow = true
-            isPremiere = /premiere/i.test(liveBadge.text ?? '')
+            isPremiere = isPremiereText(liveBadge.text, 'live')
           } else if (thumbnailBottomOverlayView.badges.some(badge => badge.text?.toLowerCase() === 'upcoming') ||
             // The translated "Upcoming" badge replaces the duration, and a date replaces the publication time
             (lockupView.content_type === 'VIDEO' && thumbnailBottomOverlayView.badges.length > 0 &&
@@ -1031,7 +1033,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
               !metadataParts.some(part => isPublishTimeText(part.text?.text)) &&
               metadataParts.some(part => parseYouTubeDate(part.text?.text) !== null))) {
             isUpcoming = true
-            isPremiere = metadataParts.some(part => PREMIERE_TIME_REGEX.test(part.text?.text ?? ''))
+            isPremiere = metadataParts.some(part => isPremiereText(part.text?.text, 'upcoming'))
 
             // The premiere date can be in any non-views, non-relative-time part, often with a
             // "Premieres "/"Scheduled for " prefix that breaks Date.parse. Try every candidate
@@ -1186,7 +1188,32 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
     const imageUrl = run.attachment.element?.type?.imageType?.image?.sources?.[0]?.url ?? ''
     const icon = /\/social_media\/([a-z\d]+)_/.exec(imageUrl)?.[1] ?? (imageUrl.includes('/yt_favicon') ? 'youtube' : 'link')
-    return `<a href="${escapeHTML(url)}" data-link-icon="${icon}">${label}</a>`
+    return `<a href="${escapeHTML(url)}" data-link-icon="${icon}">${getFullIconLinkLabel(label, run.accessibility_label)}</a>`
+  }
+
+  /**
+   * YouTube cuts long labels off with `...`, but keeps the whole text in the run's accessibility label,
+   * e.g. `YouTube Channel Link: Full video title`.
+   * @param {string} label the escaped visible label
+   * @param {string | undefined} accessibilityLabel
+   * @returns {string} the escaped full label, or the visible one if the accessibility label doesn't continue it
+   */
+  function getFullIconLinkLabel(label, accessibilityLabel) {
+    const visibleStart = /^(.+?)\s*(?:\.\.\.|…)$/su.exec(label)?.[1]
+    if (!visibleStart || !accessibilityLabel) {
+      return label
+    }
+
+    // The visible label separates words with non-breaking spaces, the accessibility label with normal ones
+    const normalizeSpaces = (/** @type {string} */ text) => text.replaceAll(/\s+/gu, ' ')
+    const fullLabel = normalizeSpaces(escapeHTML(accessibilityLabel))
+    const normalizedStart = normalizeSpaces(visibleStart)
+    // The title follows the label's description, e.g. `YouTube Channel Link: `, so skip matches inside the description
+    const titleStart = fullLabel.indexOf(`: ${normalizedStart}`)
+    if (titleStart !== -1) {
+      return fullLabel.slice(titleStart + 2).trim()
+    }
+    return fullLabel.startsWith(normalizedStart) ? fullLabel.trim() : label
   }
 
   /**

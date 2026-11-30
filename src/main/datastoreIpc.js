@@ -11,6 +11,7 @@ import { recordSubscriptionFeedTitles } from './videoMetadataCache'
 import { observeSubscriptionFeedReplacements } from './removedVideos'
 import { seenMarksSettingId } from '../subscriptionSeenMarkSettings.js'
 import { hasSeenMarkChanges } from '../seenMarks.js'
+import { normalizeWatchTimeSource } from '../renderer/helpers/watchStatsChannels.js'
 
 /**
  * Whether a datastore request reads the whole datastore.
@@ -335,10 +336,15 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           return merged
         }
 
-        case DBActions.WATCH_STATS.ADD_WATCH_TIME:
-          await handlers.watchStats.addWatchTime(data.date, data.seconds)
-          syncOtherWindows(IpcChannels.SYNC_WATCH_STATS, event, scope, { event: SyncEvents.WATCH_STATS.ADD_WATCH_TIME, data })
+        case DBActions.WATCH_STATS.ADD_WATCH_TIME: {
+          const source = normalizeWatchTimeSource(data.source)
+          await handlers.watchStats.addWatchTime(data.date, data.seconds, source)
+          syncOtherWindows(IpcChannels.SYNC_WATCH_STATS, event, scope, {
+            event: SyncEvents.WATCH_STATS.ADD_WATCH_TIME,
+            data: { date: data.date, seconds: data.seconds, source },
+          })
           return null
+        }
 
         case DBActions.WATCH_STATS.MIGRATE_HISTORY:
           return await handlers.watchStats.migrateHistory()

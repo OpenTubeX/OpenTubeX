@@ -272,6 +272,7 @@ const detailLabels = {
   dailyVideoLimit: 'Channel.Videos per day',
   showMembersOnly: 'Search Listing.Label.Members Only',
   showRefreshErrors: 'Channel.Show refresh errors',
+  trackRemovedVideos: 'Channel.Track removed videos',
   addVideosToTop: 'User Playlists.Add new videos to the top (custom order)',
   shuffleByDefault: 'User Playlists.Shuffle videos by default',
   removeWatchedVideos: 'User Playlists.Remove videos once watched',

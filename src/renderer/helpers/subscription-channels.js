@@ -1,7 +1,7 @@
 export const SUBSCRIPTION_FEED_TYPES = Object.freeze(['videos', 'shorts', 'live', 'posts'])
 export const MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES = 5000
-const CHANNEL_SETTING_KEYS = ['feedTypes', 'notificationFeedTypes', 'dailyVideoLimit', 'showMembersOnly', 'showRefreshErrors']
-const BOOLEAN_CHANNEL_SETTING_KEYS = ['showMembersOnly', 'showRefreshErrors']
+const CHANNEL_SETTING_KEYS = ['feedTypes', 'notificationFeedTypes', 'dailyVideoLimit', 'showMembersOnly', 'showRefreshErrors', 'trackRemovedVideos']
+const BOOLEAN_CHANNEL_SETTING_KEYS = ['showMembersOnly', 'showRefreshErrors', 'trackRemovedVideos']
 
 /**
  * @param {{ id: string, name?: string, handle?: string | null }} channel
@@ -26,7 +26,7 @@ export function getSubscriptionFeedTypeOptions(t) {
 export const MAX_SUBSCRIPTION_DAILY_VIDEO_LIMIT = 30
 
 /**
- * @param {{ feedTypes?: unknown, notificationFeedTypes?: unknown, dailyVideoLimit?: unknown, showMembersOnly?: unknown, showRefreshErrors?: unknown }} [channel]
+ * @param {{ feedTypes?: unknown, notificationFeedTypes?: unknown, dailyVideoLimit?: unknown, showMembersOnly?: unknown, showRefreshErrors?: unknown, trackRemovedVideos?: unknown }} [channel]
  */
 export function normalizeSubscriptionChannelSettings(channel) {
   const dailyVideoLimit = channel?.dailyVideoLimit
@@ -45,7 +45,9 @@ export function normalizeSubscriptionChannelSettings(channel) {
       : undefined,
     showMembersOnly: channel?.showMembersOnly === true,
     // Hidden errors still refresh the channel, so it returns to the feeds when it comes back.
-    showRefreshErrors: channel?.showRefreshErrors !== false
+    showRefreshErrors: channel?.showRefreshErrors !== false,
+    // With removed video tracking on, every channel is tracked until it is turned off for the channel.
+    trackRemovedVideos: channel?.trackRemovedVideos !== false
   }
 }
 
@@ -102,7 +104,7 @@ export function getNextSubscriptionSettingsTimestamp(subscriptions) {
 /**
  * Applies only requested preferences, preserving concurrent edits to other fields.
  * @param {object} subscription
- * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number | null, showMembersOnly?: boolean, showRefreshErrors?: boolean }} settings
+ * @param {{ feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number | null, showMembersOnly?: boolean, showRefreshErrors?: boolean, trackRemovedVideos?: boolean }} settings
  * @param {number} updatedAt
  * @param {boolean} [preserveNewerSettings] Keep fields edited at or after this patch.
  */

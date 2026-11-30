@@ -112,8 +112,34 @@ Stats:
   Week by week: 週別
   Last 14 days: 過去14日間
   Last 8 weeks: 過去8週間
-  Daily chart aria: 過去14日間の日別視聴時間
   Weekly chart aria: 過去8週間の週別視聴時間
+  Period: 期間
+  Last 7 days: 過去7日間
+  Last 30 days: 過去30日間
+  Last 90 days: 過去90日間
+  Last 12 months: 過去12か月
+  All time: 全期間
+  Month by month: 月別
+  Week of: '{date}の週'
+  Period chart aria: '視聴時間のグラフ: {period}'
+  Unknown channel: 不明なチャンネル
+  Breakdown: チャンネルとグループ
+  In total: '合計{duration}'
+  Channels: チャンネル
+  Groups: グループ
+  Sort by: 並べ替え
+  Watch time: 視聴時間
+  Videos: 動画数
+  Completion rate: 視聴完了率
+  Video count: '{count}本の動画'
+  Channel count: '{count}チャンネル'
+  Completed share: '{percent}を最後まで視聴'
+  Average per video: '動画あたり{duration}'
+  No channel data: この期間には、チャンネルが判明している視聴時間はまだありません。チャンネルは今後視聴する動画から記録されます。
+  Show all: 'すべて表示（{count}）'
+  Show fewer: 表示を減らす
+  Group totals overlap: チャンネルは複数のグループに属することがあるため、グループの合計が総視聴時間を上回る場合があります。
+  Unattributed time: 'チャンネル不明: {duration}（チャンネルが記録される前の視聴時間など）。'
   No data: 動画を視聴すると、ここに視聴時間が表示されます。
   Estimate note: この更新より前の視聴時間は、保存された再生位置から推定されています。
   Adjust imported watch time: インポートした視聴時間を調整
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: プラットフォーム
     All Platforms: すべてのプラットフォーム
     Followed Channels: 他のプラットフォームでフォロー中のチャンネル
-    Description: Twitch、SoundCloud、PeerTube、Rumble、Odysee、media.ccc.de のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。
+    Description: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、media.ccc.de のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。
     Platform Description: '{platform} のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。'
     Add Channel: チャンネルを追加
     Search Or Paste Channel: 検索するか、チャンネルのアドレスを貼り付け
-    Invalid Channel: Twitch、SoundCloud、PeerTube、Rumble、Odysee、media.ccc.de のチャンネルページのアドレスを入力してください。
+    Invalid Channel: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、media.ccc.de のチャンネルページのアドレスを入力してください。
     Channel Not Found: このアドレスにチャンネルはありません。
     Channel Already Followed: このチャンネルは既にフォローしています。
     Channel Could Not Be Loaded: チャンネルを読み込めませんでした。
@@ -489,6 +515,7 @@ Settings:
     All Settings: すべての設定
     Profile Selector Hint: プロフィールアイコンを右クリックしてプロフィールを切り替えることもできます
     Profile Selector Touch Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
+    Profile Selector Remote Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
   Categories:
     General Description: 言語、起動、タブ、翻訳
     Appearance: 外観
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: 投稿の翻訳を有効化
       Never Translate: 次の言語のテキストは翻訳しない
       Choose Language: 言語を選択
-      Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。
+      Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
       Remove Language: '{language}のテキストを再び翻訳する'
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
       Watch Only: 動画画面のみ
       Entire App: アプリ全体
+      Untranslated Languages: 原文を表示する言語
+      All Languages: すべての言語
+      Readable Languages: 読める言語
     Playlist View Type:
       Playlist View Type: プレイリストの表示形式
     Show Thumbnail Previews: サムネイルのプレビューを表示
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: ネットワーク上のスマートテレビやメディアプレーヤー
       Cast To: キャスト先
       Hide Video Description: 再生を続けたまま動画を黒く表示します
+    Auto Select Dubs: 読めない言語の動画を吹き替えで再生
   Channel Settings:
     Channel Settings: チャンネル設定
     Channel Settings Description: 視聴中に選んだ設定をチャンネルごとに記憶し、次回そのチャンネルの動画を見るときに再度適用します。
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: 消えた動画を通知
     Keep Removed Videos For: 消えた動画の保持期間
     Show Removed Videos: 消えた動画を表示
+    Check Older Videos: 古い動画を確認
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: 設定とプロファイル
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
+    Remote Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
 About:
   Project: プロジェクト
   Community: コミュニティ
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "正解"
     Incorrect: "不正解"
   Show refresh errors: "更新エラーを表示"
+  Track removed videos: 消えた動画を追跡
 Video:
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'
@@ -2562,6 +2596,7 @@ Tooltips:
     Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
     Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
+    Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターとチャンネルの説明はYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。動画の言語は、YouTubeが示している場合は音声から判断し、それ以外の場合はテキストから検出します。チャンネル名は常に元のテキストのままです。
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
@@ -2598,6 +2633,7 @@ Tooltips:
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカットを追加します。メモは Markdown としてコピーするか、デスクトップでは Obsidian に追加できます。"
     Obsidian Vault: タイムスタンプメモに使用する Obsidian の保管庫の名前。設定すると、メモを Obsidian に追加できます。各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートにまとめられます。
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
+    Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
@@ -2644,7 +2680,8 @@ Tooltips:
     Platforms Auto Refresh Interval: アプリを開いている間に OpenTubeX が他のプラットフォームでフォロー中のチャンネルを自動更新する間隔です。
     Enable Twitch Page: ナビゲーションとコマンドパレットから Twitch ページを開けるようにします。このページでは、人気のカテゴリーやライブ中のチャンネルを見たり、Twitch を検索したりできます。
     Twitch Notify When Live: フォロー中の Twitch チャンネルが配信を開始すると通知します。OpenTubeX は開いている間は数分ごとに確認し、閉じている間も登録チャンネルを更新する設定であれば確認します。
-    Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、チャンネルの最新アップロードに含まれている間にフィードに表示されたことのある動画だけです。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
+    Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
+    Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
   Theme Settings:
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。

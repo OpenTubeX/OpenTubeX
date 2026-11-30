@@ -1,7 +1,7 @@
 import { sel, setWindowSize, test, expect } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { WATCH_PAGE_SEED, mockMusicMediaType } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
@@ -114,19 +114,8 @@ test.describe('desktop quick playback speed bar', () => {
       const video = await openMockedVideo(page)
       await video.evaluate(element => element.pause())
       const manifestUrl = 'https://media.test/pending-speed.mpd'
-      const mediaUrl = DEMO_MEDIA_URL.replaceAll('&', '&amp;')
-      const manifest = `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT30S" minBufferTime="PT0.1S">
-        <Period>
-          <AdaptationSet mimeType="video/webm" codecs="vp9,opus">
-            <Representation id="demo" bandwidth="200000" width="640" height="360">
-              <SegmentList duration="30">
-                <Initialization sourceURL="${mediaUrl}"/>
-                <SegmentURL media="${mediaUrl}"/>
-              </SegmentList>
-            </Representation>
-          </AdaptationSet>
-        </Period>
-      </MPD>`
+      const mediaUrl = 'https://media.test/pending-speed.webm'
+      await page.route(mediaUrl, route => fulfillDashDemoRange(route))
       let releaseManifest
       const manifestReady = new Promise(resolve => { releaseManifest = resolve })
       let manifestRequested
@@ -134,7 +123,7 @@ test.describe('desktop quick playback speed bar', () => {
       await page.route(manifestUrl, async route => {
         manifestRequested()
         await manifestReady
-        await route.fulfill({ contentType: 'application/dash+xml', body: manifest })
+        await route.fulfill({ contentType: 'application/dash+xml', body: dashDemoManifest(mediaUrl) })
       })
 
       try {
@@ -178,6 +167,7 @@ test.describe('desktop quick playback speed bar', () => {
           await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.5)
           await expect(bar.locator('[data-rate="1.5"]')).toHaveClass(/is-current-rate/)
         }
+        expect(await watch.evaluate(component => component.proxy.activeFormat)).toBe('dash')
       } finally {
         releaseManifest()
       }

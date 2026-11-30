@@ -1,17 +1,36 @@
 import { randomUUID } from 'node:crypto'
 
-import { IpcChannels } from '../constants'
-import { settings, videoMetadataCache } from '../datastores'
-import { REMOVED_VIDEO_FEEDS, REMOVED_VIDEO_STATUSES, findMissingFeedEntries } from '../removedVideos.js'
+import { IpcChannels, MAIN_PROFILE_ID } from '../constants'
+import { profiles, settings, subscriptionCache, videoMetadataCache } from '../datastores'
+import { REMOVED_VIDEO_FEEDS, REMOVED_VIDEO_STATUSES, findMissingFeedEntries, isMeaningfulViewCountDrop, isViewCount } from '../removedVideos.js'
+import { normalizeSubscriptionChannelSettings } from '../renderer/helpers/subscription-channels.js'
 import { handleTrusted, sendToAppWindows } from './ipc'
-import { enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
+import { createIdQuery } from '../datastores/idQuery.js'
+import { FEED_TITLES_TYPE, enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
 
 const TYPE = 'removed-video'
+/** The last total view count of a tracked channel, and whether a window should check it. */
+const CHANNEL_TYPE = 'removed-video-channel'
+/** When the last scheduled scan ran. */
+const SCAN_ID = 'removed-video-scan'
 const VIDEO_ID = /^[\w-]{11}$/
 const CHECK_RESULTS = new Set(['available', 'uncertain', ...REMOVED_VIDEO_STATUSES.filter(status => status !== 'unverified')])
-/** How long a window has to check the videos it claimed before another one may. */
-const CLAIM_LEASE_MS = 10 * 60_000
-const CLAIM_LIMIT = 10
+/**
+ * How long a window has to make the check it claimed before another one may.
+ * A channel's takes up to three requests of 20 seconds; this stays below the
+ * confirmation delay.
+ */
+const CLAIM_LEASE_MS = 5 * 60_000
+/** How often the main process looks whether a scheduled scan is due. */
+const SCAN_TICK_MS = 15 * 60_000
+/** The older videos a scheduled scan queues, those checked longest ago first. */
+const SCAN_VIDEO_LIMIT = 30
+/** The channels whose total view count a scheduled scan checks, those checked longest ago first. */
+const SCAN_CHANNEL_LIMIT = 10
+/** The known videos a channel's view count drop queues. */
+const VIEW_DROP_VIDEO_LIMIT = 100
+/** Queued checks come due this far apart, so a scan does not send its requests at once. */
+const CHECK_SPACING_MS = 30_000
 /** A removal is reported once a second check after this long agrees that the video is gone. */
 const CONFIRMATION_DELAY_MS = 30 * 60_000
 /** Uncertain checks retry after these delays, then the video counts as unverified. */
@@ -35,7 +54,43 @@ function notificationTitle(t, status, channel) {
 
 const removedVideoId = videoId => `${TYPE}:${videoId}`
 const videoIdOf = doc => doc._id.slice(TYPE.length + 1)
+const channelDocId = channelId => `${CHANNEL_TYPE}:${channelId}`
+const feedTitlesVideoId = doc => doc._id.slice(FEED_TITLES_TYPE.length + 1)
+const feedTitlesDocId = videoId => `${FEED_TITLES_TYPE}:${videoId}`
+
+/**
+ * Keeps scheduled scans from listing videos again that the user dismissed or
+ * that expired from the list, until a feed lists them again.
+ * @param {string[]} videoIds
+ */
+function markRemovalHandled(videoIds) {
+  if (videoIds.length === 0) return Promise.resolve()
+  return videoMetadataCache.updateAsync(createIdQuery('_id', videoIds.map(feedTitlesDocId)), { $set: { removalHandled: true } }, { multi: true })
+}
 const text = value => typeof value === 'string' ? value.slice(0, MAX_TEXT_LENGTH) : ''
+
+/**
+ * @param {{ videoId: string, channelId: string, channelName: unknown, feed: string, title: unknown, published: unknown, lengthSeconds: unknown, lastSeenAt: number }} video
+ * @param {number} detectedAt
+ * @param {number} nextCheckAt
+ */
+function pendingRecord({ videoId, channelId, channelName, feed, title, published, lengthSeconds, lastSeenAt }, detectedAt, nextCheckAt) {
+  return {
+    _id: removedVideoId(videoId),
+    type: TYPE,
+    channelId,
+    channelName: text(channelName),
+    feed,
+    title: text(title),
+    published: Number(published) || 0,
+    lengthSeconds: Number(lengthSeconds) || 0,
+    lastSeenAt,
+    detectedAt,
+    status: 'pending',
+    attempts: 0,
+    nextCheckAt
+  }
+}
 
 async function readSetting(id, defaultValue) {
   return (await settings.findOneAsync({ _id: id }))?.value ?? defaultValue
@@ -47,6 +102,133 @@ async function isTrackingEnabled() {
     await readSetting('trackRemovedVideos', false) === true
 }
 
+/**
+ * The subscribed channels that tracking is not turned off for. A channel that
+ * several profiles with their own subscriptions follow is tracked when one of
+ * them tracks it.
+ * @returns {Promise<Set<string>>}
+ */
+async function getTrackedChannelIds() {
+  const tracked = new Set()
+  for (const profile of await profiles.findAsync({})) {
+    if (profile._id !== MAIN_PROFILE_ID && profile.separate !== true) continue
+    for (const channel of Array.isArray(profile.subscriptions) ? profile.subscriptions : []) {
+      if (typeof channel?.id === 'string' && normalizeSubscriptionChannelSettings(channel).trackRemovedVideos) {
+        tracked.add(channel.id)
+      }
+    }
+  }
+  return tracked
+}
+
+/**
+ * The videos that the stored feeds of the channels list, which are available.
+ * @param {Iterable<string>} channelIds
+ */
+async function getListedVideoIds(channelIds) {
+  const docs = await subscriptionCache.findAsync(createIdQuery('_id', [...channelIds]))
+  return new Set(docs.flatMap(doc => [...REMOVED_VIDEO_FEEDS].flatMap(field => (
+    Array.isArray(doc[field]) ? doc[field].map(entry => entry?.videoId).filter(id => typeof id === 'string') : []
+  ))))
+}
+
+/**
+ * The latest title of a video in the feeds: the saved original or, while it
+ * is not resolved, the title the feed showed.
+ * @param {{ titles?: { title: string }[], pendingTitle?: { feedTitle: string }, feedTitle?: string | null }} doc
+ * @returns {string | undefined}
+ */
+function latestFeedTitle(doc) {
+  return doc.titles?.at(-1)?.title || doc.pendingTitle?.feedTitle || doc.feedTitle || undefined
+}
+
+/**
+ * Queues checks of videos of the channels that subscription feeds listed
+ * before but no longer do, those checked longest ago first, one every
+ * `CHECK_SPACING_MS`. Runs in the metadata history's queue.
+ * @param {Set<string>} channelIds
+ * @param {number} limit
+ * @param {number} now
+ * @returns {Promise<number>} how many were queued
+ */
+async function queueKnownVideos(channelIds, limit, now) {
+  if (channelIds.size === 0 || now < getVideoMetadataCacheClearedAt()) return 0
+  const listed = await getListedVideoIds(channelIds)
+  const known = (await videoMetadataCache.findAsync({ type: FEED_TITLES_TYPE }))
+    .filter(doc => channelIds.has(doc.channelId) && latestFeedTitle(doc) && doc.removalHandled !== true &&
+      !listed.has(feedTitlesVideoId(doc)))
+  if (known.length === 0) return 0
+  // Videos that are pending already, or on the Removed Videos page, need no other check.
+  const recorded = new Set((await videoMetadataCache.findAsync(createIdQuery('_id', known.map(doc => removedVideoId(feedTitlesVideoId(doc))))))
+    .map(videoIdOf))
+  const due = known
+    .filter(doc => !recorded.has(feedTitlesVideoId(doc)))
+    // Never checked first, then the ones that left the feeds most recently
+    .sort((left, right) => (left.scannedAt ?? 0) - (right.scannedAt ?? 0) || right.observedAt - left.observedAt)
+    .slice(0, limit)
+  for (const [index, doc] of due.entries()) {
+    const videoId = feedTitlesVideoId(doc)
+    await videoMetadataCache.insertAsync(pendingRecord({
+      videoId,
+      channelId: doc.channelId,
+      channelName: doc.channelName,
+      feed: doc.feed,
+      title: latestFeedTitle(doc),
+      published: doc.published,
+      lengthSeconds: doc.lengthSeconds,
+      lastSeenAt: doc.observedAt
+    }, now, now + index * CHECK_SPACING_MS))
+    await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { scannedAt: now } })
+  }
+  return due.length
+}
+
+/**
+ * Asks the windows for the total view counts of the tracked channels that
+ * were checked longest ago, one every `CHECK_SPACING_MS`. Runs in the
+ * metadata history's queue.
+ * @param {Set<string>} tracked
+ * @param {number} start when the first check is due
+ */
+async function queueChannelChecks(tracked, start) {
+  const docs = new Map((await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })).map(doc => [doc.channelId, doc]))
+  const due = [...tracked]
+    .filter(channelId => !Number.isFinite(docs.get(channelId)?.nextCheckAt))
+    .sort((left, right) => (docs.get(left)?.viewsCheckedAt ?? 0) - (docs.get(right)?.viewsCheckedAt ?? 0))
+    .slice(0, SCAN_CHANNEL_LIMIT)
+  for (const [index, channelId] of due.entries()) {
+    await videoMetadataCache.updateAsync(
+      { _id: channelDocId(channelId) },
+      { $set: { type: CHANNEL_TYPE, channelId, nextCheckAt: start + index * CHECK_SPACING_MS, claim: null } },
+      { upsert: true }
+    )
+  }
+  return due.length
+}
+
+/**
+ * Checks a batch of the videos that left the latest uploads of tracked
+ * channels, and the view counts of some of the channels, once the check
+ * interval passed since the last scan.
+ */
+async function scanIfDue() {
+  if (!await isTrackingEnabled()) return
+  const hours = Number(await readSetting('removedVideoCheckIntervalHours', 24))
+  if (!Number.isFinite(hours) || hours <= 0) return
+  const queued = await enqueue(async () => {
+    const now = Date.now()
+    const lastScan = (await videoMetadataCache.findOneAsync({ _id: SCAN_ID }))?.scannedAt ?? 0
+    // A scan from the future, after the clock was set back, does not hold off the next one.
+    if ((lastScan <= now && now - lastScan < hours * 3_600_000) || now < getVideoMetadataCacheClearedAt()) return 0
+    await videoMetadataCache.updateAsync({ _id: SCAN_ID }, { $set: { scannedAt: now } }, { upsert: true })
+    const tracked = await getTrackedChannelIds()
+    const videos = await queueKnownVideos(tracked, SCAN_VIDEO_LIMIT, now)
+    // The channel checks follow the video checks, with the same spacing.
+    return videos + await queueChannelChecks(tracked, now + videos * CHECK_SPACING_MS)
+  })
+  if (queued > 0) await scheduleChecks()
+}
+
 let lastCleanup = 0
 
 /** Removes the entries older than the retention period that were not kept. */
@@ -55,22 +237,29 @@ async function removeExpired(now) {
   lastCleanup = now
   const days = Number(await readSetting('removedVideoRetentionDays', 90))
   if (!Number.isFinite(days) || days <= 0) return false
-  const removed = await videoMetadataCache.removeAsync({
+  const query = {
     type: TYPE,
     status: { $ne: 'pending' },
     kept: { $ne: true },
     detectedAt: { $lt: now - days * 86_400_000 }
-  }, { multi: true })
-  return removed > 0
+  }
+  const expired = await videoMetadataCache.findAsync(query)
+  if (expired.length === 0) return false
+  await markRemovalHandled(expired.map(videoIdOf))
+  await videoMetadataCache.removeAsync(query, { multi: true })
+  return true
 }
 
 let checkTimer = null
 
-/** Tells the windows to check the videos that are due, now or once the next one is. */
+/** Tells the windows to check the videos and channels that are due, now or once the next one is. */
 async function scheduleChecks() {
   clearTimeout(checkTimer)
   checkTimer = null
-  const pending = await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' })
+  const pending = [
+    ...await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' }),
+    ...(await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })).filter(doc => Number.isFinite(doc.nextCheckAt))
+  ]
   if (pending.length === 0) return
   const next = Math.min(...pending.map(doc => doc.nextCheckAt))
   const delay = next - Date.now()
@@ -101,40 +290,40 @@ export async function observeSubscriptionFeedReplacements(replacements) {
     const feeds = replacements.filter(({ field, entries }) => REMOVED_VIDEO_FEEDS.has(field) && Array.isArray(entries))
     if (feeds.length === 0 || !await isTrackingEnabled()) return
     const observedAt = Date.now()
+    const tracked = await getTrackedChannelIds()
 
     const listed = new Set(feeds.flatMap(({ entries }) => entries.map(entry => entry?.videoId).filter(id => typeof id === 'string')))
     /** @type {Map<string, object>} */
     const candidates = new Map()
     for (const { channelId, field, previous, previousTimestamp, entries } of feeds) {
+      if (!tracked.has(channelId)) continue
       for (const entry of findMissingFeedEntries(previous, entries)) {
         // A video can move to another feed of the channel, such as a stream that ended.
         if (listed.has(entry.videoId) || candidates.has(entry.videoId)) continue
         const lastSeenAt = new Date(previousTimestamp).getTime()
-        candidates.set(entry.videoId, {
-          _id: removedVideoId(entry.videoId),
-          type: TYPE,
+        candidates.set(entry.videoId, pendingRecord({
+          videoId: entry.videoId,
           channelId,
-          channelName: text(entry.author),
+          channelName: entry.author,
           feed: field,
-          title: text(entry.title),
-          published: Number(entry.published) || 0,
-          lengthSeconds: Number(entry.lengthSeconds) || 0,
-          lastSeenAt: Number.isFinite(lastSeenAt) ? lastSeenAt : observedAt,
-          detectedAt: observedAt,
-          status: 'pending',
-          attempts: 0,
-          nextCheckAt: observedAt
-        })
+          title: entry.title,
+          published: entry.published,
+          lengthSeconds: entry.lengthSeconds,
+          lastSeenAt: Number.isFinite(lastSeenAt) ? lastSeenAt : observedAt
+        }, observedAt, observedAt))
       }
     }
 
     const { added, reappeared, expired } = await enqueue(async () => {
       if (observedAt < getVideoMetadataCacheClearedAt()) return { added: 0, reappeared: 0, expired: false }
       const ids = [...new Set([...listed, ...candidates.keys()])].map(removedVideoId)
-      const existing = await videoMetadataCache.findAsync({ _id: { $in: ids } })
+      const existing = await videoMetadataCache.findAsync(createIdQuery('_id', ids))
       const known = new Set(existing.map(videoIdOf))
       const back = existing.filter(doc => listed.has(videoIdOf(doc)))
-      if (back.length > 0) await videoMetadataCache.removeAsync({ _id: { $in: back.map(doc => doc._id) } }, { multi: true })
+      // Videos that are listed again can be removed again.
+      await videoMetadataCache.updateAsync({ ...createIdQuery('_id', [...listed].map(feedTitlesDocId)), removalHandled: true },
+        { $unset: { removalHandled: true } }, { multi: true })
+      if (back.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', back.map(doc => doc._id)), { multi: true })
       const added = [...candidates.values()].filter(doc => !known.has(videoIdOf(doc)))
       for (const doc of added) await videoMetadataCache.insertAsync(doc)
       return { added: added.length, reappeared: back.filter(doc => doc.status !== 'pending').length, expired: await removeExpired(observedAt) }
@@ -146,26 +335,90 @@ export async function observeSubscriptionFeedReplacements(replacements) {
   }
 }
 
+/** When the last check was claimed, or -Infinity */
+let lastClaimAt = -Infinity
+
 /**
- * The videos due for a check, which the calling window checks within the
- * lease and reports with the claim. A due confirmation is half an hour after
- * the first check, so only reports for live claims may confirm a removal.
- * @returns {Promise<{ claim: string, videoIds: string[] }>}
+ * The video or channel due for a check first, which the calling window checks
+ * within the lease and reports with the claim. Overdue checks, such as after
+ * the app was closed, then come due one every `CHECK_SPACING_MS` again. A due confirmation is half an
+ * hour after the first check, so only reports for live claims may confirm a
+ * removal. Checks of channels that are no longer tracked are dropped.
+ * @returns {Promise<{ claim: string, videoIds: string[], channelIds: string[] }>}
  */
 function claim() {
   return enqueue(async () => {
     const claimId = randomUUID()
-    if (!await isTrackingEnabled()) return { claim: claimId, videoIds: [] }
+    if (!await isTrackingEnabled()) return { claim: claimId, videoIds: [], channelIds: [] }
     const now = Date.now()
-    const due = (await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' }))
-      .filter(doc => doc.nextCheckAt <= now)
+    const tracked = await getTrackedChannelIds()
+    const pending = await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' })
+    const channels = await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })
+    const untracked = [...pending, ...channels].filter(doc => !tracked.has(doc.channelId)).map(doc => doc._id)
+    if (untracked.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', untracked), { multi: true })
+    // Checks that another window holds wait for its report or the end of its lease.
+    const queue = [...pending, ...channels]
+      .filter(doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && !(doc.claim && doc.nextCheckAt > now))
       .sort((left, right) => left.nextCheckAt - right.nextCheckAt)
-      .slice(0, CLAIM_LIMIT)
-    for (const doc of due) {
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
+    // The first check starts `CHECK_SPACING_MS` after the one before it, also when it was
+    // queued after that one started, such as by a view count drop.
+    const floor = lastClaimAt <= now ? lastClaimAt + CHECK_SPACING_MS : -Infinity
+    let dueAt = queue.length > 0 ? Math.max(queue[0].nextCheckAt, floor) : Infinity
+    const next = dueAt <= now ? queue[0] : undefined
+    if (next) dueAt = now
+    // The checks after it keep their order and come due at least `CHECK_SPACING_MS` apart,
+    // and reports for leases that ended no longer count.
+    for (const [index, doc] of queue.entries()) {
+      if (doc === next) continue
+      if (index > 0) dueAt = Math.max(doc.nextCheckAt, dueAt + CHECK_SPACING_MS)
+      if (dueAt !== doc.nextCheckAt || doc.claim) {
+        await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: dueAt, claim: null } })
+      }
     }
-    return { claim: claimId, videoIds: due.map(videoIdOf) }
+    if (next) {
+      await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
+      // After the writes, which can take a while, so the spacing counts from the hand-off
+      lastClaimAt = Date.now()
+    }
+    return {
+      claim: claimId,
+      videoIds: next?.type === TYPE ? [videoIdOf(next)] : [],
+      channelIds: next?.type === CHANNEL_TYPE ? [next.channelId] : []
+    }
   })
+}
+
+/**
+ * Saves the channel view counts a window reported for its claim. A count that
+ * dropped meaningfully queues checks of the channel's known videos; a failed
+ * check waits for the next scan.
+ * @param {string} claimId
+ * @param {unknown} results
+ * @param {number} now
+ * @returns {Promise<number>} how many videos were queued
+ */
+async function applyChannelResults(claimId, results, now) {
+  const valid = Array.isArray(results)
+    ? results.filter(result => typeof result?.channelId === 'string' && (result.viewCount === null || isViewCount(result.viewCount)))
+    : []
+  if (valid.length === 0) return 0
+  const docs = new Map((await videoMetadataCache.findAsync({ _id: { $in: valid.map(({ channelId }) => channelDocId(channelId)) } }))
+    .filter(doc => doc.claim === claimId && doc.nextCheckAt > now)
+    .map(doc => [doc.channelId, doc]))
+  const dropped = new Set()
+  for (const { channelId, viewCount } of valid) {
+    const doc = docs.get(channelId)
+    if (!doc) continue
+    docs.delete(channelId)
+    if (viewCount === null) {
+      // Failed channels take their turn in the rotation, so they cannot hold up the others.
+      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { viewsCheckedAt: now, nextCheckAt: null, claim: null } })
+      continue
+    }
+    if (isMeaningfulViewCountDrop(doc.viewCount, viewCount)) dropped.add(channelId)
+    await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { viewCount, viewsCheckedAt: now, nextCheckAt: null, claim: null } })
+  }
+  return await queueKnownVideos(dropped, VIEW_DROP_VIDEO_LIMIT, now)
 }
 
 /**
@@ -175,9 +428,10 @@ function claim() {
  * Reports for claims that ended or were reported already are ignored.
  * @param {unknown} claimId
  * @param {unknown} results
+ * @param {unknown} channelResults
  * @returns {Promise<object[]>} the removals to announce
  */
-function applyResults(claimId, results) {
+function applyResults(claimId, results, channelResults) {
   const valid = Array.isArray(results)
     ? results.filter(result => VIDEO_ID.test(result?.videoId) && CHECK_RESULTS.has(result.status))
     : []
@@ -213,6 +467,7 @@ function applyResults(claimId, results) {
       await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { ...update, claim: null } })
     }
     if (listChanged) notifyListChanged()
+    if (typeof claimId === 'string') await applyChannelResults(claimId, channelResults, now)
     return confirmed
   })
 }
@@ -229,9 +484,9 @@ function list() {
       .sort((left, right) => right.detectedAt - left.detectedAt)
     if (docs.length === 0) return []
     const videoIds = docs.map(videoIdOf)
-    const feedTitles = new Map((await videoMetadataCache.findAsync({ _id: { $in: videoIds.map(id => `feed-titles:${id}`) } }))
+    const feedTitles = new Map((await videoMetadataCache.findAsync(createIdQuery('_id', videoIds.map(id => `feed-titles:${id}`))))
       .map(doc => [doc._id.slice('feed-titles:'.length), doc.titles]))
-    const revisions = (await videoMetadataCache.findAsync({ videoId: { $in: videoIds }, cachedAt: { $exists: true } }))
+    const revisions = (await videoMetadataCache.findAsync({ ...createIdQuery('videoId', videoIds), cachedAt: { $exists: true } }))
       .sort((left, right) => left.cachedAt - right.cachedAt)
     const visited = new Map()
     for (const revision of revisions) {
@@ -290,13 +545,14 @@ function getHistory(videoId) {
 export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
   handleTrusted(IpcChannels.REMOVED_VIDEOS_CLAIM, async () => {
     const claimed = await claim()
-    // Retries the claimed videos once their lease ends, in case the window closes before it reports them.
-    if (claimed.videoIds.length > 0) await scheduleChecks()
+    // Retries the claimed check once its lease ends, in case the window closes before it reports it, and
+    // keeps the timer for the next check after a claim that only dropped the checks of untracked channels.
+    await scheduleChecks()
     return claimed
   }, null)
 
-  handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, claimId, results) => {
-    const confirmed = await applyResults(claimId, results)
+  handleTrusted(IpcChannels.REMOVED_VIDEOS_REPORT, async (_event, claimId, results, channelResults) => {
+    const confirmed = await applyResults(claimId, results, channelResults)
     await scheduleChecks()
     if (confirmed.length === 0 || await readSetting('removedVideoNotifications', true) !== true) return
     const t = await getTranslator()
@@ -323,10 +579,17 @@ export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
 
   handleTrusted(IpcChannels.REMOVED_VIDEOS_DISMISS, async (_event, videoIds) => {
     if (!Array.isArray(videoIds) || !videoIds.every(videoId => VIDEO_ID.test(videoId))) return
-    await enqueue(() => videoMetadataCache.removeAsync({ _id: { $in: videoIds.map(removedVideoId) } }, { multi: true }))
+    await enqueue(async () => {
+      await markRemovalHandled(videoIds)
+      await videoMetadataCache.removeAsync(createIdQuery('_id', videoIds.map(removedVideoId)), { multi: true })
+    })
     notifyListChanged()
   })
 
   // Checks that were due while the app was closed run once a window asks.
   scheduleChecks().catch(error => console.error('Failed to schedule removed video checks', error))
+
+  const scan = () => scanIfDue().catch(error => console.error('Failed to scan for removed videos', error))
+  scan()
+  setInterval(scan, SCAN_TICK_MS).unref?.()
 }

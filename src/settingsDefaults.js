@@ -25,8 +25,12 @@ export function resolveDefaultLandingPage(isFreshInstallation) {
   return isFreshInstallation ? DEFAULT_LANDING_PAGE : LEGACY_DEFAULT_LANDING_PAGE
 }
 
-/** Create independent preference defaults for the current application platform. */
-export function createDefaultSettings({ supportsLocalApi, isElectron }) {
+/**
+ * Create independent preference defaults for the current application platform.
+ * TV boxes have slow graphics, so effects that redraw what moves beneath them
+ * start off there.
+ */
+export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevision = false }) {
   return {
     scheduledBackupEnabled: false,
     scheduledBackupFolderPath: '',
@@ -54,6 +58,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     scrollSpeed: DEFAULT_SCROLL_SPEED,
     visibleSearchSuggestions: 10,
     avoidTranslation: 'disabled',
+    // 'all' | 'readable': only replace translations of text in the languages the user reads
+    avoidTranslationLanguages: 'all',
     backendFallback: false,
     diagnosticLogging: false,
     backendPreference: !supportsLocalApi ? 'invidious' : 'local',
@@ -129,6 +135,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     removedVideoNotifications: true,
     // 0 keeps them until they are dismissed
     removedVideoRetentionDays: 90,
+    // How often videos that left the latest uploads and channel view counts are checked, 0 for never
+    removedVideoCheckIntervalHours: 24,
     enableWatchStats: true,
     statsWeekStartsOn: '1',
     enableSearchSuggestions: true,
@@ -309,7 +317,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     closeWindowWithLastTab: true,
     startupBehavior: 'loadLastActiveTab',
     showTabIcons: true,
-    showTabPreviews: true,
+    showTabPreviews: !isTelevision,
     toggleTabPlaybackWithIcon: false,
     newTabButtonNextToTabs: true,
     tabLoadingIndicator: 'bar',
@@ -413,7 +421,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     // 0 shows titles in full.
     titleLineLimit: 2,
     linkUnderline: 'hover',
-    modalBackdrop: 'blur',
+    modalBackdrop: isTelevision ? 'dim' : 'blur',
     showThumbnailPreviews: true,
     showVideoMenuButton: false,
     thumbnailSize: DEFAULT_THUMBNAIL_SIZE,
@@ -424,7 +432,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showToastTimeoutIndicator: true,
     onlyShowImportantToasts: false,
     usePlayerMenuGrid: true,
-    useFrostedGlassPlayerUi: true,
+    useFrostedGlassPlayerUi: !isTelevision,
     toastPosition: 'bottom-center',
     extraThumbnailAction: '',
     thumbnailLeftSwipeAction: 'disabled',
@@ -483,6 +491,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showHideVideoToggle: false,
     showVolumeBoostToggle: false,
     normalizeLoudness: true,
+    // Play a dub in a language the user reads when the original audio is in another language
+    autoSelectDubs: false,
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,

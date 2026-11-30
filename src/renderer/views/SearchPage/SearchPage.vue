@@ -205,11 +205,11 @@ import {
 } from '../../helpers/utils'
 import {
   extractLocalCacheableSearchContinuation,
-  getLocalMissingPublicationDates,
+  getLocalMissingVideoMetadata,
   getLocalSearchContinuation,
   getLocalSearchResults
 } from '../../helpers/api/local'
-import { applyPublicationDates } from '../../helpers/api/missing-publication'
+import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
@@ -287,7 +287,7 @@ const cookiesConfigured = computed(() => hasConfiguredRestrictedPlaybackAuthenti
 let searchRequestId = 0
 
 // A search finishing after the page closed must not fill caches or start
-// publication date requests for results nobody sees.
+// missing metadata requests for results nobody sees.
 onBeforeUnmount(() => {
   searchRequestId++
   abortSearchRequest()
@@ -552,7 +552,7 @@ async function performSearchLocal(payload) {
     cacheSearch(historyPayload)
 
     updateSubscriptionDetails(results)
-    fillPublicationDates(payload.query, results)
+    fillMissingMetadata(payload.query, results)
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)
@@ -569,13 +569,16 @@ async function performSearchLocal(payload) {
   }
 }
 
-async function fillPublicationDates(query, results) {
+async function fillMissingMetadata(query, results) {
   const requestId = searchRequestId
-  const dates = await getLocalMissingPublicationDates(results)
-  // Authenticated yt-dlp results replace these without a new request ID and stay out of the shared cache.
-  if (dates.size === 0 || requestId !== searchRequestId || apiUsed.value !== 'local') return
+  const resultsApi = apiUsed.value
+  const metadata = await getLocalMissingVideoMetadata(results)
+  // Authenticated yt-dlp results replace local ones without a new request ID.
+  if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
-  shownResults.value = applyPublicationDates(shownResults.value, dates)
+  shownResults.value = applyVideoMetadata(shownResults.value, metadata)
+  // Account-derived results stay out of the shared cache.
+  if (resultsApi !== 'local') return
   cacheSearch({
     query,
     data: shownResults.value,
@@ -611,6 +614,7 @@ async function performSearchWithCookies() {
     searchPage.value++
     // Account-derived results stay in this tab and do not enter the shared cache.
     updateSubscriptionDetails(response.results)
+    fillMissingMetadata(processedQuery.value, response.results)
   } catch {
     if (requestId === searchRequestId) {
       cookieSearchFailed.value = true
@@ -646,7 +650,7 @@ async function getNextpageLocal(payload) {
     cacheSearch(historyPayload)
 
     updateSubscriptionDetails(results)
-    fillPublicationDates(payload.query, results)
+    fillMissingMetadata(payload.query, results)
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)

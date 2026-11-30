@@ -1,5 +1,6 @@
 import { DBWatchStatsHandlers } from '../../datastores/handlers/index.js'
 import { getCurrentSyncServerDeviceInfo } from './sync-server-sessions.js'
+import { channelWatchDaysFromRecords, combineChannelWatchDays, normalizeChannelWatchDays } from './watchStatsChannels.js'
 
 function findWatchStatsDevice(device, deviceId) {
   if (device.deviceId === deviceId) return device
@@ -61,46 +62,103 @@ function watchStatsGroupReset(device, currentDeviceId, localReset) {
   return reset
 }
 
-export function watchStatsDeviceDays(device, currentDeviceId, localDays, localReset = null, groupReset = null) {
+/**
+ * How a device's statistics combine: its seconds per day, or its watch time
+ * per channel and day.
+ * @typedef {object} WatchStatsKind
+ * @property {(device: object) => object} read the raw values of another device
+ * @property {(values: object, baseline: Record<string, number>) => object} subtract
+ *   the values recorded after a reset of the device with this daily baseline
+ * @property {(current: object, previous: object, overlap: 'max' | 'sum') => object} combine
+ */
+
+/** @type {WatchStatsKind} */
+const DAYS = {
+  read: device => device.days ?? {},
+  subtract: (days, baseline) => Object.fromEntries(Object.entries(days).flatMap(([date, seconds]) => {
+    const remaining = Math.max(0, seconds - (baseline[date] ?? 0))
+    return remaining > 0 ? [[date, remaining]] : []
+  })),
+  combine: combineWatchStatsDays,
+}
+
+/** @type {WatchStatsKind} */
+const CHANNELS = {
+  read: device => normalizeChannelWatchDays(device.channels),
+  // The baseline only has the seconds of each day, so which channels the time
+  // after a reset went to is unknown on days that also had time before it.
+  subtract: (days, baseline) => Object.fromEntries(Object.entries(days).filter(([date]) => !(baseline[date] > 0))),
+  combine: combineChannelWatchDays,
+}
+
+/**
+ * @param {WatchStatsKind} kind
+ * @param {object} device
+ * @param {string} [currentDeviceId]
+ * @param {object} [localValues]
+ * @param {object | null} [localReset]
+ * @param {object | null} [groupReset]
+ */
+function watchStatsDeviceValues(kind, device, currentDeviceId, localValues, localReset = null, groupReset = null) {
   localReset = resolveWatchStatsReset([device], currentDeviceId, localReset)
   const reset = watchStatsGroupReset(device, currentDeviceId, localReset)
   if (newerWatchStatsReset(reset, groupReset)) groupReset = reset
   const own = device.deviceId === currentDeviceId
-  const rawDays = own ? localDays : device.days
+  const rawValues = own ? localValues : kind.read(device)
   const ownReset = own ? localReset : device.reset
   // A physical reset starts a new raw counter; a baseline from its prior epoch
   // cannot be subtracted from freshly recorded time after a concurrent reset.
   const baseline = (groupReset?.epochs?.[device.deviceId] ?? null) === (ownReset?.id ?? null)
     ? groupReset?.baselines[device.deviceId] ?? {}
     : {}
-  let days = Object.fromEntries(Object.entries(rawDays ?? {}).flatMap(([date, seconds]) => {
-    const remaining = Math.max(0, seconds - (baseline[date] ?? 0))
-    return remaining > 0 ? [[date, remaining]] : []
-  }))
+  let values = kind.subtract(rawValues ?? {}, baseline)
   for (const replaced of device.replacedDevices ?? []) {
     const inheritedReset = groupReset && Object.hasOwn(groupReset.baselines, replaced.deviceId) ? groupReset : null
-    days = combineWatchStatsDays(days,
-      watchStatsDeviceDays(replaced, currentDeviceId, localDays, localReset, inheritedReset), replaced.overlap)
+    values = kind.combine(values,
+      watchStatsDeviceValues(kind, replaced, currentDeviceId, localValues, localReset, inheritedReset), replaced.overlap)
   }
-  return days
+  return values
 }
 
-export function watchSecondsForDevice(localDays, devices, currentDeviceId, selectedDevice, localReset = null) {
+export function watchStatsDeviceDays(device, currentDeviceId, localDays, localReset = null, groupReset = null) {
+  return watchStatsDeviceValues(DAYS, device, currentDeviceId, localDays, localReset, groupReset)
+}
+
+/**
+ * @param {WatchStatsKind} kind
+ * @param {object} localValues
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ * @param {string} selectedDevice `all`, `local`, or the ID of another device
+ * @param {object | null} localReset
+ */
+function watchStatsForDevice(kind, localValues, devices, currentDeviceId, selectedDevice, localReset) {
   const current = devices.find(device => containsWatchStatsDevice(device, currentDeviceId))
-  const ownDays = current ? watchStatsDeviceDays(current, currentDeviceId, localDays, localReset) : localDays
-  if (selectedDevice === 'local') return ownDays
+  const ownValues = current ? watchStatsDeviceValues(kind, current, currentDeviceId, localValues, localReset) : localValues
+  if (selectedDevice === 'local') return ownValues
   const otherDevices = devices.filter(device => device !== current)
   if (selectedDevice !== 'all') {
     const selected = otherDevices.find(device => device.deviceId === selectedDevice)
-    return selected ? watchStatsDeviceDays(selected) : {}
+    return selected ? watchStatsDeviceValues(kind, selected) : {}
   }
-  const days = { ...ownDays }
-  for (const device of otherDevices) {
-    for (const [date, seconds] of Object.entries(watchStatsDeviceDays(device))) {
-      days[date] = (days[date] ?? 0) + seconds
-    }
-  }
-  return days
+  return otherDevices.reduce((values, device) => kind.combine(values, watchStatsDeviceValues(kind, device), 'sum'), ownValues)
+}
+
+export function watchSecondsForDevice(localDays, devices, currentDeviceId, selectedDevice, localReset = null) {
+  return watchStatsForDevice(DAYS, localDays, devices, currentDeviceId, selectedDevice, localReset)
+}
+
+/**
+ * The watch time per channel and day of the selected devices.
+ * @param {Record<string, import('./watchStatsChannels.js').ChannelWatchTime[]>} localChannels
+ * @param {object[]} devices
+ * @param {string} currentDeviceId
+ * @param {string} selectedDevice `all`, `local`, or the ID of another device
+ * @param {object | null} [localReset]
+ * @returns {Record<string, import('./watchStatsChannels.js').ChannelWatchTime[]>}
+ */
+export function watchChannelsForDevice(localChannels, devices, currentDeviceId, selectedDevice, localReset = null) {
+  return watchStatsForDevice(CHANNELS, localChannels, devices, currentDeviceId, selectedDevice, localReset)
 }
 
 /** Whether watch statistics of other devices are synced and can be shown. */
@@ -126,15 +184,28 @@ export function limitWatchSecondsByDate(getters, devices) {
     devices, getters.getActiveWatchStatsReset)
 }
 
+function withoutChannels({ channels: _channels, ...device }) {
+  return device
+}
+
 export function mergeWatchStats(remote, localRecords, deviceId, deviceName, platform, reset = null) {
   const days = Object.fromEntries(localRecords.map(({ date, seconds }) => [date, seconds]))
+  const channels = channelWatchDaysFromRecords(localRecords)
   reset = resolveWatchStatsReset(Array.isArray(remote) ? remote : [], deviceId, reset)
-  const ownDevice = { deviceId, deviceName, platform, days, ...(reset ? { reset: JSON.parse(JSON.stringify(reset)) } : {}) }
+  const ownDevice = {
+    deviceId,
+    deviceName,
+    platform,
+    days,
+    ...(Object.keys(channels).length > 0 ? { channels } : {}),
+    ...(reset ? { reset: JSON.parse(JSON.stringify(reset)) } : {}),
+  }
   if (!Array.isArray(remote)) return [ownDevice]
   const index = remote.findIndex(device => containsWatchStatsDevice(device, deviceId))
   if (index === -1) return [...remote, ownDevice]
+  // Channels that a local reset cleared are not kept from the uploaded device.
   const update = device => device.deviceId === deviceId
-    ? { ...device, ...ownDevice }
+    ? { ...withoutChannels(device), ...ownDevice }
     : containsWatchStatsDevice(device, deviceId)
       ? { ...device, replacedDevices: device.replacedDevices.map(update) }
       : device

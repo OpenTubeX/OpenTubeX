@@ -275,6 +275,7 @@ import { isKeyboardEventKeyPrintableChar, isNullOrEmpty } from '../../helpers/st
 import { getInputTextAscentOffset } from './inputTextMetrics'
 import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { isComposingKey } from '../../helpers/imeComposition'
 
 const { t } = useI18n()
 
@@ -940,7 +941,7 @@ function handleKeyDown(event) {
   }
 
   // Update Input box value if enter key was pressed and option selected
-  if (!props.multiline && event.key === 'Enter' && !event.isComposing) {
+  if (!props.multiline && event.key === 'Enter' && !isComposingKey(event)) {
     if (removeButtonSelectedIndex.value !== -1) {
       handleRemoveClick(removeButtonSelectedIndex.value)
     } else if (searchState.selectedOption !== -1) {

@@ -12,9 +12,20 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
    * @param {string[]} preferredCodecs
    * @param {string[]} preferredDecodingAttributes
    * @param {(videoIds: Set<number>) => void} onVariantsChosen
+   * @param {(variants: shaka.extern.Variant[]) => shaka.extern.Variant | null} [chooseStartVariant]
+   *   picks the variant that playback starts with, `null` leaves it to Shaka
    */
-  constructor(preferredCodecs, preferredDecodingAttributes, onVariantsChosen) {
+  constructor(preferredCodecs, preferredDecodingAttributes, onVariantsChosen, chooseStartVariant = () => null) {
     super()
+
+    /** @private */
+    this.chooseStartVariant_ = chooseStartVariant
+    /**
+     * The variants automatic quality chooses from
+     * @private
+     * @type {shaka.extern.Variant[]}
+     */
+    this.autoVariants_ = []
 
     /** @private */
     this.preferredCodecs_ = preferredCodecs
@@ -48,7 +59,23 @@ export class AutoQualityAbrManager extends shaka.abr.SimpleAbrManager {
       variants, this.knownVariants_, this.preferredCodecs_, this.preferredDecodingAttributes_
     )
     this.onVariantsChosen_(new Set(autoVariants.map(variant => variant.video?.id)))
+    this.autoVariants_ = autoVariants
     return super.setVariants(autoVariants, isLowLatency)
+  }
+
+  /**
+   * Shaka asks for an initial selection only when playback starts. A chosen
+   * quality starts with its own variant there, instead of Shaka's estimate
+   * being replaced once the first segments of another one were requested.
+   * @override
+   * @param {boolean} [initialSelection]
+   */
+  chooseVariant(initialSelection = false) {
+    if (initialSelection) {
+      const variant = this.chooseStartVariant_(this.autoVariants_)
+      if (variant) return variant
+    }
+    return super.chooseVariant(initialSelection)
   }
 }
 

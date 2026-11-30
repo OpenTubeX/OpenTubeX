@@ -430,3 +430,35 @@ test.describe('fresh profile relaunch', () => {
     await expect(relaunchedPage.getByRole('dialog', { name: 'Welcome to OpenTubeX' })).toBeVisible()
   })
 })
+
+test('lets sheets and prompts opened above the tutorial close with Escape', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 480, height: 800 })
+  await page.evaluate(() => localStorage.setItem('opentubex.tutorial.audience', 'new'))
+  await page.reload()
+  const tutorial = page.locator('.tutorialCard')
+  await expect(tutorial).toBeVisible()
+
+  // Shared links can open these on a fresh install, while the tutorial is still showing
+  const showPrompt = count => page.evaluate(count => window.$store.dispatch('showAddToPlaylistPromptForManyVideos', {
+    videos: Array.from({ length: count }, (_, index) => ({
+      videoId: `video${String(index).padStart(6, '0')}`,
+      title: `Video number ${index}`,
+      author: 'Channel',
+      lengthSeconds: 60
+    }))
+  }), count)
+
+  await showPrompt(1)
+  const sheet = page.getByRole('dialog', { name: 'Save to…', exact: true })
+  await expect(sheet).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(tutorial).toBeVisible()
+
+  await showPrompt(2)
+  const prompt = page.locator('.prompt')
+  await expect(prompt).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(prompt).toHaveCount(0)
+  await expect(tutorial).toHaveAccessibleName('Welcome to OpenTubeX')
+})

@@ -112,8 +112,34 @@ Stats:
   Week by week: Vecka för vecka
   Last 14 days: Senaste 14 dagarna
   Last 8 weeks: Senaste 8 veckorna
-  Daily chart aria: Daglig visningstid under de senaste 14 dagarna
   Weekly chart aria: Visningstid per vecka under de senaste 8 veckorna
+  Period: Period
+  Last 7 days: Senaste 7 dagarna
+  Last 30 days: Senaste 30 dagarna
+  Last 90 days: Senaste 90 dagarna
+  Last 12 months: Senaste 12 månaderna
+  All time: Hela tiden
+  Month by month: Månad för månad
+  Week of: 'Veckan från {date}'
+  Period chart aria: 'Diagram över visningstid: {period}'
+  Unknown channel: Okänd kanal
+  Breakdown: Kanaler och grupper
+  In total: '{duration} totalt'
+  Channels: Kanaler
+  Groups: Grupper
+  Sort by: Sortera efter
+  Watch time: Visningstid
+  Videos: Videor
+  Completion rate: Andel färdigsedda
+  Video count: '{count} video | {count} videor'
+  Channel count: '{count} kanal | {count} kanaler'
+  Completed share: '{percent} färdigsedda'
+  Average per video: '{duration} per video'
+  No channel data: Ingen visningstid med känd kanal under den här perioden ännu. Kanaler registreras för videor som du tittar på från och med nu.
+  Show all: 'Visa alla ({count})'
+  Show fewer: Visa färre
+  Group totals overlap: Kanaler kan tillhöra flera grupper, så gruppernas summor kan tillsammans bli högre än den totala visningstiden.
+  Unattributed time: 'Utan känd kanal: {duration}, till exempel tid som sågs innan kanaler registrerades.'
   No data: Visningstiden visas här när du tittar på videor.
   Estimate note: Visningstid från före den här uppdateringen uppskattas utifrån dina sparade uppspelningsförlopp.
   Adjust imported watch time: Justera importerad visningstid
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alla plattformar
     Followed Channels: Följda kanaler på andra plattformar
-    Description: Följ kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee och media.ccc.de för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
+    Description: Följ kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion och media.ccc.de för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
     Platform Description: Följ kanaler på {platform} för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
     Add Channel: Lägg till kanal
     Search Or Paste Channel: Sök eller klistra in en kanaladress
-    Invalid Channel: Ange adressen till en kanalsida på Twitch, SoundCloud, PeerTube, Rumble, Odysee eller media.ccc.de.
+    Invalid Channel: Ange adressen till en kanalsida på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eller media.ccc.de.
     Channel Not Found: Det finns ingen kanal på den här adressen.
     Channel Already Followed: Du följer redan den här kanalen.
     Channel Could Not Be Loaded: Kanalen kunde inte läsas in.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Alla inställningar
     Profile Selector Hint: Du kan även högerklicka på profilikonen för att byta profil
     Profile Selector Touch Hint: Du kan även trycka länge på profilikonen för att byta profil
+    Profile Selector Remote Hint: Du kan även trycka och hålla på profilikonen för att byta profil
   Categories:
     General Description: Språk, uppstart, flikar och översättning
     Appearance: Utseende
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Aktivera översättning av inlägg
       Never Translate: Översätt aldrig text på
       Choose Language: Välj ett språk
-      Description: Text på appens språk undantas redan. Lägg till andra språk som du kan läsa.
+      Description: Text på appens språk undantas redan. Lägg till andra språk som du kan läsa. Oöversatt videotext och automatisk dubbning använder också den här listan.
       Remove Language: Översätt text på {language} igen
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
       Watch Only: Endast videogränssnittet
       Entire App: Hela appen
+      Untranslated Languages: Oöversatta språk
+      All Languages: Alla språk
+      Readable Languages: Språk du kan läsa
     Playlist View Type:
       Playlist View Type: Visningstyp för spellistor
     Show Thumbnail Previews: Visa förhandsgranskning av miniatyrbilder
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Smart-tv:ar och mediaspelare i ditt nätverk
       Cast To: Casta till
       Hide Video Description: Gör videon svart medan den fortsätter spelas upp
+    Auto Select Dubs: Spela upp videor på språk du inte kan läsa med dubbning
   Channel Settings:
     Channel Settings: Kanalinställningar
     Channel Settings Description: Kom ihåg inställningarna du väljer när du tittar för varje enskild kanal och använd dem nästa gång du tittar på en av kanalens videor.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Avisera om borttagna videor
     Keep Removed Videos For: Behåll borttagna videor i
     Show Removed Videos: Visa borttagna videor
+    Check Older Videos: Kontrollera äldre videor
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Dölj sedda videor i sökningar och rekommendationer"
     Hide Full Screen Video Title: Dölj videotitel i helfönster eller helskärm
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Inställningar och profiler
     Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Högerklicka på den för att byta profil.
     Touch Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Tryck och håll på den för att byta profil.
+    Remote Description: Profilmenyn innehåller snabbinställningar, nedladdningar och alla andra inställningar. Tryck och håll på den för att byta profil.
 About:
   Project: Projekt
   Community: Gemenskap
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "Rätt"
     Incorrect: "Fel"
   Show refresh errors: "Visa uppdateringsfel"
+  Track removed videos: Spåra borttagna videor
 Video:
   Play in Background: "Spela upp i bakgrunden"
   Info panel source: 'Källa: {source}'
@@ -2563,6 +2597,7 @@ Tooltips:
     Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Av döljer även aviseringsalternativen.
     Ignore System Haptics Setting: Vibrera vid långa tryck och gester även när beröringsåterkoppling är avstängd i Androids inställningar.
     Content Language: Språket som YouTube översätter videotitlar och -beskrivningar till, om de har en översättning, och använder för datum och antal. Gäller bara det lokala API:et.
+    Untranslated Languages: ”Språk du kan läsa” behåller YouTubes översättningar av videotitlar, beskrivningar och kapitel, och av kanalbeskrivningar, på andra språk. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. En videos språk hämtas från dess ljud när YouTube anger det, annars identifieras det utifrån texten. Kanalnamn behåller alltid sin originaltext.
   Proxy Settings:
     IP Block Recovery Script Path: Sökväg till skriptfilen som ska köras när en IP-blockering identifieras. OpenTubeX väntar tills skriptet är klart och läser sedan in videon igen. Om reservmetoden är aktiverad körs skriptet först när även den misslyckas.
   Player Settings:
@@ -2599,6 +2634,7 @@ Tooltips:
     Enable Timestamp Notes: "Lägger till en spelarknapp och kortkommandot N som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket. Anteckningar kan kopieras som Markdown eller, på datorn, läggas till i Obsidian."
     Obsidian Vault: Namnet på Obsidian-valvet för tidsstämpelanteckningar. När det är angivet kan anteckningar läggas till i Obsidian. Anteckningarna för varje video samlas i en anteckning med videons namn, i valvets mapp för nya anteckningar.
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
+    Auto Select Dubs: När en videos originalljud är på ett språk du inte kan läsa spelas dess dubbning upp på ett språk du kan läsa, om det finns någon. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. Du kan fortfarande välja ett annat ljudspår i spelaren.
   Download Settings:
     Download Folder: Videor sparas i den här mappen. Lämna tomt för att använda systemets nedladdningsmapp.
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
@@ -2645,7 +2681,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar kanalerna du följer på andra plattformar medan appen är öppen.
     Enable Twitch Page: Låter dig öppna Twitch-sidan från navigeringen och kommandopaletten. Där kan du bläddra bland populära kategorier och live-kanaler och söka på Twitch.
     Twitch Notify When Live: Meddelar dig när en av dina följda Twitch-kanaler börjar streama. OpenTubeX kontrollerar med några minuters mellanrum medan det är öppet, och även medan det är stängt om det då uppdaterar prenumerationer.
-    Track Removed Videos: När en video försvinner från de senaste uppladdningarna i en prenumererad kanal kontrollerar OpenTubeX den två gånger och listar den under Borttagna videor om den har raderats, gjorts privat, gjorts olistad eller inte längre är tillgänglig. Den kan bara upptäcka videor som flödena har listat tidigare, medan de finns bland kanalens senaste uppladdningar. Kräver metadatahistoriken, som aktiveras samtidigt. Den sparar videornas titlar och miniatyrer, och om du rensar den rensas även de borttagna videorna.
+    Track Removed Videos: När en video försvinner från de senaste uppladdningarna i en prenumererad kanal kontrollerar OpenTubeX den två gånger och listar den under Borttagna videor om den har raderats, gjorts privat, gjorts olistad eller inte längre är tillgänglig. Den kan bara upptäcka videor som flödena har listat tidigare, och kontrollerar de äldre då och då. Du kan stänga av det för en kanal i dess prenumerationsinställningar. Kräver metadatahistoriken, som aktiveras samtidigt. Den sparar videornas titlar och miniatyrer, och om du rensar den rensas även de borttagna videorna.
+    Check Older Videos: Hur ofta OpenTubeX kontrollerar några av de videor som inte längre finns bland de senaste uppladdningarna i spårade kanaler, och det totala antalet visningar för några kanaler. När en kanals antal visningar minskar kontrolleras dess videor tidigare, men bara kontrollen av varje video avgör om den har tagits bort.
   Theme Settings:
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.

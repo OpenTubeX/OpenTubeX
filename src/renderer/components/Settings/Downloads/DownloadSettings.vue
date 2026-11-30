@@ -102,7 +102,7 @@ const enableDownloads = computed(() => store.getters.getEnableDownloads)
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpDownloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
-const downloadFolderRequired = computed(() => (isCapacitor || window.ftElectron?.isFlatpak) && ytDlpDownloadFolderPath.value === '')
+const downloadFolderRequired = computed(() => isCapacitor && ytDlpDownloadFolderPath.value === '')
 
 /** @type {import('vue').ComputedRef<string>} */
 const ytDlpDownloadCustomArgs = computed(() => store.getters.getYtDlpDownloadCustomArgs)

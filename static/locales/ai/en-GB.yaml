@@ -111,8 +111,34 @@ Stats:
   Week by week: Week by week
   Last 14 days: Last 14 days
   Last 8 weeks: Last 8 weeks
-  Daily chart aria: Daily watch time for the last 14 days
   Weekly chart aria: Weekly watch time for the last 8 weeks
+  Period: Period
+  Last 7 days: Last 7 days
+  Last 30 days: Last 30 days
+  Last 90 days: Last 90 days
+  Last 12 months: Last 12 months
+  All time: All time
+  Month by month: Month by month
+  Week of: 'Week of {date}'
+  Period chart aria: 'Watch time chart: {period}'
+  Unknown channel: Unknown channel
+  Breakdown: Channels and groups
+  In total: '{duration} in total'
+  Channels: Channels
+  Groups: Groups
+  Sort by: Sort by
+  Watch time: Watch time
+  Videos: Videos
+  Completion rate: Completion rate
+  Video count: '{count} video | {count} videos'
+  Channel count: '{count} channel | {count} channels'
+  Completed share: '{percent} completed'
+  Average per video: '{duration} per video'
+  No channel data: No watch time with a known channel in this period yet. Channels are recorded for videos you watch from now on.
+  Show all: 'Show all ({count})'
+  Show fewer: Show fewer
+  Group totals overlap: Channels can belong to several groups, so group totals can add up to more than the total watch time.
+  Unattributed time: 'Without a known channel: {duration}, such as time watched before channels were recorded.'
   No data: Watch time will appear here as you watch videos.
   Estimate note: Watch time from before this update is estimated from your saved playback progress.
   Adjust imported watch time: Adjust imported watch time
@@ -273,11 +299,11 @@ Subscriptions:
     Platform: Platform
     All Platforms: All platforms
     Followed Channels: Followed channels on other platforms
-    Description: Follow channels on Twitch, SoundCloud, PeerTube, Rumble, Odysee and media.ccc.de to see their uploads in the Platforms tab of your subscriptions. Find channels with the search, or add them by the address of their page. Their media plays with yt-dlp.
+    Description: Follow channels on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion and media.ccc.de to see their uploads in the Platforms tab of your subscriptions. Find channels with the search, or add them by the address of their page. Their media plays with yt-dlp.
     Platform Description: Follow channels on {platform} to see their uploads in the Platforms tab of your subscriptions. Find channels with the search, or add them by the address of their page. Their media plays with yt-dlp.
     Add Channel: Add channel
     Search Or Paste Channel: Search or paste a channel address
-    Invalid Channel: Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee or media.ccc.de.
+    Invalid Channel: Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion or media.ccc.de.
     Channel Not Found: There is no channel at this address.
     Channel Already Followed: You already follow this channel.
     Channel Could Not Be Loaded: The channel could not be loaded.
@@ -488,6 +514,7 @@ Settings:
     All Settings: All settings
     Profile Selector Hint: You can also right-click the profile icon to switch profiles
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
+    Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
     General Description: Language, startup, tabs, and translation
     Appearance: Appearance
@@ -617,13 +644,16 @@ Settings:
       Enable Post Translations: Enable post translations
       Never Translate: Never translate text in
       Choose Language: Choose a language
-      Description: Text in the app language is already excluded. Add any other languages you can read.
+      Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
       Remove Language: Translate {language} text again
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
       Watch Only: Video UI Only
       Entire App: Entire App
+      Untranslated Languages: Untranslated languages
+      All Languages: All Languages
+      Readable Languages: Languages You Read
     Playlist View Type:
       Playlist View Type: Playlist View Type
     Show Thumbnail Previews: Show thumbnail previews
@@ -1094,6 +1124,7 @@ Settings:
       DLNA Description: Smart TVs and media players on your network
       Cast To: Cast To
       Hide Video Description: Blacks out the video while it keeps playing
+    Auto Select Dubs: Dub Videos in Languages You Don't Read
   Channel Settings:
     Channel Settings: Channel Settings
     Channel Settings Description: Remember the settings you pick while watching for each channel individually, so they are applied again the next time you watch one of its videos.
@@ -1379,6 +1410,7 @@ Settings:
     Notify About Removed Videos: Notify About Removed Videos
     Keep Removed Videos For: Keep Removed Videos For
     Show Removed Videos: Show Removed Videos
+    Check Older Videos: Check Older Videos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Hide Watched Videos in Search and Recommendations"
     Hide Full Screen Video Title: Hide Video Title in Full Window / Full Screen
@@ -1815,6 +1847,7 @@ Tutorial:
     Title: Settings and profiles
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
+    Remote Description: Your profile menu holds quick settings, downloads, and all other settings. Press and hold it to switch profiles.
 About:
   Project: Project
   Community: Community
@@ -1905,6 +1938,7 @@ Channel:
     Shows: Shows
     This channel does not currently have any shows: This channel does not currently have any shows
   Show refresh errors: "Show refresh errors"
+  Track removed videos: Track removed videos
 Video:
   Play in Background: "Play in Background"
   Info panel source: 'Source: {source}'
@@ -2554,6 +2588,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube.
     Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
+    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:
@@ -2590,6 +2625,7 @@ Tooltips:
     Enable Timestamp Notes: "Adds a player button and the N shortcut that pause the video and open a note linking to the current moment. Notes can be copied as Markdown or, on desktop, added to Obsidian."
     Obsidian Vault: Name of the Obsidian vault for timestamp notes. When set, notes can be added to Obsidian. The notes of each video are collected in a note named after the video, in the vault's folder for new notes.
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
+    Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
@@ -2635,7 +2671,8 @@ Tooltips:
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: Lets you open the Twitch page from the navigation and the command palette. There you can browse popular categories and live channels and search Twitch.
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
-    Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, while they are among the channel's latest uploads. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
+    Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
+    Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
   Theme Settings:
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.

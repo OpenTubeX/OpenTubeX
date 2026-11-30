@@ -28,7 +28,7 @@
 }
 
 .settingsWindow.maximized {
-  padding-inline: var(--app-safe-area-inset-left, 0) var(--app-safe-area-inset-right, 0);
+  padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 
   /* WebKit can retain an old vw size after native sheets close. Percentage
      widths still follow the fixed-position containing viewport. */
@@ -339,6 +339,15 @@
     gap: 4px;
     padding-inline: 8px;
   }
+}
+
+/* A transform makes its element the containing block of positioned
+   descendants, so the category slides would relayout the whole page when they
+   start and when they end, about 25 ms each on a phone. With an identity
+   transform in place, starting and ending them changes no layout. */
+.settingsMenu,
+.settingsContent {
+  transform: translateX(0);
 }
 
 .settingsContent {

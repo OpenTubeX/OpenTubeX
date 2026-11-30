@@ -14,6 +14,8 @@ function headerGesture(targetSelector = 'button') {
   let sequence = 0
   const context = vm.createContext({
     shallowRef: value => ({ value }),
+    watch() {},
+    holdWindowedLists: () => () => {},
     isCapacitor: true,
     topNav: { value: null },
     organizerSwipeActive: { value: false },

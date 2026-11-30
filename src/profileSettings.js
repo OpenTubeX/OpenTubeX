@@ -75,6 +75,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'trackRemovedVideos',
   'removedVideoNotifications',
   'removedVideoRetentionDays',
+  'removedVideoCheckIntervalHours',
   // Identities and drafts
   'sponsorBlockUserId',
   'sponsorBlockGeneratedUserId',

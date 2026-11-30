@@ -104,7 +104,10 @@ export function mergeBackupHistoryRecord(current, imported) {
 }
 
 export function mergeBackupWatchStatsRecord(current, imported) {
-  return !current || imported.seconds > current.seconds ? imported : current
+  if (!current || imported.seconds > current.seconds) return imported
+  // The same day without its channels takes them from the backup.
+  const attributed = record => Array.isArray(record.channels) && record.channels.length > 0
+  return imported.seconds === current.seconds && attributed(imported) && !attributed(current) ? imported : current
 }
 
 export function mergeBackupWatchStatsAdjustment(currentRecords, currentAdjustment, importedRecords, importedAdjustment) {
@@ -234,7 +237,8 @@ export async function readUnifiedBackup(file) {
 export function validateBackupWatchStats(backup) {
   const plainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype
   if (!plainObject(backup) || !Array.isArray(backup.records) ||
-    !backup.records.every(record => plainObject(record) && /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0) ||
+    !backup.records.every(record => plainObject(record) && /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0 &&
+      (record.channels === undefined || Array.isArray(record.channels))) ||
     (backup.adjustment !== null && !plainObject(backup.adjustment))) {
     throw new Error('Invalid backup watchStats')
   }

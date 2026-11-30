@@ -35,16 +35,19 @@ test('shares normalized channel-setting values between settings interfaces', () 
     notificationFeedTypes: ['live', 'invalid'],
     dailyVideoLimit: 0,
     showMembersOnly: true,
-    showRefreshErrors: false
+    showRefreshErrors: false,
+    trackRemovedVideos: false
   }), {
     feedTypes: ['videos', 'posts'],
     notificationFeedTypes: ['live'],
     dailyVideoLimit: undefined,
     showMembersOnly: true,
-    showRefreshErrors: false
+    showRefreshErrors: false,
+    trackRemovedVideos: false
   })
   assert.deepEqual(normalizeSubscriptionChannelSettings({}).notificationFeedTypes, [])
   assert.equal(normalizeSubscriptionChannelSettings({}).showRefreshErrors, true)
+  assert.equal(normalizeSubscriptionChannelSettings({}).trackRemovedVideos, true)
   assert.equal(formatSubscriptionDailyVideoLimit(undefined), 'global')
   assert.equal(formatSubscriptionDailyVideoLimit(null), 'unlimited')
   assert.equal(formatSubscriptionDailyVideoLimit(2), '2')

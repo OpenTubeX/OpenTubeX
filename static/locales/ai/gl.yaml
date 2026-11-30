@@ -112,8 +112,34 @@ Stats:
   Week by week: Semana a semana
   Last 14 days: Últimos 14 días
   Last 8 weeks: Últimas 8 semanas
-  Daily chart aria: Tempo de visualización diario dos últimos 14 días
   Weekly chart aria: Tempo de visualización semanal das últimas 8 semanas
+  Period: Período
+  Last 7 days: Últimos 7 días
+  Last 30 days: Últimos 30 días
+  Last 90 days: Últimos 90 días
+  Last 12 months: Últimos 12 meses
+  All time: Todo o tempo
+  Month by month: Mes a mes
+  Week of: 'Semana do {date}'
+  Period chart aria: 'Gráfico do tempo de visualización: {period}'
+  Unknown channel: Canle descoñecida
+  Breakdown: Canles e grupos
+  In total: '{duration} en total'
+  Channels: Canles
+  Groups: Grupos
+  Sort by: Ordenar por
+  Watch time: Tempo de visualización
+  Videos: Vídeos
+  Completion rate: Taxa de finalización
+  Video count: '{count} vídeo | {count} vídeos'
+  Channel count: '{count} canle | {count} canles'
+  Completed share: '{percent} completados'
+  Average per video: '{duration} por vídeo'
+  No channel data: Aínda non hai tempo de visualización cunha canle coñecida neste período. As canles rexístranse para os vídeos que vexas a partir de agora.
+  Show all: 'Amosar todo ({count})'
+  Show fewer: Amosar menos
+  Group totals overlap: As canles poden pertencer a varios grupos, polo que a suma dos grupos pode superar o tempo total de visualización.
+  Unattributed time: 'Sen ningunha canle coñecida: {duration}, como o tempo visto antes de que se rexistrasen as canles.'
   No data: O tempo de visualización aparecerá aquí a medida que vexas vídeos.
   Estimate note: O tempo de visualización anterior a esta actualización calcúlase a partir do progreso de reprodución gardado.
   Adjust imported watch time: Axustar o tempo de visualización importado
@@ -276,11 +302,11 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Todas as plataformas
     Followed Channels: Canles seguidas noutras plataformas
-    Description: Segue canles de Twitch, SoundCloud, PeerTube, Rumble, Odysee e media.ccc.de para ver as súas publicacións na lapela Plataformas das túas subscricións. Atopa canles coa busca ou engádeas co enderezo da súa páxina. O seu contido reprodúcese con yt-dlp.
+    Description: Segue canles de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion e media.ccc.de para ver as súas publicacións na lapela Plataformas das túas subscricións. Atopa canles coa busca ou engádeas co enderezo da súa páxina. O seu contido reprodúcese con yt-dlp.
     Platform Description: Segue canles de {platform} para ver as súas publicacións na lapela Plataformas das túas subscricións. Atopa canles coa busca ou engádeas co enderezo da súa páxina. O seu contido reprodúcese con yt-dlp.
     Add Channel: Engadir canle
     Search Or Paste Channel: Busca ou pega o enderezo dunha canle
-    Invalid Channel: Introduce o enderezo da páxina dunha canle de Twitch, SoundCloud, PeerTube, Rumble, Odysee ou media.ccc.de.
+    Invalid Channel: Introduce o enderezo da páxina dunha canle de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ou media.ccc.de.
     Channel Not Found: Non hai ningunha canle neste enderezo.
     Channel Already Followed: Xa segues esta canle.
     Channel Could Not Be Loaded: Non se puido cargar a canle.
@@ -494,6 +520,7 @@ Settings:
     All Settings: Toda a configuración
     Profile Selector Hint: Tamén podes premer co botón dereito na icona do perfil para cambiar de perfil
     Profile Selector Touch Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
+    Profile Selector Remote Hint: Tamén podes manter premida a icona do perfil para cambiar de perfil
   Categories:
     General Description: Idioma, inicio, lapelas e tradución
     Appearance: Aparencia
@@ -630,13 +657,16 @@ Settings:
       Enable Post Translations: Activar a tradución das publicacións
       Never Translate: Non traducir nunca o texto en
       Choose Language: Escolle un idioma
-      Description: O texto no idioma da aplicación xa está excluído. Engade calquera outro idioma que saibas ler.
+      Description: O texto no idioma da aplicación xa está excluído. Engade calquera outro idioma que saibas ler. O texto dos vídeos sen traducir e as dobraxes automáticas tamén usan esta lista.
       Remove Language: Volver traducir o texto en {language}
     Avoid translation:
       Avoid translation: Preferir o texto do vídeo sen traducir
       Disabled: Desactivado
       Watch Only: Só a interface do vídeo
       Entire App: Toda a aplicación
+      Untranslated Languages: Idiomas sen traducir
+      All Languages: Todos os idiomas
+      Readable Languages: Idiomas que sabes ler
     Playlist View Type:
       Playlist View Type: Tipo de vista das listas de reprodución
     Show Thumbnail Previews: Amosar previsualizacións das miniaturas
@@ -1123,6 +1153,7 @@ Settings:
       DLNA Description: Smart TV e reprodutores multimedia na túa rede
       Cast To: Transmitir a
       Hide Video Description: Escurece o vídeo mentres segue reproducíndose
+    Auto Select Dubs: Reproducir dobrados os vídeos en idiomas que non sabes ler
   Channel Settings:
     Channel Settings: Configuración das canles
     Channel Settings Description: Lembrar por separado os axustes escollidos mentres ves vídeos de cada canle para aplicalos de novo a próxima vez que vexas un dos seus vídeos.
@@ -1409,6 +1440,7 @@ Settings:
     Notify About Removed Videos: Notificar vídeos retirados
     Keep Removed Videos For: Conservar vídeos retirados durante
     Show Removed Videos: Mostrar vídeos retirados
+    Check Older Videos: Comprobar vídeos anteriores
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
     Hide Full Screen Video Title: Agochar o título do vídeo en xanela completa ou pantalla completa
@@ -1864,6 +1896,7 @@ Tutorial:
     Title: Axustes e perfís
     Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Fai clic dereito nel para cambiar de perfil.
     Touch Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Mantéñeo premido para cambiar de perfil.
+    Remote Description: O menú do teu perfil reúne a configuración rápida, as descargas e o resto dos axustes. Mantéñeo premido para cambiar de perfil.
 About:
   Project: Proxecto
   Community: Comunidade
@@ -1955,6 +1988,7 @@ Channel:
     Shows: Programas
     This channel does not currently have any shows: Esta canle non ten programas actualmente
   Show refresh errors: "Mostrar os erros de actualización"
+  Track removed videos: Rexistrar vídeos retirados
 Video:
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fonte: {source}'
@@ -2624,6 +2658,7 @@ Tooltips:
     Notifications: Escolle como che avisa OpenTubeX dos directos, os vídeos novos e as descargas automáticas. Con Sistema e na aplicación, as notificacións aparecen dentro de OpenTubeX mentres o usas e como notificacións do sistema noutro caso, e a campá gárdaas. Desactivadas tamén agocha as opcións de notificación.
     Ignore System Haptics Setting: Vibrar ao manter premido e cos xestos aínda que a resposta táctil estea desactivada na configuración de Android.
     Content Language: O idioma ao que YouTube traduce os títulos e as descricións dos vídeos, se teñen tradución, e que usa para as datas e as contas. Só se aplica á API local.
+    Untranslated Languages: «Idiomas que sabes ler» mantén as traducións de YouTube dos títulos, descricións e capítulos dos vídeos, e das descricións das canles, noutros idiomas. Sabes ler o idioma da aplicación, o idioma do contido e os idiomas engadidos en «Tradución». O idioma dun vídeo tómase do seu audio cando YouTube o indica; se non, detéctase a partir do texto. Os nomes das canles sempre manteñen o seu texto orixinal.
   Proxy Settings:
     IP Block Recovery Script Path: Ruta do ficheiro de script que se executará ao detectar un bloqueo de IP. OpenTubeX agarda a que remate e despois recarga o vídeo. Se o servizo alternativo está activado, só se executa cando este tamén falla.
   Player Settings:
@@ -2660,6 +2695,7 @@ Tooltips:
     Enable Timestamp Notes: "Engade un botón ao reprodutor e o atallo N, que pausan o vídeo e abren unha nota que ligue co momento actual. As notas pódense copiar como Markdown ou, no escritorio, engadir a Obsidian."
     Obsidian Vault: Nome da caixa forte de Obsidian para as notas con marca de tempo. Se se define, as notas pódense engadir a Obsidian. As notas de cada vídeo recóllense nunha nota co nome do vídeo, no cartafol da caixa forte para notas novas.
     Double-Tap With Two Fingers to Skip Chapters: "Toca dúas veces con dous dedos o lado dereito do vídeo para saltar ao seguinte capítulo, ou o lado esquerdo para volver ao inicio do capítulo actual. Nos primeiros 3 segundos dun capítulo, o lado esquerdo leva en cambio ao capítulo anterior, así que se o repites vas retrocedendo polos capítulos."
+    Auto Select Dubs: Cando o audio orixinal dun vídeo está nun idioma que non sabes ler, reproduce a súa dobraxe nun idioma que si sabes ler, se a ten. Sabes ler o idioma da aplicación, o idioma do contido e os idiomas engadidos en «Tradución». Podes seguir escollendo outra pista de son no reprodutor.
   Download Settings:
     Download Folder: Os vídeos gárdanse neste cartafol. Déixao en branco para usar o cartafol Descargas do sistema.
     Global Additional yt-dlp Arguments: Argumentos adicionais da liña de ordes que se pasan a yt-dlp en todas as descargas, por exemplo --cookies-from-browser firefox.
@@ -2706,7 +2742,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Con que frecuencia OpenTubeX actualiza automaticamente as canles que segues noutras plataformas mentres a aplicación está aberta.
     Enable Twitch Page: Permíteche abrir a páxina de Twitch desde a navegación e a paleta de ordes. Alí podes explorar categorías populares e canles en directo, e buscar en Twitch.
     Twitch Notify When Live: Avísate cando unha das canles de Twitch que segues comeza a emitir. OpenTubeX compróbao cada poucos minutos mentres está aberto, e tamén mentres está pechado se entón actualiza as subscricións.
-    Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, mentres estaban entre as últimas subidas da canle. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
+    Track Removed Videos: Cando un vídeo desaparece das últimas subidas dunha canle subscrita, OpenTubeX compróbao dúas veces e móstrao en Vídeos retirados se se eliminou, se fixo privado, se deixou como non listado ou xa non está dispoñible. Só pode detectar vídeos que as fontes mostraron antes, e comproba os máis antigos de cando en vez. Podes desactivalo para unha canle na súa configuración de subscrición. Require o historial de metadatos, que se activa xunto con esta opción. Este garda os seus títulos e miniaturas, e borralo tamén borra os vídeos retirados.
+    Check Older Videos: Con que frecuencia OpenTubeX comproba algúns dos vídeos que xa non están entre as últimas subidas das canles rexistradas, e o total de visualizacións dalgunhas canles. Cando as visualizacións dunha canle baixan, os seus vídeos compróbanse antes, pero só a comprobación de cada vídeo decide se se retirou.
   Theme Settings:
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
     Only Show Important Notifications: Oculta as notificacións da aplicación que só confirman unha acción ou informan dun estado, incluídas as que ofrecen Desfacer. Os erros, os avisos, os recordatorios que configuraches e as notificacións que piden unha decisión, como as solicitudes de actualización, seguen aparecendo. O progreso das operacións en segundo plano, como a actualización das subscricións, móstrase na barra de progreso global en lugar dunha notificación. As notificacións do sistema non se ven afectadas.

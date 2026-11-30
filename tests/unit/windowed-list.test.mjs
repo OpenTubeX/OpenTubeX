@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createListWindow } from '../../src/renderer/helpers/windowedList.js'
+import { createListWindow, holdWindowedLists } from '../../src/renderer/helpers/windowedList.js'
 
 function fixture() {
   let intersect, resize, nextFrame
@@ -418,5 +418,77 @@ test('suspended rows hold their content and catch up with fresh observations onc
   runFrames()
   assert.equal(mounts, rows.length - 1)
   assert.equal(mounted.get(visible), true)
+  windowing.disconnect()
+})
+
+test('held rows stay as they are while the page moves and catch up with fresh observations once released', () => {
+  let intersect, resize
+  const frames = []
+  const observed = []
+  const windowing = createListWindow({
+    IntersectionObserver: class { constructor(fn) { intersect = fn } observe(element) { observed.push(element) } unobserve() {} disconnect() {} },
+    ResizeObserver: class { constructor(fn) { resize = fn } observe() {} unobserve() {} disconnect() {} },
+    requestAnimationFrame(fn) { frames.push(fn); return frames.length },
+    cancelAnimationFrame() {},
+  })
+  const runFrames = () => { while (frames.length > 0) for (const callback of frames.splice(0)) callback() }
+  let mounts = 0
+  let unmounts = 0
+  const mounted = new Map()
+  const [near, far, released] = Array.from({ length: 3 }, () => {
+    const element = { getBoundingClientRect: () => ({ height: 100 }) }
+    mounted.set(element, true)
+    windowing.observe(element, {
+      mount() { if (!mounted.get(element)) mounts++; mounted.set(element, true) },
+      unmount() { unmounts++; mounted.set(element, false) },
+      isMounted: () => mounted.get(element),
+      isProtected: () => false,
+    })
+    return element
+  })
+  intersect([{ target: far, isIntersecting: false }])
+  runFrames()
+  assert.equal(mounted.get(far), false)
+  mounts = 0
+  unmounts = 0
+
+  // A row released just before the hold must not evict during it either.
+  intersect([{ target: released, isIntersecting: false }])
+  const release = holdWindowedLists()
+  // The shrinking page takes the near row out of the viewport and brings the
+  // far one in.
+  intersect([{ target: near, isIntersecting: false }, { target: far, isIntersecting: true }])
+  runFrames()
+  assert.deepEqual({ mounts, unmounts }, { mounts: 0, unmounts: 0 })
+
+  // The page is back in place: only the rows that changed meanwhile are
+  // observed anew, and they report where the page left them.
+  observed.length = 0
+  release()
+  release()
+  assert.deepEqual(new Set(observed), new Set([near, far, released]))
+  intersect([{ target: near, isIntersecting: true }, { target: far, isIntersecting: false }, { target: released, isIntersecting: true }])
+  runFrames()
+  assert.deepEqual({ mounts, unmounts }, { mounts: 0, unmounts: 0 })
+  assert.deepEqual([near, far, released].map(element => mounted.get(element)), [true, false, true])
+
+  // Rows that left the viewport for real evict once released.
+  const releaseAgain = holdWindowedLists()
+  intersect([{ target: near, isIntersecting: false }])
+  releaseAgain()
+  intersect([{ target: near, isIntersecting: false }])
+  runFrames()
+  assert.equal(mounted.get(near), false)
+
+  // A width change queued just before a hold remounts its distant shells only
+  // once the page is in place.
+  resize([near, far, released].map(target => ({ target, contentRect: { width: 300, height: 100 } })))
+  resize([near, far, released].map(target => ({ target, contentRect: { width: 200, height: 100 } })))
+  const releaseRemeasure = holdWindowedLists()
+  runFrames()
+  assert.deepEqual({ mounts, unmounts }, { mounts: 0, unmounts: 1 })
+  releaseRemeasure()
+  runFrames()
+  assert.ok(mounts > 0)
   windowing.disconnect()
 })

@@ -24,6 +24,8 @@ export const DEVICE_LOCAL_SETTING_KEYS = new Set([
   'hideToTrayOnMinimize',
   'keepStatusBarHiddenInFullscreen',
   'useTrayIcon',
+  // TVs start without it, since it slows down their graphics.
+  'useFrostedGlassPlayerUi',
   'keepPlayingOnNavigation',
   'mobileFullscreenBrightness',
   'mobileLeftSwipeAction',

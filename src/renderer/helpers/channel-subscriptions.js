@@ -62,7 +62,7 @@ async function saveSubscription(profile, { id, name, thumbnail = null, handle = 
   if (profile._id !== root._id && !isProfileSubscribed(root, id)) profileIds.push(root._id)
 
   const saved = store.getters.getSubscribedChannelsById.get(id)
-  const { feedTypes, notificationFeedTypes, showMembersOnly, showRefreshErrors, dailyVideoLimit } = settings ?? normalizeSubscriptionChannelSettings(saved)
+  const { feedTypes, notificationFeedTypes, showMembersOnly, showRefreshErrors, trackRemovedVideos, dailyVideoLimit } = settings ?? normalizeSubscriptionChannelSettings(saved)
   const channel = {
     id,
     name,
@@ -70,7 +70,8 @@ async function saveSubscription(profile, { id, name, thumbnail = null, handle = 
     feedTypes: [...feedTypes],
     notificationFeedTypes: [...notificationFeedTypes],
     showMembersOnly,
-    showRefreshErrors
+    showRefreshErrors,
+    trackRemovedVideos
   }
   if (dailyVideoLimit !== undefined) channel.dailyVideoLimit = dailyVideoLimit
   // A saved handle can be newer than the one from a cached result.

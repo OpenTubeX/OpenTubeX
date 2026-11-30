@@ -357,7 +357,6 @@ export default {
      */
     run: action => ipcRenderer.send(IpcChannels.WINDOW_CONTROL_ACTION, action)
   },
-  isFlatpak: process.env.FLATPAK_ID !== undefined,
   /**
    * @returns {{ usedHeapSize: number, heapSizeLimit: number }} V8 heap usage of this renderer in KB
    */
@@ -1314,6 +1313,13 @@ export default {
      */
     update: (metadata) => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_UPDATE, metadata),
 
+    /**
+     * The original titles that feed cards looked up for the titles the feeds show, and when.
+     * @param {{ videoId: string, feedTitle: string, title: string, lookedUpAt: number }[]} titles
+     * @returns {Promise<void>}
+     */
+    recordOriginalTitles: (titles) => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES, titles),
+
     /** @returns {Promise<number>} */
     getSize: () => ipcRenderer.invoke(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE),
 
@@ -1331,15 +1337,16 @@ export default {
   },
 
   removedVideos: {
-    /** @returns {Promise<{ claim: string, videoIds: string[] } | null>} the videos this window should check now */
+    /** @returns {Promise<{ claim: string, videoIds: string[], channelIds: string[] } | null>} the videos and channel view counts this window should check now */
     claim: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_CLAIM),
 
     /**
      * @param {string} claim
      * @param {{ videoId: string, status: import('../removedVideos.js').VideoAvailability }[]} results
+     * @param {{ channelId: string, viewCount: number | null }[]} channelResults null for a failed check
      * @returns {Promise<void>}
      */
-    report: (claim, results) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, claim, results),
+    report: (claim, results, channelResults) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, claim, results, channelResults),
 
     /** @returns {Promise<object[]>} */
     list: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_LIST),

@@ -112,8 +112,34 @@ Stats:
   Week by week: Semaine après semaine
   Last 14 days: 14 derniers jours
   Last 8 weeks: 8 dernières semaines
-  Daily chart aria: Temps de visionnage quotidien des 14 derniers jours
   Weekly chart aria: Temps de visionnage hebdomadaire des 8 dernières semaines
+  Period: Période
+  Last 7 days: 7 derniers jours
+  Last 30 days: 30 derniers jours
+  Last 90 days: 90 derniers jours
+  Last 12 months: 12 derniers mois
+  All time: Depuis le début
+  Month by month: Mois après mois
+  Week of: 'Semaine du {date}'
+  Period chart aria: 'Graphique du temps de visionnage : {period}'
+  Unknown channel: Chaîne inconnue
+  Breakdown: Chaînes et groupes
+  In total: '{duration} au total'
+  Channels: Chaînes
+  Groups: Groupes
+  Sort by: Trier par
+  Watch time: Temps de visionnage
+  Videos: Vidéos
+  Completion rate: Taux d’achèvement
+  Video count: '{count} vidéo | {count} de vidéos | {count} vidéos'
+  Channel count: '{count} chaîne | {count} de chaînes | {count} chaînes'
+  Completed share: '{percent} terminées'
+  Average per video: '{duration} par vidéo'
+  No channel data: Aucun temps de visionnage associé à une chaîne connue pour cette période pour l’instant. Les chaînes sont enregistrées pour les vidéos que vous regardez à partir de maintenant.
+  Show all: 'Tout afficher ({count})'
+  Show fewer: Afficher moins
+  Group totals overlap: Une chaîne peut appartenir à plusieurs groupes, donc la somme des groupes peut dépasser le temps de visionnage total.
+  Unattributed time: 'Sans chaîne connue : {duration}, par exemple le temps regardé avant l’enregistrement des chaînes.'
   No data: Votre temps de visionnage apparaîtra ici à mesure que vous regarderez des vidéos.
   Estimate note: Le temps de visionnage antérieur à cette mise à jour est estimé à partir de votre progression de lecture enregistrée.
   Adjust imported watch time: Ajuster le temps de visionnage importé
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Plateforme
     All Platforms: Toutes les plateformes
     Followed Channels: Chaînes suivies sur d’autres plateformes
-    Description: Suivez des chaînes sur Twitch, SoundCloud, PeerTube, Rumble, Odysee et media.ccc.de pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
+    Description: Suivez des chaînes sur Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion et media.ccc.de pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
     Platform Description: Suivez des chaînes sur {platform} pour voir leurs mises en ligne dans l’onglet Plateformes de vos abonnements. Trouvez des chaînes avec la recherche ou ajoutez-les par l’adresse de leur page. Leurs médias sont lus avec yt-dlp.
     Add Channel: Ajouter une chaîne
     Search Or Paste Channel: Recherchez ou collez l'adresse d'une chaîne
-    Invalid Channel: Saisissez l’adresse de la page d’une chaîne sur Twitch, SoundCloud, PeerTube, Rumble, Odysee ou media.ccc.de.
+    Invalid Channel: Saisissez l’adresse de la page d’une chaîne sur Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ou media.ccc.de.
     Channel Not Found: Il n’y a aucune chaîne à cette adresse.
     Channel Already Followed: Vous suivez déjà cette chaîne.
     Channel Could Not Be Loaded: Impossible de charger la chaîne.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Tous les paramètres
     Profile Selector Hint: Vous pouvez aussi faire un clic droit sur l’icône du profil pour changer de profil
     Profile Selector Touch Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
+    Profile Selector Remote Hint: Vous pouvez aussi appuyer longuement sur l’icône du profil pour changer de profil
   Categories:
     General Description: Langue, démarrage, onglets et traduction
     Appearance: Apparence
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Activer la traduction des posts
       Never Translate: Ne jamais traduire le texte en
       Choose Language: Choisir une langue
-      Description: Le texte dans la langue de l’application est déjà exclu. Ajoutez les autres langues que vous comprenez.
+      Description: Le texte dans la langue de l’application est déjà exclu. Ajoutez les autres langues que vous comprenez. Le texte non traduit des vidéos et les doublages automatiques utilisent aussi cette liste.
       Remove Language: Traduire à nouveau le texte en {language}
     Avoid translation:
       Avoid translation: Préférer le texte non traduit des vidéos
       Disabled: Désactivé
       Watch Only: Interface vidéo uniquement
       Entire App: Toute l’application
+      Untranslated Languages: Langues non traduites
+      All Languages: Toutes les langues
+      Readable Languages: Langues que vous comprenez
     Playlist View Type:
       Playlist View Type: Type d’affichage des playlists
     Show Thumbnail Previews: Afficher l’aperçu des miniatures
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Téléviseurs connectés et lecteurs multimédias sur votre réseau
       Cast To: Diffuser vers
       Hide Video Description: Masque l’image de la vidéo pendant que la lecture continue
+    Auto Select Dubs: Lire en version doublée les vidéos en langues que vous ne comprenez pas
   Channel Settings:
     Channel Settings: Paramètres des chaînes
     Channel Settings Description: Mémorisez séparément pour chaque chaîne les paramètres choisis pendant le visionnage afin de les appliquer de nouveau à la prochaine vidéo de cette chaîne.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Notifier les vidéos retirées
     Keep Removed Videos For: Conserver les vidéos retirées pendant
     Show Removed Videos: Afficher les vidéos retirées
+    Check Older Videos: Vérifier les vidéos plus anciennes
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"
     Hide Full Screen Video Title: Masquer le titre de la vidéo en mode pleine fenêtre ou plein écran
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Paramètres et profils
     Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Faites un clic droit dessus pour changer de profil.
     Touch Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Appuyez longuement dessus pour changer de profil.
+    Remote Description: Votre menu de profil regroupe les paramètres rapides, les téléchargements et tous les autres paramètres. Appuyez longuement dessus pour changer de profil.
 About:
   Project: Projet
   Community: Communauté
@@ -1913,6 +1946,7 @@ Channel:
     Correct: Correct
     Incorrect: Incorrect
   Show refresh errors: "Afficher les erreurs d’actualisation"
+  Track removed videos: Suivre les vidéos retirées
 Video:
   Play in Background: "Lire en arrière-plan"
   Info panel source: 'Source : {source}'
@@ -2560,6 +2594,7 @@ Tooltips:
     Notifications: Choisissez comment OpenTubeX vous avertit des diffusions en direct, des nouvelles mises en ligne et des téléchargements automatiques. Avec Système et dans l’application, les notifications s’affichent dans OpenTubeX pendant que vous l’utilisez, et sinon en notifications système, et la cloche les conserve. Désactivées masque aussi les options de notification.
     Ignore System Haptics Setting: Vibrer lors des appuis longs et des gestes, même lorsque le retour tactile est désactivé dans les paramètres d’Android.
     Content Language: La langue dans laquelle YouTube traduit les titres et descriptions des vidéos, s’ils ont une traduction, et qu’il utilise pour les dates et les nombres. S’applique uniquement à l’API locale.
+    Untranslated Languages: « Langues que vous comprenez » conserve les traductions par YouTube des titres, descriptions et chapitres des vidéos, ainsi que des descriptions des chaînes, dans d’autres langues. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». La langue d’une vidéo provient de son audio lorsque YouTube l’indique, sinon elle est détectée à partir du texte. Les noms des chaînes conservent toujours leur texte d’origine.
   Proxy Settings:
     IP Block Recovery Script Path: Chemin du script à exécuter lorsqu’un blocage d’IP est détecté. OpenTubeX attend la fin de son exécution, puis recharge la vidéo. Si le recours à une autre source est activé, le script ne s’exécute que si cette solution échoue également.
   Player Settings:
@@ -2596,6 +2631,7 @@ Tooltips:
     Enable Timestamp Notes: "Ajoute un bouton au lecteur et le raccourci N, qui mettent la vidéo en pause et ouvrent une note renvoyant au moment actuel. Les notes peuvent être copiées en Markdown ou, sur ordinateur, ajoutées à Obsidian."
     Obsidian Vault: Nom du coffre Obsidian pour les notes horodatées. S’il est défini, les notes peuvent être ajoutées à Obsidian. Les notes de chaque vidéo sont regroupées dans une note portant le nom de la vidéo, dans le dossier du coffre destiné aux nouvelles notes.
     Double-Tap With Two Fingers to Skip Chapters: "Touchez deux fois avec deux doigts le côté droit de la vidéo pour passer au chapitre suivant, ou le côté gauche pour revenir au début du chapitre actuel. Pendant les 3 premières secondes d'un chapitre, le côté gauche mène plutôt au chapitre précédent, si bien qu'en recommençant, vous remontez les chapitres un à un."
+    Auto Select Dubs: Lorsque l’audio original d’une vidéo est dans une langue que vous ne comprenez pas, lit son doublage dans une langue que vous comprenez, s’il en existe un. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». Vous pouvez toujours choisir une autre piste audio dans le lecteur.
   Download Settings:
     Download Folder: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier Téléchargements de votre système.
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.
@@ -2642,7 +2678,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Fréquence à laquelle OpenTubeX actualise automatiquement les chaînes que vous suivez sur d’autres plateformes lorsque l’application est ouverte.
     Enable Twitch Page: Vous permet d’ouvrir la page Twitch depuis la navigation et la palette de commandes. Vous y parcourez les catégories populaires et les chaînes en direct, et vous pouvez effectuer des recherches sur Twitch.
     Twitch Notify When Live: Vous avertit lorsqu’une de vos chaînes Twitch suivies commence un stream. OpenTubeX vérifie toutes les quelques minutes tant qu’il est ouvert, et aussi lorsqu’il est fermé s’il actualise alors les abonnements.
-    Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, tant qu'elles figurent parmi les dernières mises en ligne de la chaîne. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
+    Track Removed Videos: Lorsqu'une vidéo disparaît des dernières mises en ligne d'une chaîne suivie, OpenTubeX la vérifie deux fois et l'ajoute aux Vidéos retirées si elle a été supprimée, rendue privée ou non répertoriée, ou si elle n'est plus disponible. Il ne peut repérer que les vidéos déjà listées dans les flux, et vérifie les plus anciennes de temps en temps. Vous pouvez le désactiver pour une chaîne dans ses paramètres d'abonnement. Nécessite l'historique des métadonnées, qui s'active en même temps. Celui-ci conserve leurs titres et miniatures, et l'effacer efface aussi les vidéos retirées.
+    Check Older Videos: Fréquence à laquelle OpenTubeX vérifie une partie des vidéos qui ne figurent plus parmi les dernières mises en ligne des chaînes suivies, ainsi que le nombre total de vues de certaines chaînes. Lorsque le nombre de vues d'une chaîne baisse, ses vidéos sont vérifiées plus tôt, mais seule la vérification de chaque vidéo détermine si elle a été retirée.
   Theme Settings:
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
     Only Show Important Notifications: Masque les notifications de l’application qui se contentent de confirmer une action ou de signaler un état, y compris celles qui proposent Annuler. Les erreurs, les avertissements, les rappels que vous avez configurés et les notifications qui demandent une décision, comme les invitations à mettre à jour, continuent de s’afficher. La progression des opérations en arrière-plan, comme l’actualisation des abonnements, s’affiche dans la barre de progression globale plutôt que dans une notification. Les notifications du système ne sont pas concernées.

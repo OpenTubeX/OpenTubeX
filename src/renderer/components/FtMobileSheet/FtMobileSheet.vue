@@ -186,7 +186,26 @@ let handoffToken = 0
 function cancelBackGesture() {
   backAnimation?.cancel()
   backAnimation = null
+  updatePlayerCover()
 }
+
+// A sheet resting at full height hides the player behind it. Its controls
+// then skip layout and paint for their playback updates, such as the seek
+// bar and the time, until the sheet moves or closes.
+let coveredPlayer = null
+function updatePlayerCover() {
+  const element = dialog.value
+  const covering = !!element?.open && docked.value && !props.fullscreen && expanded.value &&
+    !(shortsPlayer.value && !landscape.value) && !suspended.value && !closing && !drag?.active &&
+    motionTop.value === null && backAnimation === null && animation?.playState !== 'running'
+  const player = covering ? getPlayer?.() : null
+  const target = player?.hasAttribute('data-phone-panel-video') ? player : null
+  if (target === coveredPlayer) return
+  coveredPlayer?.removeAttribute('data-phone-panel-covered')
+  target?.setAttribute('data-phone-panel-covered', '')
+  coveredPlayer = target
+}
+watch([expanded, docked, suspended, shortsPlayer, landscape], updatePlayerCover, { flush: 'post' })
 
 function finishHandoff(emitClosed = true) {
   if (!handingOff.value) return
@@ -274,6 +293,7 @@ watch(dialog, (element, _previous, onCleanup) => {
         { transform: 'translateY(100%)' }
       ], { duration: 180, fill: 'both' }))
       backAnimation.pause()
+      updatePlayerCover()
       return true
     },
     update(progress) {
@@ -376,6 +396,7 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
           { transform: 'translateY(100%)' },
           { transform: 'translateY(0)' }
         ], motionTiming('--motion-slow-effects', 220, 'ease-out')))
+        animation.finished.then(updatePlayerCover, () => {})
       }
       resize = new ResizeObserver(measurePlayer)
       if (player) resize.observe(player)
@@ -396,12 +417,15 @@ watch([dialog, () => props.enabled, () => props.open, docked, fullscreenElement,
     if (sequence !== openingSequence || !element.open) return
     if (presentationSuspended) {
       presentationSuspended = false
+      // A resumed sheet skips the opening animation that would cover the player after it.
+      updatePlayerCover()
       emit('resume')
     }
     if (docked.value) element.querySelector('button')?.focus({ preventScroll: true })
   } else if ((!enabled || !open) && element.open) {
     if (!closing) {
       closing = true
+      updatePlayerCover()
       animation?.cancel()
       animation = applyAnimationSpeed(element.animate([
         { transform: getComputedStyle(element).transform, opacity: getComputedStyle(element).opacity },
@@ -474,6 +498,7 @@ function moveDrag(event) {
     drag.minTop = resolveTop(element, 'max(var(--app-safe-area-inset-top, 0px), 0px)')
     if (motionTop.value === null) holdLayout(restingTop.value, drag.restingTop)
     drag.active = true
+    updatePlayerCover()
     suppressDragClick = true
     // Keep taps targeted at the control; capture only after a vertical drag.
     drag.header.setPointerCapture(event.pointerId)
@@ -526,9 +551,11 @@ function cancelDrag(event) {
 function resetMotion() {
   motionTop.value = null
   const element = dialog.value
-  if (!element) return
-  element.style.transform = ''
-  element.style.willChange = ''
+  if (element) {
+    element.style.transform = ''
+    element.style.willChange = ''
+  }
+  updatePlayerCover()
 }
 
 function handleHeaderClick(event) {
@@ -551,6 +578,7 @@ function release(preservePresentation = false, { restoreFocus = true } = {}) {
   cancelBackGesture()
   closing = false
   if (!preservePresentation) expanded.value = false
+  updatePlayerCover()
   if (!locked) return
   const anotherPanelOpen = document.querySelector('.dockedSheet[open]') !== null
   if (!anotherPanelOpen) getPlayer?.()?.removeAttribute('data-phone-panel-video')

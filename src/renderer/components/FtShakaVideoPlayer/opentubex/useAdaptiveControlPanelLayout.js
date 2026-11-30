@@ -358,6 +358,14 @@ export function useAdaptiveControlPanelLayout({
           (mutation.type !== 'attributes' && timeDisplayGroup?.contains(target))) {
           return false
         }
+        // A control that Shaka hides before and after a change takes no space,
+        // such as the SponsorBlock highlight button while the video has no
+        // highlight, whose label still collapses and changes its shortcut.
+        // A control that shows or hides changes its own class in the same batch.
+        const hidden = (target instanceof Element ? target : target.parentElement)?.closest('.shaka-hidden')
+        if (hidden && (hidden !== target || mutation.oldValue?.split(/\s+/).includes('shaka-hidden'))) {
+          return false
+        }
         // Shaka replaces icon paths and reapplies classes on media events.
         // Neither an icon update nor an unchanged class affects geometry.
         return mutation.type !== 'attributes' || mutation.oldValue !== target.getAttribute('class')

@@ -295,9 +295,16 @@
           @touchstart.stop
           @touchend.stop
           @dblclick.stop
-          @click.stop.self="closeMobileLinkActions"
+          @click.stop
           @keydown.esc.stop="backMobileContextMenu"
         >
+          <!-- Escape on the sheet closes it from the keyboard. -->
+          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
+          <div
+            class="bottomSheetBackdrop"
+            data-bottom-sheet-backdrop
+            @click="closeMobileLinkActions"
+          />
           <section
             ref="mobileLinkActionsRef"
             class="mobileLinkActions"
@@ -707,7 +714,7 @@ import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
 import DigitalWellbeing from './components/DigitalWellbeing/DigitalWellbeing.vue'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtToast from './components/FtToast/FtToast.vue'
-import { initializeNetworkRecovery } from './helpers/networkRecovery'
+import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 import FtContextMenu from './components/FtContextMenu/FtContextMenu.vue'
 import { lockBodyScroll, unlockBodyScroll } from './components/FtPrompt/scrollLock'
@@ -743,7 +750,7 @@ import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
 import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { calculateColorLuminance, resolveColor } from './helpers/colors'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
-import { hasVisibleGamepadLayer, initializeGamepadNavigation } from './helpers/gamepadNavigation'
+import { deactivateActiveRangeInput, hasVisibleGamepadLayer, initializeGamepadNavigation, initializeRemoteNavigation } from './helpers/gamepadNavigation'
 import { initializeAndroidBack } from './helpers/androidBack'
 import {
   combineAndroidBackPreviews,
@@ -763,7 +770,7 @@ import {
 import { startProgressBarOperation } from './helpers/progressBar'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
 import { cacheStartupAppearance, revealStartupSplash } from './helpers/startupSplash'
-import { mirrorAppState } from './helpers/rootClasses'
+import { mirrorAppState, useRootClass } from './helpers/rootClasses'
 import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
@@ -830,6 +837,8 @@ import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl } from './tabs/tabPreview'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
+import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
+import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefresh'
@@ -837,6 +846,7 @@ import { initializeHapticFeedback } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
+import { holdWindowedLists } from './helpers/windowedList'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
@@ -884,6 +894,16 @@ const topNav = useTemplateRef('topNav')
 const organizerSwipeActive = ref(false)
 const organizerPrewarming = ref(false)
 const pageSwipe = shallowRef(null)
+// The pages slide out of the viewport sideways, which must not evict their rows.
+let releasePageSwipeWindowedLists = null
+watch(() => pageSwipe.value !== null, swiping => {
+  if (swiping) {
+    releasePageSwipeWindowedLists ??= holdWindowedLists()
+  } else {
+    releasePageSwipeWindowedLists?.()
+    releasePageSwipeWindowedLists = null
+  }
+}, { flush: 'sync' })
 let pageSwipePointer = null
 let pageSwipeClickPointerId = null
 let pageSwipeClickTimeout = null
@@ -1338,14 +1358,34 @@ async function openMobileContextActions(menu) {
   if (!mobileContextActions.value) {
     mobileContextTrigger = menu.trigger ?? null
     setMobileContextTriggerExpanded(mobileContextTrigger, true)
+    rememberMobileContextFocus()
   }
   mobileContextMenuPath.value = []
   mobileContextLink.value = null
   mobileContextActions.value = menu
   await nextTick()
-  mobileLinkActionsRef.value?.focus({ preventScroll: true })
+  focusMobileLinkActions()
 }
 provide('openMobileContextActions', openMobileContextActions)
+
+/**
+ * A menu opened from a control's context menu, such as by a keyboard or a TV
+ * remote, returns the focus to that control when it closes.
+ */
+function rememberMobileContextFocus() {
+  const focused = document.activeElement
+  if (mobileContextTrigger === null && focused instanceof HTMLElement && focused !== document.body &&
+    !mobileLinkActionsRef.value?.contains(focused)) {
+    mobileContextReturnFocus = focused
+  }
+}
+
+/** A TV remote starts on the first action, as it has no other way to point at one. */
+function focusMobileLinkActions() {
+  const sheet = mobileLinkActionsRef.value
+  const target = (television.value && sheet?.querySelector('button:enabled')) || sheet
+  target?.focus({ preventScroll: true })
+}
 /** @param {CustomEvent} event */
 function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
@@ -1484,6 +1524,8 @@ let removeLibraryNoticesListener = null
 let removeOpenUrlListener = null
 let stopTitlingUnloadedTabs = null
 let removeRoutePreloadIntent = null
+let removeVideoPrefetchIntent = null
+let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
 let removeCapacitorIntegrationListeners = null
 let removeAndroidIncomingShare = null
@@ -1529,6 +1571,13 @@ function scheduleIdleStartupWork() {
   const run = () => {
     idleStartupWorkId = null
     preloadUtilityRoutes()
+    if (process.env.SUPPORTS_LOCAL_API) {
+      stopPlayerScriptRefresh ??= startPlayerScriptRefresh({
+        shouldRefresh: () => store.getters.getBackendPreference === 'local' && getConnectionState() !== 'offline' &&
+          !document.hidden,
+        refresh: () => import('./helpers/api/local').then(({ prepareLocalPlayerScript }) => prepareLocalPlayerScript())
+      })
+    }
     if (isCapacitor) prewarmTabOrganizer()
     // Chromium starts polling gamepads as soon as a page listens for them,
     // which blocks this thread until the main process has set that up.
@@ -1927,6 +1976,15 @@ onMounted(async () => {
   removeRoutePreloadIntent = installRoutePreloadIntent({
     preload: path => preloadResolvedRoute(router.resolve(path))
   })
+  if (process.env.SUPPORTS_LOCAL_API) {
+    removeVideoPrefetchIntent = installVideoPrefetchIntent({
+      prefetch: videoId => {
+        import('./helpers/api/local')
+          .then(({ prefetchLocalVideoStreams }) => prefetchLocalVideoStreams(videoId))
+          .catch(error => console.warn('Could not prefetch the pressed video', error))
+      }
+    })
+  }
   let tabsReady = Promise.resolve()
   if (supportsYtDlp) {
     removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
@@ -2259,6 +2317,7 @@ onBeforeUnmount(() => {
     mobileLinkActionsLocked = false
   }
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
+  releasePageSwipeWindowedLists?.()
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()
@@ -2314,6 +2373,8 @@ onBeforeUnmount(() => {
   removeOpenUrlListener?.()
   stopTitlingUnloadedTabs?.()
   removeRoutePreloadIntent?.()
+  removeVideoPrefetchIntent?.()
+  stopPlayerScriptRefresh?.()
   removeFocusClearance?.()
   removeCapacitorIntegrationListeners?.()
   removeAndroidIncomingShare?.()
@@ -2996,6 +3057,22 @@ watch(outlinesHidden, hidden => {
   document.documentElement.classList.toggle('hideOutlines', hidden)
 }, { flush: 'sync', immediate: true })
 
+// Android TV and Google TV: the remote's D-pad moves the focus, which therefore always shows.
+const television = computed(() => store.getters.getTelevision)
+useRootClass('appTelevision', television)
+let removeRemoteNavigation = null
+watch(television, enabled => {
+  removeRemoteNavigation?.()
+  removeRemoteNavigation = null
+  if (enabled) {
+    store.dispatch('showOutlines')
+    removeRemoteNavigation = initializeRemoteNavigation({
+      onNavigate: () => store.dispatch('showOutlines'),
+    })
+  }
+}, { immediate: true })
+onBeforeUnmount(() => removeRemoteNavigation?.())
+
 // On <html>, like hideOutlines, so every list in the document matches.
 watch(() => store.getters.getTitleLineLimit, lines => {
   const root = document.documentElement
@@ -3223,6 +3300,8 @@ function getAndroidBackTarget() {
 }
 
 async function handleAndroidBack() {
+  // A remote's Back releases a slider before it closes the view around it.
+  if (deactivateActiveRangeInput()) return
   if (mobileContextLink.value !== null || mobileContextActions.value !== null) {
     backMobileContextMenu()
     return
@@ -3265,7 +3344,7 @@ function shouldInterceptAndroidBack() {
     (tabId && store.getters.getTabHistoryState(tabId).canGoBack) ||
     isSideNavShown() || settingsWindowOpen.value || isAnyPromptOpen.value ||
     mobileContextLink.value || mobileContextActions.value ||
-    document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, dialog[open], .topNav.phoneSearchOpen, .iconDropdown') ||
+    document.fullscreenElement || document.querySelector('.ftVideoPlayer.fullWindow, dialog[open], .topNav.phoneSearchOpen, .iconDropdown, [data-gamepad-active]') ||
     hasVisibleGamepadLayer())
 }
 
@@ -4430,13 +4509,14 @@ async function handleMobileLinkContextMenu(event) {
 
   event.preventDefault()
   event.stopPropagation()
+  if (!mobileContextActions.value && !mobileContextLink.value) rememberMobileContextFocus()
   const channel = getChannelLinkDetails(link)
   mobileContextActions.value = channel
     ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t) }
     : null
   mobileContextLink.value = link
   await nextTick()
-  mobileLinkActionsRef.value?.focus({ preventScroll: true })
+  focusMobileLinkActions()
 }
 
 /** @param {'yes' | 'no' | null} answer */

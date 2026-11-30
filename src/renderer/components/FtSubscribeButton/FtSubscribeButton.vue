@@ -109,9 +109,11 @@
                   :notifications-off="!notificationsEnabled"
                   :daily-video-limit="activeChannelSettings.dailyVideoLimit"
                   :show-members-only="restrictedPlaybackConfigured ? activeChannelSettings.showMembersOnly : null"
+                  :track-removed-videos="removedVideoTrackingEnabled ? activeChannelSettings.trackRemovedVideos : null"
                   @toggle-feed-type="(feedType, key) => updateFeedType(feedType, !isFeedTypeChecked(feedType, key), key)"
                   @update-daily-video-limit="updateDailyVideoLimit"
                   @update-show-members-only="updateShowMembersOnly"
+                  @update-track-removed-videos="value => persistChannelSettings({ trackRemovedVideos: value })"
                 />
               </div>
             </div>
@@ -321,6 +323,7 @@ const profileDropdownAnchor = `--subscription-${id}`
  * @property {number|null|undefined} subscriptions[].dailyVideoLimit
  * @property {boolean|undefined} subscriptions[].showMembersOnly
  * @property {boolean|undefined} subscriptions[].showRefreshErrors
+ * @property {boolean|undefined} subscriptions[].trackRemovedVideos
  */
 
 /**
@@ -535,6 +538,10 @@ const isSubscribed = computed(() => store.getters.getActiveSubscribedChannelIdSe
 const restrictedPlaybackConfigured = computed(() => (
   hasConfiguredRestrictedPlaybackAuthentication(store.getters)
 ))
+// Removed videos are tracked on desktop, with the metadata history.
+const removedVideoTrackingEnabled = computed(() => (
+  !!process.env.IS_ELECTRON && store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache
+))
 
 const feedTypes = computed(() => getSubscriptionFeedTypeOptions(t))
 
@@ -543,7 +550,7 @@ const storedChannelSettings = computed(() => {
   return normalizeSubscriptionChannelSettings(subscription)
 })
 
-/** @type {import('vue').Ref<{feedTypes: string[], notificationFeedTypes: string[], dailyVideoLimit: number|null|undefined, showMembersOnly: boolean, showRefreshErrors: boolean} | null>} */
+/** @type {import('vue').Ref<{feedTypes: string[], notificationFeedTypes: string[], dailyVideoLimit: number|null|undefined, showMembersOnly: boolean, showRefreshErrors: boolean, trackRemovedVideos: boolean} | null>} */
 const optimisticChannelSettings = ref(null)
 const activeChannelSettings = computed(() => (
   optimisticChannelSettings.value ?? storedChannelSettings.value
@@ -913,7 +920,7 @@ function updateShowMembersOnly(value) {
 }
 
 /**
- * @param {{feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean}} patch
+ * @param {{feedTypes?: string[], notificationFeedTypes?: string[], dailyVideoLimit?: number|null|undefined, showMembersOnly?: boolean, trackRemovedVideos?: boolean}} patch
  * @returns {Promise<boolean>} whether the settings were saved
  */
 function persistChannelSettings(patch) {

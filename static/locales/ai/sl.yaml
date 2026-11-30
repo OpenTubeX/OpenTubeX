@@ -136,8 +136,34 @@ Stats:
   Week by week: Po tednih
   Last 14 days: Zadnjih 14 dni
   Last 8 weeks: Zadnjih 8 tednov
-  Daily chart aria: Dnevni čas gledanja v zadnjih 14 dneh
   Weekly chart aria: Tedenski čas gledanja v zadnjih 8 tednih
+  Period: Obdobje
+  Last 7 days: Zadnjih 7 dni
+  Last 30 days: Zadnjih 30 dni
+  Last 90 days: Zadnjih 90 dni
+  Last 12 months: Zadnjih 12 mesecev
+  All time: Ves čas
+  Month by month: Po mesecih
+  Week of: 'Teden od {date}'
+  Period chart aria: 'Grafikon časa gledanja: {period}'
+  Unknown channel: Neznan kanal
+  Breakdown: Kanali in skupine
+  In total: 'Skupaj {duration}'
+  Channels: Kanali
+  Groups: Skupine
+  Sort by: Razvrsti po
+  Watch time: Čas gledanja
+  Videos: Videoposnetki
+  Completion rate: Delež ogledanih do konca
+  Video count: '{count} videoposnetek | {count} videoposnetka | {count} videoposnetki | {count} videoposnetkov'
+  Channel count: '{count} kanal | {count} kanala | {count} kanali | {count} kanalov'
+  Completed share: '{percent} ogledanih do konca'
+  Average per video: '{duration} na videoposnetek'
+  No channel data: V tem obdobju še ni časa gledanja z znanim kanalom. Kanali se beležijo za videoposnetke, ki jih boste gledali od zdaj naprej.
+  Show all: 'Prikaži vse ({count})'
+  Show fewer: Prikaži manj
+  Group totals overlap: Kanali lahko spadajo v več skupin, zato lahko vsota skupin preseže skupni čas gledanja.
+  Unattributed time: 'Brez znanega kanala: {duration}, na primer čas gledanja, preden so se kanali začeli beležiti.'
   No data: Čas gledanja se bo prikazal tukaj, ko boste gledali videoposnetke.
   Estimate note: Čas gledanja pred to posodobitvijo je ocenjen na podlagi shranjenega napredka predvajanja.
   Adjust imported watch time: Prilagodi uvoženi čas gledanja
@@ -304,11 +330,11 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Vse platforme
     Followed Channels: Spremljani kanali na drugih platformah
-    Description: Spremljajte kanale na platformah Twitch, SoundCloud, PeerTube, Rumble, Odysee in media.ccc.de, da boste njihove objave videli na zavihku Platforme med svojimi naročninami. Kanale poiščite z iskanjem ali jih dodajte z naslovom njihove strani. Njihove vsebine se predvajajo z yt-dlp.
+    Description: Spremljajte kanale na platformah Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion in media.ccc.de, da boste njihove objave videli na zavihku Platforme med svojimi naročninami. Kanale poiščite z iskanjem ali jih dodajte z naslovom njihove strani. Njihove vsebine se predvajajo z yt-dlp.
     Platform Description: Spremljajte kanale na platformi {platform}, da boste njihove objave videli na zavihku Platforme med svojimi naročninami. Kanale poiščite z iskanjem ali jih dodajte z naslovom njihove strani. Njihove vsebine se predvajajo z yt-dlp.
     Add Channel: Dodaj kanal
     Search Or Paste Channel: Poiščite ali prilepite naslov kanala
-    Invalid Channel: Vnesite naslov strani kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee ali media.ccc.de.
+    Invalid Channel: Vnesite naslov strani kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ali media.ccc.de.
     Channel Not Found: Na tem naslovu ni kanala.
     Channel Already Followed: Ta kanal že spremljate.
     Channel Could Not Be Loaded: Kanala ni bilo mogoče naložiti.
@@ -599,6 +625,7 @@ Settings:
     All Settings: Vse nastavitve
     Profile Selector Hint: Profil lahko zamenjate tudi z desnim klikom ikone profila
     Profile Selector Touch Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
+    Profile Selector Remote Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
   Categories:
     General Description: Jezik, zagon, zavihki in prevajanje
     Appearance: Videz
@@ -741,13 +768,16 @@ Settings:
       Enable Post Translations: Omogoči prevajanje objav
       Never Translate: Ne prevajaj besedila v jeziku
       Choose Language: Izberite jezik
-      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete.
+      Description: Besedilo v jeziku aplikacije je že izvzeto. Dodajte druge jezike, ki jih razumete. Ta seznam uporabljata tudi neprevedeno besedilo videoposnetkov in samodejna sinhronizacija.
       Remove Language: Znova prevajaj besedilo v jeziku {language}
     Avoid translation:
       Avoid translation: Daj prednost neprevedenemu besedilu videoposnetka
       Disabled: Onemogočeno
       Watch Only: Samo uporabniški vmesnik videoposnetka
       Entire App: Celotna aplikacija
+      Untranslated Languages: Neprevedeni jeziki
+      All Languages: Vsi jeziki
+      Readable Languages: Jeziki, ki jih razumete
     Playlist View Type:
       Playlist View Type: Vrsta pogleda seznama predvajanja
     Thumbnail Preference:
@@ -1313,6 +1343,7 @@ Settings:
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
       Hide Video Description: Zatemni videoposnetek, medtem ko se še naprej predvaja
+    Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
   Channel Settings:
     Channel Settings: Nastavitve kanalov
     Channel Settings Description: Zapomni si nastavitve, ki jih med gledanjem izberete za vsak kanal posebej, in jih znova uporabi ob naslednjem ogledu enega od njegovih videoposnetkov.
@@ -1619,6 +1650,7 @@ Settings:
     Notify About Removed Videos: Obveščaj o odstranjenih videoposnetkih
     Keep Removed Videos For: Hrani odstranjene videoposnetke
     Show Removed Videos: Prikaži odstranjene videoposnetke
+    Check Older Videos: Preverjaj starejše videoposnetke
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -2149,6 +2181,7 @@ Tutorial:
     Title: Nastavitve in profili
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
+    Remote Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
 About:
   Project: Projekt
   Community: Skupnost
@@ -2282,6 +2315,7 @@ Channel:
     Shows: Oddaje
     This channel does not currently have any shows: Ta kanal trenutno nima oddaj
   Show refresh errors: "Prikaži napake osveževanja"
+  Track removed videos: Sledi odstranjenim videoposnetkom
 Video:
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'
@@ -3057,6 +3091,7 @@ Tooltips:
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
+    Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
@@ -3096,6 +3131,7 @@ Tooltips:
     Enable Timestamp Notes: "V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka. Opombe lahko kopirate kot Markdown ali jih na računalniku dodate v Obsidian."
     Obsidian Vault: Ime trezorja Obsidian za opombe s časovnimi oznakami. Ko je nastavljeno, lahko opombe dodajate v Obsidian. Opombe posameznega videoposnetka se zbirajo v opombi, poimenovani po videoposnetku, v mapi trezorja za nove opombe.
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
+    Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
     External Player: Če izberete zunanji predvajalnik, se na sličici prikaže ikona za odpiranje videoposnetka oziroma seznama predvajanja, če je podprt, v zunanjem predvajalniku. Nastavitve Invidious ne vplivajo na zunanje predvajalnike.
     Custom External Player Executable: OpenTubeX privzeto predvideva, da je izbrani zunanji predvajalnik mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.
@@ -3153,7 +3189,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: Omogoča odpiranje strani Twitch iz navigacije in palete ukazov. Tam lahko brskate po priljubljenih kategorijah in kanalih v živo ter iščete po Twitchu.
     Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
-    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, dokler so med najnovejšimi objavami kanala. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
+    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
+    Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.

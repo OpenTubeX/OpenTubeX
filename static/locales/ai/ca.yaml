@@ -152,8 +152,34 @@ Stats:
   Week by week: Setmana a setmana
   Last 14 days: Darrers 14 dies
   Last 8 weeks: Darreres 8 setmanes
-  Daily chart aria: Temps de reproducció diari dels darrers 14 dies
   Weekly chart aria: Temps de reproducció setmanal de les darreres 8 setmanes
+  Period: Període
+  Last 7 days: Darrers 7 dies
+  Last 30 days: Darrers 30 dies
+  Last 90 days: Darrers 90 dies
+  Last 12 months: Darrers 12 mesos
+  All time: Tot el temps
+  Month by month: Mes a mes
+  Week of: 'Setmana del {date}'
+  Period chart aria: 'Gràfic del temps de reproducció: {period}'
+  Unknown channel: Canal desconegut
+  Breakdown: Canals i grups
+  In total: '{duration} en total'
+  Channels: Canals
+  Groups: Grups
+  Sort by: Ordena per
+  Watch time: Temps de reproducció
+  Videos: Vídeos
+  Completion rate: Taxa de finalització
+  Video count: '{count} vídeo | {count} de vídeos | {count} vídeos'
+  Channel count: '{count} canal | {count} de canals | {count} canals'
+  Completed share: '{percent} completats'
+  Average per video: '{duration} per vídeo'
+  No channel data: Encara no hi ha temps de reproducció amb un canal conegut en aquest període. Els canals es registren per als vídeos que mireu a partir d'ara.
+  Show all: 'Mostra-ho tot ({count})'
+  Show fewer: Mostra'n menys
+  Group totals overlap: Els canals poden pertànyer a diversos grups, de manera que els totals dels grups poden sumar més que el temps total de reproducció.
+  Unattributed time: 'Sense cap canal conegut: {duration}, com ara el temps reproduït abans que es registressin els canals.'
   No data: El temps de reproducció apareixerà aquí a mesura que mireu vídeos.
   Estimate note: El temps de reproducció anterior a aquesta actualització s'estima a partir del progrés de reproducció desat.
   Adjust imported watch time: Ajusta el temps de reproducció importat
@@ -322,11 +348,11 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Totes les plataformes
     Followed Channels: Canals seguits en altres plataformes
-    Description: Seguiu canals de Twitch, SoundCloud, PeerTube, Rumble, Odysee i media.ccc.de per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
+    Description: Seguiu canals de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Platform Description: Seguiu canals de {platform} per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Add Channel: Afegeix un canal
     Search Or Paste Channel: Cerqueu o enganxeu l'adreça d'un canal
-    Invalid Channel: Introduïu l'adreça de la pàgina d'un canal de Twitch, SoundCloud, PeerTube, Rumble, Odysee o media.ccc.de.
+    Invalid Channel: Introduïu l'adreça de la pàgina d'un canal de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion o media.ccc.de.
     Channel Not Found: No hi ha cap canal en aquesta adreça.
     Channel Already Followed: Ja seguiu aquest canal.
     Channel Could Not Be Loaded: No s'ha pogut carregar el canal.
@@ -622,6 +648,7 @@ Settings:
     All Settings: Tota la configuració
     Profile Selector Hint: També podeu fer clic dret a la icona del perfil per canviar de perfil
     Profile Selector Touch Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
+    Profile Selector Remote Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
   Categories:
     General Description: Idioma, inici, pestanyes i traducció
     Appearance: Aparança
@@ -764,13 +791,16 @@ Settings:
       Enable Post Translations: Activa la traducció de les publicacions
       Never Translate: No tradueixis mai el text en
       Choose Language: Trieu una llengua
-      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu.
+      Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Remove Language: Torna a traduir el text en {language}
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
       Watch Only: Només la interfície de vídeo
       Entire App: Tota l'aplicació
+      Untranslated Languages: Llengües sense traduir
+      All Languages: Totes les llengües
+      Readable Languages: Llengües que llegiu
     Playlist View Type:
       Playlist View Type: Tipus de vista de la llista de reproducció
     Thumbnail Preference:
@@ -1360,6 +1390,7 @@ Settings:
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
       Hide Video Description: Enfosqueix el vídeo mentre continua reproduint-se
+    Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -1668,6 +1699,7 @@ Settings:
     Notify About Removed Videos: Notifica els vídeos retirats
     Keep Removed Videos For: Conserva els vídeos retirats durant
     Show Removed Videos: Mostra els vídeos retirats
+    Check Older Videos: Comprova els vídeos més antics
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
     Hide Full Screen Video Title: Amaga el títol del vídeo a finestra completa o pantalla completa
@@ -2196,6 +2228,7 @@ Tutorial:
     Title: Configuració i perfils
     Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Feu-hi clic dret per canviar de perfil.
     Touch Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
+    Remote Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
 About:
   Project: Projecte
   Community: Comunitat
@@ -2330,6 +2363,7 @@ Channel:
     Shows: Programes
     This channel does not currently have any shows: Aquest canal no té cap programa ara mateix
   Show refresh errors: "Mostra els errors d'actualització"
+  Track removed videos: Segueix els vídeos retirats
 Video:
   Play in Background: "Reprodueix en segon pla"
   Info panel source: 'Font: {source}'
@@ -3111,6 +3145,7 @@ Tooltips:
     Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
     Content Language: L'idioma al qual YouTube tradueix els títols i les descripcions dels vídeos, si en tenen traducció, i que fa servir per a les dates i els recomptes. Només s'aplica a l'API local.
+    Untranslated Languages: «Llengües que llegiu» manté les traduccions de YouTube dels títols, les descripcions i els capítols dels vídeos, i de les descripcions dels canals, en altres llengües. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». La llengua d'un vídeo s'obté del seu àudio quan YouTube la indica; si no, es detecta a partir del text. Els noms dels canals sempre mantenen el text original.
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
@@ -3151,6 +3186,7 @@ Tooltips:
     Enable Timestamp Notes: "Afegeix un botó al reproductor i la drecera N, que posen en pausa el vídeo i obren una nota que enllaça amb el moment actual. Les notes es poden copiar com a Markdown o, a l'escriptori, afegir a Obsidian."
     Obsidian Vault: Nom del magatzem d'Obsidian per a les notes amb marca de temps. Si s'estableix, les notes es poden afegir a Obsidian. Les notes de cada vídeo es recullen en una nota amb el nom del vídeo, a la carpeta del magatzem per a notes noves.
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
+    Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
   External Player Settings:
     External Player: En triar un reproductor extern, es mostrarà a la miniatura una icona per obrir-hi el vídeo o, si s'admet, la llista de reproducció. La configuració d'Invidious no afecta els reproductors externs.
     Custom External Player Executable: De manera predeterminada, l'OpenTubeX suposa que el reproductor extern triat es pot trobar mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.
@@ -3209,7 +3245,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
     Enable Twitch Page: Permet obrir la pàgina de Twitch des de la navegació i la paleta d'ordres. Hi podeu explorar categories populars i canals en directe i cercar a Twitch.
     Twitch Notify When Live: Et notifica quan un dels canals de Twitch que segueixes comença a emetre. OpenTubeX ho comprova cada pocs minuts mentre és obert, i també mentre és tancat si llavors actualitza les subscripcions.
-    Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, mentre siguin entre les darreres pujades del canal. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
+    Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
+    Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.
   Theme Settings:
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.

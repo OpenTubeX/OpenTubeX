@@ -300,6 +300,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                         UploadNotifications.observePayload(context, channelId, feedType, payload);
                         if (BuildConfig.BUNDLES_YT_DLP) try { YtDlpDownloads.get(context).discover(channelId, feedType, payload); }
                         catch (Exception error) { android.util.Log.w("OpenTubeXYtDlp", "Unable to queue automatic downloads", error); }
+                        AutomaticThumbnails.saveLater(context, feed, channelId, payload);
                         completed++;
                     } else {
                         failed++;

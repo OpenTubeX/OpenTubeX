@@ -20,6 +20,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
   // CDP may have no referenced handles while Android processes touch input.
   const keepAlive = setTimeout(() => {}, 240_000)
   let saved
+  let failure
   const touch = (type, point) => session.send('Input.dispatchTouchEvent', {
     type, touchPoints: point ? [point] : [],
   })
@@ -211,6 +212,24 @@ test('Android organizer pull follows the finger, settles into its card and prese
       }
     }
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateUiScale', 100))
+    // A failed first tap shows where each touch landed, when the browser
+    // created it (`timeStamp`) and the page handled it (`at`), and whether a
+    // tab's actions opened instead.
+    await page.evaluate(() => {
+      const events = window.__organizerTapEvents = []
+      const describe = element => element && (element.className?.baseVal ?? element.className)
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu']) {
+        document.addEventListener(type, event => events.push({
+          type,
+          at: Math.round(performance.now()),
+          timeStamp: Math.round(event.timeStamp),
+          x: Math.round(event.clientX),
+          y: Math.round(event.clientY),
+          target: describe(event.target),
+          tabId: event.target.closest?.('[data-tab-id]')?.dataset.tabId ?? null,
+        }), true)
+      }
+    })
     // A new touch must select a card immediately after release, while the
     // page is still settling. Use real touch input: locator.click() waits for
     // inert overlays to become interactive and would hide this regression.
@@ -226,10 +245,34 @@ test('Android organizer pull follows the finger, settles into its card and prese
       const card = await pointFor(`.capacitorPhoneTabTarget[data-tab-id="${target}"] .capacitorPhoneTabTitle`)
       await touch('touchEnd')
       await expect(page.locator('.capacitorPhoneTabOverlay')).not.toHaveClass(/organizerGesture/)
-      await touch('touchStart', card)
+      // Lift the finger 60 ms after it went down, on the input clock. Each
+      // CDP touch resolves only once the page has handled it, so a release
+      // sent after the press resolves comes as late as the settling page is
+      // slow, which turned this tap into a press longer than the 400 ms that
+      // opens the card's actions.
+      const press = touch('touchStart', card)
       await page.waitForTimeout(60)
-      await touch('touchEnd')
-      await expect.poll(presented, { message: `first tap after releasing a pull must select the card at ${speed}% speed` }).toBe(target)
+      await Promise.all([press, touch('touchEnd')])
+      try {
+        await expect.poll(presented, { message: `first tap after releasing a pull must select the card at ${speed}% speed` }).toBe(target)
+      } catch (error) {
+        await rethrowWithAndroidState(error, page, 'header-organizer-first-tap', ({ card, target, first, second }) => {
+          const title = document.querySelector(`.capacitorPhoneTabTarget[data-tab-id="${target}"] .capacitorPhoneTabTitle`)
+          const hit = document.elementFromPoint(card.x, card.y)
+          return {
+            now: Math.round(performance.now()),
+            tabs: { target, first, second },
+            card,
+            hit: hit && { className: hit.className?.baseVal ?? hit.className, tabId: hit.closest('[data-tab-id]')?.dataset.tabId ?? null },
+            targetTitle: title?.getBoundingClientRect().toJSON() ?? null,
+            overlay: document.querySelector('.capacitorPhoneTabOverlay')?.className ?? null,
+            swipePage: !!document.querySelector('.organizerSwipePage'),
+            sheet: document.querySelector('dialog.mobileSheet[open]')?.textContent.trim().slice(0, 200) ?? null,
+            focused: document.activeElement?.className ?? null,
+            events: window.__organizerTapEvents?.slice(-60) ?? null,
+          }
+        }, { card, target, first, second })
+      }
       await expect(dialog).toHaveCount(0)
       await expect(page.locator('dialog.mobileSheet[open]')).toHaveCount(0)
       await page.locator('.capacitorPhoneTabSwitcherButton').click()
@@ -340,6 +383,10 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await touch('touchMove', { ...tabletPoint, y: tabletPoint.y + 180 })
     await touch('touchEnd')
     await expect(dialog).toHaveCount(0)
+  } catch (error) {
+    // Keep the failure visible when restoring the state fails too.
+    failure = error
+    throw error
   } finally {
     try {
       try {
@@ -361,7 +408,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
             location.hash = saved.route
           }, saved).catch(error => { errors.push(new Error('Could not restore tabs and route', { cause: error })) })
           // eslint-disable-next-line no-unsafe-finally -- unrestored emulator state must fail the run
-          if (errors.length) throw new AggregateError(errors, 'Could not fully restore Android test state')
+          if (errors.length) throw new AggregateError(failure ? [failure, ...errors] : errors, 'Could not fully restore Android test state')
         }
       }
     } finally {
@@ -475,7 +522,13 @@ test('Android organizer unmount releases its modal lock during committed settlem
     await touch('touchStart', point)
     for (let step = 1; step <= 8; step++) {
       await touch('touchMove', { ...point, y: point.y + step * 20 })
-      await page.waitForTimeout(40)
+      // Playwright's injected script listens to touches without `passive`,
+      // so Chromium waits for the page to handle each touch and cancels the
+      // whole touch when one waits for more than a second. The app's own
+      // listeners let a finger's moves through without waiting, but drawing
+      // the opening organizer can keep a busy emulator's page that long. Move
+      // again only once the page has drawn this move.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve))))
     }
     await expect(page.locator('.organizerGesture')).toHaveCount(1)
     await expect(page.locator('.organizerSwipePage')).toHaveCount(1)

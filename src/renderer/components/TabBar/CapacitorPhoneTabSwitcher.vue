@@ -243,10 +243,29 @@
                     <CapacitorTabPreview :tab="tab" />
                     <span class="capacitorPhoneTabTitle">
                       <span
-                        v-if="tab.isLoading"
-                        class="tabLoadingDot"
-                        aria-hidden="true"
-                      />
+                        v-if="tab.isLoading || (showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab)))"
+                        class="capacitorPhoneTabIcon"
+                      >
+                        <span
+                          v-if="tab.isLoading"
+                          class="tabLoadingDot"
+                          aria-hidden="true"
+                        />
+                        <FtRetryImage
+                          v-else-if="getTabAvatarUrl(tab)"
+                          :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
+                          :src="getTabAvatarUrl(tab)"
+                          class="capacitorPhoneTabAvatar"
+                          alt=""
+                          loading="lazy"
+                          draggable="false"
+                        />
+                        <FtIcon
+                          v-else-if="getTabPageIcon(tab)"
+                          :icon="getTabPageIcon(tab)"
+                          aria-hidden="true"
+                        />
+                      </span>
                       <FtIcon
                         v-if="tab.isIncognito"
                         :icon="['fas', 'user-secret']"
@@ -394,7 +413,28 @@
                         @click="openOtherDeviceSession({ ...activeOtherDeviceSession, tabs: [tab] })"
                       >
                         <CapacitorTabPreview :tab="tab" />
-                        <span dir="auto">{{ tab.title || tab.url }}</span>
+                        <span class="capacitorPhoneSyncedTabTitle">
+                          <span
+                            v-if="showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab))"
+                            class="capacitorPhoneTabIcon"
+                          >
+                            <FtRetryImage
+                              v-if="getTabAvatarUrl(tab)"
+                              :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
+                              :src="getTabAvatarUrl(tab)"
+                              class="capacitorPhoneTabAvatar"
+                              alt=""
+                              loading="lazy"
+                              draggable="false"
+                            />
+                            <FtIcon
+                              v-else-if="getTabPageIcon(tab)"
+                              :icon="getTabPageIcon(tab)"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span dir="auto">{{ tab.title || tab.url }}</span>
+                        </span>
                       </button>
                     </div>
                   </article>
@@ -616,8 +656,9 @@ import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { formatDeviceSessionLabel, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
 import { showToast } from '../../helpers/utils'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
-import { getSyncedTabPreview } from '../../tabs/tabPreview'
+import { getSyncedTabPreview, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtRetryImage from '../FtRetryImage.vue'
 import { prepareForTabOrganizer } from '../../tabs/capacitorTabPreviews'
 import CapacitorTabPreview from './CapacitorTabPreview.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
@@ -627,7 +668,6 @@ import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useHoldAction } from './useHoldAction'
 import { getTabGridReorder } from './tabGridReorder'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
-import { getTabPageIcon } from '../../tabs/tabPageIcon'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
 
 const props = defineProps({
@@ -688,6 +728,7 @@ if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
   })
 }
 const tabs = computed(() => store.getters.getTabs)
+const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const normalizedSearchQuery = computed(() => searchQuery.value.trim().toLocaleLowerCase(locale.value))
 const visibleTabs = computed(() => {
   const needle = normalizedSearchQuery.value
@@ -865,7 +906,7 @@ const {
 
 let disposed = false
 function openSwitcher() {
-  if (organizerSwipe.begin()) organizerSwipe.finish(0, false, true)
+  if (organizerSwipe.begin(true)) organizerSwipe.finish(0, false, true)
 }
 
 // The header owns pointer capture and direction locking. This component owns
@@ -877,7 +918,12 @@ let organizerHasOpened = false
 // the page shrinks by less than a pixel.
 const PREWARM_PROGRESS = 0.0018
 const organizerSwipe = {
-  begin() {
+  /**
+   * @param {boolean} [committed] Opens the organizer without a gesture that
+   *   could still cancel it, so it is modal from the start instead of turning
+   *   modal (and restyling) once the gesture commits.
+   */
+  begin(committed = false) {
     // A real opening takes over from the prewarm.
     if (organizerTransition?.prewarm) organizerSwipe.cancel()
     if (!props.enabled || open.value || organizerTransition || disposed) return false
@@ -887,7 +933,7 @@ const organizerSwipe = {
     const state = { distance: 0, height: window.innerHeight, animation: null, ready: null, restoreScroll: null, committed: false }
     organizerTransition = state
     window.addEventListener('resize', organizerSwipe.resize)
-    organizerGesture.value = true
+    organizerGesture.value = !committed
     skipDialogTransition.value = true
     activeView.value = 'open'
     state.ready = (async () => {

@@ -112,8 +112,34 @@ Stats:
   Week by week: 每週
   Last 14 days: 最近 14 天
   Last 8 weeks: 最近 8 週
-  Daily chart aria: 最近 14 天的每日觀看時間
   Weekly chart aria: 最近 8 週的每週觀看時間
+  Period: 期間
+  Last 7 days: 最近 7 天
+  Last 30 days: 最近 30 天
+  Last 90 days: 最近 90 天
+  Last 12 months: 最近 12 個月
+  All time: 所有時間
+  Month by month: 每月
+  Week of: '{date} 當週'
+  Period chart aria: '觀看時間圖表：{period}'
+  Unknown channel: 未知頻道
+  Breakdown: 頻道與群組
+  In total: '共 {duration}'
+  Channels: 頻道
+  Groups: 群組
+  Sort by: 排序依據
+  Watch time: 觀看時間
+  Videos: 影片數
+  Completion rate: 看完率
+  Video count: '{count} 部影片'
+  Channel count: '{count} 個頻道'
+  Completed share: '{percent} 已看完'
+  Average per video: '每部影片 {duration}'
+  No channel data: 此期間內尚無已知頻道的觀看時間。從現在起，你觀看的影片都會記錄頻道。
+  Show all: '顯示全部（{count}）'
+  Show fewer: 顯示較少
+  Group totals overlap: 頻道可以屬於多個群組，因此各群組的時間加總可能超過總觀看時間。
+  Unattributed time: '沒有已知頻道：{duration}，例如開始記錄頻道之前的觀看時間。'
   No data: 觀看影片後，觀看時間會顯示在這裡。
   Estimate note: 此次更新前的觀看時間會根據儲存的播放進度估算。
   Adjust imported watch time: 調整匯入的觀看時間
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: 平台
     All Platforms: 所有平台
     Followed Channels: 在其他平台上追隨的頻道
-    Description: 追隨 Twitch、SoundCloud、PeerTube、Rumble、Odysee 和 media.ccc.de 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
+    Description: 追隨 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 和 media.ccc.de 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Platform Description: 追隨 {platform} 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Add Channel: 新增頻道
     Search Or Paste Channel: 搜尋或貼上頻道網址
-    Invalid Channel: 請輸入 Twitch、SoundCloud、PeerTube、Rumble、Odysee 或 media.ccc.de 上頻道頁面的網址。
+    Invalid Channel: 請輸入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 或 media.ccc.de 上頻道頁面的網址。
     Channel Not Found: 這個網址沒有頻道。
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
@@ -489,6 +515,7 @@ Settings:
     All Settings: 所有設定
     Profile Selector Hint: 您也可以在個人檔案圖示上按一下滑鼠右鍵來切換個人檔案
     Profile Selector Touch Hint: 您也可以長按個人檔案圖示來切換個人檔案
+    Profile Selector Remote Hint: 您也可以長按個人檔案圖示來切換個人檔案
   Categories:
     General Description: 語言、啟動、分頁與翻譯
     Appearance: 外觀
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: 啟用貼文翻譯
       Never Translate: 一律不翻譯以下語言的文字
       Choose Language: 選擇語言
-      Description: 系統已排除使用應用程式語言的文字。請加入其他您看得懂的語言。
+      Description: 系統已排除使用應用程式語言的文字。請加入其他您看得懂的語言。未翻譯的影片文字與自動配音也會使用這份清單。
       Remove Language: 恢復翻譯 {language} 的文字
     Avoid translation:
       Avoid translation: 優先顯示未翻譯的影片文字
       Disabled: 停用
       Watch Only: 僅影片介面
       Entire App: 整個應用程式
+      Untranslated Languages: 不翻譯的語言
+      All Languages: 所有語言
+      Readable Languages: 您看得懂的語言
     Playlist View Type:
       Playlist View Type: 播放清單檢視類型
     Show Thumbnail Previews: 顯示縮圖預覽
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: 網路上的智慧電視與媒體播放器
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
+    Auto Select Dubs: 以配音播放您看不懂的語言的影片
   Channel Settings:
     Channel Settings: 頻道設定
     Channel Settings Description: 為各頻道分別記住觀看時選擇的設定，下次觀看該頻道的影片時便會再次套用。
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: 已移除影片通知
     Keep Removed Videos For: 已移除影片保留時間
     Show Removed Videos: 顯示已移除的影片
+    Check Older Videos: 檢查較舊的影片
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜尋和推薦中隱藏已觀看的影片"
     Hide Full Screen Video Title: 在全視窗／全螢幕模式隱藏影片標題
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: 設定與設定檔
     Description: 設定檔選單包含快速設定、下載及所有其他設定。按右鍵即可切換設定檔。
     Touch Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
+    Remote Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
 About:
   Project: 專案
   Community: 社群
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "正確"
     Incorrect: "錯誤"
   Show refresh errors: "顯示重新整理錯誤"
+  Track removed videos: 追蹤已移除的影片
 Video:
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'
@@ -2565,6 +2599,7 @@ Tooltips:
     Notifications: 選擇 OpenTubeX 如何通知你直播、新上傳內容和自動下載。選擇「系統和應用程式內」時，使用 OpenTubeX 期間通知會顯示在應用程式內，其他時候則顯示為系統通知，並保存在鈴鐺中。「關閉」也會隱藏通知選項。
     Ignore System Haptics Setting: 即使在 Android 設定中關閉了觸控回饋，長按和手勢時仍會震動。
     Content Language: YouTube 將影片標題和說明翻譯成的語言（若有翻譯），也用於日期和數量。僅適用於本機 API。
+    Untranslated Languages: 「您看得懂的語言」會對其他語言的影片標題、說明與章節，以及頻道說明保留 YouTube 的翻譯。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。YouTube 標明音訊語言時，影片語言取自音訊，否則依文字偵測。頻道名稱一律保留原文。
   Proxy Settings:
     IP Block Recovery Script Path: 偵測到 IP 封鎖時要執行的指令碼檔案路徑。OpenTubeX 會等候指令碼執行完畢，再重新載入影片。若已啟用備援功能，則僅在備援也失敗時執行。
   Player Settings:
@@ -2601,6 +2636,7 @@ Tooltips:
     Enable Timestamp Notes: "新增播放器按鈕與 N 快速鍵，可暫停影片並開啟一則連結至目前時間點的筆記。筆記可複製為 Markdown，或在桌面版中新增至 Obsidian。"
     Obsidian Vault: 用於時間戳記筆記的 Obsidian 儲存庫名稱。設定後即可將筆記新增至 Obsidian。每部影片的筆記會彙整在以該影片命名的筆記中，位於儲存庫的新筆記資料夾內。
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
+    Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
@@ -2647,7 +2683,8 @@ Tooltips:
     Platforms Auto Refresh Interval: 應用程式開啟時 OpenTubeX 自動重新整理您在其他平台上追隨的頻道的頻率。
     Enable Twitch Page: 讓你從導覽和命令選擇區開啟 Twitch 頁面。你可以在該頁面瀏覽熱門分類和直播頻道，並搜尋 Twitch。
     Twitch Notify When Live: 你追隨的某個 Twitch 頻道開始直播時通知你。OpenTubeX 開啟時每隔幾分鐘檢查一次；關閉時若仍會重新整理訂閱內容，也會檢查。
-    Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過、且仍在該頻道最新上傳之列的影片。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
+    Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
+    Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
   Theme Settings:
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。

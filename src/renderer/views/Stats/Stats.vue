@@ -73,22 +73,34 @@
       <section class="chartGrid">
         <article class="chartCard dailyChartCard">
           <div class="chartHeading">
-            <div>
+            <div class="periodHeading">
               <p class="eyebrow">
-                {{ t('Stats.Day by day') }}
+                {{ periodEyebrow }}
               </p>
-              <h2>{{ t('Stats.Last 14 days') }}</h2>
+              <FtSelect
+                class="rangeSelect"
+                :placeholder="t('Stats.Period')"
+                hide-label
+                size-to-content
+                :value="selectedRange"
+                :select-names="rangeNames"
+                :select-values="WATCH_STATS_RANGES"
+                :icon="['fas', 'calendar-days']"
+                @change="selectedRange = $event"
+              />
             </div>
             <span class="chartScale">
-              {{ t('Stats.Highest', { duration: formatDuration(dailyMaximum) }) }}
+              {{ t('Stats.Highest', { duration: formatDuration(periodMaximum) }) }}
             </span>
           </div>
 
           <div
             v-if="hasData"
             class="lineChart"
+            :class="{ dense: periodChart.data.length > DENSE_POINTS }"
+            :style="{ '--point-delay': `${Math.min(20, 280 / (periodChart.data.length - 1))}ms` }"
             role="group"
-            :aria-label="t('Stats.Daily chart aria')"
+            :aria-label="t('Stats.Period chart aria', { period: rangeLabel })"
           >
             <div class="lineChartPlot">
               <svg
@@ -126,23 +138,24 @@
                   class="gridLine"
                 />
                 <path
-                  :d="dailyChart.area"
+                  :d="periodChart.area"
                   class="chartArea"
                 />
                 <path
-                  :d="dailyChart.line"
+                  :d="periodChart.line"
                   class="chartLine"
                 />
               </svg>
+              <!-- One point takes focus, and the arrow keys move between them. -->
               <button
-                v-for="(point, index) in dailyChart.data"
+                v-for="(point, index) in periodChart.data"
                 :key="point.date"
                 type="button"
                 class="chartPoint"
                 :class="{
-                  current: index === dailyChart.data.length - 1,
-                  tooltipStart: index < 2,
-                  tooltipEnd: index > dailyChart.data.length - 3,
+                  current: index === periodChart.data.length - 1,
+                  tooltipStart: point.x < 105,
+                  tooltipEnd: point.x > 595,
                   tooltipBelow: point.y < 70,
                 }"
                 :style="{
@@ -150,7 +163,10 @@
                   insetInlineStart: `${(point.x / 700) * 100}%`,
                   insetBlockStart: `${(point.y / 220) * 100}%`,
                 }"
-                :aria-label="formatDataLabel(point.fullLabel, point.seconds)"
+                :tabindex="index === focusedPointIndex ? 0 : -1"
+                :aria-label="formatDataLabel(point.fullLabel, point.seconds, point.channels)"
+                @focus="focusedPointIndex = index"
+                @keydown="handlePointKeydown($event, index)"
               >
                 <span
                   class="chartTooltip"
@@ -158,22 +174,31 @@
                 >
                   <strong>{{ point.fullLabel }}</strong>
                   <span>{{ formatDuration(point.seconds) }}</span>
+                  <span
+                    v-for="channel in point.channels"
+                    :key="channel.id"
+                    class="tooltipChannel"
+                  >
+                    <span dir="auto">{{ channel.name }}</span>
+                    {{ formatDuration(channel.seconds) }}
+                  </span>
                 </span>
               </button>
             </div>
             <div
               class="dailyLabels"
+              :style="{ '--label-count': periodChart.data.length }"
               aria-hidden="true"
             >
               <span
-                v-for="(day, index) in dailyData"
-                :key="day.date"
+                v-for="(point, index) in periodChart.data"
+                :key="point.date"
                 :class="{
-                  currentLabel: index === dailyData.length - 1,
-                  hiddenLabel: (dailyData.length - 1 - index) % 2 !== 0,
+                  currentLabel: index === periodChart.data.length - 1,
+                  hiddenLabel: (periodChart.data.length - 1 - index) % (labelStep * 2) !== 0,
                 }"
               >
-                {{ day.label }}
+                {{ (periodChart.data.length - 1 - index) % labelStep === 0 ? point.label : '' }}
               </span>
             </div>
           </div>
@@ -218,7 +243,7 @@
                   tooltipBelow: week.percentage > 75,
                 }"
                 :style="{ '--bar-height': `${week.percentage}%` }"
-                :aria-label="formatDataLabel(week.fullLabel, week.seconds)"
+                :aria-label="formatDataLabel(week.fullLabel, week.seconds, week.channels)"
               >
                 <span class="barTrack">
                   <span class="bar" />
@@ -229,6 +254,14 @@
                 >
                   <strong>{{ week.fullLabel }}</strong>
                   <span>{{ formatDuration(week.seconds) }}</span>
+                  <span
+                    v-for="channel in week.channels"
+                    :key="channel.id"
+                    class="tooltipChannel"
+                  >
+                    <span dir="auto">{{ channel.name }}</span>
+                    {{ formatDuration(channel.seconds) }}
+                  </span>
                 </span>
               </button>
               <span>{{ week.label }}</span>
@@ -236,6 +269,13 @@
           </div>
         </article>
       </section>
+
+      <StatsBreakdown
+        :channels-by-date="periodChannelsByDate"
+        :total-seconds="periodSeconds"
+        :period-label="rangeLabel"
+        :format-duration="formatDuration"
+      />
 
       <footer class="statsFooter">
         <p
@@ -341,11 +381,13 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import StatsBreakdown from './StatsBreakdown.vue'
 import StatsDeviceRepair from './StatsDeviceRepair.vue'
 import store from '../../store'
 import { showToast } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
-import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
+import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
+import { WATCH_STATS_RANGES, fromDateKey, startOfDay, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
 import { formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
@@ -355,8 +397,12 @@ const router = useRouter()
 
 const DAY_SECONDS = 24 * 60 * 60
 const RESET_PROMPT_VALUES = ['reset', 'cancel']
+// Denser charts show only the dot of the current point until another is pointed at.
+const DENSE_POINTS = 31
+const TOOLTIP_CHANNELS = 3
 
 const localSecondsByDate = computed(() => store.getters.getWatchSecondsByDate)
+const localChannelsByDate = computed(() => store.getters.getWatchChannelsByDate)
 const syncedDevices = computed(() => store.getters.getSyncedWatchStats)
 const currentDeviceId = computed(() => store.getters.getSyncServerDeviceId)
 const currentDeviceName = computed(() => store.getters.getSyncServerDeviceName)
@@ -388,6 +434,16 @@ const watchSecondsByDate = computed(() => {
   if (!syncStatsVisible.value) return localSecondsByDate.value
   return watchSecondsForDevice(
     localSecondsByDate.value,
+    syncedDevices.value,
+    currentDeviceId.value,
+    selectedDevice.value,
+    store.getters.getActiveWatchStatsReset
+  )
+})
+const watchChannelsByDate = computed(() => {
+  if (!syncStatsVisible.value) return localChannelsByDate.value
+  return watchChannelsForDevice(
+    localChannelsByDate.value,
     syncedDevices.value,
     currentDeviceId.value,
     selectedDevice.value,
@@ -552,24 +608,8 @@ async function handleResetStats(option) {
   showToast({ message: t('Stats.Reset success'), icon: ['fas', 'arrow-rotate-left'] })
 }
 
-function toDateKey(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
-}
-
-function fromDateKey(date) {
-  return new Date(`${date}T00:00:00`)
-}
-
 function startOfWeek(date) {
-  const result = new Date(date)
-  const daysSinceStart = (result.getDay() - statsWeekStartsOn.value + 7) % 7
-  result.setDate(result.getDate() - daysSinceStart)
-  result.setHours(0, 0, 0, 0)
-  return result
+  return startOfWeekOn(date, statsWeekStartsOn.value)
 }
 
 function formatDuration(seconds) {
@@ -583,8 +623,13 @@ function formatWholeMinutes(totalMinutes) {
   return formatMinutes(t, totalMinutes)
 }
 
-function formatDataLabel(label, seconds) {
-  return `${label}: ${formatDuration(seconds)}`
+/**
+ * @param {string} label
+ * @param {number} seconds
+ * @param {{ name: string, seconds: number }[]} [channels]
+ */
+function formatDataLabel(label, seconds, channels = []) {
+  return [`${label}: ${formatDuration(seconds)}`, ...channels.map(channel => `${channel.name}: ${formatDuration(channel.seconds)}`)].join(', ')
 }
 
 const totalSeconds = computed(() => {
@@ -611,12 +656,6 @@ const dailyAverageSeconds = computed(() => {
   const elapsedDays = Math.round((todayUtc - firstDayUtc) / (DAY_SECONDS * 1000)) + 1
   return totalSeconds.value / Math.max(elapsedDays, 1)
 })
-
-function startOfDay(date) {
-  const result = new Date(date)
-  result.setHours(0, 0, 0, 0)
-  return result
-}
 
 const todayHint = computed(() => {
   const limitMinutes = store.getters.getDailyWatchTimeLimit
@@ -663,37 +702,126 @@ const summaries = computed(() => [
   },
 ])
 
-const dailyData = computed(() => {
-  const formatter = new Intl.DateTimeFormat(locale.value, { weekday: 'short' })
-  const today = startOfDay(new Date())
+const selectedRange = ref('14')
+const rangeNames = computed(() => [
+  t('Stats.Last 7 days'),
+  t('Stats.Last 14 days'),
+  t('Stats.Last 30 days'),
+  t('Stats.Last 90 days'),
+  t('Stats.Last 12 months'),
+  t('Stats.All time'),
+])
+const rangeLabel = computed(() => rangeNames.value[WATCH_STATS_RANGES.indexOf(selectedRange.value)])
+const period = computed(() => watchStatsPeriod(selectedRange.value, Object.keys(watchSecondsByDate.value), statsWeekStartsOn.value))
+const periodEyebrow = computed(() => ({
+  day: t('Stats.Day by day'),
+  week: t('Stats.Week by week'),
+  month: t('Stats.Month by month'),
+})[period.value.unit])
 
-  return Array.from({ length: 14 }, (_, index) => {
-    const date = new Date(today)
-    date.setDate(date.getDate() - 13 + index)
-    const dateKey = toDateKey(date)
+/**
+ * @param {Record<string, unknown>} byDate
+ * @param {string} [startKey]
+ */
+function inPeriod(byDate, startKey = period.value.startKey) {
+  return Object.fromEntries(Object.entries(byDate).filter(([date]) => date >= startKey))
+}
 
+const periodChannelsByDate = computed(() => inPeriod(watchChannelsByDate.value))
+const periodSeconds = computed(() => Object.values(inPeriod(watchSecondsByDate.value)).reduce((total, seconds) => total + seconds, 0))
+
+/**
+ * The channels watched most in each bucket of the given days.
+ * @param {Record<string, import('../../helpers/watchStatsChannels').ChannelWatchTime[]>} channelsByDate
+ * @param {(date: string) => string} bucketKey
+ */
+function topChannelsByBucket(channelsByDate, bucketKey) {
+  const buckets = new Map()
+  for (const [date, channels] of Object.entries(channelsByDate)) {
+    const key = bucketKey(date)
+    const totals = buckets.get(key) ?? new Map()
+    buckets.set(key, totals)
+    for (const channel of channels) {
+      const total = totals.get(channel.id) ?? { id: channel.id, name: '', seconds: 0 }
+      total.name = channel.name || total.name
+      total.seconds += channel.seconds
+      totals.set(channel.id, total)
+    }
+  }
+  return new Map([...buckets].map(([key, totals]) => [key, [...totals.values()]
+    .sort((a, b) => b.seconds - a.seconds)
+    .slice(0, TOOLTIP_CHANNELS)
+    .map(channel => ({ ...channel, name: channel.name || t('Stats.Unknown channel') }))]))
+}
+
+const periodData = computed(() => {
+  const { buckets, unit } = period.value
+  const weekStartsOn = statsWeekStartsOn.value
+  const bucketKey = date => watchStatsBucketKey(date, unit, weekStartsOn)
+  const seconds = new Map()
+  const { chartStartKey } = period.value
+  for (const [date, value] of Object.entries(inPeriod(watchSecondsByDate.value, chartStartKey))) {
+    seconds.set(bucketKey(date), (seconds.get(bucketKey(date)) ?? 0) + value)
+  }
+  const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
+  const short = unit === 'day' && buckets.length <= 14
+  const labelFormatter = new Intl.DateTimeFormat(locale.value, short
+    ? { weekday: 'short' }
+    : unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' })
+  const monthFormatter = new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' })
+
+  return buckets.map(({ key, start }) => {
+    const date = formatDate(start, locale.value, dateFormat.value, { dateStyle: 'medium' })
     return {
-      date: dateKey,
-      label: formatter.format(date).slice(0, 2),
-      fullLabel: formatDate(date, locale.value, dateFormat.value, { dateStyle: 'medium' }),
-      seconds: watchSecondsByDate.value[dateKey] ?? 0,
+      date: key,
+      label: short ? labelFormatter.format(start).slice(0, 2) : labelFormatter.format(start),
+      fullLabel: unit === 'day' ? date : unit === 'week' ? t('Stats.Week of', { date }) : monthFormatter.format(start),
+      seconds: seconds.get(key) ?? 0,
+      channels: channels.get(key) ?? [],
     }
   })
 })
 
-const dailyMaximum = computed(() => Math.max(...dailyData.value.map(day => day.seconds), 0))
+// About fourteen labels fit below the chart
+const labelStep = computed(() => Math.ceil(periodData.value.length / 14))
 
-const dailyChart = computed(() => {
-  const maximum = dailyMaximum.value || 1
-  const data = dailyData.value.map((day, index) => ({
-    ...day,
-    x: 10 + index * (680 / 13),
-    y: 190 - (day.seconds / maximum) * 160,
+const periodMaximum = computed(() => Math.max(...periodData.value.map(point => point.seconds), 0))
+
+const periodChart = computed(() => {
+  const maximum = periodMaximum.value || 1
+  const step = 680 / Math.max(periodData.value.length - 1, 1)
+  const data = periodData.value.map((point, index) => ({
+    ...point,
+    x: 10 + index * step,
+    y: 190 - (point.seconds / maximum) * 160,
   }))
   const line = smoothPath(data)
 
-  return { area: `${line} L 690 190 L 10 190 Z`, data, line }
+  return { area: `${line} L ${data.at(-1).x} 190 L 10 190 Z`, data, line }
 })
+
+const focusedPointIndex = ref(-1)
+watch(() => periodChart.value.data.length, length => { focusedPointIndex.value = length - 1 }, { immediate: true })
+
+/**
+ * @param {KeyboardEvent} event
+ * @param {number} index
+ */
+function handlePointKeydown(event, index) {
+  const last = periodChart.value.data.length - 1
+  const forward = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+  const target = {
+    [forward]: index + 1,
+    [forward === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight']: index - 1,
+    Home: 0,
+    End: last,
+  }[event.key]
+  if (target === undefined) return
+  event.preventDefault()
+  focusedPointIndex.value = Math.min(Math.max(target, 0), last)
+  // Template refs of a list do not keep its order.
+  event.currentTarget.parentElement.querySelectorAll('.chartPoint')[focusedPointIndex.value]?.focus()
+}
 
 /**
  * Draws a monotone cubic curve through evenly spaced points, so the line
@@ -754,7 +882,9 @@ const weeklyTotals = computed(() => {
     if (week) { week.seconds += seconds }
   })
 
-  return weeks
+  const weekStartsOn = statsWeekStartsOn.value
+  const channels = topChannelsByBucket(watchChannelsByDate.value, date => watchStatsBucketKey(date, 'week', weekStartsOn))
+  return weeks.map(week => ({ ...week, channels: channels.get(week.date) ?? [] }))
 })
 
 const weeklyMaximum = computed(() => Math.max(...weeklyTotals.value.map(week => week.seconds), 0))

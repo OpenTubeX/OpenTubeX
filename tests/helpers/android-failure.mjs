@@ -10,13 +10,14 @@ import { androidAppId } from './android-webview.mjs'
  * @param {Error} error the test's failure, rethrown with the state appended
  * @param {import('@playwright/test').Page} page
  * @param {string} name file name prefix for the artifacts
- * @param {() => unknown} describePage runs in the page and returns its state
+ * @param {(arg?: any) => unknown} describePage runs in the page and returns its state
+ * @param {unknown} [arg] passed to `describePage`
  * @returns {Promise<never>}
  */
-export async function rethrowWithAndroidState(error, page, name, describePage) {
+export async function rethrowWithAndroidState(error, page, name, describePage, arg) {
   const report = {}
   try {
-    report.page = await page.evaluate(describePage)
+    report.page = await page.evaluate(describePage, arg)
   } catch (stateError) {
     report.pageError = String(stateError?.message ?? stateError)
   }

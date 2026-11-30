@@ -3,15 +3,18 @@ const RESOURCES = { videos: 'videos', shorts: 'shorts', live: 'streams', posts: 
 const PLAYLIST_PREFIXES = { videos: 'UULF', shorts: 'UUSH', live: 'UULV' }
 const OPTIONAL_TAB_PATHS = { shorts: '/shorts', live: '/streams', posts: '/posts' }
 
-/** The same ordered requests are used by Electron and Android native jobs. */
-export function createBackgroundSubscriptionRequests({ backend = 'local', useRss = true, fallback = false, instanceUrl = '', authorization = null, clientVersion, region = 'US', language = 'en' }) {
+/**
+ * The same ordered requests are used by Electron and Android native jobs.
+ * Without a time zone, YouTube writes the times of upcoming streams and premieres in its own.
+ */
+export function createBackgroundSubscriptionRequests({ backend = 'local', useRss = true, fallback = false, instanceUrl = '', authorization = null, clientVersion, region = 'US', language = 'en', timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone }) {
   const instance = instanceUrl.replace(/\/+$/, '')
   return Object.fromEntries(Object.keys(TABS).map(feed => {
     const localApi = {
       format: 'local',
       url: 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false',
       method: 'POST',
-      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: language, gl: region } }, browseId: '%CHANNEL%', params: TABS[feed] })
+      body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: language, gl: region, timeZone } }, browseId: '%CHANNEL%', params: TABS[feed] })
     }
     const localPlaylist = { ...localApi, format: 'localPlaylist', body: JSON.stringify({ ...JSON.parse(localApi.body), browseId: 'VL%PLAYLIST%', params: undefined }) }
     const invidiousApi = { format: 'invidious', url: `${instance}/api/v1/channels/%CHANNEL%/${RESOURCES[feed]}`, authorization }

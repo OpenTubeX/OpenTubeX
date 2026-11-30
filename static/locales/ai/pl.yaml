@@ -143,11 +143,11 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Wszystkie platformy
     Followed Channels: Obserwowane kanały na innych platformach
-    Description: Obserwuj kanały na platformach Twitch, SoundCloud, PeerTube, Rumble, Odysee i media.ccc.de, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
+    Description: Obserwuj kanały na platformach Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
     Platform Description: Obserwuj kanały na platformie {platform}, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
     Add Channel: Dodaj kanał
     Search Or Paste Channel: Wyszukaj lub wklej adres kanału
-    Invalid Channel: Wpisz adres strony kanału na platformie Twitch, SoundCloud, PeerTube, Rumble, Odysee lub media.ccc.de.
+    Invalid Channel: Wpisz adres strony kanału na platformie Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion lub media.ccc.de.
     Channel Not Found: Pod tym adresem nie ma kanału.
     Channel Already Followed: Już obserwujesz ten kanał.
     Channel Could Not Be Loaded: Nie udało się wczytać kanału.
@@ -305,6 +305,7 @@ Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
     Profile Selector Touch Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
+    Profile Selector Remote Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
   Categories:
     General Description: Język, uruchamianie, karty i tłumaczenie
     Appearance: Wygląd
@@ -398,7 +399,7 @@ Settings:
       Enable Post Translations: Włącz tłumaczenie wpisów
       Never Translate: Nigdy nie tłumacz tekstu w języku
       Choose Language: Wybierz język
-      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz.
+      Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
       Remove Language: Ponownie tłumacz tekst w języku {language}
     Playlist View Type:
       Playlist View Type: Sposób wyświetlania playlisty
@@ -457,6 +458,10 @@ Settings:
     Content Language:
       Content Language: Język treści
       App Language: Język aplikacji
+    Avoid translation:
+      Untranslated Languages: Nietłumaczone języki
+      All Languages: Wszystkie języki
+      Readable Languages: Języki, które rozumiesz
   Context Menu Search Settings:
     Rename Engine: Zmień nazwę wyszukiwarki {engine}
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
@@ -733,6 +738,7 @@ Settings:
       Cast To: Przesyłaj do
       Hide Video Description: Zaciemnia wideo, które nadal jest odtwarzane
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
+    Auto Select Dubs: Odtwarzaj z dubbingiem filmy w językach, których nie rozumiesz
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
     Auto Save Changes: Automatycznie zapisuj zmiany
@@ -925,6 +931,7 @@ Settings:
     Notify About Removed Videos: Powiadamiaj o usuniętych filmach
     Keep Removed Videos For: Przechowuj usunięte filmy przez
     Show Removed Videos: Pokazuj usunięte filmy
+    Check Older Videos: Sprawdzaj starsze filmy
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"
     Hide Full Screen Video Title: Ukryj tytuł filmu w trybie pełnego okna lub pełnego ekranu
@@ -1296,6 +1303,7 @@ Tutorial:
     Title: Ustawienia i profile
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
+    Remote Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
 About:
   Project: Projekt
   Community: Społeczność
@@ -1377,6 +1385,7 @@ Channel:
     Correct: "Poprawnie"
     Incorrect: "Niepoprawnie"
   Show refresh errors: "Pokazuj błędy odświeżania"
+  Track removed videos: Śledź usunięte filmy
 Video:
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'
@@ -1806,6 +1815,7 @@ Tooltips:
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
     Ignore System Haptics Setting: Wibruj przy długim naciśnięciu i gestach, nawet gdy reakcja na dotyk jest wyłączona w ustawieniach Androida.
     Content Language: Język, na który YouTube tłumaczy tytuły i opisy filmów, jeśli mają tłumaczenie, i którego używa dla dat i liczb. Dotyczy tylko lokalnego API.
+    Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
   Player Settings:
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
@@ -1834,6 +1844,7 @@ Tooltips:
     Enable Timestamp Notes: "Dodaje do odtwarzacza przycisk i skrót N, które wstrzymują film i otwierają notatkę z linkiem do bieżącego momentu. Notatki można skopiować jako Markdown lub na komputerze dodać do Obsidiana."
     Obsidian Vault: Nazwa sejfu Obsidiana dla notatek ze znacznikami czasu. Po jej ustawieniu notatki można dodawać do Obsidiana. Notatki z każdego filmu są zbierane w notatce nazwanej tak jak film, w folderze sejfu na nowe notatki.
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
+    Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
   Download Settings:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.
@@ -1870,7 +1881,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża kanały, które obserwujesz na innych platformach, gdy aplikacja jest otwarta.
     Enable Twitch Page: Umożliwia otwarcie strony Twitch z nawigacji i palety poleceń. Możesz tam przeglądać popularne kategorie i kanały na żywo oraz wyszukiwać na Twitchu.
     Twitch Notify When Live: Powiadamia, gdy któryś z obserwowanych kanałów Twitch rozpocznie transmisję. OpenTubeX sprawdza co kilka minut, gdy jest otwarty, a także gdy jest zamknięty, jeśli wtedy odświeża subskrypcje.
-    Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, dopóki są wśród najnowszych przesłanych filmów kanału. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
+    Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
+    Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.
   Theme Settings:
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
@@ -2165,6 +2177,33 @@ Stats:
   Replacement changed: "Czas oglądania się zmienił. Zamknij i otwórz ponownie ten podgląd, aby sprawdzić nowe sumy."
   Replacement success: "Statystyki urządzeń połączone"
   All devices: Wszystkie urządzenia
+  Period: Okres
+  Last 7 days: Ostatnie 7 dni
+  Last 30 days: Ostatnie 30 dni
+  Last 90 days: Ostatnie 90 dni
+  Last 12 months: Ostatnie 12 miesięcy
+  All time: Cały czas
+  Month by month: Miesiąc po miesiącu
+  Week of: 'Tydzień od {date}'
+  Period chart aria: 'Wykres czasu oglądania: {period}'
+  Unknown channel: Nieznany kanał
+  Breakdown: Kanały i grupy
+  In total: 'Łącznie {duration}'
+  Channels: Kanały
+  Groups: Grupy
+  Sort by: Sortuj według
+  Watch time: Czas oglądania
+  Videos: Filmy
+  Completion rate: Odsetek ukończonych
+  Video count: '{count} film | {count} filmy | {count} filmów'
+  Channel count: '{count} kanał | {count} kanały | {count} kanałów'
+  Completed share: 'Ukończono {percent}'
+  Average per video: '{duration} na film'
+  No channel data: W tym okresie nie ma jeszcze czasu oglądania ze znanym kanałem. Kanały są zapisywane dla filmów oglądanych od teraz.
+  Show all: 'Pokaż wszystkie ({count})'
+  Show fewer: Pokaż mniej
+  Group totals overlap: Kanały mogą należeć do kilku grup, więc suma czasu grup może przekroczyć całkowity czas oglądania.
+  Unattributed time: 'Bez znanego kanału: {duration}, np. czas oglądania sprzed rozpoczęcia zapisywania kanałów.'
 
 Form Inputs:
   Browse: "Przeglądaj"

@@ -410,7 +410,9 @@ const steps = computed(() => [
     id: 'profile',
     icon: ['fas', 'sliders'],
     title: t('Tutorial.Profile Menu.Title'),
-    description: process.env.IS_CAPACITOR ? t('Tutorial.Profile Menu.Touch Description') : t('Tutorial.Profile Menu.Description'),
+    description: store.getters.getTelevision
+      ? t('Tutorial.Profile Menu.Remote Description')
+      : process.env.IS_CAPACITOR ? t('Tutorial.Profile Menu.Touch Description') : t('Tutorial.Profile Menu.Description'),
     target: '[data-tutorial="quick-settings"]'
   }
 ])
@@ -657,6 +659,9 @@ function handleDocumentKeydown(event) {
   if (event.key === 'Escape') {
     // A subpage's own popups close first; handleKeydown closes the subpage itself
     if (event.target.closest?.('.tutorialCard .select.open') || currentSubpage.value !== null) return
+    // Sheets and prompts opened above the tutorial, for example from a shared link, close themselves
+    const layer = event.target.closest?.('dialog:modal, .prompt')
+    if (layer && !layer.closest('.tutorialOverlay')) return
 
     event.preventDefault()
     event.stopPropagation()

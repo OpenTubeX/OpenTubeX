@@ -112,8 +112,34 @@ Stats:
   Week by week: Viikoittain
   Last 14 days: Viimeiset 14 päivää
   Last 8 weeks: Viimeiset 8 viikkoa
-  Daily chart aria: Päivittäinen katseluaika viimeisten 14 päivän ajalta
   Weekly chart aria: Viikoittainen katseluaika viimeisten 8 viikon ajalta
+  Period: Ajanjakso
+  Last 7 days: Viimeiset 7 päivää
+  Last 30 days: Viimeiset 30 päivää
+  Last 90 days: Viimeiset 90 päivää
+  Last 12 months: Viimeiset 12 kuukautta
+  All time: Koko aika
+  Month by month: Kuukausittain
+  Week of: 'Viikko alkaen {date}'
+  Period chart aria: 'Katseluaikakaavio: {period}'
+  Unknown channel: Tuntematon kanava
+  Breakdown: Kanavat ja ryhmät
+  In total: '{duration} yhteensä'
+  Channels: Kanavat
+  Groups: Ryhmät
+  Sort by: Lajittele
+  Watch time: Katseluaika
+  Videos: Videot
+  Completion rate: Loppuun katsottujen osuus
+  Video count: '{count} video | {count} videota'
+  Channel count: '{count} kanava | {count} kanavaa'
+  Completed share: '{percent} katsottu loppuun'
+  Average per video: '{duration} videota kohden'
+  No channel data: Tällä ajanjaksolla ei ole vielä katseluaikaa tunnetulta kanavalta. Kanavat tallennetaan videoille, joita katsot tästä eteenpäin.
+  Show all: 'Näytä kaikki ({count})'
+  Show fewer: Näytä vähemmän
+  Group totals overlap: Kanava voi kuulua useaan ryhmään, joten ryhmien summat voivat ylittää kokonaiskatseluajan.
+  Unattributed time: 'Ilman tunnettua kanavaa: {duration}, esimerkiksi ennen kanavien tallentamista katsottu aika.'
   No data: Katseluaika näkyy täällä, kun katsot videoita.
   Estimate note: Ennen tätä päivitystä kertynyt katseluaika on arvioitu tallennetun katselukohdan perusteella.
   Adjust imported watch time: Säädä tuotua katseluaikaa
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Alusta
     All Platforms: Kaikki alustat
     Followed Channels: Seuratut kanavat muilla alustoilla
-    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
+    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Platform Description: Seuraa kanavia palvelussa {platform}, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Add Channel: Lisää kanava
     Search Or Paste Channel: Hae tai liitä kanavan osoite
-    Invalid Channel: Kirjoita kanavasivun osoite palvelusta Twitch, SoundCloud, PeerTube, Rumble, Odysee tai media.ccc.de.
+    Invalid Channel: Kirjoita kanavasivun osoite palvelusta Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion tai media.ccc.de.
     Channel Not Found: Tässä osoitteessa ei ole kanavaa.
     Channel Already Followed: Seuraat jo tätä kanavaa.
     Channel Could Not Be Loaded: Kanavaa ei voitu ladata.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Kaikki asetukset
     Profile Selector Hint: Voit vaihtaa profiilia myös napsauttamalla profiilikuvaketta hiiren kakkospainikkeella
     Profile Selector Touch Hint: Voit vaihtaa profiilia myös painamalla profiilikuvaketta pitkään
+    Profile Selector Remote Hint: Voit vaihtaa profiilia myös pitämällä profiilikuvaketta painettuna
   Categories:
     General Description: Kieli, käynnistys, välilehdet ja kääntäminen
     Appearance: Ulkoasu
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Ota postausten käännökset käyttöön
       Never Translate: Älä koskaan käännä näillä kielillä kirjoitettua tekstiä
       Choose Language: Valitse kieli
-      Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea.
+      Description: Sovelluksen kielellä kirjoitettua tekstiä ei käännetä. Lisää muut kielet, joita osaat lukea. Myös kääntämättömät videotekstit ja automaattiset jälkiäänitykset käyttävät tätä luetteloa.
       Remove Language: Käännä taas teksti, jonka kieli on {language}
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
       Watch Only: Vain videon käyttöliittymässä
       Entire App: Koko sovelluksessa
+      Untranslated Languages: Kääntämättömät kielet
+      All Languages: Kaikki kielet
+      Readable Languages: Kielet, joita osaat lukea
     Playlist View Type:
       Playlist View Type: Soittolistan näkymätyyppi
     Show Thumbnail Previews: Näytä pikkukuvien esikatselut
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Pimentää videon sen toiston jatkuessa
+    Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Ilmoita kadonneista videoista
     Keep Removed Videos For: Säilytä kadonneet videot
     Show Removed Videos: Näytä kadonneet videot
+    Check Older Videos: Tarkista vanhemmat videot
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
     Hide Full Screen Video Title: Piilota videon nimi koko ikkunan tai koko näytön tilassa
@@ -1835,6 +1867,7 @@ Tutorial:
     Title: Asetukset ja profiilit
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.
+    Remote Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia pitämällä sitä painettuna.
 About:
   Project: Projekti
   Community: Yhteisö
@@ -1920,6 +1953,7 @@ Channel:
     Shows: Ohjelmat
     This channel does not currently have any shows: Tällä kanavalla ei ole tällä hetkellä ohjelmia
   Show refresh errors: "Näytä päivitysvirheet"
+  Track removed videos: Seuraa kadonneita videoita
 Video:
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
@@ -2571,6 +2605,7 @@ Tooltips:
     Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
+    Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:
@@ -2607,6 +2642,7 @@ Tooltips:
     Enable Timestamp Notes: "Lisää soittimeen painikkeen ja pikanäppäimen N, jotka keskeyttävät videon ja avaavat muistiinpanon, joka linkittää nykyiseen kohtaan. Muistiinpanot voi kopioida Markdownina tai työpöydällä lisätä Obsidianiin."
     Obsidian Vault: Aikaleimamuistiinpanoihin käytettävän Obsidian-holvin nimi. Kun se on asetettu, muistiinpanoja voi lisätä Obsidianiin. Kunkin videon muistiinpanot kootaan videon mukaan nimettyyn muistiinpanoon holvin uusien muistiinpanojen kansiossa.
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
+    Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
@@ -2653,7 +2689,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: Voit avata Twitch-sivun navigoinnista ja komentopaletista. Siellä voit selata suosittuja luokkia ja suorassa lähetyksessä olevia kanavia sekä hakea Twitchistä.
     Twitch Notify When Live: Ilmoittaa, kun jokin seuraamistasi Twitch-kanavista aloittaa lähetyksen. OpenTubeX tarkistaa muutaman minuutin välein ollessaan auki, ja myös ollessaan suljettuna, jos se silloin päivittää tilaukset.
-    Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, niin kauan kuin ne ovat kanavan uusimpien latausten joukossa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
+    Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
+    Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.
   Theme Settings:
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.

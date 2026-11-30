@@ -615,10 +615,6 @@
     "ri": "signal-cellular-3-line",
     "material": "signal-cellular-alt-rounded"
   },
-  "slash": {
-    "ri": "subtract-line",
-    "material": "block"
-  },
   "sliders": {
     "ri": "equalizer-line",
     "material": "tune-rounded"
@@ -790,6 +786,10 @@
   "wifi": {
     "ri": "wifi-line",
     "material": "wifi-rounded"
+  },
+  "wifi-slash": {
+    "ri": "wifi-off-line",
+    "material": "wifi-off-rounded"
   },
   "wrench": {
     "ri": "tools-line",

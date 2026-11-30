@@ -112,8 +112,34 @@ Stats:
   Week by week: Pe săptămâni
   Last 14 days: Ultimele 14 zile
   Last 8 weeks: Ultimele 8 săptămâni
-  Daily chart aria: Durata zilnică de vizionare din ultimele 14 zile
   Weekly chart aria: Durata săptămânală de vizionare din ultimele 8 săptămâni
+  Period: Perioadă
+  Last 7 days: Ultimele 7 zile
+  Last 30 days: Ultimele 30 de zile
+  Last 90 days: Ultimele 90 de zile
+  Last 12 months: Ultimele 12 luni
+  All time: Toată perioada
+  Month by month: Pe luni
+  Week of: 'Săptămâna din {date}'
+  Period chart aria: 'Grafic cu durata de vizionare: {period}'
+  Unknown channel: Canal necunoscut
+  Breakdown: Canale și grupuri
+  In total: '{duration} în total'
+  Channels: Canale
+  Groups: Grupuri
+  Sort by: Sortează după
+  Watch time: Durată de vizionare
+  Videos: Videoclipuri
+  Completion rate: Rată de finalizare
+  Video count: '{count} videoclip | {count} videoclipuri | {count} de videoclipuri'
+  Channel count: '{count} canal | {count} canale | {count} de canale'
+  Completed share: '{percent} vizionate integral'
+  Average per video: '{duration} per videoclip'
+  No channel data: Încă nu există durată de vizionare cu un canal cunoscut în această perioadă. Canalele sunt înregistrate pentru videoclipurile pe care le vizionați de acum înainte.
+  Show all: 'Afișează tot ({count})'
+  Show fewer: Afișează mai puține
+  Group totals overlap: Canalele pot aparține mai multor grupuri, așa că totalurile grupurilor pot depăși împreună durata totală de vizionare.
+  Unattributed time: 'Fără un canal cunoscut: {duration}, de exemplu timpul vizionat înainte ca canalele să fie înregistrate.'
   No data: Durata de vizionare va apărea aici pe măsură ce vizionați videoclipuri.
   Estimate note: Durata de vizionare anterioară acestei actualizări este estimată pe baza progresului de redare salvat.
   Adjust imported watch time: Ajustează durata de vizionare importată
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Platformă
     All Platforms: Toate platformele
     Followed Channels: Canale urmărite pe alte platforme
-    Description: Urmărește canale de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee și media.ccc.de pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
+    Description: Urmărește canale de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion și media.ccc.de pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Platform Description: Urmărește canale de pe {platform} pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Add Channel: Adaugă canal
     Search Or Paste Channel: Căutați sau lipiți adresa unui canal
-    Invalid Channel: Introdu adresa paginii unui canal de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee sau media.ccc.de.
+    Invalid Channel: Introdu adresa paginii unui canal de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion sau media.ccc.de.
     Channel Not Found: Nu există niciun canal la această adresă.
     Channel Already Followed: Urmărești deja acest canal.
     Channel Could Not Be Loaded: Canalul nu a putut fi încărcat.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Toate setările
     Profile Selector Hint: Puteți schimba profilul și făcând clic dreapta pe pictograma profilului
     Profile Selector Touch Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
+    Profile Selector Remote Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
   Categories:
     General Description: Limbă, pornire, file și traducere
     Appearance: Aspect
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Activează traducerea postărilor
       Never Translate: Nu traduce niciodată textul în
       Choose Language: Alegeți o limbă
-      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi.
+      Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Remove Language: Tradu din nou textul în {language}
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
       Watch Only: Numai interfața videoclipului
       Entire App: Întreaga aplicație
+      Untranslated Languages: Limbi netraduse
+      All Languages: Toate limbile
+      Readable Languages: Limbi pe care le citiți
     Playlist View Type:
       Playlist View Type: Tipul vizualizării playlistului
     Show Thumbnail Previews: Afișează previzualizările miniaturilor
@@ -1114,6 +1144,7 @@ Settings:
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
+    Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -1400,6 +1431,7 @@ Settings:
     Notify About Removed Videos: Notifică despre videoclipurile eliminate
     Keep Removed Videos For: Păstrează videoclipurile eliminate timp de
     Show Removed Videos: Afișează videoclipurile eliminate
+    Check Older Videos: Verifică videoclipurile mai vechi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
@@ -1855,6 +1887,7 @@ Tutorial:
     Title: Setări și profiluri
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
+    Remote Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Apăsați lung pe meniu pentru a schimba profilul.
 About:
   Project: Proiect
   Community: Comunitate
@@ -1949,6 +1982,7 @@ Channel:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
+  Track removed videos: Urmărește videoclipurile eliminate
 Video:
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'
@@ -2617,6 +2651,7 @@ Tooltips:
     Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
+    Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
@@ -2653,6 +2688,7 @@ Tooltips:
     Enable Timestamp Notes: "Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent. Notele pot fi copiate ca Markdown sau, pe desktop, adăugate în Obsidian."
     Obsidian Vault: Numele seifului Obsidian pentru notele cu marcaj temporal. Când este setat, notele pot fi adăugate în Obsidian. Notele fiecărui videoclip sunt adunate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
+    Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
@@ -2699,7 +2735,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: Îți permite să deschizi pagina Twitch din navigare și din paleta de comenzi. Acolo poți răsfoi categoriile populare și canalele live și poți căuta pe Twitch.
     Twitch Notify When Live: Te anunță când unul dintre canalele Twitch pe care le urmărești începe o transmisiune. OpenTubeX verifică la fiecare câteva minute cât timp este deschis, și de asemenea cât timp este închis, dacă atunci actualizează abonamentele.
-    Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, cât timp se află printre cele mai recente încărcări ale canalului. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
+    Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
+    Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
   Theme Settings:
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.

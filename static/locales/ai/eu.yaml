@@ -112,8 +112,34 @@ Stats:
   Week by week: Astez aste
   Last 14 days: Azken 14 egunak
   Last 8 weeks: Azken 8 asteak
-  Daily chart aria: Azken 14 egunetako eguneroko ikustaldi-denbora
   Weekly chart aria: Azken 8 asteetako asteko ikustaldi-denbora
+  Period: Aldia
+  Last 7 days: Azken 7 egunak
+  Last 30 days: Azken 30 egunak
+  Last 90 days: Azken 90 egunak
+  Last 12 months: Azken 12 hilabeteak
+  All time: Denbora guztia
+  Month by month: Hilabetez hilabete
+  Week of: '{date} hasitako astea'
+  Period chart aria: 'Ikustaldi-denboraren diagrama: {period}'
+  Unknown channel: Kanal ezezaguna
+  Breakdown: Kanalak eta taldeak
+  In total: '{duration} guztira'
+  Channels: Kanalak
+  Groups: Taldeak
+  Sort by: Ordenatu honen arabera
+  Watch time: Ikustaldi-denbora
+  Videos: Bideoak
+  Completion rate: Osatze-tasa
+  Video count: '{count} bideo | {count} bideo'
+  Channel count: '{count} kanal | {count} kanal'
+  Completed share: '{percent} osatuta'
+  Average per video: '{duration} bideoko'
+  No channel data: Oraindik ez dago kanal ezagun bateko ikustaldi-denborarik aldi honetan. Hemendik aurrera ikusten dituzun bideoen kanalak erregistratuko dira.
+  Show all: 'Erakutsi guztiak ({count})'
+  Show fewer: Erakutsi gutxiago
+  Group totals overlap: Kanalak hainbat taldetakoak izan daitezke; beraz, taldeen guztizkoak ikustaldi-denbora osoa baino handiagoak izan daitezke.
+  Unattributed time: 'Kanal ezagunik gabe: {duration}, adibidez kanalak erregistratu aurretik ikusitako denbora.'
   No data: Bideoak ikusi ahala agertuko da hemen ikustaldi-denbora.
   Estimate note: Eguneratze honen aurreko ikustaldi-denbora gordetako erreprodukzio-aurrerapenetik kalkulatu da.
   Adjust imported watch time: Doitu inportatutako ikustaldi-denbora
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Plataforma guztiak
     Followed Channels: Beste plataformetan jarraitutako kanalak
-    Description: Jarraitu Twitch, SoundCloud, PeerTube, Rumble, Odysee eta media.ccc.de plataformetako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
+    Description: Jarraitu Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eta media.ccc.de plataformetako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Platform Description: Jarraitu {platform} plataformako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Add Channel: Gehitu kanala
     Search Or Paste Channel: Bilatu edo itsatsi kanal baten helbidea
-    Invalid Channel: Idatzi Twitch, SoundCloud, PeerTube, Rumble, Odysee edo media.ccc.de plataformako kanal-orri baten helbidea.
+    Invalid Channel: Idatzi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion edo media.ccc.de plataformako kanal-orri baten helbidea.
     Channel Not Found: Ez dago kanalik helbide honetan.
     Channel Already Followed: Dagoeneko jarraitzen diozu kanal honi.
     Channel Could Not Be Loaded: Ezin izan da kanala kargatu.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Ezarpen guztiak
     Profile Selector Hint: Profil batetik bestera aldatzeko, eskuineko klik ere egin dezakezu profilaren ikonoan
     Profile Selector Touch Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
+    Profile Selector Remote Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
   Categories:
     General Description: Hizkuntza, abioa, fitxak eta itzulpena
     Appearance: Itxura
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Gaitu argitalpenen itzulpena
       Never Translate: Ez itzuli hizkuntza honetako testua
       Choose Language: Aukeratu hizkuntza
-      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak.
+      Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
       Remove Language: Itzuli berriro {language} hizkuntzako testua
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
       Watch Only: Bideoaren interfazean soilik
       Entire App: Aplikazio osoan
+      Untranslated Languages: Itzuli gabeko hizkuntzak
+      All Languages: Hizkuntza guztiak
+      Readable Languages: Irakur ditzakezun hizkuntzak
     Playlist View Type:
       Playlist View Type: Erreprodukzio-zerrendaren ikuspegi mota
     Show Thumbnail Previews: Erakutsi koadro txikien aurrebistak
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Zure sareko telebista adimendunak eta multimedia-erreproduzitzaileak
       Cast To: Igorri hona
       Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
+    Auto Select Dubs: Erreproduzitu bikoiztuta irakur ez ditzakezun hizkuntzetako bideoak
   Channel Settings:
     Channel Settings: Kanalen ezarpenak
     Channel Settings Description: Gogoratu kanal bakoitzerako bideoak ikustean aukeratutako ezarpenak, kanal horretako beste bideo bat ikusten duzunean berriro aplikatzeko.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Jakinarazi kendutako bideoak
     Keep Removed Videos For: Kendutako bideoak gordetzeko epea
     Show Removed Videos: Erakutsi kendutako bideoak
+    Check Older Videos: Egiaztatu bideo zaharragoak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Ezarpenak eta profilak
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
+    Remote Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Eduki sakatuta profilez aldatzeko.
 About:
   Project: Proiektua
   Community: Komunitatea
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "Zuzena"
     Incorrect: "Okerra"
   Show refresh errors: "Erakutsi freskatze-erroreak"
+  Track removed videos: Kendutako bideoen jarraipena
 Video:
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'
@@ -2572,6 +2606,7 @@ Tooltips:
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
+    Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
@@ -2608,6 +2643,7 @@ Tooltips:
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat eta N lasterbidea gehitzen dizkio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen dutenak. Oharrak Markdown gisa kopia daitezke edo, mahaigainean, Obsidian-era gehitu."
     Obsidian Vault: Denbora-zigiludun oharretarako Obsidian biltegiaren izena. Ezartzen bada, oharrak Obsidian-era gehi daitezke. Bideo bakoitzaren oharrak bideoaren izena duen ohar batean biltzen dira, biltegiaren ohar berrien karpetan.
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
+    Auto Select Dubs: Bideo baten jatorrizko audioa irakur ez dezakezun hizkuntza batean badago, irakur dezakezun hizkuntza bateko bikoizketa erreproduzitzen du, baldin badago. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Erreproduzigailuan beste audio-pista bat aukera dezakezu oraindik ere.
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
@@ -2654,7 +2690,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: Twitch orria nabigaziotik eta komando-paletatik irekitzeko aukera ematen dizu. Han kategoria ezagunak eta zuzeneko kanalak arakatu eta Twitch-en bilatu ditzakezu.
     Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
-    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, kanalaren azken igoeren artean dauden bitartean. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
+    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, eta zaharragoak noizean behin egiaztatzen ditu. Kanal baterako desaktiba dezakezu haren harpidetza-ezarpenetan. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
+    Check Older Videos: Zenbatetan egiaztatzen dituen OpenTubeX-ek jarraitutako kanalen azken igoeren artean jada ez dauden bideoetako batzuk, eta zenbait kanalen ikustaldi kopuru osoa. Kanal baten ikustaldi kopurua jaisten denean, haren bideoak lehenago egiaztatzen dira, baina bideo bakoitzaren egiaztapenak soilik erabakitzen du kendu den ala ez.
   Theme Settings:
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.

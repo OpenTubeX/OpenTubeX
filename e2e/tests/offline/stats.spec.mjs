@@ -1,4 +1,6 @@
 import { defaultThemeClass, test, expect, goTo, goToSettingsSection, waitForAppReady, expectScrollAtRenderedEnd, setWindowSize } from '../../helpers/app.mjs'
+import { openMockedVideo } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { decryptSyncDocument, encryptSyncDocument, syncCollectionContext } from '../../../src/renderer/helpers/sync-server-privacy.js'
 
 /**
@@ -456,7 +458,13 @@ test.describe('synced watch stats', () => {
   })
 
   test('switches between devices and keeps another device after a local reset', async ({ app, page }) => {
-    const remote = [{ deviceId: phone, deviceName: 'Phone', platform: 'android', days: { [today]: 1800 } }]
+    const remote = [{
+      deviceId: phone,
+      deviceName: 'Phone',
+      platform: 'android',
+      days: { [today]: 1800 },
+      channels: { [today]: [{ id: 'UC-phone-channel', name: 'Phone Channel', seconds: 1800, videos: ['phonevideo1'], completed: [] }] },
+    }]
     let revision = 1
     let watchStatsSupported = true
     let payload = await encryptSyncDocument(remote, key, salt, watchStatsContext)
@@ -527,12 +535,15 @@ test.describe('synced watch stats', () => {
     await selector.getByRole('button', { name: 'Phone' }).click()
     await expect(total).toContainText('30 min')
     await selectedSegmentIsAligned('Phone')
+    // The breakdown follows the device of the statistics
+    await expect(page.locator('.breakdownRow')).toHaveText([/Phone Channel/])
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 125))
     await expect(selector).toBeVisible()
     await selectedSegmentIsAligned('Phone')
     await selector.getByRole('button', { name: 'Laptop' }).click()
     await expect(total).toContainText('1 hr')
     await selectedSegmentIsAligned('Laptop')
+    await expect(page.locator('.breakdownRow')).toHaveCount(0)
     await page.locator('.resetStatsButton').click()
     await expect(page.getByRole('button', { name: 'Reset', exact: true })).toBeVisible()
     await selector.getByRole('button', { name: 'Phone' }).evaluate(button => button.click())
@@ -594,7 +605,8 @@ test.describe('synced watch stats', () => {
     const syncAfterReset = await goToSettingsSection(page, 'sync')
     await syncAfterReset.getByRole('button', { name: 'Sync now', exact: true }).click()
     await expect.poll(async () => decryptSyncDocument(payload, key, watchStatsContext)).toEqual([
-      { deviceId: phone, deviceName: 'Phone', platform: 'android', days: { [today]: 1800 } },
+      // Other devices keep their channels
+      remote[0],
       { deviceId: laptop, deviceName: 'Laptop', platform: expect.any(String), days: {}, reset: { id: expect.any(String), at: expect.any(Number), epochs: { [laptop]: null }, generation: 1, origin: laptop, baselines: { [laptop]: {} } } },
     ])
     await page.context().setOffline(true)
@@ -658,5 +670,72 @@ test.describe('synced watch stats', () => {
       await store.dispatch('replaceSyncServerToken', 'replacement-token')
     }, remote)
     await expect(page.getByRole('group', { name: 'Devices' })).toBeHidden()
+  })
+})
+
+test.describe('channel breakdown', () => {
+  test.use({
+    seed: {
+      settings: {
+        animationSpeed: 0,
+        videoPlaybackEngine: 'built-in',
+        ytDlpPlaybackEngineDefaultMigration: true,
+        subscriptionGroups: [
+          { id: 'both', name: 'Both channels', channelIds: ['UC4QobU6STFB0P71PMvOGN5A', 'UC-other-channel'] },
+          { id: 'played', name: 'Played channel', channelIds: ['UC4QobU6STFB0P71PMvOGN5A'] },
+        ],
+      },
+      watchStats: [
+        {
+          _id: yesterday,
+          date: yesterday,
+          seconds: 1800,
+          channels: [{ id: 'UC-other-channel', name: 'Other Channel', seconds: 1200, videos: ['othervideo1', 'othervideo2'], completed: ['othervideo1'] }],
+        },
+        migrationDone,
+      ],
+    },
+  })
+
+  test('playback records its channel and completion for the breakdown, which opens channels and groups', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element => element.currentTime), { timeout: 10_000 }).toBeGreaterThan(2)
+    // Reaching the end completes the video
+    await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
+    await expect.poll(() => video.evaluate(element => element.ended), { timeout: 10_000 }).toBe(true)
+    // The datastore keeps the channel of the recorded video page, not just this window (1 is DBActions.GENERAL.FIND).
+    await expect.poll(() => page.evaluate(async date => {
+      const records = await window.ftElectron.dbWatchStats(1, undefined, null)
+      return records.find(record => record.date === date)?.channels?.map(({ id, name, videos, completed }) => ({ id, name, videos, completed }))
+    }, today)).toEqual([{ id: 'UC4QobU6STFB0P71PMvOGN5A', name: 'jawed', videos: ['jNQXAC9IVRw'], completed: ['jNQXAC9IVRw'] }])
+
+    await page.getByRole('button', { name: 'Expand side navigation', exact: true }).click()
+    await goTo(page, 'stats')
+    const breakdown = page.locator('.breakdownCard')
+    const rows = breakdown.locator('.breakdownRow')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0)).toContainText('Other Channel')
+    await expect(rows.nth(0)).toContainText('2 videos · 50% completed · 10 min per video')
+    await expect(rows.nth(0)).toHaveAttribute('href', '#/channel/UC-other-channel')
+    await expect(rows.nth(1)).toContainText('jawed')
+    await expect(rows.nth(1)).toContainText('1 video · 100% completed')
+    // Time recorded without a channel stays out of the channels
+    await expect(breakdown.locator('.breakdownNote')).toContainText('10 min')
+
+    await breakdown.getByRole('combobox', { name: 'Sort by' }).click()
+    await page.getByRole('option', { name: 'Completion rate' }).click()
+    await expect(rows.nth(0)).toContainText('jawed')
+
+    await breakdown.getByRole('tab', { name: 'Groups' }).click()
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0)).toContainText('Played channel')
+    await expect(rows.nth(1)).toContainText('Both channels')
+    await expect(rows.nth(1)).toContainText('2 channels · 3 videos · 67% completed')
+    // The groups explain that their totals overlap
+    await expect(breakdown.locator('.breakdownNote')).toHaveCount(2)
+    await rows.nth(0).click()
+    await expect(page).toHaveURL(/#\/subscriptions/)
+    expect(await page.evaluate(() => window.$store.getters.getActiveSubscriptionGroup?.id)).toBe('played')
   })
 })

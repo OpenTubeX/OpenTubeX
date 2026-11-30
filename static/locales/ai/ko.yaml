@@ -126,8 +126,34 @@ Stats:
   Week by week: 주별
   Last 14 days: 최근 14일
   Last 8 weeks: 최근 8주
-  Daily chart aria: 최근 14일의 일별 시청 시간
   Weekly chart aria: 최근 8주의 주별 시청 시간
+  Period: 기간
+  Last 7 days: 최근 7일
+  Last 30 days: 최근 30일
+  Last 90 days: 최근 90일
+  Last 12 months: 최근 12개월
+  All time: 전체 기간
+  Month by month: 월별
+  Week of: '{date} 주간'
+  Period chart aria: '시청 시간 차트: {period}'
+  Unknown channel: 알 수 없는 채널
+  Breakdown: 채널 및 그룹
+  In total: '총 {duration}'
+  Channels: 채널
+  Groups: 그룹
+  Sort by: 정렬 기준
+  Watch time: 시청 시간
+  Videos: 동영상 수
+  Completion rate: 시청 완료율
+  Video count: '동영상 {count}개'
+  Channel count: '채널 {count}개'
+  Completed share: '{percent} 끝까지 시청'
+  Average per video: '동영상당 {duration}'
+  No channel data: 이 기간에 채널이 확인된 시청 시간이 아직 없습니다. 지금부터 시청하는 동영상의 채널이 기록됩니다.
+  Show all: '모두 보기({count})'
+  Show fewer: 간단히 보기
+  Group totals overlap: 채널은 여러 그룹에 속할 수 있으므로 그룹 합계를 더하면 총 시청 시간보다 많을 수 있습니다.
+  Unattributed time: '채널을 알 수 없음: {duration}(예: 채널이 기록되기 전에 시청한 시간)'
   No data: 동영상을 시청하면 여기에 시청 시간이 표시됩니다.
   Estimate note: 이번 업데이트 이전의 시청 시간은 저장된 재생 진행률을 바탕으로 추정됩니다.
   Adjust imported watch time: 가져온 시청 시간 조정
@@ -290,11 +316,11 @@ Subscriptions:
     Platform: 플랫폼
     All Platforms: 모든 플랫폼
     Followed Channels: 다른 플랫폼에서 팔로우한 채널
-    Description: Twitch, SoundCloud, PeerTube, Rumble, Odysee, media.ccc.de의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.
+    Description: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, media.ccc.de의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.
     Platform Description: '{platform}의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.'
     Add Channel: 채널 추가
     Search Or Paste Channel: 검색하거나 채널 주소 붙여넣기
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee 또는 media.ccc.de의 채널 페이지 주소를 입력하세요.
+    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion 또는 media.ccc.de의 채널 페이지 주소를 입력하세요.
     Channel Not Found: 이 주소에 채널이 없습니다.
     Channel Already Followed: 이미 이 채널을 팔로우하고 있습니다.
     Channel Could Not Be Loaded: 채널을 불러올 수 없습니다.
@@ -581,6 +607,7 @@ Settings:
     All Settings: 모든 설정
     Profile Selector Hint: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭해도 프로필을 전환할 수 있습니다
     Profile Selector Touch Hint: 프로필 아이콘을 길게 눌러도 프로필을 전환할 수 있습니다
+    Profile Selector Remote Hint: 프로필 아이콘을 길게 눌러도 프로필을 전환할 수 있습니다
   Categories:
     General Description: 언어, 시작, 탭 및 번역
     Appearance: 모양
@@ -723,13 +750,16 @@ Settings:
       Enable Post Translations: 게시물 번역 활성화
       Never Translate: 다음 언어의 텍스트는 번역하지 않기
       Choose Language: 언어 선택
-      Description: 앱 언어로 작성된 텍스트는 이미 제외됩니다. 읽을 수 있는 다른 언어를 추가하세요.
+      Description: 앱 언어로 작성된 텍스트는 이미 제외됩니다. 읽을 수 있는 다른 언어를 추가하세요. 번역되지 않은 동영상 텍스트와 자동 더빙에도 이 목록이 사용됩니다.
       Remove Language: '{language} 텍스트 다시 번역'
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함
       Watch Only: 동영상 UI만
       Entire App: 앱 전체
+      Untranslated Languages: 번역하지 않을 언어
+      All Languages: 모든 언어
+      Readable Languages: 읽을 수 있는 언어
     Playlist View Type:
       Playlist View Type: 재생목록 보기 형식
     Thumbnail Preference:
@@ -1290,6 +1320,7 @@ Settings:
       DLNA Description: 네트워크의 스마트 TV 및 미디어 플레이어
       Cast To: 전송 대상
       Hide Video Description: 재생을 계속하면서 동영상을 검게 가립니다
+    Auto Select Dubs: 읽을 수 없는 언어의 동영상을 더빙으로 재생
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -1595,6 +1626,7 @@ Settings:
     Notify About Removed Videos: 사라진 동영상 알림
     Keep Removed Videos For: 사라진 동영상 보관 기간
     Show Removed Videos: 사라진 동영상 표시
+    Check Older Videos: 이전 동영상 확인
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"
     Hide Full Screen Video Title: 전체 창 / 전체 화면에서 동영상 제목 숨기기
@@ -2088,6 +2120,7 @@ Tutorial:
     Title: 설정 및 프로필
     Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 마우스 오른쪽 버튼으로 클릭하면 프로필을 전환할 수 있습니다.
     Touch Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
+    Remote Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
 About:
   Project: 프로젝트
   Community: 커뮤니티
@@ -2221,6 +2254,7 @@ Channel:
     Shows: 프로그램
     This channel does not currently have any shows: 이 채널에는 현재 프로그램이 없습니다
   Show refresh errors: "새로 고침 오류 표시"
+  Track removed videos: 사라진 동영상 추적
 Video:
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'
@@ -2949,6 +2983,7 @@ Tooltips:
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
+    Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:
@@ -2985,6 +3020,7 @@ Tooltips:
     Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과 N 단축키를 추가합니다. 메모는 Markdown으로 복사하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
     Obsidian Vault: 타임스탬프 메모에 사용할 Obsidian 보관함 이름입니다. 설정하면 메모를 Obsidian에 추가할 수 있습니다. 각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 모입니다.
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
+    Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
   External Player Settings:
     Ignore Default Arguments: 동영상 URL 외의 기본 인수를 외부 플레이어에 보내지 않습니다. 예를 들어 재생 속도와 재생목록 URL이 해당됩니다. 사용자 지정 인수는 계속 전달됩니다.
   Download Settings:
@@ -3036,7 +3072,8 @@ Tooltips:
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
     Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
-    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 채널의 최신 업로드에 포함되어 있는 동안 피드에 표시된 적이 있는 동영상만 감지할 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
+    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
+    Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
   Theme Settings:
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.

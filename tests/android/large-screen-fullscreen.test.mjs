@@ -3,12 +3,17 @@ import { execFile, execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import test from 'node:test'
-import { expect } from '@playwright/test'
+import { expect as baseExpect } from '@playwright/test'
 import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { recordFullscreenRequests } from '../helpers/android-failure.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 
 const run = promisify(execFile)
+// The software-rendered large-screen emulator on CI can take more than
+// Playwright's 5 s default to enter fullscreen or to lay the page out at a
+// new display size. Both failures it had reached the expected state just
+// after the poll gave up.
+const expect = baseExpect.configure({ timeout: 30000 })
 const serial = process.env.ANDROID_SERIAL
 const sdk = serial?.startsWith('emulator-') ? Number(execFileSync('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], { encoding: 'utf8' })) : 0
 
@@ -86,7 +91,7 @@ test('Android 17 fullscreen and playback survive large-screen resizing at fracti
       })
     }, media)
     const video = page.locator('.ftVideoPlayer video')
-    await expect.poll(() => video.evaluate(video => video.readyState), { timeout: 15000 }).toBe(4)
+    await expect.poll(() => video.evaluate(video => video.readyState)).toBe(4)
     await expect(page.locator('.shaka-fullscreen-button')).toBeEnabled()
     await video.evaluate(video => { video.loop = true; video.currentTime = 0; return video.play() })
     for (const scale of [100, 125]) {

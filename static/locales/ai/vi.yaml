@@ -112,8 +112,34 @@ Stats:
   Week by week: Từng tuần
   Last 14 days: 14 ngày qua
   Last 8 weeks: 8 tuần qua
-  Daily chart aria: Thời gian xem mỗi ngày trong 14 ngày qua
   Weekly chart aria: Thời gian xem mỗi tuần trong 8 tuần qua
+  Period: Khoảng thời gian
+  Last 7 days: 7 ngày qua
+  Last 30 days: 30 ngày qua
+  Last 90 days: 90 ngày qua
+  Last 12 months: 12 tháng qua
+  All time: Toàn bộ thời gian
+  Month by month: Từng tháng
+  Week of: 'Tuần từ {date}'
+  Period chart aria: 'Biểu đồ thời gian xem: {period}'
+  Unknown channel: Kênh không xác định
+  Breakdown: Kênh và nhóm
+  In total: 'Tổng cộng {duration}'
+  Channels: Kênh
+  Groups: Nhóm
+  Sort by: Sắp xếp theo
+  Watch time: Thời gian xem
+  Videos: Số video
+  Completion rate: Tỷ lệ xem hết
+  Video count: '{count} video'
+  Channel count: '{count} kênh'
+  Completed share: 'Đã xem hết {percent}'
+  Average per video: '{duration} mỗi video'
+  No channel data: Chưa có thời gian xem nào với kênh đã biết trong khoảng thời gian này. Kênh sẽ được ghi lại cho các video bạn xem từ bây giờ.
+  Show all: 'Hiện tất cả ({count})'
+  Show fewer: Ẩn bớt
+  Group totals overlap: Một kênh có thể thuộc nhiều nhóm, nên tổng thời gian của các nhóm có thể lớn hơn tổng thời gian xem.
+  Unattributed time: 'Không có kênh xác định: {duration}, chẳng hạn thời gian xem trước khi kênh được ghi lại.'
   No data: Thời gian xem sẽ xuất hiện ở đây khi bạn xem video.
   Estimate note: Thời gian xem trước bản cập nhật này được ước tính từ tiến độ phát đã lưu.
   Adjust imported watch time: Điều chỉnh thời gian xem đã nhập
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Nền tảng
     All Platforms: Tất cả nền tảng
     Followed Channels: Kênh đang theo dõi trên các nền tảng khác
-    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
+    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
-    Invalid Channel: Nhập địa chỉ trang của một kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee hoặc media.ccc.de.
+    Invalid Channel: Nhập địa chỉ trang của một kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion hoặc media.ccc.de.
     Channel Not Found: Không có kênh nào ở địa chỉ này.
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Tất cả cài đặt
     Profile Selector Hint: Bạn cũng có thể nhấp chuột phải vào biểu tượng hồ sơ để chuyển hồ sơ
     Profile Selector Touch Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
+    Profile Selector Remote Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
   Categories:
     General Description: Ngôn ngữ, khởi động, thẻ và bản dịch
     Appearance: Giao diện
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Bật dịch bài đăng
       Never Translate: Không bao giờ dịch văn bản bằng
       Choose Language: Chọn ngôn ngữ
-      Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được.
+      Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
       Remove Language: Dịch lại văn bản bằng {language}
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
       Watch Only: Chỉ giao diện video
       Entire App: Toàn bộ ứng dụng
+      Untranslated Languages: Ngôn ngữ không dịch
+      All Languages: Tất cả ngôn ngữ
+      Readable Languages: Ngôn ngữ bạn đọc được
     Playlist View Type:
       Playlist View Type: Kiểu hiển thị danh sách phát
     Show Thumbnail Previews: Hiện bản xem trước hình thu nhỏ
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: TV thông minh và trình phát đa phương tiện trong mạng của bạn
       Cast To: Truyền đến
       Hide Video Description: Làm đen video trong khi video vẫn tiếp tục phát
+    Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
   Channel Settings:
     Channel Settings: Cài đặt kênh
     Channel Settings Description: Ghi nhớ riêng các cài đặt bạn chọn khi xem từng kênh để áp dụng lại vào lần sau khi bạn xem video của kênh đó.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Thông báo về video đã bị gỡ
     Keep Removed Videos For: Giữ video đã bị gỡ trong
     Show Removed Videos: Hiện video đã bị gỡ
+    Check Older Videos: Kiểm tra video cũ hơn
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
     Hide Full Screen Video Title: Ẩn tiêu đề video ở chế độ toàn cửa sổ / toàn màn hình
@@ -1838,6 +1870,7 @@ Tutorial:
     Title: Cài đặt và hồ sơ
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
+    Remote Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
 About:
   Project: Dự án
   Community: Cộng đồng
@@ -1923,6 +1956,7 @@ Channel:
     Shows: Chương trình
     This channel does not currently have any shows: Kênh này hiện không có chương trình nào
   Show refresh errors: "Hiển thị lỗi làm mới"
+  Track removed videos: Theo dõi video đã bị gỡ
 Video:
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'
@@ -2579,6 +2613,7 @@ Tooltips:
     Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
+    Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
@@ -2615,6 +2650,7 @@ Tooltips:
     Enable Timestamp Notes: "Thêm một nút trình phát và phím tắt N để tạm dừng video và mở một ghi chú liên kết đến thời điểm hiện tại. Có thể sao chép ghi chú dưới dạng Markdown hoặc, trên máy tính, thêm vào Obsidian."
     Obsidian Vault: Tên kho Obsidian dùng cho ghi chú theo mốc thời gian. Khi được đặt, ghi chú có thể được thêm vào Obsidian. Ghi chú của mỗi video được gom vào một ghi chú mang tên video, trong thư mục ghi chú mới của kho.
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
+    Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
@@ -2661,7 +2697,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: Cho phép bạn mở trang Twitch từ thanh điều hướng và bảng lệnh. Tại đó bạn có thể duyệt các danh mục phổ biến và kênh đang phát trực tiếp, đồng thời tìm kiếm trên Twitch.
     Twitch Notify When Live: Thông báo cho bạn khi một trong các kênh Twitch bạn theo dõi bắt đầu phát. OpenTubeX kiểm tra vài phút một lần khi đang mở, và cả khi đã đóng nếu lúc đó ứng dụng làm mới mục đăng ký.
-    Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, khi chúng còn nằm trong nội dung tải lên mới nhất của kênh. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
+    Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
+    Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.
   Theme Settings:
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.

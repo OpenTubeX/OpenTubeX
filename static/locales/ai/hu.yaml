@@ -112,8 +112,34 @@ Stats:
   Week by week: Hetekre bontva
   Last 14 days: Az elmúlt 14 nap
   Last 8 weeks: Az elmúlt 8 hét
-  Daily chart aria: Napi nézési idő az elmúlt 14 napban
   Weekly chart aria: Heti nézési idő az elmúlt 8 hétben
+  Period: Időszak
+  Last 7 days: Az elmúlt 7 nap
+  Last 30 days: Az elmúlt 30 nap
+  Last 90 days: Az elmúlt 90 nap
+  Last 12 months: Az elmúlt 12 hónap
+  All time: Teljes időszak
+  Month by month: Hónapokra bontva
+  Week of: '{date} kezdetű hét'
+  Period chart aria: 'Nézési idő diagram: {period}'
+  Unknown channel: Ismeretlen csatorna
+  Breakdown: Csatornák és csoportok
+  In total: 'Összesen {duration}'
+  Channels: Csatornák
+  Groups: Csoportok
+  Sort by: Rendezés
+  Watch time: Nézési idő
+  Videos: Videók
+  Completion rate: Végignézési arány
+  Video count: '{count} videó | {count} videó'
+  Channel count: '{count} csatorna | {count} csatorna'
+  Completed share: '{percent} végignézve'
+  Average per video: '{duration} videónként'
+  No channel data: Ebben az időszakban még nincs ismert csatornához tartozó nézési idő. A csatornák a mostantól megnézett videóknál kerülnek rögzítésre.
+  Show all: 'Összes megjelenítése ({count})'
+  Show fewer: Kevesebb megjelenítése
+  Group totals overlap: Egy csatorna több csoportba is tartozhat, így a csoportok összesített ideje meghaladhatja a teljes nézési időt.
+  Unattributed time: 'Ismert csatorna nélkül: {duration}, például a csatornák rögzítése előtt megnézett idő.'
   No data: A videók megtekintése során itt jelenik meg a nézési idő.
   Estimate note: A frissítés előtti nézési idő becslése a mentett lejátszási állapoton alapul.
   Adjust imported watch time: Importált nézési idő módosítása
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Platform
     All Platforms: Összes platform
     Followed Channels: Követett csatornák más platformokon
-    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
+    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Platform Description: Kövessen csatornákat a {platform} platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Add Channel: Csatorna hozzáadása
     Search Or Paste Channel: Keressen, vagy illesszen be egy csatornacímet
-    Invalid Channel: Adja meg egy Twitch-, SoundCloud-, PeerTube-, Rumble-, Odysee- vagy media.ccc.de-csatornaoldal címét.
+    Invalid Channel: Adja meg egy Twitch-, SoundCloud-, PeerTube-, Rumble-, Odysee-, Dailymotion- vagy media.ccc.de-csatornaoldal címét.
     Channel Not Found: Ezen a címen nincs csatorna.
     Channel Already Followed: Már követi ezt a csatornát.
     Channel Could Not Be Loaded: A csatornát nem sikerült betölteni.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Minden beállítás
     Profile Selector Hint: A profilok között a profilikonra jobb gombbal kattintva is válthat
     Profile Selector Touch Hint: A profilok között a profilikon hosszú megnyomásával is válthat
+    Profile Selector Remote Hint: A profilok között a profilikon nyomva tartásával is válthat
   Categories:
     General Description: Nyelv, indítás, lapok és fordítás
     Appearance: Megjelenés
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Bejegyzések fordításának engedélyezése
       Never Translate: Ne fordítsa az ilyen nyelvű szövegeket
       Choose Language: Nyelv kiválasztása
-      Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni.
+      Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
       Remove Language: A(z) {language} nyelvű szövegek ismételt fordítása
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
       Watch Only: Csak a videó kezelőfelülete
       Entire App: Teljes alkalmazás
+      Untranslated Languages: Fordítatlan nyelvek
+      All Languages: Minden nyelv
+      Readable Languages: Nyelvek, amelyeken olvas
     Playlist View Type:
       Playlist View Type: Lejátszási lista nézettípusa
     Show Thumbnail Previews: Bélyegkép-előnézetek megjelenítése
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
       Hide Video Description: Elsötétíti a videót, miközben a lejátszás folytatódik
+    Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
   Channel Settings:
     Channel Settings: Csatornabeállítások
     Channel Settings Description: Csatornánként megjegyzi a videónézés közben kiválasztott beállításokat, és a csatorna következő videójánál újra alkalmazza őket.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Értesítés eltávolított videókról
     Keep Removed Videos For: Eltávolított videók megőrzési ideje
     Show Removed Videos: Eltávolított videók megjelenítése
+    Check Older Videos: Régebbi videók ellenőrzése
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
     Hide Full Screen Video Title: Videó címének elrejtése teljes ablakos vagy teljes képernyős módban
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Beállítások és profilok
     Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz kattintson rá a jobb gombbal.
     Touch Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz érintse meg és tartsa lenyomva.
+    Remote Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz tartsa lenyomva.
 About:
   Project: Projekt
   Community: Közösség
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "Helyes"
     Incorrect: "Helytelen"
   Show refresh errors: "Frissítési hibák megjelenítése"
+  Track removed videos: Eltávolított videók követése
 Video:
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'
@@ -2563,6 +2597,7 @@ Tooltips:
     Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
     Content Language: Az a nyelv, amelyre a YouTube lefordítja a videók címét és leírását, ha van fordításuk, és amelyet a dátumokhoz és számokhoz használ. Csak a helyi API-ra vonatkozik.
+    Untranslated Languages: A „Nyelvek, amelyeken olvas” beállítás megtartja a más nyelvű videók címeinek, leírásainak és fejezeteinek, valamint a csatornák leírásainak YouTube-os fordítását. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A videó nyelve a hangjából származik, ha a YouTube megadja, egyébként a szövegből ismeri fel az alkalmazás. A csatornanevek mindig megtartják eredeti szövegüket.
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
@@ -2599,6 +2634,7 @@ Tooltips:
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot és az N billentyűparancsot, amelyek szüneteltetik a videót, és megnyitnak egy jegyzetet, amely az aktuális pillanatra hivatkozik. A jegyzetek Markdownként másolhatók, vagy asztali gépen hozzáadhatók az Obsidianhoz."
     Obsidian Vault: Az időbélyeges jegyzetekhez használt Obsidian-széf neve. Ha meg van adva, a jegyzetek hozzáadhatók az Obsidianhoz. Az egyes videók jegyzetei egy, a videóról elnevezett jegyzetben gyűlnek össze, a széf új jegyzeteknek szánt mappájában.
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
+    Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
   Download Settings:
     Download Folder: A videók ebbe a mappába kerülnek. Hagyja üresen a rendszer Letöltések mappájának használatához.
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
@@ -2645,7 +2681,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX a más platformokon követett csatornáidat, amíg az alkalmazás nyitva van.
     Enable Twitch Page: Lehetővé teszi, hogy megnyisd a Twitch-oldalt a navigációból és a parancspalettáról. Ott népszerű kategóriákat és élő csatornákat böngészhetsz, valamint kereshetsz a Twitchen.
     Twitch Notify When Live: Értesít, amikor valamelyik követett Twitch-csatornád adást indít. Az OpenTubeX néhány percenként ellenőriz, amíg nyitva van, és akkor is, amikor be van zárva, ha ilyenkor frissíti a feliratkozásokat.
-    Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, amíg a csatorna legújabb feltöltései között vannak. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
+    Track Removed Videos: Ha egy videó eltűnik egy feliratkozott csatorna legújabb feltöltései közül, az OpenTubeX kétszer ellenőrzi, és felveszi az Eltávolított videók közé, ha törölték, priváttá vagy listázatlanná tették, vagy már nem érhető el. Csak olyan videókat vehet észre, amelyeket a hírfolyamok korábban listáztak, a régebbieket pedig időnként ellenőrzi. Egy csatornánál kikapcsolhatod a feliratkozási beállításaiban. A metaadatok előzményeit igényli, amely vele együtt bekapcsol. Ez megőrzi a videók címét és bélyegképét, törlése pedig az eltávolított videókat is törli.
+    Check Older Videos: Milyen gyakran ellenőrzi az OpenTubeX azon videók egy részét, amelyek már nincsenek a követett csatornák legújabb feltöltései között, valamint néhány csatorna összes megtekintésének számát. Ha egy csatorna megtekintéseinek száma csökken, a videóit hamarabb ellenőrzi, de csak az egyes videók ellenőrzése dönti el, hogy eltávolították-e őket.
   Theme Settings:
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.

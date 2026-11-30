@@ -112,8 +112,34 @@ Stats:
   Week by week: Po tjednima
   Last 14 days: Posljednjih 14 dana
   Last 8 weeks: Posljednjih 8 tjedana
-  Daily chart aria: Dnevno vrijeme gledanja u posljednjih 14 dana
   Weekly chart aria: Tjedno vrijeme gledanja u posljednjih 8 tjedana
+  Period: Razdoblje
+  Last 7 days: Posljednjih 7 dana
+  Last 30 days: Posljednjih 30 dana
+  Last 90 days: Posljednjih 90 dana
+  Last 12 months: Posljednjih 12 mjeseci
+  All time: Cijelo vrijeme
+  Month by month: Po mjesecima
+  Week of: 'Tjedan od {date}'
+  Period chart aria: 'Grafikon vremena gledanja: {period}'
+  Unknown channel: Nepoznati kanal
+  Breakdown: Kanali i grupe
+  In total: 'Ukupno {duration}'
+  Channels: Kanali
+  Groups: Grupe
+  Sort by: Poredaj po
+  Watch time: Vrijeme gledanja
+  Videos: Videozapisi
+  Completion rate: Stopa dovršenosti
+  Video count: '{count} videozapis | {count} videozapisa | {count} videozapisa'
+  Channel count: '{count} kanal | {count} kanala | {count} kanala'
+  Completed share: '{percent} dovršeno'
+  Average per video: '{duration} po videozapisu'
+  No channel data: U ovom razdoblju još nema vremena gledanja s poznatim kanalom. Kanali se bilježe za videozapise koje gledate od sada.
+  Show all: 'Prikaži sve ({count})'
+  Show fewer: Prikaži manje
+  Group totals overlap: Kanali mogu pripadati u više grupa, pa zbroj grupa može biti veći od ukupnog vremena gledanja.
+  Unattributed time: 'Bez poznatog kanala: {duration}, na primjer vrijeme gledanja prije nego što su se kanali počeli bilježiti.'
   No data: Vrijeme gledanja pojavit će se ovdje dok gledate videozapise.
   Estimate note: Vrijeme gledanja prije ovog ažuriranja procijenjeno je iz spremljenog napretka reprodukcije.
   Adjust imported watch time: Prilagodi uvezeno vrijeme gledanja
@@ -276,11 +302,11 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Sve platforme
     Followed Channels: Praćeni kanali na drugim platformama
-    Description: Pratite kanale na platformama Twitch, SoundCloud, PeerTube, Rumble, Odysee i media.ccc.de kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
+    Description: Pratite kanale na platformama Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
     Platform Description: Pratite kanale na platformi {platform} kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
     Add Channel: Dodaj kanal
     Search Or Paste Channel: Pretražite ili zalijepite adresu kanala
-    Invalid Channel: Unesite adresu stranice kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee ili media.ccc.de.
+    Invalid Channel: Unesite adresu stranice kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ili media.ccc.de.
     Channel Not Found: Na ovoj adresi nema kanala.
     Channel Already Followed: Već pratite ovaj kanal.
     Channel Could Not Be Loaded: Kanal se nije mogao učitati.
@@ -492,6 +518,7 @@ Settings:
     All Settings: Sve postavke
     Profile Selector Hint: Profil možete promijeniti i desnim klikom na ikonu profila
     Profile Selector Touch Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
+    Profile Selector Remote Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
   Categories:
     General Description: Jezik, pokretanje, kartice i prijevod
     Appearance: Izgled
@@ -628,13 +655,16 @@ Settings:
       Enable Post Translations: Omogući prijevode objava
       Never Translate: Nikad ne prevodi tekst na jeziku
       Choose Language: Odaberi jezik
-      Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete.
+      Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete. Neprevedeni tekst videozapisa i automatske sinkronizacije također koriste ovaj popis.
       Remove Language: Ponovno prevodi tekst ({language})
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
       Watch Only: Samo sučelje videozapisa
       Entire App: Cijela aplikacija
+      Untranslated Languages: Neprevedeni jezici
+      All Languages: Svi jezici
+      Readable Languages: Jezici koje razumijete
     Playlist View Type:
       Playlist View Type: Vrsta prikaza popisa za reprodukciju
     Show Thumbnail Previews: Prikaži pretpreglede minijatura
@@ -1117,6 +1147,7 @@ Settings:
       DLNA Description: Pametni televizori i medijski reproduktori na vašoj mreži
       Cast To: Emitiraj na
       Hide Video Description: Zatamnjuje videozapis dok se nastavlja reproducirati
+    Auto Select Dubs: Reproduciraj sinkronizirano videozapise na jezicima koje ne razumijete
   Channel Settings:
     Channel Settings: Postavke kanala
     Channel Settings Description: Postavke koje odaberete tijekom gledanja pamte se zasebno za svaki kanal kako bi se ponovno primijenile kada sljedeći put gledate neki njegov videozapis.
@@ -1403,6 +1434,7 @@ Settings:
     Notify About Removed Videos: Obavijesti o uklonjenim videima
     Keep Removed Videos For: Čuvaj uklonjena videa
     Show Removed Videos: Prikaži uklonjena videa
+    Check Older Videos: Provjeravaj starija videa
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
@@ -1847,6 +1879,7 @@ Tutorial:
     Title: Postavke i profili
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.
+    Remote Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Pritisnite ga i zadržite za promjenu profila.
 About:
   Project: Projekt
   Community: Zajednica
@@ -1937,6 +1970,7 @@ Channel:
     Shows: Emisije
     This channel does not currently have any shows: Ovaj kanal trenutno nema emisije
   Show refresh errors: "Prikaži pogreške osvježavanja"
+  Track removed videos: Prati uklonjena videa
 Video:
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'
@@ -2600,6 +2634,7 @@ Tooltips:
     Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
     Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
+    Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
@@ -2636,6 +2671,7 @@ Tooltips:
     Enable Timestamp Notes: "Dodaje gumb u player i prečac N koji pauziraju videozapis i otvaraju bilješku s poveznicom na trenutačni trenutak. Bilješke se mogu kopirati kao Markdown ili ih na računalu dodati u Obsidian."
     Obsidian Vault: Naziv Obsidian trezora za bilješke s vremenskim oznakama. Kada je postavljen, bilješke se mogu dodati u Obsidian. Bilješke svakog videa skupljaju se u bilješci nazvanoj po videu, u mapi trezora za nove bilješke.
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
+    Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
@@ -2682,7 +2718,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: Omogućuje otvaranje stranice Twitch iz navigacije i palete naredbi. Ondje možete pregledavati popularne kategorije i kanale uživo te pretraživati Twitch.
     Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
-    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, dok su među najnovijim objavama kanala. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
+    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
+    Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.

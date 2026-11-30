@@ -8,11 +8,12 @@ import { parseLocalVideoSummary } from '../../src/renderer/helpers/video-summary
 import { parseLocalVideoGames } from '../../src/renderer/helpers/video-games.js'
 import { parseLocalVideoDescriptionSections } from '../../src/renderer/helpers/video-description-sections.js'
 import { escapeHTML, parseViewCountText } from '../../src/renderer/helpers/feed-metadata.js'
-import { getYouTubeTextLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
+import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
 import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-music.js'
 import { parseLocalVideoCollaborators } from '../../src/renderer/helpers/video-collaborators.js'
 import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAudioFormatLoudness } from '../../src/renderer/helpers/player/loudnessNormalization.js'
+import { MUSIC_MEDIA_TYPE } from '../../src/renderer/helpers/player/musicMediaType.js'
 
 const { parseLocalSubscriberCount, parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -36,6 +37,8 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
       contentDisclosures: options.contentDisclosures,
     }),
     getOembedTitle: options.getOembedTitle ?? (async () => null),
+    showsOriginalText: options.showsOriginalText ?? (() => true),
+    getOriginalVideoLanguage: () => undefined,
     areLocalCommentsDisabled: () => true,
     parseLocalEndscreen: () => [],
     parseLocalVideoGames,
@@ -49,11 +52,13 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     parseLocalTextRuns,
     MANIFEST_TYPE_DASH: 'dash',
     MANIFEST_TYPE_HLS: 'hls',
+    MUSIC_MEDIA_TYPE,
     parseLocalVideoCollaborators,
     parseLocalSubscriberCount,
     parseViewCountText,
     parseYouTubeDate,
     getYouTubeTextLanguage,
+    parseInRequestLanguage,
     getAuthorVerification,
     isOriginalLocalText,
     window: { innerWidth: options.windowWidth ?? 1000 },
@@ -65,6 +70,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   const load = compileFunction(`return ({${source.slice(start, end)}\n} }).getVideoInformationLocal`, Object.keys(dependencies))(...Object.values(dependencies))
   let completed = false
   const watch = Object.assign(options.watch ?? {}, {
+    getAfterPlaybackStarts: () => async () => {},
     restrictedPlaybackError: null,
     createLocalDashManifest: options.createLocalDashManifest ?? (async () => 'manifest'),
     createLocalStoryboardUrls: storyboard => {
@@ -194,7 +200,8 @@ for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
     if (change === 'hide chapters') watch.hideChapters = true
     const result = [{ title: 'Community chapter', startSeconds: 0, endSeconds: 42 }]
     finishChapters(result)
-    await chapters
+    // The request waits for playback to start, which these loads report at once
+    await new Promise(resolve => setImmediate(resolve))
     assert.deepEqual(watch.videoChapters, change === 'none' ? result : [])
     assert.equal(watch.isLoading, false)
     assert.equal(watch.videoLoadGeneration, generation + (change === 'reload' ? 1 : 0))
@@ -381,6 +388,15 @@ test('honors the original-language preference with description-panel metadata', 
   assert.equal(watch.videoDescription, 'Original description')
   assert.equal(watch.videoViewCount, 0)
   assert.equal(watch.channelSubscriptionCountText, '123')
+
+  // Original text in a language the user doesn't read keeps YouTube's translation
+  const translated = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Original title', short_description: 'Original description', view_count: 0 },
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content: descriptionPanel() }] }],
+  }, 'enabled', { showsOriginalText: async () => false })
+  assert.equal(translated.videoTitle, 'Description-panel title')
+  assert.equal(translated.videoDescription, 'Localized description')
 })
 
 test('keeps link titles and icons of an untranslated description with the original-language preference', async () => {
@@ -538,13 +554,22 @@ for (const original of [false]) {
 
 test('parses links that YouTube shows as an icon and a label', () => {
   const video = '   • Example video, part <1> & more...  '
+  // YouTube cuts long titles off and separates their words with non-breaking spaces
+  const truncatedVideo = '\u00A0\u00A0\u00A0•\u00A0Example\u00A0video\u00A0<2>\u00A0&\u00A0a\u00A0...\u00A0\u00A0'
+  // The visible start also occurs in the accessibility label's description
+  const describedVideo = '   • YouTube ...  '
   const mention = '   / @ExampleChannel  '
   const social = '  / example.profile  '
-  const content = `Part 1: ${video}\nPlain: https://youtu.be/BBBBBBBBBBB\nBy ${mention}\nFollow ${social}`
+  const content = `Part 1: ${video}\nPart 2: ${truncatedVideo}\nPart 3: ${describedVideo}\nPlain: https://youtu.be/BBBBBBBBBBB\nBy ${mention}\nFollow ${social}`
   const command = (url, webPageType, endpoint) => ({
     innertubeCommand: { commandMetadata: { webCommandMetadata: { url, webPageType } }, ...endpoint }
   })
-  const run = (text, onTap, length = text.length) => ({ startIndex: content.indexOf(text), length, onTap })
+  const run = (text, onTap, length = text.length, accessibilityLabel) => ({
+    startIndex: content.indexOf(text),
+    length,
+    onTap,
+    ...(accessibilityLabel && { onTapOptions: { accessibilityInfo: { accessibilityLabel } } })
+  })
   const icon = (text, url) => ({
     startIndex: content.indexOf(text) + 3,
     length: 0,
@@ -555,12 +580,18 @@ test('parses links that YouTube shows as an icon and a label', () => {
     content,
     commandRuns: [
       run(video, command('/watch?v=AAAAAAAAAAA&t=5s', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'AAAAAAAAAAA' } })),
+      run(truncatedVideo, command('/watch?v=CCCCCCCCCCC', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'CCCCCCCCCCC' } }),
+        truncatedVideo.length, 'YouTube Channel Link: Example video <2> & a longer title | Part 2'),
+      run(describedVideo, command('/watch?v=DDDDDDDDDDD', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'DDDDDDDDDDD' } }),
+        describedVideo.length, 'YouTube Channel Link: YouTube news and updates'),
       run('https', command('/watch?v=BBBBBBBBBBB', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'BBBBBBBBBBB' } }), 28),
       run(mention, command('/@ExampleChannel', 'WEB_PAGE_TYPE_CHANNEL', { browseEndpoint: { browseId: 'UC_TEST_CHANNEL' } })),
       run(social, command(redirect, 'WEB_PAGE_TYPE_UNKNOWN', { urlEndpoint: { url: redirect } }))
     ],
     attachmentRuns: [
       icon(video, 'https://www.gstatic.com/youtube/img/watch/yt_favicon_ringo2.png'),
+      icon(truncatedVideo, 'https://www.gstatic.com/youtube/img/watch/yt_favicon_ringo2.png'),
+      icon(describedVideo, 'https://www.gstatic.com/youtube/img/watch/yt_favicon_ringo2.png'),
       icon(mention, 'https://www.gstatic.com/youtube/img/watch/yt_favicon.png'),
       icon(social, 'https://www.gstatic.com/youtube/img/watch/social_media/instagram_1x.png')
     ]
@@ -568,6 +599,8 @@ test('parses links that YouTube shows as an icon and a label', () => {
 
   assert.equal(parseLocalTextRuns(description.runs), [
     'Part 1: <a href="https://www.youtube.com/watch?v=AAAAAAAAAAA&amp;t=5s" data-link-icon="youtube">Example video, part &lt;1&gt; &amp; more...</a>',
+    'Part 2: <a href="https://www.youtube.com/watch?v=CCCCCCCCCCC" data-link-icon="youtube">Example video &lt;2&gt; &amp; a longer title | Part 2</a>',
+    'Part 3: <a href="https://www.youtube.com/watch?v=DDDDDDDDDDD" data-link-icon="youtube">YouTube news and updates</a>',
     'Plain: https://www.youtube.com/watch?v=BBBBBBBBBBB',
     'By <a href="https://www.youtube.com/channel/UC_TEST_CHANNEL" data-link-icon="youtube">@ExampleChannel</a>',
     'Follow <a href="https://www.instagram.com/example.profile" data-link-icon="instagram">example.profile</a>'

@@ -1,4 +1,5 @@
 // @ts-check
+import dailymotion from './dailymotion.js'
 import mediaccc from './mediaccc.js'
 import odysee from './odysee.js'
 import peertube from './peertube.js'
@@ -16,7 +17,7 @@ import twitch from './twitch.js'
  * PeerTube comes last, as it recognizes channel paths on any host.
  * @type {Platform[]}
  */
-export const PLATFORMS = [twitch, soundcloud, odysee, rumble, mediaccc, peertube]
+export const PLATFORMS = [twitch, soundcloud, odysee, rumble, dailymotion, mediaccc, peertube]
 
 /** @type {Record<string, string[]>} */
 export const PLATFORM_ICONS = {
@@ -24,6 +25,7 @@ export const PLATFORM_ICONS = {
   soundcloud: ['fab', 'soundcloud'],
   odysee: ['fab', 'odysee'],
   rumble: ['fab', 'rumble'],
+  dailymotion: ['fab', 'dailymotion'],
   mediaccc: ['fab', 'ccc'],
   peertube: ['fab', 'peertube']
 }

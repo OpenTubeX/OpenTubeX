@@ -55,11 +55,12 @@ export async function applySubscriptionSettingsSync(store, value, profile, merge
       throw new Error('Invalid subscription settings timestamp')
     }
     const remote = value[channel.id].value ?? {}
-    // Older clients omit notification and refresh error choices; keep this device's choices for them.
+    // Older clients omit notification, refresh error and removed video choices; keep this device's choices for them.
     const settings = normalizeSubscriptionChannelSettings({
       ...remote,
       ...(!Array.isArray(remote.notificationFeedTypes) && { notificationFeedTypes: channel.notificationFeedTypes }),
-      ...(typeof remote.showRefreshErrors !== 'boolean' && { showRefreshErrors: channel.showRefreshErrors })
+      ...(typeof remote.showRefreshErrors !== 'boolean' && { showRefreshErrors: channel.showRefreshErrors }),
+      ...(typeof remote.trackRemovedVideos !== 'boolean' && { trackRemovedVideos: channel.trackRemovedVideos })
     })
     if (channel.subscriptionSettingsUpdatedAt === updatedAt &&
         areJsonValuesEqual(normalizeSubscriptionChannelSettings(channel), settings)) continue

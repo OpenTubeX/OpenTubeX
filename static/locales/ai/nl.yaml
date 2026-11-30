@@ -112,8 +112,34 @@ Stats:
   Week by week: Per week
   Last 14 days: Afgelopen 14 dagen
   Last 8 weeks: Afgelopen 8 weken
-  Daily chart aria: Dagelijkse kijktijd van de afgelopen 14 dagen
   Weekly chart aria: Wekelijkse kijktijd van de afgelopen 8 weken
+  Period: Periode
+  Last 7 days: Afgelopen 7 dagen
+  Last 30 days: Afgelopen 30 dagen
+  Last 90 days: Afgelopen 90 dagen
+  Last 12 months: Afgelopen 12 maanden
+  All time: Alles
+  Month by month: Per maand
+  Week of: 'Week van {date}'
+  Period chart aria: 'Grafiek van kijktijd: {period}'
+  Unknown channel: Onbekend kanaal
+  Breakdown: Kanalen en groepen
+  In total: '{duration} in totaal'
+  Channels: Kanalen
+  Groups: Groepen
+  Sort by: Sorteren op
+  Watch time: Kijktijd
+  Videos: Video's
+  Completion rate: Percentage voltooid
+  Video count: '{count} video | {count} video''s'
+  Channel count: '{count} kanaal | {count} kanalen'
+  Completed share: '{percent} voltooid'
+  Average per video: '{duration} per video'
+  No channel data: Nog geen kijktijd met een bekend kanaal in deze periode. Kanalen worden vastgelegd voor video's die je vanaf nu bekijkt.
+  Show all: 'Alles tonen ({count})'
+  Show fewer: Minder tonen
+  Group totals overlap: Kanalen kunnen bij meerdere groepen horen, waardoor de groepstotalen samen hoger kunnen uitvallen dan de totale kijktijd.
+  Unattributed time: 'Zonder bekend kanaal: {duration}, zoals kijktijd van voordat kanalen werden vastgelegd.'
   No data: Je kijktijd verschijnt hier zodra je video's bekijkt.
   Estimate note: De kijktijd van vóór deze update is geschat op basis van je opgeslagen afspeelvoortgang.
   Adjust imported watch time: Geïmporteerde kijktijd aanpassen
@@ -276,11 +302,11 @@ Subscriptions:
     Platform: Platform
     All Platforms: Alle platforms
     Followed Channels: Gevolgde kanalen op andere platforms
-    Description: Volg kanalen op Twitch, SoundCloud, PeerTube, Rumble, Odysee en media.ccc.de om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
+    Description: Volg kanalen op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion en media.ccc.de om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Platform Description: Volg kanalen op {platform} om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Add Channel: Kanaal toevoegen
     Search Or Paste Channel: Zoek of plak een kanaaladres
-    Invalid Channel: Voer het adres in van een kanaalpagina op Twitch, SoundCloud, PeerTube, Rumble, Odysee of media.ccc.de.
+    Invalid Channel: Voer het adres in van een kanaalpagina op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion of media.ccc.de.
     Channel Not Found: Er is geen kanaal op dit adres.
     Channel Already Followed: Je volgt dit kanaal al.
     Channel Could Not Be Loaded: Het kanaal kon niet worden geladen.
@@ -494,6 +520,7 @@ Settings:
     All Settings: Alle instellingen
     Profile Selector Hint: Je kunt ook met de rechtermuisknop op het profielpictogram klikken om van profiel te wisselen
     Profile Selector Touch Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
+    Profile Selector Remote Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
   Categories:
     General Description: Taal, opstarten, tabbladen en vertaling
     Appearance: Uiterlijk
@@ -630,13 +657,16 @@ Settings:
       Enable Post Translations: Vertaling van posts inschakelen
       Never Translate: Tekst nooit vertalen uit het
       Choose Language: Kies een taal
-      Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen.
+      Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen. Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
       Remove Language: Tekst in het {language} weer vertalen
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
       Watch Only: Alleen video-interface
       Entire App: Hele app
+      Untranslated Languages: Onvertaalde talen
+      All Languages: Alle talen
+      Readable Languages: Talen die je kunt lezen
     Playlist View Type:
       Playlist View Type: Weergavetype voor afspeellijsten
     Show Thumbnail Previews: Voorbeelden van miniaturen tonen
@@ -1127,6 +1157,7 @@ Settings:
       DLNA Description: Smart-tv's en mediaspelers in je netwerk
       Cast To: Casten naar
       Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
+    Auto Select Dubs: Video's in talen die je niet kunt lezen nagesynchroniseerd afspelen
   Channel Settings:
     Channel Settings: Kanaalinstellingen
     Channel Settings Description: Onthoud de instellingen die je tijdens het kijken kiest afzonderlijk voor elk kanaal, zodat ze weer worden toegepast wanneer je een andere video van dat kanaal bekijkt.
@@ -1413,6 +1444,7 @@ Settings:
     Notify About Removed Videos: Melden bij verwijderde video's
     Keep Removed Videos For: Verwijderde video's bewaren gedurende
     Show Removed Videos: Verwijderde video's tonen
+    Check Older Videos: Oudere video's controleren
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
@@ -1868,6 +1900,7 @@ Tutorial:
     Title: Instellingen en profielen
     Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Klik er met de rechtermuisknop op om van profiel te wisselen.
     Touch Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Tik erop en houd vast om van profiel te wisselen.
+    Remote Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Houd het ingedrukt om van profiel te wisselen.
 About:
   Project: Project
   Community: Gemeenschap
@@ -1962,6 +1995,7 @@ Channel:
     Shows: Programma's
     This channel does not currently have any shows: Dit kanaal heeft momenteel geen programma's
   Show refresh errors: "Vernieuwingsfouten tonen"
+  Track removed videos: Verwijderde video's bijhouden
 Video:
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'
@@ -2630,6 +2664,7 @@ Tooltips:
     Notifications: Kies hoe OpenTubeX je op de hoogte brengt van livestreams, nieuwe uploads en automatische downloads. Met Systeem en in de app verschijnen meldingen in OpenTubeX terwijl je het gebruikt en anders als systeemmeldingen, en de bel bewaart ze. Uit verbergt ook de meldingsopties.
     Ignore System Haptics Setting: Trillen bij lang indrukken en gebaren, ook als aanraakfeedback is uitgeschakeld in de instellingen van Android.
     Content Language: De taal waarin YouTube videotitels en -beschrijvingen vertaalt, als er een vertaling is, en die het gebruikt voor datums en aantallen. Geldt alleen voor de lokale API.
+    Untranslated Languages: "'Talen die je kunt lezen' behoudt de vertalingen van YouTube voor titels, beschrijvingen en hoofdstukken van video's, en voor kanaalbeschrijvingen, in andere talen. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. De taal van een video komt uit de audio als YouTube die noemt, anders wordt die uit de tekst herkend. Kanaalnamen behouden altijd hun oorspronkelijke tekst."
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
@@ -2666,6 +2701,7 @@ Tooltips:
     Enable Timestamp Notes: "Voegt een spelerknop en de sneltoets N toe die de video pauzeren en een notitie openen die naar het huidige moment linkt. Notities kunnen als Markdown worden gekopieerd of op de computer aan Obsidian worden toegevoegd."
     Obsidian Vault: Naam van de Obsidian-kluis voor notities met tijdstempel. Als deze is ingesteld, kunnen notities aan Obsidian worden toegevoegd. De notities van elke video worden verzameld in een notitie met de naam van de video, in de map van de kluis voor nieuwe notities.
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
+    Auto Select Dubs: Als de oorspronkelijke audio van een video in een taal is die je niet kunt lezen, wordt de nagesynchroniseerde versie in een taal die je wel kunt lezen afgespeeld, als die er is. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. Je kunt in de speler nog steeds een ander audiospoor kiezen.
   Download Settings:
     Download Folder: Video's worden in deze map opgeslagen. Laat dit leeg om de downloadmap van je systeem te gebruiken.
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
@@ -2712,7 +2748,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: Laat je de Twitch-pagina openen vanuit de navigatie en het opdrachtpalet. Daar kun je populaire categorieën en live kanalen bekijken en op Twitch zoeken.
     Twitch Notify When Live: Geeft een melding wanneer een van je gevolgde Twitch-kanalen begint met streamen. OpenTubeX controleert om de paar minuten zolang het geopend is, en ook wanneer het gesloten is als het dan abonnementen vernieuwt.
-    Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden terwijl ze bij de nieuwste uploads van het kanaal hoorden, kunnen worden opgemerkt. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
+    Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
+    Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.
   Theme Settings:
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.

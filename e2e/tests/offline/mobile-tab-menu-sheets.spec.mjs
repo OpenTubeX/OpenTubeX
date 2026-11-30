@@ -119,7 +119,7 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
 
     await open()
     const exit = await menu.evaluate(element => {
-      element.parentElement.click()
+      element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]').click()
       return new Promise(resolve => requestAnimationFrame(() => {
         resolve({
           retained: element.isConnected,

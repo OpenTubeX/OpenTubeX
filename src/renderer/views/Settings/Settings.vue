@@ -1152,9 +1152,12 @@ function handleMounted() {
       passwordDialogRef.value?.focus()
       return
     }
-    const initialFocus = isNarrowLayout.value || (IS_CAPACITOR && !props.hardwareKeyboardAttached)
-      ? settingsCloseButtonRef.value
-      : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
+    // A TV remote starts on the section it shows, and its keyboard stays closed.
+    const initialFocus = store.getters.getTelevision
+      ? menuRef.value?.$el?.querySelector('.title.active') ?? settingsCloseButtonRef.value
+      : isNarrowLayout.value || (IS_CAPACITOR && !props.hardwareKeyboardAttached)
+        ? settingsCloseButtonRef.value
+        : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
     initialFocus?.focus()
   })
   if (settingsResizeObserver !== null || observationScheduled) {
@@ -1434,12 +1437,19 @@ function sectionTabFor(section) {
  * @param {string} className
  */
 async function animateSettingsElement(elementRef, classRef, className) {
-  classRef.value = ''
-  await nextTick()
-  const element = elementRef.value?.$el ?? elementRef.value
-  element?.getBoundingClientRect()
+  // Restarting a running slide needs a layout without its class. Without one
+  // to restart, that forced layout would only lay out the new page twice.
+  if (classRef.value !== '') {
+    classRef.value = ''
+    await nextTick()
+    const element = elementRef.value?.$el ?? elementRef.value
+    element?.getBoundingClientRect()
+  }
   classRef.value = className
-  await nextTick()
+  // Looking for the animation in the next frame reuses that frame's style and
+  // layout, which looking right away would force a second time.
+  await new Promise(resolve => requestAnimationFrame(resolve))
+  const element = elementRef.value?.$el ?? elementRef.value
 
   // A class left in place keeps its animation attached to the element, so
   // anything that later has the browser start it over — rebuilding the overlay

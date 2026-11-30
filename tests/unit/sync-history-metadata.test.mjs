@@ -585,3 +585,28 @@ test('an edit the merge does not overwrite is uploaded by the next sync without 
   assert.deepEqual(uploaded(), { a: 20000, b: 30000 })
   assert.equal(second.b.added_date, 300)
 })
+
+test('playback saving the progress of media with a fractional length does not fail the sync', async () => {
+  // Media from other sites reports fractional lengths, which sync rounds.
+  const record = { ...imported, lengthSeconds: 3600.4, isLive: false, isWatched: false, watchProgress: 100 }
+  let entry = { ...remote, video: { ...remote.video, duration: 3600 }, metadata: { added_date: 200, watched_state: 'watching', position_millis: 90000 } }
+  let writes = 0
+  const next = await context.syncHistory({
+    getWatchHistory: async () => [structuredClone(entry)],
+    supportsBulkSync: async () => true,
+    putWatchHistoryBulk: async entries => {
+      entry = structuredClone(entries[0])
+      writes++
+      // Playback saves the progress every few seconds, also during each upload.
+      record.watchProgress += 2
+      historyChanges.record({ type: 'updateRecordWatchProgressInHistoryCache', payload: { videoId: record.videoId, watchProgress: record.watchProgress } })
+    },
+  }, {
+    state: { history: { historyCacheSorted: [record] } },
+    dispatch: async () => assert.fail('The rounded server length matches the local one'),
+  }, { [record.videoId]: entry.metadata })
+  assert.equal(writes, 1)
+  assert.equal(entry.metadata.position_millis, 100000)
+  // The baseline keeps the uploaded progress, so the next sync uploads the newer one.
+  assert.equal(next[record.videoId].position_millis, 100000)
+})

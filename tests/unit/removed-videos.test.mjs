@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
+import { withYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import {
   classifyInvidiousAvailability,
   classifyPlayerAvailability,
-  findMissingFeedEntries
+  findMissingFeedEntries,
+  isMeaningfulViewCountDrop,
+  parseChannelViewCount
 } from '../../src/removedVideos.js'
 
 const video = (letter, fields = {}) => ({ videoId: letter.repeat(11), ...fields })
@@ -59,19 +61,54 @@ test('Invidious responses keep a bare unavailable error uncertain', () => {
   assert.equal(classifyInvidiousAvailability(null, id), 'uncertain')
 })
 
-test('a removal is announced once a second check confirms it, and a returning video is dropped', async (t) => {
+test('only a meaningful drop in a channel\'s view count asks for a scan', () => {
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, 998_000), true)
+  // Audits take off a few views, and counts grow
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, 999_500), false)
+  assert.equal(isMeaningfulViewCountDrop(5_000, 4_950), false)
+  assert.equal(isMeaningfulViewCountDrop(5_000, 4_850), true)
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, 1_000_100), false)
+  // Without a previous count there is nothing to compare
+  assert.equal(isMeaningfulViewCountDrop(undefined, 1_000), false)
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, null), false)
+})
+
+test('channel view counts are read only from exact About page counts', () => {
+  assert.equal(parseChannelViewCount('1,234,567 views'), 1_234_567)
+  assert.equal(parseChannelViewCount('1.234.567 Aufrufe'), 1_234_567)
+  assert.equal(parseChannelViewCount('1.2M views'), null)
+  assert.equal(withYouTubeTextLanguage('de', () => parseChannelViewCount('1,2 Mio. Aufrufe')), null)
+  assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('16万回視聴')), null)
+  assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('12,345,678 回視聴')), 12_345_678)
+  assert.equal(parseChannelViewCount('No views'), null)
+  // A channel that took down all its videos lost all its views.
+  assert.equal(parseChannelViewCount('0 views'), 0)
+  assert.equal(withYouTubeTextLanguage('ar', () => parseChannelViewCount('١٢٣ مشاهدة')), 123)
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, 0), true)
+  assert.equal(parseChannelViewCount(undefined), null)
+})
+
+/** Loads the main process module once, with datastores the tests can fill. */
+let mainModule = null
+async function loadMainModule() {
+  if (mainModule) {
+    for (const store of Object.values(mainModule.stores)) await store.removeAsync({}, { multi: true })
+    return mainModule
+  }
   const { default: Datastore } = await import('@seald-io/nedb')
   const { registerHooks } = await import('node:module')
   globalThis.__removedVideoStores = {
     settings: new Datastore(),
+    profiles: new Datastore(),
+    subscriptionCache: new Datastore(),
     videoMetadataCache: new Datastore()
   }
-  const handlers = globalThis.__removedVideoHandlers = new Map()
-  const broadcasts = globalThis.__removedVideoBroadcasts = []
+  globalThis.__removedVideoHandlers = new Map()
+  globalThis.__removedVideoBroadcasts = []
   const stubs = {
-    '../datastores': 'export const { settings, videoMetadataCache } = globalThis.__removedVideoStores',
+    '../datastores': 'export const { settings, profiles, subscriptionCache, videoMetadataCache } = globalThis.__removedVideoStores',
     './ipc': 'export const handleTrusted = (channel, handler) => globalThis.__removedVideoHandlers.set(channel, handler); export const sendToAppWindows = channel => globalThis.__removedVideoBroadcasts.push(channel)',
-    './videoMetadataCache': 'let queue = Promise.resolve(); export const enqueueVideoMetadataCacheTask = operation => (queue = queue.then(operation)); export const getVideoMetadataCacheClearedAt = () => 0'
+    './videoMetadataCache': "let queue = Promise.resolve(); export const FEED_TITLES_TYPE = 'feed-titles'; export const enqueueVideoMetadataCacheTask = operation => (queue = queue.then(operation)); export const getVideoMetadataCacheClearedAt = () => 0"
   }
   const hooks = registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -83,11 +120,27 @@ test('a removal is announced once a second check confirms it, and a returning vi
     }
   })
   const { IpcChannels } = await import('../../src/constants.js')
-  const { observeSubscriptionFeedReplacements, setupRemovedVideosIpc } = await import('../../src/main/removedVideos.js')
+  const removedVideos = await import('../../src/main/removedVideos.js')
   hooks.deregister()
+  const stores = globalThis.__removedVideoStores
+  mainModule = { IpcChannels, ...removedVideos, stores, handlers: globalThis.__removedVideoHandlers, broadcasts: globalThis.__removedVideoBroadcasts }
+  return mainModule
+}
 
-  const { settings, videoMetadataCache } = globalThis.__removedVideoStores
-  await settings.insertAsync([{ _id: 'enableVideoMetadataCache', value: true }, { _id: 'trackRemovedVideos', value: true }])
+/** Lets the main process finish what a timer or an IPC call started. */
+async function settle(done = () => false) {
+  for (let turn = 0; turn < 100 && !await done(); turn++) await new Promise(resolve => setImmediate(resolve))
+}
+
+test('a removal is announced once a second check confirms it, and a returning video is dropped', async (t) => {
+  const { IpcChannels, observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers, broadcasts } = await loadMainModule()
+  const { settings, profiles, videoMetadataCache } = stores
+  await settings.insertAsync([
+    { _id: 'enableVideoMetadataCache', value: true },
+    { _id: 'trackRemovedVideos', value: true },
+    { _id: 'removedVideoCheckIntervalHours', value: 0 }
+  ])
+  await profiles.insertAsync({ _id: 'allChannels', subscriptions: [{ id: 'UCchannel' }] })
   const shown = []
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_000_000 })
   setupRemovedVideosIpc({
@@ -111,9 +164,9 @@ test('a removal is announced once a second check confirms it, and a returning vi
   // Claimed videos wait for the window that checks them, until it would have reported them
   assert.deepEqual((await claim()).videoIds, [])
   broadcasts.length = 0
-  t.mock.timers.tick(10 * 60_000)
+  t.mock.timers.tick(20 * 60_000)
   // The windows hear when a lease ends, as the window that claimed the video may have closed
-  for (let turn = 0; turn < 100 && broadcasts.length === 0; turn++) await new Promise(resolve => setImmediate(resolve))
+  await settle(() => broadcasts.length > 0)
   assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
   const first = await claim()
   assert.deepEqual(first.videoIds, [removed.videoId])
@@ -144,4 +197,125 @@ test('a removal is announced once a second check confirms it, and a returning vi
   await observeSubscriptionFeedReplacements([{ channelId: 'UCchannel', field: 'videos', previous: [video('a'), video('c')], previousTimestamp: 0, entries: [video('a'), removed, video('c')] }])
   assert.deepEqual(await call(IpcChannels.REMOVED_VIDEOS_LIST), [])
   assert.equal(await videoMetadataCache.countAsync({}), 0)
+})
+
+test('scheduled scans check the older videos and view counts of tracked channels only', async (t) => {
+  const { IpcChannels, observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers } = await loadMainModule()
+  const { settings, profiles, subscriptionCache, videoMetadataCache } = stores
+  await settings.insertAsync([
+    { _id: 'enableVideoMetadataCache', value: true },
+    { _id: 'trackRemovedVideos', value: true },
+    { _id: 'removedVideoCheckIntervalHours', value: 24 }
+  ])
+  // A separate profile that tracks a channel keeps it tracked; groups that share All Channels' channels have no say.
+  await profiles.insertAsync([
+    { _id: 'allChannels', subscriptions: [{ id: 'UCtracked' }, { id: 'UCoff', trackRemovedVideos: false }, { id: 'UCown', trackRemovedVideos: false }] },
+    { _id: 'separate', separate: true, subscriptions: [{ id: 'UCown' }] },
+    { _id: 'group', subscriptions: [{ id: 'UCoff' }] }
+  ])
+  await subscriptionCache.insertAsync({ _id: 'UCtracked', videos: [video('l')] })
+  const known = (letter, channelId, observedAt) => ({
+    _id: `feed-titles:${letter.repeat(11)}`, type: 'feed-titles', titles: [{ title: `Video ${letter}`, observedAt }], observedAt, channelId, channelName: channelId, feed: 'videos'
+  })
+  await videoMetadataCache.insertAsync([
+    // Still listed, so available
+    known('l', 'UCtracked', 300),
+    // A translated feed title whose original is not looked up yet
+    { ...known('o', 'UCtracked', 100), titles: [], pendingTitle: { feedTitle: 'Video o', observedAt: 100 } },
+    known('p', 'UCtracked', 200),
+    known('w', 'UCown', 50),
+    known('x', 'UCoff', 100),
+    // Listed as removed already
+    known('r', 'UCtracked', 100),
+    { _id: `removed-video:${'r'.repeat(11)}`, type: 'removed-video', channelId: 'UCtracked', status: 'unverified', detectedAt: 0 }
+  ])
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 100_000_000 })
+  setupRemovedVideosIpc({ show: () => {}, getTranslator: async () => key => key, getAppUrl: () => '' })
+  await settle(async () => await videoMetadataCache.countAsync({ _id: 'removed-video-scan' }) > 0)
+  await settle()
+  const call = (channel, ...args) => handlers.get(channel)(null, ...args)
+  const claim = () => call(IpcChannels.REMOVED_VIDEOS_CLAIM)
+
+  const report = (claimed, viewCounts = {}) => call(IpcChannels.REMOVED_VIDEOS_REPORT, claimed.claim,
+    claimed.videoIds.map(videoId => ({ videoId, status: 'available' })),
+    claimed.channelIds.map(channelId => ({ channelId, viewCount: viewCounts[channelId] ?? null })))
+  const next = async () => {
+    t.mock.timers.tick(30_000)
+    return await claim()
+  }
+
+  // Checks come due one after another, the videos that left the feeds most recently first, then the channels
+  const first = await claim()
+  assert.deepEqual([first.videoIds, first.channelIds], [['p'.repeat(11)], []])
+  await report(first)
+  // A late claim moves the checks after it back, so they stay apart and in order
+  t.mock.timers.tick(45_000)
+  const late = await claim()
+  assert.deepEqual([late.videoIds, late.channelIds], [['o'.repeat(11)], []])
+  await report(late)
+  t.mock.timers.tick(15_000)
+  const moved = await claim()
+  assert.deepEqual([moved.videoIds, moved.channelIds], [[], []])
+  for (const expected of [[['w'.repeat(11)], []], [[], ['UCtracked']], [[], ['UCown']]]) {
+    const claimed = await next()
+    assert.deepEqual([claimed.videoIds, claimed.channelIds], expected)
+    await report(claimed, { UCtracked: 1_000_000 })
+  }
+
+  // Feeds of channels that are not tracked queue nothing, and the next scan waits for the interval
+  await observeSubscriptionFeedReplacements([{
+    channelId: 'UCoff', field: 'videos', previous: [video('a'), video('b'), video('c')], previousTimestamp: 0, entries: [video('a'), video('c')]
+  }])
+  assert.equal(await videoMetadataCache.countAsync({ type: 'removed-video', channelId: 'UCoff' }), 0)
+  t.mock.timers.tick(15 * 60_000)
+  await settle()
+  const idle = await claim()
+  assert.deepEqual([idle.videoIds, idle.channelIds], [[], []])
+
+  // Dismissed videos stay dismissed in later scans
+  await call(IpcChannels.REMOVED_VIDEOS_DISMISS, ['r'.repeat(11)])
+
+  // A day later, a drop in the channel's view count checks its known videos again
+  const scanned = async () => (await videoMetadataCache.findOneAsync({ _id: 'removed-video-scan' })).scannedAt
+  const firstScan = await scanned()
+  t.mock.timers.tick(24 * 60 * 60_000)
+  await settle(async () => await scanned() > firstScan)
+  await settle()
+  const rescan = await claim()
+  assert.deepEqual([rescan.videoIds, rescan.channelIds], [['p'.repeat(11)], []])
+  await report(rescan)
+  for (const videoId of ['o'.repeat(11), 'w'.repeat(11)]) {
+    const rescanned = await next()
+    assert.deepEqual([rescanned.videoIds, rescanned.channelIds], [[videoId], []])
+    await report(rescanned)
+  }
+  // A failed count takes its turn too, so the channel counted longest ago comes first
+  const recount = await next()
+  assert.deepEqual([recount.videoIds, recount.channelIds], [[], ['UCtracked']])
+  await report(recount, { UCtracked: 990_000 })
+  // The videos it queues start after the channel check like any other check
+  const queued = await claim()
+  assert.deepEqual([queued.videoIds, queued.channelIds], [[], []])
+  // The drop checks the channel's known videos again, even the one just found available.
+  // Checks that are overdue together still come one at a time.
+  const dropped = await next()
+  assert.deepEqual([dropped.videoIds, dropped.channelIds], [['p'.repeat(11)], []])
+  await report(dropped)
+  const early = await claim()
+  assert.deepEqual([early.videoIds, early.channelIds], [[], []])
+
+  // Turning tracking off for a channel drops its checks
+  await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
+  t.mock.timers.tick(30_000)
+  const untracked = await claim()
+  assert.deepEqual([untracked.videoIds, untracked.channelIds], [[], []])
+  // The other channel's check still comes due
+  const broadcasts = globalThis.__removedVideoBroadcasts
+  broadcasts.length = 0
+  t.mock.timers.tick(30_000)
+  await settle(() => broadcasts.length > 0)
+  assert.ok(broadcasts.includes(IpcChannels.REMOVED_VIDEOS_PENDING))
+  const off = await claim()
+  assert.deepEqual([off.videoIds, off.channelIds], [[], ['UCown']])
+  assert.equal(await videoMetadataCache.countAsync({ channelId: 'UCtracked', type: { $in: ['removed-video', 'removed-video-channel'] }, status: { $ne: 'unverified' } }), 0)
 })

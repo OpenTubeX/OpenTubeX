@@ -1,6 +1,7 @@
 import { createDefaultSettings, resolveDefaultLandingPage } from '../../../settingsDefaults.js'
+import { startsOnTelevision } from '../../helpers/television'
 import { getTransferableSettings, NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
-import { splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
+import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialTheme.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
 import i18n, { loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
@@ -233,6 +234,7 @@ export const defaultSideEffectsTriggerId = settingId =>
 const state = createDefaultSettings({
   supportsLocalApi: process.env.SUPPORTS_LOCAL_API,
   isElectron: process.env.IS_ELECTRON,
+  isTelevision: startsOnTelevision,
 })
 
 // Keep a snapshot separate from Vuex's reactive state so settings can reliably
@@ -244,15 +246,24 @@ const runLocaleChange = createSettingUpdateQueue()
 const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations']
 
 /**
- * Releases the language detector once none of comments, descriptions and posts offer translations.
+ * Releases the language detector once none of comments, descriptions and posts offer translations,
+ * and untranslated video text isn't limited to the languages the user reads.
  * @param {{ getters: Record<string, unknown> }} store
- * @param {boolean} value
+ * @param {boolean} value whether the changed setting needs the detector
  * @param {string} changedGetter the getter of the setting being changed, which still reports its old value
  */
 function terminateUnusedTranslationLanguageDetector({ getters }, value, changedGetter) {
   if (value || TEXT_TRANSLATION_GETTERS.some(getter => getter !== changedGetter && getters[getter])) return
+  const avoidTranslation = changedGetter === 'getAvoidTranslation' ? 'disabled' : getters.getAvoidTranslation
+  const languages = changedGetter === 'getAvoidTranslationLanguages' ? 'all' : getters.getAvoidTranslationLanguages
+  if (avoidTranslation !== 'disabled' && languages === 'readable') return
   import('../../helpers/comment-translations')
-    .then(({ terminateCommentTranslationLanguageDetector }) => terminateCommentTranslationLanguageDetector())
+    .then(({ terminateCommentTranslationLanguageDetector }) => {
+      // The setting is saved by now, and another one may need the detector again
+      if (TEXT_TRANSLATION_GETTERS.some(getter => getters[getter]) ||
+        (getters.getAvoidTranslation !== 'disabled' && getters.getAvoidTranslationLanguages === 'readable')) return
+      terminateCommentTranslationLanguageDetector()
+    })
     .catch(() => {})
 }
 
@@ -283,6 +294,10 @@ const sideEffectHandlers = {
   enableCommentTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableCommentTranslations'),
   enableDescriptionTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableDescriptionTranslations'),
   enablePostTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnablePostTranslations'),
+  avoidTranslation: (store, value) => terminateUnusedTranslationLanguageDetector(store,
+    value !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable', 'getAvoidTranslation'),
+  avoidTranslationLanguages: (store, value) => terminateUnusedTranslationLanguageDetector(store,
+    value === 'readable' && store.getters.getAvoidTranslation !== 'disabled', 'getAvoidTranslationLanguages'),
 
   showVolumeBoostToggle: ({ commit }, value) => {
     // Turning the toggle back on must not resume an earlier boost
@@ -965,6 +980,13 @@ const customGetters = {
   getBackendPreference: (state) => !process.env.SUPPORTS_LOCAL_API && state.backendPreference === 'local'
     ? 'invidious'
     : state.backendPreference,
+  // The original texts come from YouTube, so users who only allow an
+  // Invidious-compatible backend keep the translations. The setting is hidden
+  // then, and the saved choice stays for when YouTube is allowed again.
+  getAvoidTranslation: (state, getters) =>
+    getApiOrder(getters.getBackendPreference, state.backendFallback).includes('local')
+      ? state.avoidTranslation
+      : 'disabled',
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (state) => state.thumbnailDataSaverMode === 'always' ||

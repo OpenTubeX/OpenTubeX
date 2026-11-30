@@ -1,17 +1,18 @@
+/* Callers size the avatar with this property, which cannot lose to this file's load order. */
 .channelAvatar {
-  block-size: 24px;
+  block-size: var(--ft-channel-avatar-size, 24px);
   color: var(--tertiary-text-color);
   display: inline-grid;
-  flex: 0 0 24px;
-  inline-size: 24px;
+  flex: 0 0 var(--ft-channel-avatar-size, 24px);
+  inline-size: var(--ft-channel-avatar-size, 24px);
   place-items: center;
 }
 
 .channelAvatarImage,
 .channelAvatarFallback {
-  block-size: 24px;
+  block-size: var(--ft-channel-avatar-size, 24px);
   border-radius: 50%;
-  inline-size: 24px;
+  inline-size: var(--ft-channel-avatar-size, 24px);
 }
 
 .channelAvatarImage {
@@ -19,7 +20,7 @@
 }
 
 .channelAvatarFallback {
-  font-size: 24px;
+  font-size: var(--ft-channel-avatar-size, 24px);
 }
 
 .channelAvatarFallback :deep(.ft-icon__glyph) {

@@ -276,11 +276,11 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alle Plattformen
     Followed Channels: Gefolgte Kanäle auf anderen Plattformen
-    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
+    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Platform Description: Folge Kanälen auf {platform}, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
-    Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee oder media.ccc.de ein.
+    Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion oder media.ccc.de ein.
     Channel Not Found: Unter dieser Adresse gibt es keinen Kanal.
     Channel Already Followed: Du folgst diesem Kanal bereits.
     Channel Could Not Be Loaded: Der Kanal konnte nicht geladen werden.
@@ -755,7 +755,7 @@ Settings:
       Enable Post Translations: Beitragsübersetzungen aktivieren
       Never Translate: Texte in diesen Sprachen nie übersetzen
       Choose Language: Sprache auswählen
-      Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst.
+      Description: Texte in der App-Sprache sind bereits ausgeschlossen. Füge weitere Sprachen hinzu, die du verstehst. Auch nicht übersetzte Videotexte und automatische Synchronisationen verwenden diese Liste.
       Remove Language: Texte auf {language} wieder übersetzen
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
@@ -798,6 +798,9 @@ Settings:
       Disabled: Deaktiviert
       Watch Only: Nur in der Videoansicht
       Entire App: Komplette Anwendung
+      Untranslated Languages: Nicht übersetzte Sprachen
+      All Languages: Alle Sprachen
+      Readable Languages: Sprachen, die du verstehst
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: Zusätzliche Aktion auf Vorschaubildern
       None: Keine
@@ -1384,6 +1387,7 @@ Settings:
     Remember Volume: Lautstärke beibehalten
     Mono Audio: Mono-Audio
     Normalize Loudness: Lautstärke normalisieren
+    Auto Select Dubs: Videos in Sprachen, die du nicht verstehst, synchronisiert abspielen
     Customize Quick Playback Speed Bar: Schnelle Wiedergabegeschwindigkeitsleiste anpassen
     Quick Playback Speed Bar Manager: Schnelle Wiedergabegeschwindigkeitsleiste
     Add Playback Speed: Wiedergabegeschwindigkeit hinzufügen
@@ -1457,6 +1461,7 @@ Settings:
     Track Removed Videos: Entfernte Videos verfolgen
     Notify About Removed Videos: Über entfernte Videos benachrichtigen
     Keep Removed Videos For: Entfernte Videos behalten für
+    Check Older Videos: Ältere Videos prüfen
     Show Removed Videos: Entfernte Videos anzeigen
     Refresh These Feeds Together: Diese Feeds gemeinsam aktualisieren
     Faster Subscription Refresh: Schnellere Abo-Aktualisierung
@@ -2131,6 +2136,7 @@ Settings:
     All Settings: Alle Einstellungen
     Profile Selector Hint: Du kannst auch mit der rechten Maustaste auf das Profilsymbol klicken, um das Profil zu wechseln
     Profile Selector Touch Hint: Du kannst auch lange auf das Profilsymbol tippen, um das Profil zu wechseln
+    Profile Selector Remote Hint: Du kannst auch das Profilsymbol gedrückt halten, um das Profil zu wechseln
   Highlight Changed Settings: Von den Standardwerten abweichende Einstellungen hervorheben
   Highlight Changed Settings Label: Geändert
   Reset Setting to Default: Diese Einstellung auf den Standardwert zurücksetzen
@@ -2448,6 +2454,7 @@ Channel:
   Notify about new uploads: Über neue Uploads benachrichtigen
   Show members-only videos: Videos nur für Mitglieder anzeigen
   Show refresh errors: Aktualisierungsfehler anzeigen
+  Track removed videos: Entfernte Videos verfolgen
   Upload Notifications On: "Du wirst über neue Uploads von {channelName} benachrichtigt, wenn deine Abos aktualisiert werden"
   Upload Notifications Off: "Du wirst nicht mehr über neue Uploads von {channelName} benachrichtigt"
   Upload Notifications Disabled In Settings: "Benachrichtigungen für {channelName} sind aktiviert, aber Benachrichtigungen über neue Uploads sind in deinen Einstellungen deaktiviert"
@@ -3359,6 +3366,7 @@ Tooltips:
       „Komplette Anwendung“ zeigt auch Kanalnamen und -beschreibungen in ihrer Originalsprache.
       Zu viele Anfragen, wie Videotitel in Listen abfragen kann die Zuverlässigkeit der
       Anwendung temporär beeinträchtigen.
+    Untranslated Languages: „Sprachen, die du verstehst“ behält YouTubes Übersetzungen von Videotiteln, -beschreibungen und -kapiteln sowie von Kanalbeschreibungen in anderen Sprachen bei. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Die Sprache eines Videos ergibt sich aus seinem Ton, wenn YouTube sie angibt, sonst wird sie am Text erkannt. Kanalnamen behalten immer ihren Originaltext.
     Automatically switch stream extraction methods: Versucht yt-dlp, wenn die integrierte Wiedergabe fehlschlägt, oder die integrierte Wiedergabe, wenn yt-dlp fehlschlägt.
     Stream Extraction Method: |
       Lege fest, wie OpenTubeX Videostreams abruft. Bei Auswahl von yt-dlp muss es verfügbar sein.
@@ -3383,7 +3391,8 @@ Tooltips:
     Twitch Notify When Live: Benachrichtigt dich, wenn einer deiner gefolgten Twitch-Kanäle einen Stream startet. OpenTubeX prüft alle paar Minuten, während es geöffnet ist, und auch, während es geschlossen ist, sofern es dann Abos aktualisiert.
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds mit deinen gewählten Einstellungen. Auf dem Desktop bleibt OpenTubeX bis zum Beenden im Infobereich aktiv. Android bestimmt, wann Aktualisierungen im Hintergrund ausgeführt werden."
     Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
-    Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, solange sie zu den neuesten Uploads des Kanals gehören. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."
+    Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, und prüft die älteren von Zeit zu Zeit. In den Abo-Einstellungen eines Kanals kannst du es für ihn ausschalten. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."
+    Check Older Videos: "Wie oft OpenTubeX einige der Videos prüft, die nicht mehr zu den neuesten Uploads verfolgter Kanäle gehören, und die Gesamtaufrufe einiger Kanäle. Sinken die Aufrufe eines Kanals, werden seine Videos früher geprüft, aber erst die Prüfung jedes einzelnen Videos entscheidet, ob es entfernt wurde."
     Refresh These Feeds Together: Wenn du einen der ausgewählten Feeds aktualisierst, werden die anderen ausgewählten Feeds direkt danach aktualisiert. Automatische Aktualisierungen folgen weiterhin dem Intervall des jeweiligen Feeds.
     Faster Subscription Refresh: Prüft zuerst den RSS-Feed jedes Kanals und lädt Videos, Shorts und Livestreams nur von Kanälen mit neuen Uploads. Automatische Aktualisierungen überspringen außerdem Kanäle, die in den letzten 10 Minuten geladen wurden. Bei Kanälen ohne neue Uploads werden Aufrufzahlen, entfernte Videos und geänderte Titel nur alle paar Stunden aktualisiert, und neue Uploads können später erscheinen, wenn der RSS-Feed hinterherhinkt. Mit der Invidious-API nicht verfügbar.
     Show Collaborations From Other Channels: Zeigt auch Videos, die abonnierte Kanäle zusammen mit einem anderen Kanal gemacht haben, der sie hochgeladen hat. YouTube listet diese nur auf der Startseite eines Kanals, daher prüft eine Video-Aktualisierung höchstens einige Kanäle, und neue Collabs können einen Tag oder länger brauchen, bis sie erscheinen. Nur die neuesten dort gezeigten Collabs werden gefunden, manche Kanäle zeigen keine, und ihre Veröffentlichungsdaten sind ungefähr. Mit der Invidious-API nicht verfügbar.
@@ -3402,6 +3411,7 @@ Tooltips:
     Ambient Mode: Lässt die Farben des Videos in den Bereich um den Player ausstrahlen.
     Mono Audio: Spielt den linken und rechten Audiokanal auf beiden Ohren ab. Nutze dies, wenn der Ton eines Videos nur auf einer Seite deiner Kopfhörer zu hören ist.
     Normalize Loudness: Macht Videos leiser, die lauter als die meisten sind, damit die Lautstärke zwischen Videos nicht springt. Leise Videos behalten ihre Lautstärke. Funktioniert nur bei Videos, die mit der lokalen API geladen wurden.
+    Auto Select Dubs: Wenn der Originalton eines Videos in einer Sprache ist, die du nicht verstehst, wird seine Synchronisation in einer Sprache abgespielt, die du verstehst, sofern es eine gibt. Du verstehst die App- und die Inhaltssprache sowie die Sprachen, die du unter „Übersetzung“ hinzugefügt hast. Du kannst im Player weiterhin eine andere Tonspur auswählen.
     Default Volume: Deaktiviert, wenn Lautstärke beibehalten aktiviert ist. Schalte Lautstärke beibehalten aus, um eine feste Lautstärke beim Start jedes Videos zu setzen.
     Use YouTube-style Shorts: Zeigt Shorts auf Abo- und Kanalseiten in einem Hochformatraster an und verwendet den Shorts-Player im YouTube-Stil.
     Loop Shorts: >-
@@ -3931,8 +3941,34 @@ Stats:
   Week by week: Woche für Woche
   Last 14 days: Letzte 14 Tage
   Last 8 weeks: Letzte 8 Wochen
-  Daily chart aria: Tägliche Wiedergabezeit der letzten 14 Tage
   Weekly chart aria: Wöchentliche Wiedergabezeit der letzten 8 Wochen
+  Period: Zeitraum
+  Last 7 days: Letzte 7 Tage
+  Last 30 days: Letzte 30 Tage
+  Last 90 days: Letzte 90 Tage
+  Last 12 months: Letzte 12 Monate
+  All time: Gesamter Zeitraum
+  Month by month: Monat für Monat
+  Week of: Woche vom {date}
+  Period chart aria: 'Diagramm der Wiedergabezeit: {period}'
+  Unknown channel: Unbekannter Kanal
+  Breakdown: Kanäle und Gruppen
+  In total: '{duration} insgesamt'
+  Channels: Kanäle
+  Groups: Gruppen
+  Sort by: Sortieren nach
+  Watch time: Wiedergabezeit
+  Videos: Videos
+  Completion rate: Abschlussrate
+  Video count: '{count} Video | {count} Videos'
+  Channel count: '{count} Kanal | {count} Kanäle'
+  Completed share: '{percent} abgeschlossen'
+  Average per video: '{duration} pro Video'
+  No channel data: In diesem Zeitraum gibt es noch keine Wiedergabezeit mit bekanntem Kanal. Kanäle werden ab jetzt für die Videos aufgezeichnet, die du dir ansiehst.
+  Show all: Alle anzeigen ({count})
+  Show fewer: Weniger anzeigen
+  Group totals overlap: Kanäle können zu mehreren Gruppen gehören, daher können die Gruppensummen zusammen mehr als die gesamte Wiedergabezeit ergeben.
+  Unattributed time: 'Ohne bekannten Kanal: {duration}, etwa Zeit, die vor der Aufzeichnung der Kanäle geschaut wurde.'
   No data: Die Wiedergabezeit wird hier angezeigt, wenn du dir Videos ansiehst.
   Estimate note: Die Wiedergabezeit vor diesem Update wird anhand deines gespeicherten Wiedergabefortschritts geschätzt.
   Adjust imported watch time: Importierte Wiedergabezeit anpassen
@@ -4180,6 +4216,7 @@ Tutorial:
     Title: Einstellungen und Profile
     Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Mit einem Rechtsklick darauf wechselst du das Profil.
     Touch Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Tippe lange darauf, um das Profil zu wechseln.
+    Remote Description: In deinem Profilmenü findest du Schnelleinstellungen, Downloads und alle weiteren Einstellungen. Halte es gedrückt, um das Profil zu wechseln.
 The playlist is at the beginning. Enable loop to continue playing: Die Wiedergabeliste ist am Anfang. Aktiviere die Wiederholung, um die Wiedergabe fortzusetzen
 Theme Discovery:
   Discover Themes: "Themes entdecken"

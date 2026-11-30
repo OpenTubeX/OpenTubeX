@@ -1,6 +1,6 @@
 import { test, expect, sel, readDatastore } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, playWhenLoaded, seekAsViewer } from '../../helpers/player.mjs'
-import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
+import { DASH_DEMO_FIRST_CLUSTER, DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange, requestedDashDemoRange } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({
@@ -373,42 +373,36 @@ test('native audio loading preserves a seek made during buffering', async ({ app
   expect(manifestWarnings).toEqual([])
 })
 
+const DASH_MEDIA_URL = 'https://media.test/seek-while-loading.webm'
+
 for (const action of ['chapter', 'timeline']) {
   test(`starts DASH at a ${action} seek made while loading`, async ({ app, page }) => {
     const manifestWarnings = collectManifestWarnings(page)
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
-    await video.evaluate(element => element.pause())
+    // Inside the shorter DASH stream, and playing, so the new source starts playing
+    await video.evaluate(element => { element.currentTime = 1 })
     let release
     const pending = new Promise(resolve => { release = resolve })
     let reached
     const requested = new Promise(resolve => { reached = resolve })
-    await page.route(/googlevideo\.com\/videoplayback/, async route => {
-      reached()
-      await pending
-      await route.fallback()
+    await page.route(DASH_MEDIA_URL, async route => {
+      const range = requestedDashDemoRange(route)
+      // Hold the media, after the initialization segment and index have loaded
+      if (range[0] >= DASH_DEMO_FIRST_CLUSTER) {
+        reached()
+        await pending
+      }
+      await fulfillDashDemoRange(route, range)
     })
     try {
       const watch = await page.evaluateHandle(findWatchComponent)
-      const mediaUrl = DEMO_MEDIA_URL.replaceAll('&', '&amp;')
-      const manifest = `<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT30S" minBufferTime="PT0.1S">
-        <Period>
-          <AdaptationSet mimeType="video/webm" codecs="vp9,opus">
-            <Representation id="demo" bandwidth="200000" width="640" height="360">
-              <SegmentList duration="30">
-                <Initialization sourceURL="${mediaUrl}"/>
-                <SegmentURL media="${mediaUrl}"/>
-              </SegmentList>
-            </Representation>
-          </AdaptationSet>
-        </Period>
-      </MPD>`
       await watch.evaluate((component, manifest) => {
         const view = component.proxy
         view.manifestMimeType = 'application/dash+xml'
         view.manifestSrc = `data:application/dash+xml,${encodeURIComponent(manifest)}`
         view.activeFormat = 'dash'
-      }, manifest)
+      }, dashDemoManifest(DASH_MEDIA_URL))
       await requested
       await expect.poll(() => page.locator('.ftVideoPlayer').evaluate(element => element.ui?.getControls().getPlayer().getManifestType() != null)).toBe(true)
       await watch.evaluate((component, action) => {
@@ -418,23 +412,27 @@ for (const action of ['chapter', 'timeline']) {
           window.firstPlaybackPosition = video.currentTime
         }, { once: true })
         if (action === 'chapter') {
-          component.refs.player.setCurrentTime(15)
+          component.refs.player.setCurrentTime(4)
         } else {
-          video.addEventListener('loadedmetadata', () => {
+          const seek = () => {
             const range = component.proxy.$el.querySelector('.shaka-seek-bar')
             range.disabled = false
             range.min = '0'
-            range.max = '30'
-            range.value = '15'
+            range.max = '6'
+            range.value = '4'
             range.dispatchEvent(new Event('input', { bubbles: true }))
-          }, { once: true })
+          }
+          // The initialization segment can load before the held media
+          if (video.readyState >= HTMLMediaElement.HAVE_METADATA) seek()
+          else video.addEventListener('loadedmetadata', seek, { once: true })
         }
       }, action)
       release()
       await expect.poll(() => page.evaluate(() => window.firstPlaybackPosition)).not.toBeNull()
       const firstPosition = await page.evaluate(() => window.firstPlaybackPosition)
-      expect(firstPosition).toBeGreaterThanOrEqual(15)
-      expect(firstPosition).toBeLessThan(16)
+      expect(firstPosition).toBeGreaterThanOrEqual(4)
+      expect(firstPosition).toBeLessThan(5)
+      expect(await watch.evaluate(component => component.proxy.activeFormat)).toBe('dash')
       expect(manifestWarnings).toEqual([])
     } finally {
       release()

@@ -8,6 +8,7 @@ import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { DBActions, IpcChannels } from '../../../src/constants.js'
+import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
 import {
   externalHistoryEntry as savedExternalEntry,
   externalResumePosition as savedExternalPosition,
@@ -1500,6 +1501,110 @@ https://vod.example.test/720p60/segment-unmuted.mp4
   await expect(player.locator('.shaka-player-ui-thumbnail-image-container')).toBeVisible()
   await expectImagesLoaded(player.locator('.shaka-player-ui-thumbnail-image'))
   await expect(player.locator('.shaka-player-ui-thumbnail-image')).toHaveAttribute('src', storyboardUrl)
+})
+
+/**
+ * Serves a Twitch VOD of 4-second MPEG-TS segments from the media fixtures.
+ * Like Twitch's, it has more than one quality, which lets Shaka recover from
+ * media errors by itself.
+ * @param {string[]} segments the fixture of each segment
+ */
+async function mockTwitchTsVod(app, page, segments) {
+  const masterUrl = 'https://vod.example.test/master.m3u8'
+  const master = `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=64x36,CODECS="avc1.42c00a,mp4a.40.2"
+chunked/index-dvr.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=64x36,CODECS="avc1.42c00a,mp4a.40.2"
+360p30/index-dvr.m3u8
+`
+  const playlist = `#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PLAYLIST-TYPE:VOD
+${segments.map((name, index) => `${index > 0 ? '#EXT-X-DISCONTINUITY\n' : ''}#EXTINF:4.000,\n${index}.ts`).join('\n')}
+#EXT-X-ENDLIST
+`
+  const fixtures = await Promise.all(segments.map(name => readFile(path.join(repoRoot, `e2e/fixtures/media/${name}.mpegts`))))
+  await page.route('https://vod.example.test/**', route => {
+    const url = route.request().url()
+    const headers = { 'Access-Control-Allow-Origin': '*' }
+    if (url.endsWith('.m3u8')) {
+      return route.fulfill({ contentType: 'application/vnd.apple.mpegurl', headers, body: url === masterUrl ? master : playlist })
+    }
+    return route.fulfill({ contentType: 'video/mp2t', headers, body: fixtures[parseInt(url.split('/').pop())] })
+  })
+  await app.electronApp.evaluate(({ ipcMain }, info) => {
+    ipcMain.removeHandler('yt-dlp-get-playback-info')
+    // A test can fail the extraction with an error message
+    ipcMain.handle('yt-dlp-get-playback-info', () => globalThis.extractionError ? { error: globalThis.extractionError } : info)
+  }, {
+    title: 'A Twitch broadcast',
+    isLive: false,
+    liveStatus: 'was_live',
+    hlsManifestUrl: masterUrl,
+    formats: [],
+    duration: segments.length * 4,
+    storyboardVtt: null,
+    captions: [],
+    captionTranslations: [],
+    externalMetadata: mapExternalPlaybackMetadata({})
+  })
+}
+
+test('Twitch VOD plays on past an audio frame that the decoder rejects', async ({ app, page }) => {
+  // The corrupt frame is 2 seconds into the second segment
+  await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio-frame', 'hls-audio-video'])
+  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
+  await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  await expect.poll(async () => {
+    const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
+    if (await diagnostic.count()) return await diagnostic.textContent()
+    return await video.evaluate(element => element.ended || (element.currentTime > 7 && !element.paused) ? 'past the frame' : 'pending')
+  }, { timeout: 20_000 }).toBe('past the frame')
+})
+
+test('external media reports undecodable audio and retries from where it failed', async ({ app, page }) => {
+  // Without the history, so that the retry can't resume at a saved position
+  await page.evaluate(() => window.$store.dispatch('updateRememberHistory', false))
+  // Every audio frame from 4 to 20 seconds is corrupt, more than restarting
+  // further and further past the rejected frames skips
+  await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-audio-video'])
+  await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
+  await page.locator(sel.searchInput).press('Enter')
+  // A seek consumes the timestamp link, of which there is none
+  await (await waitForPlayback(page)).evaluate(seekAsViewer, 1)
+  const error = page.locator(`${activeTab} .externalMediaError`)
+  await expect(error).toBeVisible({ timeout: 30_000 })
+  // A retry whose extraction fails keeps the position for the next one
+  await app.electronApp.evaluate(() => { globalThis.extractionError = 'The network connection was lost' })
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.locator(`${activeTab} .externalMediaDiagnostic`)).toHaveText('The network connection was lost')
+  await app.electronApp.evaluate(() => { globalThis.extractionError = null })
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  // The last restart was at 19 seconds, which leaves a second of corrupt frames
+  const video = await waitForPlayback(page)
+  await expect.poll(() => video.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
+})
+
+test('external media retries a stream that failed to load from its saved position', async ({ app, page }) => {
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video', 'hls-audio-video'])
+  let playlistAvailable = false
+  await page.route('https://vod.example.test/*/index-dvr.m3u8', route => playlistAvailable
+    ? route.fallback()
+    : route.fulfill({ status: 500, headers: { 'Access-Control-Allow-Origin': '*' } }))
+  await saveExternalHistoryEntry(page, mediaUrl, { lengthSeconds: 20, watchProgress: 9 })
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const error = page.locator(`${activeTab} .externalMediaError`)
+  await expect(error).toBeVisible({ timeout: 30_000 })
+  // The media element reported 0 before it had a position
+  playlistAvailable = true
+  await error.getByRole('button', { name: 'Retry', exact: true }).click()
+  const video = await waitForPlayback(page)
+  expect(await video.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(9)
 })
 
 test('Twitch livestream omits playback speed from player options', async ({ app, page }) => {

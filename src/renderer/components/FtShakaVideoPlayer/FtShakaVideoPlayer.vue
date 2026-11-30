@@ -400,10 +400,13 @@
         <button
           type="button"
           class="streamRecoveryNoticeButton"
-          @click="retryWaitingRequests"
+          :aria-disabled="retryingConnection"
+          :aria-busy="retryingConnection"
+          @click="retryConnection"
         >
           <ft-icon
             :icon="['fas', 'arrows-rotate']"
+            :spin="retryingConnection"
             aria-hidden="true"
           />
           {{ $t('Video.Retry Now') }}
@@ -417,7 +420,7 @@
         @dblclick.stop
       >
         <ft-icon
-          class="streamRecoveryNoticeIcon"
+          class="streamRecoveryNoticeIcon streamRecoveryNoticeErrorIcon"
           :icon="['fas', 'circle-exclamation']"
         />
         <span
@@ -1324,18 +1327,15 @@
         v-if="showOfflineMessage"
         class="offlineWrapper"
       >
-        <ft-icon-layers
+        <ft-icon
           class="offlineIcon"
+          :icon="['fas', 'wifi-slash']"
           aria-hidden="true"
-        >
-          <ft-icon :icon="['fas', 'wifi']" />
-          <ft-icon :icon="['fas', 'slash']" />
-        </ft-icon-layers>
+        />
         <p class="offlineMessage">
-          <span>
+          <span class="offlineMessageTitle">
             {{ $t('Video.Player.You appear to be offline') }}
           </span>
-          <br>
           <span class="offlineMessageSubtitle">
             {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
           </span>
@@ -1773,6 +1773,7 @@
             (scrollMiniPlayerActive || scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating)"
           ref="mobileMiniBarOverlay"
           class="mobileMiniBarOverlay"
+          data-focus-group
           :class="{
             mobileMiniBarMorphOverlay: scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating,
             mobileMiniBarDismissible: mobileMiniBarCanDismiss,
@@ -1809,7 +1810,7 @@
               @pointercancel="mobileMiniBarSeeking = false"
               @lostpointercapture="mobileMiniBarSeeking = false"
               @blur="mobileMiniBarSeeking = false"
-              @keydown.stop
+              @keydown="stopKeyExceptRemoteNavigation"
               @click.stop
             >
           </div>
@@ -1840,7 +1841,7 @@
             :aria-label="mobileMiniBarExpanded ? $t('Video.Player.Scroll Mini Player.Collapse Controls') : $t('Video.Player.Scroll Mini Player.Expand Controls')"
             :aria-expanded="mobileMiniBarExpanded"
             @pointerdown.stop
-            @keydown.stop
+            @keydown="stopKeyExceptRemoteNavigation"
             @click.stop.prevent="mobileMiniBarExpanded = !mobileMiniBarExpanded"
           >
             <ft-icon
@@ -1865,7 +1866,7 @@
           <div
             class="mobileMiniBarPlayback"
             @pointerdown.stop
-            @keydown.stop
+            @keydown="stopKeyExceptRemoteNavigation"
           >
             <button
               v-if="!mobileMiniBarCollapsed && canSkipPrevious"
@@ -1935,6 +1936,7 @@
       <div
         v-if="scrollMiniPlayerActive"
         class="scrollMiniPlayerControls"
+        data-focus-group
         @click.capture="trackScrollMiniClick"
         @dblclick="handleScrollMiniDoubleClick"
       >
@@ -2221,10 +2223,13 @@ import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSeg
 import shaka from 'shaka-player'
 import { getCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../helpers/player/videoCodecPreference'
 import { AutoQualityAbrManager, supportsSmoothCodecSwitching } from '../../helpers/player/AutoQualityAbrManager'
+import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from '../../helpers/player/startQuality'
+import { getDashDecodingConfigs, installDecodingInfoCache, prewarmDecodingInfo } from '../../helpers/player/decodingInfoCache'
 import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPlugin } from '@capacitor/core'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { getUndecodablePacketSkip } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
@@ -2310,8 +2315,6 @@ import { createLocalCaption, LOCAL_CAPTION_FILE_TYPES, normalizeLocalCaptionText
 import {
   addKeyboardShortcutToActionTitle,
   formatDurationAsTimestamp,
-  getCachedOembedTitle,
-  getOembedTitle,
   getVideoThumbnailUrl,
   pickFileWithPicker,
   showToast,
@@ -2331,6 +2334,7 @@ import {
 import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
+import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
 import {
   enterAndroidPictureInPicture,
   observeAndroidDisplayRotation,
@@ -2349,6 +2353,7 @@ import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { preferOriginalHlsAudio } from '../../helpers/player/hlsAudioTracks'
 import { ignoreLoneHlsVideoDefaults } from '../../helpers/player/hlsVideoRenditions'
 import { getDefaultAudioVariants } from '../../helpers/player/defaultAudioTrack'
+import { getCachedPreferredVideoTitle, getPreferredVideoTitle, getReadableLanguagesFromSettings } from '../../helpers/original-text'
 import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
@@ -2972,12 +2977,12 @@ watch(
 
     let active = true
     onCleanup(() => { active = false })
-    for (const { videoId } of recommendations) {
-      const cachedTitle = getCachedOembedTitle(videoId)
+    for (const { videoId, title: translatedTitle } of recommendations) {
+      const cachedTitle = getCachedPreferredVideoTitle(videoId, translatedTitle)
       if (cachedTitle !== null) {
         originalEndedTitles.value[videoId] = cachedTitle
       } else {
-        getOembedTitle(videoId).then(title => {
+        getPreferredVideoTitle(videoId, translatedTitle).then(title => {
           if (active && title) originalEndedTitles.value[videoId] = title
         })
       }
@@ -3415,6 +3420,19 @@ function toggleQuickBookmark() {
 
 const hasLoaded = ref(false)
 const hasPlaybackPosition = ref(false)
+/** The position the last time the media element had media */
+let lastMediaPosition = 0
+
+/**
+ * Shaka's MediaSource recovery replaces the media, which moves the element to
+ * 0 until Shaka restores the position once the new media has metadata.
+ * @param {HTMLMediaElement} mediaElement
+ */
+function hasLostMediaPosition(mediaElement) {
+  return hasPlaybackPosition.value && mediaElement.readyState === HTMLMediaElement.HAVE_NOTHING &&
+    mediaElement.currentTime === 0 && lastMediaPosition > 0
+}
+
 /**
  * Where the latest source started loading, `undefined` before the first load.
  * @type {number|null|undefined}
@@ -4832,6 +4850,35 @@ watch(bufferingConfig, (newValue) => {
   player?.configure({ streaming: newValue })
 })
 
+installDecodingInfoCache()
+
+/** @type {AutoQualityAbrManager | null} */
+let abrManager = null
+
+/**
+ * Starts automatic quality at what the last videos measured on this kind of
+ * connection, instead of the browser's coarse guess.
+ * @returns {Partial<shaka.extern.AbrConfiguration>}
+ */
+function getBandwidthEstimateConfig() {
+  const estimate = loadBandwidthEstimate()
+  return estimate === null ? {} : { defaultBandwidthEstimate: estimate, useNetworkInformation: false }
+}
+
+// The estimate needs a few segments before it says more than its default
+const BANDWIDTH_ESTIMATE_MIN_SEGMENTS = 4
+const BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS = 15_000
+let bandwidthEstimateSegments = 0
+let bandwidthEstimateSavedAt = 0
+
+function saveMeasuredBandwidth() {
+  if (++bandwidthEstimateSegments < BANDWIDTH_ESTIMATE_MIN_SEGMENTS ||
+    Date.now() - bandwidthEstimateSavedAt < BANDWIDTH_ESTIMATE_SAVE_INTERVAL_MS ||
+    props.localFilePlayback || isSabrPlayback.value) return
+  bandwidthEstimateSavedAt = Date.now()
+  saveBandwidthEstimate(abrManager?.getBandwidthEstimate() ?? NaN)
+}
+
 /**
  * @param {'dash'|'audio'|'legacy'} format
  * @param {boolean} useAutoQuality
@@ -4859,7 +4906,11 @@ function getPlayerConfig(format, useAutoQuality = false) {
       // makes captions work for live streams and doesn't seem to have any negative affect on VOD videos
       segmentRelativeVttTiming: true,
       dash: {
-        manifestPreprocessorTXml
+        manifestPreprocessorTXml: (mpd) => {
+          manifestPreprocessorTXml(mpd)
+          // Shaka checks codec support for each pairing of these tracks before it loads any media
+          prewarmDecodingInfo(getDashDecodingConfigs(mpd))
+        }
       },
       // shaka-player 5.2 stopped defaulting to sequence mode. Without it, HLS segments that
       // restart their timestamps after a discontinuity get appended at the wrong position
@@ -4867,13 +4918,19 @@ function getPlayerConfig(format, useAutoQuality = false) {
         sequenceMode: true
       },
     },
-    abrFactory: () => new AutoQualityAbrManager(preferredCodecs, decodingAttributes, (videoIds) => {
-      autoQualityVideoIds = videoIds
-    }),
+    abrFactory: () => {
+      abrManager = new AutoQualityAbrManager(preferredCodecs, decodingAttributes, (videoIds) => {
+        autoQualityVideoIds = videoIds
+      }, variants => props.format === 'dash' && !preferAutoQuality.value
+        ? chooseStartVariant(variants, preferredVideoQuality.value)
+        : null)
+      return abrManager
+    },
     // Used when Shaka still chooses the codecs, see supportsSmoothCodecSwitching
     preferredDecodingAttributes: decodingAttributes,
     abr: {
       enabled: useAutoQuality,
+      ...getBandwidthEstimateConfig(),
 
       // These only affect the "auto" quality, users can still manually select whatever quality they want.
       restrictToElementSize: true,
@@ -7866,6 +7923,8 @@ function applyInitialVolume(videoElement) {
 function handleTimeupdate() {
   if (shortsNavigationSuspended.value) return
   if (video.value) {
+    if (hasLostMediaPosition(video.value)) return
+    lastMediaPosition = video.value.currentTime
     if (sleepTimer.checkChapterBoundary()) return
     checkAbRepeatBoundary()
     const currentTime = video.value.currentTime
@@ -8883,17 +8942,44 @@ function getActiveVariantQuality() {
 }
 
 /**
+ * The languages the user reads, when dubs replace original audio in other languages.
+ * @returns {string[] | null}
+ */
+function getAutoDubLanguages() {
+  return store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null
+}
+
+/**
+ * Automatic quality starts with the main audio, so switch it to a dub in a
+ * readable language when the original audio is in none.
+ */
+function selectReadableDubAudioTrack() {
+  const dubLanguages = getAutoDubLanguages()
+  if (!dubLanguages || !hasMultipleAudioTracks.value) return
+
+  const variants = getDefaultAudioVariants(player.getVariantTracks(), dubLanguages)
+  if (variants.length === 0 || variants.some(variant => variant.active)) return
+
+  const { language, label } = variants[0]
+  const track = [...deduplicateAudioTracks(player.getAudioTracks()).values()]
+    .find(audioTrack => audioTrack.language === language && audioTrack.label === label)
+  if (track) player.selectAudioTrack(track)
+}
+
+/**
  * @param {number} quality
  * @param {number | undefined} audioBandwidth
  * @param {string | undefined} label
+ * @param {boolean} [keepActiveQuality] leaves a variant of the same quality playing,
+ *   which the start of playback already chose
  */
-function setDashQuality(quality, audioBandwidth, label) {
+function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false) {
   let variants = player.getVariantTracks()
 
   if (label) {
     variants = variants.filter(variant => variant.label === label)
   } else if (hasMultipleAudioTracks.value) {
-    variants = getDefaultAudioVariants(variants)
+    variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
   }
 
   // In the codecs that automatic quality would play, so the preferred codec
@@ -8936,6 +9022,14 @@ function setDashQuality(quality, audioBandwidth, label) {
     chosenVariant = findMostSimilarAudioBandwidth(matches, audioBandwidth)
   } else {
     chosenVariant = matches[0]
+  }
+
+  if (keepActiveQuality) {
+    const active = player.getVariantTracks().find(track => track.active)
+    // Playback starts with the main audio, which a readable dub may replace
+    if (active && active.language === chosenVariant.language && active.label === chosenVariant.label &&
+      getDashQualityFromDimensions(active.width, active.height) ===
+      getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
   }
 
   player.selectVariantTrack(chosenVariant)
@@ -11676,6 +11770,51 @@ function handleTemporaryPlaybackRateVisibilityChange() {
 }
 
 /**
+ * A TV remote's D-pad moves the focus, and its own keys change the volume. It
+ * seeks only from the video or its seek bar, and moves between the two with
+ * up and down.
+ * @param {KeyboardEvent} event
+ * @returns {boolean} true when the player's shortcuts must not handle the key
+ */
+function handleTelevisionRemoteKey(event) {
+  const seekBar = container.value?.querySelector('.shaka-seek-bar')
+  const onVideo = event.target === container.value
+  const onSeekBar = seekBar != null && event.target === seekBar
+  switch (event.key) {
+    case 'ArrowLeft':
+    case 'ArrowRight':
+      return !onVideo && !onSeekBar
+    case 'ArrowUp':
+      if (onSeekBar) {
+        event.preventDefault()
+        container.value.focus({ focusVisible: true })
+      }
+      return true
+    case 'ArrowDown':
+      if (onVideo) {
+        showOverlayControls()
+        if (seekBar != null && isElementRendered(seekBar)) {
+          event.preventDefault()
+          const focusSeekBar = () => {
+            if (document.activeElement === container.value && !seekBar.disabled) {
+              seekBar.focus({ focusVisible: true })
+            }
+          }
+          // Shaka enables the seek bar in a task after it shows the controls.
+          if (seekBar.disabled) {
+            setTimeout(focusSeekBar)
+          } else {
+            focusSeekBar()
+          }
+        }
+      }
+      return true
+    default:
+      return false
+  }
+}
+
+/**
  * @param {KeyboardEvent} event
  */
 async function keyboardShortcutHandler(event) {
@@ -11696,6 +11835,10 @@ async function keyboardShortcutHandler(event) {
   // Notice buttons, such as Retry now, activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
     event.target.closest('.streamRecoveryNotice button')) {
+    return
+  }
+
+  if (store.getters.getTelevision && handleTelevisionRemoteKey(event)) {
     return
   }
 
@@ -11882,6 +12025,11 @@ async function keyboardShortcutHandler(event) {
   }
 
   switch (true) {
+    // The center of a TV remote's D-pad plays and pauses the video it is on.
+    case event.key === 'Enter' && store.getters.getTelevision && event.target === container.value:
+      event.preventDefault()
+      video_.paused ? video_.play() : video_.pause()
+      break
     case isSpaceKey(event) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey:
       event.preventDefault()
       if (holdPlaybackRateMultiplier.value) {
@@ -12693,6 +12841,19 @@ function handleQualityMenuClick(event) {
 window.addEventListener('online', onlineHandler)
 window.addEventListener('offline', offlineHandler)
 
+const retryingConnection = ref(false)
+
+async function retryConnection() {
+  if (retryingConnection.value) return
+  retryingConnection.value = true
+  try {
+    // A failure can come back at once, so keep the spinner long enough to notice
+    await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+  } finally {
+    retryingConnection.value = false
+  }
+}
+
 // Local files can buffer while seeking without needing a network connection.
 // Only display the offline message for streams while buffering/the loading symbol is visible.
 // If we briefly lose the connection but it comes back before the buffer is empty,
@@ -12721,6 +12882,8 @@ onMounted(async () => {
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
   }
+  // Before Shaka's listener, which would recover by decoding the same packet again
+  videoElement.addEventListener('error', skipUndecodablePacket, { capture: true })
   if (process.env.IS_CAPACITOR) {
     // The Watch view survives video changes, so its fullscreen element can
     // remain mounted while the Shaka player is replaced.
@@ -12845,6 +13008,8 @@ onMounted(async () => {
   }
   player.addEventListener('loading', resetSegmentTimeouts)
   player.addEventListener('segmentappended', resetSegmentTimeouts)
+  player.addEventListener('loading', () => { bandwidthEstimateSegments = 0 })
+  player.addEventListener('segmentappended', saveMeasuredBandwidth)
 
   player.addEventListener('error', event => handleError(event.detail, 'shaka error handler'))
 
@@ -13021,6 +13186,7 @@ onMounted(async () => {
     silenceSkipping.reset()
     hasLoaded.value = false
     hasPlaybackPosition.value = false
+    lastMediaPosition = 0
     rewindOnResumePausedAt = null
     videoLayoutReady.value = false
     annotationVideoAspectRatio.value = null
@@ -13077,6 +13243,7 @@ onMounted(async () => {
 onUnmounted(() => {
   releasePlaybackStartup()
   unbindAndroidMediaErrors?.()
+  video.value?.removeEventListener('error', skipUndecodablePacket, { capture: true })
   clearSabrBackoffTimer()
   clearPreRollTimer()
   cancelSponsorBlockSkipSchedule()
@@ -13196,15 +13363,18 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
       if (!ui || !player || !isCurrentInitialLoad()) return
 
       if (props.format === 'dash') {
-        // Let shaka-player's ABR pick the variant when auto quality is preferred
+        // Let shaka-player's ABR pick the variant when auto quality is preferred.
+        // Otherwise playback already started in the chosen quality, see chooseStartVariant.
         if (!preferAutoQuality.value) {
-          setDashQuality(preferredVideoQuality.value)
+          setDashQuality(preferredVideoQuality.value, undefined, undefined, true)
+        } else {
+          selectReadableDubAudioTrack()
         }
       } else {
         let variants = player.getVariantTracks()
 
         if (hasMultipleAudioTracks.value) {
-          variants = getDefaultAudioVariants(variants)
+          variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
         }
 
         if (variants.length > 0) {
@@ -13261,6 +13431,16 @@ watch(() => props.captions, async (captions, previous) => {
   syncShortsCaptionsEnabled()
   emit('subtitles-state-updated', player.getTextTracks().some(track => track.active))
 })
+
+// A TV remote plays and seeks from the video, so a new video takes the focus
+// that the page it was opened from had.
+watch(hasLoaded, () => {
+  const focused = document.activeElement
+  if (store.getters.getTelevision && isActiveTab.value &&
+    (!(focused instanceof HTMLElement) || focused === document.body || !isElementRendered(focused))) {
+    container.value?.focus({ preventScroll: true, focusVisible: true })
+  }
+}, { once: true })
 
 async function handleLoaded() {
   const loadedPlayer = player
@@ -13490,8 +13670,45 @@ let pendingFormatSwitchState = null
 /** @type {number|null} */
 let restartedSourceKey = null
 
+/**
+ * The last restart past packets that the decoder rejected, for further
+ * failures nearby.
+ * @type {import('../../helpers/player/undecodablePackets').UndecodablePacketSkip | null}
+ */
+let undecodablePacketSkip = null
+/**
+ * Where the source reloads after the decoder rejected a packet, and whether it plays.
+ * @type {{ position: number, resume: boolean } | null}
+ */
+let undecodablePacketRestart = null
+const undecodablePacketRestarts = ref(0)
+
+/**
+ * A media element can't continue after its decoder rejects a packet, such as
+ * a corrupt audio frame in a Twitch VOD. Shaka's MediaSource recovery would
+ * resume before it, decode it again and report the error. Reload the source
+ * past it instead.
+ * @param {Event} event
+ */
+function skipUndecodablePacket(event) {
+  const mediaElement = video.value
+  // The first load and format switches keep their error handling
+  if (event.target !== mediaElement || !hasLoaded.value || pendingFormatSwitchState !== null ||
+    undecodablePacketRestart !== null) return
+  const skip = getUndecodablePacketSkip(mediaElement.error, mediaElement.currentTime, undecodablePacketSkip)
+  if (skip === null) return
+
+  event.stopImmediatePropagation()
+  undecodablePacketSkip = skip
+  // The media element pauses before this event, which playerPaused only learns afterwards
+  const awaitingAutoplay = mediaElement.autoplay && mediaElement.played.length === 0 && !initialAutoplayCanceled
+  undecodablePacketRestart = { position: skip.position, resume: !playerPaused.value || awaitingAutoplay }
+  console.warn(`Restarting playback at ${skip.position.toFixed(2)}s after ${mediaElement.error.message}`)
+  undecodablePacketRestarts.value++
+}
+
 watch(
-  () => [props.format, props.playbackSourceKey, twitchLiveRewind.mode.value, twitchLiveRewind.liveManifestSrc.value],
+  () => [props.format, props.playbackSourceKey, twitchLiveRewind.mode.value, twitchLiveRewind.liveManifestSrc.value, undecodablePacketRestarts.value],
   /**
    * Handles changing between formats. It tries its best to backup and restore the settings:
    * - playback position
@@ -13505,11 +13722,15 @@ watch(
    */
   async ([newFormat, newSourceKey], [oldFormat, oldSourceKey]) => {
     const generation = ++formatSwitchGeneration
+    const packetRestart = undecodablePacketRestart
+    undecodablePacketRestart = null
+    // Other sources start without the damage
+    if (packetRestart === null) undecodablePacketSkip = null
     // A queued copy of the same video replaced this player's source, so it
     // starts over, also after format fallbacks. Fallbacks of other queued
     // loads, such as playlist advances, keep their requested start.
     if (props.autoplayRequested && newSourceKey !== oldSourceKey) restartedSourceKey = newSourceKey
-    const queuedSourceSwitch = props.autoplayRequested && newSourceKey === restartedSourceKey
+    const queuedSourceSwitch = packetRestart === null && props.autoplayRequested && newSourceKey === restartedSourceKey
     foregroundLoadAbortController?.abort()
     const isCurrentFormatSwitch = () => generation === formatSwitchGeneration
     ignoreErrors = true
@@ -13518,7 +13739,8 @@ watch(
     // as there are no previous player settings to restore, we should treat it like this was the original format
     if (!hasLoaded.value && pendingFormatSwitchState === null) {
       // A source that failed to load keeps the position it was loading from
-      const startTime = queuedSourceSwitch ? 0 : sourceStartTime === undefined ? props.startTime : getCurrentTime()
+      const startTime = packetRestart?.position ??
+        (queuedSourceSwitch ? 0 : sourceStartTime === undefined ? props.startTime : getCurrentTime())
       await unloadForFormatSwitch()
       if (!isCurrentFormatSwitch()) return
       ensureSabrStream()
@@ -13541,7 +13763,8 @@ watch(
     }
 
     const video_ = video.value
-    const switchStartTime = twitchLiveRewind.takeSwitchStartTime()
+    const twitchSwitchStartTime = twitchLiveRewind.takeSwitchStartTime()
+    const switchStartTime = packetRestart?.position ?? twitchSwitchStartTime
     if (switchStartTime !== undefined) {
       // Seeks queued before the switch use the previous source's timeline
       pendingMetadataSeek = null
@@ -13560,12 +13783,13 @@ watch(
       // replace it instead of being overwritten by a pre-switch snapshot.
       queuePlaybackRateRestore()
       // A new source, such as refreshed streams, can arrive before autoplay starts
-      const pausedByUser = isPausedByUser(video_)
+      // The media element paused for the rejected packet
+      const pausedByUser = packetRestart ? !packetRestart.resume : isPausedByUser(video_)
       pendingFormatSwitchState = {
         oldFormat,
         wasPaused: pausedByUser,
         // Pausing it during the switch only cancels autoplay, as the element is already paused
-        awaitingAutoplay: video_.paused && !pausedByUser,
+        awaitingAutoplay: packetRestart === null && video_.paused && !pausedByUser,
         // Twitch's live playlist and the broadcast's recording have different timelines
         playbackPosition: switchStartTime === undefined ? getCurrentTime() : switchStartTime,
         // The legacy formats don't have an ABR configuration to carry over,
@@ -13676,6 +13900,8 @@ watch(
                 break
               }
             }
+          } else {
+            selectReadableDubAudioTrack()
           }
         } else {
           if (dimension) {
@@ -13686,7 +13912,7 @@ watch(
             if (label) {
               variants = variants.filter(variant => variant.label === label)
             } else if (variants.length > 1) {
-              variants = getDefaultAudioVariants(variants)
+              variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
             }
 
             let chosenVariant
@@ -14048,7 +14274,17 @@ function play() {
  * that fails right away never does, so it keeps the position it was loading from.
  */
 function getCurrentTime() {
-  return hasPlaybackPosition.value ? video.value.currentTime : (sourceStartTime ?? video.value.currentTime)
+  if (!hasPlaybackPosition.value) return sourceStartTime ?? video.value.currentTime
+  return hasLostMediaPosition(video.value) ? lastMediaPosition : video.value.currentTime
+}
+
+/**
+ * Where the latest source load starts, such as a reload after an error, for
+ * failures before it has a playback position.
+ * @returns {number | null}
+ */
+function getLoadStartTime() {
+  return sourceStartTime ?? null
 }
 
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
@@ -14273,6 +14509,7 @@ defineExpose({
   pause,
   suspendForShortsNavigation,
   getCurrentTime,
+  getLoadStartTime,
   hasEnded,
   getCurrentPlaybackRate,
   setCurrentTime,

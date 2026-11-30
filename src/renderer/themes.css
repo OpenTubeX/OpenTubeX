@@ -2503,8 +2503,16 @@ body[dir='ltr'] {
   --horizontal-directionality-coefficient: 1;
 }
 
+/* Safe areas name the screen's edges, so the ones at the start and the end of a line follow the direction. */
+body:not([dir='rtl']) {
+  --safe-area-inset-inline-start: var(--safe-area-inset-left, env(safe-area-inset-left, 0));
+  --safe-area-inset-inline-end: var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+}
+
 body[dir='rtl'] {
   --horizontal-directionality-coefficient: -1;
+  --safe-area-inset-inline-start: var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+  --safe-area-inset-inline-end: var(--safe-area-inset-left, env(safe-area-inset-left, 0));
 }
 
 body[dir='rtl'] [data-prefix='fas']:not([data-icon='magnifying-glass'], [data-icon='circle-question'], [data-icon='check']) {

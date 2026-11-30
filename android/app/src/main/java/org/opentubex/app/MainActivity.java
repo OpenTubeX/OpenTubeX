@@ -196,7 +196,26 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        return (appLock != null && appLock.interceptKeyEvent(event)) || super.dispatchKeyEvent(event);
+        if (appLock != null && appLock.interceptKeyEvent(event)) return true;
+        if (isHeldRemoteCenter(event)) {
+            if (event.getRepeatCount() == 1 && bridge != null) {
+                bridge.triggerWindowJSEvent("opentubex:remote-center-held");
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    /**
+     * A TV remote repeats the center of its D-pad while it is held, which
+     * WebView passes on like separate presses. The page opens a menu instead,
+     * like Android TV's own apps do.
+     */
+    private boolean isHeldRemoteCenter(KeyEvent event) {
+        int key = event.getKeyCode();
+        return event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0 &&
+            (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+            (getResources().getConfiguration().uiMode & Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION;
     }
 
     @Override

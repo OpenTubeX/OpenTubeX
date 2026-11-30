@@ -19,8 +19,10 @@ const syncedTabButtons = [...elements(descriptor.template.ast)].filter(node => (
   ))
 ))
 assert.equal(syncedTabButtons.length, 1, 'select the synced-tab card button')
-const labels = syncedTabButtons[0].children.filter(node => node.tag === 'span')
-assert.equal(labels.length, 1, 'the synced-tab card has one direct title label')
+const labels = [...elements(syncedTabButtons[0])].filter(node => (
+  node.tag === 'span' && node.props.some(prop => prop.name === 'dir')
+))
+assert.equal(labels.length, 1, 'the synced-tab card has one title label')
 const label = labels[0].loc.source
 
 for (const [title, expected] of [

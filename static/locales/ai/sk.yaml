@@ -112,8 +112,34 @@ Stats:
   Week by week: Po týždňoch
   Last 14 days: Posledných 14 dní
   Last 8 weeks: Posledných 8 týždňov
-  Daily chart aria: Denný čas sledovania za posledných 14 dní
   Weekly chart aria: Týždenný čas sledovania za posledných 8 týždňov
+  Period: Obdobie
+  Last 7 days: Posledných 7 dní
+  Last 30 days: Posledných 30 dní
+  Last 90 days: Posledných 90 dní
+  Last 12 months: Posledných 12 mesiacov
+  All time: Celé obdobie
+  Month by month: Po mesiacoch
+  Week of: 'Týždeň od {date}'
+  Period chart aria: 'Graf času sledovania: {period}'
+  Unknown channel: Neznámy kanál
+  Breakdown: Kanály a skupiny
+  In total: 'Celkovo {duration}'
+  Channels: Kanály
+  Groups: Skupiny
+  Sort by: Zoradiť podľa
+  Watch time: Čas sledovania
+  Videos: Videá
+  Completion rate: Podiel dopozeraných
+  Video count: '{count} video | {count} videá | {count} videí'
+  Channel count: '{count} kanál | {count} kanály | {count} kanálov'
+  Completed share: '{percent} dopozeraných'
+  Average per video: '{duration} na video'
+  No channel data: V tomto období zatiaľ nie je žiadny čas sledovania so známym kanálom. Kanály sa zaznamenávajú pre videá, ktoré budete sledovať odteraz.
+  Show all: 'Zobraziť všetko ({count})'
+  Show fewer: Zobraziť menej
+  Group totals overlap: Kanály môžu patriť do viacerých skupín, takže súčet časov skupín môže prekročiť celkový čas sledovania.
+  Unattributed time: 'Bez známeho kanála: {duration}, napríklad čas sledovania pred začatím zaznamenávania kanálov.'
   No data: Čas sledovania sa tu zobrazí po prehratí videí.
   Estimate note: Čas sledovania pred touto aktualizáciou je odhadnutý z uloženého priebehu prehrávania.
   Adjust imported watch time: Upraviť importovaný čas sledovania
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Všetky platformy
     Followed Channels: Sledované kanály na iných platformách
-    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee a media.ccc.de a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
+    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion a media.ccc.de a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
     Platform Description: Sledujte kanály na platforme {platform} a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
     Add Channel: Pridať kanál
     Search Or Paste Channel: Hľadajte alebo vložte adresu kanála
-    Invalid Channel: Zadajte adresu stránky kanála na platforme Twitch, SoundCloud, PeerTube, Rumble, Odysee alebo media.ccc.de.
+    Invalid Channel: Zadajte adresu stránky kanála na platforme Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion alebo media.ccc.de.
     Channel Not Found: Na tejto adrese nie je žiadny kanál.
     Channel Already Followed: Tento kanál už sledujete.
     Channel Could Not Be Loaded: Kanál sa nepodarilo načítať.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Všetky nastavenia
     Profile Selector Hint: Profil môžete prepnúť aj kliknutím pravým tlačidlom na ikonu profilu
     Profile Selector Touch Hint: Profil môžete prepnúť aj podržaním prsta na ikone profilu
+    Profile Selector Remote Hint: Profil môžete prepnúť aj stlačením a podržaním ikony profilu
   Categories:
     General Description: Jazyk, spustenie, karty a preklad
     Appearance: Vzhľad
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Zapnúť preklady príspevkov
       Never Translate: Nikdy neprekladať text v jazyku
       Choose Language: Vyberte jazyk
-      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete.
+      Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
       Remove Language: Znova prekladať text v jazyku {language}
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
       Watch Only: Len rozhranie videa
       Entire App: Celá aplikácia
+      Untranslated Languages: Nepreložené jazyky
+      All Languages: Všetky jazyky
+      Readable Languages: Jazyky, ktorým rozumiete
     Playlist View Type:
       Playlist View Type: Spôsob zobrazenia zoznamov videí
     Show Thumbnail Previews: Zobraziť náhľady miniatúr
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Smart TV a prehrávače médií vo vašej sieti
       Cast To: Vysielať do
       Hide Video Description: Zatemní video, kým sa ďalej prehráva
+    Auto Select Dubs: Prehrávať dabing pri videách v jazykoch, ktorým nerozumiete
   Channel Settings:
     Channel Settings: Nastavenia kanálov
     Channel Settings Description: Nastavenia, ktoré vyberiete pri sledovaní, sa zapamätajú pre každý kanál samostatne a znova sa použijú pri ďalšom sledovaní jeho videa.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Oznamovať odstránené videá
     Keep Removed Videos For: Uchovávať odstránené videá
     Show Removed Videos: Zobraziť odstránené videá
+    Check Older Videos: Kontrolovať staršie videá
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryť pozreté videá vo vyhľadávaní a odporúčaniach"
     Hide Full Screen Video Title: Skryť názov videa v režime celého okna alebo celej obrazovky
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Nastavenia a profily
     Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Kliknutím pravým tlačidlom na ňu prepnete profil.
     Touch Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Ťuknutím a podržaním prepnete profil.
+    Remote Description: Ponuka profilu obsahuje rýchle nastavenia, sťahovanie a všetky ostatné nastavenia. Stlačením a podržaním prepnete profil.
 About:
   Project: Projekt
   Community: Komunita
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "Správne"
     Incorrect: "Nesprávne"
   Show refresh errors: "Zobrazovať chyby obnovenia"
+  Track removed videos: Sledovať odstránené videá
 Video:
   Play in Background: "Prehrať na pozadí"
   Info panel source: 'Zdroj: {source}'
@@ -2562,6 +2596,7 @@ Tooltips:
     Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Content Language: Jazyk, do ktorého YouTube prekladá názvy a popisy videí, ak majú preklad, a ktorý používa pre dátumy a počty. Platí len pre lokálne API.
+    Untranslated Languages: Možnosť „Jazyky, ktorým rozumiete“ ponechá preklady YouTube pre názvy, opisy a kapitoly videí a opisy kanálov v iných jazykoch. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. Jazyk videa sa určuje podľa zvuku, ak ho YouTube uvádza, inak sa zisťuje z textu. Názvy kanálov si vždy ponechávajú pôvodný text.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k súboru skriptu, ktorý sa spustí po zistení zablokovania IP adresy. OpenTubeX počká na jeho dokončenie a potom znova načíta video. Ak je zapnutý záložný backend, skript sa spustí až po jeho zlyhaní.
   Player Settings:
@@ -2598,6 +2633,7 @@ Tooltips:
     Enable Timestamp Notes: "Pridá do prehrávača tlačidlo a skratku N, ktoré pozastavia video a otvoria poznámku s odkazom na aktuálny okamih. Poznámky možno skopírovať ako Markdown alebo ich na počítači pridať do Obsidianu."
     Obsidian Vault: Názov trezoru Obsidian pre poznámky s časovými pečiatkami. Ak je nastavený, poznámky možno pridávať do Obsidianu. Poznámky ku každému videu sa zhromažďujú v poznámke pomenovanej podľa videa, v priečinku trezoru pre nové poznámky.
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým ťuknutím dvoma prstami na pravú stranu videa prejdete na ďalšiu kapitolu, na ľavú stranu sa vrátite na začiatok aktuálnej kapitoly. Počas prvých 3 sekúnd kapitoly vás ľavá strana namiesto toho presunie na predchádzajúcu kapitolu, takže opakovaním postupne prechádzate kapitolami späť."
+    Auto Select Dubs: Ak je pôvodný zvuk videa v jazyku, ktorému nerozumiete, prehrá sa jeho dabing v jazyku, ktorému rozumiete, ak je k dispozícii. Rozumiete jazyku aplikácie, jazyku obsahu a jazykom pridaným v časti „Preklad“. V prehrávači si stále môžete vybrať inú zvukovú stopu.
   Download Settings:
     Download Folder: Videá sa ukladajú do tohto priečinka. Ak chcete použiť systémový priečinok Stiahnuté súbory, ponechajte pole prázdne.
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.
@@ -2644,7 +2680,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje kanály, ktoré sledujete na iných platformách, kým je aplikácia otvorená.
     Enable Twitch Page: Umožní otvoriť stránku Twitch z navigácie a z palety príkazov. Nájdete na nej obľúbené kategórie a kanály naživo a môžete na Twitchi vyhľadávať.
     Twitch Notify When Live: Upozorní vás, keď niektorý z vašich sledovaných kanálov na Twitchi začne vysielať. OpenTubeX kontroluje každých pár minút, keď je otvorený, a tiež keď je zatvorený, ak vtedy aktualizuje odbery.
-    Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, kým patria medzi najnovší obsah kanála. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
+    Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
+    Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.
   Theme Settings:
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.

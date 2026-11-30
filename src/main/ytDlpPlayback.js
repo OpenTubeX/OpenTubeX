@@ -1,7 +1,7 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { ID_REGEX, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
-import { getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
+import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -423,10 +423,10 @@ async function getPlaybackInfo(event, signal, videoId, useDefaultClients, useAut
     title: toNonEmptyString(info.title),
     description: toNonEmptyString(info.description),
     uploader: toNonEmptyString(info.uploader),
-    uploaderUrl: toNonEmptyString(info.uploader_url) ?? getTwitchCreatorUrl(info),
+    uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
     uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
     channel: toNonEmptyString(info.channel),
-    channelUrl: toNonEmptyString(info.channel_url) ?? getTwitchCreatorUrl(info),
+    channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
     channelThumbnail: info.channel ? creatorAvatarUrl : null,
     thumbnail: toNonEmptyString(info.thumbnail),
     webpageUrl: toNonEmptyString(info.webpage_url),

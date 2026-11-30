@@ -5,11 +5,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import okhttp3.Call;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import org.junit.Test;
 
-import java.io.IOException;
 import java.net.URL;
-import java.net.HttpURLConnection;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -91,7 +92,7 @@ public class SabrHttpPluginTest {
     }
 
     @Test
-    public void discardingAConsumedRequestDisconnectsIt() throws Exception {
+    public void discardingAConsumedRequestCancelsIt() throws Exception {
         SabrRequestRegistry registry = SabrRequestRegistry.forTests(() -> 0, 100);
         String id = registry.prepare(
             new URL("https://example.googlevideo.com/videoplayback"),
@@ -99,31 +100,12 @@ public class SabrHttpPluginTest {
             Map.of()
         );
         SabrRequestRegistry.PreparedRequest request = registry.consume(id);
-        TestConnection connection = new TestConnection();
+        Call call = new OkHttpClient().newCall(
+            new Request.Builder().url("https://example.googlevideo.com/videoplayback").build()
+        );
 
-        assertTrue(registry.activate(request, connection));
+        assertTrue(registry.activate(request, call));
         assertTrue(registry.discard(id));
-        assertTrue(connection.disconnected);
-    }
-
-    private static final class TestConnection extends HttpURLConnection {
-        private boolean disconnected;
-
-        private TestConnection() throws IOException {
-            super(new URL("https://example.googlevideo.com/videoplayback"));
-        }
-
-        @Override
-        public void disconnect() {
-            disconnected = true;
-        }
-
-        @Override
-        public boolean usingProxy() {
-            return false;
-        }
-
-        @Override
-        public void connect() {}
+        assertTrue(call.isCanceled());
     }
 }

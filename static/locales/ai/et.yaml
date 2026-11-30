@@ -112,8 +112,34 @@ Stats:
   Week by week: Nädalate kaupa
   Last 14 days: Viimased 14 päeva
   Last 8 weeks: Viimased 8 nädalat
-  Daily chart aria: Viimase 14 päeva päevane vaatamisaeg
   Weekly chart aria: Viimase 8 nädala nädalane vaatamisaeg
+  Period: Periood
+  Last 7 days: Viimased 7 päeva
+  Last 30 days: Viimased 30 päeva
+  Last 90 days: Viimased 90 päeva
+  Last 12 months: Viimased 12 kuud
+  All time: Kogu aeg
+  Month by month: Kuude kaupa
+  Week of: '{date} algav nädal'
+  Period chart aria: 'Vaatamisaja diagramm: {period}'
+  Unknown channel: Tundmatu kanal
+  Breakdown: Kanalid ja rühmad
+  In total: '{duration} kokku'
+  Channels: Kanalid
+  Groups: Rühmad
+  Sort by: Sorteeri
+  Watch time: Vaatamisaeg
+  Videos: Videod
+  Completion rate: Lõpuni vaatamise määr
+  Video count: '{count} video | {count} videot'
+  Channel count: '{count} kanal | {count} kanalit'
+  Completed share: '{percent} lõpuni vaadatud'
+  Average per video: '{duration} video kohta'
+  No channel data: Selles perioodis pole veel teadaoleva kanaliga vaatamisaega. Kanaleid salvestatakse videote puhul, mida vaatate edaspidi.
+  Show all: 'Kuva kõik ({count})'
+  Show fewer: Kuva vähem
+  Group totals overlap: Kanalid võivad kuuluda mitmesse rühma, seega võib rühmade summa ületada kogu vaatamisaja.
+  Unattributed time: 'Teadaoleva kanalita: {duration}, näiteks aeg, mida vaadati enne kanalite salvestamist.'
   No data: Videote vaatamisel kuvatakse siin vaatamisaeg.
   Estimate note: Sellele värskendusele eelnev vaatamisaeg on hinnatud salvestatud esituse edenemise põhjal.
   Adjust imported watch time: Kohanda imporditud vaatamisaega
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Platvorm
     All Platforms: Kõik platvormid
     Followed Channels: Jälgitavad kanalid teistel platvormidel
-    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
+    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Platform Description: Jälgi kanaleid platvormil {platform}, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Add Channel: Lisa kanal
     Search Or Paste Channel: Otsi või kleebi kanali aadress
-    Invalid Channel: Sisesta kanalilehe aadress platvormil Twitch, SoundCloud, PeerTube, Rumble, Odysee või media.ccc.de.
+    Invalid Channel: Sisesta kanalilehe aadress platvormil Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion või media.ccc.de.
     Channel Not Found: Sellel aadressil pole kanalit.
     Channel Already Followed: Sa juba jälgid seda kanalit.
     Channel Could Not Be Loaded: Kanalit ei õnnestunud laadida.
@@ -489,6 +515,7 @@ Settings:
     All Settings: Kõik seaded
     Profile Selector Hint: Profiili vahetamiseks võib profiiliikoonil ka paremklõpsata
     Profile Selector Touch Hint: Profiili vahetamiseks võib profiiliikoonile ka pikalt vajutada
+    Profile Selector Remote Hint: Profiili vahetamiseks võib profiiliikooni ka all hoida
   Categories:
     General Description: Keel, käivitamine, vahekaardid ja tõlkimine
     Appearance: Välimus
@@ -625,13 +652,16 @@ Settings:
       Enable Post Translations: Luba postituste tõlkimine
       Never Translate: Ära tõlgi teksti järgmises keeles
       Choose Language: Vali keel
-      Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda.
+      Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
       Remove Language: Tõlgi jälle {language} keeles teksti
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
       Watch Only: Ainult video kasutajaliideses
       Entire App: Kogu rakenduses
+      Untranslated Languages: Tõlkimata keeled
+      All Languages: Kõik keeled
+      Readable Languages: Keeled, mida loete
     Playlist View Type:
       Playlist View Type: Esitusloendi vaate tüüp
     Show Thumbnail Previews: Kuva pisipiltide eelvaated
@@ -1112,6 +1142,7 @@ Settings:
       DLNA Description: Nutitelerid ja meediamängijad sinu võrgus
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
+    Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
   Channel Settings:
     Channel Settings: Kanali seaded
     Channel Settings Description: Jäta iga kanali jaoks eraldi meelde vaatamise ajal valitud seaded, et need rakenduksid uuesti, kui vaatad järgmisel korral selle kanali videot.
@@ -1398,6 +1429,7 @@ Settings:
     Notify About Removed Videos: Teavita eemaldatud videotest
     Keep Removed Videos For: Säilita eemaldatud videoid
     Show Removed Videos: Näita eemaldatud videoid
+    Check Older Videos: Kontrolli vanemaid videoid
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -1832,6 +1864,7 @@ Tutorial:
     Title: Seadistused ja profiilid
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.
+    Remote Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks vajutage seda ja hoidke all.
 About:
   Project: Projekt
   Community: Kogukond
@@ -1914,6 +1947,7 @@ Channel:
     Correct: "Õige"
     Incorrect: "Vale"
   Show refresh errors: "Kuva värskendamise vead"
+  Track removed videos: Jälgi eemaldatud videoid
 Video:
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'
@@ -2565,6 +2599,7 @@ Tooltips:
     Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
+    Untranslated Languages: Valik „Keeled, mida loete“ säilitab YouTube'i tõlked muukeelsete videote pealkirjadele, kirjeldustele ja peatükkidele ning muukeelsete kanalite kirjeldustele. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Video keel võetakse selle helist, kui YouTube selle nimetab, muidu tuvastatakse see tekstist. Kanalite nimed säilitavad alati oma algse teksti.
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
@@ -2601,6 +2636,7 @@ Tooltips:
     Enable Timestamp Notes: "Lisab mängijasse nupu ja otsetee N, mis peatavad video ja avavad märkme, mis viitab praegusele hetkele. Märkmeid saab kopeerida Markdownina või arvutis lisada Obsidiani."
     Obsidian Vault: Ajatempliga märkmete jaoks kasutatava Obsidiani hoidla nimi. Kui see on määratud, saab märkmeid Obsidiani lisada. Iga video märkmed kogutakse video järgi nimetatud märkmesse hoidla uute märkmete kaustas.
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
+    Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
@@ -2647,7 +2683,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
-    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, seni kuni need on kanali viimaste üleslaadimiste hulgas. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
+    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
+    Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
   Theme Settings:
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.

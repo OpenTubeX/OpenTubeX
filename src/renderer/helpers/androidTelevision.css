@@ -1,0 +1,61 @@
+/* Many TVs crop the edges of the picture (overscan), so Android TV and Google TV
+   apps keep a 5% margin around their interface. Capacitor sets the system's
+   insets, which TVs don't have, on the root's style. */
+:root.appTelevision {
+  --safe-area-inset-top: 5vh !important;
+  --safe-area-inset-bottom: 5vh !important;
+  --safe-area-inset-left: 5vw !important;
+  --safe-area-inset-right: 5vw !important;
+}
+
+/* Pages end above the bottom margin, which the mini player also keeps clear of. */
+:root.appTelevision .app.capacitorTabs > .routerView {
+  margin-block-end: calc(18px + var(--safe-area-inset-bottom));
+}
+
+/* The margin above the header belongs to the page, not to a status bar. */
+:root.appTelevision .app.capacitorTabs::before {
+  background-color: var(--bg-color);
+}
+
+/* Fit the whole player, with its controls, on the screen. */
+:root.appTelevision .ftVideoPlayer:not(:fullscreen, .fullWindow, .scrollMiniPlayer, .shortsPlayer) {
+  --inline-player-max-height: max(180px, calc(100svh - var(--top-nav-sticky-offset) - var(--safe-area-inset-bottom) - 48px));
+
+  /* Definite width prevents the startup aspect ratio from narrowing the box. */
+  inline-size: 100%;
+  max-inline-size: calc(var(--inline-player-max-height) * var(--inline-player-aspect-ratio, 16 / 9));
+  max-block-size: var(--inline-player-max-height);
+  margin-inline: auto;
+}
+
+:root.appTelevision .ftVideoPlayer:not(:fullscreen, .fullWindow, .scrollMiniPlayer, .shortsPlayer) > .player {
+  max-block-size: inherit;
+  object-fit: contain;
+}
+
+/* A TV remote plays, pauses and seeks from the focused video, but Shaka hides
+   its container's focus. Fullscreen video has nothing else to focus. */
+:root.appTelevision:not(.hideOutlines) .shaka-video-container:focus-visible:not(:fullscreen, .fullWindow) {
+  outline: 3px solid var(--primary-color);
+  outline-offset: -3px;
+}
+
+/* Fullscreen video fills the screen, and the controls over it keep clear of the margin. */
+:root.appTelevision .ftVideoPlayer.fullWindow > .shaka-controls-container {
+  inset-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);
+  inset-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* The controls already leave the top margin above the title. */
+:root.appTelevision .fullWindow .playerFullscreenTitleOverlay {
+  inset-block-start: 5px;
+}
+
+:root.appTelevision .ftVideoPlayer.fullWindow:not(.fullscreenDockLayoutOpen) > .fullscreenActions {
+  --fullscreen-actions-inline-end: calc(24px + var(--safe-area-inset-inline-end));
+
+  inset-block-end: calc(82px + var(--safe-area-inset-bottom));
+}

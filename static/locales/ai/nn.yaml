@@ -112,8 +112,34 @@ Stats:
   Week by week: Veke for veke
   Last 14 days: Siste 14 dagar
   Last 8 weeks: Siste 8 veker
-  Daily chart aria: Dagleg sjåtid dei siste 14 dagane
   Weekly chart aria: Sjåtid per veke dei siste 8 vekene
+  Period: Periode
+  Last 7 days: Siste 7 dagar
+  Last 30 days: Siste 30 dagar
+  Last 90 days: Siste 90 dagar
+  Last 12 months: Siste 12 månader
+  All time: Heile perioden
+  Month by month: Månad for månad
+  Week of: 'Veka frå {date}'
+  Period chart aria: 'Diagram over sjåtid: {period}'
+  Unknown channel: Ukjend kanal
+  Breakdown: Kanalar og grupper
+  In total: '{duration} totalt'
+  Channels: Kanalar
+  Groups: Grupper
+  Sort by: Sorter etter
+  Watch time: Sjåtid
+  Videos: Videoar
+  Completion rate: Fullføringsgrad
+  Video count: '{count} video | {count} videoar'
+  Channel count: '{count} kanal | {count} kanalar'
+  Completed share: '{percent} sett ferdig'
+  Average per video: '{duration} per video'
+  No channel data: Ingen sjåtid med kjend kanal i denne perioden enno. Kanalar blir registrerte for videoar du ser frå no av.
+  Show all: 'Vis alle ({count})'
+  Show fewer: Vis færre
+  Group totals overlap: Kanalar kan høyre til fleire grupper, så summen av gruppene kan bli høgare enn den samla sjåtida.
+  Unattributed time: 'Utan kjend kanal: {duration}, til dømes tid sett før kanalar vart registrerte.'
   No data: Sjåtida blir vist her etter kvart som du ser videoar.
   Estimate note: Sjåtid frå før denne oppdateringa er rekna ut frå den lagra avspelingsframdrifta di.
   Adjust imported watch time: Juster importert sjåtid
@@ -274,11 +300,11 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alle plattformer
     Followed Channels: Følgde kanalar på andre plattformer
-    Description: Følg kanalar på Twitch, SoundCloud, PeerTube, Rumble, Odysee og media.ccc.de for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
+    Description: Følg kanalar på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion og media.ccc.de for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
     Platform Description: Følg kanalar på {platform} for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
     Add Channel: Legg til kanal
     Search Or Paste Channel: Søk, eller lim inn ei kanaladresse
-    Invalid Channel: Skriv inn adressa til ei kanalside på Twitch, SoundCloud, PeerTube, Rumble, Odysee eller media.ccc.de.
+    Invalid Channel: Skriv inn adressa til ei kanalside på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eller media.ccc.de.
     Channel Not Found: Det finst ingen kanal på denne adressa.
     Channel Already Followed: Du følgjer allereie denne kanalen.
     Channel Could Not Be Loaded: Kunne ikkje lasta inn kanalen.
@@ -500,6 +526,7 @@ Settings:
     All Settings: Alle innstillingar
     Profile Selector Hint: Du kan òg høgreklikke på profilikonet for å byte profil
     Profile Selector Touch Hint: Du kan òg trykke lenge på profilikonet for å byte profil
+    Profile Selector Remote Hint: Du kan òg trykkje og halde på profilikonet for å byte profil
   Categories:
     General Description: Språk, oppstart, faner og omsetjing
     Appearance: Utsjånad
@@ -642,13 +669,16 @@ Settings:
       Enable Post Translations: Slå på omsetjing av innlegg
       Never Translate: Omset aldri tekst på
       Choose Language: Vel eit språk
-      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese.
+      Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
       Remove Language: Omset tekst på {language} igjen
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
       Watch Only: Berre videogrensesnittet
       Entire App: Heile appen
+      Untranslated Languages: Uomsette språk
+      All Languages: Alle språk
+      Readable Languages: Språk du kan lese
     Playlist View Type:
       Playlist View Type: Visningstype for speleliste
     Thumbnail Preference:
@@ -1209,6 +1239,7 @@ Settings:
       DLNA Description: Smart-TV-ar og mediespelarar på nettverket ditt
       Cast To: Kast til
       Hide Video Description: Gjer videoen svart medan han held fram med å spele
+    Auto Select Dubs: Spel av videoar på språk du ikkje kan lese, med dubbing
   Channel Settings:
     Channel Settings: Kanalinnstillingar
     Channel Settings Description: Hugs innstillingane du vel medan du ser på kvar einskild kanal, slik at dei blir brukte att neste gong du ser ein av videoane til kanalen.
@@ -1514,6 +1545,7 @@ Settings:
     Notify About Removed Videos: Varsle om fjerna videoar
     Keep Removed Videos For: Ta vare på fjerna videoar i
     Show Removed Videos: Vis fjerna videoar
+    Check Older Videos: Sjekk eldre videoar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoar i søk og tilrådingar"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindauge eller på fullskjerm
@@ -2007,6 +2039,7 @@ Tutorial:
     Title: Innstillingar og profilar
     Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Høgreklikk på menyen for å byta profil.
     Touch Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
+    Remote Description: Profilmenyen inneheld snøgginnstillingar, nedlastingar og alle andre innstillingar. Trykk og hald på menyen for å byta profil.
 About:
   Project: Prosjekt
   Community: Fellesskap
@@ -2141,6 +2174,7 @@ Channel:
     Shows: Seriar
     This channel does not currently have any shows: Denne kanalen har ingen seriar enno
   Show refresh errors: "Vis oppdateringsfeil"
+  Track removed videos: Spor fjerna videoar
 Video:
   Play in Background: "Spel av i bakgrunnen"
   Info panel source: 'Kjelde: {source}'
@@ -2873,6 +2907,7 @@ Tooltips:
     Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Av gøymer òg varselvala.
     Ignore System Haptics Setting: Vibrer ved lange trykk og rørsler sjølv når berøringstilbakemelding er slått av i Android-innstillingane.
     Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
+    Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:
@@ -2909,6 +2944,7 @@ Tooltips:
     Enable Timestamp Notes: "Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken. Notat kan kopierast som Markdown eller, på datamaskina, leggjast til i Obsidian."
     Obsidian Vault: Namnet på Obsidian-kvelven for tidsstempelnotat. Når det er sett, kan notat leggjast til i Obsidian. Notata for kvar video vert samla i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
+    Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
   External Player Settings:
     Ignore Default Arguments: Ikkje send andre standardargument enn URL-en til videoen til den eksterne spelaren, til dømes avspelingsfart eller URL til spelelista. Eigne argument vert framleis sende vidare.
   Download Settings:
@@ -2960,7 +2996,8 @@ Tooltips:
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
     Enable Twitch Page: Lèt deg opne Twitch-sida frå navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategoriar og kanalar som sender direkte, og søkje på Twitch.
     Twitch Notify When Live: Varslar deg når ein av Twitch-kanalane du følgjer, byrjar å strøyma. OpenTubeX sjekkar med nokre minutts mellomrom medan det er ope, og òg medan det er lukka dersom det då oppdaterer abonnement.
-    Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, medan dei er blant dei nyaste opplastingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
+    Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
+    Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
   Theme Settings:
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.

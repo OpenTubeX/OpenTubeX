@@ -124,7 +124,8 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     if (signal.aborted) throw createAbortError()
     let origin = origins.get(originKey)
     if (!origin) {
-      origin = { failed: false, probe: null, users: 0, wake: null, retryNow: false }
+      // retryWaiters settle once the attempt that Retry now started ends
+      origin = { failed: false, probe: null, users: 0, wake: null, retryNow: false, retryWaiters: [] }
       origins.set(originKey, origin)
     }
     origin.users++
@@ -149,27 +150,33 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
               // Retry now during an attempt skips the next backoff.
               if (origin.retryNow) origin.retryNow = false
               else await wait(delay, signal, canAttempt, origin)
-              if (!canAttempt()) continue
+              const retried = origin.retryWaiters.splice(0)
               try {
-                const result = await task(signal)
-                origin.failed = false
-                return result
-              } catch (error) {
-                if (signal.aborted) throw createAbortError()
-                const networkError = await isNetworkError(error)
-                if (!networkError) {
+                if (!canAttempt()) continue
+                try {
+                  const result = await task(signal)
                   origin.failed = false
-                  throw error
+                  return result
+                } catch (error) {
+                  if (signal.aborted) throw createAbortError()
+                  const networkError = await isNetworkError(error)
+                  if (!networkError) {
+                    origin.failed = false
+                    throw error
+                  }
+                  if (online && connectivity) await waitForPromise(connectivity.check(), signal)
+                  if (!retry) throw error
+                  origin.failed = true
+                  delay = Math.min(delay * 2, 60000)
                 }
-                if (online && connectivity) await waitForPromise(connectivity.check(), signal)
-                if (!retry) throw error
-                origin.failed = true
-                delay = Math.min(delay * 2, 60000)
+              } finally {
+                for (const resolve of retried) resolve()
               }
             }
           } finally {
             origin.probe = null
             origin.retryNow = false
+            for (const resolve of origin.retryWaiters.splice(0)) resolve()
             release()
             onWaitingChange(waitingOrigins())
           }
@@ -215,13 +222,24 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     ownsDeadline(signal) { return delegatedSignals.get(signal) === true },
     /** Origins whose requests wait for a recovery probe. */
     get waitingOrigins() { return waitingOrigins() },
-    /** Ends the backoff of every waiting origin, for a user who wants to retry now. */
+    /**
+     * Ends the backoff of every waiting origin, for a user who wants to retry now.
+     * Resolves once the attempts it started have ended, successful or not.
+     */
     retryNow() {
+      const attempts = []
       for (const origin of origins.values()) {
         if (!origin.probe) continue
-        if (origin.wake) origin.wake()
-        else origin.retryNow = true
+        attempts.push(new Promise(resolve => origin.retryWaiters.push(resolve)))
+        if (origin.wake) {
+          origin.wake()
+          // Still waiting: the connection is down, so nothing was attempted
+          if (origin.wake) for (const resolve of origin.retryWaiters.splice(0)) resolve()
+        } else {
+          origin.retryNow = true
+        }
       }
+      return Promise.all(attempts).then(() => {})
     },
     get state() { return state },
     dispose() {
@@ -240,7 +258,8 @@ export function getConnectionState() { return appRecovery?.state ?? 'online' }
 /** Checks reachability again, publishing a change. Resolves to whether the internet is reachable. */
 export function checkConnection() { return appRecovery?.checkConnection() ?? Promise.resolve(true) }
 export function getWaitingOrigins() { return appRecovery?.waitingOrigins ?? [] }
-export function retryWaitingRequests() { appRecovery?.retryNow() }
+/** Resolves once the retries it started have ended, successful or not. */
+export function retryWaitingRequests() { return appRecovery?.retryNow() ?? Promise.resolve() }
 
 /** Lets a caller with its own retries handle a request's failures outside the recovery queue. */
 export function delegateRequests(signal, options) {
