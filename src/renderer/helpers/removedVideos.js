@@ -3,6 +3,7 @@ import { classifyInvidiousAvailability, classifyPlayerAvailability, isViewCount,
 import { createLocalPlaylistAvailabilityChecker, getLocalChannel } from './api/local'
 import { getInvidiousVideoAvailability, invidiousGetChannelInfo } from './api/invidious'
 import { requestWithFallback } from './api/fallback'
+import { parseInRequestLanguage } from './youtube-text'
 
 const CHECK_TIMEOUT_MS = 20_000
 
@@ -57,7 +58,7 @@ async function getChannelViewCount(channelId) {
         if (typeof channel?.getAbout !== 'function') throw new Error(channel?.alert ?? `Could not load ${channelId}`)
         const about = await withTimeout(channel.getAbout(), CHECK_TIMEOUT_MS)
         // Channels have one of two About layouts.
-        return exact(parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count))
+        return exact(parseInRequestLanguage(channel, () => parseChannelViewCount(about?.view_count?.text ?? about?.metadata?.view_count)))
       },
       invidious: async () => {
         const views = (await invidiousGetChannelInfo(channelId, AbortSignal.timeout(CHECK_TIMEOUT_MS)))?.totalViews
