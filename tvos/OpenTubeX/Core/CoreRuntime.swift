@@ -55,7 +55,7 @@ final class CoreRuntime: @unchecked Sendable {
                 }
                 context.name = "OpenTubeX core"
                 var failure: String?
-                context.exceptionHandler = { [logger] _, exception in
+                context.exceptionHandler = { [logger = self.logger] _, exception in
                     let message = exception?.toString() ?? "Unknown error"
                     let stack = exception?.objectForKeyedSubscript("stack")?.toString() ?? ""
                     logger.error("Uncaught exception: \(message, privacy: .public)\n\(stack, privacy: .public)")
@@ -115,15 +115,4 @@ final class CoreRuntime: @unchecked Sendable {
         return try JSONDecoder().decode(Result.self, from: data)
     }
 
-    /// Sends an event to the core's listeners, such as the app moving to the background.
-    func dispatch(_ event: String) {
-        queue.async {
-            self.context?.evaluateScript("globalThis.dispatchEvent?.(new Event(\(Self.quoted(event))))")
-        }
-    }
-
-    private static func quoted(_ text: String) -> String {
-        let data = (try? JSONSerialization.data(withJSONObject: [text])) ?? Data("[\"\"]".utf8)
-        return String(String(decoding: data, as: UTF8.self).dropFirst().dropLast())
-    }
 }

@@ -306,6 +306,8 @@ export async function playback({ id }) {
     related: toListItems(related.filter(Boolean).map(video => ({ type: 'video', ...video }))),
     // Like the other apps, a finished video starts over.
     resumeSeconds: history && lengthSeconds && history.watchProgress < lengthSeconds - 10 ? history.watchProgress : undefined,
+    // The setting that plays Up Next's first video at the end
+    playNext: store.getters.getPlayNextVideo === true,
     isSubscribed: isSubscribed(details.channel_id ?? details.channel?.id ?? ''),
   }
 }

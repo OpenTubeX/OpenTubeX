@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// A plugin error with Capacitor's code, such as `UNIMPLEMENTED`, which shared code checks.
 struct PluginError: LocalizedError {
@@ -20,6 +21,7 @@ enum NativePlugins {
             "IOSHttp": HttpPlugin(),
             "LibraryDatabase": LibraryDatabasePlugin(),
             "SecretStorage": SecretStoragePlugin(),
+            "Device": DevicePlugin(),
         ]
     }
 
@@ -162,6 +164,31 @@ final class SecretStoragePlugin: NativePlugin {
             return ["values": results]
         default:
             throw NativePlugins.unimplemented("SecretStorage", method)
+        }
+    }
+}
+
+/// Capacitor's `Device`: the name and system of this Apple TV, which sync shows in the account's device list.
+final class DevicePlugin: NativePlugin {
+    func call(_ method: String, _ options: [String: Any]) async throws -> Any? {
+        switch method {
+        case "getInfo":
+            return await MainActor.run {
+                let device = UIDevice.current
+                return [
+                    "name": device.name,
+                    "model": device.model,
+                    "platform": "tvos",
+                    "operatingSystem": "tvos",
+                    "osVersion": device.systemVersion,
+                    "manufacturer": "Apple",
+                    "isVirtual": ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] != nil,
+                ] as [String: Any]
+            }
+        case "getId":
+            return ["identifier": await MainActor.run { UIDevice.current.identifierForVendor?.uuidString ?? "" }]
+        default:
+            throw NativePlugins.unimplemented("Device", method)
         }
     }
 }

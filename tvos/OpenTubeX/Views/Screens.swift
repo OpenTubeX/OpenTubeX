@@ -1,0 +1,317 @@
+import SwiftUI
+
+/// The subscriptions' newest videos, from the feed cache the other apps share through sync.
+struct FeedView: View {
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var loader = Loader<[Video]> { try await FeedView.load(refresh: false) }
+
+    struct Feed: Decodable {
+        let items: [Video]
+    }
+
+    static func load(refresh: Bool) async throws -> [Video] {
+        try await CoreRuntime.shared.invoke("feed", ["refresh": refresh], as: Feed.self).items
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 40) {
+                HStack {
+                    SectionTitle(text: t(.subscriptions))
+                    Button {
+                        Task { loader.state = .loaded(try await FeedView.load(refresh: true)) }
+                    } label: {
+                        Label(t(.refresh), systemImage: "arrow.clockwise")
+                    }
+                }
+                LoaderView(loader: loader) { videos in
+                    if app.subscriptions.isEmpty {
+                        MessageView(message: t(.subscriptionsEmpty))
+                    } else if videos.isEmpty {
+                        MessageView(message: t(.feedEmpty))
+                    } else {
+                        VideoGrid(videos: videos)
+                    }
+                }
+            }
+            .padding(.vertical, 40)
+        }
+        .task { await loader.reload() }
+        // Sync, subscribing and watching change the feed and its progress bars.
+        .onChange(of: app.feedRevision) { Task { await loader.reload(showLoading: false) } }
+        .onChange(of: app.historyRevision) { Task { await loader.reload(showLoading: false) } }
+    }
+}
+
+/// Search with tvOS's keyboard and YouTube's suggestions.
+struct SearchView: View {
+    @State private var query = ""
+    @State private var suggestions: [String] = []
+    @State private var results: [ListItem] = []
+    @State private var continuation: String?
+    @State private var loading = false
+    @State private var error: String?
+
+    struct Results: Decodable {
+        let items: [ListItem]
+        let continuation: String?
+    }
+
+    var body: some View {
+        ScrollView {
+            if let error {
+                MessageView(message: error)
+            } else {
+                ItemGrid(items: results) { loadMore() }
+                    .padding(.vertical, 40)
+            }
+            if loading { ProgressView() }
+        }
+        .searchable(text: $query)
+        .searchSuggestions {
+            ForEach(suggestions, id: \.self) { suggestion in
+                Text(suggestion).searchCompletion(suggestion)
+            }
+        }
+        .task(id: query) {
+            // Suggestions while typing, then the results once the query settles.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            let text = query.trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty else {
+                results = []
+                suggestions = []
+                return
+            }
+            suggestions = (try? await CoreRuntime.shared.invoke("searchSuggestions", ["query": text], as: [String].self)) ?? []
+            await search(text)
+        }
+    }
+
+    private func search(_ text: String) async {
+        loading = true
+        defer { loading = false }
+        do {
+            let response = try await CoreRuntime.shared.invoke("search", ["query": text], as: Results.self)
+            guard text == query.trimmingCharacters(in: .whitespaces) else { return }
+            results = response.items
+            continuation = response.continuation
+            error = nil
+        } catch is CancellationError {
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func loadMore() {
+        guard let token = continuation, !loading else { return }
+        continuation = nil
+        loading = true
+        Task {
+            defer { loading = false }
+            if let response = try? await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self) {
+                let known = Set(results.map(\.id))
+                results += response.items.filter { !known.contains($0.id) }
+                continuation = response.continuation
+            }
+        }
+    }
+}
+
+/// The watch history, the videos to continue and the profile's playlists.
+struct LibraryView: View {
+    @EnvironmentObject private var app: AppModel
+    @StateObject private var history = Loader<[Video]> { try await CoreRuntime.shared.invoke("history", as: [Video].self) }
+    @StateObject private var continuing = Loader<[Video]> { try await CoreRuntime.shared.invoke("continueWatching", as: [Video].self) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 50) {
+                if let videos = continuing.value, !videos.isEmpty {
+                    SectionTitle(text: t(.continueWatching))
+                    VideoGrid(videos: Array(videos.prefix(8)))
+                }
+                if !app.playlists.isEmpty {
+                    SectionTitle(text: t(.playlists))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4), alignment: .leading, spacing: 60) {
+                        ForEach(app.playlists) { PlaylistCard(playlist: $0) }
+                    }
+                    .padding(.horizontal, 10)
+                }
+                SectionTitle(text: t(.history))
+                LoaderView(loader: history) { videos in
+                    if videos.isEmpty {
+                        MessageView(message: t(.historyEmpty))
+                    } else {
+                        VideoGrid(videos: videos, contextActions: { video in
+                            AnyView(Button(role: .destructive) {
+                                app.removeFromHistory(video.id)
+                            } label: {
+                                Label(t(.removeFromHistory), systemImage: "trash")
+                            })
+                        })
+                    }
+                }
+            }
+            .padding(.vertical, 40)
+        }
+        .task(id: app.historyRevision) {
+            await history.reload(showLoading: history.value == nil)
+            await continuing.reload(showLoading: false)
+        }
+    }
+}
+
+/// The active profile's subscribed channels.
+struct ChannelsView: View {
+    @EnvironmentObject private var app: AppModel
+
+    var body: some View {
+        ScrollView {
+            if app.subscriptions.isEmpty {
+                MessageView(message: t(.subscriptionsEmpty))
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 40, alignment: .top), count: 6), spacing: 50) {
+                    ForEach(app.subscriptions) { ChannelCard(channel: $0) }
+                }
+                .padding(40)
+            }
+        }
+    }
+}
+
+struct ChannelView: View {
+    let channel: Channel
+    @EnvironmentObject private var app: AppModel
+    @State private var page: ChannelPage?
+    @State private var videos: [Video] = []
+    @State private var continuation: String?
+    @State private var error: String?
+    @State private var loadingMore = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 50) {
+                HStack(spacing: 40) {
+                    Avatar(url: page?.channel.thumbnailURL ?? channel.thumbnailURL, name: page?.channel.name ?? channel.name, size: 140)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(page?.channel.name ?? channel.name).font(.title2.weight(.bold))
+                        if let handle = page?.channel.handle { Text(handle).foregroundStyle(.secondary) }
+                    }
+                    Spacer()
+                    let subscribed = app.subscribedIds.contains(channel.id)
+                    Button {
+                        if subscribed { app.unsubscribe(channel.id) } else { app.subscribe(page?.channel ?? channel) }
+                    } label: {
+                        Label(subscribed ? t(.unsubscribe) : t(.subscribe), systemImage: subscribed ? "person.crop.circle.badge.minus" : "person.crop.circle.badge.plus")
+                    }
+                }
+                .padding(.horizontal, 10)
+                if let error {
+                    MessageView(message: error) {
+                        Button(t(.retry)) { Task { await load() } }
+                    }
+                } else if page == nil {
+                    ProgressView().frame(maxWidth: .infinity)
+                } else {
+                    VideoGrid(videos: videos, onReachEnd: loadMore)
+                    if loadingMore { ProgressView().frame(maxWidth: .infinity) }
+                }
+            }
+            .padding(.vertical, 40)
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        error = nil
+        do {
+            let page = try await CoreRuntime.shared.invoke("channel", ["id": channel.id], as: ChannelPage.self)
+            self.page = page
+            videos = page.videos.items
+            continuation = page.videos.continuation
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func loadMore() {
+        guard let token = continuation, !loadingMore else { return }
+        continuation = nil
+        loadingMore = true
+        Task {
+            defer { loadingMore = false }
+            if let more = try? await CoreRuntime.shared.invoke("channelMore", ["continuation": token], as: Page<Video>.self) {
+                let known = Set(videos.map(\.id))
+                videos += more.items.filter { !known.contains($0.id) }
+                continuation = more.continuation
+            }
+        }
+    }
+}
+
+/// A YouTube playlist, or one of the profile's own.
+struct PlaylistView: View {
+    let playlist: Playlist
+    @EnvironmentObject private var app: AppModel
+    @State private var videos: [Video] = []
+    @State private var title: String?
+    @State private var continuation: String?
+    @State private var error: String?
+    @State private var loaded = false
+    @State private var loadingMore = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 40) {
+                SectionTitle(text: title ?? playlist.title)
+                if let error {
+                    MessageView(message: error) {
+                        Button(t(.retry)) { Task { await load() } }
+                    }
+                } else if !loaded {
+                    ProgressView().frame(maxWidth: .infinity)
+                } else {
+                    VideoGrid(videos: videos, onReachEnd: loadMore, contextActions: { video in
+                        playlist.isUserPlaylist == true
+                            ? AnyView(Button(role: .destructive) {
+                                app.removeFromPlaylist(playlist.id, video.id)
+                            } label: {
+                                Label(t(.removeFromPlaylist), systemImage: "trash")
+                            })
+                            : AnyView(EmptyView())
+                    })
+                    if loadingMore { ProgressView().frame(maxWidth: .infinity) }
+                }
+            }
+            .padding(.vertical, 40)
+        }
+        .task(id: playlist.isUserPlaylist == true ? app.libraryRevision : 0) { await load() }
+    }
+
+    private func load() async {
+        error = nil
+        do {
+            let page = try await CoreRuntime.shared.invoke(playlist.isUserPlaylist == true ? "userPlaylist" : "playlist", ["id": playlist.id], as: PlaylistPage.self)
+            title = page.playlist.title
+            videos = page.videos.items
+            continuation = page.videos.continuation
+            loaded = true
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func loadMore() {
+        guard let token = continuation, !loadingMore else { return }
+        continuation = nil
+        loadingMore = true
+        Task {
+            defer { loadingMore = false }
+            if let more = try? await CoreRuntime.shared.invoke("playlistMore", ["continuation": token], as: Page<Video>.self) {
+                videos += more.items
+                continuation = more.continuation
+            }
+        }
+    }
+}

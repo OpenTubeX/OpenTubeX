@@ -128,6 +128,7 @@ struct Playback: Codable, Sendable {
     var related: [Video]
     /// Where to continue, from the watch history
     var resumeSeconds: Double?
+    var playNext: Bool
     var isSubscribed: Bool
 }
 

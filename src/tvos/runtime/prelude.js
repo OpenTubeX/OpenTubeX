@@ -55,6 +55,13 @@ const console = {
   },
 }
 
+// JSContext has no SharedArrayBuffer. Libraries check values against it.
+global.SharedArrayBuffer ??= class SharedArrayBuffer {
+  get byteLength() { return 0 }
+  get growable() { return false }
+  get maxByteLength() { return 0 }
+}
+
 Object.assign(global, {
   console,
   TextEncoder,

@@ -9,7 +9,7 @@ import { setDataScope } from '../datastores/handlers/dataScope.js'
 import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
-import { isHistoryEntryWatched } from '../history.js'
+import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
 import { thumbnailOf, toVideo } from './youtube.js'
 
 /** @type {(name: string, data: unknown) => void} */
@@ -184,6 +184,8 @@ export async function saveProgress({ video, seconds, watched = false }) {
   if (!store.getters.getRememberHistory) return
   const entry = store.getters.getHistoryCacheById[video.id]
   const position = Math.max(0, Math.floor(seconds))
+  // Marks the video watched once it reaches the threshold in the settings, like the watch page.
+  watched ||= !entry?.isWatched && hasReachedWatchedThreshold(position, video.lengthSeconds ?? entry?.lengthSeconds ?? 0, store.getters.getWatchedPercentageThreshold)
   if (entry && !watched) {
     await store.dispatch('updateWatchProgress', { videoId: video.id, watchProgress: position })
     return

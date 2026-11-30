@@ -65,6 +65,8 @@ export function createTvosCore({
  */
 function createScriptContext({ bundle, files, plugins, log, fetch }) {
   const context = vm.createContext({})
+  // Like a JSContext, which has only the ECMAScript built-ins and no shared memory.
+  vm.runInContext('delete globalThis.SharedArrayBuffer; delete globalThis.Atomics', context)
   const { host, dispose } = createNativeHost({ files, plugins, log, fetch, context })
   context.__opentubexNative = host
   vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })

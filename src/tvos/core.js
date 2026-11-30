@@ -12,6 +12,7 @@ import * as youtube from './youtube.js'
 /** @type {Record<string, (input: any) => unknown>} */
 const api = {
   start: library.start,
+  visibility,
   messages: library.messages,
 
   search: youtube.search,
@@ -46,6 +47,17 @@ const api = {
   pairing: sync.pairing,
   confirmPairing: sync.confirmPairing,
   cancelPairing: sync.cancelPairing,
+}
+
+/**
+ * The app left or returned to the screen. Shared code saves its work on
+ * `pagehide` and pauses and resumes sync on `visibilitychange`.
+ * @param {{ visible: boolean }} input
+ */
+function visibility({ visible }) {
+  Object.assign(document, { visibilityState: visible ? 'visible' : 'hidden', hidden: !visible })
+  document.dispatchEvent(new Event('visibilitychange'))
+  globalThis.dispatchEvent(new Event(visible ? 'pageshow' : 'pagehide'))
 }
 
 const core = {
