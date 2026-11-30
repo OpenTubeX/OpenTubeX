@@ -196,6 +196,7 @@
 }
 
 .chartCard {
+  container-type: inline-size;
   min-inline-size: 0;
   padding-block: 22px;
   padding-inline: 22px;
@@ -209,15 +210,27 @@
   margin-block-end: 20px;
 }
 
-.periodHeading {
-  min-inline-size: 0;
+.headingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
-/* The period stands in for the chart's title. */
 .rangeSelect {
-  --settings-stacked-field-min: 0;
+  --settings-stacked-field-min: 160px;
 
-  margin-block: 6px 0;
+  margin-block: 0;
+}
+
+/* Narrow cards stack the heading's title and its period and maximum instead of squeezing them. */
+@container (width < 520px) {
+  /* Extra room for the select's floating label. */
+  .periodChartHeading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
 }
 
 .chartHeading h2 {
