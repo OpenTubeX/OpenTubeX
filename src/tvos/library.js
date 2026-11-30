@@ -95,7 +95,9 @@ async function load() {
   store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
   store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))
 
-  await store.dispatch('initializeSyncServer').catch(error => console.error(error))
+  // As in App.vue, the app does not wait for the sync, which an unreachable
+  // server would hold up until its request times out.
+  store.dispatch('initializeSyncServer').catch(error => console.error('Initial sync server sync failed', error))
   return { locale: currentLocale() }
 }
 
