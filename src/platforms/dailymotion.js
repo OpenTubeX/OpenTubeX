@@ -387,18 +387,20 @@ const dailymotion = {
         }),
       userPage(fetch, channel.id, 'videos', null, signal)
     ])
+    // A live that ends between both requests is listed by the uploads as it is now
     /** @type {Map<string, PlatformItem>} */
     const items = new Map()
     for (const result of [...lives.results, ...uploads.results]) {
-      if (result.kind === 'item' && !items.has(result.item.id)) items.set(result.item.id, result.item)
+      if (result.kind === 'item') items.set(result.item.id, result.item)
     }
-    return [...items.values()]
+    // Lives on air stay first when only the uploads loaded
+    return [...items.values()].sort((a, b) => Number(b.isLive === true) - Number(a.isLive === true))
   },
 
-  // Searching playlists needs an account
+  // Searching playlists needs an account, and longer terms are rejected
   search(fetch, query, type, continuation, signal) {
     const terms = typeof query === 'string' ? query.trim() : ''
-    if (!terms || terms.length > 200) return Promise.resolve(emptyPage())
+    if (!terms || terms.length > 150) return Promise.resolve(emptyPage())
     if (type === 'videos') return listPage(fetch, '/videos', { search: terms, fields: VIDEO_FIELDS }, continuation, videoResult, signal)
     if (type === 'channels') return listPage(fetch, '/users', { search: terms, fields: USER_FIELDS }, continuation, userResult, signal)
     return Promise.resolve(emptyPage())

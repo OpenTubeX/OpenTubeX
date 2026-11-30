@@ -94,16 +94,21 @@ test('loads users by username with their xid, and finds no unknown ones', async 
 })
 
 test('lists uploads newest first, with lives on air first in the feed and without private videos', async () => {
+  let livesFail = false
   const { fetch, requests } = fakeFetch(url => {
     if (url.searchParams.get('flags') === 'live_onair') {
-      return Response.json({ list: [video(9, { mode: 'live', onair: true, duration: 0 })], has_more: false })
+      return livesFail
+        ? Response.json({ error: { code: 503 } }, { status: 503 })
+        : Response.json({ list: [video(9, { mode: 'live', onair: true, duration: 0 })], has_more: false })
+    }
+    if (livesFail) {
+      return Response.json({ list: [video(3), video(8, { mode: 'live', onair: true, duration: 0 })], has_more: false })
     }
     return Response.json({
       list: [
         video(3),
         video(2, { private: true }),
-        video(1, { mode: 'live', onair: false, start_time: 4_000_000_000, duration: 0 }),
-        video(9, { mode: 'live', onair: true, duration: 0 })
+        video(1, { mode: 'live', onair: false, start_time: 4_000_000_000, duration: 0 })
       ],
       has_more: url.searchParams.get('page') === '1'
     })
@@ -139,6 +144,9 @@ test('lists uploads newest first, with lives on air first in the feed and withou
   const latest = await dailymotion.getLatestItems(fetch, channel)
   assert.deepEqual(latest.map(item => item.id), ['xvideo9', 'xvideo3', 'xvideo1'])
   assert.equal(latest[0].isLive, true)
+
+  livesFail = true
+  assert.deepEqual((await dailymotion.getLatestItems(fetch, channel)).map(item => item.id), ['xvideo8', 'xvideo3'])
 })
 
 test('searches videos and users page by page, but not playlists', async () => {
@@ -158,6 +166,7 @@ test('searches videos and users page by page, but not playlists', async () => {
 
   assert.deepEqual(await dailymotion.search(fetch, 'news', 'playlists', null), { results: [], continuation: null })
   assert.deepEqual(await dailymotion.search(fetch, 'news', 'videos', '0'), { results: [], continuation: null })
+  assert.deepEqual(await dailymotion.search(fetch, 'n'.repeat(151), 'videos', null), { results: [], continuation: null })
   assert.equal(requests.length, 3)
 })
 
