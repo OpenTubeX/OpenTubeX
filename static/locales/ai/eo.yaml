@@ -699,13 +699,16 @@ Settings:
       Enable Post Translations: Ŝalti tradukojn de afiŝoj
       Never Translate: Neniam traduki tekston en
       Choose Language: Elektu lingvon
-      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi.
+      Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Remove Language: Denove traduki tekston en {language}
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
       Watch Only: Nur videaĵa interfaco
       Entire App: Tuta aplikaĵo
+      Untranslated Languages: Netradukataj lingvoj
+      All Languages: Ĉiuj lingvoj
+      Readable Languages: Lingvoj, kiujn vi legas
     Preferred API Backend:
       Yattee Server: Yattee-servilo
       Local API Extension Required: La retaplikaĵo povas uzi la lokan API-on nur kun la retumila etendaĵo OpenTubeX Local API.
@@ -1188,6 +1191,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
+    Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -2656,6 +2660,7 @@ Tooltips:
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
+    Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
@@ -2692,6 +2697,7 @@ Tooltips:
     Enable Timestamp Notes: "Aldonas ludilan butonon kaj la klavkombinon N, kiuj paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento. Notojn eblas kopii kiel Markdown aŭ, ĉe labortablo, aldoni al Obsidian."
     Obsidian Vault: Nomo de la Obsidian-trezorejo por tempomarkaj notoj. Se ĝi estas agordita, notoj aldoneblas al Obsidian. La notoj de ĉiu video estas kolektataj en noto nomita laŭ la video, en la dosierujo de la trezorejo por novaj notoj.
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
+    Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.

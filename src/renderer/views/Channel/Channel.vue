@@ -419,6 +419,7 @@ import {
 } from './channel-search'
 import { getChannelAboutLinks } from './channel-about-links'
 import { getOriginalChannelProfile } from '../../helpers/api/original-channel-name'
+import { showsOriginalText } from '../../helpers/original-text'
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -532,9 +533,13 @@ watch(thumbnailUrl, (thumbnail) => {
   }
 })
 
-// Settings open over the channel page. Reload so the name, its saved copy and loaded items all follow the preference.
+// Settings open over the channel page. Reload so the name, its saved copy and loaded items all follow the preference,
+// including the languages whose text stays untranslated.
 let preferenceReloads = 0
-watch(() => store.getters.getAvoidTranslation === 'entire_app', async () => {
+watch(() => store.getters.getAvoidTranslation === 'entire_app' &&
+  (store.getters.getAvoidTranslationLanguages === 'readable'
+    ? `readable\n${store.getters.getCommentTranslationIgnoredLanguages}`
+    : 'all'), async () => {
   if (apiUsed !== 'local') return
 
   // The route keeps the query only while the search is shown, and reloading leaves the route alone
@@ -1213,7 +1218,12 @@ async function getChannelAboutLocal() {
       location.value = about.metadata.country ?? null
     }
 
-    aboutDescription = getOriginalChannelText().description || aboutDescription
+    const originalDescription = getOriginalChannelText().description
+    if (originalDescription) {
+      const showsOriginal = await showsOriginalText(originalDescription, aboutDescription)
+      if (!isCurrentRoute()) return
+      if (showsOriginal) aboutDescription = originalDescription
+    }
     description.value = aboutDescription ?? ''
   } catch (err) {
     if (!isCurrentRoute()) return

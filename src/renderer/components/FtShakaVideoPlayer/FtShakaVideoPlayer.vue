@@ -2314,8 +2314,6 @@ import { createLocalCaption, LOCAL_CAPTION_FILE_TYPES, normalizeLocalCaptionText
 import {
   addKeyboardShortcutToActionTitle,
   formatDurationAsTimestamp,
-  getCachedOembedTitle,
-  getOembedTitle,
   getVideoThumbnailUrl,
   pickFileWithPicker,
   showToast,
@@ -2354,6 +2352,7 @@ import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { preferOriginalHlsAudio } from '../../helpers/player/hlsAudioTracks'
 import { ignoreLoneHlsVideoDefaults } from '../../helpers/player/hlsVideoRenditions'
 import { getDefaultAudioVariants } from '../../helpers/player/defaultAudioTrack'
+import { getCachedPreferredVideoTitle, getPreferredVideoTitle, getReadableLanguagesFromSettings } from '../../helpers/original-text'
 import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
@@ -2973,12 +2972,12 @@ watch(
 
     let active = true
     onCleanup(() => { active = false })
-    for (const { videoId } of recommendations) {
-      const cachedTitle = getCachedOembedTitle(videoId)
+    for (const { videoId, title: translatedTitle } of recommendations) {
+      const cachedTitle = getCachedPreferredVideoTitle(videoId, translatedTitle)
       if (cachedTitle !== null) {
         originalEndedTitles.value[videoId] = cachedTitle
       } else {
-        getOembedTitle(videoId).then(title => {
+        getPreferredVideoTitle(videoId, translatedTitle).then(title => {
           if (active && title) originalEndedTitles.value[videoId] = title
         })
       }
@@ -8930,6 +8929,31 @@ function getActiveVariantQuality() {
 }
 
 /**
+ * The languages the user reads, when dubs replace original audio in other languages.
+ * @returns {string[] | null}
+ */
+function getAutoDubLanguages() {
+  return store.getters.getAutoSelectDubs ? getReadableLanguagesFromSettings() : null
+}
+
+/**
+ * Automatic quality starts with the main audio, so switch it to a dub in a
+ * readable language when the original audio is in none.
+ */
+function selectReadableDubAudioTrack() {
+  const dubLanguages = getAutoDubLanguages()
+  if (!dubLanguages || !hasMultipleAudioTracks.value) return
+
+  const variants = getDefaultAudioVariants(player.getVariantTracks(), dubLanguages)
+  if (variants.length === 0 || variants.some(variant => variant.active)) return
+
+  const { language, label } = variants[0]
+  const track = [...deduplicateAudioTracks(player.getAudioTracks()).values()]
+    .find(audioTrack => audioTrack.language === language && audioTrack.label === label)
+  if (track) player.selectAudioTrack(track)
+}
+
+/**
  * @param {number} quality
  * @param {number | undefined} audioBandwidth
  * @param {string | undefined} label
@@ -8942,7 +8966,7 @@ function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = fals
   if (label) {
     variants = variants.filter(variant => variant.label === label)
   } else if (hasMultipleAudioTracks.value) {
-    variants = getDefaultAudioVariants(variants)
+    variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
   }
 
   // In the codecs that automatic quality would play, so the preferred codec
@@ -8989,7 +9013,9 @@ function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = fals
 
   if (keepActiveQuality) {
     const active = player.getVariantTracks().find(track => track.active)
-    if (active && getDashQualityFromDimensions(active.width, active.height) ===
+    // Playback starts with the main audio, which a readable dub may replace
+    if (active && active.language === chosenVariant.language && active.label === chosenVariant.label &&
+      getDashQualityFromDimensions(active.width, active.height) ===
       getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
   }
 
@@ -13291,12 +13317,14 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
         // Otherwise playback already started in the chosen quality, see chooseStartVariant.
         if (!preferAutoQuality.value) {
           setDashQuality(preferredVideoQuality.value, undefined, undefined, true)
+        } else {
+          selectReadableDubAudioTrack()
         }
       } else {
         let variants = player.getVariantTracks()
 
         if (hasMultipleAudioTracks.value) {
-          variants = getDefaultAudioVariants(variants)
+          variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
         }
 
         if (variants.length > 0) {
@@ -13822,6 +13850,8 @@ watch(
                 break
               }
             }
+          } else {
+            selectReadableDubAudioTrack()
           }
         } else {
           if (dimension) {
@@ -13832,7 +13862,7 @@ watch(
             if (label) {
               variants = variants.filter(variant => variant.label === label)
             } else if (variants.length > 1) {
-              variants = getDefaultAudioVariants(variants)
+              variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
             }
 
             let chosenVariant

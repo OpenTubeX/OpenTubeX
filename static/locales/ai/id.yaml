@@ -653,13 +653,16 @@ Settings:
       Enable Post Translations: Aktifkan terjemahan postingan
       Never Translate: Jangan terjemahkan teks berbahasa
       Choose Language: Pilih bahasa
-      Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca.
+      Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
       Remove Language: Terjemahkan kembali teks berbahasa {language}
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
       Watch Only: Hanya Antarmuka Video
       Entire App: Seluruh Aplikasi
+      Untranslated Languages: Bahasa tanpa terjemahan
+      All Languages: Semua Bahasa
+      Readable Languages: Bahasa yang Anda Baca
     Playlist View Type:
       Playlist View Type: Jenis Tampilan Daftar Putar
     Show Thumbnail Previews: Tampilkan pratinjau gambar mini
@@ -1149,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
+    Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -2625,6 +2629,7 @@ Tooltips:
     Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
+    Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
@@ -2661,6 +2666,7 @@ Tooltips:
     Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini. Catatan dapat disalin sebagai Markdown atau, di desktop, ditambahkan ke Obsidian."
     Obsidian Vault: Nama brankas Obsidian untuk catatan stempel waktu. Jika diatur, catatan dapat ditambahkan ke Obsidian. Catatan setiap video dikumpulkan dalam catatan yang dinamai sesuai video, di folder brankas untuk catatan baru.
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
+    Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.

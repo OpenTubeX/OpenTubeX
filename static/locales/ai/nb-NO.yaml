@@ -652,13 +652,16 @@ Settings:
       Enable Post Translations: Slå på innleggsoversettelser
       Never Translate: Oversett aldri tekst på
       Choose Language: Velg et språk
-      Description: Tekst på appens språk blir ikke oversatt. Legg til eventuelle andre språk du kan lese.
+      Description: Tekst på appens språk blir ikke oversatt. Legg til eventuelle andre språk du kan lese. Uoversatt videotekst og automatisk dubbing bruker også denne listen.
       Remove Language: Oversett tekst på {language} igjen
     Avoid translation:
       Avoid translation: Foretrekk uoversatt videotekst
       Disabled: Av
       Watch Only: Bare videogrensesnittet
       Entire App: Hele appen
+      Untranslated Languages: Uoversatte språk
+      All Languages: Alle språk
+      Readable Languages: Språk du kan lese
     Playlist View Type:
       Playlist View Type: Visningstype for spilleliste
     Show Thumbnail Previews: Vis forhåndsvisninger av miniatyrbilder
@@ -1146,6 +1149,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-TV-er og mediespillere på nettverket ditt
       Cast To: Cast til
+    Auto Select Dubs: Spill av videoer på språk du ikke kan lese, med dubbing
   Channel Settings:
     Channel Settings: Kanalinnstillinger
     Channel Settings Description: Husk innstillingene du velger mens du ser på hver kanal, slik at de brukes igjen neste gang du ser en av videoene fra kanalen.
@@ -2603,6 +2607,7 @@ Tooltips:
     Notifications: Velg hvordan OpenTubeX varsler deg om direktesendinger, nye opplastinger og automatiske nedlastinger. Med System og i appen vises varsler i OpenTubeX mens du bruker det, og ellers som systemvarsler, og bjellen tar vare på dem. Av skjuler også varselvalgene.
     Ignore System Haptics Setting: Vibrer ved lange trykk og bevegelser selv når berøringstilbakemelding er slått av i Android-innstillingene.
     Content Language: Språket YouTube oversetter videotitler og -beskrivelser til, hvis de har en oversettelse, og bruker for datoer og antall. Gjelder bare det lokale API-et.
+    Untranslated Languages: «Språk du kan lese» beholder YouTubes oversettelser av videotitler, beskrivelser og kapitler, og av kanalbeskrivelser, på andre språk. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Språket i en video hentes fra lyden når YouTube oppgir det, ellers gjenkjennes det ut fra teksten. Kanalnavn beholder alltid originalteksten.
   Proxy Settings:
     IP Block Recovery Script Path: Filbane til skriptet som skal kjøres når en IP-blokkering oppdages. OpenTubeX venter til det er ferdig og laster deretter inn videoen på nytt. Hvis reserveløsning er slått på, kjøres skriptet bare når også reserveløsningen mislykkes.
   Player Settings:
@@ -2639,6 +2644,7 @@ Tooltips:
     Enable Timestamp Notes: "Legger til en avspillerknapp og snarveien N som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket. Notater kan kopieres som Markdown eller, på datamaskinen, legges til i Obsidian."
     Obsidian Vault: Navnet på Obsidian-hvelvet for tidsstempelnotater. Når det er angitt, kan notater legges til i Obsidian. Notatene for hver video samles i et notat oppkalt etter videoen, i hvelvets mappe for nye notater.
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
+    Auto Select Dubs: Når originallyden i en video er på et språk du ikke kan lese, spilles dubbingen på et språk du kan lese, hvis den finnes. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Du kan fortsatt velge et annet lydspor i spilleren.
   Download Settings:
     Download Folder: Videoer lagres i denne mappen. La feltet stå tomt for å bruke systemets nedlastingsmappe.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.

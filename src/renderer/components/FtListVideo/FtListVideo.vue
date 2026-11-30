@@ -635,7 +635,6 @@ import {
   formatViewCount,
   getCachedOembedInfo,
   getOembedInfo,
-  getOembedTitle,
   getRelativeTimeFromDate,
   getShortThumbnailUrl,
   getVideoThumbnailUrl,
@@ -649,6 +648,7 @@ import {
   deepCopy,
   debounce
 } from '../../helpers/utils.js'
+import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { getLocalVideoChannels } from '../../helpers/api/local.js'
 import { invidiousGetVideoInformation } from '../../helpers/api/invidious.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
@@ -1480,7 +1480,7 @@ async function getLiveReminderPayload() {
   if (store.getters.getAvoidTranslation === 'entire_app' &&
     premiereTimestamp.value - Date.now() > LIVE_REMINDER_TITLE_TIMEOUT_MS) {
     const timeout = new Promise(resolve => setTimeout(resolve, LIVE_REMINDER_TITLE_TIMEOUT_MS, null))
-    videoTitle = await Promise.race([getOembedTitle(videoId), timeout]) ?? videoTitle
+    videoTitle = await Promise.race([getPreferredVideoTitle(videoId, props.data.title), timeout]) ?? videoTitle
   }
   return {
     videoId,
@@ -2703,7 +2703,15 @@ function parseVideoData() {
     const feedTitle = props.data.title
     const applyOriginalText = (info, { current = true } = {}) => {
       if (info === null || id.value !== videoId) return
-      title.value = info.title
+      const showsOriginalTitle = showsOriginalText(info.title, feedTitle)
+      if (showsOriginalTitle instanceof Promise) {
+        showsOriginalTitle.then((showsOriginal) => {
+          if (showsOriginal && id.value === videoId) title.value = info.title
+        })
+      } else if (showsOriginalTitle) {
+        title.value = info.title
+      }
+      // The metadata history keeps the original title, also when the card shows YouTube's translation
       if (current && typeof feedTitle === 'string') {
         noteOriginalTitleShown(info, feedTitle)
         if (store.getters.getEnableVideoMetadataCache && !isIncognitoTab.value) {

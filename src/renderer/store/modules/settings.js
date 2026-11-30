@@ -246,15 +246,24 @@ const runLocaleChange = createSettingUpdateQueue()
 const TEXT_TRANSLATION_GETTERS = ['getEnableCommentTranslations', 'getEnableDescriptionTranslations', 'getEnablePostTranslations']
 
 /**
- * Releases the language detector once none of comments, descriptions and posts offer translations.
+ * Releases the language detector once none of comments, descriptions and posts offer translations,
+ * and untranslated video text isn't limited to the languages the user reads.
  * @param {{ getters: Record<string, unknown> }} store
- * @param {boolean} value
+ * @param {boolean} value whether the changed setting needs the detector
  * @param {string} changedGetter the getter of the setting being changed, which still reports its old value
  */
 function terminateUnusedTranslationLanguageDetector({ getters }, value, changedGetter) {
   if (value || TEXT_TRANSLATION_GETTERS.some(getter => getter !== changedGetter && getters[getter])) return
+  const avoidTranslation = changedGetter === 'getAvoidTranslation' ? 'disabled' : getters.getAvoidTranslation
+  const languages = changedGetter === 'getAvoidTranslationLanguages' ? 'all' : getters.getAvoidTranslationLanguages
+  if (avoidTranslation !== 'disabled' && languages === 'readable') return
   import('../../helpers/comment-translations')
-    .then(({ terminateCommentTranslationLanguageDetector }) => terminateCommentTranslationLanguageDetector())
+    .then(({ terminateCommentTranslationLanguageDetector }) => {
+      // The setting is saved by now, and another one may need the detector again
+      if (TEXT_TRANSLATION_GETTERS.some(getter => getters[getter]) ||
+        (getters.getAvoidTranslation !== 'disabled' && getters.getAvoidTranslationLanguages === 'readable')) return
+      terminateCommentTranslationLanguageDetector()
+    })
     .catch(() => {})
 }
 
@@ -285,6 +294,10 @@ const sideEffectHandlers = {
   enableCommentTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableCommentTranslations'),
   enableDescriptionTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnableDescriptionTranslations'),
   enablePostTranslations: (store, value) => terminateUnusedTranslationLanguageDetector(store, value, 'getEnablePostTranslations'),
+  avoidTranslation: (store, value) => terminateUnusedTranslationLanguageDetector(store,
+    value !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable', 'getAvoidTranslation'),
+  avoidTranslationLanguages: (store, value) => terminateUnusedTranslationLanguageDetector(store,
+    value === 'readable' && store.getters.getAvoidTranslation !== 'disabled', 'getAvoidTranslationLanguages'),
 
   showVolumeBoostToggle: ({ commit }, value) => {
     // Turning the toggle back on must not resume an earlier boost

@@ -23,6 +23,7 @@ export const SYNC_SETTING_LABELS = {
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
   avoidTranslation: 'Settings.General Settings.Avoid translation.Avoid translation',
+  avoidTranslationLanguages: 'Settings.General Settings.Avoid translation.Untranslated Languages',
   materialSeedColor: 'Settings.Theme Settings.Material Accent Color',
   signalAccentColor: 'Settings.Theme Settings.Tally Accent Color',
   baseTheme: 'Settings.Theme Settings.Base Theme.Base Theme',
@@ -265,6 +266,7 @@ export const SYNC_SETTING_LABELS = {
   rememberTabNavigationHistory: 'Settings.General Settings.Remember Tab Navigation History',
   rememberVolume: 'Settings.Player Settings.Remember Volume',
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
+  autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',
   enableTimestampNotes: 'Settings.Player Settings.Timestamp Notes.Enable',
   obsidianVault: 'Settings.Player Settings.Timestamp Notes.Obsidian Vault',
   rewindOnResume: 'Settings.Player Settings.Rewind on Resume',
@@ -483,6 +485,7 @@ const qualities = Object.fromEntries(['2160', '1440', '1080', '720', '480', '360
 export const SYNC_SETTING_VALUE_LABELS = {
   aiVideoSummaryMode: { hide: 'Settings.Distraction Free Settings.Hide', collapsed: 'Settings.Distraction Free Settings.Collapsed', expanded: 'Settings.Distraction Free Settings.Expanded' },
   avoidTranslation: { disabled: `${general}Avoid translation.Disabled`, watch_only: `${general}Avoid translation.Watch Only`, entire_app: `${general}Avoid translation.Entire App` },
+  avoidTranslationLanguages: { all: `${general}Avoid translation.All Languages`, readable: `${general}Avoid translation.Readable Languages` },
   baseTheme: baseThemes,
   builtInStreams: { auto: `${general}Built-in Streams.Automatic`, sabr: `${general}Built-in Streams.SABR Only` },
   contentLanguage: { app: `${general}Content Language.App Language` },

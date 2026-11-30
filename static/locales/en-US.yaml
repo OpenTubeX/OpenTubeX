@@ -1009,7 +1009,7 @@ Settings:
       Enable Post Translations: Enable post translations
       Never Translate: Never translate text in
       Choose Language: Choose a language
-      Description: Text in the app language is already excluded. Add any other languages you can read.
+      Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
       Remove Language: Translate {language} text again
     Content Language:
       Content Language: Content Language
@@ -1019,6 +1019,9 @@ Settings:
       Disabled: Disabled
       Watch Only: Video UI Only
       Entire App: Entire App
+      Untranslated Languages: Untranslated languages
+      All Languages: All Languages
+      Readable Languages: Languages You Read
     Preferred API Backend:
       Preferred API Backend: Preferred API Backend
       Local API: Local API
@@ -1581,6 +1584,7 @@ Settings:
     Remember Volume: Remember Volume
     Mono Audio: Mono Audio
     Normalize Loudness: Normalize Loudness
+    Auto Select Dubs: Dub Videos in Languages You Don't Read
     Skip Silence: Skip Silence
     Show Skip Silence Toggle: Show Skip Silence Toggle
     Enable DLNA Casting: "Enable DLNA casting"
@@ -3695,6 +3699,7 @@ Tooltips:
       Entire App also shows channel names and descriptions in their original language.
       Too many requests, such as fetching video titles across lists, may temporarily
       impact app reliability.
+    Untranslated Languages: Languages You Read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text.
     Preferred API Backend: Choose the backend that OpenTubeX uses to obtain data. The
       local API is a built-in extractor. The Invidious API requires an Invidious server
       to connect to.
@@ -3765,6 +3770,7 @@ Tooltips:
     Hold to Speed Up: Hold the Spacebar or left mouse button over the player to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.
     Normalize Loudness: Turns down videos that are louder than most, so the volume doesn't jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.
+    Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
     Default Volume: Disabled while Remember Volume is enabled. Turn off Remember Volume to set a fixed startup volume for each video.
     Parallel Segment Loading: |
       How many video and audio segments to load at once ahead of playback.
