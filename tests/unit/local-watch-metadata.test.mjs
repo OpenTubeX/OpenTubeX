@@ -539,13 +539,20 @@ for (const original of [false]) {
 
 test('parses links that YouTube shows as an icon and a label', () => {
   const video = '   • Example video, part <1> & more...  '
+  // YouTube cuts long titles off and separates their words with non-breaking spaces
+  const truncatedVideo = '\u00A0\u00A0\u00A0•\u00A0Example\u00A0video\u00A0<2>\u00A0&\u00A0a\u00A0...\u00A0\u00A0'
   const mention = '   / @ExampleChannel  '
   const social = '  / example.profile  '
-  const content = `Part 1: ${video}\nPlain: https://youtu.be/BBBBBBBBBBB\nBy ${mention}\nFollow ${social}`
+  const content = `Part 1: ${video}\nPart 2: ${truncatedVideo}\nPlain: https://youtu.be/BBBBBBBBBBB\nBy ${mention}\nFollow ${social}`
   const command = (url, webPageType, endpoint) => ({
     innertubeCommand: { commandMetadata: { webCommandMetadata: { url, webPageType } }, ...endpoint }
   })
-  const run = (text, onTap, length = text.length) => ({ startIndex: content.indexOf(text), length, onTap })
+  const run = (text, onTap, length = text.length, accessibilityLabel) => ({
+    startIndex: content.indexOf(text),
+    length,
+    onTap,
+    ...(accessibilityLabel && { onTapOptions: { accessibilityInfo: { accessibilityLabel } } })
+  })
   const icon = (text, url) => ({
     startIndex: content.indexOf(text) + 3,
     length: 0,
@@ -556,12 +563,15 @@ test('parses links that YouTube shows as an icon and a label', () => {
     content,
     commandRuns: [
       run(video, command('/watch?v=AAAAAAAAAAA&t=5s', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'AAAAAAAAAAA' } })),
+      run(truncatedVideo, command('/watch?v=CCCCCCCCCCC', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'CCCCCCCCCCC' } }),
+        truncatedVideo.length, 'YouTube Channel Link: Example video <2> & a longer title | Part 2'),
       run('https', command('/watch?v=BBBBBBBBBBB', 'WEB_PAGE_TYPE_WATCH', { watchEndpoint: { videoId: 'BBBBBBBBBBB' } }), 28),
       run(mention, command('/@ExampleChannel', 'WEB_PAGE_TYPE_CHANNEL', { browseEndpoint: { browseId: 'UC_TEST_CHANNEL' } })),
       run(social, command(redirect, 'WEB_PAGE_TYPE_UNKNOWN', { urlEndpoint: { url: redirect } }))
     ],
     attachmentRuns: [
       icon(video, 'https://www.gstatic.com/youtube/img/watch/yt_favicon_ringo2.png'),
+      icon(truncatedVideo, 'https://www.gstatic.com/youtube/img/watch/yt_favicon_ringo2.png'),
       icon(mention, 'https://www.gstatic.com/youtube/img/watch/yt_favicon.png'),
       icon(social, 'https://www.gstatic.com/youtube/img/watch/social_media/instagram_1x.png')
     ]
@@ -569,6 +579,7 @@ test('parses links that YouTube shows as an icon and a label', () => {
 
   assert.equal(parseLocalTextRuns(description.runs), [
     'Part 1: <a href="https://www.youtube.com/watch?v=AAAAAAAAAAA&amp;t=5s" data-link-icon="youtube">Example video, part &lt;1&gt; &amp; more...</a>',
+    'Part 2: <a href="https://www.youtube.com/watch?v=CCCCCCCCCCC" data-link-icon="youtube">Example video &lt;2&gt; &amp; a longer title | Part 2</a>',
     'Plain: https://www.youtube.com/watch?v=BBBBBBBBBBB',
     'By <a href="https://www.youtube.com/channel/UC_TEST_CHANNEL" data-link-icon="youtube">@ExampleChannel</a>',
     'Follow <a href="https://www.instagram.com/example.profile" data-link-icon="instagram">example.profile</a>'

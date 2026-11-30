@@ -180,7 +180,7 @@ patchedDependencies:
   '@vue/runtime-dom@3.5.45': c83073332910a00ffdd4471e0a1d9e44607292ac7992016492fbd5a237ba37fd
   shaka-player@5.3.5: 97ead99e8a54b7fcac0e283f87a9441f27cf92f2531f24f28f61eb2a22a37672
   vue-sonner@2.0.9: e778efa69ee00b0c8683a067150b163d9f7b135c2c8d68f9124c6d0fe033a14d
-  youtubei.js@18.3.0: dba4c122d399e25d77fed9175009887a99f9598e3d6aa204e4a8c70bdf067950
+  youtubei.js@18.3.0: 25b36f8f6f9af2757dc25be41d7298c1983a2e85fcb90e685ec1f05bbdba56c1
 
 importers:
 
@@ -365,7 +365,7 @@ importers:
         version: 4.1.0(vue@3.5.45)
       youtubei.js:
         specifier: ^18.3.0
-        version: 18.3.0(patch_hash=dba4c122d399e25d77fed9175009887a99f9598e3d6aa204e4a8c70bdf067950)
+        version: 18.3.0(patch_hash=25b36f8f6f9af2757dc25be41d7298c1983a2e85fcb90e685ec1f05bbdba56c1)
     devDependencies:
       '@capacitor/cli':
         specifier: ^8.6.2
@@ -9320,7 +9320,7 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  youtubei.js@18.3.0(patch_hash=dba4c122d399e25d77fed9175009887a99f9598e3d6aa204e4a8c70bdf067950):
+  youtubei.js@18.3.0(patch_hash=25b36f8f6f9af2757dc25be41d7298c1983a2e85fcb90e685ec1f05bbdba56c1):
     dependencies:
       '@bufbuild/protobuf': 2.14.1
       fflate: 0.8.3
