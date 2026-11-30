@@ -51,6 +51,9 @@ final class PlaybackModel: ObservableObject {
             if let resume = playback.resumeSeconds, resume > 5, !video.isLive {
                 await player.seek(to: CMTime(seconds: resume, preferredTimescale: 600))
             }
+            #if DEBUG
+            await applyDebugArguments(player, item)
+            #endif
             observe(player)
             state = .ready(player)
             player.play()
@@ -58,6 +61,20 @@ final class PlaybackModel: ObservableObject {
             state = .failed(error.localizedDescription)
         }
     }
+
+    #if DEBUG
+    /// `-startAt <seconds>` and `-subtitles <language>`, for testing without the remote.
+    private func applyDebugArguments(_ player: AVPlayer, _ item: AVPlayerItem) async {
+        let defaults = UserDefaults.standard
+        let startAt = defaults.double(forKey: "startAt")
+        if startAt > 0 { await player.seek(to: CMTime(seconds: startAt, preferredTimescale: 600)) }
+        if let language = defaults.string(forKey: "subtitles"),
+           let group = try? await item.asset.loadMediaSelectionGroup(for: .legible),
+           let option = group.options.first(where: { $0.extendedLanguageTag == language }) {
+            item.select(option, in: group)
+        }
+    }
+    #endif
 
     func stop() {
         save(finished: false)

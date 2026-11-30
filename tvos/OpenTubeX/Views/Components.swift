@@ -144,7 +144,11 @@ struct VideoCard: View {
                     Text(video.title)
                         .font(.callout.weight(.semibold))
                         .lineLimit(2, reservesSpace: true)
-                    Text(subtitle)
+                    Text(video.author ?? " ")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Text(details.isEmpty ? " " : details)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -172,9 +176,9 @@ struct VideoCard: View {
         }
     }
 
-    private var subtitle: String {
+    /// The views and the upload time.
+    private var details: String {
         var parts: [String] = []
-        if let author = video.author, !author.isEmpty { parts.append(author) }
         if let views = video.viewCount { parts.append("\(views.formatted(.number.notation(.compactName))) \(t(.views).lowercased())") }
         if let published = video.published {
             parts.append(Date(timeIntervalSince1970: published / 1000).formatted(.relative(presentation: .named)))

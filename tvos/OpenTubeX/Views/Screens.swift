@@ -68,6 +68,9 @@ struct SearchView: View {
             if loading { ProgressView() }
         }
         .searchable(text: $query)
+        #if DEBUG
+        .onAppear { if query.isEmpty, let text = UserDefaults.standard.string(forKey: "query") { query = text } }
+        #endif
         .searchSuggestions {
             ForEach(suggestions, id: \.self) { suggestion in
                 Text(suggestion).searchCompletion(suggestion)

@@ -63,6 +63,21 @@ struct RootView: View {
                         .tabItem { Label(t(.settings), systemImage: "gearshape") }
                         .tag(Tab.settings)
                 }
+                #if DEBUG
+                // Launch arguments open a screen without the remote, for testing:
+                // `-tab search`, `-query <text>`, `-play <video ID>`.
+                .task {
+                    let defaults = UserDefaults.standard
+                    switch defaults.string(forKey: "tab") {
+                    case "search": tab = .search
+                    case "library": tab = .library
+                    case "channels": tab = .channels
+                    case "settings": tab = .settings
+                    default: break
+                    }
+                    if let id = defaults.string(forKey: "play"), !id.isEmpty { app.playing = Video(id: id, title: "") }
+                }
+                #endif
                 .fullScreenCover(item: $app.playing) { video in
                     PlayerView(video: video)
                         // A new video, such as one from Up Next, gets a new player.
