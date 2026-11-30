@@ -4,6 +4,17 @@ const GAMEPAD_AXIS_THRESHOLD = 0.55
 const GAMEPAD_REPEAT_DELAY = 350
 const GAMEPAD_REPEAT_INTERVAL = 110
 const GAMEPAD_ACTIVE_RANGE_ATTRIBUTE = 'data-gamepad-active'
+const GAMEPAD_SCROLL_AXIS = 3
+const GAMEPAD_SCROLL_DEAD_ZONE = 0.2
+// Pixels per second at full tilt of the right stick
+const GAMEPAD_SCROLL_SPEED = 1800
+// Keeps a long frame from jumping the page
+const GAMEPAD_SCROLL_MAX_FRAME = 50
+/**
+ * Asks the focused element to handle a gamepad action first, for example the
+ * video, which plays and seeks with it. Handlers call preventDefault().
+ */
+export const GAMEPAD_ACTION_EVENT = 'opentubex:gamepad-action'
 
 const GAMEPAD_BUTTONS = {
   primary: 0,
@@ -29,7 +40,7 @@ const GAMEPAD_LAYER_SELECTOR = [
 ].join(',')
 // The page of the tab that is shown
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
-// TV remotes seek and play from the video itself, so it is a focus stop for them.
+// Gamepads and TV remotes seek and play from the video itself, so it is a focus stop.
 const VIDEO_SELECTOR = '.shaka-video-container'
 const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
 const ARROW_KEY_DIRECTIONS = {
@@ -54,6 +65,9 @@ const FOCUSABLE_SELECTOR = [
 ].join(',')
 
 let remoteNavigationActive = false
+// Instead of a next element: the page scrolls on, see findSpatialCandidate()
+const SCROLL_PAGE = Symbol('scroll page')
+const SCROLLING_OVERFLOW = new Set(['auto', 'scroll', 'overlay'])
 /** @type {WeakMap<HTMLElement, { inputMode: string | null, count: number }>} */
 const keyboardlessFocusVisits = new WeakMap()
 
@@ -75,6 +89,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   const heldActions = new Map()
   let animationFrame = null
   let stopped = false
+  /** @type {{ target: Element | null, timestamp: number } | null} */
+  let stickScroll = null
 
   function startPolling() {
     if (animationFrame === null && !stopped) {
@@ -89,7 +105,9 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
     if (!document.hasFocus()) {
       heldActions.clear()
+      stickScroll = null
     } else {
+      scrollWithStick(gamepads, timestamp)
       const pressedActions = getPressedActions(gamepads)
 
       for (const action of ACTION_ORDER) {
@@ -117,14 +135,47 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
   }
 
+  /**
+   * The right stick scrolls what holds the focus, such as text without
+   * controls that the D-pad cannot stop at.
+   * @param {Gamepad[]} gamepads
+   * @param {number} timestamp
+   */
+  function scrollWithStick(gamepads, timestamp) {
+    let axis = 0
+    for (const gamepad of gamepads) {
+      const value = gamepad.axes[GAMEPAD_SCROLL_AXIS] ?? 0
+      if (Math.abs(value) > Math.abs(axis)) axis = value
+    }
+    if (Math.abs(axis) < GAMEPAD_SCROLL_DEAD_ZONE) {
+      stickScroll = null
+      return
+    }
+
+    if (stickScroll === null) {
+      // Looked up once per tilt, since the focus stays while the stick scrolls.
+      stickScroll = { target: getStickScrollTarget(), timestamp }
+      return
+    }
+    const elapsed = Math.min(timestamp - stickScroll.timestamp, GAMEPAD_SCROLL_MAX_FRAME)
+    stickScroll.timestamp = timestamp
+    const tilt = (Math.abs(axis) - GAMEPAD_SCROLL_DEAD_ZONE) / (1 - GAMEPAD_SCROLL_DEAD_ZONE)
+    // Squared, so a light tilt scrolls slowly enough to read.
+    stickScroll.target?.scrollBy({ top: Math.sign(axis) * tilt * tilt * GAMEPAD_SCROLL_SPEED * elapsed / 1000, behavior: 'instant' })
+  }
+
   /** @param {string} action */
   function runAction(action) {
     if (DIRECTION_ACTIONS.has(action)) {
       onNavigate()
-      moveGamepadFocus(action)
+      if (!dispatchGamepadAction(action)) {
+        moveGamepadFocus(action)
+      }
     } else if (action === 'primary') {
       onNavigate()
-      activateGamepadFocus()
+      if (!dispatchGamepadAction(action)) {
+        activateGamepadFocus()
+      }
     } else if (action === 'back') {
       if (!deactivateActiveRangeInput()) {
         onBack()
@@ -146,6 +197,53 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
       cancelAnimationFrame(animationFrame)
     }
   }
+}
+
+/**
+ * Lets the focused element handle a gamepad action first. Only a focus that
+ * shows counts: the player also focuses its video for its shortcuts after
+ * clicks, and an active slider takes the D-pad itself.
+ * @param {string} action
+ * @returns {boolean} whether the element handled it
+ */
+function dispatchGamepadAction(action) {
+  const focused = document.activeElement
+  if (!(focused instanceof HTMLElement) || !focused.matches(':focus-visible') || focused.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)) {
+    return false
+  }
+  return !focused.dispatchEvent(new CustomEvent(GAMEPAD_ACTION_EVENT, {
+    bubbles: true,
+    cancelable: true,
+    detail: { action },
+  }))
+}
+
+/**
+ * The scroll container around the focus, or else the page or the largest one in the open layer.
+ * @returns {Element | null}
+ */
+function getStickScrollTarget() {
+  const root = getNavigationRoot()
+  const focused = document.activeElement
+  for (let element = focused instanceof HTMLElement ? focused : null; element !== null && element !== document.body; element = element.parentElement) {
+    if (element.scrollHeight > element.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY)) {
+      return element
+    }
+    if (element === root) break
+  }
+  if (root === document) return document.scrollingElement
+
+  // Nested scroll containers use overlay scrollbars.
+  let largest = null
+  let largestArea = 0
+  for (const viewport of root.querySelectorAll('[data-overlayscrollbars-viewport]')) {
+    const { width, height } = viewport.getBoundingClientRect()
+    if (viewport.scrollHeight > viewport.clientHeight + 1 && width * height > largestArea) {
+      largest = viewport
+      largestArea = width * height
+    }
+  }
+  return largest
 }
 
 /**
@@ -345,8 +443,7 @@ function getPressedActions(gamepads) {
 /**
  * @param {'up' | 'down' | 'left' | 'right'} direction
  * @param {object} [options]
- * @param {boolean} [options.remote] For a TV remote, which plays and seeks from video players
- * and opens the keyboard of text fields with Enter
+ * @param {boolean} [options.remote] For a TV remote, which opens the keyboard of text fields with Enter
  * @returns {boolean}
  */
 export function moveGamepadFocus(direction, { remote = false } = {}) {
@@ -375,37 +472,34 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     return true
   }
 
-  const focusableElements = getFocusableElements(null, remote)
-  if (focusableElements.length === 0) {
-    return false
-  }
-
+  const focusableElements = getFocusableElements()
   const focused = activeElement instanceof HTMLElement && activeElement !== document.body && isVisible(activeElement)
     ? activeElement
     : null
   let nextElement
-  if (focused === null) {
-    // Start in the page rather than in the tab bar or the header above it.
-    nextElement = focusableElements.find(element => element.closest(PAGE_SELECTOR) !== null) ?? focusableElements[0]
+  if (focused === null || isScrolledAway(focused)) {
+    // Without a focus, or one that the page scrolled away from, such as with
+    // the right stick, start from what shows in the page.
+    nextElement = findOnScreenCandidate(focusableElements, direction)
   } else if (focusableElements.includes(focused)) {
-    nextElement = findSpatialCandidate(focused, focusableElements, direction, remote)
-  } else if (remote) {
-    nextElement = findCandidateFromUnlistedFocus(focused, focusableElements, direction)
+    nextElement = findSpatialCandidate(focused, focusableElements, direction)
   } else {
-    // Gamepads move from other elements, such as the video container that Shaka
-    // focuses for its shortcuts, to the first control, not into hidden player controls.
-    nextElement = focusableElements[0]
+    nextElement = findCandidateFromUnlistedFocus(focused, focusableElements, direction)
   }
 
-  if (nextElement === null) {
-    if (!remote) return false
-    // Text can follow the last control, so the page scrolls on instead. Taking
-    // the key also keeps WebView's own spatial navigation, which TVs turn on
-    // and which focuses scroll containers, out of the way.
-    if ((direction === 'up' || direction === 'down') && getNavigationRoot() === document) {
-      window.scrollBy({ top: (direction === 'down' ? 1 : -1) * window.innerHeight / 2, behavior: 'smooth' })
+  if (nextElement === null || nextElement === SCROLL_PAGE) {
+    // Text can follow the last control, so the page scrolls on instead. With
+    // more to focus beyond it, such as the header, the focus stays in view.
+    const distance = getNavigationRoot() === document
+      ? getPageScrollDistance(direction, nextElement === SCROLL_PAGE && focused !== null ? getNavigationRect(focused) : null)
+      : 0
+    const scrolls = distance > 0
+    if (scrolls) {
+      window.scrollBy({ top: direction === 'down' ? distance : -distance, behavior: 'smooth' })
     }
-    return true
+    // Taking the key also keeps WebView's own spatial navigation, which TVs
+    // turn on and which focuses scroll containers, out of the way.
+    return scrolls || remote
   }
 
   if (remote && isTextField(nextElement)) {
@@ -413,26 +507,28 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
   } else {
     nextElement.focus({ preventScroll: true, focusVisible: true })
   }
-  nextElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  getNavigationElement(nextElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })
   return true
 }
 
 /**
  * Pages and dialogs move the focus to elements that are no stops themselves,
- * such as a heading or the dialog, from where a TV remote moves on.
+ * such as a heading, the dialog, or the player that the video's shortcuts
+ * act in, from where navigation moves on.
  * @param {HTMLElement} focused
  * @param {HTMLElement[]} candidates
  * @param {'up' | 'down' | 'left' | 'right'} direction
- * @returns {HTMLElement | null}
+ * @returns {HTMLElement | typeof SCROLL_PAGE | null}
  */
 function findCandidateFromUnlistedFocus(focused, candidates, direction) {
+  if (candidates.length === 0) return null
   // A focused container, such as a dialog, starts with its first control.
   const inside = candidates.find(candidate => focused.contains(candidate))
   if (inside !== undefined) return inside
   // The page behind an open layer starts with the layer's first control.
   if (focused.closest(GAMEPAD_LAYER_SELECTOR) !== candidates[0].closest(GAMEPAD_LAYER_SELECTOR)) return candidates[0]
   // Text moves on from where it is.
-  return findSpatialCandidate(focused, candidates, direction, true)
+  return findSpatialCandidate(focused, candidates, direction)
 }
 
 /**
@@ -479,11 +575,20 @@ export function activateGamepadFocus({ remote = false } = {}) {
   if (
     !(activeElement instanceof HTMLElement) ||
     activeElement === document.body ||
-    // Shaka focuses its container to keep its shortcuts working, which leaves nothing to activate
-    activeElement.classList.contains('shaka-video-container') ||
     !isVisible(activeElement)
   ) {
     return moveGamepadFocus('down', { remote })
+  }
+
+  if (activeElement.matches(VIDEO_SELECTOR)) {
+    // Shaka also focuses the video after clicks and closed menus, to keep its
+    // shortcuts working. The first press shows where the focus is instead of
+    // playing or pausing, which the player does once it shows.
+    if (!activeElement.matches(':focus-visible')) {
+      activeElement.blur()
+      activeElement.focus({ preventScroll: true, focusVisible: true })
+    }
+    return true
   }
 
   if (
@@ -583,10 +688,9 @@ export function deactivateActiveRangeInput() {
 }
 
 /**
- * @param {HTMLElement | null} [navigationRootOverride]
- * @param {boolean} [remote] Includes video players, which TV remotes control directly
+ * @param {Element | null} [navigationRootOverride]
  */
-function getFocusableElements(navigationRootOverride = null, remote = false) {
+function getFocusableElements(navigationRootOverride = null) {
   const navigationRoot = navigationRootOverride ?? getNavigationRoot()
 
   return Array.from(navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
@@ -603,7 +707,7 @@ function getFocusableElements(navigationRootOverride = null, remote = false) {
     return element.tabIndex >= 0 ||
       element.getAttribute('role') === 'tab' ||
       element.matches('.tabBar .tab[role="button"]') ||
-      (remote && element.matches(VIDEO_SELECTOR))
+      element.matches(VIDEO_SELECTOR)
   })
 }
 
@@ -632,80 +736,338 @@ export function hasVisibleGamepadLayer() {
 }
 
 /**
+ * The best next element in the direction, like Android's FocusFinder: elements
+ * in line with the focus come first, then the nearest by their edges.
  * @param {HTMLElement} currentElement
  * @param {HTMLElement[]} candidates
  * @param {'up' | 'down' | 'left' | 'right'} direction
- * @param {boolean} [remote] From a video, its own controls come first, such as its seek bar below its center
- * @returns {HTMLElement | null}
+ * @returns {HTMLElement | typeof SCROLL_PAGE | null}
  */
-function findSpatialCandidate(currentElement, candidates, direction, remote = false) {
-  const currentRect = currentElement.getBoundingClientRect()
-  const currentCenter = getRectCenter(currentRect)
-  const entersElement = remote && currentElement.matches(VIDEO_SELECTOR)
+function findSpatialCandidate(currentElement, candidates, direction) {
+  const source = getNavigationRect(currentElement)
+  const horizontal = direction === 'left' || direction === 'right'
+  // From the video, its own controls come first, such as the ones in its top bar.
+  const entersElement = currentElement.matches(VIDEO_SELECTOR)
   // Controls that float over the page, such as the mini player's, keep the
   // focus among themselves before it moves to the page behind them.
   const group = currentElement.closest('[data-focus-group]')
   // From bars that stay in place, such as the header, the page that scrolled
   // out of view is no neighbor.
-  const bar = getFixedBar(currentElement)
-  let closestElement = null
-  let closestScore = Number.POSITIVE_INFINITY
-  let closestGroupElement = null
-  let closestGroupScore = Number.POSITIVE_INFINITY
+  const pinned = getPinnedAncestor(currentElement)
+  /** @type {Map<Element, Element | null>} */
+  const sections = new Map()
+  const section = getNavigationSection(currentElement, sections)
+  const sectionRect = section?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  let best = null
+  let bestInGroup = null
+  let bestInSection = null
 
   for (const candidate of candidates) {
-    if (candidate === currentElement || (currentElement.contains(candidate) && !entersElement)) {
+    // The player moves from its seek bar to the video itself, see GAMEPAD_ACTION_EVENT.
+    if (candidate === currentElement || candidate.contains(currentElement) ||
+      (currentElement.contains(candidate) && !entersElement)) {
       continue
     }
 
-    const candidateRect = candidate.getBoundingClientRect()
-    if (bar !== null && !bar.contains(candidate) && !isOnScreen(candidateRect)) {
+    const rect = getNavigationRect(candidate)
+    if (pinned !== null && !pinned.contains(candidate) && !isOnScreen(rect)) {
       continue
     }
-    const candidateCenter = getRectCenter(candidateRect)
-    const horizontalDistance = candidateCenter.x - currentCenter.x
-    const verticalDistance = candidateCenter.y - currentCenter.y
-    const isHorizontal = direction === 'left' || direction === 'right'
-    const primaryDistance = isHorizontal ? horizontalDistance : verticalDistance
-    const pointsInDirection = direction === 'left' || direction === 'up'
-      ? primaryDistance < -1
-      : primaryDistance > 1
-
-    if (!pointsInDirection) {
+    if (!isCandidate(source, rect, direction, currentElement.contains(candidate))) {
+      continue
+    }
+    const sameSection = getNavigationSection(candidate, sections) === section
+    // Left and right stay in the row, instead of jumping to the next setting
+    // or the other column further up or down. They can still move on to
+    // another section beside this one, such as from the side navigation to
+    // the page, but not to the header above it.
+    if (horizontal && !inBeam(source, rect, direction) && (sameSection || !inBeam(sectionRect, rect, direction))) {
       continue
     }
 
-    const crossDistance = Math.abs(isHorizontal ? verticalDistance : horizontalDistance)
-    const aligned = isHorizontal
-      ? rangesOverlap(currentRect.top, currentRect.bottom, candidateRect.top, candidateRect.bottom)
-      : rangesOverlap(currentRect.left, currentRect.right, candidateRect.left, candidateRect.right)
-    const score = Math.abs(primaryDistance) + crossDistance * (aligned ? 0.2 : 2) + (aligned ? 0 : 100)
-
-    if (score < closestScore) {
-      closestElement = candidate
-      closestScore = score
+    const entry = { element: candidate, rect }
+    if (best === null || isBetterCandidate(source, rect, best.rect, direction)) {
+      best = entry
     }
-    if (group?.contains(candidate) && score < closestGroupScore) {
-      closestGroupElement = candidate
-      closestGroupScore = score
+    if (group?.contains(candidate) && (bestInGroup === null || isBetterCandidate(source, rect, bestInGroup.rect, direction))) {
+      bestInGroup = entry
+    }
+    // Sections, such as the page, a bar over it, or a list that scrolls by
+    // itself, keep the focus until they have nothing left in the direction.
+    // Content that scrolled under the header would otherwise lose to it.
+    if (sameSection && (bestInSection === null || isBetterCandidate(source, rect, bestInSection.rect, direction))) {
+      bestInSection = entry
     }
   }
 
-  return closestGroupElement ?? closestElement
+  if (bestInGroup !== null) return bestInGroup.element
+  if (bestInSection !== null) return bestInSection.element
+  // Text can follow the last control in the page, so it scrolls on before the focus leaves it.
+  if (section === null && best !== null && getNavigationRoot() === document && getPageScrollDistance(direction, source) > 0) {
+    return SCROLL_PAGE
+  }
+  return best?.element ?? null
 }
 
 /**
- * The bar that the element lies in and that stays in place while the page
- * scrolls, such as the header or a dialog.
+ * Like findSpatialCandidate() from the edge of the screen, for when the focus
+ * scrolled out of view or there is none: what shows of the page comes first.
+ * @param {HTMLElement[]} candidates
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @returns {HTMLElement | null}
+ */
+function findOnScreenCandidate(candidates, direction) {
+  const inPage = candidates.filter(candidate => candidate.closest(PAGE_SELECTOR) !== null)
+  const pool = inPage.length > 0 ? inPage : candidates
+  const onScreen = pool.filter(candidate => isOnScreen(getNavigationRect(candidate)))
+  if (onScreen.length === 0) return pool[0] ?? null
+  // Up and left continue from the end of what shows, down and right from its start.
+  const fromEnd = direction === 'up' || direction === 'left'
+  let best = null
+  let bestTop = 0
+  for (const candidate of onScreen) {
+    const { top } = getNavigationRect(candidate)
+    if (best === null || (fromEnd ? top > bestTop : top < bestTop)) {
+      best = candidate
+      bestTop = top
+    }
+  }
+  return best
+}
+
+/**
+ * Whether the page moved the focus out of view, such as with the right stick.
+ * Bars that stay in place, and layers, keep it in view.
+ * @param {HTMLElement} element
+ */
+function isScrolledAway(element) {
+  return getNavigationRoot() === document && !isOnScreen(getNavigationRect(element))
+}
+
+/**
+ * How far the page scrolls on when a press finds nothing to focus in it.
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @param {DOMRect | null} focus Stays in view when given
+ */
+function getPageScrollDistance(direction, focus) {
+  const scroller = document.scrollingElement
+  if (scroller === null || (direction !== 'up' && direction !== 'down')) return 0
+  const available = direction === 'up'
+    ? scroller.scrollTop
+    : scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+  let distance = Math.min(available, window.innerHeight / 2)
+  if (focus !== null) {
+    // Up to a quarter of the window from its other edge, clear of the bars there.
+    distance = Math.min(distance, direction === 'up'
+      ? window.innerHeight * 3 / 4 - focus.bottom
+      : focus.top - window.innerHeight / 4)
+  }
+  return distance >= 1 ? distance : 0
+}
+
+/**
+ * Whether the destination lies in the direction from the source. A control in
+ * the video counts by its center.
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @param {boolean} inside
+ */
+function isCandidate(source, destination, direction, inside) {
+  if (inside) {
+    const sourceCenter = getRectCenter(source)
+    const destinationCenter = getRectCenter(destination)
+    switch (direction) {
+      case 'left': return destinationCenter.x < sourceCenter.x - 1
+      case 'right': return destinationCenter.x > sourceCenter.x + 1
+      case 'up': return destinationCenter.y < sourceCenter.y - 1
+      case 'down': return destinationCenter.y > sourceCenter.y + 1
+    }
+  }
+
+  switch (direction) {
+    case 'left':
+      return (source.right > destination.right || source.left >= destination.right) && source.left > destination.left
+    case 'right':
+      return (source.left < destination.left || source.right <= destination.left) && source.right < destination.right
+    case 'up':
+      return (source.bottom > destination.bottom || source.top >= destination.bottom) && source.top > destination.top
+    case 'down':
+      return (source.top < destination.top || source.bottom <= destination.top) && source.bottom < destination.bottom
+  }
+}
+
+/**
+ * @param {DOMRect} source
+ * @param {DOMRect} first
+ * @param {DOMRect} second
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @returns {boolean} whether the first rectangle is the better destination
+ */
+function isBetterCandidate(source, first, second, direction) {
+  if (beamBeats(source, first, second, direction)) return true
+  if (beamBeats(source, second, first, direction)) return false
+  return getWeightedDistance(source, first, direction) < getWeightedDistance(source, second, direction)
+}
+
+/**
+ * An element in line with the source beats one that isn't, unless that one
+ * lies entirely before it up or down and it is more than half a window away.
+ * Android also lets the nearer one win within that half, which would move
+ * diagonally into another column instead of to the control right above.
+ * @param {DOMRect} source
+ * @param {DOMRect} first
+ * @param {DOMRect} second
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function beamBeats(source, first, second, direction) {
+  if (!inBeam(source, first, direction) || inBeam(source, second, direction)) return false
+  if (!liesBeyond(source, second, direction)) return true
+  if (direction === 'left' || direction === 'right') return true
+  return getMajorAxisDistance(source, first, direction) <
+    Math.max(getMajorAxisDistanceToFarEdge(source, second, direction), window.innerHeight / 2)
+}
+
+/**
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function inBeam(source, destination, direction) {
+  return direction === 'left' || direction === 'right'
+    ? rangesOverlap(source.top, source.bottom, destination.top, destination.bottom)
+    : rangesOverlap(source.left, source.right, destination.left, destination.right)
+}
+
+/**
+ * Whether the destination lies entirely beyond the source's edge.
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function liesBeyond(source, destination, direction) {
+  switch (direction) {
+    case 'left': return source.left >= destination.right
+    case 'right': return source.right <= destination.left
+    case 'up': return source.top >= destination.bottom
+    case 'down': return source.bottom <= destination.top
+  }
+}
+
+/**
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function getMajorAxisDistance(source, destination, direction) {
+  switch (direction) {
+    case 'left': return Math.max(0, source.left - destination.right)
+    case 'right': return Math.max(0, destination.left - source.right)
+    case 'up': return Math.max(0, source.top - destination.bottom)
+    case 'down': return Math.max(0, destination.top - source.bottom)
+  }
+}
+
+/**
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function getMajorAxisDistanceToFarEdge(source, destination, direction) {
+  switch (direction) {
+    case 'left': return Math.max(1, source.left - destination.left)
+    case 'right': return Math.max(1, destination.right - source.right)
+    case 'up': return Math.max(1, source.top - destination.top)
+    case 'down': return Math.max(1, destination.bottom - source.bottom)
+  }
+}
+
+/**
+ * Distance in the direction counts more than the offset across it.
+ * @param {DOMRect} source
+ * @param {DOMRect} destination
+ * @param {'up' | 'down' | 'left' | 'right'} direction
+ */
+function getWeightedDistance(source, destination, direction) {
+  const sourceCenter = getRectCenter(source)
+  const destinationCenter = getRectCenter(destination)
+  const horizontal = direction === 'left' || direction === 'right'
+  const major = getMajorAxisDistance(source, destination, direction)
+  const minor = horizontal
+    ? Math.abs(sourceCenter.y - destinationCenter.y)
+    : Math.abs(sourceCenter.x - destinationCenter.x)
+  return 13 * major * major + minor * minor
+}
+
+/**
+ * What shows of the element. Custom checkboxes and radio buttons hide their
+ * input in a corner and show their label instead.
+ * @param {HTMLElement} element
+ * @returns {HTMLElement}
+ */
+function getNavigationElement(element) {
+  if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) {
+    const { width, height } = element.getBoundingClientRect()
+    if (width <= 1 || height <= 1) {
+      const label = Array.from(element.labels ?? []).find(isVisible)
+      if (label !== undefined) return label
+    }
+  }
+  return element
+}
+
+/** @param {HTMLElement} element */
+function getNavigationRect(element) {
+  return getNavigationElement(element).getBoundingClientRect()
+}
+
+/**
+ * The nearest element from the given one up that stays in place while the
+ * page scrolls, such as the header, a page toolbar or a dialog.
  * @param {Element} element
  * @returns {Element | null}
  */
-function getFixedBar(element) {
+function getPinnedAncestor(element) {
   for (let ancestor = element; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    const { position } = getComputedStyle(ancestor)
-    if (position === 'fixed' || position === 'sticky') return ancestor
+    if (isPinned(getComputedStyle(ancestor))) return ancestor
   }
   return null
+}
+
+/**
+ * The nearest element from the given one up that stays in place while the
+ * page scrolls, or that scrolls by itself, or null for the page.
+ * @param {Element} element
+ * @param {Map<Element, Element | null>} cache For checking many elements at once
+ * @returns {Element | null}
+ */
+function getNavigationSection(element, cache) {
+  /** @type {Element[]} */
+  const visited = []
+  let section = null
+  for (let ancestor = element; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    const cached = cache.get(ancestor)
+    if (cached !== undefined) {
+      section = cached
+      break
+    }
+    visited.push(ancestor)
+    const style = getComputedStyle(ancestor)
+    if (isPinned(style) ||
+      (ancestor.scrollHeight > ancestor.clientHeight + 1 && SCROLLING_OVERFLOW.has(style.overflowY)) ||
+      (ancestor.scrollWidth > ancestor.clientWidth + 1 && SCROLLING_OVERFLOW.has(style.overflowX))) {
+      section = ancestor
+      break
+    }
+  }
+  // Elements below a section share it.
+  for (const ancestor of visited) cache.set(ancestor, section)
+  return section
+}
+
+/** @param {CSSStyleDeclaration} style */
+function isPinned(style) {
+  return style.position === 'fixed' || style.position === 'sticky'
 }
 
 /** @param {DOMRect} rect */
@@ -713,6 +1075,7 @@ function isOnScreen(rect) {
   return rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth
 }
 
+/** @param {DOMRect} rect */
 function getRectCenter(rect) {
   return {
     x: rect.left + rect.width / 2,

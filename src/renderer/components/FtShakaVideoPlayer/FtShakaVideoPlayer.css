@@ -202,6 +202,13 @@
   opacity: 1;
 }
 
+/* Gamepads and TV remotes play, pause and seek from the focused video, but
+   Shaka hides its container's focus. Fullscreen video has nothing else to focus. */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:not(:fullscreen, .fullWindow)) {
+  outline: 3px solid var(--primary-color);
+  outline-offset: -3px;
+}
+
 .ftVideoPlayer.presentationModeChanging > .paidPromotionOverlay {
   transition: opacity 150ms ease;
 }

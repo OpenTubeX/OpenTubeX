@@ -34,13 +34,6 @@
   object-fit: contain;
 }
 
-/* A TV remote plays, pauses and seeks from the focused video, but Shaka hides
-   its container's focus. Fullscreen video has nothing else to focus. */
-:root.appTelevision:not(.hideOutlines) .shaka-video-container:focus-visible:not(:fullscreen, .fullWindow) {
-  outline: 3px solid var(--primary-color);
-  outline-offset: -3px;
-}
-
 /* Fullscreen video fills the screen, and the controls over it keep clear of the margin. */
 :root.appTelevision .ftVideoPlayer.fullWindow > .shaka-controls-container {
   inset-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);

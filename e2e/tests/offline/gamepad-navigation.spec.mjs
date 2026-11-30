@@ -1,5 +1,5 @@
 import { expect, goTo, goToSettingsSection, test } from '../../helpers/app.mjs'
-import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
+import { activeTab, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 const PLAYER_SEED = {
@@ -193,6 +193,22 @@ test.describe('at 95% UI scale', () => {
     await expect(categories.nth(1)).toBeFocused()
     await pressGamepadButton(page, 'down')
     await expect(categories.nth(2)).toBeFocused()
+
+    // Checkboxes hide their inputs in a corner, and columns place them apart
+    // from their labels, so right must follow the labels to the next column.
+    const subscriptionSettings = await goToSettingsSection(page, 'subscription')
+    const checkboxes = subscriptionSettings.locator('.checkboxColumns input[type="checkbox"]')
+    await checkboxes.first().focus()
+    const nextInRow = await checkboxes.evaluateAll(inputs => {
+      const [first, ...others] = inputs.map(input => input.labels[0].getBoundingClientRect())
+      return others.findIndex(rect => rect.left > first.right && rect.top < first.bottom && first.top < rect.bottom) + 1
+    })
+    expect(nextInRow).toBeGreaterThan(0)
+    await pressGamepadButton(page, 'right')
+    await expect(checkboxes.nth(nextInRow)).toBeFocused()
+    // Nothing follows the last column in its row, so the focus stays.
+    await pressGamepadButton(page, 'right')
+    await expect(checkboxes.nth(nextInRow)).toBeFocused()
   })
 })
 
@@ -310,22 +326,103 @@ test('uses the menu button to toggle playback', async ({ app, page }) => {
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 })
 
-test('moves the focus into the page when the player only holds it for its shortcuts', async ({ app, page }) => {
+test('plays, seeks and reaches the controls from the video', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  const container = page.locator(`${activeTab} .shaka-video-container`)
+  const controls = container.locator('.shaka-controls-container')
+  const seekBar = container.locator('.shaka-seek-bar')
+  const time = () => video.evaluate(element => element.currentTime)
+
+  // Playing videos hide their controls, so the video itself is the stop below the header.
+  await expect(controls).not.toHaveAttribute('shown')
+  await page.locator('.topNav a.logo').focus()
+  await pressGamepadButton(page, 'down')
+  await expect(container).toBeFocused()
+
+  await pressGamepadButton(page, 'primary')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+  const start = await time()
+  await pressGamepadButton(page, 'right')
+  await expect.poll(time).toBeGreaterThan(start + 1)
+  await pressGamepadButton(page, 'primary')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+
+  // Down shows the controls and moves into them, and they stay while they have the focus.
+  await pressGamepadButton(page, 'down')
+  await expect(seekBar).toBeFocused()
+  await expect(controls).toHaveClass(/\bshaka-keyboard-navigation\b/)
+  await expect(controls).toHaveAttribute('shown', 'true')
+  await pressGamepadButton(page, 'down')
+  await expect(container.locator(':focus')).toHaveCount(1)
+  await expect(seekBar).not.toBeFocused()
+  await pressGamepadButton(page, 'up')
+  await expect(seekBar).toBeFocused()
+  await pressGamepadButton(page, 'up')
+  await expect(container).toBeFocused()
+  await expect(controls).not.toHaveClass(/\bshaka-keyboard-navigation\b/)
+
+  // Shaka focuses the video for its shortcuts after clicks, where the first
+  // press only shows the focus instead of pausing.
+  await container.evaluate(element => {
+    element.blur()
+    element.focus({ focusVisible: false })
+  })
+  await expect.poll(() => container.evaluate(element => element.matches(':focus-visible'))).toBe(false)
+  await pressGamepadButton(page, 'primary')
+  await expect.poll(() => container.evaluate(element => element.matches(':focus-visible'))).toBe(true)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
+})
+
+test('moves back up through a scrolled page before it enters the header', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
   await video.evaluate(element => element.pause())
   await page.bringToFront()
   await connectMockGamepad(page)
 
-  // Shaka focuses its container after clicks on the video and closed menus.
-  const container = page.locator('.tabContent[aria-hidden="false"] .shaka-video-container')
-  await container.focus()
-  await expect(container).toBeFocused()
+  await page.locator('.topNav a.logo').focus()
+  for (let press = 0; press < 30 && await page.evaluate(() => window.scrollY) < 600; press++) {
+    await pressGamepadButton(page, 'down')
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(600)
 
-  await pressGamepadButton(page, 'primary')
-  await expect(container).not.toBeFocused()
-  await expect.poll(() => page.evaluate(() => document.activeElement?.matches(':focus-visible'))).toBe(true)
-  expect(await video.evaluate(element => element.paused)).toBe(true)
+  // Content that scrolled under the header is closer to it than to the header's own controls.
+  const inHeader = () => page.evaluate(() => document.activeElement?.closest('.topNav') != null)
+  for (let press = 0; press < 60 && !await inHeader(); press++) {
+    await pressGamepadButton(page, 'up')
+  }
+  expect(await inHeader()).toBe(true)
+  // The smooth scroll that reveals the content above can still be running.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2)
+})
+
+test('scrolls with the right stick and moves on from what shows', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => element.pause())
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  await page.locator('.topNav a.logo').focus()
+  await pressGamepadButton(page, 'down')
+
+  const focusedElement = await page.evaluateHandle(() => document.activeElement)
+  const viewportHeight = await page.evaluate(() => window.innerHeight)
+  await page.evaluate(() => { window.__e2eGamepad.axes[3] = 1 })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(viewportHeight)
+  await page.evaluate(() => { window.__e2eGamepad.axes[3] = 0 })
+  const scrollY = await page.evaluate(() => window.scrollY)
+
+  // The focus scrolled away with the page, so the D-pad continues from what shows.
+  await pressGamepadButton(page, 'down')
+  expect(await focusedElement.evaluate(element => element === document.activeElement)).toBe(false)
+  expect(await page.evaluate(() => {
+    const rect = document.activeElement.getBoundingClientRect()
+    return rect.bottom > 0 && rect.top < window.innerHeight
+  })).toBe(true)
+  expect(Math.abs(await page.evaluate(() => window.scrollY) - scrollY)).toBeLessThan(viewportHeight)
 })
 
 test('backs out of the player menu without leaving the video', async ({ app, page }) => {
