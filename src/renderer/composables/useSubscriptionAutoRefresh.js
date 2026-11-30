@@ -240,7 +240,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         if (denied) showAndroidSubscriptionRefreshNotificationWarning()
       }
     } catch (error) {
-      configuredBackground = null
+      // Retried with the next change, unless a newer configuration replaced it
+      if (configuredBackground === fingerprint) configuredBackground = null
       console.error('Failed to configure closed-app subscription refreshes', error)
     }
   }, { immediate: true })
