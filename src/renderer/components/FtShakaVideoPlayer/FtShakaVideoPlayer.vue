@@ -7813,14 +7813,14 @@ function updateVolume() {
     .forEach(segment => {
       segment.unskipped = !video_.muted
     })
+  if (sponsorBlockVolumeChange) {
+    return
+  }
   if (initialVolumeState !== null) {
     if (video_.volume === initialVolumeState.volume && video_.muted === initialVolumeState.muted) {
       return
     }
     initialVolumeState = null
-  }
-  if (sponsorBlockVolumeChange) {
-    return
   }
 
   if (isCapacitorMobilePlayer()) return
