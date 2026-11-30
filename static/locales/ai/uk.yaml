@@ -1997,6 +1997,7 @@ Channel:
   Show refresh errors: "Показувати помилки оновлення"
   Track removed videos: Відстежувати видалені відео
 Video:
+  Live videos cannot be marked as watched: 'Прямі трансляції та майбутні відео можна позначити як переглянуті лише після їх завершення'
   Play in Background: "Відтворити у фоні"
   Info panel source: 'Джерело: {source}'
   External DRM Protected: "Відео, захищені DRM, неможливо відтворити в OpenTubeX, оскільки для цього потрібні пропрієтарні компоненти з закритим вихідним кодом."

@@ -2540,6 +2540,7 @@ Channel:
     Shows: Shows
     This channel does not currently have any shows: Dieser Kanal hat derzeit keine Shows
 Video:
+  Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
   AI-generated video summary: "KI-generierte Videozusammenfassung"
   Quality and accuracy may vary: "Qualität und Genauigkeit können variieren"

@@ -1979,6 +1979,7 @@ Channel:
   Show refresh errors: "Prikaži pogreške osvježavanja"
   Track removed videos: Prati uklonjena videa
 Video:
+  Live videos cannot be marked as watched: 'Prijenosi uživo i nadolazeći videozapisi mogu se označiti kao pogledani tek kad završe'
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'
   External DRM Protected: "DRM-om zaštićena videa ne mogu se reproducirati u OpenTubeXu jer zahtijevaju vlasničke komponente zatvorenog koda."

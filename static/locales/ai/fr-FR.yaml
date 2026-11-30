@@ -1955,6 +1955,7 @@ Channel:
   Show refresh errors: "Afficher les erreurs d’actualisation"
   Track removed videos: Suivre les vidéos retirées
 Video:
+  Live videos cannot be marked as watched: 'Les diffusions en direct et les vidéos à venir ne peuvent être marquées comme vues qu’une fois terminées'
   Play in Background: "Lire en arrière-plan"
   Info panel source: 'Source : {source}'
   External DRM Protected: "Les vidéos protégées par DRM ne peuvent pas être lues dans OpenTubeX, car elles nécessitent des composants propriétaires et à source fermée."

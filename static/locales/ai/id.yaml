@@ -1972,6 +1972,7 @@ Channel:
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
 Video:
+  Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'
   External DRM Protected: "Video yang dilindungi DRM tidak dapat diputar di OpenTubeX, karena memerlukan komponen sumber tertutup dan berpemilik."

@@ -2004,6 +2004,7 @@ Channel:
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
 Video:
+  Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'
   External DRM Protected: "Video's die beschermd worden door DRM kunnen niet worden afgespeeld in OpenTubeX omdat ze propriëtaire onderdelen met gesloten broncode vereisen."

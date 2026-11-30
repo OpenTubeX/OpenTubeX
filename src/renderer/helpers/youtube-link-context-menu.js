@@ -3,7 +3,7 @@ import { shallowRef } from 'vue'
 import store from '../store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { isHistoryEntryWatched } from './history'
-import { getYoutubeVideoShareUrl, transformOpenTubeXRouteUrl } from './share'
+import { getYoutubeVideoShareUrl } from './share'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { downloadMenuItem } from './templateDownloads'
 import {
@@ -21,6 +21,12 @@ import { supportsYtDlp } from './ytDlpCapabilities'
 
 // The YouTube addresses that the app opens itself when clicked, see `handleLinkClick` in `App.vue`
 const YOUTUBE_URL_PATTERN = /^https?:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\/(?!.*live_chat)/
+// The channel page tabs of YouTube channel sections, like `getYoutubeUrlInfo` opens them
+const CHANNEL_TABS = new Map([
+  ['videos', 'videos'], ['shorts', 'shorts'], ['live', 'live'], ['streams', 'live'], ['playlists', 'playlists'],
+  ['podcasts', 'podcasts'], ['courses', 'courses'], ['shows', 'shows'], ['releases', 'releases'],
+  ['channels', 'about'], ['about', 'about'], ['community', 'community']
+])
 
 /**
  * The download prompt that App shows for video link menus.
@@ -41,11 +47,13 @@ export function getAppLinkUrl(href) {
 
   const url = new URL(href)
   let route = null
-  const channelId = url.pathname.match(/^\/channel\/(UC[\w-]{22})(?:\/|$)/)?.[1]
+  const [, channelId, channelSection] = url.pathname.match(/^\/channel\/(UC[\w-]{22})(?:\/([^/]+))?\/?$/) ?? []
+  // Community links with `lb` link a post, and other sections aren't channel tabs
+  const channelTab = channelSection && !url.searchParams.has('lb') ? CHANNEL_TABS.get(channelSection) : undefined
   const hashtag = url.pathname.match(/^\/hashtag\/([^#&/?]+)$/)?.[1]
   const postId = url.pathname.match(/^\/post\/([\w-]+)$/)?.[1]
-  if (channelId) {
-    route = `/channel/${channelId}`
+  if (channelId && (!channelSection || channelTab)) {
+    route = `/channel/${channelId}${channelTab ? `/${channelTab}` : ''}`
   } else if (url.pathname === '/playlist' && /^[\w-]+$/.test(url.searchParams.get('list') ?? '')) {
     route = `/playlist/${url.searchParams.get('list')}`
   } else if (hashtag) {
@@ -138,7 +146,6 @@ async function withVideo(videoId, t, action) {
  */
 export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) {
   const path = `/watch/${videoId}`
-  const route = `${path}?${new URLSearchParams(query)}`
   const playlistId = query.playlistId ?? ''
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
   const thumbnail = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference, invidiousUrl, store.getters.getThumbnailPreference)
@@ -224,6 +231,11 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
       icon: ['fas', 'eye'],
       // `loadVideo` returns the history entry if there is one, which keeps its progress
       run: () => withVideo(videoId, t, async (video) => {
+        // Like video cards, which offer it only for videos that already ended
+        if (video.isLive || video.isUpcoming) {
+          showToast({ message: t('Video.Live videos cannot be marked as watched'), image: thumbnail, icon: ['fas', 'circle-exclamation'] })
+          return
+        }
         await store.dispatch('updateHistory', {
           ...video,
           videoId,
@@ -259,19 +271,22 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
     }))
   }
 
-  const youTubeUrl = new URL('https://www.youtube.com/watch')
-  youTubeUrl.searchParams.set('v', videoId)
-  if (playlistId) youTubeUrl.searchParams.set('list', playlistId)
-  if (query.timestamp) youTubeUrl.searchParams.set('t', query.timestamp)
+  // The link's playlist, time and linked comment
+  const youTubeParameters = new URLSearchParams()
+  if (playlistId) youTubeParameters.set('list', playlistId)
+  if (query.timestamp) youTubeParameters.set('t', query.timestamp)
+  if (query.commentId) youTubeParameters.set('lc', query.commentId)
+  const youTubeShareUrl = `https://youtu.be/${videoId}${youTubeParameters.size > 0 ? `?${youTubeParameters}` : ''}`
+  const youTubeUrl = `https://www.youtube.com/watch?v=${videoId}${youTubeParameters.size > 0 ? `&${youTubeParameters}` : ''}`
   const copyItems = [{
     label: t('Context Menu.Copy YouTube Link'),
     icon: ['fab', 'youtube'],
-    run: () => copyToClipboard(transformOpenTubeXRouteUrl(route, true), { messageOnSuccess: t('Share.YouTube URL copied to clipboard') })
+    run: () => copyToClipboard(youTubeShareUrl, { messageOnSuccess: t('Share.YouTube URL copied to clipboard') })
   }]
   const openItems = [{
     label: t('Video.Open in YouTube'),
     icon: ['fab', 'youtube'],
-    run: () => openExternalLink(youTubeUrl.toString())
+    run: () => openExternalLink(youTubeUrl)
   }]
   if (usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)) {
     const invidiousVideoUrl = `${invidiousUrl}/watch?v=${videoId}${playlistId ? `&list=${playlistId}` : ''}`

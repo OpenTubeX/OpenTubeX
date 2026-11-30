@@ -2195,6 +2195,7 @@ Channel:
   Show refresh errors: "Wys herlaaifoute"
   Track removed videos: Spoor verwyderde video’s na
 Video:
+  Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk
   AI-generated video summary: KI-gegenereerde video-opsomming

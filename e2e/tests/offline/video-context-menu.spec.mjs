@@ -397,7 +397,13 @@ test('channel names keep their channel context menu', async ({ page, app }) => {
 })
 
 test.describe('YouTube links in descriptions', () => {
-  test.use({ seed: { ...SEED, settings: { ...SEED.settings, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
+  const liveVideoId = 'liveVideoId'
+  test.use({
+    seed: {
+      settings: { ...SEED.settings, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
+      history: [...SEED.history, { ...SEED.history[0], _id: liveVideoId, videoId: liveVideoId, title: 'Live stream', watchProgress: 0, isLive: true }]
+    }
+  })
 
   test('video links open the menu of video cards, and channel links that of channels', async ({ app, page }) => {
     const channelId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -409,11 +415,15 @@ test.describe('YouTube links in descriptions', () => {
       watchView.videoDescription = description
       watchView.videoDescriptionHtml = ''
       await watchView.$nextTick()
-    }, `Next: https://youtu.be/${VIDEO_ID}?t=42\nBy https://www.youtube.com/channel/${channelId}`)
+    }, [
+      `Next: https://youtu.be/${VIDEO_ID}?t=42&lc=UgComment`,
+      `By https://www.youtube.com/channel/${channelId}/playlists`,
+      `Live: https://youtu.be/${liveVideoId}`
+    ].join('\n'))
 
     const description = page.locator(`${activeTab} .videoDescription`)
     const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
-    const videoLink = description.getByRole('link', { name: `youtu.be/${VIDEO_ID}?t=42`, exact: true })
+    const videoLink = description.getByRole('link', { name: `youtu.be/${VIDEO_ID}?t=42&lc=UgComment`, exact: true })
     await videoLink.click({ button: 'right' })
     for (const name of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link', 'Open in a New Tab', 'Open in a New Window']) {
       await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
@@ -421,7 +431,7 @@ test.describe('YouTube links in descriptions', () => {
     await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
     await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
     await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
-      .toBe(`https://youtu.be/${VIDEO_ID}?t=42`)
+      .toBe(`https://youtu.be/${VIDEO_ID}?t=42&lc=UgComment`)
 
     // The queue gets the video's details from the history instead of the link's address
     await videoLink.click({ button: 'right' })
@@ -429,11 +439,21 @@ test.describe('YouTube links in descriptions', () => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchQueue.map(({ videoId, title, author }) => ({ videoId, title, author }))))
       .toEqual([{ videoId: VIDEO_ID, title: 'Video menu test', author: 'Test Channel' }])
 
-    await description.getByRole('link', { name: `youtube.com/channel/${channelId}`, exact: true }).click({ button: 'right' })
-    for (const name of ['Pin to Navigation', 'Open in a New Tab', 'Copy YouTube Link']) {
+    // Like video cards, which don't offer it for them, live streams aren't saved as watched videos
+    await description.getByRole('link', { name: `youtu.be/${liveVideoId}`, exact: true }).click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Mark As Watched', exact: true }).click()
+    await expect(page.getByText("Live streams and upcoming videos can't be marked as watched until they end")).toBeVisible()
+    expect(await page.evaluate(id => window.$store.getters.getHistoryCacheById[id], liveVideoId)).toMatchObject({ isWatched: false, isLive: true })
+
+    await description.getByRole('link', { name: `youtube.com/channel/${channelId}/playlists`, exact: true }).click({ button: 'right' })
+    for (const name of ['Pin to Navigation', 'Copy YouTube Link']) {
       await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
     }
     await expect(menu.getByRole('menuitem', { name: 'Add to Queue', exact: true })).toHaveCount(0)
+    // The new tab opens the linked section of the channel
+    await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
+    await expect.poll(() => page.evaluate(async () => (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.route.fullPath)))
+      .toContain(`/channel/${channelId}/playlists`)
   })
 })
 

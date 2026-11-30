@@ -1947,6 +1947,7 @@ Channel:
   Show refresh errors: "Show refresh errors"
   Track removed videos: Track removed videos
 Video:
+  Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Play in Background: "Play in Background"
   Info panel source: 'Source: {source}'
   External DRM Protected: "DRM protected videos cannot be played in OpenTubeX, as they require proprietary, closed source components."

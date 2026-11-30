@@ -2032,6 +2032,7 @@ Channel:
   Show refresh errors: "نمایش خطاهای به‌روزرسانی"
   Track removed videos: ردیابی ویدیوهای برداشته‌شده
 Video:
+  Live videos cannot be marked as watched: 'پخش‌های زنده و ویدیوهای آینده را تا پایان آن‌ها نمی‌توان به‌عنوان تماشاشده علامت زد'
   Play in Background: "پخش در پس‌زمینه"
   Info panel source: 'منبع: {source}'
   External DRM Protected: "ویدیوهای محافظت شده DRM را نمی توان در OpenTubeX پخش کرد، زیرا به اجزای اختصاصی و منبع بسته نیاز دارند."

@@ -2032,6 +2032,7 @@ Channel:
   Show refresh errors: "Паказваць памылкі абнаўлення"
   Track removed videos: Адсочваць выдаленыя відэа
 Video:
+  Live videos cannot be marked as watched: 'Прамыя трансляцыі і будучыя відэа можна адзначыць як прагледжаныя толькі пасля іх завяршэння'
   Play in Background: "Прайграваць у фоне"
   Info panel source: 'Крыніца: {source}'
   External DRM Protected: "Відэа, абароненыя DRM, нельга прайграваць у OpenTubeX, бо для іх патрэбны прапрыетарныя кампаненты з закрытым зыходным кодам."
