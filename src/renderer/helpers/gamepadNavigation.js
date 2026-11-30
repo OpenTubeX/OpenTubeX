@@ -477,10 +477,11 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     ? activeElement
     : null
   let nextElement
-  if (focused === null || isScrolledAway(focused)) {
-    // Without a focus, or one that the page scrolled away from, such as with
-    // the right stick, start from what shows in the page.
-    nextElement = findOnScreenCandidate(focusableElements, direction)
+  const scroller = focused === null ? null : getScrollContainer(focused)
+  if (focused === null || isScrolledAway(focused, scroller)) {
+    // Without a focus, or one that its list or the page scrolled away from,
+    // such as with the right stick, start from what shows there.
+    nextElement = findOnScreenCandidate(focusableElements, direction, scroller)
   } else if (focusableElements.includes(focused)) {
     nextElement = findSpatialCandidate(focused, focusableElements, direction)
   } else {
@@ -811,15 +812,19 @@ function findSpatialCandidate(currentElement, candidates, direction) {
 
 /**
  * Like findSpatialCandidate() from the edge of the screen, for when the focus
- * scrolled out of view or there is none: what shows of the page comes first.
+ * scrolled out of view or there is none: what shows comes first.
  * @param {HTMLElement[]} candidates
  * @param {'up' | 'down' | 'left' | 'right'} direction
+ * @param {Element | null} scroller The list that scrolled the focus away, or null for the page
  * @returns {HTMLElement | null}
  */
-function findOnScreenCandidate(candidates, direction) {
-  const inPage = candidates.filter(candidate => candidate.closest(PAGE_SELECTOR) !== null)
-  const pool = inPage.length > 0 ? inPage : candidates
-  const onScreen = pool.filter(candidate => isOnScreen(getNavigationRect(candidate)))
+function findOnScreenCandidate(candidates, direction, scroller) {
+  const inScroller = scroller === null
+    ? candidates.filter(candidate => candidate.closest(PAGE_SELECTOR) !== null)
+    : candidates.filter(candidate => scroller.contains(candidate))
+  const pool = inScroller.length > 0 ? inScroller : candidates
+  const area = getVisibleArea(scroller)
+  const onScreen = pool.filter(candidate => rectsOverlap(getNavigationRect(candidate), area))
   if (onScreen.length === 0) return pool[0] ?? null
   // Up and left continue from the end of what shows, down and right from its start.
   const fromEnd = direction === 'up' || direction === 'left'
@@ -836,12 +841,48 @@ function findOnScreenCandidate(candidates, direction) {
 }
 
 /**
- * Whether the page moved the focus out of view, such as with the right stick.
- * Bars that stay in place, and layers, keep it in view.
+ * Whether the page or a list moved the focus out of view, such as with the right stick.
  * @param {HTMLElement} element
+ * @param {Element | null} scroller The element's scroll container, or null for the page
  */
-function isScrolledAway(element) {
-  return getNavigationRoot() === document && !isOnScreen(getNavigationRect(element))
+function isScrolledAway(element, scroller) {
+  return !rectsOverlap(getNavigationRect(element), getVisibleArea(scroller))
+}
+
+/**
+ * The nearest ancestor that scrolls by itself, or null for the page.
+ * @param {Element} element
+ * @returns {Element | null}
+ */
+function getScrollContainer(element) {
+  for (let ancestor = element.parentElement; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    if (ancestor.scrollHeight > ancestor.clientHeight + 1 && SCROLLING_OVERFLOW.has(getComputedStyle(ancestor).overflowY)) {
+      return ancestor
+    }
+  }
+  return null
+}
+
+/**
+ * What shows of the scroll container, or of the window for the page.
+ * @param {Element | null} scroller
+ */
+function getVisibleArea(scroller) {
+  const viewport = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  if (scroller === null) return viewport
+  const rect = scroller.getBoundingClientRect()
+  const left = Math.max(rect.left, 0)
+  const top = Math.max(rect.top, 0)
+  return new DOMRect(left, top, Math.min(rect.right, viewport.right) - left, Math.min(rect.bottom, viewport.bottom) - top)
+}
+
+/**
+ * @param {DOMRect} first
+ * @param {DOMRect} second
+ */
+function rectsOverlap(first, second) {
+  return rangesOverlap(first.left, first.right, second.left, second.right) &&
+    rangesOverlap(first.top, first.bottom, second.top, second.bottom)
 }
 
 /**
