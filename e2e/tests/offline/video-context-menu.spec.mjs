@@ -432,6 +432,11 @@ test.describe('YouTube links in descriptions', () => {
     await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
     await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
       .toBe(`https://youtu.be/${VIDEO_ID}?t=42&lc=UgComment`)
+    await videoLink.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
+    await menu.getByRole('menuitem', { name: 'Copy Invidious Link', exact: true }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
+      .toMatch(new RegExp(`/watch\\?v=${VIDEO_ID}&t=42$`))
 
     // The queue gets the video's details from the history instead of the link's address
     await videoLink.click({ button: 'right' })

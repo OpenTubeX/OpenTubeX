@@ -2,8 +2,7 @@ import { shallowRef } from 'vue'
 
 import store from '../store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
-import { isHistoryEntryWatched } from './history'
-import { getYoutubeVideoShareUrl } from './share'
+import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { downloadMenuItem } from './templateDownloads'
 import {
@@ -232,7 +231,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
       // `loadVideo` returns the history entry if there is one, which keeps its progress
       run: () => withVideo(videoId, t, async (video) => {
         // Like video cards, which offer it only for videos that already ended
-        if (video.isLive || video.isUpcoming) {
+        if (!canMarkHistoryEntryAsWatched(video)) {
           showToast({ message: t('Video.Live videos cannot be marked as watched'), image: thumbnail, icon: ['fas', 'circle-exclamation'] })
           return
         }
@@ -289,7 +288,10 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
     run: () => openExternalLink(youTubeUrl)
   }]
   if (usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)) {
-    const invidiousVideoUrl = `${invidiousUrl}/watch?v=${videoId}${playlistId ? `&list=${playlistId}` : ''}`
+    const invidiousParameters = new URLSearchParams({ v: videoId })
+    if (playlistId) invidiousParameters.set('list', playlistId)
+    if (query.timestamp) invidiousParameters.set('t', query.timestamp)
+    const invidiousVideoUrl = `${invidiousUrl}/watch?${invidiousParameters}`
     copyItems.push({ label: t('Context Menu.Copy Invidious Link'), icon: ['fas', 'link'], run: () => copyToClipboard(invidiousVideoUrl) })
     openItems.push({ label: t('Video.Open in Invidious'), icon: ['fas', 'up-right-from-square'], run: () => openExternalLink(invidiousVideoUrl) })
   }
@@ -323,7 +325,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
     items.push({
       label: t('Share.Share Link'),
       icon: ['fas', 'share-nodes'],
-      run: () => shareLink(getYoutubeVideoShareUrl(videoId, playlistId))
+      run: () => shareLink(youTubeShareUrl)
     })
   }
 
