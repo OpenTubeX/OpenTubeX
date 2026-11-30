@@ -190,7 +190,8 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
         }
 
         return response.json().catch((error) => {
-          if (signal?.aborted || error?.name === 'AbortError') throw error
+          // Cancellation and connections that drop while reading the body keep their own error
+          if (!(error instanceof SyntaxError)) throw error
           throw createInvalidApiResponseError(error, { instanceUrl, isYattee, t: i18n.global.t })
         })
       })
