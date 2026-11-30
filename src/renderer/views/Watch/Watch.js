@@ -5330,7 +5330,8 @@ export default defineComponent({
         !this.isPlaybackPaused()
       ) {
         this.playbackProgressedForCurrentVideo = true
-        this.playbackStartGate?.open()
+        // While a reload prepares or loads, the outgoing player still reports its time
+        if (!this.isLoading && this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
         if (this.playbackNetworkRetryPending) {
           this.playbackNetworkRetryPlayedSeconds += elapsedSeconds
           if (this.playbackNetworkRetryPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
@@ -6909,8 +6910,9 @@ export default defineComponent({
         return
       }
 
-      // The video won't play, so its held requests needn't wait for it
-      this.playbackStartGate?.open()
+      // The video won't play, so its held requests needn't wait for it. Before
+      // loading starts, a reload's preparation gets errors of the outgoing player.
+      if (this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
 
       const { Code } = shaka.util.Error
       const errorLabel = `[PLAYER_ERROR: ${error.code === Code.BAD_HTTP_STATUS ? error.data[1] : error.code}]`
