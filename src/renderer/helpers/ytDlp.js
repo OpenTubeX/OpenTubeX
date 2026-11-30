@@ -8,7 +8,7 @@ import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './a
 import { buildYtDlpDownloadArguments, playbackSubtitleArguments, playlistDownloadPartLimit } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
-import { getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
+import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { appFetch } from './rssHub'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
@@ -263,10 +263,10 @@ const capacitor = {
         title: toNonEmptyString(info.title),
         description: toNonEmptyString(info.description),
         uploader: toNonEmptyString(info.uploader),
-        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getTwitchCreatorUrl(info),
+        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
         uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
         channel: toNonEmptyString(info.channel),
-        channelUrl: toNonEmptyString(info.channel_url) ?? getTwitchCreatorUrl(info),
+        channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
         channelThumbnail: info.channel ? creatorAvatarUrl : null,
         thumbnail: toNonEmptyString(info.thumbnail),
         webpageUrl: toNonEmptyString(info.webpage_url),

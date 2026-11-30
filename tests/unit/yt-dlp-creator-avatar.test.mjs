@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
+import { getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
 import { TWITCH_CHAT_CLIENT_ID } from '../../src/twitchChatReplayRequest.js'
 
 test('uses an avatar URL supplied by yt-dlp without another request', async () => {
@@ -130,4 +130,12 @@ test('stops reading an oversized profile response without a content length', asy
   }, async () => new Response(body, { headers: { 'content-type': 'text/html' } }))
   assert.equal(avatar, null)
   assert.ok(chunksRead < 10)
+})
+
+test('links Dailymotion media to their owner by xid', () => {
+  const info = { webpage_url: 'https://www.dailymotion.com/video/x123abc', uploader_id: 'x1owner' }
+  assert.equal(getCreatorUrl(info), 'https://www.dailymotion.com/x1owner')
+  // yt-dlp falls back to the screen name, which isn't a page
+  assert.equal(getCreatorUrl({ ...info, uploader_id: 'Example Owner' }), null)
+  assert.equal(getCreatorUrl({ ...info, webpage_url: 'https://example.test/video/x123abc' }), null)
 })

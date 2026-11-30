@@ -36,6 +36,10 @@ test('opens channel pages of supported platforms instead of playing them with yt
     { path: '/external-channel', query: { platform: 'peertube', id: 'example@peertube.example' } })
   assert.deepEqual(getExternalUrlRoute('https://media.ccc.de/c/exc24'),
     { path: '/external-channel', query: { platform: 'mediaccc', id: 'exc24' } })
+  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/example'),
+    { path: '/external-channel', query: { platform: 'dailymotion', id: 'example' } })
+  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/video/x123abc'),
+    { path: '/external-media', query: { url: 'https://www.dailymotion.com/video/x123abc' } })
   assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/videos/123456789'),
     { path: '/external-media', query: { url: 'https://www.twitch.tv/videos/123456789' } })
 })
