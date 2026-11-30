@@ -1580,13 +1580,16 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
   }
 
   const request = (async () => {
+    // A title can be renamed while the request is in flight, so the lookup
+    // counts from when it started.
+    const fetchedAt = Date.now()
     try {
       const oembedInfo = await (await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`)).json()
       if (typeof oembedInfo.title === 'string' && oembedInfo.title.length > 0) {
         const info = {
           title: oembedInfo.title,
           author: typeof oembedInfo.author_name === 'string' && oembedInfo.author_name.length > 0 ? oembedInfo.author_name : null,
-          fetchedAt: Date.now()
+          fetchedAt
         }
         cacheOembedInfo(videoId, info)
         return info

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
+import vm from 'node:vm'
 
 const documents = []
 globalThis.__videoMetadataDocuments = documents
@@ -238,4 +240,23 @@ test('does not contact YouTube for feed titles when only Invidious may be used',
   assert.equal(oembedRequests.length, requests)
   assert.deepEqual(documents.find(doc => doc._id === 'feed-titles:video000008')?.titles.map(({ title }) => title),
     ['Invidious title'], 'the feed title is kept as it is')
+})
+
+test('feed cards date original titles from when their lookup started', async () => {
+  const source = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
+  const start = source.indexOf('const OEMBED_CACHE_LIMIT')
+  const end = source.indexOf('\n}\n', source.indexOf('export async function getOembedInfo(')) + 3
+  assert.ok(start >= 0 && end > start, 'Update the harness after changing the oEmbed lookup')
+  let now = 1000
+  let respond
+  const { getOembedInfo } = vm.runInNewContext(
+    `${source.slice(start, end).replaceAll('export ', '')}; ({ getOembedInfo })`,
+    { Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }), console }
+  )
+
+  const lookup = getOembedInfo('video000013')
+  // RSS shows a rename while YouTube still answers with the old title.
+  now = 2000
+  respond({ json: async () => ({ title: 'Old original title' }) })
+  assert.equal((await lookup).fetchedAt, 1000)
 })
