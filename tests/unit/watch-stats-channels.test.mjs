@@ -6,6 +6,7 @@ import Datastore from '@seald-io/nedb'
 import { createDesktopDatastore } from '../../src/datastores/sqliteNode.js'
 import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
+import { mergeBackupWatchStatsRecord } from '../../src/renderer/helpers/unifiedBackup.js'
 import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
 
 const { summarizeChannelWatchTime, summarizeGroupWatchTime } = channels
@@ -49,6 +50,33 @@ test('the tracker attributes time to the playing channel and video and records c
   tracker.markCompleted()
   await tracker.flush()
   assert.deepEqual(recorded, [['2026-10-21', 0, { id: 'UCb', name: 'B', videoId: 'video-b', completed: true }]])
+})
+
+test('a completion goes with the failed time of its video, so it is saved with the day', async () => {
+  let now = new Date(2026, 9, 20, 12).getTime()
+  let fails = true
+  const recorded = []
+  const tracker = createWatchTimeTracker(() => true, async (date, seconds, retry, source) => {
+    recorded.push([seconds, retry, source?.completed ?? false])
+    return !fails
+  }, { now: () => now, getSource: () => ({ id: 'UCa', name: 'A', videoId: 'video-a' }) })
+  tracker.track()
+  now += 2000
+  tracker.track()
+  await tracker.flush()
+  fails = false
+  recorded.length = 0
+  tracker.markCompleted()
+  await tracker.flush()
+  assert.deepEqual(recorded, [[2, true, true]])
+})
+
+test('a restored day keeps the channels of a backup with the same total', () => {
+  const plain = { date: '2026-10-20', seconds: 60 }
+  const attributed = { date: '2026-10-20', seconds: 60, channels: [entry('UCa', 60, ['one'])] }
+  assert.equal(mergeBackupWatchStatsRecord(plain, attributed), attributed)
+  assert.equal(mergeBackupWatchStatsRecord(attributed, plain), attributed)
+  assert.equal(mergeBackupWatchStatsRecord(attributed, { ...plain, seconds: 90 }).seconds, 90)
 })
 
 for (const [name, createDatastore] of Object.entries({

@@ -139,7 +139,7 @@ Stats:
   Show all: 'Tampilkan semua ({count})'
   Show fewer: Tampilkan lebih sedikit
   Group totals overlap: Kanal bisa termasuk dalam beberapa grup, sehingga total grup bisa melebihi total waktu tonton.
-  Unattributed time: '{duration} dari periode ini tidak memiliki kanal yang dikenal, seperti waktu yang ditonton sebelum kanal mulai dicatat.'
+  Unattributed time: 'Tanpa kanal yang dikenal: {duration}, seperti waktu yang ditonton sebelum kanal mulai dicatat.'
   No data: Waktu tonton akan muncul di sini setelah Anda menonton video.
   Estimate note: Waktu tonton sebelum pembaruan ini diperkirakan dari progres pemutaran yang tersimpan.
   Adjust imported watch time: Sesuaikan waktu tonton yang diimpor

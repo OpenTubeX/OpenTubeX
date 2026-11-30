@@ -139,7 +139,7 @@ Stats:
   Show all: 'Tümünü göster ({count})'
   Show fewer: Daha az göster
   Group totals overlap: Kanallar birden fazla gruba ait olabileceğinden grup toplamları toplam izleme süresinden fazla olabilir.
-  Unattributed time: 'Bu dönemin {duration} kadarının bilinen bir kanalı yok; örneğin kanallar kaydedilmeye başlamadan önce izlenen süre.'
+  Unattributed time: 'Bilinen kanal olmadan: {duration}; örneğin kanallar kaydedilmeye başlamadan önce izlenen süre.'
   No data: Video izledikçe izleme süreniz burada görünecek.
   Estimate note: Bu güncellemeden önceki izleme süresi, kayıtlı oynatma ilerlemenizden tahmin edilir.
   Adjust imported watch time: İçe aktarılan izleme süresini ayarla

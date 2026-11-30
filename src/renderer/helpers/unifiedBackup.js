@@ -104,7 +104,10 @@ export function mergeBackupHistoryRecord(current, imported) {
 }
 
 export function mergeBackupWatchStatsRecord(current, imported) {
-  return !current || imported.seconds > current.seconds ? imported : current
+  if (!current || imported.seconds > current.seconds) return imported
+  // The same day without its channels takes them from the backup.
+  const attributed = record => Array.isArray(record.channels) && record.channels.length > 0
+  return imported.seconds === current.seconds && attributed(imported) && !attributed(current) ? imported : current
 }
 
 export function mergeBackupWatchStatsAdjustment(currentRecords, currentAdjustment, importedRecords, importedAdjustment) {

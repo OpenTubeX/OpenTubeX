@@ -139,7 +139,7 @@ Stats:
   Show all: 'Vis alle ({count})'
   Show fewer: Vis færre
   Group totals overlap: Kanalar kan høyre til fleire grupper, så summen av gruppene kan bli høgare enn den samla sjåtida.
-  Unattributed time: '{duration} av denne perioden har ingen kjend kanal, til dømes tid sett før kanalar vart registrerte.'
+  Unattributed time: 'Utan kjend kanal: {duration}, til dømes tid sett før kanalar vart registrerte.'
   No data: Sjåtida blir vist her etter kvart som du ser videoar.
   Estimate note: Sjåtid frå før denne oppdateringa er rekna ut frå den lagra avspelingsframdrifta di.
   Adjust imported watch time: Juster importert sjåtid

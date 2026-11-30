@@ -139,7 +139,7 @@ Stats:
   Show all: "Diskouez pep tra ({count})"
   Show fewer: "Diskouez nebeutoc'h"
   Group totals overlap: "Gallout a ra ar chadennoù bezañ e meur a strollad, setu e c'hall hollad ar strolladoù bezañ brasoc'h eget hollad an amzer sellout."
-  Unattributed time: "{duration} eus ar prantad-mañ n'o deus chadenn anavezet ebet, evel an amzer sellet a-raok ma vije enrollet ar chadennoù."
+  Unattributed time: "Hep chadenn anavezet: {duration}, evel an amzer sellet a-raok ma vije enrollet ar chadennoù."
   No data: "Diskouezet e vo an amzer sellout amañ pa sellot ouzh videoioù."
   Estimate note: "Jedadennet eo an amzer sellout a-raok an hizivadenn-mañ diwar ho araokadur lenn enrollet."
   Adjust imported watch time: "Reizhañ an amzer sellout enporzhiet"

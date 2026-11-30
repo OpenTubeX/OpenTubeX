@@ -57,6 +57,7 @@ function daysBetween(start, end) {
 /**
  * @typedef {object} WatchStatsPeriod
  * @property {string} startKey the first day, as a date key
+ * @property {string} chartStartKey the first day of the chart's first point, which can be earlier
  * @property {'day' | 'week' | 'month'} unit what each point of the chart covers
  * @property {{ key: string, start: Date }[]} buckets the points, oldest first
  */
@@ -84,9 +85,9 @@ export function watchStatsPeriod(range, dates, weekStartsOn, now = new Date()) {
     buckets.push({ key: toDateKey(bucket), start: bucket })
     bucket = unit === 'month' ? new Date(bucket.getFullYear(), bucket.getMonth() + 1, 1) : addDays(bucket, unit === 'week' ? 7 : 1)
   }
-  // A period shown by week or month starts with its first whole one, so that
-  // its first point does not drop for lack of earlier days.
-  return { startKey: buckets[0].key, unit, buckets }
+  // The chart's first week or month is whole, so that its first point does
+  // not drop for lack of earlier days. The totals keep the period's own start.
+  return { startKey: toDateKey(start), chartStartKey: buckets[0].key, unit, buckets }
 }
 
 /**

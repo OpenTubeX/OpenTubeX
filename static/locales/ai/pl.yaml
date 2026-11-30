@@ -2196,7 +2196,7 @@ Stats:
   Show all: 'Pokaż wszystkie ({count})'
   Show fewer: Pokaż mniej
   Group totals overlap: Kanały mogą należeć do kilku grup, więc suma czasu grup może przekroczyć całkowity czas oglądania.
-  Unattributed time: '{duration} z tego okresu nie ma znanego kanału, np. czas oglądania sprzed rozpoczęcia zapisywania kanałów.'
+  Unattributed time: 'Bez znanego kanału: {duration}, np. czas oglądania sprzed rozpoczęcia zapisywania kanałów.'
 
 Form Inputs:
   Browse: "Przeglądaj"

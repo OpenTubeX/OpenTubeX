@@ -141,7 +141,7 @@ Stats:
   Show all: 'Vis alle ({count})'
   Show fewer: Vis færre
   Group totals overlap: Kanaler kan høre til flere grupper, så gruppernes totaler tilsammen kan overstige den samlede visningstid.
-  Unattributed time: '{duration} af denne periode har ingen kendt kanal, f.eks. tid set, før kanaler blev registreret.'
+  Unattributed time: 'Uden kendt kanal: {duration}, f.eks. tid set, før kanaler blev registreret.'
   No data: Visningstiden vises her, efterhånden som du ser videoer.
   Estimate note: Visningstid fra før denne opdatering beregnes ud fra din gemte afspilningsstatus.
   Adjust imported watch time: Juster importeret visningstid

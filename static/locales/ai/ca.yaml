@@ -179,7 +179,7 @@ Stats:
   Show all: 'Mostra-ho tot ({count})'
   Show fewer: Mostra'n menys
   Group totals overlap: Els canals poden pertànyer a diversos grups, de manera que els totals dels grups poden sumar més que el temps total de reproducció.
-  Unattributed time: '{duration} d''aquest període no tenen cap canal conegut, com ara el temps reproduït abans que es registressin els canals.'
+  Unattributed time: 'Sense cap canal conegut: {duration}, com ara el temps reproduït abans que es registressin els canals.'
   No data: El temps de reproducció apareixerà aquí a mesura que mireu vídeos.
   Estimate note: El temps de reproducció anterior a aquesta actualització s'estima a partir del progrés de reproducció desat.
   Adjust imported watch time: Ajusta el temps de reproducció importat

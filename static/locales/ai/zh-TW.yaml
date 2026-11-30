@@ -139,7 +139,7 @@ Stats:
   Show all: '顯示全部（{count}）'
   Show fewer: 顯示較少
   Group totals overlap: 頻道可以屬於多個群組，因此各群組的時間加總可能超過總觀看時間。
-  Unattributed time: '此期間中有 {duration} 沒有已知頻道，例如開始記錄頻道之前的觀看時間。'
+  Unattributed time: '沒有已知頻道：{duration}，例如開始記錄頻道之前的觀看時間。'
   No data: 觀看影片後，觀看時間會顯示在這裡。
   Estimate note: 此次更新前的觀看時間會根據儲存的播放進度估算。
   Adjust imported watch time: 調整匯入的觀看時間

@@ -139,7 +139,7 @@ Stats:
   Show all: 'Tout afficher ({count})'
   Show fewer: Afficher moins
   Group totals overlap: Une chaîne peut appartenir à plusieurs groupes, donc la somme des groupes peut dépasser le temps de visionnage total.
-  Unattributed time: '{duration} de cette période n’ont pas de chaîne connue, par exemple le temps regardé avant l’enregistrement des chaînes.'
+  Unattributed time: 'Sans chaîne connue : {duration}, par exemple le temps regardé avant l’enregistrement des chaînes.'
   No data: Votre temps de visionnage apparaîtra ici à mesure que vous regarderez des vidéos.
   Estimate note: Le temps de visionnage antérieur à cette mise à jour est estimé à partir de votre progression de lecture enregistrée.
   Adjust imported watch time: Ajuster le temps de visionnage importé

@@ -168,7 +168,7 @@ Stats:
   Show all: 'Rodyti viską ({count})'
   Show fewer: Rodyti mažiau
   Group totals overlap: Kanalai gali priklausyti kelioms grupėms, todėl grupių sumos kartu gali viršyti visą žiūrėjimo laiką.
-  Unattributed time: '{duration} šio laikotarpio neturi žinomo kanalo, pavyzdžiui, laikas, žiūrėtas prieš pradedant įrašyti kanalus.'
+  Unattributed time: 'Be žinomo kanalo: {duration}, pavyzdžiui, laikas, žiūrėtas prieš pradedant įrašyti kanalus.'
   No data: Žiūrint vaizdo įrašus čia bus rodomas žiūrėjimo laikas.
   Estimate note: Iki šio naujinimo žiūrėjimo laikas apskaičiuotas pagal išsaugotą atkūrimo eigą.
   Adjust imported watch time: Koreguoti importuotą žiūrėjimo laiką

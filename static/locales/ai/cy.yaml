@@ -139,7 +139,7 @@ Stats:
   Show all: 'Dangos y cyfan ({count})'
   Show fewer: Dangos llai
   Group totals overlap: Gall sianeli berthyn i sawl grŵp, felly gall cyfansymiau'r grwpiau fod yn fwy na chyfanswm yr amser gwylio.
-  Unattributed time: "Does dim sianel hysbys ar gyfer {duration} o'r cyfnod hwn, fel amser a wyliwyd cyn i sianeli gael eu cofnodi."
+  Unattributed time: "Heb sianel hysbys: {duration}, fel amser a wyliwyd cyn i sianeli gael eu cofnodi."
   No data: Bydd eich amser gwylio yn ymddangos yma wrth i chi wylio fideos.
   Estimate note: Amcangyfrifwyd yr amser gwylio cyn y diweddariad hwn o'ch cynnydd chwarae a gadwyd.
   Adjust imported watch time: Addasu'r amser gwylio a fewnforiwyd

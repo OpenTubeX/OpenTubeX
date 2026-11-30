@@ -153,7 +153,7 @@ Stats:
   Show all: '모두 보기({count})'
   Show fewer: 간단히 보기
   Group totals overlap: 채널은 여러 그룹에 속할 수 있으므로 그룹 합계를 더하면 총 시청 시간보다 많을 수 있습니다.
-  Unattributed time: '이 기간 중 {duration}은(는) 채널을 알 수 없습니다. 예를 들어 채널이 기록되기 전에 시청한 시간입니다.'
+  Unattributed time: '채널을 알 수 없음: {duration}(예: 채널이 기록되기 전에 시청한 시간)'
   No data: 동영상을 시청하면 여기에 시청 시간이 표시됩니다.
   Estimate note: 이번 업데이트 이전의 시청 시간은 저장된 재생 진행률을 바탕으로 추정됩니다.
   Adjust imported watch time: 가져온 시청 시간 조정

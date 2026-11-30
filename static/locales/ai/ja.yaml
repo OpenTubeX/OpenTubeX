@@ -139,7 +139,7 @@ Stats:
   Show all: 'すべて表示（{count}）'
   Show fewer: 表示を減らす
   Group totals overlap: チャンネルは複数のグループに属することがあるため、グループの合計が総視聴時間を上回る場合があります。
-  Unattributed time: 'この期間のうち{duration}はチャンネルが不明です（チャンネルが記録される前の視聴時間など）。'
+  Unattributed time: 'チャンネル不明: {duration}（チャンネルが記録される前の視聴時間など）。'
   No data: 動画を視聴すると、ここに視聴時間が表示されます。
   Estimate note: この更新より前の視聴時間は、保存された再生位置から推定されています。
   Adjust imported watch time: インポートした視聴時間を調整

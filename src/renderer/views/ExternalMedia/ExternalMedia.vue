@@ -717,10 +717,13 @@ const watchTimeTracker = createWatchTimeTracker(
   () => !loading.value && player.value?.isPaused() === false,
   (date, seconds, retry, source) => store.dispatch('recordPlaybackTime', { date, seconds, isShort: false, incognito: isIncognitoTab.value, retry, source }),
   {
-    // Like the history, only the channels of supported platforms are known.
+    // Like the history, only the channels of supported platforms are known,
+    // and a later extraction that lacks the creator keeps the saved one.
     getSource: () => ({
-      id: creatorChannel.value ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id) : '',
-      name: creatorName.value,
+      id: creatorChannel.value
+        ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+        : historyEntry.value?.authorId,
+      name: creatorName.value || historyEntry.value?.author,
       videoId: historyId.value,
     }),
   }

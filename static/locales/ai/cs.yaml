@@ -139,7 +139,7 @@ Stats:
   Show all: 'Zobrazit vše ({count})'
   Show fewer: Zobrazit méně
   Group totals overlap: Kanály mohou patřit do více skupin, takže součet skupin může být vyšší než celková doba sledování.
-  Unattributed time: '{duration} z tohoto období nemá známý kanál, například čas sledování před tím, než se kanály začaly zaznamenávat.'
+  Unattributed time: 'Bez známého kanálu: {duration}, například čas sledování před tím, než se kanály začaly zaznamenávat.'
   No data: Doba sledování se zde zobrazí, až začnete sledovat videa.
   Estimate note: Doba sledování před touto aktualizací je odhadnuta z uloženého průběhu přehrávání.
   Adjust imported watch time: Upravit importovanou dobu sledování

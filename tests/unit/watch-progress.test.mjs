@@ -96,7 +96,7 @@ test('failed watch-time writes stay pending and retry without counting the time 
   now += 2000
   tracker.track()
   await tracker.flush()
-  assert.deepEqual(calls.slice(1), [['2026-10-20', 2, false], ['2026-10-20', 3, true]],
+  assert.deepEqual(calls.slice(1), [['2026-10-20', 3, true], ['2026-10-20', 2, false]],
     'New time counts once and the failed batch is only written again')
   assert.equal(tracker.pendingMilliseconds, 0)
 

@@ -719,9 +719,12 @@ const periodEyebrow = computed(() => ({
   month: t('Stats.Month by month'),
 })[period.value.unit])
 
-/** @param {Record<string, unknown>} byDate */
-function inPeriod(byDate) {
-  return Object.fromEntries(Object.entries(byDate).filter(([date]) => date >= period.value.startKey))
+/**
+ * @param {Record<string, unknown>} byDate
+ * @param {string} [startKey]
+ */
+function inPeriod(byDate, startKey = period.value.startKey) {
+  return Object.fromEntries(Object.entries(byDate).filter(([date]) => date >= startKey))
 }
 
 const periodChannelsByDate = computed(() => inPeriod(watchChannelsByDate.value))
@@ -756,10 +759,11 @@ const periodData = computed(() => {
   const weekStartsOn = statsWeekStartsOn.value
   const bucketKey = date => watchStatsBucketKey(date, unit, weekStartsOn)
   const seconds = new Map()
-  for (const [date, value] of Object.entries(inPeriod(watchSecondsByDate.value))) {
+  const { chartStartKey } = period.value
+  for (const [date, value] of Object.entries(inPeriod(watchSecondsByDate.value, chartStartKey))) {
     seconds.set(bucketKey(date), (seconds.get(bucketKey(date)) ?? 0) + value)
   }
-  const channels = topChannelsByBucket(periodChannelsByDate.value, bucketKey)
+  const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
   const short = unit === 'day' && buckets.length <= 14
   const labelFormatter = new Intl.DateTimeFormat(locale.value, short
     ? { weekday: 'short' }

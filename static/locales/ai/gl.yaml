@@ -139,7 +139,7 @@ Stats:
   Show all: 'Amosar todo ({count})'
   Show fewer: Amosar menos
   Group totals overlap: As canles poden pertencer a varios grupos, polo que a suma dos grupos pode superar o tempo total de visualización.
-  Unattributed time: '{duration} deste período non teñen ningunha canle coñecida, como o tempo visto antes de que se rexistrasen as canles.'
+  Unattributed time: 'Sen ningunha canle coñecida: {duration}, como o tempo visto antes de que se rexistrasen as canles.'
   No data: O tempo de visualización aparecerá aquí a medida que vexas vídeos.
   Estimate note: O tempo de visualización anterior a esta actualización calcúlase a partir do progreso de reprodución gardado.
   Adjust imported watch time: Axustar o tempo de visualización importado

@@ -3964,7 +3964,7 @@ Stats:
   Show all: Alle anzeigen ({count})
   Show fewer: Weniger anzeigen
   Group totals overlap: Kanäle können zu mehreren Gruppen gehören, daher können die Gruppensummen zusammen mehr als die gesamte Wiedergabezeit ergeben.
-  Unattributed time: '{duration} dieses Zeitraums haben keinen bekannten Kanal, etwa Zeit, die vor der Aufzeichnung der Kanäle geschaut wurde.'
+  Unattributed time: 'Ohne bekannten Kanal: {duration}, etwa Zeit, die vor der Aufzeichnung der Kanäle geschaut wurde.'
   No data: Die Wiedergabezeit wird hier angezeigt, wenn du dir Videos ansiehst.
   Estimate note: Die Wiedergabezeit vor diesem Update wird anhand deines gespeicherten Wiedergabefortschritts geschätzt.
   Adjust imported watch time: Importierte Wiedergabezeit anpassen

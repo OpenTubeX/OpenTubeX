@@ -165,7 +165,7 @@ Stats:
   Show all: 'Montri ĉiujn ({count})'
   Show fewer: Montri malpli
   Group totals overlap: Kanaloj povas aparteni al pluraj grupoj, do la sumoj de grupoj povas superi la tutan spekttempon.
-  Unattributed time: '{duration} de ĉi tiu periodo ne havas konatan kanalon, ekzemple tempo spektita antaŭ ol kanaloj estis registrataj.'
+  Unattributed time: 'Sen konata kanalo: {duration}, ekzemple tempo spektita antaŭ ol kanaloj estis registrataj.'
   No data: La spekttempo aperos ĉi tie dum vi spektas videaĵojn.
   Estimate note: La spekttempo de antaŭ ĉi tiu ĝisdatigo estas taksita laŭ via konservita spektoprogreso.
   Adjust imported watch time: Alĝustigi enportitan spekttempon

@@ -350,6 +350,11 @@
   scale: 0;
 }
 
+/* Keeps the dot of the narrower target round and as large as elsewhere. */
+.dense .chartPoint:not(.current)::before {
+  inset-inline: 1px;
+}
+
 .chartTooltip {
   position: absolute;
   inset-block-end: calc(100% + 10px);

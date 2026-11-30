@@ -139,7 +139,7 @@ Stats:
   Show all: 'Mostra tutti ({count})'
   Show fewer: Mostra meno
   Group totals overlap: I canali possono appartenere a più gruppi, quindi la somma dei totali dei gruppi può superare il tempo di visione totale.
-  Unattributed time: '{duration} di questo periodo non ha un canale noto, ad esempio il tempo di visione precedente alla registrazione dei canali.'
+  Unattributed time: 'Senza un canale noto: {duration}, ad esempio il tempo di visione precedente alla registrazione dei canali.'
   No data: Il tempo di visione apparirà qui mentre guardi i video.
   Estimate note: Il tempo di visione precedente a questo aggiornamento è stimato in base ai progressi di riproduzione salvati.
   Adjust imported watch time: Correggi il tempo di visione importato

@@ -139,7 +139,7 @@ Stats:
   Show all: 'Sýna allt ({count})'
   Show fewer: Sýna færri
   Group totals overlap: Rásir geta tilheyrt mörgum hópum, svo samtölur hópa geta orðið hærri en heildaráhorfstíminn.
-  Unattributed time: '{duration} af þessu tímabili hefur enga þekkta rás, t.d. tími sem horft var á áður en rásir voru skráðar.'
+  Unattributed time: 'Án þekktrar rásar: {duration}, t.d. tími sem horft var á áður en rásir voru skráðar.'
   No data: Áhorfstími birtist hér þegar þú horfir á myndbönd.
   Estimate note: Áhorfstími frá því fyrir þessa uppfærslu er áætlaður út frá vistaðri framvindu spilunar.
   Adjust imported watch time: Leiðrétta innfluttan áhorfstíma

@@ -139,7 +139,7 @@ Stats:
   Show all: 'Afișează tot ({count})'
   Show fewer: Afișează mai puține
   Group totals overlap: Canalele pot aparține mai multor grupuri, așa că totalurile grupurilor pot depăși împreună durata totală de vizionare.
-  Unattributed time: '{duration} din această perioadă nu are un canal cunoscut, de exemplu timpul vizionat înainte ca canalele să fie înregistrate.'
+  Unattributed time: 'Fără un canal cunoscut: {duration}, de exemplu timpul vizionat înainte ca canalele să fie înregistrate.'
   No data: Durata de vizionare va apărea aici pe măsură ce vizionați videoclipuri.
   Estimate note: Durata de vizionare anterioară acestei actualizări este estimată pe baza progresului de redare salvat.
   Adjust imported watch time: Ajustează durata de vizionare importată

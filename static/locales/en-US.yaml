@@ -280,7 +280,7 @@ Stats:
   Show all: Show all ({count})
   Show fewer: Show fewer
   Group totals overlap: Channels can belong to several groups, so group totals can add up to more than the total watch time.
-  Unattributed time: '{duration} of this period has no known channel, such as time watched before channels were recorded.'
+  Unattributed time: 'Without a known channel: {duration}, such as time watched before channels were recorded.'
   No data: Watch time will appear here as you watch videos.
   Estimate note: Watch time from before this update is estimated from your saved playback progress.
   Adjust imported watch time: Adjust imported watch time

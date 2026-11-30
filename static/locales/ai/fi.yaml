@@ -139,7 +139,7 @@ Stats:
   Show all: 'Näytä kaikki ({count})'
   Show fewer: Näytä vähemmän
   Group totals overlap: Kanava voi kuulua useaan ryhmään, joten ryhmien summat voivat ylittää kokonaiskatseluajan.
-  Unattributed time: '{duration} tästä ajanjaksosta ei liity tunnettuun kanavaan, esimerkiksi ennen kanavien tallentamista katsottu aika.'
+  Unattributed time: 'Ilman tunnettua kanavaa: {duration}, esimerkiksi ennen kanavien tallentamista katsottu aika.'
   No data: Katseluaika näkyy täällä, kun katsot videoita.
   Estimate note: Ennen tätä päivitystä kertynyt katseluaika on arvioitu tallennetun katselukohdan perusteella.
   Adjust imported watch time: Säädä tuotua katseluaikaa

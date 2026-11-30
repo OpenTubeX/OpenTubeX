@@ -61,9 +61,18 @@ export function createWatchTimeTracker(isCounting, record, { now = Date.now, get
   }
 
   function persistPending() {
+    // A completion goes with the failed time of its video, which can be what
+    // starts the day: completing a video alone does not.
+    for (const [key, entry] of pending) {
+      const failed = unsaved.get(key)
+      if (!failed || !entry.source?.completed) continue
+      failed.source = { ...entry.source }
+      if (entry.milliseconds === 0) pending.delete(key)
+    }
+    // Retries go first, so the datastore saves them before the new time.
     const batches = [
-      ...[...pending.values()].map(entry => ({ entry, retry: false })),
       ...[...unsaved.values()].map(entry => ({ entry, retry: true })),
+      ...[...pending.values()].map(entry => ({ entry, retry: false })),
     ]
     pending = new Map()
     unsaved = new Map()

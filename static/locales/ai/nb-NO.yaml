@@ -139,7 +139,7 @@ Stats:
   Show all: 'Vis alle ({count})'
   Show fewer: Vis færre
   Group totals overlap: Kanaler kan høre til flere grupper, så summen av gruppene kan bli høyere enn den samlede seertiden.
-  Unattributed time: '{duration} av denne perioden har ingen kjent kanal, for eksempel tid sett før kanaler ble registrert.'
+  Unattributed time: 'Uten kjent kanal: {duration}, for eksempel tid sett før kanaler ble registrert.'
   No data: Seertiden vises her når du ser på videoer.
   Estimate note: Seertiden fra før denne oppdateringen er beregnet ut fra den lagrede avspillingsfremdriften din.
   Adjust imported watch time: Juster importert seertid

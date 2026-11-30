@@ -139,7 +139,7 @@ Stats:
   Show all: 'Prikaži sve ({count})'
   Show fewer: Prikaži manje
   Group totals overlap: Kanali mogu pripadati u više grupa, pa zbroj grupa može biti veći od ukupnog vremena gledanja.
-  Unattributed time: '{duration} ovog razdoblja nema poznati kanal, na primjer vrijeme gledanja prije nego što su se kanali počeli bilježiti.'
+  Unattributed time: 'Bez poznatog kanala: {duration}, na primjer vrijeme gledanja prije nego što su se kanali počeli bilježiti.'
   No data: Vrijeme gledanja pojavit će se ovdje dok gledate videozapise.
   Estimate note: Vrijeme gledanja prije ovog ažuriranja procijenjeno je iz spremljenog napretka reprodukcije.
   Adjust imported watch time: Prilagodi uvezeno vrijeme gledanja

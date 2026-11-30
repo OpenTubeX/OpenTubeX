@@ -139,7 +139,7 @@ Stats:
   Show all: 'Összes megjelenítése ({count})'
   Show fewer: Kevesebb megjelenítése
   Group totals overlap: Egy csatorna több csoportba is tartozhat, így a csoportok összesített ideje meghaladhatja a teljes nézési időt.
-  Unattributed time: 'Ebből az időszakból {duration} nem tartozik ismert csatornához, például a csatornák rögzítése előtt megnézett idő.'
+  Unattributed time: 'Ismert csatorna nélkül: {duration}, például a csatornák rögzítése előtt megnézett idő.'
   No data: A videók megtekintése során itt jelenik meg a nézési idő.
   Estimate note: A frissítés előtti nézési idő becslése a mentett lejátszási állapoton alapul.
   Adjust imported watch time: Importált nézési idő módosítása

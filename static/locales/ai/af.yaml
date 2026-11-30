@@ -176,7 +176,7 @@ Stats:
   Show all: 'Wys alles ({count})'
   Show fewer: Wys minder
   Group totals overlap: Kanale kan aan verskeie groepe behoort, dus kan groeptotale meer as die totale kyktyd beloop.
-  Unattributed time: '{duration} van hierdie tydperk het geen bekende kanaal nie, soos tyd wat gekyk is voordat kanale aangeteken is.'
+  Unattributed time: 'Sonder bekende kanaal: {duration}, soos tyd wat gekyk is voordat kanale aangeteken is.'
   No data: Kyktyd sal hier verskyn soos u video’s kyk.
   Estimate note: Kyktyd van voor hierdie bywerking word geskat op grond van u gestoorde afspeelvoortgang.
   Adjust imported watch time: Pas ingevoerde kyktyd aan

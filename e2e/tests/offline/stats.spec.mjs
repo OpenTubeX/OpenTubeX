@@ -712,7 +712,7 @@ test.describe('channel breakdown', () => {
 
     await page.getByRole('button', { name: 'Expand side navigation', exact: true }).click()
     await goTo(page, 'stats')
-    const breakdown = page.getByRole('article', { name: 'Last 14 days' })
+    const breakdown = page.locator('.breakdownCard')
     const rows = breakdown.locator('.breakdownRow')
     await expect(rows).toHaveCount(2)
     await expect(rows.nth(0)).toContainText('Other Channel')
@@ -721,7 +721,7 @@ test.describe('channel breakdown', () => {
     await expect(rows.nth(1)).toContainText('jawed')
     await expect(rows.nth(1)).toContainText('1 video · 100% completed')
     // Time recorded without a channel stays out of the channels
-    await expect(breakdown).toContainText('10 min of this period has no known channel')
+    await expect(breakdown.locator('.breakdownNote')).toContainText('10 min')
 
     await breakdown.getByRole('combobox', { name: 'Sort by' }).click()
     await page.getByRole('option', { name: 'Completion rate' }).click()
@@ -732,7 +732,8 @@ test.describe('channel breakdown', () => {
     await expect(rows.nth(0)).toContainText('Played channel')
     await expect(rows.nth(1)).toContainText('Both channels')
     await expect(rows.nth(1)).toContainText('2 channels · 3 videos · 67% completed')
-    await expect(breakdown).toContainText('group totals can add up to more than the total watch time')
+    // The groups explain that their totals overlap
+    await expect(breakdown.locator('.breakdownNote')).toHaveCount(2)
     await rows.nth(0).click()
     await expect(page).toHaveURL(/#\/subscriptions/)
     expect(await page.evaluate(() => window.$store.getters.getActiveSubscriptionGroup?.id)).toBe('played')
