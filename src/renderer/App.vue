@@ -604,6 +604,7 @@
               v-if="getUsableTabSwitcherPreviewUrl(tab)"
               :src="tabSwitcherPreviewUrls[tab.id]"
               :alt="`${tab.title} preview`"
+              class="tabPageCapture"
               loading="lazy"
               decoding="async"
               draggable="false"

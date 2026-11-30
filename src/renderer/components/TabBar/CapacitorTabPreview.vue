@@ -6,7 +6,7 @@
     <FtRetryImage
       v-if="pagePreview"
       :src="pagePreview"
-      class="capacitorTabThumbnail capacitorTabPageThumbnail"
+      class="capacitorTabThumbnail capacitorTabPageThumbnail tabPageCapture"
       draggable="false"
       alt=""
       @error="failedPagePreview = pagePreview"

@@ -4,6 +4,7 @@
       v-if="previewUrl"
       :src="previewUrl"
       alt=""
+      class="tabPageCapture"
       draggable="false"
       @error="previewUrl = null"
     />
