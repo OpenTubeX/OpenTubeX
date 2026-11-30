@@ -25,19 +25,25 @@ final class CoreRuntime: @unchecked Sendable {
     private var host: NativeHost?
     private var core: JSValue?
     private var starting: Task<Void, Error>?
+    private let startLock = NSLock()
     private let logger = Logger(subsystem: "org.opentubex.tv", category: "core")
     /// Called on the main queue for events the core sends, such as sync changes.
     var onEvent: ((String, Data) -> Void)?
 
     /// Loads the core once. Later calls wait for the first.
     func start() async throws {
-        if let starting { return try await starting.value }
-        let task = Task { try await load() }
-        starting = task
+        // Concurrent callers join the first load instead of starting a second core.
+        let task = startLock.withLock {
+            if let starting { return starting }
+            let task = Task { try await load() }
+            starting = task
+            return task
+        }
         do {
             try await task.value
         } catch {
-            starting = nil
+            // A failed start can be retried.
+            startLock.withLock { if starting == task { starting = nil } }
             throw error
         }
     }

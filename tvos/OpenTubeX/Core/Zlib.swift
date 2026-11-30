@@ -55,6 +55,7 @@ enum Zlib {
             throw FormatError(description: "Invalid gzip data")
         }
         let flags = bytes[3]
+        guard flags & 0xe0 == 0 else { throw FormatError(description: "Invalid gzip flags") }
         var position = 10
         if flags & 4 != 0 {
             guard position + 2 <= bytes.count else { throw FormatError(description: "Invalid gzip data") }
@@ -64,9 +65,16 @@ enum Zlib {
             while position < bytes.count && bytes[position] != 0 { position += 1 }
             position += 1
         }
-        if flags & 2 != 0 { position += 2 }
         // The decoder reads past the deflate data, so the trailer is found from the end.
         let trailer = bytes.count - 8
+        if flags & 2 != 0 {
+            // The header's checksum is the low half of the CRC32 of the header before it.
+            guard position + 2 <= trailer,
+                  UInt16(truncatingIfNeeded: crc32(Data(bytes[..<position]))) == UInt16(bytes[position]) | UInt16(bytes[position + 1]) << 8 else {
+                throw FormatError(description: "Invalid gzip header checksum")
+            }
+            position += 2
+        }
         guard position <= trailer else { throw FormatError(description: "Truncated gzip data") }
         let output = try process(Data(bytes[position..<trailer]), operation: COMPRESSION_STREAM_DECODE)
         guard littleEndian(crc32(output)) == Data(bytes[trailer..<trailer + 4]),

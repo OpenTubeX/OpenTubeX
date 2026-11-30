@@ -54,7 +54,7 @@ struct Playlist: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// One entry of a list that mixes videos, channels and playlists, such as search results.
-enum ListItem: Codable, Hashable, Identifiable, Sendable {
+enum ListItem: Decodable, Hashable, Identifiable, Sendable {
     case video(Video)
     case channel(Channel)
     case playlist(Playlist)
@@ -75,14 +75,6 @@ enum ListItem: Codable, Hashable, Identifiable, Sendable {
         case "channel": self = .channel(try Channel(from: decoder))
         case "playlist": self = .playlist(try Playlist(from: decoder))
         default: self = .video(try Video(from: decoder))
-        }
-    }
-
-    func encode(to encoder: Encoder) throws {
-        switch self {
-        case .video(let video): try video.encode(to: encoder)
-        case .channel(let channel): try channel.encode(to: encoder)
-        case .playlist(let playlist): try playlist.encode(to: encoder)
         }
     }
 }

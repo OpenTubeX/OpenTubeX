@@ -59,6 +59,14 @@ final class NativeHostTests: XCTestCase {
         XCTAssertEqual(try Zlib.decompress(gzip, format: "gzip"), Data("OpenTubeX sync\n".utf8))
     }
 
+    func testChecksGzipHeaders() throws {
+        // The same member with a header checksum (FHCRC), then with a wrong one and with a reserved flag.
+        let checked = Data(base64Encoded: "H4sIAgAAAAAA/5DJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!
+        XCTAssertEqual(try Zlib.decompress(checked, format: "gzip"), Data("OpenTubeX sync\n".utf8))
+        XCTAssertThrowsError(try Zlib.decompress(Data(base64Encoded: "H4sIAgAAAAAA/5HJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!, format: "gzip"))
+        XCTAssertThrowsError(try Zlib.decompress(Data(base64Encoded: "H4sIIgAAAAAA/5DJ8y9IzQspTUqNUCiuzEvmAgAh2XYQDwAAAA==")!, format: "gzip"))
+    }
+
     func testDecompressesWhatItCompresses() throws {
         let text = Data(String(repeating: "{\"videoId\":\"jNQXAC9IVRw\"},", count: 5000).utf8)
         for format in ["gzip", "deflate", "deflate-raw"] {

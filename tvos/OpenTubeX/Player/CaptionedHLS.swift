@@ -30,7 +30,9 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
                     loadingRequest.finishLoading(with: error ?? URLError(.badServerResponse))
                     return
                 }
-                respond(loadingRequest, with: Data(Self.master(String(decoding: data, as: UTF8.self), captions: captions).utf8))
+                // Relative references resolve against where the manifest came from, not this loader's URL.
+                let base = response?.url ?? manifest
+                respond(loadingRequest, with: Data(Self.master(String(decoding: data, as: UTF8.self), captions: captions, base: base).utf8))
             }.resume()
             return true
         }
@@ -50,10 +52,13 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
     }
 
     /// The manifest with a subtitle rendition for each caption track, in the variants' `subs` group.
-    static func master(_ manifest: String, captions: [Caption]) -> String {
+    /// The loader serves it from its own scheme, so relative references become absolute ones from `base`.
+    static func master(_ manifest: String, captions: [Caption], base: URL) -> String {
         var lines: [String] = []
         var addedRenditions = false
-        for line in manifest.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
+        // HLS allows LF and CRLF line ends; Swift reads CRLF as one character.
+        for rawLine in manifest.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" }) {
+            let line = resolve(String(rawLine), base: base)
             if line.hasPrefix("#EXT-X-STREAM-INF:") {
                 if !addedRenditions {
                     lines += captions.enumerated().map { index, caption in
@@ -69,6 +74,23 @@ final class CaptionedHLS: NSObject, AVAssetResourceLoaderDelegate, @unchecked Se
             }
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// A manifest line with its URI, or the URIs of its tag's `URI` attributes, made absolute.
+    private static func resolve(_ line: String, base: URL) -> String {
+        func absolute(_ uri: String) -> String {
+            guard URL(string: uri)?.scheme == nil, let url = URL(string: uri, relativeTo: base) else { return uri }
+            return url.absoluteString
+        }
+        if line.isEmpty { return line }
+        guard line.hasPrefix("#") else { return absolute(line) }
+        var result = ""
+        var rest = Substring(line)
+        while let start = rest.range(of: "URI=\""), let end = rest[start.upperBound...].firstIndex(of: "\"") {
+            result += rest[..<start.upperBound] + absolute(String(rest[start.upperBound..<end]))
+            rest = rest[end...]
+        }
+        return result + rest
     }
 
     /// A playlist with the whole WebVTT file as its one segment.

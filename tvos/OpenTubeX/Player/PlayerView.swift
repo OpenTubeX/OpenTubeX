@@ -18,6 +18,8 @@ final class PlaybackModel: ObservableObject {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var lastSaved: Double = -1
+    /// Set when the player closes, which can happen while the video still loads.
+    private var stopped = false
     var onEnded: ((Playback) -> Void)?
 
     init(video: Video) {
@@ -28,6 +30,7 @@ final class PlaybackModel: ObservableObject {
         guard case .loading = state, player == nil else { return }
         do {
             let playback = try await CoreRuntime.shared.invoke("playback", ["id": video.id], as: Playback.self)
+            guard !stopped else { return }
             self.playback = playback
             video = playback.video
             let item: AVPlayerItem
@@ -54,6 +57,11 @@ final class PlaybackModel: ObservableObject {
             #if DEBUG
             await applyDebugArguments(player, item)
             #endif
+            // A player closed during the seek must not start in the background.
+            guard !stopped else {
+                player.pause()
+                return
+            }
             observe(player)
             state = .ready(player)
             player.play()
@@ -77,6 +85,7 @@ final class PlaybackModel: ObservableObject {
     #endif
 
     func stop() {
+        stopped = true
         save(finished: false)
         if let timeObserver { player?.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }

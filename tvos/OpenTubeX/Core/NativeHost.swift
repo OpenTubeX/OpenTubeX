@@ -61,9 +61,10 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         guard JSValueGetTypedArrayType(ref, value.jsValueRef, nil) != kJSTypedArrayTypeNone,
               let object = JSValueToObject(ref, value.jsValueRef, nil) else { return nil }
         let length = JSObjectGetTypedArrayByteLength(ref, object, nil)
-        guard length > 0, let pointer = JSObjectGetTypedArrayBytesPtr(ref, object, nil) else { return Data() }
         // The pointer is the start of the backing buffer, which the array may start into.
+        // It stays valid only until the next JavaScriptCore call, so the offset comes first.
         let offset = JSObjectGetTypedArrayByteOffset(ref, object, nil)
+        guard length > 0, let pointer = JSObjectGetTypedArrayBytesPtr(ref, object, nil) else { return Data() }
         return Data(bytes: pointer.advanced(by: offset), count: length)
     }
 
@@ -93,6 +94,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         set("request", request)
         let cancelRequest: @convention(block) (Int) -> Void = { [weak self] id in
+            self?.redirectModes.removeValue(forKey: id)
             self?.requests.removeValue(forKey: id)?.cancel()
         }
         set("cancelRequest", cancelRequest)
@@ -176,6 +178,11 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             case "SHA-512": CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA512)
             default: nil
             }
+            // CommonCrypto takes the count as UInt32, and the key length in whole bytes.
+            guard let rounds = UInt32(exactly: iterations), rounds > 0, bits > 0, bits % 8 == 0 else {
+                queue.async { callback.call(withArguments: ["Invalid PBKDF2 parameters", NSNull()]) }
+                return
+            }
             // Hundreds of thousands of iterations take a moment, so they run off the core's queue.
             DispatchQueue.global(qos: .userInitiated).async {
                 var derived = Data(count: bits / 8)
@@ -186,7 +193,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                                 CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2),
                                                      passwordBytes.baseAddress?.assumingMemoryBound(to: CChar.self), password.count,
                                                      saltBytes.baseAddress?.assumingMemoryBound(to: UInt8.self), salt.count,
-                                                     algorithm, UInt32(iterations),
+                                                     algorithm, rounds,
                                                      output.baseAddress?.assumingMemoryBound(to: UInt8.self), bits / 8)
                             }
                         }

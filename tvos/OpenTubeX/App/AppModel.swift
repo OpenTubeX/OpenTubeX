@@ -25,6 +25,8 @@ final class AppModel: ObservableObject {
 
     let core = CoreRuntime.shared
     private var toastTask: Task<Void, Never>?
+    /// Changes with the active profile, so a reload that started before a switch keeps its data off screen.
+    private var profileGeneration = 0
 
     var activeProfile: Profile? { profiles.first(where: \.isActive) }
     var subscribedIds: Set<String> { Set(subscriptions.map(\.id)) }
@@ -49,14 +51,17 @@ final class AppModel: ObservableObject {
     }
 
     func reloadLibrary() async {
+        let generation = profileGeneration
         async let profiles = try? core.invoke("profiles", as: [Profile].self)
         async let subscriptions = try? core.invoke("subscriptions", as: [Channel].self)
         async let playlists = try? core.invoke("playlists", as: [Playlist].self)
         async let sync = try? core.invoke("syncStatus", as: SyncStatus.self)
-        self.profiles = await profiles ?? self.profiles
-        self.subscriptions = await subscriptions ?? self.subscriptions
-        self.playlists = await playlists ?? self.playlists
-        self.syncStatus = await sync ?? self.syncStatus
+        let results = await (profiles, subscriptions, playlists, sync)
+        guard generation == profileGeneration else { return }
+        self.profiles = results.0 ?? self.profiles
+        self.subscriptions = results.1 ?? self.subscriptions
+        self.playlists = results.2 ?? self.playlists
+        self.syncStatus = results.3 ?? self.syncStatus
     }
 
     private func handle(event: String, data: Data) {
@@ -73,6 +78,7 @@ final class AppModel: ObservableObject {
         case "feedChanged":
             feedRevision += 1
         case "profileChanged":
+            profileGeneration += 1
             libraryRevision += 1
             historyRevision += 1
             feedRevision += 1
@@ -105,6 +111,7 @@ final class AppModel: ObservableObject {
     }
 
     func switchProfile(_ profile: Profile) {
+        profileGeneration += 1
         perform {
             self.profiles = try await self.core.invoke("switchProfile", ["id": profile.id], as: [Profile].self)
         }

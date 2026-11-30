@@ -19,7 +19,14 @@ struct FeedView: View {
                 HStack {
                     SectionTitle(text: t(.subscriptions))
                     Button {
-                        Task { loader.state = .loaded(try await FeedView.load(refresh: true)) }
+                        Task {
+                            // A failed refresh keeps the feed on screen and says why.
+                            do {
+                                loader.state = .loaded(try await FeedView.load(refresh: true))
+                            } catch {
+                                app.show(error.localizedDescription)
+                            }
+                        }
                     } label: {
                         Label(t(.refresh), systemImage: "arrow.clockwise")
                     }
@@ -51,6 +58,8 @@ struct SearchView: View {
     @State private var continuation: String?
     @State private var loading = false
     @State private var error: String?
+    /// Changes with the query, so pages of an earlier query are dropped.
+    @State private var generation = 0
 
     struct Results: Decodable {
         let items: [ListItem]
@@ -77,6 +86,7 @@ struct SearchView: View {
             }
         }
         .task(id: query) {
+            generation += 1
             // Suggestions while typing, then the results once the query settles.
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
@@ -84,6 +94,8 @@ struct SearchView: View {
             guard !text.isEmpty else {
                 results = []
                 suggestions = []
+                continuation = nil
+                error = nil
                 return
             }
             suggestions = (try? await CoreRuntime.shared.invoke("searchSuggestions", ["query": text], as: [String].self)) ?? []
@@ -107,12 +119,14 @@ struct SearchView: View {
     }
 
     private func loadMore() {
+        // The token stays until its page arrives, so a failed page loads again when the end comes back into view.
         guard let token = continuation, !loading else { return }
-        continuation = nil
+        let owner = generation
         loading = true
         Task {
             defer { loading = false }
-            if let response = try? await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self) {
+            if let response = try? await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self),
+               owner == generation {
                 let known = Set(results.map(\.id))
                 results += response.items.filter { !known.contains($0.id) }
                 continuation = response.continuation
@@ -257,8 +271,8 @@ struct ChannelView: View {
     }
 
     private func loadMore() {
+        // The token stays until its page arrives, so a failed page loads again when the end comes back into view.
         guard let token = continuation, !loadingMore else { return }
-        continuation = nil
         loadingMore = true
         Task {
             defer { loadingMore = false }
@@ -324,8 +338,8 @@ struct PlaylistView: View {
     }
 
     private func loadMore() {
+        // The token stays until its page arrives, so a failed page loads again when the end comes back into view.
         guard let token = continuation, !loadingMore else { return }
-        continuation = nil
         loadingMore = true
         Task {
             defer { loadingMore = false }

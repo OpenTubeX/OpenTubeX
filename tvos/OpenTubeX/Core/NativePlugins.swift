@@ -34,20 +34,29 @@ enum NativePlugins {
 /// `src/renderer/helpers/api/capacitor-http.js`, which handles redirects itself.
 final class HttpPlugin: NSObject, NativePlugin, URLSessionTaskDelegate, @unchecked Sendable {
     private var tasks: [String: URLSessionTask] = [:]
+    /// Requests aborted before they started, as the plugin runs each call in its own task.
+    private var aborted: Set<String> = []
     private let lock = NSLock()
 
     func call(_ method: String, _ options: [String: Any]) async throws -> Any? {
         switch method {
         case "request": return try await request(options)
         case "abort":
-            if let id = options["requestId"] as? String { lock.withLock { tasks.removeValue(forKey: id) }?.cancel() }
+            if let id = options["requestId"] as? String {
+                lock.withLock {
+                    if let task = tasks.removeValue(forKey: id) { task.cancel() } else { aborted.insert(id) }
+                }
+            }
             return nil
         default: throw NativePlugins.unimplemented("IOSHttp", method)
         }
     }
 
     private func request(_ options: [String: Any]) async throws -> Any? {
-        guard let id = options["requestId"] as? String, !id.isEmpty,
+        // The task, and an abort that came before the request started, end with the request.
+        let requestId = options["requestId"] as? String
+        defer { if let requestId { lock.withLock { tasks[requestId] = nil; _ = aborted.remove(requestId) } } }
+        guard let id = requestId, !id.isEmpty,
               let raw = options["url"] as? String, let url = URL(string: raw),
               ["https", "http"].contains(url.scheme?.lowercased()), url.host != nil else {
             throw PluginError(message: "Invalid API request")
@@ -81,13 +90,17 @@ final class HttpPlugin: NSObject, NativePlugin, URLSessionTaskDelegate, @uncheck
                         continuation.resume(throwing: PluginError(message: "Missing HTTP response"))
                     }
                 }
-                lock.withLock { tasks[id] = task }
-                task.resume()
+                let start = lock.withLock {
+                    guard !aborted.contains(id) else { return false }
+                    tasks[id] = task
+                    return true
+                }
+                // A cancelled task finishes with URLError.cancelled, like an abort after it started.
+                if start { task.resume() } else { task.cancel() }
             }
         } onCancel: {
             lock.withLock { tasks[id] }?.cancel()
         }
-        lock.withLock { _ = tasks.removeValue(forKey: id) }
         guard let response = response as? HTTPURLResponse else { throw PluginError(message: "Missing HTTP response") }
         var headers: [String: String] = [:]
         for (key, value) in response.allHeaderFields {
