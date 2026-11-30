@@ -9,10 +9,34 @@ function isRendered(element) {
   return element.checkVisibility?.() ?? true
 }
 
+// Gestures and transitions that move or shrink the page without scrolling it,
+// such as the phone tab organizer's morph or a tab swipe, take rows out of the
+// viewport for a moment. Rows keep their state until the page is in place.
+let holds = 0
+const windows = new Set()
+
+/**
+ * Keeps every windowed row as it is, without mounting or evicting it, until
+ * released. Rows whose position changed meanwhile are observed anew then.
+ * @returns {() => void} release
+ */
+export function holdWindowedLists() {
+  holds++
+  let held = true
+  return () => {
+    if (!held) return
+    held = false
+    holds--
+    if (holds === 0) for (const list of windows) list.catchUp()
+  }
+}
+
 export function createListWindow({ IntersectionObserver: Intersection, ResizeObserver: Resize, requestAnimationFrame: frame, cancelAnimationFrame: cancel } = globalThis, { nested = false, viewport = globalThis } = {}) {
   const items = new Map()
   const releases = new Set()
   const widthRemeasures = new Set()
+  // Rows whose intersection changed or that waited to evict while held
+  const heldItems = new Set()
   let releaseFrame = null
   let remeasureFrame = null
   function scheduleRemeasure(item) {
@@ -22,6 +46,9 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
   }
   function remeasureWidths() {
     remeasureFrame = null
+    // Remounting rows would rebuild them while the page moves. They wait in
+    // the queue until the last hold is released.
+    if (holds > 0) return
     // Rebuilding every distant card in one frame stalls large desktop feeds.
     let count = 0
     let rowTop
@@ -95,6 +122,10 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       // Hiding its tab leaves a row where it was. Showing the tab again
       // restores the scroll position that brings the same rows near.
       if (!entry.isIntersecting && !isRendered(entry.target)) continue
+      if (holds > 0 && !item.suspended) {
+        heldItems.add(item)
+        continue
+      }
       item.near = entry.isIntersecting
       if (item.suspended) continue
       if (item.near) {
@@ -128,7 +159,7 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
     }
   })
 
-  return {
+  const listWindow = {
     observe(element, { mount, unmount, isMounted, isProtected, suspended = false }) {
       let retry = null
       let retryDelay = 1000
@@ -155,6 +186,10 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         },
         canEvict() {
           if (item.suspended || item.near || !items.has(element)) return false
+          if (holds > 0) {
+            heldItems.add(item)
+            return false
+          }
           if (isRendered(element) && !isProtected()) return true
           clearTimeout(retry)
           retry = setTimeout(() => item.release(), retryDelay)
@@ -170,6 +205,7 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         dispose() {
           widthRemeasures.delete(item)
           releases.delete(item)
+          heldItems.delete(item)
           clearTimeout(retry)
           intersection.unobserve(element)
           resize.unobserve(element)
@@ -221,6 +257,17 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
         measuredHeight: () => item.height,
       }
     },
+    // Observing the rows anew reports where the page has left them.
+    catchUp() {
+      if (widthRemeasures.size > 0 && remeasureFrame === null) remeasureFrame = frame(remeasureWidths)
+      const held = [...heldItems]
+      heldItems.clear()
+      for (const item of held) {
+        if (item.suspended) continue
+        intersection.unobserve(item.element)
+        intersection.observe(item.element)
+      }
+    },
     // A tab shown again reports no resize for rows that kept their size.
     resumeRemeasures() {
       if (widthRemeasures.size > 0 && remeasureFrame === null) remeasureFrame = frame(remeasureWidths)
@@ -236,10 +283,14 @@ export function createListWindow({ IntersectionObserver: Intersection, ResizeObs
       for (const item of items.values()) item.dispose()
       releases.clear()
       widthRemeasures.clear()
+      heldItems.clear()
+      windows.delete(listWindow)
       intersection.disconnect()
       resize.disconnect()
     },
   }
+  windows.add(listWindow)
+  return listWindow
 }
 
 let sharedWindow
