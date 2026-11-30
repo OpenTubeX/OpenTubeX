@@ -3176,6 +3176,7 @@ for (const rememberHistory of [false, true]) {
         handlePlaylistPersisting() {},
         updateLocalPlaylistLastPlayedAtSometimes() {},
         showSecondaryContent() {},
+        $store: { getters: { getAutoplayVideos: true } },
         consumeTimestamp: () => consumeTimestamp.call(watch),
         tabRouter: { async replace(route) { watch.tabRoute = route } },
       })

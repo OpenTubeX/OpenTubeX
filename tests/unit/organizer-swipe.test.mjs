@@ -32,7 +32,12 @@ for (const reduced of [false, true]) {
       animations.push(animation)
       return animation
     }
+    let windowedListHolds = 0
     const ctx = vm.createContext({
+      holdWindowedLists: () => {
+        windowedListHolds++
+        return () => { windowedListHolds-- }
+      },
       document: { documentElement: { dataset: { reducedMotion: reduced ? 'reduce' : 'off' } }, querySelector: () => null },
       window: { innerWidth: 375.5, innerHeight: 800 },
       matchMedia: () => ({ matches: false }),
@@ -56,6 +61,7 @@ for (const reduced of [false, true]) {
       getBoundingClientRect: () => ({ left: 16.25, top: 180.75, width: 160.5, height: 90.28125 })
     }
     const transition = ctx.createOrganizerSwipeAnimation(page, preview, { animate })
+    assert.equal(windowedListHolds, 1, 'the moving page keeps its rows')
     transition.update(0.4)
     assert.ok(animations.every(animation => animation.currentTime === 400))
     if (!reduced) {
@@ -72,6 +78,7 @@ for (const reduced of [false, true]) {
     assert.equal(field.style.properties.size + page.style.properties.size, 0, 'the page and its card fields lose the morph styles')
     assert.equal(previewClasses.size, 0, 'the cached image returns after settling or cancellation')
     assert.ok(animations.every(animation => animation.cancelled))
+    assert.equal(windowedListHolds, 0, 'rows catch up once the page is in place')
     transition.update(0.1)
     assert.equal(animations[0].currentTime, 1000, 'cleanup cannot be undone by an asynchronous continuation')
   })

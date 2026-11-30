@@ -7,6 +7,16 @@ import { HIDDEN_MODAL_BACKDROP, getModalBackdropStyle, takeOverLeavingModalBackd
 
 const BACK_PREVIEW_DURATION = 180
 
+/**
+ * The dim and blur behind a sheet: a sibling before the sheet with
+ * `data-bottom-sheet-backdrop`, see `.bottomSheetBackdrop`.
+ * @param {Element} container The element holding both
+ * @returns {HTMLElement}
+ */
+function getSheetBackdrop(container) {
+  return container.querySelector(':scope > [data-bottom-sheet-backdrop]')
+}
+
 // Shared by navigation and context sheets. Native upward scrolling remains
 // available; downward pulls only take over at the top of the touched scrollport.
 // `canDismissOnBack` is false while Back would return to a parent submenu.
@@ -41,9 +51,10 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
           const transform = getComputedStyle(element).transform
           sheetAnimation?.cancel()
           const timing = { duration: BACK_PREVIEW_DURATION, fill: 'both' }
+          const backdrop = getSheetBackdrop(element.parentElement)
           backPreview = [
             element.animate([{ transform }, { transform: 'translateY(100%)' }], timing),
-            element.parentElement.animate([getModalBackdropStyle(element.parentElement), HIDDEN_MODAL_BACKDROP], timing)
+            backdrop.animate([getModalBackdropStyle(backdrop), HIDDEN_MODAL_BACKDROP], timing)
           ].map(animation => {
             applyAnimationSpeed(animation)
             animation.pause()
@@ -192,12 +203,13 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
       easing: 'cubic-bezier(0.2, 0, 0, 1)'
     }))
   }
-  function transition(backdrop, done, leaving) {
+  function transition(container, done, leaving) {
     isLeaving = leaving
-    const element = backdrop.querySelector('[data-bottom-sheet]')
+    const element = container.querySelector('[data-bottom-sheet]')
+    const backdrop = getSheetBackdrop(container)
     if (leaving && backPreview) {
       element.style.transform = 'translateY(100%)'
-      backdrop.style.opacity = '0'
+      container.style.opacity = '0'
       cancelBackPreview()
       done()
       return

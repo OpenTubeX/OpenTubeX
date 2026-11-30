@@ -45,39 +45,28 @@
   font-size: 0.75rem;
 }
 
-.breakdownControls {
+.headingActions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  margin-block-end: 12px;
 }
 
-.breakdownControls:empty {
-  display: none;
+.breakdownTabs {
+  align-self: flex-start;
+  margin-block-end: 12px;
 }
 
 .sortSelect {
   --settings-stacked-field-min: 160px;
 
   margin-block: 0;
-  margin-inline-start: auto;
 }
 
-/* Narrow cards stack the heading's total and the controls instead of squeezing them. */
+/* Narrow cards stack the heading's title and its total and sort instead of squeezing them. */
 @container (width < 520px) {
   .breakdownHeading {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .breakdownControls {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .sortSelect {
-    margin-inline-start: 0;
   }
 }
 
@@ -121,18 +110,7 @@
 }
 
 .rowAvatar {
-  --avatar-size: 36px;
-
-  flex-basis: var(--avatar-size);
-  block-size: var(--avatar-size);
-  inline-size: var(--avatar-size);
-}
-
-.rowAvatar :deep(.channelAvatarImage),
-.rowAvatar :deep(.channelAvatarFallback) {
-  block-size: var(--avatar-size);
-  inline-size: var(--avatar-size);
-  font-size: var(--avatar-size);
+  --ft-channel-avatar-size: 36px;
 }
 
 .groupIcon {

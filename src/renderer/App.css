@@ -59,6 +59,7 @@
   .toast.actionable,
   .playlistProgressBar,
   .mobileLinkActionsBackdrop,
+  .bottomSheetBackdrop,
   .tabOrganizerBackdrop,
   .capacitorPhoneTabOverlay,
   .capacitorTabActionsBackdrop,
@@ -203,6 +204,18 @@
   touch-action: var(--bottom-sheet-scroll-action, pan-down);
 }
 
+/* The dim and blur behind a bottom sheet, which sits beside the sheet rather
+   than around it. A backdrop filter draws its element, with everything inside
+   it, as a separate full-screen pass, so a sheet inside it would add that pass
+   to every frame of a drag. Its container must be a stacking context. */
+:global(.bottomSheetBackdrop) {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgb(0 0 0 / 48%);
+  backdrop-filter: var(--modal-backdrop-blur);
+}
+
 :global(.bottomSheetHandle) {
   display: grid;
   place-items: center;
@@ -224,8 +237,6 @@
   inset: 0;
   display: grid;
   align-items: end;
-  background-color: rgb(0 0 0 / 48%);
-  backdrop-filter: var(--modal-backdrop-blur);
   -webkit-tap-highlight-color: transparent;
 }
 

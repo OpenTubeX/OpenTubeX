@@ -12,52 +12,52 @@
           {{ periodLabel }}
         </h2>
       </div>
-      <span class="chartScale">
-        {{ t('Stats.In total', { duration: formatDuration(totalSeconds) }) }}
-      </span>
+      <div class="headingActions">
+        <FtSelect
+          v-if="rows.length > 1"
+          class="sortSelect"
+          :placeholder="t('Stats.Sort by')"
+          size-to-content
+          :value="selectedSort"
+          :select-names="sortNames"
+          :select-values="SORTS"
+          :icon="['fas', 'arrow-down-wide-short']"
+          @change="selectedSort = $event"
+        />
+        <span class="chartScale">
+          {{ t('Stats.In total', { duration: formatDuration(totalSeconds) }) }}
+        </span>
+      </div>
     </div>
 
-    <div class="breakdownControls">
-      <FtTabs
-        v-if="groupSummaries.length > 0"
-        class="breakdownTabs"
-        variant="segmented"
-        role="tablist"
-        :aria-label="t('Stats.Breakdown')"
+    <FtTabs
+      v-if="groupSummaries.length > 0"
+      class="breakdownTabs"
+      variant="segmented"
+      role="tablist"
+      :aria-label="t('Stats.Breakdown')"
+    >
+      <button
+        v-for="view in VIEWS"
+        :id="`${panelId}-${view}`"
+        :key="view"
+        type="button"
+        role="tab"
+        :aria-controls="panelId"
+        :aria-selected="selectedView === view"
+        :tabindex="selectedView === view ? 0 : -1"
+        @click="selectView(view)"
+        @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
+        @keydown.home.prevent="selectView(VIEWS[0], true)"
+        @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
       >
-        <button
-          v-for="view in VIEWS"
-          :id="`${panelId}-${view}`"
-          :key="view"
-          type="button"
-          role="tab"
-          :aria-controls="panelId"
-          :aria-selected="selectedView === view"
-          :tabindex="selectedView === view ? 0 : -1"
-          @click="selectView(view)"
-          @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
-          @keydown.home.prevent="selectView(VIEWS[0], true)"
-          @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
-        >
-          <FtIcon
-            :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
-            aria-hidden="true"
-          />
-          {{ view === 'channels' ? t('Stats.Channels') : t('Stats.Groups') }}
-        </button>
-      </FtTabs>
-      <FtSelect
-        v-if="rows.length > 1"
-        class="sortSelect"
-        :placeholder="t('Stats.Sort by')"
-        size-to-content
-        :value="selectedSort"
-        :select-names="sortNames"
-        :select-values="SORTS"
-        :icon="['fas', 'arrow-down-wide-short']"
-        @change="selectedSort = $event"
-      />
-    </div>
+        <FtIcon
+          :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
+          aria-hidden="true"
+        />
+        {{ view === 'channels' ? t('Stats.Channels') : t('Stats.Groups') }}
+      </button>
+    </FtTabs>
 
     <div
       :id="panelId"
@@ -158,7 +158,7 @@ import { getPlatformChannelRoute } from '../../../platforms/index'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
-import { getFollowedChannels } from '../../helpers/platformFeed'
+import { findFollowedChannel } from '../../helpers/platformFeed'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
 
 const props = defineProps({
@@ -232,19 +232,28 @@ function thumbnailUrl(url) {
     : absolute
 }
 
-const followedChannels = computed(() => new Map(getFollowedChannels().map(channel => [`${channel.platform}:${channel.id}`, channel])))
+// External media saves the avatar of its channel with its history entries, which are newest first.
+const historyAvatars = computed(() => {
+  const avatars = new Map()
+  for (const entry of store.getters.getHistoryCacheSorted) {
+    if (entry.authorThumbnail && entry.authorId && !avatars.has(entry.authorId)) avatars.set(entry.authorId, entry.authorThumbnail)
+  }
+  return avatars
+})
 
 /** @param {import('../../helpers/watchStatsChannels').ChannelWatchSummary} summary */
 function channelRow(summary) {
   const platformChannel = parseExternalMediaAuthorId(summary.id)
   // Only what is already known about a channel: the list makes no requests.
-  const cached = platformChannel ? null : getCachedChannelInfo(summary.id, store.getters.getSubscribedChannelsById)
-  const name = summary.name || cached?.name || followedChannels.value.get(summary.id)?.name || t('Stats.Unknown channel')
+  const known = platformChannel
+    ? findFollowedChannel(platformChannel.platform, platformChannel.id)
+    : getCachedChannelInfo(summary.id, store.getters.getSubscribedChannelsById)
+  const name = summary.name || known?.name || t('Stats.Unknown channel')
   return {
     to: !channelLinks.value
       ? null
       : platformChannel ? getPlatformChannelRoute(platformChannel.platform, platformChannel.id) : `/channel/${summary.id}`,
-    thumbnail: thumbnailUrl(platformChannel ? followedChannels.value.get(summary.id)?.avatar : cached?.thumbnail),
+    thumbnail: thumbnailUrl((platformChannel ? known?.avatar : known?.thumbnail) || historyAvatars.value.get(summary.id)),
     name,
   }
 }

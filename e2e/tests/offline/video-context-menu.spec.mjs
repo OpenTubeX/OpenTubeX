@@ -141,7 +141,7 @@ test.describe('video context menu', () => {
         await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await expect(page).toHaveURL(/#\/history/)
         // The sheet slides in, so measure it only after its enter animation ends.
-        await menu.evaluate(element => Promise.all([element, element.parentElement]
+        await menu.evaluate(element => Promise.all([element, element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')]
           .flatMap(node => node.getAnimations())
           .map(animation => animation.finished)))
         const actions = menu.getByRole('menuitem').filter({ visible: true })

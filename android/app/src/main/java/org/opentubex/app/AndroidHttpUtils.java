@@ -1,5 +1,6 @@
 package org.opentubex.app;
 
+import java.io.Closeable;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -64,29 +65,28 @@ final class AndroidHttpUtils {
     }
 
     static InputStream disconnectOnClose(InputStream stream, HttpURLConnection connection) {
-        return disconnectOnClose(stream, connection, () -> {});
+        return new ReleasingInputStream(stream, connection::disconnect, () -> {});
     }
 
-    static InputStream disconnectOnClose(
-        InputStream stream,
-        HttpURLConnection connection,
-        Runnable onClose
-    ) {
-        return new DisconnectingInputStream(stream, connection, onClose);
+    /** Closes {@code resource} with the stream, then runs {@code onClose}. */
+    static InputStream closeOnClose(InputStream stream, Closeable resource, Runnable onClose) {
+        return new ReleasingInputStream(stream, () -> {
+            try {
+                resource.close();
+            } catch (IOException ignored) {
+                // The stream already ended
+            }
+        }, onClose);
     }
 
-    private static final class DisconnectingInputStream extends FilterInputStream {
-        private final HttpURLConnection connection;
+    private static final class ReleasingInputStream extends FilterInputStream {
+        private final Runnable release;
         private final Runnable onClose;
         private boolean closed;
 
-        DisconnectingInputStream(
-            InputStream stream,
-            HttpURLConnection connection,
-            Runnable onClose
-        ) {
+        ReleasingInputStream(InputStream stream, Runnable release, Runnable onClose) {
             super(stream);
-            this.connection = connection;
+            this.release = release;
             this.onClose = onClose;
         }
 
@@ -101,7 +101,7 @@ final class AndroidHttpUtils {
                 super.close();
             } finally {
                 try {
-                    connection.disconnect();
+                    release.run();
                 } finally {
                     onClose.run();
                 }

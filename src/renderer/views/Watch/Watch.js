@@ -103,8 +103,10 @@ import {
   parseLocalEndscreen,
   parseLocalVideoCollaborators,
   parseLocalTextRuns,
-  parseLocalWatchNextVideo
+  parseLocalWatchNextVideo,
+  prefetchLocalVideoStreams
 } from '../../helpers/api/local'
+import { createPlaybackStartGate } from '../../helpers/player/playbackStartGate'
 import { disableVisionOsStreams, isVisionOsStreamUrl } from '../../helpers/api/visionos-streams'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
 import {
@@ -222,6 +224,8 @@ const STREAM_RECOVERY_NOTICE_SETTLE_SECONDS = 10
 const MAX_SABR_ERROR_RECOVERIES_PER_VIDEO = 8
 // Comments and recommendations wait for the player's first media, or this long
 const SECONDARY_CONTENT_MAX_DELAY_MS = 2500
+// The streams of the video that autoplays next load this long before the current one ends
+const NEXT_VIDEO_STREAMS_PRELOAD_SECONDS = 30
 const ANDROID_HTTP_ERROR_RETRY_DELAY_MS = 750
 // Network recovery retries unreachable YouTube metadata indefinitely while the
 // internet check succeeds, so a completed download stops waiting for it.
@@ -1438,7 +1442,9 @@ export default defineComponent({
     autoplayPossible: function () {
       return !this.isStandaloneShort && (
         !!this.nextQueuedVideo || this.returnsToPlaylist ||
-        (!this.watchingPlaylist && !this.hideRecommendedVideos && !!this.nextRecommendedVideo) ||
+        // The recommendations arrive with the late /next data. Adding the
+        // autoplay toggle then would rebuild the controls and close open menus.
+        (!this.watchingPlaylist && !this.hideRecommendedVideos && (!!this.nextRecommendedVideo || this.watchNextPending)) ||
         (this.watchingPlaylist && !this.$refs.watchVideoPlaylist?.shouldStopDueToPlaylistEnd)
       )
     },
@@ -1794,6 +1800,9 @@ export default defineComponent({
     },
   },
   created: function () {
+    /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
+    this.playbackStartGate = null
+    this.nextVideoStreamsPreloaded = false
     // Digital wellbeing limits count playback even when watch statistics are off.
     this.watchTimeIsShort = false
     this.watchTimeTracker = createWatchTimeTracker(
@@ -1894,6 +1903,7 @@ export default defineComponent({
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
     this.backgroundPlaybackTurnController?.abort()
+    this.playbackStartGate?.cancel()
     this.releasePlaybackStartup?.()
     clearTimeout(this.secondaryContentTimer)
     keepTabLoaded(this.tabId, 'casting', false)
@@ -2045,7 +2055,9 @@ export default defineComponent({
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
           lateWatchNext: true,
-          shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp
+          shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
+          // Preloaded Shorts don't compete with the one that starts
+          afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined
         }).then(result => {
           if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
             // Recovery and opening a preloaded failure require fresh metadata.
@@ -2815,6 +2827,7 @@ export default defineComponent({
       // A player still queued for the previous video must not take a turn now
       this.backgroundPlaybackTurnController?.abort()
       this.loadingInBackground = !this.isPlaybackPresented()
+      this.startPlaybackStartGate()
       const videoInfoPrefetch = this.prefetchLocalVideoInfo(loadGeneration, requestedVideoId, reloadPlaybackContext)
 
       try {
@@ -2856,6 +2869,7 @@ export default defineComponent({
           this.playbackNetworkRetryPending = false
           this.streamRecoveryNotice = null
           this.playbackProgressedForCurrentVideo = false
+          this.nextVideoStreamsPreloaded = false
           this.playbackEngineFallbackAttemptedForCurrentVideo = false
           this.playbackEngineFallbackTarget = null
           this.ytDlpDefaultClientsFallbackToastShown = false
@@ -3301,6 +3315,7 @@ export default defineComponent({
       this.setViewingModeOnFirstLoad()
 
       const loadGeneration = ++this.videoLoadGeneration
+      this.startPlaybackStartGate()
       // A player still queued for the previous video must not take a turn now
       this.backgroundPlaybackTurnController?.abort()
       // Play in Background shows the video in the mini player before it has a player
@@ -3694,6 +3709,47 @@ export default defineComponent({
       }
     },
 
+    /** Holds back the optional requests of the load that starts until its video plays. */
+    startPlaybackStartGate: function () {
+      // The previous video's held requests are no longer needed
+      this.playbackStartGate?.cancel()
+      this.playbackStartGate = createPlaybackStartGate()
+    },
+
+    /**
+     * @returns {() => Promise<void>} resolves once the current load's video plays, or after a short delay
+     */
+    getAfterPlaybackStarts: function () {
+      const gate = this.playbackStartGate
+      return () => gate?.promise ?? Promise.resolve()
+    },
+
+    /**
+     * Loads the streams of the video that autoplays next shortly before this one
+     * ends, so it doesn't wait for them.
+     * @param {number} currentSeconds
+     */
+    preloadNextVideoStreams: function (currentSeconds) {
+      if (this.nextVideoStreamsPreloaded || this.isLive || this.customShortsPlayerActive || this.videoLengthSeconds <= 0 ||
+        this.videoLengthSeconds - currentSeconds > NEXT_VIDEO_STREAMS_PRELOAD_SECONDS ||
+        this.backendPreference !== 'local' || this.activePlaybackEngine !== 'built-in') return
+
+      const queued = this.nextQueuedVideo
+      let nextVideoId = null
+      if (queued) {
+        // Queued media from other sites plays on its own page
+        if (!queued.route || queued.route.path?.startsWith('/watch/')) nextVideoId = queued.videoId
+      } else if (this.autoplayEnabled) {
+        const nextVideo = this.watchingPlaylist ? this.$refs.watchVideoPlaylist?.nextVideo : this.nextRecommendedVideo
+        nextVideoId = nextVideo?.videoId
+      }
+      // Recommendations that arrive later can still provide the next video
+      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId) return
+      this.nextVideoStreamsPreloaded = true
+      // It only plays after the countdown, so its connection would close before then
+      prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
+    },
+
     /**
      * Requests the next video while the previous one saves its progress and
      * destroys its player. Shorts may use their own extraction, so they wait.
@@ -3704,11 +3760,13 @@ export default defineComponent({
     prefetchLocalVideoInfo: function (loadGeneration, videoId, reloadPlaybackContext = undefined) {
       if (this.backendPreference !== 'local' || this.tabRoute.query.short === 'true') return null
 
+      const afterPlaybackStarts = this.getAfterPlaybackStarts()
       const prefetch = initializeNetworkRecovery().ready.then(() => (
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
               lateWatchNext: true,
+              afterPlaybackStarts,
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -3737,6 +3795,7 @@ export default defineComponent({
       }
 
       const videoId = this.tabRoute.params.id
+      const afterPlaybackStarts = this.getAfterPlaybackStarts()
       await initializeNetworkRecovery().ready
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
@@ -3760,6 +3819,7 @@ export default defineComponent({
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
               lateWatchNext: true,
+              afterPlaybackStarts,
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
@@ -3785,10 +3845,17 @@ export default defineComponent({
           androidLiveHlsManifestUrl,
           androidLiveDashManifestUrl,
           watchNextPromise,
+          musicMediaTypePromise,
         } = videoInfo
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
-        this.musicMediaType = musicMediaType
+        // The late metadata starts over from the /player type until its YouTube Music lookup is back
+        if (!metadataOnly || musicMediaType !== MUSIC_MEDIA_TYPE.UNKNOWN) this.musicMediaType = musicMediaType
+        musicMediaTypePromise?.then(type => {
+          if (type !== MUSIC_MEDIA_TYPE.UNKNOWN && !backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId)) {
+            this.musicMediaType = type
+          }
+        })
         this.contentDisclosures = contentDisclosures ?? null
         this.infoPanels = infoPanels ?? null
 
@@ -4013,7 +4080,7 @@ export default defineComponent({
             this.thumbnail = `https://i.ytimg.com/vi/${this.videoId}/maxres3.jpg`
             break
           default:
-            this.thumbnail = result.basic_info.thumbnail?.[0].url ?? `https://i.ytimg.com/vi/${this.videoId}/maxresdefault.jpg`
+            this.thumbnail = result.basic_info.thumbnail?.[0]?.url ?? `https://i.ytimg.com/vi/${this.videoId}/maxresdefault.jpg`
             break
         }
 
@@ -4036,7 +4103,9 @@ export default defineComponent({
             this.videoDislikeCount = null
 
             if (this.useReturnYouTubeDislikes) {
-              this.fetchVideoDislikes()
+              afterPlaybackStarts().then(() => {
+                if (!backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId)) this.fetchVideoDislikes()
+              })
             }
           }
         }
@@ -4123,7 +4192,7 @@ export default defineComponent({
           } else if (!watchNextPromise) {
             // Community chapters are optional: keep playback and the page skeleton
             // independent of SponsorBlock's response time.
-            this.getSponsorBlockCommunityChapters(result.basic_info.duration).then(chapters => {
+            afterPlaybackStarts().then(() => this.getSponsorBlockCommunityChapters(result.basic_info.duration)).then(chapters => {
               if (backendFailed || !this.isCurrentVideoLoad(loadGeneration, videoId) || this.hideChapters) return
               this.videoChapters = chapters
             })
@@ -4501,6 +4570,12 @@ export default defineComponent({
           }
         }
 
+        // Playback that started from the visionOS streams gets the WEB legacy formats with the late metadata
+        if (metadataOnly && lateWatchNext && videoInfo.loadLegacyFormats && this.loadWebLegacyFormats === null &&
+          this.refreshVisionOsStreams !== null) {
+          this.loadWebLegacyFormats = videoInfo.loadLegacyFormats
+        }
+
         this.updateShortsPlayerState(
           result.basic_info.duration,
           result.streaming_data?.adaptive_formats
@@ -4589,12 +4664,15 @@ export default defineComponent({
      * @param {Awaited<ReturnType<typeof getLocalVideoInfo>>} videoInfo
      */
     applyLateWatchNext: async function (loadGeneration, videoInfo) {
+      const afterPlaybackStarts = this.getAfterPlaybackStarts()
       const late = await videoInfo.watchNextPromise.catch(error => {
         console.warn(`Could not load the /next data of ${videoInfo.info.basic_info.id}`, error)
         // The /player metadata fills in, but must not be cached as if it were complete
         if (this.isCurrentVideoLoad(loadGeneration, videoInfo.info.basic_info.id)) this.videoMetadataIncomplete = true
         return null
       })
+      // Rendering the rest of the page must not delay the first frames
+      await afterPlaybackStarts()
       await this.getVideoInformationLocal(
         loadGeneration,
         true,
@@ -5276,6 +5354,8 @@ export default defineComponent({
         !this.isPlaybackPaused()
       ) {
         this.playbackProgressedForCurrentVideo = true
+        // While a reload prepares or loads, the outgoing player still reports its time
+        if (!this.isLoading && this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
         if (this.playbackNetworkRetryPending) {
           this.playbackNetworkRetryPlayedSeconds += elapsedSeconds
           if (this.playbackNetworkRetryPlayedSeconds >= SABR_ERROR_RECOVERY_SETTLE_SECONDS) {
@@ -5297,6 +5377,7 @@ export default defineComponent({
       const shortReachedEnd = shortsCompletion.reachedEnd
 
       this.updateCurrentTime(currentSeconds)
+      this.preloadNextVideoStreams(currentSeconds)
 
       if (
         this.rememberHistory &&
@@ -5870,6 +5951,8 @@ export default defineComponent({
     handleVideoLoaded: function (mediaMetadata) {
       if (this.isLoading || this.preparingVideoLoadGeneration !== null) { return }
       this.showSecondaryContent()
+      // A video that doesn't autoplay has started as far as it will
+      if (!this.$store.getters.getAutoplayVideos) this.playbackStartGate?.open()
 
       // Only used one time = remove after use
       this.oneTimeTimestamp = null
@@ -6850,6 +6933,10 @@ export default defineComponent({
       if (this.isLoading) {
         return
       }
+
+      // The video won't play, so its held requests needn't wait for it. Before
+      // loading starts, a reload's preparation gets errors of the outgoing player.
+      if (this.preparingVideoLoadGeneration === null) this.playbackStartGate?.open()
 
       const { Code } = shaka.util.Error
       const errorLabel = `[PLAYER_ERROR: ${error.code === Code.BAD_HTTP_STATUS ? error.data[1] : error.code}]`
