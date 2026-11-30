@@ -42,7 +42,7 @@ export function createTvosCore({
     append: (name, contents) => fs.appendFileSync(filePath(name), contents),
     remove: name => fs.rmSync(filePath(name), { force: true }),
   }
-  const plugins = createPlugins({ dataDirectory, fetch, log })
+  const plugins = createPlugins({ dataDirectory, fetch })
   const { context, dispose } = createScriptContext({ bundle, files, plugins, log, fetch })
   return {
     context,
@@ -64,15 +64,32 @@ export function createTvosCore({
  * @param {typeof globalThis.fetch} options.fetch
  */
 function createScriptContext({ bundle, files, plugins, log, fetch }) {
+  const context = vm.createContext({})
+  const { host, dispose } = createNativeHost({ files, plugins, log, fetch, context })
+  context.__opentubexNative = host
+  vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
+  return { context, dispose }
+}
+
+/**
+ * The host functions of the app, with Node.js. Tests of the runtime modules
+ * use them without a context.
+ * @param {object} options
+ * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, append: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
+ * @param {Record<string, Record<string, Function>>} [options.plugins]
+ * @param {(level: string, message: string) => void} [options.log]
+ * @param {typeof globalThis.fetch} [options.fetch]
+ * @param {vm.Context} [options.context] the context values go to, or this realm
+ */
+export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = globalThis.fetch, context }) {
   const timers = new Map()
   const requests = new Map()
   let nextTimer = 1
-  const context = vm.createContext({})
   // Arrays and typed arrays from this realm are not instances of the
   // context's classes, so values cross as the context's own types, as they do
   // from Swift.
-  const toContextBytes = vm.runInContext('(bytes) => new Uint8Array(bytes)', context)
-  const toContextArray = vm.runInContext('(json) => JSON.parse(json)', context)
+  const toContextBytes = context ? vm.runInContext('(bytes) => new Uint8Array(bytes)', context) : bytes => new Uint8Array(bytes)
+  const toContextArray = context ? vm.runInContext('(json) => JSON.parse(json)', context) : json => JSON.parse(json)
   const bytesOf = bytes => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 
   const host = {
@@ -165,6 +182,10 @@ function createScriptContext({ bundle, files, plugins, log, fetch }) {
     appendFile: (name, contents) => files.append(name, contents),
     removeFile: name => files.remove(name),
     fileExists: name => files.read(name) !== null,
+    readResource(resource) {
+      const file = path.join(root, 'dist/tvos/static', resource)
+      return file.startsWith(path.join(root, 'dist/tvos/static/')) && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+    },
     evaluateIsolated(code) {
       const isolated = vm.createContext({})
       return JSON.stringify(vm.runInContext(code, isolated, { timeout: 10000 }))
@@ -173,10 +194,8 @@ function createScriptContext({ bundle, files, plugins, log, fetch }) {
     userAgent: 'OpenTubeX tvOS core harness',
     platform: 'AppleTV',
   }
-  context.__opentubexNative = host
-  vm.runInContext(fs.readFileSync(bundle, 'utf8'), context, { filename: bundle })
   return {
-    context,
+    host,
     dispose() {
       for (const timer of timers.values()) clearTimeout(timer)
       for (const request of requests.values()) request.abort()
@@ -184,35 +203,13 @@ function createScriptContext({ bundle, files, plugins, log, fetch }) {
   }
 }
 
-/** Files that last as long as their context, for BotGuard's context. */
-function memoryFiles() {
-  const contents = new Map()
-  return {
-    read: name => contents.get(name) ?? null,
-    write: (name, value) => contents.set(name, value),
-    append: (name, value) => contents.set(name, (contents.get(name) ?? '') + value),
-    remove: name => contents.delete(name),
-  }
-}
-
 /**
  * The native plugins of the app, see tvos/OpenTubeX/Core/NativePlugins.swift.
- * @param {{ dataDirectory: string, fetch: typeof globalThis.fetch, log: (level: string, message: string) => void }} options
+ * @param {{ dataDirectory: string, fetch: typeof globalThis.fetch }} options
  */
-function createPlugins(options) {
-  const plugins = createAllPlugins(options)
-  // Outside a browser, BotGuard only returns unattested tokens, which YouTube
-  // serves about a minute of media for, so the app leaves it out.
-  // TVOS_BOTGUARD=1 adds it for experiments.
-  if (!process.env.TVOS_BOTGUARD) delete plugins.PoToken
-  return plugins
-}
-
-function createAllPlugins({ dataDirectory, fetch, log }) {
+function createPlugins({ dataDirectory, fetch }) {
   const requests = new Map()
   const databases = new Map()
-  /** @type {{ context: vm.Context, dispose: () => void, expiresAt: number } | null} */
-  let attestation = null
   const database = name => {
     if (typeof name !== 'string' || !/^[a-z0-9-]+$/.test(name)) throw new Error('Invalid library name')
     if (!databases.has(name)) {
@@ -223,31 +220,6 @@ function createAllPlugins({ dataDirectory, fetch, log }) {
     return databases.get(name)
   }
   return {
-    // Each BotGuard run gets a new context with no plugins or files of the app.
-    PoToken: {
-      async generate({ videoId, sessionContext, initialAttestationData, ytConfig }) {
-        if (process.env.TVOS_SAVE_BOTGUARD) fs.writeFileSync(process.env.TVOS_SAVE_BOTGUARD, JSON.stringify({ videoId, sessionContext, initialAttestationData, ytConfig }))
-        attestation?.dispose()
-        attestation = null
-        const run = createScriptContext({ bundle: path.join(root, 'dist/tvos/botguard.js'), files: memoryFiles(), plugins: {}, log, fetch })
-        try {
-          const { token, validForSeconds } = await run.context.OpenTubeXBotGuard.generate(videoId, sessionContext, initialAttestationData, ytConfig)
-          if (typeof validForSeconds === 'number' && validForSeconds > 0) {
-            attestation = { ...run, expiresAt: Date.now() + validForSeconds * 1000 }
-          } else {
-            run.dispose()
-          }
-          return { token }
-        } catch (error) {
-          run.dispose()
-          throw error
-        }
-      },
-      async mint({ videoId }) {
-        if (!attestation || Date.now() >= attestation.expiresAt) return {}
-        return { token: await attestation.context.OpenTubeXBotGuard.mint(videoId) }
-      },
-    },
     IOSHttp: {
       async request({ requestId, url, method = 'GET', headers = {}, data, responseType, disableRedirects, connectTimeout = 30000 }) {
         const controller = new AbortController()
@@ -307,7 +279,6 @@ function createAllPlugins({ dataDirectory, fetch, log }) {
       },
     },
     dispose() {
-      attestation?.dispose()
       for (const request of requests.values()) request.abort()
       for (const db of databases.values()) db.close()
     },

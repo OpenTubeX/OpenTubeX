@@ -1,0 +1,418 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A70000000000000000000090 /* LibraryDatabasePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000091 /* LibraryDatabasePlugin.swift */; };
+		A70000000000000000000092 /* SecretStoragePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000093 /* SecretStoragePlugin.swift */; };
+		A70000000000000000000096 /* core.js in Resources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000097 /* core.js */; };
+		A70000000000000000000098 /* static in Resources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000099 /* static */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A70000000000000000000051 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A70000000000000000000030;
+			remoteInfo = OpenTubeX;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A70000000000000000000020 /* OpenTubeX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenTubeX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A70000000000000000000021 /* OpenTubeXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenTubeXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A70000000000000000000086 /* OpenTubeX.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OpenTubeX.xcconfig; sourceTree = "<group>"; };
+		A70000000000000000000091 /* LibraryDatabasePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LibraryDatabasePlugin.swift; path = ../ios/App/App/LibraryDatabasePlugin.swift; sourceTree = SOURCE_ROOT; };
+		A70000000000000000000093 /* SecretStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SecretStoragePlugin.swift; path = ../ios/App/App/SecretStoragePlugin.swift; sourceTree = SOURCE_ROOT; };
+		A70000000000000000000097 /* core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = core.js; sourceTree = "<group>"; };
+		A70000000000000000000099 /* static */ = {isa = PBXFileReference; lastKnownFileType = folder; path = static; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A70000000000000000000010 /* OpenTubeX */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OpenTubeX;
+			sourceTree = "<group>";
+		};
+		A70000000000000000000011 /* OpenTubeXTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OpenTubeXTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A70000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A70000000000000000000044 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A70000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A70000000000000000000010 /* OpenTubeX */,
+				A70000000000000000000011 /* OpenTubeXTests */,
+				A70000000000000000000095 /* Shared with iOS */,
+				A7000000000000000000009A /* Generated */,
+				A70000000000000000000086 /* OpenTubeX.xcconfig */,
+				A70000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A70000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A70000000000000000000020 /* OpenTubeX.app */,
+				A70000000000000000000021 /* OpenTubeXTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A70000000000000000000095 /* Shared with iOS */ = {
+			isa = PBXGroup;
+			children = (
+				A70000000000000000000091 /* LibraryDatabasePlugin.swift */,
+				A70000000000000000000093 /* SecretStoragePlugin.swift */,
+			);
+			name = "Shared with iOS";
+			sourceTree = "<group>";
+		};
+		A7000000000000000000009A /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				A70000000000000000000097 /* core.js */,
+				A70000000000000000000099 /* static */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A70000000000000000000030 /* OpenTubeX */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000000000000000000061 /* Build configuration list for PBXNativeTarget "OpenTubeX" */;
+			buildPhases = (
+				A70000000000000000000040 /* Sources */,
+				A70000000000000000000041 /* Frameworks */,
+				A70000000000000000000042 /* Resources */,
+				A70000000000000000000094 /* Check Core Script */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A70000000000000000000010 /* OpenTubeX */,
+			);
+			name = OpenTubeX;
+			productName = OpenTubeX;
+			productReference = A70000000000000000000020 /* OpenTubeX.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A70000000000000000000031 /* OpenTubeXTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000000000000000000062 /* Build configuration list for PBXNativeTarget "OpenTubeXTests" */;
+			buildPhases = (
+				A70000000000000000000043 /* Sources */,
+				A70000000000000000000044 /* Frameworks */,
+				A70000000000000000000045 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A70000000000000000000050 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A70000000000000000000011 /* OpenTubeXTests */,
+			);
+			name = OpenTubeXTests;
+			productName = OpenTubeXTests;
+			productReference = A70000000000000000000021 /* OpenTubeXTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A70000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					A70000000000000000000030 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					A70000000000000000000031 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = A70000000000000000000030;
+					};
+				};
+			};
+			buildConfigurationList = A70000000000000000000060 /* Build configuration list for PBXProject "OpenTubeX" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A70000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A70000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A70000000000000000000030 /* OpenTubeX */,
+				A70000000000000000000031 /* OpenTubeXTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A70000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A70000000000000000000096 /* core.js in Resources */,
+				A70000000000000000000098 /* static in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A70000000000000000000045 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A70000000000000000000094 /* Check Core Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Generated/core.js",
+			);
+			name = "Check Core Script";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ ! -s \"$SRCROOT/Generated/core.js\" ]; then\n  echo \"error: The core script is missing. Run pnpm run tvos:prepare first.\"\n  exit 1\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A70000000000000000000090 /* LibraryDatabasePlugin.swift in Sources */,
+				A70000000000000000000092 /* SecretStoragePlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A70000000000000000000043 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A70000000000000000000050 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A70000000000000000000030 /* OpenTubeX */;
+			targetProxy = A70000000000000000000051 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A70000000000000000000070 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = appletvos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		A70000000000000000000071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = appletvos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A70000000000000000000072 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A70000000000000000000086 /* OpenTubeX.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+								ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				APP_DISPLAY_NAME = "OpenTubeX Dev";
+				PRODUCT_BUNDLE_IDENTIFIER = org.opentubex.tv.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		A70000000000000000000073 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A70000000000000000000086 /* OpenTubeX.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+								ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		A70000000000000000000074 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+								GENERATE_INFOPLIST_FILE = YES;
+								PRODUCT_BUNDLE_IDENTIFIER = org.opentubex.tv.dev.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenTubeX.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenTubeX";
+			};
+			name = Debug;
+		};
+		A70000000000000000000075 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+								GENERATE_INFOPLIST_FILE = YES;
+								PRODUCT_BUNDLE_IDENTIFIER = org.opentubex.tv.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenTubeX.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OpenTubeX";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A70000000000000000000060 /* Build configuration list for PBXProject "OpenTubeX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000000000000000000070 /* Debug */,
+				A70000000000000000000071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A70000000000000000000061 /* Build configuration list for PBXNativeTarget "OpenTubeX" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000000000000000000072 /* Debug */,
+				A70000000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A70000000000000000000062 /* Build configuration list for PBXNativeTarget "OpenTubeXTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000000000000000000074 /* Debug */,
+				A70000000000000000000075 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = A70000000000000000000001 /* Project object */;
+}

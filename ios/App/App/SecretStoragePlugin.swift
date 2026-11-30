@@ -1,4 +1,7 @@
+// The Apple TV app shares this file without Capacitor, for the code above the plugin.
+#if canImport(Capacitor)
 import Capacitor
+#endif
 import CryptoKit
 import Foundation
 import Security
@@ -56,6 +59,7 @@ enum SecretStorage {
     }
 }
 
+#if canImport(Capacitor)
 @objc(SecretStoragePlugin)
 public class SecretStoragePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SecretStoragePlugin"
@@ -87,3 +91,4 @@ public class SecretStoragePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+#endif

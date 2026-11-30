@@ -95,12 +95,13 @@ function hkdf(salt, material, info, hash, length) {
  * @param {any} algorithm normalized
  * @param {CryptoKey} key
  * @param {number} bits
+ * @param {'deriveBits' | 'deriveKey'} usage
  * @returns {Promise<Uint8Array>}
  */
-function deriveBytes(algorithm, key, bits) {
+function deriveBytes(algorithm, key, bits, usage) {
   if (bits % 8 !== 0) return Promise.reject(new DOMException('Derived lengths must be whole bytes', 'OperationError'))
   if (algorithm.name === 'PBKDF2') {
-    checkKey(key, 'PBKDF2', 'deriveBits')
+    checkKey(key, 'PBKDF2', usage)
     return new Promise((resolve, reject) => {
       native.pbkdf2(algorithm.hash, key._raw, bytesOf(algorithm.salt), algorithm.iterations, bits, (error, result) => {
         if (error) reject(new DOMException(error, 'OperationError'))
@@ -109,7 +110,7 @@ function deriveBytes(algorithm, key, bits) {
     })
   }
   if (algorithm.name === 'HKDF') {
-    checkKey(key, 'HKDF', 'deriveBits')
+    checkKey(key, 'HKDF', usage)
     return Promise.resolve(hkdf(bytesOf(algorithm.salt), key._raw, bytesOf(algorithm.info), algorithm.hash, bits / 8))
   }
   return Promise.reject(new DOMException(`Unsupported algorithm ${algorithm.name}`, 'NotSupportedError'))
@@ -180,7 +181,7 @@ export const subtle = {
    * @param {number} length
    */
   async deriveBits(algorithm, key, length) {
-    return bufferOf(await deriveBytes(normalizeAlgorithm(algorithm), key, length))
+    return bufferOf(await deriveBytes(normalizeAlgorithm(algorithm), key, length, 'deriveBits'))
   },
 
   /**
@@ -192,7 +193,7 @@ export const subtle = {
    */
   async deriveKey(algorithm, key, derivedKeyAlgorithm, extractable, usages) {
     const derived = normalizeAlgorithm(derivedKeyAlgorithm)
-    const bytes = await deriveBytes(normalizeAlgorithm(algorithm), key, derivedKeyBits(derived))
+    const bytes = await deriveBytes(normalizeAlgorithm(algorithm), key, derivedKeyBits(derived), 'deriveKey')
     return new CryptoKey(bytes, derived, extractable, usages)
   },
 

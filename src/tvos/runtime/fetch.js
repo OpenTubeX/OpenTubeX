@@ -324,6 +324,23 @@ export class Response extends Body {
 
 let nextRequestId = 1
 
+/** The origin of the app's own files, see `location` in index.js. */
+export const APP_ORIGIN = 'https://app.opentubex.invalid'
+
+/** @param {Request} request */
+function readAppFile(request) {
+  const { pathname } = new URL(request.url)
+  const path = decodeURIComponent(pathname).replace(/^\/static\//, '')
+  const contents = /^\/static\//.test(pathname) && !path.split('/').includes('..') ? native.readResource(path) : null
+  if (contents === null) return new Response('Not found', { status: 404 })
+  const response = new Response(contents, {
+    status: 200,
+    headers: { 'content-type': path.endsWith('.json') ? 'application/json' : 'text/plain' }
+  })
+  response.url = request.url
+  return response
+}
+
 /**
  * @param {any} input
  * @param {any} [init]
@@ -336,7 +353,8 @@ export function fetch(input, init) {
   } catch (error) {
     return Promise.reject(error)
   }
-  const protocol = new URL(request.url).protocol
+  const { protocol, origin } = new URL(request.url)
+  if (origin === APP_ORIGIN) return Promise.resolve(readAppFile(request))
   if (protocol !== 'https:' && protocol !== 'http:') {
     return Promise.reject(new TypeError(`fetch does not support ${protocol} URLs`))
   }

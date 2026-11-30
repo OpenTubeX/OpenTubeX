@@ -8,7 +8,7 @@ import { native } from './native.js'
 import { DOMException, EventTarget } from './events.js'
 import { clearTimeout, setTimeout } from './timers.js'
 import { CompressionStream, DecompressionStream, ReadableStream, TransformStream, WritableStream } from './streams.js'
-import { Blob, File, Headers, Request, Response, fetch } from './fetch.js'
+import { APP_ORIGIN, Blob, File, Headers, Request, Response, fetch } from './fetch.js'
 import { CryptoKey, crypto } from './crypto.js'
 import { Storage, localStorage, sessionStorage } from './storage.js'
 import { Document, Element, InertObserver, Node, matchMedia } from './dom.js'
@@ -81,12 +81,14 @@ const navigator = {
   cookieEnabled: false,
 }
 
+// The origin of the app's own files, such as its locales, which fetch reads
+// from the app. The reserved .invalid domain never reaches the network.
 const location = {
-  href: 'opentubex://app/',
-  origin: 'opentubex://app',
-  protocol: 'opentubex:',
-  host: 'app',
-  hostname: 'app',
+  href: `${APP_ORIGIN}/`,
+  origin: APP_ORIGIN,
+  protocol: 'https:',
+  host: 'app.opentubex.invalid',
+  hostname: 'app.opentubex.invalid',
   port: '',
   pathname: '/',
   search: '',

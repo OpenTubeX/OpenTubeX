@@ -16,10 +16,6 @@ config.entry = {
     path.join(__dirname, '../src/tvos/runtime/index.js'),
     path.join(__dirname, '../src/tvos/core.js'),
   ],
-  botguard: [
-    path.join(__dirname, '../src/tvos/runtime/index.js'),
-    path.join(__dirname, '../src/tvos/botguard.js'),
-  ],
 }
 config.output = {
   path: path.join(__dirname, '../dist/tvos'),

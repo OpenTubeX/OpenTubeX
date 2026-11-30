@@ -39,6 +39,7 @@
  * @property {(name: string, contents: string) => void} appendFile
  * @property {(name: string) => void} removeFile
  * @property {(name: string) => boolean} fileExists
+ * @property {(path: string) => string | null} readResource a file of the app's `static` folder, such as `locales/de.json`
  * @property {(plugin: string, method: string, options: string, callback: (error: string | null, result: string | null) => void) => void} callPlugin
  *   calls a method of a native plugin with JSON options; errors are JSON `{ message, code?, data? }`
  * @property {(plugin: string) => boolean} hasPlugin
