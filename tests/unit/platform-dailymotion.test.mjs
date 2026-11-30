@@ -95,6 +95,7 @@ test('loads users by username with their xid, and finds no unknown ones', async 
 
 test('lists uploads newest first, with lives on air first in the feed and without private videos', async () => {
   let livesFail = false
+  let liveEnded = false
   const { fetch, requests } = fakeFetch(url => {
     if (url.searchParams.get('flags') === 'live_onair') {
       return livesFail
@@ -108,7 +109,8 @@ test('lists uploads newest first, with lives on air first in the feed and withou
       list: [
         video(3),
         video(2, { private: true }),
-        video(1, { mode: 'live', onair: false, start_time: 4_000_000_000, duration: 0 })
+        video(1, { mode: 'live', onair: false, start_time: 4_000_000_000, duration: 0 }),
+        ...liveEnded ? [video(9, { mode: 'live', onair: false })] : []
       ],
       has_more: url.searchParams.get('page') === '1'
     })
@@ -144,6 +146,12 @@ test('lists uploads newest first, with lives on air first in the feed and withou
   const latest = await dailymotion.getLatestItems(fetch, channel)
   assert.deepEqual(latest.map(item => item.id), ['xvideo9', 'xvideo3', 'xvideo1'])
   assert.equal(latest[0].isLive, true)
+
+  // The stream ended between both requests
+  liveEnded = true
+  const ended = await dailymotion.getLatestItems(fetch, channel)
+  assert.deepEqual(ended.map(item => item.id), ['xvideo9', 'xvideo3', 'xvideo1'])
+  assert.equal(ended[0].isLive, undefined)
 
   livesFail = true
   assert.deepEqual((await dailymotion.getLatestItems(fetch, channel)).map(item => item.id), ['xvideo8', 'xvideo3'])
