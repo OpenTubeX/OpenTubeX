@@ -72,6 +72,22 @@ test('a TV remote plays and seeks from the video and moves the focus around it',
   expect(await video.evaluate(element => element.volume)).toBe(volume)
 })
 
+test('a TV remote plays the mini player that follows to another tab', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await useTelevision(page)
+  await openMockedVideo(page)
+  const player = page.locator('.ftVideoPlayer').first()
+  // Not the active tab's video once the new tab opens.
+  const paused = () => player.locator('video').evaluate(element => element.paused)
+  await expect.poll(paused).toBe(false)
+
+  await page.locator('.tabBar .newTabButton').click()
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  await player.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(paused).toBe(true)
+})
+
 test('a TV remote changes settings only once they are selected', async ({ page }) => {
   await useTelevision(page)
   const playbackSettings = await goToSettingsSection(page, 'playback')

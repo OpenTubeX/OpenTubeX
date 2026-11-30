@@ -11883,7 +11883,12 @@ function seekBySkipInterval(direction) {
  */
 async function keyboardShortcutHandler(event) {
   // destroyPlayer() releases ui before the player finishes destroying.
-  if (!ui || !player || !isActiveTab.value) {
+  if (!ui || !player) {
+    return
+  }
+  // A TV remote's D-pad still plays and seeks the mini player that follows to
+  // another tab once it focuses that player.
+  if (!isActiveTab.value && !(store.getters.getTelevision && event.target instanceof Element && container.value?.contains(event.target))) {
     return
   }
 
