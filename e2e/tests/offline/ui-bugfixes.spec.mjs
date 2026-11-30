@@ -210,7 +210,7 @@ for (const theme of ['light']) {
       store.commit('setThumbnailPreference', 'hidden')
     })
     await expect(cards.nth(1).locator('.capacitorTabThumbnail')).toHaveCount(0)
-    await expect(cards.nth(1).locator('[data-icon="clapperboard"]')).toBeVisible()
+    await expect(cards.nth(1).locator('.capacitorTabPreview [data-icon="clapperboard"]')).toBeVisible()
   })
 }
 
