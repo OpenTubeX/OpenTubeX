@@ -336,10 +336,28 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// yt-dlp's `peertube:<host>:<id>` form, which `ytDlpMediaInput` in src/ytDlpArguments.js
+    /// passes for PeerTube videos. Like `peerTubeHost` in src/platforms/peertube.js, the host is a
+    /// DNS name outside the local network. Its last label starts with a letter, so it can't be a
+    /// numeric IPv4 form such as `0x7f.0x1`.
+    static func isPeerTubeTarget(_ target: String) -> Bool {
+        let parts = target.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 3, parts[0] == "peertube", parts[1].count <= 253 else { return false }
+        let host = parts[1], id = parts[2]
+        let label = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+        guard host.range(of: "^(?:\(label)\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$", options: .regularExpression) != nil,
+              !["localhost", "local", "internal", "home.arpa"].contains(where: { host == $0 || host.hasSuffix(".\($0)") }) else {
+            return false
+        }
+        return id.range(of: "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[1-9A-HJ-NP-Za-km-z]{22})$",
+                        options: .regularExpression) != nil
+    }
+
     @objc func extract(_ call: CAPPluginCall) {
-        guard let args = call.getArray("args") as? [String], let urlString = args.last,
-              let url = URL(string: urlString), ["http", "https"].contains(url.scheme ?? ""),
-              url.user == nil, url.password == nil, urlString.count <= 8192 else {
+        guard let args = call.getArray("args") as? [String], let urlString = args.last, urlString.count <= 8192,
+              Self.isPeerTubeTarget(urlString) || (URL(string: urlString).map {
+                  ["http", "https"].contains($0.scheme ?? "") && $0.user == nil && $0.password == nil
+              } ?? false) else {
             call.reject("Invalid media URL")
             return
         }

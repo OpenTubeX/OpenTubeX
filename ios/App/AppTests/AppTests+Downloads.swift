@@ -705,6 +705,19 @@ extension AppTests {
         }
     }
 
+    func testYtDlpExtractAcceptsOnlyPublicPeerTubeTargets() {
+        let uuid = "11111111-2222-4333-8444-555555555555"
+        let shortUUID = "aBcDeFgHiJkLmNoPqRsTuV"
+        XCTAssertTrue(IOSYtDlpPlugin.isPeerTubeTarget("peertube:video.example.org:\(uuid)"))
+        XCTAssertTrue(IOSYtDlpPlugin.isPeerTubeTarget("peertube:tube.example.net:\(shortUUID)"))
+        for target in ["peertube:127.0.0.1:\(uuid)", "peertube:0x7f.0x1:\(uuid)", "peertube:localhost:\(uuid)",
+                       "peertube:tube.local:\(uuid)", "peertube:video.example.org:8443:\(uuid)",
+                       "peertube:Video.Example.org:\(uuid)", "peertube:video.example.org:\(shortUUID)0",
+                       "peertube:video.example.org:../\(uuid)", "peertube::\(uuid)", "file:///etc/passwd"] {
+            XCTAssertFalse(IOSYtDlpPlugin.isPeerTubeTarget(target), target)
+        }
+    }
+
     func testYtDlpFixtureDownload() async throws {
         try await openApplication()
         let fixtureURL = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4"))
