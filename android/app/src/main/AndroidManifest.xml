@@ -5,6 +5,9 @@
     <!-- Pairing can also use a text code on devices without a camera. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- Android TV and Google TV list the app, which works with a remote. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <!-- The network security config permits cleartext because DLNA uses HTTP at
          runtime-discovered LAN IPs and loopback relay ports. Domain rules cannot
@@ -16,6 +19,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:name=".OpenTubeXApplication"
         android:allowBackup="true"
+        android:banner="@drawable/tv_banner"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"

@@ -305,6 +305,7 @@ Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
     Profile Selector Touch Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
+    Profile Selector Remote Hint: Możesz również przytrzymać ikonę profilu, aby przełączać profile
   Categories:
     General Description: Język, uruchamianie, karty i tłumaczenie
     Appearance: Wygląd
@@ -1302,6 +1303,7 @@ Tutorial:
     Title: Ustawienia i profile
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
+    Remote Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
 About:
   Project: Projekt
   Community: Społeczność

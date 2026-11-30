@@ -581,6 +581,7 @@ Settings:
     All Settings: 모든 설정
     Profile Selector Hint: 프로필 아이콘을 마우스 오른쪽 버튼으로 클릭해도 프로필을 전환할 수 있습니다
     Profile Selector Touch Hint: 프로필 아이콘을 길게 눌러도 프로필을 전환할 수 있습니다
+    Profile Selector Remote Hint: 프로필 아이콘을 길게 눌러도 프로필을 전환할 수 있습니다
   Categories:
     General Description: 언어, 시작, 탭 및 번역
     Appearance: 모양
@@ -2095,6 +2096,7 @@ Tutorial:
     Title: 설정 및 프로필
     Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 마우스 오른쪽 버튼으로 클릭하면 프로필을 전환할 수 있습니다.
     Touch Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
+    Remote Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
 About:
   Project: 프로젝트
   Community: 커뮤니티

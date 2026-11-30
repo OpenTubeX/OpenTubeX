@@ -410,7 +410,9 @@ const steps = computed(() => [
     id: 'profile',
     icon: ['fas', 'sliders'],
     title: t('Tutorial.Profile Menu.Title'),
-    description: process.env.IS_CAPACITOR ? t('Tutorial.Profile Menu.Touch Description') : t('Tutorial.Profile Menu.Description'),
+    description: store.getters.getTelevision
+      ? t('Tutorial.Profile Menu.Remote Description')
+      : process.env.IS_CAPACITOR ? t('Tutorial.Profile Menu.Touch Description') : t('Tutorial.Profile Menu.Description'),
     target: '[data-tutorial="quick-settings"]'
   }
 ])

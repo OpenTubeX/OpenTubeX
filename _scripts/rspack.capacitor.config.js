@@ -36,6 +36,11 @@ if (process.env.ANDROID_WASM_FROM_SOURCE) {
 }
 if (process.env.CAPACITOR_PLATFORM === 'ios') {
   config.entry.web = [config.entry.web, path.join(__dirname, '../src/renderer/helpers/iosSafeArea.css')]
+} else {
+  config.entry.web = [config.entry.web, path.join(__dirname, '../src/renderer/helpers/androidTelevision.css')]
+  config.plugins.push(new rspack.CopyRspackPlugin({
+    patterns: [{ from: path.join(__dirname, '../src/renderer/startup/android-television.js'), to: 'android-television.js' }]
+  }))
 }
 botGuardConfig.name = 'capacitorBotGuardScript'
 botGuardConfig.output.path = path.join(__dirname, '../dist/capacitor')

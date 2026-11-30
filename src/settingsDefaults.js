@@ -25,8 +25,12 @@ export function resolveDefaultLandingPage(isFreshInstallation) {
   return isFreshInstallation ? DEFAULT_LANDING_PAGE : LEGACY_DEFAULT_LANDING_PAGE
 }
 
-/** Create independent preference defaults for the current application platform. */
-export function createDefaultSettings({ supportsLocalApi, isElectron }) {
+/**
+ * Create independent preference defaults for the current application platform.
+ * TV boxes have slow graphics, so effects that redraw what moves beneath them
+ * start off there.
+ */
+export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevision = false }) {
   return {
     scheduledBackupEnabled: false,
     scheduledBackupFolderPath: '',
@@ -309,7 +313,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     closeWindowWithLastTab: true,
     startupBehavior: 'loadLastActiveTab',
     showTabIcons: true,
-    showTabPreviews: true,
+    showTabPreviews: !isTelevision,
     toggleTabPlaybackWithIcon: false,
     newTabButtonNextToTabs: true,
     tabLoadingIndicator: 'bar',
@@ -413,7 +417,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     // 0 shows titles in full.
     titleLineLimit: 2,
     linkUnderline: 'hover',
-    modalBackdrop: 'blur',
+    modalBackdrop: isTelevision ? 'dim' : 'blur',
     showThumbnailPreviews: true,
     showVideoMenuButton: false,
     thumbnailSize: DEFAULT_THUMBNAIL_SIZE,
@@ -424,7 +428,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron }) {
     showToastTimeoutIndicator: true,
     onlyShowImportantToasts: false,
     usePlayerMenuGrid: true,
-    useFrostedGlassPlayerUi: true,
+    useFrostedGlassPlayerUi: !isTelevision,
     toastPosition: 'bottom-center',
     extraThumbnailAction: '',
     thumbnailLeftSwipeAction: 'disabled',

@@ -489,6 +489,7 @@ Settings:
     All Settings: Tutte le impostazioni
     Profile Selector Hint: Puoi anche fare clic destro sull'icona del profilo per cambiare profilo
     Profile Selector Touch Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
+    Profile Selector Remote Hint: Puoi anche tenere premuta l'icona del profilo per cambiare profilo
   Categories:
     General Description: Lingua, avvio, schede e traduzione
     Appearance: Aspetto
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Impostazioni e profili
     Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Fai clic con il tasto destro su di esso per cambiare profilo.
     Touch Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
+    Remote Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
 About:
   Project: Progetto
   Community: Comunità

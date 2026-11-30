@@ -494,6 +494,7 @@ Settings:
     All Settings: Alle instellingen
     Profile Selector Hint: Je kunt ook met de rechtermuisknop op het profielpictogram klikken om van profiel te wisselen
     Profile Selector Touch Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
+    Profile Selector Remote Hint: Je kunt ook lang op het profielpictogram drukken om van profiel te wisselen
   Categories:
     General Description: Taal, opstarten, tabbladen en vertaling
     Appearance: Uiterlijk
@@ -1875,6 +1876,7 @@ Tutorial:
     Title: Instellingen en profielen
     Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Klik er met de rechtermuisknop op om van profiel te wisselen.
     Touch Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Tik erop en houd vast om van profiel te wisselen.
+    Remote Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Houd het ingedrukt om van profiel te wisselen.
 About:
   Project: Project
   Community: Gemeenschap

@@ -433,6 +433,7 @@ Settings:
     All Settings: Todos los ajustes
     Profile Selector Hint: También puedes hacer clic derecho en el icono del perfil para cambiar de perfil
     Profile Selector Touch Hint: También puedes mantener pulsado el icono del perfil para cambiar de perfil
+    Profile Selector Remote Hint: También puedes mantener pulsado el icono del perfil para cambiar de perfil
   Categories:
     General Description: Idioma, inicio, pestañas y traducción
     Appearance: Apariencia
@@ -1790,6 +1791,7 @@ Tutorial:
     Title: Configuración y perfiles
     Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Haz clic derecho sobre él para cambiar de perfil.
     Touch Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Mantenlo pulsado para cambiar de perfil.
+    Remote Description: El menú de tu perfil incluye los ajustes rápidos, las descargas y el resto de la configuración. Mantenlo pulsado para cambiar de perfil.
 About:
   Project: Proyecto
   Community: Comunidad

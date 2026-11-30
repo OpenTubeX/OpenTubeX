@@ -599,6 +599,7 @@ Settings:
     All Settings: Vse nastavitve
     Profile Selector Hint: Profil lahko zamenjate tudi z desnim klikom ikone profila
     Profile Selector Touch Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
+    Profile Selector Remote Hint: Profil lahko zamenjate tudi z dolgim pritiskom ikone profila
   Categories:
     General Description: Jezik, zagon, zavihki in prevajanje
     Appearance: Videz
@@ -2156,6 +2157,7 @@ Tutorial:
     Title: Nastavitve in profili
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
+    Remote Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
 About:
   Project: Projekt
   Community: Skupnost

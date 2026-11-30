@@ -489,6 +489,7 @@ Settings:
     All Settings: "An holl arventennoù"
     Profile Selector Hint: "Gallout a rit ivez klikañ a-zehou war arlun ar profil evit cheñch profil"
     Profile Selector Touch Hint: Gallout a rit ivez pouezañ hir war arlun ar profil evit cheñch profil
+    Profile Selector Remote Hint: Gallout a rit ivez pouezañ hag en dalc’hen war arlun ar profil evit cheñch profil
   Categories:
     General Description: Yezh, loc'hañ, ivinelloù ha troidigezh
     Appearance: "Neuz"
@@ -1841,6 +1842,7 @@ Tutorial:
     Title: Arventennoù ha profiloù
     Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Klikit a-zehou warnañ evit cheñch profil.
     Touch Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Pouezit ha dalc’hit warnañ evit cheñch profil.
+    Remote Description: E lañser ho profil e kavit an arventennoù prim, ar pellgargadennoù hag an holl arventennoù all. Pouezit ha dalc’hit warnañ evit cheñch profil.
 About:
   Project: Raktres
   Community: Kumuniezh

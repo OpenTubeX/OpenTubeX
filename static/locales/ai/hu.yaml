@@ -489,6 +489,7 @@ Settings:
     All Settings: Minden beállítás
     Profile Selector Hint: A profilok között a profilikonra jobb gombbal kattintva is válthat
     Profile Selector Touch Hint: A profilok között a profilikon hosszú megnyomásával is válthat
+    Profile Selector Remote Hint: A profilok között a profilikon nyomva tartásával is válthat
   Categories:
     General Description: Nyelv, indítás, lapok és fordítás
     Appearance: Megjelenés
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Beállítások és profilok
     Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz kattintson rá a jobb gombbal.
     Touch Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz érintse meg és tartsa lenyomva.
+    Remote Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz tartsa lenyomva.
 About:
   Project: Projekt
   Community: Közösség

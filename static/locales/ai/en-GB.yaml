@@ -488,6 +488,7 @@ Settings:
     All Settings: All settings
     Profile Selector Hint: You can also right-click the profile icon to switch profiles
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
+    Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
     General Description: Language, startup, tabs, and translation
     Appearance: Appearance
@@ -1822,6 +1823,7 @@ Tutorial:
     Title: Settings and profiles
     Description: Your profile menu holds quick settings, downloads, and all other settings. Right-click it to switch profiles.
     Touch Description: Your profile menu holds quick settings, downloads, and all other settings. Tap and hold it to switch profiles.
+    Remote Description: Your profile menu holds quick settings, downloads, and all other settings. Press and hold it to switch profiles.
 About:
   Project: Project
   Community: Community

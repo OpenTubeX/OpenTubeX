@@ -500,6 +500,7 @@ Settings:
     All Settings: Alle indstillinger
     Profile Selector Hint: Du kan også højreklikke på profilikonet for at skifte profil
     Profile Selector Touch Hint: Du kan også trykke længe på profilikonet for at skifte profil
+    Profile Selector Remote Hint: Du kan også trykke og holde på profilikonet for at skifte profil
   Categories:
     General Description: Sprog, opstart, faner og oversættelse
     Appearance: Udseende
@@ -1894,6 +1895,7 @@ Tutorial:
     Title: Indstillinger og profiler
     Description: Din profilmenu indeholder hurtigindstillinger, downloads og alle andre indstillinger. Højreklik på den for at skifte profil.
     Touch Description: Din profilmenu indeholder hurtigindstillinger, downloads og alle andre indstillinger. Tryk og hold på den for at skifte profil.
+    Remote Description: Din profilmenu indeholder hurtigindstillinger, downloads og alle andre indstillinger. Tryk og hold på den for at skifte profil.
 About:
   Project: Projekt
   Community: Fællesskab

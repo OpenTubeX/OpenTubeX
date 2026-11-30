@@ -489,6 +489,7 @@ Settings:
     All Settings: Tüm ayarlar
     Profile Selector Hint: Profil değiştirmek için profil simgesine sağ tıklayabilirsiniz
     Profile Selector Touch Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
+    Profile Selector Remote Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
   Categories:
     General Description: Dil, başlangıç, sekmeler ve çeviri
     Appearance: Görünüm
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Ayarlar ve profiller
     Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye sağ tıklayın.
     Touch Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye dokunup basılı tutun.
+    Remote Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye basılı tutun.
 About:
   Project: Proje
   Community: Topluluk

@@ -19,7 +19,7 @@
   max-block-size: 100%;
   margin: 0;
   padding-block: var(--safe-area-inset-top, env(safe-area-inset-top, 0)) var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
-  padding-inline: var(--safe-area-inset-left, env(safe-area-inset-left, 0)) var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+  padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
   border: 0;
   background: var(--card-bg-color);
   overflow: hidden;
@@ -37,7 +37,7 @@
 .mobileSheet[open].compactSheet {
   inset-block: var(--phone-viewport-top, 0) calc(100dvh - var(--phone-viewport-top, 0) - var(--phone-viewport-height, 100dvh));
   inline-size: min(calc(100% - 40px), 400px);
-  max-inline-size: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 32px);
+  max-inline-size: calc(100% - var(--safe-area-inset-left, env(safe-area-inset-left, 0px)) - var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) - 32px);
   block-size: fit-content;
   max-block-size: calc(var(--phone-viewport-height, 100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) - 32px);
   margin: auto;
@@ -53,7 +53,7 @@
   max-inline-size: none;
   margin: 0;
   padding-block-end: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0));
-  padding-inline: var(--safe-area-inset-left, env(safe-area-inset-left, 0)) var(--safe-area-inset-right, env(safe-area-inset-right, 0));
+  padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
   border-radius: var(--shape-corner-extra-large) var(--shape-corner-extra-large) 0 0;
 }
 

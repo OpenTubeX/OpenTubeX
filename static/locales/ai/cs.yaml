@@ -489,6 +489,7 @@ Settings:
     All Settings: Všechna nastavení
     Profile Selector Hint: Profil můžete přepnout také kliknutím pravým tlačítkem na ikonu profilu
     Profile Selector Touch Hint: Profil můžete přepnout také podržením prstu na ikoně profilu
+    Profile Selector Remote Hint: Profil můžete přepnout také stisknutím a podržením ikony profilu
   Categories:
     General Description: Jazyk, spuštění, karty a překlad
     Appearance: Vzhled
@@ -1839,6 +1840,7 @@ Tutorial:
     Title: Nastavení a profily
     Description: Nabídka profilu obsahuje rychlé nastavení, stahování a všechna ostatní nastavení. Kliknutím pravým tlačítkem na ni přepnete profil.
     Touch Description: Nabídka profilu obsahuje rychlé nastavení, stahování a všechna ostatní nastavení. Klepnutím a podržením přepnete profil.
+    Remote Description: Nabídka profilu obsahuje rychlé nastavení, stahování a všechna ostatní nastavení. Stisknutím a podržením přepnete profil.
 About:
   Project: Projekt
   Community: Komunita

@@ -1772,6 +1772,7 @@
             (scrollMiniPlayerActive || scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating)"
           ref="mobileMiniBarOverlay"
           class="mobileMiniBarOverlay"
+          data-focus-group
           :class="{
             mobileMiniBarMorphOverlay: scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating,
             mobileMiniBarDismissible: mobileMiniBarCanDismiss,
@@ -1808,7 +1809,7 @@
               @pointercancel="mobileMiniBarSeeking = false"
               @lostpointercapture="mobileMiniBarSeeking = false"
               @blur="mobileMiniBarSeeking = false"
-              @keydown.stop
+              @keydown="stopKeyExceptRemoteNavigation"
               @click.stop
             >
           </div>
@@ -1839,7 +1840,7 @@
             :aria-label="mobileMiniBarExpanded ? $t('Video.Player.Scroll Mini Player.Collapse Controls') : $t('Video.Player.Scroll Mini Player.Expand Controls')"
             :aria-expanded="mobileMiniBarExpanded"
             @pointerdown.stop
-            @keydown.stop
+            @keydown="stopKeyExceptRemoteNavigation"
             @click.stop.prevent="mobileMiniBarExpanded = !mobileMiniBarExpanded"
           >
             <ft-icon
@@ -1864,7 +1865,7 @@
           <div
             class="mobileMiniBarPlayback"
             @pointerdown.stop
-            @keydown.stop
+            @keydown="stopKeyExceptRemoteNavigation"
           >
             <button
               v-if="!mobileMiniBarCollapsed && canSkipPrevious"
@@ -1934,6 +1935,7 @@
       <div
         v-if="scrollMiniPlayerActive"
         class="scrollMiniPlayerControls"
+        data-focus-group
         @click.capture="trackScrollMiniClick"
         @dblclick="handleScrollMiniDoubleClick"
       >
@@ -2331,6 +2333,7 @@ import {
 import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
+import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
 import {
   enterAndroidPictureInPicture,
   observeAndroidDisplayRotation,
@@ -11652,6 +11655,51 @@ function handleTemporaryPlaybackRateVisibilityChange() {
 }
 
 /**
+ * A TV remote's D-pad moves the focus, and its own keys change the volume. It
+ * seeks only from the video or its seek bar, and moves between the two with
+ * up and down.
+ * @param {KeyboardEvent} event
+ * @returns {boolean} true when the player's shortcuts must not handle the key
+ */
+function handleTelevisionRemoteKey(event) {
+  const seekBar = container.value?.querySelector('.shaka-seek-bar')
+  const onVideo = event.target === container.value
+  const onSeekBar = seekBar != null && event.target === seekBar
+  switch (event.key) {
+    case 'ArrowLeft':
+    case 'ArrowRight':
+      return !onVideo && !onSeekBar
+    case 'ArrowUp':
+      if (onSeekBar) {
+        event.preventDefault()
+        container.value.focus({ focusVisible: true })
+      }
+      return true
+    case 'ArrowDown':
+      if (onVideo) {
+        showOverlayControls()
+        if (seekBar != null && isElementRendered(seekBar)) {
+          event.preventDefault()
+          const focusSeekBar = () => {
+            if (document.activeElement === container.value && !seekBar.disabled) {
+              seekBar.focus({ focusVisible: true })
+            }
+          }
+          // Shaka enables the seek bar in a task after it shows the controls.
+          if (seekBar.disabled) {
+            setTimeout(focusSeekBar)
+          } else {
+            focusSeekBar()
+          }
+        }
+      }
+      return true
+    default:
+      return false
+  }
+}
+
+/**
  * @param {KeyboardEvent} event
  */
 async function keyboardShortcutHandler(event) {
@@ -11672,6 +11720,10 @@ async function keyboardShortcutHandler(event) {
   // Notice buttons, such as Retry now, activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
     event.target.closest('.streamRecoveryNotice button')) {
+    return
+  }
+
+  if (store.getters.getTelevision && handleTelevisionRemoteKey(event)) {
     return
   }
 
@@ -11849,6 +11901,11 @@ async function keyboardShortcutHandler(event) {
   }
 
   switch (true) {
+    // The center of a TV remote's D-pad plays and pauses the video it is on.
+    case event.key === 'Enter' && store.getters.getTelevision && event.target === container.value:
+      event.preventDefault()
+      video_.paused ? video_.play() : video_.pause()
+      break
     case isSpaceKey(event) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey:
       event.preventDefault()
       if (holdPlaybackRateMultiplier.value) {
@@ -13231,6 +13288,16 @@ watch(() => props.captions, async (captions, previous) => {
   syncShortsCaptionsEnabled()
   emit('subtitles-state-updated', player.getTextTracks().some(track => track.active))
 })
+
+// A TV remote plays and seeks from the video, so a new video takes the focus
+// that the page it was opened from had.
+watch(hasLoaded, () => {
+  const focused = document.activeElement
+  if (store.getters.getTelevision && isActiveTab.value &&
+    (!(focused instanceof HTMLElement) || focused === document.body || !isElementRendered(focused))) {
+    container.value?.focus({ preventScroll: true, focusVisible: true })
+  }
+}, { once: true })
 
 async function handleLoaded() {
   const loadedPlayer = player
