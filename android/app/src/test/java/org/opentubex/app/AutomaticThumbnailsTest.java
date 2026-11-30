@@ -69,7 +69,7 @@ public class AutomaticThumbnailsTest {
         AutomaticThumbnails.classifyLowViews(videos, rule, id -> id.equals("savedvideo1"), id -> {
             requested.add(id);
             if (id.equals("premiere001")) return "{\"videoDetails\":{\"isUpcoming\": true}}";
-            return id.equals("livestream1") ? "{\"videoDetails\":{\"isLive\":true}}" : "{\"videoDetails\":{}}";
+            return id.equals("livestream1") ? "{\"microformat\":{\"playerMicroformatRenderer\":{\"liveBroadcastDetails\":{\"isLiveNow\":true}}}}" : "{\"videoDetails\":{}}";
         });
         assertEquals(List.of("premiere001", "freshupload", "livestream1"), requested);
         long now = java.time.Instant.parse("2026-11-29T12:00:00Z").toEpochMilli();

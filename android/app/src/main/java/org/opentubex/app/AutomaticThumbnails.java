@@ -152,7 +152,7 @@ final class AutomaticThumbnails {
 
     private static final java.util.regex.Pattern UPCOMING = java.util.regex.Pattern.compile("\"isUpcoming\"\\s*:\\s*true");
 
-    private static final java.util.regex.Pattern LIVE = java.util.regex.Pattern.compile("\"isLive(?:Now)?\"\\s*:\\s*true");
+    private static final java.util.regex.Pattern LIVE = java.util.regex.Pattern.compile("\"isLiveNow\"\\s*:\\s*true");
 
     private static final java.util.regex.Pattern PUBLISH_DATE = java.util.regex.Pattern.compile("\"publishDate\"\\s*:\\s*\"([^\"]+)\"");
 

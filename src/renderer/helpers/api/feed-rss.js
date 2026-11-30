@@ -52,7 +52,8 @@ export function parseSubscriptionRss(rss, channelId) {
 
 /** RSS does not identify upcoming videos; inspect the same watch-page fields in either process. */
 export function parseRssUpcomingInfo(html) {
-  if (!/"isUpcoming"\s*:\s*true/.test(html)) return { isUpcoming: false }
+  // The video's own broadcast details, unlike the `isLive` of recommended videos
+  if (!/"isUpcoming"\s*:\s*true/.test(html)) return { isUpcoming: false, isLive: /"isLiveNow"\s*:\s*true/.test(html) }
   const scheduledStart = html.match(/"scheduledStartTime"\s*:\s*"(\d+)"/)
   const playerResponse = extractAssignedJsonObject(html, 'ytInitialPlayerResponse')
   let isPremiere

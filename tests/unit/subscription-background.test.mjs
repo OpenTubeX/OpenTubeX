@@ -406,29 +406,34 @@ test('closing the last window leaves process shutdown to Quit, including macOS r
 
 test('background RSS enrichment distinguishes ordinary low-view uploads from scheduled premieres', async () => {
   const { parseAndEnrichBackgroundFeed } = await import('../../src/renderer/helpers/api/background-feed-parser.js')
-  const text = '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><author><name>Channel</name></author>' + ['ordinary', 'premiere'].map(id => `<entry><yt:videoId>${id}</yt:videoId><title>${id}</title><published>2026-09-14T08:00:00Z</published><media:statistics views="1"/></entry>`).join('') + '</feed>'
+  const text = '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><author><name>Channel</name></author>' + ['ordinary', 'premiere', 'live'].map(id => `<entry><yt:videoId>${id}</yt:videoId><title>${id}</title><published>2026-09-14T08:00:00Z</published><media:statistics views="1"/></entry>`).join('') + '</feed>'
   const requested = []
   const entries = await parseAndEnrichBackgroundFeed({ backgroundFormat: 'rss', text }, 'videos', 'UCtest', '', async request => {
     requested.push(request)
-    return request.url.endsWith('ordinary')
-      ? 'var ytInitialPlayerResponse = {"videoDetails":{"isLive":false}};'
-      : 'var ytInitialPlayerResponse = {"videoDetails":{"isLive":true,"isLiveContent":false},"isUpcoming":true,"scheduledStartTime":"1800000000"};'
+    if (request.url.endsWith('ordinary')) return 'var ytInitialPlayerResponse = {"videoDetails":{"isLive":false}};'
+    if (request.url.endsWith('live')) return 'var ytInitialPlayerResponse = {"videoDetails":{"isLive":true},"microformat":{"playerMicroformatRenderer":{"liveBroadcastDetails":{"isLiveNow":true}}}};'
+    return 'var ytInitialPlayerResponse = {"videoDetails":{"isLive":true,"isLiveContent":false},"isUpcoming":true,"scheduledStartTime":"1800000000"};'
   }, new AbortController().signal)
   assert.equal(entries[0].isUpcoming, false)
+  assert.equal(entries[0].liveNow, undefined)
+  assert.equal(entries[2].isUpcoming, false)
+  assert.equal(entries[2].liveNow, true)
   assert.equal(entries[1].isUpcoming, true)
   assert.equal(entries[1].isPremiere, true)
   assert.equal(entries[1].published, 1800000000000)
-  assert.equal(requested.length, 2)
+  assert.equal(requested.length, 3)
   assert.ok(requested.every(request => request.authorization === undefined))
 })
 
 test('failed RSS enrichment remains retryable and cancellation prevents a completed result', async () => {
-  const { parseAndEnrichBackgroundFeed } = await import('../../src/renderer/helpers/api/background-feed-parser.js')
+  const { isUnresolvedRssEntry, parseAndEnrichBackgroundFeed } = await import('../../src/renderer/helpers/api/background-feed-parser.js')
   const text = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><author><name>Channel</name></author><entry><yt:videoId>upload</yt:videoId><title>Upload</title><published>2026-09-14T08:00:00Z</published><media:statistics views="0"/></entry></feed>'
   const payload = { backgroundFormat: 'rss', text }
   const controller = new AbortController()
   const [entry] = await parseAndEnrichBackgroundFeed(payload, 'videos', 'UCtest', '', async () => { throw new Error('offline') }, controller.signal)
   assert.equal(entry.isUpcoming, undefined)
+  // Closed-app refreshes don't save its thumbnail until a lookup tells what it is.
+  assert.equal(isUnresolvedRssEntry(entry), true)
   await assert.rejects(parseAndEnrichBackgroundFeed(payload, 'videos', 'UCtest', '', async () => {
     controller.abort()
     throw controller.signal.reason
