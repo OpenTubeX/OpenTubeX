@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, with its WebView forwarded.
 test('Android enables Google Cast from settings and opens the native device menu', {
@@ -64,11 +64,26 @@ test('Android enables Google Cast from settings and opens the native device menu
     assert.deepEqual(await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getCastProtocols), ['googleCast'])
     await page.locator('.settingsCloseButton').click()
     await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
+    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
+    watch = await replaceWatchVideo(page, {
+      manifestSrc: null,
+      manifestMimeType: null,
+      localFilePlayback: false,
+      activeFormat: 'legacy',
+      videoTitle: 'Android Cast test',
+      videoLengthSeconds: 30,
+      author: 'Test channel',
+      legacyFormats: [{
+        itag: 0,
+        qualityLabel: 'Test',
+        mimeType: 'video/webm',
+        width: 640,
+        height: 360,
+        bitrate: 0,
+        localFile: true,
+        url: `data:video/webm;base64,${media}`
+      }],
+    })
     // Records when the Cast button and the Watch state that shows it change,
     // for the failure report.
     await watch.evaluate(component => {
@@ -102,35 +117,6 @@ test('Android enables Google Cast from settings and opens the native device menu
       })
       window.__castTestObserver.observe(document.body, { childList: true, subtree: true })
     })
-    const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((component, media) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        manifestSrc: null,
-        manifestMimeType: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: false,
-        activeFormat: 'legacy',
-        videoTitle: 'Android Cast test',
-        videoLengthSeconds: 30,
-        author: 'Test channel',
-        legacyFormats: [{
-          itag: 0,
-          qualityLabel: 'Test',
-          mimeType: 'video/webm',
-          width: 640,
-          height: 360,
-          bitrate: 0,
-          localFile: true,
-          url: `data:video/webm;base64,${media}`
-        }],
-      })
-    }, media)
     const button = page.locator('.chromecastControl > button')
     await expect(button).toBeVisible()
     await expect(page.locator('.ftVideoPlayer video')).toBeVisible()
