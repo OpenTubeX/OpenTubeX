@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, forwarding its WebView
@@ -67,17 +67,10 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
     await expect.poll(() => video.evaluate(video => video.paused)).toBe(false)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 10000 })
 
-    const touch = (type, x, y, timestamp) => session.send('Input.dispatchTouchEvent', {
-      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }], timestamp,
+    const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     })
-    // The player tells taps from holds by their event times. A slow device
-    // can take longer than a tap between two DevTools calls, so date the
-    // release like a finger would.
-    const tap = async (x, y) => {
-      const start = Date.now() / 1000
-      await touch('touchStart', x, y, start)
-      await touch('touchEnd', undefined, undefined, start + 0.08)
-    }
+    const tap = (x, y) => tapOnInputClock(session, { x, y })
     const swipe = async direction => {
       const bounds = await player.boundingBox()
       const x = bounds.x + bounds.width / 2
