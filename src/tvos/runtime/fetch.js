@@ -21,13 +21,6 @@ function toBytes(value) {
   return new Uint8Array(value)
 }
 
-/** @param {Uint8Array} bytes */
-function toArrayBuffer(bytes) {
-  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
-    ? bytes.buffer
-    : bytes.slice().buffer
-}
-
 export class Headers {
   /** @param {any} [init] */
   constructor(init) {
@@ -35,7 +28,8 @@ export class Headers {
     this._values = new Map()
     if (init instanceof Headers) {
       for (const [name, value] of init) this.append(name, value)
-    } else if (Array.isArray(init)) {
+    } else if (init && typeof init[Symbol.iterator] === 'function') {
+      // Pairs, such as an array or a Map
       for (const [name, value] of init) this.append(name, value)
     } else if (init && typeof init === 'object') {
       for (const name of Object.keys(init)) this.append(name, init[name])
@@ -88,6 +82,8 @@ export class Headers {
 
   * entries() {
     for (const name of [...this._values.keys()].sort()) {
+      // Deleted by a forEach callback after the traversal started
+      if (!this._values.has(name)) continue
       if (name === 'set-cookie') {
         for (const value of this._values.get(name) ?? []) yield [name, value]
       } else {
@@ -174,12 +170,22 @@ export class File extends Blob {
 }
 
 /**
+ * The bytes of a body, or for a stream, a function that starts reading them the
+ * first time it is called and returns the same promise every time.
+ * @typedef {Uint8Array | Promise<Uint8Array> | (() => Promise<Uint8Array>) | null} BodySource
+ */
+
+/**
  * @param {any} body
- * @returns {{ bytes: Uint8Array | Promise<Uint8Array> | null, type: string | null }}
+ * @returns {{ bytes: BodySource, type: string | null }}
  */
 function extractBody(body) {
   if (body === undefined || body === null) return { bytes: null, type: null }
-  if (body instanceof ReadableStream) return { bytes: readAllBytes(body), type: null }
+  if (body instanceof ReadableStream) {
+    /** @type {Promise<Uint8Array> | undefined} */
+    let read
+    return { bytes: () => (read ??= readAllBytes(body)), type: null }
+  }
   if (typeof body === 'string') return { bytes: encoder.encode(body), type: 'text/plain;charset=UTF-8' }
   if (body instanceof URLSearchParams) return { bytes: encoder.encode(body.toString()), type: 'application/x-www-form-urlencoded;charset=UTF-8' }
   if (body instanceof Blob) return { bytes: body._bytes, type: body.type || null }
@@ -189,12 +195,26 @@ function extractBody(body) {
 }
 
 class Body {
-  /** @param {Uint8Array | Promise<Uint8Array> | null} bytes */
+  /** @param {BodySource} bytes */
   constructor(bytes) {
-    this._bytes = bytes
+    /** @type {BodySource} */
+    this._source = bytes
     this.bodyUsed = false
     /** @type {ReadableStream | undefined} */
     this._streamed = undefined
+  }
+
+  /**
+   * The bytes of the body. A streamed body is read only once something needs them.
+   * @returns {Uint8Array | Promise<Uint8Array> | null}
+   */
+  get _bytes() {
+    return typeof this._source === 'function' ? this._source() : this._source
+  }
+
+  /** @param {Uint8Array | Promise<Uint8Array> | null} bytes */
+  set _bytes(bytes) {
+    this._source = bytes
   }
 
   get body() {
@@ -209,7 +229,8 @@ class Body {
         }
         body.bodyUsed = true
         const value = await body._bytes
-        if (value && value.length > 0) controller.enqueue(value)
+        // A copy, as clones share the bytes
+        if (value && value.length > 0) controller.enqueue(value.slice())
         controller.close()
       }
     })
@@ -218,13 +239,16 @@ class Body {
 
   /** @returns {Promise<Uint8Array>} */
   _consume() {
+    // Nothing to use up
+    if (this._source === null) return Promise.resolve(new Uint8Array(0))
     if (this.bodyUsed || this._streamed?.locked) return Promise.reject(new TypeError('Body has already been consumed'))
     this.bodyUsed = true
     return Promise.resolve(this._bytes ?? new Uint8Array(0))
   }
 
   async arrayBuffer() {
-    return toArrayBuffer(await this._consume())
+    // A copy, as clones share the bytes
+    return (await this._consume()).slice().buffer
   }
 
   async bytes() {
@@ -257,6 +281,9 @@ function stopStreamSource(request, reason) {
   source.stream.cancel(reason).catch(() => {})
 }
 
+/** Marks the init of a clone, which shares the body instead of taking it over */
+const CLONE = Symbol('clone')
+
 export class Request extends Body {
   /**
    * @param {any} input
@@ -264,13 +291,19 @@ export class Request extends Body {
    */
   constructor(input, init = {}) {
     const source = input instanceof Request ? input : null
-    const { bytes, type } = init.body !== undefined ? extractBody(init.body) : { bytes: source?._bytes ?? null, type: null }
+    const url = source ? source.url : new URL(String(input), APP_ORIGIN).href
+    const method = String(init.method ?? source?.method ?? 'GET').toUpperCase()
+    const inherits = init.body === undefined && source !== null && source._source !== null
+    if (inherits && (source.bodyUsed || source._streamed?.locked)) throw new TypeError('Body has already been consumed')
+    const { bytes, type } = inherits ? { bytes: source._source, type: null } : extractBody(init.body)
+    if (bytes !== null && (method === 'GET' || method === 'HEAD')) throw new TypeError(`A ${method} request cannot have a body`)
     super(bytes)
-    this.url = source ? source.url : new URL(String(input)).href
-    this.method = String(init.method ?? source?.method ?? 'GET').toUpperCase()
+    this.url = url
+    this.method = method
     this.headers = new Headers(init.headers ?? source?.headers)
     if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
-    this.signal = init.signal ?? source?.signal ?? null
+    // An explicit null drops the signal of the source request.
+    this.signal = init.signal !== undefined ? init.signal : source?.signal ?? null
     /**
      * The stream the body is read from, if any, and the requests that share it,
      * as clones do. The stream stops only once every one of them was aborted.
@@ -279,9 +312,13 @@ export class Request extends Body {
     this._streamSource = init.body !== undefined
       ? (init.body instanceof ReadableStream ? { stream: init.body, requests: new Set() } : null)
       : source?._streamSource ?? null
-    // A request made from another one takes over its body; clone() shares it.
-    if (source) this._streamSource?.requests.delete(source)
     this._streamSource?.requests.add(this)
+    // A request made from another one takes over its body, which leaves the
+    // source unusable; clone() shares it.
+    if (inherits && init[CLONE] !== true) {
+      source.bodyUsed = true
+      this._streamSource?.requests.delete(source)
+    }
     this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
     this.redirect = init.redirect ?? source?.redirect ?? 'follow'
     this.cache = init.cache ?? source?.cache ?? 'default'
@@ -291,9 +328,7 @@ export class Request extends Body {
   }
 
   clone() {
-    const copy = new Request(this)
-    this._streamSource?.requests.add(this)
-    return copy
+    return new Request(this, { [CLONE]: true })
   }
 }
 
@@ -319,11 +354,12 @@ export class Response extends Body {
   }
 
   clone() {
-    if (this.bodyUsed) throw new TypeError('Response body is already used')
+    if (this.bodyUsed || this._streamed?.locked) throw new TypeError('Response body is already used')
     const response = new Response(null, { status: this.status, statusText: this.statusText, headers: this.headers })
-    response._bytes = this._bytes
+    response._source = this._source
     response.url = this.url
     response.redirected = this.redirected
+    response.type = this.type
     return response
   }
 
@@ -340,7 +376,9 @@ export class Response extends Body {
   static json(data, init = {}) {
     const headers = new Headers(init.headers)
     if (!headers.has('content-type')) headers.set('content-type', 'application/json')
-    return new Response(JSON.stringify(data), { ...init, headers })
+    const json = JSON.stringify(data)
+    if (json === undefined) throw new TypeError('The value cannot be serialized to JSON')
+    return new Response(json, { ...init, headers })
   }
 
   /**
@@ -384,7 +422,10 @@ export function fetch(input, init) {
     return Promise.reject(error)
   }
   const signal = request.signal
-  if (signal?.aborted) return Promise.reject(signal.reason)
+  if (signal?.aborted) {
+    stopStreamSource(request, signal.reason)
+    return Promise.reject(signal.reason)
+  }
   const { protocol, origin } = new URL(request.url)
   if (origin === APP_ORIGIN) {
     try {
@@ -439,7 +480,8 @@ export function fetch(input, init) {
           headers: head.headers,
         })
         // The host's buffer belongs to the response alone, so it needs no copy.
-        if (head.status !== 204 && head.status !== 304) response._bytes = responseBody
+        const nullBody = request.method === 'HEAD' || [101, 103, 204, 205, 304].includes(head.status)
+        if (!nullBody) response._bytes = responseBody
         response.url = head.url
         response.redirected = head.redirected === true
         resolve(response)

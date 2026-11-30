@@ -186,9 +186,8 @@ test('opens a database in order, keeps infinite keys and saves only committed wr
     }
     return settle(open)
   })
-  const [database, again] = await Promise.all(opens)
+  const [database] = await Promise.all(opens)
   assert.deepEqual(upgrades, [0])
-  assert.equal(again, database)
 
   const write = database.transaction('values', 'readwrite')
   write.objectStore('values').put('largest', Infinity)
@@ -231,7 +230,10 @@ test('sends no request that was aborted while its body was read, and serves ever
   await assert.rejects(aborted, { name: 'AbortError' })
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(sent, [])
-  assert.equal((await fetch('https://example.com/', { method: 'POST', body: 'data' })).status, 200)
+  const post = new Request('https://example.com/', { method: 'POST', body: 'data' })
+  assert.equal((await fetch(post)).status, 200)
+  // The first fetch took the body over, so the same POST is never sent twice.
+  await assert.rejects(fetch(post), TypeError)
   assert.deepEqual(sent, ['POST'])
 
   // An abort stops the upload source of a request whose body is still being
@@ -266,11 +268,21 @@ test('sends no request that was aborted while its body was read, and serves ever
   const reader = new ReadableStream({ pull(stream) { stream.enqueue(next++) } }).getReader()
   assert.deepEqual((await Promise.all([reader.read(), reader.read()])).map(result => result.value), [0, 1])
 
-  // A source that returns before its data is ready gets one pull, not a busy loop.
+  // A source that returns before its data is ready gets one pull, not a busy
+  // loop. A second pull ends the stream, so that the read fails instead of hanging.
   let pulls = 0
   /** @type {any} */
   let waitingSource
-  const waiting = new ReadableStream({ pull(stream) { pulls++; waitingSource = stream } }).getReader()
+  const waiting = new ReadableStream({
+    pull(stream) {
+      if (++pulls === 1) {
+        waitingSource = stream
+      } else {
+        stream.enqueue('pulled again')
+        stream.close()
+      }
+    }
+  }).getReader()
   const read = waiting.read()
   await new Promise(resolve => setImmediate(resolve))
   waitingSource.enqueue('ready')

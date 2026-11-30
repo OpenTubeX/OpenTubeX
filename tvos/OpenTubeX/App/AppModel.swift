@@ -30,6 +30,10 @@ final class AppModel: ObservableObject {
     private var toastTask: Task<Void, Never>?
     /// Changes with the active profile, so a reload that started before a switch keeps its data off screen.
     private var profileGeneration = 0
+    /// The generations the profile list and the active profile's collections on
+    /// screen were read in, so that a failed read never keeps another profile's data.
+    private var profilesGeneration = 0
+    private var libraryGeneration = 0
 
     var activeProfile: Profile? { profiles.first(where: \.isActive) }
     var subscribedIds: Set<String> { Set(subscriptions.map(\.id)) }
@@ -62,9 +66,17 @@ final class AppModel: ObservableObject {
         async let sync = try? core.invoke("syncStatus", as: SyncStatus.self)
         let results = await (profiles, subscriptions, playlists, sync)
         guard generation == profileGeneration else { return }
-        self.profiles = results.0 ?? self.profiles
-        self.subscriptions = results.1 ?? self.subscriptions
-        self.playlists = results.2 ?? self.playlists
+        // Without a new list, no profile shows as active rather than the previous one.
+        self.profiles = results.0 ?? (generation == profilesGeneration ? self.profiles : self.profiles.map { profile in
+            var profile = profile
+            profile.isActive = false
+            return profile
+        })
+        let sameProfile = generation == libraryGeneration
+        self.subscriptions = results.1 ?? (sameProfile ? self.subscriptions : [])
+        self.playlists = results.2 ?? (sameProfile ? self.playlists : [])
+        profilesGeneration = generation
+        libraryGeneration = generation
         if syncRevision == syncStatusRevision { self.syncStatus = results.3 ?? self.syncStatus }
     }
 
@@ -124,8 +136,12 @@ final class AppModel: ObservableObject {
 
     func switchProfile(_ profile: Profile) {
         profileGeneration += 1
+        let generation = profileGeneration
         perform {
-            self.profiles = try await self.core.invoke("switchProfile", ["id": profile.id], as: [Profile].self)
+            let profiles = try await self.core.invoke("switchProfile", ["id": profile.id], as: [Profile].self)
+            guard generation == self.profileGeneration else { return }
+            self.profiles = profiles
+            self.profilesGeneration = generation
         }
     }
 
