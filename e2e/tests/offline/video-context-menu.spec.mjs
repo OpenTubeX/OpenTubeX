@@ -1,6 +1,6 @@
 import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
-import { openMockedVideo } from '../../helpers/player.mjs'
+import { activeTab, findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
@@ -394,6 +394,47 @@ test('channel names keep their channel context menu', async ({ page, app }) => {
   await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
   await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
     .toBe('https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa')
+})
+
+test.describe('YouTube links in descriptions', () => {
+  test.use({ seed: { ...SEED, settings: { ...SEED.settings, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
+
+  test('video links open the menu of video cards, and channel links that of channels', async ({ app, page }) => {
+    const channelId = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const watchComponent = await page.evaluateHandle(findWatchComponent)
+    await watchComponent.evaluate(async (component, description) => {
+      const watchView = component.proxy
+      watchView.videoDescription = description
+      watchView.videoDescriptionHtml = ''
+      await watchView.$nextTick()
+    }, `Next: https://youtu.be/${VIDEO_ID}?t=42\nBy https://www.youtube.com/channel/${channelId}`)
+
+    const description = page.locator(`${activeTab} .videoDescription`)
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    const videoLink = description.getByRole('link', { name: `youtu.be/${VIDEO_ID}?t=42`, exact: true })
+    await videoLink.click({ button: 'right' })
+    for (const name of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link', 'Open in a New Tab', 'Open in a New Window']) {
+      await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
+    }
+    await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
+    await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe(`https://youtu.be/${VIDEO_ID}?t=42`)
+
+    // The queue gets the video's details from the history instead of the link's address
+    await videoLink.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Add to Queue', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchQueue.map(({ videoId, title, author }) => ({ videoId, title, author }))))
+      .toEqual([{ videoId: VIDEO_ID, title: 'Video menu test', author: 'Test Channel' }])
+
+    await description.getByRole('link', { name: `youtube.com/channel/${channelId}`, exact: true }).click({ button: 'right' })
+    for (const name of ['Pin to Navigation', 'Open in a New Tab', 'Copy YouTube Link']) {
+      await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
+    }
+    await expect(menu.getByRole('menuitem', { name: 'Add to Queue', exact: true })).toHaveCount(0)
+  })
 })
 
 test('compact header and link submenus support keyboard navigation', async ({ page }) => {

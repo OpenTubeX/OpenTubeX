@@ -6,6 +6,7 @@ import { collapseSeparators } from './menuSeparators'
 import { truncateSelectionForLabel } from './selectionLabel'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from './share'
 import { copyToClipboard } from './utils'
+import { getAppLinkUrl } from './youtube-link-context-menu'
 
 // Email and number inputs hide their selection from scripts, so they keep the browser's menu
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'tel', 'password'])
@@ -103,7 +104,8 @@ export function getWebContextMenuItems(target, { ignoreLinks = false } = {}) {
   const editable = getEditable(target)
   const isEditable = editable !== null && !editable.matches(':disabled, [readonly]')
   const link = ignoreLinks ? null : target.closest('a[href]')
-  const linkUrl = link instanceof HTMLAnchorElement ? link.href : ''
+  // YouTube links that the app opens itself get the commands of links within the app
+  const linkUrl = link instanceof HTMLAnchorElement ? getAppLinkUrl(link.href) : ''
   const linkText = link?.textContent?.trim() ?? ''
   const [linkBase, linkRoute] = linkUrl.split('#')
   const isInAppUrl = linkUrl !== '' && linkBase === appUrl && linkRoute?.startsWith('/') === true
