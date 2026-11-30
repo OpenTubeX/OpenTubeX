@@ -343,12 +343,23 @@ function claim() {
     const channels = await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })
     const untracked = [...pending, ...channels].filter(doc => !tracked.has(doc.channelId)).map(doc => doc._id)
     if (untracked.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', untracked), { multi: true })
-    const isDue = doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && doc.nextCheckAt <= now
-    const [next, ...overdue] = [...pending, ...channels].filter(isDue).sort((left, right) => left.nextCheckAt - right.nextCheckAt)
-    for (const [index, doc] of overdue.entries()) {
-      await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: now + (index + 1) * CHECK_SPACING_MS } })
+    // Checks that another window holds wait for its report or the end of its lease.
+    const queue = [...pending, ...channels]
+      .filter(doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && !(doc.claim && doc.nextCheckAt > now))
+      .sort((left, right) => left.nextCheckAt - right.nextCheckAt)
+    const next = queue[0]?.nextCheckAt <= now ? queue[0] : undefined
+    if (next) {
+      // The checks after it keep their order and come due at least `CHECK_SPACING_MS` apart,
+      // and reports for leases that ended no longer count.
+      let dueAt = now
+      for (const doc of queue.slice(1)) {
+        dueAt = Math.max(doc.nextCheckAt, dueAt + CHECK_SPACING_MS)
+        if (dueAt !== doc.nextCheckAt || doc.claim) {
+          await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: dueAt, claim: null } })
+        }
+      }
+      await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
     }
-    if (next) await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
     return {
       claim: claimId,
       videoIds: next?.type === TYPE ? [videoIdOf(next)] : [],

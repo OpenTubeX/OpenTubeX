@@ -81,6 +81,9 @@ test('channel view counts are read only from exact About page counts', () => {
   assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('16万回視聴')), null)
   assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('12,345,678 回視聴')), 12_345_678)
   assert.equal(parseChannelViewCount('No views'), null)
+  // A channel that took down all its videos lost all its views.
+  assert.equal(parseChannelViewCount('0 views'), 0)
+  assert.equal(isMeaningfulViewCountDrop(1_000_000, 0), true)
   assert.equal(parseChannelViewCount(undefined), null)
 })
 
@@ -240,8 +243,19 @@ test('scheduled scans check the older videos and view counts of tracked channels
   }
 
   // Checks come due one after another, the videos that left the feeds most recently first, then the channels
-  for (const expected of [[['p'.repeat(11)], []], [['o'.repeat(11)], []], [['w'.repeat(11)], []], [[], ['UCtracked']], [[], ['UCown']]]) {
-    const claimed = await (expected[0][0] === 'p'.repeat(11) ? claim() : next())
+  const first = await claim()
+  assert.deepEqual([first.videoIds, first.channelIds], [['p'.repeat(11)], []])
+  await report(first)
+  // A late claim moves the checks after it back, so they stay apart and in order
+  t.mock.timers.tick(45_000)
+  const late = await claim()
+  assert.deepEqual([late.videoIds, late.channelIds], [['o'.repeat(11)], []])
+  await report(late)
+  t.mock.timers.tick(15_000)
+  const moved = await claim()
+  assert.deepEqual([moved.videoIds, moved.channelIds], [[], []])
+  for (const expected of [[['w'.repeat(11)], []], [[], ['UCtracked']], [[], ['UCown']]]) {
+    const claimed = await next()
     assert.deepEqual([claimed.videoIds, claimed.channelIds], expected)
     await report(claimed, { UCtracked: 1_000_000 })
   }
