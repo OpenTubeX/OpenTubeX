@@ -399,10 +399,13 @@
         <button
           type="button"
           class="streamRecoveryNoticeButton"
-          @click="retryWaitingRequests"
+          :aria-disabled="retryingConnection"
+          :aria-busy="retryingConnection"
+          @click="retryConnection"
         >
           <ft-icon
             :icon="['fas', 'arrows-rotate']"
+            :spin="retryingConnection"
             aria-hidden="true"
           />
           {{ $t('Video.Retry Now') }}
@@ -416,7 +419,7 @@
         @dblclick.stop
       >
         <ft-icon
-          class="streamRecoveryNoticeIcon"
+          class="streamRecoveryNoticeIcon streamRecoveryNoticeErrorIcon"
           :icon="['fas', 'circle-exclamation']"
         />
         <span
@@ -1323,18 +1326,15 @@
         v-if="showOfflineMessage"
         class="offlineWrapper"
       >
-        <ft-icon-layers
+        <ft-icon
           class="offlineIcon"
+          :icon="['fas', 'wifi-slash']"
           aria-hidden="true"
-        >
-          <ft-icon :icon="['fas', 'wifi']" />
-          <ft-icon :icon="['fas', 'slash']" />
-        </ft-icon-layers>
+        />
         <p class="offlineMessage">
-          <span>
+          <span class="offlineMessageTitle">
             {{ $t('Video.Player.You appear to be offline') }}
           </span>
-          <br>
           <span class="offlineMessageSubtitle">
             {{ $t('Video.Player.Playback will resume automatically when your connection comes back') }}
           </span>
@@ -12716,6 +12716,19 @@ function handleQualityMenuClick(event) {
 
 window.addEventListener('online', onlineHandler)
 window.addEventListener('offline', offlineHandler)
+
+const retryingConnection = ref(false)
+
+async function retryConnection() {
+  if (retryingConnection.value) return
+  retryingConnection.value = true
+  try {
+    // A failure can come back at once, so keep the spinner long enough to notice
+    await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+  } finally {
+    retryingConnection.value = false
+  }
+}
 
 // Local files can buffer while seeking without needing a network connection.
 // Only display the offline message for streams while buffering/the loading symbol is visible.

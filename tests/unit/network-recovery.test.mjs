@@ -852,10 +852,39 @@ test('Retry now during a probe attempt skips the next backoff', async t => {
   t.mock.timers.tick(5000)
   await flush()
   assert.equal(attempts.length, 2)
-  recovery.retryNow()
+  let retried = false
+  recovery.retryNow().then(() => { retried = true })
   attempts[1].reject(new TypeError('Failed to fetch'))
   await flush()
   assert.equal(attempts.length, 3, 'the attempt after Retry now starts without its 10 s backoff')
-  attempts[2].resolve('ok')
+  assert.equal(retried, false, 'Retry now ends with the attempt it started, not the one in progress')
+  attempts[2].reject(new TypeError('Failed to fetch'))
+  await flush()
+  assert.equal(retried, true)
+  retried = false
+  recovery.retryNow().then(() => { retried = true })
+  await flush()
+  attempts[3].resolve('ok')
   assert.equal(await request, 'ok')
+  await flush()
+  assert.equal(retried, true)
+})
+
+test('Retry now ends at once while the device is offline', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let online = true
+  const recovery = createNetworkRecovery({ eventTarget: new EventTarget(), isOnline: () => online })
+  t.after(() => recovery.dispose())
+  let calls = 0
+  const controller = new AbortController()
+  const request = recovery.run('https://www.youtube.com', async () => { calls++; throw new TypeError('Failed to fetch') }, { signal: controller.signal })
+  request.catch(() => {})
+  await flush()
+  online = false
+  let retried = false
+  recovery.retryNow().then(() => { retried = true })
+  await flush()
+  assert.equal(calls, 1)
+  assert.equal(retried, true, 'a retry that cannot start must not keep its button busy')
+  controller.abort()
 })

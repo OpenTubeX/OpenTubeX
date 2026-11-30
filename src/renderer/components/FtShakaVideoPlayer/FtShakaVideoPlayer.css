@@ -19,6 +19,11 @@
   --inline-player-radius: calc(12px * var(--ui-roundness));
   --scroll-mini-player-radius: calc(10px * var(--ui-roundness));
 
+  /* Notices over the video share the control pills' frosted surface, made
+     denser so their text stays readable on bright frames. */
+  --player-notice-surface: linear-gradient(145deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%)), rgb(20 20 20 / 82%);
+  --player-notice-shadow: inset 0 1px rgb(255 255 255 / 14%), inset 0 0 0 1px rgb(255 255 255 / 6%), 0 4px 16px rgb(0 0 0 / 35%);
+
   /* Shaka's keyboard focus ring takes the theme's color, like the app's own */
   --shaka-focus-ring-color: var(--primary-color);
 
@@ -259,31 +264,50 @@
   opacity: 0;
 }
 
+/* Material 3 Expressive notice on the player's frosted control surface. */
 .offlineWrapper {
   position: absolute;
-  top: 20px;
-  inset-inline-end: 20px;
-  margin-inline-start: 20px;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  margin-inline-start: 16px;
   display: flex;
-  flex-direction: row;
-  gap: 10px;
   align-items: center;
-  background-color: #000;
+  gap: 12px;
+  padding-block: 12px;
+  padding-inline: 12px 20px;
   color: #fff;
-  padding: 10px;
-  border-radius: calc(10px * var(--ui-roundness));
+  background: var(--player-notice-surface);
+  border-radius: var(--shape-corner-large);
+  box-shadow: var(--player-notice-shadow);
+  backdrop-filter: blur(12px) saturate(1.15);
 }
 
 .offlineIcon {
-  font-size: 30px;
+  flex: none;
+  padding: 8px;
+  font-size: 24px;
+  background-color: rgb(255 255 255 / 12%);
+  border-radius: 50%;
 }
 
 .offlineMessage {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.offlineMessageTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .offlineMessageSubtitle {
-  font-size: 0.8em;
+  color: rgb(255 255 255 / 72%);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .skippedSegmentsWrapper {
