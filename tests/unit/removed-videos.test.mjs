@@ -292,6 +292,9 @@ test('scheduled scans check the older videos and view counts of tracked channels
   const recount = await next()
   assert.deepEqual([recount.videoIds, recount.channelIds], [[], ['UCtracked']])
   await report(recount, { UCtracked: 990_000 })
+  // The videos it queues start after the channel check like any other check
+  const queued = await claim()
+  assert.deepEqual([queued.videoIds, queued.channelIds], [[], []])
   // The drop checks the channel's known videos again, even the one just found available.
   // Checks that are overdue together still come one at a time.
   const dropped = await next()

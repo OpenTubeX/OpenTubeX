@@ -325,6 +325,9 @@ export async function observeSubscriptionFeedReplacements(replacements) {
   }
 }
 
+/** When the last check was claimed, or -Infinity */
+let lastClaimAt = -Infinity
+
 /**
  * The video or channel due for a check first, which the calling window checks
  * within the lease and reports with the claim. Overdue checks, such as after
@@ -347,18 +350,24 @@ function claim() {
     const queue = [...pending, ...channels]
       .filter(doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && !(doc.claim && doc.nextCheckAt > now))
       .sort((left, right) => left.nextCheckAt - right.nextCheckAt)
-    const next = queue[0]?.nextCheckAt <= now ? queue[0] : undefined
-    if (next) {
-      // The checks after it keep their order and come due at least `CHECK_SPACING_MS` apart,
-      // and reports for leases that ended no longer count.
-      let dueAt = now
-      for (const doc of queue.slice(1)) {
-        dueAt = Math.max(doc.nextCheckAt, dueAt + CHECK_SPACING_MS)
-        if (dueAt !== doc.nextCheckAt || doc.claim) {
-          await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: dueAt, claim: null } })
-        }
+    // The first check starts `CHECK_SPACING_MS` after the one before it, also when it was
+    // queued after that one started, such as by a view count drop.
+    const floor = lastClaimAt <= now ? lastClaimAt + CHECK_SPACING_MS : -Infinity
+    let dueAt = queue.length > 0 ? Math.max(queue[0].nextCheckAt, floor) : Infinity
+    const next = dueAt <= now ? queue[0] : undefined
+    if (next) dueAt = now
+    // The checks after it keep their order and come due at least `CHECK_SPACING_MS` apart,
+    // and reports for leases that ended no longer count.
+    for (const [index, doc] of queue.entries()) {
+      if (doc === next) continue
+      if (index > 0) dueAt = Math.max(doc.nextCheckAt, dueAt + CHECK_SPACING_MS)
+      if (dueAt !== doc.nextCheckAt || doc.claim) {
+        await videoMetadataCache.updateAsync({ _id: doc._id }, { $set: { nextCheckAt: dueAt, claim: null } })
       }
+    }
+    if (next) {
       await videoMetadataCache.updateAsync({ _id: next._id }, { $set: { nextCheckAt: now + CLAIM_LEASE_MS, claim: claimId } })
+      lastClaimAt = now
     }
     return {
       claim: claimId,
