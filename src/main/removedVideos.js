@@ -5,6 +5,7 @@ import { profiles, settings, subscriptionCache, videoMetadataCache } from '../da
 import { REMOVED_VIDEO_FEEDS, REMOVED_VIDEO_STATUSES, findMissingFeedEntries, isMeaningfulViewCountDrop, isViewCount } from '../removedVideos.js'
 import { normalizeSubscriptionChannelSettings } from '../renderer/helpers/subscription-channels.js'
 import { handleTrusted, sendToAppWindows } from './ipc'
+import { createIdQuery } from '../datastores/idQuery.js'
 import { FEED_TITLES_TYPE, enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
 
 const TYPE = 'removed-video'
@@ -66,7 +67,7 @@ const feedTitlesDocId = videoId => `${FEED_TITLES_TYPE}:${videoId}`
  */
 function markRemovalHandled(videoIds) {
   if (videoIds.length === 0) return Promise.resolve()
-  return videoMetadataCache.updateAsync({ _id: { $in: videoIds.map(feedTitlesDocId) } }, { $set: { removalHandled: true } }, { multi: true })
+  return videoMetadataCache.updateAsync(createIdQuery('_id', videoIds.map(feedTitlesDocId)), { $set: { removalHandled: true } }, { multi: true })
 }
 const text = value => typeof value === 'string' ? value.slice(0, MAX_TEXT_LENGTH) : ''
 
@@ -127,7 +128,7 @@ async function getTrackedChannelIds() {
  * @param {Iterable<string>} channelIds
  */
 async function getListedVideoIds(channelIds) {
-  const docs = await subscriptionCache.findAsync({ _id: { $in: [...channelIds] } })
+  const docs = await subscriptionCache.findAsync(createIdQuery('_id', [...channelIds]))
   return new Set(docs.flatMap(doc => [...REMOVED_VIDEO_FEEDS].flatMap(field => (
     Array.isArray(doc[field]) ? doc[field].map(entry => entry?.videoId).filter(id => typeof id === 'string') : []
   ))))
@@ -150,7 +151,7 @@ async function queueKnownVideos(channelIds, limit, now) {
       !listed.has(feedTitlesVideoId(doc)))
   if (known.length === 0) return 0
   // Videos that are pending already, or on the Removed Videos page, need no other check.
-  const recorded = new Set((await videoMetadataCache.findAsync({ _id: { $in: known.map(doc => removedVideoId(feedTitlesVideoId(doc))) } }))
+  const recorded = new Set((await videoMetadataCache.findAsync(createIdQuery('_id', known.map(doc => removedVideoId(feedTitlesVideoId(doc))))))
     .map(videoIdOf))
   const due = known
     .filter(doc => !recorded.has(feedTitlesVideoId(doc)))
@@ -308,13 +309,13 @@ export async function observeSubscriptionFeedReplacements(replacements) {
     const { added, reappeared, expired } = await enqueue(async () => {
       if (observedAt < getVideoMetadataCacheClearedAt()) return { added: 0, reappeared: 0, expired: false }
       const ids = [...new Set([...listed, ...candidates.keys()])].map(removedVideoId)
-      const existing = await videoMetadataCache.findAsync({ _id: { $in: ids } })
+      const existing = await videoMetadataCache.findAsync(createIdQuery('_id', ids))
       const known = new Set(existing.map(videoIdOf))
       const back = existing.filter(doc => listed.has(videoIdOf(doc)))
       // Videos that are listed again can be removed again.
-      await videoMetadataCache.updateAsync({ _id: { $in: [...listed].map(feedTitlesDocId) }, removalHandled: true },
+      await videoMetadataCache.updateAsync({ ...createIdQuery('_id', [...listed].map(feedTitlesDocId)), removalHandled: true },
         { $unset: { removalHandled: true } }, { multi: true })
-      if (back.length > 0) await videoMetadataCache.removeAsync({ _id: { $in: back.map(doc => doc._id) } }, { multi: true })
+      if (back.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', back.map(doc => doc._id)), { multi: true })
       const added = [...candidates.values()].filter(doc => !known.has(videoIdOf(doc)))
       for (const doc of added) await videoMetadataCache.insertAsync(doc)
       return { added: added.length, reappeared: back.filter(doc => doc.status !== 'pending').length, expired: await removeExpired(observedAt) }
@@ -342,7 +343,7 @@ function claim() {
     const pending = await videoMetadataCache.findAsync({ type: TYPE, status: 'pending' })
     const channels = await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })
     const untracked = [...pending, ...channels].filter(doc => !tracked.has(doc.channelId)).map(doc => doc._id)
-    if (untracked.length > 0) await videoMetadataCache.removeAsync({ _id: { $in: untracked } }, { multi: true })
+    if (untracked.length > 0) await videoMetadataCache.removeAsync(createIdQuery('_id', untracked), { multi: true })
     const isDue = doc => tracked.has(doc.channelId) && Number.isFinite(doc.nextCheckAt) && doc.nextCheckAt <= now
     const byDueTime = (left, right) => left.nextCheckAt - right.nextCheckAt
     const dueVideos = pending.filter(isDue).sort(byDueTime).slice(0, CLAIM_LIMIT)
@@ -450,9 +451,9 @@ function list() {
       .sort((left, right) => right.detectedAt - left.detectedAt)
     if (docs.length === 0) return []
     const videoIds = docs.map(videoIdOf)
-    const feedTitles = new Map((await videoMetadataCache.findAsync({ _id: { $in: videoIds.map(id => `feed-titles:${id}`) } }))
+    const feedTitles = new Map((await videoMetadataCache.findAsync(createIdQuery('_id', videoIds.map(id => `feed-titles:${id}`))))
       .map(doc => [doc._id.slice('feed-titles:'.length), doc.titles]))
-    const revisions = (await videoMetadataCache.findAsync({ videoId: { $in: videoIds }, cachedAt: { $exists: true } }))
+    const revisions = (await videoMetadataCache.findAsync({ ...createIdQuery('videoId', videoIds), cachedAt: { $exists: true } }))
       .sort((left, right) => left.cachedAt - right.cachedAt)
     const visited = new Map()
     for (const revision of revisions) {
@@ -546,7 +547,7 @@ export function setupRemovedVideosIpc({ show, getTranslator, getAppUrl }) {
     if (!Array.isArray(videoIds) || !videoIds.every(videoId => VIDEO_ID.test(videoId))) return
     await enqueue(async () => {
       await markRemovalHandled(videoIds)
-      await videoMetadataCache.removeAsync({ _id: { $in: videoIds.map(removedVideoId) } }, { multi: true })
+      await videoMetadataCache.removeAsync(createIdQuery('_id', videoIds.map(removedVideoId)), { multi: true })
     })
     notifyListChanged()
   })
