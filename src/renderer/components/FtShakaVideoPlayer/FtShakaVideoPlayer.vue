@@ -3248,6 +3248,9 @@ function revealPausedInterface() {
 
   pausedInterfaceRevealTimeout = window.setTimeout(() => {
     pausedInterfaceRevealTimeout = null
+    // A control with a visible focus keeps the interface until the focus
+    // leaves, see releaseControlsKeptForNavigation().
+    if (controlsKeptForNavigation) return
     pausedInterfaceRevealed.value = false
   }, pausedInterfaceHideDelay.value * 1000)
 }
@@ -9898,6 +9901,12 @@ function releaseControlsKeptForNavigation(event) {
     controlsContainer.classList.remove('shaka-keyboard-navigation')
     showOverlayControls()
   }
+  // The paused interface's timeout passed while the focus held it, so it
+  // starts again, or the interface hides when nothing reveals it anymore.
+  if (pausedInterfaceRevealed.value && pausedInterfaceRevealTimeout === null) {
+    pausedInterfaceRevealed.value = false
+    revealPausedInterface()
+  }
 }
 
 // Closing a dock hides its focused element, so Shaka and FtMobileSheet move the
@@ -11799,7 +11808,9 @@ function handleTelevisionRemoteKey(event) {
  * @param {CustomEvent<{ action: 'up' | 'down' | 'left' | 'right' | 'primary' }>} event
  */
 function handleGamepadAction(event) {
-  if (!ui || !player || !isActiveTab.value) return
+  // Only a focus in this player sends these, which includes its mini player
+  // over another tab.
+  if (!ui || !player) return
   const { action } = event.detail
   switch (action) {
     case 'primary':

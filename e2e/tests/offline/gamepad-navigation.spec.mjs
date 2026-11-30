@@ -389,6 +389,54 @@ test('plays, seeks and reaches the controls from the video', async ({ app, page 
   expect(await video.evaluate(element => element.paused)).toBe(false)
 })
 
+test('plays the mini player that follows to another tab', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  const player = page.locator('.ftVideoPlayer').first()
+  // Not the active tab's video once the new tab opens.
+  const paused = () => player.locator('video').evaluate(element => element.paused)
+  await expect.poll(paused).toBe(false)
+
+  await page.locator('.tabBar .newTabButton').click()
+  await expect(player).toHaveClass(/scrollMiniPlayer/)
+  await player.evaluate(element => element.focus({ focusVisible: true }))
+  await pressGamepadButton(page, 'primary')
+  await expect.poll(paused).toBe(true)
+})
+
+test('keeps paused full-window controls while they have the focus', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await page.evaluate(() => Promise.all([
+    window.$store.dispatch('updateShowPlayerControlsWhenPaused', false),
+    window.$store.dispatch('updatePausedInterfaceHideDelay', 0.5),
+  ]))
+  await page.bringToFront()
+  await connectMockGamepad(page)
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  const seekBar = player.locator('.shaka-seek-bar')
+  await player.hover({ position: { x: 20, y: 20 } })
+  await player.locator('.full-window-button').click()
+  await expect(player).toHaveClass(/fullWindow/)
+  await video.evaluate(element => element.pause())
+  await page.mouse.move(0, 0)
+
+  await player.evaluate(element => element.focus({ focusVisible: true }))
+  await pressGamepadButton(page, 'down')
+  await expect(seekBar).toBeFocused()
+  // Give the paused interface a chance to hide before checking that it stays.
+  await page.waitForTimeout(1500)
+  await expect(seekBar).toBeVisible()
+  await expect(player).toHaveAttribute('data-player-controls-shown', 'true')
+
+  // Once the focus leaves the controls, the paused interface hides as usual.
+  await pressGamepadButton(page, 'up')
+  await expect(player).toBeFocused()
+  await expect(player).toHaveAttribute('data-player-controls-shown', 'false')
+})
+
 test('moves back up through a scrolled page before it enters the header', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   const video = await openMockedVideo(page)
