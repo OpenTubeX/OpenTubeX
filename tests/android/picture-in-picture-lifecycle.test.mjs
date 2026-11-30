@@ -387,7 +387,13 @@ function waitForStableVideo() {
   }))).toBe(true)
 }
 
-for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'home', 'pinned']]) {
+// The pinned entry runs before the tests that double-tap the PiP window. A
+// double tap leaves Android's saved PiP position stale, so the next automatic
+// entry lands there and Android then moves the window. A move that starts
+// before the app has redrawn at the PiP size shows the app's last full-window
+// frame, cropped to the window's corner. Only the enlarged entry, which tests
+// reusing the double-tapped size, enters after a double tap.
+for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button'], [125, 'home']]) {
   const label = scroll ? `${trigger}-${scroll}` : trigger
   test(`native PiP preserves the real inline player at ${scale}% UI scale through ${label}`, { skip: !enabled }, async () => {
     await page.evaluate(scale => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setUiScale', scale), scale)
