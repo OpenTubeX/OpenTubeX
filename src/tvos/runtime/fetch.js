@@ -261,7 +261,9 @@ export class Request extends Body {
     if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
     this.signal = init.signal ?? source?.signal ?? null
     /** @type {ReadableStream | null} The stream the body is read from, if any */
-    this._stream = init.body instanceof ReadableStream ? init.body : null
+    this._stream = init.body !== undefined
+      ? (init.body instanceof ReadableStream ? init.body : null)
+      : source?._stream ?? null
     this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
     this.redirect = init.redirect ?? source?.redirect ?? 'follow'
     this.cache = init.cache ?? source?.cache ?? 'default'

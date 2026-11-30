@@ -32,9 +32,18 @@ const TYPED_ARRAYS = Object.fromEntries([
   Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array,
   Float32Array, Float64Array, BigInt64Array, BigUint64Array,
 ].map(TypedArray => [TypedArray.name, TypedArray]))
-// The getter of %TypedArray%.prototype[Symbol.toStringTag], which returns the
-// built-in type's name even for a subclass
-const typedArrayName = /** @type {() => string | undefined} */ (Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), Symbol.toStringTag)?.get)
+/**
+ * The built-in getters of a typed array or DataView, which a subclass cannot
+ * override, unlike `length` or `byteOffset` on the view itself
+ * @param {object} prototype
+ * @param {string | symbol} name
+ */
+const intrinsicGetter = (prototype, name) => /** @type {(this: any) => any} */ (Object.getOwnPropertyDescriptor(prototype, name)?.get)
+const TYPED_ARRAY_PROTOTYPE = Object.getPrototypeOf(Uint8Array.prototype)
+const TYPED_ARRAY_GETTERS = Object.fromEntries(['buffer', 'byteOffset', 'byteLength'].map(name => [name, intrinsicGetter(TYPED_ARRAY_PROTOTYPE, name)]))
+const DATA_VIEW_GETTERS = Object.fromEntries(['buffer', 'byteOffset', 'byteLength'].map(name => [name, intrinsicGetter(DataView.prototype, name)]))
+// Returns the built-in type's name even for a subclass
+const typedArrayName = intrinsicGetter(TYPED_ARRAY_PROTOTYPE, Symbol.toStringTag)
 
 /** @param {any} value */
 function structuredClone(value, seen = new Map()) {
@@ -52,12 +61,15 @@ function structuredClone(value, seen = new Map()) {
   if (value instanceof RegExp) return remember(new RegExp(value.source, value.flags))
   if (value instanceof ArrayBuffer) return remember(value.slice(0))
   if (ArrayBuffer.isView(value)) {
-    // Views of one buffer stay views of one cloned buffer.
-    const buffer = structuredClone(value.buffer, seen)
-    if (value instanceof DataView) return remember(new DataView(buffer, value.byteOffset, value.byteLength))
-    // The built-in constructor, as a subclass could choose other bytes
-    const TypedArray = TYPED_ARRAYS[/** @type {string} */ (typedArrayName.call(value))]
-    return remember(new TypedArray(buffer, value.byteOffset, /** @type {any} */ (value).length))
+    // Views of one buffer stay views of one cloned buffer. The built-in
+    // constructors and getters keep a subclass from choosing other bytes.
+    const getters = value instanceof DataView ? DATA_VIEW_GETTERS : TYPED_ARRAY_GETTERS
+    const buffer = structuredClone(getters.buffer.call(value), seen)
+    const byteOffset = getters.byteOffset.call(value)
+    const byteLength = getters.byteLength.call(value)
+    if (value instanceof DataView) return remember(new DataView(buffer, byteOffset, byteLength))
+    const TypedArray = TYPED_ARRAYS[typedArrayName.call(value)]
+    return remember(new TypedArray(buffer, byteOffset, byteLength / TypedArray.BYTES_PER_ELEMENT))
   }
   if (value instanceof Map) {
     const result = new Map()

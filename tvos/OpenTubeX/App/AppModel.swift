@@ -15,6 +15,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var subscriptions: [Channel] = []
     @Published private(set) var playlists: [Playlist] = []
     @Published private(set) var syncStatus: SyncStatus?
+    /// Counts the statuses `syncChanged` delivered, so that a reload that read
+    /// the status before one of them does not replace it.
+    private var syncStatusRevision = 0
     @Published private(set) var pairingState = PairingState(stage: "idle")
     @Published var toast: String?
     /// Increases whenever the active profile's data changes, so screens reload.
@@ -52,6 +55,7 @@ final class AppModel: ObservableObject {
 
     func reloadLibrary() async {
         let generation = profileGeneration
+        let syncRevision = syncStatusRevision
         async let profiles = try? core.invoke("profiles", as: [Profile].self)
         async let subscriptions = try? core.invoke("subscriptions", as: [Channel].self)
         async let playlists = try? core.invoke("playlists", as: [Playlist].self)
@@ -61,7 +65,7 @@ final class AppModel: ObservableObject {
         self.profiles = results.0 ?? self.profiles
         self.subscriptions = results.1 ?? self.subscriptions
         self.playlists = results.2 ?? self.playlists
-        self.syncStatus = results.3 ?? self.syncStatus
+        if syncRevision == syncStatusRevision { self.syncStatus = results.3 ?? self.syncStatus }
     }
 
     private func handle(event: String, data: Data) {
@@ -73,7 +77,10 @@ final class AppModel: ObservableObject {
             Task { await reloadLibrary() }
         case "syncChanged":
             // Such as the result of the sync that starts with the app
-            if let status = try? JSONDecoder().decode(SyncStatus.self, from: data) { syncStatus = status }
+            if let status = try? JSONDecoder().decode(SyncStatus.self, from: data) {
+                syncStatusRevision += 1
+                syncStatus = status
+            }
         case "localeChanged":
             Task { await Strings.shared.load() }
         case "historyChanged":
@@ -158,13 +165,17 @@ final class AppModel: ObservableObject {
 
     func syncNow() {
         perform {
-            self.syncStatus = try await self.core.invoke("syncNow", as: SyncStatus.self)
+            let status = try await self.core.invoke("syncNow", as: SyncStatus.self)
+            self.syncStatusRevision += 1
+            self.syncStatus = status
         }
     }
 
     func disconnectSync() {
         perform {
-            self.syncStatus = try await self.core.invoke("syncDisconnect", as: SyncStatus.self)
+            let status = try await self.core.invoke("syncDisconnect", as: SyncStatus.self)
+            self.syncStatusRevision += 1
+            self.syncStatus = status
         }
     }
 
