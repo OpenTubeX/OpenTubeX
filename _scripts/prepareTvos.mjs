@@ -10,6 +10,8 @@ const generated = new URL('tvos/Generated/', root)
 rmSync(generated, { recursive: true, force: true })
 mkdirSync(generated, { recursive: true })
 cpSync(core, new URL('core.js', generated))
+// The licenses of the libraries in the core, which the minifier moves out of it.
+cpSync(new URL('dist/tvos/core.js.LICENSE.txt', root), new URL('core.js.LICENSE.txt', generated))
 cpSync(new URL('dist/tvos/static/', root), new URL('static/', generated), { recursive: true })
 
 const { version } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))

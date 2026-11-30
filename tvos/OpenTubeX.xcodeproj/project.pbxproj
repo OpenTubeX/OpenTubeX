@@ -11,6 +11,7 @@
 		A70000000000000000000092 /* SecretStoragePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000093 /* SecretStoragePlugin.swift */; };
 		A70000000000000000000096 /* core.js in Resources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000097 /* core.js */; };
 		A70000000000000000000098 /* static in Resources */ = {isa = PBXBuildFile; fileRef = A70000000000000000000099 /* static */; };
+		A7000000000000000000009B /* core.js.LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = A7000000000000000000009C /* core.js.LICENSE.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -31,6 +32,7 @@
 		A70000000000000000000093 /* SecretStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SecretStoragePlugin.swift; path = ../ios/App/App/SecretStoragePlugin.swift; sourceTree = SOURCE_ROOT; };
 		A70000000000000000000097 /* core.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = core.js; sourceTree = "<group>"; };
 		A70000000000000000000099 /* static */ = {isa = PBXFileReference; lastKnownFileType = folder; path = static; sourceTree = "<group>"; };
+		A7000000000000000000009C /* core.js.LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = core.js.LICENSE.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -99,6 +101,7 @@
 			children = (
 				A70000000000000000000097 /* core.js */,
 				A70000000000000000000099 /* static */,
+				A7000000000000000000009C /* core.js.LICENSE.txt */,
 			);
 			path = Generated;
 			sourceTree = "<group>";
@@ -194,6 +197,7 @@
 			files = (
 				A70000000000000000000096 /* core.js in Resources */,
 				A70000000000000000000098 /* static in Resources */,
+				A7000000000000000000009B /* core.js.LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
