@@ -710,7 +710,9 @@ extension AppTests {
         let shortUUID = "aBcDeFgHiJkLmNoPqRsTuV"
         XCTAssertTrue(IOSYtDlpPlugin.isPeerTubeTarget("peertube:video.example.org:\(uuid)"))
         XCTAssertTrue(IOSYtDlpPlugin.isPeerTubeTarget("peertube:tube.example.net:\(shortUUID)"))
-        for target in ["peertube:127.0.0.1:\(uuid)", "peertube:0x7f.0x1:\(uuid)", "peertube:localhost:\(uuid)",
+        XCTAssertTrue(IOSYtDlpPlugin.isPeerTubeTarget("peertube:tube.example.3m:\(uuid)"))
+        for target in ["peertube:127.0.0.1:\(uuid)", "peertube:0x7f.0x1:\(uuid)", "peertube:video.0xff:\(uuid)",
+                       "peertube:localhost:\(uuid)",
                        "peertube:tube.local:\(uuid)", "peertube:video.example.org:8443:\(uuid)",
                        "peertube:Video.Example.org:\(uuid)", "peertube:video.example.org:\(shortUUID)0",
                        "peertube:video.example.org:../\(uuid)", "peertube::\(uuid)", "file:///etc/passwd"] {
