@@ -11,7 +11,8 @@ import {
   requestTwitchSignInCode,
   revokeTwitchToken,
   TwitchSignInError,
-  TwitchUnauthorizedError
+  TwitchUnauthorizedError,
+  validateTwitchToken
 } from '../../twitchAccount.js'
 
 export { TwitchSignInError }
@@ -85,14 +86,7 @@ export async function completeTwitchSignIn(code, signal) {
   let interval = Math.max(code.interval, 1) * 1000
   while (Date.now() < code.expiresAt) {
     await wait(interval, signal)
-    let result
-    try {
-      result = await pollTwitchSignIn(appFetch, code.deviceCode, signal)
-    } catch (error) {
-      if (signal.aborted || error instanceof TwitchSignInError) throw error
-      // The connection can drop while the user approves in the browser.
-      continue
-    }
+    const result = await pollTwitchSignIn(appFetch, code.deviceCode, signal)
     if (result === 'pending') continue
     if (result === 'slow_down') {
       interval += 5000
@@ -139,7 +133,11 @@ export async function signOutOfTwitchAccount() {
     return store.getters.getTwitchAccount === null || await store.dispatch('updateTwitchAccount', null)
   }
   signedOutTokens.add(account.accessToken)
-  const removed = await store.dispatch('updateTwitchAccount', null)
+  // The sign-in ends at Twitch even when this device cannot save its removal.
+  const removed = await store.dispatch('updateTwitchAccount', null).catch(error => {
+    console.error(error)
+    return false
+  })
   let revoked = false
   try {
     revoked = await revokeTwitchToken(appFetch, account.accessToken)
@@ -192,7 +190,10 @@ async function checkTwitchAccount() {
   const account = getTwitchAccount()
   if (!account) return
   try {
-    const user = await withTwitchAccount(current => fetchTwitchAccountUser(appFetch, current.accessToken), account)
+    const user = await withTwitchAccount(async current => {
+      await validateTwitchToken(appFetch, current.accessToken)
+      return await fetchTwitchAccountUser(appFetch, current.accessToken)
+    }, account)
     if (getTwitchAccount()?.accessToken !== account.accessToken) return
     // A response without the avatar keeps the known one.
     const updated = { ...account, ...user }

@@ -280,6 +280,8 @@ const chatNotice = ref('')
 const composer = useTemplateRef('composer')
 /** @type {string[]} the messages sent, until Twitch confirms them */
 let pendingMessages = []
+/** IDs Twitch confirmed, as it can send a confirmation again */
+let confirmedIds = new Set()
 let ownColor = ''
 let retryTimer = null
 let stopped = false
@@ -399,6 +401,7 @@ function connect() {
   const signedIn = account.value
   joined.value = false
   pendingMessages = []
+  confirmedIds = new Set()
   connection.addEventListener('open', () => {
     if (signedIn) {
       connection.send('CAP REQ :twitch.tv/tags twitch.tv/commands\r\n')
@@ -441,9 +444,12 @@ function handleChatCommand(command, signedIn) {
     // send with one that has the message's ID, without sending it back.
     joined.value = true
     if (/^#[\da-f]{6}$/i.test(command.tags.color ?? '')) ownColor = command.tags.color
-    const text = command.tags.id ? pendingMessages.shift() : undefined
+    const id = command.tags.id
+    if (!id || confirmedIds.has(id)) return
+    confirmedIds.add(id)
+    const text = pendingMessages.shift()
     if (text !== undefined) {
-      queueLiveMessage({ id: command.tags.id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
+      queueLiveMessage({ id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
     }
     return
   }
@@ -452,8 +458,10 @@ function handleChatCommand(command, signedIn) {
     if (/authentication failed|improperly formatted auth/i.test(command.text)) handleEndedTwitchSignIn(signedIn)
     return
   }
-  // Twitch refused a message, for example in a followers-only chat.
-  if (command.tags['msg-id']?.startsWith('msg_')) pendingMessages.shift()
+  // Twitch refused a message, for example in a followers-only chat, or a
+  // command it no longer takes in chat.
+  const noticeId = command.tags['msg-id'] ?? ''
+  if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') pendingMessages.shift()
   chatNotice.value = command.text
 }
 

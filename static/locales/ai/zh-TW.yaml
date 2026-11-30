@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch 帳戶
     Unofficial App Warning: OpenTubeX 不是 Twitch 官方應用程式。登入後，您在這裡的操作會與您的 Twitch 帳戶連結，Twitch 可能會限制使用非官方應用程式的帳戶。
-    Sign In Explanation: OpenTubeX 會像 Twitch 的電視應用程式一樣登入：您在 Twitch 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。登入後，您可以聊天、同步追隨的頻道，並以您的帳戶可用的所有畫質（例如 1440p）觀看直播和影片。
+    Sign In Explanation: OpenTubeX 會像 Twitch 的電視應用程式一樣登入：您在 Twitch 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。登入後，您可以聊天、同步追隨的頻道，並在此裝置能夠播放的情況下，以 Twitch 僅向已登入觀眾提供的畫質（例如 1440p）觀看直播和影片。
     Sign In Instructions: 開啟登入頁面，登入 Twitch，然後輸入下方的代碼。
     Sign In: 登入
     Sign Out: 登出

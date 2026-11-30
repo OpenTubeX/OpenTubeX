@@ -560,7 +560,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: "Twitch-Konto"
     Unofficial App Warning: "OpenTubeX ist keine offizielle Twitch-App. Wenn du dich anmeldest, wird dein Handeln hier mit deinem Twitch-Konto verknüpft, und Twitch kann Konten, die inoffizielle Apps nutzen, einschränken."
-    Sign In Explanation: "OpenTubeX meldet sich wie die TV-App von Twitch an: Du bestätigst die Anmeldung auf der Website von Twitch, und OpenTubeX sieht dein Passwort nie. Die Anmeldung bleibt auf diesem Gerät und wird weder synchronisiert noch gesichert. Angemeldet kannst du chatten, gefolgte Kanäle synchronisieren und Streams und Videos in jeder Qualität ansehen, die dein Konto erhält, etwa 1440p."
+    Sign In Explanation: "OpenTubeX meldet sich wie die TV-App von Twitch an: Du bestätigst die Anmeldung auf der Website von Twitch, und OpenTubeX sieht dein Passwort nie. Die Anmeldung bleibt auf diesem Gerät und wird weder synchronisiert noch gesichert. Angemeldet kannst du chatten, gefolgte Kanäle synchronisieren und Streams und Videos in Qualitäten ansehen, die Twitch nur angemeldeten Zuschauern bietet, etwa 1440p, sofern dieses Gerät sie abspielen kann."
     Sign In Instructions: "Öffne die Anmeldeseite, melde dich bei Twitch an und gib den Code unten ein."
     Sign In: "Anmelden"
     Sign Out: "Abmelden"

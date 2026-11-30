@@ -1848,7 +1848,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch hesabı
     Unofficial App Warning: OpenTubeX rəsmi Twitch tətbiqi deyil. Daxil olduqda burada etdikləriniz Twitch hesabınızla əlaqələndirilir və Twitch qeyri-rəsmi tətbiqlərdən istifadə edən hesabları məhdudlaşdıra bilər.
-    Sign In Explanation: "OpenTubeX Twitch-in TV tətbiqi kimi daxil olur: girişi Twitch-in saytında təsdiqləyirsiniz və OpenTubeX parolunuzu heç vaxt görmür. Giriş bu cihazda qalır, sinxronlaşdırılmır və ehtiyat nüsxəyə daxil edilmir. Daxil olduqdan sonra söhbət edə, izlədiyiniz kanalları sinxronlaşdıra, yayımları və videoları hesabınızın imkan verdiyi bütün keyfiyyətlərdə, məsələn, 1440p-də izləyə bilərsiniz."
+    Sign In Explanation: "OpenTubeX Twitch-in TV tətbiqi kimi daxil olur: girişi Twitch-in saytında təsdiqləyirsiniz və OpenTubeX parolunuzu heç vaxt görmür. Giriş bu cihazda qalır, sinxronlaşdırılmır və ehtiyat nüsxəyə daxil edilmir. Daxil olduqdan sonra söhbət edə, izlədiyiniz kanalları sinxronlaşdıra, yayımları və videoları Twitch-in yalnız daxil olmuş izləyicilərə təqdim etdiyi keyfiyyətlərdə, məsələn, bu cihaz oxuya bildikdə 1440p-də izləyə bilərsiniz."
     Sign In Instructions: Giriş səhifəsini açın, Twitch-ə daxil olun və aşağıdakı kodu daxil edin.
     Sign In: Daxil ol
     Sign Out: Çıxış et

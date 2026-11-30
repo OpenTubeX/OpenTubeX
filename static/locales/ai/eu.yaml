@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch kontua
     Unofficial App Warning: OpenTubeX ez da Twitch-en aplikazio ofiziala. Saioa hastean, hemen egiten duzuna zure Twitch kontuarekin lotzen da, eta Twitch-ek aplikazio ez-ofizialak erabiltzen dituzten kontuak mugatu ditzake.
-    Sign In Explanation: "OpenTubeX-ek Twitch-en telebista-aplikazioak bezala hasten du saioa: Twitch-en webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen. Saioa hasita, txatean idatz dezakezu, jarraitzen dituzun kanalak sinkroniza ditzakezu, eta zuzenekoak eta bideoak zure kontuak eskura dituen kalitate guztietan ikus ditzakezu, 1440p esaterako."
+    Sign In Explanation: "OpenTubeX-ek Twitch-en telebista-aplikazioak bezala hasten du saioa: Twitch-en webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen. Saioa hasita, txatean idatz dezakezu, jarraitzen dituzun kanalak sinkroniza ditzakezu, eta zuzenekoak eta bideoak Twitch-ek saioa hasita duten ikusleei soilik eskaintzen dizkien kalitateetan ikus ditzakezu, 1440p esaterako, gailu honek erreproduzitu ahal dituenean."
     Sign In Instructions: Ireki saioa hasteko orria, hasi saioa Twitch-en eta idatzi beheko kodea.
     Sign In: Hasi saioa
     Sign Out: Amaitu saioa

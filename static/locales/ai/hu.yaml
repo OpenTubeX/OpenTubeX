@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch-fiók
     Unofficial App Warning: Az OpenTubeX nem hivatalos Twitch-alkalmazás. Bejelentkezéskor az itt végzett tevékenysége a Twitch-fiókjához kapcsolódik, és a Twitch korlátozhatja a nem hivatalos alkalmazásokat használó fiókokat.
-    Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint a Twitch tévéalkalmazása: a bejelentkezést a Twitch webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre. Bejelentkezve cseveghet, szinkronizálhatja a követett csatornákat, és minden olyan minőségben nézhet közvetítéseket és videókat, amelyhez a fiókja hozzáfér, például 1440p-ben."
+    Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint a Twitch tévéalkalmazása: a bejelentkezést a Twitch webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre. Bejelentkezve cseveghet, szinkronizálhatja a követett csatornákat, és olyan minőségben nézhet közvetítéseket és videókat, amelyet a Twitch csak bejelentkezett nézőknek kínál, például 1440p-ben, ha ez az eszköz le tudja játszani."
     Sign In Instructions: Nyissa meg a bejelentkezési oldalt, jelentkezzen be a Twitchre, és adja meg az alábbi kódot.
     Sign In: Bejelentkezés
     Sign Out: Kijelentkezés

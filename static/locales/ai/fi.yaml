@@ -1848,7 +1848,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch-tili
     Unofficial App Warning: OpenTubeX ei ole Twitchin virallinen sovellus. Kun kirjaudut sisään, täällä tekemäsi asiat yhdistetään Twitch-tiliisi, ja Twitch voi rajoittaa tilejä, jotka käyttävät epävirallisia sovelluksia.
-    Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Twitchin TV-sovellus: hyväksyt kirjautumisen Twitchin verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida. Kirjautuneena voit keskustella chatissa, synkronoida seuraamasi kanavat sekä katsoa lähetyksiä ja videoita kaikilla laaduilla, jotka tilisi sallii, kuten 1440p."
+    Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Twitchin TV-sovellus: hyväksyt kirjautumisen Twitchin verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida. Kirjautuneena voit keskustella chatissa, synkronoida seuraamasi kanavat sekä katsoa lähetyksiä ja videoita laaduilla, joita Twitch tarjoaa vain kirjautuneille katsojille, kuten 1440p, jos tämä laite pystyy toistamaan ne."
     Sign In Instructions: Avaa kirjautumissivu, kirjaudu Twitchiin ja syötä alla oleva koodi.
     Sign In: Kirjaudu sisään
     Sign Out: Kirjaudu ulos

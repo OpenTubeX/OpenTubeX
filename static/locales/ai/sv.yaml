@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto
     Unofficial App Warning: OpenTubeX är inte en officiell Twitch-app. När du loggar in kopplas det du gör här till ditt Twitch-konto, och Twitch kan begränsa konton som använder inofficiella appar.
-    Sign In Explanation: "OpenTubeX loggar in som Twitchs tv-app: du godkänner inloggningen på Twitchs webbplats och OpenTubeX ser aldrig ditt lösenord. Inloggningen stannar på den här enheten och varken synkroniseras eller säkerhetskopieras. När du är inloggad kan du chatta, synkronisera kanalerna du följer och titta på streamar och videor i alla kvaliteter ditt konto har tillgång till, till exempel 1440p."
+    Sign In Explanation: "OpenTubeX loggar in som Twitchs tv-app: du godkänner inloggningen på Twitchs webbplats och OpenTubeX ser aldrig ditt lösenord. Inloggningen stannar på den här enheten och varken synkroniseras eller säkerhetskopieras. När du är inloggad kan du chatta, synkronisera kanalerna du följer och titta på streamar och videor i kvaliteter som Twitch bara erbjuder inloggade tittare, till exempel 1440p, där den här enheten kan spela upp dem."
     Sign In Instructions: Öppna inloggningssidan, logga in på Twitch och ange koden nedan.
     Sign In: Logga in
     Sign Out: Logga ut

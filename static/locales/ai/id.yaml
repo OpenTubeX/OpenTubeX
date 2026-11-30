@@ -1854,7 +1854,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Akun Twitch
     Unofficial App Warning: OpenTubeX bukan aplikasi resmi Twitch. Saat masuk, aktivitas Anda di sini terhubung ke akun Twitch Anda, dan Twitch dapat membatasi akun yang menggunakan aplikasi tidak resmi.
-    Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV Twitch: Anda menyetujuinya di situs web Twitch, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan. Setelah masuk, Anda dapat mengobrol, menyelaraskan kanal yang Anda ikuti, serta menonton siaran dan video dalam semua kualitas yang tersedia untuk akun Anda, seperti 1440p."
+    Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV Twitch: Anda menyetujuinya di situs web Twitch, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan. Setelah masuk, Anda dapat mengobrol, menyelaraskan kanal yang Anda ikuti, serta menonton siaran dan video dalam kualitas yang hanya ditawarkan Twitch kepada penonton yang sudah masuk, seperti 1440p, jika perangkat ini dapat memutarnya."
     Sign In Instructions: Buka halaman masuk, masuk ke Twitch, lalu masukkan kode di bawah.
     Sign In: Masuk
     Sign Out: Keluar

@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch アカウント
     Unofficial App Warning: OpenTubeX は Twitch の公式アプリではありません。ログインすると、ここでの操作が Twitch アカウントに関連付けられます。Twitch は非公式アプリを使用するアカウントを制限する場合があります。
-    Sign In Explanation: OpenTubeX は Twitch のテレビアプリと同じ方法でログインします。Twitch のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。ログインすると、チャットへの投稿、フォロー中のチャンネルの同期、1440p など、アカウントで利用できるすべての画質での配信や動画の視聴ができます。
+    Sign In Explanation: OpenTubeX は Twitch のテレビアプリと同じ方法でログインします。Twitch のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。ログインすると、チャットへの投稿、フォロー中のチャンネルの同期、Twitch がログイン済みの視聴者にのみ提供する画質（1440p など）で、このデバイスが再生できる場合に配信や動画を視聴できます。
     Sign In Instructions: ログインページを開いて Twitch にログインし、下のコードを入力してください。
     Sign In: ログイン
     Sign Out: ログアウト

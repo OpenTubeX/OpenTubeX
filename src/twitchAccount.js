@@ -106,15 +106,24 @@ export async function requestTwitchSignInCode(fetcher) {
  * @param {Fetcher} fetcher
  * @param {string} deviceCode
  * @param {AbortSignal} [signal]
- * @returns {Promise<{ accessToken: string } | 'pending' | 'slow_down'>}
+ * @returns {Promise<{ accessToken: string } | 'pending' | 'slow_down'>} pending also
+ * while Twitch cannot be reached, as the connection can drop while the user approves
  * @throws {TwitchSignInError} when the user denied it or the code expired
  */
 export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
-  const response = await postForm(fetcher, 'token', {
-    client_id: TWITCH_TV_CLIENT_ID,
-    device_code: deviceCode,
-    grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
-  }, signal)
+  let response
+  try {
+    response = await postForm(fetcher, 'token', {
+      client_id: TWITCH_TV_CLIENT_ID,
+      device_code: deviceCode,
+      grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
+    }, signal)
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return 'pending'
+  }
+  if (response.status >= 500) return 'pending'
+  if (response.status === 429) return 'slow_down'
   const data = await response.json().catch(() => null)
   if (response.ok && isTwitchAccessToken(data?.access_token)) return { accessToken: data.access_token }
   const message = typeof data?.message === 'string' ? data.message : ''
@@ -145,8 +154,26 @@ async function getHelix(fetcher, accessToken, path, signal) {
 }
 
 /**
- * The user a token belongs to. Twitch asks apps to check their sign-ins like
- * this when they start, and every hour.
+ * Checks that Twitch still accepts a token. Twitch asks apps to do this when
+ * they start, and every hour.
+ * @param {Fetcher} fetcher
+ * @param {string} accessToken
+ * @param {AbortSignal} [signal]
+ * @throws {TwitchUnauthorizedError} once the sign-in ended
+ */
+export async function validateTwitchToken(fetcher, accessToken, signal) {
+  const response = await fetcher(`${ID_URL}/validate`, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: { Authorization: `OAuth ${accessToken}` },
+    signal: withTimeout(signal)
+  })
+  if (response.status === 401) throw new TwitchUnauthorizedError()
+  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
+}
+
+/**
+ * The user a token belongs to.
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {AbortSignal} [signal]
@@ -220,7 +247,10 @@ export async function setTwitchFollow(fetcher, accessToken, channelId, follow) {
   const body = await response.json()
   const result = follow ? body?.data?.followUser : body?.data?.unfollowUser
   const code = result?.error?.code
-  if (body?.errors?.length || !result || code) throw new Error(code ? `Twitch refused it: ${code}` : 'Twitch did not confirm it')
+  // Without an error, a follow that Twitch did not make has no follow either.
+  if (body?.errors?.length || !result || code || (follow && !result.follow)) {
+    throw new Error(code ? `Twitch refused it: ${code}` : 'Twitch did not confirm it')
+  }
 }
 
 /**

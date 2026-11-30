@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitchi konto
     Unofficial App Warning: OpenTubeX ei ole Twitchi ametlik rakendus. Sisselogimisel seotakse see, mida siin teed, sinu Twitchi kontoga, ja Twitch võib mitteametlikke rakendusi kasutavaid kontosid piirata.
-    Sign In Explanation: "OpenTubeX logib sisse nagu Twitchi teleri rakendus: kinnitad selle Twitchi veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata. Sisselogituna saad vestelda, oma jälgitavaid kanaleid sünkroonida ning vaadata ülekandeid ja videoid igas kvaliteedis, mida sinu konto võimaldab, näiteks 1440p."
+    Sign In Explanation: "OpenTubeX logib sisse nagu Twitchi teleri rakendus: kinnitad selle Twitchi veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata. Sisselogituna saad vestelda, oma jälgitavaid kanaleid sünkroonida ning vaadata ülekandeid ja videoid kvaliteetides, mida Twitch pakub ainult sisselogitud vaatajatele, näiteks 1440p, kui see seade neid esitada suudab."
     Sign In Instructions: Ava sisselogimisleht, logi Twitchi sisse ja sisesta allolev kood.
     Sign In: Logi sisse
     Sign Out: Logi välja

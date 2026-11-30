@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Účet Twitch
     Unofficial App Warning: OpenTubeX nie je oficiálna aplikácia Twitch. Prihlásením sa to, čo tu robíte, prepojí s vaším účtom Twitch a Twitch môže účty, ktoré používajú neoficiálne aplikácie, obmedziť.
-    Sign In Explanation: "OpenTubeX sa prihlasuje ako aplikácia Twitch pre televízory: prihlásenie schválite na webe Twitch a OpenTubeX nikdy neuvidí vaše heslo. Prihlásenie zostáva v tomto zariadení a nesynchronizuje sa ani nezálohuje. Po prihlásení môžete četovať, synchronizovať sledované kanály a pozerať streamy a videá v každej kvalite, ktorú váš účet umožňuje, napríklad 1440p."
+    Sign In Explanation: "OpenTubeX sa prihlasuje ako aplikácia Twitch pre televízory: prihlásenie schválite na webe Twitch a OpenTubeX nikdy neuvidí vaše heslo. Prihlásenie zostáva v tomto zariadení a nesynchronizuje sa ani nezálohuje. Po prihlásení môžete četovať, synchronizovať sledované kanály a pozerať streamy a videá v kvalitách, ktoré Twitch ponúka iba prihláseným divákom, napríklad 1440p, ak ich toto zariadenie dokáže prehrať."
     Sign In Instructions: Otvorte prihlasovaciu stránku, prihláste sa do Twitchu a zadajte kód nižšie.
     Sign In: Prihlásiť sa
     Sign Out: Odhlásiť sa

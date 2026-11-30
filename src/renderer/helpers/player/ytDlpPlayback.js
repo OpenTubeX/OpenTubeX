@@ -440,7 +440,10 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
       if (!result) throw error
 
       const { playlist, video, storyboardVtt } = result
-      const twitchVodRegistrationId = await registerTwitchVod(playlist)
+      // The account's own playlist has every quality it may watch, unlike the one built from previews.
+      const signedInManifest = await signedInVodRequest
+      const useSignedIn = signedInManifest !== null && await probeYtDlpHlsManifest(signedInManifest)
+      const twitchVodRegistrationId = useSignedIn ? undefined : await registerTwitchVod(playlist)
       const owner = video.owner
       return {
         info: {
@@ -465,15 +468,14 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
           formats: []
         },
         source: {
-          manifestSrc: `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(playlist)}`,
+          manifestSrc: useSignedIn ? signedInManifest : `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(playlist)}`,
           manifestMimeType: MANIFEST_TYPE_HLS,
           legacyFormats: [],
           captions: [],
           captionTranslations: [],
           storyboardSrc: storyboardVtt ? `data:text/vtt;charset=utf-8,${encodeURIComponent(storyboardVtt)}` : null,
           isLive: false,
-          twitchSubOnlyVod: true,
-          twitchVodRegistrationId
+          ...(useSignedIn ? {} : { twitchSubOnlyVod: true, twitchVodRegistrationId })
         }
       }
     } catch {

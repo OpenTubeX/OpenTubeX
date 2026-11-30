@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Compte Twitch
     Unofficial App Warning: OpenTubeX n’est pas une application officielle de Twitch. En vous connectant, ce que vous faites ici est associé à votre compte Twitch, et Twitch peut restreindre les comptes qui utilisent des applications non officielles.
-    Sign In Explanation: "OpenTubeX se connecte comme l’application TV de Twitch : vous autorisez la connexion sur le site de Twitch, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée. Une fois connecté, vous pouvez discuter dans le chat, synchroniser les chaînes que vous suivez et regarder les streams et les vidéos dans toutes les qualités auxquelles votre compte a accès, comme 1440p."
+    Sign In Explanation: "OpenTubeX se connecte comme l’application TV de Twitch : vous autorisez la connexion sur le site de Twitch, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée. Une fois connecté, vous pouvez discuter dans le chat, synchroniser les chaînes que vous suivez et regarder les streams et les vidéos dans les qualités que Twitch ne propose qu’aux spectateurs connectés, comme 1440p, là où cet appareil peut les lire."
     Sign In Instructions: Ouvrez la page de connexion, connectez-vous à Twitch et saisissez le code ci-dessous.
     Sign In: Se connecter
     Sign Out: Se déconnecter

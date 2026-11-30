@@ -2101,7 +2101,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch 계정
     Unofficial App Warning: OpenTubeX는 Twitch 공식 앱이 아닙니다. 로그인하면 여기서 하는 활동이 Twitch 계정에 연결되며, Twitch는 비공식 앱을 사용하는 계정을 제한할 수 있습니다.
-    Sign In Explanation: OpenTubeX는 Twitch의 TV 앱처럼 로그인합니다. Twitch 웹사이트에서 로그인을 승인하므로 OpenTubeX는 비밀번호를 볼 수 없습니다. 로그인 정보는 이 기기에만 저장되며 동기화되거나 백업되지 않습니다. 로그인하면 채팅하고, 팔로우한 채널을 동기화하고, 1440p 등 계정에서 이용할 수 있는 모든 화질로 방송과 동영상을 볼 수 있습니다.
+    Sign In Explanation: OpenTubeX는 Twitch의 TV 앱처럼 로그인합니다. Twitch 웹사이트에서 로그인을 승인하므로 OpenTubeX는 비밀번호를 볼 수 없습니다. 로그인 정보는 이 기기에만 저장되며 동기화되거나 백업되지 않습니다. 로그인하면 채팅하고, 팔로우한 채널을 동기화하고, Twitch가 로그인한 시청자에게만 제공하는 1440p 등의 화질로, 이 기기에서 재생할 수 있는 경우 방송과 동영상을 볼 수 있습니다.
     Sign In Instructions: 로그인 페이지를 열고 Twitch에 로그인한 다음 아래 코드를 입력하세요.
     Sign In: 로그인
     Sign Out: 로그아웃

@@ -1845,7 +1845,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch Hesabı
     Unofficial App Warning: OpenTubeX resmi bir Twitch uygulaması değildir. Oturum açtığınızda burada yaptıklarınız Twitch hesabınızla ilişkilendirilir ve Twitch resmi olmayan uygulamalar kullanan hesapları kısıtlayabilir.
-    Sign In Explanation: "OpenTubeX, Twitch'in TV uygulaması gibi oturum açar: oturum açmayı Twitch'in web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez. Oturum açtığınızda sohbete katılabilir, takip ettiğiniz kanalları eşitleyebilir ve yayınlarla videoları hesabınızın erişebildiği her kalitede, örneğin 1440p'de izleyebilirsiniz."
+    Sign In Explanation: "OpenTubeX, Twitch'in TV uygulaması gibi oturum açar: oturum açmayı Twitch'in web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez. Oturum açtığınızda sohbete katılabilir, takip ettiğiniz kanalları eşitleyebilir ve yayınlarla videoları Twitch'in yalnızca oturum açmış izleyicilere sunduğu kalitelerde, örneğin bu cihaz oynatabiliyorsa 1440p'de izleyebilirsiniz."
     Sign In Instructions: Oturum açma sayfasını açın, Twitch'te oturum açın ve aşağıdaki kodu girin.
     Sign In: Oturum aç
     Sign Out: Oturumu kapat

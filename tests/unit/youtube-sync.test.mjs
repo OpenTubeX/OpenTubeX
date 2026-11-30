@@ -57,6 +57,11 @@ test('subscription sync applies only the changes made on YouTube since the last 
     diffAccountChannels(misread.nextIds, [channel('A')], new Set(['A', 'B'])),
     { added: [], removedIds: ['B'], nextIds: ['A'] }
   )
+  // Twitch lists every follow, so its empty list unfollows the last channels.
+  assert.deepEqual(
+    diffAccountChannels(['A', 'B'], [], new Set(['A', 'B']), undefined, { emptyMeansNone: true }),
+    { added: [], removedIds: ['A', 'B'], nextIds: [] }
+  )
 
   // Changes made here while the account's list loaded are not undone: A was
   // unsubscribed from and B subscribed to here, and neither has reached the

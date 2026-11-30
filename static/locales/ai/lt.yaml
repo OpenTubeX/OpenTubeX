@@ -2122,7 +2122,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch paskyra
     Unofficial App Warning: OpenTubeX nėra oficiali Twitch programa. Prisijungus tai, ką čia darote, susiejama su jūsų Twitch paskyra, o Twitch gali apriboti paskyras, kurios naudoja neoficialias programas.
-    Sign In Explanation: "OpenTubeX prisijungia kaip Twitch TV programėlė: prisijungimą patvirtinate Twitch svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas. Prisijungę galite rašyti pokalbyje, sinchronizuoti sekamus kanalus ir žiūrėti transliacijas bei vaizdo įrašus visomis kokybėmis, kurias leidžia jūsų paskyra, pavyzdžiui, 1440p."
+    Sign In Explanation: "OpenTubeX prisijungia kaip Twitch TV programėlė: prisijungimą patvirtinate Twitch svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas. Prisijungę galite rašyti pokalbyje, sinchronizuoti sekamus kanalus ir žiūrėti transliacijas bei vaizdo įrašus kokybėmis, kurias Twitch siūlo tik prisijungusiems žiūrovams, pavyzdžiui, 1440p, jei šis įrenginys gali jas atkurti."
     Sign In Instructions: Atidarykite prisijungimo puslapį, prisijunkite prie Twitch ir įveskite žemiau esantį kodą.
     Sign In: Prisijungti
     Sign Out: Atsijungti

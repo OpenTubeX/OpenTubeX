@@ -37,6 +37,7 @@ class AccountChangedError extends Error {
 
 /** Without Web Locks, sync work queues here, which covers one window. */
 let localSyncWork = Promise.resolve()
+let localSyncWorkCount = 0
 
 /**
  * Runs sync work one at a time, also across windows, so a sync never reads
@@ -48,7 +49,9 @@ let localSyncWork = Promise.resolve()
  */
 function withSyncLock(callback, ifAvailable = false) {
   if (navigator.locks) return navigator.locks.request(LOCK_NAME, { ifAvailable }, lock => lock ? callback() : null)
-  const result = localSyncWork.then(callback)
+  if (ifAvailable && localSyncWorkCount > 0) return Promise.resolve(null)
+  localSyncWorkCount++
+  const result = localSyncWork.then(callback).finally(() => localSyncWorkCount--)
   localSyncWork = result.catch(() => {})
   return result
 }
@@ -96,7 +99,8 @@ async function syncFollows(account) {
   throwIfAccountChanged(account)
   if (!store.getters.getTwitchAccountSyncFollows) return false
 
-  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead)
+  // Twitch lists every follow, so an empty list means the account follows no one.
+  const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true })
 
   if (added.length > 0 || removedIds.length > 0) {
     const removed = new Set(removedIds)

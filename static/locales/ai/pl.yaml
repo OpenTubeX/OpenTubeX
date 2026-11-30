@@ -1283,7 +1283,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Konto Twitch
     Unofficial App Warning: OpenTubeX nie jest oficjalną aplikacją Twitcha. Po zalogowaniu to, co tu robisz, zostaje powiązane z twoim kontem Twitch, a Twitch może ograniczać konta korzystające z nieoficjalnych aplikacji.
-    Sign In Explanation: "OpenTubeX loguje się jak aplikacja Twitcha na telewizor: zatwierdzasz logowanie na stronie Twitcha, a OpenTubeX nigdy nie widzi twojego hasła. Logowanie pozostaje na tym urządzeniu i nie jest synchronizowane ani uwzględniane w kopiach zapasowych. Po zalogowaniu możesz pisać na czacie, synchronizować obserwowane kanały oraz oglądać transmisje i filmy w każdej jakości dostępnej dla twojego konta, np. 1440p."
+    Sign In Explanation: "OpenTubeX loguje się jak aplikacja Twitcha na telewizor: zatwierdzasz logowanie na stronie Twitcha, a OpenTubeX nigdy nie widzi twojego hasła. Logowanie pozostaje na tym urządzeniu i nie jest synchronizowane ani uwzględniane w kopiach zapasowych. Po zalogowaniu możesz pisać na czacie, synchronizować obserwowane kanały oraz oglądać transmisje i filmy w jakościach, które Twitch oferuje tylko zalogowanym widzom, np. 1440p, tam gdzie to urządzenie potrafi je odtworzyć."
     Sign In Instructions: Otwórz stronę logowania, zaloguj się na Twitchu i wpisz poniższy kod.
     Sign In: Zaloguj się
     Sign Out: Wyloguj się

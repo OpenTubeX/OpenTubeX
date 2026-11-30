@@ -1860,7 +1860,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch račun
     Unofficial App Warning: OpenTubeX nije službena Twitch aplikacija. Prijavom se ono što ovdje radiš povezuje s tvojim Twitch računom, a Twitch može ograničiti račune koji koriste neslužbene aplikacije.
-    Sign In Explanation: "OpenTubeX se prijavljuje kao Twitchova TV aplikacija: prijavu odobravaš na Twitchovoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije. Kad si prijavljen, možeš pisati u razgovoru, sinkronizirati kanale koje pratiš te gledati prijenose i videozapise u svim kvalitetama koje tvoj račun podržava, poput 1440p."
+    Sign In Explanation: "OpenTubeX se prijavljuje kao Twitchova TV aplikacija: prijavu odobravaš na Twitchovoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije. Kad si prijavljen, možeš pisati u razgovoru, sinkronizirati kanale koje pratiš te gledati prijenose i videozapise u kvalitetama koje Twitch nudi samo prijavljenim gledateljima, poput 1440p, ako ih ovaj uređaj može reproducirati."
     Sign In Instructions: Otvori stranicu za prijavu, prijavi se na Twitch i unesi kod u nastavku.
     Sign In: Prijavi se
     Sign Out: Odjavi se

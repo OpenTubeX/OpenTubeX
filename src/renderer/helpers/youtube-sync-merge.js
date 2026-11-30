@@ -11,22 +11,24 @@
  * Changes to an account's channels since the last sync, such as the
  * subscriptions on YouTube or the follows on Twitch. Channels subscribed to or
  * unsubscribed from only in OpenTubeX stay as they are; the first sync only
- * adds. An empty list is more likely a page that was misread than an
- * unsubscribe from every channel, so it removes nothing and the next sync
- * compares with the last list that had channels.
+ * adds. From YouTube, an empty list is more likely a page that was misread
+ * than an unsubscribe from every channel, so it removes nothing and the next
+ * sync compares with the last list that had channels.
  * @template {{ id: string }} T
  * @param {string[] | null} previousIds the channels the account had at the last sync, null before the first
  * @param {T[]} remoteChannels the channels the account has now
  * @param {Set<string>} localIds the channels saved in OpenTubeX now
  * @param {Set<string>} [localIdsAtRead] the ones saved when the account's list was read. A channel
  *   removed or added here since is a change made here, which the account's list does not show yet.
+ * @param {object} [options]
+ * @param {boolean} [options.emptyMeansNone] an empty list means the account has no channels
  * @returns {{ added: T[], removedIds: string[], nextIds: string[] }} the channels to add, the saved ones
  *   to remove, and the channels the next sync compares with
  */
-export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds) {
+export function diffAccountChannels(previousIds, remoteChannels, localIds, localIdsAtRead = localIds, { emptyMeansNone = false } = {}) {
   const previous = previousIds === null ? null : new Set(previousIds)
   const remoteIds = new Set(remoteChannels.map(channel => channel.id))
-  const misread = previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0
+  const misread = !emptyMeansNone && previousIds !== null && previousIds.length > 0 && remoteChannels.length === 0
   return {
     added: remoteChannels.filter(channel => !localIds.has(channel.id) && !localIdsAtRead.has(channel.id) && !previous?.has(channel.id)),
     removedIds: previous === null || misread

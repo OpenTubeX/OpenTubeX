@@ -1851,7 +1851,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Tài khoản Twitch
     Unofficial App Warning: OpenTubeX không phải là ứng dụng Twitch chính thức. Khi đăng nhập, những gì bạn làm ở đây sẽ được liên kết với tài khoản Twitch của bạn, và Twitch có thể hạn chế các tài khoản dùng ứng dụng không chính thức.
-    Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Twitch: bạn phê duyệt trên trang web của Twitch và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu. Khi đã đăng nhập, bạn có thể chat, đồng bộ các kênh bạn theo dõi và xem luồng trực tiếp cũng như video ở mọi chất lượng mà tài khoản của bạn hỗ trợ, chẳng hạn 1440p."
+    Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Twitch: bạn phê duyệt trên trang web của Twitch và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu. Khi đã đăng nhập, bạn có thể chat, đồng bộ các kênh bạn theo dõi và xem luồng trực tiếp cũng như video ở những chất lượng mà Twitch chỉ cung cấp cho người xem đã đăng nhập, chẳng hạn 1440p, nếu thiết bị này phát được."
     Sign In Instructions: Mở trang đăng nhập, đăng nhập vào Twitch và nhập mã bên dưới.
     Sign In: Đăng nhập
     Sign Out: Đăng xuất

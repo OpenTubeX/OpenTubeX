@@ -1851,7 +1851,7 @@ Settings:
   Twitch Account Settings:
     Twitch Account Settings: Twitch-reikningur
     Unofficial App Warning: OpenTubeX er ekki opinbert Twitch-forrit. Þegar þú skráir þig inn tengist það sem þú gerir hér Twitch-reikningnum þínum og Twitch getur takmarkað reikninga sem nota óopinber forrit.
-    Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Twitch: þú samþykkir innskráninguna á vefsvæði Twitch og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð. Eftir innskráningu geturðu spjallað, samstillt rásirnar sem þú fylgir og horft á útsendingar og myndskeið í öllum gæðum sem reikningurinn þinn hefur aðgang að, eins og 1440p."
+    Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Twitch: þú samþykkir innskráninguna á vefsvæði Twitch og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð. Eftir innskráningu geturðu spjallað, samstillt rásirnar sem þú fylgir og horft á útsendingar og myndskeið í gæðum sem Twitch býður aðeins innskráðum áhorfendum, eins og 1440p, þar sem þetta tæki getur spilað þau."
     Sign In Instructions: Opnaðu innskráningarsíðuna, skráðu þig inn á Twitch og sláðu inn kóðann hér fyrir neðan.
     Sign In: Skrá inn
     Sign Out: Skrá út

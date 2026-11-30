@@ -17,12 +17,19 @@ test('a sign-in waits for approval, slows down when asked, and ends when denied 
     [400, { status: 400, message: 'slow_down' }],
     [200, { access_token: TOKEN, refresh_token: 'refresh', scope: ['chat:read'], token_type: 'bearer' }],
     [400, { status: 400, message: 'access_denied' }],
-    [400, { status: 400, message: 'invalid device code' }]
+    [400, { status: 400, message: 'invalid device code' }],
+    // Keeps waiting while Twitch cannot answer, but not when it refuses the app
+    'offline',
+    [503, {}],
+    [429, {}],
+    [403, { status: 403, message: 'invalid client' }]
   ]
   const fetcher = async (url, options) => {
     assert.equal(url, 'https://id.twitch.tv/oauth2/token')
     assert.equal(new URLSearchParams(options.body).get('device_code'), 'device')
-    const [status, body] = answers.shift()
+    const answer = answers.shift()
+    if (answer === 'offline') throw new TypeError('Failed to fetch')
+    const [status, body] = answer
     return Response.json(body, { status })
   }
 
@@ -31,6 +38,10 @@ test('a sign-in waits for approval, slows down when asked, and ends when denied 
   assert.deepEqual(await pollTwitchSignIn(fetcher, 'device'), { accessToken: TOKEN })
   await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof TwitchSignInError && error.reason === 'denied')
   await assert.rejects(pollTwitchSignIn(fetcher, 'device'), error => error instanceof TwitchSignInError && error.reason === 'expired')
+  assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'pending')
+  assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'pending')
+  assert.equal(await pollTwitchSignIn(fetcher, 'device'), 'slow_down')
+  await assert.rejects(pollTwitchSignIn(fetcher, 'device'), /HTTP 403/)
 })
 
 test('reads every page of followed channels, and reports an ended sign-in', async () => {
@@ -78,4 +89,6 @@ test('a follow fails when Twitch refuses it', async () => {
   assert.deepEqual(bodies.map(body => body.variables), [{ id: '7' }, { id: '7' }])
   await assert.rejects(setTwitchFollow(answer({ data: { followUser: { error: { code: 'TOO_MANY_FOLLOWS' }, follow: null } } }), TOKEN, '7', true), /TOO_MANY_FOLLOWS/)
   await assert.rejects(setTwitchFollow(answer({ errors: [{ message: 'service error' }], data: { followUser: null } }), TOKEN, '7', true))
+  // Synced as followed only once Twitch made the follow
+  await assert.rejects(setTwitchFollow(answer({ data: { followUser: { error: null, follow: null } } }), TOKEN, '7', true), /did not confirm/)
 })
