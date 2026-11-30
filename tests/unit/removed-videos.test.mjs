@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
+import { withYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import {
   classifyInvidiousAvailability,
   classifyPlayerAvailability,
@@ -77,6 +77,9 @@ test('channel view counts are read only from exact About page counts', () => {
   assert.equal(parseChannelViewCount('1,234,567 views'), 1_234_567)
   assert.equal(parseChannelViewCount('1.234.567 Aufrufe'), 1_234_567)
   assert.equal(parseChannelViewCount('1.2M views'), null)
+  assert.equal(withYouTubeTextLanguage('de', () => parseChannelViewCount('1,2 Mio. Aufrufe')), null)
+  assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('16万回視聴')), null)
+  assert.equal(withYouTubeTextLanguage('ja', () => parseChannelViewCount('12,345,678 回視聴')), 12_345_678)
   assert.equal(parseChannelViewCount('No views'), null)
   assert.equal(parseChannelViewCount(undefined), null)
 })
@@ -236,16 +239,12 @@ test('scheduled scans check the older videos and view counts of tracked channels
     return await claim()
   }
 
-  // Checks come due one after another, the videos that left the feeds most recently first
-  const first = await claim()
-  assert.deepEqual([first.videoIds, first.channelIds], [['p'.repeat(11)], ['UCtracked']])
-  await report(first, { UCtracked: 1_000_000 })
-  const second = await next()
-  assert.deepEqual([second.videoIds, second.channelIds], [['o'.repeat(11)], ['UCown']])
-  await report(second)
-  const third = await next()
-  assert.deepEqual([third.videoIds, third.channelIds], [['w'.repeat(11)], []])
-  await report(third)
+  // Checks come due one after another, the videos that left the feeds most recently first, then the channels
+  for (const expected of [[['p'.repeat(11)], []], [['o'.repeat(11)], []], [['w'.repeat(11)], []], [[], ['UCtracked']], [[], ['UCown']]]) {
+    const claimed = await (expected[0][0] === 'p'.repeat(11) ? claim() : next())
+    assert.deepEqual([claimed.videoIds, claimed.channelIds], expected)
+    await report(claimed, { UCtracked: 1_000_000 })
+  }
 
   // Feeds of channels that are not tracked queue nothing, and the next scan waits for the interval
   await observeSubscriptionFeedReplacements([{
@@ -267,9 +266,17 @@ test('scheduled scans check the older videos and view counts of tracked channels
   await settle(async () => await scanned() > firstScan)
   await settle()
   const rescan = await claim()
+  assert.deepEqual([rescan.videoIds, rescan.channelIds], [['p'.repeat(11)], []])
+  await report(rescan)
+  for (const videoId of ['o'.repeat(11), 'w'.repeat(11)]) {
+    const rescanned = await next()
+    assert.deepEqual([rescanned.videoIds, rescanned.channelIds], [[videoId], []])
+    await report(rescanned)
+  }
   // A failed count takes its turn too, so the channel counted longest ago comes first
-  assert.deepEqual([rescan.videoIds, rescan.channelIds], [['p'.repeat(11)], ['UCtracked']])
-  await report(rescan, { UCtracked: 990_000 })
+  const recount = await next()
+  assert.deepEqual([recount.videoIds, recount.channelIds], [[], ['UCtracked']])
+  await report(recount, { UCtracked: 990_000 })
   // The drop checks the channel's known videos again, even the one just found available
   const dropped = await next()
   assert.deepEqual([dropped.videoIds, dropped.channelIds], [['p'.repeat(11), 'o'.repeat(11)], ['UCown']])
@@ -280,6 +287,6 @@ test('scheduled scans check the older videos and view counts of tracked channels
   await profiles.updateAsync({ _id: 'allChannels' }, { $set: { 'subscriptions.0.trackRemovedVideos': false } })
   t.mock.timers.tick(60_000)
   const off = await claim()
-  assert.deepEqual([off.videoIds, off.channelIds], [['w'.repeat(11)], []])
+  assert.deepEqual([off.videoIds, off.channelIds], [[], []])
   assert.equal(await videoMetadataCache.countAsync({ channelId: 'UCtracked', type: { $in: ['removed-video', 'removed-video-channel'] }, status: { $ne: 'unverified' } }), 0)
 })

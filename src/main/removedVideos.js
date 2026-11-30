@@ -179,9 +179,9 @@ async function queueKnownVideos(channelIds, limit, now) {
  * were checked longest ago, one every `CHECK_SPACING_MS`. Runs in the
  * metadata history's queue.
  * @param {Set<string>} tracked
- * @param {number} now
+ * @param {number} start when the first check is due
  */
-async function queueChannelChecks(tracked, now) {
+async function queueChannelChecks(tracked, start) {
   const docs = new Map((await videoMetadataCache.findAsync({ type: CHANNEL_TYPE })).map(doc => [doc.channelId, doc]))
   const due = [...tracked]
     .filter(channelId => !Number.isFinite(docs.get(channelId)?.nextCheckAt))
@@ -190,7 +190,7 @@ async function queueChannelChecks(tracked, now) {
   for (const [index, channelId] of due.entries()) {
     await videoMetadataCache.updateAsync(
       { _id: channelDocId(channelId) },
-      { $set: { type: CHANNEL_TYPE, channelId, nextCheckAt: now + index * CHECK_SPACING_MS, claim: null } },
+      { $set: { type: CHANNEL_TYPE, channelId, nextCheckAt: start + index * CHECK_SPACING_MS, claim: null } },
       { upsert: true }
     )
   }
@@ -213,7 +213,9 @@ async function scanIfDue() {
     if ((lastScan <= now && now - lastScan < hours * 3_600_000) || now < getVideoMetadataCacheClearedAt()) return 0
     await videoMetadataCache.updateAsync({ _id: SCAN_ID }, { $set: { scannedAt: now } }, { upsert: true })
     const tracked = await getTrackedChannelIds()
-    return await queueKnownVideos(tracked, SCAN_VIDEO_LIMIT, now) + await queueChannelChecks(tracked, now)
+    const videos = await queueKnownVideos(tracked, SCAN_VIDEO_LIMIT, now)
+    // The channel checks follow the video checks, with the same spacing.
+    return videos + await queueChannelChecks(tracked, now + videos * CHECK_SPACING_MS)
   })
   if (queued > 0) await scheduleChecks()
 }

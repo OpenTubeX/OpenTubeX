@@ -1,5 +1,7 @@
 // @ts-check
 
+import { parseCompactNumber } from './renderer/helpers/youtube-text.js'
+
 /**
  * The statuses a removed video can have once it was checked. `unverified`
  * videos stayed uncertain after every retry, so they are listed without a
@@ -130,13 +132,14 @@ export function isViewCount(count) {
 
 /**
  * A channel's total view count from the text of its About page, such as
- * "1,234,567 views". Rounded counts such as "1.2M views" are too coarse to
+ * "1,234,567 views". Rounded counts such as "1.2M views" or, in the language
+ * set with `setYouTubeTextLanguage`, "1,2 Mio. Aufrufe" are too coarse to
  * show a drop, so they give null like missing ones.
  * @param {unknown} text
  * @returns {number | null}
  */
 export function parseChannelViewCount(text) {
-  if (typeof text !== 'string' || !/\d/.test(text) || /\d\s*[KMB]\b/i.test(text)) return null
+  if (typeof text !== 'string' || !/\d/.test(text) || parseCompactNumber(text) !== null) return null
   const count = Number(text.replaceAll(/\D+/g, ''))
   return isViewCount(count) ? count : null
 }
