@@ -15,6 +15,7 @@
           setting-key="listType"
           :select-names="viewTypeNames"
           :select-values="VIEW_TYPE_VALUES"
+          :option-icons="VIEW_TYPE_OPTION_ICONS"
           @change="updateListType"
         />
       </FtSettingsRow>
@@ -62,6 +63,7 @@
           setting-key="playlistViewType"
           :select-names="viewTypeNames"
           :select-values="VIEW_TYPE_VALUES"
+          :option-icons="VIEW_TYPE_OPTION_ICONS"
           @change="updatePlaylistViewType"
         />
       </FtSettingsRow>
@@ -244,7 +246,7 @@ import PageViewTypeSettings from './PageViewTypeSettings.vue'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
-import { useViewTypeNames, VIEW_TYPE_ICONS } from '../../../composables/useListType'
+import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
 import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { MIN_THUMBNAIL_SIZE, THUMBNAIL_SIZE_STEP } from '../../../constants/thumbnailSize'
 

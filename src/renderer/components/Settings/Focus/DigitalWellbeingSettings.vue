@@ -16,6 +16,7 @@
           setting-key="grayscaleMode"
           :select-names="grayscaleModeNames"
           :select-values="GRAYSCALE_MODES"
+          :option-icons="GRAYSCALE_MODE_ICONS"
           @change="store.dispatch('updateGrayscaleMode', $event)"
         />
       </FtSettingsRow>
@@ -93,6 +94,7 @@
           setting-key="dailyLimitAction"
           :select-names="dailyLimitActionNames"
           :select-values="DAILY_LIMIT_ACTIONS"
+          :option-icons="DAILY_LIMIT_ACTION_ICONS"
           :disabled="store.getters.getDailyWatchTimeLimit === 0 && store.getters.getDailyShortsLimit === 0"
           @change="store.dispatch('updateDailyLimitAction', $event)"
         />
@@ -123,6 +125,7 @@
           setting-key="breakReminderAction"
           :select-names="dailyLimitActionNames"
           :select-values="DAILY_LIMIT_ACTIONS"
+          :option-icons="DAILY_LIMIT_ACTION_ICONS"
           :disabled="store.getters.getBreakReminderInterval === 0"
           @change="store.dispatch('updateBreakReminderAction', $event)"
         />
@@ -237,7 +240,9 @@ const { locale, t } = useI18n()
 
 const GRAYSCALE_MODES = ['off', 'always', 'bedtime', 'limit']
 const GRAYSCALE_SCOPES = ['app', 'content', 'notDownloaded']
+const GRAYSCALE_MODE_ICONS = [['fas', 'xmark'], ['fas', 'circle-half-stroke'], ['fas', 'moon'], ['fas', 'clock']]
 const DAILY_LIMIT_ACTIONS = ['remind', 'pause']
+const DAILY_LIMIT_ACTION_ICONS = [['fas', 'bell'], ['fas', 'pause']]
 const LIMIT_DEVICES = ['all', 'local']
 const BEDTIME_TIMES = Array.from({ length: 48 }, (_, index) =>
   `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}`)

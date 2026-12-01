@@ -40,6 +40,7 @@
           :value="options.mode"
           :select-names="[t('Downloads.Video'), t('Downloads.Audio'), t('Search Listing.Label.Subtitles')]"
           :select-values="['video', 'audio', 'subtitles']"
+          :option-icons="[['fas', 'film'], ['fas', 'headphones'], ['fas', 'closed-captioning']]"
           @change="setOption('mode', $event)"
         />
         <FtSelect

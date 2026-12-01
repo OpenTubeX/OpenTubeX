@@ -123,6 +123,7 @@
           setting-key="externalLinkHandling"
           :select-names="externalLinkHandlingNames"
           :select-values="EXTERNAL_LINK_HANDLING_VALUES"
+          :option-icons="[['fas', 'arrow-up-right-from-square'], ['fas', 'circle-question'], ['fas', 'ban']]"
           @change="updateExternalLinkHandling"
         />
       </FtSettingsRow>

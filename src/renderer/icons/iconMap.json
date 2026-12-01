@@ -1034,5 +1034,49 @@
   "comment-unread": {
     "ri": "chat-unread-line",
     "material": "mark-chat-unread-outline-rounded"
+  },
+  "tablet": {
+    "ri": "tablet-line",
+    "material": "tablet-android-outline"
+  },
+  "panel-top": {
+    "ri": "layout-top-line",
+    "material": "toolbar-outline"
+  },
+  "panel-bottom": {
+    "ri": "layout-bottom-line",
+    "material": "dock-to-bottom-outline"
+  },
+  "panel-left": {
+    "ri": "layout-left-line",
+    "material": "dock-to-right-outline"
+  },
+  "panel-right": {
+    "ri": "layout-right-line",
+    "material": "dock-to-left-outline"
+  },
+  "arrow-down-left": {
+    "ri": "arrow-left-down-line",
+    "material": "south-west-rounded"
+  },
+  "arrow-down-right": {
+    "ri": "arrow-right-down-line",
+    "material": "south-east-rounded"
+  },
+  "arrow-up-right": {
+    "ri": "arrow-right-up-line",
+    "material": "north-east-rounded"
+  },
+  "blur": {
+    "ri": "mist-line",
+    "material": "blur-on-rounded"
+  },
+  "arrow-pointer": {
+    "ri": "cursor-line",
+    "material": "arrow-selector-tool-outline"
+  },
+  "battery-charging": {
+    "ri": "battery-2-charge-line",
+    "material": "battery-charging-full-outline"
   }
 }

@@ -254,6 +254,7 @@
           setting-key="ytDlpPlaybackAuthMode"
           :select-names="authenticationModeNames"
           :select-values="AUTHENTICATION_MODE_VALUES"
+          :option-icons="[['fas', 'ban'], ['fas', 'file-lines'], ['fas', 'globe']]"
           :icon="['fas', 'cookie']"
           :tooltip="t('Tooltips.External Software Settings.Cookie Source')"
           @change="updateYtDlpPlaybackAuthMode"
