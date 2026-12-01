@@ -51,12 +51,14 @@ export function stripTrailingTwitchAds(playlist) {
  * @param {string} login
  * @param {string} playerType
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
+ * @param {string | null} accessToken
  * @returns {Promise<{ playlist: string, hasAds: boolean } | null>} the master playlist
  */
-async function fetchLivePlaylist(login, playerType, fetcher) {
+async function fetchLivePlaylist(login, playerType, fetcher, accessToken) {
   const token = (await queryTwitch(
     `query { streamPlaybackAccessToken(channelName: "${login}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "${playerType}" }) { value signature } }`,
-    fetcher
+    fetcher,
+    accessToken
   ))?.streamPlaybackAccessToken
   if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
 
@@ -94,12 +96,13 @@ async function fetchLivePlaylist(login, playerType, fetcher) {
  * @param {string} login
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
  * @param {boolean} allowAds whether to return a playlist with ads when every player's playlists have them
+ * @param {string | null} [accessToken] the Twitch account's, which unlocks qualities such as 1440p
  * @returns {Promise<string | null>} null when no playlist qualifies, or the channel is offline
  */
-export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = false) {
+export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = false, accessToken = null) {
   if (typeof login !== 'string' || !/^[a-zA-Z0-9_]{1,25}$/.test(login)) return null
   const requests = AD_FREE_PLAYER_TYPES.map(playerType =>
-    fetchLivePlaylist(login, playerType, fetcher).catch(() => null)
+    fetchLivePlaylist(login, playerType, fetcher, accessToken).catch(() => null)
   )
   try {
     // The first playlist without ads, without waiting for the other players

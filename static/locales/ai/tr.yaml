@@ -1842,6 +1842,20 @@ Settings:
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch Hesabı
+    Unofficial App Warning: OpenTubeX resmi bir Twitch uygulaması değildir. Oturum açtığınızda burada yaptıklarınız Twitch hesabınızla ilişkilendirilir ve Twitch resmi olmayan uygulamalar kullanan hesapları kısıtlayabilir.
+    Sign In Explanation: "OpenTubeX, Twitch'in TV uygulaması gibi oturum açar: oturum açmayı Twitch'in web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez. Oturum açtığınızda sohbete katılabilir, takip ettiğiniz kanalları eşitleyebilir ve yayınlarla videoları Twitch'in yalnızca oturum açmış izleyicilere sunduğu kalitelerde, örneğin bu cihaz oynatabiliyorsa 1440p'de izleyebilirsiniz."
+    Sign In Instructions: Oturum açma sayfasını açın, Twitch'te oturum açın ve aşağıdaki kodu girin.
+    Sign In: Oturum aç
+    Sign Out: Oturumu kapat
+    Signed In As: Twitch'te {name} olarak oturum açıldı
+    Signed Out: Twitch oturumu kapatıldı
+    Revoke Failed: Twitch oturumu kapatıldı, ancak Twitch oturumun sonlandığını onaylamadı. Bağlantıyı Twitch ayarlarınızdaki Bağlantılar bölümünden kesebilirsiniz.
+    Signed out by Twitch: Twitch oturumu sonlandırdı. Hesabınızı kullanmaya devam etmek için Ayarlar'da yeniden oturum açın.
+    Sync Follows: Takip edilen kanalları Twitch ile eşitle
+    Synced: Twitch ile eşitlendi
+    Sync Failed: "Twitch ile eşitlenemedi: {error}"
 Tutorial:
   Skip: Atla
   Next: İleri
@@ -2706,6 +2720,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Bir kaydırma çubuğuna tutamacının dışında tıklamak, tıklama yönünde yaklaşık bir sayfa kaydırır. Bu açıkken, görünür bir kaydırma çubuğu altındaki öğelere yönelik tıklamaları yakalar. Sekme çubuğunun kaydırma çubuğu her zaman bu şekilde çalışır."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
+  Twitch Account Settings:
+    Sync Follows: Twitch'te takip ettiğiniz kanallar burada da takip edilir, orada takibi bıraktığınız kanalların takibi burada da bırakılır. Burada bir Twitch kanalını takip etmek veya takibi bırakmak Twitch'te de aynısını yapar. İlk eşitleme yalnızca kanal ekler.
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı
 KeyboardShortcutPrompt:
@@ -3249,3 +3265,10 @@ Removed Videos:
     Private: "{channel} bir videoyu özel yaptı"
     Unlisted: "{channel} bir videoyu listelenmemiş yaptı"
     Unavailable: "{channel} kanalındaki bir video artık kullanılamıyor"
+Twitch Account:
+  Message Unconfirmed: "Twitch mesajı onaylamadı, bu yüzden gönderilmemiş olabilir."
+  Send a Message: "{name} olarak mesaj gönder"
+  Send: Gönder
+  Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
+  Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
+  Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"

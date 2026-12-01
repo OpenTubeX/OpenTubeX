@@ -4036,3 +4036,141 @@ ${EPISODES.map((url, index) => `<item><title>Episode ${index + 1}</title><link>$
     expect(await page.evaluate(() => window.$store.getters.getWatchQueueLength)).toBe(0)
   })
 })
+
+test.describe('with a Twitch account', () => {
+  const ACCESS_TOKEN = 'e2etwitchaccesstoken0000000000'
+  test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' } } } })
+
+  test('Twitch livestreams load as the account, whose chat messages are sent and shown once Twitch confirms them', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const ircLines = []
+    let confirmSlow = null
+    const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
+    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+      ws.onMessage(message => {
+        for (const line of String(message).split('\r\n').filter(Boolean)) {
+          ircLines.push(line)
+          if (line.startsWith('JOIN ')) ws.send(userState(null))
+          // Twitch drops some messages without a word.
+          if (line === 'PRIVMSG #example :Dropped') continue
+          if (line === 'PRIVMSG #example :Slow') {
+            confirmSlow = () => ws.send(userState('slow'))
+            continue
+          }
+          if (line === 'PRIVMSG #example :Too fast') {
+            ws.send('@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #example :Your message was not sent because you are sending messages too quickly.\r\n')
+          } else if (line.startsWith('PRIVMSG ')) {
+            ws.send(userState(`sent-${ircLines.length}`))
+          }
+        }
+      })
+    })
+    const mediaUrl = 'https://www.twitch.tv/example'
+    await prepareTwitchYtDlp(app, page, mediaUrl, true)
+    await app.electronApp.evaluate(({ ipcMain }) => {
+      globalThis.e2eTwitchPlaylistTokens = []
+      ipcMain.removeHandler('twitch-ad-free-live-playlist')
+      ipcMain.handle('twitch-ad-free-live-playlist', (_event, _login, _allowAds, accessToken) => {
+        globalThis.e2eTwitchPlaylistTokens.push(accessToken)
+        return null
+      })
+    })
+    await openLiveStream(page, mediaUrl)
+    await waitForPlayback(page)
+    // The account's playlists include qualities only it may watch, such as 1440p
+    expect(await app.electronApp.evaluate(() => globalThis.e2eTwitchPlaylistTokens)).toEqual([ACCESS_TOKEN])
+
+    const chat = page.locator(`${activeTab} .twitchChat`)
+    const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
+    await expect(composer).toBeEnabled()
+    expect(ircLines.slice(0, 4)).toEqual(['CAP REQ :twitch.tv/tags twitch.tv/commands', `PASS oauth:${ACCESS_TOKEN}`, 'NICK exampleviewer', 'JOIN #example'])
+
+    await composer.fill('Hello chat')
+    await composer.press('Enter')
+    await expect(chat.locator('.comment').filter({ hasText: 'Hello chat' })).toContainText('ExampleViewer')
+    await expect(composer).toHaveValue('')
+    // A refused message shows Twitch's reason instead of the message
+    await composer.fill('Too fast')
+    await composer.press('Enter')
+    await expect(chat.getByRole('status')).toHaveText('Your message was not sent because you are sending messages too quickly.')
+    await expect(chat.locator('.comment').filter({ hasText: 'Too fast' })).toHaveCount(0)
+    expect(ircLines).toEqual(expect.arrayContaining(['PRIVMSG #example :Hello chat', 'PRIVMSG #example :Too fast']))
+
+    // A message sent before Twitch answered the previous one follows it
+    await composer.fill('Slow')
+    await composer.press('Enter')
+    await expect.poll(() => confirmSlow).not.toBeNull()
+    await composer.fill('Queued')
+    await composer.press('Enter')
+    await expect(composer).toHaveValue('Queued')
+    expect(ircLines).not.toContain('PRIVMSG #example :Queued')
+    // What the user types meanwhile stays
+    await composer.fill('Draft')
+    confirmSlow()
+    await expect(chat.locator('.comment').filter({ hasText: 'Queued' })).toContainText('ExampleViewer')
+    await expect(chat.locator('.comment').filter({ hasText: 'Slow' })).toContainText('ExampleViewer')
+    await expect(composer).toHaveValue('Draft')
+    await composer.fill('')
+
+    // A message Twitch never answers holds back the next one until chat reconnects
+    await composer.fill('Dropped')
+    await composer.press('Enter')
+    await composer.fill('After reconnecting')
+    await composer.press('Enter')
+    await expect(composer).toHaveValue('After reconnecting')
+    await expect(chat.getByRole('status')).toHaveText('Twitch did not confirm your message, so it may not have been sent.', { timeout: 15_000 })
+    await expect.poll(() => ircLines.filter(line => line === 'JOIN #example').length).toBe(2)
+    await composer.press('Enter')
+    await expect(chat.locator('.comment').filter({ hasText: 'After reconnecting' })).toContainText('ExampleViewer')
+    await expect(chat.locator('.comment').filter({ hasText: 'Dropped' })).toHaveCount(0)
+  })
+
+  test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const executable = path.join(app.userDataDir, 'twitch-failing-yt-dlp.sh')
+    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.09.01; exit; fi\necho "Unable to download JSON metadata" >&2\nexit 1\n')
+    await chmod(executable, 0o755)
+    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await app.electronApp.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('twitch-sub-only-vod')
+      ipcMain.handle('twitch-sub-only-vod', () => { throw new Error('Twitch VOD preview is unavailable') })
+    })
+
+    const variantUrl = 'https://vod.example.test/chunked/index-dvr.m3u8'
+    const initUrl = 'https://vod.example.test/chunked/init.mp4'
+    const segmentUrl = 'https://vod.example.test/chunked/0.mp4'
+    const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+    const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
+    const cors = { 'Access-Control-Allow-Origin': '*' }
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { query } = route.request().postDataJSON()
+      if (query.includes('videoPlaybackAccessToken')) {
+        expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+        return route.fulfill({ json: { data: { videoPlaybackAccessToken: { value: '{}', signature: 'signature' } } } })
+      }
+      return route.fulfill({ json: { data: { video: { title: 'Account archive', lengthSeconds: 2, owner: { login: 'example', displayName: 'Example' } } } } })
+    })
+    await page.route(/^https:\/\/usher\.ttvnw\.net\/vod\/123456789\.m3u8\?/, route => route.fulfill({
+      contentType: 'application/vnd.apple.mpegurl',
+      headers: cors,
+      body: `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5040000,CODECS="avc1.64001f",RESOLUTION=1920x1080,FRAME-RATE=30\n${variantUrl}\n`
+    }))
+    await page.route(variantUrl, route => route.fulfill({
+      contentType: 'application/vnd.apple.mpegurl',
+      headers: cors,
+      body: `#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="${initUrl}"\n#EXTINF:2,\n${segmentUrl}\n#EXT-X-ENDLIST\n`
+    }))
+    await page.route(initUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(0, fragmentStart) }))
+    await page.route(segmentUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(fragmentStart) }))
+
+    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
+    await page.locator(sel.searchInput).press('Enter')
+    await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Account archive')
+    await expect.poll(async () => {
+      const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
+      if (await diagnostic.count()) return await diagnostic.textContent()
+      return await page.locator(`${activeTab} .videoPlayer video`).evaluate(video => video.currentTime > 0.2 ? 'playing' : 'pending')
+    }, { timeout: 10_000 }).toBe('playing')
+  })
+})

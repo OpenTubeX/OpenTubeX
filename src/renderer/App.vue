@@ -2209,6 +2209,11 @@ onMounted(async () => {
         .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
         .catch(error => console.error('Failed to start YouTube sync', error))
     }
+    if (supportsYtDlp) {
+      import('./helpers/twitchFollowSync')
+        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
+        .catch(error => console.error('Failed to start Twitch sync', error))
+    }
 
     dataReady.value = true
 

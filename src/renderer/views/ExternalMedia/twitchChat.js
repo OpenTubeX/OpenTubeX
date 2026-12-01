@@ -13,6 +13,26 @@ export function getTwitchChatTarget(value, isLive) {
   return null
 }
 
+/**
+ * Twitch's answers to the signed-in user's messages: USERSTATE confirms one
+ * with its ID, and NOTICE explains one it refused, or a failed sign-in.
+ * @param {string} line
+ * @returns {{ command: 'USERSTATE' | 'NOTICE', tags: Record<string, string>, channel: string, text: string } | null}
+ */
+export function parseTwitchIrcCommand(line) {
+  const match = /^(?:@([^ ]+) )?:[^ ]+ (USERSTATE|NOTICE) (\S+)(?: :(.*))?$/.exec(line)
+  if (!match) return null
+  return {
+    command: /** @type {'USERSTATE' | 'NOTICE'} */ (match[2]),
+    tags: Object.fromEntries((match[1] ?? '').split(';').filter(Boolean).map(tag => {
+      const separator = tag.indexOf('=')
+      return separator === -1 ? [tag, ''] : [tag.slice(0, separator), tag.slice(separator + 1)]
+    })),
+    channel: match[3],
+    text: match[4] ?? ''
+  }
+}
+
 export function parseTwitchIrcMessage(line) {
   const match = /^(?:@([^ ]+) )?:([^ ]+) PRIVMSG #[^ ]+ :(.*)$/.exec(line)
   if (!match) return null
