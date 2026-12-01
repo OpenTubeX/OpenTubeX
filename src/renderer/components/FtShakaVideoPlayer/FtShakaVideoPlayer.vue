@@ -804,8 +804,9 @@
         ref="vrCanvas"
         class="vrCanvas"
       />
+      <!-- End cards are placed on the video picture, which audio-only playback doesn't show. -->
       <FtVideoAnnotations
-        v-if="!hideAnnotations && !showEndedScreen"
+        v-if="!hideAnnotations && !showEndedScreen && !audioPlayerMode"
         :active="isActiveTab"
         :annotations="activeAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
