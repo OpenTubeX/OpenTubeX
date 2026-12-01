@@ -426,6 +426,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   if (sectionType === 'player' && isIos && [
+    'Normalize Loudness',
     'Mono Audio',
     'Skip Silence',
     'Enable Skip Silence by Default',

@@ -966,6 +966,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda saat pemulihan streaming"
+    Pause When Muted: "Jeda saat dibisukan"
     Buffering:
       Buffering: Buffering
       Description: Pilih seberapa banyak video yang dimuat pemutar lebih dahulu dan tetap dimuat.
@@ -2668,6 +2669,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'
     Pause on Stream Recovery: "Saat streaming video gagal dan pemutar memuatnya ulang atau beralih ke format atau mesin lain, pemutaran dijeda dan galat tetap ditampilkan di bagian atas pemutar sampai Anda menutupnya. Jika dinonaktifkan, pemutaran berlanjut dan galat muncul sebentar sebagai notifikasi."
+    Pause When Muted: "Menjeda video saat Anda membisukannya atau menurunkan volumenya ke 0, dan melanjutkannya saat Anda menaikkan volume lagi. Di Android dan iOS, ini juga berlaku untuk volume media perangkat."
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'

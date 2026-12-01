@@ -963,6 +963,7 @@ Settings:
     Mono Audio: 'Monoääni'
     Normalize Loudness: 'Normalisoi äänenvoimakkuus'
     Pause on Stream Recovery: "Keskeytä striimin palautuksessa"
+    Pause When Muted: "Keskeytä mykistettäessä"
     Buffering:
       Buffering: Puskurointi
       Description: Valitse, kuinka paljon videota soitin lataa etukäteen ja pitää ladattuna.
@@ -2650,6 +2651,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
     Normalize Loudness: 'Hiljentää videoita, jotka ovat useimpia kovempia, jotta äänenvoimakkuus ei hyppää videoiden välillä. Hiljaiset videot säilyttävät äänenvoimakkuutensa. Toimii vain paikallisella API:lla ladatuissa videoissa.'
     Pause on Stream Recovery: "Kun videostriimi epäonnistuu ja soitin lataa sen uudelleen tai vaihtaa toiseen formaattiin tai moottoriin, toisto keskeytetään ja virhe näkyy soittimen yläosassa, kunnes suljet sen. Kun asetus on pois päältä, toisto jatkuu ja virhe näkyy hetken ilmoituksena."
+    Pause When Muted: "Keskeyttää videon, kun mykistät sen tai lasket äänenvoimakkuuden nollaan, ja jatkaa sitä, kun nostat äänenvoimakkuutta taas. Androidissa ja iOS:ssä tämä koskee myös laitteen median äänenvoimakkuutta."
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'

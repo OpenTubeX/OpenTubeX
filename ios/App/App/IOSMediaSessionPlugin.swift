@@ -1,4 +1,5 @@
 import Capacitor
+import AVFoundation
 import MediaPlayer
 
 // Artwork URLs can come from any site, so they must not reach the user's
@@ -77,8 +78,10 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "IOSMediaSessionPlugin"
     public let jsName = "IOSMediaSession"
     public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
-                                CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)]
+                                CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise),
+                                CAPPluginMethod(name: "getMediaVolume", returnType: CAPPluginReturnPromise)]
     private var handlers: [(command: MPRemoteCommand, token: Any, action: String)] = []
+    private var volumeObservation: NSKeyValueObservation?
     private var artworkURL: String?
     private var artworkTask: URLSessionDataTask?
 
@@ -101,6 +104,16 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             handlers.append((command, handler, action))
         }
+        // Reading or observing the volume leaves the session alone: WebKit owns it
+        // during playback, and changing its category or activation interrupts that.
+        volumeObservation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+            guard let volume = change.newValue else { return }
+            self?.notifyListeners("mediaVolume", data: ["volume": Double(volume)])
+        }
+    }
+
+    @objc func getMediaVolume(_ call: CAPPluginCall) {
+        call.resolve(["volume": Double(AVAudioSession.sharedInstance().outputVolume)])
     }
 
     @objc func update(_ call: CAPPluginCall) {
@@ -160,6 +173,7 @@ public class IOSMediaSessionPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     deinit {
+        volumeObservation?.invalidate()
         artworkTask?.cancel()
         for handler in handlers { handler.command.removeTarget(handler.token) }
     }

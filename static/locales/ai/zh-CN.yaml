@@ -963,6 +963,7 @@ Settings:
     Mono Audio: '单声道音频'
     Normalize Loudness: '响度标准化'
     Pause on Stream Recovery: "流恢复时暂停"
+    Pause When Muted: "静音时暂停"
     Buffering:
       Buffering: 缓冲
       Description: 选择播放器提前加载并保留多少视频内容。
@@ -2641,6 +2642,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
     Normalize Loudness: '降低比大多数视频更响的视频的音量，避免切换视频时音量忽高忽低。较安静的视频保持原有音量。仅适用于通过本地API加载的视频。'
     Pause on Stream Recovery: "当视频流失败且播放器重新加载它或切换到其他格式或引擎时，暂停播放，并在播放器顶部保留错误信息，直到你将其关闭。关闭此选项后，播放会继续，错误会以通知形式短暂显示。"
+    Pause When Muted: "将视频静音或把音量调到 0 时暂停视频，再次调高音量时继续播放。在 Android 和 iOS 上，这也适用于设备的媒体音量。"
     Continue Playback When Screen Is Locked: '在后台继续播放音频并提供 Android 媒体控件。关闭此选项后，应用不再可见时将暂停播放。'
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'

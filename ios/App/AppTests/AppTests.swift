@@ -495,6 +495,11 @@ final class AppTests: XCTestCase {
         _ = try await webView.callPageScript("await Capacitor.Plugins.IOSMediaSession.clear()")
         XCTAssertNil(MPNowPlayingInfoCenter.default().nowPlayingInfo)
         XCTAssertFalse(MPRemoteCommandCenter.shared().playCommand.isEnabled)
+        // The volume swipe and Pause When Muted read the volume during playback,
+        // so reading it must leave WebKit's playback audio session alone.
+        let volume = try await webView.callPageScript("return (await Capacitor.Plugins.IOSMediaSession.getMediaVolume()).volume") as? Double
+        XCTAssertTrue((0...1).contains(try XCTUnwrap(volume)))
+        XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
     }
 
     func testNowPlayingArtworkRejectsLocalDestinations() throws {

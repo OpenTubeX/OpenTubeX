@@ -965,6 +965,7 @@ Settings:
     Mono Audio: 'Mono səs'
     Normalize Loudness: 'Səs səviyyəsini normallaşdır'
     Pause on Stream Recovery: "Yayım bərpasında fasilə ver"
+    Pause When Muted: "Səs söndürüləndə fasilə ver"
     Buffering:
       Buffering: Buferləmə
       Description: Pleyerin videonun nə qədərini əvvəlcədən yükləyəcəyini və yüklü saxlayacağını seçin.
@@ -2654,6 +2655,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'
     Pause on Stream Recovery: "Video yayımı uğursuz olduqda və pleyer onu yenidən yüklədikdə və ya başqa formata ya mühərrikə keçdikdə, oxutma dayandırılır və xəta siz bağlayana qədər pleyerin yuxarısında qalır. Söndürüldükdə oxutma davam edir və xəta qısa bildiriş kimi görünür."
+    Pause When Muted: "Videonun səsini söndürdükdə və ya səs səviyyəsini 0-a endirdikdə videoya fasilə verir, səsi yenidən artırdıqda isə davam etdirir. Android və iOS-da bu, cihazın media səs səviyyəsinə də aiddir."
     Auto-select Translated Captions: Aktivləşdirildikdə, videoda uyğun orijinal titr treki yoxdursa, titr düyməsi və C qısayolu üstünlük verilən titr dilinə avtomatik tərcümə olunmuş trekə üstünlük verir. Tərcümə olunmuş treklər hər iki halda titr menyusunda əlçatan qalır.
     Use Quick Playback Speed Bar: Oynadıcının sağ tərəfdəki idarəetmə hissəsində sürətli oynatma sürəti panelini göstərir. Kanal üzrə oynatma sürətinin əl ilə saxlanması aktivdirsə, paneldə cari kanalın sürətini saxlamaq üçün düymə də olur.
     Multiply Seek Interval by Playback Rate: Aktivləşdirildikdə, vaxt üzrə keçid aralıqları (ox düymələri və J/L) cari oynatma sürətinə vurulur. Bağlandıqda keçid aralıqları oynatma sürətindən asılı olmayaraq sabit qalır.

@@ -72,6 +72,8 @@ function absoluteSeekFixture(props) {
     resumeAutoplayAfterSeek: false,
     initialAutoplayCanceled: false,
     pendingFormatSwitchState: null,
+    selectionPlaybackState: null,
+    pauseWhenMuted: { cancelResume() {} },
     playCalls: 0,
     videoLayoutReady: { value: true },
     applyPendingPresentationModes() {},

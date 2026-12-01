@@ -341,6 +341,7 @@ for (const wasPlaying of [false, true]) {
       props: { shortsPlayer: true, sabrData: {} },
       video: ref(media),
       shortsNavigationSuspended: ref(false),
+      pauseWhenMuted: { cancelResume() {} },
       musicMode: ref(false),
       suspendedShortsSabrReload: null,
       suspendedShortsError: null,
@@ -449,6 +450,7 @@ test('a Short left during a connection wait replays its error when presented aga
   const context = vm.createContext({
     ignoreErrors: false,
     shortsNavigationSuspended: ref(false),
+    pauseWhenMuted: { cancelResume() {} },
     suspendedShortsError: null,
     suspendedShortsSabrReload: false,
     ErrorCode: { HTTP_ERROR: 1002 },

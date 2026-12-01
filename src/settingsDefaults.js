@@ -45,6 +45,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     autoplayVideos: true,
     // Pause and keep stream-failure recovery errors visible instead of a toast
     pauseOnStreamRecovery: false,
+    // Pause while the player or the device's media volume is muted, and resume once it isn't
+    pauseWhenMuted: false,
     // Combinable triggers for automatically entering Picture-in-Picture: 'tab', 'minimize', 'blur'
     autoPictureInPictureTriggers: [],
     mobileAutoPictureInPicture: true,
