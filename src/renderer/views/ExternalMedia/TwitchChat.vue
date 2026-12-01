@@ -288,6 +288,8 @@ const composer = useTemplateRef('composer')
  */
 let pendingMessage = null
 let pendingTimer = null
+/** @type {string | null} the message sent while another was on its way, which follows it */
+let queuedMessage = null
 const CONFIRMATION_TIMEOUT_MS = 10_000
 /** IDs Twitch confirmed, as it can send a confirmation again */
 let confirmedIds = new Set()
@@ -427,6 +429,8 @@ function connect() {
   joined.value = false
   // A message on its way over the previous connection is not sent again, as it may have arrived.
   if (settlePendingMessage() !== null) chatNotice.value = t('Twitch Account.Message Unconfirmed')
+  // It stays in the message box.
+  queuedMessage = null
   confirmedIds = new Set()
   connection.addEventListener('open', () => {
     if (signedIn) {
@@ -477,6 +481,7 @@ function handleChatCommand(command, signedIn) {
     if (text !== null) {
       queueLiveMessage({ id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
     }
+    sendQueuedMessage()
     return
   }
   if (command.channel === '*') {
@@ -487,8 +492,18 @@ function handleChatCommand(command, signedIn) {
   // Twitch refused a message, for example in a followers-only chat, or a
   // command it no longer takes in chat.
   const noticeId = command.tags['msg-id'] ?? ''
-  if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') settlePendingMessage()
   chatNotice.value = command.text
+  if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') {
+    settlePendingMessage()
+    // Sending it would hide the reason. It stays in the message box.
+    queuedMessage = null
+  }
+}
+
+function sendQueuedMessage() {
+  const text = queuedMessage
+  queuedMessage = null
+  if (text !== null) sendMessage(text)
 }
 
 /**
@@ -497,7 +512,11 @@ function handleChatCommand(command, signedIn) {
 function sendMessage(text) {
   // IRC ends a message at a line break.
   const message = text.replaceAll(/[\r\n]+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH)
-  if (!message || !joined.value || pendingMessage !== null || socket?.readyState !== WebSocket.OPEN) return
+  if (!message || !joined.value || socket?.readyState !== WebSocket.OPEN) return
+  if (pendingMessage !== null) {
+    queuedMessage = message
+    return
+  }
   socket.send(`PRIVMSG #${props.target.id} :${message}\r\n`)
   pendingMessage = message
   // Twitch dropped it, so a new connection starts over without it.

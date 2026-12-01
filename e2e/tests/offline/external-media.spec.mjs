@@ -4044,6 +4044,7 @@ test.describe('with a Twitch account', () => {
   test('Twitch livestreams load as the account, whose chat messages are sent and shown once Twitch confirms them', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const ircLines = []
+    let confirmSlow = null
     const userState = id => `@badges=;color=#1E90FF;display-name=ExampleViewer;emote-sets=0;${id ? `id=${id};` : ''}mod=0;subscriber=0;user-type= :tmi.twitch.tv USERSTATE #example\r\n`
     await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
       ws.onMessage(message => {
@@ -4052,6 +4053,10 @@ test.describe('with a Twitch account', () => {
           if (line.startsWith('JOIN ')) ws.send(userState(null))
           // Twitch drops some messages without a word.
           if (line === 'PRIVMSG #example :Dropped') continue
+          if (line === 'PRIVMSG #example :Slow') {
+            confirmSlow = () => ws.send(userState('slow'))
+            continue
+          }
           if (line === 'PRIVMSG #example :Too fast') {
             ws.send('@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #example :Your message was not sent because you are sending messages too quickly.\r\n')
           } else if (line.startsWith('PRIVMSG ')) {
@@ -4090,6 +4095,19 @@ test.describe('with a Twitch account', () => {
     await expect(chat.getByRole('status')).toHaveText('Your message was not sent because you are sending messages too quickly.')
     await expect(chat.locator('.comment').filter({ hasText: 'Too fast' })).toHaveCount(0)
     expect(ircLines).toEqual(expect.arrayContaining(['PRIVMSG #example :Hello chat', 'PRIVMSG #example :Too fast']))
+
+    // A message sent before Twitch answered the previous one follows it
+    await composer.fill('Slow')
+    await composer.press('Enter')
+    await expect.poll(() => confirmSlow).not.toBeNull()
+    await composer.fill('Queued')
+    await composer.press('Enter')
+    await expect(composer).toHaveValue('Queued')
+    expect(ircLines).not.toContain('PRIVMSG #example :Queued')
+    confirmSlow()
+    await expect(chat.locator('.comment').filter({ hasText: 'Queued' })).toContainText('ExampleViewer')
+    await expect(chat.locator('.comment').filter({ hasText: 'Slow' })).toContainText('ExampleViewer')
+    await expect(composer).toHaveValue('')
 
     // A message Twitch never answers holds back the next one until chat reconnects
     await composer.fill('Dropped')
