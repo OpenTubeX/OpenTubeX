@@ -1146,12 +1146,6 @@ Settings:
       Seeking: Spoel
     Lights Off: Ligte af
     Mirror Video: "Spieël video"
-    Show Lights Off Toggle: Wys Ligte af-wisselaar
-    Show Volume Boost Toggle: Wys volumeversterking-wisselaar
-    Show Mono Audio Toggle: Wys mono-oudio-wisselaar
-    Show Mirror Video Toggle: "Wys video-spieëlwisselaar"
-    Show Rotate Video Menu: "Wys Draai video-kieslys"
-    Show Music Mode Toggle: Wys musiekmodus-wisselaar
     Swipe Gestures:
       Fullscreen Brightness: Volle helderheid in volskerm
       Left: Swiep aan linkerkant
@@ -1238,12 +1232,10 @@ Settings:
     Mono Audio: Mono-oudio
     Normalize Loudness: 'Normaliseer luidheid'
     Skip Silence: Slaan stilte oor
-    Show Skip Silence Toggle: Wys Slaan stilte oor-wisselaar
     Enable DLNA Casting: Aktiveer DLNA-uitsaai
     Enable Skip Silence by Default: Aktiveer Slaan stilte oor by verstek
     Enable Video Zoom: Aktiveer videozoem
     Enable Seek History: Aktiveer spoelgeskiedenis
-    Show Seek Bar Filmstrip: "Wys soekbalk-filmstrook"
     Pause on Stream Recovery: Pouseer by stroomherstel
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
@@ -1342,6 +1334,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
+      Hide Video Description: Maak die video swart terwyl dit aanhou speel
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
   Channel Settings:
     Channel Settings: Kanaalinstellings
@@ -2606,6 +2599,7 @@ Video:
       Copy as Markdown: Kopieer as Markdown
       Copied: Nota as Markdown gekopieer
       Obsidian Failed: Kon nie Obsidian oopmaak nie
+    Hide Video: Versteek video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'

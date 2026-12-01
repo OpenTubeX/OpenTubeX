@@ -112,6 +112,7 @@
         mobileFullscreenSwiping,
         mobileFullscreenSwipeSettling,
         touchControlsLocked,
+        videoHidden,
         presentationModeChanging,
         videoZoomPannable: videoZoomPanReady,
         videoZoomPanning,
@@ -2957,6 +2958,10 @@ const mediaTabId = tabId ?? 'web'
 // A tab can hold a retained mini player next to another player.
 const mediaSessionSource = `player-${useId()}`
 const lightsOff = computed(() => store.getters.getTabLightsOff(mediaTabId))
+const showHideVideoToggle = computed(() => store.getters.getShowHideVideoToggle)
+const hideVideo = computed(() => store.getters.getTabHideVideo(mediaTabId))
+// VR players draw the video on a canvas of their own and offer no toggle.
+const videoHidden = computed(() => showHideVideoToggle.value && hideVideo.value && !useVrMode.value)
 const musicMode = computed(() => store.getters.getTabMusicMode(mediaTabId))
 const showMusicModeToggle = computed(() => store.getters.getShowMusicModeToggle)
 const showLightsOffToggle = computed(() => store.getters.getShowLightsOffToggle)
@@ -5550,6 +5555,7 @@ const uiConfig = computed(() => {
     screenshot: 'ft_screenshot',
     timestampNote: 'ft_timestamp_note',
     autoplay: 'ft_autoplay_toggle',
+    hideVideo: 'ft_hide_video',
     captions: 'ft_caption_toggle',
     menu: 'overflow_menu',
     pictureInPicture: pictureInPictureElement,
@@ -5684,6 +5690,11 @@ const uiConfig = computed(() => {
 
   if (audioOnlyMedia.value || useVrMode.value) {
     removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_ambient_mode')
+  }
+
+  if (!showHideVideoToggle.value || useVrMode.value) {
+    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_hide_video')
+    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_hide_video')
   }
 
   if (!audioPlayerMode.value) {
@@ -8528,6 +8539,7 @@ const ambientModeVisible = computed(() => {
   return isActiveTab.value &&
     ambientMode.value &&
     !audioOnlyMedia.value &&
+    !videoHidden.value &&
     props.vrProjection !== 'EQUIRECTANGULAR' &&
     props.vrProjection !== 'VR180' &&
     !scrollMiniPlayerActive.value &&
@@ -8538,6 +8550,7 @@ const ambientModeVisible = computed(() => {
 const musicVisualizerActive = computed(() => {
   return musicVisualizerEnabled.value &&
     isActiveTab.value &&
+    !videoHidden.value &&
     !scrollMiniPlayerActive.value &&
     !scrollMiniPlayerAnimating.value &&
     !scrollMiniPlayerDragStyle.value &&
@@ -10974,6 +10987,33 @@ function registerMonoAudioButton() {
   })
 }
 
+function updateHideVideo(value) {
+  store.commit('setTabHideVideo', { tabId: mediaTabId, value })
+}
+
+function registerHideVideoButton() {
+  const factory = {
+    create(rootElement, controls) {
+      return new BooleanSettingButton({
+        value: hideVideo,
+        updateValue: updateHideVideo,
+        events,
+        className: 'hide-video-button',
+        // Like the caption toggle, the icon shows whether the video is visible.
+        mappedIcon: 'video',
+        activeMappedIcon: 'video-slash',
+        getLabel: () => {
+          const label = t('Video.Player.Hide Video')
+          const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO
+          return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
+        },
+      }, rootElement, controls)
+    }
+  }
+  registerOwnElement(shakaControls, 'ft_hide_video', factory)
+  registerOwnElement(shakaOverflowMenu, 'ft_hide_video', factory)
+}
+
 function registerLightsOffButton() {
   registerOwnElement(shakaOverflowMenu, 'ft_lights_off', {
     create(rootElement, controls) {
@@ -12178,6 +12218,15 @@ async function keyboardShortcutHandler(event) {
       blurTooltipButtons()
       break
     }
+    case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO): {
+      if (!showHideVideoToggle.value || useVrMode.value) break
+      event.preventDefault()
+      const hidden = !hideVideo.value
+      updateHideVideo(hidden)
+      showValueChange(ui.getControls().getLocalization().resolve(hidden ? 'ON' : 'OFF'), hidden ? 'video-slash' : 'video')
+      blurTooltipButtons()
+      break
+    }
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE): {
       if (process.env.IS_IOS) break
       event.preventDefault()
@@ -13285,6 +13334,7 @@ onMounted(async () => {
   registerVolumeBoostSelection()
   registerMonoAudioButton()
   registerLightsOffButton()
+  registerHideVideoButton()
   registerMirrorVideoButton()
   registerRotateVideoSelection()
   registerSkipSilenceButton()

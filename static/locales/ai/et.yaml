@@ -962,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimaalne paus enne tagasikerimist"
     Mono Audio: 'Monoheli'
     Normalize Loudness: 'Normaliseeri helitugevus'
-    Show Mono Audio Toggle: 'Näita monoheli lülitit'
-    Show Mirror Video Toggle: "Näita video peegeldamise lülitit"
-    Show Rotate Video Menu: "Näita menüüd Pööra videot"
     Pause on Stream Recovery: "Peata voo taastamisel"
     Buffering:
       Buffering: Puhverdamine
@@ -988,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Kvaliteedi piirang mahupiiranguga võrkudes"
       No Limit: "Piirang puudub"
       Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
-    Show Music Mode Toggle: "Kuva muusikarežiimi lüliti"
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
     Lights Off: Tuled välja
     Mirror Video: "Peegelda videot"
-    Show Lights Off Toggle: Näita tulede väljalülitamise lülitit
-    Show Volume Boost Toggle: "Kuva helitugevuse võimenduse lüliti"
     Swipe Gestures:
       Fullscreen Brightness: Täisheledus täisekraanil
       Left: Vasakul küljel pühkimine
@@ -1073,11 +1067,9 @@ Settings:
     Autoplay Next Short: Esita järgmine Shorts-video automaatselt
     Remember Volume: Jäta helitugevus meelde
     Skip Silence: Jäta vaikus vahele
-    Show Skip Silence Toggle: Kuva vaikuse vahelejätmise lüliti
     Enable Skip Silence by Default: Luba vaikuse vahelejätmine vaikimisi
     Enable Video Zoom: Luba video suurendamine
     Enable Seek History: Luba kerimisajalugu
-    Show Seek Bar Filmstrip: "Näita kerimisriba kaadririba"
     Voice-over Translation:
       Title: Pealelugemisega tõlge
       Attribution: (Yandexi toel)
@@ -1160,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Nutitelerid ja meediamängijad sinu võrgus
       Cast To: Edasta seadmesse
+      Hide Video Description: Muudab video mustaks, kuni see edasi mängib
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
   Channel Settings:
     Channel Settings: Kanali seaded
@@ -2324,6 +2317,7 @@ Video:
       Copy as Markdown: Kopeeri Markdownina
       Copied: Märge kopeeriti Markdownina
       Obsidian Failed: Obsidiani avamine ebaõnnestus
+    Hide Video: Peida video
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
     Dislikes: "Ei meeldi | Ei meeldi"
