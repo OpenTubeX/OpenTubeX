@@ -21,8 +21,10 @@ const expect = baseExpect.configure({ timeout: 30000 })
 // The fixture is a solid color that neither the launcher, the wallpaper, the
 // app's themes nor a black frame share, with a white box that crosses a band
 // across its middle. The box's position tells how far the video has played,
-// in native screenshots and recordings alike.
-const FIXTURE = { width: 640, height: 360, fps: 30, rgb: [192, 40, 144] }
+// in native screenshots and recordings alike. The video loops, and a busy
+// emulator holds its last frames and the seek back to the start for up to a
+// second, so it lasts long enough that the checked playback ends before it.
+const FIXTURE = { width: 640, height: 360, fps: 30, seconds: 30, rgb: [192, 40, 144] }
 const BOX = { top: 150, height: 60, width: 80, speed: 240, travel: 560 }
 // The page around the player gets a color that neither the fixture, the
 // launcher nor the wallpaper share, so recordings show when Android's entry
@@ -71,8 +73,8 @@ before(async () => {
     const path = join(directory, 'fixture.webm')
     const color = `0x${FIXTURE.rgb.map(value => value.toString(16).padStart(2, '0')).join('')}`
     execFileSync('ffmpeg', ['-v', 'error',
-      '-f', 'lavfi', '-i', `color=c=${color}:s=${FIXTURE.width}x${FIXTURE.height}:r=${FIXTURE.fps}:d=10`,
-      '-f', 'lavfi', '-i', `color=c=white:s=${BOX.width}x${BOX.height}:r=${FIXTURE.fps}:d=10`,
+      '-f', 'lavfi', '-i', `color=c=${color}:s=${FIXTURE.width}x${FIXTURE.height}:r=${FIXTURE.fps}:d=${FIXTURE.seconds}`,
+      '-f', 'lavfi', '-i', `color=c=white:s=${BOX.width}x${BOX.height}:r=${FIXTURE.fps}:d=${FIXTURE.seconds}`,
       '-filter_complex', `[0][1]overlay=x='mod(t*${BOX.speed},${BOX.travel})':y=${BOX.top}`,
       '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '300k', '-threads', '1', path])
     media = (await readFile(path)).toString('base64')
@@ -378,6 +380,27 @@ async function restorePictureInPictureSize() {
   return bounds
 }
 
+/**
+ * Drags the PiP window up and waits until it has settled. A
+ * double tap enlarges the window down into the launcher's dock, Android
+ * saves that position for the next entry, and right after that entry
+ * finishes it moves the window clear of the dock. On a busy device, the move
+ * can start before the app has drawn at the PiP size, which shows the app's
+ * last full-window frame cropped to the window's corner. Entering above the
+ * dock needs no such move.
+ */
+async function raisePictureInPicture() {
+  const [left, top, right, bottom] = pictureInPictureBounds()
+  const x = String(Math.round((left + right) / 2))
+  adb('shell', 'input', 'swipe', x, String(Math.round((top + bottom) / 2)), x, String(Math.round(top / 2)), '600')
+  let bounds
+  let previous
+  await expect.poll(() => {
+    ;[previous, bounds] = [bounds, pictureInPictureBounds()]
+    return !!bounds && bounds[1] < top && JSON.stringify(bounds) === JSON.stringify(previous)
+  }, { message: 'the dragged PiP window settles above the dock', intervals: [250] }).toBe(true)
+}
+
 /** Waits until the video's bounds stay the same over two animation frames. */
 function waitForStableVideo() {
   return expect.poll(() => page.evaluate(() => new Promise(resolve => {
@@ -642,10 +665,12 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
       const api = Number(adb('shell', 'getprop', 'ro.build.version.sdk').trim())
       if (api >= 31 && trigger === 'button') {
         // A double tap enlarges the window, which must keep the video's
-        // geometry too. The next test's automatic entry reuses that size.
+        // geometry too. The next test's automatic entry reuses that size,
+        // at the raised position.
         const size = pictureInPictureSize(pictureInPictureBounds())
         await togglePictureInPictureSize(true, 'a double tap enlarges the PiP window')
         defaultPictureInPictureSize = size
+        await raisePictureInPicture()
       } else if (defaultPictureInPictureSize) {
         // Android would keep the enlarged size for the tests that follow.
         ;[left, top, right, bottom] = await restorePictureInPictureSize()
