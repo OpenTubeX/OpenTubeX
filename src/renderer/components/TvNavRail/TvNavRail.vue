@@ -97,6 +97,20 @@
       </template>
     </div>
     <div class="tvNavRailItems">
+      <!-- Desktop windows keep their tabs, which the TV layout's tab bar can't show. -->
+      <button
+        v-if="IS_ELECTRON && store.getters.getTabs.length > 1"
+        type="button"
+        class="tvNavItem"
+        :aria-label="t('Tab Organizer.Title')"
+        @click="openTabOrganizer"
+      >
+        <FtIcon
+          class="tvNavIcon"
+          :icon="['fas', 'layer-group']"
+        />
+        <span class="tvNavLabel">{{ t('Tab Organizer.Title') }}</span>
+      </button>
       <button
         ref="settingsButton"
         type="button"
@@ -168,6 +182,12 @@ const currentSection = computed(() => {
 const settingsWindowOpen = computed(() => store.getters.getSettingsWindowOpen &&
   !['about', 'downloads'].includes(store.getters.getSettingsWindowView))
 const activeProfileName = computed(() => translateProfileName(store.getters.getActiveProfile, t))
+
+const IS_ELECTRON = process.env.IS_ELECTRON
+
+function openTabOrganizer() {
+  window.dispatchEvent(new Event('opentubex:open-tab-organizer'))
+}
 
 // The header's search, with its suggestions and history, opens over the page.
 function openSearch() {

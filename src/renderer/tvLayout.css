@@ -70,6 +70,13 @@
   background: none;
 }
 
+/* Downloads and reminders form rows of their own width, too. */
+:root.appTvLayout .homePage .activityList {
+  grid-template-columns: none;
+  grid-auto-columns: 300px;
+  grid-auto-flow: column;
+}
+
 /* stylelint-disable-next-line a11y/no-outline-none -- the thumbnail shows the focus */
 :root.appTvLayout .mediaGrid :is(a:hover, a:focus-visible, a:active) {
   outline: none;

@@ -14,18 +14,50 @@
       ref="row"
       class="watchTvUpNextRow"
     >
-      <FtListVideo
+      <template
         v-for="entry in entries"
         :key="entry.key"
-        class="watchTvUpNextItem"
-        :data="entry.video"
-        :playlist-id="entry.playlist ? playlistId : null"
-        :playlist-type="entry.playlist ? playlistType : null"
-        :playlist-item-id="entry.playlist ? entry.video.playlistItemId : null"
-        appearance="recommendation"
-        force-list-type="grid"
-        @click.capture="entry.queued && playQueuedVideo(entry.video)"
-      />
+      >
+        <FtListVideo
+          v-if="isYoutubeVideo(entry.video)"
+          class="watchTvUpNextItem"
+          :data="entry.video"
+          :playlist-id="entry.playlist ? playlistId : null"
+          :playlist-type="entry.playlist ? playlistType : null"
+          :playlist-item-id="entry.playlist ? entry.video.playlistItemId : null"
+          appearance="recommendation"
+          force-list-type="grid"
+          @open-video="({ opensWatchPage }) => entry.queued && playQueuedVideo(entry.video, opensWatchPage)"
+        />
+        <!-- Downloads and media from other sites in the queue open their own page. -->
+        <div
+          v-else
+          class="watchTvUpNextItem"
+        >
+          <div class="ft-list-video ft-list-item grid watchTvUpNextExternal">
+            <RouterLink
+              class="title"
+              :to="entry.video.route ?? `/watch/${entry.video.videoId}`"
+              :data-tab-title="entry.video.title"
+              @click="playExternalQueuedVideo(entry.video, $event)"
+            >
+              <FtRetryImage
+                class="thumbnailImage"
+                :src="store.getters.getThumbnailPreference === 'hidden' ? '' : entry.video.thumbnail"
+                :fallback-icon="['fas', 'film']"
+                sizes="176px"
+                alt=""
+              />
+              <h3
+                class="h3Title"
+                dir="auto"
+              >
+                {{ entry.video.title }}
+              </h3>
+            </RouterLink>
+          </div>
+        </div>
+      </template>
     </div>
   </section>
 </template>
@@ -35,6 +67,7 @@ import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue
 import { useI18n } from 'vue-i18n'
 
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
+import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
 import { attachTvRowScroll } from '../../helpers/tvRowScroll'
@@ -100,10 +133,29 @@ let rowScroll = null
 onMounted(() => { rowScroll = attachTvRowScroll(row.value) })
 onBeforeUnmount(() => rowScroll?.dispose())
 
-/** Like playing it from the queue anywhere else, which removes it there. */
-function playQueuedVideo(video) {
+/** @param {{ videoId: string }} video */
+function isYoutubeVideo(video) {
+  return /^[\w-]{11}$/.test(video.videoId)
+}
+
+/**
+ * Like playing it from the queue anywhere else, which removes it there.
+ * @param {{ queueItemId: string, videoId: string }} video
+ * @param {boolean} opensWatchPage false for external players, which load no Watch page to take it
+ */
+function playQueuedVideo(video, opensWatchPage = true) {
   store.commit('removeVideoFromWatchQueue', video.queueItemId)
-  store.commit('setPlayedQueueVideoId', video.videoId)
+  if (opensWatchPage) store.commit('setPlayedQueueVideoId', video.videoId)
+}
+
+/**
+ * @param {{ queueItemId: string, videoId: string }} video
+ * @param {MouseEvent} event
+ */
+function playExternalQueuedVideo(video, event) {
+  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    playQueuedVideo(video)
+  }
 }
 </script>
 

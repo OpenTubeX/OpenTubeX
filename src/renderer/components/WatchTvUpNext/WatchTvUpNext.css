@@ -58,3 +58,28 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
+/* Media from other sites in the queue, laid out like the other items */
+.watchTvUpNextExternal {
+  box-sizing: border-box;
+  block-size: 100%;
+}
+
+.watchTvUpNextExternal .title {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.watchTvUpNextExternal .thumbnailImage {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--shape-corner-medium);
+  object-fit: cover;
+}
+
+.watchTvUpNextExternal .h3Title {
+  margin: 0;
+}

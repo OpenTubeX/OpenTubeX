@@ -119,6 +119,10 @@ test('a video plays on the whole screen, where Back shows what plays next and th
       component.proxy.recommendedVideos = Array.from({ length: 3 }, (_, index) => ({
         videoId: `tvupnext00${index}`, title: `Recommendation ${index + 1}`, author: 'Channel', type: 'video',
       }))
+      // The queue plays first, so it leads the row.
+      component.proxy.$store.commit('addVideoToWatchQueue', {
+        video: { videoId: 'tvqueued000', title: 'Queued video', author: 'Channel' },
+      })
     })
   } finally {
     await watch.dispose()
@@ -132,11 +136,13 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await expect(upNext).toHaveClass(/\btvUpNextVisible\b/)
   await expect(player).toHaveClass(/\bfullWindow\b/)
   // They stay until the video is used again, so the next Back doesn't show them a second time.
-  await expect(player).toHaveAttribute('data-shaka-controls-shown', 'false', { timeout: 15_000 })
-  await expect(upNext).toHaveClass(/\btvUpNextVisible\b/)
+  await expect(player.locator('.shaka-controls-container')).toHaveClass(/\bshaka-keyboard-navigation\b/)
 
   // Back closes a panel beside the video before it leaves the video.
-  await pressUntilFocused(page, 'ArrowUp', player.locator('.fullscreenCommentsToggle'))
+  // Up from the video reaches the actions beside it.
+  await page.keyboard.press('ArrowUp')
+  await expect(player.locator('.fullscreenActions :focus')).toHaveCount(1)
+  await pressUntilFocused(page, 'ArrowRight', player.locator('.fullscreenCommentsToggle'))
   await page.keyboard.press('Enter')
   const comments = player.locator('.fullscreenCommentsOverlay')
   await expect(comments).toHaveClass(/\bopen\b/)
@@ -148,7 +154,7 @@ test('a video plays on the whole screen, where Back shows what plays next and th
 
   // Down moves from the video through its controls to the row.
   const recommendations = upNext.locator('.ft-list-video .title')
-  await expect(recommendations).toHaveText(['Recommendation 1', 'Recommendation 2', 'Recommendation 3'])
+  await expect(recommendations).toHaveText(['Queued video', 'Recommendation 1', 'Recommendation 2', 'Recommendation 3'])
   await pressUntilFocused(page, 'ArrowDown', recommendations)
   await pressUntilFocused(page, 'ArrowLeft', recommendations.first())
   await page.keyboard.press('ArrowRight')

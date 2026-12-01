@@ -9937,7 +9937,7 @@ function releaseControlsKeptForNavigation(event) {
     return
   }
   controlsKeptForNavigation = false
-  if (controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+  if (controlsContainer.classList.contains('shaka-keyboard-navigation') && !tvOverlayRequested.value) {
     // Lets them fade like after the pointer leaves.
     controlsContainer.classList.remove('shaka-keyboard-navigation')
     showOverlayControls()
@@ -10360,6 +10360,21 @@ watch(() => props.title, title => {
   if (fullscreenTitleOverlay) {
     fullscreenTitleOverlay.textContent = title
     fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${title}`
+  }
+})
+
+// Shaka keeps its controls shown during keyboard navigation, which the
+// overlay that Back shows in the TV layout relies on until the video is used again.
+watch(tvOverlayRequested, requested => {
+  const controlsContainer = container.value?.querySelector('.shaka-controls-container')
+  if (controlsContainer == null) return
+  if (requested) {
+    showOverlayControls()
+    controlsContainer.classList.add('shaka-keyboard-navigation')
+  } else if (!controlsKeptForNavigation && controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Lets them fade like after the pointer leaves.
+    controlsContainer.classList.remove('shaka-keyboard-navigation')
+    showOverlayControls()
   }
 })
 
