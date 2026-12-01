@@ -260,6 +260,10 @@ const emoteCache = new Map()
 export function loadEmotes(fetcher, provider, channelId) {
   if (channelId !== null && !/^\d{1,20}$/.test(channelId)) return Promise.resolve([])
   const key = `${provider}:${channelId ?? 'global'}`
+  // Expired lists go, so visiting many channels doesn't keep them all.
+  for (const [cachedKey, entry] of emoteCache) {
+    if (Date.now() - entry.time >= CACHE_MS) emoteCache.delete(cachedKey)
+  }
   const cached = emoteCache.get(key)
   if (cached && Date.now() - cached.time < CACHE_MS) return cached.emotes
   const source = PROVIDERS[provider]

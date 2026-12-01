@@ -402,6 +402,10 @@ let emoteGeneration = 0
 watch([() => emoteProviders.value.join(), channelId], async () => {
   const generation = ++emoteGeneration
   const providers = emoteProviders.value
+  // A service turned off stops showing its emotes while the others load.
+  if ([...emotes.value.values()].some(emote => !providers.includes(emote.provider))) {
+    emotes.value = new Map([...emotes.value].filter(([, emote]) => providers.includes(emote.provider)))
+  }
   const loaded = providers.length === 0 ? new Map() : await loadEmoteMap(appFetch, providers, channelId.value)
   if (generation === emoteGeneration && !stopped) emotes.value = loaded
 }, { immediate: true })
@@ -412,20 +416,23 @@ const darkTheme = ref(isDarkTheme())
 const themeObserver = new MutationObserver(() => { darkTheme.value = isDarkTheme() })
 themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-system-theme', 'data-custom-theme'] })
 
-let partsCache = { key: '', emotes: null, parts: new WeakMap() }
+let partsCache = { key: '', emotes: null, ownEmotes: null, parts: new WeakMap() }
 const renderedMessages = computed(() => {
   const thirdParty = emotes.value
   const twitch = showTwitchEmotes.value
   const dark = darkTheme.value
+  const own = ownEmotes.value
   // The parts of a message only change with the emotes shown, so each message is split once.
-  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty) {
-    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, parts: new WeakMap() }
+  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own) {
+    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, ownEmotes: own, parts: new WeakMap() }
   }
   const cache = partsCache.parts
   return visibleMessages.value.map(message => {
     let parts = cache.get(message)
     if (parts === undefined) {
-      parts = splitTwitchMessage(message.text, twitch ? message.emotes : undefined, thirdParty, dark)
+      // The account's own messages find their emotes by name, once the account's emotes load.
+      const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
+      parts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
       cache.set(message, parts)
     }
     return { message, parts }
@@ -718,7 +725,7 @@ function handleChatCommand(command, signedIn) {
         text,
         color: ownColor,
         timestamp: Date.now(),
-        emotes: findTwitchEmotesByName(text, ownEmotes.value)
+        own: true
       })
     }
     sendQueuedMessage()

@@ -4128,8 +4128,9 @@ test.describe('with a Twitch account', () => {
   test.describe('and chat emotes', () => {
     test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' }, showTwitchChatEmotes: true, showBttvChatEmotes: true } } })
 
-    test('the emote picker inserts the emotes the account can send, and its own messages show them', async ({ app, page }) => {
+    test('the emote picker inserts the emotes the account can send, and its own messages show them', { tag: '@scale' }, async ({ app, page }) => {
       test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+      await setWindowSize(app, page, { width: 1500, height: 850 })
       const emote = (id, token, type = 'SUBSCRIPTIONS') => ({ id, token, assetType: 'STATIC', type })
       const usable = Array.from({ length: 60 }, (_, index) => emote(`sub${index + 1}`, `chanEmote${index + 1}`))
       const channelQueries = []
@@ -4203,6 +4204,13 @@ test.describe('with a Twitch account', () => {
       await search.fill('chanEmote60')
       await expect(picker.locator('.emotePickerEmote')).toHaveCount(1)
       await expectOverlayScrollRange(scroller)
+      // So does a wider chat, which fits more emotes in each row.
+      await search.fill('')
+      const rowsBefore = await scroller.evaluate(element => element.scrollHeight)
+      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+      await setWindowSize(app, page, { width: 1800, height: 1000 })
+      await expect.poll(() => scroller.evaluate(element => element.scrollHeight)).toBeLessThan(rowsBefore)
+      await expectOverlayScrollRange(scroller)
 
       // The keyboard moves from the search through the grid.
       await search.fill('')
@@ -4212,6 +4220,12 @@ test.describe('with a Twitch account', () => {
       await expect(picker.getByRole('button', { name: 'chanEmote2', exact: true })).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(composer).toHaveValue('chanEmote2 ')
+      // An emote that would not fit in Twitch's 500 characters is left out, as sending would cut the message.
+      const full = `chanEmote2 ${'x'.repeat(485)}`
+      await composer.fill(full)
+      await picker.getByRole('button', { name: 'sharedEmote' }).click()
+      await expect(composer).toHaveValue(full)
+      await composer.fill('chanEmote2 ')
       await picker.getByRole('button', { name: 'sharedEmote' }).click()
       await expect(composer).toHaveValue('chanEmote2 sharedEmote ')
       await page.keyboard.press('Escape')

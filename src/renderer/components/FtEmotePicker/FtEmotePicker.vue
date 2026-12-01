@@ -143,9 +143,16 @@ watch(visibleSections, sections => {
   if (!keys.includes(focusKey.value)) focusKey.value = keys[0] ?? ''
 }, { immediate: true })
 
-// Fewer emotes shorten the scroll range.
-watch(visibleSections, () => {
+// Fewer emotes, or more of them per row, shorten the scroll range.
+function clampScroll() {
   if (scroller.value) clampOverlayScrollTop(scroller.value, content.value)
+}
+watch(visibleSections, clampScroll, { flush: 'post' })
+watch(content, (element, _previous, onCleanup) => {
+  if (!element) return
+  const observer = new ResizeObserver(clampScroll)
+  observer.observe(element)
+  onCleanup(() => observer.disconnect())
 }, { flush: 'post' })
 
 /**
