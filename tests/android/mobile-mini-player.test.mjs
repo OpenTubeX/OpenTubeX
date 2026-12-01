@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { checkCompactMiniPlayer } from '../../e2e/helpers/compact-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mjs'
 import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
+import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
 import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
@@ -876,6 +877,20 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
             const box = await player.boundingBox()
             // The middle of the small player at 125% lies within a finger's reach of the seek bar.
             const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+            // A failure tells whether the browsing offset was never restored,
+            // restored into a page too short for it, or restored and reset.
+            await page.evaluate(() => {
+              window.__stopMiniPlayerScrollTrace?.()
+              const trace = window.__miniPlayerScrollTrace = []
+              const record = () => trace.push({
+                at: Math.round(performance.now()),
+                y: Math.round(window.scrollY),
+                height: document.scrollingElement.scrollHeight,
+                hash: location.hash,
+              })
+              addEventListener('scroll', record, { passive: true })
+              window.__stopMiniPlayerScrollTrace = () => removeEventListener('scroll', record)
+            })
             let endpoint
             try {
               await touch('touchStart', point)
@@ -896,7 +911,19 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
             await expect(page).toHaveURL(/#\/subscriptions/)
             await expect(player).toHaveClass(/mobileMiniBar/)
             await settle()
-            await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900)
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900).catch(error =>
+              rethrowWithAndroidState(error, page, 'mobile-mini-player-scroll', () => ({
+                now: Math.round(performance.now()),
+                scrollY: window.scrollY,
+                scrollHeight: document.scrollingElement.scrollHeight,
+                innerHeight,
+                hash: location.hash,
+                spacer: !!document.querySelector('#mini-player-test-spacer'),
+                overflowY: [document.documentElement, document.body].map(element => getComputedStyle(element).overflowY),
+                bodyClass: document.body.className,
+                trace: window.__miniPlayerScrollTrace?.slice(-40),
+              })))
+            await page.evaluate(() => window.__stopMiniPlayerScrollTrace?.())
             const settled = await player.boundingBox()
             console.log('Navigation endpoint:', { hidden, endpoint, settled, navHidden: await nav.evaluate(el => el.classList.contains('scrollHidden')) })
             if (hidden) await expect(nav).toHaveClass(/scrollHidden/)
