@@ -667,7 +667,7 @@ const pageListTypeSetting = computed(() => {
 const pageListType = useListType()
 const pageListTypeLabel = computed(() => {
   const page = LIST_TYPE_PAGES.find(page => page.settingId === pageListTypeSetting.value)
-  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.
   return page ? t(page.labelKey) : ''
 })
 const playlistViewType = computed(() => store.getters.getPlaylistViewType)

@@ -65,7 +65,7 @@ const pages = computed(() => {
     enableTwitchPage: store.getters.getEnableTwitchPage,
   }))
   return LIST_TYPE_PAGES.filter(page => available.has(page.id))
-    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.
     .map(page => ({ ...page, label: t(page.labelKey) }))
 })
 </script>
