@@ -73,6 +73,17 @@ async function savedThemes(app) {
   return Promise.all(files.map(async file => JSON.parse(await readFile(path.join(directory, file), 'utf8'))))
 }
 
+/**
+ * Waits for a prompt's entry animation, which scales its buttons. A press while
+ * it still moves them can release outside the button, which then gets no click.
+ * @param {import('@playwright/test').Locator} dialog
+ */
+function settlePrompt(dialog) {
+  return dialog.evaluate(element => Promise.all(element.closest('.prompt').getAnimations({ subtree: true })
+    .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
+    .map(animation => animation.finished.catch(() => {}))))
+}
+
 test('opens the theme author profile once through the external-link setting', async ({ page, app }) => {
   await app.electronApp.evaluate(({ shell }) => {
     globalThis.themeAuthorExternalUrls = []
@@ -164,6 +175,7 @@ test('discovers, installs, persists and updates themes without overwriting local
     const closeBounds = button.getBoundingClientRect()
     return Math.abs(closeBounds.right - headerBounds.right)
   })).toBeLessThanOrEqual(1)
+  await settlePrompt(viewer)
   await viewer.getByRole('button', { name: 'Previous', exact: true }).click()
   await expect(viewer.locator('img')).toHaveAttribute('src', screenshot)
   await expect(viewer.locator('.screenshotNavigation')).toContainText('1 / 2')
@@ -181,6 +193,7 @@ test('discovers, installs, persists and updates themes without overwriting local
   await expect(gallery).toBeVisible()
   await expect(screenshotButton).toBeFocused()
   await screenshotButton.click()
+  await settlePrompt(viewer)
   await viewer.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(viewer).toHaveCount(0)
   await expect(first.getByText('A community theme.', { exact: true })).toBeVisible()
@@ -319,6 +332,7 @@ for (const scale of [85, 110]) {
       return bounds.top >= 0 && bounds.left >= 0 &&
         bounds.bottom <= window.innerHeight + 1 && bounds.right <= window.innerWidth + 1
     })).toBe(true)
+    await settlePrompt(viewer)
     await viewer.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(viewer).toHaveCount(0)
     const scroller = gallery.locator('.discoveryScroller')
