@@ -128,7 +128,7 @@
         </header>
       </Teleport>
       <TwitchRewards
-        v-if="rewardsOpen && account && channelRewards"
+        v-if="rewardsOpen && account && (channelRewards || rewardsError)"
         ref="rewardsPanel"
         :rewards="channelRewards"
         :load-error="rewardsError"
@@ -298,7 +298,7 @@
           <FtIcon :icon="['fas', 'face-smile']" />
         </button>
         <button
-          v-if="channelRewards"
+          v-if="channelRewards || rewardsError"
           ref="rewardsButton"
           type="button"
           class="liveChatActionButton"
@@ -403,7 +403,14 @@ const rewardsLabel = computed(() => channelRewards.value
       name: channelRewards.value.pointsName || t('Twitch Account.Channel Points'),
       points: formatNumber(channelRewards.value.balance)
     })
-  : '')
+  : t('Twitch Account.Channel Points'))
+// Points arrive and cooldowns end while the rewards show.
+const REWARDS_REFRESH_MS = 60_000
+let rewardsTimer = null
+watch(rewardsOpen, open => {
+  clearInterval(rewardsTimer)
+  rewardsTimer = open ? setInterval(loadRewards, REWARDS_REFRESH_MS) : null
+})
 
 /**
  * Loads the account's points and the channel's rewards, as both change while watching.
@@ -436,9 +443,14 @@ async function toggleRewards() {
   }
   rewardsOpen.value = true
   showEmotePicker.value = false
-  loadRewards()
+  const loading = loadRewards()
   await nextTick()
   rewardsPanel.value?.focus()
+  // After a failed load, the rewards only show once they load again.
+  if (document.activeElement !== rewardsButton.value) return
+  await loading
+  await nextTick()
+  if (rewardsOpen.value && document.activeElement === rewardsButton.value) rewardsPanel.value?.focus()
 }
 
 async function closeRewards() {
@@ -1002,6 +1014,7 @@ onBeforeUnmount(() => {
   themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
+  clearInterval(rewardsTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)
   if (liveMessageFrame !== null) cancelAnimationFrame(liveMessageFrame)
   socket?.close()

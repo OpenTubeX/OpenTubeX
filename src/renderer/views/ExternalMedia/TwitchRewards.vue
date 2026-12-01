@@ -28,66 +28,70 @@
         {{ formatNumber(rewards.balance) }}
       </span>
     </header>
+    <!-- The emotes scroll below their own search, so they fill the panel. -->
+    <FtEmotePicker
+      v-if="selected?.needsEmote && !chosenEmote"
+      ref="emotePicker"
+      class="twitchRewardEmotePicker"
+      :label="rewardTitle(selected)"
+      :sections="emoteSections"
+      @select="chooseEmote"
+    />
+    <!-- A long message grows its field, so Redeem can scroll into view. -->
     <div
-      v-if="selected"
-      class="twitchRewardDetail"
-      :class="{ choosingEmote: selected.needsEmote && !chosenEmote }"
+      v-else-if="selected"
+      ref="detailScroller"
+      v-overlay-scrollbars
+      class="twitchRewardDetailScroller"
     >
-      <p
-        v-if="selected.prompt"
-        class="twitchRewardPrompt"
-        dir="auto"
-      >
-        {{ selected.prompt }}
-      </p>
-      <FtInput
-        v-if="selected.needsText"
-        ref="textInput"
-        class="twitchRewardInput"
-        multiline
-        :show-action-button="false"
-        :label="t('Twitch Account.Reward Message')"
-        :placeholder="t('Twitch Account.Reward Message')"
-        :maxlength="MAX_TEXT_LENGTH"
-        :disabled="redeeming"
-        @input="text = $event"
-      />
-      <FtEmotePicker
-        v-if="selected.needsEmote && !chosenEmote"
-        ref="emotePicker"
-        class="twitchRewardEmotePicker"
-        :label="rewardTitle(selected)"
-        :sections="emoteSections"
-        @select="chooseEmote"
-      />
-      <div
-        v-else-if="chosenEmote"
-        class="twitchRewardChosenEmote"
-      >
-        <img
-          :src="chosenEmote.src"
-          :srcset="chosenEmote.srcset"
-          alt=""
-          referrerpolicy="no-referrer"
+      <div class="twitchRewardDetail">
+        <p
+          v-if="selected.prompt"
+          class="twitchRewardPrompt"
+          dir="auto"
         >
-        <span dir="auto">{{ chosenEmote.name }}</span>
+          {{ selected.prompt }}
+        </p>
+        <FtInput
+          v-if="selected.needsText"
+          ref="textInput"
+          class="twitchRewardInput"
+          multiline
+          :show-action-button="false"
+          :label="t('Twitch Account.Reward Message')"
+          :placeholder="t('Twitch Account.Reward Message')"
+          :maxlength="MAX_TEXT_LENGTH"
+          :disabled="redeeming"
+          @input="text = $event"
+        />
+        <div
+          v-if="chosenEmote"
+          class="twitchRewardChosenEmote"
+        >
+          <img
+            :src="chosenEmote.src"
+            :srcset="chosenEmote.srcset"
+            alt=""
+            referrerpolicy="no-referrer"
+          >
+          <span dir="auto">{{ chosenEmote.name }}</span>
+        </div>
+        <p
+          v-if="redeemError"
+          class="twitchRewardsError"
+          role="alert"
+        >
+          {{ redeemError }}
+        </p>
+        <FtButton
+          ref="redeemButton"
+          class="twitchRewardRedeem"
+          :icon="['fas', 'coins']"
+          :label="t('Twitch Account.Redeem for', { points: formatNumber(selected.cost) })"
+          :disabled="redeeming || !canRedeem(selected) || (selected.needsText && text.trim() === '')"
+          @click="redeem"
+        />
       </div>
-      <p
-        v-if="redeemError"
-        class="twitchRewardsError"
-        role="alert"
-      >
-        {{ redeemError }}
-      </p>
-      <FtButton
-        v-if="!selected.needsEmote || chosenEmote"
-        ref="redeemButton"
-        class="twitchRewardRedeem"
-        :icon="['fas', 'coins']"
-        :label="t('Twitch Account.Redeem for', { points: formatNumber(selected.cost) })"
-        :disabled="redeeming || !canRedeem(selected) || (selected.needsText && text.trim() === '')"
-        @click="redeem"
-      />
     </div>
     <template v-else>
       <p
@@ -208,6 +212,7 @@ const backButton = useTemplateRef('backButton')
 const textInput = useTemplateRef('textInput')
 const redeemButton = useTemplateRef('redeemButton')
 const emotePicker = useTemplateRef('emotePicker')
+const detailScroller = useTemplateRef('detailScroller')
 let listScrollTop = 0
 
 /**
@@ -416,15 +421,24 @@ watch(() => props.rewards, rewards => {
     focusDetail()
   }
 })
-// Reloads can remove rewards, which shortens the list.
-watch(scroller, (element, _previous, onCleanup) => {
-  if (!element) return
-  const content = element.querySelector('.twitchRewardItems')
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(element, content))
-  if (content) observer.observe(content)
-  observer.observe(element)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+/**
+ * Keeps a scroller within its range as its content shrinks: reloads can remove
+ * rewards, and deleting text shrinks the message field.
+ * @param {import('vue').Ref<HTMLElement | null>} scrollerRef
+ * @param {string} contentSelector
+ */
+function clampWhenShrinking(scrollerRef, contentSelector) {
+  watch(scrollerRef, (element, _previous, onCleanup) => {
+    if (!element) return
+    const content = element.querySelector(contentSelector)
+    const observer = new ResizeObserver(() => clampOverlayScrollTop(element, content))
+    if (content) observer.observe(content)
+    observer.observe(element)
+    onCleanup(() => observer.disconnect())
+  }, { flush: 'post' })
+}
+clampWhenShrinking(scroller, '.twitchRewardItems')
+clampWhenShrinking(detailScroller, '.twitchRewardDetail')
 
 defineExpose({
   /** Focuses the first reward the account can redeem. Without one, the focus stays on the button that opened the rewards. */

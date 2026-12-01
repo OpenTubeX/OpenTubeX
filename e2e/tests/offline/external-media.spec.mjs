@@ -4253,7 +4253,7 @@ test.describe('with a Twitch account', () => {
     })
   })
 
-  test('spends channel points on the rewards of a Twitch livestream from its chat', async ({ app, page }) => {
+  test('spends channel points on the rewards of a Twitch livestream from its chat', { tag: '@scale' }, async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
       ws.onMessage(message => {
@@ -4288,6 +4288,7 @@ test.describe('with a Twitch account', () => {
     // The account unlocked one modification before
     const owned = [emote('101_HF', 'exampleWave_HF')]
     let emoteQueries = 0
+    let rewardQueries = 0
     await page.route('https://gql.twitch.tv/gql', route => {
       const { query, variables } = route.request().postDataJSON()
       expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
@@ -4308,6 +4309,8 @@ test.describe('with a Twitch account', () => {
         })
       }
       if (query.includes('communityPointsSettings')) {
+        // The first load fails, and opening the rewards tries again
+        if (++rewardQueries === 1) return route.fulfill({ status: 500 })
         return route.fulfill({
           json: {
             data: {
@@ -4367,9 +4370,9 @@ test.describe('with a Twitch account', () => {
     await waitForPlayback(page)
 
     const chat = page.locator(`${activeTab} .twitchChat`)
-    const pointsButton = chat.getByRole('button', { name: 'Coins: 1,200' })
-    await pointsButton.click()
+    await chat.getByRole('button', { name: 'Channel Points' }).click()
     const rewards = chat.getByRole('region', { name: 'Coins' })
+    await expect(chat.getByRole('button', { name: 'Coins: 1,200' })).toBeVisible()
     // Rewards the account cannot afford stay listed but disabled
     await expect(rewards.getByRole('button', { name: /Play a horror game/ })).toBeDisabled()
     await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
@@ -4391,7 +4394,16 @@ test.describe('with a Twitch account', () => {
     await expect(rewards.getByText('Name a song')).toBeVisible()
     const redeem = rewards.getByRole('button', { name: 'Redeem for 1,000' })
     await expect(redeem).toBeDisabled()
-    await rewards.getByRole('textbox', { name: 'Your message' }).fill('An example song')
+    // A long message grows its field, and the details scroll to reach Redeem
+    const message = rewards.getByRole('textbox', { name: 'Your message' })
+    await message.fill('A line\n'.repeat(60))
+    const details = rewards.locator('.twitchRewardDetailScroller')
+    await details.evaluate(element => { element.scrollTop = element.scrollHeight })
+    expect(await details.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await expect(redeem).toBeInViewport()
+    await expectOverlayScrollRange(details)
+    await message.fill('An example song')
+    await expectOverlayScrollRange(details)
     await redeem.click()
     await expect(chat.getByRole('status')).toHaveText('Redeemed Song request')
     await expect(rewards).toBeHidden()

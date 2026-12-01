@@ -158,26 +158,28 @@
   color: var(--error-text-color);
 }
 
+.twitchRewardDetailScroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
 .twitchRewardDetail {
   --input-bottom-spacing: 0;
 
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-block-size: 0;
   padding-inline: 6px;
-  gap: 12px;
-}
-
-/* The emotes fill the panel and scroll below their search. */
-.twitchRewardDetail.choosingEmote {
-  flex: 1 1 auto;
   padding-block-end: 6px;
+  gap: 12px;
 }
 
 .twitchRewardEmotePicker {
   flex: 1 1 auto;
-  align-self: stretch;
+  min-block-size: 0;
+  padding-inline: 6px;
+  padding-block-end: 6px;
 }
 
 .twitchRewardChosenEmote {
