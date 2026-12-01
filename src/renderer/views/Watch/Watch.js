@@ -4658,7 +4658,7 @@ export default defineComponent({
         let handledError = err
         if (err.isIpBlock) {
           this.ipBlockDetectedInCurrentChain = true
-          handledError = new Error(this.t('Video.IP block'), { cause: err })
+          handledError = new Error(this.getIpBlockMessage(), { cause: err })
         }
 
         const canFallback = this.backendPreference === 'local' && this.backendFallback &&

@@ -32,7 +32,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -58,6 +58,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     getWatchHTMLWatchPage: async () => {
       watchPageLoads.count++
       await watchPage
+      if (ipBlockedWatchPage) throw Object.assign(new Error('blocked'), { isIpBlock: true })
       return { session, playerResponse: embeddedPlayer ? playerResponse : undefined, nextResponse: embeddedNext ? {} : undefined }
     },
     isDirectPlayerEnabled: () => true,
@@ -104,7 +105,9 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     Utils,
     YT,
     ClientType,
-    createInnertube: () => assert.fail('Unexpected fallback'),
+    createInnertube: async () => ipBlockedWatchPage
+      ? { session: { ...session, player: await createPlayer() } }
+      : assert.fail('Unexpected fallback'),
     Response,
     console,
   }
@@ -457,6 +460,14 @@ test('a bot-checked /player response keeps its token off the account streams', a
   assert.equal(result.info.playability_status.status, 'OK')
   assert.equal(result.poToken, undefined)
   assert.equal(player.po_token, undefined)
+})
+
+test('the account streams of a blocked watch page need no other engine', async () => {
+  for (const [account, ipBlocked] of [[accountResponse, false], [null, true]]) {
+    const { load } = loader({ playability: BOT_CHECK, account, ipBlockedWatchPage: true, embeddedPlayer: false })
+    const result = await load('testVideo01', { useYouTubeAccount: true })
+    assert.equal(result.watchPageIpBlocked, ipBlocked)
+  }
 })
 
 test('a bot check stays unplayable unless the account is asked to play the video and can', async () => {

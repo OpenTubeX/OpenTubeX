@@ -908,8 +908,10 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
  */
 async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTimestamp, requested) {
   const playability = webPlayerData?.playabilityStatus
+  // Like the IP block error, which also takes an unplayable "Please sign in"
   const asksToSignIn = playability?.status === 'LOGIN_REQUIRED' ||
-    (playability?.status === 'UNPLAYABLE' && (playability.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playability)))
+    (playability?.status === 'UNPLAYABLE' && (playability.reason === 'Please sign in' ||
+      playability.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playability)))
   if (!asksToSignIn || !(requested || store.getters.getYouTubeAccountPlayback) || !isSignedInToYouTube(store.getters)) {
     return null
   }
@@ -1849,7 +1851,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     isLiveDvrEnabled,
     androidLiveHlsManifestUrl,
     androidLiveDashManifestUrl,
-    watchPageIpBlocked,
+    // The account's streams play despite the blocked watch page
+    watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
     musicMediaType,
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),
