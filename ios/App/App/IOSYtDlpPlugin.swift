@@ -114,7 +114,12 @@ enum IOSYtDlpPlaybackCache {
             totalSize -= record["size"] as? Int ?? 0
             evicted.append(record)
         }
-        writeIndex(records)
+        guard writeIndex(records) else {
+            // The stored index may still list the replaced source, which the new
+            // file must not appear to confirm.
+            try? FileManager.default.removeItem(at: entryURL(videoId))
+            return false
+        }
         for record in evicted {
             if let id = record["videoId"] as? String { try? FileManager.default.removeItem(at: entryURL(id)) }
         }
@@ -157,9 +162,10 @@ enum IOSYtDlpPlaybackCache {
         return (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
     }
 
-    private static func writeIndex(_ records: [[String: Any]]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: records) else { return }
-        try? data.write(to: indexURL, options: .atomic)
+    @discardableResult
+    private static func writeIndex(_ records: [[String: Any]]) -> Bool {
+        guard let data = try? JSONSerialization.data(withJSONObject: records) else { return false }
+        return (try? data.write(to: indexURL, options: .atomic)) != nil
     }
 
     private static func hash(_ value: String) -> String {

@@ -327,6 +327,13 @@ test('a playlist preload larger than the in-memory limit survives a restart', as
   assert.equal((await restarted.handleYtDlpPlaybackCacheGet(event, videoIds[0], 'key'))?.source.manifestSrc, playbackSource.manifestSrc)
   assert.equal(await restarted.handleYtDlpPlaybackCacheDelete(event, videoIds[1]), true)
   assert.equal(await restarted.handleYtDlpPlaybackCacheUsableUntil(event, videoIds, 'key', true), null)
+
+  // An entry file lost while the app is closed, with its record still in the index.
+  await rm(join(directory, 'yt-dlp-playback-cache', `${videoIds[2]}.json`))
+  const restartedAgain = await loadPersistentCache(directory, [])
+  await restartedAgain.applyYtDlpPlaybackCacheSettings()
+  assert.equal(await restartedAgain.handleYtDlpPlaybackCacheUsableUntil(event, videoIds.slice(2), 'key', true), null)
+  assert.equal(await restartedAgain.handleYtDlpPlaybackCacheUsableUntil(event, videoIds.slice(3), 'key', true), expiryTime + 3 - 2 * 60 * 1000)
 })
 
 test('reading a persistent cache entry while it is first written keeps it', async t => {

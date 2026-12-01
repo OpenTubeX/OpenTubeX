@@ -91,7 +91,14 @@ final class YtDlpPlaybackCache {
             iterator.remove();
             evicted.add(record.getKey());
         }
-        writeIndex(records);
+        try {
+            writeIndex(records);
+        } catch (IOException | JSONException error) {
+            // The stored index may still list the replaced source, which the new
+            // file must not appear to confirm.
+            file.delete();
+            throw error;
+        }
         for (String id : evicted) entryFile(id).delete();
         // Entries an interrupted write or an earlier version left out of the index.
         File[] files = directory.listFiles();

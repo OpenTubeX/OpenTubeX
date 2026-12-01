@@ -176,14 +176,19 @@ function isUsable(record, now = Date.now()) {
 async function loadEntries() {
   if (loadPromise === null) {
     loadPromise = (async () => {
+      let indexChanged = false
       try {
         const stored = JSON.parse(await readFile(join(cacheDirectory(), INDEX_FILENAME), 'utf8'))
         if (Array.isArray(stored)) {
+          // A crash while deleting an entry can leave its record without a file.
+          const names = new Set(await readdir(cacheDirectory()))
           const now = Date.now()
           for (const record of stored) {
-            if (isValidRecord(record) && isUsable(record, now)) {
+            if (isValidRecord(record) && isUsable(record, now) && names.has(`${record.videoId}.json`)) {
               const { videoId, cacheKeyHash, expiryTime, size } = record
               records.set(videoId, { videoId, cacheKeyHash, expiryTime, subtitlesIncluded: record.subtitlesIncluded === true, size })
+            } else {
+              indexChanged = true
             }
           }
         }
@@ -192,9 +197,16 @@ async function loadEntries() {
           console.warn('Could not load the yt-dlp playback cache', error)
         }
       }
-      enqueueWrite(removeUnindexedFiles).catch(error => {
+      // Before the cache is used, so that no stored file or record outlives the
+      // entries just loaded.
+      await enqueueWrite(removeUnindexedFiles).catch(error => {
         console.warn('Could not clean up the yt-dlp playback cache', error)
       })
+      if (indexChanged) {
+        await saveIndex().catch(error => {
+          console.warn('Could not save the yt-dlp playback cache index', error)
+        })
+      }
     })()
   }
   await loadPromise
@@ -389,7 +401,15 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
   } finally {
     if (pendingEntryWrites.get(videoId) === write) pendingEntryWrites.delete(videoId)
   }
-  await Promise.all([removeEntryFiles(evicted), saveIndex()])
+  try {
+    await Promise.all([removeEntryFiles(evicted), saveIndex()])
+  } catch (error) {
+    // The stored index may still list the replaced source, which the new file
+    // must not appear to confirm after a restart.
+    if (records.get(videoId) === record) records.delete(videoId)
+    await removeEntryFiles([videoId])
+    throw error
+  }
   return true
 }
 
