@@ -89,9 +89,11 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(data, Data("ok".utf8))
     }
 
-    func loopbackServer(_ handle: @escaping (String, NWConnection) -> Void) async throws -> NWListener {
+    func loopbackServer(accepted: (() -> Void)? = nil,
+                        _ handle: @escaping (String, NWConnection) -> Void) async throws -> NWListener {
         let listener = try makeLoopbackListener()
         listener.newConnectionHandler = { connection in
+            accepted?()
             connection.start(queue: .global())
             func receive(_ buffered: Data) {
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, complete, error in
@@ -195,11 +197,13 @@ final class AppTests: XCTestCase {
         throw URLError(.timedOut)
     }
 
-    @nonobjc func waitForNative(timeout: TimeInterval = 60, _ condition: () -> Bool) async throws {
+    @nonobjc func waitForNative(timeout: TimeInterval = 60, state: (() async -> String)? = nil,
+                                _ condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
             guard Date() < deadline else {
-                XCTFail("Native state did not reach the expected state")
+                let detail = await state?() ?? ""
+                XCTFail("Native state did not reach the expected state" + (detail.isEmpty ? "" : "\n" + detail))
                 throw URLError(.timedOut)
             }
             try await Task.sleep(nanoseconds: 100_000_000)
@@ -225,25 +229,54 @@ final class AppTests: XCTestCase {
     }
 
     func testApplicationReadinessWaitsForNavigationBeforePollingVue() async throws {
-        let listener = try await loopbackServer { _, connection in
+        let view = WKWebView()
+        let trace = NavigationTrace(view)
+        let listener = try await loopbackServer(accepted: { trace.record("server accepted a connection") }) { _, connection in
+            trace.record("server received the request")
             DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
                 let html = "<div id='app'></div><script>document.querySelector('#app').__vue_app__ = {};</script>"
                 let body = Data(html.utf8)
                 let header = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
-                connection.send(content: Data(header.utf8) + body,
-                                completion: .contentProcessed { _ in connection.cancel() })
+                connection.send(content: Data(header.utf8) + body, completion: .contentProcessed { error in
+                    trace.record("server sent the response, error: \(String(describing: error))")
+                    connection.cancel()
+                })
             }
         }
         defer { listener.cancel() }
-        let view = WKWebView()
+        trace.context = { [weak listener] in "Fixture server: \(listener.map { "\($0.state)" } ?? "released")" }
+        trace.record("load")
         view.load(URLRequest(url: try XCTUnwrap(URL(string: "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/"))))
-        try await waitForApplication(in: view, timeout: 0.2)
+        try await waitForApplication(in: view, timeout: 0.2, trace: trace)
     }
 
-    func waitForApplication(in view: WKWebView, timeout: TimeInterval = 60) async throws {
+    func waitForApplication(in view: WKWebView, timeout: TimeInterval = 60, trace: NavigationTrace? = nil) async throws {
         // Cold navigation must finish before the Vue readiness deadline starts.
-        try await waitForNative(timeout: 120) { !view.isLoading }
+        try await waitForNative(timeout: 120, state: { await self.navigationState(of: view, trace: trace) }) { !view.isLoading }
         try await wait("!!document.querySelector('#app')?.__vue_app__", in: view, timeout: timeout)
+    }
+
+    /// Describes a navigation that did not finish. It runs only after the deadline,
+    /// so probing the page cannot change the timing under test.
+    func navigationState(of view: WKWebView, trace: NavigationTrace?) async -> String {
+        let page: String
+        do {
+            page = try await view.evaluatePageScript("document.readyState + ' ' + location.href", timeout: 10) as? String ?? "nil"
+        } catch {
+            page = "no answer: \(error.localizedDescription)"
+        }
+        // 0 while WebKit is still launching the web content process.
+        let process = view.responds(to: NSSelectorFromString("_webProcessIdentifier"))
+            ? String(describing: view.value(forKey: "_webProcessIdentifier") ?? "nil") : "unknown"
+        var state = "isLoading: \(view.isLoading), progress: \(view.estimatedProgress), URL: \(view.url?.absoluteString ?? "nil"), "
+            + "in a window: \(view.window != nil), web process: \(process)\nPage: \(page)"
+        if let context = trace?.context { state += "\n" + context() }
+        if let trace { state += "\nEvents (seconds after the test created the view):\n" + trace.events.joined(separator: "\n") }
+        let attachment = XCTAttachment(string: state)
+        attachment.name = "Navigation state"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        return state
     }
 
     func openApplication() async throws {
@@ -652,6 +685,56 @@ final class AppTests: XCTestCase {
         }
         _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', quality)", arguments: ["quality": quality])
     }
+}
+
+/// Timestamps a test web view's navigation callbacks and fixture server events
+/// for failure messages, without changing how the navigation proceeds.
+@MainActor
+final class NavigationTrace: NSObject, WKNavigationDelegate {
+    private let start = Date()
+    private let lock = NSLock()
+    nonisolated(unsafe) private var log: [String] = []
+    private var observations: [NSKeyValueObservation] = []
+    /// Further state to report, such as the fixture server's.
+    var context: (() -> String)?
+
+    init(_ view: WKWebView) {
+        super.init()
+        view.navigationDelegate = self
+        observations = [
+            view.observe(\.isLoading, options: [.new]) { [weak self] _, change in
+                self?.record("isLoading \(change.newValue.map { "\($0)" } ?? "nil")")
+            },
+            view.observe(\.estimatedProgress, options: [.new]) { [weak self] _, change in
+                self?.record("progress \(change.newValue.map { "\($0)" } ?? "nil")")
+            }
+        ]
+    }
+
+    nonisolated var events: [String] { lock.withLock { log } }
+
+    nonisolated func record(_ event: String) {
+        let line = String(format: "%.3f ", Date().timeIntervalSince(start)) + event
+        lock.withLock { log.append(line) }
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        record("didStartProvisionalNavigation")
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { record("didCommit") }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { record("didFinish") }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        record("didFail: \(error)")
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        record("didFailProvisionalNavigation: \(error)")
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { record("web content process terminated") }
 }
 
 /// WebKit waits forever for a script whose promise never settles. These fail
