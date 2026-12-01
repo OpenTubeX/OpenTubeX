@@ -710,6 +710,16 @@ test.describe('Shorts feed navigation', () => {
       }
     }).toEqual({ railInsidePlayer: true, navigationAboveActions: true, centeredInRail: true, insideRail: true })
 
+    // A rail taller than the player scrolls, so the wheel must scroll it instead of changing Shorts.
+    const rail = page.locator('.shortsActionRail')
+    await page.setViewportSize({ width: 600, height: 420 })
+    await expect.poll(() => rail.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
+    const railBounds = await rail.boundingBox()
+    await page.mouse.move(railBounds.x + railBounds.width / 2, railBounds.y + railBounds.height / 2)
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => rail.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw\?short=true&shortSource=subscriptions/)
+
     await page.setViewportSize({ width: 1280, height: 900 })
     await expect.poll(async () => {
       const [rail, navigation] = await Promise.all([

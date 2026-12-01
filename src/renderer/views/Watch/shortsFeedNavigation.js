@@ -164,9 +164,22 @@ export function createShortsFeedNavigation({
     ))
   }
 
+  /**
+   * The compact action rail and long errors scroll on their own; they take the
+   * wheel until they reach their end in its direction.
+   * @param {WheelEvent} event
+   */
+  function isNestedScroll(event) {
+    const scroller = /** @type {Element | null} */ (event.target)?.closest?.('.shortsActionRail, .errorContainer')
+    if (!scroller) return false
+    return event.deltaY > 0
+      ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
+      : scroller.scrollTop > 0
+  }
+
   /** @param {WheelEvent} event */
   function handleWheel(event) {
-    if (!isActive() || isPanelEvent(event) || Math.abs(event.deltaY) < 20) {
+    if (!isActive() || isPanelEvent(event) || isNestedScroll(event) || Math.abs(event.deltaY) < 20) {
       return
     }
 
