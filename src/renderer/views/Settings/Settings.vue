@@ -907,7 +907,7 @@ const settingsComponentsData = computed(() => [
         {
           id: 'youtube-account',
           label: t('Settings.YouTube Account Settings.YouTube Account Settings'),
-          icon: ['fas', 'circle-user']
+          icon: ['fab', 'youtube']
         },
         ...(supportsTwitchAccount
           ? [{
