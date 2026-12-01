@@ -155,9 +155,15 @@ export async function signOutOfTwitchAccount() {
 export async function handleEndedTwitchSignIn(account) {
   if (getTwitchAccount()?.accessToken !== account.accessToken) return
   signedOutTokens.add(account.accessToken)
-  await store.dispatch('updateTwitchAccount', null)
   const message = i18n.global.t('Settings.Twitch Account Settings.Signed out by Twitch')
-  showToast({ message, icon: ERROR_TOAST_ICON })
+  // Not removed, the account stays unused until the next start checks it again.
+  const removed = await store.dispatch('updateTwitchAccount', null).catch(() => false)
+  showToast({
+    message: removed
+      ? message
+      : i18n.global.t('Settings.YouTube Account Settings.Sign Out Failed', { error: 'Could not remove the Twitch account from this device' }),
+    icon: ERROR_TOAST_ICON
+  })
   recordNotification({
     kind: 'twitch-signed-out',
     ...getSettingsNotificationTarget('twitch-account'),

@@ -278,8 +278,15 @@ const account = computed(() => props.target.type === 'live' ? getTwitchAccount()
 const joined = ref(false)
 const chatNotice = ref('')
 const composer = useTemplateRef('composer')
-/** @type {string[]} the messages sent, until Twitch confirms them */
-let pendingMessages = []
+/**
+ * The message sent, until Twitch confirms or refuses it. Twitch drops some
+ * messages without saying so, and its confirmations don't name the message,
+ * so only one is on its way at a time.
+ * @type {string | null}
+ */
+let pendingMessage = null
+let pendingTimer = null
+const CONFIRMATION_TIMEOUT_MS = 10_000
 /** IDs Twitch confirmed, as it can send a confirmation again */
 let confirmedIds = new Set()
 let ownColor = ''
@@ -391,6 +398,22 @@ function syncScrollPosition() {
   if (stayAtEnd) scrollToBottom()
 }
 
+/** @returns {string | null} the message that was on its way */
+function settlePendingMessage() {
+  const text = pendingMessage
+  pendingMessage = null
+  if (pendingTimer !== null) clearTimeout(pendingTimer)
+  pendingTimer = null
+  return text
+}
+
+function reconnect() {
+  const previous = socket
+  socket = null
+  previous?.close()
+  connect()
+}
+
 function connect() {
   if (stopped || socket) return
   if (retryTimer) clearTimeout(retryTimer)
@@ -400,7 +423,7 @@ function connect() {
   // Signed out, chat is read anonymously.
   const signedIn = account.value
   joined.value = false
-  pendingMessages = []
+  settlePendingMessage()
   confirmedIds = new Set()
   connection.addEventListener('open', () => {
     if (signedIn) {
@@ -447,8 +470,8 @@ function handleChatCommand(command, signedIn) {
     const id = command.tags.id
     if (!id || confirmedIds.has(id)) return
     confirmedIds.add(id)
-    const text = pendingMessages.shift()
-    if (text !== undefined) {
+    const text = settlePendingMessage()
+    if (text !== null) {
       queueLiveMessage({ id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
     }
     return
@@ -461,7 +484,7 @@ function handleChatCommand(command, signedIn) {
   // Twitch refused a message, for example in a followers-only chat, or a
   // command it no longer takes in chat.
   const noticeId = command.tags['msg-id'] ?? ''
-  if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') pendingMessages.shift()
+  if (noticeId.startsWith('msg_') || noticeId === 'unrecognized_cmd') settlePendingMessage()
   chatNotice.value = command.text
 }
 
@@ -471,9 +494,11 @@ function handleChatCommand(command, signedIn) {
 function sendMessage(text) {
   // IRC ends a message at a line break.
   const message = text.replaceAll(/[\r\n]+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH)
-  if (!message || !joined.value || socket?.readyState !== WebSocket.OPEN) return
+  if (!message || !joined.value || pendingMessage !== null || socket?.readyState !== WebSocket.OPEN) return
   socket.send(`PRIVMSG #${props.target.id} :${message}\r\n`)
-  pendingMessages.push(message)
+  pendingMessage = message
+  // Twitch dropped it, so a new connection starts over without it.
+  pendingTimer = setTimeout(reconnect, CONFIRMATION_TIMEOUT_MS)
   chatNotice.value = ''
   composer.value?.clear()
   // Shows the message once Twitch confirms it.
@@ -556,11 +581,8 @@ watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetRe
 // Signing in or out reconnects, so chat continues as the account in use.
 watch(() => account.value?.accessToken ?? null, () => {
   if (props.target.type !== 'live' || stopped) return
-  const previous = socket
-  socket = null
-  previous?.close()
   chatNotice.value = ''
-  connect()
+  reconnect()
 })
 if (props.target.type === 'live') connect()
 else fetchReplay()
@@ -569,6 +591,7 @@ onBeforeUnmount(() => {
   stopped = true
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
+  if (pendingTimer !== null) clearTimeout(pendingTimer)
   if (liveMessageFrame !== null) cancelAnimationFrame(liveMessageFrame)
   socket?.close()
 })

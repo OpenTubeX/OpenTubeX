@@ -10,7 +10,7 @@ import { generateAudioTrackField } from '../api/local'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
 import { getEarliestYtDlpFormatExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
 import { parseTwitchChannelLogin } from '../../../twitchFollows'
 import { getTwitchAccessToken } from '../twitchAccount'
@@ -434,16 +434,21 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
     if (twitchVodId === null) throw error
 
     try {
-      const result = process.env.IS_CAPACITOR
-        ? await fetchTwitchSubOnlyVod(twitchVodId, capacitorHttpFetch)
-        : await window.ftElectron.twitchSubOnlyVod(twitchVodId)
-      if (!result) throw error
-
-      const { playlist, video, storyboardVtt } = result
       // The account's own playlist has every quality it may watch, unlike the one built from previews.
       const signedInManifest = await signedInVodRequest
       const useSignedIn = signedInManifest !== null && await probeYtDlpHlsManifest(signedInManifest)
-      const twitchVodRegistrationId = useSignedIn ? undefined : await registerTwitchVod(playlist)
+      const result = await (process.env.IS_CAPACITOR
+        ? fetchTwitchSubOnlyVod(twitchVodId, capacitorHttpFetch)
+        : window.ftElectron.twitchSubOnlyVod(twitchVodId)
+      ).catch(previewError => {
+        if (useSignedIn) return null
+        throw previewError
+      })
+      // Without previews, the signed-in playlist plays with the VOD's details alone.
+      const video = result?.video ?? (useSignedIn ? await fetchTwitchVodDetails(twitchVodId, appFetch) : null)
+      if (!video) throw error
+
+      const twitchVodRegistrationId = useSignedIn ? undefined : await registerTwitchVod(result.playlist)
       const owner = video.owner
       return {
         info: {
@@ -468,12 +473,12 @@ export async function getExternalYtDlpPlaybackSource(url, useAuthentication = fa
           formats: []
         },
         source: {
-          manifestSrc: useSignedIn ? signedInManifest : `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(playlist)}`,
+          manifestSrc: useSignedIn ? signedInManifest : `data:${MANIFEST_TYPE_HLS};charset=UTF-8,${encodeURIComponent(result.playlist)}`,
           manifestMimeType: MANIFEST_TYPE_HLS,
           legacyFormats: [],
           captions: [],
           captionTranslations: [],
-          storyboardSrc: storyboardVtt ? `data:text/vtt;charset=utf-8,${encodeURIComponent(storyboardVtt)}` : null,
+          storyboardSrc: result?.storyboardVtt ? `data:text/vtt;charset=utf-8,${encodeURIComponent(result.storyboardVtt)}` : null,
           isLive: false,
           ...(useSignedIn ? {} : { twitchSubOnlyVod: true, twitchVodRegistrationId })
         }

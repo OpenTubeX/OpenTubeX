@@ -253,9 +253,40 @@ export async function fetchTwitchLiveVod(login, fetcher) {
   return { playlist, startedAt }
 }
 
+/**
+ * @param {string} videoId
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ */
+async function queryVideo(videoId, fetcher) {
+  return (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher))?.video ?? null
+}
+
+function toVideoDetails(video) {
+  return {
+    title: video.title ?? null,
+    description: video.description ?? null,
+    duration: video.lengthSeconds ?? null,
+    viewCount: video.viewCount ?? null,
+    createdAt: video.createdAt ?? null,
+    thumbnail: video.previewThumbnailURL ?? null,
+    owner: video.owner ?? null
+  }
+}
+
+/**
+ * The details of a VOD, without its playlist.
+ * @param {string} videoId
+ * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
+ */
+export async function fetchTwitchVodDetails(videoId, fetcher) {
+  if (!/^\d{1,20}$/.test(videoId)) return null
+  const video = await queryVideo(videoId, fetcher)
+  return video ? toVideoDetails(video) : null
+}
+
 export async function fetchTwitchSubOnlyVod(videoId, fetcher) {
   if (!/^\d{1,20}$/.test(videoId)) return null
-  const video = (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher))?.video
+  const video = await queryVideo(videoId, fetcher)
   if (!video?.seekPreviewsURL) throw new Error('Twitch VOD preview is unavailable')
   const preview = new URL(video.seekPreviewsURL)
   const path = getVodPath(video, videoId)
@@ -265,14 +296,6 @@ export async function fetchTwitchSubOnlyVod(videoId, fetcher) {
   return {
     playlist,
     storyboardVtt: await storyboard,
-    video: {
-      title: video.title ?? null,
-      description: video.description ?? null,
-      duration: video.lengthSeconds ?? null,
-      viewCount: video.viewCount ?? null,
-      createdAt: video.createdAt ?? null,
-      thumbnail: video.previewThumbnailURL ?? null,
-      owner: video.owner ?? null
-    }
+    video: toVideoDetails(video)
   }
 }

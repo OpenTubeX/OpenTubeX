@@ -4089,4 +4089,53 @@ test.describe('with a Twitch account', () => {
     await expect(chat.locator('.comment').filter({ hasText: 'Too fast' })).toHaveCount(0)
     expect(ircLines).toEqual(expect.arrayContaining(['PRIVMSG #example :Hello chat', 'PRIVMSG #example :Too fast']))
   })
+
+  test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    const executable = path.join(app.userDataDir, 'twitch-failing-yt-dlp.sh')
+    await writeFile(executable, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo 2026.09.01; exit; fi\necho "Unable to download JSON metadata" >&2\nexit 1\n')
+    await chmod(executable, 0o755)
+    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await app.electronApp.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('twitch-sub-only-vod')
+      ipcMain.handle('twitch-sub-only-vod', () => { throw new Error('Twitch VOD preview is unavailable') })
+    })
+
+    const variantUrl = 'https://vod.example.test/chunked/index-dvr.m3u8'
+    const initUrl = 'https://vod.example.test/chunked/init.mp4'
+    const segmentUrl = 'https://vod.example.test/chunked/0.mp4'
+    const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+    const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
+    const cors = { 'Access-Control-Allow-Origin': '*' }
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { query } = route.request().postDataJSON()
+      if (query.includes('videoPlaybackAccessToken')) {
+        expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+        return route.fulfill({ json: { data: { videoPlaybackAccessToken: { value: '{}', signature: 'signature' } } } })
+      }
+      return route.fulfill({ json: { data: { video: { title: 'Account archive', lengthSeconds: 2, owner: { login: 'example', displayName: 'Example' } } } } })
+    })
+    await page.route(/^https:\/\/usher\.ttvnw\.net\/vod\/123456789\.m3u8\?/, route => route.fulfill({
+      contentType: 'application/vnd.apple.mpegurl',
+      headers: cors,
+      body: `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5040000,CODECS="avc1.64001f",RESOLUTION=1920x1080,FRAME-RATE=30\n${variantUrl}\n`
+    }))
+    await page.route(variantUrl, route => route.fulfill({
+      contentType: 'application/vnd.apple.mpegurl',
+      headers: cors,
+      body: `#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-VERSION:7\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MAP:URI="${initUrl}"\n#EXTINF:2,\n${segmentUrl}\n#EXT-X-ENDLIST\n`
+    }))
+    await page.route(initUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(0, fragmentStart) }))
+    await page.route(segmentUrl, route => route.fulfill({ contentType: 'video/mp4', headers: cors, body: fixture.subarray(fragmentStart) }))
+
+    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
+    await page.locator(sel.searchInput).press('Enter')
+    await expect(page.locator(`${activeTab} .externalMediaDetails`)).toContainText('Account archive')
+    await expect.poll(async () => {
+      const diagnostic = page.locator(`${activeTab} .externalMediaDiagnostic`)
+      if (await diagnostic.count()) return await diagnostic.textContent()
+      return await page.locator(`${activeTab} .videoPlayer video`).evaluate(video => video.currentTime > 0.2 ? 'playing' : 'pending')
+    }, { timeout: 10_000 }).toBe('playing')
+  })
 })
