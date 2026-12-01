@@ -549,7 +549,9 @@ Settings:
       Close to Tray: "Fechar para a bandeja"
       Minimize to Tray: "Minimizar para a bandeja"
     Tray required for background refresh: "O ícone na bandeja é necessário enquanto a atualização de inscrições em segundo plano estiver ativada."
-    Show Video Menu Button: Mostrar botão do menu do vídeo
+    Show Video Menu Button: "Mostrar botões de menu em vídeos e playlists"
+    Show Queue Menu Buttons: "Mostrar botões de menu na fila"
+    Show Watch Playlist Menu Buttons: "Mostrar botões de menu no painel da playlist"
     Swipe to refresh: Deslizar para atualizar
     Blur Thumbnails: Desfocar miniaturas
     Navigation:

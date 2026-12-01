@@ -635,7 +635,9 @@ Settings:
       Close to Tray: "Fermi al la taskopleto"
       Minimize to Tray: "Minimumigi al la taskopleto"
     Tray required for background refresh: La taskopleta piktogramo necesas dum la fona aktualigo de abonoj estas ŝaltita.
-    Show Video Menu Button: Montri butonon de videaĵa menuo
+    Show Video Menu Button: "Montri menuobutonojn ĉe videaĵoj kaj ludlistoj"
+    Show Queue Menu Buttons: "Montri menuobutonojn en la vico"
+    Show Watch Playlist Menu Buttons: "Montri menuobutonojn en la ludlista panelo"
     Swipe to refresh: Ŝovi por aktualigi
     Blur Thumbnails: Nebuligi bildetojn
     Navigation:

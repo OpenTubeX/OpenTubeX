@@ -518,6 +518,26 @@ $grid-mode-grab-bar-padding: 1em;
       }
     }
 
+    // In narrow queue and Watch page playlist rows, such as on phones or beside
+    // a menu button, the thumbnail scales down instead of being cropped to a strip.
+    @include is-watch-playlist-item {
+      grid-template-columns: auto fit-content(45%) minmax(0, 1fr);
+
+      .videoThumbnail {
+        justify-self: start;
+      }
+
+      .videoThumbnail .thumbnailImage {
+        inline-size: 133px;
+        max-inline-size: 100%;
+        block-size: auto;
+      }
+
+      .info {
+        min-inline-size: 0;
+      }
+    }
+
     &.result {
       .info {
         grid-template-columns: minmax(0, 1fr) auto;

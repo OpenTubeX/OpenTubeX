@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Sulge süsteemisalve"
       Minimize to Tray: "Minimeeri süsteemisalve"
     Tray required for background refresh: "Süsteemisalve ikoon on vajalik, kui tellimuste taustal värskendamine on lubatud."
-    Show Video Menu Button: Kuva videomenüü nupp
+    Show Video Menu Button: "Kuva videotel ja esitusloenditel menüünupud"
+    Show Queue Menu Buttons: "Kuva esitusjärjekorras menüünupud"
+    Show Watch Playlist Menu Buttons: "Kuva esitusloendi paanil menüünupud"
     Swipe to refresh: Värskendamiseks viipa
     Blur Thumbnails: Hägusta pisipildid
     Navigation:

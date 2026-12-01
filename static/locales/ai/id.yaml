@@ -597,7 +597,9 @@ Settings:
       Close to Tray: "Tutup ke baki sistem"
       Minimize to Tray: "Minimalkan ke baki sistem"
     Tray required for background refresh: "Ikon baki sistem diperlukan selama pembaruan langganan di latar belakang diaktifkan."
-    Show Video Menu Button: Tampilkan tombol menu video
+    Show Video Menu Button: "Tampilkan tombol menu pada video dan playlist"
+    Show Queue Menu Buttons: "Tampilkan tombol menu di antrean"
+    Show Watch Playlist Menu Buttons: "Tampilkan tombol menu di panel playlist"
     Swipe to refresh: Geser untuk menyegarkan
     Blur Thumbnails: Buramkan gambar mini
     Navigation:

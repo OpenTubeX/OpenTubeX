@@ -202,6 +202,16 @@ test('playlist row menu adds, moves and removes videos while thumbnail shortcuts
   await expect(page.getByRole('menuitem', { name: /^Remove from playlist$/i })).toBeVisible()
   await expect(page.locator('.contextMenu')).toHaveCSS('opacity', '1')
   await attachScreenshot('playlist row actions menu')
+  await page.keyboard.press('Escape')
+
+  // Without the optional menu buttons, the right-click menu offers the row actions.
+  await page.evaluate(() => window.$store.dispatch('updateShowWatchPlaylistMenuButtons', false))
+  await expect(page.locator('.watchVideoPlaylist .playlistItemMenu')).toHaveCount(0)
+  await item.locator('.h3Title').click({ button: 'right' })
+  await expect(page.getByRole('menuitem', { name: /^Add to playlist$/i })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: /^Move video up$/i })).toBeEnabled()
+  await page.getByRole('menuitem', { name: /^Remove from playlist$/i }).click()
+  await expect(titles).toHaveCount(videos.length - 2)
 })
 
 test('playlist thumbnails remove videos with one click or tap, and phones from the long-press menu', { tag: '@scale' }, async ({ app, page, attachScreenshot, uiScale }) => {

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Loka í kerfisbakka"
       Minimize to Tray: "Lágmarka í kerfisbakka"
     Tray required for background refresh: "Tákn í kerfisbakka er nauðsynlegt meðan uppfærsla áskrifta í bakgrunni er virk."
-    Show Video Menu Button: Sýna myndskeiðsvalmyndarhnapp
+    Show Video Menu Button: "Sýna valmyndarhnappa á myndskeiðum og spilunarlistum"
+    Show Queue Menu Buttons: "Sýna valmyndarhnappa í biðröðinni"
+    Show Watch Playlist Menu Buttons: "Sýna valmyndarhnappa í spilunarlistaspjaldinu"
     Swipe to refresh: Strjúktu til að endurhlaða
     Blur Thumbnails: Þoka smámyndir
     Navigation:

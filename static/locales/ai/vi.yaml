@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Đóng vào khay hệ thống"
       Minimize to Tray: "Thu nhỏ xuống khay hệ thống"
     Tray required for background refresh: "Biểu tượng khay hệ thống là bắt buộc khi bật làm mới kênh đăng ký trong nền."
-    Show Video Menu Button: Hiện nút trình đơn video
+    Show Video Menu Button: "Hiện nút trình đơn trên video và danh sách phát"
+    Show Queue Menu Buttons: "Hiện nút trình đơn trong hàng đợi"
+    Show Watch Playlist Menu Buttons: "Hiện nút trình đơn trong bảng danh sách phát"
     Swipe to refresh: Vuốt để làm mới
     Blur Thumbnails: Làm mờ hình thu nhỏ
     Navigation:

@@ -11,16 +11,16 @@ import { useContextMenuHold } from './useContextMenuHold'
  *   items: import('vue').Ref<object[]>,
  *   title: () => string,
  *   thumbnailActions?: import('vue').Ref<object[]>,
- *   beforeOpen?: () => void,
+ *   beforeOpen?: (event: Event) => void,
  * }} menu `thumbnailActions` lead the bottom sheet on phones. `beforeOpen`
- *   stops gestures, like a thumbnail swipe, that the menu replaces.
+ *   receives the opening event and stops gestures, like a thumbnail swipe, that the menu replaces.
  */
 export function useCardContextMenu({ items, title, thumbnailActions, beforeOpen }) {
   const openMobileContextActions = inject('openMobileContextActions')
   const hold = useContextMenuHold(openContextMenu)
 
   function openContextMenu(event) {
-    beforeOpen?.()
+    beforeOpen?.(event)
     // Channel links, dialogs and dropdowns keep their own menus
     if (event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')) return
     if (event.pointerType !== 'touch' && !process.env.IS_ELECTRON) {

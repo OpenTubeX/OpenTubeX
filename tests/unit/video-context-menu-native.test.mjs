@@ -104,6 +104,7 @@ test('Android video menus share a public video URL and omit private playlist IDs
       process: { env: { IS_CAPACITOR: true } },
       computed: get => ({ value: get() }),
       videoMenuOptions: { value: [] },
+      props: { rowMenuItems: [] },
       t: key => key,
       id: { value: 'video-id' },
       playlistSharable: { value: publicPlaylist },

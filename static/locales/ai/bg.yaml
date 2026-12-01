@@ -599,7 +599,9 @@ Settings:
       Close to Tray: "Затваряне в системната лента"
       Minimize to Tray: "Минимизиране в системната лента"
     Tray required for background refresh: "Иконата в системната лента е необходима, докато е включено фоновото обновяване на абонаментите."
-    Show Video Menu Button: Показване на бутона за менюто на видеоклипа
+    Show Video Menu Button: "Показване на бутоните за меню при видеоклипове и плейлисти"
+    Show Queue Menu Buttons: "Показване на бутоните за меню в опашката"
+    Show Watch Playlist Menu Buttons: "Показване на бутоните за меню в панела на плейлиста"
     Swipe to refresh: Плъзнете за опресняване
     Blur Thumbnails: Замъгляване на миниатюрите
     Navigation:

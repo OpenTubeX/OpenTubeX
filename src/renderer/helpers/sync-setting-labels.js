@@ -359,6 +359,8 @@ export const SYNC_SETTING_LABELS = {
   showThumbnailPreviews: 'Settings.General Settings.Show Thumbnail Previews',
   showToastTimeoutIndicator: 'Settings.Theme Settings.Show Toast Timeout Indicator',
   showVideoMenuButton: 'Settings.General Settings.Show Video Menu Button',
+  showQueueMenuButtons: 'Settings.General Settings.Show Queue Menu Buttons',
+  showWatchPlaylistMenuButtons: 'Settings.General Settings.Show Watch Playlist Menu Buttons',
   showVideoTitleWhenPaused: 'Settings.Distraction Free Settings.Show Video Title',
   hideFullscreenVideoTitle: 'Settings.Distraction Free Settings.Hide Full Screen Video Title',
   sponsorBlockChannelWhitelist: 'Video.Player.SponsorBlock.WhitelistChannel',

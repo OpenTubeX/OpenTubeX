@@ -773,6 +773,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Actions of the list that holds the video, such as the queue, which lead its menu.
+  rowMenuItems: {
+    type: Array,
+    default: () => [],
+  },
 })
 
 const emit = defineEmits([
@@ -1635,7 +1640,11 @@ const videoContextMenuItems = computed(() => {
   })
   const copyItems = items.filter(item => item.actionId?.startsWith('copy'))
   const openItems = items.filter(item => ['openYoutube', 'openInvidious', 'openYoutubeChannel', 'openInvidiousChannel'].includes(item.actionId))
-  const rows = items.filter(item => !copyItems.includes(item) && !openItems.includes(item))
+  const rows = [
+    ...props.rowMenuItems,
+    ...(props.rowMenuItems.length ? [{ type: 'separator' }] : []),
+    ...items.filter(item => !copyItems.includes(item) && !openItems.includes(item))
+  ]
   if (copyItems.length || openItems.length) rows.push({ type: 'separator' })
   if (copyItems.length) {
     rows.push(copyItems.length === 1

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Stäng till systemfältet"
       Minimize to Tray: "Minimera till systemfältet"
     Tray required for background refresh: "Ikonen i systemfältet krävs medan uppdatering av prenumerationer i bakgrunden är aktiverad."
-    Show Video Menu Button: Visa videomenyknapp
+    Show Video Menu Button: "Visa menyknappar på videor och spellistor"
+    Show Queue Menu Buttons: "Visa menyknappar i kön"
+    Show Watch Playlist Menu Buttons: "Visa menyknappar i spellistpanelen"
     Swipe to refresh: Svep för att uppdatera
     Blur Thumbnails: Gör miniatyrbilder suddiga
     Navigation:

@@ -597,7 +597,9 @@ Settings:
       Close to Tray: "Cau i'r hambwrdd"
       Minimize to Tray: "Lleihau i'r hambwrdd"
     Tray required for background refresh: "Mae angen yr eicon hambwrdd tra bo diweddaru tanysgrifiadau yn y cefndir wedi’i alluogi."
-    Show Video Menu Button: Dangos botwm dewislen fideo
+    Show Video Menu Button: "Dangos botymau dewislen ar fideos a rhestrau chwarae"
+    Show Queue Menu Buttons: "Dangos botymau dewislen yn y ciw"
+    Show Watch Playlist Menu Buttons: "Dangos botymau dewislen yn y panel rhestr chwarae"
     Swipe to refresh: Sychwch i adnewyddu
     Blur Thumbnails: Niwlio mân-luniau
     Navigation:

@@ -607,7 +607,9 @@ Settings:
       Close to Tray: "Luk til systembakken"
       Minimize to Tray: "Minimér til systembakken"
     Tray required for background refresh: "Ikonet i systembakken er påkrævet, mens opdatering af abonnementer i baggrunden er aktiveret."
-    Show Video Menu Button: Vis videomenuknap
+    Show Video Menu Button: "Vis menuknapper på videoer og playlister"
+    Show Queue Menu Buttons: "Vis menuknapper i køen"
+    Show Watch Playlist Menu Buttons: "Vis menuknapper i playlistepanelet"
     Swipe to refresh: Stryg for at opdatere
     Blur Thumbnails: Slør miniaturebilleder
     Navigation:

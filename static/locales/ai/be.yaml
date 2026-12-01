@@ -619,7 +619,9 @@ Settings:
       Close to Tray: "Згортваць у трэй пры закрыцці"
       Minimize to Tray: "Згортваць у трэй"
     Tray required for background refresh: "Значок у трэі неабходны, пакуль уключана фонавае абнаўленне падпісак."
-    Show Video Menu Button: Паказваць кнопку меню відэа
+    Show Video Menu Button: "Паказваць кнопкі меню на відэа і плэй-лістах"
+    Show Queue Menu Buttons: "Паказваць кнопкі меню ў чарзе"
+    Show Watch Playlist Menu Buttons: "Паказваць кнопкі меню на панэлі плэй-ліста"
     Swipe to refresh: Пацягніце, каб абнавіць
     Blur Thumbnails: Размываць мініяцюры
     Navigation:

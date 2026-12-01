@@ -598,7 +598,9 @@ Settings:
       Close to Tray: "Sistem sahəsinə bağla"
       Minimize to Tray: "Sistem sahəsinə kiçilt"
     Tray required for background refresh: "Abunəliklərin arxa planda yenilənməsi aktiv olduqda sistem sahəsi nişanı tələb olunur."
-    Show Video Menu Button: Video menyusu düyməsini göstər
+    Show Video Menu Button: "Videolarda və pleylistlərdə menyu düymələrini göstər"
+    Show Queue Menu Buttons: "Növbədə menyu düymələrini göstər"
+    Show Watch Playlist Menu Buttons: "Pleylist panelində menyu düymələrini göstər"
     Swipe to refresh: Yeniləmək üçün sürüşdür
     Blur Thumbnails: Miniatürləri bulanıqlaşdır
     Navigation:

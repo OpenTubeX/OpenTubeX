@@ -690,7 +690,9 @@ Settings:
       Close to Tray: "닫을 때 트레이로 보내기"
       Minimize to Tray: "최소화할 때 트레이로 보내기"
     Tray required for background refresh: "백그라운드 구독 새로고침이 활성화된 동안에는 트레이 아이콘이 필요합니다."
-    Show Video Menu Button: 동영상 메뉴 버튼 표시
+    Show Video Menu Button: "동영상 및 재생목록에 메뉴 버튼 표시"
+    Show Queue Menu Buttons: "대기열에 메뉴 버튼 표시"
+    Show Watch Playlist Menu Buttons: "재생목록 패널에 메뉴 버튼 표시"
     Swipe to refresh: 스와이프하여 새로고침
     Blur Thumbnails: 썸네일 흐리게 표시
     Navigation:

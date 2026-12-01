@@ -708,7 +708,9 @@ Settings:
       Close to Tray: "Zapri v sistemsko vrstico"
       Minimize to Tray: "Pomanjšaj v sistemsko vrstico"
     Tray required for background refresh: "Ikona v sistemski vrstici je potrebna, dokler je omogočeno osveževanje naročnin v ozadju."
-    Show Video Menu Button: Prikaži gumb menija videoposnetka
+    Show Video Menu Button: "Prikaži gumbe menija pri videoposnetkih in seznamih predvajanja"
+    Show Queue Menu Buttons: "Prikaži gumbe menija v čakalni vrsti"
+    Show Watch Playlist Menu Buttons: "Prikaži gumbe menija na plošči seznama predvajanja"
     Swipe to refresh: Povlecite za osvežitev
     Blur Thumbnails: Zamegli sličice
     Navigation:

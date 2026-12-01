@@ -378,7 +378,9 @@ Settings:
       Close to Tray: "Zamykaj do zasobnika"
       Minimize to Tray: "Minimalizuj do zasobnika"
     Tray required for background refresh: "Ikona w zasobniku jest wymagana, gdy odświeżanie subskrypcji w tle jest włączone."
-    Show Video Menu Button: Pokaż przycisk menu filmu
+    Show Video Menu Button: "Pokaż przyciski menu przy filmach i playlistach"
+    Show Queue Menu Buttons: "Pokaż przyciski menu w kolejce"
+    Show Watch Playlist Menu Buttons: "Pokaż przyciski menu w panelu playlisty"
     Swipe to refresh: Przeciągnij, aby odświeżyć
     Blur Thumbnails: Rozmyj miniatury
     Navigation:

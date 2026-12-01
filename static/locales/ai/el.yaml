@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Κλείσιμο στην περιοχή ειδοποιήσεων"
       Minimize to Tray: "Ελαχιστοποίηση στην περιοχή ειδοποιήσεων"
     Tray required for background refresh: "Το εικονίδιο απαιτείται όσο είναι ενεργή η ανανέωση συνδρομών στο παρασκήνιο."
-    Show Video Menu Button: Εμφάνιση κουμπιού μενού βίντεο
+    Show Video Menu Button: "Εμφάνιση κουμπιών μενού σε βίντεο και λίστες αναπαραγωγής"
+    Show Queue Menu Buttons: "Εμφάνιση κουμπιών μενού στην ουρά αναπαραγωγής"
+    Show Watch Playlist Menu Buttons: "Εμφάνιση κουμπιών μενού στο πλαίσιο της λίστας αναπαραγωγής"
     Swipe to refresh: Σύρετε για ανανέωση
     Blur Thumbnails: Θόλωση μικρογραφιών
     Navigation:

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Při zavření skrýt do oznamovací oblasti"
       Minimize to Tray: "Minimalizovat do oznamovací oblasti"
     Tray required for background refresh: "Ikona v oznamovací oblasti je nutná, pokud je zapnutá aktualizace odběrů na pozadí."
-    Show Video Menu Button: Zobrazit tlačítko nabídky videa
+    Show Video Menu Button: "Zobrazit tlačítka nabídky u videí a playlistů"
+    Show Queue Menu Buttons: "Zobrazit tlačítka nabídky ve frontě"
+    Show Watch Playlist Menu Buttons: "Zobrazit tlačítka nabídky v panelu playlistu"
     Swipe to refresh: Obnovit potažením
     Blur Thumbnails: Rozmazat miniatury
     Navigation:

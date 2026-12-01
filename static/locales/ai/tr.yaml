@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Sistem tepsisine kapat"
       Minimize to Tray: "Sistem tepsisine küçült"
     Tray required for background refresh: "Arka planda abonelik yenileme etkinken tepsi simgesi gereklidir."
-    Show Video Menu Button: Video menüsü düğmesini göster
+    Show Video Menu Button: "Videolarda ve oynatma listelerinde menü düğmelerini göster"
+    Show Queue Menu Buttons: "Kuyrukta menü düğmelerini göster"
+    Show Watch Playlist Menu Buttons: "Oynatma listesi panelinde menü düğmelerini göster"
     Swipe to refresh: Yenilemek için kaydır
     Blur Thumbnails: Küçük resimleri bulanıklaştır
     Navigation:

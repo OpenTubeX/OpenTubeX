@@ -609,7 +609,9 @@ Settings:
       Close to Tray: "கணினித் தட்டிற்கு மூடு"
       Minimize to Tray: "கணினித் தட்டிற்குக் குறை"
     Tray required for background refresh: "பின்னணியில் சந்தாக்களைப் புதுப்பித்தல் இயக்கப்பட்டிருக்கும் வரை கணினித் தட்டு சின்னம் தேவை."
-    Show Video Menu Button: காணொளி மெனு பொத்தானைக் காட்டு
+    Show Video Menu Button: "காணொளிகளிலும் பிளேலிஸ்ட்களிலும் மெனு பொத்தான்களைக் காட்டு"
+    Show Queue Menu Buttons: "வரிசையில் மெனு பொத்தான்களைக் காட்டு"
+    Show Watch Playlist Menu Buttons: "பிளேலிஸ்ட் பேனலில் மெனு பொத்தான்களைக் காட்டு"
     Swipe to refresh: புதுப்பிக்க ஸ்வைப் செய்யவும்
     Blur Thumbnails: சிறுபடங்களை மங்கலாக்கு
     Navigation:

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Pri zatvorení skryť do systémovej lišty"
       Minimize to Tray: "Minimalizovať do systémovej lišty"
     Tray required for background refresh: "Ikona v systémovej lište je potrebná, kým je zapnutá aktualizácia odberov na pozadí."
-    Show Video Menu Button: Zobraziť tlačidlo ponuky videa
+    Show Video Menu Button: "Zobraziť tlačidlá ponuky pri videách a playlistoch"
+    Show Queue Menu Buttons: "Zobraziť tlačidlá ponuky v poradí prehrávania"
+    Show Watch Playlist Menu Buttons: "Zobraziť tlačidlá ponuky na paneli playlistu"
     Swipe to refresh: Obnoviť potiahnutím
     Blur Thumbnails: Rozmazať miniatúry
     Navigation:

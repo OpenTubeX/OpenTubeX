@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "閉じるときにトレイに格納"
       Minimize to Tray: "最小化時にトレイに格納"
     Tray required for background refresh: "バックグラウンドでの登録チャンネルの更新が有効な間は、トレイアイコンが必要です。"
-    Show Video Menu Button: 動画メニューボタンを表示
+    Show Video Menu Button: "動画と再生リストにメニューボタンを表示"
+    Show Queue Menu Buttons: "キューにメニューボタンを表示"
+    Show Watch Playlist Menu Buttons: "再生リストパネルにメニューボタンを表示"
     Swipe to refresh: スワイプして更新
     Blur Thumbnails: サムネイルをぼかす
     Navigation:
