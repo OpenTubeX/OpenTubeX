@@ -41,6 +41,7 @@ import { disableDirectPlayer, getDirectPlayerFallbackReason, isAgeRestrictedPlay
 import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
@@ -1036,7 +1037,9 @@ function warmGoogleVideoConnection(data) {
   const formats = data.streamingData?.adaptiveFormats ?? []
   const url = (formats.find(format => format.mimeType?.startsWith('audio/')) ?? formats[0])?.url
   if (typeof url !== 'string') return
-  const warmUrl = new URL(url)
+  // The player will request the backup server instead when the user always wants it
+  // or the assigned node did not respond, so warm the connection to that one
+  const warmUrl = new URL(avoidUnreachableGoogleVideoHost(url))
   const lastWarmed = warmedGoogleVideoHosts.get(warmUrl.hostname)
   if (lastWarmed !== undefined && Date.now() - lastWarmed < GOOGLE_VIDEO_WARM_INTERVAL_MS) return
   warmedGoogleVideoHosts.set(warmUrl.hostname, Date.now())

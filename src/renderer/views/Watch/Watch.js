@@ -1600,6 +1600,11 @@ export default defineComponent({
     }
   },
   watch: {
+    // The late /next response can replace the description chapters of the
+    // /player response with a different list, even while the video is paused.
+    videoChapters() {
+      this.syncCurrentChapterIndex(this.currentTime)
+    },
     // Waiting for the player's turn starts once the streams are known
     playerStreamsReady(ready) {
       if (ready && this.loadingInBackground) this.waitForBackgroundPlaybackTurn()
@@ -5336,14 +5341,22 @@ export default defineComponent({
       this.watchTimeTracker.track()
       this.markAsWatchedIfFinished(currentSeconds)
       this.keepHistoryEntryAlive(currentSeconds)
+      this.syncCurrentChapterIndex(currentSeconds)
+    },
 
+    /**
+     * @param {number} currentSeconds
+     */
+    syncCurrentChapterIndex: function (currentSeconds) {
       const chapters = this.videoChapters
 
       if (this.hideChapters || chapters.length === 0) {
         return
       }
 
-      const currentChapterStart = chapters[this.videoCurrentChapterIndex].startSeconds
+      // The chapters can be replaced with a shorter list, which leaves the
+      // index past their end, so search those from the start.
+      const currentChapterStart = chapters[this.videoCurrentChapterIndex]?.startSeconds ?? Infinity
 
       if (currentSeconds !== currentChapterStart) {
         let i = currentSeconds < currentChapterStart ? 0 : this.videoCurrentChapterIndex
@@ -5351,9 +5364,11 @@ export default defineComponent({
         for (; i < chapters.length; i++) {
           if (currentSeconds < chapters[i].endSeconds) {
             this.videoCurrentChapterIndex = i
-            break
+            return
           }
         }
+
+        this.videoCurrentChapterIndex = Math.min(this.videoCurrentChapterIndex, chapters.length - 1)
       }
     },
 
