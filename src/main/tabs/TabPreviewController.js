@@ -166,8 +166,9 @@ export class TabPreviewController {
       const revision = this._captureRevisions.get(tab) ?? 0
       const dataUrl = await tabPreviewStorage.read(tab.previewFileName)
       // A capture during the read made the file's previous contents stale,
-      // even if its preview has left memory again since.
-      if (revision !== (this._captureRevisions.get(tab) ?? 0)) continue
+      // even if its preview has left memory again since. A filter change
+      // during the read makes them unusable, which the next pass returns.
+      if (revision !== (this._captureRevisions.get(tab) ?? 0) || tab.previewFilter !== this.previewFilter) continue
       if (dataUrl != null) {
         this._rememberDataUrl(tab, dataUrl)
       }
@@ -189,16 +190,16 @@ export class TabPreviewController {
       return null
     }
 
-    const cachedPreview = await this._getCachedDataUrl(tab)
     if (
-      tab.id !== this.manager.presentedTabId ||
-      this.manager.browserWindow.webContents.isDestroyed() ||
-      this.manager._getTabLoadingState(tab)
+      tab.id === this.manager.presentedTabId &&
+      !this.manager.browserWindow.webContents.isDestroyed() &&
+      !this.manager._getTabLoadingState(tab)
     ) {
-      return cachedPreview ?? getVideoThumbnailUrl(tab.url)
+      await this.refresh(tab)
     }
-
-    return await this.refresh(tab) ?? cachedPreview ?? getVideoThumbnailUrl(tab.url)
+    // Read after the refresh, since the filter can change while the page is
+    // captured. A new capture is still in memory, so this does not hit the disk.
+    return await this._getCachedDataUrl(tab) ?? getVideoThumbnailUrl(tab.url)
   }
 
   /**
