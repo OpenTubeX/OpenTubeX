@@ -208,7 +208,9 @@ import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import {
+  canOpenQueuedMediaInExternalPlayer,
   isPlainLeftClick,
+  openQueuedItemInExternalPlayer,
   openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
   queuedMediaOpensInExternalPlayer,
 } from '../../helpers/externalMediaPlayer'
@@ -339,7 +341,19 @@ const openMenuQueueItemId = ref(null)
 function queueItemActions(queueItemId) {
   const index = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (index === -1) return []
+  const item = items.value[index]
   return [
+    ...(canOpenQueuedMediaInExternalPlayer(item)
+      ? [{
+          label: t('Video.External Player.OpenInTemplate', { externalPlayer: store.getters.getExternalPlayer }),
+          icon: ['fas', 'external-player'],
+          enabled: true,
+          run: () => {
+            emit('pause-player')
+            openQueuedItemInExternalPlayer(item, isIncognitoTab.value)
+          },
+        }]
+      : []),
     { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveWithKeyboard(queueItemId, -1) },
     { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveWithKeyboard(queueItemId, 1) },
     { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },

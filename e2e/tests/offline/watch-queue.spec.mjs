@@ -409,8 +409,15 @@ test('removes a queued video that a click opens in the default external player',
   expect(page.url()).toBe(currentUrl)
   await expect.poll(() => page.evaluate(videoId => window.$store.getters.getHistoryCacheById[videoId]?.isWatched, mediaUrl)).toBe(true)
 
-  // In other viewing modes, a click plays it on its media page and takes it from the queue.
+  // In other viewing modes, its right-click menu still opens it there, and it stays queued.
   await page.evaluate(() => window.$store.dispatch('updateDefaultViewingMode', 'default'))
+  await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: 'Queued page media' }).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Open in mpv', exact: true }).click()
+  await expect.poll(async () => JSON.parse(await readFile(capturedArguments, 'utf8')).at(-1)).toBe(pageMediaUrl)
+  expect(page.url()).toBe(currentUrl)
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video', 'Queued page media'])
+
+  // A click plays it on its media page and takes it from the queue.
   await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: 'Queued page media' }).click()
   await expect(page).toHaveURL(/#\/external-media\?url=/)
   await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchQueue.map(item => item.title))).toEqual(['Next queued video'])

@@ -45,14 +45,32 @@ export function isPlainLeftClick(event) {
 }
 
 /**
+ * Whether a watch queue item is media from another site that the external
+ * player can open.
+ * @param {{ videoId: string, route?: { path?: string } } | undefined} item a watch queue item
+ */
+export function canOpenQueuedMediaInExternalPlayer(item) {
+  return process.env.IS_ELECTRON && store.getters.getExternalPlayer !== '' &&
+    item?.route?.path === '/external-media' && isExternalMediaHistoryId(item.videoId)
+}
+
+/**
  * Like YouTube videos, queued media from other sites opens in the external
  * player when that is the default viewing mode.
  * @param {{ videoId: string, route?: { path?: string } } | undefined} item a watch queue item
  */
 export function queuedMediaOpensInExternalPlayer(item) {
-  return process.env.IS_ELECTRON && store.getters.getExternalPlayer !== '' &&
-    store.getters.getDefaultViewingMode === 'external_player' &&
-    item?.route?.path === '/external-media' && isExternalMediaHistoryId(item.videoId)
+  return store.getters.getDefaultViewingMode === 'external_player' && canOpenQueuedMediaInExternalPlayer(item)
+}
+
+/**
+ * @param {{ videoId: string } & Record<string, unknown>} item a watch queue item
+ * @param {boolean} incognito
+ * @returns {Promise<boolean>} whether the player started
+ */
+export function openQueuedItemInExternalPlayer(item, incognito) {
+  const { videoId, title, author, authorId, thumbnail, lengthSeconds, isLive } = item
+  return openExternalMediaInExternalPlayer({ videoId, title, author, authorId, thumbnail, lengthSeconds, isLive }, incognito)
 }
 
 /**
@@ -67,7 +85,5 @@ export function queuedMediaOpensInExternalPlayer(item) {
 export async function openQueuedMediaInExternalPlayer(item, event, incognito) {
   event.preventDefault()
   const plainLeftClick = isPlainLeftClick(event)
-  const { videoId, title, author, authorId, thumbnail, lengthSeconds, isLive } = item
-  return await openExternalMediaInExternalPlayer({ videoId, title, author, authorId, thumbnail, lengthSeconds, isLive }, incognito) &&
-    plainLeftClick
+  return await openQueuedItemInExternalPlayer(item, incognito) && plainLeftClick
 }
