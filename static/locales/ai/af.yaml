@@ -416,6 +416,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Verwyder video's sodra hulle die drempelpersentasie vir gekyk bereik wat in die privaatheidsinstellings gestel is."
   Removal threshold: "Verwyderingsdrempel"
   Removal threshold Tooltip: "Video's word verwyder nadat die gekose persentasie bereik is en daar nie meer as 2 minute oor is nie. By 0% word hulle verwyder wanneer afspeel begin. By 100% word hulle verwyder wanneer afspeel eindig."
+  Play audio only: "Speel slegs oudio"
+  Play audio only Tooltip: "Speel die video's van hierdie snitlys met oudioformate, wat data bespaar. Jy kan tydens kyk na videoformate oorskakel."
   Repair Playlists: Herstel afspeellyste
   Repair Description: Herstel ontbrekende videobesonderhede nadat afspeellyste ingevoer is. Die volgorde van die afspeellys bly onveranderd.
   Add Missing Videos: Voeg ontbrekende video’s van die bronafspeellys by
@@ -1144,12 +1146,6 @@ Settings:
       Seeking: Spoel
     Lights Off: Ligte af
     Mirror Video: "Spieël video"
-    Show Lights Off Toggle: Wys Ligte af-wisselaar
-    Show Volume Boost Toggle: Wys volumeversterking-wisselaar
-    Show Mono Audio Toggle: Wys mono-oudio-wisselaar
-    Show Mirror Video Toggle: "Wys video-spieëlwisselaar"
-    Show Rotate Video Menu: "Wys Draai video-kieslys"
-    Show Music Mode Toggle: Wys musiekmodus-wisselaar
     Swipe Gestures:
       Fullscreen Brightness: Volle helderheid in volskerm
       Left: Swiep aan linkerkant
@@ -1236,12 +1232,10 @@ Settings:
     Mono Audio: Mono-oudio
     Normalize Loudness: 'Normaliseer luidheid'
     Skip Silence: Slaan stilte oor
-    Show Skip Silence Toggle: Wys Slaan stilte oor-wisselaar
     Enable DLNA Casting: Aktiveer DLNA-uitsaai
     Enable Skip Silence by Default: Aktiveer Slaan stilte oor by verstek
     Enable Video Zoom: Aktiveer videozoem
     Enable Seek History: Aktiveer spoelgeskiedenis
-    Show Seek Bar Filmstrip: "Wys soekbalk-filmstrook"
     Pause on Stream Recovery: Pouseer by stroomherstel
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
@@ -1340,6 +1334,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
+      Hide Video Description: Maak die video swart terwyl dit aanhou speel
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
   Channel Settings:
     Channel Settings: Kanaalinstellings
@@ -2089,6 +2084,7 @@ Settings:
     Revoke Failed: Van Twitch afgemeld, maar Twitch het nie bevestig dat die aanmelding beëindig is nie. U kan dit onder Verbindings in u Twitch-instellings ontkoppel.
     Signed out by Twitch: Twitch het die aanmelding beëindig. Meld weer in Instellings aan om u rekening verder te gebruik.
     Sync Follows: Sinkroniseer gevolgde kanale met Twitch
+    Earn Channel Points: "Verdien kanaalpunte en kykreekse"
     Synced: Met Twitch gesinkroniseer
     Sync Failed: "Kon nie met Twitch sinkroniseer nie: {error}"
 Tutorial:
@@ -2604,6 +2600,7 @@ Video:
       Copy as Markdown: Kopieer as Markdown
       Copied: Nota as Markdown gekopieer
       Obsidian Failed: Kon nie Obsidian oopmaak nie
+    Hide Video: Versteek video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'
@@ -3007,6 +3004,7 @@ Tooltips:
     Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
   Twitch Account Settings:
     Sync Follows: Kanale wat u op Twitch volg, word ook hier gevolg, en kanale wat u daar ontvolg, word ook hier ontvolg. As u ’n Twitch-kanaal hier volg of ontvolg, gebeur dieselfde op Twitch. Die eerste sinkronisering voeg slegs kanale by.
+    Earn Channel Points: "Terwyl jy ’n regstreekse stroom kyk, laat OpenTubeX Twitch elke minuut weet dat jy kyk, soos Twitch se webwerf doen, sodat jy kanaalpunte verdien en jou kykreekse behou. Bonuspunte word vir jou geëis. Incognito-oortjies rapporteer nie wat jy kyk nie."
 Yattee Server:
   API Error (Click to copy): Yattee-bedienerfout (klik om te kopieer)
   Errors:
@@ -3067,6 +3065,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Doen ’n ontdane spoel oor
   New Incognito Tab: Skep ’n nuwe incognito-oortjie
   Shortcuts Label: Kortpaaie
+  Refresh Subscriptions: Herlaai die intekeningvoer
 CommandPalette:
   Title: Opdragpalet
   Open: Maak opdragpalet oop
@@ -3502,6 +3501,35 @@ Twitch Account:
   Follow Failed: "Kon nie {name} op Twitch volg nie: {error}"
   Unfollow Failed: "Kon nie {name} op Twitch ontvolg nie: {error}"
   Follows Synced: "Gevolgde kanale vanaf Twitch gesinkroniseer: {added} bygevoeg, {removed} verwyder"
+  Channel Points: "Kanaalpunte"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Beklemtoon my boodskap"
+  Send a Message in Sub-Only Mode: "Stuur ’n boodskap in slegs-intekenaar-modus"
+  Unlock a Random Sub Emote: "Ontsluit ’n ewekansige intekenaar-emote"
+  Choose an Emote to Unlock: "Kies ’n emote om te ontsluit"
+  Modify a Single Emote: "Verander ’n enkele emote"
+  Emote Modifiers:
+    Black and White: "Swart-en-wit"
+    Horizontal Flip: "Horisontaal omgeflip"
+    Sunglasses: "Sonbril"
+    Squished: "Platgedruk"
+    Thinking: "Dinkend"
+  Reward Paused: "Gepouseer"
+  Reward Sold Out: "Uitverkoop vir hierdie stroom"
+  Reward Cooldown: "Afkoeltyd loop"
+  Reward Subscribers Only: "Slegs intekenaars"
+  Reward No Emotes: "Jy het reeds elke emote"
+  Reward Loading: Laai…
+  Reward Emotes Failed: "Kon nie jou emotes laai nie"
+  Reward Message: "Jou boodskap"
+  Redeem for: "Wissel in vir {points}"
+  No Rewards: "Hierdie kanaal bied tans geen belonings vir kanaalpunte nie."
+  Rewards Failed: "Kon nie die belonings laai nie: {error}"
+  Not Enough Points: "Jy het nie genoeg punte vir hierdie beloning nie."
+  Reward Changed: "Die kanaal het hierdie beloning verander. Kyk daarna en probeer weer."
+  Redeem Failed: "Kon nie die beloning inwissel nie: {error}"
+  Reward Redeemed: "{reward} ingewissel"
+  Emote Unlocked: "Emote {emote} ontsluit"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

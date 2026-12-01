@@ -143,7 +143,7 @@ test.describe('video context menu', () => {
         // The sheet slides in, so measure it only after its enter animation ends.
         await menu.evaluate(element => Promise.all([element, element.parentElement.querySelector(':scope > [data-bottom-sheet-backdrop]')]
           .flatMap(node => node.getAnimations())
-          .map(animation => animation.finished)))
+          .map(animation => animation.finished.catch(() => {}))))
         const actions = menu.getByRole('menuitem').filter({ visible: true })
         await expect(page.locator('.contextMenu')).toHaveCount(0)
         for (const name of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link']) {

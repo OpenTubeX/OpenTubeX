@@ -450,6 +450,7 @@ const DefaultKeyboardShortcuts = {
       NAVIGATE_TO_DOWNLOADS: 'ctrl+J',
       NAVIGATE_TO_HISTORY: 'ctrl+H',
       NAVIGATE_TO_HISTORY_MAC: 'cmd+Y',
+      REFRESH_SUBSCRIPTIONS: '',
       NEW_WINDOW: 'ctrl+N',
       RESTORE_CLOSED_WINDOW: 'ctrl+shift+N',
       MINIMIZE_WINDOW: 'ctrl+M',
@@ -508,6 +509,7 @@ const DefaultKeyboardShortcuts = {
       TOGGLE_QUICK_BOOKMARK: 'b',
       OPEN_ADD_TO_PLAYLIST: 'shift+s',
       TAKE_TIMESTAMP_NOTE: 'n',
+      TOGGLE_HIDE_VIDEO: '',
     },
     PLAYBACK: {
       PLAY: 'k',

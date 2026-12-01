@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { test, expect, goTo, sel, repoRoot } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
-import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 const videoId = 'jNQXAC9IVRw'
@@ -601,6 +601,65 @@ test.describe('local player request concurrency', () => {
     })
   })
 
+  test('plays the videos of an audio only playlist with audio formats', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePlayableVisionOsStreams(page)
+    await openMockedVideo(page)
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(async view => {
+      await view.$store.dispatch('addPlaylist', {
+        _id: 'ft-playlist--audio-only',
+        playlistName: 'Audio only',
+        audioOnly: true,
+        videos: [
+          { videoId: 'jNQXAC9IVRw', playlistItemId: 'first', title: 'First' },
+          { videoId: 'dQw4w9WgXc', playlistItemId: 'second', title: 'Second' },
+        ]
+      })
+      // The short demo streams would otherwise end and play the next video before the checks
+      view.autoplayNextPlaylistVideo = false
+    })
+    const openVideo = (videoId, playlistItemId) => watch.evaluate((view, [videoId, playlistItemId]) => view.tabRouter.push({
+      path: `/watch/${videoId}`,
+      query: playlistItemId ? { playlistId: 'ft-playlist--audio-only', playlistType: 'user', playlistItemId } : {}
+    }), [videoId, playlistItemId])
+    const playback = async () => {
+      await waitForPlayback(page)
+      return watch.evaluate(view => ({ videoId: view.videoId, watchingPlaylist: view.watchingPlaylist, activeFormat: view.activeFormat }))
+    }
+
+    await openVideo('jNQXAC9IVRw', 'first')
+    await expect.poll(playback).toEqual({ videoId: 'jNQXAC9IVRw', watchingPlaylist: true, activeFormat: 'audio' })
+    await expect(page.locator(`${activeTab} .ftVideoPlayer .musicAudioSurface`)).toBeVisible()
+
+    // Video formats picked for one video do not carry over to the next one
+    await watch.evaluate(view => view.handleFormatChange('dash'))
+    await expect.poll(() => watch.evaluate(view => view.activeFormat)).toBe('dash')
+    await openVideo('dQw4w9WgXc', 'second')
+    await expect.poll(playback).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
+
+    // Outside the playlist, videos use the default format again
+    await openVideo('jNQXAC9IVRw')
+    await expect.poll(playback).toEqual({ videoId: 'jNQXAC9IVRw', watchingPlaylist: false, activeFormat: 'dash' })
+
+    // A profile switch reloads the playlists, a video opened meanwhile plays audio only once they arrive
+    const playlists = await watch.evaluate(view => {
+      const playlists = JSON.parse(JSON.stringify(view.$store.getters.getAllPlaylists))
+      view.$store.commit('setAllPlaylists', [])
+      view.$store.commit('setPlaylistsReady', false)
+      return playlists
+    })
+    await openVideo('dQw4w9WgXc', 'second')
+    await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist])).toEqual(['dQw4w9WgXc', false])
+    await watch.evaluate((view, playlists) => {
+      view.$store.commit('setAllPlaylists', playlists)
+      view.$store.commit('setPlaylistsReady', true)
+    }, playlists)
+    await expect.poll(playback).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
+    await watch.dispose()
+  })
+
   test.describe('with a fixed quality and subtitles', () => {
     test.use({
       seed: {
@@ -763,4 +822,122 @@ test.describe('local player request concurrency', () => {
       }
     })
   }
+})
+
+test.describe('audio only playlists with yt-dlp', () => {
+  test.use({
+    seed: {
+      settings: {
+        videoPlaybackEngine: 'yt-dlp',
+        ytDlpPlaybackEngineDefaultMigration: true,
+        defaultVideoFormat: 'dash',
+        useSponsorBlock: false,
+      }
+    }
+  })
+
+  test('plays audio formats when the playlists reload while yt-dlp extracts the streams', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePostLiveMedia(page)
+    await page.route('https://audio-only-playlist.test/*.m3u8', route => {
+      const filename = new URL(route.request().url()).pathname
+      const media = filename === '/video.m3u8' ? POST_LIVE_VIDEO_URL : POST_LIVE_AUDIO_URL
+      return route.fulfill({
+        contentType: 'application/x-mpegurl',
+        body: filename === '/master.m3u8'
+          ? `#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",LANGUAGE="en",NAME="English",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=84000,CODECS="avc1.42c00d,mp4a.40.2",RESOLUTION=320x180,AUDIO="audio"
+video.m3u8
+`
+          : `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXT-X-VERSION:7
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-MAP:URI="${media}"
+#EXTINF:2,
+${media}
+#EXT-X-ENDLIST
+`
+      })
+    })
+    // Holds the extraction of the streams while the gate is set
+    await app.electronApp.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('yt-dlp-get-playback-info')
+      ipcMain.handle('yt-dlp-get-playback-info', async () => {
+        await globalThis.__ytDlpGate
+        return {
+          isLive: false,
+          liveStatus: 'not_live',
+          hlsManifestUrl: 'https://audio-only-playlist.test/master.m3u8',
+          formats: [],
+          duration: 2,
+          storyboardVtt: null,
+          title: 'Audio only playlist test',
+          captions: [],
+          captionTranslations: [],
+          version: 'test'
+        }
+      })
+    })
+    await openMockedVideo(page)
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => {
+      // The short streams would otherwise end and play the next video before the checks
+      view.autoplayNextPlaylistVideo = false
+      view.autoplayNextRecommendedVideo = false
+    })
+    // A profile switch reloads the playlists while the video opened meanwhile extracts its streams
+    const reloadPlaylistsWhileExtracting = async (videoId, playlistItemId) => {
+      const playlists = await watch.evaluate(view => {
+        const playlists = JSON.parse(JSON.stringify(view.$store.getters.getAllPlaylists))
+        view.$store.commit('setAllPlaylists', [])
+        view.$store.commit('setPlaylistsReady', false)
+        return playlists
+      })
+      await app.electronApp.evaluate(() => {
+        globalThis.__ytDlpGate = new Promise((resolve, reject) => {
+          globalThis.__releaseYtDlp = resolve
+          globalThis.__failYtDlp = reject
+        })
+      })
+      await watch.evaluate((view, [videoId, playlistItemId]) => view.tabRouter.push({
+        path: `/watch/${videoId}`,
+        query: { playlistId: 'ft-playlist--audio-only', playlistType: 'user', playlistItemId }
+      }), [videoId, playlistItemId])
+      // The metadata loaded, only the streams are still pending
+      await expect.poll(() => watch.evaluate(view => [view.videoId, view.isLoading, view.ytDlpStreamsPending]))
+        .toEqual([videoId, false, true])
+      await watch.evaluate((view, playlists) => {
+        view.$store.commit('setAllPlaylists', playlists)
+        view.$store.commit('setPlaylistsReady', true)
+      }, playlists)
+    }
+
+    await watch.evaluate(view => view.$store.dispatch('addPlaylist', {
+      _id: 'ft-playlist--audio-only',
+      playlistName: 'Audio only',
+      audioOnly: true,
+      videos: [
+        { videoId: 'jNQXAC9IVRw', playlistItemId: 'first', title: 'First' },
+        { videoId: 'dQw4w9WgXc', playlistItemId: 'second', title: 'Second' },
+      ]
+    }))
+    await reloadPlaylistsWhileExtracting('dQw4w9WgXc', 'second')
+    await app.electronApp.evaluate(() => globalThis.__releaseYtDlp())
+
+    await expect.poll(async () => {
+      await waitForPlayback(page)
+      return watch.evaluate(view => ({ videoId: view.videoId, watchingPlaylist: view.watchingPlaylist, activeFormat: view.activeFormat }))
+    }).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
+
+    // When yt-dlp then fails, the built-in legacy formats play instead of the missing audio formats
+    await reloadPlaylistsWhileExtracting('jNQXAC9IVRw', 'first')
+    await app.electronApp.evaluate(() => globalThis.__failYtDlp(new Error('Extraction failed')))
+    await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist, view.playerStreamsPending, view.activeFormat]))
+      .toEqual(['jNQXAC9IVRw', true, false, 'legacy'])
+    await watch.dispose()
+  })
 })

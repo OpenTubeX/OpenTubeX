@@ -454,8 +454,12 @@ const subscriptionsHoldRefreshScope = effectScope()
 /** @type {import('vue').ShallowRef<ReturnType<typeof import('../../composables/useSubscriptionsHoldRefresh').useSubscriptionsHoldRefresh> | null>} */
 const subscriptionsHoldRefresh = shallowRef(null)
 
-async function refreshSubscriptionsInBackground() {
+function refreshSubscriptionsInBackground() {
   lightHaptic()
+  refreshSubscriptions()
+}
+
+async function refreshSubscriptions() {
   try {
     if (subscriptionsHoldRefresh.value === null) {
       const { useSubscriptionsHoldRefresh } = await import('../../composables/useSubscriptionsHoldRefresh')
@@ -468,6 +472,8 @@ async function refreshSubscriptionsInBackground() {
 }
 
 const { onPointerDown: startSubscriptionsHold } = usePointerHold(refreshSubscriptionsInBackground)
+// App.vue dispatches this for the refresh subscriptions keyboard shortcut.
+const REFRESH_SUBSCRIPTIONS_EVENT = 'opentubex:refresh-subscriptions'
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideActiveSubscriptions = computed(() => {
@@ -711,6 +717,7 @@ onMounted(() => {
   updateScrollLayout()
   window.addEventListener('scroll', updateScrollVisibility, { passive: true })
   window.addEventListener('resize', updateScrollLayout)
+  window.addEventListener(REFRESH_SUBSCRIPTIONS_EVENT, refreshSubscriptions)
 })
 
 onBeforeUnmount(() => {
@@ -722,6 +729,7 @@ onBeforeUnmount(() => {
   if (scrollResumeFrame !== null) cancelAnimationFrame(scrollResumeFrame)
   window.removeEventListener('scroll', updateScrollVisibility)
   window.removeEventListener('resize', updateScrollLayout)
+  window.removeEventListener(REFRESH_SUBSCRIPTIONS_EVENT, refreshSubscriptions)
 })
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)

@@ -1357,14 +1357,14 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
 
   await externalMedia.locator('.videoPlayer').hover()
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
   const theatrePlayerBox = await externalMedia.locator('.videoPlayer').boundingBox()
   const theatreChatBox = await externalMedia.locator('.twitchChat').boundingBox()
   expect(theatrePlayerBox.width).toBeGreaterThan(playerBox.width)
   expect(theatreChatBox.y).toBeGreaterThan(theatrePlayerBox.y + theatrePlayerBox.height - 5)
   await attachScreenshot('Twitch chat theatre layout')
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 
   await toggle.click()
   await expect(externalMedia.locator('.twitchChat')).toHaveCount(0)
@@ -1695,12 +1695,20 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
       body: isInit ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
     })
   })
+  await page.evaluate(() => window.$store.dispatch('updateUseQuickPlaybackSpeedBar', true))
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const video = player.locator('video')
   const isLive = () => player.evaluate(element => element.ui?.getControls().getPlayer().isLive() ?? false)
   await expect.poll(isLive).toBe(true)
+  const liveTime = player.locator('.shaka-current-time:not(.ft-playback-adjusted-time)')
+  const speedBar = player.locator('.ft-quick-playback-rate-bar')
+  // Shaka cancels faster speeds at the live edge, so the speed presets only show behind it
+  await player.hover()
+  await expect(liveTime).toBeDisabled()
+  // toBeHidden would also pass while Shaka rebuilds the controls without the bar
+  await expect(speedBar).toHaveCSS('display', 'none')
   // The seek bar covers the whole broadcast, although the live playlist only covers the last seconds
   await expect.poll(() => player.evaluate(element => {
     const { start, end } = element.ui.getControls().getPlayer().seekRange()
@@ -1719,7 +1727,6 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
   expect(await video.evaluate(element => element.currentTime)).toBeLessThan(25)
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 
-  const liveTime = player.locator('.shaka-current-time:not(.ft-playback-adjusted-time)')
   // Shaka only enables the time once playback is behind live, and only updates it while the controls are shown
   let hoverX = 10
   await expect.poll(async () => {
@@ -1727,9 +1734,16 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
     await player.hover({ position: { x: hoverX, y: 10 } })
     return await liveTime.isEnabled()
   }).toBe(true)
+  await expect(speedBar).toBeVisible()
   await liveTime.click()
   // The recording is an EVENT playlist, which Shaka does not consider live
   await expect.poll(isLive).toBe(true)
+  await expect.poll(async () => {
+    hoverX = 30 - hoverX
+    await player.hover({ position: { x: hoverX, y: 10 } })
+    return await liveTime.isDisabled()
+  }).toBe(true)
+  await expect(speedBar).toHaveCSS('display', 'none')
 })
 
 /**
@@ -4287,6 +4301,223 @@ test.describe('with a Twitch account', () => {
       await expect(sent.locator('img.chatEmoteImage')).toHaveCount(2)
       await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
     })
+  })
+
+  test('spends channel points on the rewards of a Twitch livestream from its chat', { tag: '@scale' }, async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+      ws.onMessage(message => {
+        if (!String(message).includes('JOIN #example')) return
+        ws.send('@color=;display-name=ExampleViewer :tmi.twitch.tv USERSTATE #example\r\n')
+        ws.send('@emote-only=0;room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
+      })
+    })
+    const reward = (id, title, cost, more = {}) => ({
+      id,
+      title,
+      cost,
+      prompt: null,
+      isEnabled: true,
+      isPaused: false,
+      isInStock: true,
+      isSubOnly: false,
+      isUserInputRequired: false,
+      pricingType: 'POINTS',
+      cooldownExpiresAt: null,
+      backgroundColor: '#00E5CB',
+      image: null,
+      defaultImage: null,
+      ...more
+    })
+    let balance = 1200
+    // Enough rewards to scroll, which the channel removes after the first redemption
+    let fillers = Array.from({ length: 8 }, (_, index) => reward(`filler-${index}`, `Filler ${index}`, index + 1))
+    const redemptions = []
+    const emote = (id, token) => ({ id, token, assetType: 'STATIC', type: 'SUBSCRIPTIONS' })
+    const modification = (id, token, modifier) => ({ emote: emote(id, token), modifier: { id: modifier } })
+    // The account unlocked one modification before
+    const owned = [emote('101_HF', 'exampleWave_HF')]
+    let emoteQueries = 0
+    let rewardQueries = 0
+    // The account's emotes and the unlock answer when the test lets them
+    let releaseEmotes
+    const emotesHeld = new Promise(resolve => { releaseEmotes = resolve })
+    let releaseUnlock
+    const unlockHeld = new Promise(resolve => { releaseUnlock = resolve })
+    await page.route('https://gql.twitch.tv/gql', async route => {
+      const { query, variables } = route.request().postDataJSON()
+      expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+      if (query.includes('subscriptionProducts')) {
+        // The first load waits for the test, then fails
+        if (++emoteQueries === 1) {
+          await emotesHeld
+          return route.fulfill({ status: 500 })
+        }
+        return route.fulfill({
+          json: {
+            data: {
+              user: {
+                subscriptionProducts: [],
+                channel: {
+                  localEmoteSets: [],
+                  self: { availableEmoteSets: [{ id: '1', owner: { id: '7', login: 'example', displayName: 'Example' }, emotes: [...owned] }] }
+                }
+              }
+            }
+          }
+        })
+      }
+      if (query.includes('communityPointsSettings')) {
+        // The first load fails, and opening the rewards tries again
+        if (++rewardQueries === 1) return route.fulfill({ status: 500 })
+        return route.fulfill({
+          json: {
+            data: {
+              user: {
+                id: '7',
+                self: { subscriptionBenefit: null },
+                channel: {
+                  self: { communityPoints: { balance } },
+                  communityPointsSettings: {
+                    isEnabled: true,
+                    name: 'Coins',
+                    image: null,
+                    emoteVariants: [
+                      {
+                        isUnlockable: true,
+                        emote: emote('101', 'exampleWave'),
+                        modifications: [modification('101_BW', 'exampleWave_BW', 'MOD_BW'), modification('101_HF', 'exampleWave_HF', 'MOD_HF')]
+                      },
+                      { isUnlockable: true, emote: emote('102', 'exampleHug'), modifications: [modification('102_BW', 'exampleHug_BW', 'MOD_BW')] }
+                    ],
+                    automaticRewards: [
+                      { id: '7:CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', type: 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', cost: 50, isEnabled: true, isHiddenForSubs: false, backgroundColor: null, image: null, defaultImage: null }
+                    ],
+                    customRewards: [
+                      ...fillers,
+                      reward('song', 'Song request', 1000, { prompt: 'Name a song', isUserInputRequired: true }),
+                      reward('hydrate', 'Hydrate', 100),
+                      reward('expensive', 'Play a horror game', 5000)
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        })
+      }
+      if (query.includes('redeemCommunityPointsCustomReward')) {
+        redemptions.push(variables.input)
+        fillers = []
+        if (variables.input.rewardID === 'hydrate') {
+          return route.fulfill({ json: { data: { redeemCommunityPointsCustomReward: { error: { code: 'NOT_ENOUGH_POINTS' }, redemption: null } } } })
+        }
+        balance -= variables.input.cost
+        return route.fulfill({ json: { data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'redemption' } } } } })
+      }
+      if (query.includes('unlockChosenModifiedSubscriberEmote')) {
+        redemptions.push(variables.input)
+        balance -= variables.input.cost
+        await unlockHeld
+        owned.push(emote('101_BW', 'exampleWave_BW'))
+        return route.fulfill({ json: { data: { unlockChosenModifiedSubscriberEmote: { error: null, balance } } } })
+      }
+      return route.abort()
+    })
+    const mediaUrl = 'https://www.twitch.tv/example'
+    await prepareTwitchYtDlp(app, page, mediaUrl, true)
+    await openLiveStream(page, mediaUrl)
+    await waitForPlayback(page)
+
+    const chat = page.locator(`${activeTab} .twitchChat`)
+    await chat.getByRole('button', { name: 'Channel Points' }).click()
+    const rewards = chat.getByRole('region', { name: 'Coins' })
+    await expect(chat.getByRole('button', { name: 'Coins: 1,200' })).toBeVisible()
+    // Rewards the account cannot afford stay listed but disabled
+    await expect(rewards.getByRole('button', { name: /Play a horror game/ })).toBeDisabled()
+    // Emotes can't be chosen until the account's emotes load, as it could already have them
+    const modifyEmote = rewards.getByRole('button', { name: /Modify a single emote/ })
+    await expect(modifyEmote).toBeDisabled()
+    await expect(modifyEmote).toContainText('Loading…')
+    releaseEmotes()
+    await expect(modifyEmote).toContainText("Couldn't load your emotes")
+    await expect(modifyEmote).toBeDisabled()
+    // Opening the rewards again loads the emotes again
+    const pointsButton = chat.getByRole('button', { name: 'Coins: 1,200' })
+    await pointsButton.click()
+    await expect(rewards).toBeHidden()
+    await pointsButton.click()
+    await expect(modifyEmote).toBeEnabled()
+    await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
+    await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
+    await expect(chat.locator('.liveChatBody, .liveChatMessage')).toBeHidden()
+
+    // Twitch's refusal shows, and the rewards load again in case they changed
+    const list = rewards.locator('.twitchRewardList')
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await rewards.getByRole('button', { name: /Hydrate/ }).click()
+    await rewards.getByRole('button', { name: 'Redeem for 100' }).click()
+    await expect(rewards.getByRole('alert')).toHaveText("You don't have enough points for this reward.")
+    await page.keyboard.press('Escape')
+    await expect(rewards.getByRole('button', { name: /Hydrate/ })).toBeFocused()
+    // The list returns to where it was, within its shorter range
+    await expect(rewards.getByRole('button', { name: /Filler/ })).toHaveCount(0)
+    await expectOverlayScrollRange(list)
+
+    await rewards.getByRole('button', { name: /Song request/ }).click()
+    await expect(rewards.getByText('Name a song')).toBeVisible()
+    const redeem = rewards.getByRole('button', { name: 'Redeem for 1,000' })
+    await expect(redeem).toBeDisabled()
+    // A long message grows its field, and the details scroll to reach Redeem
+    const message = rewards.getByRole('textbox', { name: 'Your message' })
+    await message.fill('A line\n'.repeat(60))
+    const details = rewards.locator('.twitchRewardDetailScroller')
+    await details.evaluate(element => { element.scrollTop = element.scrollHeight })
+    expect(await details.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await expect(redeem).toBeInViewport()
+    await expectOverlayScrollRange(details)
+    await message.fill('An example song')
+    await expectOverlayScrollRange(details)
+    await redeem.click()
+    await expect(chat.getByRole('status')).toHaveText('Redeemed Song request')
+    await expect(rewards).toBeHidden()
+    await expect(chat.getByRole('button', { name: 'Coins: 200' })).toBeFocused()
+
+    // An emote modification is chosen from those the account doesn't have yet
+    await chat.getByRole('button', { name: 'Coins: 200' }).click()
+    await rewards.getByRole('button', { name: /Modify a single emote/ }).click()
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    const waveModifications = rewards.getByRole('group', { name: 'exampleWave' }).getByRole('button')
+    await expect(waveModifications).toHaveAccessibleName('Black and white')
+    await expect(rewards.getByRole('group', { name: 'exampleHug' }).getByRole('button')).toHaveAccessibleName('Black and white')
+    await expect(rewards.getByRole('button', { name: 'Redeem for 50' })).toHaveCount(0)
+    await waveModifications.click()
+    await expect(rewards.getByText('exampleWave_BW')).toBeVisible()
+    await expect(rewards.getByRole('button', { name: 'Redeem for 50' })).toBeFocused()
+    // Escape returns to the emotes to choose another
+    await page.keyboard.press('Escape')
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    await waveModifications.click()
+    const queriesBefore = emoteQueries
+    await rewards.getByRole('button', { name: 'Redeem for 50' }).click()
+    // Going back while Twitch answers keeps the emote that was redeemed
+    await rewards.getByRole('button', { name: 'Back' }).click()
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    releaseUnlock()
+    await expect(chat.getByRole('status')).toHaveText('Unlocked the emote exampleWave_BW')
+    await expect(chat.getByRole('button', { name: 'Coins: 150' })).toBeFocused()
+    // The account's emotes load again, so the new one can be sent and isn't offered again
+    await expect.poll(() => emoteQueries).toBeGreaterThan(queriesBefore)
+    await chat.getByRole('button', { name: 'Coins: 150' }).click()
+    await rewards.getByRole('button', { name: /Modify a single emote/ }).click()
+    await expect(rewards.getByRole('group', { name: 'exampleWave' })).toHaveCount(0)
+    await expect(rewards.getByRole('group', { name: 'exampleHug' })).toBeVisible()
+
+    expect(redemptions.map(({ transactionID, ...input }) => input)).toEqual([
+      { channelID: '7', rewardID: 'hydrate', cost: 100, title: 'Hydrate', prompt: null, textInput: null },
+      { channelID: '7', rewardID: 'song', cost: 1000, title: 'Song request', prompt: 'Name a song', textInput: 'An example song' },
+      { channelID: '7', cost: 50, emoteID: '101_BW' }
+    ])
   })
 
   test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {

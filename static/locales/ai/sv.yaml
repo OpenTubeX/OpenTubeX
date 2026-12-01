@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Tar bort videor så snart de når procentgränsen för sedd video som anges i integritetsinställningarna."
   Removal threshold: "Gräns för borttagning"
   Removal threshold Tooltip: "Videor tas bort när den valda procentandelen har nåtts och högst 2 minuter återstår. Vid 0 % tas de bort när uppspelningen börjar. Vid 100 % tas de bort när uppspelningen slutar."
+  Play audio only: "Spela endast upp ljud"
+  Play audio only Tooltip: "Spelar upp videorna i den här spellistan med ljudformat, vilket sparar data. Du kan byta till videoformat medan du tittar."
   Repair Playlists: Reparera spellistor
   Repair Description: Återställ saknade videouppgifter efter import av spellistor. Spellistornas ordning ändras inte.
   Remove Unavailable Videos: "Ta bort otillgängliga videor"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minsta paus före tillbakaspolning"
     Mono Audio: 'Monoljud'
     Normalize Loudness: 'Normalisera ljudstyrka'
-    Show Mono Audio Toggle: 'Visa reglage för monoljud'
-    Show Mirror Video Toggle: "Visa reglage för att spegelvända video"
-    Show Rotate Video Menu: "Visa menyn Rotera video"
     Pause on Stream Recovery: "Pausa vid återställning av ström"
     Buffering:
       Buffering: Buffring
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgräns på begränsade nätverk"
       No Limit: "Ingen gräns"
       Tooltip: "På mobildata och andra begränsade nätverk startar videor i den här kvaliteten eller lägre. Du kan fortfarande välja en högre kvalitet i spelaren."
-    Show Music Mode Toggle: "Visa reglage för musikläge"
     Enable DLNA Casting: "Aktivera DLNA-casting"
     Skip Unavailable Playlist Videos: "Hoppa över otillgängliga videor i spellistor"
     Lights Off: Släck ljuset
     Mirror Video: "Spegelvänd video"
-    Show Lights Off Toggle: Visa reglage för att släcka ljuset
-    Show Volume Boost Toggle: "Visa reglage för volymförstärkning"
     Swipe Gestures:
       Fullscreen Brightness: Full ljusstyrka i helskärm
       Left: Svep på vänster sida
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Spela upp nästa Short automatiskt
     Remember Volume: Kom ihåg volymen
     Skip Silence: Hoppa över tystnad
-    Show Skip Silence Toggle: Visa reglage för att hoppa över tystnad
     Enable Skip Silence by Default: Hoppa över tystnad som standard
     Enable Video Zoom: Aktivera videozoom
     Enable Seek History: Aktivera hopphistorik
-    Show Seek Bar Filmstrip: "Visa tidslinjens filmremsa"
     Voice-over Translation:
       Title: Dubbningsöversättning
       Attribution: (drivs av Yandex)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-tv:ar och mediaspelare i ditt nätverk
       Cast To: Casta till
+      Hide Video Description: Gör videon svart medan den fortsätter spelas upp
     Auto Select Dubs: Spela upp videor på språk du inte kan läsa med dubbning
   Channel Settings:
     Channel Settings: Kanalinställningar
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: Utloggad från Twitch, men Twitch bekräftade inte att inloggningen avslutades. Du kan koppla från den under Anslutningar i dina Twitch-inställningar.
     Signed out by Twitch: Twitch avslutade inloggningen. Logga in igen i Inställningar för att fortsätta använda ditt konto.
     Sync Follows: Synkronisera följda kanaler med Twitch
+    Earn Channel Points: "Tjäna kanalpoäng och tittarsviter"
     Synced: Synkroniserat med Twitch
     Sync Failed: "Det gick inte att synkronisera med Twitch: {error}"
 Tutorial:
@@ -2321,6 +2317,7 @@ Video:
       Copy as Markdown: Kopiera som Markdown
       Copied: Anteckningen kopierades som Markdown
       Obsidian Failed: Det gick inte att öppna Obsidian
+    Hide Video: Dölj video
   External Media:
     Open Local Network Link: "Öppna {url}? Länken pekar på den här datorn eller ditt lokala nätverk."
     Dislikes: "Ogillamarkering | Ogillamarkeringar"
@@ -2742,6 +2739,7 @@ Tooltips:
     Always Show DeArrow Badge: Behåll DeArrow-knappen synlig på videor vars titel eller miniatyrbild har ersatts av DeArrow, i stället för bara vid hovring.
   Twitch Account Settings:
     Sync Follows: Kanaler som du följer på Twitch följs även här, och kanaler som du slutar följa där slutar följas här. Att följa eller sluta följa en Twitch-kanal här gör samma sak på Twitch. Den första synkroniseringen lägger bara till kanaler.
+    Earn Channel Points: "Medan du tittar på en livesändning berättar OpenTubeX för Twitch varje minut att du tittar, precis som Twitchs webbplats gör, så att du tjänar kanalpoäng och behåller dina tittarsviter. Bonuspoäng hämtas åt dig. Inkognitoflikar rapporterar inte vad du tittar på."
 The playlist is at the beginning. Enable loop to continue playing: Spellistan är vid början. Aktivera upprepning för att fortsätta spela
 External link opening has been disabled in Settings → Privacy: Öppning av externa länkar har inaktiverats under Inställningar → Integritet
 KeyboardShortcutPrompt:
@@ -2788,6 +2786,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Gör om ett ångrat hopp
   New Incognito Tab: Skapa en ny inkognitoflik
   Shortcuts Label: Kortkommandon
+  Refresh Subscriptions: Uppdatera prenumerationsflödet
 CommandPalette:
   Title: Kommandopalett
   Open: Öppna kommandopaletten
@@ -3291,6 +3290,35 @@ Twitch Account:
   Follow Failed: "Det gick inte att följa {name} på Twitch: {error}"
   Unfollow Failed: "Det gick inte att sluta följa {name} på Twitch: {error}"
   Follows Synced: "Följda kanaler synkroniserade från Twitch: {added} tillagda, {removed} borttagna"
+  Channel Points: "Kanalpoäng"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Markera mitt meddelande"
+  Send a Message in Sub-Only Mode: "Skicka ett meddelande i läget endast prenumeranter"
+  Unlock a Random Sub Emote: "Lås upp en slumpmässig prenumerant-emote"
+  Choose an Emote to Unlock: "Välj en emote att låsa upp"
+  Modify a Single Emote: "Ändra en enskild emote"
+  Emote Modifiers:
+    Black and White: "Svartvit"
+    Horizontal Flip: "Vänd vågrätt"
+    Sunglasses: "Solglasögon"
+    Squished: "Hoptryckt"
+    Thinking: "Fundersam"
+  Reward Paused: "Pausad"
+  Reward Sold Out: "Slutsåld för den här sändningen"
+  Reward Cooldown: "Nedkylning"
+  Reward Subscribers Only: "Endast prenumeranter"
+  Reward No Emotes: "Du har redan alla emotes"
+  Reward Loading: "Läser in…"
+  Reward Emotes Failed: "Det gick inte att läsa in dina emotes"
+  Reward Message: "Ditt meddelande"
+  Redeem for: "Lös in för {points}"
+  No Rewards: "Den här kanalen erbjuder inga belöningar för kanalpoäng just nu."
+  Rewards Failed: "Det gick inte att läsa in belöningarna: {error}"
+  Not Enough Points: "Du har inte tillräckligt med poäng för den här belöningen."
+  Reward Changed: "Kanalen har ändrat den här belöningen. Kontrollera den och försök igen."
+  Redeem Failed: "Det gick inte att lösa in belöningen: {error}"
+  Reward Redeemed: "Löste in {reward}"
+  Emote Unlocked: "Låste upp emoten {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

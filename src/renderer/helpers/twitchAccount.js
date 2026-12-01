@@ -218,13 +218,14 @@ const channelEmotes = new Map()
 /**
  * A channel's own emotes, and the emotes the account in use can send there.
  * @param {string} channelId
+ * @param {boolean} [fresh] true to ask Twitch again, for example after the account unlocked an emote
  * @returns {Promise<import('../../twitchChannelEmotes.js').TwitchChannelEmotes>}
  */
-export function getTwitchChannelEmotes(channelId) {
+export function getTwitchChannelEmotes(channelId, fresh = false) {
   const account = getTwitchAccount()
   const key = `${account?.accessToken ?? ''} ${channelId}`
   const cached = channelEmotes.get(key)
-  if (cached && Date.now() - cached.time < CHANNEL_EMOTES_CACHE_MS) return cached.emotes
+  if (cached && !fresh && Date.now() - cached.time < CHANNEL_EMOTES_CACHE_MS) return cached.emotes
   const emotes = account
     ? withTwitchAccount(current => fetchTwitchChannelEmotes(appFetch, channelId, current.accessToken), account)
     : fetchTwitchChannelEmotes(appFetch, channelId, null)

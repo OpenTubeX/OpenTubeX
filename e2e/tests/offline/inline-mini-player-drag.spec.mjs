@@ -271,7 +271,7 @@ test.describe('minimizing with a phone drawer', { tag: '@scale' }, () => {
       }, panel)
       const sheet = page.locator('.dockedSheet[open]')
       await expect(sheet).toBeVisible()
-      await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+      await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
       await expect(player).toHaveAttribute('data-phone-panel-video', '')
       const bounds = await player.boundingBox()
       expect(bounds).not.toBeNull()
@@ -289,7 +289,7 @@ test.describe('minimizing with a phone drawer', { tag: '@scale' }, () => {
         await expect(player).not.toHaveAttribute('data-inline-mini-drag')
         await expect(sheet).toBeVisible()
         await expect(player).not.toHaveClass(/scrollMiniPlayer/)
-        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 
         await touch('touchStart', 0)
         for (const distance of [20, 40, 60, 80, 110]) {

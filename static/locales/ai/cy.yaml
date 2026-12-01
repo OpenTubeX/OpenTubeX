@@ -346,6 +346,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Yn tynnu fideos cyn gynted ag y byddant yn cyrraedd y trothwy canran gwylio a osodwyd yn y gosodiadau preifatrwydd."
   Removal threshold: "Trothwy tynnu"
   Removal threshold Tooltip: "Caiff fideos eu tynnu ar ôl cyrraedd y ganran a ddewiswyd a phan nad oes mwy na 2 funud ar ôl. Ar 0%, cânt eu tynnu pan fydd chwarae'n dechrau. Ar 100%, cânt eu tynnu pan fydd chwarae'n gorffen."
+  Play audio only: "Chwarae sain yn unig"
+  Play audio only Tooltip: "Yn chwarae fideos y rhestr chwarae hon gyda fformatau sain, sy'n arbed data. Gallwch newid i fformatau fideo wrth wylio."
   Repair Playlists: Atgyweirio rhestrau chwarae
   Repair Description: Adfer manylion fideo coll ar ôl mewnforio rhestrau chwarae. Mae trefn y rhestrau chwarae yn aros yr un fath.
   Remove Unavailable Videos: "Dileu fideos nad ydynt ar gael"
@@ -961,9 +963,6 @@ Settings:
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
     Mono Audio: 'Sain mono'
     Normalize Loudness: 'Normaleiddio cryfder sain'
-    Show Mono Audio Toggle: 'Dangos y togl sain mono'
-    Show Mirror Video Toggle: "Dangos togl drychu'r fideo"
-    Show Rotate Video Menu: "Dangos dewislen Cylchdroi'r Fideo"
     Default Media Format:
       Default Media Format: 'Fformat Cyfryngau Rhagosodedig'
     Pause on Stream Recovery: "Seibio wrth adfer ffrwd"
@@ -989,13 +988,10 @@ Settings:
       Quality Limit on Metered Networks: "Terfyn Ansawdd ar Rwydweithiau â Mesurydd"
       No Limit: "Dim Terfyn"
       Tooltip: "Ar ddata symudol a rhwydweithiau eraill â mesurydd, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
-    Show Music Mode Toggle: "Dangos switsh modd cerddoriaeth"
     Enable DLNA Casting: "Galluogi castio DLNA"
     Skip Unavailable Playlist Videos: "Hepgor fideos nad ydynt ar gael mewn rhestri chwarae"
     Lights Off: Diffodd y goleuadau
     Mirror Video: "Drychu'r fideo"
-    Show Lights Off Toggle: Dangos togl diffodd y goleuadau
-    Show Volume Boost Toggle: "Dangos y togl hwb i’r sain"
     Swipe Gestures:
       Fullscreen Brightness: Disgleirdeb llawn ar sgrin lawn
       Left: Sweipio ar yr ochr chwith
@@ -1074,11 +1070,9 @@ Settings:
     Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
     Remember Volume: Cofio lefel y sain
     Skip Silence: Hepgor distawrwydd
-    Show Skip Silence Toggle: Dangos y togl hepgor distawrwydd
     Enable Skip Silence by Default: Galluogi hepgor distawrwydd yn ddiofyn
     Enable Video Zoom: Galluogi chwyddo fideo
     Enable Seek History: Galluogi hanes neidio
-    Show Seek Bar Filmstrip: "Dangos stribed ffilm y bar chwilio"
     Voice-over Translation:
       Title: Cyfieithu troslais
       Attribution: (wedi'i bweru gan Yandex)
@@ -1161,6 +1155,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Setiau teledu clyfar a chwaraewyr cyfryngau ar eich rhwydwaith
       Cast To: Castio i
+      Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
     Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
@@ -1874,6 +1869,7 @@ Settings:
     Revoke Failed: Wedi allgofnodi o Twitch, ond ni chadarnhaodd Twitch fod y mewngofnodi wedi dod i ben. Gallwch ei ddatgysylltu o dan Cysylltiadau yn eich gosodiadau Twitch.
     Signed out by Twitch: Daeth Twitch â'r mewngofnodi i ben. Mewngofnodwch eto yn y Gosodiadau i barhau i ddefnyddio'ch cyfrif.
     Sync Follows: Cysoni'r sianeli rydych yn eu dilyn â Twitch
+    Earn Channel Points: "Ennill pwyntiau sianel a rhediadau gwylio"
     Synced: Wedi cysoni â Twitch
     Sync Failed: "Methu cysoni â Twitch: {error}"
 Tutorial:
@@ -2352,6 +2348,7 @@ Video:
       Copy as Markdown: Copïo fel Markdown
       Copied: Copïwyd y nodyn fel Markdown
       Obsidian Failed: Methu agor Obsidian
+    Hide Video: Cuddio'r fideo
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio
@@ -2781,6 +2778,7 @@ Tooltips:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
   Twitch Account Settings:
     Sync Follows: Mae sianeli rydych chi'n eu dilyn ar Twitch yn cael eu dilyn yma hefyd, ac mae sianeli rydych chi'n eu dad-ddilyn yno yn cael eu dad-ddilyn yma. Mae dilyn neu ddad-ddilyn sianel Twitch yma yn gwneud yr un peth ar Twitch. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf.
+    Earn Channel Points: "Tra byddwch yn gwylio ffrwd fyw, mae OpenTubeX yn dweud wrth Twitch bob munud eich bod yn gwylio, fel y mae gwefan Twitch yn ei wneud, fel eich bod yn ennill pwyntiau sianel ac yn cadw eich rhediadau gwylio. Mae pwyntiau bonws yn cael eu hawlio ar eich rhan. Nid yw tabiau incognito yn adrodd yr hyn rydych yn ei wylio."
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
@@ -2827,6 +2825,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Ail-wneud naid a ddadwnaed
   New Incognito Tab: Creu tab incognito newydd
   Shortcuts Label: Llwybrau byr
+  Refresh Subscriptions: "Adnewyddu'r ffrwd tanysgrifiadau"
 CommandPalette:
   Title: Palet gorchmynion
   Open: Agor y palet gorchmynion
@@ -3330,6 +3329,35 @@ Twitch Account:
   Follow Failed: "Methu dilyn {name} ar Twitch: {error}"
   Unfollow Failed: "Methu dad-ddilyn {name} ar Twitch: {error}"
   Follows Synced: "Sianeli a ddilynir wedi'u cysoni o Twitch: {added} wedi'u hychwanegu, {removed} wedi'u tynnu"
+  Channel Points: "Pwyntiau sianel"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Amlygu fy neges"
+  Send a Message in Sub-Only Mode: "Anfon neges yn y modd tanysgrifwyr yn unig"
+  Unlock a Random Sub Emote: "Datgloi emote tanysgrifiwr ar hap"
+  Choose an Emote to Unlock: "Dewis emote i'w ddatgloi"
+  Modify a Single Emote: "Addasu un emote"
+  Emote Modifiers:
+    Black and White: "Du a gwyn"
+    Horizontal Flip: "Wedi'i fflipio'n llorweddol"
+    Sunglasses: "Sbectol haul"
+    Squished: "Wedi'i wasgu"
+    Thinking: "Meddwl"
+  Reward Paused: "Wedi’i oedi"
+  Reward Sold Out: "Wedi gwerthu allan ar gyfer y ffrwd hon"
+  Reward Cooldown: "Yn aros i ail-lwytho"
+  Reward Subscribers Only: "Tanysgrifwyr yn unig"
+  Reward No Emotes: "Mae gennych bob emote yn barod"
+  Reward Loading: "Yn llwytho…"
+  Reward Emotes Failed: "Methu llwytho eich emotes"
+  Reward Message: "Eich neges"
+  Redeem for: "Cyfnewid am {points}"
+  No Rewards: "Nid yw’r sianel hon yn cynnig gwobrau am bwyntiau sianel ar hyn o bryd."
+  Rewards Failed: "Methu llwytho’r gwobrau: {error}"
+  Not Enough Points: "Nid oes gennych ddigon o bwyntiau ar gyfer y wobr hon."
+  Reward Changed: "Mae’r sianel wedi newid y wobr hon. Gwiriwch hi a rhoi cynnig arall arni."
+  Redeem Failed: "Methu cyfnewid y wobr: {error}"
+  Reward Redeemed: "Wedi cyfnewid {reward}"
+  Emote Unlocked: "Wedi datgloi’r emote {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

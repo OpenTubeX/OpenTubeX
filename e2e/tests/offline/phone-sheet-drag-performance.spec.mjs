@@ -28,7 +28,7 @@ async function openCommentsSheet(app, page) {
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet.locator('.comment').first()).toBeVisible()
-  const settled = () => sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  const settled = () => sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
   await settled()
   return { video, sheet, settled }
 }

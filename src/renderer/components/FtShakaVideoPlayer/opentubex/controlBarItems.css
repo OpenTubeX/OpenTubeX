@@ -117,6 +117,19 @@
   white-space: nowrap;
 }
 
+/* Shaka disables the time button only while it shows "Live" at the live edge.
+   The dot sits slightly below the line's center to match the lowercase letters. */
+:deep(.ft-time-display-group > button.shaka-current-time:disabled)::before {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background-color: #f22;
+  translate: 0 0.075em;
+}
+
 .ftVideoPlayer:not(.classicPlayerControls) :deep(.ft-time-display-group > .shaka-current-time),
 .ftVideoPlayer:not(.classicPlayerControls) :deep(.ft-shaka-highlight-button-label) {
   font-size: 13px;
@@ -190,6 +203,12 @@
   height: var(--ft-control-pill-size);
   padding-inline: 6px;
   flex: 0 1 auto;
+}
+
+/* Shaka cancels faster speeds at the live edge, and slower ones only fall
+   behind it, so speed controls return once playback is behind live. */
+.ftVideoPlayer.liveEdge :deep(:is(.ft-quick-playback-rate-bar, .shaka-playbackrate-button)) {
+  display: none;
 }
 
 /* Give the presets room before reserving any empty space between controls. */

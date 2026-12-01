@@ -18,7 +18,7 @@ getSyncableSettingKeys`,
     state: { pinnedChannelMetadata: {}, pinnedChannels: [], pinnedPlaylistIds: [], userPlaylistsPinnedIds: [], userPlaylistsSortBy: 'custom' },
     NON_TRANSFERABLE_SETTINGS: new Set(),
     SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
-    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds'],
+    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly'],
     isSettingSyncableOnPlatform: () => true,
   }
 )

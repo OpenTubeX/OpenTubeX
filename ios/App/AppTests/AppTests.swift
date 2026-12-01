@@ -5,6 +5,7 @@ import WebKit
 import MediaPlayer
 import Network
 import AVKit
+import OSLog
 @testable import App
 
 @MainActor
@@ -276,7 +277,32 @@ final class AppTests: XCTestCase {
         attachment.name = "Navigation state"
         attachment.lifetime = .keepAlways
         add(attachment)
+        if let trace { attachWebKitLog(since: trace.start) }
         return state
+    }
+
+    /// Attaches this process's WebKit and RunningBoard log from 10 seconds before
+    /// `start`. WebKit logs process launches, throttling and suspension, and each
+    /// load's steps here, and forwards the web content processes' messages too.
+    func attachWebKitLog(since start: Date) {
+        let log: String
+        do {
+            let store = try OSLogStore(scope: .currentProcessIdentifier)
+            let from = start.addingTimeInterval(-10)
+            let subsystems = NSPredicate(format: "subsystem IN %@", ["com.apple.WebKit", "com.apple.runningboard"])
+            // The position is only a hint, so the date filter bounds the log.
+            log = try store.getEntries(at: store.position(date: from), matching: subsystems)
+                .compactMap { $0 as? OSLogEntryLog }
+                .filter { $0.date >= from }
+                .map { String(format: "%.3f ", $0.date.timeIntervalSince(start)) + "[\($0.subsystem):\($0.category)] \($0.composedMessage)" }
+                .joined(separator: "\n")
+        } catch {
+            log = "Log unavailable: \(error)"
+        }
+        let attachment = XCTAttachment(string: "Seconds after the test created the view:\n" + log)
+        attachment.name = "WebKit log"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     func openApplication() async throws {
@@ -691,7 +717,7 @@ final class AppTests: XCTestCase {
 /// for failure messages, without changing how the navigation proceeds.
 @MainActor
 final class NavigationTrace: NSObject, WKNavigationDelegate {
-    private let start = Date()
+    nonisolated let start = Date()
     private let lock = NSLock()
     nonisolated(unsafe) private var log: [String] = []
     private var observations: [NSKeyValueObservation] = []

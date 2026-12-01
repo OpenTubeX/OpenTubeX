@@ -361,6 +361,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Выдаляе відэа, як толькі яны дасягаюць парога прагледжанага ў працэнтах, зададзенага ў наладах прыватнасці."
   Removal threshold: "Парог выдалення"
   Removal threshold Tooltip: "Відэа выдаляюцца, калі дасягнуты выбраны працэнт і застаецца не больш за 2 хвіліны. Пры 0% яны выдаляюцца на пачатку прайгравання. Пры 100% яны выдаляюцца ў канцы прайгравання."
+  Play audio only: "Прайграваць толькі аўдыя"
+  Play audio only Tooltip: "Прайграе відэа з гэтага плэйліста ў аўдыяфарматах, што эканоміць трафік. Падчас прагляду можна пераключыцца на відэафарматы."
   Repair Playlists: Аднавіць плэйлісты
   Repair Description: Аднавіце адсутныя звесткі пра відэа пасля імпарту плэйлістаў. Парадак плэйлістаў застаецца нязменным.
   Remove Unavailable Videos: "Выдаліць недаступныя відэа"
@@ -984,9 +986,6 @@ Settings:
     Minimum Pause Before Rewinding: "Мінімальная паўза перад перамоткай"
     Mono Audio: 'Мона-гук'
     Normalize Loudness: 'Нармалізаваць гучнасць'
-    Show Mono Audio Toggle: 'Паказваць пераключальнік мона-гуку'
-    Show Mirror Video Toggle: "Паказваць пераключальнік люстэркавага адлюстравання відэа"
-    Show Rotate Video Menu: "Паказваць меню «Павярнуць відэа»"
     Default Media Format:
       Default Media Format: 'Фармат медыя па змаўчанні'
     Pause on Stream Recovery: "Прыпыняць пры аднаўленні патоку"
@@ -1012,13 +1011,10 @@ Settings:
       Quality Limit on Metered Networks: "Абмежаванне якасці ў лімітных сетках"
       No Limit: "Без абмежавання"
       Tooltip: "У мабільнай сетцы і іншых лімітных сетках відэа пачынаецца з гэтай або ніжэйшай якасці. Больш высокую якасць усё роўна можна выбраць у прайгравальніку."
-    Show Music Mode Toggle: "Паказваць пераключальнік музычнага рэжыму"
     Enable DLNA Casting: "Уключыць трансляцыю DLNA"
     Skip Unavailable Playlist Videos: "Прапускаць недаступныя відэа ў плэйлістах"
     Lights Off: Выключыць святло
     Mirror Video: "Люстэркава адлюстраваць відэа"
-    Show Lights Off Toggle: Паказваць пераключальнік выключэння святла
-    Show Volume Boost Toggle: "Паказваць пераключальнік узмацнення гучнасці"
     Swipe Gestures:
       Fullscreen Brightness: Максімальная яркасць у поўнаэкранным рэжыме
       Left: Правядзенне злева
@@ -1101,11 +1097,9 @@ Settings:
     Autoplay Next Short: Аўтапрайграванне наступнага Short
     Remember Volume: Запамінаць гучнасць
     Skip Silence: Прапускаць цішыню
-    Show Skip Silence Toggle: Паказваць пераключальнік пропуску цішыні
     Enable Skip Silence by Default: Прадвызначана прапускаць цішыню
     Enable Video Zoom: Уключыць маштабаванне відэа
     Enable Seek History: Уключыць гісторыю перамотвання
-    Show Seek Bar Filmstrip: "Паказваць стужку кадраў на паласе перамоткі"
     Voice-over Translation:
       Title: Закадравы пераклад
       Attribution: (працуе на аснове Yandex)
@@ -1192,6 +1186,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт-тэлевізары і медыяплееры ў вашай сетцы
       Cast To: Трансляваць на
+      Hide Video Description: Робіць відэа чорным, пакуль яно працягвае прайграванне
     Auto Select Dubs: Уключаць дубляж відэа на мовах, якіх вы не чытаеце
   Channel Settings:
     Channel Settings: Налады каналаў
@@ -1928,6 +1923,7 @@ Settings:
     Revoke Failed: Вы выйшлі з Twitch, але Twitch не пацвердзіў, што сеанс завершаны. Яго можна адключыць у раздзеле «Падключэнні» ў наладах Twitch.
     Signed out by Twitch: Twitch завяршыў сеанс. Увайдзіце зноў у Наладах, каб і далей карыстацца ўліковым запісам.
     Sync Follows: Сінхранізаваць адсочваныя каналы з Twitch
+    Earn Channel Points: "Зарабляць балы канала і серыі праглядаў"
     Synced: Сінхранізавана з Twitch
     Sync Failed: "Не ўдалося сінхранізаваць з Twitch: {error}"
 Tutorial:
@@ -2410,6 +2406,7 @@ Video:
       Copy as Markdown: Скапіяваць як Markdown
       Copied: Нататка скапіявана як Markdown
       Obsidian Failed: Не ўдалося адкрыць Obsidian
+    Hide Video: Схаваць відэа
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Да канца рэкламы перад відэа: {remindingTimeSeconds} с'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Да паўторнай спробы SABR: {remindingTimeSeconds} с'
@@ -2847,6 +2844,7 @@ Tooltips:
     Always Show DeArrow Badge: Пакідаць кнопку DeArrow бачнай на відэа, у якіх DeArrow замяніў назву або мініяцюру, а не толькі пры навядзенні курсора.
   Twitch Account Settings:
     Sync Follows: Каналы, якія вы адсочваеце на Twitch, адсочваюцца і тут, а каналы, якія вы там перастаеце адсочваць, перастаюць адсочвацца і тут. Калі вы пачынаеце або перастаеце адсочваць канал Twitch тут, тое самае адбываецца на Twitch. Першая сінхранізацыя толькі дадае каналы.
+    Earn Channel Points: "Пакуль вы глядзіце трансляцыю, OpenTubeX кожную хвіліну паведамляе Twitch, што вы глядзіце, як гэта робіць сайт Twitch, каб вы зараблялі балы канала і захоўвалі серыі праглядаў. Бонусныя балы атрымліваюцца за вас. Укладкі інкогніта не паведамляюць, што вы глядзіце."
 The playlist is at the beginning. Enable loop to continue playing: Гэта пачатак спіса прайгравання. Уключыце паўтор, каб працягнуць прайграванне
 External link opening has been disabled in Settings → Privacy: Адкрыццё вонкавых спасылак адключана ў раздзеле «Налады» → «Прыватнасць»
 Screenshot Clipboard Success: Здымак экрана захаваны ў буферы абмену
@@ -2897,6 +2895,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Паўтарыць адмененую перамотку
   New Incognito Tab: Стварыць новую ўкладку інкогніта
   Shortcuts Label: Спалучэнні
+  Refresh Subscriptions: Абнавіць стужку падпісак
 CommandPalette:
   Title: Палітра каманд
   Open: Адкрыць палітру каманд
@@ -3393,6 +3392,35 @@ Twitch Account:
   Follow Failed: "Не ўдалося пачаць адсочваць {name} на Twitch: {error}"
   Unfollow Failed: "Не ўдалося перастаць адсочваць {name} на Twitch: {error}"
   Follows Synced: "Адсочваныя каналы сінхранізаваны з Twitch: дададзена {added}, выдалена {removed}"
+  Channel Points: "Балы канала"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Вылучыць маё паведамленне"
+  Send a Message in Sub-Only Mode: "Адправіць паведамленне ў рэжыме толькі для падпісчыкаў"
+  Unlock a Random Sub Emote: "Адкрыць выпадковы смайлік падпісчыка"
+  Choose an Emote to Unlock: "Выбраць смайлік, каб адкрыць"
+  Modify a Single Emote: "Змяніць адзін смайлік"
+  Emote Modifiers:
+    Black and White: "Чорна-белы"
+    Horizontal Flip: "Адлюстраваны па гарызанталі"
+    Sunglasses: "Сонечныя акуляры"
+    Squished: "Сплюшчаны"
+    Thinking: "Задуменны"
+  Reward Paused: "Прыпынена"
+  Reward Sold Out: "Скончылася на гэтай трансляцыі"
+  Reward Cooldown: "Перазарадка"
+  Reward Subscribers Only: "Толькі для падпісчыкаў"
+  Reward No Emotes: "У вас ужо ёсць усе смайлікі"
+  Reward Loading: "Загрузка…"
+  Reward Emotes Failed: "Не ўдалося загрузіць вашы смайлікі"
+  Reward Message: "Ваша паведамленне"
+  Redeem for: "Абмяняць за {points}"
+  No Rewards: "Зараз гэты канал не прапануе ўзнагарод за балы канала."
+  Rewards Failed: "Не ўдалося загрузіць узнагароды: {error}"
+  Not Enough Points: "У вас недастаткова балаў для гэтай узнагароды."
+  Reward Changed: "Канал змяніў гэту ўзнагароду. Праверце яе і паспрабуйце зноў."
+  Redeem Failed: "Не ўдалося атрымаць узнагароду: {error}"
+  Reward Redeemed: "Атрымана: {reward}"
+  Emote Unlocked: "Смайлік {emote} адкрыты"
 Emote Picker:
   Emotes: Эмоўты
   Search Emotes: Пошук эмоўтаў

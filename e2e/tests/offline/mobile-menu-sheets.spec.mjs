@@ -56,7 +56,7 @@ async function touchDrag(session, target, distance) {
   }
 }
 async function waitForAnimation(menu) {
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 }
 
 test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' }, async ({ page }, testInfo) => {

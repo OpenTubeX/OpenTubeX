@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Odebírá videa, jakmile dosáhnou hranice označení za zhlédnuté nastavené v nastavení soukromí."
   Removal threshold: "Práh pro odebrání"
   Removal threshold Tooltip: "Videa se odeberou po dosažení vybraného procenta, pokud do konce nezbývají více než 2 minuty. Při 0 % se odeberou na začátku přehrávání. Při 100 % se odeberou po skončení přehrávání."
+  Play audio only: "Přehrávat pouze zvuk"
+  Play audio only Tooltip: "Přehrává videa z tohoto playlistu ve zvukových formátech, což šetří data. Během sledování můžete přepnout na formáty videa."
   Repair Playlists: Opravit playlisty
   Repair Description: Obnovte chybějící údaje o videích po importu playlistů. Pořadí v playlistech se nezmění.
   Remove Unavailable Videos: "Odstraňte nedostupná videa"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimální pauza před přetočením"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normalizovat hlasitost'
-    Show Mono Audio Toggle: 'Zobrazit přepínač mono zvuku'
-    Show Mirror Video Toggle: "Zobrazit přepínač zrcadlení videa"
-    Show Rotate Video Menu: "Zobrazit nabídku Otočit video"
     Pause on Stream Recovery: "Pozastavit při obnově streamu"
     Buffering:
       Buffering: Vyrovnávací paměť
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Omezení kvality v měřených sítích"
       No Limit: "Bez omezení"
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
-    Show Music Mode Toggle: "Zobrazit přepínač hudebního režimu"
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
     Lights Off: Zhasnout
     Mirror Video: "Zrcadlit video"
-    Show Lights Off Toggle: Zobrazit přepínač zhasnutí
-    Show Volume Boost Toggle: "Zobrazit přepínač zesílení hlasitosti"
     Swipe Gestures:
       Fullscreen Brightness: Maximální jas na celé obrazovce
       Left: Přejetí na levé straně
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Automaticky přehrát další krátké video
     Remember Volume: Pamatovat si hlasitost
     Skip Silence: Přeskakovat ticho
-    Show Skip Silence Toggle: Zobrazovat přepínač přeskakování ticha
     Enable Skip Silence by Default: Ve výchozím nastavení přeskakovat ticho
     Enable Video Zoom: Povolit přiblížení videa
     Enable Seek History: Povolit historii přeskoků
-    Show Seek Bar Filmstrip: "Zobrazit filmový pás posuvníku"
     Voice-over Translation:
       Title: Překlad dabingu
       Attribution: (používá Yandex)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Chytré televizory a přehrávače médií ve vaší síti
       Cast To: Vysílat do
+      Hide Video Description: Začerní video, zatímco se dál přehrává
     Auto Select Dubs: Přehrávat dabing u videí v jazycích, které nečtete
   Channel Settings:
     Channel Settings: Nastavení kanálů
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: Odhlášení z Twitche proběhlo, ale Twitch nepotvrdil ukončení přihlášení. Můžete ho odpojit v sekci Propojení v nastavení Twitche.
     Signed out by Twitch: Twitch ukončil přihlášení. Chcete-li účet dál používat, přihlaste se znovu v Nastavení.
     Sync Follows: Synchronizovat sledované kanály s Twitchem
+    Earn Channel Points: "Získávat body kanálu a série sledování"
     Synced: Synchronizováno s Twitchem
     Sync Failed: "Synchronizace s Twitchem se nezdařila: {error}"
 Tutorial:
@@ -2320,6 +2316,7 @@ Video:
       Copy as Markdown: Kopírovat jako Markdown
       Copied: Poznámka zkopírována jako Markdown
       Obsidian Failed: Obsidian se nepodařilo otevřít
+    Hide Video: Skrýt video
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"
@@ -2741,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: Ponechat tlačítko DeArrow viditelné u videí, jejichž název nebo náhled DeArrow nahradil, místo jen při najetí myší.
   Twitch Account Settings:
     Sync Follows: Kanály, které sledujete na Twitchi, se sledují i zde, a kanály, které tam přestanete sledovat, se přestanou sledovat i zde. Když zde začnete nebo přestanete sledovat kanál z Twitche, stane se totéž na Twitchi. První synchronizace kanály jen přidává.
+    Earn Channel Points: "Když sledujete živý přenos, OpenTubeX každou minutu sdělí Twitchi, že sledujete, stejně jako web Twitche, takže získáváte body kanálu a udržíte si série sledování. Bonusové body se vyzvednou za vás. Anonymní karty nehlásí, co sledujete."
 The playlist is at the beginning. Enable loop to continue playing: Playlist je na začátku. Chcete-li pokračovat v přehrávání, zapněte opakování
 External link opening has been disabled in Settings → Privacy: Otevírání externích odkazů bylo zakázáno v Nastavení → Soukromí
 KeyboardShortcutPrompt:
@@ -2787,6 +2785,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Znovu provést vrácený přeskok
   New Incognito Tab: Vytvořit novou anonymní kartu
   Shortcuts Label: Zkratky
+  Refresh Subscriptions: Obnovit kanál odběrů
 CommandPalette:
   Title: Paleta příkazů
   Open: Otevřít paletu příkazů
@@ -3291,6 +3290,35 @@ Twitch Account:
   Follow Failed: "Nepodařilo se začít sledovat {name} na Twitchi: {error}"
   Unfollow Failed: "Nepodařilo se přestat sledovat {name} na Twitchi: {error}"
   Follows Synced: "Sledované kanály synchronizovány z Twitche: přidáno {added}, odebráno {removed}"
+  Channel Points: "Body kanálu"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Zvýraznit mou zprávu"
+  Send a Message in Sub-Only Mode: "Poslat zprávu v režimu jen pro odběratele"
+  Unlock a Random Sub Emote: "Odemknout náhodný emote pro odběratele"
+  Choose an Emote to Unlock: "Vybrat emote k odemčení"
+  Modify a Single Emote: "Upravit jeden emote"
+  Emote Modifiers:
+    Black and White: "Černobílý"
+    Horizontal Flip: "Vodorovně převrácený"
+    Sunglasses: "Sluneční brýle"
+    Squished: "Zmáčknutý"
+    Thinking: "Přemýšlející"
+  Reward Paused: "Pozastaveno"
+  Reward Sold Out: "Pro tento přenos vyprodáno"
+  Reward Cooldown: "Čeká se na obnovení"
+  Reward Subscribers Only: "Jen pro odběratele"
+  Reward No Emotes: "Už máte všechny emoty"
+  Reward Loading: "Načítání…"
+  Reward Emotes Failed: "Vaše emoty se nepodařilo načíst"
+  Reward Message: "Vaše zpráva"
+  Redeem for: "Uplatnit za {points}"
+  No Rewards: "Tento kanál teď nenabízí žádné odměny za body kanálu."
+  Rewards Failed: "Odměny se nepodařilo načíst: {error}"
+  Not Enough Points: "Na tuto odměnu nemáte dost bodů."
+  Reward Changed: "Kanál tuto odměnu změnil. Zkontrolujte ji a zkuste to znovu."
+  Redeem Failed: "Odměnu se nepodařilo uplatnit: {error}"
+  Reward Redeemed: "Uplatněno: {reward}"
+  Emote Unlocked: "Emote {emote} odemčen"
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hledat emoty

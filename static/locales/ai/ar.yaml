@@ -348,6 +348,8 @@ User Playlists:
   Use global watched threshold Tooltip: "تتم إزالة مقاطع الفيديو بمجرد وصولها إلى عتبة النسبة المئوية المشاهدة المحددة في إعدادات الخصوصية."
   Removal threshold: "عتبة الإزالة"
   Removal threshold Tooltip: "تتم إزالة مقاطع الفيديو بعد الوصول إلى النسبة المئوية المحددة وعدم تبقّي أكثر من 2 دقيقة. عند 0%، تتم إزالتها عند بدء التشغيل. عند 100%، تتم إزالتها عند انتهاء التشغيل."
+  Play audio only: "تشغيل الصوت فقط"
+  Play audio only Tooltip: "يشغّل مقاطع فيديو قائمة التشغيل هذه بصيغ صوتية، مما يوفّر البيانات. يمكنك التبديل إلى صيغ الفيديو أثناء المشاهدة."
   Repair Playlists: إصلاح قوائم التشغيل
   Repair Description: استعد تفاصيل الفيديو المفقودة بعد استيراد قوائم التشغيل. يبقى ترتيب قوائم التشغيل دون تغيير.
   Remove Unavailable Videos: "إزالة مقاطع الفيديو غير المتاحة"
@@ -965,9 +967,6 @@ Settings:
     Minimum Pause Before Rewinding: "الحد الأدنى للإيقاف قبل الترجيع"
     Mono Audio: 'صوت أحادي'
     Normalize Loudness: 'توحيد مستوى الصوت'
-    Show Mono Audio Toggle: 'إظهار مفتاح الصوت الأحادي'
-    Show Mirror Video Toggle: "إظهار مفتاح عكس الفيديو"
-    Show Rotate Video Menu: "إظهار قائمة تدوير الفيديو"
     Default Media Format:
       Default Media Format: 'تنسيق الوسائط الافتراضي'
     Pause on Stream Recovery: "الإيقاف المؤقت عند استعادة البث"
@@ -993,13 +992,10 @@ Settings:
       Quality Limit on Metered Networks: "حد الجودة على الشبكات المحدودة"
       No Limit: "بلا حد"
       Tooltip: "على بيانات الجوال والشبكات المحدودة الأخرى، تبدأ الفيديوهات بهذه الجودة أو أقل. يمكنك مع ذلك اختيار جودة أعلى في المشغل."
-    Show Music Mode Toggle: "إظهار مفتاح وضع الموسيقى"
     Enable DLNA Casting: "تفعيل البث عبر DLNA"
     Skip Unavailable Playlist Videos: "تخطي الفيديوهات غير المتاحة في قوائم التشغيل"
     Lights Off: إطفاء الأنوار
     Mirror Video: "عكس الفيديو"
-    Show Lights Off Toggle: إظهار مفتاح إطفاء الأنوار
-    Show Volume Boost Toggle: "إظهار مفتاح تعزيز الصوت"
     Swipe Gestures:
       Fullscreen Brightness: أقصى سطوع في وضع ملء الشاشة
       Left: السحب على الجانب الأيسر
@@ -1082,11 +1078,9 @@ Settings:
     Autoplay Next Short: التشغيل التلقائي للفيديو القصير التالي
     Remember Volume: تذكر مستوى الصوت
     Skip Silence: تخطي الصمت
-    Show Skip Silence Toggle: إظهار تخطي تبديل الصمت
     Enable Skip Silence by Default: تمكين تخطي الصمت بشكل افتراضي
     Enable Video Zoom: تمكين تكبير الفيديو
     Enable Seek History: تمكين سجل التنقل
-    Show Seek Bar Filmstrip: "إظهار شريط إطارات شريط التقدم"
     Voice-over Translation:
       Title: الترجمة الصوتية
       Attribution: (مدعوم من ياندكس)
@@ -1169,6 +1163,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: أجهزة التلفاز الذكية ومشغلات الوسائط على شبكتك
       Cast To: البث إلى
+      Hide Video Description: يجعل الفيديو أسود مع استمرار تشغيله
     Auto Select Dubs: دبلجة الفيديوهات الناطقة بلغات لا تقرؤها
   Channel Settings:
     Channel Settings: إعدادات القناة
@@ -1896,6 +1891,7 @@ Settings:
     Revoke Failed: تم تسجيل الخروج من Twitch، لكن Twitch لم تؤكد إنهاء تسجيل الدخول. يمكنك فصله من قسم «الاتصالات» في إعدادات Twitch.
     Signed out by Twitch: أنهت Twitch تسجيل الدخول. سجّل الدخول مجددًا من الإعدادات لمواصلة استخدام حسابك.
     Sync Follows: مزامنة القنوات المتابَعة مع Twitch
+    Earn Channel Points: "اكسب نقاط القناة وسلاسل المشاهدة"
     Synced: تمت المزامنة مع Twitch
     Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
 Tutorial:
@@ -2367,6 +2363,7 @@ Video:
       Copy as Markdown: نسخ بصيغة Markdown
       Copied: نُسخت الملاحظة بصيغة Markdown
       Obsidian Failed: تعذّر فتح Obsidian
+    Hide Video: إخفاء الفيديو
   Station: محطة
   Playlist:
     Unavailable videos are hidden: تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء فيديو واحد غير متاح | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة | تم إخفاء {count} من مقاطع الفيديو غير المتاحة
@@ -2803,6 +2800,7 @@ Tooltips:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
   Twitch Account Settings:
     Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
+    Earn Channel Points: "أثناء مشاهدتك بثًا مباشرًا، يُخبر OpenTubeX ‏Twitch كل دقيقة بأنك تشاهد، كما يفعل موقع Twitch، فتكسب نقاط القناة وتحافظ على سلاسل المشاهدة. يُطالَب بنقاط المكافأة نيابةً عنك. لا تُبلغ علامات التبويب المتخفية عمّا تشاهده."
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
@@ -2849,6 +2847,7 @@ KeyboardShortcutPrompt:
   Redo Seek: إعادة الانتقال الذي تم التراجع عنه
   New Incognito Tab: أنشئ علامة تبويب جديدة للتصفح المتخفي
   Shortcuts Label: الاختصارات
+  Refresh Subscriptions: تحديث موجز الاشتراكات
 CommandPalette:
   Title: لوحة الأوامر
   Open: افتح لوحة الأوامر
@@ -3354,6 +3353,35 @@ Twitch Account:
   Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"
   Unfollow Failed: "تعذّر إلغاء متابعة {name} على Twitch: {error}"
   Follows Synced: "تمت مزامنة القنوات المتابَعة من Twitch: أُضيف {added} وأُزيل {removed}"
+  Channel Points: "نقاط القناة"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "إبراز رسالتي"
+  Send a Message in Sub-Only Mode: "إرسال رسالة في وضع المشتركين فقط"
+  Unlock a Random Sub Emote: "فتح رمز تعبيري عشوائي للمشتركين"
+  Choose an Emote to Unlock: "اختر رمزًا تعبيريًا لفتحه"
+  Modify a Single Emote: "تعديل رمز تعبيري واحد"
+  Emote Modifiers:
+    Black and White: "أبيض وأسود"
+    Horizontal Flip: "انعكاس أفقي"
+    Sunglasses: "نظارة شمسية"
+    Squished: "مضغوط"
+    Thinking: "يفكر"
+  Reward Paused: "متوقفة مؤقتًا"
+  Reward Sold Out: "نفدت لهذا البث"
+  Reward Cooldown: "في فترة الانتظار"
+  Reward Subscribers Only: "للمشتركين فقط"
+  Reward No Emotes: "لديك كل الرموز التعبيرية بالفعل"
+  Reward Loading: "جارٍ التحميل…"
+  Reward Emotes Failed: "تعذّر تحميل رموزك التعبيرية"
+  Reward Message: "رسالتك"
+  Redeem for: "استبدال مقابل {points}"
+  No Rewards: "لا تقدّم هذه القناة مكافآت مقابل نقاط القناة حاليًا."
+  Rewards Failed: "تعذّر تحميل المكافآت: {error}"
+  Not Enough Points: "ليست لديك نقاط كافية لهذه المكافأة."
+  Reward Changed: "غيّرت القناة هذه المكافأة. راجعها وحاول مرة أخرى."
+  Redeem Failed: "تعذّر استبدال المكافأة: {error}"
+  Reward Redeemed: "تم استبدال {reward}"
+  Emote Unlocked: "تم فتح الرمز التعبيري {emote}"
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

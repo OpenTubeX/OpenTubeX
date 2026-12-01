@@ -94,6 +94,13 @@
             :sync-setting-keys="preferencesSyncKeys"
             @change="newShuffleByDefault = $event"
           />
+          <FtToggleSwitch
+            :label="t('User Playlists.Play audio only')"
+            :tooltip="t('User Playlists.Play audio only Tooltip')"
+            :default-value="newAudioOnly"
+            :sync-setting-keys="audioOnlySyncKeys"
+            @change="newAudioOnly = $event"
+          />
           <div class="removeWatchedOptions">
             <FtToggleSwitch
               :label="t('User Playlists.Remove videos once watched')"
@@ -462,7 +469,12 @@ import { addingMissingVideos, addMissingPlaylistVideos, loadPlaylistVideos, scan
 import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
-import { PLAYLIST_PREFERENCES_SYNC_KEY, PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY, normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-preferences-sync'
+import {
+  PLAYLIST_AUDIO_ONLY_SYNC_KEY,
+  PLAYLIST_PREFERENCES_SYNC_KEY,
+  PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY,
+  normalizeRemoveWatchedVideosThreshold
+} from '../../helpers/playlist-preferences-sync'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadMenuItem, downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { isRejectedByYouTube, YOUTUBE_REJECTED_PLAYLIST_CHARACTERS } from '../../helpers/youtube-sync'
@@ -606,12 +618,14 @@ const newTitle = ref(props.title)
 const newDescription = ref(props.description)
 const newAddVideosToTop = ref(false)
 const newShuffleByDefault = ref(false)
+const newAudioOnly = ref(false)
 const newRemoveWatchedVideos = ref(false)
 /** @type {import('vue').Ref<number | null>} null uses the global watched percentage threshold */
 const newRemoveWatchedVideosThreshold = ref(null)
 // Preferences sync with the playlists
 const preferencesSyncKeys = [PLAYLIST_PREFERENCES_SYNC_KEY]
 const thresholdSyncKeys = [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]
+const audioOnlySyncKeys = [PLAYLIST_AUDIO_ONLY_SYNC_KEY]
 
 /** @param {boolean} useGlobal */
 function useGlobalWatchedThreshold(useGlobal) {
@@ -1118,20 +1132,30 @@ async function addPlaylistToQueue() {
   showToast({ message: t('Playlist.Playlist Added to Queue'), icon: ['fas', 'queue'] })
 }
 
+function getEditedPlaylistInfo() {
+  return {
+    playlistName: newTitle.value,
+    description: newDescription.value,
+    addVideosToTop: newAddVideosToTop.value,
+    shuffleByDefault: newShuffleByDefault.value,
+    audioOnly: newAudioOnly.value,
+    removeWatchedVideos: newRemoveWatchedVideos.value,
+    removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
+    quickBookmarkIcon: newQuickBookmarkIcon.value,
+    customThumbnail: newCustomThumbnail.value,
+  }
+}
+
+/** The values the editor opened with, so saving leaves the ones changed elsewhere meanwhile alone */
+let editedPlaylistInfoBaseline = {}
+
 async function savePlaylistInfo() {
   // Still possible to attempt to create via pressing enter
   if (playlistPersistenceDisabled.value) { return }
 
   const playlist = {
-    playlistName: newTitle.value,
-    protected: selectedUserPlaylist.value.protected,
-    description: newDescription.value,
-    addVideosToTop: newAddVideosToTop.value,
-    shuffleByDefault: newShuffleByDefault.value,
-    removeWatchedVideos: newRemoveWatchedVideos.value,
-    removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
-    quickBookmarkIcon: newQuickBookmarkIcon.value,
-    customThumbnail: newCustomThumbnail.value,
+    ...Object.fromEntries(Object.entries(getEditedPlaylistInfo())
+      .filter(([key, value]) => value !== editedPlaylistInfoBaseline[key])),
     _id: props.id,
   }
   try {
@@ -1157,10 +1181,12 @@ function enterEditMode() {
   newDescription.value = props.description
   newAddVideosToTop.value = selectedUserPlaylist.value.addVideosToTop === true
   newShuffleByDefault.value = selectedUserPlaylist.value.shuffleByDefault === true
+  newAudioOnly.value = selectedUserPlaylist.value.audioOnly === true
   newRemoveWatchedVideos.value = selectedUserPlaylist.value.removeWatchedVideos === true
   newRemoveWatchedVideosThreshold.value = normalizeRemoveWatchedVideosThreshold(selectedUserPlaylist.value.removeWatchedVideosThreshold)
   newQuickBookmarkIcon.value = getQuickBookmarkIconValue(selectedUserPlaylist.value)
   newCustomThumbnail.value = selectedUserPlaylist.value.customThumbnail || ''
+  editedPlaylistInfoBaseline = getEditedPlaylistInfo()
   thumbnailLoading.value = false
   editMode.value = true
 

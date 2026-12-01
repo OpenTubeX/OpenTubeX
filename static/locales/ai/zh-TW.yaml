@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "影片達到隱私設定中設定的已觀看百分比門檻後即會移除。"
   Removal threshold: "移除門檻"
   Removal threshold Tooltip: "影片播放到所選百分比且剩餘時間不超過 2 分鐘時，會被移除。設為 0% 時，影片會在開始播放時移除；設為 100% 時，則會在播放結束時移除。"
+  Play audio only: "僅播放音訊"
+  Play audio only Tooltip: "以音訊格式播放此播放清單中的影片，可節省數據用量。觀看時可以切換為影片格式。"
   Repair Playlists: 修復播放清單
   Repair Description: 匯入播放清單後還原缺少的影片資訊。播放清單順序保持不變。
   Remove Unavailable Videos: "刪除不可用的影片"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "倒轉前的最短暫停時間"
     Mono Audio: '單聲道音訊'
     Normalize Loudness: '響度正規化'
-    Show Mono Audio Toggle: '顯示單聲道音訊開關'
-    Show Mirror Video Toggle: "顯示鏡像影片開關"
-    Show Rotate Video Menu: "顯示「旋轉影片」選單"
     Pause on Stream Recovery: "串流復原時暫停"
     Buffering:
       Buffering: 緩衝
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "計量付費網路的畫質上限"
       No Limit: "無上限"
       Tooltip: "使用行動數據和其他計量付費網路時，影片會以此畫質或更低的畫質開始播放。您仍可在播放器中選擇更高的畫質。"
-    Show Music Mode Toggle: "顯示音樂模式開關"
     Enable DLNA Casting: "啟用 DLNA 投放"
     Skip Unavailable Playlist Videos: "略過播放清單中無法播放的影片"
     Lights Off: 關燈
     Mirror Video: "鏡像影片"
-    Show Lights Off Toggle: 顯示關燈開關
-    Show Volume Boost Toggle: "顯示音量增強切換"
     Swipe Gestures:
       Fullscreen Brightness: 全螢幕時使用最高亮度
       Left: 左側滑動
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: 自動播放下一部 Shorts
     Remember Volume: 記住音量
     Skip Silence: 跳過靜音片段
-    Show Skip Silence Toggle: 顯示「跳過靜音片段」切換開關
     Enable Skip Silence by Default: 預設啟用跳過靜音片段
     Enable Video Zoom: 啟用影片縮放
     Enable Seek History: 啟用跳轉紀錄
-    Show Seek Bar Filmstrip: "顯示進度列影格條"
     Voice-over Translation:
       Title: 配音翻譯
       Attribution: （由 Yandex 提供技術支援）
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 網路上的智慧電視與媒體播放器
       Cast To: 投放到
+      Hide Video Description: 在影片繼續播放時將畫面變黑
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
   Channel Settings:
     Channel Settings: 頻道設定
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: 已登出 Twitch，但 Twitch 未確認登入已結束。您可以在 Twitch 設定的「連結」中解除連結。
     Signed out by Twitch: Twitch 已結束登入。請在設定中重新登入，以繼續使用您的帳戶。
     Sync Follows: 與 Twitch 同步追隨的頻道
+    Earn Channel Points: "賺取頻道點數和觀看連續紀錄"
     Synced: 已與 Twitch 同步
     Sync Failed: 無法與 Twitch 同步：{error}
 Tutorial:
@@ -2323,6 +2319,7 @@ Video:
       Copy as Markdown: 複製為 Markdown
       Copied: 已將筆記複製為 Markdown
       Obsidian Failed: 無法開啟 Obsidian
+    Hide Video: 隱藏影片
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"
@@ -2744,6 +2741,7 @@ Tooltips:
     Always Show DeArrow Badge: 在標題或縮圖已被 DeArrow 取代的影片上一律顯示 DeArrow 按鈕，而非僅在滑鼠游標停留時顯示。
   Twitch Account Settings:
     Sync Follows: 您在 Twitch 上追隨的頻道也會在這裡追隨，在 Twitch 上取消追隨的頻道也會在這裡取消追隨。在這裡追隨或取消追隨 Twitch 頻道，也會在 Twitch 上進行相同操作。首次同步只會新增頻道。
+    Earn Channel Points: "觀看直播時，OpenTubeX 會像 Twitch 網站一樣每分鐘告知 Twitch 你正在觀看，讓你賺取頻道點數並維持觀看連續紀錄。獎勵點數會自動為你領取。無痕分頁不會回報你觀看的內容。"
 The playlist is at the beginning. Enable loop to continue playing: 播放清單已在開頭。啟用循環播放即可繼續播放
 External link opening has been disabled in Settings → Privacy: 已在「設定」→「隱私權」中停用開啟外部連結
 KeyboardShortcutPrompt:
@@ -2790,6 +2788,7 @@ KeyboardShortcutPrompt:
   Redo Seek: 重做已復原的跳轉
   New Incognito Tab: 建立新的無痕分頁
   Shortcuts Label: 快捷鍵
+  Refresh Subscriptions: 重新整理訂閱內容
 CommandPalette:
   Title: 命令選擇區
   Open: 開啟命令選擇區
@@ -3294,6 +3293,35 @@ Twitch Account:
   Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
   Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
   Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個
+  Channel Points: "頻道點數"
+  Points Balance: "{name}：{points}"
+  Highlight My Message: "醒目顯示我的訊息"
+  Send a Message in Sub-Only Mode: "在限訂閱者模式下傳送訊息"
+  Unlock a Random Sub Emote: "解鎖隨機訂閱者表情符號"
+  Choose an Emote to Unlock: "選擇要解鎖的表情符號"
+  Modify a Single Emote: "修改單一表情符號"
+  Emote Modifiers:
+    Black and White: "黑白"
+    Horizontal Flip: "水平翻轉"
+    Sunglasses: "太陽眼鏡"
+    Squished: "壓扁"
+    Thinking: "思考中"
+  Reward Paused: "已暫停"
+  Reward Sold Out: "本次直播已兌換完畢"
+  Reward Cooldown: "冷卻中"
+  Reward Subscribers Only: "限訂閱者"
+  Reward No Emotes: "你已擁有所有表情符號"
+  Reward Loading: "載入中…"
+  Reward Emotes Failed: "無法載入你的表情符號"
+  Reward Message: "你的訊息"
+  Redeem for: "以 {points} 兌換"
+  No Rewards: "此頻道目前沒有可用頻道點數兌換的獎勵。"
+  Rewards Failed: "無法載入獎勵：{error}"
+  Not Enough Points: "你的點數不足以兌換此獎勵。"
+  Reward Changed: "頻道已變更此獎勵。請查看後再試一次。"
+  Redeem Failed: "無法兌換獎勵：{error}"
+  Reward Redeemed: "已兌換 {reward}"
+  Emote Unlocked: "已解鎖表情符號 {emote}"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

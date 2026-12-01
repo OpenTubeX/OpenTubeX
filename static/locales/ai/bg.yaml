@@ -348,6 +348,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Премахва видеоклиповете, щом достигнат прага за отбелязване като гледан, зададен в настройките за поверителност."
   Removal threshold: "Праг за премахване"
   Removal threshold Tooltip: "Видеоклиповете се премахват, след като достигнат избрания процент и до края им остават не повече от 2 минути. При 0% се премахват при започване на възпроизвеждането. При 100% се премахват в края му."
+  Play audio only: "Възпроизвеждане само на аудио"
+  Play audio only Tooltip: "Възпроизвежда видеоклиповете от този плейлист в аудио формати, което пести данни. Можете да превключите към видео формати по време на гледане."
   Repair Playlists: Поправка на плейлистите
   Repair Description: Възстановете липсващите данни за видеоклиповете след импортиране на плейлисти. Редът в плейлистите остава непроменен.
   Remove Unavailable Videos: "Премахване на недостъпни видеоклипове"
@@ -963,9 +965,6 @@ Settings:
     Minimum Pause Before Rewinding: "Минимална пауза преди превъртане назад"
     Mono Audio: 'Моно звук'
     Normalize Loudness: 'Нормализиране на силата на звука'
-    Show Mono Audio Toggle: 'Показване на превключвател за моно звук'
-    Show Mirror Video Toggle: "Показване на превключвателя за огледално видео"
-    Show Rotate Video Menu: "Показване на менюто „Завъртане на видеото“"
     Default Media Format:
       Default Media Format: 'Формат на медията'
     Pause on Stream Recovery: "Пауза при възстановяване на потока"
@@ -991,13 +990,10 @@ Settings:
       Quality Limit on Metered Networks: "Ограничение на качеството в таксувани мрежи"
       No Limit: "Без ограничение"
       Tooltip: "При мобилни данни и други таксувани мрежи видеоклиповете започват с това или по-ниско качество. Все пак можете да изберете по-високо качество в плейъра."
-    Show Music Mode Toggle: "Показване на превключвателя за музикален режим"
     Enable DLNA Casting: "Активиране на предаване чрез DLNA"
     Skip Unavailable Playlist Videos: "Пропускане на недостъпните видеоклипове в плейлистите"
     Lights Off: Изгасване на светлините
     Mirror Video: "Огледално видео"
-    Show Lights Off Toggle: Показване на превключвателя за изгасване на светлините
-    Show Volume Boost Toggle: "Показване на превключвател за усилване на звука"
     Swipe Gestures:
       Fullscreen Brightness: Максимална яркост на цял екран
       Left: Плъзгане отляво
@@ -1076,11 +1072,9 @@ Settings:
     Autoplay Next Short: Автоматично пускане на следващия Short
     Remember Volume: Запомняне на силата на звука
     Skip Silence: Пропускане на тишината
-    Show Skip Silence Toggle: Показване на превключвателя за пропускане на тишината
     Enable Skip Silence by Default: Включване на пропускането на тишината по подразбиране
     Enable Video Zoom: Включване на мащабирането на видеоклипа
     Enable Seek History: Включване на историята на превъртанията
-    Show Seek Bar Filmstrip: "Показване на филмова лента на лентата за превъртане"
     Voice-over Translation:
       Title: Гласов превод
       Attribution: (осъществено чрез Yandex)
@@ -1163,6 +1157,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт телевизори и мултимедийни плейъри във вашата мрежа
       Cast To: Предаване към
+      Hide Video Description: Прави видеото черно, докато то продължава да се възпроизвежда
     Auto Select Dubs: Пускай дублаж на видеоклипове на езици, които не четете
   Channel Settings:
     Channel Settings: Настройки за каналите
@@ -1879,6 +1874,7 @@ Settings:
     Revoke Failed: Излязохте от Twitch, но Twitch не потвърди, че входът е прекратен. Можете да го прекъснете от „Връзки“ в настройките си в Twitch.
     Signed out by Twitch: Twitch прекрати входа. Влезте отново от Настройки, за да продължите да използвате профила си.
     Sync Follows: Синхронизиране на следваните канали с Twitch
+    Earn Channel Points: "Печелене на точки за канала и поредици от гледания"
     Synced: Синхронизирано с Twitch
     Sync Failed: "Синхронизирането с Twitch не бе успешно: {error}"
 Tutorial:
@@ -2348,6 +2344,7 @@ Video:
       Copy as Markdown: Копиране като Markdown
       Copied: Бележката е копирана като Markdown
       Obsidian Failed: Obsidian не можа да се отвори
+    Hide Video: Скриване на видеото
   Station: Станция
   Playlist:
     Unavailable videos are hidden: 1 недостъпен видеоклип е скрит | {count} недостъпни видеоклипа са скрити
@@ -2777,6 +2774,7 @@ Tooltips:
     Always Show DeArrow Badge: Бутонът DeArrow да остава видим при видеа, чието заглавие или миниатюра е заменено от DeArrow, а не само при посочване с мишката.
   Twitch Account Settings:
     Sync Follows: Каналите, които следвате в Twitch, се следват и тук, а каналите, които спрете да следвате там, спират да се следват и тук. Следването или спирането на следването на канал от Twitch тук прави същото и в Twitch. Първото синхронизиране само добавя канали.
+    Earn Channel Points: "Докато гледате предаване на живо, OpenTubeX съобщава на Twitch всяка минута, че гледате, както прави уебсайтът на Twitch, за да печелите точки за канала и да запазите поредиците си от гледания. Бонус точките се вземат вместо вас. Разделите в режим инкогнито не съобщават какво гледате."
 The playlist is at the beginning. Enable loop to continue playing: Плейлистът е в началото. Включете повтарянето, за да продължите възпроизвеждането
 External link opening has been disabled in Settings → Privacy: Отварянето на външни връзки е изключено в Настройки → Поверителност
 KeyboardShortcutPrompt:
@@ -2823,6 +2821,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Повторение на отмененото превъртане
   New Incognito Tab: Създаване на нов раздел „инкогнито“
   Shortcuts Label: Клавишни комбинации
+  Refresh Subscriptions: Опресняване на емисията с абонаменти
 CommandPalette:
   Title: Палитра с команди
   Open: Отваряне на палитрата с команди
@@ -3328,6 +3327,35 @@ Twitch Account:
   Follow Failed: "Следването на {name} в Twitch не беше успешно: {error}"
   Unfollow Failed: "Спирането на следването на {name} в Twitch не беше успешно: {error}"
   Follows Synced: "Следваните канали са синхронизирани от Twitch: добавени {added}, премахнати {removed}"
+  Channel Points: "Точки за канала"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Открояване на съобщението ми"
+  Send a Message in Sub-Only Mode: "Изпращане на съобщение в режим само за абонати"
+  Unlock a Random Sub Emote: "Отключване на случаен емоут за абонати"
+  Choose an Emote to Unlock: "Изберете емоут за отключване"
+  Modify a Single Emote: "Промяна на един емоут"
+  Emote Modifiers:
+    Black and White: "Черно-бял"
+    Horizontal Flip: "Обърнат хоризонтално"
+    Sunglasses: "Слънчеви очила"
+    Squished: "Сплескан"
+    Thinking: "Замислен"
+  Reward Paused: "На пауза"
+  Reward Sold Out: "Изчерпано за това предаване"
+  Reward Cooldown: "Изчакване"
+  Reward Subscribers Only: "Само за абонати"
+  Reward No Emotes: "Вече имате всички емоути"
+  Reward Loading: "Зареждане…"
+  Reward Emotes Failed: "Емоутите ви не можаха да се заредят"
+  Reward Message: "Вашето съобщение"
+  Redeem for: "Вземане за {points}"
+  No Rewards: "В момента този канал не предлага награди за точки за канала."
+  Rewards Failed: "Наградите не можаха да се заредят: {error}"
+  Not Enough Points: "Нямате достатъчно точки за тази награда."
+  Reward Changed: "Каналът промени тази награда. Проверете я и опитайте отново."
+  Redeem Failed: "Наградата не можа да се вземе: {error}"
+  Reward Redeemed: "Взехте {reward}"
+  Emote Unlocked: "Отключен емоут {emote}"
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути

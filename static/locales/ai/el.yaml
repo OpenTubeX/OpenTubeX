@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Αφαιρεί τα βίντεο μόλις φτάσουν το όριο ποσοστού παρακολούθησης που ορίζεται στις ρυθμίσεις απορρήτου."
   Removal threshold: "Όριο αφαίρεσης"
   Removal threshold Tooltip: "Τα βίντεο αφαιρούνται όταν φτάσουν στο επιλεγμένο ποσοστό και απομένουν έως 2 λεπτά. Στο 0%, αφαιρούνται όταν αρχίζει η αναπαραγωγή. Στο 100%, αφαιρούνται όταν τελειώνει."
+  Play audio only: "Αναπαραγωγή μόνο ήχου"
+  Play audio only Tooltip: "Αναπαράγει τα βίντεο αυτής της λίστας αναπαραγωγής σε μορφές ήχου, εξοικονομώντας δεδομένα. Μπορείτε να αλλάξετε σε μορφές βίντεο κατά την παρακολούθηση."
   Repair Playlists: Επιδιόρθωση λιστών αναπαραγωγής
   Repair Description: Επαναφέρετε τα στοιχεία βίντεο που λείπουν μετά την εισαγωγή λιστών αναπαραγωγής. Η σειρά στις λίστες παραμένει ίδια.
   Remove Unavailable Videos: "Αφαίρεση μη διαθέσιμων βίντεο"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Ελάχιστη παύση πριν την επαναφορά πίσω"
     Mono Audio: 'Μονοφωνικός ήχος'
     Normalize Loudness: 'Κανονικοποίηση έντασης'
-    Show Mono Audio Toggle: 'Εμφάνιση διακόπτη μονοφωνικού ήχου'
-    Show Mirror Video Toggle: "Εμφάνιση διακόπτη κατοπτρισμού βίντεο"
-    Show Rotate Video Menu: "Εμφάνιση μενού Περιστροφή βίντεο"
     Pause on Stream Recovery: "Παύση κατά την ανάκτηση ροής"
     Buffering:
       Buffering: Προσωρινή αποθήκευση
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Όριο ποιότητας σε δίκτυα με χρέωση δεδομένων"
       No Limit: "Χωρίς όριο"
       Tooltip: "Σε δεδομένα κινητής και άλλα δίκτυα με χρέωση δεδομένων, τα βίντεο ξεκινούν σε αυτήν ή χαμηλότερη ποιότητα. Μπορείτε ακόμα να επιλέξετε υψηλότερη ποιότητα στο πρόγραμμα αναπαραγωγής."
-    Show Music Mode Toggle: "Εμφάνιση διακόπτη λειτουργίας μουσικής"
     Enable DLNA Casting: "Ενεργοποίηση μετάδοσης DLNA"
     Skip Unavailable Playlist Videos: "Παράλειψη μη διαθέσιμων βίντεο σε λίστες αναπαραγωγής"
     Lights Off: Σβήσιμο φώτων
     Mirror Video: "Κατοπτρισμός βίντεο"
-    Show Lights Off Toggle: Εμφάνιση διακόπτη σβησίματος φώτων
-    Show Volume Boost Toggle: "Εμφάνιση διακόπτη ενίσχυσης έντασης"
     Swipe Gestures:
       Fullscreen Brightness: Μέγιστη φωτεινότητα σε πλήρη οθόνη
       Left: Σύρσιμο στην αριστερή πλευρά
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Αυτόματη αναπαραγωγή επόμενου σύντομου βίντεο
     Remember Volume: Απομνημόνευση έντασης ήχου
     Skip Silence: Παράλειψη σιωπής
-    Show Skip Silence Toggle: Εμφάνιση διακόπτη παράλειψης σιωπής
     Enable Skip Silence by Default: Προεπιλεγμένη ενεργοποίηση παράλειψης σιωπής
     Enable Video Zoom: Ενεργοποίηση μεγέθυνσης βίντεο
     Enable Seek History: Ενεργοποίηση ιστορικού μεταβάσεων
-    Show Seek Bar Filmstrip: "Εμφάνιση ταινίας καρέ γραμμής αναζήτησης"
     Voice-over Translation:
       Title: Μετάφραση εκφώνησης
       Attribution: (με την υποστήριξη της Yandex)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Έξυπνες τηλεοράσεις και συσκευές πολυμέσων στο δίκτυό σας
       Cast To: Μετάδοση σε
+      Hide Video Description: Μαυρίζει το βίντεο ενώ συνεχίζει να αναπαράγεται
     Auto Select Dubs: Αναπαραγωγή μεταγλώττισης για βίντεο σε γλώσσες που δεν διαβάζετε
   Channel Settings:
     Channel Settings: Ρυθμίσεις καναλιών
@@ -1874,6 +1869,7 @@ Settings:
     Revoke Failed: Αποσυνδεθήκατε από το Twitch, αλλά το Twitch δεν επιβεβαίωσε ότι η σύνδεση τερματίστηκε. Μπορείτε να την αποσυνδέσετε από την ενότητα «Συνδέσεις» στις ρυθμίσεις του Twitch.
     Signed out by Twitch: Το Twitch τερμάτισε τη σύνδεση. Συνδεθείτε ξανά από τις Ρυθμίσεις για να συνεχίσετε να χρησιμοποιείτε τον λογαριασμό σας.
     Sync Follows: Συγχρονισμός των καναλιών που ακολουθείτε με το Twitch
+    Earn Channel Points: "Κερδίστε πόντους καναλιού και σερί παρακολούθησης"
     Synced: Ο συγχρονισμός με το Twitch ολοκληρώθηκε
     Sync Failed: "Δεν ήταν δυνατός ο συγχρονισμός με το Twitch: {error}"
 Tutorial:
@@ -2336,6 +2332,7 @@ Video:
       Copy as Markdown: Αντιγραφή ως Markdown
       Copied: Η σημείωση αντιγράφηκε ως Markdown
       Obsidian Failed: Δεν ήταν δυνατό το άνοιγμα του Obsidian
+    Hide Video: Απόκρυψη βίντεο
   External Media:
     Open Local Network Link: "Άνοιγμα του {url}; Αυτός ο σύνδεσμος οδηγεί σε αυτόν τον υπολογιστή ή στο τοπικό σας δίκτυο."
     Dislikes: "Αρνητική ψήφος | Αρνητικές ψήφοι"
@@ -2757,6 +2754,7 @@ Tooltips:
     Always Show DeArrow Badge: Το κουμπί DeArrow παραμένει ορατό στα βίντεο των οποίων ο τίτλος ή η μικρογραφία αντικαταστάθηκε από το DeArrow, αντί μόνο κατά το πέρασμα του δείκτη.
   Twitch Account Settings:
     Sync Follows: Τα κανάλια που ακολουθείτε στο Twitch τα ακολουθείτε και εδώ, και όσα σταματάτε να ακολουθείτε εκεί σταματάτε να τα ακολουθείτε και εδώ. Αν ακολουθήσετε ή σταματήσετε να ακολουθείτε ένα κανάλι Twitch εδώ, γίνεται το ίδιο και στο Twitch. Ο πρώτος συγχρονισμός μόνο προσθέτει κανάλια.
+    Earn Channel Points: "Ενώ παρακολουθείτε μια ζωντανή μετάδοση, το OpenTubeX ενημερώνει το Twitch κάθε λεπτό ότι παρακολουθείτε, όπως κάνει ο ιστότοπος του Twitch, ώστε να κερδίζετε πόντους καναλιού και να διατηρείτε τα σερί παρακολούθησης. Οι πόντοι μπόνους εξαργυρώνονται για εσάς. Οι καρτέλες ανώνυμης περιήγησης δεν αναφέρουν τι παρακολουθείτε."
 The playlist is at the beginning. Enable loop to continue playing: Η λίστα αναπαραγωγής βρίσκεται στην αρχή. Ενεργοποιήστε την επανάληψη για να συνεχιστεί η αναπαραγωγή
 External link opening has been disabled in Settings → Privacy: Το άνοιγμα εξωτερικών συνδέσμων έχει απενεργοποιηθεί στις Ρυθμίσεις → Απόρρητο
 KeyboardShortcutPrompt:
@@ -2803,6 +2801,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Επανάληψη μιας μετάβασης που αναιρέθηκε
   New Incognito Tab: Δημιουργία νέας καρτέλας ανώνυμης περιήγησης
   Shortcuts Label: Συντομεύσεις
+  Refresh Subscriptions: Ανανέωση της ροής συνδρομών
 CommandPalette:
   Title: Παλέτα εντολών
   Open: Άνοιγμα παλέτας εντολών
@@ -3306,6 +3305,35 @@ Twitch Account:
   Follow Failed: "Δεν ήταν δυνατή η ακολούθηση του {name} στο Twitch: {error}"
   Unfollow Failed: "Δεν ήταν δυνατή η διακοπή παρακολούθησης του {name} στο Twitch: {error}"
   Follows Synced: "Τα κανάλια που ακολουθείτε συγχρονίστηκαν από το Twitch: {added} προστέθηκαν, {removed} αφαιρέθηκαν"
+  Channel Points: "Πόντοι καναλιού"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Επισήμανση του μηνύματός μου"
+  Send a Message in Sub-Only Mode: "Αποστολή μηνύματος σε λειτουργία μόνο για συνδρομητές"
+  Unlock a Random Sub Emote: "Ξεκλείδωμα τυχαίου emote συνδρομητή"
+  Choose an Emote to Unlock: "Επιλογή emote για ξεκλείδωμα"
+  Modify a Single Emote: "Τροποποίηση ενός emote"
+  Emote Modifiers:
+    Black and White: "Ασπρόμαυρο"
+    Horizontal Flip: "Οριζόντια αναστροφή"
+    Sunglasses: "Γυαλιά ηλίου"
+    Squished: "Συμπιεσμένο"
+    Thinking: "Σκεπτικό"
+  Reward Paused: "Σε παύση"
+  Reward Sold Out: "Εξαντλήθηκε για αυτή τη μετάδοση"
+  Reward Cooldown: "Σε αναμονή"
+  Reward Subscribers Only: "Μόνο για συνδρομητές"
+  Reward No Emotes: "Έχετε ήδη όλα τα emote"
+  Reward Loading: "Φόρτωση…"
+  Reward Emotes Failed: "Δεν ήταν δυνατή η φόρτωση των emote σας"
+  Reward Message: "Το μήνυμά σας"
+  Redeem for: "Εξαργύρωση για {points}"
+  No Rewards: "Αυτό το κανάλι δεν προσφέρει ανταμοιβές για πόντους καναλιού αυτή τη στιγμή."
+  Rewards Failed: "Δεν ήταν δυνατή η φόρτωση των ανταμοιβών: {error}"
+  Not Enough Points: "Δεν έχετε αρκετούς πόντους για αυτή την ανταμοιβή."
+  Reward Changed: "Το κανάλι άλλαξε αυτή την ανταμοιβή. Ελέγξτε την και δοκιμάστε ξανά."
+  Redeem Failed: "Δεν ήταν δυνατή η εξαργύρωση της ανταμοιβής: {error}"
+  Reward Redeemed: "Εξαργυρώθηκε: {reward}"
+  Emote Unlocked: "Ξεκλειδώθηκε το emote {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes

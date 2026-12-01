@@ -382,6 +382,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Šalina vaizdo įrašus, kai tik jie pasiekia privatumo nustatymuose nustatytą peržiūrėjimo procento slenkstį."
   Removal threshold: "Šalinimo slenkstis"
   Removal threshold Tooltip: "Vaizdo įrašai pašalinami pasiekus pasirinktą procentą ir likus ne daugiau kaip 2 minutėms. Pasirinkus 0 %, jie pašalinami pradėjus atkūrimą. Pasirinkus 100 %, jie pašalinami atkūrimui pasibaigus."
+  Play audio only: "Leisti tik garsą"
+  Play audio only Tooltip: "Leidžia šio grojaraščio vaizdo įrašus garso formatais, todėl taupomi duomenys. Žiūrėdami galite perjungti į vaizdo formatus."
   Repair Playlists: Taisyti grojaraščius
   Repair Description: Atkurkite trūkstamus vaizdo įrašų duomenis importavę grojaraščius. Grojaraščių tvarka nesikeičia.
   Remove Unavailable Videos: "Pašalinti nepasiekiamus vaizdo įrašus"
@@ -1143,9 +1145,6 @@ Settings:
     Minimum Pause Before Rewinding: "Mažiausia pauzė prieš atsukant"
     Mono Audio: 'Mono garsas'
     Normalize Loudness: 'Normalizuoti garsumą'
-    Show Mono Audio Toggle: 'Rodyti mono garso jungiklį'
-    Show Mirror Video Toggle: "Rodyti veidrodinio vaizdo jungiklį"
-    Show Rotate Video Menu: "Rodyti meniu „Pasukti vaizdo įrašą“"
     Default Media Format:
       Default Media Format: 'Numatytasis medijos formatas'
     Pause on Stream Recovery: "Pristabdyti atkuriant srautą"
@@ -1171,13 +1170,10 @@ Settings:
       Quality Limit on Metered Networks: "Kokybės riba matuojamuose tinkluose"
       No Limit: "Be ribos"
       Tooltip: "Naudojant mobiliuosius duomenis ir kitus matuojamus tinklus, vaizdo įrašai pradedami šia arba žemesne kokybe. Grotuve vis tiek galite pasirinkti aukštesnę kokybę."
-    Show Music Mode Toggle: "Rodyti muzikos režimo jungiklį"
     Enable DLNA Casting: "Įjungti DLNA transliavimą"
     Skip Unavailable Playlist Videos: "Praleisti nepasiekiamus vaizdo įrašus grojaraščiuose"
     Lights Off: Išjungti šviesas
     Mirror Video: "Veidrodinis vaizdo įrašas"
-    Show Lights Off Toggle: Rodyti šviesų išjungimo jungiklį
-    Show Volume Boost Toggle: "Rodyti garsumo stiprinimo jungiklį"
     Swipe Gestures:
       Fullscreen Brightness: Didžiausias ryškumas visame ekrane
       Left: Braukimas kairėje
@@ -1266,11 +1262,9 @@ Settings:
     Autoplay Interruption Timer: Automatinio atkūrimo pertraukimo laikmatis
     Remember Volume: Įsiminti garsumą
     Skip Silence: Praleisti tylą
-    Show Skip Silence Toggle: Rodyti tylos praleidimo jungiklį
     Enable Skip Silence by Default: Įjungti tylos praleidimą pagal numatytuosius nustatymus
     Enable Video Zoom: Leisti didinti vaizdo įrašą
     Enable Seek History: Įjungti peršokimų istoriją
-    Show Seek Bar Filmstrip: "Rodyti persukimo juostos kadrų juostą"
     Voice-over Translation:
       Title: Vertimas balsu
       Attribution: (teikia Yandex)
@@ -1357,6 +1351,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Išmanieji televizoriai ir medijos leistuvai jūsų tinkle
       Cast To: Transliuoti į
+      Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
   Channel Settings:
     Channel Settings: Kanalo nustatymai
@@ -2141,6 +2136,7 @@ Settings:
     Revoke Failed: Atsijungta nuo Twitch, bet Twitch nepatvirtino, kad prisijungimas baigtas. Jį galite atjungti Twitch nustatymų skiltyje „Ryšiai“.
     Signed out by Twitch: Twitch nutraukė prisijungimą. Prisijunkite iš naujo nustatymuose, kad galėtumėte toliau naudoti savo paskyrą.
     Sync Follows: Sinchronizuoti sekamus kanalus su Twitch
+    Earn Channel Points: "Rinkti kanalo taškus ir žiūrėjimo serijas"
     Synced: Sinchronizuota su Twitch
     Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
 Tutorial:
@@ -2710,6 +2706,7 @@ Video:
       Copy as Markdown: Kopijuoti kaip Markdown
       Copied: Pastaba nukopijuota kaip Markdown
       Obsidian Failed: Nepavyko atidaryti Obsidian
+    Hide Video: Slėpti vaizdo įrašą
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Likęs SABR delsos laikas: {remindingTimeSeconds} s'
@@ -3175,6 +3172,7 @@ Tooltips:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
   Twitch Account Settings:
     Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
+    Earn Channel Points: "Kol žiūrite tiesioginę transliaciją, „OpenTubeX“ kas minutę praneša „Twitch“, kad žiūrite, kaip tai daro „Twitch“ svetainė, todėl renkate kanalo taškus ir išlaikote žiūrėjimo serijas. Premijos taškai atsiimami už jus. Inkognito kortelės nepraneša, ką žiūrite."
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:
@@ -3297,6 +3295,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Pakartoti atšauktą peršokimą
   New Incognito Tab: Sukurti naują inkognito kortelę
   Shortcuts Label: Spartieji klavišai
+  Refresh Subscriptions: Atnaujinti prenumeratų srautą
 CommandPalette:
   Title: Komandų paletė
   Open: Atverti komandų paletę
@@ -3793,6 +3792,35 @@ Twitch Account:
   Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
   Unfollow Failed: "Nepavyko nustoti sekti {name} Twitch: {error}"
   Follows Synced: "Sekami kanalai sinchronizuoti iš Twitch: pridėta {added}, pašalinta {removed}"
+  Channel Points: "Kanalo taškai"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Paryškinti mano žinutę"
+  Send a Message in Sub-Only Mode: "Siųsti žinutę tik prenumeratorių režimu"
+  Unlock a Random Sub Emote: "Atrakinti atsitiktinę prenumeratorių jaustuką"
+  Choose an Emote to Unlock: "Pasirinkti jaustuką atrakinti"
+  Modify a Single Emote: "Pakeisti vieną jaustuką"
+  Emote Modifiers:
+    Black and White: "Juoda balta"
+    Horizontal Flip: "Apversta horizontaliai"
+    Sunglasses: "Akiniai nuo saulės"
+    Squished: "Suspausta"
+    Thinking: "Mąstanti"
+  Reward Paused: "Pristabdyta"
+  Reward Sold Out: "Šiai transliacijai išparduota"
+  Reward Cooldown: "Laukiama"
+  Reward Subscribers Only: "Tik prenumeratoriams"
+  Reward No Emotes: "Jau turite visus jaustukus"
+  Reward Loading: "Įkeliama…"
+  Reward Emotes Failed: "Nepavyko įkelti jūsų jaustukų"
+  Reward Message: "Jūsų žinutė"
+  Redeem for: "Iškeisti už {points}"
+  No Rewards: "Šis kanalas šiuo metu nesiūlo apdovanojimų už kanalo taškus."
+  Rewards Failed: "Nepavyko įkelti apdovanojimų: {error}"
+  Not Enough Points: "Jums nepakanka taškų šiam apdovanojimui."
+  Reward Changed: "Kanalas pakeitė šį apdovanojimą. Patikrinkite jį ir bandykite dar kartą."
+  Redeem Failed: "Nepavyko iškeisti apdovanojimo: {error}"
+  Reward Redeemed: "Iškeista: {reward}"
+  Emote Unlocked: "Atrakintas jaustukas {emote}"
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

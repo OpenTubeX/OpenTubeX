@@ -51,8 +51,9 @@ import { YatteeUnsupportedError } from '../helpers/api/yattee'
 import { getLocalCommunityPost } from '../helpers/api/local'
 import { getInvidiousApiErrorMessage, showInvidiousFallbackToast, showApiErrorToast, showToast } from '../helpers/utils'
 import { markWatchedThreadOpened } from '../helpers/commentReplyNotifications'
+import { markPostNotificationsRead } from '../helpers/notificationHistory'
 import { getPostTabTitle } from '../helpers/tabTitles'
-import { useIncognitoTab, useTabTitle } from '../tabs/TabContext'
+import { useIncognitoTab, useTabContext, useTabTitle } from '../tabs/TabContext'
 
 const { t } = useI18n()
 
@@ -182,6 +183,12 @@ watch([() => route.params.id, highlightedCommentId], ([postId, commentId]) => {
     .catch(error => console.error('Failed to count opening a watched comment', error))
 }, { immediate: true })
 const isIncognitoTab = useIncognitoTab()
+const { isTabPresented } = useTabContext()
+// Opening the post in a visible tab shows its notification's news, except in
+// incognito tabs, which leave no trace.
+watch(() => [route.params.id, isTabPresented?.value ?? true], ([postId, presented]) => {
+  if (presented && typeof postId === 'string' && !isIncognitoTab.value) markPostNotificationsRead(postId)
+}, { immediate: true })
 watch([() => route.params.id, subscriptionCacheReady], ([postId, cacheReady]) => {
   if (cacheReady && !isIncognitoTab.value) {
     store.dispatch('markSubscriptionPostAsSeen', postId)

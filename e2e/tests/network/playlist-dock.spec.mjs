@@ -138,9 +138,11 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
   }))
   expect(dockDimensions.scrollHeight).toBeGreaterThan(dockDimensions.clientHeight)
 
-  const centeredDockScrollTop = await dock.evaluate((element) => element.scrollTop)
+  // Rows above shrink as they are measured, which lowers the offset while the
+  // visible rows stay, so check that later rows came into view instead.
+  const centeredDockRow = await firstVisibleRow(dock)
   await dock.evaluate((element) => element.scrollBy(0, 480))
-  await expect.poll(async () => dock.evaluate((element) => element.scrollTop)).toBeGreaterThan(centeredDockScrollTop)
+  await expect.poll(async () => (await firstVisibleRow(dock)).index).toBeGreaterThan(centeredDockRow.index)
   const dockRow = await firstVisibleRow(dock)
   const closeDuration = await clickAndMeasureNextPaint(page.getByRole('button', { name: 'Close Playlist' }))
   expect(closeDuration).toBeLessThan(1500)

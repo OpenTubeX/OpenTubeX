@@ -344,6 +344,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Removes videos once they reach the watched percentage threshold set in the Privacy settings."
   Removal threshold: "Removal threshold"
   Removal threshold Tooltip: "Videos are removed after reaching the selected percentage and having no more than 2 minutes remaining. At 0%, they are removed when playback begins. At 100%, they are removed when playback ends."
+  Play audio only: "Play audio only"
+  Play audio only Tooltip: "Plays the videos of this playlist with audio formats, which saves data. You can switch to video formats while watching."
   Repair Playlists: Repair Playlists
   Repair Description: Restore missing video details after importing playlists. Playlist order stays unchanged.
   Remove Unavailable Videos: "Remove unavailable videos"
@@ -942,9 +944,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimum pause before rewinding"
     Mono Audio: 'Mono Audio'
     Normalize Loudness: 'Normalise Loudness'
-    Show Mono Audio Toggle: 'Show Mono Audio Toggle'
-    Show Mirror Video Toggle: "Show Mirror Video Toggle"
-    Show Rotate Video Menu: "Show Rotate Video Menu"
     Pause on Stream Recovery: "Pause on Stream Recovery"
     Buffering:
       Buffering: Buffering
@@ -968,13 +967,10 @@ Settings:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       No Limit: "No limit"
       Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
-    Show Music Mode Toggle: "Show Music Mode Toggle"
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip Unavailable Playlist Videos"
     Lights Off: Lights Off
     Mirror Video: "Mirror Video"
-    Show Lights Off Toggle: Show Lights Off Toggle
-    Show Volume Boost Toggle: "Show Volume Boost Toggle"
     Swipe Gestures:
       Fullscreen Brightness: Full brightness in fullscreen
       Left: Left-side swipe
@@ -1053,11 +1049,9 @@ Settings:
     Autoplay Next Short: Autoplay Next Short
     Remember Volume: Remember Volume
     Skip Silence: Skip Silence
-    Show Skip Silence Toggle: Show Skip Silence Toggle
     Enable Skip Silence by Default: Enable Skip Silence by Default
     Enable Video Zoom: Enable Video Zoom
     Enable Seek History: Enable Seek History
-    Show Seek Bar Filmstrip: "Show seek bar filmstrip"
     Voice-over Translation:
       Title: Voice-over translation
       Attribution: "(powered by Yandex)"
@@ -1140,6 +1134,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TVs and media players on your network
       Cast To: Cast To
+      Hide Video Description: Blacks out the video while it keeps playing
     Auto Select Dubs: Dub Videos in Languages You Don't Read
   Channel Settings:
     Channel Settings: Channel Settings
@@ -1847,6 +1842,7 @@ Settings:
     Revoke Failed: Signed out of Twitch, but Twitch did not confirm that the sign-in ended. You can disconnect it under Connections in your Twitch settings.
     Signed out by Twitch: Twitch ended the sign-in. Sign in again in Settings to keep using your account.
     Sync Follows: Sync followed channels with Twitch
+    Earn Channel Points: "Earn channel points and watch streaks"
     Synced: Synced with Twitch
     Sync Failed: "Could not sync with Twitch: {error}"
 Tutorial:
@@ -2307,6 +2303,7 @@ Video:
       Copy as Markdown: Copy as Markdown
       Copied: Note copied as Markdown
       Obsidian Failed: Could not open Obsidian
+    Hide Video: Hide Video
   Station: Station
   Playlist:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden
@@ -2734,6 +2731,7 @@ Tooltips:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
   Twitch Account Settings:
     Sync Follows: Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels.
+    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy
 KeyboardShortcutPrompt:
@@ -2780,6 +2778,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Redo an undone seek
   New Incognito Tab: Create a new incognito tab
   Shortcuts Label: Shortcuts
+  Refresh Subscriptions: Refresh the subscriptions feed
 CommandPalette:
   Title: Command palette
   Open: Open command palette
@@ -3281,6 +3280,35 @@ Twitch Account:
   Follow Failed: "Could not follow {name} on Twitch: {error}"
   Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
   Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"
+  Channel Points: "Channel points"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Highlight my message"
+  Send a Message in Sub-Only Mode: "Send a message in sub-only mode"
+  Unlock a Random Sub Emote: "Unlock a random sub emote"
+  Choose an Emote to Unlock: "Choose an emote to unlock"
+  Modify a Single Emote: "Modify a single emote"
+  Emote Modifiers:
+    Black and White: "Black and white"
+    Horizontal Flip: "Horizontal flip"
+    Sunglasses: "Sunglasses"
+    Squished: "Squished"
+    Thinking: "Thinking"
+  Reward Paused: "Paused"
+  Reward Sold Out: "Sold out for this stream"
+  Reward Cooldown: "On cooldown"
+  Reward Subscribers Only: "Subscribers only"
+  Reward No Emotes: "You have every emote"
+  Reward Loading: "Loading…"
+  Reward Emotes Failed: "Couldn't load your emotes"
+  Reward Message: "Your message"
+  Redeem for: "Redeem for {points}"
+  No Rewards: "This channel offers no rewards for channel points right now."
+  Rewards Failed: "Could not load the rewards: {error}"
+  Not Enough Points: "You don't have enough points for this reward."
+  Reward Changed: "The channel changed this reward. Check it and try again."
+  Redeem Failed: "Could not redeem the reward: {error}"
+  Reward Redeemed: "Redeemed {reward}"
+  Emote Unlocked: "Unlocked the emote {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes

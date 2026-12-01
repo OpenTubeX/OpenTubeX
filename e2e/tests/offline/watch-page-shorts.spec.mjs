@@ -195,7 +195,7 @@ test.describe('Shorts transcript navigation', () => {
     await expect(panel).toHaveClass(/shortsAuxPanelOpen/)
     await expect(list.locator('.transcriptSegment')).toHaveCount(41)
     // Measure after the panel's slide-in, which moves every bounding box.
-    await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+    await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
     await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight))
       .toBeGreaterThan(100)
 

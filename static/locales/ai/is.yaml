@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Fjarlægir myndskeið um leið og þau ná prósentumörkum fyrir áhorf sem stillt eru í persónuverndarstillingum."
   Removal threshold: "Mörk fyrir fjarlægingu"
   Removal threshold Tooltip: "Myndskeið eru fjarlægð þegar valinni prósentu er náð og ekki meira en 2 mínútur eru eftir. Við 0% eru þau fjarlægð þegar spilun hefst. Við 100% eru þau fjarlægð þegar spilun lýkur."
+  Play audio only: "Spila aðeins hljóð"
+  Play audio only Tooltip: "Spilar myndskeið þessa spilunarlista á hljóðsniðum, sem sparar gögn. Þú getur skipt yfir á myndsnið meðan þú horfir."
   Repair Playlists: Lagfæra spilunarlista
   Repair Description: Endurheimtu upplýsingar sem vantar um myndskeið eftir innflutning spilunarlista. Röð spilunarlista helst óbreytt.
   Remove Unavailable Videos: "Fjarlægðu ótiltæk myndbönd"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
     Normalize Loudness: 'Jafna hljóðstyrk'
-    Show Mono Audio Toggle: 'Sýna rofa fyrir einóma hljóð'
-    Show Mirror Video Toggle: "Sýna rofa til að spegla myndskeið"
-    Show Rotate Video Menu: "Sýna valmyndina Snúa myndskeiði"
     Pause on Stream Recovery: "Gera hlé við endurheimt streymis"
     Buffering:
       Buffering: Biðminni
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Gæðamörk á mældum netum"
       No Limit: "Engin mörk"
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
-    Show Music Mode Toggle: "Sýna rofa fyrir tónlistarham"
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
     Lights Off: Slökkva ljósin
     Mirror Video: "Spegla myndskeið"
-    Show Lights Off Toggle: Sýna rofa til að slökkva ljósin
-    Show Volume Boost Toggle: "Sýna rofa fyrir hljóðstyrksaukningu"
     Swipe Gestures:
       Fullscreen Brightness: Hámarksbirta í skjáfylli
       Left: Strjúka vinstra megin
@@ -1073,11 +1069,9 @@ Settings:
     Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
     Remember Volume: Muna hljóðstyrk
     Skip Silence: Sleppa þögn
-    Show Skip Silence Toggle: Sýna rofa fyrir að sleppa þögn
     Enable Skip Silence by Default: Sleppa þögn sjálfgefið
     Enable Video Zoom: Virkja aðdrátt í myndbandi
     Enable Seek History: Virkja stökkferil
-    Show Seek Bar Filmstrip: "Sýna myndræmu leitarstiku"
     Voice-over Translation:
       Title: Talsetningarþýðing
       Attribution: (með tækni frá Yandex)
@@ -1160,6 +1154,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Snjallsjónvörp og margmiðlunarspilarar á netinu þínu
       Cast To: Streyma í
+      Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
   Channel Settings:
     Channel Settings: Rásarstillingar
@@ -1870,6 +1865,7 @@ Settings:
     Revoke Failed: Útskráning af Twitch tókst, en Twitch staðfesti ekki að innskráningunni væri lokið. Þú getur aftengt hana undir Tengingar í Twitch-stillingunum þínum.
     Signed out by Twitch: Twitch batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn.
     Sync Follows: Samstilla rásir sem þú fylgir við Twitch
+    Earn Channel Points: "Vinna inn rásarstig og áhorfsraðir"
     Synced: Samstillt við Twitch
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
 Tutorial:
@@ -2336,6 +2332,7 @@ Video:
       Copy as Markdown: Afrita sem Markdown
       Copied: Glósa afrituð sem Markdown
       Obsidian Failed: Ekki tókst að opna Obsidian
+    Hide Video: Fela myndskeið
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"
@@ -2757,6 +2754,7 @@ Tooltips:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
     Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
+    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar tilkynna ekki hvað þú horfir á."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -2803,6 +2801,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Endurtaka afturkallað stökk
   New Incognito Tab: Stofna nýjan huliðsflipa
   Shortcuts Label: Flýtileiðir
+  Refresh Subscriptions: Endurnýja áskriftastrauminn
 CommandPalette:
   Title: Skipanaspjald
   Open: Opna skipanaspjald
@@ -3307,6 +3306,35 @@ Twitch Account:
   Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"
   Unfollow Failed: "Ekki tókst að hætta að fylgja {name} á Twitch: {error}"
   Follows Synced: "Rásir sem þú fylgir samstilltar frá Twitch: {added} bætt við, {removed} fjarlægðar"
+  Channel Points: "Rásarstig"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Auðkenna skilaboðin mín"
+  Send a Message in Sub-Only Mode: "Senda skilaboð í áskrifendaham"
+  Unlock a Random Sub Emote: "Opna handahófskennt áskrifendatjákn"
+  Choose an Emote to Unlock: "Veldu tjákn til að opna"
+  Modify a Single Emote: "Breyta einu tjákni"
+  Emote Modifiers:
+    Black and White: "Svarthvítt"
+    Horizontal Flip: "Speglað lárétt"
+    Sunglasses: "Sólgleraugu"
+    Squished: "Kramið"
+    Thinking: "Hugsandi"
+  Reward Paused: "Í bið"
+  Reward Sold Out: "Uppselt fyrir þetta streymi"
+  Reward Cooldown: "Í kælingu"
+  Reward Subscribers Only: "Aðeins áskrifendur"
+  Reward No Emotes: "Þú átt nú þegar öll tjáknin"
+  Reward Loading: "Hleð…"
+  Reward Emotes Failed: "Ekki tókst að hlaða tjáknunum þínum"
+  Reward Message: "Skilaboðin þín"
+  Redeem for: "Innleysa fyrir {points}"
+  No Rewards: "Þessi rás býður engin verðlaun fyrir rásarstig eins og er."
+  Rewards Failed: "Ekki tókst að hlaða verðlaununum: {error}"
+  Not Enough Points: "Þú átt ekki nógu mörg stig fyrir þessi verðlaun."
+  Reward Changed: "Rásin breytti þessum verðlaunum. Skoðaðu þau og reyndu aftur."
+  Redeem Failed: "Ekki tókst að innleysa verðlaunin: {error}"
+  Reward Redeemed: "Innleyst: {reward}"
+  Emote Unlocked: "Tjáknið {emote} opnað"
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

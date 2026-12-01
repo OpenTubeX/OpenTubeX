@@ -593,6 +593,7 @@ import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
 import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../helpers/history'
 import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
+import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
@@ -743,6 +744,11 @@ const watchTimeTracker = createWatchTimeTracker(
     }),
   }
 )
+// Incognito tabs leave no trace, also not on Twitch.
+const twitchWatchTime = createTwitchWatchTimeReporter(() => {
+  if (loading.value || isIncognitoTab.value || player.value?.isPaused() !== false) return null
+  return source.value?.twitchLiveLogin ?? null
+})
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
@@ -1391,8 +1397,19 @@ function handleCompanionAudioEnded() {
   }
 }
 
-/** The stream whose notifications playback marked read already. */
-let notificationsReadSource = null
+/**
+ * Marks the live stream's notification seen once the user can see the stream,
+ * except in incognito tabs, which leave no trace.
+ */
+function markLiveNotificationsRead() {
+  // Like on the watch page, a background tab's brief autoplay attempt is not watching.
+  if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
+  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
+  if (login && !isIncognitoTab.value) markTwitchLiveNotificationsRead(login)
+}
+
+// Opening the stream shows it, even before it plays.
+watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
 
 function handlePlay() {
   const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
@@ -1402,12 +1419,8 @@ function handlePlay() {
     return
   }
   store.commit('markWellbeingPlay', Date.now())
-  // The stream's notification was seen, except in incognito tabs, which leave no trace.
-  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
-  if (login && source.value !== notificationsReadSource && !isIncognitoTab.value) {
-    notificationsReadSource = source.value
-    markTwitchLiveNotificationsRead(login)
-  }
+  // Also when it plays on in the mini player. Each play catches news that arrived since opening.
+  markLiveNotificationsRead()
   playCompanionAudio()
 }
 
@@ -1431,6 +1444,7 @@ function handleBuffering() {
   pauseCompanionAudio()
   // Buffering keeps the media unpaused, so restart the watch time baseline when playback resumes.
   watchTimeTracker.flush()
+  twitchWatchTime.reset()
 }
 function pauseCompanionVideo() { getCompanionVideo()?.pause() }
 function updateVolume(volume) {
@@ -1498,6 +1512,7 @@ function updateCurrentTime(seconds) {
   currentTime.value = seconds
   syncCompanionAudio(seconds)
   watchTimeTracker.track()
+  twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
   // A looping soundtrack, as on Coub, starts over without ending.

@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Videoları, Gizlilik ayarlarında belirlenen izlenmiş sayılma yüzdesi eşiğine ulaştıkları anda kaldırır."
   Removal threshold: "Kaldırma eşiği"
   Removal threshold Tooltip: "Videolar seçilen yüzdeye ulaştığında ve en fazla 2 dakika kaldığında kaldırılır. %0'da oynatma başladığında, %100'de ise oynatma bittiğinde kaldırılır."
+  Play audio only: "Yalnızca sesi oynat"
+  Play audio only Tooltip: "Bu oynatma listesindeki videoları ses biçimleriyle oynatır ve veri tasarrufu sağlar. İzlerken video biçimlerine geçebilirsiniz."
   Repair Playlists: Oynatma listelerini onar
   Repair Description: Oynatma listelerini içe aktardıktan sonra eksik video bilgilerini geri yükleyin. Oynatma listesi sırası değişmez.
   Remove Unavailable Videos: "Kullanılamayan videoları kaldır"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Geri sarmadan önce en kısa duraklatma"
     Mono Audio: 'Mono ses'
     Normalize Loudness: 'Ses yüksekliğini normalleştir'
-    Show Mono Audio Toggle: 'Mono ses düğmesini göster'
-    Show Mirror Video Toggle: "Video aynalama düğmesini göster"
-    Show Rotate Video Menu: "Videoyu döndür menüsünü göster"
     Pause on Stream Recovery: "Akış kurtarmada duraklat"
     Buffering:
       Buffering: Arabelleğe Alma
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Sınırlı Ağlarda Kalite Sınırı"
       No Limit: "Sınır Yok"
       Tooltip: "Mobil veride ve diğer sınırlı ağlarda videolar bu kalitede veya daha düşük kalitede başlar. Oynatıcıda yine de daha yüksek bir kalite seçebilirsiniz."
-    Show Music Mode Toggle: "Müzik modu düğmesini göster"
     Enable DLNA Casting: "DLNA yayınını etkinleştir"
     Skip Unavailable Playlist Videos: "Oynatma listelerindeki kullanılamayan videoları atla"
     Lights Off: Işıkları kapat
     Mirror Video: "Videoyu aynala"
-    Show Lights Off Toggle: Işıkları kapatma düğmesini göster
-    Show Volume Boost Toggle: "Ses yükseltme düğmesini göster"
     Swipe Gestures:
       Fullscreen Brightness: Tam ekranda en yüksek parlaklık
       Left: Sol tarafta kaydırma
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
     Remember Volume: Ses Düzeyini Hatırla
     Skip Silence: Sessizliği Atla
-    Show Skip Silence Toggle: Sessizliği Atlama Düğmesini Göster
     Enable Skip Silence by Default: Sessizliği Atlamayı Varsayılan Olarak Etkinleştir
     Enable Video Zoom: Video Yakınlaştırmayı Etkinleştir
     Enable Seek History: Atlama Geçmişini Etkinleştir
-    Show Seek Bar Filmstrip: "Sarma çubuğu kare şeridini göster"
     Voice-over Translation:
       Title: Seslendirme çevirisi
       Attribution: (Yandex tarafından desteklenmektedir)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
+      Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
   Channel Settings:
     Channel Settings: Kanal Ayarları
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: Twitch oturumu kapatıldı, ancak Twitch oturumun sonlandığını onaylamadı. Bağlantıyı Twitch ayarlarınızdaki Bağlantılar bölümünden kesebilirsiniz.
     Signed out by Twitch: Twitch oturumu sonlandırdı. Hesabınızı kullanmaya devam etmek için Ayarlar'da yeniden oturum açın.
     Sync Follows: Takip edilen kanalları Twitch ile eşitle
+    Earn Channel Points: "Kanal puanları ve izleme serileri kazan"
     Synced: Twitch ile eşitlendi
     Sync Failed: "Twitch ile eşitlenemedi: {error}"
 Tutorial:
@@ -2320,6 +2316,7 @@ Video:
       Copy as Markdown: Markdown Olarak Kopyala
       Copied: Not Markdown olarak kopyalandı
       Obsidian Failed: Obsidian açılamadı
+    Hide Video: Videoyu gizle
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
     Dislikes: "Beğenmeme | Beğenmeme"
@@ -2741,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
   Twitch Account Settings:
     Sync Follows: Twitch'te takip ettiğiniz kanallar burada da takip edilir, orada takibi bıraktığınız kanalların takibi burada da bırakılır. Burada bir Twitch kanalını takip etmek veya takibi bırakmak Twitch'te de aynısını yapar. İlk eşitleme yalnızca kanal ekler.
+    Earn Channel Points: "Bir canlı yayın izlerken OpenTubeX, Twitch'in web sitesinin yaptığı gibi her dakika Twitch'e izlediğinizi bildirir; böylece kanal puanları kazanır ve izleme serilerinizi korursunuz. Bonus puanlar sizin için alınır. Gizli sekmeler ne izlediğinizi bildirmez."
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı
 KeyboardShortcutPrompt:
@@ -2787,6 +2785,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Geri alınan atlamayı yinele
   New Incognito Tab: Yeni bir gizli sekme oluştur
   Shortcuts Label: Kısayollar
+  Refresh Subscriptions: Abonelik akışını yenile
 CommandPalette:
   Title: Komut paleti
   Open: Komut paletini aç
@@ -3291,6 +3290,35 @@ Twitch Account:
   Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
   Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
   Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"
+  Channel Points: "Kanal puanları"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Mesajımı vurgula"
+  Send a Message in Sub-Only Mode: "Yalnızca abone modunda mesaj gönder"
+  Unlock a Random Sub Emote: "Rastgele bir abone ifadesinin kilidini aç"
+  Choose an Emote to Unlock: "Kilidini açmak için bir ifade seçin"
+  Modify a Single Emote: "Tek bir ifadeyi değiştirin"
+  Emote Modifiers:
+    Black and White: "Siyah beyaz"
+    Horizontal Flip: "Yatay çevrilmiş"
+    Sunglasses: "Güneş gözlüğü"
+    Squished: "Ezilmiş"
+    Thinking: "Düşünen"
+  Reward Paused: "Duraklatıldı"
+  Reward Sold Out: "Bu yayın için tükendi"
+  Reward Cooldown: "Bekleme süresinde"
+  Reward Subscribers Only: "Yalnızca aboneler"
+  Reward No Emotes: "Tüm ifadelere zaten sahipsiniz"
+  Reward Loading: "Yükleniyor…"
+  Reward Emotes Failed: "İfadeleriniz yüklenemedi"
+  Reward Message: "Mesajınız"
+  Redeem for: "{points} karşılığında kullan"
+  No Rewards: "Bu kanal şu anda kanal puanları karşılığında ödül sunmuyor."
+  Rewards Failed: "Ödüller yüklenemedi: {error}"
+  Not Enough Points: "Bu ödül için yeterli puanınız yok."
+  Reward Changed: "Kanal bu ödülü değiştirdi. Kontrol edip yeniden deneyin."
+  Redeem Failed: "Ödül kullanılamadı: {error}"
+  Reward Redeemed: "{reward} kullanıldı"
+  Emote Unlocked: "{emote} ifadesinin kilidi açıldı"
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

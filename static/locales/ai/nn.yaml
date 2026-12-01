@@ -346,6 +346,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Fjernar videoar så snart dei når terskelen for sett prosentdel som er sett i personverninnstillingane."
   Removal threshold: "Terskel for fjerning"
   Removal threshold Tooltip: "Videoar blir fjerna når dei har nådd den valde prosentdelen og det står att høgst 2 minutt. Ved 0 % blir dei fjerna når avspelinga tek til. Ved 100 % blir dei fjerna når avspelinga er ferdig."
+  Play audio only: "Spel berre av lyd"
+  Play audio only Tooltip: "Spelar av videoane i denne spelelista med lydformat, noko som sparer data. Du kan byte til videoformat medan du ser."
   Repair Playlists: Reparer spelelister
   Repair Description: Gjenopprett manglande videodetaljar etter import av spelelister. Rekkjefølgja i spelelistene vert ikkje endra.
   Remove Unavailable Videos: "Fjern utilgjengelege videoar"
@@ -1041,9 +1043,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minste pause før tilbakespoling"
     Mono Audio: 'Monolyd'
     Normalize Loudness: 'Normaliser lydstyrke'
-    Show Mono Audio Toggle: 'Vis brytar for monolyd'
-    Show Mirror Video Toggle: "Vis brytar for å spegelvende video"
-    Show Rotate Video Menu: "Vis menyen Roter video"
     Default Media Format:
       Default Media Format: 'Medieformat'
     Pause on Stream Recovery: "Set på pause ved gjenoppretting av straum"
@@ -1069,13 +1068,10 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgrense på nettverk med datamåling"
       No Limit: "Inga grense"
       Tooltip: "På mobildata og andre nettverk med datamåling startar videoar i denne kvaliteten eller lågare. Du kan framleis velje høgare kvalitet i avspelaren."
-    Show Music Mode Toggle: "Vis brytar for musikkmodus"
     Enable DLNA Casting: "Aktiver DLNA-kasting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelege videoar i spelelister"
     Lights Off: Slå av lyset
     Mirror Video: "Spegelvend video"
-    Show Lights Off Toggle: Vis brytar for å slå av lyset
-    Show Volume Boost Toggle: "Vis brytar for volumforsterking"
     Swipe Gestures:
       Fullscreen Brightness: Full lysstyrke i fullskjerm
       Left: Sveip på venstre side
@@ -1164,11 +1160,9 @@ Settings:
     Autoplay Interruption Timer: Tidsur for avbrot i automatisk avspeling
     Remember Volume: Hugs lydstyrken
     Skip Silence: Hopp over stille parti
-    Show Skip Silence Toggle: Vis brytar for å hoppe over stille parti
     Enable Skip Silence by Default: Hopp over stille parti som standard
     Enable Video Zoom: Slå på videozoom
     Enable Seek History: Slå på hopphistorikk
-    Show Seek Bar Filmstrip: "Vis filmstripe for tidslinja"
     Voice-over Translation:
       Title: Taleomsetjing
       Attribution: (levert av Yandex)
@@ -1255,6 +1249,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart-TV-ar og mediespelarar på nettverket ditt
       Cast To: Kast til
+      Hide Video Description: Gjer videoen svart medan han held fram med å spele
     Auto Select Dubs: Spel av videoar på språk du ikkje kan lese, med dubbing
   Channel Settings:
     Channel Settings: Kanalinnstillingar
@@ -2039,6 +2034,7 @@ Settings:
     Revoke Failed: Logga ut av Twitch, men Twitch stadfesta ikkje at innlogginga vart avslutta. Du kan kople ho frå under Tilkoplingar i Twitch-innstillingane dine.
     Signed out by Twitch: Twitch avslutta innlogginga. Logg inn att i innstillingane for å halde fram med å bruke kontoen din.
     Sync Follows: Synkroniser følgde kanalar med Twitch
+    Earn Channel Points: "Tén kanalpoeng og sjåarrekkjer"
     Synced: Synkronisert med Twitch
     Sync Failed: "Klarte ikkje å synkronisere med Twitch: {error}"
 Tutorial:
@@ -2600,6 +2596,7 @@ Video:
       Copy as Markdown: Kopier som Markdown
       Copied: Notatet vart kopiert som Markdown
       Obsidian Failed: Kunne ikkje opne Obsidian
+    Hide Video: Skjul video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Attverande ventetid for SABR: {remindingTimeSeconds}s'
@@ -3061,6 +3058,7 @@ Tooltips:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
   Twitch Account Settings:
     Sync Follows: Kanalar du følgjer på Twitch, blir følgde her òg, og kanalar du sluttar å følgje der, sluttar du å følgje her òg. Følgjer du eller sluttar å følgje ein Twitch-kanal her, skjer det same på Twitch. Den første synkroniseringa legg berre til kanalar.
+    Earn Channel Points: "Medan du ser ei direktesending, fortel OpenTubeX Twitch kvart minutt at du ser på, slik nettstaden til Twitch gjer, så du tener kanalpoeng og held på sjåarrekkjene dine. Bonuspoeng vert henta for deg. Inkognitofaner rapporterer ikkje kva du ser på."
 Autoplay Interruption Timer: Automatisk avspeling vart avbroten etter {autoplayInterruptionIntervalHours} timar utan aktivitet
 The playlist is at the beginning. Enable loop to continue playing: Spelelista er på byrjinga. Slå på gjentaking for å spele vidare
 Age Restricted:
@@ -3182,6 +3180,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Gjer om eit angra hopp
   New Incognito Tab: Opprett ei ny inkognitofane
   Shortcuts Label: Snarvegar
+  Refresh Subscriptions: Oppdater abonnementsstraumen
 CommandPalette:
   Title: Kommandopalett
   Open: Opne kommandopaletten
@@ -3686,6 +3685,35 @@ Twitch Account:
   Follow Failed: "Klarte ikkje å følgje {name} på Twitch: {error}"
   Unfollow Failed: "Klarte ikkje å slutte å følgje {name} på Twitch: {error}"
   Follows Synced: "Følgde kanalar synkroniserte frå Twitch: {added} lagde til, {removed} fjerna"
+  Channel Points: "Kanalpoeng"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Framhev meldinga mi"
+  Send a Message in Sub-Only Mode: "Send ei melding i berre-abonnentar-modus"
+  Unlock a Random Sub Emote: "Lås opp ein tilfeldig abonnent-emote"
+  Choose an Emote to Unlock: "Vel ein emote å låse opp"
+  Modify a Single Emote: "Endre éin emote"
+  Emote Modifiers:
+    Black and White: "Svart-kvitt"
+    Horizontal Flip: "Spegelvend vassrett"
+    Sunglasses: "Solbriller"
+    Squished: "Samanklemd"
+    Thinking: "Tenkjande"
+  Reward Paused: "Sett på pause"
+  Reward Sold Out: "Utselt for denne sendinga"
+  Reward Cooldown: "Nedkjøling"
+  Reward Subscribers Only: "Berre for abonnentar"
+  Reward No Emotes: "Du har alt alle emotane"
+  Reward Loading: "Lastar…"
+  Reward Emotes Failed: "Kunne ikkje lasta inn emotane dine"
+  Reward Message: "Meldinga di"
+  Redeem for: "Løys inn for {points}"
+  No Rewards: "Denne kanalen tilbyr ingen påskjøningar for kanalpoeng no."
+  Rewards Failed: "Klarte ikkje å lasta inn påskjøningane: {error}"
+  Not Enough Points: "Du har ikkje nok poeng til denne påskjøninga."
+  Reward Changed: "Kanalen har endra denne påskjøninga. Sjå over ho og prøv igjen."
+  Redeem Failed: "Klarte ikkje å løysa inn påskjøninga: {error}"
+  Reward Redeemed: "Løyste inn {reward}"
+  Emote Unlocked: "Låste opp emoten {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

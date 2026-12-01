@@ -1198,7 +1198,7 @@ test.describe('profile manager', () => {
     const zoom = page.locator('.cropZoom').getByRole('slider')
     const zoomLabel = page.locator('.cropZoom .label')
     await zoomLabel.evaluate(element => Promise.all(
-      element.closest('.promptCard').getAnimations().map(animation => animation.finished)
+      element.closest('.promptCard').getAnimations().map(animation => animation.finished.catch(() => {}))
     ))
     for (const scale of [1, 0.95]) {
       await page.evaluate(value => window.ftElectron.setZoomFactor(value), scale)

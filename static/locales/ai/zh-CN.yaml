@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "视频达到隐私设置中设定的已观看百分比阈值后即会移除。"
   Removal threshold: "移除阈值"
   Removal threshold Tooltip: "播放进度达到所选百分比且剩余时长不超过 2 分钟后，视频会被移除。设为 0% 时，开始播放即会移除；设为 100% 时，播放结束才会移除。"
+  Play audio only: "仅播放音频"
+  Play audio only Tooltip: "以音频格式播放此播放列表中的视频，可节省流量。观看时可以切换到视频格式。"
   Repair Playlists: 修复播放列表
   Repair Description: 导入播放列表后恢复缺失的视频信息。播放列表顺序保持不变。
   Remove Unavailable Videos: "删除不可用的视频"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "后退前的最短暂停时间"
     Mono Audio: '单声道音频'
     Normalize Loudness: '响度标准化'
-    Show Mono Audio Toggle: '显示单声道音频开关'
-    Show Mirror Video Toggle: "显示镜像视频开关"
-    Show Rotate Video Menu: "显示“旋转视频”菜单"
     Pause on Stream Recovery: "流恢复时暂停"
     Buffering:
       Buffering: 缓冲
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "按流量计费网络的质量上限"
       No Limit: "无上限"
       Tooltip: "使用移动数据和其他按流量计费的网络时，视频将以此质量或更低质量开始播放。你仍可以在播放器中选择更高的质量。"
-    Show Music Mode Toggle: "显示音乐模式开关"
     Enable DLNA Casting: "启用 DLNA 投屏"
     Skip Unavailable Playlist Videos: "跳过播放列表中无法播放的视频"
     Lights Off: 关灯
     Mirror Video: "镜像视频"
-    Show Lights Off Toggle: 显示关灯开关
-    Show Volume Boost Toggle: "显示音量增强开关"
     Swipe Gestures:
       Fullscreen Brightness: 全屏时使用最高亮度
       Left: 左侧滑动
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: 自动播放下一个短视频
     Remember Volume: 记住音量
     Skip Silence: 跳过静音片段
-    Show Skip Silence Toggle: 显示“跳过静音片段”开关
     Enable Skip Silence by Default: 默认启用“跳过静音片段”
     Enable Video Zoom: 启用视频缩放
     Enable Seek History: 启用跳转历史
-    Show Seek Bar Filmstrip: "显示进度条帧画面条"
     Voice-over Translation:
       Title: 旁白翻译
       Attribution: （由 Yandex 提供支持）
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: 网络中的智能电视和媒体播放器
       Cast To: 投屏到
+      Hide Video Description: 在视频继续播放时将画面变黑
     Auto Select Dubs: 以配音播放您读不懂的语言的视频
   Channel Settings:
     Channel Settings: 频道设置
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: 已退出 Twitch，但 Twitch 未确认登录已结束。你可以在 Twitch 设置的“关联”中断开连接。
     Signed out by Twitch: Twitch 已终止登录。请在设置中重新登录以继续使用你的账号。
     Sync Follows: 与 Twitch 同步关注的频道
+    Earn Channel Points: "赚取频道积分和观看连胜"
     Synced: 已与 Twitch 同步
     Sync Failed: 无法与 Twitch 同步：{error}
 Tutorial:
@@ -2320,6 +2316,7 @@ Video:
       Copy as Markdown: 复制为 Markdown
       Copied: 已将笔记复制为 Markdown
       Obsidian Failed: 无法打开 Obsidian
+    Hide Video: 隐藏视频
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
     Dislikes: "点踩"
@@ -2741,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
   Twitch Account Settings:
     Sync Follows: 你在 Twitch 上关注的频道也会在这里关注，在 Twitch 上取消关注的频道也会在这里取消关注。在这里关注或取消关注 Twitch 频道，也会在 Twitch 上执行相同操作。首次同步只会添加频道。
+    Earn Channel Points: "观看直播时，OpenTubeX 会像 Twitch 网站一样每分钟告知 Twitch 你正在观看，让你赚取频道积分并保持观看连胜。奖励积分会自动为你领取。无痕标签页不会报告你观看的内容。"
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接
 KeyboardShortcutPrompt:
@@ -2787,6 +2785,7 @@ KeyboardShortcutPrompt:
   Redo Seek: 重做已撤销的跳转
   New Incognito Tab: 新建无痕标签页
   Shortcuts Label: 快捷键
+  Refresh Subscriptions: 刷新订阅源
 CommandPalette:
   Title: 命令面板
   Open: 打开命令面板
@@ -3291,6 +3290,35 @@ Twitch Account:
   Follow Failed: 无法在 Twitch 上关注 {name}：{error}
   Unfollow Failed: 无法在 Twitch 上取消关注 {name}：{error}
   Follows Synced: 已从 Twitch 同步关注的频道：新增 {added} 个，移除 {removed} 个
+  Channel Points: "频道积分"
+  Points Balance: "{name}：{points}"
+  Highlight My Message: "突出显示我的消息"
+  Send a Message in Sub-Only Mode: "在仅限订阅者模式下发送消息"
+  Unlock a Random Sub Emote: "解锁随机订阅者表情"
+  Choose an Emote to Unlock: "选择要解锁的表情"
+  Modify a Single Emote: "修改单个表情"
+  Emote Modifiers:
+    Black and White: "黑白"
+    Horizontal Flip: "水平翻转"
+    Sunglasses: "墨镜"
+    Squished: "压扁"
+    Thinking: "思考"
+  Reward Paused: "已暂停"
+  Reward Sold Out: "本次直播已兑完"
+  Reward Cooldown: "冷却中"
+  Reward Subscribers Only: "仅限订阅者"
+  Reward No Emotes: "你已拥有所有表情"
+  Reward Loading: "加载中…"
+  Reward Emotes Failed: "无法加载你的表情"
+  Reward Message: "你的消息"
+  Redeem for: "用 {points} 兑换"
+  No Rewards: "此频道目前没有可用频道积分兑换的奖励。"
+  Rewards Failed: "无法加载奖励：{error}"
+  Not Enough Points: "你的积分不足以兑换此奖励。"
+  Reward Changed: "频道更改了此奖励。请查看后重试。"
+  Redeem Failed: "无法兑换奖励：{error}"
+  Reward Redeemed: "已兑换 {reward}"
+  Emote Unlocked: "已解锁表情 {emote}"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

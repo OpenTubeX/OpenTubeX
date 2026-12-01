@@ -15,6 +15,7 @@ import { visit, SKIP } from 'unist-util-visit'
 import { VFile } from 'vfile'
 import { escapeAttribute } from 'entities'
 import { parseSrcset, stringifySrcset } from 'srcset'
+import { issueForms } from './gitlabIssueTemplates.mjs'
 
 const project = 'opentubex/OpenTubeX'
 // GitLab serves uploads through the stable project ID, not the repository path.
@@ -70,6 +71,26 @@ function linkedState(body) {
 
 function linkBody(issue, state) {
   return `${marker('link', issue.number)}\n<!-- ${prefix}:state:${state} -->\nThis report is tracked on [GitHub](${issue.html_url}). Comments, comment edits, and status changes are mirrored both ways. Edit this GitLab report to update its GitHub title and description. Triage is managed on GitHub.`
+}
+
+// Every form's required section headings, which the GitLab templates render as `### Label`.
+const templateHeadings = issueForms().map(form => form.body
+  .filter(field => field.validations?.required || field.attributes.options?.some(option => option.required))
+  .map(field => field.attributes.label.trim().toLowerCase()))
+
+export function usesTemplate(description) {
+  const headings = new Set()
+  visit(fromMarkdown(description ?? '', { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }), 'heading', node => {
+    const text = []
+    visit(node, ['text', 'inlineCode'], child => { text.push(child.value) })
+    headings.add(text.join('').trim().toLowerCase())
+  })
+  return templateHeadings.some(required => required.every(heading => headings.has(heading)))
+}
+
+function rejectionBody(source) {
+  const names = issueForms().map(form => `"${form.name}"`).join(' or ')
+  return `${marker('template', source.iid)}\nThis report does not use an issue template, so it was closed and not copied to [GitHub](https://github.com/${repository}/issues), where OpenTubeX tracks issues. Edit the description, choose the ${names} template from the template dropdown, fill it in, and reopen this report. Questions and discussions belong in [GitHub Discussions](https://github.com/${repository}/discussions).`
 }
 
 const serialize = node => toMarkdown(node, { extensions: [gfmToMarkdown()], unsafe: [{ character: '|' }] }).trimEnd()
@@ -373,7 +394,7 @@ const bySync = (note, bot) => note.author.id === bot.id || note.author.id === fo
 
 // GitLab notes written by people, excluding the sync's own copies and backlinks.
 const gitlabNote = (note, bot) => !note.system && !note.internal && !note.confidential &&
-  !(bySync(note, bot) && (markedId(note.body, 'github') || markedId(note.body, 'link')))
+  !(bySync(note, bot) && (markedId(note.body, 'github') || markedId(note.body, 'link') || markedId(note.body, 'template')))
 
 export async function sync(client) {
   const glBase = `projects/${encodeURIComponent(project)}/issues`
@@ -397,7 +418,6 @@ export async function sync(client) {
     try {
       const glIssue = `${glBase}/${source.iid}`
       const notes = await list(client, 'gl', `${glIssue}/notes?sort=asc&order_by=created_at`)
-      await media.add([source.description, ...notes.filter(note => gitlabNote(note, bot)).map(note => note.body)])
       // The newest backlink wins, since the bot replaces ones it cannot edit.
       const link = notes.findLast(note => bySync(note, bot) && markedId(note.body, 'link'))
       const linkedNumber = link && Number(markedId(link.body, 'link'))
@@ -406,6 +426,19 @@ export async function sync(client) {
         : targets.find(issue => markedId(issue.body, 'issue') === String(source.iid))
       // Never silently duplicate a linked issue that was deleted or transferred.
       if (linkedNumber && !target) throw new SyncError(`Missing linked GitHub issue for GitLab #${source.iid}`)
+      if (!target) {
+        // Reports without a template are closed instead of copied. A rejected
+        // report syncs once its reporter applies a template and reopens it.
+        const rejected = notes.some(note => bySync(note, bot) && markedId(note.body, 'template'))
+        if (!usesTemplate(source.description)) {
+          if (source.state !== 'opened') continue
+          if (!rejected) await client.gl(`${glIssue}/notes`, 'POST', { body: rejectionBody(source) })
+          await client.gl(glIssue, 'PUT', { state_event: 'close' })
+          continue
+        }
+        if (rejected && source.state !== 'opened') continue
+      }
+      await media.add([source.description, ...notes.filter(note => gitlabNote(note, bot)).map(note => note.body)])
       if (!target) {
         target = await client.gh(ghBase, 'POST', { title: source.title, body: issueBody(source, references.rewrite, media.url) })
         targets.push(target)

@@ -293,7 +293,7 @@ test('stores and presents every previous metadata version', async ({ app, page }
     // Geometry captured during the prompt's scale/translate entrance animation
     // can differ by fractional pixels even though the fixed header never moves.
     await dialog.evaluate(element => Promise.all(
-      element.getAnimations({ subtree: false }).map(animation => animation.finished)
+      element.getAnimations({ subtree: false }).map(animation => animation.finished.catch(() => {}))
     ))
     await expect(dialog.getByRole('heading', { name: 'Title history' })).toBeVisible()
     await expect(dialog.getByRole('heading', { name: 'Thumbnail history' })).toBeVisible()

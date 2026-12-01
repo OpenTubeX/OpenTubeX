@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Eltávolítja a videókat, amint elérik az adatvédelmi beállításokban megadott megtekintési százalékküszöböt."
   Removal threshold: "Eltávolítási küszöb"
   Removal threshold Tooltip: "A videók eltávolításra kerülnek, ha elérik a kiválasztott százalékot, és legfeljebb 2 perc van hátra belőlük. 0%-nál a lejátszás kezdetekor, 100%-nál a lejátszás végén kerülnek eltávolításra."
+  Play audio only: "Csak hang lejátszása"
+  Play audio only Tooltip: "A lejátszási lista videóit hangformátumokkal játssza le, ami adatot takarít meg. Nézés közben átválthatsz videóformátumokra."
   Repair Playlists: Lejátszási listák javítása
   Repair Description: Állítsa vissza a hiányzó videóadatokat lejátszási listák importálása után. A listák sorrendje nem változik.
   Remove Unavailable Videos: "Távolítsa el a nem elérhető videókat"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
     Mono Audio: 'Monó hang'
     Normalize Loudness: 'Hangerő kiegyenlítése'
-    Show Mono Audio Toggle: 'Monó hang kapcsoló megjelenítése'
-    Show Mirror Video Toggle: "Videótükrözés kapcsolójának megjelenítése"
-    Show Rotate Video Menu: "Videó elforgatása menü megjelenítése"
     Pause on Stream Recovery: "Szüneteltetés a stream helyreállításakor"
     Buffering:
       Buffering: Pufferelés
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Felbontáskorlát forgalomkorlátos hálózatokon"
       No Limit: "Nincs korlát"
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
-    Show Music Mode Toggle: "Zenei mód kapcsolójának megjelenítése"
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
     Lights Off: Fények lekapcsolása
     Mirror Video: "Videó tükrözése"
-    Show Lights Off Toggle: Fények lekapcsolása kapcsolójának megjelenítése
-    Show Volume Boost Toggle: "Hangerő-erősítés kapcsoló megjelenítése"
     Swipe Gestures:
       Fullscreen Brightness: Maximális fényerő teljes képernyőn
       Left: Bal oldali húzás
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Következő Shorts automatikus lejátszása
     Remember Volume: Hangerő megjegyzése
     Skip Silence: Csend átugrása
-    Show Skip Silence Toggle: Csendátugrás kapcsolójának megjelenítése
     Enable Skip Silence by Default: Csendátugrás alapértelmezett engedélyezése
     Enable Video Zoom: Videónagyítás engedélyezése
     Enable Seek History: Ugrási előzmények engedélyezése
-    Show Seek Bar Filmstrip: "Tekerősáv filmszalagjának megjelenítése"
     Voice-over Translation:
       Title: Szinkronfordítás
       Attribution: (a Yandex szolgáltatásával)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
+      Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
   Channel Settings:
     Channel Settings: Csatornabeállítások
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: Kijelentkezett a Twitchről, de a Twitch nem erősítette meg, hogy a bejelentkezés megszűnt. A kapcsolatot a Twitch-beállítások Kapcsolatok részében bonthatja.
     Signed out by Twitch: A Twitch megszüntette a bejelentkezést. Jelentkezzen be újra a Beállításokban, hogy továbbra is használhassa fiókját.
     Sync Follows: Követett csatornák szinkronizálása a Twitch-csel
+    Earn Channel Points: "Csatornapontok és nézési sorozatok gyűjtése"
     Synced: Szinkronizálva a Twitch-csel
     Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
 Tutorial:
@@ -2320,6 +2316,7 @@ Video:
       Copy as Markdown: Másolás Markdownként
       Copied: Jegyzet Markdownként másolva
       Obsidian Failed: Nem sikerült megnyitni az Obsidiant
+    Hide Video: Videó elrejtése
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"
@@ -2742,6 +2739,7 @@ Tooltips:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
   Twitch Account Settings:
     Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
+    Earn Channel Points: "Amíg élő közvetítést nézel, az OpenTubeX percenként jelzi a Twitchnek, hogy nézed, ahogy a Twitch weboldala is teszi, így csatornapontokat gyűjtesz, és megtartod a nézési sorozataidat. A bónuszpontokat helyetted váltja be. Az inkognitó lapok nem jelzik, mit nézel."
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
@@ -2788,6 +2786,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Egy visszavont ugrás újbóli végrehajtása
   New Incognito Tab: Új inkognitólap létrehozása
   Shortcuts Label: Billentyűparancsok
+  Refresh Subscriptions: Feliratkozások hírfolyamának frissítése
 CommandPalette:
   Title: Parancspaletta
   Open: Parancspaletta megnyitása
@@ -3292,6 +3291,35 @@ Twitch Account:
   Follow Failed: "Nem sikerült követni a(z) {name} csatornát a Twitchen: {error}"
   Unfollow Failed: "Nem sikerült megszüntetni a(z) {name} csatorna követését a Twitchen: {error}"
   Follows Synced: "Követett csatornák szinkronizálva a Twitchről: {added} hozzáadva, {removed} eltávolítva"
+  Channel Points: "Csatornapontok"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Üzenetem kiemelése"
+  Send a Message in Sub-Only Mode: "Üzenet küldése csak feliratkozói módban"
+  Unlock a Random Sub Emote: "Véletlenszerű feliratkozói emote feloldása"
+  Choose an Emote to Unlock: "Feloldandó emote kiválasztása"
+  Modify a Single Emote: "Egyetlen emote módosítása"
+  Emote Modifiers:
+    Black and White: "Fekete-fehér"
+    Horizontal Flip: "Vízszintesen tükrözött"
+    Sunglasses: "Napszemüveg"
+    Squished: "Összenyomott"
+    Thinking: "Gondolkodó"
+  Reward Paused: "Szüneteltetve"
+  Reward Sold Out: "Erre a közvetítésre elfogyott"
+  Reward Cooldown: "Várakozási idő"
+  Reward Subscribers Only: "Csak feliratkozóknak"
+  Reward No Emotes: "Már minden emote a tiéd"
+  Reward Loading: "Betöltés…"
+  Reward Emotes Failed: "Nem sikerült betölteni az emote-jaidat"
+  Reward Message: "Az üzeneted"
+  Redeem for: "Beváltás {points} pontért"
+  No Rewards: "Ez a csatorna jelenleg nem kínál jutalmakat csatornapontokért."
+  Rewards Failed: "Nem sikerült betölteni a jutalmakat: {error}"
+  Not Enough Points: "Nincs elég pontod ehhez a jutalomhoz."
+  Reward Changed: "A csatorna módosította ezt a jutalmat. Nézd meg, és próbáld újra."
+  Redeem Failed: "Nem sikerült beváltani a jutalmat: {error}"
+  Reward Redeemed: "Beváltva: {reward}"
+  Emote Unlocked: "A(z) {emote} emote feloldva"
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

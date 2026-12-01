@@ -380,6 +380,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Odstrani videoposnetke, takoj ko dosežejo odstotni prag za ogledano, nastavljen v nastavitvah zasebnosti."
   Removal threshold: "Prag za odstranitev"
   Removal threshold Tooltip: "Videoposnetki so odstranjeni, ko dosežejo izbrani odstotek in do konca ostaneta največ 2 minuti. Pri 0 % so odstranjeni ob začetku predvajanja. Pri 100 % so odstranjeni ob koncu predvajanja."
+  Play audio only: "Predvajaj samo zvok"
+  Play audio only Tooltip: "Predvaja videoposnetke s tega seznama predvajanja v zvočnih formatih, kar varčuje s podatki. Med gledanjem lahko preklopite na video formate."
   Repair Playlists: Popravi sezname predvajanja
   Repair Description: Obnovite manjkajoče podatke o videoposnetkih po uvozu seznamov predvajanja. Vrstni red videoposnetkov na seznamih predvajanja ostane nespremenjen.
   Remove Unavailable Videos: "Odstranite videoposnetke, ki niso na voljo"
@@ -1140,9 +1142,6 @@ Settings:
     Minimum Pause Before Rewinding: "Najkrajši premor pred previjanjem"
     Mono Audio: 'Mono zvok'
     Normalize Loudness: 'Normaliziraj glasnost'
-    Show Mono Audio Toggle: 'Prikaži stikalo za mono zvok'
-    Show Mirror Video Toggle: "Prikaži stikalo za zrcaljenje videoposnetka"
-    Show Rotate Video Menu: "Pokaži meni Zasukaj videoposnetek"
     Default Media Format:
       Default Media Format: 'Prevzeta oblika predstavnosti'
     Pause on Stream Recovery: "Začasno ustavi ob obnovitvi pretoka"
@@ -1168,13 +1167,10 @@ Settings:
       Quality Limit on Metered Networks: "Največja kvaliteta v omrežjih z omejitvijo prenosa"
       No Limit: "Brez omejitve"
       Tooltip: "Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti. V predvajalniku lahko še vedno izberete višjo kvaliteto."
-    Show Music Mode Toggle: "Prikaži stikalo za glasbeni način"
     Enable DLNA Casting: "Omogoči predvajanje prek DLNA"
     Skip Unavailable Playlist Videos: "Preskoči nedostopne videoposnetke na seznamih predvajanja"
     Lights Off: Ugasni luči
     Mirror Video: "Zrcali videoposnetek"
-    Show Lights Off Toggle: Prikaži stikalo za ugašanje luči
-    Show Volume Boost Toggle: "Prikaži preklop za ojačitev glasnosti"
     Swipe Gestures:
       Fullscreen Brightness: Največja svetlost v celozaslonskem načinu
       Left: Podrsaj na levi strani
@@ -1266,11 +1262,9 @@ Settings:
     Autoplay Interruption Timer: Časovnik prekinitve samodejnega predvajanja
     Remember Volume: Zapomni si glasnost
     Skip Silence: Preskoči tišino
-    Show Skip Silence Toggle: Prikaži stikalo za preskok tišine
     Enable Skip Silence by Default: Privzeto omogoči preskok tišine
     Enable Video Zoom: Omogoči povečavo videoposnetka
     Enable Seek History: Omogoči zgodovino skokov
-    Show Seek Bar Filmstrip: "Prikaži filmski trak vrstice za previjanje"
     Voice-over Translation:
       Title: Glasovni prevod
       Attribution: (zagotavlja Yandex)
@@ -1359,6 +1353,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
+      Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
   Channel Settings:
     Channel Settings: Nastavitve kanalov
@@ -2181,6 +2176,7 @@ Settings:
     Revoke Failed: Odjava iz storitve Twitch je uspela, vendar Twitch ni potrdil, da je prijava končana. Prekinete jo lahko pod Povezave v nastavitvah storitve Twitch.
     Signed out by Twitch: Twitch je končal prijavo. Za nadaljnjo uporabo računa se znova prijavite v nastavitvah.
     Sync Follows: Sinhroniziraj spremljane kanale s storitvijo Twitch
+    Earn Channel Points: "Zbiraj točke kanala in nize ogledov"
     Synced: Sinhronizirano s storitvijo Twitch
     Sync Failed: "Sinhronizacija s storitvijo Twitch ni uspela: {error}"
 Tutorial:
@@ -2778,6 +2774,7 @@ Video:
       Copy as Markdown: Kopiraj kot Markdown
       Copied: Opomba je kopirana kot Markdown
       Obsidian Failed: Obsidiana ni bilo mogoče odpreti
+    Hide Video: Skrij videoposnetek
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'
@@ -3255,6 +3252,7 @@ Tooltips:
     Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
   Twitch Account Settings:
     Sync Follows: Kanale, ki jih spremljate v storitvi Twitch, spremljate tudi tukaj, kanale, ki jih tam prenehate spremljati, pa prenehate spremljati tudi tukaj. Če tukaj začnete ali prenehate spremljati kanal Twitch, se enako zgodi v storitvi Twitch. Prva sinhronizacija kanale samo doda.
+    Earn Channel Points: "Medtem ko gledate prenos v živo, OpenTubeX vsako minuto sporoči Twitchu, da gledate, tako kot to počne Twitchovo spletno mesto, da zbirate točke kanala in ohranite nize ogledov. Bonusne točke se prevzamejo za vas. Zavihki brez beleženja ne sporočajo, kaj gledate."
 Unknown YouTube url type, cannot be opened in app: Tega URL-ja za YouTube ni mogoče odpreti v aplikaciji, ker njegova vrsta ni znana
 Autoplay Interruption Timer: Samodejno predvajanje je bilo preklicano zaradi {autoplayInterruptionIntervalHours} ur nedejavnosti
 Default Invidious instance has been set to {instance}: Privzeti primerek Invidious je nastavljen na {instance}
@@ -3386,6 +3384,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Znova uveljavi razveljavljeni skok
   New Incognito Tab: Ustvari nov zavihek brez beleženja zgodovine
   Shortcuts Label: Bližnjice
+  Refresh Subscriptions: Osveži vir naročnin
 CommandPalette:
   Title: Paleta ukazov
   Open: Odpri paleto ukazov
@@ -3870,6 +3869,35 @@ Twitch Account:
   Follow Failed: "Spremljanje kanala {name} v storitvi Twitch ni uspelo: {error}"
   Unfollow Failed: "Prenehanje spremljanja kanala {name} v storitvi Twitch ni uspelo: {error}"
   Follows Synced: "Spremljani kanali iz storitve Twitch so sinhronizirani (dodano: {added}, odstranjeno: {removed})"
+  Channel Points: "Točke kanala"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Poudari moje sporočilo"
+  Send a Message in Sub-Only Mode: "Pošlji sporočilo v načinu samo za naročnike"
+  Unlock a Random Sub Emote: "Odkleni naključni emote za naročnike"
+  Choose an Emote to Unlock: "Izberi emote za odklepanje"
+  Modify a Single Emote: "Spremeni en emote"
+  Emote Modifiers:
+    Black and White: "Črno-belo"
+    Horizontal Flip: "Vodoravno zrcaljeno"
+    Sunglasses: "Sončna očala"
+    Squished: "Stisnjeno"
+    Thinking: "Zamišljeno"
+  Reward Paused: "Začasno ustavljeno"
+  Reward Sold Out: "Razprodano za ta prenos"
+  Reward Cooldown: "V čakanju"
+  Reward Subscribers Only: "Samo za naročnike"
+  Reward No Emotes: "Že imaš vse emote"
+  Reward Loading: "Nalaganje…"
+  Reward Emotes Failed: "Tvojih emotov ni bilo mogoče naložiti"
+  Reward Message: "Vaše sporočilo"
+  Redeem for: "Unovči za {points}"
+  No Rewards: "Ta kanal trenutno ne ponuja nagrad za točke kanala."
+  Rewards Failed: "Nagrad ni bilo mogoče naložiti: {error}"
+  Not Enough Points: "Za to nagrado nimate dovolj točk."
+  Reward Changed: "Kanal je spremenil to nagrado. Preverite jo in poskusite znova."
+  Redeem Failed: "Nagrade ni bilo mogoče unovčiti: {error}"
+  Reward Redeemed: "Unovčeno: {reward}"
+  Emote Unlocked: "Emote {emote} je odklenjen"
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov

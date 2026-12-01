@@ -130,7 +130,12 @@ export function markVideoNotificationsRead(videoId) {
   return markSeenNotificationsRead(entry => WATCH_KINDS.includes(entry.kind) && entry.path === `/watch/${videoId}`)
 }
 
-/** @param {string} login the Twitch channel whose live stream plays */
+/** @param {string} postId */
+export function markPostNotificationsRead(postId) {
+  return markSeenNotificationsRead(entry => entry.kind === 'post' && entry.path === `/post/${postId}`)
+}
+
+/** @param {string} login the Twitch channel whose live stream opened */
 export function markTwitchLiveNotificationsRead(login) {
   return markSeenNotificationsRead(entry => entry.kind === 'live' && entry.path === '/external-media' &&
     parseTwitchChannelLogin(entry.query?.url) === login)

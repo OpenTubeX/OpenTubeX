@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Poistaa videot heti, kun ne saavuttavat tietosuoja-asetuksissa määritetyn katsotuksi merkitsemisen rajan."
   Removal threshold: "Poistoraja"
   Removal threshold Tooltip: "Video poistetaan, kun valittu prosenttiosuus on saavutettu ja videota on jäljellä enintään 2 minuuttia. Jos rajaksi valitaan 0 %, video poistetaan toiston alkaessa. Jos rajaksi valitaan 100 %, video poistetaan toiston päättyessä."
+  Play audio only: "Toista vain ääni"
+  Play audio only Tooltip: "Toistaa tämän soittolistan videot ääniformaateissa, mikä säästää dataa. Voit vaihtaa videoformaatteihin katselun aikana."
   Repair Playlists: Korjaa soittolistat
   Repair Description: Palauta puuttuvat videotiedot soittolistojen tuonnin jälkeen. Soittolistojen järjestys ei muutu.
   Remove Unavailable Videos: "Poista videot, jotka eivät ole käytettävissä"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Vähimmäistauko ennen kelausta"
     Mono Audio: 'Monoääni'
     Normalize Loudness: 'Normalisoi äänenvoimakkuus'
-    Show Mono Audio Toggle: 'Näytä monoäänen valitsin'
-    Show Mirror Video Toggle: "Näytä videon peilauskytkin"
-    Show Rotate Video Menu: "Näytä Kierrä videota -valikko"
     Pause on Stream Recovery: "Keskeytä striimin palautuksessa"
     Buffering:
       Buffering: Puskurointi
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Laaturaja rajoitetuissa verkoissa"
       No Limit: "Ei rajaa"
       Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
-    Show Music Mode Toggle: "Näytä musiikkitilan kytkin"
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
     Lights Off: Valot pois
     Mirror Video: "Peilaa video"
-    Show Lights Off Toggle: Näytä valojen sammutuskytkin
-    Show Volume Boost Toggle: "Näytä äänenvoimakkuuden vahvistuksen valitsin"
     Swipe Gestures:
       Fullscreen Brightness: Täysi kirkkaus koko näytössä
       Left: Pyyhkäisy vasemmalla
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
     Remember Volume: Muista äänenvoimakkuus
     Skip Silence: Ohita hiljaisuus
-    Show Skip Silence Toggle: Näytä hiljaisuuden ohituksen kytkin
     Enable Skip Silence by Default: Ota hiljaisuuden ohitus oletuksena käyttöön
     Enable Video Zoom: Ota videon zoomaus käyttöön
     Enable Seek History: Ota siirtymähistoria käyttöön
-    Show Seek Bar Filmstrip: "Näytä hakupalkin filminauha"
     Voice-over Translation:
       Title: Päällepuhuttu käännös
       Attribution: (Yandexin tarjoama)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
+      Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
   Channel Settings:
     Channel Settings: Kanava-asetukset
@@ -1867,6 +1862,7 @@ Settings:
     Revoke Failed: Kirjauduit ulos Twitchistä, mutta Twitch ei vahvistanut kirjautumisen päättymistä. Voit katkaista yhteyden Twitchin asetusten kohdassa Yhteydet.
     Signed out by Twitch: Twitch päätti kirjautumisen. Kirjaudu uudelleen asetuksissa, jotta voit jatkaa tilisi käyttöä.
     Sync Follows: Synkronoi seuratut kanavat Twitchin kanssa
+    Earn Channel Points: "Ansaitse kanavapisteitä ja katseluputkia"
     Synced: Synkronoitu Twitchin kanssa
     Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
 Tutorial:
@@ -2328,6 +2324,7 @@ Video:
       Copy as Markdown: Kopioi Markdownina
       Copied: Muistiinpano kopioitiin Markdownina
       Obsidian Failed: Obsidianin avaaminen epäonnistui
+    Hide Video: Piilota video
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."
@@ -2750,6 +2747,7 @@ Tooltips:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
   Twitch Account Settings:
     Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
+    Earn Channel Points: "Kun katsot suoratoistoa, OpenTubeX kertoo Twitchille joka minuutti, että katsot, kuten Twitchin verkkosivusto tekee, jotta ansaitset kanavapisteitä ja pidät katseluputkesi. Bonuspisteet lunastetaan puolestasi. Incognito-välilehdet eivät ilmoita, mitä katsot."
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
@@ -2796,6 +2794,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Tee kumottu siirtymä uudelleen
   New Incognito Tab: Luo uusi incognito-välilehti
   Shortcuts Label: Pikanäppäimet
+  Refresh Subscriptions: Päivitä tilaussyöte
 CommandPalette:
   Title: Komentopaletti
   Open: Avaa komentopaletti
@@ -3300,6 +3299,35 @@ Twitch Account:
   Follow Failed: "Kanavan {name} seuraaminen Twitchissä epäonnistui: {error}"
   Unfollow Failed: "Kanavan {name} seuraamisen lopettaminen Twitchissä epäonnistui: {error}"
   Follows Synced: "Seuratut kanavat synkronoitu Twitchistä: {added} lisätty, {removed} poistettu"
+  Channel Points: "Kanavapisteet"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Korosta viestini"
+  Send a Message in Sub-Only Mode: "Lähetä viesti vain tilaajille -tilassa"
+  Unlock a Random Sub Emote: "Avaa satunnainen tilaajahymiö"
+  Choose an Emote to Unlock: "Valitse avattava hymiö"
+  Modify a Single Emote: "Muokkaa yhtä hymiötä"
+  Emote Modifiers:
+    Black and White: "Mustavalkoinen"
+    Horizontal Flip: "Vaakasuunnassa peilattu"
+    Sunglasses: "Aurinkolasit"
+    Squished: "Litistetty"
+    Thinking: "Mietteliäs"
+  Reward Paused: "Keskeytetty"
+  Reward Sold Out: "Loppuunmyyty tässä lähetyksessä"
+  Reward Cooldown: "Jäähyllä"
+  Reward Subscribers Only: "Vain tilaajille"
+  Reward No Emotes: "Sinulla on jo kaikki hymiöt"
+  Reward Loading: "Ladataan…"
+  Reward Emotes Failed: "Hymiöitäsi ei voitu ladata"
+  Reward Message: "Viestisi"
+  Redeem for: "Lunasta hintaan {points}"
+  No Rewards: "Tämä kanava ei tarjoa nyt palkintoja kanavapisteillä."
+  Rewards Failed: "Palkintoja ei voitu ladata: {error}"
+  Not Enough Points: "Sinulla ei ole tarpeeksi pisteitä tähän palkintoon."
+  Reward Changed: "Kanava muutti tätä palkintoa. Tarkista se ja yritä uudelleen."
+  Redeem Failed: "Palkintoa ei voitu lunastaa: {error}"
+  Reward Redeemed: "Lunastettu: {reward}"
+  Emote Unlocked: "Hymiö {emote} avattu"
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

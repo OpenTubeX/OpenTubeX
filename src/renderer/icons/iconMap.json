@@ -171,6 +171,10 @@
     "ri": "checkbox-multiple-blank-line",
     "material": "library-add-outline"
   },
+  "coins": {
+    "ri": "copper-coin-line",
+    "material": "toll-outline-rounded"
+  },
   "closed-captioning": {
     "ri": "closed-captioning-line",
     "material": "closed-caption-outline"

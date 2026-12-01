@@ -13,6 +13,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
     [t('KeyboardShortcutPrompt.Navigate to Settings'), ['NAVIGATE_TO_SETTINGS']],
     [t('Downloads.Open Downloads'), ['NAVIGATE_TO_DOWNLOADS']],
     [t('KeyboardShortcutPrompt.Navigate to History'), ['NAVIGATE_TO_HISTORY', 'NAVIGATE_TO_HISTORY_MAC']],
+    [t('KeyboardShortcutPrompt.Refresh Subscriptions'), ['REFRESH_SUBSCRIPTIONS']],
     [t('KeyboardShortcutPrompt.New Window'), ['NEW_WINDOW']],
     [t('KeyboardShortcutPrompt.Reopen Closed Window'), ['RESTORE_CLOSED_WINDOW']],
     [t('KeyboardShortcutPrompt.New Tab'), ['NEW_TAB']],
@@ -63,6 +64,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
     [t('KeyboardShortcutPrompt.Toggle Quick Bookmark'), ['TOGGLE_QUICK_BOOKMARK']],
     [t('User Playlists.Add to Playlist'), ['OPEN_ADD_TO_PLAYLIST']],
     [t('Video.Player.Timestamp Notes.Take Note'), ['TAKE_TIMESTAMP_NOTE']],
+    [t('Video.Player.Hide Video'), ['TOGGLE_HIDE_VIDEO']],
 
     [t('KeyboardShortcutPrompt.Play'), ['PLAY', 'PLAY_ALT']],
     [t('KeyboardShortcutPrompt.Large Rewind'), ['LARGE_REWIND']],

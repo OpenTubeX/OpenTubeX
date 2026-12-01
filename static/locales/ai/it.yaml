@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Rimuove i video non appena raggiungono la soglia percentuale di visione impostata nelle impostazioni della privacy."
   Removal threshold: "Soglia di rimozione"
   Removal threshold Tooltip: "I video vengono rimossi dopo aver raggiunto la percentuale selezionata e quando non mancano più di 2 minuti. Con 0%, vengono rimossi all'inizio della riproduzione. Con 100%, vengono rimossi al termine."
+  Play audio only: "Riproduci solo audio"
+  Play audio only Tooltip: "Riproduce i video di questa playlist con formati audio, risparmiando dati. Puoi passare ai formati video durante la visione."
   Repair Playlists: Ripara le playlist
   Repair Description: Ripristina i dettagli mancanti dei video dopo l’importazione di playlist. L’ordine delle playlist resta invariato.
   Remove Unavailable Videos: "Rimuovi i video non disponibili"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa minima prima di riavvolgere"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizza il volume'
-    Show Mono Audio Toggle: 'Mostra l''interruttore dell''audio mono'
-    Show Mirror Video Toggle: "Mostra l'interruttore per specchiare il video"
-    Show Rotate Video Menu: "Mostra il menu Ruota video"
     Pause on Stream Recovery: "Metti in pausa al ripristino dello stream"
     Buffering:
       Buffering: Buffering
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Limite di qualità sulle reti a consumo"
       No Limit: "Nessun limite"
       Tooltip: "Con i dati mobili e le altre reti a consumo, i video iniziano con questa qualità o inferiore. Puoi comunque scegliere una qualità più alta nel lettore."
-    Show Music Mode Toggle: "Mostra interruttore modalità musica"
     Enable DLNA Casting: "Abilita la trasmissione DLNA"
     Skip Unavailable Playlist Videos: "Salta i video non disponibili nelle playlist"
     Lights Off: Spegni le luci
     Mirror Video: "Specchia video"
-    Show Lights Off Toggle: Mostra l'interruttore per spegnere le luci
-    Show Volume Boost Toggle: "Mostra l'interruttore di amplificazione del volume"
     Swipe Gestures:
       Fullscreen Brightness: Luminosità massima a schermo intero
       Left: Scorrimento sul lato sinistro
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Riproduci automaticamente lo Short successivo
     Remember Volume: Ricorda il volume
     Skip Silence: Salta silenzi
-    Show Skip Silence Toggle: Mostra interruttore Salta silenzi
     Enable Skip Silence by Default: Abilita Salta silenzi per impostazione predefinita
     Enable Video Zoom: Abilita zoom del video
     Enable Seek History: Abilita cronologia dei salti
-    Show Seek Bar Filmstrip: "Mostra la striscia di fotogrammi della barra di avanzamento"
     Voice-over Translation:
       Title: Traduzione vocale
       Attribution: (fornita da Yandex)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV e lettori multimediali nella tua rete
       Cast To: Trasmetti a
+      Hide Video Description: Rende nero il video mentre continua la riproduzione
     Auto Select Dubs: Riproduci doppiati i video in lingue che non sai leggere
   Channel Settings:
     Channel Settings: Impostazioni dei canali
@@ -1864,6 +1859,7 @@ Settings:
     Revoke Failed: Uscita da Twitch completata, ma Twitch non ha confermato la fine dell'accesso. Puoi scollegarlo in Connessioni nelle impostazioni di Twitch.
     Signed out by Twitch: Twitch ha chiuso la sessione. Accedi di nuovo nelle Impostazioni per continuare a usare il tuo account.
     Sync Follows: Sincronizza i canali seguiti con Twitch
+    Earn Channel Points: "Guadagna punti canale e serie di visione"
     Synced: Sincronizzato con Twitch
     Sync Failed: "Impossibile sincronizzare con Twitch: {error}"
 Tutorial:
@@ -2320,6 +2316,7 @@ Video:
       Copy as Markdown: Copia come Markdown
       Copied: Nota copiata come Markdown
       Obsidian Failed: Impossibile aprire Obsidian
+    Hide Video: Nascondi video
   External Media:
     Open Local Network Link: "Aprire {url}? Questo link punta a questo computer o alla tua rete locale."
     Dislikes: "Non mi piace | Non mi piace | Non mi piace"
@@ -2741,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse.
   Twitch Account Settings:
     Sync Follows: I canali che segui su Twitch vengono seguiti anche qui, e quelli che smetti di seguire lì smettono di essere seguiti anche qui. Seguire o smettere di seguire un canale Twitch qui fa lo stesso su Twitch. La prima sincronizzazione aggiunge solo canali.
+    Earn Channel Points: "Mentre guardi una diretta, OpenTubeX comunica a Twitch ogni minuto che stai guardando, come fa il sito di Twitch, così guadagni punti canale e mantieni le tue serie di visione. I punti bonus vengono riscattati per te. Le schede in incognito non segnalano cosa guardi."
 The playlist is at the beginning. Enable loop to continue playing: La playlist è all'inizio. Abilita la ripetizione per continuare la riproduzione
 External link opening has been disabled in Settings → Privacy: L'apertura dei link esterni è stata disabilitata in Impostazioni → Privacy
 KeyboardShortcutPrompt:
@@ -2787,6 +2785,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Ripeti un salto annullato
   New Incognito Tab: Crea una nuova scheda in incognito
   Shortcuts Label: Scorciatoie
+  Refresh Subscriptions: Aggiorna il feed delle iscrizioni
 CommandPalette:
   Title: Tavolozza dei comandi
   Open: Apri tavolozza dei comandi
@@ -3291,6 +3290,35 @@ Twitch Account:
   Follow Failed: "Impossibile seguire {name} su Twitch: {error}"
   Unfollow Failed: "Impossibile smettere di seguire {name} su Twitch: {error}"
   Follows Synced: "Canali seguiti sincronizzati da Twitch: {added} aggiunti, {removed} rimossi"
+  Channel Points: "Punti canale"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Evidenzia il mio messaggio"
+  Send a Message in Sub-Only Mode: "Invia un messaggio in modalità solo abbonati"
+  Unlock a Random Sub Emote: "Sblocca un’emote da abbonato casuale"
+  Choose an Emote to Unlock: "Scegli un’emote da sbloccare"
+  Modify a Single Emote: "Modifica una singola emote"
+  Emote Modifiers:
+    Black and White: "Bianco e nero"
+    Horizontal Flip: "Capovolta orizzontalmente"
+    Sunglasses: "Occhiali da sole"
+    Squished: "Schiacciata"
+    Thinking: "Pensierosa"
+  Reward Paused: "In pausa"
+  Reward Sold Out: "Esaurita per questa diretta"
+  Reward Cooldown: "In ricarica"
+  Reward Subscribers Only: "Solo abbonati"
+  Reward No Emotes: "Hai già tutte le emote"
+  Reward Loading: "Caricamento…"
+  Reward Emotes Failed: "Impossibile caricare le tue emote"
+  Reward Message: "Il tuo messaggio"
+  Redeem for: "Riscatta per {points}"
+  No Rewards: "Questo canale al momento non offre premi per i punti canale."
+  Rewards Failed: "Impossibile caricare i premi: {error}"
+  Not Enough Points: "Non hai abbastanza punti per questo premio."
+  Reward Changed: "Il canale ha modificato questo premio. Controllalo e riprova."
+  Redeem Failed: "Impossibile riscattare il premio: {error}"
+  Reward Redeemed: "Hai riscattato {reward}"
+  Emote Unlocked: "Hai sbloccato l’emote {emote}"
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cerca emote

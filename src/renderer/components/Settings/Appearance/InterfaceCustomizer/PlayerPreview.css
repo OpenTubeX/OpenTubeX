@@ -89,6 +89,12 @@
   inline-size: calc(22 * var(--u));
 }
 
+.previewFtIcon {
+  block-size: calc(22 * var(--u));
+  font-size: calc(22 * var(--u));
+  inline-size: calc(22 * var(--u));
+}
+
 .previewBigPlay {
   align-items: center;
   background-color: rgb(0 0 0 / 20%);

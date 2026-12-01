@@ -177,3 +177,20 @@ test('ignores saved channel settings while channel playback settings are off', a
   await expect.poll(() => nextVideo.evaluate(video => ({ speed: video.playbackRate, volume: video.volume })))
     .toEqual({ speed: 1.5, volume: 0.2 })
 })
+
+test('a saved channel volume does not replace the remembered volume', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await page.evaluate(async () => {
+    localStorage.setItem('playerVolume', '0.6')
+    localStorage.setItem('playerMuted', 'false')
+    await window.$store.dispatch('updateChannelVolumes', JSON.stringify({ UC4QobU6STFB0P71PMvOGN5A: 0.2 }))
+  })
+  const video = await openMockedVideo(page)
+  await expect.poll(() => video.evaluate(video => video.volume)).toBe(0.2)
+
+  // Without the channel volume, the next video starts at the remembered volume again
+  await page.evaluate(() => window.$store.dispatch('updateChannelVolumes', '{}'))
+  const nextVideo = await openMockedVideo(page, 'aqz-KE-bpKQ')
+  await expect.poll(() => nextVideo.evaluate(video => video.volume)).toBe(0.6)
+  expect(await page.evaluate(() => localStorage.getItem('playerVolume'))).toBe('0.6')
+})

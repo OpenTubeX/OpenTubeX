@@ -402,6 +402,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Elimina els vídeos en arribar al llindar de percentatge vist definit a la configuració de privadesa."
   Removal threshold: "Llindar d'eliminació"
   Removal threshold Tooltip: "Els vídeos s'eliminen després d'arribar al percentatge seleccionat i quan no els queden més de 2 minuts. Amb el 0%, s'eliminen en començar la reproducció. Amb el 100%, s'eliminen quan acaba."
+  Play audio only: "Reprodueix només l'àudio"
+  Play audio only Tooltip: "Reprodueix els vídeos d'aquesta llista amb formats d'àudio, cosa que estalvia dades. Pots canviar a formats de vídeo mentre mires."
   Repair Playlists: Repara les llistes
   Repair Description: Restaura les dades que falten dels vídeos després d’importar llistes de reproducció. L’ordre dels vídeos a les llistes de reproducció es manté.
   Remove Unavailable Videos: "Suprimeix els vídeos no disponibles"
@@ -1179,9 +1181,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima abans de rebobinar"
     Mono Audio: 'Àudio mono'
     Normalize Loudness: 'Normalitza el volum'
-    Show Mono Audio Toggle: 'Mostra el commutador d''àudio mono'
-    Show Mirror Video Toggle: "Mostra el commutador per emmirallar el vídeo"
-    Show Rotate Video Menu: "Mostra el menú Gira el vídeo"
     Default Media Format:
       Default Media Format: 'Format multimèdia predeterminat'
     Pause on Stream Recovery: "Posa en pausa en recuperar el flux"
@@ -1207,13 +1206,10 @@ Settings:
       Quality Limit on Metered Networks: "Qualitat màxima en xarxes amb límit de dades"
       No Limit: "Sense límit"
       Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
-    Show Music Mode Toggle: "Mostra el commutador del mode de música"
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
     Lights Off: Llums apagats
     Mirror Video: "Emmiralla el vídeo"
-    Show Lights Off Toggle: Mostra el commutador per apagar els llums
-    Show Volume Boost Toggle: "Mostra el commutador d'amplificació del volum"
     Swipe Gestures:
       Fullscreen Brightness: Brillantor màxima a pantalla completa
       Left: Lliscar al costat esquerre
@@ -1304,11 +1300,9 @@ Settings:
     Autoplay Interruption Timer: Temporitzador d'interrupció de la reproducció automàtica
     Remember Volume: Recorda el volum
     Skip Silence: Omet els silencis
-    Show Skip Silence Toggle: Mostra el commutador per ometre silencis
     Enable Skip Silence by Default: Omet els silencis de manera predeterminada
     Enable Video Zoom: Activa el zoom del vídeo
     Enable Seek History: Activa l'historial de salts
-    Show Seek Bar Filmstrip: "Mostra la tira de fotogrames de la barra de cerca"
     Voice-over Translation:
       Title: Traducció de veu en off
       Attribution: (amb tecnologia de Yandex)
@@ -1406,6 +1400,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
+      Hide Video Description: Posa el vídeo en negre mentre continua reproduint-se
     Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
   Channel Settings:
     Channel Settings: Configuració dels canals
@@ -2228,6 +2223,7 @@ Settings:
     Revoke Failed: S'ha tancat la sessió de Twitch, però Twitch no ha confirmat que l'inici de sessió hagi acabat. Pots desconnectar-lo a «Connexions», a la configuració de Twitch.
     Signed out by Twitch: Twitch ha tancat la sessió. Torna a iniciar la sessió a la Configuració per continuar utilitzant el teu compte.
     Sync Follows: Sincronitza els canals seguits amb Twitch
+    Earn Channel Points: "Guanya punts del canal i ratxes de visualització"
     Synced: S'ha sincronitzat amb Twitch
     Sync Failed: "No s'ha pogut sincronitzar amb Twitch: {error}"
 Tutorial:
@@ -2815,6 +2811,7 @@ Video:
       Copy as Markdown: Copia com a Markdown
       Copied: S'ha copiat la nota com a Markdown
       Obsidian Failed: No s'ha pogut obrir Obsidian
+    Hide Video: Amaga el vídeo
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'
@@ -3311,6 +3308,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
   Twitch Account Settings:
     Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
+    Earn Channel Points: "Mentre mires una emissió en directe, l’OpenTubeX indica a Twitch cada minut que l’estàs mirant, com fa el lloc web de Twitch, perquè guanyis punts del canal i mantinguis les ratxes de visualització. Els punts de bonificació es reclamen per tu. Les pestanyes d’incògnit no informen del que mires."
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3453,6 +3451,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Refés un salt desfet
   New Incognito Tab: Crea una pestanya d’incògnit nova
   Shortcuts Label: Dreceres
+  Refresh Subscriptions: Actualitza el feed de subscripcions
 CommandPalette:
   Title: Paleta d'ordres
   Open: Obre la paleta d'ordres
@@ -3937,6 +3936,35 @@ Twitch Account:
   Follow Failed: "No s'ha pogut seguir {name} a Twitch: {error}"
   Unfollow Failed: "No s'ha pogut deixar de seguir {name} a Twitch: {error}"
   Follows Synced: "Canals seguits sincronitzats des de Twitch: {added} afegits, {removed} suprimits"
+  Channel Points: "Punts del canal"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Destaca el meu missatge"
+  Send a Message in Sub-Only Mode: "Envia un missatge en mode només per a subscriptors"
+  Unlock a Random Sub Emote: "Desbloqueja una emoticona de subscriptor a l’atzar"
+  Choose an Emote to Unlock: "Tria una emoticona per desbloquejar"
+  Modify a Single Emote: "Modifica una sola emoticona"
+  Emote Modifiers:
+    Black and White: "Blanc i negre"
+    Horizontal Flip: "Girada horitzontalment"
+    Sunglasses: "Ulleres de sol"
+    Squished: "Aixafada"
+    Thinking: "Pensativa"
+  Reward Paused: "En pausa"
+  Reward Sold Out: "Esgotada per a aquesta emissió"
+  Reward Cooldown: "En temps de recàrrega"
+  Reward Subscribers Only: "Només per a subscriptors"
+  Reward No Emotes: "Ja tens totes les emoticones"
+  Reward Loading: "S'està carregant…"
+  Reward Emotes Failed: "No s’han pogut carregar les teves emoticones"
+  Reward Message: "El teu missatge"
+  Redeem for: "Bescanvia per {points}"
+  No Rewards: "Ara mateix aquest canal no ofereix recompenses per punts del canal."
+  Rewards Failed: "No s’han pogut carregar les recompenses: {error}"
+  Not Enough Points: "No tens prou punts per a aquesta recompensa."
+  Reward Changed: "El canal ha canviat aquesta recompensa. Revisa-la i torna-ho a provar."
+  Redeem Failed: "No s’ha pogut bescanviar la recompensa: {error}"
+  Reward Redeemed: "Has bescanviat {reward}"
+  Emote Unlocked: "S’ha desbloquejat l’emoticona {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

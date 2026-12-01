@@ -152,7 +152,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
     await page.locator('.profileTrigger').click()
     const sheet = page.getByRole('dialog', { name: 'Quick settings' })
     await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+    await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
     const bounds = await sheet.boundingBox()
     expect(Math.abs(bounds.x)).toBeLessThan(1)
     expect(Math.abs(bounds.y)).toBeLessThan(1)
@@ -169,7 +169,7 @@ test.describe('compact quick settings', { tag: '@scale' }, () => {
       if (width <= 680) {
         const sheet = page.getByRole('dialog', { name: 'Quick settings' })
         await expect(sheet).toHaveClass(/mobileSheetEnabled/)
-        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+        await sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
         const bounds = await sheet.boundingBox()
         expect(Math.abs(bounds.x)).toBeLessThan(1)
         expect(Math.abs(bounds.y)).toBeLessThan(1)

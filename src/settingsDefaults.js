@@ -191,6 +191,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // The Twitch account signed in through the TV device-code flow, or null.
     twitchAccount: null,
     twitchAccountSyncFollows: false,
+    twitchAccountEarnChannelPoints: false,
     twitchAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
@@ -505,6 +506,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableVideoZoom: true,
     enableSeekHistory: false,
     showLightsOffToggle: false,
+    showHideVideoToggle: false,
     showVolumeBoostToggle: false,
     normalizeLoudness: true,
     // Play a dub in a language the user reads when the original audio is in another language

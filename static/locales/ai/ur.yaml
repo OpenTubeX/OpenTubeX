@@ -394,6 +394,8 @@ User Playlists:
   Use global watched threshold Tooltip: "رازداری کی ترتیبات میں مقرر کردہ دیکھی گئی فیصد کی حد تک پہنچتے ہی ویڈیوز ہٹا دیتا ہے۔"
   Removal threshold: "ہٹانے کی حد"
   Removal threshold Tooltip: "ویڈیوز منتخب فیصد تک پہنچنے اور 2 منٹ سے زیادہ باقی نہ رہنے کے بعد ہٹا دی جاتی ہیں۔ 0% پر وہ پلے بیک شروع ہوتے ہی ہٹا دی جاتی ہیں۔ 100% پر وہ پلے بیک ختم ہونے پر ہٹا دی جاتی ہیں۔"
+  Play audio only: "صرف آڈیو چلائیں"
+  Play audio only Tooltip: "اس پلے لسٹ کی ویڈیوز آڈیو فارمیٹس میں چلاتا ہے، جس سے ڈیٹا کی بچت ہوتی ہے۔ دیکھتے ہوئے آپ ویڈیو فارمیٹس پر جا سکتے ہیں۔"
   Repair Playlists: پلے لسٹس کی مرمت کریں
   Repair Description: پلے لسٹس امپورٹ کرنے کے بعد ویڈیوز کی گمشدہ تفصیلات بحال کریں۔ پلے لسٹ کی ترتیب تبدیل نہیں ہوتی۔
   Add Missing Videos: سورس پلے لسٹ سے گمشدہ ویڈیوز شامل کریں
@@ -1028,12 +1030,6 @@ Settings:
       Seeking: آگے پیچھے کرنا
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
-    Show Lights Off Toggle: لائٹس بند کا ٹوگل دکھائیں
-    Show Volume Boost Toggle: والیوم بوسٹ کا ٹوگل دکھائیں
-    Show Mono Audio Toggle: مونو آڈیو کا ٹوگل دکھائیں
-    Show Mirror Video Toggle: "ویڈیو آئینہ کرنے کا ٹوگل دکھائیں"
-    Show Rotate Video Menu: "ویڈیو گھمائیں مینو دکھائیں"
-    Show Music Mode Toggle: میوزک موڈ کا ٹوگل دکھائیں
     Swipe Gestures:
       Fullscreen Brightness: فل اسکرین میں پوری چمک
       Left: بائیں جانب سوائپ
@@ -1120,12 +1116,10 @@ Settings:
     Mono Audio: مونو آڈیو
     Normalize Loudness: 'آواز کی بلندی معمول پر لائیں'
     Skip Silence: خاموشی چھوڑ دیں
-    Show Skip Silence Toggle: خاموشی چھوڑنے کا ٹوگل دکھائیں
     Enable DLNA Casting: DLNA کاسٹنگ فعال کریں
     Enable Skip Silence by Default: ڈیفالٹ کے طور پر خاموشی چھوڑنا فعال کریں
     Enable Video Zoom: ویڈیو زوم فعال کریں
     Enable Seek History: سیک ہسٹری فعال کریں
-    Show Seek Bar Filmstrip: "سیک بار کی فریم پٹی دکھائیں"
     Pause on Stream Recovery: اسٹریم بحال ہونے پر روکیں
     Continue Playback When Screen Is Locked: اسکرین لاک ہونے پر بھی پلے بیک جاری رکھیں
     Switch to Audio in Background: 'پس منظر میں آڈیو فارمیٹس پر سوئچ کریں'
@@ -1224,6 +1218,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: آپ کے نیٹ ورک پر اسمارٹ ٹی وی اور میڈیا پلیئرز
       Cast To: اس پر کاسٹ کریں
+      Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
     Auto Select Dubs: جو زبانیں آپ نہیں پڑھتے ان کی ویڈیوز ڈب کے ساتھ چلائیں
   Channel Settings:
     Channel Settings: چینل سیٹنگز
@@ -1955,6 +1950,7 @@ Settings:
     Revoke Failed: Twitch سے سائن آؤٹ ہو گیا، لیکن Twitch نے سائن ان ختم ہونے کی تصدیق نہیں کی۔ آپ اسے اپنی Twitch سیٹنگز میں "Connections" کے تحت منقطع کر سکتے ہیں۔
     Signed out by Twitch: Twitch نے سائن ان ختم کر دیا۔ اپنا اکاؤنٹ استعمال جاری رکھنے کے لیے سیٹنگز میں دوبارہ سائن ان کریں۔
     Sync Follows: فالو کیے گئے چینلز کو Twitch کے ساتھ سنک کریں
+    Earn Channel Points: "چینل پوائنٹس اور دیکھنے کے سلسلے حاصل کریں"
     Synced: Twitch کے ساتھ سنک ہو گیا
     Sync Failed: "Twitch کے ساتھ سنک نہیں ہو سکا: {error}"
 Tutorial:
@@ -2466,6 +2462,7 @@ Video:
       Copy as Markdown: Markdown کے طور پر کاپی کریں
       Copied: نوٹ Markdown کے طور پر کاپی ہو گیا
       Obsidian Failed: Obsidian نہیں کھل سکا
+    Hide Video: ویڈیو چھپائیں
   Playlist:
     Unavailable videos are hidden: 1 غیر دستیاب ویڈیو پوشیدہ ہے | {count} غیر دستیاب ویڈیوز پوشیدہ ہیں
   How this was made: یہ کیسے بنایا گیا
@@ -2867,6 +2864,7 @@ Tooltips:
     Always Show DeArrow Badge: ان ویڈیوز پر جن کا عنوان یا تھمب نیل DeArrow نے تبدیل کیا ہے، DeArrow بٹن کو صرف ماؤس لے جانے پر نہیں بلکہ ہمیشہ نظر آنے دیں۔
   Twitch Account Settings:
     Sync Follows: جن چینلز کو آپ Twitch پر فالو کرتے ہیں وہ یہاں بھی فالو ہو جاتے ہیں، اور جنہیں آپ وہاں ان فالو کرتے ہیں وہ یہاں بھی ان فالو ہو جاتے ہیں۔ یہاں کسی Twitch چینل کو فالو یا ان فالو کرنے سے Twitch پر بھی یہی ہوتا ہے۔ پہلی سنک صرف چینلز شامل کرتی ہے۔
+    Earn Channel Points: "جب آپ لائیو اسٹریم دیکھتے ہیں تو OpenTubeX ہر منٹ Twitch کو بتاتا ہے کہ آپ دیکھ رہے ہیں، جیسا کہ Twitch کی ویب سائٹ کرتی ہے، تاکہ آپ چینل پوائنٹس حاصل کریں اور اپنے دیکھنے کے سلسلے برقرار رکھیں۔ بونس پوائنٹس آپ کے لیے حاصل کیے جاتے ہیں۔ پوشیدگی ٹیبز یہ نہیں بتاتے کہ آپ کیا دیکھ رہے ہیں۔"
 Yattee Server:
   API Error (Click to copy): Yattee سرور ایرر (کاپی کرنے کے لیے کلک کریں)
   Errors:
@@ -2927,6 +2925,7 @@ KeyboardShortcutPrompt:
   Redo Seek: واپس لیا گیا سیک دوبارہ کریں
   New Incognito Tab: نیا پوشیدگی ٹیب بنائیں
   Shortcuts Label: شارٹ کٹس
+  Refresh Subscriptions: سبسکرپشنز فیڈ ریفریش کریں
 CommandPalette:
   Title: کمانڈ پیلیٹ
   Open: کمانڈ پیلیٹ کھولیں
@@ -3362,6 +3361,35 @@ Twitch Account:
   Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"
   Unfollow Failed: "Twitch پر {name} کو ان فالو نہیں کیا جا سکا: {error}"
   Follows Synced: "Twitch سے فالو کیے گئے چینلز سنک ہو گئے: {added} شامل کیے گئے، {removed} ہٹائے گئے"
+  Channel Points: "چینل پوائنٹس"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "میرا پیغام نمایاں کریں"
+  Send a Message in Sub-Only Mode: "صرف سبسکرائبرز موڈ میں پیغام بھیجیں"
+  Unlock a Random Sub Emote: "ایک بے ترتیب سبسکرائبر ایموٹ کھولیں"
+  Choose an Emote to Unlock: "کھولنے کے لیے ایموٹ منتخب کریں"
+  Modify a Single Emote: "ایک ایموٹ میں تبدیلی کریں"
+  Emote Modifiers:
+    Black and White: "سیاہ و سفید"
+    Horizontal Flip: "افقی پلٹا ہوا"
+    Sunglasses: "دھوپ کا چشمہ"
+    Squished: "دبا ہوا"
+    Thinking: "سوچتا ہوا"
+  Reward Paused: "موقوف"
+  Reward Sold Out: "اس اسٹریم کے لیے ختم"
+  Reward Cooldown: "انتظار کا وقت"
+  Reward Subscribers Only: "صرف سبسکرائبرز"
+  Reward No Emotes: "آپ کے پاس پہلے سے سب ایموٹس ہیں"
+  Reward Loading: لوڈ ہو رہا ہے…
+  Reward Emotes Failed: "آپ کے ایموٹس لوڈ نہیں ہو سکے"
+  Reward Message: "آپ کا پیغام"
+  Redeem for: "{points} میں حاصل کریں"
+  No Rewards: "یہ چینل فی الحال چینل پوائنٹس کے بدلے کوئی انعام پیش نہیں کرتا۔"
+  Rewards Failed: "انعامات لوڈ نہیں ہو سکے: {error}"
+  Not Enough Points: "اس انعام کے لیے آپ کے پاس کافی پوائنٹس نہیں ہیں۔"
+  Reward Changed: "چینل نے یہ انعام تبدیل کر دیا ہے۔ اسے دیکھیں اور دوبارہ کوشش کریں۔"
+  Redeem Failed: "انعام حاصل نہیں ہو سکا: {error}"
+  Reward Redeemed: "{reward} حاصل کیا"
+  Emote Unlocked: "ایموٹ {emote} کھل گیا"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

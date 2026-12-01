@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Xóa video ngay khi đạt ngưỡng phần trăm đã xem được đặt trong cài đặt quyền riêng tư."
   Removal threshold: "Ngưỡng xóa"
   Removal threshold Tooltip: "Video bị xóa sau khi đạt tỷ lệ đã chọn và còn không quá 2 phút. Ở mức 0%, video bị xóa khi bắt đầu phát. Ở mức 100%, video bị xóa khi phát xong."
+  Play audio only: "Chỉ phát âm thanh"
+  Play audio only Tooltip: "Phát các video trong danh sách phát này bằng định dạng âm thanh để tiết kiệm dữ liệu. Bạn có thể chuyển sang định dạng video khi đang xem."
   Repair Playlists: Sửa danh sách phát
   Repair Description: Khôi phục thông tin video bị thiếu sau khi nhập danh sách phát. Thứ tự danh sách phát không thay đổi.
   Remove Unavailable Videos: "Xóa video không có sẵn"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Thời gian tạm dừng tối thiểu trước khi tua lại"
     Mono Audio: 'Âm thanh đơn kênh'
     Normalize Loudness: 'Chuẩn hóa âm lượng'
-    Show Mono Audio Toggle: 'Hiển thị nút bật/tắt âm thanh đơn kênh'
-    Show Mirror Video Toggle: "Hiển thị nút bật/tắt lật video"
-    Show Rotate Video Menu: "Hiện menu Xoay video"
     Pause on Stream Recovery: "Tạm dừng khi khôi phục luồng"
     Buffering:
       Buffering: Bộ đệm
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Giới hạn chất lượng trên mạng đo lưu lượng"
       No Limit: "Không giới hạn"
       Tooltip: "Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
-    Show Music Mode Toggle: "Hiển thị nút chuyển chế độ nhạc"
     Enable DLNA Casting: "Bật truyền phát DLNA"
     Skip Unavailable Playlist Videos: "Bỏ qua video không khả dụng trong danh sách phát"
     Lights Off: Tắt đèn
     Mirror Video: "Lật video"
-    Show Lights Off Toggle: Hiển thị nút bật/tắt đèn
-    Show Volume Boost Toggle: "Hiển thị nút bật tăng âm lượng"
     Swipe Gestures:
       Fullscreen Brightness: Độ sáng tối đa khi toàn màn hình
       Left: Vuốt bên trái
@@ -1071,11 +1067,9 @@ Settings:
     Autoplay Next Short: Tự động phát video ngắn tiếp theo
     Remember Volume: Ghi nhớ âm lượng
     Skip Silence: Bỏ qua đoạn im lặng
-    Show Skip Silence Toggle: Hiện nút bật/tắt bỏ qua đoạn im lặng
     Enable Skip Silence by Default: Bật bỏ qua đoạn im lặng theo mặc định
     Enable Video Zoom: Bật thu phóng video
     Enable Seek History: Bật lịch sử tua
-    Show Seek Bar Filmstrip: "Hiển thị dải khung hình của thanh tua"
     Voice-over Translation:
       Title: Dịch lồng tiếng
       Attribution: (do Yandex cung cấp)
@@ -1158,6 +1152,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: TV thông minh và trình phát đa phương tiện trong mạng của bạn
       Cast To: Truyền đến
+      Hide Video Description: Làm đen video trong khi video vẫn tiếp tục phát
     Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
   Channel Settings:
     Channel Settings: Cài đặt kênh
@@ -1870,6 +1865,7 @@ Settings:
     Revoke Failed: Đã đăng xuất khỏi Twitch, nhưng Twitch chưa xác nhận rằng phiên đăng nhập đã kết thúc. Bạn có thể ngắt kết nối trong mục Kết nối ở phần cài đặt Twitch.
     Signed out by Twitch: Twitch đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn.
     Sync Follows: Đồng bộ kênh đang theo dõi với Twitch
+    Earn Channel Points: "Nhận điểm kênh và chuỗi xem"
     Synced: Đã đồng bộ với Twitch
     Sync Failed: "Không thể đồng bộ với Twitch: {error}"
 Tutorial:
@@ -2332,6 +2328,7 @@ Video:
       Copy as Markdown: Sao chép dạng Markdown
       Copied: Đã sao chép ghi chú dạng Markdown
       Obsidian Failed: Không thể mở Obsidian
+    Hide Video: Ẩn video
   Playlist:
     Unavailable videos are hidden: '{count} video không có sẵn đã bị ẩn'
   External Media:
@@ -2760,6 +2757,7 @@ Tooltips:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
     Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
+    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo cáo bạn đang xem gì."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -2806,6 +2804,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Làm lại lần tua đã hoàn tác
   New Incognito Tab: Tạo thẻ ẩn danh mới
   Shortcuts Label: Phím tắt
+  Refresh Subscriptions: Làm mới nguồn cấp đăng ký
 CommandPalette:
   Title: Bảng lệnh
   Open: Mở bảng lệnh
@@ -3309,6 +3308,35 @@ Twitch Account:
   Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"
   Unfollow Failed: "Không thể bỏ theo dõi {name} trên Twitch: {error}"
   Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Twitch: thêm {added}, xóa {removed}"
+  Channel Points: "Điểm kênh"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Làm nổi bật tin nhắn của tôi"
+  Send a Message in Sub-Only Mode: "Gửi tin nhắn ở chế độ chỉ người đăng ký"
+  Unlock a Random Sub Emote: "Mở khóa một biểu tượng cảm xúc người đăng ký ngẫu nhiên"
+  Choose an Emote to Unlock: "Chọn một biểu tượng cảm xúc để mở khóa"
+  Modify a Single Emote: "Sửa đổi một biểu tượng cảm xúc"
+  Emote Modifiers:
+    Black and White: "Đen trắng"
+    Horizontal Flip: "Lật ngang"
+    Sunglasses: "Kính râm"
+    Squished: "Bị ép dẹt"
+    Thinking: "Đang suy nghĩ"
+  Reward Paused: "Đã tạm dừng"
+  Reward Sold Out: "Đã hết trong buổi phát này"
+  Reward Cooldown: "Đang hồi"
+  Reward Subscribers Only: "Chỉ người đăng ký"
+  Reward No Emotes: "Bạn đã có mọi biểu tượng cảm xúc"
+  Reward Loading: "Đang tải…"
+  Reward Emotes Failed: "Không thể tải biểu tượng cảm xúc của bạn"
+  Reward Message: "Tin nhắn của bạn"
+  Redeem for: "Đổi với {points}"
+  No Rewards: "Kênh này hiện không có phần thưởng nào cho điểm kênh."
+  Rewards Failed: "Không thể tải phần thưởng: {error}"
+  Not Enough Points: "Bạn không đủ điểm cho phần thưởng này."
+  Reward Changed: "Kênh đã thay đổi phần thưởng này. Hãy xem lại và thử lại."
+  Redeem Failed: "Không thể đổi phần thưởng: {error}"
+  Reward Redeemed: "Đã đổi {reward}"
+  Emote Unlocked: "Đã mở khóa biểu tượng cảm xúc {emote}"
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

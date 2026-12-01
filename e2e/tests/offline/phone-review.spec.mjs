@@ -220,7 +220,7 @@ for (const panel of ['description', 'transcript']) {
     const watch = await watchViewHandle(page)
     await watch.evaluate((vm, panel) => vm.openPhonePanel(panel), panel)
     const sheet = page.locator('.mobileSheet[open]')
-    await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
+    await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))))
     expect((await sheet.boundingBox()).y).toBeLessThan(5)
     expect((await sheet.boundingBox()).height).toBeGreaterThan(450)
     expect(await video.evaluate(el => el.paused)).toBe(false)

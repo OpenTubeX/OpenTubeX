@@ -346,6 +346,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Menghapus video begitu mencapai ambang persentase sudah ditonton yang diatur di pengaturan privasi."
   Removal threshold: "Ambang penghapusan"
   Removal threshold Tooltip: "Video dihapus setelah mencapai persentase yang dipilih dan menyisakan waktu tidak lebih dari 2 menit. Pada 0%, video dihapus saat pemutaran dimulai. Pada 100%, video dihapus saat pemutaran berakhir."
+  Play audio only: "Putar audio saja"
+  Play audio only Tooltip: "Memutar video dari playlist ini dengan format audio sehingga menghemat data. Anda dapat beralih ke format video saat menonton."
   Repair Playlists: Perbaiki playlist
   Repair Description: Pulihkan detail video yang hilang setelah mengimpor playlist. Urutan playlist tetap sama.
   Remove Unavailable Videos: "Hapus video yang tidak tersedia"
@@ -961,9 +963,6 @@ Settings:
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalkan kenyaringan'
-    Show Mono Audio Toggle: 'Tampilkan sakelar audio mono'
-    Show Mirror Video Toggle: "Tampilkan tombol cerminkan video"
-    Show Rotate Video Menu: "Tampilkan menu Rotasi Video"
     Default Media Format:
       Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda saat pemulihan streaming"
@@ -989,13 +988,10 @@ Settings:
       Quality Limit on Metered Networks: "Batas Kualitas di Jaringan Terukur"
       No Limit: "Tanpa Batas"
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
-    Show Music Mode Toggle: "Tampilkan tombol mode musik"
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
     Lights Off: Matikan lampu
     Mirror Video: "Cerminkan video"
-    Show Lights Off Toggle: Tampilkan tombol matikan lampu
-    Show Volume Boost Toggle: "Tampilkan sakelar penguat volume"
     Swipe Gestures:
       Fullscreen Brightness: Kecerahan penuh dalam layar penuh
       Left: Usap sisi kiri
@@ -1074,11 +1070,9 @@ Settings:
     Autoplay Next Short: Putar Otomatis Shorts Berikutnya
     Remember Volume: Ingat Volume
     Skip Silence: Lewati Bagian Hening
-    Show Skip Silence Toggle: Tampilkan Tombol Lewati Bagian Hening
     Enable Skip Silence by Default: Aktifkan Lewati Bagian Hening Secara Bawaan
     Enable Video Zoom: Aktifkan Zoom Video
     Enable Seek History: Aktifkan Riwayat Lompatan
-    Show Seek Bar Filmstrip: "Tampilkan strip bingkai bilah progres"
     Voice-over Translation:
       Title: Terjemahan sulih suara
       Attribution: (didukung oleh Yandex)
@@ -1161,6 +1155,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
+      Hide Video Description: Menghitamkan video sementara video tetap diputar
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
   Channel Settings:
     Channel Settings: Pengaturan Saluran
@@ -1873,6 +1868,7 @@ Settings:
     Revoke Failed: Anda telah keluar dari Twitch, tetapi Twitch tidak mengonfirmasi bahwa sesi masuk telah berakhir. Anda dapat memutuskannya di bagian Koneksi pada pengaturan Twitch Anda.
     Signed out by Twitch: Twitch mengakhiri sesi masuk. Masuk lagi di Pengaturan untuk terus menggunakan akun Anda.
     Sync Follows: Selaraskan kanal yang diikuti dengan Twitch
+    Earn Channel Points: "Dapatkan poin kanal dan rentetan tontonan"
     Synced: Diselaraskan dengan Twitch
     Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
 Tutorial:
@@ -2343,6 +2339,7 @@ Video:
       Copy as Markdown: Salin sebagai Markdown
       Copied: Catatan disalin sebagai Markdown
       Obsidian Failed: Tidak dapat membuka Obsidian
+    Hide Video: Sembunyikan Video
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'
@@ -2768,6 +2765,7 @@ Tooltips:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
     Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
+    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak melaporkan apa yang Anda tonton."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
@@ -2814,6 +2812,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Ulangi lompatan yang diurungkan
   New Incognito Tab: Buat tab penyamaran baru
   Shortcuts Label: Pintasan
+  Refresh Subscriptions: Segarkan umpan langganan
 CommandPalette:
   Title: Palet perintah
   Open: Buka palet perintah
@@ -3318,6 +3317,35 @@ Twitch Account:
   Follow Failed: "Tidak dapat mengikuti {name} di Twitch: {error}"
   Unfollow Failed: "Tidak dapat berhenti mengikuti {name} di Twitch: {error}"
   Follows Synced: "Kanal yang diikuti diselaraskan dari Twitch: {added} ditambahkan, {removed} dihapus"
+  Channel Points: "Poin kanal"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Sorot pesan saya"
+  Send a Message in Sub-Only Mode: "Kirim pesan dalam mode khusus pelanggan"
+  Unlock a Random Sub Emote: "Buka emote pelanggan acak"
+  Choose an Emote to Unlock: "Pilih emote untuk dibuka"
+  Modify a Single Emote: "Ubah satu emote"
+  Emote Modifiers:
+    Black and White: "Hitam putih"
+    Horizontal Flip: "Dibalik horizontal"
+    Sunglasses: "Kacamata hitam"
+    Squished: "Gepeng"
+    Thinking: "Berpikir"
+  Reward Paused: "Dijeda"
+  Reward Sold Out: "Habis untuk siaran ini"
+  Reward Cooldown: "Masa tunggu"
+  Reward Subscribers Only: "Khusus pelanggan"
+  Reward No Emotes: "Anda sudah memiliki semua emote"
+  Reward Loading: "Memuat…"
+  Reward Emotes Failed: "Emote Anda tidak dapat dimuat"
+  Reward Message: "Pesan Anda"
+  Redeem for: "Tukar dengan {points}"
+  No Rewards: "Kanal ini sedang tidak menawarkan hadiah untuk poin kanal."
+  Rewards Failed: "Tidak dapat memuat hadiah: {error}"
+  Not Enough Points: "Poin Anda tidak cukup untuk hadiah ini."
+  Reward Changed: "Kanal mengubah hadiah ini. Periksa lalu coba lagi."
+  Redeem Failed: "Tidak dapat menukar hadiah: {error}"
+  Reward Redeemed: "{reward} ditukar"
+  Emote Unlocked: "Emote {emote} dibuka"
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

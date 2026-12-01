@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Elimină videoclipurile imediat ce ating pragul procentual pentru vizionare setat în setările de confidențialitate."
   Removal threshold: "Prag de eliminare"
   Removal threshold Tooltip: "Videoclipurile sunt eliminate după atingerea procentului selectat și când au rămas cel mult 2 minute. La 0%, sunt eliminate când începe redarea. La 100%, sunt eliminate la încheierea redării."
+  Play audio only: "Redă doar audio"
+  Play audio only Tooltip: "Redă videoclipurile din această listă cu formate audio, ceea ce economisește date. Poți trece la formate video în timp ce vizionezi."
   Repair Playlists: Repară listele de redare
   Repair Description: Restabilește detaliile video lipsă după importarea listelor de redare. Ordinea listelor de redare rămâne neschimbată.
   Remove Unavailable Videos: "Eliminați videoclipurile indisponibile"
@@ -960,9 +962,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pauză minimă înainte de derulare"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizează volumul'
-    Show Mono Audio Toggle: 'Afișează comutatorul audio mono'
-    Show Mirror Video Toggle: "Afișează comutatorul pentru oglindirea videoclipului"
-    Show Rotate Video Menu: "Afișează meniul Rotește videoclipul"
     Pause on Stream Recovery: "Pauză la recuperarea fluxului"
     Buffering:
       Buffering: Memorie tampon
@@ -986,13 +985,10 @@ Settings:
       Quality Limit on Metered Networks: "Limită de calitate în rețelele contorizate"
       No Limit: "Fără limită"
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
-    Show Music Mode Toggle: "Afișează comutatorul modului muzică"
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
     Lights Off: Stinge luminile
     Mirror Video: "Oglindește videoclipul"
-    Show Lights Off Toggle: Afișează comutatorul pentru stingerea luminilor
-    Show Volume Boost Toggle: "Afișează comutatorul de amplificare a volumului"
     Swipe Gestures:
       Fullscreen Brightness: Luminozitate maximă pe ecran complet
       Left: Glisare pe partea stângă
@@ -1073,11 +1069,9 @@ Settings:
     Autoplay Next Short: Redă automat următorul videoclip Shorts
     Remember Volume: Reține volumul
     Skip Silence: Omite liniștea
-    Show Skip Silence Toggle: Afișează comutatorul pentru omiterea liniștii
     Enable Skip Silence by Default: Activează implicit omiterea liniștii
     Enable Video Zoom: Activează mărirea videoclipului
     Enable Seek History: Activează istoricul salturilor
-    Show Seek Bar Filmstrip: "Afișează banda de cadre a barei de derulare"
     Voice-over Translation:
       Title: Traducere vocală
       Attribution: (oferită de Yandex)
@@ -1160,6 +1154,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
+      Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
   Channel Settings:
     Channel Settings: Setări pentru canale
@@ -1887,6 +1882,7 @@ Settings:
     Revoke Failed: V-ați deconectat de la Twitch, dar Twitch nu a confirmat încheierea conectării. O puteți deconecta din secțiunea Conexiuni a setărilor Twitch.
     Signed out by Twitch: Twitch a încheiat conectarea. Conectați-vă din nou din Setări pentru a continua să folosiți contul.
     Sync Follows: Sincronizați canalele urmărite cu Twitch
+    Earn Channel Points: "Câștigă puncte de canal și serii de vizionare"
     Synced: Sincronizat cu Twitch
     Sync Failed: "Sincronizarea cu Twitch nu a reușit: {error}"
 Tutorial:
@@ -2362,6 +2358,7 @@ Video:
       Copy as Markdown: Copiază ca Markdown
       Copied: Nota a fost copiată ca Markdown
       Obsidian Failed: Obsidian nu a putut fi deschis
+    Hide Video: Ascunde videoclipul
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Timp rămas din reclama de început: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Timp rămas din așteptarea SABR: {remindingTimeSeconds}s'
@@ -2798,6 +2795,7 @@ Tooltips:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
   Twitch Account Settings:
     Sync Follows: Canalele pe care le urmăriți pe Twitch sunt urmărite și aici, iar canalele pe care nu le mai urmăriți acolo nu mai sunt urmărite nici aici. Urmărirea sau anularea urmăririi unui canal Twitch aici face același lucru pe Twitch. Prima sincronizare doar adaugă canale.
+    Earn Channel Points: "Cât timp urmărești o transmisiune live, OpenTubeX îi spune lui Twitch în fiecare minut că urmărești, așa cum face site-ul Twitch, ca să câștigi puncte de canal și să îți păstrezi seriile de vizionare. Punctele bonus sunt revendicate pentru tine. Filele incognito nu raportează ce urmărești."
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard
@@ -2846,6 +2844,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Refaceți un salt anulat
   New Incognito Tab: Creează o filă incognito nouă
   Shortcuts Label: Comenzi rapide
+  Refresh Subscriptions: Reîmprospătează fluxul de abonamente
 CommandPalette:
   Title: Paletă de comenzi
   Open: Deschide paleta de comenzi
@@ -3349,6 +3348,35 @@ Twitch Account:
   Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"
   Unfollow Failed: "Anularea urmăririi canalului {name} pe Twitch nu a reușit: {error}"
   Follows Synced: "Canale urmărite sincronizate de pe Twitch: {added} adăugate, {removed} eliminate"
+  Channel Points: "Puncte de canal"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Evidențiază mesajul meu"
+  Send a Message in Sub-Only Mode: "Trimite un mesaj în modul doar pentru abonați"
+  Unlock a Random Sub Emote: "Deblochează un emote de abonat aleatoriu"
+  Choose an Emote to Unlock: "Alege un emote de deblocat"
+  Modify a Single Emote: "Modifică un singur emote"
+  Emote Modifiers:
+    Black and White: "Alb-negru"
+    Horizontal Flip: "Întors orizontal"
+    Sunglasses: "Ochelari de soare"
+    Squished: "Turtit"
+    Thinking: "Gânditor"
+  Reward Paused: "Întreruptă"
+  Reward Sold Out: "Epuizată pentru această transmisiune"
+  Reward Cooldown: "În așteptare"
+  Reward Subscribers Only: "Doar pentru abonați"
+  Reward No Emotes: "Ai deja toate emote-urile"
+  Reward Loading: "Se încarcă…"
+  Reward Emotes Failed: "Emote-urile tale nu au putut fi încărcate"
+  Reward Message: "Mesajul tău"
+  Redeem for: "Revendică pentru {points}"
+  No Rewards: "Acest canal nu oferă acum recompense pentru puncte de canal."
+  Rewards Failed: "Recompensele nu au putut fi încărcate: {error}"
+  Not Enough Points: "Nu ai destule puncte pentru această recompensă."
+  Reward Changed: "Canalul a modificat această recompensă. Verific-o și încearcă din nou."
+  Redeem Failed: "Recompensa nu a putut fi revendicată: {error}"
+  Reward Redeemed: "Ai revendicat {reward}"
+  Emote Unlocked: "Ai deblocat emote-ul {emote}"
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

@@ -348,6 +348,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Retira os vídeos en canto alcanzan o limiar de porcentaxe visto definido na configuración de privacidade."
   Removal threshold: "Limiar de retirada"
   Removal threshold Tooltip: "Os vídeos retíranse ao chegar á porcentaxe seleccionada e quedar como máximo 2 minutos. Co 0 %, retíranse ao comezar a reprodución. Co 100 %, retíranse ao rematar."
+  Play audio only: "Reproducir só o audio"
+  Play audio only Tooltip: "Reproduce os vídeos desta lista con formatos de audio, o que aforra datos. Podes cambiar a formatos de vídeo mentres miras."
   Repair Playlists: Reparar listas de reprodución
   Repair Description: Restaura os datos dos vídeos que faltan tras importar listas de reprodución. A orde dos vídeos nas listas de reprodución mantense.
   Remove Unavailable Videos: "Eliminar vídeos non dispoñibles"
@@ -965,9 +967,6 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizar o volume'
-    Show Mono Audio Toggle: 'Amosar o interruptor de audio mono'
-    Show Mirror Video Toggle: "Amosar o interruptor para espellar o vídeo"
-    Show Rotate Video Menu: "Amosar o menú Rotar o vídeo"
     Default Media Format:
       Default Media Format: 'Formato multimedia predeterminado'
     Pause on Stream Recovery: "Pausar ao recuperar a emisión"
@@ -993,13 +992,10 @@ Settings:
       Quality Limit on Metered Networks: "Calidade máxima en redes con límite de datos"
       No Limit: "Sen límite"
       Tooltip: "Con datos móbiles e outras redes con límite de datos, os vídeos comezan con esta calidade ou unha inferior. Aínda podes escoller unha calidade máis alta no reprodutor."
-    Show Music Mode Toggle: "Mostrar o interruptor do modo de música"
     Enable DLNA Casting: "Activar a transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir vídeos non dispoñibles nas listas de reprodución"
     Lights Off: Luces apagadas
     Mirror Video: "Espellar o vídeo"
-    Show Lights Off Toggle: Amosar o interruptor para apagar as luces
-    Show Volume Boost Toggle: "Amosar o interruptor de amplificación do volume"
     Swipe Gestures:
       Fullscreen Brightness: Brillo máximo en pantalla completa
       Left: Deslizar no lado esquerdo
@@ -1082,11 +1078,9 @@ Settings:
     Autoplay Next Short: Reproducir automaticamente o seguinte vídeo curto
     Remember Volume: Lembrar o volume
     Skip Silence: Saltar os silencios
-    Show Skip Silence Toggle: Amosar o botón para saltar os silencios
     Enable Skip Silence by Default: Activar de maneira predeterminada o salto de silencios
     Enable Video Zoom: Activar a ampliación do vídeo
     Enable Seek History: Activar o historial de saltos
-    Show Seek Bar Filmstrip: "Amosar a tira de fotogramas da barra de busca"
     Voice-over Translation:
       Title: Tradución de voz
       Attribution: (con tecnoloxía de Yandex)
@@ -1169,6 +1163,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Smart TV e reprodutores multimedia na túa rede
       Cast To: Transmitir a
+      Hide Video Description: Pon o vídeo en negro mentres segue reproducíndose
     Auto Select Dubs: Reproducir dobrados os vídeos en idiomas que non sabes ler
   Channel Settings:
     Channel Settings: Configuración das canles
@@ -1896,6 +1891,7 @@ Settings:
     Revoke Failed: Pechaches a sesión de Twitch, pero Twitch non confirmou que o inicio de sesión rematase. Podes desconectalo en Conexións, nos axustes de Twitch.
     Signed out by Twitch: Twitch pechou a sesión. Volve iniciar sesión en Axustes para seguir usando a túa conta.
     Sync Follows: Sincronizar as canles seguidas con Twitch
+    Earn Channel Points: "Gañar puntos da canle e series de visualización"
     Synced: Sincronizado con Twitch
     Sync Failed: "Non se puido sincronizar con Twitch: {error}"
 Tutorial:
@@ -2376,6 +2372,7 @@ Video:
       Copy as Markdown: Copiar como Markdown
       Copied: Nota copiada como Markdown
       Obsidian Failed: Non se puido abrir Obsidian
+    Hide Video: Ocultar o vídeo
   Station: Estación
   Playlist:
     Unavailable videos are hidden: 1 vídeo non dispoñible está oculto | {count} vídeos non dispoñibles están ocultos
@@ -2805,6 +2802,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantén visible o botón de DeArrow nos vídeos cuxo título ou miniatura substituíu DeArrow, en lugar de só ao pasar o cursor por riba.
   Twitch Account Settings:
     Sync Follows: As canles que segues en Twitch tamén se seguen aquí, e as que deixas de seguir alí deixan de seguirse aquí. Seguir ou deixar de seguir unha canle de Twitch aquí fai o mesmo en Twitch. A primeira sincronización só engade canles.
+    Earn Channel Points: "Mentres ves unha emisión en directo, OpenTubeX indícalle a Twitch cada minuto que a estás vendo, como fai o sitio web de Twitch, para que gañes puntos da canle e manteñas as túas series de visualización. Os puntos de bonificación reclámanse por ti. As lapelas de incógnito non informan do que ves."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodución está no principio. Activa a repetición para continuar a reprodución
 External link opening has been disabled in Settings → Privacy: A apertura de ligazóns externas desactivouse en Configuración → Privacidade
 KeyboardShortcutPrompt:
@@ -2851,6 +2849,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Refacer un salto desfeito
   New Incognito Tab: Crear unha lapela de incógnito nova
   Shortcuts Label: Atallos
+  Refresh Subscriptions: Actualizar o feed de subscricións
 CommandPalette:
   Title: Paleta de ordes
   Open: Abrir a paleta de ordes
@@ -3356,6 +3355,35 @@ Twitch Account:
   Follow Failed: "Non se puido seguir a {name} en Twitch: {error}"
   Unfollow Failed: "Non se puido deixar de seguir a {name} en Twitch: {error}"
   Follows Synced: "Canles seguidas sincronizadas desde Twitch: {added} engadidas, {removed} eliminadas"
+  Channel Points: "Puntos da canle"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Destacar a miña mensaxe"
+  Send a Message in Sub-Only Mode: "Enviar unha mensaxe no modo só para subscritores"
+  Unlock a Random Sub Emote: "Desbloquear un emote de subscritor ao chou"
+  Choose an Emote to Unlock: "Escoller un emote para desbloquear"
+  Modify a Single Emote: "Modificar un só emote"
+  Emote Modifiers:
+    Black and White: "Branco e negro"
+    Horizontal Flip: "Volteado horizontalmente"
+    Sunglasses: "Lentes de sol"
+    Squished: "Esmagado"
+    Thinking: "Pensativo"
+  Reward Paused: "En pausa"
+  Reward Sold Out: "Esgotada para esta emisión"
+  Reward Cooldown: "En tempo de espera"
+  Reward Subscribers Only: "Só para subscritores"
+  Reward No Emotes: "Xa tes todos os emotes"
+  Reward Loading: "Cargando…"
+  Reward Emotes Failed: "Non se puideron cargar os teus emotes"
+  Reward Message: "A túa mensaxe"
+  Redeem for: "Trocar por {points}"
+  No Rewards: "Esta canle non ofrece agora recompensas por puntos da canle."
+  Rewards Failed: "Non se puideron cargar as recompensas: {error}"
+  Not Enough Points: "Non tes puntos dabondo para esta recompensa."
+  Reward Changed: "A canle cambiou esta recompensa. Revísaa e téntao de novo."
+  Redeem Failed: "Non se puido trocar a recompensa: {error}"
+  Reward Redeemed: "Trocaches {reward}"
+  Emote Unlocked: "Desbloqueaches o emote {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

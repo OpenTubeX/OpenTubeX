@@ -362,6 +362,8 @@ User Playlists:
   Use global watched threshold Tooltip: "தனியுரிமை அமைப்புகளில் அமைக்கப்பட்ட பார்த்ததாகக் குறிக்கும் சதவீத வரம்பை அடைந்தவுடன் வீடியோக்களை அகற்றும்."
   Removal threshold: "அகற்றும் வரம்பு"
   Removal threshold Tooltip: "தேர்ந்தெடுத்த சதவீதத்தை அடைந்து, 2 நிமிடங்களுக்கு மேல் மீதமில்லாதபோது வீடியோக்கள் அகற்றப்படும். 0%-இல் இயக்கம் தொடங்கும்போதும், 100%-இல் இயக்கம் முடியும்போதும் அகற்றப்படும்."
+  Play audio only: "ஆடியோவை மட்டும் இயக்கு"
+  Play audio only Tooltip: "இந்தப் பிளேலிஸ்ட்டின் வீடியோக்களை ஆடியோ வடிவங்களில் இயக்குகிறது, இது தரவைச் சேமிக்கிறது. பார்க்கும்போது வீடியோ வடிவங்களுக்கு மாறலாம்."
   Repair Playlists: பிளேலிஸ்ட்களைச் சரிசெய்
   Repair Description: பிளேலிஸ்ட்களை இறக்குமதி செய்த பிறகு விடுபட்ட வீடியோ விவரங்களை மீட்டெடுக்கவும். பிளேலிஸ்ட் வரிசை மாறாது.
   Remove Unavailable Videos: "கிடைக்காத காணொளிக்களை அகற்று"
@@ -973,9 +975,6 @@ Settings:
     Minimum Pause Before Rewinding: "பின்னோக்கிச் செல்லும் முன் குறைந்தபட்ச இடைநிறுத்தம்"
     Mono Audio: 'மோனோ ஆடியோ'
     Normalize Loudness: 'ஒலியளவை இயல்பாக்கு'
-    Show Mono Audio Toggle: 'மோனோ ஆடியோ நிலைமாற்றியைக் காட்டு'
-    Show Mirror Video Toggle: "வீடியோ பிரதிபலிப்பு நிலைமாற்றியைக் காட்டு"
-    Show Rotate Video Menu: "வீடியோவைச் சுழற்று மெனுவைக் காட்டு"
     Default Media Format:
       Default Media Format: 'இயல்புநிலை ஊடக வடிவம்'
     Pause on Stream Recovery: "ஸ்ட்ரீம் மீட்டெடுப்பின்போது இடைநிறுத்து"
@@ -1001,13 +1000,10 @@ Settings:
       Quality Limit on Metered Networks: "அளவிடப்பட்ட நெட்வொர்க்குகளில் தர வரம்பு"
       No Limit: "வரம்பு இல்லை"
       Tooltip: "மொபைல் டேட்டா மற்றும் பிற அளவிடப்பட்ட நெட்வொர்க்குகளில், வீடியோக்கள் இந்தத் தரத்திலோ அதைவிடக் குறைவான தரத்திலோ தொடங்கும். பிளேயரில் இன்னும் அதிகத் தரத்தைத் தேர்வுசெய்யலாம்."
-    Show Music Mode Toggle: "இசைப் பயன்முறை மாற்றியைக் காட்டு"
     Enable DLNA Casting: "DLNA ஒளிபரப்பை இயக்கு"
     Skip Unavailable Playlist Videos: "பிளேலிஸ்ட்களில் கிடைக்காத காணொளிகளைத் தவிர்"
     Lights Off: விளக்குகளை அணை
     Mirror Video: "வீடியோவைப் பிரதிபலிப்பு செய்"
-    Show Lights Off Toggle: விளக்குகளை அணைக்கும் நிலைமாற்றியைக் காட்டு
-    Show Volume Boost Toggle: "ஒலியளவு அதிகரிப்பு மாற்றியைக் காட்டு"
     Swipe Gestures:
       Fullscreen Brightness: முழுத்திரையில் அதிகபட்ச ஒளிர்வு
       Left: இடப்புற ஸ்வைப்
@@ -1088,11 +1084,9 @@ Settings:
     Autoplay Next Short: அடுத்த Short-ஐத் தானாக இயக்கு
     Remember Volume: ஒலியளவை நினைவில் கொள்
     Skip Silence: அமைதியைத் தவிர்
-    Show Skip Silence Toggle: அமைதியைத் தவிர்க்கும் நிலைமாற்றியைக் காட்டு
     Enable Skip Silence by Default: இயல்பாக அமைதியைத் தவிர்ப்பதை இயக்கு
     Enable Video Zoom: காணொளிப் பெரிதாக்கலை இயக்கு
     Enable Seek History: நகர்வு வரலாற்றை இயக்கு
-    Show Seek Bar Filmstrip: "சீக் பட்டியின் பிரேம் பட்டையைக் காட்டு"
     Voice-over Translation:
       Title: குரல்வழி மொழிபெயர்ப்பு
       Attribution: (Yandex வழங்குகிறது)
@@ -1179,6 +1173,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: உங்கள் நெட்வொர்க்கில் உள்ள ஸ்மார்ட் டிவிகள், மீடியா பிளேயர்கள்
       Cast To: இதற்கு ஒளிபரப்பு
+      Hide Video Description: வீடியோ தொடர்ந்து இயங்கும்போது அதைக் கருப்பாக்குகிறது
     Auto Select Dubs: நீங்கள் படிக்காத மொழிகளிலுள்ள காணொளிகளை டப்பிங்கில் இயக்கு
   Channel Settings:
     Channel Settings: சேனல் அமைப்புகள்
@@ -1906,6 +1901,7 @@ Settings:
     Revoke Failed: Twitch இலிருந்து வெளியேறிவிட்டீர்கள், ஆனால் உள்நுழைவு முடிந்ததை Twitch உறுதிப்படுத்தவில்லை. உங்கள் Twitch அமைப்புகளில் உள்ள "Connections" பகுதியில் அதைத் துண்டிக்கலாம்.
     Signed out by Twitch: Twitch உள்நுழைவை முடித்துவிட்டது. உங்கள் கணக்கைத் தொடர்ந்து பயன்படுத்த அமைப்புகளில் மீண்டும் உள்நுழையவும்.
     Sync Follows: பின்தொடரும் சேனல்களை Twitch உடன் ஒத்திசை
+    Earn Channel Points: "சேனல் புள்ளிகளையும் பார்வைத் தொடர்களையும் பெறுக"
     Synced: Twitch உடன் ஒத்திசைக்கப்பட்டது
     Sync Failed: "Twitch உடன் ஒத்திசைக்க முடியவில்லை: {error}"
 Tutorial:
@@ -2381,6 +2377,7 @@ Video:
       Copy as Markdown: Markdown ஆக நகலெடு
       Copied: குறிப்பு Markdown ஆக நகலெடுக்கப்பட்டது
       Obsidian Failed: Obsidian-ஐத் திறக்க முடியவில்லை
+    Hide Video: வீடியோவை மறை
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'தொடக்க விளம்பரத்தில் மீதமுள்ள நேரம்: {remindingTimeSeconds}வி.'
   Station: நிலையம்
@@ -2812,6 +2809,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow தலைப்பு அல்லது சிறுபடத்தை மாற்றிய வீடியோக்களில் DeArrow பொத்தானை, சுட்டி மேலே செல்லும்போது மட்டுமின்றி, எப்போதும் தெரியும்படி வைத்திருக்கவும்.
   Twitch Account Settings:
     Sync Follows: Twitch இல் நீங்கள் பின்தொடரும் சேனல்கள் இங்கும் பின்தொடரப்படும், அங்கு நீங்கள் பின்தொடர்வதை நிறுத்தும் சேனல்கள் இங்கும் நிறுத்தப்படும். இங்கே ஒரு Twitch சேனலைப் பின்தொடர்வதும் பின்தொடர்வதை நிறுத்துவதும் Twitch இலும் அதையே செய்யும். முதல் ஒத்திசைவு சேனல்களைச் சேர்க்க மட்டுமே செய்யும்.
+    Earn Channel Points: "நீங்கள் நேரலையைப் பார்க்கும்போது, Twitch இணையதளம் செய்வது போலவே, நீங்கள் பார்த்துக்கொண்டிருப்பதை OpenTubeX ஒவ்வொரு நிமிடமும் Twitch-க்குத் தெரிவிக்கிறது. இதனால் சேனல் புள்ளிகளைப் பெற்று உங்கள் பார்வைத் தொடர்களைத் தக்கவைக்கலாம். போனஸ் புள்ளிகள் உங்களுக்காகப் பெறப்படும். மறைநிலைத் தாவல்கள் நீங்கள் பார்ப்பதைத் தெரிவிப்பதில்லை."
 The playlist is at the beginning. Enable loop to continue playing: பிளேலிஸ்ட் தொடக்கத்தில் உள்ளது. தொடர்ந்து இயக்கச் சுழற்சியை இயக்கு
 External link opening has been disabled in Settings → Privacy: அமைப்புகள் → தனியுரிமை என்பதில் வெளிப்புற இணைப்புகளைத் திறப்பது முடக்கப்பட்டுள்ளது
 Screenshot Clipboard Success: திரைப்பிடிப்பு இடைநிலைப் பலகையில் சேமிக்கப்பட்டது
@@ -2860,6 +2858,7 @@ KeyboardShortcutPrompt:
   Redo Seek: செயல்தவிர்த்த நகர்வை மீண்டும் செய்
   New Incognito Tab: புதிய மறைநிலைத் தாவலை உருவாக்கு
   Shortcuts Label: குறுக்குவழிகள்
+  Refresh Subscriptions: சந்தா ஊட்டத்தைப் புதுப்பி
 CommandPalette:
   Title: கட்டளைத் தட்டு
   Open: கட்டளைத் தட்டைத் திற
@@ -3356,6 +3355,35 @@ Twitch Account:
   Follow Failed: "Twitch இல் {name} ஐப் பின்தொடர முடியவில்லை: {error}"
   Unfollow Failed: "Twitch இல் {name} ஐப் பின்தொடர்வதை நிறுத்த முடியவில்லை: {error}"
   Follows Synced: "Twitch இலிருந்து பின்தொடரும் சேனல்கள் ஒத்திசைக்கப்பட்டன: {added} சேர்க்கப்பட்டன, {removed} அகற்றப்பட்டன"
+  Channel Points: "சேனல் புள்ளிகள்"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "என் செய்தியை முன்னிலைப்படுத்து"
+  Send a Message in Sub-Only Mode: "சந்தாதாரர்கள் மட்டும் பயன்முறையில் செய்தி அனுப்பு"
+  Unlock a Random Sub Emote: "சீரற்ற சந்தாதாரர் எமோட்டைத் திற"
+  Choose an Emote to Unlock: "திறக்க ஒரு எமோட்டைத் தேர்ந்தெடு"
+  Modify a Single Emote: "ஒரு எமோட்டை மாற்று"
+  Emote Modifiers:
+    Black and White: "கருப்பு வெள்ளை"
+    Horizontal Flip: "கிடைமட்டமாகப் புரட்டப்பட்டது"
+    Sunglasses: "குளிர் கண்ணாடி"
+    Squished: "நசுக்கப்பட்டது"
+    Thinking: "சிந்திக்கும்"
+  Reward Paused: "இடைநிறுத்தப்பட்டது"
+  Reward Sold Out: "இந்த நேரலைக்கு தீர்ந்துவிட்டது"
+  Reward Cooldown: "காத்திருப்பு நேரம்"
+  Reward Subscribers Only: "சந்தாதாரர்களுக்கு மட்டும்"
+  Reward No Emotes: "உங்களிடம் ஏற்கனவே எல்லா எமோட்டுகளும் உள்ளன"
+  Reward Loading: "ஏற்றுகிறது…"
+  Reward Emotes Failed: "உங்கள் எமோட்டுகளை ஏற்ற முடியவில்லை"
+  Reward Message: "உங்கள் செய்தி"
+  Redeem for: "{points}க்கு பெறு"
+  No Rewards: "இந்தச் சேனல் தற்போது சேனல் புள்ளிகளுக்கு வெகுமதிகள் எதையும் வழங்கவில்லை."
+  Rewards Failed: "வெகுமதிகளை ஏற்ற முடியவில்லை: {error}"
+  Not Enough Points: "இந்த வெகுமதிக்கு உங்களிடம் போதுமான புள்ளிகள் இல்லை."
+  Reward Changed: "சேனல் இந்த வெகுமதியை மாற்றியுள்ளது. சரிபார்த்து மீண்டும் முயலவும்."
+  Redeem Failed: "வெகுமதியைப் பெற முடியவில்லை: {error}"
+  Reward Redeemed: "{reward} பெறப்பட்டது"
+  Emote Unlocked: "{emote} எமோட் திறக்கப்பட்டது"
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு

@@ -365,6 +365,8 @@ User Playlists:
   Use global watched threshold Tooltip: "ویدیوها را به‌محض رسیدن به آستانهٔ درصد تماشاشدهٔ تعیین‌شده در تنظیمات حریم خصوصی حذف می‌کند."
   Removal threshold: "آستانهٔ حذف"
   Removal threshold Tooltip: "ویدیو پس از رسیدن به درصد انتخابی و باقی‌ماندن حداکثر 2 دقیقه حذف می‌شود. در 0% با آغاز پخش و در 100% با پایان پخش حذف می‌شود."
+  Play audio only: "فقط پخش صدا"
+  Play audio only Tooltip: "ویدیوهای این فهرست پخش را با قالب‌های صوتی پخش می‌کند که در مصرف داده صرفه‌جویی می‌کند. هنگام تماشا می‌توانید به قالب‌های ویدیویی تغییر دهید."
   Repair Playlists: ترمیم فهرست‌های پخش
   Repair Description: جزئیات گم‌شدهٔ ویدیوها را پس از وارد کردن فهرست‌های پخش بازیابی کنید. ترتیب ویدیوها در فهرست‌های پخش تغییر نمی‌کند.
   Remove Unavailable Videos: "ویدیوهای غیرقابل دسترس را حذف کنید"
@@ -987,9 +989,6 @@ Settings:
     Minimum Pause Before Rewinding: "حداقل توقف پیش از عقب‌بردن"
     Mono Audio: 'صدای مونو'
     Normalize Loudness: 'یکسان‌سازی بلندی صدا'
-    Show Mono Audio Toggle: 'نمایش کلید صدای مونو'
-    Show Mirror Video Toggle: "نمایش کلید قرینه کردن ویدیو"
-    Show Rotate Video Menu: "نمایش منوی چرخاندن ویدیو"
     Default Media Format:
       Default Media Format: 'فرمت رسانه پیشفرض'
     Pause on Stream Recovery: "توقف هنگام بازیابی جریان"
@@ -1015,13 +1014,10 @@ Settings:
       Quality Limit on Metered Networks: "محدودیت کیفیت در شبکه‌های محدود"
       No Limit: "بدون محدودیت"
       Tooltip: "در داده تلفن همراه و دیگر شبکه‌های محدود، ویدیوها با این کیفیت یا پایین‌تر شروع می‌شوند. همچنان می‌توانید کیفیت بالاتری را در پخش‌کننده انتخاب کنید."
-    Show Music Mode Toggle: "نمایش کلید حالت موسیقی"
     Enable DLNA Casting: "فعال کردن پخش DLNA"
     Skip Unavailable Playlist Videos: "رد کردن ویدیوهای ناموجود در فهرست‌های پخش"
     Lights Off: خاموش کردن چراغ‌ها
     Mirror Video: "قرینه کردن ویدیو"
-    Show Lights Off Toggle: نمایش کلید خاموش کردن چراغ‌ها
-    Show Volume Boost Toggle: "نمایش کلید تقویت صدا"
     Swipe Gestures:
       Fullscreen Brightness: بیشترین روشنایی در حالت تمام‌صفحه
       Left: کشیدن در سمت چپ
@@ -1104,11 +1100,9 @@ Settings:
     Autoplay Next Short: پخش خودکار ویدیوی کوتاه بعدی
     Remember Volume: به‌خاطر سپردن بلندی صدا
     Skip Silence: ردکردن سکوت
-    Show Skip Silence Toggle: نمایش کلید ردکردن سکوت
     Enable Skip Silence by Default: فعال‌کردن پیش‌فرض ردکردن سکوت
     Enable Video Zoom: فعال‌کردن بزرگ‌نمایی ویدیو
     Enable Seek History: فعال‌کردن تاریخچهٔ پرش‌ها
-    Show Seek Bar Filmstrip: "نمایش نوار فریم نوار پیشرفت"
     Voice-over Translation:
       Title: ترجمهٔ صوتی
       Attribution: (با پشتیبانی Yandex)
@@ -1195,6 +1189,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: تلویزیون‌های هوشمند و پخش‌کننده‌های رسانه در شبکهٔ شما
       Cast To: پخش روی
+      Hide Video Description: ویدیو را سیاه می‌کند در حالی که پخش آن ادامه دارد
     Auto Select Dubs: پخش دوبلهٔ ویدیوهای زبان‌هایی که نمی‌خوانید
   Channel Settings:
     Channel Settings: تنظیمات کانال
@@ -1928,6 +1923,7 @@ Settings:
     Revoke Failed: از Twitch خارج شدید، اما Twitch پایان ورود را تأیید نکرد. می‌توانید اتصال آن را از بخش «اتصال‌ها» در تنظیمات Twitch خود قطع کنید.
     Signed out by Twitch: Twitch ورود شما را پایان داد. برای ادامهٔ استفاده از حساب خود، دوباره از تنظیمات وارد شوید.
     Sync Follows: همگام‌سازی کانال‌های دنبال‌شده با Twitch
+    Earn Channel Points: "کسب امتیاز کانال و رکورد تماشا"
     Synced: با Twitch همگام‌سازی شد
     Sync Failed: "همگام‌سازی با Twitch ممکن نشد: {error}"
 Tutorial:
@@ -2409,6 +2405,7 @@ Video:
       Copy as Markdown: کپی به‌صورت Markdown
       Copied: یادداشت به‌صورت Markdown کپی شد
       Obsidian Failed: باز کردن Obsidian ممکن نشد
+    Hide Video: پنهان کردن ویدیو
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ تبلیغ پیش از پخش: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'زمان باقی‌ماندهٔ وقفهٔ SABR: {remindingTimeSeconds}s'
@@ -2845,6 +2842,7 @@ Tooltips:
     Always Show DeArrow Badge: دکمه DeArrow را در ویدیوهایی که DeArrow عنوان یا تصویر بندانگشتی آن‌ها را جایگزین کرده است همیشه نشان بده، نه فقط هنگام قرار گرفتن نشانگر روی آن.
   Twitch Account Settings:
     Sync Follows: کانال‌هایی که در Twitch دنبال می‌کنید اینجا هم دنبال می‌شوند، و کانال‌هایی که آنجا دنبال کردنشان را لغو می‌کنید اینجا هم لغو می‌شوند. دنبال کردن یا لغو دنبال کردن یک کانال Twitch در اینجا، همین کار را در Twitch نیز انجام می‌دهد. نخستین همگام‌سازی فقط کانال اضافه می‌کند.
+    Earn Channel Points: "وقتی پخش زنده‌ای را تماشا می‌کنید، OpenTubeX هر دقیقه مانند وب‌سایت Twitch به Twitch اطلاع می‌دهد که در حال تماشا هستید تا امتیاز کانال کسب کنید و رکوردهای تماشای خود را حفظ کنید. امتیازهای جایزه برای شما دریافت می‌شوند. زبانه‌های ناشناس گزارش نمی‌دهند چه چیزی تماشا می‌کنید."
 The playlist is at the beginning. Enable loop to continue playing: فهرست پخش در ابتداست. برای ادامه پخش، تکرار را فعال کنید
 External link opening has been disabled in Settings → Privacy: بازکردن پیوندهای خارجی در تنظیمات → حریم خصوصی غیرفعال شده است
 Screenshot Clipboard Success: نماگرفت در بریده‌دان ذخیره شد
@@ -2893,6 +2891,7 @@ KeyboardShortcutPrompt:
   Redo Seek: ازنو انجام دادن پرش واگردشده
   New Incognito Tab: ایجاد زبانه ناشناس جدید
   Shortcuts Label: میان‌برها
+  Refresh Subscriptions: تازه‌سازی فید اشتراک‌ها
 CommandPalette:
   Title: پالت فرمان
   Open: بازکردن پالت فرمان
@@ -3389,6 +3388,35 @@ Twitch Account:
   Follow Failed: "دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Unfollow Failed: "لغو دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Follows Synced: "کانال‌های دنبال‌شده از Twitch همگام‌سازی شدند: {added} مورد افزوده شد، {removed} مورد حذف شد"
+  Channel Points: "امتیاز کانال"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "برجسته کردن پیام من"
+  Send a Message in Sub-Only Mode: "ارسال پیام در حالت فقط مشترکان"
+  Unlock a Random Sub Emote: "باز کردن یک شکلک تصادفی مشترکان"
+  Choose an Emote to Unlock: "انتخاب شکلکی برای باز کردن"
+  Modify a Single Emote: "تغییر یک شکلک"
+  Emote Modifiers:
+    Black and White: "سیاه و سفید"
+    Horizontal Flip: "قرینهٔ افقی"
+    Sunglasses: "عینک آفتابی"
+    Squished: "فشرده"
+    Thinking: "در فکر"
+  Reward Paused: "متوقف شده"
+  Reward Sold Out: "برای این پخش تمام شده"
+  Reward Cooldown: "در زمان انتظار"
+  Reward Subscribers Only: "فقط مشترکان"
+  Reward No Emotes: "همهٔ شکلک‌ها را از قبل دارید"
+  Reward Loading: "در حال بارگیری…"
+  Reward Emotes Failed: "شکلک‌های شما بارگیری نشد"
+  Reward Message: "پیام شما"
+  Redeem for: "دریافت با {points}"
+  No Rewards: "این کانال در حال حاضر جایزه‌ای برای امتیاز کانال ارائه نمی‌دهد."
+  Rewards Failed: "بارگیری جایزه‌ها ممکن نبود: {error}"
+  Not Enough Points: "امتیاز کافی برای این جایزه ندارید."
+  Reward Changed: "کانال این جایزه را تغییر داده است. آن را بررسی کنید و دوباره امتحان کنید."
+  Redeem Failed: "دریافت جایزه ممکن نبود: {error}"
+  Reward Redeemed: "{reward} دریافت شد"
+  Emote Unlocked: "شکلک {emote} باز شد"
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

@@ -66,17 +66,18 @@ function renderChooser(names) {
   ].join('\n\n') + '\n'
 }
 
+/** @returns {object[]} the parsed GitHub issue forms */
+export function issueForms() {
+  return readdirSync(GITHUB_DIRECTORY).sort()
+    .filter(file => /\.ya?ml$/.test(file) && file !== 'config.yml')
+    .map(file => parse(readFileSync(join(GITHUB_DIRECTORY, file), 'utf8')))
+}
+
 /** @returns {Map<string, string>} GitLab template file names mapped to their contents */
 export function renderTemplates() {
-  const templates = new Map()
-  const names = []
-  for (const file of readdirSync(GITHUB_DIRECTORY).sort()) {
-    if (!/\.ya?ml$/.test(file) || file === 'config.yml') continue
-    const form = parse(readFileSync(join(GITHUB_DIRECTORY, file), 'utf8'))
-    names.push(form.name)
-    templates.set(`${form.name}.md`, `${form.body.map(renderField).join('\n\n')}\n`)
-  }
-  templates.set('Default.md', renderChooser(names))
+  const forms = issueForms()
+  const templates = new Map(forms.map(form => [`${form.name}.md`, `${form.body.map(renderField).join('\n\n')}\n`]))
+  templates.set('Default.md', renderChooser(forms.map(form => form.name)))
   return templates
 }
 

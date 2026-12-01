@@ -354,6 +354,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Уклања видео снимке чим достигну праг процента одгледаног садржаја подешен у подешавањима приватности."
   Removal threshold: "Праг за уклањање"
   Removal threshold Tooltip: "Видео снимци се уклањају када достигну изабрани проценат и преостане највише 2 минута. На 0% уклањају се при почетку репродукције. На 100% уклањају се по завршетку репродукције."
+  Play audio only: "Пуштај само звук"
+  Play audio only Tooltip: "Пушта видео снимке са ове плејлисте у аудио форматима, чиме се штеде подаци. Током гледања можете да пређете на видео формате."
   Repair Playlists: Поправи листе за репродукцију
   Repair Description: Вратите недостајуће податке о видео-снимцима након увоза листа за репродукцију. Редослед у листама остаје исти.
   Remove Unavailable Videos: "Уклоните недоступне видео снимке"
@@ -973,9 +975,6 @@ Settings:
     Minimum Pause Before Rewinding: "Минимална пауза пре премотавања"
     Mono Audio: 'Моно звук'
     Normalize Loudness: 'Нормализуј јачину звука'
-    Show Mono Audio Toggle: 'Прикажи прекидач за моно звук'
-    Show Mirror Video Toggle: "Прикажи прекидач за пресликавање видеа"
-    Show Rotate Video Menu: "Прикажи мени „Ротирај видео“"
     Default Media Format:
       Default Media Format: 'Подразумевани формат медија'
     Pause on Stream Recovery: "Паузирај при опоравку стрима"
@@ -1001,13 +1000,10 @@ Settings:
       Quality Limit on Metered Networks: "Највиши квалитет на мрежама са ограничењем података"
       No Limit: "Без ограничења"
       Tooltip: "На мобилним подацима и другим мрежама са ограничењем података видео снимци почињу у овом или нижем квалитету. У плејеру и даље можете изабрати виши квалитет."
-    Show Music Mode Toggle: "Прикажи прекидач музичког режима"
     Enable DLNA Casting: "Омогући DLNA емитовање"
     Skip Unavailable Playlist Videos: "Прескочи недоступне видео-снимке у плејлистама"
     Lights Off: Угаси светла
     Mirror Video: "Пресликај видео"
-    Show Lights Off Toggle: Прикажи прекидач за гашење светала
-    Show Volume Boost Toggle: "Прикажи прекидач за појачање јачине звука"
     Swipe Gestures:
       Fullscreen Brightness: Највећа осветљеност на целом екрану
       Left: Превлачење на левој страни
@@ -1090,11 +1086,9 @@ Settings:
     Autoplay Next Short: Аутоматски пусти следећи Short
     Remember Volume: Запамти јачину звука
     Skip Silence: Прескачи тишину
-    Show Skip Silence Toggle: Прикажи прекидач за прескакање тишине
     Enable Skip Silence by Default: Подразумевано омогући прескакање тишине
     Enable Video Zoom: Омогући увећање видео-снимка
     Enable Seek History: Омогући историју премотавања
-    Show Seek Bar Filmstrip: "Прикажи филмску траку траке за премотавање"
     Voice-over Translation:
       Title: Гласовни превод
       Attribution: (омогућава Yandex)
@@ -1181,6 +1175,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Паметни телевизори и медија плејери на вашој мрежи
       Cast To: Емитуј на
+      Hide Video Description: Чини видео црним док се репродукција наставља
     Auto Select Dubs: Пуштај синхронизацију за видео-снимке на језицима које не разумете
   Channel Settings:
     Channel Settings: Подешавања канала
@@ -1916,6 +1911,7 @@ Settings:
     Revoke Failed: Одјављени сте са Twitch-а, али Twitch није потврдио да је пријава прекинута. Можете је прекинути у одељку „Везе“ у Twitch подешавањима.
     Signed out by Twitch: Twitch је прекинуо пријаву. Пријавите се поново у Подешавањима да бисте наставили да користите налог.
     Sync Follows: Синхронизуј праћене канале са Twitch-ом
+    Earn Channel Points: "Сакупљај поене канала и низове гледања"
     Synced: Синхронизовано са Twitch-ом
     Sync Failed: "Синхронизација са Twitch-ом није успела: {error}"
 Tutorial:
@@ -2391,6 +2387,7 @@ Video:
       Copy as Markdown: Копирај као Markdown
       Copied: Белешка је копирана као Markdown
       Obsidian Failed: Није могуће отворити Obsidian
+    Hide Video: Сакриј видео
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Преостало време уводног огласа: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Преостало време до поновног покушаја SABR-а: {remindingTimeSeconds}s'
@@ -2827,6 +2824,7 @@ Tooltips:
     Always Show DeArrow Badge: Задржи DeArrow дугме видљивим на видео снимцима чији је наслов или сличицу заменио DeArrow, уместо само при преласку мишем.
   Twitch Account Settings:
     Sync Follows: Канали које пратите на Twitch-у прате се и овде, а канали које тамо престанете да пратите више се не прате ни овде. Праћење или прекид праћења Twitch канала овде ради исто на Twitch-у. Прва синхронизација само додаје канале.
+    Earn Channel Points: "Док гледате пренос уживо, OpenTubeX сваког минута јавља Twitch-у да гледате, као што то ради веб-сајт Twitch-а, како бисте сакупљали поене канала и задржали низове гледања. Бонус поени се преузимају уместо вас. Картице без архивирања не јављају шта гледате."
 The playlist is at the beginning. Enable loop to continue playing: Листа за репродукцију је на почетку. Укључите понављање да бисте наставили репродукцију
 External link opening has been disabled in Settings → Privacy: Отварање спољних веза је искључено у Подешавања → Приватност
 Screenshot Clipboard Success: Снимак екрана је копиран у привремену меморију
@@ -2875,6 +2873,7 @@ KeyboardShortcutPrompt:
   Redo Seek: Понови опозвано премотавање
   New Incognito Tab: Направи нову картицу без архивирања
   Shortcuts Label: Пречице
+  Refresh Subscriptions: Освежи фид претплата
 CommandPalette:
   Title: Палета команди
   Open: Отвори палету команди
@@ -3380,6 +3379,35 @@ Twitch Account:
   Follow Failed: "Праћење канала {name} на Twitch-у није успело: {error}"
   Unfollow Failed: "Прекид праћења канала {name} на Twitch-у није успео: {error}"
   Follows Synced: "Праћени канали синхронизовани са Twitch-а: додато {added}, уклоњено {removed}"
+  Channel Points: "Поени канала"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Истакни моју поруку"
+  Send a Message in Sub-Only Mode: "Пошаљи поруку у режиму само за претплатнике"
+  Unlock a Random Sub Emote: "Откључај насумични емоте за претплатнике"
+  Choose an Emote to Unlock: "Изабери емоте за откључавање"
+  Modify a Single Emote: "Измени један емоте"
+  Emote Modifiers:
+    Black and White: "Црно-бело"
+    Horizontal Flip: "Хоризонтално окренуто"
+    Sunglasses: "Сунчане наочаре"
+    Squished: "Згњечено"
+    Thinking: "Замишљено"
+  Reward Paused: "Паузирано"
+  Reward Sold Out: "Распродато за овај пренос"
+  Reward Cooldown: "Чека се"
+  Reward Subscribers Only: "Само за претплатнике"
+  Reward No Emotes: "Већ имаш све емотеове"
+  Reward Loading: "Учитавање…"
+  Reward Emotes Failed: "Нисмо успели да учитамо твоје емотеове"
+  Reward Message: "Ваша порука"
+  Redeem for: "Искористи за {points}"
+  No Rewards: "Овај канал тренутно не нуди награде за поене канала."
+  Rewards Failed: "Није могуће учитати награде: {error}"
+  Not Enough Points: "Немате довољно поена за ову награду."
+  Reward Changed: "Канал је променио ову награду. Проверите је и покушајте поново."
+  Redeem Failed: "Није могуће искористити награду: {error}"
+  Reward Redeemed: "Искоришћено: {reward}"
+  Emote Unlocked: "Откључан емоте {emote}"
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

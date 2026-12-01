@@ -713,6 +713,10 @@ export default defineComponent({
     }
   },
   computed: {
+    /** The video the user opened in a visible tab, or chose to play in the background */
+    presentedVideoId() {
+      return this.hasBeenPresented && this.videoId !== '' ? this.videoId : null
+    },
     castingActive() {
       return this.chromecastActive || this.dlnaCastActive
     },
@@ -1613,6 +1617,14 @@ export default defineComponent({
     }
   },
   watch: {
+    // Opening a video shows the news of its upload or reminder, even before it plays.
+    presentedVideoId: {
+      immediate: true,
+      handler(videoId) {
+        // Incognito tabs leave no trace.
+        if (videoId !== null && !this.isIncognitoTab) markVideoNotificationsRead(videoId)
+      }
+    },
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {
@@ -1800,7 +1812,18 @@ export default defineComponent({
       }
       await this.reloadView()
     },
-    userPlaylistsReady() {
+    userPlaylistsReady(ready) {
+      // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
+      if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
+        this.checkIfPlaylist()
+        // Streams that arrive later fall back to video formats when they have no audio ones
+        if (this.playerStreamsPending) {
+          this.applyPlaylistAudioOnly()
+        } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
+          this.formatBeforeBackground = null
+          this.activeFormat = 'audio'
+        }
+      }
       this.onMountedDependOnLocalStateLoading()
     },
     enableVideoMetadataCache(enabled) {
@@ -2816,6 +2839,17 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Starts the videos of user playlists set to play audio only with audio
+     * formats. Runs after `checkIfPlaylist`, which needs the user playlists.
+     */
+    applyPlaylistAudioOnly() {
+      if (this.selectedUserPlaylist?.audioOnly !== true) return
+      // Audio formats keep playing once the app returns to the foreground.
+      this.formatBeforeBackground = null
+      this.activeFormat = 'audio'
+    },
+
     /** Plays the current video with audio only, as Play in Background does. */
     resumeInBackground() {
       // Play first: a format switch restores the paused state it started from.
@@ -2975,6 +3009,7 @@ export default defineComponent({
 
       this.checkIfTimestamp()
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -3371,6 +3406,7 @@ export default defineComponent({
       this.onMountedRun = true
 
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()
@@ -3749,7 +3785,7 @@ export default defineComponent({
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -5854,10 +5890,10 @@ export default defineComponent({
       this.$store.commit('markWellbeingPlay', Date.now())
       this.dropQueuedCopyOfCurrentVideo()
       this.addToYouTubeWatchHistory()
-      // A background tab's brief autoplay attempt is not watching. Each play
-      // updates again, which catches news that arrived in between.
+      // A background tab's brief autoplay attempt is not watching. Opening the
+      // video already marked its news read; each play also catches news that
+      // arrived since, except in incognito tabs, which leave no trace.
       if (this.isPlaybackPresented()) {
-        // Its upload or reminder was seen, except in incognito tabs, which leave no trace.
         if (!this.isIncognitoTab) markVideoNotificationsRead(this.videoId)
         // The download was announced so it could be played.
         if (this.localFilePlayback) removeDownloadNotifications([this.localPlaybackDownloadId])
@@ -6313,7 +6349,7 @@ export default defineComponent({
             this.isCurrentVideoLoad(loadGeneration, videoId) &&
             playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
           ) {
-            this.ytDlpStreamsPending = false
+            this.finishYtDlpStreams()
           }
         }
         return
@@ -7028,7 +7064,7 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -7407,9 +7443,15 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
+    },
+
+    /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
+    finishYtDlpStreams: function () {
+      this.alignActiveFormatWithAvailableSources()
+      this.ytDlpStreamsPending = false
     },
 
     alignActiveFormatWithAvailableSources: function () {
@@ -7533,7 +7575,7 @@ export default defineComponent({
               })
             }
           }
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
