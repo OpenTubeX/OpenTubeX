@@ -85,6 +85,7 @@
                 ref="player"
                 :key="loadGeneration"
                 class="videoPlayer"
+                @tv-back="leaveTvPlayback(tabId, router)"
                 :manifest-src="source.manifestSrc"
                 :manifest-mime-type="source.manifestMimeType"
                 :twitch-sub-only-vod="source.twitchSubOnlyVod === true"
@@ -592,6 +593,7 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
 
 const route = useRoute()
 const router = useRouter()

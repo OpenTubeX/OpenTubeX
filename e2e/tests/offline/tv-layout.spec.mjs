@@ -160,13 +160,9 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await page.keyboard.press('ArrowRight')
   await expect(recommendations.nth(1)).toBeFocused()
 
-  // Back again leaves the video for the page it came from, with the focus
-  // where it was. A press while the controls hid in the meantime shows them first.
-  await expect.poll(async () => {
-    if (/#\/home/.test(page.url())) return true
-    await page.keyboard.press('Escape')
-    return false
-  }, { intervals: [500], timeout: 10_000 }).toBe(true)
+  // Back again leaves the video for the page it came from, with the focus where it was.
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#\/home/)
   await expect(page.locator('.ftVideoPlayer')).toHaveCount(0)
   await expect(card).toBeFocused()
 })

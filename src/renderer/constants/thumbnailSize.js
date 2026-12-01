@@ -95,11 +95,11 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
  * @param {number} densityScale
  * @param {boolean} youtubeStyleShorts Shorts grids have their own track size in wider windows
  */
-export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts) {
+export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const gap = GRID_GAP * densityScale
   const track = youtubeStyleShorts && viewportWidth > PHONE_THUMBNAIL_VIEWPORT_WIDTH
     ? DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
-    : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale)['--thumbnail-grid-size'])
+    : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size'])
   // A fixed column count divides the width exactly, so absorb rounding errors.
   return Math.max(1, Math.floor((gridWidth + gap) / (Math.min(track, gridWidth) + gap) + 1e-6))
 }
@@ -117,9 +117,9 @@ export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWi
  * @param {number} columns as for {@link getThumbnailGridStyles}
  * @param {number} densityScale
  */
-export function getNarrowestGridCardWidth(thumbnailSize, minGridWidth, maxGridWidth, viewportWidth, columns, densityScale) {
+export function getNarrowestGridCardWidth(thumbnailSize, minGridWidth, maxGridWidth, viewportWidth, columns, densityScale, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const getCardWidth = gridWidth => Math.min(gridWidth, Number.parseFloat(
-    getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale)['--thumbnail-grid-size']
+    getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size']
   ))
   let narrowest = getCardWidth(minGridWidth)
   for (let gridWidth = Math.ceil(minGridWidth); gridWidth <= maxGridWidth; gridWidth++) {

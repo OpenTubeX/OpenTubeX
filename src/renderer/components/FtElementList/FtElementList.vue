@@ -51,6 +51,7 @@ import { getGridColumns, thumbnailSizeSettingKey } from '../../composables/useTh
 import { useListType, useViewType } from '../../composables/useListType'
 import { getUiDensityScale } from '../../constants/uiDensity'
 import { getFirstScreenItemCount } from '../../helpers/listFirstScreen'
+import { TV_GRID_ITEM_SIZE } from '../../constants/thumbnailSize'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 import FtListLazyWrapper from '../FtListLazyWrapper/FtListLazyWrapper.vue'
@@ -219,6 +220,7 @@ function updateFirstScreenItemCount() {
         columns: getGridColumns(thumbnailSizeSetting, viewType.value),
         densityScale: getUiDensityScale(store.state.settings.uiDensity),
         thumbnailRows: props.thumbnailRows,
+        itemSize: store.state.settings.tvLayout ? TV_GRID_ITEM_SIZE : undefined,
       })
 }
 updateFirstScreenItemCount()

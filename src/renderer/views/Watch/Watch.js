@@ -44,7 +44,7 @@ import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vu
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
 import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
-import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -328,7 +328,6 @@ export default defineComponent({
       mobilePanel: null,
       startNextVideoInFullscreen: false,
       startNextVideoInFullwindow: false,
-      leavingTvPlayback: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
       nextVideoAutoPictureInPictureState: null,
@@ -3426,37 +3425,8 @@ export default defineComponent({
       }
     },
 
-    // Back from the TV layout's full window returns to the page that the
-    // first of the videos played one after another opened from.
     leaveTvPlayback: function () {
-      // Another Back while the page leaves would go back further.
-      if (this.leavingTvPlayback) return
-      const tabId = this.tabId
-      if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && tabId) {
-        const tab = this.$store.getters.getTabById(tabId)
-        let index = tab?.historyIndex ?? 0
-        while (index > 0 && isPlayerRoutePath(tab.history[index].route.path)) index--
-        if (tab && index < tab.historyIndex && !isPlayerRoutePath(tab.history[index].route.path)) {
-          this.leavingTvPlayback = true
-          getTabNavigationService().go(tabId, index - tab.historyIndex).finally(() => {
-            this.leavingTvPlayback = false
-          })
-          return
-        }
-      } else if (window.history.state?.back != null) {
-        this.$router.back()
-        return
-      }
-      // Without a page to return to, such as after opening a link to the
-      // video, the landing page takes its place.
-      this.leavingTvPlayback = true
-      const landingPage = `/${this.$store.getters.getLandingPage}`
-      const navigation = (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && tabId
-        ? getTabNavigationService().replace(tabId, landingPage)
-        : this.$router.replace(landingPage)
-      navigation.finally(() => {
-        this.leavingTvPlayback = false
-      })
+      leaveTvPlayback(this.tabId, this.$router).catch(error => console.error('Failed to leave the video', error))
     },
 
     changeTimestamp: function (timestamp) {

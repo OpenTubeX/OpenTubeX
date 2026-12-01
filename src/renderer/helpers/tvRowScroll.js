@@ -20,7 +20,7 @@ export function finishTvRowGlides() {
 /**
  * @param {HTMLElement} viewport the row that scrolls, with `overflow: hidden`
  * @param {(ends: { start: boolean, end: boolean }) => void} [onEnds] whether the row shows its start and its end
- * @returns {{ page: (direction: -1 | 1) => void, dispose: () => void }}
+ * @returns {{ page: (direction: -1 | 1) => void, refresh: () => void, dispose: () => void }}
  */
 export function attachTvRowScroll(viewport, onEnds) {
   let lastScrollLeft = viewport.scrollLeft
@@ -68,6 +68,8 @@ export function attachTvRowScroll(viewport, onEnds) {
       const rtl = getComputedStyle(viewport).direction === 'rtl'
       viewport.scrollLeft += direction * (rtl ? -1 : 1) * viewport.clientWidth * PAGE_FRACTION
     },
+    // New items can widen the row without resizing it.
+    refresh: reportEnds,
     dispose() {
       resizeObserver.disconnect()
       viewport.removeEventListener('scroll', glide)

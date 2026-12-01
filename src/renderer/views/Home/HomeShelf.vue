@@ -174,6 +174,7 @@ watch([tvLayout, shelfViewport], ([enabled, viewport]) => {
   tvRowScroll.value?.dispose()
   tvRowScroll.value = enabled && viewport ? attachTvRowScroll(viewport, ends => { tvRowEnds.value = ends }) : null
 }, { flush: 'post' })
+watch(() => props.items, () => tvRowScroll.value?.refresh(), { flush: 'post' })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()

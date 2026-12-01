@@ -11874,6 +11874,10 @@ function handleGamepadAction(event) {
   // over another tab.
   if (!ui || !player) return
   const { action } = event.detail
+  // Like the keys, playing or seeking from the video puts away what Back showed.
+  if (['primary', 'left', 'right'].includes(action) && event.target === container.value) {
+    tvOverlayRequested.value = false
+  }
   switch (action) {
     case 'primary':
       if (event.target === container.value) {
