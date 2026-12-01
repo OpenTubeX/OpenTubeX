@@ -3310,6 +3310,7 @@ Twitch Account:
   Reward Subscribers Only: "Réservée aux abonnés"
   Reward No Emotes: "Vous avez déjà toutes les emotes"
   Reward Loading: "Chargement…"
+  Reward Emotes Failed: "Impossible de charger vos emotes"
   Reward Message: "Votre message"
   Redeem for: "Échanger contre {points}"
   No Rewards: "Cette chaîne ne propose actuellement aucune récompense contre des points de chaîne."

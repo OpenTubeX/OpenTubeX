@@ -3768,6 +3768,7 @@ Twitch Account:
   Reward Subscribers Only: "구독자 전용"
   Reward No Emotes: "이미 모든 이모티콘이 있습니다"
   Reward Loading: "불러오는 중…"
+  Reward Emotes Failed: "이모티콘을 불러올 수 없습니다"
   Reward Message: "메시지"
   Redeem for: "{points}에 교환"
   No Rewards: "이 채널은 지금 채널 포인트로 교환할 수 있는 보상이 없습니다."

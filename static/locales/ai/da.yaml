@@ -3409,6 +3409,7 @@ Twitch Account:
   Reward Subscribers Only: "Kun for abonnenter"
   Reward No Emotes: "Du har allerede alle emotes"
   Reward Loading: "Indlæser…"
+  Reward Emotes Failed: "Dine emotes kunne ikke indlæses"
   Reward Message: "Din besked"
   Redeem for: "Indløs for {points}"
   No Rewards: "Denne kanal tilbyder ingen belønninger for kanalpoint lige nu."

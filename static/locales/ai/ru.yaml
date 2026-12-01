@@ -3296,6 +3296,7 @@ Twitch Account:
   Reward Subscribers Only: "Только для подписчиков"
   Reward No Emotes: "У вас уже есть все смайлики"
   Reward Loading: "Загрузка…"
+  Reward Emotes Failed: "Не удалось загрузить ваши смайлики"
   Reward Message: "Ваше сообщение"
   Redeem for: "Получить за {points}"
   No Rewards: "Сейчас этот канал не предлагает наград за баллы канала."

@@ -3877,6 +3877,7 @@ Twitch Account:
   Reward Subscribers Only: "Solo suscriptores"
   Reward No Emotes: "Ya tenés todos los emotes"
   Reward Loading: "Cargando…"
+  Reward Emotes Failed: "No se pudieron cargar tus emotes"
   Reward Message: "Tu mensaje"
   Redeem for: "Canjear por {points}"
   No Rewards: "Este canal no ofrece recompensas por puntos del canal en este momento."

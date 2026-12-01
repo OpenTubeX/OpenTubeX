@@ -3316,6 +3316,7 @@ Twitch Account:
   Reward Subscribers Only: "Bare for abonnenter"
   Reward No Emotes: "Du har allerede alle emotene"
   Reward Loading: "Laster…"
+  Reward Emotes Failed: "Kunne ikke laste inn emotene dine"
   Reward Message: "Meldingen din"
   Redeem for: "Løs inn for {points}"
   No Rewards: "Denne kanalen tilbyr ingen belønninger for kanalpoeng akkurat nå."

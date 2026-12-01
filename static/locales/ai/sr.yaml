@@ -3401,6 +3401,7 @@ Twitch Account:
   Reward Subscribers Only: "Само за претплатнике"
   Reward No Emotes: "Већ имаш све емотеове"
   Reward Loading: "Учитавање…"
+  Reward Emotes Failed: "Нисмо успели да учитамо твоје емотеове"
   Reward Message: "Ваша порука"
   Redeem for: "Искористи за {points}"
   No Rewards: "Овај канал тренутно не нуди награде за поене канала."

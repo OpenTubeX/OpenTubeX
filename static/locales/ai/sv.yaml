@@ -3312,6 +3312,7 @@ Twitch Account:
   Reward Subscribers Only: "Endast prenumeranter"
   Reward No Emotes: "Du har redan alla emotes"
   Reward Loading: "Läser in…"
+  Reward Emotes Failed: "Det gick inte att läsa in dina emotes"
   Reward Message: "Ditt meddelande"
   Redeem for: "Lös in för {points}"
   No Rewards: "Den här kanalen erbjuder inga belöningar för kanalpoäng just nu."

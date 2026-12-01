@@ -4298,8 +4298,11 @@ test.describe('with a Twitch account', () => {
       const { query, variables } = route.request().postDataJSON()
       expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
       if (query.includes('subscriptionProducts')) {
-        emoteQueries++
-        await emotesHeld
+        // The first load waits for the test, then fails
+        if (++emoteQueries === 1) {
+          await emotesHeld
+          return route.fulfill({ status: 500 })
+        }
         return route.fulfill({
           json: {
             data: {
@@ -4387,7 +4390,15 @@ test.describe('with a Twitch account', () => {
     await expect(modifyEmote).toBeDisabled()
     await expect(modifyEmote).toContainText('Loading…')
     releaseEmotes()
+    await expect(modifyEmote).toContainText("Couldn't load your emotes")
+    await expect(modifyEmote).toBeDisabled()
+    // Opening the rewards again loads the emotes again
+    const pointsButton = chat.getByRole('button', { name: 'Coins: 1,200' })
+    await pointsButton.click()
+    await expect(rewards).toBeHidden()
+    await pointsButton.click()
     await expect(modifyEmote).toBeEnabled()
+    await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
     await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
     await expect(chat.locator('.liveChatBody, .liveChatMessage')).toBeHidden()
 

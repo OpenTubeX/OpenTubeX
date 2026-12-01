@@ -3891,6 +3891,7 @@ Twitch Account:
   Reward Subscribers Only: "Samo za naročnike"
   Reward No Emotes: "Že imaš vse emote"
   Reward Loading: "Nalaganje…"
+  Reward Emotes Failed: "Tvojih emotov ni bilo mogoče naložiti"
   Reward Message: "Vaše sporočilo"
   Redeem for: "Unovči za {points}"
   No Rewards: "Ta kanal trenutno ne ponuja nagrad za točke kanala."

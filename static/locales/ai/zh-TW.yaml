@@ -3315,6 +3315,7 @@ Twitch Account:
   Reward Subscribers Only: "限訂閱者"
   Reward No Emotes: "你已擁有所有表情符號"
   Reward Loading: "載入中…"
+  Reward Emotes Failed: "無法載入你的表情符號"
   Reward Message: "你的訊息"
   Redeem for: "以 {points} 兌換"
   No Rewards: "此頻道目前沒有可用頻道點數兌換的獎勵。"

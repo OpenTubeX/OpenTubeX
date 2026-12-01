@@ -193,6 +193,8 @@ const props = defineProps({
   account: { type: Object, required: true },
   /** @type {import('vue').PropType<Set<string> | null>} The IDs of the emotes the account can send, null while unknown */
   ownedEmotes: { type: Set, default: null },
+  /** Whether the account's emotes failed to load. Opening the rewards again, or their next refresh, tries again. */
+  ownedEmotesFailed: { type: Boolean, default: false },
   /** Twitch draws some emotes differently on dark backgrounds. */
   darkTheme: { type: Boolean, default: false }
 })
@@ -293,7 +295,9 @@ function unavailableReason(reward) {
   if (reward.soldOut) return t('Twitch Account.Reward Sold Out')
   if (reward.cooldownUntil !== null && reward.cooldownUntil > Date.now()) return t('Twitch Account.Reward Cooldown')
   if (reward.subOnly) return t('Twitch Account.Reward Subscribers Only')
-  if (reward.needsEmote && props.ownedEmotes === null) return t('Twitch Account.Reward Loading')
+  if (reward.needsEmote && props.ownedEmotes === null) {
+    return props.ownedEmotesFailed ? t('Twitch Account.Reward Emotes Failed') : t('Twitch Account.Reward Loading')
+  }
   if (reward.needsEmote && emoteChoices(reward).length === 0) return t('Twitch Account.Reward No Emotes')
   return ''
 }

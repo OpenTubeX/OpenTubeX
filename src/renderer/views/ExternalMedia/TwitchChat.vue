@@ -134,6 +134,7 @@
         :load-error="rewardsError"
         :account="account"
         :owned-emotes="ownedEmoteIds"
+        :owned-emotes-failed="twitchEmotesFailed"
         :dark-theme="darkTheme"
         @close="closeRewards"
         @reload="loadRewards"
@@ -406,8 +407,7 @@ const rewardsLabel = computed(() => channelRewards.value
   : t('Twitch Account.Channel Points'))
 function refreshRewards() {
   loadRewards()
-  // The emote rewards wait for the account's emotes, which can fail to load.
-  if (!twitchEmoteData.value) loadTwitchEmotes(false)
+  if (twitchEmotesFailed.value) loadTwitchEmotes(false)
 }
 // Points arrive and cooldowns end while the rewards show.
 const REWARDS_REFRESH_MS = 60_000
@@ -449,6 +449,8 @@ async function toggleRewards() {
   rewardsOpen.value = true
   showEmotePicker.value = false
   const loading = loadRewards()
+  // The emote rewards wait for the account's emotes, which can have failed to load.
+  if (twitchEmotesFailed.value) loadTwitchEmotes(false)
   await nextTick()
   rewardsPanel.value?.focus()
   // After a failed load, the rewards only show once they load again.
@@ -563,6 +565,7 @@ const renderedMessages = computed(() => {
  * @type {import('vue').ShallowRef<import('../../../twitchChannelEmotes.js').TwitchChannelEmotes | null>}
  */
 const twitchEmoteData = shallowRef(null)
+const twitchEmotesFailed = ref(false)
 let twitchEmoteGeneration = 0
 const needsTwitchEmotes = computed(() => showTwitchEmotes.value || rewardsOpen.value)
 
@@ -577,11 +580,13 @@ async function loadTwitchEmotes(fresh) {
   if (!needed || !fresh) twitchEmoteData.value = null
   // Even when they don't show, the next load must not get the emotes from before the unlock.
   if (id === null || account.value === null || (!needed && !fresh)) return
+  twitchEmotesFailed.value = false
   try {
     const loaded = await getTwitchChannelEmotes(id, fresh)
     if (needed && generation === twitchEmoteGeneration && !stopped) twitchEmoteData.value = loaded
   } catch (error) {
     console.warn('Could not load the Twitch emotes of the channel', error)
+    if (generation === twitchEmoteGeneration && !stopped) twitchEmotesFailed.value = true
   }
 }
 watch([needsTwitchEmotes, channelId, () => account.value?.accessToken ?? null], () => loadTwitchEmotes(false), { immediate: true })

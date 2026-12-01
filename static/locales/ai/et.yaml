@@ -3315,6 +3315,7 @@ Twitch Account:
   Reward Subscribers Only: "Ainult tellijatele"
   Reward No Emotes: "Sul on juba kõik emoted"
   Reward Loading: "Laadimine…"
+  Reward Emotes Failed: "Sinu emotesid ei õnnestunud laadida"
   Reward Message: "Sinu sõnum"
   Redeem for: "Lunasta {points} eest"
   No Rewards: "See kanal ei paku praegu kanalipunktide eest preemiaid."

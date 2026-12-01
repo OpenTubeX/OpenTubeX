@@ -3321,6 +3321,7 @@ Twitch Account:
   Reward Subscribers Only: "Vain tilaajille"
   Reward No Emotes: "Sinulla on jo kaikki hymiöt"
   Reward Loading: "Ladataan…"
+  Reward Emotes Failed: "Hymiöitäsi ei voitu ladata"
   Reward Message: "Viestisi"
   Redeem for: "Lunasta hintaan {points}"
   No Rewards: "Tämä kanava ei tarjoa nyt palkintoja kanavapisteillä."

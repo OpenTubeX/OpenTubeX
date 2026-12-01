@@ -3312,6 +3312,7 @@ Twitch Account:
   Reward Subscribers Only: "仅限订阅者"
   Reward No Emotes: "你已拥有所有表情"
   Reward Loading: "加载中…"
+  Reward Emotes Failed: "无法加载你的表情"
   Reward Message: "你的消息"
   Redeem for: "用 {points} 兑换"
   No Rewards: "此频道目前没有可用频道积分兑换的奖励。"

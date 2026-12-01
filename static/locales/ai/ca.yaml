@@ -3958,6 +3958,7 @@ Twitch Account:
   Reward Subscribers Only: "Només per a subscriptors"
   Reward No Emotes: "Ja tens totes les emoticones"
   Reward Loading: "S'està carregant…"
+  Reward Emotes Failed: "No s’han pogut carregar les teves emoticones"
   Reward Message: "El teu missatge"
   Redeem for: "Bescanvia per {points}"
   No Rewards: "Ara mateix aquest canal no ofereix recompenses per punts del canal."
