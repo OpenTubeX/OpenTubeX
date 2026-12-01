@@ -67,11 +67,11 @@ test('builds HTTP errors for non-JSON Invidious error pages with status classifi
 
 test('reports unreadable successful responses as parsing failures, whatever their translation says', () => {
   const cause = new SyntaxError('Unexpected token \'<\', "<!doctype "... is not valid JSON')
-  // Translations can contain words that the classifier reads as network failures
+  // Translations and instance URLs can contain words that the classifier reads as network failures or cancellations
   const translate = (key, { instance }) => `${key} (${instance}): try again later, check the connection`
-  const error = createInvalidApiResponseError(cause, { instanceUrl: 'https://invidious.example', isYattee: false, t: translate })
+  const error = createInvalidApiResponseError(cause, { instanceUrl: 'https://cancel.example', isYattee: false, t: translate })
   assert.equal(error.cause, cause)
-  assert.equal(error.message, 'Invidious.Errors.Invalid response (https://invidious.example): try again later, check the connection')
+  assert.equal(error.message, 'Invidious.Errors.Invalid response (https://cancel.example): try again later, check the connection')
   assert.equal(classifyRequestFailure(error), 'parsing')
   assert.equal(isRecoverableNetworkError(error), false)
 
