@@ -8,6 +8,7 @@ const settingsSource = await readFile(new URL('../../src/renderer/components/Set
 const row = [...settingsSource.matchAll(/<FtSettingsRow\s[\s\S]*?<\/FtSettingsRow>/g)]
   .map(([template]) => template)
   .find(template => template.includes('Automatically Open Chapters'))
+assert.ok(row)
 const render = compile(`<div>${row}</div>`)
 
 test('automatically open chapters is hidden on Android', async () => {

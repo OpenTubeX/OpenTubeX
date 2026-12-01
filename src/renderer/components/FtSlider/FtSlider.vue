@@ -108,7 +108,7 @@
         :min="minValue"
         :max="maxValue"
         :step="step"
-        :aria-describedby="rowDescriptionId?.value || undefined"
+        :aria-describedby="describedBy"
         @input="input"
         @change="change"
       >
@@ -184,6 +184,7 @@ const emit = defineEmits(['change', 'input', 'reset'])
 const id = useId()
 // A slider in a settings row is also described by the row's description.
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
+const describedBy = computed(() => rowDescriptionId?.value || undefined)
 const currentValue = ref(props.defaultValue)
 
 const progress = computed(() => {
