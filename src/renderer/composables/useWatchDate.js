@@ -6,7 +6,7 @@ import { formatDateTime } from '../helpers/dateFormat.js'
 
 /**
  * The "Watched on" label of a watched video's card, when the user shows watch dates.
- * Entries without a valid watch time, such as some legacy records, show none.
+ * Entries without a valid watch time, such as some legacy or out-of-range records, show none.
  * @param {import('vue').MaybeRefOrGetter<{ timeWatched?: number } | null | undefined>} watchedEntry
  *   the video's history entry, or nothing when it does not count as watched
  * @returns {import('vue').ComputedRef<string>}
@@ -17,7 +17,8 @@ export function useWatchDate(watchedEntry) {
   return computed(() => {
     if (!store.getters.getShowWatchDates) return ''
     const timeWatched = toValue(watchedEntry)?.timeWatched
-    if (!Number.isFinite(timeWatched) || timeWatched <= 0) return ''
+    // Restored backups can hold times outside the Date range, which make the formatter throw
+    if (typeof timeWatched !== 'number' || timeWatched <= 0 || Number.isNaN(new Date(timeWatched).getTime())) return ''
 
     const date = formatDateTime(
       timeWatched,
