@@ -73,6 +73,7 @@ export { NON_TRANSFERABLE_SETTINGS } from '../../../nonTransferableSettings.js'
 
 const CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING = 'channelSettingsSyncMigration'
 const CONTROL_BAR_BUTTONS_MIGRATION_SETTING = 'controlBarButtonsMigration'
+const NAVIGATION_TWITCH_MIGRATION_SETTING = 'navigationTwitchMigration'
 const TUTORIAL_STATE_SETTING_IDS = new Set([
   LAST_USED_VERSION_SETTING_ID,
   TUTORIAL_AUDIENCE_SETTING_ID,
@@ -1885,6 +1886,25 @@ const customActions = {
         await dispatch('updateNavigationItems', navigationItemsFromLegacySettings(
           Object.fromEntries(userSettings.map(({ _id, value }) => [_id, value]))
         ))
+      }
+
+      // Navigation lists saved before the Twitch page joined the default items
+      // lack it, as do the default lists earlier versions saved for everyone,
+      // so they gain it once.
+      if (!userSettings.some(entry => entry._id === NAVIGATION_TWITCH_MIGRATION_SETTING)) {
+        try {
+          const savedItems = userSettings.find(entry => entry._id === 'navigationItems')?.value
+          // A failed save leaves the marker unset, so the next launch retries.
+          if (
+            Array.isArray(savedItems) && !savedItems.includes('twitch') &&
+            !await dispatch('updateNavigationItems', [...savedItems, 'twitch'])
+          ) {
+            throw new Error('The navigation items were not saved')
+          }
+          await DBSettingHandlers.upsert(NAVIGATION_TWITCH_MIGRATION_SETTING, true)
+        } catch (error) {
+          console.error('Failed to add the Twitch page to the saved navigation items', error)
+        }
       }
 
       const hasPlaylistThumbnailSize = userSettings.some(entry => entry._id === 'playlistThumbnailSize')
