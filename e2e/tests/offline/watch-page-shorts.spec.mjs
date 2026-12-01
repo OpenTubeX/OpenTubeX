@@ -692,20 +692,23 @@ test.describe('Shorts feed navigation', () => {
       return getComputedStyle(element).color === getComputedStyle(document.body).color
     })).toBe(true)
     await expect.poll(async () => {
-      const [rail, navigation, firstAction] = await Promise.all([
+      const [rail, navigation, firstAction, playerBounds] = await Promise.all([
         page.locator('.shortsActionRail').boundingBox(),
         page.locator('.shortsNavigation').boundingBox(),
-        page.locator('.shortsActionRail .shortsAction:visible').first().boundingBox()
+        page.locator('.shortsActionRail .shortsAction:visible').first().boundingBox(),
+        player.boundingBox()
       ])
 
       return {
+        railInsidePlayer: rail.x >= playerBounds.x && rail.x + rail.width <= playerBounds.x + playerBounds.width &&
+          rail.y + rail.height <= playerBounds.y + playerBounds.height,
         navigationAboveActions: navigation.y + navigation.height <= firstAction.y,
         centeredInRail: Math.abs(
           (navigation.x + navigation.width / 2) - (rail.x + rail.width / 2)
         ) <= 1,
         insideRail: navigation.x >= rail.x && navigation.x + navigation.width <= rail.x + rail.width
       }
-    }).toEqual({ navigationAboveActions: true, centeredInRail: true, insideRail: true })
+    }).toEqual({ railInsidePlayer: true, navigationAboveActions: true, centeredInRail: true, insideRail: true })
 
     await page.setViewportSize({ width: 1280, height: 900 })
     await expect.poll(async () => {
