@@ -3157,7 +3157,7 @@ watch(pauseWhenMutedEnabled, (enabled) => {
 }, { immediate: true })
 onBeforeUnmount(() => {
   stopWatchingDeviceVolume?.()
-  pauseWhenMuted.dispose()
+  pauseWhenMuted.cancelResume()
 })
 
 const vrCanvas = useTemplateRef('vrCanvas')
@@ -7459,6 +7459,7 @@ function registerMediaSessionHandlers() {
       if (!videoElement) return
       const wasPaused = videoElement.paused
       mediaSessionStopped = true
+      pauseWhenMuted.cancelResume()
       initialAutoplayCanceled = true
       setFormatSwitchPaused(true)
       if (wasPaused) videoElement.autoplay = false
@@ -14542,6 +14543,8 @@ function isInPictureInPicture() {
 function pause() {
   initialAutoplayCanceled = true
   setFormatSwitchPaused(true)
+  // Pause When Muted pauses through here too, and only then takes over resuming.
+  pauseWhenMuted.cancelResume()
   const videoElement = video.value
   if (!videoElement) return
   const wasPaused = videoElement.paused

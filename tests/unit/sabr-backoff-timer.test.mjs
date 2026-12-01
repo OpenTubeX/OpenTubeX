@@ -73,6 +73,7 @@ function fixture() {
     pendingMetadataSeek: null,
     pendingFormatSwitchState: null,
     selectionPlaybackState: null,
+    pauseWhenMuted: { cancelResume() {} },
     progressivePlayback: { value: false },
     bufferingConfig: { value: {} },
   }

@@ -62,7 +62,8 @@ export function createPauseWhenMutedController({ isEnabled, getMedia, isPlayback
     handlePlay() {
       mutePausedMedia = null
     },
-    dispose() {
+    /** Call on an explicit pause or stop, and on unmount, so a later unmute leaves the video paused. */
+    cancelResume() {
       if (mutePausedMedia === getMedia()) mutePausedMedia = null
     },
   }

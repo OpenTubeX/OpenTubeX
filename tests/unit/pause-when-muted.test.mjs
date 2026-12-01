@@ -97,3 +97,13 @@ test('keeps a video paused that a format switch was about to resume', () => {
   controller.setDeviceMuted(false)
   assert.equal(media.paused, false)
 })
+
+test('does not resume after an explicit pause or stop', () => {
+  const media = createMedia()
+  const { controller } = createController(media)
+
+  controller.setDeviceMuted(true)
+  controller.cancelResume()
+  controller.setDeviceMuted(false)
+  assert.equal(media.paused, true)
+})
