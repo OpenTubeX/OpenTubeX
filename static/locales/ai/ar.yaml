@@ -601,7 +601,9 @@ Settings:
       Close to Tray: "الإغلاق إلى علبة النظام"
       Minimize to Tray: "التصغير إلى علبة النظام"
     Tray required for background refresh: "أيقونة علبة النظام مطلوبة أثناء تفعيل تحديث الاشتراكات في الخلفية."
-    Show Video Menu Button: إظهار زر قائمة الفيديو
+    Show Video Menu Button: "إظهار أزرار القائمة على مقاطع الفيديو وقوائم التشغيل"
+    Show Queue Menu Buttons: "إظهار أزرار القائمة في الطابور"
+    Show Watch Playlist Menu Buttons: "إظهار أزرار القائمة في لوحة قائمة التشغيل"
     Swipe to refresh: اسحب للتحديث
     Blur Thumbnails: تمويه الصور المصغرة
     Navigation:

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "关闭时最小化到托盘"
       Minimize to Tray: "最小化到托盘"
     Tray required for background refresh: "启用后台刷新订阅时，必须显示托盘图标。"
-    Show Video Menu Button: 显示视频菜单按钮
+    Show Video Menu Button: "在视频和播放列表上显示菜单按钮"
+    Show Queue Menu Buttons: "在队列中显示菜单按钮"
+    Show Watch Playlist Menu Buttons: "在播放列表面板中显示菜单按钮"
     Swipe to refresh: 下拉刷新
     Blur Thumbnails: 模糊缩略图
     Navigation:

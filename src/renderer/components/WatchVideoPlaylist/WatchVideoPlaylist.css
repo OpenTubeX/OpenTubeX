@@ -363,6 +363,12 @@
   min-inline-size: 0;
 }
 
+/* Center thumbnails on the row like the queue does, since they shrink below the
+   height of the title and details in narrow rows. */
+.playlistItem :deep(.videoThumbnail) {
+  align-self: center;
+}
+
 .playlistItem :deep(.playlistItemMenu) {
   margin-inline-end: var(--scrollbar-track-width);
 }

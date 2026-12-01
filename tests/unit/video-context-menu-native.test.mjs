@@ -52,6 +52,7 @@ function openMenu ({ electron = false, capacitor = false, media = false, selecte
     openMobileContextActions: menu => mobileMenus.push(menu),
     lightHaptic: () => { if (capacitor) haptics.push('impact') },
     videoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
+    sheetVideoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
     event
   }
   vm.runInNewContext(handler + '\nopenVideoContextMenu(event)', context)
@@ -104,6 +105,7 @@ test('Android video menus share a public video URL and omit private playlist IDs
       process: { env: { IS_CAPACITOR: true } },
       computed: get => ({ value: get() }),
       videoMenuOptions: { value: [] },
+      props: { rowMenuItems: [] },
       t: key => key,
       id: { value: 'video-id' },
       playlistSharable: { value: publicPlaylist },
@@ -133,6 +135,7 @@ for (const { capacitor, phone } of [
       cancelMenuHold () {},
       title: { value: 'Test video' },
       videoContextMenuItems: items,
+      sheetVideoContextMenuItems: items,
       mobileThumbnailActions: { value: [] },
       openMobileContextActions: menu => mobileMenus.push(menu),
       videoMenuButton: {

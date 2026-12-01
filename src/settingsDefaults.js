@@ -444,6 +444,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     modalBackdrop: isTelevision ? 'dim' : 'blur',
     showThumbnailPreviews: true,
     showVideoMenuButton: false,
+    showQueueMenuButtons: true,
+    showWatchPlaylistMenuButtons: true,
     thumbnailSize: DEFAULT_THUMBNAIL_SIZE,
     playlistThumbnailSize: DEFAULT_THUMBNAIL_SIZE,
     uiRoundness: 100,

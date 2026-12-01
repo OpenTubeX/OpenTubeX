@@ -601,7 +601,9 @@ Settings:
       Close to Tray: "Sluiten naar systeemvak"
       Minimize to Tray: "Minimaliseren naar systeemvak"
     Tray required for background refresh: "Het systeemvakpictogram is vereist zolang het vernieuwen van abonnementen op de achtergrond is ingeschakeld."
-    Show Video Menu Button: Videomenuknop tonen
+    Show Video Menu Button: "Menuknoppen bij video’s en afspeellijsten tonen"
+    Show Queue Menu Buttons: "Menuknoppen in de wachtrij tonen"
+    Show Watch Playlist Menu Buttons: "Menuknoppen in het afspeellijstpaneel tonen"
     Swipe to refresh: Vegen om te vernieuwen
     Blur Thumbnails: Miniaturen vervagen
     Navigation:

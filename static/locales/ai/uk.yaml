@@ -601,7 +601,9 @@ Settings:
       Close to Tray: "Згортати в трей при закритті"
       Minimize to Tray: "Згортати в трей"
     Tray required for background refresh: "Значок у треї потрібний, поки ввімкнено фонове оновлення підписок."
-    Show Video Menu Button: Показувати кнопку меню відео
+    Show Video Menu Button: "Показувати кнопки меню на відео та плейлистах"
+    Show Queue Menu Buttons: "Показувати кнопки меню в черзі"
+    Show Watch Playlist Menu Buttons: "Показувати кнопки меню на панелі плейлиста"
     Swipe to refresh: Проведіть, щоб оновити
     Blur Thumbnails: Розмивати мініатюри
     Navigation:

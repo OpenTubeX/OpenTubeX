@@ -156,9 +156,17 @@ test.describe('phone UI', () => {
     await chooseQueueItemOption(sheet.locator('.queueItem').first(), /^Move video down$/i)
     await expect(sheet.locator('.queueItem').nth(1)).toContainText('Queue item 0')
     await sheet.locator('.queueItems').evaluate(element => { element.scrollTop = 100000 })
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 10; i++) {
       await chooseQueueItemOption(sheet.locator('.queueItem').last(), 'Remove from Queue')
     }
+    // Without the optional menu buttons, the long-press menu offers the queue actions.
+    await page.evaluate(() => window.$store.dispatch('updateShowQueueMenuButtons', false))
+    await expect(sheet.getByRole('button', { name: 'More options', exact: true })).toHaveCount(0)
+    await sheet.locator('.queueItem').last().locator('.title').evaluate(element => element.dispatchEvent(new PointerEvent('contextmenu', {
+      bubbles: true, cancelable: true, pointerType: 'touch'
+    })))
+    await page.locator('.mobileLinkActions').getByRole('menuitem', { name: 'Remove from Queue', exact: true }).click()
+    await expect(sheet.locator('.queueItem')).toHaveCount(1)
     await expectNoScrollbarOverflow(sheet.locator('.queueItems'))
     await sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(sheet).toHaveCount(0)

@@ -601,7 +601,9 @@ Settings:
       Close to Tray: "Pechar na bandexa"
       Minimize to Tray: "Minimizar na bandexa"
     Tray required for background refresh: "A icona da bandexa é necesaria mentres a actualización das subscricións en segundo plano estea activada."
-    Show Video Menu Button: Amosar o botón do menú do vídeo
+    Show Video Menu Button: "Amosar os botóns de menú nos vídeos e nas listas de reprodución"
+    Show Queue Menu Buttons: "Amosar os botóns de menú na cola"
+    Show Watch Playlist Menu Buttons: "Amosar os botóns de menú no panel da lista de reprodución"
     Swipe to refresh: Esvarar para actualizar
     Blur Thumbnails: Desenfocar miniaturas
     Navigation:

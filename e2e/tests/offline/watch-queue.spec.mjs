@@ -187,6 +187,24 @@ test('manages the queue from video menus and the watch sidebar', { tag: '@scale'
     'Queue video two'
   ])
 
+  // Without the optional menu buttons, right-click menus offer the queue actions,
+  // also for media from other sites, which has no video menu.
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateShowQueueMenuButtons', false)
+    window.$store.commit('addVideoToWatchQueue', {
+      video: { videoId: 'https://media.example.test/episode.mp3', title: 'Queued episode', author: 'Example podcast', route: '/' }
+    })
+  })
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Queue video one', 'Queue video two', 'Queued episode'])
+  await expect(queue.getByRole('button', { name: 'More options', exact: true })).toHaveCount(0)
+  await queueItem('Queue video two').locator('.title').click({ button: 'right' })
+  await page.getByRole('menuitem', { name: /^Move video up$/i }).click()
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Queue video two', 'Queue video one', 'Queued episode'])
+  await queueItem('Queued episode').locator('.queueVideoTitle').click({ button: 'right' })
+  await expect(page.getByRole('menuitem', { name: /^Move video down$/i })).toBeDisabled()
+  await page.getByRole('menuitem', { name: 'Remove from Queue', exact: true }).click()
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Queue video two', 'Queue video one'])
+
   await page.evaluate(() => {
     const store = window.$store
     for (let index = 0; index < 20; index++) {

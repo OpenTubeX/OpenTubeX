@@ -606,7 +606,9 @@ Settings:
       Close to Tray: "Затвори у системску палету"
       Minimize to Tray: "Минимизирај у системску палету"
     Tray required for background refresh: "Икона у системској палети је потребна док је омогућено освежавање претплата у позадини."
-    Show Video Menu Button: Прикажи дугме менија видеа
+    Show Video Menu Button: "Прикажи дугмад менија на видео снимцима и плејлистама"
+    Show Queue Menu Buttons: "Прикажи дугмад менија у реду за репродукцију"
+    Show Watch Playlist Menu Buttons: "Прикажи дугмад менија на панелу плејлисте"
     Swipe to refresh: Превуците за освежавање
     Blur Thumbnails: Замагли сличице
     Navigation:

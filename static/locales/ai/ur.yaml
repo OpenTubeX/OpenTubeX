@@ -649,7 +649,9 @@ Settings:
       Close to Tray: "بند کرنے پر سسٹم ٹرے میں رکھیں"
       Minimize to Tray: "سسٹم ٹرے میں چھوٹا کریں"
     Tray required for background refresh: پس منظر میں سبسکرپشن ریفریش فعال ہونے کے دوران ٹرے آئیکن ضروری ہے۔
-    Show Video Menu Button: ویڈیو مینو بٹن دکھائیں
+    Show Video Menu Button: "ویڈیوز اور پلے لسٹس پر مینو بٹن دکھائیں"
+    Show Queue Menu Buttons: "قطار میں مینو بٹن دکھائیں"
+    Show Watch Playlist Menu Buttons: "پلے لسٹ پینل میں مینو بٹن دکھائیں"
     Swipe to refresh: ریفریش کے لیے سوائپ کریں
     Blur Thumbnails: تھمب نیلز دھندلے کریں
     Navigation:

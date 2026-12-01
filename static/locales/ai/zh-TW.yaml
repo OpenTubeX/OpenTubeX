@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "關閉時縮小至系統匣"
       Minimize to Tray: "最小化至系統匣"
     Tray required for background refresh: "啟用背景重新整理訂閱時，必須顯示系統匣圖示。"
-    Show Video Menu Button: 顯示影片選單按鈕
+    Show Video Menu Button: "在影片和播放清單上顯示選單按鈕"
+    Show Queue Menu Buttons: "在佇列中顯示選單按鈕"
+    Show Watch Playlist Menu Buttons: "在播放清單面板中顯示選單按鈕"
     Swipe to refresh: 下拉重新整理
     Blur Thumbnails: 模糊縮圖
     Navigation:

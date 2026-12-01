@@ -620,7 +620,9 @@ Settings:
       Close to Tray: "بستن به سینی سیستم"
       Minimize to Tray: "کوچک کردن به سینی سیستم"
     Tray required for background refresh: "تا زمانی که به‌روزرسانی اشتراک‌ها در پس‌زمینه فعال است، نماد سینی سیستم لازم است."
-    Show Video Menu Button: نمایش دکمه منوی ویدیو
+    Show Video Menu Button: "نمایش دکمه‌های منو روی ویدیوها و فهرست‌های پخش"
+    Show Queue Menu Buttons: "نمایش دکمه‌های منو در صف"
+    Show Watch Playlist Menu Buttons: "نمایش دکمه‌های منو در پنل فهرست پخش"
     Swipe to refresh: کشیدن برای تازه‌سازی
     Blur Thumbnails: تار کردن تصاویر بندانگشتی
     Navigation:

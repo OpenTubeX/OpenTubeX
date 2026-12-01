@@ -128,6 +128,30 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.General Settings.Show Queue Menu Buttons')"
+        :icon="['fas', 'queue']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Show Queue Menu Buttons')"
+          hide-label
+          :default-value="showQueueMenuButtons"
+          setting-key="showQueueMenuButtons"
+          @change="store.dispatch('updateShowQueueMenuButtons', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Show Watch Playlist Menu Buttons')"
+        :icon="['fas', 'list-ol']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Show Watch Playlist Menu Buttons')"
+          hide-label
+          :default-value="showWatchPlaylistMenuButtons"
+          setting-key="showWatchPlaylistMenuButtons"
+          @change="store.dispatch('updateShowWatchPlaylistMenuButtons', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :title="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
         :description="t('Tooltips.General Settings.Thumbnail Preference')"
         :icon="['fas', 'images']"
@@ -328,6 +352,8 @@ function updatePlaylistThumbnailSize(value) {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
+const showQueueMenuButtons = computed(() => store.getters.getShowQueueMenuButtons)
+const showWatchPlaylistMenuButtons = computed(() => store.getters.getShowWatchPlaylistMenuButtons)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showThumbnailPreviews = computed(() => store.getters.getShowThumbnailPreviews)

@@ -40,6 +40,8 @@ const GENERAL_APPEARANCE_KEYS = new Set([
   'Reduced Motion',
   'Show Thumbnail Previews',
   'Show Video Menu Button',
+  'Show Queue Menu Buttons',
+  'Show Watch Playlist Menu Buttons',
   'Thumbnail Preference',
   'Title Lines',
   'Video View Type'

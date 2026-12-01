@@ -711,7 +711,9 @@ Settings:
       Close to Tray: "Uždaryti į sistemos dėklą"
       Minimize to Tray: "Sumažinti į sistemos dėklą"
     Tray required for background refresh: "Sistemos dėklo piktograma būtina, kol įjungtas prenumeratų atnaujinimas fone."
-    Show Video Menu Button: Rodyti vaizdo įrašo meniu mygtuką
+    Show Video Menu Button: "Rodyti meniu mygtukus prie vaizdo įrašų ir grojaraščių"
+    Show Queue Menu Buttons: "Rodyti meniu mygtukus eilėje"
+    Show Watch Playlist Menu Buttons: "Rodyti meniu mygtukus grojaraščio skydelyje"
     Swipe to refresh: Perbraukite, kad atnaujintumėte
     Blur Thumbnails: Sulieti miniatiūras
     Navigation:

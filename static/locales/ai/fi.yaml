@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Sulje ilmoitusalueelle"
       Minimize to Tray: "Pienennä ilmoitusalueelle"
     Tray required for background refresh: "Ilmoitusalueen kuvake tarvitaan, kun tilausten päivitys taustalla on käytössä."
-    Show Video Menu Button: Näytä videovalikon painike
+    Show Video Menu Button: "Näytä valikkopainikkeet videoissa ja soittolistoissa"
+    Show Queue Menu Buttons: "Näytä valikkopainikkeet jonossa"
+    Show Watch Playlist Menu Buttons: "Näytä valikkopainikkeet soittolistapaneelissa"
     Swipe to refresh: Päivitä pyyhkäisemällä
     Blur Thumbnails: Sumenna pikkukuvat
     Navigation:

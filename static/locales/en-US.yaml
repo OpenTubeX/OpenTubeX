@@ -939,7 +939,9 @@ Settings:
       Close to Tray: Close to tray
       Minimize to Tray: Minimize to tray
     Tray required for background refresh: "The tray icon is required while background subscription refresh is enabled."
-    Show Video Menu Button: Show video menu button
+    Show Video Menu Button: Show menu buttons on videos and playlists
+    Show Queue Menu Buttons: Show menu buttons in the queue
+    Show Watch Playlist Menu Buttons: Show menu buttons in the playlist panel
     Swipe to refresh: Swipe to refresh
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting

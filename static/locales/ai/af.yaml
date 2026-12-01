@@ -760,7 +760,9 @@ Settings:
       Close to Tray: "Sluit na stelselbak"
       Minimize to Tray: "Minimaliseer na stelselbak"
     Tray required for background refresh: Die stelselbakikoon word benodig terwyl agtergrondverfrissing van intekeninge geaktiveer is.
-    Show Video Menu Button: Wys videokieslysknoppie
+    Show Video Menu Button: "Wys kieslysknoppies op video’s en snitlyste"
+    Show Queue Menu Buttons: "Wys kieslysknoppies in die tou"
+    Show Watch Playlist Menu Buttons: "Wys kieslysknoppies in die snitlyspaneel"
     Swipe to refresh: Swiep om te verfris
     Blur Thumbnails: Vervaag duimnaels
     General Settings: Algemeen

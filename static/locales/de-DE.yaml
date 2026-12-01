@@ -675,7 +675,9 @@ Settings:
       Close to Tray: Beim Schließen dorthin ausblenden
       Minimize to Tray: Beim Minimieren dorthin ausblenden
     Tray required for background refresh: "Das Symbol im Infobereich ist erforderlich, solange die Hintergrundaktualisierung von Abonnements aktiviert ist."
-    Show Video Menu Button: Videomenü-Schaltfläche anzeigen
+    Show Video Menu Button: Menüschaltflächen bei Videos und Playlists anzeigen
+    Show Queue Menu Buttons: Menüschaltflächen in der Warteschlange anzeigen
+    Show Watch Playlist Menu Buttons: Menüschaltflächen im Playlist-Bereich anzeigen
     Swipe to refresh: Zum Aktualisieren wischen
     Haptic Feedback: Haptisches Feedback
     Ignore System Haptics Setting: Systemeinstellung für haptisches Feedback ignorieren

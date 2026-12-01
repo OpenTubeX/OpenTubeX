@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Fermer dans la zone de notification"
       Minimize to Tray: "Réduire dans la zone de notification"
     Tray required for background refresh: "L’icône de notification est nécessaire lorsque l’actualisation des abonnements en arrière-plan est activée."
-    Show Video Menu Button: Afficher le bouton du menu vidéo
+    Show Video Menu Button: "Afficher les boutons de menu sur les vidéos et les playlists"
+    Show Queue Menu Buttons: "Afficher les boutons de menu dans la file d’attente"
+    Show Watch Playlist Menu Buttons: "Afficher les boutons de menu dans le panneau de la playlist"
     Swipe to refresh: Balayer pour actualiser
     Blur Thumbnails: Flouter les miniatures
     Navigation:

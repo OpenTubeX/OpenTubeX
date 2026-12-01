@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Itxi erretilura"
       Minimize to Tray: "Minimizatu erretilura"
     Tray required for background refresh: "Sistemaren erretiluko ikonoa beharrezkoa da harpidetzak atzeko planoan eguneratzea gaituta dagoen bitartean."
-    Show Video Menu Button: Erakutsi bideo-menuaren botoia
+    Show Video Menu Button: "Erakutsi menu-botoiak bideoetan eta erreprodukzio-zerrendetan"
+    Show Queue Menu Buttons: "Erakutsi menu-botoiak ilaran"
+    Show Watch Playlist Menu Buttons: "Erakutsi menu-botoiak erreprodukzio-zerrendaren panelean"
     Swipe to refresh: Irristatu freskatzeko
     Blur Thumbnails: Lausotu koadro txikiak
     Navigation:
