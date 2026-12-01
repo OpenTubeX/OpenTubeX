@@ -635,7 +635,9 @@ Settings:
       Close to Tray: "Fermi al la taskopleto"
       Minimize to Tray: "Minimumigi al la taskopleto"
     Tray required for background refresh: La taskopleta piktogramo necesas dum la fona aktualigo de abonoj estas ŝaltita.
-    Show Video Menu Button: Montri butonon de videaĵa menuo
+    Show Video Menu Button: "Montri menuobutonojn ĉe videaĵoj kaj ludlistoj"
+    Show Queue Menu Buttons: "Montri menuobutonojn en la vico"
+    Show Watch Playlist Menu Buttons: "Montri menuobutonojn en la ludlista panelo"
     Swipe to refresh: Ŝovi por aktualigi
     Blur Thumbnails: Nebuligi bildetojn
     Navigation:
@@ -1103,6 +1105,7 @@ Settings:
     Enable Video Zoom: Ŝalti videaĵan zomon
     Enable Seek History: Ŝalti historion de saltoj
     Pause on Stream Recovery: Paŭzigi je restariĝo de fluo
+    Pause When Muted: "Paŭzigi dum silentigo"
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
     Ignore Headphone Controls: 'Ignori kontrolojn de aŭdiloj'
@@ -1645,12 +1648,12 @@ Settings:
     Invalid channel playback speeds file: Neniuj kanalaj ludrapidoj troviĝis en ĉi tiu dosiero
     Channel playback speeds imported: Enportis la ludrapidon de {count} kanalo | Enportis la ludrapidojn de {count} kanaloj
     Channels not found: '{count} kanalo ne troviĝis | {count} kanaloj ne troviĝis'
-    Playlists have been successfully imported: "1/{total} ludlisto sukcese importita | {count}/{total} ludlistoj sukcese importitaj"
     Import subscription groups hint: Por ordigi kanalojn en grupojn, aldonu kolumnon post la kanaltitolo en .csv-dosiero kun grupnomoj apartigitaj per punktokomoj, aŭ importu .opml-dosieron kun dosierujoj. Mankantaj grupoj estas kreataj.
     Takeout description: "Importi abonojn, ludlistojn, spekthistorion kaj serĉhistorion el ZIP-dosiero de Google Takeout."
     Individual data: "Apartaj datumoj"
     Import: "Importi"
     Export: "Eksporti"
+    Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronigo estis elsalutita ĉar ĉi tiuj aplikaĵaj datumoj estis restaŭritaj el sekurkopio aŭ el alia aparato. Ensalutu denove por sinkronigi ĉi tiun aparaton.'
     Revoke Session Tabs Warning: La sinkronigitaj langetaroj de ĉi tiu aparato ankaŭ estos forigitaj.
@@ -1883,7 +1886,6 @@ Settings:
     Incorrect Password: Malĝusta pasvorto
     Unlock: Malŝlosi
     Unlocking: Malŝlosado…
-  Search Settings: Serĉi agordojn
   No Settings Found: Neniu agordo trovita
   Password Settings:
     Failed to Save Password: Malsukcesis konservi la pasvorton.
@@ -2706,6 +2708,7 @@ Tooltips:
     Enable Video Zoom: Montras la zoman regilon en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn kaj panoramajn regilojn.
     Enable Seek History: Memoras de kie vi saltis en ĉiu videaĵo ĝis la aplikaĵo fermiĝas. Montras la liston de historio de saltoj en la agorda menuo de la ludilo kaj ŝaltas ĝiajn fulmoklavojn.
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.
+    Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'

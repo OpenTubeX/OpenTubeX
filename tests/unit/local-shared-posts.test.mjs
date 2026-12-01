@@ -144,3 +144,18 @@ test('uses the untranslated channel name for the header and own posts when prefe
   // Posts shared from other channels keep their own author name.
   assert.equal(shared.postContent.content.author, 'YouTube TV')
 })
+
+test('shows channel mentions by their name instead of the channel URL', () => {
+  const post = backstagePost('mention-1', '')
+  post.backstagePostRenderer.contentText = {
+    runs: [
+      { text: 'Thanks to ' },
+      // Mentions can name the channel instead of its handle
+      { text: '@Example Channel', navigationEndpoint: channelEndpoint(SHARER_ID, 'examplechannel') },
+      { text: '!' }
+    ]
+  }
+  const [parsed] = parseLocalCommunityPosts(new YT.Channel(null, { data: postsTab([post]) }))
+
+  assert.equal(parsed.postText, `Thanks to <a href="https://www.youtube.com/channel/${SHARER_ID}">@Example Channel</a>!`)
+})

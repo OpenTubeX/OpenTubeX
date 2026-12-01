@@ -142,6 +142,24 @@
   }
 }
 
+// Takes the place and size of the Twitch chat that opens with the media.
+.externalMediaChatSkeleton {
+  display: flex;
+  flex-direction: column;
+  block-size: 500px;
+  overflow: hidden;
+}
+
+// Where the chat shows its title
+.externalMediaChatSkeletonTitle {
+  flex: none;
+  inline-size: 30%;
+  block-size: 18px;
+  margin-block: 26px;
+  margin-inline: 10px;
+  border-radius: var(--shape-corner-extra-small);
+}
+
 .externalMediaDetails {
   display: flex;
   flex-direction: column;

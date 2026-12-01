@@ -760,7 +760,9 @@ Settings:
       Close to Tray: "Sluit na stelselbak"
       Minimize to Tray: "Minimaliseer na stelselbak"
     Tray required for background refresh: Die stelselbakikoon word benodig terwyl agtergrondverfrissing van intekeninge geaktiveer is.
-    Show Video Menu Button: Wys videokieslysknoppie
+    Show Video Menu Button: "Wys kieslysknoppies op video’s en snitlyste"
+    Show Queue Menu Buttons: "Wys kieslysknoppies in die tou"
+    Show Watch Playlist Menu Buttons: "Wys kieslysknoppies in die snitlyspaneel"
     Swipe to refresh: Swiep om te verfris
     Blur Thumbnails: Vervaag duimnaels
     General Settings: Algemeen
@@ -1237,6 +1239,7 @@ Settings:
     Enable Video Zoom: Aktiveer videozoem
     Enable Seek History: Aktiveer spoelgeskiedenis
     Pause on Stream Recovery: Pouseer by stroomherstel
+    Pause When Muted: "Pouseer wanneer gedemp"
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
     Ignore Headphone Controls: 'Ignoreer oorfoonkontroles'
@@ -1818,6 +1821,7 @@ Settings:
     Individual data: "Individuele data"
     Import: "Voer in"
     Export: "Voer uit"
+    Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronisering is afgemeld omdat hierdie toepassingsdata vanaf ''n rugsteun of ''n ander toestel herstel is. Meld weer aan om hierdie toestel te sinkroniseer.'
     Revoke Session Tabs Warning: Hierdie toestel se gesinkroniseerde oortjiestelle sal ook geskrap word.
@@ -2912,6 +2916,7 @@ Tooltips:
     Enable Video Zoom: Wys die zoemkontrole in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie en panneerkontroles daarvan.
     Enable Seek History: Onthou waarvandaan u in elke video gespring het totdat die toep sluit. Wys die spoelgeskiedenislys in die speler se instellingskieslys en aktiveer die sleutelbordkortpaaie daarvan.
     Pause on Stream Recovery: Wanneer die videostroom misluk en die speler dit herlaai of na ’n ander formaat of enjin oorskakel, pouseer afspeel en hou die fout bo-aan die speler totdat u dit toemaak. Wanneer gedeaktiveer, gaan afspeel voort en verskyn die fout kortliks as ’n kennisgewing.
+    Pause When Muted: "Pouseer die video wanneer jy dit demp of die volume na 0 draai, en hervat dit wanneer jy die volume weer harder draai. Op Android en iOS geld dit ook vir die toestel se mediavolume."
     Continue Playback When Screen Is Locked: Hou oudio in die agtergrond aan die speel en verskaf Android-mediakontroles. Skakel dit af om te pouseer wanneer die toep nie meer sigbaar is nie.
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'

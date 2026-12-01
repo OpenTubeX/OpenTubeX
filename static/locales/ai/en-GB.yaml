@@ -593,7 +593,9 @@ Settings:
       Close to Tray: "Close to tray"
       Minimize to Tray: "Minimise to tray"
     Tray required for background refresh: "The tray icon is required while background subscription refresh is enabled."
-    Show Video Menu Button: Show video menu button
+    Show Video Menu Button: "Show menu buttons on videos and playlists"
+    Show Queue Menu Buttons: "Show menu buttons in the queue"
+    Show Watch Playlist Menu Buttons: "Show menu buttons in the playlist panel"
     Swipe to refresh: Swipe to refresh
     Blur Thumbnails: Blur thumbnails
     Navigation:
@@ -945,6 +947,7 @@ Settings:
     Mono Audio: 'Mono Audio'
     Normalize Loudness: 'Normalise Loudness'
     Pause on Stream Recovery: "Pause on Stream Recovery"
+    Pause When Muted: "Pause When Muted"
     Buffering:
       Buffering: Buffering
       Description: Choose how much video the player loads in advance and keeps loaded.
@@ -1587,6 +1590,7 @@ Settings:
     Individual data: "Individual data"
     Import: "Import"
     Export: "Export"
+    Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.'
     Revoke Session Tabs Warning: "This device's synced tab sets will also be deleted."
@@ -2632,6 +2636,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause."
     Normalize Loudness: 'Turns down videos that are louder than most, so the volume doesn''t jump between videos. Quiet videos keep their volume. Only works for videos loaded with the Local API.'
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
+    Pause When Muted: "Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume."
     Continue Playback When Screen Is Locked: 'Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.'
     Switch to Audio in Background: 'Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.'
     Ignore Headphone Controls: 'Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don''t interrupt playback. Controls in the app and in the media notification keep working.'

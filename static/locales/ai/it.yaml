@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Chiudi nell’area di notifica"
       Minimize to Tray: "Riduci nell’area di notifica"
     Tray required for background refresh: "L’icona nell’area di notifica è necessaria quando l’aggiornamento degli abbonamenti in background è attivo."
-    Show Video Menu Button: Mostra il pulsante del menu video
+    Show Video Menu Button: "Mostra i pulsanti del menu su video e playlist"
+    Show Queue Menu Buttons: "Mostra i pulsanti del menu nella coda"
+    Show Watch Playlist Menu Buttons: "Mostra i pulsanti del menu nel pannello della playlist"
     Swipe to refresh: Scorri per aggiornare
     Blur Thumbnails: Sfoca le miniature
     Navigation:
@@ -963,6 +965,7 @@ Settings:
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizza il volume'
     Pause on Stream Recovery: "Metti in pausa al ripristino dello stream"
+    Pause When Muted: "Metti in pausa quando è disattivato l'audio"
     Buffering:
       Buffering: Buffering
       Description: Scegli quanta parte del video il lettore carica in anticipo e mantiene caricata.
@@ -1608,6 +1611,7 @@ Settings:
     Individual data: "Dati singoli"
     Import: "Importa"
     Export: "Esporta"
+    Import backup formats: "Formati supportati: OpenTubeX (.zip), backup di NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'La sincronizzazione è stata disconnessa perché questi dati dell''app sono stati ripristinati da un backup o da un altro dispositivo. Accedi di nuovo per sincronizzare questo dispositivo.'
     Revoke Session Tabs Warning: "Verranno eliminati anche i gruppi di schede sincronizzati di questo dispositivo."
@@ -2640,6 +2644,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Riavvolge solo se il video è rimasto in pausa almeno per questo tempo. Imposta 0 per riavvolgere dopo ogni pausa."
     Normalize Loudness: 'Abbassa il volume dei video più forti della maggior parte, così il volume non cambia bruscamente tra un video e l''altro. I video più bassi mantengono il loro volume. Funziona solo con i video caricati tramite le API locali.'
     Pause on Stream Recovery: "Quando lo stream video non riesce e il lettore lo ricarica o passa a un altro formato o motore, la riproduzione viene messa in pausa e l'errore rimane nella parte superiore del lettore finché non lo chiudi. Se disattivato, la riproduzione continua e l'errore appare brevemente come notifica."
+    Pause When Muted: "Mette in pausa il video quando ne disattivi l'audio o abbassi il volume a 0 e lo riprende quando alzi di nuovo il volume. Su Android e iOS vale anche per il volume multimediale del dispositivo."
     Continue Playback When Screen Is Locked: 'Mantiene l’audio in riproduzione in background e fornisce i controlli multimediali di Android. Disattiva questa opzione per mettere in pausa quando l’app non è più visibile.'
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'

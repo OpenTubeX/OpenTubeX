@@ -181,10 +181,11 @@
   align-self: center;
 }
 
-/* Lay out other media like the list items of YouTube videos. */
+/* Lay out other media like the list items of YouTube videos, whose thumbnail
+   track also holds the 10px margin that the gap takes here. */
 .externalQueueVideo {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: fit-content(calc(45% - 10px)) minmax(0, 1fr);
   align-items: start;
   gap: 10px;
   padding: 6px;
@@ -192,9 +193,11 @@
   text-decoration: none;
 }
 
+/* Like the thumbnails of YouTube videos, narrow rows scale it down instead of cropping it. */
 .queueThumbnail {
   aspect-ratio: 16 / 9;
-  block-size: 75px;
+  inline-size: 133px;
+  max-inline-size: 100%;
   border-radius: var(--shape-corner-small);
   object-fit: cover;
 }
@@ -382,7 +385,7 @@
     grid-column: 1;
   }
 
-  .fullscreenQueue .queueVideo {
+  .fullscreenQueue .queueItem:has(.queueItemMenu) .queueVideo {
     grid-row: span 2;
   }
 

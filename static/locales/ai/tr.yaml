@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Sistem tepsisine kapat"
       Minimize to Tray: "Sistem tepsisine küçült"
     Tray required for background refresh: "Arka planda abonelik yenileme etkinken tepsi simgesi gereklidir."
-    Show Video Menu Button: Video menüsü düğmesini göster
+    Show Video Menu Button: "Videolarda ve oynatma listelerinde menü düğmelerini göster"
+    Show Queue Menu Buttons: "Kuyrukta menü düğmelerini göster"
+    Show Watch Playlist Menu Buttons: "Oynatma listesi panelinde menü düğmelerini göster"
     Swipe to refresh: Yenilemek için kaydır
     Blur Thumbnails: Küçük resimleri bulanıklaştır
     Navigation:
@@ -963,6 +965,7 @@ Settings:
     Mono Audio: 'Mono ses'
     Normalize Loudness: 'Ses yüksekliğini normalleştir'
     Pause on Stream Recovery: "Akış kurtarmada duraklat"
+    Pause When Muted: "Ses kapatılınca duraklat"
     Buffering:
       Buffering: Arabelleğe Alma
       Description: Oynatıcının videonun ne kadarını önceden yükleyip yüklü tutacağını seçin.
@@ -1608,6 +1611,7 @@ Settings:
     Individual data: "Ayrı veriler"
     Import: "İçe aktar"
     Export: "Dışa aktar"
+    Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Bu uygulama verileri bir yedekten veya başka bir cihazdan geri yüklendiği için eşitleme oturumu kapatıldı. Bu cihazı eşitlemek için yeniden oturum açın.'
     Revoke Session Tabs Warning: "Bu cihazın eşitlenmiş sekme kümeleri de silinecek."
@@ -2640,6 +2644,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'
     Pause on Stream Recovery: "Video akışı başarısız olduğunda ve oynatıcı onu yeniden yüklediğinde ya da başka bir biçime veya motora geçtiğinde oynatma duraklatılır ve hata siz kapatana kadar oynatıcının üstünde kalır. Devre dışı bırakıldığında oynatma devam eder ve hata kısa süreliğine bildirim olarak görünür."
+    Pause When Muted: "Videonun sesini kapattığınızda veya ses düzeyini 0'a indirdiğinizde videoyu duraklatır, sesi yeniden açtığınızda devam ettirir. Android ve iOS'ta bu, cihazın medya ses düzeyi için de geçerlidir."
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'

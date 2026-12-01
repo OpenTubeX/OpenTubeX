@@ -118,16 +118,23 @@
 }
 
 /* Shaka disables the time button only while it shows "Live" at the live edge.
-   The dot sits slightly below the line's center to match the lowercase letters. */
+   Trimming the line to the capital letters centers "Live" in the pill for any
+   app font, and the dot sits on the middle of the capital letters. */
+:deep(.ft-time-display-group > button.shaka-current-time:disabled) {
+  display: block;
+  align-content: center;
+  text-box: trim-both cap alphabetic;
+}
+
 :deep(.ft-time-display-group > button.shaka-current-time:disabled)::before {
   content: '';
-  flex: none;
+  display: inline-block;
   inline-size: 8px;
   block-size: 8px;
   margin-inline-end: 6px;
   border-radius: 50%;
   background-color: #f22;
-  translate: 0 0.075em;
+  vertical-align: calc(0.5cap - 4px);
 }
 
 .ftVideoPlayer:not(.classicPlayerControls) :deep(.ft-time-display-group > .shaka-current-time),

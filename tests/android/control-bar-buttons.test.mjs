@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { goTo } from '../../e2e/helpers/app.mjs'
+import { goTo, goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
@@ -44,7 +44,7 @@ test('Android places the compact controls on the control bar, in the player menu
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
     await goTo(page, 'settings')
     while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Customize interface', exact: true }).click()
     await page.locator('[data-settings-subpage-tab="controlBar"]').click()
     const ids = section => page.locator(`[data-placement-section="${section}"] .placementItem`).evaluateAll(elements => (

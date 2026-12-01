@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Închide în zona de notificare"
       Minimize to Tray: "Minimizează în zona de notificare"
     Tray required for background refresh: "Pictograma din zona de notificare este necesară cât timp actualizarea abonamentelor în fundal este activată."
-    Show Video Menu Button: Afișează butonul meniului video
+    Show Video Menu Button: "Afișează butoanele de meniu pe videoclipuri și playlisturi"
+    Show Queue Menu Buttons: "Afișează butoanele de meniu în coadă"
+    Show Watch Playlist Menu Buttons: "Afișează butoanele de meniu în panoul playlistului"
     Swipe to refresh: Glisează pentru a reîmprospăta
     Blur Thumbnails: Estompează miniaturile
     Navigation:
@@ -963,6 +965,7 @@ Settings:
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizează volumul'
     Pause on Stream Recovery: "Pauză la recuperarea fluxului"
+    Pause When Muted: "Întrerupe la dezactivarea sunetului"
     Buffering:
       Buffering: Memorie tampon
       Description: Alege cât din videoclip încarcă playerul în avans și cât păstrează încărcat.
@@ -1621,6 +1624,7 @@ Settings:
     Individual data: "Date individuale"
     Import: "Importă"
     Export: "Exportă"
+    Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sincronizarea a fost deconectată deoarece aceste date ale aplicației au fost restaurate dintr-o copie de rezervă sau de pe alt dispozitiv. Conectează-te din nou pentru a sincroniza acest dispozitiv.'
     Revoke Session Tabs Warning: "Seturile de file sincronizate ale acestui dispozitiv vor fi și ele șterse."
@@ -2695,6 +2699,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Derulează înapoi doar dacă videoclipul a fost pe pauză cel puțin atât timp. Setează la 0 pentru a derula după fiecare pauză."
     Normalize Loudness: 'Reduce volumul videoclipurilor mai puternice decât majoritatea, astfel încât volumul să nu sară între videoclipuri. Videoclipurile cu volum redus își păstrează volumul. Funcționează doar pentru videoclipurile încărcate prin API-ul local.'
     Pause on Stream Recovery: "Când fluxul video eșuează și playerul îl reîncarcă sau trece la alt format sau motor, redarea este pusă pe pauză, iar eroarea rămâne în partea de sus a playerului până când o închizi. Când este dezactivat, redarea continuă, iar eroarea apare pentru scurt timp ca notificare."
+    Pause When Muted: "Întrerupe videoclipul când îi dezactivezi sunetul sau reduci volumul la 0 și îl reia când mărești din nou volumul. Pe Android și iOS, acest lucru se aplică și volumului media al dispozitivului."
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'

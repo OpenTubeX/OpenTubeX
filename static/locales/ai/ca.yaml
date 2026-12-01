@@ -731,7 +731,9 @@ Settings:
       Close to Tray: "Tanca a la safata"
       Minimize to Tray: "Minimitza a la safata"
     Tray required for background refresh: "La icona de la safata és necessària mentre l’actualització de subscripcions en segon pla està activada."
-    Show Video Menu Button: Mostra el botó del menú del vídeo
+    Show Video Menu Button: "Mostra els botons de menú als vídeos i les llistes de reproducció"
+    Show Queue Menu Buttons: "Mostra els botons de menú a la cua"
+    Show Watch Playlist Menu Buttons: "Mostra els botons de menú al tauler de la llista de reproducció"
     Swipe to refresh: Llisca per actualitzar
     Blur Thumbnails: Difumina les miniatures
     Navigation:
@@ -1184,6 +1186,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Format multimèdia predeterminat'
     Pause on Stream Recovery: "Posa en pausa en recuperar el flux"
+    Pause When Muted: "Posa en pausa en silenciar"
     Buffering:
       Buffering: Memòria intermèdia
       Description: Trieu quant de vídeo carrega el reproductor per avançat i quant en manté carregat.
@@ -1933,6 +1936,7 @@ Settings:
     Individual data: "Dades individuals"
     Import: "Importa"
     Export: "Exporta"
+    Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'S''ha tancat la sessió de la sincronització perquè aquestes dades de l''aplicació s''han restaurat d''una còpia de seguretat o d''un altre dispositiu. Torna a iniciar la sessió per sincronitzar aquest dispositiu.'
     Revoke Session Tabs Warning: "També se suprimiran els conjunts de pestanyes sincronitzats d’aquest dispositiu."
@@ -3189,6 +3193,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
     Normalize Loudness: 'Abaixa el volum dels vídeos que sonen més fort que la majoria perquè el volum no faci salts entre vídeos. Els vídeos fluixos mantenen el seu volum. Només funciona amb els vídeos carregats amb l''API local.'
     Pause on Stream Recovery: "Quan el flux de vídeo falla i el reproductor el torna a carregar o canvia a un altre format o motor, la reproducció es posa en pausa i l'error es manté a la part superior del reproductor fins que el descartis. Si està desactivat, la reproducció continua i l'error apareix breument com a notificació."
+    Pause When Muted: "Posa en pausa el vídeo quan el silencieu o abaixeu el volum a 0, i el reprèn quan torneu a apujar el volum. A Android i iOS, també s'aplica al volum multimèdia del dispositiu."
     Continue Playback When Screen Is Locked: 'Manté l’àudio reproduint-se en segon pla i proporciona controls multimèdia d’Android. Desactiveu-ho per posar en pausa quan l’aplicació deixi de ser visible.'
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'

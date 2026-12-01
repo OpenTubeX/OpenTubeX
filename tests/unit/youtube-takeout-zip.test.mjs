@@ -31,6 +31,8 @@ test('does not announce complete success after an empty playlist fails and a lat
     t: key => key,
     showToast: options => messages.push(options.message),
     closeTakeoutImport: () => { closed = true },
+    getDataScope: () => null,
+    importScopeChanged: () => false,
   })
   vm.runInContext(source.slice(source.indexOf('async function importSelectedTakeoutData()'), source.indexOf('async function promptAndWriteToFile(')), context)
   await context.importSelectedTakeoutData()

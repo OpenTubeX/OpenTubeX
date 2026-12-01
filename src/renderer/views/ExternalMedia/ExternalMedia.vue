@@ -69,6 +69,25 @@
       >
         <WatchVideoInfoSkeleton class="watchVideo" />
       </div>
+      <!-- The layout keeps the sidebar of the panels that open with the media,
+           so its queue can also skip media that fails to load. -->
+      <aside
+        v-if="hasSidebar"
+        class="sidebarArea"
+      >
+        <FtCard
+          v-if="loading && chatAvailable && chatOpen"
+          class="watchVideoSideBar externalMediaChatSkeleton"
+          aria-hidden="true"
+        >
+          <div class="externalMediaChatSkeletonTitle ft-shimmer" />
+          <LiveChatSkeleton />
+        </FtCard>
+        <WatchVideoQueue
+          v-if="queueAvailable"
+          class="watchVideoSideBar watchVideoQueue"
+        />
+      </aside>
     </div>
 
     <template v-else-if="info">
@@ -558,6 +577,7 @@ import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vu
 import WatchSidebarPanel from '../../components/WatchSidebarPanel/WatchSidebarPanel.vue'
 import WatchVideoToolbar from '../../components/WatchVideoToolbar/WatchVideoToolbar.vue'
 import WatchVideoInfoSkeleton from '../../components/WatchVideoInfoSkeleton/WatchVideoInfoSkeleton.vue'
+import LiveChatSkeleton from '../../components/LiveChatSkeleton/LiveChatSkeleton.vue'
 import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'

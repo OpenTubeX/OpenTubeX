@@ -675,7 +675,9 @@ Settings:
       Close to Tray: Beim Schließen dorthin ausblenden
       Minimize to Tray: Beim Minimieren dorthin ausblenden
     Tray required for background refresh: "Das Symbol im Infobereich ist erforderlich, solange die Hintergrundaktualisierung von Abonnements aktiviert ist."
-    Show Video Menu Button: Videomenü-Schaltfläche anzeigen
+    Show Video Menu Button: Menüschaltflächen bei Videos und Playlists anzeigen
+    Show Queue Menu Buttons: Menüschaltflächen in der Warteschlange anzeigen
+    Show Watch Playlist Menu Buttons: Menüschaltflächen im Playlist-Bereich anzeigen
     Swipe to refresh: Zum Aktualisieren wischen
     Haptic Feedback: Haptisches Feedback
     Ignore System Haptics Setting: Systemeinstellung für haptisches Feedback ignorieren
@@ -1429,6 +1431,7 @@ Settings:
     Enable Video Zoom: Videozoom aktivieren
     Enable Seek History: Sprungverlauf aktivieren
     Pause on Stream Recovery: Bei Stream-Wiederherstellung pausieren
+    Pause When Muted: Bei Stummschaltung pausieren
     Rewind on Resume: Beim Fortsetzen zurückspulen
     Minimum Pause Before Rewinding: Mindestpause vor dem Zurückspulen
     Voice-over Translation:
@@ -1656,6 +1659,7 @@ Settings:
     Import backup: Sicherung importieren
     Export backup: Sicherung exportieren
     Backup description: Profile, Playlists, Verlauf, Statistiken und übertragbare Einstellungen in einer ZIP-Datei sichern. Beim Import werden sie mit den vorhandenen Daten zusammengeführt.
+    Import backup formats: 'Unterstützte Formate: OpenTubeX (.zip), NewPipe-Sicherung (.zip)'
     Backup separate profile data: Diese Sicherung enthält auch die Daten eines getrennten Profils, die in dieses Profil wiederhergestellt werden. | Diese Sicherung enthält auch die Daten von {count} getrennten Profilen, die in diese Profile wiederhergestellt werden.
     Select backup data: Zu importierende Daten auswählen
     Profiles and subscriptions: Profile und Abonnements
@@ -3467,6 +3471,9 @@ Tooltips:
       Merkt sich bis zum Schließen der App, von wo du in jedem Video weggesprungen bist. Zeigt den Sprungverlauf im
       Einstellungsmenü des Players an und aktiviert die zugehörigen Tastenkürzel.
     Pause on Stream Recovery: "Wenn der Videostream fehlschlägt und der Player ihn neu lädt oder zu einem anderen Format oder einer anderen Engine wechselt, wird die Wiedergabe pausiert und der Fehler oben im Player angezeigt, bis du ihn ausblendest. Wenn deaktiviert, läuft die Wiedergabe weiter und der Fehler erscheint kurz als Benachrichtigung."
+    Pause When Muted: >-
+      Pausiert das Video, wenn du es stummschaltest oder die Lautstärke auf 0 stellst, und setzt es fort, sobald du die
+      Lautstärke wieder erhöhst. Unter Android und iOS gilt das auch für die Medienlautstärke des Geräts.
     Rewind on Resume: Springt beim Fortsetzen eines pausierten Videos um so viele Sekunden zurück, damit du die letzten Momente noch einmal siehst. Bei 0 ist die Funktion deaktiviert.
     Minimum Pause Before Rewinding: Spult nur zurück, wenn das Video mindestens so lange pausiert war. Bei 0 wird nach jeder Pause zurückgespult.
     Continue Playback When Screen Is Locked: >-

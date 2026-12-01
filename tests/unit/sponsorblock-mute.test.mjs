@@ -75,3 +75,25 @@ test('restores a pre-existing mute after temporary segment unmute', () => {
   controller.setSourceActive('segment', false)
   assert.equal(muted, true)
 })
+
+test('tells its own mute apart from the viewer muting', () => {
+  let muted = false
+  const controller = createSponsorBlockMuteController({
+    getMuted: () => muted,
+    setMuted: value => { muted = value }
+  })
+
+  controller.setSourceActive('segment', true)
+  controller.handleVolumeChange()
+  assert.equal(controller.isMutedBySponsorBlock(), true)
+
+  // The viewer changes only the volume during the segment.
+  controller.handleVolumeChange()
+  assert.equal(controller.isMutedBySponsorBlock(), true)
+
+  muted = false
+  controller.handleVolumeChange()
+  muted = true
+  controller.handleVolumeChange()
+  assert.equal(controller.isMutedBySponsorBlock(), false)
+})

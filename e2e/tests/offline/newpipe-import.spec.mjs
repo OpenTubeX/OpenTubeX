@@ -34,7 +34,7 @@ async function createNewPipeBackup() {
   }
 }
 
-test('NewPipe backups import watch history and playlists', async ({ page }) => {
+test('NewPipe backups import through the complete backup import and the individual imports', async ({ page }) => {
   const pageErrors = []
   page.on('pageerror', error => pageErrors.push(error.message))
   const dataSection = await goToSettingsSection(page, 'data')
@@ -45,7 +45,14 @@ test('NewPipe backups import watch history and playlists', async ({ page }) => {
     })
   }, await createNewPipeBackup())
 
-  await dataSection.getByRole('button', { name: 'Import history', exact: true }).click()
+  // NewPipe calls this ZIP its database export, so users pick it as a complete backup
+  await dataSection.getByRole('button', { name: 'Import backup', exact: true }).click()
+  const backupImport = page.locator('.settingsSubpageContent', { hasText: 'Select the data to import' })
+  // The checkbox list's styled label covers its input
+  await backupImport.locator('label', { hasText: 'Playlists' }).click()
+  await expect(backupImport.getByRole('checkbox', { name: 'Playlists' })).not.toBeChecked()
+  await backupImport.getByRole('button', { name: 'Import selected data' }).click()
+  await expect(backupImport).toBeHidden()
   await expect.poll(() => page.evaluate(() => {
     const historyById = window.$store.getters.getHistoryCacheById
     return ['newpipeAAAA', 'newpipeBBBB'].map(videoId => {
@@ -56,6 +63,7 @@ test('NewPipe backups import watch history and playlists', async ({ page }) => {
     { title: 'First video', timeWatched: 1700000000000, watchProgress: 120, isWatched: false },
     { title: 'Second video', timeWatched: 1700000100000, watchProgress: 300, isWatched: true },
   ])
+  expect(await page.evaluate(() => window.$store.getters.getAllPlaylists.some(playlist => playlist.playlistName === 'NewPipe playlist'))).toBe(false)
 
   await dataSection.getByRole('button', { name: 'Import playlists', exact: true }).click()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getAllPlaylists

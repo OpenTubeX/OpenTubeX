@@ -597,7 +597,9 @@ Settings:
       Close to Tray: "Tutup ke baki sistem"
       Minimize to Tray: "Minimalkan ke baki sistem"
     Tray required for background refresh: "Ikon baki sistem diperlukan selama pembaruan langganan di latar belakang diaktifkan."
-    Show Video Menu Button: Tampilkan tombol menu video
+    Show Video Menu Button: "Tampilkan tombol menu pada video dan playlist"
+    Show Queue Menu Buttons: "Tampilkan tombol menu di antrean"
+    Show Watch Playlist Menu Buttons: "Tampilkan tombol menu di panel playlist"
     Swipe to refresh: Geser untuk menyegarkan
     Blur Thumbnails: Buramkan gambar mini
     Navigation:
@@ -966,6 +968,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda saat pemulihan streaming"
+    Pause When Muted: "Jeda saat dibisukan"
     Buffering:
       Buffering: Buffering
       Description: Pilih seberapa banyak video yang dimuat pemutar lebih dahulu dan tetap dimuat.
@@ -1613,6 +1616,7 @@ Settings:
     Individual data: "Data individual"
     Import: "Impor"
     Export: "Ekspor"
+    Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinkronisasi dikeluarkan karena data aplikasi ini dipulihkan dari cadangan atau perangkat lain. Masuk lagi untuk menyinkronkan perangkat ini.'
     Revoke Session Tabs Warning: "Kumpulan tab tersinkronisasi perangkat ini juga akan dihapus."
@@ -2667,6 +2671,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'
     Pause on Stream Recovery: "Saat streaming video gagal dan pemutar memuatnya ulang atau beralih ke format atau mesin lain, pemutaran dijeda dan galat tetap ditampilkan di bagian atas pemutar sampai Anda menutupnya. Jika dinonaktifkan, pemutaran berlanjut dan galat muncul sebentar sebagai notifikasi."
+    Pause When Muted: "Menjeda video saat Anda membisukannya atau menurunkan volumenya ke 0, dan melanjutkannya saat Anda menaikkan volume lagi. Di Android dan iOS, ini juga berlaku untuk volume media perangkat."
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'

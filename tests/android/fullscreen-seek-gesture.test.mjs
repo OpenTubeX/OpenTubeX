@@ -345,7 +345,7 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
     adb('settings', 'put', 'system', 'user_rotation', '0')
     await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-      store.commit('setSettingsWindowSection', 'playback')
+      store.commit('setSettingsWindowSection', 'player')
       store.dispatch('showSettingsWindow')
     })
     const previewToggle = page.locator('[data-setting-key="showMobileSeekPreview"]')

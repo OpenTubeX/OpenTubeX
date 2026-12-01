@@ -72,6 +72,8 @@ function fixture() {
     player: { addEventListener: noop, removeEventListener: noop, configure: noop, load: async () => {} },
     pendingMetadataSeek: null,
     pendingFormatSwitchState: null,
+    selectionPlaybackState: null,
+    pauseWhenMuted: { cancelResume() {} },
     progressivePlayback: { value: false },
     bufferingConfig: { value: {} },
   }

@@ -609,7 +609,9 @@ Settings:
       Close to Tray: "Lukk til systemtrauet"
       Minimize to Tray: "Minimer til systemtrauet"
     Tray required for background refresh: "Ikonet i systemtrauet er påkravd medan oppdatering av abonnement i bakgrunnen er aktivert."
-    Show Video Menu Button: Vis videomenyknapp
+    Show Video Menu Button: "Vis menyknappar på videoar og spelelister"
+    Show Queue Menu Buttons: "Vis menyknappar i køen"
+    Show Watch Playlist Menu Buttons: "Vis menyknappar i spelelistepanelet"
     Swipe to refresh: Sveip for å oppdatere
     Blur Thumbnails: Gjer miniatyrbilete uskarpe
     Navigation:
@@ -1046,6 +1048,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Medieformat'
     Pause on Stream Recovery: "Set på pause ved gjenoppretting av straum"
+    Pause When Muted: "Set på pause ved demping"
     Buffering:
       Buffering: Bufring
       Description: Vel kor mykje av videoen avspelaren lastar inn på førehand og held innlasta.
@@ -1768,6 +1771,7 @@ Settings:
     Individual data: "Enkeltdata"
     Import: "Importer"
     Export: "Eksporter"
+    Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Synkroniseringa vart logga ut fordi desse appdataa vart gjenoppretta frå ein tryggleikskopi eller ei anna eining. Logg på igjen for å synkronisere denne eininga.'
     Revoke Session Tabs Warning: "Dei synkroniserte fanesetta til denne eininga vert òg sletta."
@@ -2951,6 +2955,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Spolar berre tilbake når videoen har vore på pause minst så lenge. Set til 0 for å spole tilbake etter kvar pause."
     Normalize Loudness: 'Skrur ned videoar som er høgare enn dei fleste, slik at lydstyrken ikkje hoppar mellom videoar. Stille videoar held på lydstyrken sin. Fungerer berre for videoar som er lasta inn med det lokale API-et.'
     Pause on Stream Recovery: "Når videostraumen feilar og spelaren lastar han inn på nytt eller byter til eit anna format eller ein annan motor, vert avspelinga sett på pause, og feilen vert ståande øvst i spelaren til du lukkar han. Når dette er slått av, held avspelinga fram, og feilen vert vist kort som eit varsel."
+    Pause When Muted: "Set videoen på pause når du dempar han eller skrur volumet ned til 0, og held fram når du skrur volumet opp att. På Android og iOS gjeld dette òg medievolumet til eininga."
     Continue Playback When Screen Is Locked: 'Held fram med lydavspeling i bakgrunnen og viser Android-mediekontrollar. Slå av dette for å setje på pause når appen ikkje lenger er synleg.'
     Switch to Audio in Background: 'Spelar av lydformat medan appen køyrer i bakgrunnen eller skjermen er av, noko som sparar data og batteri. Bilete-i-bilete held på videoen. Videoen kjem tilbake når du opnar appen att. Krev at avspelinga held fram når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspelings-, pause- og hoppekommandoar frå Bluetooth-einingar, kabla hovudtelefonar og medietastar på tastatur, slik at utilsikta trykk på øyreplugger ikkje avbryt avspelinga. Kontrollane i appen og i medievarselet fungerer framleis.'

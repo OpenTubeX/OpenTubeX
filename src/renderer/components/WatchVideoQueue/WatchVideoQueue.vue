@@ -127,6 +127,7 @@
             :data="listVideoData(item)"
             appearance="watchPlaylistItem"
             force-list-type="list"
+            :row-menu-items="queueItemActions(item.queueItemId)"
             @open-video="({ opensWatchPage }) => playQueuedVideo(item.queueItemId, opensWatchPage)"
             @pause-player="emit('pause-player')"
           />
@@ -139,6 +140,13 @@
             @click.capture="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
             @auxclick.middle="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
             @click="playExternalQueuedVideo(item.queueItemId, $event)"
+            @contextmenu="openContextMenu"
+            @keydown="handleMenuKeydown"
+            @pointerdown="startMenuHold"
+            @pointermove="moveMenuHold"
+            @pointerup="cancelMenuHold"
+            @pointercancel="cancelMenuHold"
+            @dragstart="handleMenuHoldDragStart"
           >
             <FtRetryImage
               class="queueThumbnail"
@@ -159,6 +167,7 @@
             </span>
           </RouterLink>
           <FtIconButton
+            v-if="store.getters.getShowQueueMenuButtons"
             :ref="element => setQueueItemMenuButton(item.queueItemId, element)"
             class="queueItemMenu"
             :title="t('Video.More Options')"
@@ -197,6 +206,7 @@ import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import {
   isPlainLeftClick,
   openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
@@ -325,16 +335,21 @@ const queueItemMenuPadding = computed(() => touchLayout.value ? 15 : 6)
 
 const queueItemMenuButtons = new Map()
 const openMenuQueueItemId = ref(null)
-const queueItemMenuItems = computed(() => {
-  const index = items.value.findIndex(item => item.queueItemId === openMenuQueueItemId.value)
+// The menu button is optional, so right-click and long-press menus offer these actions too.
+function queueItemActions(queueItemId) {
+  const index = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (index === -1) return []
-  const queueItemId = openMenuQueueItemId.value
   return [
     { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveWithKeyboard(queueItemId, -1) },
     { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveWithKeyboard(queueItemId, 1) },
     { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },
   ]
-})
+}
+const queueItemMenuItems = computed(() => queueItemActions(openMenuQueueItemId.value))
+
+function queueItemTitle(queueItemId) {
+  return items.value.find(item => item.queueItemId === queueItemId)?.title ?? t('Video.More Options')
+}
 
 function setQueueItemMenuButton(queueItemId, component) {
   if (component) {
@@ -346,9 +361,20 @@ function setQueueItemMenuButton(queueItemId, component) {
 
 function openQueueItemMenu(queueItemId) {
   openMenuQueueItemId.value = queueItemId
-  openButtonMenu(queueItemMenuButtons.get(queueItemId).$el.querySelector('button'), queueItemMenuItems,
-    items.value.find(item => item.queueItemId === queueItemId)?.title ?? t('Video.More Options'))
+  openButtonMenu(queueItemMenuButtons.get(queueItemId).$el.querySelector('button'), queueItemMenuItems, queueItemTitle(queueItemId))
 }
+
+// Media from other sites has no video menu, so a right click or long press opens the queue actions.
+const {
+  startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, openContextMenu, handleMenuKeydown,
+} = useCardContextMenu({
+  items: queueItemMenuItems,
+  title: () => queueItemTitle(openMenuQueueItemId.value),
+  beforeOpen(event) {
+    const id = event.target.closest('[data-queue-item-id]')?.dataset.queueItemId
+    openMenuQueueItemId.value = items.value.find(item => String(item.queueItemId) === id)?.queueItemId ?? null
+  },
+})
 
 function closeQueueItemMenu() {
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: queueItemMenuItems }))

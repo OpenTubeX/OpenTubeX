@@ -378,7 +378,9 @@ Settings:
       Close to Tray: "Zamykaj do zasobnika"
       Minimize to Tray: "Minimalizuj do zasobnika"
     Tray required for background refresh: "Ikona w zasobniku jest wymagana, gdy odświeżanie subskrypcji w tle jest włączone."
-    Show Video Menu Button: Pokaż przycisk menu filmu
+    Show Video Menu Button: "Pokaż przyciski menu przy filmach i playlistach"
+    Show Queue Menu Buttons: "Pokaż przyciski menu w kolejce"
+    Show Watch Playlist Menu Buttons: "Pokaż przyciski menu w panelu playlisty"
     Swipe to refresh: Przeciągnij, aby odświeżyć
     Blur Thumbnails: Rozmyj miniatury
     Navigation:
@@ -620,6 +622,7 @@ Settings:
     Mono Audio: 'Dźwięk mono'
     Normalize Loudness: 'Normalizuj głośność'
     Pause on Stream Recovery: "Wstrzymaj przy odzyskiwaniu strumienia"
+    Pause When Muted: "Wstrzymuj po wyciszeniu"
     Buffering:
       Buffering: Buforowanie
       Description: Wybierz, jaką część filmu odtwarzacz wczytuje z wyprzedzeniem i zachowuje wczytaną.
@@ -1106,6 +1109,7 @@ Settings:
     Individual data: "Poszczególne dane"
     Import: "Importuj"
     Export: "Eksportuj"
+    Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
   Sync Settings:
     Automatic Sync Paused: 'Automatyczna synchronizacja jest wstrzymana, ponieważ synchronizacja usunęłaby wcześniej zsynchronizowane elementy. Przejrzyj usunięcia, aby ją wznowić.'
     Review Deletions: 'Przejrzyj usunięcia'
@@ -1858,6 +1862,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Przewija wstecz tylko wtedy, gdy film był wstrzymany co najmniej tak długo. Ustaw 0, aby przewijać po każdej pauzie."
     Normalize Loudness: 'Ścisza filmy, które są głośniejsze niż większość, aby głośność nie skakała między filmami. Ciche filmy zachowują swoją głośność. Działa tylko w przypadku filmów wczytanych przez lokalne API.'
     Pause on Stream Recovery: "Gdy strumień wideo zawiedzie, a odtwarzacz załaduje go ponownie lub przełączy się na inny format lub silnik, odtwarzanie zostanie wstrzymane, a błąd pozostanie u góry odtwarzacza, dopóki go nie zamkniesz. Po wyłączeniu odtwarzanie jest kontynuowane, a błąd pojawia się na chwilę jako powiadomienie."
+    Pause When Muted: "Wstrzymuje film, gdy go wyciszysz lub zmniejszysz głośność do 0, i wznawia go, gdy ponownie zwiększysz głośność. Na Androidzie i iOS dotyczy to również głośności multimediów urządzenia."
     Continue Playback When Screen Is Locked: 'Utrzymuje odtwarzanie dźwięku w tle i udostępnia elementy sterowania multimediami Androida. Wyłącz, aby wstrzymywać odtwarzanie, gdy aplikacja nie jest już widoczna.'
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'

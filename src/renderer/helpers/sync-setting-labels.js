@@ -106,6 +106,7 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Player Controls.Seek Bar Filmstrip'
   ],
   pauseOnStreamRecovery: 'Settings.Player Settings.Pause on Stream Recovery',
+  pauseWhenMuted: 'Settings.Player Settings.Pause When Muted',
   enableSkipSilenceByDefault: 'Settings.Player Settings.Enable Skip Silence by Default',
   enableSubtitlesByDefault: 'Settings.Player Settings.Turn on Subtitles by Default',
   enableVideoMetadataCache: 'Settings.Privacy Settings.Cache Video Metadata',
@@ -359,6 +360,8 @@ export const SYNC_SETTING_LABELS = {
   showThumbnailPreviews: 'Settings.General Settings.Show Thumbnail Previews',
   showToastTimeoutIndicator: 'Settings.Theme Settings.Show Toast Timeout Indicator',
   showVideoMenuButton: 'Settings.General Settings.Show Video Menu Button',
+  showQueueMenuButtons: 'Settings.General Settings.Show Queue Menu Buttons',
+  showWatchPlaylistMenuButtons: 'Settings.General Settings.Show Watch Playlist Menu Buttons',
   showVideoTitleWhenPaused: 'Settings.Distraction Free Settings.Show Video Title',
   hideFullscreenVideoTitle: 'Settings.Distraction Free Settings.Hide Full Screen Video Title',
   sponsorBlockChannelWhitelist: 'Video.Player.SponsorBlock.WhitelistChannel',

@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Sulge süsteemisalve"
       Minimize to Tray: "Minimeeri süsteemisalve"
     Tray required for background refresh: "Süsteemisalve ikoon on vajalik, kui tellimuste taustal värskendamine on lubatud."
-    Show Video Menu Button: Kuva videomenüü nupp
+    Show Video Menu Button: "Kuva videotel ja esitusloenditel menüünupud"
+    Show Queue Menu Buttons: "Kuva esitusjärjekorras menüünupud"
+    Show Watch Playlist Menu Buttons: "Kuva esitusloendi paanil menüünupud"
     Swipe to refresh: Värskendamiseks viipa
     Blur Thumbnails: Hägusta pisipildid
     Navigation:
@@ -963,6 +965,7 @@ Settings:
     Mono Audio: 'Monoheli'
     Normalize Loudness: 'Normaliseeri helitugevus'
     Pause on Stream Recovery: "Peata voo taastamisel"
+    Pause When Muted: "Peata vaigistamisel"
     Buffering:
       Buffering: Puhverdamine
       Description: Vali, kui palju videost mängija ette laadib ja laadituna hoiab.
@@ -1608,6 +1611,7 @@ Settings:
     Individual data: "Üksikud andmed"
     Import: "Impordi"
     Export: "Ekspordi"
+    Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sünkroonimisest logiti välja, sest need rakenduse andmed taastati varukoopiast või teisest seadmest. Selle seadme sünkroonimiseks logi uuesti sisse.'
     Revoke Session Tabs Warning: "Samuti kustutatakse selle seadme sünkroonitud vahelehtede komplektid."
@@ -2643,6 +2647,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'
     Pause on Stream Recovery: "Kui videovoog ebaõnnestub ja mängija laadib selle uuesti või lülitub teisele vormingule või mootorile, peatatakse taasesitus ja viga jääb mängija ülaossa, kuni selle sulged. Kui see on välja lülitatud, jätkub taasesitus ja viga kuvatakse lühidalt teavitusena."
+    Pause When Muted: "Peatab video, kui selle vaigistad või helitugevuse 0-ni keerad, ja jätkab, kui helitugevuse uuesti suuremaks keerad. Androidis ja iOS-is kehtib see ka seadme meedia helitugevuse kohta."
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'

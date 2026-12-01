@@ -2382,6 +2382,8 @@ import {
   setGoogleVideoConnectionTimeout
 } from '../../helpers/player/googleVideoFallback'
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../helpers/player/volume-storage'
+import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
+import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
 import { parseChannelPreferences, removeChannelPreference } from '../../helpers/channel-preferences'
 import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
@@ -3134,9 +3136,31 @@ const sleepTimer = useSleepTimer({
   isPaused: () => video.value?.paused ?? true,
   isSeeking: () => video.value?.seeking ?? false,
   onExpired: () => showToast({ message: t('Video.Player.Sleep Timer.Timer ended'), icon: ['fas', 'clock'], important: true }),
-  pausePlayback: () => video.value?.pause(),
+  pausePlayback: () => {
+    pauseWhenMuted.cancelResume()
+    video.value?.pause()
+  },
   seekTo: seconds => { if (video.value) setCurrentTime(seconds) },
   tabId,
+})
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const pauseWhenMutedEnabled = computed(() => store.getters.getPauseWhenMuted)
+const pauseWhenMuted = createPauseWhenMutedController({
+  isEnabled: () => pauseWhenMutedEnabled.value,
+  getMedia: () => video.value,
+  isPlaybackIntended,
+  pause,
+  play,
+})
+let stopWatchingDeviceVolume = null
+watch(pauseWhenMutedEnabled, (enabled) => {
+  stopWatchingDeviceVolume?.()
+  stopWatchingDeviceVolume = enabled ? watchDeviceMediaVolumeMuted(pauseWhenMuted.setDeviceMuted) : null
+}, { immediate: true })
+onBeforeUnmount(() => {
+  stopWatchingDeviceVolume?.()
+  pauseWhenMuted.cancelResume()
 })
 
 const vrCanvas = useTemplateRef('vrCanvas')
@@ -6101,8 +6125,7 @@ const mobileAdjustments = createMobilePlayerAdjustments({
       const { ScreenBrightness } = await import('@capacitor-community/screen-brightness')
       return (await ScreenBrightness.getBrightness()).brightness
     }
-    const { Volume } = await import('@capawesome/capacitor-volume')
-    return (await Volume.getVolume()).volume
+    return await getDeviceMediaVolume()
   },
   async write(action, value) {
     if (action === 'speed') {
@@ -7439,6 +7462,7 @@ function registerMediaSessionHandlers() {
       if (!videoElement) return
       const wasPaused = videoElement.paused
       mediaSessionStopped = true
+      pauseWhenMuted.cancelResume()
       initialAutoplayCanceled = true
       setFormatSwitchPaused(true)
       if (wasPaused) videoElement.autoplay = false
@@ -7577,6 +7601,7 @@ function handleRateChange() {
 }
 
 function handlePlay() {
+  pauseWhenMuted.handlePlay()
   const allowBackgroundPlay = backgroundPlayRequested
   backgroundPlayRequested = false
   if (shortsNavigationSuspended.value) {
@@ -7940,6 +7965,9 @@ function updateVolume() {
     .forEach(segment => {
       segment.unskipped = !video_.muted
     })
+  // SponsorBlock mutes only a segment, so its mute must not pause the video,
+  // even when the viewer changes the volume during the segment.
+  pauseWhenMuted.setPlayerMuted(video_.volume === 0 || (video_.muted && !sponsorBlockMuteController.isMutedBySponsorBlock()))
   if (sponsorBlockVolumeChange) {
     return
   }
@@ -8498,6 +8526,7 @@ function handleMobileAdjustmentsVisibility() {
   // A Full Screen start that arrived while hidden waits for the app to return.
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS && mobileAdjustmentsVisible.value) applyPendingPresentationModes()
   if (process.env.IS_IOS && !mobileAdjustmentsVisible.value && !store.getters.getContinuePlaybackWhenScreenIsLocked) {
+    pauseWhenMuted.cancelResume()
     video.value?.pause()
   }
 }
@@ -10747,15 +10776,16 @@ function registerLockControlsButton() {
 /** Settles once the latest legacy format has loaded or failed to */
 let legacyFormatSelection = Promise.resolve()
 
+/**
+ * Loading a new legacy source pauses the media element, and its autoplay
+ * attribute then starts it again. Keep the state from before the first
+ * pending user selection, as a newer one finds the element paused.
+ * @type {{ wasPaused: boolean, autoplay: boolean, trackPlayback: () => void } | null}
+ */
+let selectionPlaybackState = null
+
 function registerLegacyQualitySelection() {
   let selectionGeneration = 0
-  /**
-   * Loading a new source pauses the media element, and its autoplay
-   * attribute then starts it again. Keep the state from before the first
-   * pending user selection, as a newer one finds the element paused.
-   * @type {{ wasPaused: boolean, autoplay: boolean, trackPlayback: () => void } | null}
-   */
-  let selectionPlaybackState = null
 
   events.addEventListener('setLegacyFormat', (/** @type {CustomEvent} */ event) => {
     legacyFormatSelection = selectLegacyFormat(event)
@@ -11835,6 +11865,7 @@ function frameByFrame(step) {
     return
   }
 
+  pauseWhenMuted.cancelResume()
   video.value.pause()
 
   /** @type {number} */
@@ -12449,6 +12480,7 @@ async function keyboardShortcutHandler(event) {
           // as naturally completed playback.
           endSeekTarget = seekRange.end
           playbackEnded.value = !video_.seeking
+          pauseWhenMuted.cancelResume()
           syncPlayPauseControlIcons()
         }
         showOverlayControls()
@@ -14227,7 +14259,7 @@ watch(
 
     pendingFormatSwitchState = null
     // A pause during the switch updates its state.
-    if (switchState.wasPaused || (switchState.awaitingAutoplay && initialAutoplayCanceled) || props.pauseForStreamRecovery) {
+    if (formatSwitchEndsPaused(switchState)) {
       video_.pause()
     } else {
       video_.play()
@@ -14240,7 +14272,10 @@ watch(
 // Stream-failure recovery pauses in place so the notice can be read and
 // reported before playback continues.
 watch(() => props.streamRecoveryNotice, notice => {
-  if (notice !== null && props.pauseForStreamRecovery) video.value?.pause()
+  if (notice !== null && props.pauseForStreamRecovery) {
+    pauseWhenMuted.cancelResume()
+    video.value?.pause()
+  }
 })
 
 function dismissStreamRecoveryNotice() {
@@ -14432,6 +14467,7 @@ let resumeShortsAfterActivation = false
 function suspendForShortsNavigation() {
   if (!props.shortsPlayer || shortsNavigationSuspended.value || !video.value) return
   resumeShortsAfterActivation = !video.value.paused
+  pauseWhenMuted.cancelResume()
   video.value.pause()
   shortsNavigationSuspended.value = true
   sleepTimer.pauseCountdown()
@@ -14517,6 +14553,8 @@ function isInPictureInPicture() {
 function pause() {
   initialAutoplayCanceled = true
   setFormatSwitchPaused(true)
+  // Pause When Muted pauses through here too, and only then takes over resuming.
+  pauseWhenMuted.cancelResume()
   const videoElement = video.value
   if (!videoElement) return
   const wasPaused = videoElement.paused
@@ -14527,14 +14565,30 @@ function pause() {
 }
 
 /**
- * Records a play or pause request while a format switch loads, as the switch
- * otherwise restores the state from before it started.
+ * Records a play or pause request while a format switch or a legacy quality
+ * selection loads, as they otherwise restore the state from before they started.
  * @param {boolean} paused
  */
 function setFormatSwitchPaused(paused) {
+  if (selectionPlaybackState !== null) selectionPlaybackState.wasPaused = paused
   if (pendingFormatSwitchState === null) return
   pendingFormatSwitchState.wasPaused = paused
   if (!paused) pendingFormatSwitchState.awaitingAutoplay = false
+}
+
+/** @param {NonNullable<typeof pendingFormatSwitchState>} switchState */
+function formatSwitchEndsPaused(switchState) {
+  return switchState.wasPaused || (switchState.awaitingAutoplay && initialAutoplayCanceled) || props.pauseForStreamRecovery
+}
+
+/**
+ * Whether the video plays or is about to, as format switches and legacy
+ * quality selections pause the element while they load.
+ */
+function isPlaybackIntended() {
+  if (pendingFormatSwitchState !== null) return !formatSwitchEndsPaused(pendingFormatSwitchState)
+  if (selectionPlaybackState !== null) return !selectionPlaybackState.wasPaused
+  return !!video.value && !isPausedByUser(video.value) && !video.value.ended
 }
 
 function play() {

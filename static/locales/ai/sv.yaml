@@ -596,7 +596,9 @@ Settings:
       Close to Tray: "Stäng till systemfältet"
       Minimize to Tray: "Minimera till systemfältet"
     Tray required for background refresh: "Ikonen i systemfältet krävs medan uppdatering av prenumerationer i bakgrunden är aktiverad."
-    Show Video Menu Button: Visa videomenyknapp
+    Show Video Menu Button: "Visa menyknappar på videor och spellistor"
+    Show Queue Menu Buttons: "Visa menyknappar i kön"
+    Show Watch Playlist Menu Buttons: "Visa menyknappar i spellistpanelen"
     Swipe to refresh: Svep för att uppdatera
     Blur Thumbnails: Gör miniatyrbilder suddiga
     Navigation:
@@ -963,6 +965,7 @@ Settings:
     Mono Audio: 'Monoljud'
     Normalize Loudness: 'Normalisera ljudstyrka'
     Pause on Stream Recovery: "Pausa vid återställning av ström"
+    Pause When Muted: "Pausa vid ljud av"
     Buffering:
       Buffering: Buffring
       Description: Välj hur mycket av videon som spelaren läser in i förväg och behåller inläst.
@@ -1608,6 +1611,7 @@ Settings:
     Individual data: "Enskilda data"
     Import: "Importera"
     Export: "Exportera"
+    Import backup formats: "Format som stöds: OpenTubeX (.zip), NewPipe-säkerhetskopia (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Synkroniseringen loggades ut eftersom dessa appdata återställdes från en säkerhetskopia eller en annan enhet. Logga in igen för att synkronisera den här enheten.'
     Revoke Session Tabs Warning: "Den här enhetens synkroniserade flikuppsättningar kommer också att raderas."
@@ -2641,6 +2645,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Spolar bara tillbaka om videon har varit pausad minst så länge. Ställ in på 0 för att spola tillbaka efter varje paus."
     Normalize Loudness: 'Sänker volymen på videor som är högre än de flesta, så att volymen inte hoppar mellan videor. Tysta videor behåller sin volym. Fungerar bara för videor som har lästs in med det lokala API:et.'
     Pause on Stream Recovery: "När videoströmmen misslyckas och spelaren läser in den igen eller byter till ett annat format eller en annan motor pausas uppspelningen och felet visas överst i spelaren tills du stänger det. När inställningen är av fortsätter uppspelningen och felet visas kort som en avisering."
+    Pause When Muted: "Pausar videon när du stänger av ljudet eller sänker volymen till 0, och återupptar den när du höjer volymen igen. På Android och iOS gäller det även enhetens medievolym."
     Continue Playback When Screen Is Locked: 'Fortsätter spela upp ljud i bakgrunden och tillhandahåller Android-mediekontroller. Stäng av detta för att pausa när appen inte längre är synlig.'
     Switch to Audio in Background: 'Spelar upp ljudformat medan appen körs i bakgrunden eller skärmen är avstängd, vilket sparar data och batteri. Bild-i-bild behåller videon. Videon kommer tillbaka när du öppnar appen igen. Kräver att uppspelningen fortsätter när skärmen är låst.'
     Ignore Headphone Controls: 'Ignorerar uppspelnings-, paus- och hoppkommandon från Bluetooth-enheter, trådbundna hörlurar och medietangenter på tangentbord, så att oavsiktliga tryck på hörsnäckor inte avbryter uppspelningen. Kontrollerna i appen och i medieaviseringen fungerar fortfarande.'

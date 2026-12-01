@@ -711,7 +711,9 @@ Settings:
       Close to Tray: "Uždaryti į sistemos dėklą"
       Minimize to Tray: "Sumažinti į sistemos dėklą"
     Tray required for background refresh: "Sistemos dėklo piktograma būtina, kol įjungtas prenumeratų atnaujinimas fone."
-    Show Video Menu Button: Rodyti vaizdo įrašo meniu mygtuką
+    Show Video Menu Button: "Rodyti meniu mygtukus prie vaizdo įrašų ir grojaraščių"
+    Show Queue Menu Buttons: "Rodyti meniu mygtukus eilėje"
+    Show Watch Playlist Menu Buttons: "Rodyti meniu mygtukus grojaraščio skydelyje"
     Swipe to refresh: Perbraukite, kad atnaujintumėte
     Blur Thumbnails: Sulieti miniatiūras
     Navigation:
@@ -1148,6 +1150,7 @@ Settings:
     Default Media Format:
       Default Media Format: 'Numatytasis medijos formatas'
     Pause on Stream Recovery: "Pristabdyti atkuriant srautą"
+    Pause When Muted: "Pristabdyti nutildžius"
     Buffering:
       Buffering: Buferizavimas
       Description: Pasirinkite, kiek vaizdo įrašo grotuvas įkelia iš anksto ir laiko įkelto.
@@ -1862,6 +1865,7 @@ Settings:
     Individual data: "Atskiri duomenys"
     Import: "Importuoti"
     Export: "Eksportuoti"
+    Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
   Sync Settings:
     Signed Out After Restore: 'Sinchronizavimas atjungtas, nes šios programėlės duomenys buvo atkurti iš atsarginės kopijos arba kito įrenginio. Prisijunkite iš naujo, kad sinchronizuotumėte šį įrenginį.'
     Revoke Session Tabs Warning: "Taip pat bus ištrinti šio įrenginio sinchronizuoti skirtukų rinkiniai."
@@ -3063,6 +3067,7 @@ Tooltips:
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'
     Pause on Stream Recovery: "Kai vaizdo srautas nepavyksta ir grotuvas jį įkelia iš naujo arba perjungia į kitą formatą ar variklį, atkūrimas pristabdomas, o klaida lieka grotuvo viršuje, kol ją uždarysite. Išjungus atkūrimas tęsiamas, o klaida trumpai parodoma kaip pranešimas."
+    Pause When Muted: "Pristabdo vaizdo įrašą, kai jį nutildote arba sumažinate garsumą iki 0, ir tęsia, kai vėl padidinate garsumą. „Android“ ir „iOS“ sistemose tai taikoma ir įrenginio medijos garsumui."
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
