@@ -1695,12 +1695,20 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
       body: isInit ? fixture.subarray(0, fragmentStart) : fixture.subarray(fragmentStart)
     })
   })
+  await page.evaluate(() => window.$store.dispatch('updateUseQuickPlaybackSpeedBar', true))
 
   await openLiveStream(page, 'https://www.twitch.tv/testchannel')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const video = player.locator('video')
   const isLive = () => player.evaluate(element => element.ui?.getControls().getPlayer().isLive() ?? false)
   await expect.poll(isLive).toBe(true)
+  const liveTime = player.locator('.shaka-current-time:not(.ft-playback-adjusted-time)')
+  const speedBar = player.locator('.ft-quick-playback-rate-bar')
+  // Shaka cancels faster speeds at the live edge, so the speed presets only show behind it
+  await player.hover()
+  await expect(liveTime).toBeDisabled()
+  // toBeHidden would also pass while Shaka rebuilds the controls without the bar
+  await expect(speedBar).toHaveCSS('display', 'none')
   // The seek bar covers the whole broadcast, although the live playlist only covers the last seconds
   await expect.poll(() => player.evaluate(element => {
     const { start, end } = element.ui.getControls().getPlayer().seekRange()
@@ -1719,7 +1727,6 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
   expect(await video.evaluate(element => element.currentTime)).toBeLessThan(25)
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 
-  const liveTime = player.locator('.shaka-current-time:not(.ft-playback-adjusted-time)')
   // Shaka only enables the time once playback is behind live, and only updates it while the controls are shown
   let hoverX = 10
   await expect.poll(async () => {
@@ -1727,9 +1734,16 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
     await player.hover({ position: { x: hoverX, y: 10 } })
     return await liveTime.isEnabled()
   }).toBe(true)
+  await expect(speedBar).toBeVisible()
   await liveTime.click()
   // The recording is an EVENT playlist, which Shaka does not consider live
   await expect.poll(isLive).toBe(true)
+  await expect.poll(async () => {
+    hoverX = 30 - hoverX
+    await player.hover({ position: { x: hoverX, y: 10 } })
+    return await liveTime.isDisabled()
+  }).toBe(true)
+  await expect(speedBar).toHaveCSS('display', 'none')
 })
 
 /**

@@ -40,17 +40,33 @@ test('DVR livestream offers both playback speed controls', async ({ app, page, a
   const video = player.locator('video')
   await video.evaluate(element => element.pause())
   expect(await player.evaluate(element => element.ui.getControls().getPlayer().isLive())).toBe(true)
-  await player.evaluate(element => {
+  /** @param {'start' | 'end'} edge */
+  const seekNear = edge => player.evaluate((element, edge) => {
     const controls = element.ui.getControls()
-    controls.getVideo().currentTime = controls.getPlayer().seekRange().start + 5
-  })
-  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('shown', 'true'))
+    const range = controls.getPlayer().seekRange()
+    controls.getVideo().currentTime = edge === 'start' ? range.start + 5 : range.end
+  }, edge)
   const bar = player.locator('.ft-quick-playback-rate-bar')
+  const rateMenuItem = player.locator('.shaka-overflow-menu .shaka-playbackrate-button')
+
+  // Shaka cancels faster speeds at the live edge, so the speed controls only show behind it
+  await seekNear('end')
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('shown', 'true'))
+  await expect(player.locator('.shaka-current-time:not(.ft-playback-adjusted-time)')).toBeDisabled()
+  // toBeHidden would also pass while Shaka rebuilds the controls without them
+  await expect(bar).toHaveCSS('display', 'none')
+  await openPlayerOptions(player)
+  await expect(player.locator('.shaka-overflow-menu')).toBeVisible()
+  await expect(rateMenuItem).toHaveCSS('display', 'none')
+  await seekNear('start')
+  await expect(rateMenuItem).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(player.locator('.shaka-overflow-menu')).toBeHidden()
   await expect(bar).toBeVisible()
   await bar.locator('[data-rate="1.5"]').click()
   await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.5)
   await openPlayerOptions(player)
-  await expect(player.locator('.shaka-playbackrate-button')).toBeVisible()
+  await expect(rateMenuItem).toBeVisible()
   await attachScreenshot('DVR playback speed controls')
   await player.locator('.shaka-playbackrate-button').click()
   await player.locator('.shaka-playback-rates .shaka-playback-rate-preset-btn[data-rate="2"]').click()
