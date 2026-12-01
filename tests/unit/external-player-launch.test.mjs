@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
@@ -117,5 +120,38 @@ test('custom arguments run only after the user approves them for that player', a
     settingValues.set('externalPlayerExecutable', process.execPath)
     settingValues.delete('externalPlayerCustomArgs')
     messageBoxResponse = 1
+  }
+})
+
+test('media from other sites opens by its web address, and other addresses are refused', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'external-player-'))
+  const script = join(directory, 'capture.mjs')
+  const output = join(directory, 'arguments.json')
+  await writeFile(script, "import { writeFileSync } from 'node:fs'\nwriteFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)))\n")
+  settingValues.set('externalPlayer', 'mpv')
+  settingValues.set('externalPlayerExecutable', process.execPath)
+  settingValues.set('externalPlayerCustomArgs', JSON.stringify([script, output]))
+  try {
+    for (const url of ['file:///etc/passwd', 'https://user:secret@example.com/video', 'javascript:alert(1)', 'https://example.com/a b']) {
+      assert.equal(await handleOpenInExternalPlayer(createEvent(), { url }), null, url)
+    }
+
+    // The address replaces any YouTube video or playlist.
+    assert.deepEqual(await handleOpenInExternalPlayer(createEvent(), {
+      url: 'https://www.twitch.tv/videos/123456789',
+      videoId: 'dQw4w9WgXcQ',
+      playlistId: 'PLplaylist',
+      startTime: 42,
+      playbackRate: 1.5,
+    }), result('opened'))
+    let launched
+    for (let attempt = 0; attempt < 500 && launched === undefined; attempt++) {
+      launched = await readFile(output, 'utf8').then(JSON.parse, () => undefined)
+      if (launched === undefined) await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    assert.deepEqual(launched, ['--start=42', '--speed=1.5', 'https://www.twitch.tv/videos/123456789'])
+  } finally {
+    settingValues.delete('externalPlayerCustomArgs')
+    await rm(directory, { recursive: true, force: true })
   }
 })

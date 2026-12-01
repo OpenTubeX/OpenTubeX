@@ -184,7 +184,7 @@
         <FtIconButton
           v-if="externalPlayer !== '' && !externalPlayerIsDefaultViewingMode"
           :title="t('Video.External Player.OpenInTemplate', { externalPlayer })"
-          :icon="['fas', 'up-right-from-square']"
+          :icon="['fas', 'external-player']"
           class="externalPlayerIcon"
           theme="base"
           :padding="appearance === 'watchPlaylistItem' ? 6 : 7"
@@ -1258,6 +1258,13 @@ const videoMenuOptions = computed(() => {
           icon: ['fas', 'user-secret']
         }]
       : []),
+    ...(process.env.IS_ELECTRON && externalPlayer.value !== ''
+      ? [{
+          label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
+          value: 'openExternalPlayer',
+          icon: ['fas', 'external-player']
+        }]
+      : []),
     { type: 'divider' },
     ...(canPlayInBackground.value
       ? [{
@@ -1956,6 +1963,9 @@ function handleOptionsClick(option) {
       break
     case 'playInBackground':
       playInBackground({ path: `/watch/${id.value}`, query: watchPageLinkQuery.value })
+      break
+    case 'openExternalPlayer':
+      openInExternalPlayer()
       break
     case 'playNext':
       addToWatchQueue(true)

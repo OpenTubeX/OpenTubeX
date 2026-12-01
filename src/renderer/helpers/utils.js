@@ -930,7 +930,7 @@ export async function openInExternalPlayer(payload) {
 
   showToast({
     message: i18n.global.t('Video.External Player.OpeningTemplate', { videoOrPlaylist, externalPlayer }),
-    icon: ['fas', 'up-right-from-square'],
+    icon: ['fas', 'external-player'],
   })
   return true
 }

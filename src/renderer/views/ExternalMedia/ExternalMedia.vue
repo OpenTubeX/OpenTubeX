@@ -349,12 +349,19 @@
                     @click="toggleTranscript"
                   />
                 </template>
-                <template #secondary>
+                <template #secondary="{ inToolbar }">
                   <FtShareButton
                     v-if="!hideSharingActions"
                     id=""
                     :external-url="mediaUrl"
                     theme="base-no-default"
+                  />
+                  <FtIconButton
+                    v-if="inToolbar('externalPlayer')"
+                    :title="toolbarActions.externalPlayer.label"
+                    :icon="toolbarActions.externalPlayer.icon"
+                    theme="base-no-default"
+                    @click="openInExternalPlayer"
                   />
                 </template>
                 <template #trailing>
@@ -564,7 +571,7 @@ import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
+import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
   CHANNEL_PREFERENCE_TYPES,
   getPlatformChannelPreferenceKey,
@@ -834,8 +841,15 @@ const descriptionHtml = computed(() => escapeHTML(info.value?.description ?? '')
 const hasDescription = computed(() => Boolean(info.value?.description || metadata.value.tags?.length || metadata.value.license))
 
 // The order in which actions move to the More menu
-const TOOLBAR_OVERFLOW_ORDER = ['transcript', 'liveChat']
+const TOOLBAR_OVERFLOW_ORDER = ['externalPlayer', 'transcript', 'liveChat']
+const externalPlayer = computed(() => store.getters.getExternalPlayer)
 const toolbarActions = computed(() => ({
+  externalPlayer: {
+    visible: process.env.IS_ELECTRON && externalPlayer.value !== '',
+    label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
+    icon: ['fas', 'external-player'],
+    run: openInExternalPlayer
+  },
   liveChat: {
     visible: Boolean(chatAvailable.value),
     label: twitchChatTarget.value?.type === 'replay'
@@ -853,6 +867,17 @@ const toolbarActions = computed(() => ({
     run: toggleTranscript
   }
 }))
+
+// Like on the Watch page, the external player continues where this player is
+function openInExternalPlayer() {
+  const position = source.value && !source.value.isLive ? getPlaybackPosition() : undefined
+  player.value?.pause()
+  openInExternalPlayerHelper({
+    url: mediaUrl.value,
+    startTime: position,
+    playbackRate: source.value?.isLive ? null : currentPlaybackRate.value,
+  })
+}
 
 /**
  * Docking a panel disables its phone sheet, which reports that as a

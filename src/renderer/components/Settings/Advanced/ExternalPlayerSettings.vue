@@ -1,13 +1,13 @@
 <template>
   <FtSettingsSection
     :title="$t('Settings.External Player Settings.External Player Settings')"
-    :icon="['fas', 'up-right-from-square']"
+    :icon="['fas', 'external-player']"
   >
     <div class="settingsRows">
       <FtSettingsRow
         :tooltip="$t('Tooltips.External Player Settings.External Player')"
         :title="$t('Settings.External Player Settings.External Player')"
-        :icon="['fas', 'up-right-from-square']"
+        :icon="['fas', 'external-player']"
       >
         <FtSelect
           hide-label

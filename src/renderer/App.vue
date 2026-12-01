@@ -718,6 +718,7 @@ import { handleRestoredAndroidAppData } from './helpers/androidStorage'
 import { extractSharedMediaLink, extractSharedYoutubeLink } from './helpers/sharedYoutubeLink'
 import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from './helpers/externalMediaUrl'
 import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
+import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer'
 import DigitalWellbeing from './components/DigitalWellbeing/DigitalWellbeing.vue'
 import FtButton from './components/FtButton/FtButton.vue'
 import FtToast from './components/FtToast/FtToast.vue'
@@ -3192,16 +3193,18 @@ function navigateFromCommandPalette(location) {
 }
 
 async function playLibraryVideoFromCommandPalette(video, location) {
-  // The external player only takes YouTube videos
-  if (!isElectron || store.getters.getExternalPlayer === '' || store.getters.getDefaultViewingMode !== 'external_player' ||
-    isExternalMediaHistoryId(video.videoId)) {
+  if (!isElectron || store.getters.getExternalPlayer === '' || store.getters.getDefaultViewingMode !== 'external_player') {
     return navigateFromCommandPalette(location)
   }
-  const history = store.getters.getHistoryCacheById[video.videoId]
-  const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   // The viewer can switch tabs while the player launches
   const incognito = store.getters.getTabIncognito(presentedTabId.value)
   tabMediaCoordinator.dispatchAction('pause', {}, presentedTabId.value)
+  if (isExternalMediaHistoryId(video.videoId)) {
+    await openExternalMediaInExternalPlayer(video, incognito)
+    return
+  }
+  const history = store.getters.getHistoryCacheById[video.videoId]
+  const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const opened = await openInExternalPlayer({
     videoId: video.videoId,
     // Palette results have no position within a remote playlist.

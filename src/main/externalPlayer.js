@@ -7,9 +7,11 @@ import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { isTrustedSender } from './ipc'
 import { UnsupportedPlayerActions } from '../constants'
+import { isYtDlpMediaUrl } from '../ytDlpArguments'
 
 /**
  * @typedef ExternalPlayerPayload
+ * @property {string | undefined | null} [url] media from another site, which replaces the video and playlist
  * @property {string | undefined | null} [videoId]
  * @property {string | undefined | null} [playlistId]
  * @property {number | undefined | null} [startTime]
@@ -57,12 +59,18 @@ export async function handleOpenInExternalPlayer(event, payload) {
     return null
   }
 
-  const hasValidVideoId = typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
-  const hasValidPlaylistId = typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
+  // Like yt-dlp, players only get web addresses without credentials from other sites
+  const hasValidUrl = isYtDlpMediaUrl(payload.url)
+  const hasValidVideoId = !hasValidUrl && typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
+  const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
 
-  if (!hasValidVideoId && !hasValidPlaylistId) {
+  if (!hasValidUrl && !hasValidVideoId && !hasValidPlaylistId) {
     return null
   }
+
+  const hasVideo = hasValidUrl || hasValidVideoId
+  // The parsed form, so no stray characters reach the player
+  const videoUrl = hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
 
   /** @type {string} */
   const externalPlayer = (await settings._findOne('externalPlayer'))?.value || ''
@@ -111,8 +119,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
       } else if (!ignoreWarnings) {
         unsupportedActions.push(UnsupportedPlayerActions.OPENING_PLAYLISTS)
       }
-    } else if (hasValidVideoId) {
-      args.push(`${cmdArgs.videoUrl}https://www.youtube.com/watch?v=${payload.videoId}`)
+    } else if (hasVideo) {
+      args.push(`${cmdArgs.videoUrl}${videoUrl}`)
     }
   } else {
     if (typeof payload.startTime === 'number' && payload.startTime > 0) {
@@ -187,8 +195,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
         unsupportedActions.push(UnsupportedPlayerActions.OPENING_PLAYLISTS)
       }
 
-      if (hasValidVideoId) {
-        args.push(`${cmdArgs.videoUrl}https://www.youtube.com/watch?v=${payload.videoId}`)
+      if (hasVideo) {
+        args.push(`${cmdArgs.videoUrl}${videoUrl}`)
       }
     }
   }
