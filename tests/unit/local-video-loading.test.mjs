@@ -517,6 +517,85 @@ test('only playback loads without a SABR reload or the SABR only setting request
   }
 })
 
+function appleTvLoader(visionOs) {
+  const requests = []
+  const next = deferred()
+  const session = {
+    actions: {
+      execute(endpoint) {
+        requests.push(endpoint)
+        return next.promise
+      }
+    }
+  }
+  const dependencies = {
+    requestVisionOsStreams: async (id, fallbackReason) => {
+      requests.push('VISIONOS')
+      const data = await visionOs
+      return data && fallbackReason(data, id) === null ? { data, session, receivedAt: Date.now() } : null
+    },
+    createInnertube: async () => ({ session }),
+    normalizeVideoPopularityResponse,
+    YT,
+    Utils,
+  }
+  const load = compileFunction(
+    `${['prepareCaptionUrls', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
+    Object.keys(dependencies)
+  )(...Object.values(dependencies))
+  return { load, requests, next }
+}
+
+test('the Apple TV loads the visionOS HLS manifest and captions with /next, without the watch page', async () => {
+  const visionOs = deferred()
+  const { load, requests, next } = appleTvLoader(visionOs.promise)
+  const loading = load('testVideo01')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(requests.sort(), ['/next', 'VISIONOS'], '/next must not wait for the streams')
+  visionOs.resolve({
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'testVideo01', title: 'Ready video', lengthSeconds: '30' },
+    streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1', formats: [], adaptiveFormats: [] },
+    captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=testVideo01&lang=en&xosf=1', name: { simpleText: 'English' }, languageCode: 'en' }] } },
+  })
+  next.resolve({ data: {} })
+  const info = await loading
+  assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/1')
+  const caption = new URL(info.captions.caption_tracks[0].base_url)
+  assert.equal(caption.searchParams.get('c'), 'VISIONOS')
+  assert.equal(caption.searchParams.has('xosf'), false)
+})
+
+test('the Apple TV gets the reason when visionOS refuses a video, without waiting for /next', async () => {
+  const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Not available' }, videoDetails: { videoId: 'testVideo01' } })
+  const info = await load('testVideo01')
+  assert.equal(info.playability_status.status, 'UNPLAYABLE')
+  assert.equal(info.playability_status.reason, 'Not available')
+  next.reject(new Error('offline'))
+
+  const failed = appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
+  await assert.rejects(failed.load('testVideo01'), { message: 'Video unavailable here' })
+  failed.next.reject(new Error('offline'))
+})
+
+test('the Apple TV gets no video info when the request fails', async () => {
+  const { load, next } = appleTvLoader(null)
+  next.resolve({ data: {} })
+  assert.equal(await load('testVideo01'), null)
+})
+
+test('the Apple TV plays live streams from the visionOS HLS manifest', async () => {
+  const { load, next } = appleTvLoader({
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'testVideo01', title: 'Live video', isLive: true, isLiveContent: true },
+    streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1' },
+  })
+  next.resolve({ data: {} })
+  const info = await load('testVideo01')
+  assert.equal(info.basic_info.is_live, true)
+  assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1')
+})
+
 test('reuses a recent visionOS response with the validity its streams have left', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
   const requested = []

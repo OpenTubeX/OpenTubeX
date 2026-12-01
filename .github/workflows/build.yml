@@ -681,12 +681,21 @@ jobs:
     with:
       snapshot: true
 
+  tvos:
+    name: Build Apple TV IPA
+    if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-tvos.yml
+    with:
+      snapshot: true
+
   publish-nightly:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
     name: Publish nightly release
-    needs: [build, android, ios]
+    needs: [build, android, ios, tvos]
     if: github.event_name == 'workflow_dispatch' && inputs.publishNightly && github.ref == 'refs/heads/development'
     runs-on: ubuntu-latest
 

@@ -861,9 +861,10 @@ function takeVisitorData() {
  * Requests the visionOS client's /player response, whose direct streams need
  * neither a PO token nor the player script.
  * @param {string} videoId
+ * @param {(playerResponse: any, videoId: string) => string | null} [fallbackReason] why the response cannot be used, `null` when it can
  * @returns {Promise<VisionOsStreams | null>} `null` when it cannot provide the streams
  */
-async function requestVisionOsStreams(videoId) {
+async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason) {
   try {
     const signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
     const [visitorData, { session }] = await Promise.all([
@@ -881,9 +882,9 @@ async function requestVisionOsStreams(videoId) {
       contentCheckOk: true,
       parse: false,
     })
-    const fallbackReason = getVisionOsStreamsFallbackReason(data, videoId)
-    if (fallbackReason !== null) {
-      console.warn(`Using the WEB streams for ${videoId}: ${fallbackReason}`)
+    const reason = fallbackReason(data, videoId)
+    if (reason !== null) {
+      console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
     return { data, session, receivedAt: Date.now() }
@@ -1155,6 +1156,45 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
 
     captionTrack.base_url = url.toString()
   }
+}
+
+/**
+ * Loads a video for the Apple TV app, which plays YouTube's HLS manifests:
+ * the visionOS client's streams and the metadata of /next. Without the watch
+ * page, the player script and a PO token, it needs neither BotGuard, which
+ * tvOS cannot attest, nor much script parsing, which is slow there without a JIT.
+ * @param {string} id
+ * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>} `null` when the request failed. A video
+ *   visionOS cannot play has its playability status and reason.
+ */
+export async function getLocalAppleTvVideoInfo(id) {
+  const nextRequest = createInnertube({ generateSessionLocally: true }).then(async ({ session }) => ({
+    session,
+    nextResponse: await session.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
+  }))
+  // A refused video comes back without its metadata from here.
+  nextRequest.catch(() => {})
+  // Unlike the other apps, which use the direct streams, this needs only the
+  // manifest, which live streams have too.
+  // A refusal, such as for videos made for kids, comes back with its reason.
+  const visionOsStreams = await requestVisionOsStreams(id, (playerResponse, videoId) => {
+    const playability = playerResponse?.playabilityStatus
+    if (playability?.status === 'OK' && typeof playerResponse.streamingData?.hlsManifestUrl !== 'string') return 'no HLS manifest'
+    return playability?.status && (playerResponse.videoDetails?.videoId ?? videoId) === videoId ? null : 'response for another video'
+  })
+  if (!visionOsStreams) return null
+  const playability = visionOsStreams.data.playabilityStatus
+  const status = playability.status
+  // VideoInfo rejects this status without its reason.
+  if (status === 'ERROR') throw new Error(typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable')
+  if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
+    return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+  }
+  const { session, nextResponse } = await nextRequest
+  normalizeVideoPopularityResponse(nextResponse.data)
+  const info = new YT.VideoInfo([{ data: visionOsStreams.data }, nextResponse], session.actions, Utils.generateRandomString(16))
+  prepareCaptionUrls(info.captions, undefined, 'VISIONOS')
+  return info
 }
 
 // Set once a video loaded YouTube's player script, which the idle refresh then keeps current

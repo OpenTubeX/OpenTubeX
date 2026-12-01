@@ -418,7 +418,7 @@ export function validateNoteText(note) {
 
   if (/(?:^|[\s(,])#\d+\b/.test(note)) { throw new Error('Leave out pull request and issue references. They are added automatically.') }
 
-  if (/^(?:on\s+)?(?:android|ios|linux|macos|windows|desktop|mobile)\b[^.,:]{0,20}[,:]/i.test(note)) {
+  if (/^(?:on\s+)?(?:android|ios|tvos|apple tv|linux|macos|windows|desktop|mobile)\b[^.,:]{0,20}[,:]/i.test(note)) {
     throw new Error('Set platforms in the front matter instead of naming the platform at the start of the release note.')
   }
 
