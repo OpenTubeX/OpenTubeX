@@ -2,8 +2,9 @@
   <FtSettingsSection
     :title="t('Settings.Player Settings.Caption Appearance.Captions')"
     :icon="['fas', 'closed-captioning']"
+    hide-title
   >
-    <div class="captionSettings">
+    <div class="captionPreviewFrame">
       <div
         class="captionPreview"
         :class="previewPosition"
@@ -12,73 +13,86 @@
           {{ t('Video.Player.Caption Appearance.Sample') }}
         </span>
       </div>
-      <div class="captionToggle">
+    </div>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
+        :icon="['fas', 'language']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
+          :value="preferredCaptionSelectValue"
+          setting-key="preferredCaptionLocale"
+          :select-names="captionLocaleNames"
+          :select-values="captionLocaleValues"
+          :is-locale-selector="true"
+          @change="updatePreferredCaptionLocale"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Caption Appearance.Auto-select Translated Captions')"
+        :tooltip="t('Tooltips.Player Settings.Auto-select Translated Captions')"
+        :icon="['fas', 'language']"
+      >
         <FtToggleSwitch
           :label="t('Settings.Player Settings.Caption Appearance.Auto-select Translated Captions')"
-          :compact="true"
+          hide-label
           :default-value="enableCaptionTranslations"
           setting-key="enableCaptionTranslations"
-          :tooltip="t('Tooltips.Player Settings.Auto-select Translated Captions')"
           @change="updateEnableCaptionTranslations"
         />
-      </div>
-      <div class="captionControls">
-        <div class="captionControl">
-          <FtSelect
-            :placeholder="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
-            :value="preferredCaptionSelectValue"
-            setting-key="preferredCaptionLocale"
-            :select-names="captionLocaleNames"
-            :select-values="captionLocaleValues"
-            :icon="['fas', 'language']"
-            :is-locale-selector="true"
-            @change="updatePreferredCaptionLocale"
-          />
-        </div>
-        <div
-          v-for="control in orderedStyleControls"
-          :key="control.setting"
-          class="captionControl"
-        >
-          <FtSlider
-            v-if="control.slider"
-            :label="control.label"
-            :default-value="Math.round(control.slider.value * 100)"
-            setting-key="defaultCaptionSettings"
-            :is-changed="isCaptionSettingChanged(control.setting)"
-            :min-value="control.slider.min * 100"
-            :max-value="control.slider.max * 100"
-            :step="control.slider.step * 100"
-            value-extension="%"
-            @input="previewSliderSetting(control, $event / 100)"
-            @change="updateCaptionSetting(control.setting, $event / 100)"
-            @reset="resetCaptionSetting(control.setting)"
-          />
-          <FtSelect
-            v-else
-            :placeholder="control.label"
-            :value="String(captionSettings[control.setting] ?? '')"
-            setting-key="defaultCaptionSettings"
-            :is-changed="isCaptionSettingChanged(control.setting)"
-            :select-names="control.names"
-            :select-values="control.values"
-            :option-colors="control.colors"
-            :icon="['fas', control.icon]"
-            @change="updateCaptionSetting(control.setting, findOptionValue(control, $event))"
-            @preview="previewCaptionSetting(control.setting, $event === null ? undefined : findOptionValue(control, $event))"
-            @reset="resetCaptionSetting(control.setting)"
-          />
-        </div>
-      </div>
-      <div class="captionActions">
-        <FtButton
-          :label="t('Settings.Player Settings.Caption Appearance.Reset')"
-          :icon="['fas', 'arrow-rotate-left']"
-          :disabled="areCaptionSettingsDefault(captionSettings)"
-          @click="resetCaptionSettings"
-        />
-      </div>
+      </FtSettingsRow>
     </div>
+    <h4 class="groupTitle">
+      {{ t('Settings.Player Settings.Caption Appearance.Caption Appearance') }}
+    </h4>
+    <div class="settingsRows">
+      <FtSettingsRow
+        v-for="control in styleControls"
+        :key="control.setting"
+        :title="control.label"
+        :icon="['fas', control.icon]"
+      >
+        <FtSlider
+          v-if="control.slider"
+          hide-label
+          :label="control.label"
+          :default-value="Math.round(control.slider.value * 100)"
+          setting-key="defaultCaptionSettings"
+          :is-changed="isCaptionSettingChanged(control.setting)"
+          :min-value="control.slider.min * 100"
+          :max-value="control.slider.max * 100"
+          :step="control.slider.step * 100"
+          value-extension="%"
+          @input="previewSliderSetting(control, $event / 100)"
+          @change="updateCaptionSetting(control.setting, $event / 100)"
+          @reset="resetCaptionSetting(control.setting)"
+        />
+        <FtSelect
+          v-else
+          hide-label
+          :placeholder="control.label"
+          :value="String(captionSettings[control.setting] ?? '')"
+          setting-key="defaultCaptionSettings"
+          :is-changed="isCaptionSettingChanged(control.setting)"
+          :select-names="control.names"
+          :select-values="control.values"
+          :option-colors="control.colors"
+          @change="updateCaptionSetting(control.setting, findOptionValue(control, $event))"
+          @preview="previewCaptionSetting(control.setting, $event === null ? undefined : findOptionValue(control, $event))"
+          @reset="resetCaptionSetting(control.setting)"
+        />
+      </FtSettingsRow>
+    </div>
+    <FtFlexBox>
+      <FtButton
+        :label="t('Settings.Player Settings.Caption Appearance.Reset')"
+        :icon="['fas', 'arrow-rotate-left']"
+        :disabled="areCaptionSettingsDefault(captionSettings)"
+        @click="resetCaptionSettings"
+      />
+    </FtFlexBox>
   </FtSettingsSection>
 </template>
 
@@ -87,7 +101,9 @@ import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
+import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -194,11 +210,6 @@ function findOptionValue(control, selectValue) {
 }
 
 // The lists are built once per change of the settings, as a select treats new lists as new options.
-// Selects first and sliders last, so each kind lines up in its own rows.
-const orderedStyleControls = computed(() => [
-  ...styleControls.value.filter(control => !control.slider),
-  ...styleControls.value.filter(control => control.slider),
-])
 const styleControls = computed(() => [
   {
     setting: 'fontFamily',
@@ -221,6 +232,7 @@ const styleControls = computed(() => [
   {
     setting: 'fontScaleFactor',
     label: t('Settings.Player Settings.Caption Appearance.Font Size'),
+    icon: 'expand',
     slider: {
       value: captionSettings.value.fontScaleFactor,
       min: MIN_CAPTION_FONT_SCALE_FACTOR,
@@ -237,6 +249,7 @@ const styleControls = computed(() => [
   {
     setting: 'backgroundOpacity',
     label: t('Settings.Player Settings.Caption Appearance.Background Opacity'),
+    icon: 'circle-half-stroke',
     // Shows the opacity of the default background until it gets one of its own
     slider: {
       value: captionSettings.value.backgroundOpacity ?? getDefaultBackgroundOpacity(captionSettings.value.backgroundColor),

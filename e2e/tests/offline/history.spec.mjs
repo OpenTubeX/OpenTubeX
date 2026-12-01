@@ -174,7 +174,7 @@ test.describe('watch history', () => {
     const historyVideo = page.locator('.ft-list-video').filter({ hasText: 'First test video' })
     await expect(historyVideo).toHaveClass(/\bgrid\b/)
 
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'content-appearance')
     await page.locator('.settingsContent').getByRole('button', { name: 'Per-Page View Types' }).click()
     await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] select'), 'list')
     await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()

@@ -9,10 +9,72 @@ async function resize(app, page, width, uiScale) {
 }
 
 async function openCategory(page, category) {
-  if (await page.locator('.settingsWindow').isVisible() && !await page.locator(`.settingsMenu [data-section="${category}"]`).isVisible()) {
+  const menuSection = category === 'channel' ? 'playback' : category
+  if (await page.locator('.settingsWindow').isVisible() && !await page.locator(`.settingsMenu [data-section="${menuSection}"]`).isVisible()) {
     await page.locator('.settingsBackButton').click()
   }
   return goToSettingsSection(page, category)
+}
+
+async function expectReadableRows(app, page, testInfo, uiScale, category, widths) {
+  const locale = 'de-DE'
+  const section = await goToSettingsSection(page, category)
+  const content = page.locator('.settingsContent')
+  await page.evaluate(locale => window.$store.dispatch('updateCurrentLocale', locale), locale)
+  for (const width of widths) {
+    await content.evaluate(element => { element.scrollTop = element.scrollHeight })
+    // Keep a 480 CSS px viewport so the forced 450px content still fits at 125%.
+    await resize(app, page, width === 450 ? Math.round(480 * uiScale / 100) : 1600, uiScale)
+    await content.evaluate((element, width) => { element.style.inlineSize = `${width}px` }, width)
+    for (const highlight of [false, true]) {
+      await page.evaluate(value => window.$store.dispatch('updateHighlightChangedSettings', value), highlight)
+      for (const direction of ['ltr', 'rtl']) {
+        await page.evaluate(value => { document.body.dir = value }, direction)
+        const rows = await section.locator('.settingsRow').evaluateAll(elements => elements.map(row => {
+          const bounds = row.getBoundingClientRect()
+          const title = row.querySelector('.settingsRowTitle')
+          const element = row.querySelector('.settingsRowControl > *')
+          // A slider's padding, or the marker gutter, extends past its track.
+          const style = element && getComputedStyle(element)
+          const inset = element?.matches('.pure-material-slider')
+            ? { start: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth), end: parseFloat(style.paddingRight) }
+            : { start: 0, end: 0 }
+          const rect = element?.getBoundingClientRect()
+          const control = rect && { top: rect.top, left: rect.left + inset.start, right: rect.right - inset.end }
+          const text = row.querySelector('.settingsRowText').getBoundingClientRect()
+          return {
+            title: title.textContent.trim(),
+            clipped: title.scrollWidth - title.clientWidth,
+            outsideRow: control ? Math.max(bounds.left - control.left, control.right - bounds.right) : 0,
+            // Beside the text, a control must not cover it; below it, it starts after the text.
+            overlap: control && control.top < text.bottom - 1
+              ? Math.max(0, Math.min(text.right, control.right) - Math.max(text.left, control.left))
+              : 0
+          }
+        }))
+        for (const row of rows) {
+          expect.soft(row.clipped, `${category} ${width}px ${row.title}`).toBeLessThanOrEqual(1)
+          expect.soft(row.outsideRow, `${category} ${width}px ${direction} ${row.title} control`).toBeLessThanOrEqual(1)
+          expect.soft(row.overlap, `${category} ${width}px ${direction} ${row.title} overlap`).toBeLessThanOrEqual(1)
+        }
+      }
+    }
+    await page.evaluate(() => { document.body.dir = 'ltr' })
+    expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    await expect.poll(() => content.evaluate(element => {
+      const section = element.querySelector(':scope > .section:not([style*="display: none"])')
+      const maximum = Math.max(0, section.offsetTop + section.offsetHeight + Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
+      const scrollbar = element.querySelector('.os-scrollbar-vertical')
+      if (maximum <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
+      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
+      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
+      return element.scrollTop <= maximum + 1 && Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
+    })).toBe(true)
+    if (uiScale === 100 && width === widths[0]) {
+      await section.locator('.settingsRow').first().scrollIntoViewIfNeeded()
+      await captureAppFramebuffer(app, testInfo, `${category}-readable-rows-${locale}`)
+    }
+  }
 }
 
 test.describe('settings control spacing', { tag: '@scale' }, () => {
@@ -34,53 +96,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
   })
 
   test('General rows keep long de-DE titles readable beside their controls', async ({ app, page, uiScale }, testInfo) => {
-    const locale = 'de-DE'
-    const general = await goToSettingsSection(page, 'general')
-    const content = page.locator('.settingsContent')
-    await page.evaluate(locale => window.$store.dispatch('updateCurrentLocale', locale), locale)
-    for (const width of [1000, 800, 561, 560, 450, 1000]) {
-      await content.evaluate(element => { element.scrollTop = element.scrollHeight })
-      // Keep a 480 CSS px viewport so the forced 450px content still fits at 125%.
-      await resize(app, page, width === 450 ? Math.round(480 * uiScale / 100) : 1600, uiScale)
-      await content.evaluate((element, width) => { element.style.inlineSize = `${width}px` }, width)
-      for (const highlight of [false, true]) {
-        await page.evaluate(value => window.$store.dispatch('updateHighlightChangedSettings', value), highlight)
-        for (const direction of ['ltr', 'rtl']) {
-          await page.evaluate(value => { document.body.dir = value }, direction)
-          const rows = await general.locator('.settingsRow').evaluateAll(elements => elements.map(row => {
-            const bounds = row.getBoundingClientRect()
-            const title = row.querySelector('.settingsRowTitle')
-            const control = row.querySelector('.settingsRowControl > *')?.getBoundingClientRect()
-            const text = row.querySelector('.settingsRowText').getBoundingClientRect()
-            return {
-              title: title.textContent.trim(),
-              clipped: title.scrollWidth - title.clientWidth,
-              outsideRow: control ? Math.max(bounds.left - control.left, control.right - bounds.right) : 0,
-              // Beside the text, a control must not cover it; below it, it starts after the text.
-              overlap: control && control.top < text.bottom - 1
-                ? Math.max(0, Math.min(text.right, control.right) - Math.max(text.left, control.left))
-                : 0
-            }
-          }))
-          for (const row of rows) {
-            expect.soft(row.clipped, `${locale} ${width}px ${row.title}`).toBeLessThanOrEqual(1)
-            expect.soft(row.outsideRow, `${locale} ${width}px ${direction} ${row.title} control`).toBeLessThanOrEqual(1)
-            expect.soft(row.overlap, `${locale} ${width}px ${direction} ${row.title} overlap`).toBeLessThanOrEqual(1)
-          }
-        }
-      }
-      await page.evaluate(() => { document.body.dir = 'ltr' })
-      expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-      await expect.poll(() => content.evaluate(element => {
-        const section = element.querySelector(':scope > .section:not([style*="display: none"])')
-        const maximum = Math.max(0, section.offsetTop + section.offsetHeight + Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-        return element.scrollTop <= maximum + 1
-      })).toBe(true)
-      if (uiScale === 100 && width === 1000) {
-        await general.locator('.settingsRow').first().scrollIntoViewIfNeeded()
-        await captureAppFramebuffer(app, testInfo, `general-readable-rows-${locale}`)
-      }
-    }
+    await expectReadableRows(app, page, testInfo, uiScale, 'general', [1000, 800, 561, 560, 450, 1000])
   })
 
   test('channel settings searches span their subpage content at every width', async ({ app, page, uiScale }, testInfo) => {
@@ -90,7 +106,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     })
     for (const [category, name, selector] of [
       ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component'],
-      ['playback', /Manage Saved Channels/, '.settingsSubpageContent .channelSearch']
+      ['channel', /Manage Saved Channels/, '.settingsSubpageContent .channelSearch']
     ]) {
       await resize(app, page, 1600, uiScale)
       const section = await openCategory(page, category)
@@ -118,52 +134,9 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     }
   })
 
-  test('theme rows use two columns before stacking and keep a valid scroll range after reflow', async ({ app, page, uiScale }, testInfo) => {
-    const appearance = await goToSettingsSection(page, 'appearance')
-    await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'system'))
-    const theme = appearance.locator('.settingsSection').first()
-    const rows = theme.locator('.themeSelectRow')
-    await expect(rows).toHaveCount(1)
-    const content = page.locator('.settingsContent')
-    for (const locale of ['en-US', 'de-DE']) {
-      await page.evaluate(locale => window.$store.dispatch('updateCurrentLocale', locale), locale)
-      for (const width of [900, 650, 400, 650, 900]) {
-        await content.evaluate(element => { element.scrollTop = element.scrollHeight })
-        await resize(app, page, width === 400 ? 480 : 1600, uiScale)
-        await content.evaluate((element, width) => { element.style.inlineSize = `${width}px` }, width)
-        for (const row of await rows.all()) {
-          const geometry = await row.evaluate(element => {
-            const rows = new Map()
-            for (const select of element.querySelectorAll('.select-text')) {
-              const bounds = select.getBoundingClientRect()
-              const row = rows.get(Math.round(bounds.top)) ?? { top: bounds.top, bottom: bounds.bottom, count: 0 }
-              row.count++
-              row.bottom = Math.max(row.bottom, bounds.bottom)
-              rows.set(Math.round(bounds.top), row)
-            }
-            const sorted = [...rows.values()].sort((a, b) => a.top - b.top)
-            return { columns: sorted.map(row => row.count), gaps: sorted.slice(1).map((row, index) => row.top - sorted[index].bottom) }
-          })
-          const count = await row.locator('.select-text').count()
-          const columns = width === 900 ? count : width === 650 ? 2 : 1
-          expect.soft(geometry.columns[0], `${locale} ${width}px columns`).toBe(columns)
-          for (const gap of geometry.gaps) expect.soft(gap, `${locale} ${width}px gap`).toBeCloseTo(20, 1)
-        }
-        await expect.poll(() => content.evaluate(element => {
-          const section = element.querySelector(':scope > .section:not([style*="display: none"])')
-          const maximum = Math.max(0, section.offsetTop + section.offsetHeight + Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-          const scrollbar = element.querySelector('.os-scrollbar-vertical')
-          if (maximum <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-          const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-          const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-          return element.scrollTop <= maximum + 1 && Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-        })).toBe(true)
-        expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-        if (locale === 'en-US' && uiScale === 100 && width === 650) {
-          await rows.first().scrollIntoViewIfNeeded()
-          await captureAppFramebuffer(app, testInfo, 'theme-two-columns')
-        }
-      }
-    }
+  test('Appearance and Playback rows keep long de-DE titles readable and a valid scroll range after reflow', async ({ app, page, uiScale }, testInfo) => {
+    await expectReadableRows(app, page, testInfo, uiScale, 'layout', [1000, 560, 450, 1000])
+    await page.evaluate(() => window.$store.dispatch('updateCurrentLocale', 'en-US'))
+    await expectReadableRows(app, page, testInfo, uiScale, 'playback', [1000, 560, 450, 1000])
   })
 })

@@ -31,7 +31,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('clamps the bottom offset and updates the scrollbar when screenshot settings shorten', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'player')
     const content = page.locator('.settingsContent')
     const update = values => page.evaluate(async values => {
       const store = window.$store
@@ -47,7 +47,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
       { updateEnableScreenshot: false },
     ]) {
       await update({ updateEnableScreenshot: true, updateScreenshotMode: 'default_folder' })
-      await expect(content.locator('.screenshotFolderPath')).toBeVisible()
+      await expect(content.locator('.screenshotFolderRow')).toBeVisible()
       await scrollToBottom()
       const previousHeight = await content.locator(':scope > .section').evaluate(element => element.getBoundingClientRect().height)
       await update(values)
@@ -55,7 +55,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
       await expectValidScrollRange(content)
     }
     await update({ updateEnableScreenshot: true, updateScreenshotMode: 'default_folder' })
-    await expect(content.locator('.screenshotFolderPath')).toBeVisible()
+    await expect(content.locator('.screenshotFolderRow')).toBeVisible()
     await scrollToBottom()
     await setWindowSize(app, page, { width: 850, height: 900 })
     await expectValidScrollRange(content)
@@ -67,7 +67,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }, testInfo) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'player')
     const content = page.locator('.settingsContent')
     const mode = content.locator('.select').filter({ hasText: 'Screenshot Mode' }).locator('select')
     for (const value of ['prompt_folder', 'default_folder', 'clipboard', 'prompt_folder']) {

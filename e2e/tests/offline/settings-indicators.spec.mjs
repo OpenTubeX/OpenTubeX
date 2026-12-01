@@ -20,7 +20,7 @@ test.describe('settings', () => {
   })
 
   test('resets the composite thumbnail preference to its displayed default', async ({ page }) => {
-    const appearance = await goToSettingsSection(page, 'appearance')
+    const appearance = await goToSettingsSection(page, 'content-appearance')
     const setting = appearance.locator('.select').filter({
       has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
     })

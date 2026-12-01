@@ -10,7 +10,7 @@ import {
 } from '../../helpers/app.mjs'
 
 async function expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page) {
-  await goToSettingsSection(page, 'appearance')
+  await goToSettingsSection(page, 'layout')
   const content = page.locator('.settingsContent')
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -26,7 +26,7 @@ async function expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page) {
 }
 
 async function expectMinimizeToPreserveSettingsScroll(page) {
-  await goToSettingsSection(page, 'appearance')
+  await goToSettingsSection(page, 'layout')
   const content = page.locator('.settingsContent')
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -213,6 +213,7 @@ test.describe('settings', () => {
     await pressSettingsShortcut(app)
 
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
     const content = page.locator('.settingsContent')
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -327,6 +328,7 @@ test.describe('settings', () => {
     await page.setViewportSize({ width: 340, height: 600 })
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const content = page.locator('.settingsContent')
     await content.evaluate(element => element.scrollTo(0, element.scrollHeight))
@@ -344,7 +346,7 @@ test.describe('settings', () => {
   })
 
   test('does not clamp a subpixel Theme settings scroll boundary', async ({ page }) => {
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'layout')
 
     const result = await page.locator('.settingsContent').evaluate(element => {
       element.scrollTop = element.scrollHeight
@@ -392,7 +394,7 @@ test.describe('settings', () => {
   })
 
   test('moves Downloads and Settings from Quick Settings into the app header', async ({ page }) => {
-    const themeSection = await goToSettingsSection(page, 'appearance')
+    const themeSection = await goToSettingsSection(page, 'layout')
     const downloadsToggle = themeSection.getByRole('checkbox', {
       name: 'Move Downloads to App Header'
     })
@@ -464,7 +466,7 @@ test.describe('settings', () => {
   })
 
   test('keeps the Settings scroll position when it morphs into and out of its header button', { tag: '@scale' }, async ({ page }) => {
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'layout')
     await page.evaluate(() => window.$store.dispatch('updateMoveSettingsToAppHeader', true))
     const content = page.locator('.settingsContent')
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -615,17 +617,16 @@ test.describe('settings', () => {
 
     await expectOverlayScrollRange(menu)
 
-    // Slider badges wrap onto their own row, so hiding them shortens the page
+    // Hiding the badges beside the setting rows' titles can unwrap them, so
+    // the page keeps a valid range from its bottom.
     await page.evaluate(() => window.$store.dispatch('updateShowPerformanceImpactIndicators', true))
     await goToSettingsSection(page, 'advanced')
-    await expect(content.locator('.pure-material-slider .performanceImpact').first()).toBeVisible()
+    await expect(content.locator('.settingsRowTitle .performanceImpact').first()).toBeVisible()
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    const scrollHeightWithBadges = await content.evaluate(element => element.scrollHeight)
 
     await page.evaluate(() => window.$store.dispatch('updateShowPerformanceImpactIndicators', false))
     await expect(content.locator('.performanceImpact')).toHaveCount(0)
-    await expect.poll(() => content.evaluate(element => element.scrollHeight)).toBeLessThan(scrollHeightWithBadges)
     await expectOverlayScrollRange(content)
   })
 
@@ -749,6 +750,7 @@ test.describe('settings', () => {
     await expect(page.locator('.settingsMenu')).toBeVisible()
     await recordAnimations(page)
     await page.locator('.settingsMenu [data-section="playback"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="channels"]').click()
     await expectAnimation(page, 'settings-compact-slide-forward')
     await page.getByRole('button', { name: /Manage Saved Channels/ }).click()
 

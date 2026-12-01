@@ -6,15 +6,20 @@
     <p class="diagnosticsDescription">
       {{ t('Settings.Diagnostics.Description') }}
     </p>
-    <FtFlexBox>
-      <FtToggleSwitch
-        :label="t('Settings.Diagnostics.Enable Logging')"
-        :default-value="store.getters.getDiagnosticLogging"
-        setting-key="diagnosticLogging"
-        compact
-        @change="store.dispatch('updateDiagnosticLogging', $event)"
-      />
-    </FtFlexBox>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Diagnostics.Enable Logging')"
+        :icon="['fas', 'file-lines']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Diagnostics.Enable Logging')"
+          hide-label
+          :default-value="store.getters.getDiagnosticLogging"
+          setting-key="diagnosticLogging"
+          @change="store.dispatch('updateDiagnosticLogging', $event)"
+        />
+      </FtSettingsRow>
+    </div>
     <FtFlexBox>
       <FtButton
         :label="t('Settings.Diagnostics.Copy Report')"
@@ -42,6 +47,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'

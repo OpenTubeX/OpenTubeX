@@ -1,864 +1,556 @@
 <template>
-  <FtSettingsSection
-    v-bind="$attrs"
-    :title="t('Settings.Player Settings.Player Settings')"
-    :icon="['fas', 'play']"
-  >
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Playback') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Turn on Subtitles by Default')"
-          :compact="true"
-          :default-value="enableSubtitlesByDefault"
-          setting-key="enableSubtitlesByDefault"
-          @change="updateEnableSubtitlesByDefault"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Auto Select Dubs')"
-          :compact="true"
-          :default-value="store.getters.getAutoSelectDubs"
-          setting-key="autoSelectDubs"
-          :tooltip="t('Tooltips.Player Settings.Auto Select Dubs')"
-          @change="store.dispatch('updateAutoSelectDubs', $event)"
-        />
-        <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Automatically Open Chapters')"
-          :compact="true"
-          :default-value="autoOpenChapters"
-          setting-key="autoOpenChapters"
-          @change="updateAutoOpenChapters"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Pause on Stream Recovery')"
-          :compact="true"
-          :default-value="store.getters.getPauseOnStreamRecovery"
-          setting-key="pauseOnStreamRecovery"
-          :tooltip="t('Tooltips.Player Settings.Pause on Stream Recovery')"
-          @change="store.dispatch('updatePauseOnStreamRecovery', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Music Visualizer')"
-          :compact="true"
-          :default-value="musicVisualizer"
-          setting-key="musicVisualizer"
-          @change="updateMusicVisualizer"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Continue Playback When Screen Is Locked')"
-          :compact="true"
-          :default-value="continuePlaybackWhenScreenIsLocked"
-          setting-key="continuePlaybackWhenScreenIsLocked"
-          :tooltip="t('Tooltips.Player Settings.Continue Playback When Screen Is Locked')"
-          @change="updateContinuePlaybackWhenScreenIsLocked"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Switch to Audio in Background')"
-          :compact="true"
-          :default-value="store.getters.getSwitchToAudioInBackground"
-          :disabled="!continuePlaybackWhenScreenIsLocked"
-          setting-key="switchToAudioInBackground"
-          :tooltip="t('Tooltips.Player Settings.Switch to Audio in Background')"
-          @change="store.dispatch('updateSwitchToAudioInBackground', $event)"
-        />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Remember Volume')"
-          :compact="true"
-          :default-value="rememberVolume"
-          setting-key="rememberVolume"
-          @change="updateRememberVolume"
-        />
-        <FtToggleSwitch
-          v-if="!IS_IOS"
-          :label="t('Settings.Player Settings.Normalize Loudness')"
-          :compact="true"
-          :default-value="store.getters.getNormalizeLoudness"
-          setting-key="normalizeLoudness"
-          :tooltip="t('Tooltips.Player Settings.Normalize Loudness')"
-          @change="store.dispatch('updateNormalizeLoudness', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Enable Seek History')"
-          :compact="true"
-          :default-value="store.getters.getEnableSeekHistory"
-          setting-key="enableSeekHistory"
-          :tooltip="t('Tooltips.Player Settings.Enable Seek History')"
-          @change="store.dispatch('updateEnableSeekHistory', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Global.Ambient Mode')"
-          :compact="true"
-          :default-value="ambientMode"
-          setting-key="ambientMode"
-          :tooltip="t('Tooltips.Player Settings.Ambient Mode')"
-          @change="updateAmbientMode"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Multiply Seek Interval by Playback Rate')"
-          :compact="true"
-          :default-value="seekIntervalMultiplyByPlaybackRate"
-          setting-key="seekIntervalMultiplyByPlaybackRate"
-          :tooltip="t('Tooltips.Player Settings.Multiply Seek Interval by Playback Rate')"
-          @change="updateSeekIntervalMultiplyByPlaybackRate"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR && !IS_IOS"
-          :label="t('Settings.Player Settings.Ignore Headphone Controls')"
-          :compact="true"
-          :default-value="store.getters.getIgnoreHeadphoneControls"
-          setting-key="ignoreHeadphoneControls"
-          :tooltip="t('Tooltips.Player Settings.Ignore Headphone Controls')"
-          @change="store.dispatch('updateIgnoreHeadphoneControls', $event)"
-        />
-      </div>
-    </div>
-    <FtFlexBox class="playerSelectGrid">
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Default Media Format.Default Media Format')"
-        :value="defaultVideoFormat"
-        setting-key="defaultVideoFormat"
-        :select-names="formatNames"
-        :select-values="FORMAT_VALUES"
-        :tooltip="t('Tooltips.Player Settings.Default Media Format')"
-        :icon="['fas', 'file-video']"
-        @change="updateDefaultVideoFormat"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Default Quality.Default Quality')"
-        :value="defaultQuality"
-        setting-key="defaultQuality"
-        :select-names="qualityNames"
-        :select-values="qualityValues"
-        :icon="['fas', 'photo-film']"
-        @change="updateDefaultQuality"
-      />
-      <FtSelect
-        v-if="IS_CAPACITOR && !IS_IOS"
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
-        :value="meteredNetworkQualityLimit"
-        setting-key="meteredNetworkQualityLimit"
-        :select-names="meteredNetworkQualityLimitNames"
-        :select-values="METERED_NETWORK_QUALITY_LIMIT_VALUES"
-        :tooltip="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
-        :icon="['fas', 'signal']"
-        @change="updateMeteredNetworkQualityLimit"
-      />
-    </FtFlexBox>
-    <FtSliderGrid>
-      <FtSlider
-        v-if="!IS_CAPACITOR"
-        :label="t('Settings.Player Settings.Default Volume')"
-        :default-value="defaultVolume"
-        setting-key="defaultVolume"
-        :min-value="0"
-        :max-value="100"
-        :step="1"
-        value-extension="%"
-        :disabled="rememberVolume"
-        :tooltip="rememberVolume ? t('Tooltips.Player Settings.Default Volume') : ''"
-        @change="updateDefaultVolume"
-      />
-      <FtSlider
-        :label="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
-        :default-value="defaultSkipInterval"
-        setting-key="defaultSkipInterval"
-        :min-value="1"
-        :max-value="70"
-        :step="1"
-        value-extension="s"
-        @change="updateDefaultSkipInterval"
-      />
-    </FtSliderGrid>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Player Settings.Rewind on Resume')"
-        :default-value="store.getters.getRewindOnResume"
-        setting-key="rewindOnResume"
-        :min-value="0"
-        :max-value="30"
-        :step="1"
-        value-extension="s"
-        :tooltip="t('Tooltips.Player Settings.Rewind on Resume')"
-        @change="store.dispatch('updateRewindOnResume', $event)"
-      />
-      <FtSlider
-        :label="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
-        :default-value="store.getters.getRewindOnResumeMinimumPause"
-        setting-key="rewindOnResumeMinimumPause"
-        :min-value="0"
-        :max-value="60"
-        :step="1"
-        value-extension="s"
-        :disabled="store.getters.getRewindOnResume === 0"
-        :tooltip="t('Tooltips.Player Settings.Minimum Pause Before Rewinding')"
-        @change="store.dispatch('updateRewindOnResumeMinimumPause', $event)"
-      />
-    </FtSliderGrid>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Autoplay') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Autoplay Videos')"
-          :compact="true"
-          :default-value="autoplayVideos"
-          setting-key="autoplayVideos"
-          @change="updateAutoplayVideos"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Autoplay Playlists')"
-          :compact="true"
-          :default-value="autoplayPlaylists"
-          setting-key="autoplayPlaylists"
-          @change="updateAutoplayPlaylists"
-        />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Play Next Video')"
-          :compact="true"
-          :disabled="hideRecommendedVideos"
-          :default-value="playNextVideo"
-          setting-key="playNextVideo"
-          @change="updatePlayNextVideo"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Skip Unavailable Playlist Videos')"
-          :compact="true"
-          :default-value="skipUnavailablePlaylistVideos"
-          setting-key="skipUnavailablePlaylistVideos"
-          @change="updateSkipUnavailablePlaylistVideos"
-        />
-      </div>
-    </div>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Player Settings.Next Video Interval')"
-        :default-value="defaultInterval"
-        setting-key="defaultInterval"
-        :min-value="0"
-        :max-value="60"
-        :step="1"
-        value-extension="s"
-        @change="updateDefaultInterval"
-      />
-      <FtSlider
-        :label="t('Settings.Player Settings.Autoplay Interruption Timer')"
-        :default-value="defaultAutoplayInterruptionIntervalHours"
-        setting-key="defaultAutoplayInterruptionIntervalHours"
-        :min-value="1"
-        :max-value="12"
-        :step="1"
-        value-extension="h"
-        @change="updateDefaultAutoplayInterruptionIntervalHours"
-      />
-    </FtSliderGrid>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Playback Speed') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Show Playback Rate Adjusted Timestamp')"
-          :compact="true"
-          :default-value="showPlaybackRateAdjustedTimestamp"
-          setting-key="showPlaybackRateAdjustedTimestamp"
-          :tooltip="t('Tooltips.Player Settings.Show Playback Rate Adjusted Timestamp')"
-          @change="updateShowPlaybackRateAdjustedTimestamp"
-        />
-      </div>
-    </div>
-    <FtFlexBox class="playerSelectGrid">
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Video Playback Rate Interval')"
-        :value="videoPlaybackRateIntervalString"
-        setting-key="videoPlaybackRateInterval"
-        :select-names="PLAYBACK_RATE_INTERVAL_VALUES"
-        :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
-        :icon="['fas', 'gauge']"
-        @change="updateVideoPlaybackRateInterval"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
-        :value="holdPlaybackRateMultiplier"
-        setting-key="holdPlaybackRateMultiplier"
-        :select-names="holdPlaybackRateMultiplierNames"
-        :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
-        :icon="['fas', 'forward-fast']"
-        :tooltip="t('Tooltips.Player Settings.Hold to Speed Up')"
-        @change="updateHoldPlaybackRateMultiplier"
-      />
-    </FtFlexBox>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Player Settings.Default Playback Rate')"
-        :default-value="defaultPlayback"
-        setting-key="defaultPlayback"
-        :min-value="videoPlaybackRateInterval"
-        :max-value="maxVideoPlaybackRate"
-        :step="videoPlaybackRateInterval"
-        value-extension="x"
-        @change="updateDefaultPlayback"
-      />
-      <FtSlider
-        :label="t('Settings.Player Settings.Max Video Playback Rate')"
-        :default-value="maxVideoPlaybackRate"
-        setting-key="maxVideoPlaybackRate"
-        :min-value="2"
-        :max-value="10"
-        :step="1"
-        value-extension="x"
-        @change="updateMaxVideoPlaybackRate"
-      />
-    </FtSliderGrid>
-    <FtFlexBox>
-      <FtToggleSwitch
-        class="quickPlaybackSpeedToggle"
-        :label="t('Settings.Player Settings.Use Quick Playback Speed Bar')"
-        :compact="true"
-        :default-value="useQuickPlaybackSpeedBar"
-        setting-key="useQuickPlaybackSpeedBar"
-        :tooltip="t('Tooltips.Player Settings.Use Quick Playback Speed Bar')"
-        @change="updateUseQuickPlaybackSpeedBar"
-      />
-      <div class="settingButtonWithSync quickPlaybackSpeedCustomizeButton">
-        <FtButton
-          data-settings-subpage="quick-playback-speed"
-          :label="t('Settings.Player Settings.Customize Quick Playback Speed Bar')"
-          :icon="['fas', 'sliders']"
-          :disabled="!useQuickPlaybackSpeedBar"
-          @click="showQuickPlaybackSpeedBarManager = true"
-        />
-        <FtSyncedSettingIndicator setting-key="quickPlaybackSpeedBarOptions" />
-      </div>
-    </FtFlexBox>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Player Controls') }}
-    </h4>
-    <div class="switchColumnGrid playerControlsGrid">
-      <div class="switchColumn">
-        <h5 class="controlGroupTitle">
-          {{ t('Settings.Player Settings.Player Controls.Audio') }}
-        </h5>
-        <FtToggleSwitch
-          v-if="!IS_IOS"
-          :label="t('Video.Player.Volume Boost.Volume Boost')"
-          :description="t('Settings.Player Settings.Player Controls.Volume Boost Description')"
-          :icon="['fas', 'volume-high']"
-          :compact="true"
-          :default-value="store.getters.getShowVolumeBoostToggle"
-          setting-key="showVolumeBoostToggle"
-          @change="store.dispatch('updateShowVolumeBoostToggle', $event)"
-        />
-        <FtToggleSwitch
-          v-if="!IS_IOS"
-          :label="t('Settings.Player Settings.Mono Audio')"
-          :description="t('Settings.Player Settings.Player Controls.Mono Audio Description')"
-          :icon="['fas', 'speaker']"
-          :compact="true"
-          :default-value="store.getters.getShowMonoAudioToggle"
-          setting-key="showMonoAudioToggle"
-          @change="store.dispatch('updateShowMonoAudioToggle', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Video.Player.Music Mode')"
-          :description="t('Settings.Player Settings.Player Controls.Music Mode Description')"
-          :icon="['fas', 'headphones']"
-          :compact="true"
-          :default-value="store.getters.getShowMusicModeToggle"
-          setting-key="showMusicModeToggle"
-          @change="store.dispatch('updateShowMusicModeToggle', $event)"
-        />
-        <FtToggleSwitch
-          v-if="!IS_IOS"
-          :label="t('Settings.Player Settings.Skip Silence')"
-          :description="t('Settings.Player Settings.Player Controls.Skip Silence Description')"
-          :icon="['fas', 'forward-step']"
-          :compact="true"
-          :default-value="showSkipSilenceButton"
-          setting-key="showSkipSilenceButton"
-          @change="updateShowSkipSilenceButton"
-        />
-        <FtToggleSwitch
-          v-if="!IS_IOS"
-          class="nestedSwitch"
-          :label="t('Settings.Player Settings.Player Controls.On by Default')"
-          :description="t('Settings.Player Settings.Player Controls.On by Default Description')"
-          :compact="true"
-          :disabled="!showSkipSilenceButton"
-          :default-value="enableSkipSilenceByDefault"
-          setting-key="enableSkipSilenceByDefault"
-          @change="updateEnableSkipSilenceByDefault"
-        />
-      </div>
-      <div class="switchColumn">
-        <h5 class="controlGroupTitle">
-          {{ t('Settings.Player Settings.Player Controls.Video') }}
-        </h5>
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Lights Off')"
-          :description="t('Settings.Player Settings.Player Controls.Lights Off Description')"
-          :icon="['fas', 'moon']"
-          :compact="true"
-          :default-value="showLightsOffToggle"
-          setting-key="showLightsOffToggle"
-          @change="store.dispatch('updateShowLightsOffToggle', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Mirror Video')"
-          :description="t('Settings.Player Settings.Player Controls.Mirror Video Description')"
-          :icon="['fas', 'flip-horizontal']"
-          :compact="true"
-          :default-value="store.getters.getShowMirrorVideoToggle"
-          setting-key="showMirrorVideoToggle"
-          @change="store.dispatch('updateShowMirrorVideoToggle', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Video.Player.Rotate Video.Rotate Video')"
-          :description="t('Settings.Player Settings.Player Controls.Rotate Video Description')"
-          :icon="['fas', 'rotate-right']"
-          :compact="true"
-          :default-value="store.getters.getShowRotateVideoMenu"
-          setting-key="showRotateVideoMenu"
-          @change="store.dispatch('updateShowRotateVideoMenu', $event)"
-        />
-        <template v-if="USING_ELECTRON || IS_CAPACITOR">
-          <h5 class="controlGroupTitle">
-            {{ t('Settings.Player Settings.Player Controls.Casting') }}
-          </h5>
+  <template v-if="tab === 'playback'">
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Playback')"
+      :icon="['fas', 'play']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Default Quality.Default Quality')"
+          :icon="['fas', 'video']"
+          performance-impact-key="defaultQuality"
+        >
           <FtSelect
-            multiple
-            class="castProtocolsSelect"
-            :placeholder="t('Settings.Player Settings.Player Controls.Cast To')"
-            :empty-label="t('Global.Off')"
-            :value="store.getters.getCastProtocols"
-            setting-key="castProtocols"
-            :select-names="castProtocolOptions.map(({ name }) => name)"
-            :select-values="castProtocolOptions.map(({ value }) => value)"
-            :icon="['fas', 'cast']"
-            :tooltip="castProtocolsTooltip"
-            tooltip-allow-newlines
-            @change="updateCastProtocols"
+            hide-label
+            :placeholder="t('Settings.Player Settings.Default Quality.Default Quality')"
+            :value="defaultQuality"
+            setting-key="defaultQuality"
+            :select-names="qualityNames"
+            :select-values="qualityValues"
+            @change="updateDefaultQuality"
           />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="IS_CAPACITOR && !IS_IOS"
+          :title="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
+          :description="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
+          :icon="['fas', 'signal']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
+            :value="meteredNetworkQualityLimit"
+            setting-key="meteredNetworkQualityLimit"
+            :select-names="meteredNetworkQualityLimitNames"
+            :select-values="METERED_NETWORK_QUALITY_LIMIT_VALUES"
+            @change="updateMeteredNetworkQualityLimit"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Default Media Format.Default Media Format')"
+          :tooltip="t('Tooltips.Player Settings.Default Media Format')"
+          :icon="['fas', 'file-video']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Default Media Format.Default Media Format')"
+            :value="defaultVideoFormat"
+            setting-key="defaultVideoFormat"
+            :select-names="formatNames"
+            :select-values="FORMAT_VALUES"
+            @change="updateDefaultVideoFormat"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Turn on Subtitles by Default')"
+          :icon="['fas', 'closed-captioning']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Turn on Subtitles by Default')"
+            hide-label
+            :default-value="enableSubtitlesByDefault"
+            setting-key="enableSubtitlesByDefault"
+            @change="updateEnableSubtitlesByDefault"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Auto Select Dubs')"
+          :tooltip="t('Tooltips.Player Settings.Auto Select Dubs')"
+          :icon="['fas', 'language']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Auto Select Dubs')"
+            hide-label
+            :default-value="store.getters.getAutoSelectDubs"
+            setting-key="autoSelectDubs"
+            @change="store.dispatch('updateAutoSelectDubs', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="!IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Automatically Open Chapters')"
+          :icon="['fas', 'list']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Automatically Open Chapters')"
+            hide-label
+            :default-value="autoOpenChapters"
+            setting-key="autoOpenChapters"
+            @change="updateAutoOpenChapters"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Global.Ambient Mode')"
+          :description="t('Tooltips.Player Settings.Ambient Mode')"
+          :icon="['fas', 'sun']"
+        >
+          <FtToggleSwitch
+            :label="t('Global.Ambient Mode')"
+            hide-label
+            :default-value="ambientMode"
+            setting-key="ambientMode"
+            @change="updateAmbientMode"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Music Visualizer')"
+          :icon="['fas', 'music']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Music Visualizer')"
+            hide-label
+            :default-value="musicVisualizer"
+            setting-key="musicVisualizer"
+            @change="updateMusicVisualizer"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Pause on Stream Recovery')"
+          :tooltip="t('Tooltips.Player Settings.Pause on Stream Recovery')"
+          :icon="['fas', 'pause']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Pause on Stream Recovery')"
+            hide-label
+            :default-value="store.getters.getPauseOnStreamRecovery"
+            setting-key="pauseOnStreamRecovery"
+            @change="store.dispatch('updatePauseOnStreamRecovery', $event)"
+          />
+        </FtSettingsRow>
+        <template v-if="IS_CAPACITOR">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Continue Playback When Screen Is Locked')"
+            :description="t('Tooltips.Player Settings.Continue Playback When Screen Is Locked')"
+            :icon="['fas', 'lock']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Continue Playback When Screen Is Locked')"
+              hide-label
+              :default-value="continuePlaybackWhenScreenIsLocked"
+              setting-key="continuePlaybackWhenScreenIsLocked"
+              @change="updateContinuePlaybackWhenScreenIsLocked"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Switch to Audio in Background')"
+            :tooltip="t('Tooltips.Player Settings.Switch to Audio in Background')"
+            :icon="['fas', 'headphones']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Switch to Audio in Background')"
+              hide-label
+              :default-value="store.getters.getSwitchToAudioInBackground"
+              :disabled="!continuePlaybackWhenScreenIsLocked"
+              setting-key="switchToAudioInBackground"
+              @change="store.dispatch('updateSwitchToAudioInBackground', $event)"
+            />
+          </FtSettingsRow>
         </template>
-      </div>
-      <!-- Alone in its row, this group is centered below the two above. -->
-      <div class="switchColumn">
-        <h5 class="controlGroupTitle">
-          {{ t('Settings.Player Settings.Player Controls.Seek Bar and Overlay') }}
-        </h5>
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Player Controls.Seek Bar Filmstrip')"
-          :description="t('Settings.Player Settings.Player Controls.Seek Bar Filmstrip Description')"
-          :icon="['fas', 'film']"
-          :compact="true"
-          :default-value="store.getters.getShowSeekBarFilmstrip"
-          setting-key="showSeekBarFilmstrip"
-          @change="store.dispatch('updateShowSeekBarFilmstrip', $event)"
-        />
-        <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Player Controls.Center Play Button')"
-          :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
-          :icon="['fas', 'circle-play']"
-          :compact="true"
-          :default-value="displayVideoPlayButton"
-          setting-key="displayVideoPlayButton"
-          @change="updateDisplayVideoPlayButton"
-        />
-      </div>
-    </div>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Gestures') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Scroll Volume Over Video Player')"
-          :compact="true"
-          :disabled="videoSkipMouseScroll"
-          :default-value="videoVolumeMouseScroll"
-          setting-key="videoVolumeMouseScroll"
-          @change="updateVideoVolumeMouseScroll"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Scroll Playback Rate Over Video Player')"
-          :compact="true"
-          :default-value="videoPlaybackRateMouseScroll"
-          setting-key="videoPlaybackRateMouseScroll"
-          :tooltip="t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player')"
-          @change="updateVideoPlaybackRateMouseScroll"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen')"
-          :compact="true"
-          :default-value="enableMobileFullscreenSwipe"
-          setting-key="enableMobileFullscreenSwipe"
-          @change="updateEnableMobileFullscreenSwipe"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Swipe Left or Right to Seek in Fullscreen')"
-          :compact="true"
-          :default-value="store.getters.getEnableMobileFullscreenSeek"
-          setting-key="enableMobileFullscreenSeek"
-          @change="store.dispatch('updateEnableMobileFullscreenSeek', $event)"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
-          :compact="true"
-          :default-value="store.getters.getMobileFullscreenBrightness"
-          setting-key="mobileFullscreenBrightness"
-          @change="store.dispatch('updateMobileFullscreenBrightness', $event)"
-        />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Skip by Scrolling Over Video Player')"
-          :compact="true"
-          :disabled="videoVolumeMouseScroll"
-          :default-value="videoSkipMouseScroll"
-          setting-key="videoSkipMouseScroll"
-          :tooltip="t('Tooltips.Player Settings.Skip by Scrolling Over Video Player')"
-          @change="updateVideoSkipMouseScroll"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Enable Video Zoom')"
-          :compact="true"
-          :default-value="enableVideoZoom"
-          setting-key="enableVideoZoom"
-          :tooltip="t('Tooltips.Player Settings.Enable Video Zoom')"
-          @change="updateEnableVideoZoom"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Show Swipe to Seek Preview')"
-          :compact="true"
-          :default-value="store.getters.getShowMobileSeekPreview"
-          :disabled="!store.getters.getEnableMobileFullscreenSeek"
-          setting-key="showMobileSeekPreview"
-          @change="store.dispatch('updateShowMobileSeekPreview', $event)"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
-          :compact="true"
-          :default-value="store.getters.getEnableMobileChapterTaps"
-          setting-key="enableMobileChapterTaps"
-          :tooltip="t('Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
-          @change="store.dispatch('updateEnableMobileChapterTaps', $event)"
-        />
-      </div>
-    </div>
-    <FtFlexBox
-      v-if="IS_CAPACITOR"
-      class="playerSelectGrid"
-    >
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Swipe Gestures.Left')"
-        :value="store.getters.getMobileLeftSwipeAction"
-        setting-key="mobileLeftSwipeAction"
-        :select-names="mobileSwipeActionNames"
-        :select-values="MOBILE_SWIPE_ACTION_VALUES"
-        :tooltip="t('Settings.Player Settings.Swipe Gestures.Hint')"
-        :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileLeftSwipeAction]"
-        @change="store.dispatch('updateMobileLeftSwipeAction', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Swipe Gestures.Right')"
-        :value="store.getters.getMobileRightSwipeAction"
-        setting-key="mobileRightSwipeAction"
-        :select-names="mobileSwipeActionNames"
-        :select-values="MOBILE_SWIPE_ACTION_VALUES"
-        :tooltip="t('Settings.Player Settings.Swipe Gestures.Hint')"
-        :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileRightSwipeAction]"
-        @change="store.dispatch('updateMobileRightSwipeAction', $event)"
-      />
-    </FtFlexBox>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Viewing Modes') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Keep Player Visible When Scrolling')"
-          :tooltip="t('Settings.Player Settings.Keep Player Visible When Scrolling Tooltip')"
-          :compact="true"
-          :default-value="store.getters.getKeepPlayerVisibleOnScroll"
-          setting-key="keepPlayerVisibleOnScroll"
-          @change="store.dispatch('updateKeepPlayerVisibleOnScroll', $event)"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Enter Fullscreen on Display Rotate')"
-          :compact="true"
-          :default-value="enterFullscreenOnDisplayRotate"
-          setting-key="enterFullscreenOnDisplayRotate"
-          @change="updateEnterFullscreenOnDisplayRotate"
-        />
-        <FtToggleSwitch
+        <FtSettingsRow
           v-if="IS_CAPACITOR && !IS_IOS"
-          :label="t('Settings.Player Settings.Keep Status Bar Hidden in Fullscreen')"
-          :tooltip="t('Tooltips.Player Settings.Keep Status Bar Hidden in Fullscreen')"
-          :compact="true"
-          :default-value="store.getters.getKeepStatusBarHiddenInFullscreen"
-          setting-key="keepStatusBarHiddenInFullscreen"
-          @change="store.dispatch('updateKeepStatusBarHiddenInFullscreen', $event)"
-        />
+          :title="t('Settings.Player Settings.Ignore Headphone Controls')"
+          :tooltip="t('Tooltips.Player Settings.Ignore Headphone Controls')"
+          :icon="['fas', 'ban']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Ignore Headphone Controls')"
+            hide-label
+            :default-value="store.getters.getIgnoreHeadphoneControls"
+            setting-key="ignoreHeadphoneControls"
+            @change="store.dispatch('updateIgnoreHeadphoneControls', $event)"
+          />
+        </FtSettingsRow>
       </div>
-      <div
-        v-if="USING_ELECTRON || IS_CAPACITOR"
-        class="switchColumn"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Keep Playing After Leaving Video')"
-          :compact="true"
-          :default-value="store.getters.getKeepPlayingOnNavigation"
-          setting-key="keepPlayingOnNavigation"
-          @change="store.dispatch('updateKeepPlayingOnNavigation', $event)"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR && !IS_IOS"
-          :label="t('Settings.Player Settings.Ignore System Rotation Lock for Fullscreen')"
-          :tooltip="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
-          :compact="true"
-          :disabled="!enterFullscreenOnDisplayRotate"
-          :default-value="fullscreenRotationIgnoresSystemLock"
-          setting-key="fullscreenRotationIgnoresSystemLock"
-          @change="updateFullscreenRotationIgnoresSystemLock"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
-          :compact="true"
-          :default-value="rotateFullscreenToLandscape"
-          setting-key="rotateFullscreenToLandscape"
-          @change="updateRotateFullscreenToLandscape"
-        />
-      </div>
-    </div>
-    <FtFlexBox
-      v-if="IS_CAPACITOR"
-      class="autoPictureInPictureSettings"
+    </FtSettingsSection>
+    <FtSettingsSection
+      v-if="!IS_IOS"
+      :title="t('Settings.Player Settings.Sections.Volume')"
+      :icon="['fas', 'volume-high']"
     >
-      <FtToggleSwitch
-        :label="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
-        :compact="true"
-        :default-value="mobileAutoPictureInPicture"
-        setting-key="mobileAutoPictureInPicture"
-        @change="updateMobileAutoPictureInPicture"
-      />
-    </FtFlexBox>
-    <FtFlexBox
-      v-else
-      class="autoPictureInPictureSettings"
-    >
-      <FtCheckboxList
-        v-model="autoPictureInPictureTriggers"
-        :title="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
-        :labels="autoPictureInPictureTriggerLabels"
-        :values="AUTO_PIP_TRIGGER_VALUES"
-        :disabled-values="autoPictureInPictureDisabledTriggers"
-        setting-key="autoPictureInPictureTriggers"
-        :tooltips="autoPictureInPictureTriggerTooltips"
-      />
-    </FtFlexBox>
-    <FtFlexBox class="playerSelectGrid">
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
-        :value="defaultViewingMode"
-        setting-key="defaultViewingMode"
-        :select-names="viewingModeNames"
-        :select-values="viewingModeValues"
-        :tooltip="t('Settings.Player Settings.Default Viewing Mode.Tooltip')"
-        :icon="['fas', 'expand']"
-        @change="updateDefaultViewingMode"
-      />
-    </FtFlexBox>
-    <PlayerInterfaceSettings />
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Shorts') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Use YouTube-style Shorts')"
-          :compact="true"
-          :default-value="useCustomShortsPlayer"
-          setting-key="useCustomShortsPlayer"
-          :tooltip="t('Tooltips.Player Settings.Use YouTube-style Shorts')"
-          @change="updateUseCustomShortsPlayer"
-        />
+      <div class="settingsRows">
+        <template v-if="!IS_CAPACITOR">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Remember Volume')"
+            :icon="['fas', 'volume-high']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Remember Volume')"
+              hide-label
+              :default-value="rememberVolume"
+              setting-key="rememberVolume"
+              @change="updateRememberVolume"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Default Volume')"
+            :description="rememberVolume ? t('Tooltips.Player Settings.Default Volume') : ''"
+            :icon="['fas', 'volume-low']"
+          >
+            <FtSlider
+              hide-label
+              :label="t('Settings.Player Settings.Default Volume')"
+              :default-value="defaultVolume"
+              setting-key="defaultVolume"
+              :min-value="0"
+              :max-value="100"
+              :step="1"
+              value-extension="%"
+              :disabled="rememberVolume"
+              @change="updateDefaultVolume"
+            />
+          </FtSettingsRow>
+        </template>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Normalize Loudness')"
+          :tooltip="t('Tooltips.Player Settings.Normalize Loudness')"
+          :icon="['fas', 'bars-progress']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Normalize Loudness')"
+            hide-label
+            :default-value="store.getters.getNormalizeLoudness"
+            setting-key="normalizeLoudness"
+            @change="store.dispatch('updateNormalizeLoudness', $event)"
+          />
+        </FtSettingsRow>
       </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Loop Shorts')"
-          :compact="true"
-          :disabled="!useCustomShortsPlayer"
-          :default-value="loopShorts"
-          setting-key="loopShorts"
-          :tooltip="t('Tooltips.Player Settings.Loop Shorts')"
-          @change="updateLoopShorts"
-        />
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Autoplay Next Short')"
-          :compact="true"
-          :disabled="!useCustomShortsPlayer"
-          :default-value="autoplayNextShort"
-          setting-key="autoplayNextShort"
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Seeking')"
+      :icon="['fas', 'forward-10']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
+          :icon="['fas', 'forward-10']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
+            :default-value="defaultSkipInterval"
+            setting-key="defaultSkipInterval"
+            :min-value="1"
+            :max-value="70"
+            :step="1"
+            value-extension="s"
+            @change="updateDefaultSkipInterval"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Multiply Seek Interval by Playback Rate')"
+          :tooltip="t('Tooltips.Player Settings.Multiply Seek Interval by Playback Rate')"
+          :icon="['fas', 'forward-fast']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Multiply Seek Interval by Playback Rate')"
+            hide-label
+            :default-value="seekIntervalMultiplyByPlaybackRate"
+            setting-key="seekIntervalMultiplyByPlaybackRate"
+            @change="updateSeekIntervalMultiplyByPlaybackRate"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Rewind on Resume')"
+          :description="t('Tooltips.Player Settings.Rewind on Resume')"
+          :icon="['fas', 'replay']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Rewind on Resume')"
+            :default-value="store.getters.getRewindOnResume"
+            setting-key="rewindOnResume"
+            :min-value="0"
+            :max-value="30"
+            :step="1"
+            value-extension="s"
+            @change="store.dispatch('updateRewindOnResume', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
+          :description="t('Tooltips.Player Settings.Minimum Pause Before Rewinding')"
+          :icon="['fas', 'clock']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
+            :default-value="store.getters.getRewindOnResumeMinimumPause"
+            setting-key="rewindOnResumeMinimumPause"
+            :min-value="0"
+            :max-value="60"
+            :step="1"
+            value-extension="s"
+            :disabled="store.getters.getRewindOnResume === 0"
+            @change="store.dispatch('updateRewindOnResumeMinimumPause', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Enable Seek History')"
+          :tooltip="t('Tooltips.Player Settings.Enable Seek History')"
+          :icon="['fas', 'clock-rotate-left']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Enable Seek History')"
+            hide-label
+            :default-value="store.getters.getEnableSeekHistory"
+            setting-key="enableSeekHistory"
+            @change="store.dispatch('updateEnableSeekHistory', $event)"
+          />
+        </FtSettingsRow>
+      </div>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Autoplay')"
+      :icon="['fas', 'autoplay']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Autoplay Videos')"
+          :icon="['fas', 'play']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Autoplay Videos')"
+            hide-label
+            :default-value="autoplayVideos"
+            setting-key="autoplayVideos"
+            @change="updateAutoplayVideos"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Autoplay Playlists')"
+          :icon="['fas', 'list']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Autoplay Playlists')"
+            hide-label
+            :default-value="autoplayPlaylists"
+            setting-key="autoplayPlaylists"
+            @change="updateAutoplayPlaylists"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Play Next Video')"
+          :icon="['fas', 'play-next']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Play Next Video')"
+            hide-label
+            :disabled="hideRecommendedVideos"
+            :default-value="playNextVideo"
+            setting-key="playNextVideo"
+            @change="updatePlayNextVideo"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Skip Unavailable Playlist Videos')"
+          :icon="['fas', 'forward-step']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Skip Unavailable Playlist Videos')"
+            hide-label
+            :default-value="skipUnavailablePlaylistVideos"
+            setting-key="skipUnavailablePlaylistVideos"
+            @change="updateSkipUnavailablePlaylistVideos"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Next Video Interval')"
+          :icon="['fas', 'clock']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Next Video Interval')"
+            :default-value="defaultInterval"
+            setting-key="defaultInterval"
+            :min-value="0"
+            :max-value="60"
+            :step="1"
+            value-extension="s"
+            @change="updateDefaultInterval"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Autoplay Interruption Timer')"
+          :icon="['fas', 'stop']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Autoplay Interruption Timer')"
+            :default-value="defaultAutoplayInterruptionIntervalHours"
+            setting-key="defaultAutoplayInterruptionIntervalHours"
+            :min-value="1"
+            :max-value="12"
+            :step="1"
+            value-extension="h"
+            @change="updateDefaultAutoplayInterruptionIntervalHours"
+          />
+        </FtSettingsRow>
+      </div>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Playback Speed')"
+      :icon="['fas', 'gauge']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Default Playback Rate')"
+          :icon="['fas', 'gauge']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Default Playback Rate')"
+            :default-value="defaultPlayback"
+            setting-key="defaultPlayback"
+            :min-value="videoPlaybackRateInterval"
+            :max-value="maxVideoPlaybackRate"
+            :step="videoPlaybackRateInterval"
+            value-extension="x"
+            @change="updateDefaultPlayback"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Max Video Playback Rate')"
+          :icon="['fas', 'gauge-high']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Player Settings.Max Video Playback Rate')"
+            :default-value="maxVideoPlaybackRate"
+            setting-key="maxVideoPlaybackRate"
+            :min-value="2"
+            :max-value="10"
+            :step="1"
+            value-extension="x"
+            @change="updateMaxVideoPlaybackRate"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Video Playback Rate Interval')"
+          :icon="['fas', 'list-ol']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Video Playback Rate Interval')"
+            :value="videoPlaybackRateIntervalString"
+            setting-key="videoPlaybackRateInterval"
+            :select-names="PLAYBACK_RATE_INTERVAL_VALUES"
+            :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
+            @change="updateVideoPlaybackRateInterval"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
+          :description="t('Tooltips.Player Settings.Hold to Speed Up')"
+          :icon="['fas', 'forward-fast']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
+            :value="holdPlaybackRateMultiplier"
+            setting-key="holdPlaybackRateMultiplier"
+            :select-names="holdPlaybackRateMultiplierNames"
+            :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
+            @change="updateHoldPlaybackRateMultiplier"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Show Playback Rate Adjusted Timestamp')"
+          :tooltip="t('Tooltips.Player Settings.Show Playback Rate Adjusted Timestamp')"
+          :icon="['fas', 'clock']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Show Playback Rate Adjusted Timestamp')"
+            hide-label
+            :default-value="showPlaybackRateAdjustedTimestamp"
+            setting-key="showPlaybackRateAdjustedTimestamp"
+            @change="updateShowPlaybackRateAdjustedTimestamp"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Use Quick Playback Speed Bar')"
+          :tooltip="t('Tooltips.Player Settings.Use Quick Playback Speed Bar')"
+          :icon="['fas', 'bars']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Use Quick Playback Speed Bar')"
+            hide-label
+            :default-value="useQuickPlaybackSpeedBar"
+            setting-key="useQuickPlaybackSpeedBar"
+            @change="updateUseQuickPlaybackSpeedBar"
+          />
+          <template #details>
+            <div class="settingButtonWithSync">
+              <FtButton
+                data-settings-subpage="quick-playback-speed"
+                :label="t('Settings.Player Settings.Customize Quick Playback Speed Bar')"
+                :icon="['fas', 'sliders']"
+                :disabled="!useQuickPlaybackSpeedBar"
+                @click="showQuickPlaybackSpeedBarManager = true"
+              />
+              <FtSyncedSettingIndicator setting-key="quickPlaybackSpeedBarOptions" />
+            </div>
+          </template>
+        </FtSettingsRow>
+      </div>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Shorts')"
+      :icon="['fas', 'smartphone']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Use YouTube-style Shorts')"
+          :description="t('Tooltips.Player Settings.Use YouTube-style Shorts')"
+          :icon="['fas', 'smartphone']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Use YouTube-style Shorts')"
+            hide-label
+            :default-value="useCustomShortsPlayer"
+            setting-key="useCustomShortsPlayer"
+            @change="updateUseCustomShortsPlayer"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Loop Shorts')"
+          :description="t('Tooltips.Player Settings.Loop Shorts')"
+          :icon="['fas', 'replay']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Loop Shorts')"
+            hide-label
+            :disabled="!useCustomShortsPlayer"
+            :default-value="loopShorts"
+            setting-key="loopShorts"
+            @change="updateLoopShorts"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Autoplay Next Short')"
           :tooltip="t('Tooltips.Player Settings.Autoplay Next Short')"
-          @change="updateAutoplayNextShort"
-        />
+          :icon="['fas', 'play-next']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Autoplay Next Short')"
+            hide-label
+            :disabled="!useCustomShortsPlayer"
+            :default-value="autoplayNextShort"
+            setting-key="autoplayNextShort"
+            @change="updateAutoplayNextShort"
+          />
+        </FtSettingsRow>
       </div>
-    </div>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Screenshots') }}
-    </h4>
-    <FtFlexBox>
-      <FtToggleSwitch
-        :label="t('Settings.Player Settings.Screenshot.Enable')"
-        :default-value="enableScreenshot"
-        setting-key="enableScreenshot"
-        @change="updateEnableScreenshot"
-      />
-    </FtFlexBox>
-    <div v-if="enableScreenshot">
-      <FtFlexBox>
-        <FtSelect
-          size-to-content
-          :placeholder="t('Settings.Player Settings.Screenshot.Mode')"
-          :value="screenshotMode"
-          setting-key="screenshotMode"
-          :select-names="screenshotModeNames"
-          :select-values="screenshotModeValues"
-          :icon="['fas', 'expand']"
-          @change="handleUpdateScreenshotMode"
-        />
-      </FtFlexBox>
-      <FtFlexBox
-        v-if="screenshotMode !== 'clipboard'"
-        class="screenshotFormatRow"
-      >
-        <FtSelect
-          size-to-content
-          :placeholder="t('Settings.Player Settings.Screenshot.Format Label')"
-          :value="screenshotFormat"
-          setting-key="screenshotFormat"
-          :select-names="SCREENSHOT_FORMAT_NAMES"
-          :select-values="SCREENSHOT_FORMAT_VALUES"
-          :option-groups="SCREENSHOT_FORMAT_GROUPS"
-          :option-group-labels="{
-            legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
-            modern: t('Settings.Player Settings.Screenshot.Modern Formats')
-          }"
-          :icon="['fas', 'file-image']"
-          @change="handleUpdateScreenshotFormat"
-        />
-        <FtSlider
-          :label="t('Settings.Player Settings.Screenshot.Quality Label')"
-          :default-value="screenshotQuality"
-          setting-key="screenshotQuality"
-          :min-value="0"
-          :max-value="100"
-          :step="1"
-          value-extension="%"
-          :disabled="screenshotFormat === 'png'"
-          @change="updateScreenshotQuality"
-        />
-      </FtFlexBox>
-      <FtFlexBox
-        v-if="(USING_ELECTRON || IS_CAPACITOR) && screenshotMode === 'default_folder'"
-        class="screenshotFolderContainer"
-      >
-        <FtInput
-          class="screenshotFolderPath"
-          :label="t('Settings.Player Settings.Screenshot.Folder Label')"
-          :icon="['fas', 'folder-open']"
-          placeholder="/path/to/screenshots"
-          :value="displayAndroidPath(screenshotFolder)"
-          :show-action-button="false"
-          :disabled="true"
-        />
-        <FtButton
-          :label="t('Settings.Player Settings.Screenshot.Folder Button')"
-          :icon="['fas', 'folder-open']"
-          class="screenshotFolderButton"
-          @click="chooseScreenshotFolder"
-        />
-      </FtFlexBox>
-      <FtFlexBox
-        v-if="screenshotMode !== 'clipboard'"
-        class="screenshotFolderContainer"
-      >
-        <FtInput
-          class="screenshotFilenamePatternInput"
-          :tooltip="t('Settings.Player Settings.Screenshot.File Name Tooltip')"
-          :label="t('Settings.Player Settings.Screenshot.File Name Label')"
-          :icon="['fas', 'file-lines']"
-          placeholder="%Y-%M-%D_%H-%N-%S"
-          :value="screenshotFilenamePattern"
-          setting-key="screenshotFilenamePattern"
-          :show-action-button="false"
-          @input="handleScreenshotFilenamePatternChanged"
-        />
-        <FtInput
-          class="screenshotFilenamePatternExample"
-          :label="t('Form Inputs.Filename Preview')"
-          :icon="['fas', 'file-image']"
-          placeholder="2026-10-04_12-30-00.png"
-          :value="screenshotFilenameExample"
-          :show-action-button="false"
-          :disabled="true"
-        />
-      </FtFlexBox>
-    </div>
-    <h4 class="groupTitle">
-      {{ t('Settings.Player Settings.Sections.Timestamp Notes') }}
-    </h4>
-    <FtFlexBox>
-      <FtToggleSwitch
-        :label="t('Settings.Player Settings.Timestamp Notes.Enable')"
-        :default-value="enableTimestampNotes"
-        setting-key="enableTimestampNotes"
-        :tooltip="t('Tooltips.Player Settings.Enable Timestamp Notes')"
-        @change="store.dispatch('updateEnableTimestampNotes', $event)"
-      />
-    </FtFlexBox>
-    <template v-if="USING_ELECTRON && enableTimestampNotes">
-      <FtFlexBox>
-        <FtInput
-          class="obsidianVaultInput"
-          :label="t('Settings.Player Settings.Timestamp Notes.Obsidian Vault')"
-          :placeholder="t('Form Inputs.Vault Name Hint')"
-          :tooltip="t('Tooltips.Player Settings.Obsidian Vault')"
-          setting-key="obsidianVault"
-          :icon="['fas', 'file-export']"
-          :value="obsidianVault"
-          :maxlength="255"
-          :show-action-button="false"
-          @change="store.dispatch('updateObsidianVault', $event.trim())"
-        />
-      </FtFlexBox>
-    </template>
+    </FtSettingsSection>
     <FtSettingsSubpage
       :open="showQuickPlaybackSpeedBarManager"
       :title="t('Settings.Player Settings.Quick Playback Speed Bar Manager')"
@@ -981,7 +673,632 @@
         </div>
       </div>
     </FtSettingsSubpage>
-  </FtSettingsSection>
+  </template>
+  <template v-else>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Player Controls')"
+      :icon="['fas', 'control-bar']"
+    >
+      <h4 class="groupTitle">
+        {{ t('Settings.Player Settings.Player Controls.Audio') }}
+      </h4>
+      <div class="settingsRows">
+        <FtSettingsRow
+          v-if="!IS_IOS"
+          :title="t('Video.Player.Volume Boost.Volume Boost')"
+          :description="t('Settings.Player Settings.Player Controls.Volume Boost Description')"
+          :icon="['fas', 'volume-high']"
+        >
+          <FtToggleSwitch
+            :label="t('Video.Player.Volume Boost.Volume Boost')"
+            hide-label
+            :default-value="store.getters.getShowVolumeBoostToggle"
+            setting-key="showVolumeBoostToggle"
+            @change="store.dispatch('updateShowVolumeBoostToggle', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="!IS_IOS"
+          :title="t('Settings.Player Settings.Mono Audio')"
+          :description="t('Settings.Player Settings.Player Controls.Mono Audio Description')"
+          :icon="['fas', 'speaker']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Mono Audio')"
+            hide-label
+            :default-value="store.getters.getShowMonoAudioToggle"
+            setting-key="showMonoAudioToggle"
+            @change="store.dispatch('updateShowMonoAudioToggle', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Video.Player.Music Mode')"
+          :description="t('Settings.Player Settings.Player Controls.Music Mode Description')"
+          :icon="['fas', 'headphones']"
+        >
+          <FtToggleSwitch
+            :label="t('Video.Player.Music Mode')"
+            hide-label
+            :default-value="store.getters.getShowMusicModeToggle"
+            setting-key="showMusicModeToggle"
+            @change="store.dispatch('updateShowMusicModeToggle', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="!IS_IOS"
+          :title="t('Settings.Player Settings.Skip Silence')"
+          :description="t('Settings.Player Settings.Player Controls.Skip Silence Description')"
+          :icon="['fas', 'forward-step']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Skip Silence')"
+            hide-label
+            :default-value="showSkipSilenceButton"
+            setting-key="showSkipSilenceButton"
+            @change="updateShowSkipSilenceButton"
+          />
+          <template #details>
+            <FtToggleSwitch
+              class="nestedSwitch"
+              :label="t('Settings.Player Settings.Player Controls.On by Default')"
+              :description="t('Settings.Player Settings.Player Controls.On by Default Description')"
+              compact
+              :disabled="!showSkipSilenceButton"
+              :default-value="enableSkipSilenceByDefault"
+              setting-key="enableSkipSilenceByDefault"
+              @change="updateEnableSkipSilenceByDefault"
+            />
+          </template>
+        </FtSettingsRow>
+      </div>
+      <h4 class="groupTitle">
+        {{ t('Settings.Player Settings.Player Controls.Video') }}
+      </h4>
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Lights Off')"
+          :description="t('Settings.Player Settings.Player Controls.Lights Off Description')"
+          :icon="['fas', 'moon']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Lights Off')"
+            hide-label
+            :default-value="showLightsOffToggle"
+            setting-key="showLightsOffToggle"
+            @change="store.dispatch('updateShowLightsOffToggle', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Mirror Video')"
+          :description="t('Settings.Player Settings.Player Controls.Mirror Video Description')"
+          :icon="['fas', 'flip-horizontal']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Mirror Video')"
+            hide-label
+            :default-value="store.getters.getShowMirrorVideoToggle"
+            setting-key="showMirrorVideoToggle"
+            @change="store.dispatch('updateShowMirrorVideoToggle', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Video.Player.Rotate Video.Rotate Video')"
+          :description="t('Settings.Player Settings.Player Controls.Rotate Video Description')"
+          :icon="['fas', 'rotate-right']"
+        >
+          <FtToggleSwitch
+            :label="t('Video.Player.Rotate Video.Rotate Video')"
+            hide-label
+            :default-value="store.getters.getShowRotateVideoMenu"
+            setting-key="showRotateVideoMenu"
+            @change="store.dispatch('updateShowRotateVideoMenu', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="USING_ELECTRON || IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Player Controls.Cast To')"
+          :tooltip="castProtocolsTooltip"
+          :icon="['fas', 'cast']"
+        >
+          <FtSelect
+            hide-label
+            multiple
+            :placeholder="t('Settings.Player Settings.Player Controls.Cast To')"
+            :empty-label="t('Global.Off')"
+            :value="store.getters.getCastProtocols"
+            setting-key="castProtocols"
+            :select-names="castProtocolOptions.map(({ name }) => name)"
+            :select-values="castProtocolOptions.map(({ value }) => value)"
+            @change="updateCastProtocols"
+          />
+        </FtSettingsRow>
+      </div>
+      <h4 class="groupTitle">
+        {{ t('Settings.Player Settings.Player Controls.Seek Bar and Overlay') }}
+      </h4>
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Player Controls.Seek Bar Filmstrip')"
+          :description="t('Settings.Player Settings.Player Controls.Seek Bar Filmstrip Description')"
+          :icon="['fas', 'film']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Player Controls.Seek Bar Filmstrip')"
+            hide-label
+            :default-value="store.getters.getShowSeekBarFilmstrip"
+            setting-key="showSeekBarFilmstrip"
+            @change="store.dispatch('updateShowSeekBarFilmstrip', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="!IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Player Controls.Center Play Button')"
+          :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
+          :icon="['fas', 'circle-play']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Player Controls.Center Play Button')"
+            hide-label
+            :default-value="displayVideoPlayButton"
+            setting-key="displayVideoPlayButton"
+            @change="updateDisplayVideoPlayButton"
+          />
+        </FtSettingsRow>
+      </div>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Gestures')"
+      :icon="['fas', 'grip']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          v-if="!IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Scroll Volume Over Video Player')"
+          :icon="['fas', 'volume-high']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Scroll Volume Over Video Player')"
+            hide-label
+            :disabled="videoSkipMouseScroll"
+            :default-value="videoVolumeMouseScroll"
+            setting-key="videoVolumeMouseScroll"
+            @change="updateVideoVolumeMouseScroll"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Scroll Playback Rate Over Video Player')"
+          :tooltip="t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player')"
+          :icon="['fas', 'gauge']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Scroll Playback Rate Over Video Player')"
+            hide-label
+            :default-value="videoPlaybackRateMouseScroll"
+            setting-key="videoPlaybackRateMouseScroll"
+            @change="updateVideoPlaybackRateMouseScroll"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Skip by Scrolling Over Video Player')"
+          :description="t('Tooltips.Player Settings.Skip by Scrolling Over Video Player')"
+          :icon="['fas', 'forward']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Skip by Scrolling Over Video Player')"
+            hide-label
+            :disabled="videoVolumeMouseScroll"
+            :default-value="videoSkipMouseScroll"
+            setting-key="videoSkipMouseScroll"
+            @change="updateVideoSkipMouseScroll"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Enable Video Zoom')"
+          :description="t('Tooltips.Player Settings.Enable Video Zoom')"
+          :icon="['fas', 'magnifying-glass']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Enable Video Zoom')"
+            hide-label
+            :default-value="enableVideoZoom"
+            setting-key="enableVideoZoom"
+            @change="updateEnableVideoZoom"
+          />
+        </FtSettingsRow>
+        <template v-if="IS_CAPACITOR">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen')"
+            :icon="['fas', 'fullscreen']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen')"
+              hide-label
+              :default-value="enableMobileFullscreenSwipe"
+              setting-key="enableMobileFullscreenSwipe"
+              @change="updateEnableMobileFullscreenSwipe"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Swipe Left or Right to Seek in Fullscreen')"
+            :icon="['fas', 'right-left']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Swipe Left or Right to Seek in Fullscreen')"
+              hide-label
+              :default-value="store.getters.getEnableMobileFullscreenSeek"
+              setting-key="enableMobileFullscreenSeek"
+              @change="store.dispatch('updateEnableMobileFullscreenSeek', $event)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Show Swipe to Seek Preview')"
+            :icon="['fas', 'images']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Show Swipe to Seek Preview')"
+              hide-label
+              :default-value="store.getters.getShowMobileSeekPreview"
+              :disabled="!store.getters.getEnableMobileFullscreenSeek"
+              setting-key="showMobileSeekPreview"
+              @change="store.dispatch('updateShowMobileSeekPreview', $event)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
+            :tooltip="t('Tooltips.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
+            :icon="['fas', 'forward-step']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Double-Tap With Two Fingers to Skip Chapters')"
+              hide-label
+              :default-value="store.getters.getEnableMobileChapterTaps"
+              setting-key="enableMobileChapterTaps"
+              @change="store.dispatch('updateEnableMobileChapterTaps', $event)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
+            :icon="['fas', 'sun']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
+              hide-label
+              :default-value="store.getters.getMobileFullscreenBrightness"
+              setting-key="mobileFullscreenBrightness"
+              @change="store.dispatch('updateMobileFullscreenBrightness', $event)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Swipe Gestures.Left')"
+            :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
+            :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileLeftSwipeAction]"
+          >
+            <FtSelect
+              hide-label
+              :placeholder="t('Settings.Player Settings.Swipe Gestures.Left')"
+              :value="store.getters.getMobileLeftSwipeAction"
+              setting-key="mobileLeftSwipeAction"
+              :select-names="mobileSwipeActionNames"
+              :select-values="MOBILE_SWIPE_ACTION_VALUES"
+              @change="store.dispatch('updateMobileLeftSwipeAction', $event)"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Swipe Gestures.Right')"
+            :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
+            :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileRightSwipeAction]"
+          >
+            <FtSelect
+              hide-label
+              :placeholder="t('Settings.Player Settings.Swipe Gestures.Right')"
+              :value="store.getters.getMobileRightSwipeAction"
+              setting-key="mobileRightSwipeAction"
+              :select-names="mobileSwipeActionNames"
+              :select-values="MOBILE_SWIPE_ACTION_VALUES"
+              @change="store.dispatch('updateMobileRightSwipeAction', $event)"
+            />
+          </FtSettingsRow>
+        </template>
+      </div>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Viewing Modes')"
+      :icon="['fas', 'expand']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
+          :tooltip="t('Settings.Player Settings.Default Viewing Mode.Tooltip')"
+          :icon="['fas', 'expand']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
+            :value="defaultViewingMode"
+            setting-key="defaultViewingMode"
+            :select-names="viewingModeNames"
+            :select-values="viewingModeValues"
+            @change="updateDefaultViewingMode"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
+          :icon="['fas', 'picture-in-picture']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
+            hide-label
+            :default-value="mobileAutoPictureInPicture"
+            setting-key="mobileAutoPictureInPicture"
+            @change="updateMobileAutoPictureInPicture"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-else
+          :title="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
+          :tooltip="autoPictureInPictureTooltip"
+          :icon="['fas', 'picture-in-picture']"
+        >
+          <FtSelect
+            hide-label
+            multiple
+            :placeholder="t('Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture')"
+            :empty-label="t('Global.Off')"
+            :value="activeAutoPictureInPictureTriggers"
+            setting-key="autoPictureInPictureTriggers"
+            :select-names="autoPictureInPictureTriggerLabels"
+            :select-values="AUTO_PIP_TRIGGER_VALUES"
+            :disabled-values="autoPictureInPictureDisabledTriggers"
+            @change="updateAutoPictureInPictureTriggers"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          v-if="USING_ELECTRON || IS_CAPACITOR"
+          :title="t('Settings.Player Settings.Keep Playing After Leaving Video')"
+          :icon="['fas', 'play']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Keep Playing After Leaving Video')"
+            hide-label
+            :default-value="store.getters.getKeepPlayingOnNavigation"
+            setting-key="keepPlayingOnNavigation"
+            @change="store.dispatch('updateKeepPlayingOnNavigation', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Keep Player Visible When Scrolling')"
+          :tooltip="t('Settings.Player Settings.Keep Player Visible When Scrolling Tooltip')"
+          :icon="['fas', 'thumbtack']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Keep Player Visible When Scrolling')"
+            hide-label
+            :default-value="store.getters.getKeepPlayerVisibleOnScroll"
+            setting-key="keepPlayerVisibleOnScroll"
+            @change="store.dispatch('updateKeepPlayerVisibleOnScroll', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Enter Fullscreen on Display Rotate')"
+          :icon="['fas', 'smartphone']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Enter Fullscreen on Display Rotate')"
+            hide-label
+            :default-value="enterFullscreenOnDisplayRotate"
+            setting-key="enterFullscreenOnDisplayRotate"
+            @change="updateEnterFullscreenOnDisplayRotate"
+          />
+        </FtSettingsRow>
+        <template v-if="IS_CAPACITOR">
+          <FtSettingsRow
+            v-if="!IS_IOS"
+            :title="t('Settings.Player Settings.Ignore System Rotation Lock for Fullscreen')"
+            :description="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
+            :icon="['fas', 'lock']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Ignore System Rotation Lock for Fullscreen')"
+              hide-label
+              :disabled="!enterFullscreenOnDisplayRotate"
+              :default-value="fullscreenRotationIgnoresSystemLock"
+              setting-key="fullscreenRotationIgnoresSystemLock"
+              @change="updateFullscreenRotationIgnoresSystemLock"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
+            :icon="['fas', 'rotate-right']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
+              hide-label
+              :default-value="rotateFullscreenToLandscape"
+              setting-key="rotateFullscreenToLandscape"
+              @change="updateRotateFullscreenToLandscape"
+            />
+          </FtSettingsRow>
+          <FtSettingsRow
+            v-if="!IS_IOS"
+            :title="t('Settings.Player Settings.Keep Status Bar Hidden in Fullscreen')"
+            :description="t('Tooltips.Player Settings.Keep Status Bar Hidden in Fullscreen')"
+            :icon="['fas', 'eye-slash']"
+          >
+            <FtToggleSwitch
+              :label="t('Settings.Player Settings.Keep Status Bar Hidden in Fullscreen')"
+              hide-label
+              :default-value="store.getters.getKeepStatusBarHiddenInFullscreen"
+              setting-key="keepStatusBarHiddenInFullscreen"
+              @change="store.dispatch('updateKeepStatusBarHiddenInFullscreen', $event)"
+            />
+          </FtSettingsRow>
+        </template>
+        <FtSettingsRow
+          :title="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
+          :icon="['fas', 'eye-slash']"
+        >
+          <FtSlider
+            hide-label
+            :label="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
+            :default-value="store.getters.getPlayingInterfaceHideDelay"
+            setting-key="playingInterfaceHideDelay"
+            :min-value="0.5"
+            :max-value="10"
+            :step="0.5"
+            value-extension="s"
+            @change="store.dispatch('updatePlayingInterfaceHideDelay', $event)"
+          />
+        </FtSettingsRow>
+      </div>
+      <PlayerInterfaceSettings />
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Screenshots')"
+      :icon="['fas', 'camera']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Screenshot.Enable')"
+          :icon="['fas', 'camera']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Screenshot.Enable')"
+            hide-label
+            :default-value="enableScreenshot"
+            setting-key="enableScreenshot"
+            @change="updateEnableScreenshot"
+          />
+        </FtSettingsRow>
+        <template v-if="enableScreenshot">
+          <FtSettingsRow
+            :title="t('Settings.Player Settings.Screenshot.Mode')"
+            :icon="['fas', 'file-export']"
+          >
+            <FtSelect
+              hide-label
+              :placeholder="t('Settings.Player Settings.Screenshot.Mode')"
+              :value="screenshotMode"
+              setting-key="screenshotMode"
+              :select-names="screenshotModeNames"
+              :select-values="screenshotModeValues"
+              @change="handleUpdateScreenshotMode"
+            />
+          </FtSettingsRow>
+          <template v-if="screenshotMode !== 'clipboard'">
+            <FtSettingsRow
+              :title="t('Settings.Player Settings.Screenshot.Format Label')"
+              :icon="['fas', 'file-image']"
+            >
+              <FtSelect
+                hide-label
+                :placeholder="t('Settings.Player Settings.Screenshot.Format Label')"
+                :value="screenshotFormat"
+                setting-key="screenshotFormat"
+                :select-names="SCREENSHOT_FORMAT_NAMES"
+                :select-values="SCREENSHOT_FORMAT_VALUES"
+                :option-groups="SCREENSHOT_FORMAT_GROUPS"
+                :option-group-labels="{
+                  legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
+                  modern: t('Settings.Player Settings.Screenshot.Modern Formats')
+                }"
+                @change="handleUpdateScreenshotFormat"
+              />
+            </FtSettingsRow>
+            <FtSettingsRow
+              :title="t('Settings.Player Settings.Screenshot.Quality Label')"
+              :icon="['fas', 'images']"
+            >
+              <FtSlider
+                hide-label
+                :label="t('Settings.Player Settings.Screenshot.Quality Label')"
+                :default-value="screenshotQuality"
+                setting-key="screenshotQuality"
+                :min-value="0"
+                :max-value="100"
+                :step="1"
+                value-extension="%"
+                :disabled="screenshotFormat === 'png'"
+                @change="updateScreenshotQuality"
+              />
+            </FtSettingsRow>
+          </template>
+          <FtSettingsRow
+            v-if="(USING_ELECTRON || IS_CAPACITOR) && screenshotMode === 'default_folder'"
+            class="screenshotFolderRow"
+            :title="t('Settings.Player Settings.Screenshot.Folder Label')"
+            :description="displayAndroidPath(screenshotFolder)"
+            :icon="['fas', 'folder-open']"
+          >
+            <FtButton
+              :label="t('Settings.Player Settings.Screenshot.Folder Button')"
+              :icon="['fas', 'folder-open']"
+              @click="chooseScreenshotFolder"
+            />
+          </FtSettingsRow>
+        </template>
+      </div>
+      <FtFlexBox
+        v-if="enableScreenshot && screenshotMode !== 'clipboard'"
+        class="screenshotFolderContainer"
+      >
+        <FtInput
+          class="screenshotFilenamePatternInput"
+          :tooltip="t('Settings.Player Settings.Screenshot.File Name Tooltip')"
+          :label="t('Settings.Player Settings.Screenshot.File Name Label')"
+          :icon="['fas', 'file-lines']"
+          placeholder="%Y-%M-%D_%H-%N-%S"
+          :value="screenshotFilenamePattern"
+          setting-key="screenshotFilenamePattern"
+          :show-action-button="false"
+          @input="handleScreenshotFilenamePatternChanged"
+        />
+        <FtInput
+          class="screenshotFilenamePatternExample"
+          :label="t('Form Inputs.Filename Preview')"
+          :icon="['fas', 'file-image']"
+          placeholder="2026-10-04_12-30-00.png"
+          :value="screenshotFilenameExample"
+          :show-action-button="false"
+          :disabled="true"
+        />
+      </FtFlexBox>
+    </FtSettingsSection>
+    <FtSettingsSection
+      :title="t('Settings.Player Settings.Sections.Timestamp Notes')"
+      :icon="['fas', 'note-sticky']"
+    >
+      <div class="settingsRows">
+        <FtSettingsRow
+          :title="t('Settings.Player Settings.Timestamp Notes.Enable')"
+          :tooltip="t('Tooltips.Player Settings.Enable Timestamp Notes')"
+          :icon="['fas', 'note-sticky']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Player Settings.Timestamp Notes.Enable')"
+            hide-label
+            :default-value="enableTimestampNotes"
+            setting-key="enableTimestampNotes"
+            @change="store.dispatch('updateEnableTimestampNotes', $event)"
+          />
+        </FtSettingsRow>
+      </div>
+      <FtFlexBox v-if="USING_ELECTRON && enableTimestampNotes">
+        <FtInput
+          class="obsidianVaultInput"
+          :label="t('Settings.Player Settings.Timestamp Notes.Obsidian Vault')"
+          :placeholder="t('Form Inputs.Vault Name Hint')"
+          :tooltip="t('Tooltips.Player Settings.Obsidian Vault')"
+          setting-key="obsidianVault"
+          :icon="['fas', 'file-export']"
+          :value="obsidianVault"
+          :maxlength="255"
+          :show-action-button="false"
+          @change="store.dispatch('updateObsidianVault', $event.trim())"
+        />
+      </FtFlexBox>
+    </FtSettingsSection>
+  </template>
 </template>
 
 <script setup>
@@ -991,13 +1308,12 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import PlayerInterfaceSettings from './PlayerInterfaceSettings.vue'
-import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -1016,7 +1332,14 @@ import {
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 
-defineOptions({ inheritAttrs: false })
+defineProps({
+  // Which tab of the Playback settings to show
+  tab: {
+    type: String,
+    default: 'playback',
+    validator: value => ['playback', 'player'].includes(value)
+  }
+})
 
 const { t } = useI18n()
 
@@ -1437,20 +1760,33 @@ const autoPictureInPictureDisabledTriggers = computed(() => [
   ...(supportsAutoPictureInPictureMinimize.value ? [] : ['minimize'])
 ])
 
-const autoPictureInPictureTriggerTooltips = computed(() => ({
+// Why some triggers can't be chosen
+const autoPictureInPictureTooltip = computed(() => [
   ...(autoPictureInPictureDisabledTriggers.value.includes('tab')
-    ? { tab: t('Settings.Player Settings.Auto Picture in Picture.On Tab Change Mini Player') }
-    : {}),
+    ? [t('Settings.Player Settings.Auto Picture in Picture.On Tab Change Mini Player')]
+    : []),
   ...(supportsAutoPictureInPictureMinimize.value
-    ? {}
-    : { minimize: t('Settings.Player Settings.Auto Picture in Picture.Wayland Minimize Unsupported') })
-}))
+    ? []
+    : [t('Settings.Player Settings.Auto Picture in Picture.Wayland Minimize Unsupported')])
+].join('\n'))
 
 /** @type {import('vue').WritableComputedRef<string[]>} */
 const autoPictureInPictureTriggers = computed({
   get: () => store.getters.getAutoPictureInPictureTriggers,
   set: (value) => store.dispatch('updateAutoPictureInPictureTriggers', value)
 })
+
+// Unavailable triggers show as off, but stay saved for when they are available again.
+const activeAutoPictureInPictureTriggers = computed(() => autoPictureInPictureTriggers.value
+  .filter(trigger => !autoPictureInPictureDisabledTriggers.value.includes(trigger)))
+
+/** @param {string[]} triggers */
+function updateAutoPictureInPictureTriggers(triggers) {
+  autoPictureInPictureTriggers.value = [
+    ...triggers,
+    ...autoPictureInPictureTriggers.value.filter(trigger => autoPictureInPictureDisabledTriggers.value.includes(trigger))
+  ]
+}
 
 const mobileAutoPictureInPicture = computed(() => store.getters.getMobileAutoPictureInPicture)
 

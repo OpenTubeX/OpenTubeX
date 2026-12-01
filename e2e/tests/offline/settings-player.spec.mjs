@@ -1,7 +1,7 @@
 import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
 
 test('DLNA, Google Cast and FCast casting are opt in from Player Settings', async ({ app, page }) => {
-  const playback = await goToSettingsSection(page, 'playback')
+  const playback = await goToSettingsSection(page, 'player')
   const castTo = playback.getByRole('combobox', { name: 'Cast To' })
   await expect(castTo).toHaveText('Off')
   await castTo.click()
@@ -240,43 +240,57 @@ test.describe('settings', () => {
     })
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="playback"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="captions"]').click()
 
     const preview = page.locator('.captionPreview')
     const initialPreviewBounds = await preview.boundingBox()
-    await page.locator('.captionControl').getByRole('slider', { name: /Font Size/ }).fill('400')
+    await page.getByRole('slider', { name: /Font Size/ }).fill('400')
     await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getDefaultCaptionSettings).fontScaleFactor)).toBe(4)
     const enlargedPreviewBounds = await preview.boundingBox()
     expect(initialPreviewBounds.height).toBe(240)
     expect(enlargedPreviewBounds.height).toBe(initialPreviewBounds.height)
 
-    const controls = page.locator('.captionControls')
-    expect(await controls.evaluate(element => {
-      return getComputedStyle(element).gridTemplateColumns.split(' ').length
-    })).toBe(1)
+    // Each select and slider moves below its setting's name.
+    const rows = page.locator('.settingsContent .settingsRow:not(.switchRow)')
+    expect(await rows.evaluateAll(elements => elements.every(row => {
+      const title = row.querySelector('.settingsRowTitle').getBoundingClientRect()
+      return row.querySelector('.settingsRowControl').getBoundingClientRect().top >= title.bottom
+    }))).toBe(true)
     await attachScreenshot('caption settings at 420px')
 
     const contentBounds = await page.locator('.settingsContent').boundingBox()
-    expect(await page.locator('.captionControl').evaluateAll((elements, rightEdge) => {
+    expect(await page.locator('.settingsContent .settingsRowControl').evaluateAll((elements, rightEdge) => {
       return elements.every(element => element.getBoundingClientRect().right <= rightEdge + 1)
     }, contentBounds.x + contentBounds.width)).toBe(true)
   })
 
   test('disables automatic PiP on tab change while videos keep playing in the mini player', async ({ page }) => {
-    const playback = await goToSettingsSection(page, 'playback')
+    const playback = await goToSettingsSection(page, 'player')
     const keepPlaying = playback.getByRole('checkbox', { name: /^Keep playing after leaving a video/ })
-    // Its tooltip explains why it is disabled and joins its name.
-    const automaticPipToggle = playback.getByRole('checkbox', { name: /^When switching tabs/ })
+    const triggers = playback.getByRole('combobox', { name: 'Automatically enter Picture-in-Picture' })
+    const onTabChange = page.getByRole('option', { name: 'When switching tabs', exact: true })
 
     await expect(keepPlaying).toBeChecked()
-    await expect(automaticPipToggle).toBeDisabled()
+    await triggers.click()
+    await expect(onTabChange).toHaveAttribute('aria-disabled', 'true')
+    await page.keyboard.press('Escape')
 
     await playback.locator('label.switch-label').filter({ hasText: 'Keep playing after leaving a video' }).click()
     await expect(keepPlaying).not.toBeChecked()
-    await expect(automaticPipToggle).toBeEnabled()
-    await playback.locator('.pure-checkbox label')
-      .filter({ hasText: 'When switching tabs' })
-      .click()
-    await expect(automaticPipToggle).toBeChecked()
+    await triggers.click()
+    await expect(onTabChange).not.toHaveAttribute('aria-disabled')
+    await onTabChange.click()
+    await expect(onTabChange).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Escape')
+
+    // While the mini player takes over, the trigger shows as off but stays saved.
+    await playback.locator('label.switch-label').filter({ hasText: 'Keep playing after leaving a video' }).click()
+    await expect(keepPlaying).toBeChecked()
+    await triggers.click()
+    await expect(onTabChange).toHaveAttribute('aria-selected', 'false')
+    await page.getByRole('option', { name: 'When the window loses focus or is switched away', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getAutoPictureInPictureTriggers))
+      .toEqual(expect.arrayContaining(['tab', 'blur']))
   })
 })
 
@@ -291,7 +305,7 @@ test.describe('preferred caption language migration', () => {
       return settings.preferredCaptionLocale
     }).toBe('zh-Hant')
 
-    const playback = await goToSettingsSection(page, 'playback')
+    const playback = await goToSettingsSection(page, 'caption-appearance')
     await expect(playback.getByRole('combobox', { name: 'Preferred Caption Language' }))
       .toContainText('Chinese (Traditional)')
   })
@@ -355,6 +369,7 @@ test.describe('SponsorBlock highlight settings', () => {
     const { page } = app
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="add-ons"]').click()
+    await page.getByRole('button', { name: 'Segment categories', exact: true }).click()
 
     const highlightCategory = page.locator('.sponsorBlockCategory')
       .filter({ has: page.locator('.sponsorTitle', { hasText: /^Highlight$/ }) })

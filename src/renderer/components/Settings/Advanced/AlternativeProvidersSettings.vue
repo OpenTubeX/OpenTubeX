@@ -3,107 +3,140 @@
     :title="t('Settings.Categories.Alternative providers')"
     :icon="['fas', 'server']"
   >
-    <div class="switchColumnGrid">
-      <div
-        v-if="supportsYtDlp || SUPPORTS_LOCAL_API"
-        class="switchColumn"
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
+        :tooltip="t('Tooltips.General Settings.Preferred API Backend')"
+        :icon="['fas', 'server']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
+          :value="backendPreference"
+          :select-names="backendNames"
+          :select-values="BACKEND_VALUES"
+          @change="updateBackendPreference"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="SUPPORTS_LOCAL_API"
+        :title="t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure')"
+        :tooltip="t('Tooltips.General Settings.Fallback to Non-Preferred Backend on Failure')"
+        :icon="['fas', 'right-left']"
       >
         <FtToggleSwitch
-          v-if="supportsYtDlp"
-          :label="t('Settings.General Settings.Automatically switch stream extraction methods')"
-          :default-value="store.getters.getPlaybackEngineFallback"
-          setting-key="playbackEngineFallback"
-          :compact="true"
-          :tooltip="t('Tooltips.General Settings.Automatically switch stream extraction methods')"
-          @change="store.dispatch('updatePlaybackEngineFallback', $event)"
-        />
-        <FtToggleSwitch
-          v-if="SUPPORTS_LOCAL_API"
           :label="t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure')"
+          hide-label
           :default-value="backendFallback"
           setting-key="backendFallback"
-          :compact="true"
-          :tooltip="t('Tooltips.General Settings.Fallback to Non-Preferred Backend on Failure')"
           @change="updateBackendFallback"
         />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          v-if="SUPPORTS_LOCAL_API"
-          :label="t('Settings.General Settings.Always Use Backup Media Server')"
-          :default-value="store.getters.getAlwaysUseBackupMediaServer"
-          setting-key="alwaysUseBackupMediaServer"
-          :compact="true"
+      </FtSettingsRow>
+      <template v-if="supportsYtDlp">
+        <FtSettingsRow
+          :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
+          :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
+          :icon="['fas', 'circle-play']"
+          performance-impact-key="videoPlaybackEngine"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
+            :value="videoPlaybackEngine"
+            setting-key="videoPlaybackEngine"
+            :select-names="playbackEngineNames"
+            :select-values="PLAYBACK_ENGINE_VALUES"
+            @change="updateVideoPlaybackEngine"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.General Settings.Automatically switch stream extraction methods')"
+          :description="t('Tooltips.General Settings.Automatically switch stream extraction methods')"
+          :icon="['fas', 'arrows-rotate']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.General Settings.Automatically switch stream extraction methods')"
+            hide-label
+            :default-value="store.getters.getPlaybackEngineFallback"
+            setting-key="playbackEngineFallback"
+            @change="store.dispatch('updatePlaybackEngineFallback', $event)"
+          />
+        </FtSettingsRow>
+      </template>
+      <template v-if="SUPPORTS_LOCAL_API">
+        <FtSettingsRow
+          :title="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
+          :tooltip="t('Tooltips.General Settings.Built-in Streams')"
+          :icon="['fas', 'film']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
+            :value="store.getters.getBuiltInStreams"
+            setting-key="builtInStreams"
+            :select-names="builtInStreamsNames"
+            :select-values="BUILT_IN_STREAMS_VALUES"
+            @change="store.dispatch('updateBuiltInStreams', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.General Settings.Always Use Backup Media Server')"
           :tooltip="t('Tooltips.General Settings.Always Use Backup Media Server')"
-          @change="store.dispatch('updateAlwaysUseBackupMediaServer', $event)"
+          :icon="['fas', 'network-wired']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.General Settings.Always Use Backup Media Server')"
+            hide-label
+            :default-value="store.getters.getAlwaysUseBackupMediaServer"
+            setting-key="alwaysUseBackupMediaServer"
+            @change="store.dispatch('updateAlwaysUseBackupMediaServer', $event)"
+          />
+        </FtSettingsRow>
+      </template>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Preferred Video Codec')"
+        :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
+        :icon="['fas', 'file-video']"
+        performance-impact-key="preferredVideoCodec"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Preferred Video Codec')"
+          :value="store.getters.getPreferredVideoCodec"
+          setting-key="preferredVideoCodec"
+          :select-names="[t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264']"
+          :select-values="['auto', 'av1', 'vp9', 'h264']"
+          @change="store.dispatch('updatePreferredVideoCodec', $event)"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Proxy Videos Through Invidious')"
+        :description="t('Tooltips.Player Settings.Proxy Videos Through Invidious')"
+        :icon="['fas', 'shield-halved']"
+      >
         <FtToggleSwitch
           :label="t('Settings.Player Settings.Proxy Videos Through Invidious')"
-          :compact="true"
+          hide-label
           :default-value="showProxyVideosAsDisabled ? false : proxyVideos"
           setting-key="proxyVideos"
           :disabled="showProxyVideosAsDisabled"
-          :tooltip="t('Tooltips.Player Settings.Proxy Videos Through Invidious')"
           @change="updateProxyVideos"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="backendPreference === 'yattee'"
+        :title="t('Settings.General Settings.Yattee Server.Proxy Videos')"
+        :tooltip="t('Tooltips.General Settings.Proxy Videos Through Yattee Server')"
+        :icon="['fas', 'shield-halved']"
+      >
         <FtToggleSwitch
-          v-if="backendPreference === 'yattee'"
           :label="t('Settings.General Settings.Yattee Server.Proxy Videos')"
-          :compact="true"
+          hide-label
           :default-value="yatteeProxyVideos"
           setting-key="yatteeProxyVideos"
-          :tooltip="t('Tooltips.General Settings.Proxy Videos Through Yattee Server')"
           @change="updateYatteeProxyVideos"
         />
-      </div>
-    </div>
-    <div class="switchGrid generalSelectGrid">
-      <FtSelect
-        v-if="supportsYtDlp"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
-        :value="videoPlaybackEngine"
-        setting-key="videoPlaybackEngine"
-        :select-names="playbackEngineNames"
-        :select-values="PLAYBACK_ENGINE_VALUES"
-        :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
-        :icon="['fas', 'circle-play']"
-        @change="updateVideoPlaybackEngine"
-      />
-      <FtSelect
-        v-if="SUPPORTS_LOCAL_API"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
-        :value="store.getters.getBuiltInStreams"
-        setting-key="builtInStreams"
-        :select-names="builtInStreamsNames"
-        :select-values="BUILT_IN_STREAMS_VALUES"
-        :tooltip="t('Tooltips.General Settings.Built-in Streams')"
-        :icon="['fas', 'film']"
-        @change="store.dispatch('updateBuiltInStreams', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
-        :value="backendPreference"
-        :select-names="backendNames"
-        :select-values="BACKEND_VALUES"
-        :tooltip="t('Tooltips.General Settings.Preferred API Backend')"
-        :icon="['fas', 'server']"
-        @change="updateBackendPreference"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Preferred Video Codec')"
-        :value="store.getters.getPreferredVideoCodec"
-        setting-key="preferredVideoCodec"
-        :select-names="[t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264']"
-        :select-values="['auto', 'av1', 'vp9', 'h264']"
-        :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
-        tooltip-allow-newlines
-        :icon="['fas', 'file-video']"
-        @change="store.dispatch('updatePreferredVideoCodec', $event)"
-      />
+      </FtSettingsRow>
     </div>
     <p
       v-if="SHOW_LOCAL_API_EXTENSION_HINT"
@@ -254,6 +287,7 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInput from '../../FtInput/FtInput.vue'
@@ -562,5 +596,3 @@ function handleClearDefaultInstanceClick() {
   showToast({ message: t('Default Invidious instance has been cleared'), icon: ['fas', 'trash'] })
 }
 </script>
-
-<style scoped src="../generalSelectGrid.css" />

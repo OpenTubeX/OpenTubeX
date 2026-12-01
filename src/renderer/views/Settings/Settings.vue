@@ -453,6 +453,7 @@
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtDataScopeNotice from '../../components/FtDataScopeNotice/FtDataScopeNotice.vue'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { supportsTwitchAccount } from '../../helpers/twitchAccount'
@@ -575,10 +576,6 @@ const settingsSearchSubsectionTargets = computed(() => ({
     search: t('Settings.Subscription Settings.Subscription Settings'),
     target: t('Settings.Subscription Settings.Subscription Settings')
   }],
-  playback: [{
-    search: t('Settings.Player Settings.Caption Appearance.Caption Appearance'),
-    target: t('Settings.Player Settings.Caption Appearance.Captions')
-  }],
   data: [{
     search: t('Settings.Privacy Settings.Clear Search History and Cache'),
     target: t('Settings.Storage Settings.Search History')
@@ -592,6 +589,14 @@ const activeSection = ref(
 )
 // Legacy sections that are tabs of their category open on that tab.
 const LEGACY_SETTINGS_SECTION_TABS = {
+  theme: 'theme',
+  'external-player': 'external',
+  'external-software': 'external',
+  proxy: 'providers',
+  experimental: 'system',
+  player: 'playback',
+  'caption-appearance': 'captions',
+  channel: 'channels',
   storage: 'storage',
   sync: 'sync',
   'youtube-account': 'youtube-account',
@@ -740,7 +745,24 @@ const settingsComponentsData = computed(() => [
     icon: ['fas', 'display'],
     hue: 300,
     group: 1,
-    component: AppearanceSection
+    component: AppearanceSection,
+    tabs: [
+      {
+        id: 'theme',
+        label: t('Settings.Theme Settings.Theme Settings'),
+        icon: ['fas', 'palette']
+      },
+      {
+        id: 'layout',
+        label: t('Settings.Categories.Layout'),
+        icon: ['fas', 'table-columns']
+      },
+      {
+        id: 'content',
+        label: t('Settings.Quick Settings.Content'),
+        icon: ['fas', 'photo-film']
+      }
+    ]
   },
   {
     type: 'playback',
@@ -749,7 +771,29 @@ const settingsComponentsData = computed(() => [
     icon: ['fas', 'circle-play'],
     hue: 25,
     group: 1,
-    component: PlaybackSection
+    component: PlaybackSection,
+    tabs: [
+      {
+        id: 'playback',
+        label: t('Settings.Player Settings.Sections.Playback'),
+        icon: ['fas', 'circle-play']
+      },
+      {
+        id: 'player',
+        label: t('Settings.Player Settings.Player Settings'),
+        icon: ['fas', 'control-bar']
+      },
+      {
+        id: 'captions',
+        label: t('Settings.Player Settings.Caption Appearance.Captions'),
+        icon: ['fas', 'closed-captioning']
+      },
+      {
+        id: 'channels',
+        label: t('Settings.Channel Settings.Channel Settings'),
+        icon: ['fas', 'users']
+      }
+    ]
   },
   {
     type: 'add-ons',
@@ -880,7 +924,27 @@ const settingsComponentsData = computed(() => [
     icon: ['fas', 'flask'],
     hue: 345,
     group: 3,
-    component: AdvancedSection
+    component: AdvancedSection,
+    tabs: [
+      {
+        id: 'providers',
+        label: t('Settings.Categories.Providers'),
+        icon: ['fas', 'server']
+      },
+      // Builds without a desktop or Android app have no external tools.
+      ...(USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp)
+        ? [{
+            id: 'external',
+            label: t('Settings.External Software Settings.External Software Settings'),
+            icon: ['fas', 'cube']
+          }]
+        : []),
+      {
+        id: 'system',
+        label: t('Settings.Categories.System'),
+        icon: ['fas', 'gear']
+      }
+    ]
   }
 ])
 
@@ -1553,7 +1617,7 @@ async function openSearchResult(sectionType, match) {
         : null
       const control = settingsSection ?? labelElement?.closest(
         '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
-        '.pure-checkbox, .captionControl, .preferenceToggle, .themePickerEntry, ' +
+        '.pure-checkbox, .themePickerEntry, ' +
         '.settingChip, .settingsRow'
       ) ?? labelElement
       target = control?.classList.contains('ft-input-component')
@@ -1563,6 +1627,20 @@ async function openSearchResult(sectionType, match) {
     return target
   }
   let target = findTarget()
+  // A control the search sources don't place on a tab can sit on another tab
+  // of the category.
+  const tabs = settingsSectionComponents.value.find(({ type }) => type === sectionType)?.tabs
+  if (!target && !match.subpage && tabs) {
+    const searchedTab = activeSectionTab.value
+    for (const { id } of tabs) {
+      if (id === searchedTab) continue
+      await activateSectionTab(id)
+      await nextTick()
+      target = findTarget()
+      if (target) break
+    }
+    if (!target) await activateSectionTab(searchedTab)
+  }
   // A control can sit on another tab of the opened subpage, such as the
   // color settings of the theme gallery's other theme list.
   if (!target && match.subpage) {

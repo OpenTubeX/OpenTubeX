@@ -2,39 +2,44 @@
   <FtSettingsSection
     :title="t('Settings.Channel Settings.Channel Settings')"
     :icon="['fas', 'users']"
+    hide-title
   >
     <p class="sectionDescription">
       {{ t('Settings.Channel Settings.Channel Settings Description') }}
     </p>
-    <div class="enableChannelSettingsToggle">
-      <FtToggleSwitch
-        :label="t('Settings.Channel Settings.Enable Channel Playback Settings')"
-        :compact="true"
-        :default-value="settings.enableChannelSettings"
-        setting-key="enableChannelSettings"
-        @change="value => updateSetting('enableChannelSettings', value)"
-      />
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Channel Settings.Enable Channel Playback Settings')"
+        :icon="['fas', 'users']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Channel Settings.Enable Channel Playback Settings')"
+          hide-label
+          :default-value="settings.enableChannelSettings"
+          setting-key="enableChannelSettings"
+          @change="value => updateSetting('enableChannelSettings', value)"
+        />
+      </FtSettingsRow>
     </div>
     <template v-if="settings.enableChannelSettings">
       <h4 class="groupTitle">
         {{ t('Settings.Channel Settings.Auto Save Changes') }}
       </h4>
-      <div class="switchColumnGrid">
-        <div
-          v-for="(column, index) in PREFERENCE_COLUMNS"
-          :key="index"
-          class="switchColumn"
+      <div class="settingsRows">
+        <FtSettingsRow
+          v-for="preference in PREFERENCES"
+          :key="preference.type"
+          :title="preferenceLabels[preference.type]"
+          :icon="PREFERENCE_ICONS[preference.type]"
         >
           <FtToggleSwitch
-            v-for="preference in column"
-            :key="preference.type"
             :label="preferenceLabels[preference.type]"
-            :compact="true"
+            hide-label
             :default-value="settings[preference.autoUpdateKey]"
             :setting-key="preference.autoUpdateKey"
             @change="value => updateSetting(preference.autoUpdateKey, value)"
           />
-        </div>
+        </FtSettingsRow>
       </div>
     </template>
     <FtFlexBox>
@@ -384,6 +389,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -413,8 +419,6 @@ const IS_CAPACITOR = Boolean(process.env.IS_CAPACITOR)
 const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(preference => (
   !IS_CAPACITOR || preference.type !== 'volume'
 ))
-// Read row by row, the switches keep the order of PREFERENCES.
-const PREFERENCE_COLUMNS = [0, 1].map(column => PREFERENCES.filter((_, index) => index % 2 === column))
 const channelPreferenceSettingKeys = PREFERENCES.map(preference => preference.valuesKey)
 const disableChannelLinks = computed(() => store.getters.getDisableChannelLinks)
 

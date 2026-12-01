@@ -30,7 +30,7 @@ function logFailures(page, app, label) {
 }
 
 test('diagnostic logging records redacted renderer and main process logs only while it is on', async ({ page, app }, testInfo) => {
-  const settings = await goToSettingsSection(page, 'advanced')
+  const settings = await goToSettingsSection(page, 'diagnostics')
   const section = settings.locator('.settingsSection').filter({ hasText: 'Diagnostics' })
   await section.scrollIntoViewIfNeeded()
   const toggle = section.getByRole('checkbox', { name: 'Enable diagnostic logging' })

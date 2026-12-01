@@ -4,7 +4,9 @@ const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 async function openAppearance(page) {
   await goTo(page, 'settings')
   const content = page.locator('.settingsContent > [data-section="appearance"]')
-  return await content.isVisible() ? content : goToSettingsSection(page, 'appearance')
+  if (!await content.isVisible()) return goToSettingsSection(page, 'content-appearance')
+  await page.locator('.settingsWindow [data-settings-tab="content"]').click()
+  return content
 }
 
 const videos = ['max-quality', 'sd-quality', 'hq-quality'].map((videoId, index) => ({

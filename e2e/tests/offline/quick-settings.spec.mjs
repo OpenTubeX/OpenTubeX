@@ -605,7 +605,7 @@ test.describe('quick thumbnail blur', () => {
 
   test('reflects the quick toggle and reset in the full thumbnail selector', async ({ page }) => {
     for (const preference of ['blur', 'middle']) {
-      const appearance = await goToSettingsSection(page, 'appearance')
+      const appearance = await goToSettingsSection(page, 'content-appearance')
       const select = appearance.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
       }).locator('select')
@@ -629,7 +629,7 @@ test.describe('quick thumbnail blur', () => {
       await expect(toggle).not.toBeChecked()
 
       await menu.getByRole('button', { name: 'All Settings' }).click()
-      const reopened = await goToSettingsSection(page, 'appearance')
+      const reopened = await goToSettingsSection(page, 'content-appearance')
       const reopenedSelect = reopened.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
       }).locator('select')
@@ -899,7 +899,7 @@ test.describe('customizable quick settings', () => {
   })
 
   test('adds basic controls from Appearance and resets them', async ({ app, page }) => {
-    const appearance = await goToSettingsSection(page, 'appearance')
+    const appearance = await goToSettingsSection(page, 'layout')
     const launcher = appearance.locator('.customizerLauncher')
     await expect(launcher.getByRole('button')).toHaveCount(1)
     await expect(launcher.getByRole('button', { name: 'Customize interface', exact: true })).toBeVisible()

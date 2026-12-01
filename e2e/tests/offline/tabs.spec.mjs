@@ -642,7 +642,7 @@ test.describe('tab bar', () => {
   })
 
   test('restores the loading dot from Appearance settings and remembers the choice', { tag: '@scale' }, async ({ app, page }) => {
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'layout')
     const indicator = page.getByRole('combobox', { name: 'Tab Loading Style', exact: true })
     await expect(indicator).toHaveText('Bar')
     await indicator.click()
@@ -651,7 +651,7 @@ test.describe('tab bar', () => {
     await expect(indicator).toHaveText('Dot (classic)')
     const next = await app.relaunch()
     page = next.page
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'layout')
     const savedIndicator = page.getByRole('combobox', { name: 'Tab Loading Style', exact: true })
     await expect(savedIndicator).toHaveText('Dot (classic)')
     for (const width of [1600, 732, 520]) {
@@ -661,7 +661,7 @@ test.describe('tab bar', () => {
       }, width)
       await savedIndicator.scrollIntoViewIfNeeded()
       await expect(savedIndicator).toBeVisible()
-      await expect.poll(() => savedIndicator.locator('..').locator('.select-label-text')
+      await expect.poll(() => page.locator('.settingsRow').filter({ has: savedIndicator }).locator('.settingsRowTitle')
         .evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
     }
     await app.electronApp.evaluate(({ BrowserWindow }) => {

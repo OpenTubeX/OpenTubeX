@@ -6,12 +6,6 @@
   text-align: center;
 }
 
-.enableChannelSettingsToggle {
-  display: flex;
-  justify-content: center;
-  margin-block-end: 1em;
-}
-
 .manageButton {
   display: inline-flex;
   align-items: center;
