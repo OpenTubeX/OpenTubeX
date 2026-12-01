@@ -1976,6 +1976,20 @@ Settings:
     Hint: "Cambiá el orden de las pestañas de la página Suscripciones. Las pestañas ocultas conservan su lugar para cuando vuelvas a mostrarlas."
     Hidden: "(oculta)"
   Profile Setting: "Solo la usa {profile}. Seleccioná para usar el valor compartido."
+  Twitch Account Settings:
+    Twitch Account Settings: Cuenta de Twitch
+    Unofficial App Warning: OpenTubeX no es una app oficial de Twitch. Al iniciar sesión, lo que hacés acá queda vinculado a tu cuenta de Twitch, y Twitch puede restringir las cuentas que usan apps no oficiales.
+    Sign In Explanation: "OpenTubeX inicia sesión como la app de TV de Twitch: lo aprobás en el sitio web de Twitch y OpenTubeX nunca ve tu contraseña. La sesión queda en este dispositivo y no se sincroniza ni se incluye en las copias de seguridad. Con la sesión iniciada, podés chatear, sincronizar los canales que seguís y ver transmisiones y videos en las calidades que Twitch solo ofrece a quienes iniciaron sesión, como 1440p, donde este dispositivo pueda reproducirlas."
+    Sign In Instructions: Abrí la página de inicio de sesión, iniciá sesión en Twitch e ingresá el código de abajo.
+    Sign In: Iniciar sesión
+    Sign Out: Cerrar sesión
+    Signed In As: Sesión iniciada en Twitch como {name}
+    Signed Out: Sesión cerrada en Twitch
+    Revoke Failed: Cerraste la sesión de Twitch, pero Twitch no confirmó que el inicio de sesión haya terminado. Podés desconectarlo en “Conexiones”, en la configuración de Twitch.
+    Signed out by Twitch: Twitch cerró la sesión. Volvé a iniciar sesión en Configuraciones para seguir usando tu cuenta.
+    Sync Follows: Sincronizar canales seguidos con Twitch
+    Synced: Sincronizado con Twitch
+    Sync Failed: "No se pudo sincronizar con Twitch: {error}"
 Tutorial:
   Skip: Omitir
   Next: Siguiente
@@ -3184,6 +3198,8 @@ Tooltips:
     UseDeArrowTitles: Sustituye los títulos de los videos por títulos enviados por los usuarios desde DeArrow.
     UseDeArrowThumbnails: Sustituye las miniaturas de video por miniaturas de DeArrow.
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los videos cuyo título o miniatura fue reemplazado por DeArrow, en lugar de solo al pasar el cursor.
+  Twitch Account Settings:
+    Sync Follows: Los canales que seguís en Twitch también se siguen acá, y los que dejás de seguir allá se dejan de seguir acá. Seguir o dejar de seguir un canal de Twitch acá hace lo mismo en Twitch. La primera sincronización solo agrega canales.
 Local API Error (Click to copy): Error de la API local (Clic para copiar el código)
 Invidious API Error (Click to copy): Error de la API de Invidious (Clic para copiar el código)
 Falling back to Invidious API: Recurriendo a la API de Invidious
@@ -3814,3 +3830,10 @@ Removed Videos:
     Private: "{channel} cambió un video a privado"
     Unlisted: "{channel} cambió un video a no listado"
     Unavailable: Un video de {channel} ya no está disponible
+Twitch Account:
+  Message Unconfirmed: "Twitch no confirmó el mensaje, así que puede que no se haya enviado."
+  Send a Message: Enviar un mensaje como {name}
+  Send: Enviar
+  Follow Failed: "No se pudo seguir a {name} en Twitch: {error}"
+  Unfollow Failed: "No se pudo dejar de seguir a {name} en Twitch: {error}"
+  Follows Synced: "Canales seguidos sincronizados desde Twitch: {added} agregados, {removed} quitados"

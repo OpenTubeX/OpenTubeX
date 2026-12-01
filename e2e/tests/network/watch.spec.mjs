@@ -297,7 +297,8 @@ test.describe('watch page metadata', () => {
     const description = page.locator('.videoDescription').visible()
     await expect(description.locator('.musicHeading')).toHaveText('Music')
     const track = description.locator('.musicTrack').first()
-    await expect(track.locator('.musicTrackTitle')).toContainText('Never Gonna Give You Up')
+    // YouTube credits the song, or only its album in a newer layout it serves to some requests
+    await expect(track.locator('.musicTrackTitle')).toContainText(/Never Gonna Give You Up|Whenever You Need Somebody/)
     await expect(track.locator('.musicTrackArtist')).toHaveText('Rick Astley')
     await expect(track.locator('img.musicTrackArt[src]').first()).toHaveAttribute('src', /^https:\/\//)
   })

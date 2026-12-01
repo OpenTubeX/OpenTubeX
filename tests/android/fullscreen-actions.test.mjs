@@ -115,16 +115,24 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
     await dock.getByRole('button', { name: 'Queue', exact: true }).click()
     const queue = player.locator('.fullscreenQueueOverlay.open')
     await expect(queue).toBeVisible()
+    // Lists the actions that are outside the player or covered, with what covers them.
     await expect.poll(() => player.evaluate(element => {
       const bounds = element.getBoundingClientRect()
-      return [...element.querySelector('.fullscreenActionsContent').children].every(action => {
+      return [...element.querySelector('.fullscreenActionsContent').children].flatMap(action => {
         const button = action.matches('button') ? action : action.querySelector('button')
         const rect = button.getBoundingClientRect()
-        return rect.left >= bounds.left && rect.right <= bounds.right &&
-          rect.top >= bounds.top && rect.bottom <= bounds.bottom &&
-          button.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        const inside = rect.left >= bounds.left && rect.right <= bounds.right && rect.top >= bounds.top && rect.bottom <= bounds.bottom
+        if (inside && button.contains(hit)) return []
+        return [{
+          action: button.getAttribute('aria-label') ?? action.className,
+          rect: [rect.left, rect.top, rect.width, rect.height].map(Math.round),
+          bounds: [bounds.left, bounds.top, bounds.width, bounds.height].map(Math.round),
+          // The covering element, or its closest HTML ancestor with a class for an icon's path
+          hit: [hit, hit?.closest('[class]:not(svg, svg *)')].map(node => node && `${node.tagName.toLowerCase()}.${[...node.classList].join('.')}`),
+        }]
       })
-    })).toBe(true)
+    })).toEqual([])
     await expect.poll(() => queue.locator('.queueHeader').evaluate(element => {
       const bounds = element.getBoundingClientRect()
       return Array.from(element.children).every(child => {

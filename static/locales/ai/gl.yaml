@@ -1874,6 +1874,20 @@ Settings:
     Hint: "Cambia a orde das lapelas da páxina Subscricións. As lapelas ocultas conservan o seu lugar para cando as volvas mostrar."
     Hidden: "(oculta)"
   Profile Setting: "Só o usa {profile}. Selecciona para usar o valor compartido."
+  Twitch Account Settings:
+    Twitch Account Settings: Conta de Twitch
+    Unofficial App Warning: OpenTubeX non é unha aplicación oficial de Twitch. Ao iniciar sesión, o que fas aquí queda vinculado á túa conta de Twitch, e Twitch pode restrinxir as contas que usan aplicacións non oficiais.
+    Sign In Explanation: "OpenTubeX inicia sesión como a aplicación de TV de Twitch: aprobas o inicio de sesión no sitio web de Twitch, e OpenTubeX nunca ve o teu contrasinal. A sesión queda neste dispositivo e non se sincroniza nin se inclúe nas copias de seguranza. Coa sesión iniciada, podes escribir no chat, sincronizar as canles que segues e ver directos e vídeos nas calidades que Twitch só ofrece aos espectadores con sesión iniciada, como 1440p, onde este dispositivo as poida reproducir."
+    Sign In Instructions: Abre a páxina de inicio de sesión, inicia sesión en Twitch e introduce o código de abaixo.
+    Sign In: Iniciar sesión
+    Sign Out: Pechar sesión
+    Signed In As: Sesión iniciada en Twitch como {name}
+    Signed Out: Pechouse a sesión de Twitch
+    Revoke Failed: Pechaches a sesión de Twitch, pero Twitch non confirmou que o inicio de sesión rematase. Podes desconectalo en Conexións, nos axustes de Twitch.
+    Signed out by Twitch: Twitch pechou a sesión. Volve iniciar sesión en Axustes para seguir usando a túa conta.
+    Sync Follows: Sincronizar as canles seguidas con Twitch
+    Synced: Sincronizado con Twitch
+    Sync Failed: "Non se puido sincronizar con Twitch: {error}"
 Tutorial:
   Skip: Omitir
   Next: Seguinte
@@ -2770,6 +2784,8 @@ Tooltips:
     Disable Hardware Acceleration: Desactiva a aceleración por hardware da GPU. Pode resolver problemas gráficos, pero probablemente reducirá o rendemento.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantén visible o botón de DeArrow nos vídeos cuxo título ou miniatura substituíu DeArrow, en lugar de só ao pasar o cursor por riba.
+  Twitch Account Settings:
+    Sync Follows: As canles que segues en Twitch tamén se seguen aquí, e as que deixas de seguir alí deixan de seguirse aquí. Seguir ou deixar de seguir unha canle de Twitch aquí fai o mesmo en Twitch. A primeira sincronización só engade canles.
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodución está no principio. Activa a repetición para continuar a reprodución
 External link opening has been disabled in Settings → Privacy: A apertura de ligazóns externas desactivouse en Configuración → Privacidade
 KeyboardShortcutPrompt:
@@ -3314,3 +3330,10 @@ Removed Videos:
     Private: "{channel} cambiou un vídeo a privado"
     Unlisted: "{channel} cambiou un vídeo a non listado"
     Unavailable: Un vídeo de {channel} xa non está dispoñible
+Twitch Account:
+  Message Unconfirmed: "Twitch non confirmou a mensaxe, así que quizais non se enviou."
+  Send a Message: Enviar unha mensaxe como {name}
+  Send: Enviar
+  Follow Failed: "Non se puido seguir a {name} en Twitch: {error}"
+  Unfollow Failed: "Non se puido deixar de seguir a {name} en Twitch: {error}"
+  Follows Synced: "Canles seguidas sincronizadas desde Twitch: {added} engadidas, {removed} eliminadas"

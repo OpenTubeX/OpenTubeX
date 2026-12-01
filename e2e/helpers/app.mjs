@@ -76,6 +76,9 @@ function unmockedHostBlocker(launchArgs) {
       if (hostname === 'www.youtube.com') await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
       // Every launch fetches the instance list. An empty one keeps the bundled list without logging an error.
       else if (hostname === 'api.invidious.io') await route.fulfill({ json: [] })
+      // A seeded Twitch account is checked on launch, which must neither hold
+      // mocked requests to Twitch in the backoff nor end the sign-in.
+      else if (hostname === 'api.twitch.tv' || hostname === 'id.twitch.tv') await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
       else await abortUnmockedRequest(route)
     } catch {
       // Like Playwright's own last-resort continue: a request can already be
@@ -1320,7 +1323,8 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   storage: 'data',
   experimental: 'advanced',
   wellbeing: 'focus',
-  'youtube-account': 'sync'
+  'youtube-account': 'sync',
+  'twitch-account': 'sync'
 }
 
 // Sections shown as tabs of their category.
@@ -1331,7 +1335,8 @@ const SETTINGS_TAB_BY_SECTION = {
   wellbeing: 'wellbeing',
   'parental-control': 'parental',
   sync: 'sync',
-  'youtube-account': 'youtube-account'
+  'youtube-account': 'youtube-account',
+  'twitch-account': 'twitch-account'
 }
 
 /** Opens Settings and selects one category in the two-column modal layout. */

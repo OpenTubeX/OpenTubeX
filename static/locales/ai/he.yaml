@@ -1878,6 +1878,20 @@ Settings:
     Hint: "שינוי סדר הלשוניות בדף המינויים. לשוניות מוסתרות שומרות על מקומן לכשתציגו אותן שוב."
     Hidden: "(מוסתרת)"
   Profile Setting: "בשימוש רק על ידי {profile}. יש לבחור כדי להשתמש בערך המשותף במקום."
+  Twitch Account Settings:
+    Twitch Account Settings: חשבון Twitch
+    Unofficial App Warning: OpenTubeX אינה אפליקציה רשמית של Twitch. הכניסה לחשבון מקשרת את מה שנעשה כאן לחשבון Twitch, ו־Twitch עלולה להגביל חשבונות שמשתמשים באפליקציות לא רשמיות.
+    Sign In Explanation: "OpenTubeX נכנס לחשבון כמו אפליקציית הטלוויזיה של Twitch: האישור מתבצע באתר של Twitch, ו־OpenTubeX אף פעם לא רואה את הסיסמה שלך. הכניסה נשמרת במכשיר הזה בלבד ואינה מסונכרנת או מגובה. לאחר הכניסה אפשר לכתוב בצ׳אט, לסנכרן את הערוצים שבמעקב ולצפות בשידורים ובסרטונים באיכויות ש־Twitch מציעה רק לצופים שמחוברים לחשבון, כמו 1440p, אם המכשיר הזה יכול להפעיל אותן."
+    Sign In Instructions: יש לפתוח את דף הכניסה, להיכנס ל־Twitch ולהזין את הקוד שלהלן.
+    Sign In: כניסה
+    Sign Out: יציאה
+    Signed In As: הכניסה ל־Twitch בוצעה בתור {name}
+    Signed Out: היציאה מ־Twitch בוצעה
+    Revoke Failed: היציאה מ־Twitch בוצעה, אך Twitch לא אישרה שהכניסה הסתיימה. אפשר לנתק אותה בחיבורים שבהגדרות Twitch.
+    Signed out by Twitch: Twitch סיימה את הכניסה לחשבון. יש להיכנס שוב בהגדרות כדי להמשיך להשתמש בחשבון.
+    Sync Follows: סנכרון ערוצים במעקב עם Twitch
+    Synced: הסנכרון עם Twitch הושלם
+    Sync Failed: "לא ניתן לסנכרן עם Twitch: {error}"
 Tutorial:
   Skip: דילוג
   Next: הבא
@@ -2767,6 +2781,8 @@ Tooltips:
     Disable Hardware Acceleration: משבית את האצת החומרה של המעבד הגרפי. עשוי לפתור בעיות גרפיות, אך כנראה יפגע בביצועים.
   SponsorBlock Settings:
     Always Show DeArrow Badge: משאיר את לחצן DeArrow גלוי בסרטונים שהכותרת או התמונה הממוזערת שלהם הוחלפו על ידי DeArrow, במקום רק במעבר עכבר מעליהם.
+  Twitch Account Settings:
+    Sync Follows: ערוצים שבמעקב ב־Twitch נכנסים למעקב גם כאן, וערוצים שהמעקב אחריהם מופסק שם יוצאים מהמעקב גם כאן. מעקב אחר ערוץ Twitch כאן או הפסקת המעקב אחריו עושים את אותו הדבר ב־Twitch. הסנכרון הראשון רק מוסיף ערוצים.
 The playlist is at the beginning. Enable loop to continue playing: רשימת ההשמעה בתחילתה. הפעילו לולאה כדי להמשיך לנגן
 External link opening has been disabled in Settings → Privacy: פתיחת קישורים חיצוניים הושבתה בהגדרות → פרטיות
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
@@ -3313,3 +3329,10 @@ Removed Videos:
     Private: הערוץ {channel} הפך סרטון לפרטי
     Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
     Unavailable: סרטון מהערוץ {channel} כבר לא זמין
+Twitch Account:
+  Message Unconfirmed: "Twitch לא אישרה את ההודעה, ולכן ייתכן שהיא לא נשלחה."
+  Send a Message: שליחת הודעה בתור {name}
+  Send: שליחה
+  Follow Failed: "לא ניתן לעקוב אחר {name} ב־Twitch: {error}"
+  Unfollow Failed: "לא ניתן להפסיק לעקוב אחר {name} ב־Twitch: {error}"
+  Follows Synced: "הערוצים שבמעקב סונכרנו מ־Twitch: {added} נוספו, {removed} הוסרו"

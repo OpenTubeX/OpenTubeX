@@ -1851,6 +1851,20 @@ Settings:
     Hint: "Ubah urutan tab di halaman Langganan. Tab yang disembunyikan tetap di tempatnya untuk saat Anda menampilkannya lagi."
     Hidden: "(disembunyikan)"
   Profile Setting: "Hanya digunakan oleh {profile}. Pilih untuk menggunakan nilai bersama."
+  Twitch Account Settings:
+    Twitch Account Settings: Akun Twitch
+    Unofficial App Warning: OpenTubeX bukan aplikasi resmi Twitch. Saat masuk, aktivitas Anda di sini terhubung ke akun Twitch Anda, dan Twitch dapat membatasi akun yang menggunakan aplikasi tidak resmi.
+    Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV Twitch: Anda menyetujuinya di situs web Twitch, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan. Setelah masuk, Anda dapat mengobrol, menyelaraskan kanal yang Anda ikuti, serta menonton siaran dan video dalam kualitas yang hanya ditawarkan Twitch kepada penonton yang sudah masuk, seperti 1440p, jika perangkat ini dapat memutarnya."
+    Sign In Instructions: Buka halaman masuk, masuk ke Twitch, lalu masukkan kode di bawah.
+    Sign In: Masuk
+    Sign Out: Keluar
+    Signed In As: Masuk ke Twitch sebagai {name}
+    Signed Out: Keluar dari Twitch
+    Revoke Failed: Anda telah keluar dari Twitch, tetapi Twitch tidak mengonfirmasi bahwa sesi masuk telah berakhir. Anda dapat memutuskannya di bagian Koneksi pada pengaturan Twitch Anda.
+    Signed out by Twitch: Twitch mengakhiri sesi masuk. Masuk lagi di Pengaturan untuk terus menggunakan akun Anda.
+    Sync Follows: Selaraskan kanal yang diikuti dengan Twitch
+    Synced: Diselaraskan dengan Twitch
+    Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
 Tutorial:
   Skip: Lewati
   Next: Berikutnya
@@ -2733,6 +2747,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Mengeklik bilah gulir di luar pegangannya akan menggulir sekitar satu halaman ke arah klik. Selama ini aktif, bilah gulir yang terlihat menangkap klik yang ditujukan untuk item di bawahnya. Bilah gulir pada bilah tab selalu bekerja seperti ini."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
+  Twitch Account Settings:
+    Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
@@ -3276,3 +3292,10 @@ Removed Videos:
     Private: "{channel} menjadikan sebuah video pribadi"
     Unlisted: "{channel} menjadikan sebuah video tidak terdaftar"
     Unavailable: Sebuah video dari {channel} tidak tersedia lagi
+Twitch Account:
+  Message Unconfirmed: "Twitch tidak mengonfirmasi pesan, jadi pesan mungkin tidak terkirim."
+  Send a Message: Kirim pesan sebagai {name}
+  Send: Kirim
+  Follow Failed: "Tidak dapat mengikuti {name} di Twitch: {error}"
+  Unfollow Failed: "Tidak dapat berhenti mengikuti {name} di Twitch: {error}"
+  Follows Synced: "Kanal yang diikuti diselaraskan dari Twitch: {added} ditambahkan, {removed} dihapus"

@@ -25,7 +25,7 @@ const SETTINGS_SECTIONS = [
   ['privacy', 'Settings.Privacy Settings.Privacy Settings', 'Settings.Categories.Privacy Description', ['history', 'security']],
   ['data', 'Settings.Data Settings.Data And Storage', 'Settings.Categories.Data And Storage Description', ['import', 'export', 'backup']],
   supportsYouTubeAccount
-    ? ['sync', 'Settings.Categories.Accounts and Sync', 'Settings.Categories.Accounts and Sync Description', ['account', 'server', 'youtube']]
+    ? ['sync', 'Settings.Categories.Accounts and Sync', 'Settings.Categories.Accounts and Sync Description', ['account', 'server', 'youtube', 'twitch']]
     : ['sync', 'Settings.Sync Settings.Sync Settings', 'Settings.Categories.Sync Description', ['account', 'server']],
   ['advanced', 'Settings.Categories.Advanced', 'Settings.Categories.Advanced Description', ['proxy', 'experimental', 'external player']],
 ]

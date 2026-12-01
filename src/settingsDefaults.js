@@ -182,6 +182,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     youTubeAccountVideoRatings: false,
     // Watches the comments posted with the account for replies.
     youTubeAccountReplyNotifications: true,
+    // The Twitch account signed in through the TV device-code flow, or null.
+    twitchAccount: null,
+    twitchAccountSyncFollows: false,
+    twitchAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
     ytDlpPlaybackCookiesBrowser: '',

@@ -1848,6 +1848,20 @@ Settings:
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
+  Twitch Account Settings:
+    Twitch Account Settings: Tài khoản Twitch
+    Unofficial App Warning: OpenTubeX không phải là ứng dụng Twitch chính thức. Khi đăng nhập, những gì bạn làm ở đây sẽ được liên kết với tài khoản Twitch của bạn, và Twitch có thể hạn chế các tài khoản dùng ứng dụng không chính thức.
+    Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Twitch: bạn phê duyệt trên trang web của Twitch và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu. Khi đã đăng nhập, bạn có thể chat, đồng bộ các kênh bạn theo dõi và xem luồng trực tiếp cũng như video ở những chất lượng mà Twitch chỉ cung cấp cho người xem đã đăng nhập, chẳng hạn 1440p, nếu thiết bị này phát được."
+    Sign In Instructions: Mở trang đăng nhập, đăng nhập vào Twitch và nhập mã bên dưới.
+    Sign In: Đăng nhập
+    Sign Out: Đăng xuất
+    Signed In As: Đã đăng nhập Twitch với tên {name}
+    Signed Out: Đã đăng xuất khỏi Twitch
+    Revoke Failed: Đã đăng xuất khỏi Twitch, nhưng Twitch chưa xác nhận rằng phiên đăng nhập đã kết thúc. Bạn có thể ngắt kết nối trong mục Kết nối ở phần cài đặt Twitch.
+    Signed out by Twitch: Twitch đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn.
+    Sync Follows: Đồng bộ kênh đang theo dõi với Twitch
+    Synced: Đã đồng bộ với Twitch
+    Sync Failed: "Không thể đồng bộ với Twitch: {error}"
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp
@@ -2725,6 +2739,8 @@ Tooltips:
     Disable Hardware Acceleration: Tắt tăng tốc phần cứng GPU. Có thể khắc phục sự cố đồ họa, nhưng có thể làm giảm hiệu suất.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
+  Twitch Account Settings:
+    Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -3267,3 +3283,10 @@ Removed Videos:
     Private: "{channel} đã chuyển một video sang riêng tư"
     Unlisted: "{channel} đã chuyển một video sang không liệt kê"
     Unavailable: Một video của {channel} không còn khả dụng
+Twitch Account:
+  Message Unconfirmed: "Twitch không xác nhận tin nhắn, nên có thể tin nhắn chưa được gửi."
+  Send a Message: Gửi tin nhắn với tên {name}
+  Send: Gửi
+  Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"
+  Unfollow Failed: "Không thể bỏ theo dõi {name} trên Twitch: {error}"
+  Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Twitch: thêm {added}, xóa {removed}"

@@ -1842,6 +1842,20 @@ Settings:
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitchi konto
+    Unofficial App Warning: OpenTubeX ei ole Twitchi ametlik rakendus. Sisselogimisel seotakse see, mida siin teed, sinu Twitchi kontoga, ja Twitch võib mitteametlikke rakendusi kasutavaid kontosid piirata.
+    Sign In Explanation: "OpenTubeX logib sisse nagu Twitchi teleri rakendus: kinnitad selle Twitchi veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata. Sisselogituna saad vestelda, oma jälgitavaid kanaleid sünkroonida ning vaadata ülekandeid ja videoid kvaliteetides, mida Twitch pakub ainult sisselogitud vaatajatele, näiteks 1440p, kui see seade neid esitada suudab."
+    Sign In Instructions: Ava sisselogimisleht, logi Twitchi sisse ja sisesta allolev kood.
+    Sign In: Logi sisse
+    Sign Out: Logi välja
+    Signed In As: Logitud Twitchi sisse kasutajana {name}
+    Signed Out: Twitchist välja logitud
+    Revoke Failed: Logisid Twitchist välja, kuid Twitch ei kinnitanud, et sisselogimine lõppes. Saad selle lahti ühendada oma Twitchi seadete jaotises „Ühendused“.
+    Signed out by Twitch: Twitch lõpetas sisselogimise. Konto kasutamise jätkamiseks logi seadistustes uuesti sisse.
+    Sync Follows: Sünkrooni jälgitavad kanalid Twitchiga
+    Synced: Twitchiga sünkroonitud
+    Sync Failed: "Twitchiga sünkroonimine nurjus: {error}"
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi
@@ -2709,6 +2723,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Kerimisribal väljaspool selle pidet klõpsamine kerib umbes ühe lehekülje klõpsu suunas. Kui see on sees, püüab nähtav kerimisriba kinni klõpsud, mis on mõeldud selle all olevatele elementidele. Vahekaardiriba kerimisriba töötab alati nii."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
+  Twitch Account Settings:
+    Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
@@ -3252,3 +3268,10 @@ Removed Videos:
     Private: "{channel} muutis video privaatseks"
     Unlisted: "{channel} muutis video registriväliseks"
     Unavailable: Kanali {channel} video pole enam saadaval
+Twitch Account:
+  Message Unconfirmed: "Twitch ei kinnitanud sõnumit, seega ei pruugi see olla saadetud."
+  Send a Message: Saada sõnum kasutajana {name}
+  Send: Saada
+  Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"
+  Unfollow Failed: "Kanali {name} jälgimise lõpetamine Twitchis nurjus: {error}"
+  Follows Synced: "Jälgitavad kanalid Twitchist sünkroonitud: {added} lisatud, {removed} eemaldatud"

@@ -93,6 +93,8 @@ export function useMobileFullscreenGestures({
   let mobileSeekFeedback = null
   /** @type {number | null} */
   let mobileSeekFeedbackTimer = null
+  // Where the current run of double-tap seeks started, and how far it moved.
+  let mobileSeekOrigin = 0
   let mobileSeekSeconds = 0
   const doubleTapWindow = 350
   let mobilePlayerSuppressClickUntil = 0
@@ -674,9 +676,11 @@ export function useMobileFullscreenGestures({
       now - lastMobileSideTap.time <= doubleTapWindow
     lastMobileSideTap = { direction, time: now }
     if (doubleTap) {
-      const seconds = seekOnDoubleTap(direction * seekDistance)
-      if (seconds) lightHaptic()
-      showMobileSeekFeedback(seconds)
+      const seekState = getSeekState()
+      const seconds = seekState ? seekOnDoubleTap(direction * seekDistance) : 0
+      if (!seconds) return
+      if (getSeekState()?.time !== seekState.time) lightHaptic()
+      showMobileSeekFeedback(seconds, seekState)
       return
     }
 
@@ -690,26 +694,43 @@ export function useMobileFullscreenGestures({
   function clearMobileSeekFeedback() {
     clearTimeout(mobileSeekFeedbackTimer)
     mobileSeekFeedbackTimer = null
-    if (mobileSeekFeedback) {
-      mobileSeekFeedback.style.opacity = '0'
-      const label = mobileSeekFeedback.querySelector('span')
-      if (label) label.textContent = '0s'
+    const feedback = mobileSeekFeedback
+    if (feedback) {
+      feedback.style.opacity = '0'
+      // Keep the total while the panel fades out. Shaka's own tap handling
+      // seeks by a label other than 0s, so reset it once the panel is hidden.
+      Promise.allSettled(feedback.getAnimations().map(animation => animation.finished)).then(() => {
+        const label = feedback.querySelector('span')
+        if (label && feedback.style.opacity === '0') label.textContent = '0s'
+      })
     }
     mobileSeekFeedback = null
     mobileSeekSeconds = 0
   }
 
-  function showMobileSeekFeedback(seconds) {
-    if (!seconds) return
+  /**
+   * @param {number} seconds The distance the double tap seeked by
+   * @param {{ time: number, start: number, end: number }} seekState The position and seek range before that seek
+   */
+  function showMobileSeekFeedback(seconds, { time, start, end }) {
     const feedback = getContainer()?.querySelector(seconds < 0 ? '.shaka-rewind-container' : '.shaka-fast-forward-container')
     if (!(feedback instanceof HTMLElement)) return
-    if (mobileSeekFeedback !== feedback) clearMobileSeekFeedback()
+    if (mobileSeekFeedback !== feedback) {
+      clearMobileSeekFeedback()
+      mobileSeekOrigin = time
+    }
     clearTimeout(mobileSeekFeedbackTimer)
     mobileSeekFeedback = feedback
-    mobileSeekSeconds += seconds
+    // Measure from where the run started. Each seek continues from the current
+    // position, so adding up seeks clamped at the start or end of the video
+    // would also count the playback between the taps.
+    const target = Math.min(Math.max(mobileSeekOrigin + mobileSeekSeconds + seconds, start), end)
+    mobileSeekSeconds = target - mobileSeekOrigin
+    const displayedSeconds = +mobileSeekSeconds.toFixed(2)
     const label = feedback.querySelector('span')
-    if (label) label.textContent = `${+mobileSeekSeconds.toFixed(2)}s`
-    feedback.style.opacity = '1'
+    if (label) label.textContent = `${displayedSeconds}s`
+    // A run that has not moved, such as at the very start, shows nothing.
+    feedback.style.opacity = displayedSeconds ? '1' : '0'
     mobileSeekFeedbackTimer = window.setTimeout(clearMobileSeekFeedback, 500)
   }
 

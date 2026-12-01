@@ -1845,6 +1845,20 @@ Settings:
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-tili
+    Unofficial App Warning: OpenTubeX ei ole Twitchin virallinen sovellus. Kun kirjaudut sisään, täällä tekemäsi asiat yhdistetään Twitch-tiliisi, ja Twitch voi rajoittaa tilejä, jotka käyttävät epävirallisia sovelluksia.
+    Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Twitchin TV-sovellus: hyväksyt kirjautumisen Twitchin verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida. Kirjautuneena voit keskustella chatissa, synkronoida seuraamasi kanavat sekä katsoa lähetyksiä ja videoita laaduilla, joita Twitch tarjoaa vain kirjautuneille katsojille, kuten 1440p, jos tämä laite pystyy toistamaan ne."
+    Sign In Instructions: Avaa kirjautumissivu, kirjaudu Twitchiin ja syötä alla oleva koodi.
+    Sign In: Kirjaudu sisään
+    Sign Out: Kirjaudu ulos
+    Signed In As: Kirjauduttu Twitchiin käyttäjänä {name}
+    Signed Out: Kirjauduttu ulos Twitchistä
+    Revoke Failed: Kirjauduit ulos Twitchistä, mutta Twitch ei vahvistanut kirjautumisen päättymistä. Voit katkaista yhteyden Twitchin asetusten kohdassa Yhteydet.
+    Signed out by Twitch: Twitch päätti kirjautumisen. Kirjaudu uudelleen asetuksissa, jotta voit jatkaa tilisi käyttöä.
+    Sync Follows: Synkronoi seuratut kanavat Twitchin kanssa
+    Synced: Synkronoitu Twitchin kanssa
+    Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
 Tutorial:
   Skip: Ohita
   Next: Seuraava
@@ -2715,6 +2729,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Vierityspalkin napsauttaminen sen kahvan ulkopuolelta vierittää noin yhden sivun napsautuksen suuntaan. Kun tämä on käytössä, näkyvä vierityspalkki sieppaa sen alla oleville kohteille tarkoitetut napsautukset. Välilehtipalkin vierityspalkki toimii aina näin."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
+  Twitch Account Settings:
+    Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
@@ -3258,3 +3274,10 @@ Removed Videos:
     Private: "{channel} muutti videon yksityiseksi"
     Unlisted: "{channel} muutti videon listaamattomaksi"
     Unavailable: Kanavan {channel} video ei ole enää saatavilla
+Twitch Account:
+  Message Unconfirmed: "Twitch ei vahvistanut viestiä, joten sitä ei ehkä lähetetty."
+  Send a Message: Lähetä viesti käyttäjänä {name}
+  Send: Lähetä
+  Follow Failed: "Kanavan {name} seuraaminen Twitchissä epäonnistui: {error}"
+  Unfollow Failed: "Kanavan {name} seuraamisen lopettaminen Twitchissä epäonnistui: {error}"
+  Follows Synced: "Seuratut kanavat synkronoitu Twitchistä: {added} lisätty, {removed} poistettu"

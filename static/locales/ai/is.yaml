@@ -1848,6 +1848,20 @@ Settings:
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-reikningur
+    Unofficial App Warning: OpenTubeX er ekki opinbert Twitch-forrit. Þegar þú skráir þig inn tengist það sem þú gerir hér Twitch-reikningnum þínum og Twitch getur takmarkað reikninga sem nota óopinber forrit.
+    Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Twitch: þú samþykkir innskráninguna á vefsvæði Twitch og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð. Eftir innskráningu geturðu spjallað, samstillt rásirnar sem þú fylgir og horft á útsendingar og myndskeið í gæðum sem Twitch býður aðeins innskráðum áhorfendum, eins og 1440p, þar sem þetta tæki getur spilað þau."
+    Sign In Instructions: Opnaðu innskráningarsíðuna, skráðu þig inn á Twitch og sláðu inn kóðann hér fyrir neðan.
+    Sign In: Skrá inn
+    Sign Out: Skrá út
+    Signed In As: Innskráning á Twitch sem {name}
+    Signed Out: Skráð út af Twitch
+    Revoke Failed: Útskráning af Twitch tókst, en Twitch staðfesti ekki að innskráningunni væri lokið. Þú getur aftengt hana undir Tengingar í Twitch-stillingunum þínum.
+    Signed out by Twitch: Twitch batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn.
+    Sync Follows: Samstilla rásir sem þú fylgir við Twitch
+    Synced: Samstillt við Twitch
+    Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
 Tutorial:
   Skip: Sleppa
   Next: Næsta
@@ -2722,6 +2736,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Smellur á skrunstiku utan við sleða hennar flettir um það bil einni síðu í átt að smellinum. Meðan þetta er virkt grípur sýnileg skrunstika smelli sem ætlaðir eru atriðum undir henni. Skrunstika flipastikunnar virkar alltaf svona."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
+  Twitch Account Settings:
+    Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -3265,3 +3281,10 @@ Removed Videos:
     Private: "{channel} gerði myndskeið að einkamyndskeiði"
     Unlisted: "{channel} gerði myndskeið óskráð"
     Unavailable: Myndskeið frá {channel} er ekki lengur tiltækt
+Twitch Account:
+  Message Unconfirmed: "Twitch staðfesti ekki skilaboðin, svo þau hafa hugsanlega ekki verið send."
+  Send a Message: Senda skilaboð sem {name}
+  Send: Senda
+  Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"
+  Unfollow Failed: "Ekki tókst að hætta að fylgja {name} á Twitch: {error}"
+  Follows Synced: "Rásir sem þú fylgir samstilltar frá Twitch: {added} bætt við, {removed} fjarlægðar"

@@ -1842,6 +1842,20 @@ Settings:
     Hint: "Modifiez l’ordre des onglets de la page Abonnements. Les onglets masqués conservent leur place pour quand vous les afficherez à nouveau."
     Hidden: "(masqué)"
   Profile Setting: "Utilisé uniquement par {profile}. Sélectionnez pour utiliser plutôt la valeur partagée."
+  Twitch Account Settings:
+    Twitch Account Settings: Compte Twitch
+    Unofficial App Warning: OpenTubeX n’est pas une application officielle de Twitch. En vous connectant, ce que vous faites ici est associé à votre compte Twitch, et Twitch peut restreindre les comptes qui utilisent des applications non officielles.
+    Sign In Explanation: "OpenTubeX se connecte comme l’application TV de Twitch : vous autorisez la connexion sur le site de Twitch, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée. Une fois connecté, vous pouvez discuter dans le chat, synchroniser les chaînes que vous suivez et regarder les streams et les vidéos dans les qualités que Twitch ne propose qu’aux spectateurs connectés, comme 1440p, là où cet appareil peut les lire."
+    Sign In Instructions: Ouvrez la page de connexion, connectez-vous à Twitch et saisissez le code ci-dessous.
+    Sign In: Se connecter
+    Sign Out: Se déconnecter
+    Signed In As: Connecté à Twitch en tant que {name}
+    Signed Out: Déconnecté de Twitch
+    Revoke Failed: Déconnexion de Twitch effectuée, mais Twitch n’a pas confirmé la fin de la connexion. Vous pouvez la révoquer dans la section Connexions de vos paramètres Twitch.
+    Signed out by Twitch: Twitch a mis fin à la connexion. Reconnectez-vous dans les paramètres pour continuer à utiliser votre compte.
+    Sync Follows: Synchroniser les chaînes suivies avec Twitch
+    Synced: Synchronisé avec Twitch
+    Sync Failed: "Impossible de synchroniser avec Twitch : {error}"
 Tutorial:
   Skip: Ignorer
   Next: Suivant
@@ -2704,6 +2718,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Un clic sur une barre de défilement en dehors de son curseur fait défiler d'environ une page vers le clic. Lorsque cette option est activée, une barre de défilement visible intercepte les clics destinés aux éléments situés en dessous. La barre de défilement de la barre d'onglets fonctionne toujours ainsi."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Garde le bouton DeArrow visible sur les vidéos dont le titre ou la miniature a été remplacé par DeArrow, au lieu de ne l'afficher qu'au survol.
+  Twitch Account Settings:
+    Sync Follows: Les chaînes que vous suivez sur Twitch sont aussi suivies ici, et celles que vous ne suivez plus là-bas ne sont plus suivies ici. Suivre une chaîne Twitch ici ou arrêter de la suivre fait de même sur Twitch. La première synchronisation ne fait qu’ajouter des chaînes.
 The playlist is at the beginning. Enable loop to continue playing: La playlist est au début. Activez la lecture en boucle pour continuer
 External link opening has been disabled in Settings → Privacy: L’ouverture des liens externes a été désactivée dans Paramètres → Confidentialité
 KeyboardShortcutPrompt:
@@ -3247,3 +3263,10 @@ Removed Videos:
     Private: "{channel} a rendu une vidéo privée"
     Unlisted: "{channel} a rendu une vidéo non répertoriée"
     Unavailable: Une vidéo de {channel} n'est plus disponible
+Twitch Account:
+  Message Unconfirmed: "Twitch n’a pas confirmé le message, il n’a donc peut-être pas été envoyé."
+  Send a Message: Envoyer un message en tant que {name}
+  Send: Envoyer
+  Follow Failed: "Impossible de suivre {name} sur Twitch : {error}"
+  Unfollow Failed: "Impossible d’arrêter de suivre {name} sur Twitch : {error}"
+  Follows Synced: "Chaînes suivies synchronisées depuis Twitch : {added} ajoutées, {removed} retirées"
