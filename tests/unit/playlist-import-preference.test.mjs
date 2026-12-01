@@ -134,3 +134,31 @@ test('playlist import reports a malformed database file and continues with the n
   assert.deepEqual(writes.map(({ payload }) => Array.from(payload, playlist => playlist.playlistName)), [['Valid']])
   assert.ok(toasts.includes('Settings.Data Settings.Unable to read file: broken.db'))
 })
+
+test('playlist import stops without writing when the profile changes while thumbnails decode', async () => {
+  const toasts = []
+  const writes = []
+  let profileChanged = false
+  const run = vm.runInNewContext(`${source.slice(source.indexOf('const PROFILE_CHANGED_MESSAGE'), source.indexOf('async function importNewPipeBackup()'))}\n${importSource}\nimportPlaylists`, {
+    isInvidiousPlaylistsExport: () => false,
+    isLibreTubePlaylistsExport: () => false,
+    ...playlistPreferences,
+    getDataScope: () => profileChanged ? 'other' : null,
+    store: { getters: { getActiveDataScope: null }, dispatch: async (action, payload) => writes.push({ action, payload }) },
+    dataScopeLoading: () => null,
+    allPlaylists: { value: [] },
+    pickFilesWithPicker: async () => [{ name: 'playlist.db', text: async () => JSON.stringify({ playlistName: 'New', videos: [], customThumbnail: 'data:' }) }],
+    IMPORT_DIRECTORY_ID: 'import',
+    START_IN_DIRECTORY: 'documents',
+    parseImportedLineDelimitedJson: data => [JSON.parse(data)],
+    normalizeImportedPlaylistThumbnail: async () => { profileChanged = true },
+    isJsonObject: value => value !== null && typeof value === 'object' && !Array.isArray(value),
+    showToast: value => toasts.push(value.message),
+    createImportWarnings: () => message => toasts.push(message),
+    t: value => value,
+    console: { error: () => {} },
+  })
+  await run()
+  assert.deepEqual(writes, [])
+  assert.deepEqual(toasts, ['Settings.Data Settings.Unable to read file: The profile changed during the import'])
+})

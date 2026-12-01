@@ -1963,8 +1963,7 @@ async function importPlaylists() {
       } else if (isLibreTubePlaylistsExport(exportData)) {
         await importPlaylistsByVideoId(convertLibreTubePlaylists(exportData), scope)
       } else {
-        checkImportScope(scope)
-        await importPlaylistDatabase(content)
+        await importPlaylistDatabase(content, scope)
       }
     } catch (err) {
       if (importScopeChanged(scope)) {
@@ -2049,7 +2048,11 @@ function showPlaylistsImportedToast(count, total) {
   })
 }
 
-async function importPlaylistDatabase(data) {
+/**
+ * @param {string} data
+ * @param {string | null} scope the profile data the import started in
+ */
+async function importPlaylistDatabase(data, scope = getDataScope()) {
   let playlists
 
   // for the sake of backwards compatibility,
@@ -2132,6 +2135,8 @@ async function importPlaylistDatabase(data) {
   for (const playlistData of playlists) {
     await normalizeImportedPlaylistThumbnail(playlistData)
   }
+  // Decoding thumbnails takes a while, so check the profile before merging into its playlists.
+  checkImportScope(scope)
 
   playlists.forEach((playlistData) => {
     // We would technically already be done by the time the data is parsed,
@@ -2289,6 +2294,7 @@ async function importPlaylistDatabase(data) {
 
   const saved = await Promise.all(Array.from(updates.values(), playlist => store.dispatch('updatePlaylist', playlist)))
 
+  checkImportScope(scope)
   const added = importedCount === 0 || newPlaylists.length === 0 || await store.dispatch('addPlaylists', newPlaylists)
   // A playlist deleted in another window meanwhile isn't recreated, so report
   // that part of the import failed after saving the rest
