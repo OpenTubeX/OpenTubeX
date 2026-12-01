@@ -749,6 +749,7 @@ Settings:
     Invalid Engine: Voer een naam en een geldige HTTP- of HTTPS-zoek-URL met %s in.
     Engine Limit: Je kunt maximaal {count} aangepaste zoekmachines toevoegen.
   Theme Settings:
+    TV Layout: Tv-indeling
     Toggle Playback With Tab Icon: Afspelen en pauzeren met het tabbladpictogram
     Show New Tab Button Next to Tabs: Knop Nieuw tabblad naast de tabbladen tonen
     Theme and Colors: "Thema en kleuren"
@@ -2784,6 +2785,7 @@ Tooltips:
     Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
     Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.
   Theme Settings:
+    TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."

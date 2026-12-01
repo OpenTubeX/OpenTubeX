@@ -41,7 +41,9 @@ function getCollapsedKeyframe(element, button) {
 /** @param {string | null} view */
 export function getSettingsWindowIconButton(view) {
   if (view === 'about') return null
-  return document.querySelector(`[data-settings-window-icon="${view === 'downloads' ? 'downloads' : 'settings'}"]`)
+  // The TV layout hides the header with its buttons and shows its rail's instead.
+  const buttons = document.querySelectorAll(`[data-settings-window-icon="${view === 'downloads' ? 'downloads' : 'settings'}"]`)
+  return Array.from(buttons).find(button => button.getClientRects().length > 0) ?? buttons[0] ?? null
 }
 
 /**

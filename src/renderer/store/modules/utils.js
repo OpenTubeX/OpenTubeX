@@ -194,8 +194,9 @@ const getters = {
     return state.outlinesHidden
   },
 
-  getTelevision(state) {
-    return state.television
+  /** A TV's remote also comes with the TV layout on other devices. */
+  getTelevision(state, getters) {
+    return state.television || getters.getTvLayout
   },
 
   getSessionSearchHistory(state) {
