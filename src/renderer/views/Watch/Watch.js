@@ -1751,7 +1751,8 @@ export default defineComponent({
       // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
       if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
         this.checkIfPlaylist()
-        if (this.isLoading) {
+        // Streams that arrive later fall back to video formats when they have no audio ones
+        if (this.playerStreamsPending) {
           this.applyPlaylistAudioOnly()
         } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
           this.formatBeforeBackground = null
