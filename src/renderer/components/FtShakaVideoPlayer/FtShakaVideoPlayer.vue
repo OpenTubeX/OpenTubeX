@@ -119,6 +119,7 @@
         videoZoomTouchEnabled: videoZoomPossible,
         vrMode: useVrMode,
         playerPaused: playerPaused && hasLoaded,
+        liveEdge: atLiveEdge,
         bufferingSpinnerShown,
         autoplayPending: autoplayLoading,
         endedScreenShown: showEndedScreen && endedRecommendations.length > 0,
@@ -4807,6 +4808,31 @@ function skipSponsorBlockSegments(currentTime) {
 // #endregion SponsorBlock
 
 // #region player config
+
+/**
+ * Whether playback is at the live edge, where Shaka shows "Live" in the time
+ * display and cancels speeds above normal, so speed controls are hidden there.
+ */
+const atLiveEdge = ref(false)
+
+/** Follows the time display, which shows "Live" less than a second behind the edge. */
+function updateAtLiveEdge() {
+  const controls = ui?.getControls()
+  const player = controls?.getPlayer()
+  if (!player) {
+    atLiveEdge.value = false
+    return
+  }
+  const { start, end } = player.seekRange()
+  const reachedLiveEdge = !Number.isFinite(end - start) ||
+    (player.isDynamic() && !controls.isSeeking() && end - controls.getDisplayTime() < 1)
+  // The speed menu stays open after its button hides, so close it when playback catches up.
+  // Shaka shows one settings menu at a time, so this leaves no other menu closed.
+  if (reachedLiveEdge && !atLiveEdge.value && container.value?.querySelector('.shaka-playback-rates:not(.shaka-hidden)')) {
+    controls.hideSettingsMenus()
+  }
+  atLiveEdge.value = reachedLiveEdge
+}
 
 const seekingIsPossible = computed(() => {
   if (props.isLive && props.isLiveDvrEnabled === false) {
@@ -13312,6 +13338,7 @@ onMounted(async () => {
 
   controls.addEventListener('uiupdated', addUICustomizations)
   controls.addEventListener('timeandseekrangeupdated', () => {
+    updateAtLiveEdge()
     if (scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value || scrollMiniPlayerDragStyle.value) {
       updateMobileMiniBarProgress()
     }

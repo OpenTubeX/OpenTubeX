@@ -309,6 +309,12 @@
   opacity: 1;
 }
 
+/* Shaka hides the mute button for media without audio. Drop the empty group too,
+   so its shared-gap margin doesn't pull the next pill onto the previous one. */
+:deep(.shaka-controls-button-panel > .ft-volume-control-group:not(:has(> .shaka-mute-button:not(.shaka-hidden)))) {
+  display: none;
+}
+
 :deep(.ft-volume-control-group > .shaka-mute-button) {
   display: flex;
   position: relative;
