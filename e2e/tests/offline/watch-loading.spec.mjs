@@ -871,42 +871,60 @@ ${media}
     await openMockedVideo(page)
 
     const watch = await watchViewHandle(page)
-    // A profile switch reloads the playlists
     await watch.evaluate(view => {
       // The short streams would otherwise end and play the next video before the checks
       view.autoplayNextPlaylistVideo = false
       view.autoplayNextRecommendedVideo = false
-      view.$store.commit('setAllPlaylists', [])
-      view.$store.commit('setPlaylistsReady', false)
     })
-    await app.electronApp.evaluate(() => {
-      globalThis.__ytDlpGate = new Promise(resolve => { globalThis.__releaseYtDlp = resolve })
-    })
-    await watch.evaluate(view => view.tabRouter.push({
-      path: '/watch/dQw4w9WgXc',
-      query: { playlistId: 'ft-playlist--audio-only', playlistType: 'user', playlistItemId: 'second' }
+    // A profile switch reloads the playlists while the video opened meanwhile extracts its streams
+    const reloadPlaylistsWhileExtracting = async (videoId, playlistItemId) => {
+      const playlists = await watch.evaluate(view => {
+        const playlists = JSON.parse(JSON.stringify(view.$store.getters.getAllPlaylists))
+        view.$store.commit('setAllPlaylists', [])
+        view.$store.commit('setPlaylistsReady', false)
+        return playlists
+      })
+      await app.electronApp.evaluate(() => {
+        globalThis.__ytDlpGate = new Promise((resolve, reject) => {
+          globalThis.__releaseYtDlp = resolve
+          globalThis.__failYtDlp = reject
+        })
+      })
+      await watch.evaluate((view, [videoId, playlistItemId]) => view.tabRouter.push({
+        path: `/watch/${videoId}`,
+        query: { playlistId: 'ft-playlist--audio-only', playlistType: 'user', playlistItemId }
+      }), [videoId, playlistItemId])
+      // The metadata loaded, only the streams are still pending
+      await expect.poll(() => watch.evaluate(view => [view.videoId, view.isLoading, view.ytDlpStreamsPending]))
+        .toEqual([videoId, false, true])
+      await watch.evaluate((view, playlists) => {
+        view.$store.commit('setAllPlaylists', playlists)
+        view.$store.commit('setPlaylistsReady', true)
+      }, playlists)
+    }
+
+    await watch.evaluate(view => view.$store.dispatch('addPlaylist', {
+      _id: 'ft-playlist--audio-only',
+      playlistName: 'Audio only',
+      audioOnly: true,
+      videos: [
+        { videoId: 'jNQXAC9IVRw', playlistItemId: 'first', title: 'First' },
+        { videoId: 'dQw4w9WgXc', playlistItemId: 'second', title: 'Second' },
+      ]
     }))
-    // The metadata loaded, only the streams are still pending
-    await expect.poll(() => watch.evaluate(view => [view.videoId, view.isLoading, view.ytDlpStreamsPending]))
-      .toEqual(['dQw4w9WgXc', false, true])
-    await watch.evaluate(view => {
-      view.$store.commit('setAllPlaylists', [{
-        _id: 'ft-playlist--audio-only',
-        playlistName: 'Audio only',
-        audioOnly: true,
-        videos: [
-          { videoId: 'jNQXAC9IVRw', playlistItemId: 'first', title: 'First' },
-          { videoId: 'dQw4w9WgXc', playlistItemId: 'second', title: 'Second' },
-        ]
-      }])
-      view.$store.commit('setPlaylistsReady', true)
-    })
+    await reloadPlaylistsWhileExtracting('dQw4w9WgXc', 'second')
     await app.electronApp.evaluate(() => globalThis.__releaseYtDlp())
 
     await expect.poll(async () => {
       await waitForPlayback(page)
       return watch.evaluate(view => ({ videoId: view.videoId, watchingPlaylist: view.watchingPlaylist, activeFormat: view.activeFormat }))
     }).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
+
+    // When yt-dlp then fails, the built-in legacy formats play instead of the missing audio formats
+    await reloadPlaylistsWhileExtracting('jNQXAC9IVRw', 'first')
+    await app.electronApp.evaluate(() => globalThis.__failYtDlp(new Error('Extraction failed')))
+    await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist, view.playerStreamsPending, view.activeFormat]))
+      .toEqual(['jNQXAC9IVRw', true, false, 'legacy'])
     await watch.dispose()
   })
 })

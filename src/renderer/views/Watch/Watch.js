@@ -3703,7 +3703,7 @@ export default defineComponent({
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -6209,7 +6209,7 @@ export default defineComponent({
             this.isCurrentVideoLoad(loadGeneration, videoId) &&
             playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
           ) {
-            this.ytDlpStreamsPending = false
+            this.finishYtDlpStreams()
           }
         }
         return
@@ -6916,7 +6916,7 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -7295,9 +7295,15 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
+    },
+
+    /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
+    finishYtDlpStreams: function () {
+      this.alignActiveFormatWithAvailableSources()
+      this.ytDlpStreamsPending = false
     },
 
     alignActiveFormatWithAvailableSources: function () {
@@ -7421,7 +7427,7 @@ export default defineComponent({
               })
             }
           }
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
