@@ -1,0 +1,173 @@
+/* Takes the place of the messages, which keep arriving meanwhile. */
+.twitchRewards {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+  gap: 8px;
+}
+
+.twitchRewardsHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 40px;
+  padding-inline-end: 6px;
+}
+
+.twitchRewardsTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline: 10px;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twitchRewardsBalance,
+.twitchRewardCost {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.twitchRewardsBalance {
+  font-weight: bold;
+}
+
+.twitchPointsIcon {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.twitchRewardsAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font-size: 20px;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.twitchRewardsAction svg {
+  inline-size: 1em;
+}
+
+.twitchRewardsAction:hover,
+.twitchRewardsAction:focus-visible {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.twitchRewardList {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.twitchRewardItems {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+  list-style: none;
+}
+
+.twitchReward {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  padding: 6px;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  background: transparent;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.twitchReward:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.twitchReward:focus-visible,
+.twitchReward:hover:not(:disabled) {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.twitchRewardImage {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--secondary-card-bg-color);
+}
+
+.twitchRewardImage img,
+.twitchRewardImage svg {
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.twitchRewardText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.twitchRewardName {
+  overflow-wrap: anywhere;
+}
+
+.twitchRewardStatus,
+.twitchRewardsEmpty {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+}
+
+.twitchRewardsEmpty,
+.twitchRewardsError,
+.twitchRewardPrompt {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.twitchRewardsError {
+  color: var(--error-text-color);
+}
+
+.twitchRewardDetail {
+  --input-bottom-spacing: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: 6px;
+  gap: 12px;
+}
+
+.twitchRewardInput {
+  inline-size: 100%;
+}

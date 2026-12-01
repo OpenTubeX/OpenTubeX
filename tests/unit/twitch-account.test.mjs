@@ -3,11 +3,14 @@ import test from 'node:test'
 
 import {
   claimTwitchChannelPoints,
+  fetchTwitchChannelRewards,
   fetchTwitchFollowedChannels,
   fetchTwitchWatchedBroadcast,
   pollTwitchSignIn,
+  redeemTwitchReward,
   sendTwitchMinuteWatched,
   setTwitchFollow,
+  TwitchRewardError,
   TwitchSignInError,
   TwitchUnauthorizedError
 } from '../../src/twitchAccount.js'
@@ -139,4 +142,120 @@ test('a watched minute reports the live broadcast, and the bonus Twitch offers t
     claimTwitchChannelPoints(answer({ data: { claimCommunityPoints: { claim: null, error: { code: 'NOT_FOUND' } } } }), TOKEN, '7', 'claim-1'),
     /NOT_FOUND/
   )
+})
+
+test('lists the rewards channel points can buy, and redeems them as Twitch expects', async () => {
+  const requests = []
+  const answer = body => async (_url, options) => {
+    requests.push(JSON.parse(options.body))
+    return Response.json(body)
+  }
+  const image = { url: 'https://static-cdn.jtvnw.net/reward-1.png', url2x: 'https://static-cdn.jtvnw.net/reward-2.png' }
+  const custom = {
+    id: 'reward-1',
+    title: 'Hydrate',
+    prompt: 'Drink some water',
+    cost: 500,
+    isEnabled: true,
+    isPaused: false,
+    isInStock: true,
+    isSubOnly: true,
+    isUserInputRequired: false,
+    pricingType: 'POINTS',
+    cooldownExpiresAt: null,
+    backgroundColor: '#00E5CB',
+    image: null,
+    defaultImage: image
+  }
+  const channel = (subscribed, overrides = {}) => ({
+    data: {
+      user: {
+        id: '7',
+        self: { subscriptionBenefit: subscribed ? { id: 'sub' } : null },
+        channel: {
+          self: { communityPoints: { balance: 1200 } },
+          communityPointsSettings: {
+            isEnabled: true,
+            name: ' Coins ',
+            image,
+            customRewards: [
+              custom,
+              { ...custom, id: 'reward-2', title: 'Song request', cost: 100, isSubOnly: false, isUserInputRequired: true, isPaused: true, cooldownExpiresAt: '2026-01-01T00:00:00Z', backgroundColor: 'red' },
+              // Not for channel points, or switched off
+              { ...custom, id: 'bits', pricingType: 'BITS' },
+              { ...custom, id: 'off', isEnabled: false }
+            ],
+            automaticRewards: [
+              { id: '7:SEND_HIGHLIGHTED_MESSAGE', type: 'SEND_HIGHLIGHTED_MESSAGE', cost: 200, isEnabled: true, isHiddenForSubs: false, image: null, defaultImage: image },
+              { id: '7:RANDOM_SUB_EMOTE_UNLOCK', type: 'RANDOM_SUB_EMOTE_UNLOCK', cost: 300, isEnabled: true, isHiddenForSubs: true, image: null, defaultImage: null },
+              // Bits power-ups, and emotes the viewer would have to pick
+              { id: '7:CELEBRATION', type: 'CELEBRATION', cost: null, isEnabled: true },
+              { id: '7:CHOSEN_SUB_EMOTE_UNLOCK', type: 'CHOSEN_SUB_EMOTE_UNLOCK', cost: 80, isEnabled: true }
+            ],
+            ...overrides
+          }
+        }
+      }
+    }
+  })
+
+  const rewards = await fetchTwitchChannelRewards(answer(channel(false)), TOKEN, 'examplestreamer')
+  assert.deepEqual(requests[0].variables, { login: 'examplestreamer' })
+  assert.equal(rewards.channelId, '7')
+  assert.equal(rewards.balance, 1200)
+  assert.equal(rewards.pointsName, 'Coins')
+  assert.deepEqual(rewards.rewards.map(reward => [reward.type, reward.id, reward.cost]), [
+    ['custom', 'reward-2', 100],
+    ['SEND_HIGHLIGHTED_MESSAGE', 'SEND_HIGHLIGHTED_MESSAGE', 200],
+    ['RANDOM_SUB_EMOTE_UNLOCK', 'RANDOM_SUB_EMOTE_UNLOCK', 300],
+    ['custom', 'reward-1', 500]
+  ])
+  const [songRequest, highlight, randomEmote, hydrate] = rewards.rewards
+  assert.deepEqual(songRequest, {
+    type: 'custom',
+    id: 'reward-2',
+    title: 'Song request',
+    prompt: 'Drink some water',
+    cost: 100,
+    needsText: true,
+    image: image.url2x,
+    color: null,
+    paused: true,
+    soldOut: false,
+    cooldownUntil: Date.parse('2026-01-01T00:00:00Z'),
+    subOnly: false
+  })
+  assert.equal(highlight.needsText, true)
+  assert.equal(randomEmote.needsText, false)
+  assert.equal(hydrate.subOnly, true)
+  // Subscribers may redeem sub-only rewards, and don't get offered what Twitch hides from them
+  const subscribed = await fetchTwitchChannelRewards(answer(channel(true)), TOKEN, 'examplestreamer')
+  assert.deepEqual(subscribed.rewards.map(reward => [reward.id, reward.subOnly]), [['reward-2', false], ['SEND_HIGHLIGHTED_MESSAGE', false], ['reward-1', false]])
+  assert.equal(await fetchTwitchChannelRewards(answer(channel(false, { isEnabled: false })), TOKEN, 'examplestreamer'), null)
+
+  requests.length = 0
+  await redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'r' } } } }), TOKEN, '7', songRequest, ' Play something ')
+  await redeemTwitchReward(answer({ data: { sendHighlightedChatMessage: { error: null } } }), TOKEN, '7', highlight, 'Hello')
+  assert.deepEqual(
+    await redeemTwitchReward(answer({ data: { unlockRandomSubscriberEmote: { error: null, emote: { token: 'exampleHype' } } } }), TOKEN, '7', randomEmote),
+    { emote: 'exampleHype' }
+  )
+  const [customInput, highlightInput, emoteInput] = requests.map(request => request.variables.input)
+  assert.match(customInput.transactionID, /^[\da-f]{32}$/)
+  assert.deepEqual({ ...customInput, transactionID: '' }, {
+    channelID: '7', rewardID: 'reward-2', cost: 100, title: 'Song request', prompt: 'Drink some water', textInput: 'Play something', transactionID: ''
+  })
+  assert.deepEqual({ ...highlightInput, transactionID: '' }, { channelID: '7', cost: 200, message: 'Hello', transactionID: '' })
+  assert.deepEqual({ ...emoteInput, transactionID: '' }, { channelID: '7', cost: 300, transactionID: '' })
+  assert.match(requests[1].query, /SendHighlightedChatMessageInput!/)
+
+  await assert.rejects(
+    redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: { code: 'NOT_ENOUGH_POINTS' }, redemption: null } } }), TOKEN, '7', hydrate),
+    error => error instanceof TwitchRewardError && error.code === 'NOT_ENOUGH_POINTS'
+  )
+  await assert.rejects(redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: null, redemption: null } } }), TOKEN, '7', hydrate), /did not confirm/)
+  // Nothing is sent for a reward that needs a message without one
+  requests.length = 0
+  await assert.rejects(redeemTwitchReward(answer({}), TOKEN, '7', highlight, '  '))
+  assert.equal(requests.length, 0)
 })

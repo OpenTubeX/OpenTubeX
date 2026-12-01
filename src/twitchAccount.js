@@ -27,6 +27,26 @@ const MAX_FOLLOW_PAGES = 200
  * @typedef {{ id: string, login: string, name: string, avatar?: string }} TwitchAccountUser
  * @typedef {{ userCode: string, signInUrl: string, verificationUrl: string, deviceCode: string, interval: number, expiresAt: number }} TwitchSignInCode
  * @typedef {{ channelId: string, login: string, broadcastId: string, game: { id: string, name: string } | null, claimId: string | null }} TwitchWatchedBroadcast
+ * @typedef {'custom' | 'SEND_HIGHLIGHTED_MESSAGE' | 'SINGLE_MESSAGE_BYPASS_SUB_MODE' | 'RANDOM_SUB_EMOTE_UNLOCK'} TwitchRewardType
+ * @typedef {object} TwitchReward
+ * @property {TwitchRewardType} type `custom` for the rewards a channel creates, otherwise one of Twitch's own
+ * @property {string} id
+ * @property {string} title empty for Twitch's own rewards, which the app names
+ * @property {string} prompt
+ * @property {number} cost
+ * @property {boolean} needsText
+ * @property {string | null} image
+ * @property {string | null} color
+ * @property {boolean} paused
+ * @property {boolean} soldOut no more redemptions this stream
+ * @property {number | null} cooldownUntil in ms since the epoch
+ * @property {boolean} subOnly needs a subscription that the account lacks
+ * @typedef {object} TwitchChannelRewards
+ * @property {string} channelId
+ * @property {number} balance
+ * @property {string} pointsName empty when the channel keeps Twitch's name
+ * @property {string | null} pointsImage
+ * @property {TwitchReward[]} rewards cheapest first
  */
 
 /** The sign-in ended, for example because the user disconnected the app on Twitch. */
@@ -369,6 +389,177 @@ export async function claimTwitchChannelPoints(fetcher, accessToken, channelId, 
   if (body?.errors?.length || !result?.claim || code) {
     throw new Error(code ? `Twitch refused it: ${code}` : 'Twitch did not confirm it')
   }
+}
+
+/** Twitch's own rewards that cost channel points and need no emote picked, by the mutation that redeems them */
+const AUTOMATIC_REWARD_MUTATIONS = {
+  SEND_HIGHLIGHTED_MESSAGE: 'sendHighlightedChatMessage',
+  SINGLE_MESSAGE_BYPASS_SUB_MODE: 'sendChatMessageThroughSubscriberMode',
+  RANDOM_SUB_EMOTE_UNLOCK: 'unlockRandomSubscriberEmote'
+}
+const TEXT_AUTOMATIC_REWARDS = new Set(['SEND_HIGHLIGHTED_MESSAGE', 'SINGLE_MESSAGE_BYPASS_SUB_MODE'])
+const IMAGE_FIELDS = 'url url2x'
+
+/** Twitch refused a redemption, for example because of a cooldown. */
+export class TwitchRewardError extends Error {
+  /** @param {string} code Twitch's, such as `NOT_ENOUGH_POINTS` */
+  constructor(code) {
+    super(`Twitch refused the redemption: ${code}`)
+    this.name = 'TwitchRewardError'
+    this.code = code
+  }
+}
+
+/**
+ * @param {any} image
+ * @returns {string | null}
+ */
+function rewardImage(image) {
+  const url = image?.url2x ?? image?.url
+  return typeof url === 'string' && url.startsWith('https://') ? url : null
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number | null}
+ */
+function positiveInteger(value) {
+  return Number.isSafeInteger(value) && /** @type {number} */ (value) > 0 ? /** @type {number} */ (value) : null
+}
+
+/**
+ * @param {unknown} color
+ * @returns {string | null}
+ */
+function rewardColor(color) {
+  return typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? color : null
+}
+
+/**
+ * The account's channel points on a channel, and the rewards it can spend them on.
+ * @param {Fetcher} fetcher
+ * @param {string} accessToken
+ * @param {string} login
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<TwitchChannelRewards | null>} null when the channel has no channel points
+ */
+export async function fetchTwitchChannelRewards(fetcher, accessToken, login, signal) {
+  const body = await postGql(
+    fetcher,
+    accessToken,
+    `query($login: String!) { user(login: $login) { id self { subscriptionBenefit { id } } channel {
+      self { communityPoints { balance } }
+      communityPointsSettings { isEnabled name image { ${IMAGE_FIELDS} }
+        automaticRewards { id type cost isEnabled isHiddenForSubs backgroundColor image { ${IMAGE_FIELDS} } defaultImage { ${IMAGE_FIELDS} } }
+        customRewards { id title prompt cost isEnabled isPaused isInStock isSubOnly isUserInputRequired pricingType cooldownExpiresAt backgroundColor image { ${IMAGE_FIELDS} } defaultImage { ${IMAGE_FIELDS} } } } } } }`,
+    { login },
+    signal
+  )
+  const user = body?.data?.user
+  const settings = user?.channel?.communityPointsSettings
+  if (!isNumericId(user?.id) || settings?.isEnabled !== true) return null
+  const subscribed = !!user.self?.subscriptionBenefit
+
+  /** @type {TwitchReward[]} */
+  const rewards = []
+  for (const reward of Array.isArray(settings.customRewards) ? settings.customRewards : []) {
+    const cost = positiveInteger(reward?.cost)
+    if (reward?.isEnabled !== true || reward.pricingType !== 'POINTS' || cost === null ||
+      typeof reward.id !== 'string' || typeof reward.title !== 'string') continue
+    const cooldownUntil = Date.parse(reward.cooldownExpiresAt)
+    rewards.push({
+      type: 'custom',
+      id: reward.id,
+      title: reward.title,
+      prompt: typeof reward.prompt === 'string' ? reward.prompt : '',
+      cost,
+      needsText: reward.isUserInputRequired === true,
+      image: rewardImage(reward.image) ?? rewardImage(reward.defaultImage),
+      color: rewardColor(reward.backgroundColor),
+      paused: reward.isPaused === true,
+      soldOut: reward.isInStock === false,
+      cooldownUntil: Number.isFinite(cooldownUntil) ? cooldownUntil : null,
+      subOnly: reward.isSubOnly === true && !subscribed
+    })
+  }
+  for (const reward of Array.isArray(settings.automaticRewards) ? settings.automaticRewards : []) {
+    const cost = positiveInteger(reward?.cost)
+    // Others, such as gigantified emotes, cost Bits, or need an emote picked.
+    if (reward?.isEnabled !== true || cost === null || !Object.hasOwn(AUTOMATIC_REWARD_MUTATIONS, reward.type) ||
+      (subscribed && reward.isHiddenForSubs === true)) continue
+    rewards.push({
+      type: reward.type,
+      id: reward.type,
+      title: '',
+      prompt: '',
+      cost,
+      needsText: TEXT_AUTOMATIC_REWARDS.has(reward.type),
+      image: rewardImage(reward.image) ?? rewardImage(reward.defaultImage),
+      color: rewardColor(reward.backgroundColor),
+      paused: false,
+      soldOut: false,
+      cooldownUntil: null,
+      subOnly: false
+    })
+  }
+  rewards.sort((a, b) => a.cost - b.cost)
+
+  const balance = user.channel.self?.communityPoints?.balance
+  return {
+    channelId: user.id,
+    balance: Number.isSafeInteger(balance) && balance > 0 ? balance : 0,
+    pointsName: typeof settings.name === 'string' ? settings.name.trim() : '',
+    pointsImage: rewardImage(settings.image),
+    rewards
+  }
+}
+
+/**
+ * Spends channel points on a reward.
+ * @param {Fetcher} fetcher
+ * @param {string} accessToken
+ * @param {string} channelId
+ * @param {TwitchReward} reward as last loaded, which Twitch checks against the current one
+ * @param {string} text what the viewer wrote, for rewards that need it
+ * @returns {Promise<{ emote: string | null }>} the emote it unlocked
+ * @throws {TwitchRewardError} when Twitch refused it
+ */
+export async function redeemTwitchReward(fetcher, accessToken, channelId, reward, text = '') {
+  // Twitch's website sends these without hyphens. They keep a retry from spending twice.
+  const transactionID = crypto.randomUUID().replaceAll('-', '')
+  const textInput = reward.needsText ? text.trim() : ''
+  if (reward.needsText && textInput === '') throw new Error('The reward needs a message')
+  let field
+  let query
+  let input
+  if (reward.type === 'custom') {
+    field = 'redeemCommunityPointsCustomReward'
+    query = `mutation($input: RedeemCommunityPointsCustomRewardInput!) { ${field}(input: $input) { error { code } redemption { id } } }`
+    input = {
+      channelID: channelId,
+      rewardID: reward.id,
+      cost: reward.cost,
+      title: reward.title,
+      prompt: reward.prompt || null,
+      textInput: textInput || null,
+      transactionID
+    }
+  } else {
+    field = AUTOMATIC_REWARD_MUTATIONS[reward.type]
+    const inputType = `${field[0].toUpperCase()}${field.slice(1)}Input`
+    const emote = reward.type === 'RANDOM_SUB_EMOTE_UNLOCK' ? 'emote { token }' : ''
+    query = `mutation($input: ${inputType}!) { ${field}(input: $input) { error { code } ${emote} } }`
+    input = { channelID: channelId, cost: reward.cost, transactionID, ...(reward.needsText ? { message: textInput } : {}) }
+  }
+  const body = await postGql(fetcher, accessToken, query, { input })
+  const result = body?.data?.[field]
+  const code = result?.error?.code
+  if (typeof code === 'string' && code !== '') throw new TwitchRewardError(code)
+  if (body?.errors?.length || !result || (reward.type === 'custom' && !result.redemption)) {
+    throw new Error('Twitch did not confirm the redemption')
+  }
+  const emote = result.emote?.token
+  return { emote: typeof emote === 'string' && emote !== '' ? emote : null }
 }
 
 /**

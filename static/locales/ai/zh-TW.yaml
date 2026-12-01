@@ -3296,6 +3296,24 @@ Twitch Account:
   Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
   Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
   Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個
+  Channel Points: "頻道點數"
+  Points Balance: "{name}：{points}"
+  Highlight My Message: "醒目顯示我的訊息"
+  Send a Message in Sub-Only Mode: "在限訂閱者模式下傳送訊息"
+  Unlock a Random Sub Emote: "解鎖隨機訂閱者表情符號"
+  Reward Paused: "已暫停"
+  Reward Sold Out: "本次直播已兌換完畢"
+  Reward Cooldown: "冷卻中"
+  Reward Subscribers Only: "限訂閱者"
+  Reward Message: "你的訊息"
+  Redeem for: "以 {points} 兌換"
+  No Rewards: "此頻道目前沒有可用頻道點數兌換的獎勵。"
+  Rewards Failed: "無法載入獎勵：{error}"
+  Not Enough Points: "你的點數不足以兌換此獎勵。"
+  Reward Changed: "頻道已變更此獎勵。請查看後再試一次。"
+  Redeem Failed: "無法兌換獎勵：{error}"
+  Reward Redeemed: "已兌換 {reward}"
+  Emote Unlocked: "已解鎖表情符號 {emote}"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

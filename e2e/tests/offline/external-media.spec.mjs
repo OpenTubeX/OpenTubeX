@@ -4253,6 +4253,116 @@ test.describe('with a Twitch account', () => {
     })
   })
 
+  test('spends channel points on the rewards of a Twitch livestream from its chat', async ({ app, page }) => {
+    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+    await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+      ws.onMessage(message => {
+        if (String(message).includes('JOIN #example')) ws.send('@color=;display-name=ExampleViewer :tmi.twitch.tv USERSTATE #example\r\n')
+      })
+    })
+    const reward = (id, title, cost, more = {}) => ({
+      id,
+      title,
+      cost,
+      prompt: null,
+      isEnabled: true,
+      isPaused: false,
+      isInStock: true,
+      isSubOnly: false,
+      isUserInputRequired: false,
+      pricingType: 'POINTS',
+      cooldownExpiresAt: null,
+      backgroundColor: '#00E5CB',
+      image: null,
+      defaultImage: null,
+      ...more
+    })
+    let balance = 1200
+    // Enough rewards to scroll, which the channel removes after the first redemption
+    let fillers = Array.from({ length: 8 }, (_, index) => reward(`filler-${index}`, `Filler ${index}`, index + 1))
+    const redemptions = []
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { query, variables } = route.request().postDataJSON()
+      expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+      if (query.includes('communityPointsSettings')) {
+        return route.fulfill({
+          json: {
+            data: {
+              user: {
+                id: '7',
+                self: { subscriptionBenefit: null },
+                channel: {
+                  self: { communityPoints: { balance } },
+                  communityPointsSettings: {
+                    isEnabled: true,
+                    name: 'Coins',
+                    image: null,
+                    automaticRewards: [],
+                    customRewards: [
+                      ...fillers,
+                      reward('song', 'Song request', 1000, { prompt: 'Name a song', isUserInputRequired: true }),
+                      reward('hydrate', 'Hydrate', 100),
+                      reward('expensive', 'Play a horror game', 5000)
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        })
+      }
+      if (query.includes('redeemCommunityPointsCustomReward')) {
+        redemptions.push(variables.input)
+        fillers = []
+        if (variables.input.rewardID === 'hydrate') {
+          return route.fulfill({ json: { data: { redeemCommunityPointsCustomReward: { error: { code: 'NOT_ENOUGH_POINTS' }, redemption: null } } } })
+        }
+        balance -= variables.input.cost
+        return route.fulfill({ json: { data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'redemption' } } } } })
+      }
+      return route.abort()
+    })
+    const mediaUrl = 'https://www.twitch.tv/example'
+    await prepareTwitchYtDlp(app, page, mediaUrl, true)
+    await openLiveStream(page, mediaUrl)
+    await waitForPlayback(page)
+
+    const chat = page.locator(`${activeTab} .twitchChat`)
+    const pointsButton = chat.getByRole('button', { name: 'Coins: 1,200' })
+    await pointsButton.click()
+    const rewards = chat.getByRole('region', { name: 'Coins' })
+    // Rewards the account cannot afford stay listed but disabled
+    await expect(rewards.getByRole('button', { name: /Play a horror game/ })).toBeDisabled()
+    await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
+    await expect(chat.locator('.liveChatBody, .liveChatMessage')).toBeHidden()
+
+    // Twitch's refusal shows, and the rewards load again in case they changed
+    const list = rewards.locator('.twitchRewardList')
+    await list.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await rewards.getByRole('button', { name: /Hydrate/ }).click()
+    await rewards.getByRole('button', { name: 'Redeem for 100' }).click()
+    await expect(rewards.getByRole('alert')).toHaveText("You don't have enough points for this reward.")
+    await page.keyboard.press('Escape')
+    await expect(rewards.getByRole('button', { name: /Hydrate/ })).toBeFocused()
+    // The list returns to where it was, within its shorter range
+    await expect(rewards.getByRole('button', { name: /Filler/ })).toHaveCount(0)
+    await expectOverlayScrollRange(list)
+
+    await rewards.getByRole('button', { name: /Song request/ }).click()
+    await expect(rewards.getByText('Name a song')).toBeVisible()
+    const redeem = rewards.getByRole('button', { name: 'Redeem for 1,000' })
+    await expect(redeem).toBeDisabled()
+    await rewards.getByRole('textbox', { name: 'Your message' }).fill('An example song')
+    await redeem.click()
+    await expect(chat.getByRole('status')).toHaveText('Redeemed Song request')
+    await expect(rewards).toBeHidden()
+    await expect(chat.getByRole('button', { name: 'Coins: 200' })).toBeFocused()
+    expect(redemptions.map(({ transactionID, ...input }) => input)).toEqual([
+      { channelID: '7', rewardID: 'hydrate', cost: 100, title: 'Hydrate', prompt: null, textInput: null },
+      { channelID: '7', rewardID: 'song', cost: 1000, title: 'Song request', prompt: 'Name a song', textInput: 'An example song' }
+    ])
+  })
+
   test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     const executable = path.join(app.userDataDir, 'twitch-failing-yt-dlp.sh')

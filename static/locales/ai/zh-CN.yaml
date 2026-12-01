@@ -3293,6 +3293,24 @@ Twitch Account:
   Follow Failed: 无法在 Twitch 上关注 {name}：{error}
   Unfollow Failed: 无法在 Twitch 上取消关注 {name}：{error}
   Follows Synced: 已从 Twitch 同步关注的频道：新增 {added} 个，移除 {removed} 个
+  Channel Points: "频道积分"
+  Points Balance: "{name}：{points}"
+  Highlight My Message: "突出显示我的消息"
+  Send a Message in Sub-Only Mode: "在仅限订阅者模式下发送消息"
+  Unlock a Random Sub Emote: "解锁随机订阅者表情"
+  Reward Paused: "已暂停"
+  Reward Sold Out: "本次直播已兑完"
+  Reward Cooldown: "冷却中"
+  Reward Subscribers Only: "仅限订阅者"
+  Reward Message: "你的消息"
+  Redeem for: "用 {points} 兑换"
+  No Rewards: "此频道目前没有可用频道积分兑换的奖励。"
+  Rewards Failed: "无法加载奖励：{error}"
+  Not Enough Points: "你的积分不足以兑换此奖励。"
+  Reward Changed: "频道更改了此奖励。请查看后重试。"
+  Redeem Failed: "无法兑换奖励：{error}"
+  Reward Redeemed: "已兑换 {reward}"
+  Emote Unlocked: "已解锁表情 {emote}"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

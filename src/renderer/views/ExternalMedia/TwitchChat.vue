@@ -127,8 +127,20 @@
           </div>
         </header>
       </Teleport>
+      <TwitchRewards
+        v-if="rewardsOpen && account && channelRewards"
+        ref="rewardsPanel"
+        :rewards="channelRewards"
+        :load-error="rewardsError"
+        :account="account"
+        @close="closeRewards"
+        @reload="loadRewards"
+        @redeemed="handleRedeemed"
+      />
+      <!-- Hidden rather than removed while the rewards show, so the messages keep their scroll position -->
       <div
         v-if="errorMessage"
+        v-show="!rewardsOpen"
         class="messageContainer hasError"
         role="alert"
       >
@@ -143,6 +155,7 @@
       </div>
       <div
         v-else-if="visibleMessages.length === 0"
+        v-show="!rewardsOpen"
         class="messageContainer liveChatMessage"
       >
         <p class="message">
@@ -153,6 +166,7 @@
       </div>
       <div
         v-else
+        v-show="!rewardsOpen"
         class="liveChatBody"
       >
         <div
@@ -213,6 +227,7 @@
       </div>
       <div
         v-if="showScrollToBottom"
+        v-show="!rewardsOpen"
         class="scrollToBottom"
         :aria-label="t('Video.Scroll to Bottom')"
         role="button"
@@ -280,6 +295,19 @@
         >
           <FtIcon :icon="['fas', 'face-smile']" />
         </button>
+        <button
+          v-if="channelRewards"
+          ref="rewardsButton"
+          type="button"
+          class="liveChatActionButton"
+          :class="{ active: rewardsOpen }"
+          :aria-label="rewardsLabel"
+          :title="rewardsLabel"
+          :aria-expanded="String(rewardsOpen)"
+          @click="toggleRewards"
+        >
+          <FtIcon :icon="['fas', 'coins']" />
+        </button>
       </div>
     </div>
   </FtCard>
@@ -295,15 +323,17 @@ import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
-import { formatDurationAsTimestamp } from '../../helpers/utils'
+import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
 import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
-import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn } from '../../helpers/twitchAccount'
+import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
 import { getTwitchEmoteImage } from '../../../twitchChannelEmotes'
 import FtEmotePicker from '../../components/FtEmotePicker/FtEmotePicker.vue'
 import { appFetch } from '../../helpers/rssHub'
 import { getTwitchReplayPage } from './twitchChatReplay'
+import TwitchRewards from './TwitchRewards.vue'
+import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -358,6 +388,68 @@ const joined = ref(false)
 const chatNotice = ref('')
 const composer = useTemplateRef('composer')
 const emotePickerId = useId()
+
+/** @type {import('vue').Ref<import('../../../twitchAccount.js').TwitchChannelRewards | null>} null on channels without channel points */
+const channelRewards = ref(null)
+const rewardsOpen = ref(false)
+const rewardsError = ref('')
+const rewardsPanel = useTemplateRef('rewardsPanel')
+const rewardsButton = useTemplateRef('rewardsButton')
+let rewardsGeneration = 0
+const rewardsLabel = computed(() => channelRewards.value
+  ? t('Twitch Account.Points Balance', {
+      name: channelRewards.value.pointsName || t('Twitch Account.Channel Points'),
+      points: formatNumber(channelRewards.value.balance)
+    })
+  : '')
+
+/**
+ * Loads the account's points and the channel's rewards, as both change while watching.
+ */
+async function loadRewards() {
+  const signedIn = account.value
+  const generation = ++rewardsGeneration
+  if (!signedIn) {
+    channelRewards.value = null
+    rewardsOpen.value = false
+    return
+  }
+  try {
+    const rewards = await withTwitchAccount(current => fetchTwitchChannelRewards(appFetch, current.accessToken, props.target.id), signedIn)
+    if (generation !== rewardsGeneration || stopped) return
+    channelRewards.value = rewards
+    rewardsError.value = ''
+    if (!rewards) rewardsOpen.value = false
+  } catch (error) {
+    if (generation !== rewardsGeneration || stopped) return
+    console.warn('Could not load the Twitch channel rewards', error)
+    rewardsError.value = t('Twitch Account.Rewards Failed', { error: error?.message ?? String(error) })
+  }
+}
+
+async function toggleRewards() {
+  if (rewardsOpen.value) {
+    closeRewards()
+    return
+  }
+  rewardsOpen.value = true
+  loadRewards()
+  await nextTick()
+  rewardsPanel.value?.focus()
+}
+
+async function closeRewards() {
+  rewardsOpen.value = false
+  await nextTick()
+  rewardsButton.value?.focus()
+}
+
+/** @param {string} notice */
+function handleRedeemed(notice) {
+  chatNotice.value = notice
+  closeRewards()
+  loadRewards()
+}
 /**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
  * messages without saying so, and its confirmations don't name the message,
@@ -872,9 +964,14 @@ watch(() => account.value?.accessToken ?? null, () => {
   if (props.target.type !== 'live' || stopped) return
   chatNotice.value = ''
   reconnect()
+  loadRewards()
 })
-if (props.target.type === 'live') connect()
-else fetchReplay()
+if (props.target.type === 'live') {
+  connect()
+  loadRewards()
+} else {
+  fetchReplay()
+}
 
 onBeforeUnmount(() => {
   stopped = true
