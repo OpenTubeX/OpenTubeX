@@ -197,8 +197,11 @@ import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
-import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { openExternalMediaInExternalPlayer } from '../../helpers/externalMediaPlayer'
+import {
+  isPlainLeftClick,
+  openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
+  queuedMediaOpensInExternalPlayer,
+} from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
@@ -298,24 +301,10 @@ function playQueuedVideo(queueItemId, opensWatchPage = true) {
 
 const isIncognitoTab = useIncognitoTab()
 
-function isPlainLeftClick(event) {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-}
-
-/**
- * Like YouTube videos, media from other sites opens in the external player when
- * that is the default viewing mode.
- */
-function opensInExternalPlayer(item) {
-  return process.env.IS_ELECTRON && store.getters.getExternalPlayer !== '' &&
-    store.getters.getDefaultViewingMode === 'external_player' &&
-    item?.route?.path === '/external-media' && isExternalMediaHistoryId(item.videoId)
-}
-
 function playExternalQueuedVideo(queueItemId, event) {
   // The link prevents the default action itself, so this checks the mode instead.
   const item = items.value.find(item => item.queueItemId === queueItemId)
-  if (!opensInExternalPlayer(item) && isPlainLeftClick(event)) {
+  if (!queuedMediaOpensInExternalPlayer(item) && isPlainLeftClick(event)) {
     playQueuedVideo(queueItemId)
   }
 }
@@ -323,13 +312,9 @@ function playExternalQueuedVideo(queueItemId, event) {
 /** This runs before the link navigates. */
 async function openQueuedMediaInExternalPlayer(queueItemId, event) {
   const item = items.value.find(item => item.queueItemId === queueItemId)
-  if (!opensInExternalPlayer(item)) return
-  event.preventDefault()
+  if (!queuedMediaOpensInExternalPlayer(item)) return
   emit('pause-player')
-  const plainLeftClick = isPlainLeftClick(event)
-  const { videoId, title, author, authorId, thumbnail, lengthSeconds, isLive } = item
-  if (await openExternalMediaInExternalPlayer({ videoId, title, author, authorId, thumbnail, lengthSeconds, isLive }, isIncognitoTab.value) &&
-    plainLeftClick) {
+  if (await openQueuedMediaInExternalPlayerHelper(item, event, isIncognitoTab.value)) {
     playQueuedVideo(queueItemId, false)
   }
 }
