@@ -72,7 +72,7 @@ test('presets and sliders set the buffer sizes', async ({ page, attachScreenshot
   await expect(reloaded.bufferAhead).toHaveValue('60')
 
   await reloaded.section.scrollIntoViewIfNeeded()
-  await page.locator('.settingsWindow').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await page.locator('.settingsWindow').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
   await attachScreenshot('buffer-settings')
 
   // Resetting the preset restores every buffer size

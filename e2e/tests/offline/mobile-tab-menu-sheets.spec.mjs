@@ -15,7 +15,7 @@ async function enableTabMenus(page, mode) {
 }
 
 async function settled(menu) {
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 }
 
 async function drag(session, target, distance) {

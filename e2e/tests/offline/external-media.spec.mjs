@@ -1357,14 +1357,14 @@ test('Twitch replay uses the watch chat toggle and side panel', async ({ app, pa
 
   await externalMedia.locator('.videoPlayer').hover()
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
   const theatrePlayerBox = await externalMedia.locator('.videoPlayer').boundingBox()
   const theatreChatBox = await externalMedia.locator('.twitchChat').boundingBox()
   expect(theatrePlayerBox.width).toBeGreaterThan(playerBox.width)
   expect(theatreChatBox.y).toBeGreaterThan(theatrePlayerBox.y + theatrePlayerBox.height - 5)
   await attachScreenshot('Twitch chat theatre layout')
   await externalMedia.locator('.videoPlayer .theatre-button').click()
-  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+  await externalMedia.locator('.videoPlayer').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 
   await toggle.click()
   await expect(externalMedia.locator('.twitchChat')).toHaveCount(0)

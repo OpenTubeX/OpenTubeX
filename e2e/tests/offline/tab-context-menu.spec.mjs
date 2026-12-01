@@ -140,7 +140,7 @@ for (const settings of [
       await quickActions.first().hover()
       // Sample the settled hover color, not a frame of its fade.
       const hoverBackground = await quickActions.first().evaluate(async element => {
-        await Promise.all(element.getAnimations().map(animation => animation.finished))
+        await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})))
         return getComputedStyle(element).backgroundColor
       })
       expect(hoverBackground).not.toBe('rgba(0, 0, 0, 0)')

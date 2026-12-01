@@ -331,7 +331,7 @@ test.describe('with many playlists', () => {
     await expect(dropdown.getByRole('option')).toHaveCount(12)
     await list.evaluate((element) => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await dropdown.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)))
+    await dropdown.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
     const before = await dropdown.boundingBox()
 
     // Playlists 1, 10 and 11 fit without scrolling

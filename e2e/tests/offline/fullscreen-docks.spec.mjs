@@ -210,7 +210,7 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
     })
     await video.evaluate(element => {
       element.style.transform = 'scale(2) translate(10%, -5%)'
-      return Promise.all(element.getAnimations().map(animation => animation.finished))
+      return Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})))
     })
     const zoomTransform = await video.evaluate(element => element.style.transform)
     const continuity = await watch.evaluate(async component => {
