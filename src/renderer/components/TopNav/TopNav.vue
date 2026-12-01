@@ -2,7 +2,7 @@
   <nav
     ref="header"
     class="topNav"
-    :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned }"
+    :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned, tvLayout }"
     :style="{ '--header-side-space': `${headerSideSpace}px` }"
     @keydown.esc="closePhoneSearch"
   >
@@ -215,7 +215,7 @@
             :icon="minimizedSettingsWindowIcon"
           />
         </button>
-        <FtNotificationCenter v-if="supportsNotificationHistory && store.getters.getNotificationMode === 'both'" />
+        <FtNotificationCenter v-if="supportsNotificationHistory && store.getters.getNotificationMode === 'both' && !tvLayout" />
         <button
           v-if="showDownloadsButton && !headerShortcutsOverflow"
           type="button"
@@ -254,6 +254,7 @@
           @request-exit="emit('request-android-exit')"
         />
         <FtQuickSettingsMenu
+          v-if="!tvLayout"
           :compact-header="phoneLayout"
           :header-actions-overflow="headerShortcutsOverflow"
         >
@@ -361,9 +362,11 @@ const headerSideSpace = computed(() => Math.max(
 ))
 const compactHeader = computed(() => headerMetrics.value.width <= 680 ||
   headerMetrics.value.width < 240 + 2 * Math.max(headerMetrics.value.navigation, headerMetrics.value.actions))
-const phoneLayout = computed(() => process.env.IS_CAPACITOR
+// The TV layout's rail opens the search over the page, like on phones.
+const tvLayout = computed(() => store.getters.getTvLayout)
+const phoneLayout = computed(() => tvLayout.value || (process.env.IS_CAPACITOR
   ? compactHeader.value || !usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value)
-  : compactHeader.value)
+  : compactHeader.value))
 const showSearchContainer = ref(!phoneLayout.value)
 const narrowHeader = computed(() => headerMetrics.value.width < 480)
 const compactPhoneActions = computed(() => phoneLayout.value && narrowHeader.value)
@@ -416,8 +419,6 @@ function measureHeader() {
   }
 }
 const headerResizeObserver = new ResizeObserver(measureHeader)
-// The scrollbar setting changes the actions' margin without resizing their box.
-watch(() => store.getters.getScrollbarThumbWidth, measureHeader, { flush: 'post' })
 // The getter runs again whenever any tab changes, such as when a link opens in
 // a new one. Keep the previous state then so the header does not render again.
 const logicalHistoryState = computed(previous => {
@@ -462,7 +463,7 @@ let suggestionTimeout
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSearchBar = computed(() => store.getters.getHideSearchBar)
 // Search pages always pin the phone search so their query stays visible.
-const phoneSearchPinned = computed(() => phoneLayout.value && !hideSearchBar.value && !showSearchContainer.value &&
+const phoneSearchPinned = computed(() => phoneLayout.value && !tvLayout.value && !hideSearchBar.value && !showSearchContainer.value &&
   (store.getters.getAlwaysShowMobileSearchBar || presentedRoutePath.value.startsWith('/search/')))
 watch(hideSearchBar, hidden => {
   if (hidden && phoneLayout.value) closePhoneSearch()
@@ -1506,7 +1507,12 @@ function closePhoneSearch(event) {
   event?.stopPropagation()
   searchInput.value?.blur()
   showSearchContainer.value = false
-  nextTick(() => (pinnedSearchTrigger.value ?? searchTrigger.value)?.focus({ preventScroll: true }))
+  nextTick(() => {
+    const trigger = tvLayout.value
+      ? document.querySelector('.tvNavRail .tvSearchItem')
+      : pinnedSearchTrigger.value ?? searchTrigger.value
+    trigger?.focus({ preventScroll: true })
+  })
 }
 
 const searchContainer = useTemplateRef('searchContainer')

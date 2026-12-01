@@ -199,6 +199,16 @@ offline tests five times without retries, so a PR cannot add a flaky test; they
 are skipped when a shared change selects more than 100 tests. Run the performance project locally with
 `pnpm exec playwright test -c e2e/playwright.config.mjs --project=performance`.
 
+YouTube bot-checks runner IPs, so network shards on `development` (nightly,
+manual and release runs) join a tailnet as an ephemeral `tag:ci` node and set
+`E2E_YOUTUBE_PROXY` to an HTTP proxy on a residential connection. The app then
+sends its YouTube and googlevideo requests through that proxy, and everything
+else directly. The `youtube-proxy` environment holds the Tailscale federated
+identity, which only accepts that environment on `development`, and the
+tailnet policy lets `tag:ci` reach nothing but the proxy port. When the proxy
+is unreachable, the tests talk to YouTube directly. Set `E2E_YOUTUBE_PROXY`
+(host:port) locally to use another proxy.
+
 The browser job also runs `tests/android/mobile-performance.test.mjs`
 (`pnpm run test:mobile-performance`) on every PR and push to `development`. These source-level storage and list checks use `node:test` with
 headless Chromium and are not discovered by the normal unit-test glob or

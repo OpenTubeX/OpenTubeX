@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Sisestage nimi ja sobiv HTTP- või HTTPS-otsingu URL, mis sisaldab %s.
     Engine Limit: Saate lisada kuni {count} kohandatud otsingumootorit.
   Theme Settings:
+    TV Layout: Teleri paigutus
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
     Theme and Colors: "Kujundus ja värvid"
@@ -2066,6 +2067,11 @@ Video:
   Close Live Chat Replay: Sulge otsevestluse kordus
   Live Chat Settings: Otsevestluse seaded
   Show Live Chat Timestamps: Näita ajatempleid
+  Chat Emotes:
+    Twitch: Twitch emotikonid
+    BetterTTV: BetterTTV emotikonid
+    FrankerFaceZ: FrankerFaceZ emotikonid
+    SevenTV: 7TV emotikonid
   Chat Filter: Vestluse filter
   Top Chat: Populaarseimad sõnumid
   All Messages: Kõik sõnumid
@@ -2713,6 +2719,7 @@ Tooltips:
     Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, ja kontrollib vanemaid aeg-ajalt. Kanali jaoks saad selle välja lülitada kanali tellimuse seadetes. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
     Check Older Videos: Kui sageli OpenTubeX kontrollib osa videoid, mis pole enam jälgitavate kanalite viimaste üleslaadimiste hulgas, ja mõne kanali vaatamiste koguarvu. Kui kanali vaatamiste arv langeb, kontrollitakse selle videoid varem, kuid ainult iga video enda kontroll otsustab, kas see eemaldati.
   Theme Settings:
+    TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
     Visible Search Suggestions: "Määrab, mitu otsinguajaloo kirjet ja soovitust otsinguriba näitab, enne kui selle loendit tuleb kerida. Loend ei ulatu kunagi akna alumisest servast kaugemale."
@@ -3281,3 +3288,9 @@ Twitch Account:
   Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"
   Unfollow Failed: "Kanali {name} jälgimise lõpetamine Twitchis nurjus: {error}"
   Follows Synced: "Jälgitavad kanalid Twitchist sünkroonitud: {added} lisatud, {removed} eemaldatud"
+Emote Picker:
+  Emotes: Emotikonid
+  Search Emotes: Otsi emotikone
+  No Emotes Found: Emotikone ei leitud
+  Subscriber Emote: "{name}, {tier}. taseme tellijatele"
+  Follower Emote: "{name}, jälgijatele"

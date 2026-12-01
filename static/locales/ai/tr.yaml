@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Bir ad ve %s içeren geçerli bir HTTP veya HTTPS arama URL'si girin.
     Engine Limit: En fazla {count} özel arama motoru ekleyebilirsiniz.
   Theme Settings:
+    TV Layout: TV düzeni
     Toggle Playback With Tab Icon: Sekme simgesiyle oynat ve duraklat
     Show New Tab Button Next to Tabs: Yeni Sekme Düğmesini Sekmelerin Yanında Göster
     Theme and Colors: "Tema ve renkler"
@@ -2066,6 +2067,11 @@ Video:
   Close Live Chat Replay: Canlı Sohbet Tekrarını Kapat
   Live Chat Settings: Canlı sohbet ayarları
   Show Live Chat Timestamps: Zaman damgalarını göster
+  Chat Emotes:
+    Twitch: "Twitch emote'ları"
+    BetterTTV: "BetterTTV emote'ları"
+    FrankerFaceZ: "FrankerFaceZ emote'ları"
+    SevenTV: 7TV emote'ları
   Chat Filter: Sohbet süzgeci
   Top Chat: Öne çıkan sohbet
   All Messages: Tüm mesajlar
@@ -2710,6 +2716,7 @@ Tooltips:
     Track Removed Videos: Abone olunan bir kanalın son yüklemelerinden bir video kaybolduğunda OpenTubeX onu iki kez denetler ve silinmiş, özel yapılmış, listelenmemiş yapılmış ya da artık kullanılamıyorsa Kaldırılan Videolar altında listeler. Yalnızca akışların daha önce listelediği videoları fark edebilir ve eski olanları zaman zaman denetler. Bir kanal için bunu kanalın abonelik ayarlarından kapatabilirsiniz. Bununla birlikte açılan meta veri geçmişini gerektirir. Meta veri geçmişi videoların başlıklarını ve küçük resimlerini saklar; temizlenmesi kaldırılan videoları da temizler.
     Check Older Videos: OpenTubeX'in izlenen kanalların son yüklemeleri arasında artık bulunmayan videoların bir kısmını ve bazı kanalların toplam görüntülenme sayısını ne sıklıkla denetleyeceği. Bir kanalın görüntülenme sayısı düştüğünde videoları daha erken denetlenir, ancak bir videonun kaldırılıp kaldırılmadığına yalnızca o videonun denetimi karar verir.
   Theme Settings:
+    TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
     Visible Search Suggestions: "Arama çubuğunun listesi kaydırılmadan önce kaç arama geçmişi girdisi ve öneri göstereceğini belirler. Liste hiçbir zaman pencerenin alt kenarını aşmaz."
@@ -3278,3 +3285,9 @@ Twitch Account:
   Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
   Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
   Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"
+Emote Picker:
+  Emotes: Emote'lar
+  Search Emotes: Emote ara
+  No Emotes Found: Emote bulunamadı
+  Subscriber Emote: "{name}, {tier}. seviye aboneler için"
+  Follower Emote: "{name}, takipçiler için"

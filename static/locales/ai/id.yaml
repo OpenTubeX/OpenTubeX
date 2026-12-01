@@ -745,6 +745,7 @@ Settings:
     Invalid Engine: Masukkan nama dan URL pencarian HTTP atau HTTPS valid yang berisi %s.
     Engine Limit: Anda dapat menambahkan hingga {count} mesin pencari khusus.
   Theme Settings:
+    TV Layout: Tata letak TV
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
     Theme and Colors: "Tema dan warna"
@@ -2087,6 +2088,11 @@ Video:
   Close Live Chat Replay: Tutup Pemutaran Ulang Chat Langsung
   Live Chat Settings: Pengaturan chat langsung
   Show Live Chat Timestamps: Tampilkan stempel waktu
+  Chat Emotes:
+    Twitch: Emote Twitch
+    BetterTTV: Emote BetterTTV
+    FrankerFaceZ: Emote FrankerFaceZ
+    SevenTV: Emote 7TV
   Chat Filter: Filter chat
   Top Chat: Chat teratas
   All Messages: Semua pesan
@@ -2737,6 +2743,7 @@ Tooltips:
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
   Theme Settings:
+    TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
@@ -3305,3 +3312,9 @@ Twitch Account:
   Follow Failed: "Tidak dapat mengikuti {name} di Twitch: {error}"
   Unfollow Failed: "Tidak dapat berhenti mengikuti {name} di Twitch: {error}"
   Follows Synced: "Kanal yang diikuti diselaraskan dari Twitch: {added} ditambahkan, {removed} dihapus"
+Emote Picker:
+  Emotes: Emote
+  Search Emotes: Cari emote
+  No Emotes Found: Tidak ada emote yang ditemukan
+  Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
+  Follower Emote: "{name}, untuk pengikut"

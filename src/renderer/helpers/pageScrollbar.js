@@ -24,7 +24,7 @@ export function initializePageScrollbar(
 
 /**
  * Android draws its page scrollbar outside CSS, even when fullscreen hides
- * document overflow. Keep it hidden for native fullscreen, full-window mode,
+ * document overflow. Keep it hidden in the TV layout, for native fullscreen, full-window mode,
  * maximized settings, which draws its own nested scrollbar, and while a sheet
  * or dialog locks the page, whose root still scrolls when its content shrinks.
  * @param {Document} pageDocument
@@ -34,7 +34,9 @@ export function initializePageScrollbar(
 export function observePageScrollbarVisibility(pageDocument, setHidden) {
   let previousHidden
   const update = () => {
+    // The TV layout's pages scroll along with the remote's focus.
     const hidden = pageDocument.fullscreenElement !== null ||
+      pageDocument.documentElement.classList.contains('appTvLayout') ||
       pageDocument.body.classList.contains('playerFullWindow') ||
       pageDocument.documentElement.classList.contains('appSettingsMaximized') ||
       pageDocument.documentElement.classList.contains('appScrollLocked')

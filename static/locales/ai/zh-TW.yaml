@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: 請輸入名稱，以及包含 %s 的有效 HTTP 或 HTTPS 搜尋 URL。
     Engine Limit: 最多可新增 {count} 個自訂搜尋引擎。
   Theme Settings:
+    TV Layout: 電視版面配置
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
     Theme and Colors: "主題和顏色"
@@ -2067,6 +2068,11 @@ Video:
   Close Live Chat Replay: 關閉即時聊天重播
   Live Chat Settings: 即時聊天設定
   Show Live Chat Timestamps: 顯示時間戳記
+  Chat Emotes:
+    Twitch: Twitch 表情符號
+    BetterTTV: BetterTTV 表情符號
+    FrankerFaceZ: FrankerFaceZ 表情符號
+    SevenTV: 7TV 表情符號
   Chat Filter: 聊天篩選器
   Top Chat: 熱門聊天訊息
   All Messages: 所有訊息
@@ -2713,6 +2719,7 @@ Tooltips:
     Track Removed Videos: 當某部影片從已訂閱頻道的最新上傳中消失時，OpenTubeX 會檢查兩次；如果該影片已被刪除、設為私人、設為未公開或已無法觀看，就會將其列入「已移除的影片」。它只能發現先前在訂閱內容中出現過的影片，並會不時檢查較舊的影片。你可以在頻道的訂閱設定中為該頻道關閉此功能。需要中繼資料歷程，開啟此選項時會一併開啟。中繼資料歷程會保留影片的標題和縮圖，清除它也會清除已移除的影片。
     Check Older Videos: OpenTubeX 檢查部分已不在所追蹤頻道最新上傳之列的影片，以及部分頻道總觀看次數的頻率。當某個頻道的觀看次數下降時，會更早檢查其影片，但影片是否已被移除只由對每部影片的檢查來決定。
   Theme Settings:
+    TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
     Visible Search Suggestions: "設定搜尋列在清單需要捲動之前顯示的搜尋紀錄和建議數量。清單絕不會超出視窗底部。"
@@ -3281,3 +3288,9 @@ Twitch Account:
   Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
   Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
   Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個
+Emote Picker:
+  Emotes: 表情符號
+  Search Emotes: 搜尋表情符號
+  No Emotes Found: 找不到表情符號
+  Subscriber Emote: "{name}，{tier} 級訂閱者專用"
+  Follower Emote: "{name}，追隨者專用"

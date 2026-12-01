@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: 名前と、%sを含む有効なHTTPまたはHTTPSの検索URLを入力してください。
     Engine Limit: カスタム検索エンジンは{count}件まで追加できます。
   Theme Settings:
+    TV Layout: テレビ向けレイアウト
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
     Theme and Colors: "テーマと色"
@@ -2066,6 +2067,11 @@ Video:
   Close Live Chat Replay: ライブチャットのリプレイを閉じる
   Live Chat Settings: ライブチャットの設定
   Show Live Chat Timestamps: 時刻を表示
+  Chat Emotes:
+    Twitch: Twitch のエモート
+    BetterTTV: BetterTTV のエモート
+    FrankerFaceZ: FrankerFaceZ のエモート
+    SevenTV: 7TV のエモート
   Chat Filter: チャットフィルター
   Top Chat: 上位のチャット
   All Messages: すべてのメッセージ
@@ -2710,6 +2716,7 @@ Tooltips:
     Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
     Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
   Theme Settings:
+    TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。
     Visible Search Suggestions: "検索バーがスクロールなしで表示する検索履歴と候補の数を設定します。リストがウィンドウの下端を超えることはありません。"
@@ -3278,3 +3285,9 @@ Twitch Account:
   Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"
   Unfollow Failed: "Twitch で {name} のフォローを解除できませんでした: {error}"
   Follows Synced: "Twitch からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"
+Emote Picker:
+  Emotes: エモート
+  Search Emotes: エモートを検索
+  No Emotes Found: エモートが見つかりません
+  Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
+  Follower Emote: "{name}（フォロワー向け）"

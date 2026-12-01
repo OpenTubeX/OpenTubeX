@@ -392,7 +392,8 @@
                       :setting-key="pageListTypeSetting"
                       :select-names="pageViewTypeNames"
                       :select-values="PAGE_VIEW_TYPE_VALUES"
-                      :icon="VIEW_TYPE_ICONS[pageListType]"
+                      :option-icons="PAGE_VIEW_TYPE_OPTION_ICONS"
+                      :icon="setting.icon"
                       @change="updateBasicQuickSetting(pageListTypeSetting, $event)"
                     />
                     <FtSelect
@@ -403,7 +404,8 @@
                       setting-key="listType"
                       :select-names="viewTypeNames"
                       :select-values="VIEW_TYPE_VALUES"
-                      :icon="VIEW_TYPE_ICONS[listType]"
+                      :option-icons="VIEW_TYPE_OPTION_ICONS"
+                      :icon="setting.icon"
                       @change="updateSetting('ListType', $event)"
                     />
                     <FtSelect
@@ -414,7 +416,8 @@
                       setting-key="playlistViewType"
                       :select-names="viewTypeNames"
                       :select-values="VIEW_TYPE_VALUES"
-                      :icon="VIEW_TYPE_ICONS[playlistViewType]"
+                      :option-icons="VIEW_TYPE_OPTION_ICONS"
+                      :icon="setting.icon"
                       @change="updateSetting('PlaylistViewType', $event)"
                     />
                     <FtToggleSwitch
@@ -542,7 +545,7 @@ import { OPEN_COMMAND_PALETTE_EVENT } from '../../helpers/commandPalette'
 import { useColorTranslations } from '../../composables/colors'
 import { baseThemeGroup, useBaseThemeOptions } from '../../composables/baseThemes'
 import { useThumbnailSizeSlider } from '../../composables/useThumbnailSizeSlider'
-import { useListType, useViewTypeNames, VIEW_TYPE_ICONS } from '../../composables/useListType'
+import { PAGE_VIEW_TYPE_OPTION_ICONS, useViewTypeNames, VIEW_TYPE_OPTION_ICONS } from '../../composables/useListType'
 import { getPageListTypeSetting, LIST_TYPE_PAGES, VIEW_TYPE_VALUES } from '../../../pageListTypes'
 import {
   MIN_THUMBNAIL_SIZE,
@@ -665,7 +668,6 @@ const pageListTypeSetting = computed(() => {
   const settingId = getPageListTypeSetting(route.path)
   return settingId !== null && store.state.settings[settingId] !== '' ? settingId : null
 })
-const pageListType = useListType()
 const pageListTypeLabel = computed(() => {
   const page = LIST_TYPE_PAGES.find(page => page.settingId === pageListTypeSetting.value)
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.

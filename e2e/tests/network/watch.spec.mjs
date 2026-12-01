@@ -601,6 +601,8 @@ test.describe('watch page', () => {
     const currentChapterIndex = 20
     const chapterDuration = await video.evaluate(element => element.duration / 40)
     const watchComponent = await page.evaluateHandle(findWatchComponent)
+    // The late /next response replaces the chapters, so inject them after it.
+    await expect.poll(() => watchComponent.evaluate(component => component.proxy.watchNextPending), { timeout: 30_000 }).toBe(false)
     await page.evaluate(async ({ component, chapterIndex, chapterDuration }) => {
       const watchView = component.proxy
       if (!watchView) {

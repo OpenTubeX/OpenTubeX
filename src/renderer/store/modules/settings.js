@@ -479,6 +479,7 @@ export const NON_SYNCABLE_SETTINGS = new Set([
   // These choices describe one physical device, not the user's account.
   'mobileAutoPictureInPicture',
   'capacitorLayoutMode',
+  'tvLayout',
   'alwaysShowMobileSearchBar',
   'continuePlaybackWhenScreenIsLocked',
   'switchToAudioInBackground',

@@ -28,6 +28,7 @@ function settingsWindow(isCapacitor, width) {
     ref,
     window,
     IS_CAPACITOR: isCapacitor,
+    store: { getters: { getTvLayout: false } },
     SETTINGS_DESKTOP_WIDTH_THRESHOLD: 760,
     getInitialBounds: () => ({ x: 24, y: 40, width: 720, height: 600 }),
     t: key => key,

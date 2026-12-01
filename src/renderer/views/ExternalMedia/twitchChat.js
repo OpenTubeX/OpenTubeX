@@ -1,3 +1,5 @@
+import { getTwitchReplayEmotes, parseTwitchEmotesTag } from './twitchEmotes.js'
+
 export function getTwitchChatTarget(value, isLive) {
   try {
     const url = new URL(value)
@@ -43,8 +45,20 @@ export function parseTwitchIrcMessage(line) {
     name,
     text: match[3],
     color: /^#[\da-f]{6}$/i.test(tags.color ?? '') ? tags.color : '',
-    timestamp: Number(tags['tmi-sent-ts']) || Date.now()
+    timestamp: Number(tags['tmi-sent-ts']) || Date.now(),
+    emotes: parseTwitchEmotesTag(tags.emotes)
   }
+}
+
+/**
+ * The channel's user ID, which Twitch names in each message, and when a
+ * signed-in chat joins it.
+ * @param {string} line
+ * @returns {string | null}
+ */
+export function parseTwitchRoomId(line) {
+  const match = /^@(?:[^ ]*;)?room-id=(\d{1,20})(?=[; ])[^ ]* :[^ ]+ (?:ROOMSTATE|PRIVMSG) #/.exec(line)
+  return match ? match[1] : null
 }
 
 export function parseTwitchReplayPage(payload) {
@@ -52,16 +66,20 @@ export function parseTwitchReplayPage(payload) {
   if (!comments || !Array.isArray(comments.edges)) throw new Error('Twitch chat replay is unavailable')
   const messages = comments.edges.flatMap(({ node }) => {
     if (!node?.id || !Number.isFinite(node.contentOffsetSeconds)) return []
+    const fragments = Array.isArray(node.message?.fragments) ? node.message.fragments : []
     return [{
       id: node.id,
       name: node.commenter?.displayName || node.commenter?.login || '',
-      text: (node.message?.fragments ?? []).map(fragment => fragment.text ?? '').join(''),
+      text: fragments.map(fragment => fragment.text ?? '').join(''),
       color: /^#[\da-f]{6}$/i.test(node.message?.userColor ?? '') ? node.message.userColor : '',
-      offset: node.contentOffsetSeconds
+      offset: node.contentOffsetSeconds,
+      emotes: getTwitchReplayEmotes(fragments)
     }]
   })
+  const channelId = payload.data.video.creator?.id
   return {
     messages,
+    channelId: typeof channelId === 'string' && /^\d{1,20}$/.test(channelId) ? channelId : null,
     cursor: comments.pageInfo?.hasNextPage ? comments.edges.at(-1)?.cursor ?? null : null
   }
 }

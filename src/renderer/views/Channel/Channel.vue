@@ -3085,6 +3085,8 @@ async function replaceTabRoute(tab) {
  * @param {KeyboardEvent} event
  */
 function handlePanelTabNavigation(event) {
+  // The TV layout's remote moves the focus left and right, such as to its rail.
+  if (store.getters.getTvLayout) return
   // Tiles in the panel take the arrow keys while another tile lies that way.
   if (
     event.defaultPrevented ||

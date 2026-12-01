@@ -16,7 +16,21 @@
           setting-key="capacitorLayoutMode"
           :select-names="capacitorLayoutModeNames"
           :select-values="CAPACITOR_LAYOUT_MODE_VALUES"
+          :option-icons="[['fas', 'devices'], ['fas', 'smartphone'], ['fas', 'tablet']]"
           @change="store.dispatch('updateCapacitorLayoutMode', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.TV Layout')"
+        :tooltip="t('Tooltips.Theme Settings.TV Layout')"
+        :icon="['fas', 'tv']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Theme Settings.TV Layout')"
+          hide-label
+          :default-value="store.getters.getTvLayout"
+          setting-key="tvLayout"
+          @change="store.dispatch('updateTvLayout', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -111,6 +125,7 @@
           setting-key="modalBackdrop"
           :select-names="modalBackdropNames"
           :select-values="MODAL_BACKDROP_VALUES"
+          :option-icons="[['fas', 'blur'], ['fas', 'circle-half-stroke']]"
           @change="store.dispatch('updateModalBackdrop', $event)"
         />
       </FtSettingsRow>
@@ -125,6 +140,7 @@
           setting-key="linkUnderline"
           :select-names="linkUnderlineNames"
           :select-values="LINK_UNDERLINE_VALUES"
+          :option-icons="[['fas', 'arrow-pointer'], ['fas', 'font'], ['fas', 'underline']]"
           @change="store.dispatch('updateLinkUnderline', $event)"
         />
       </FtSettingsRow>
@@ -291,6 +307,7 @@
           setting-key="tabBarPosition"
           :select-names="tabBarPositionNames"
           :select-values="TAB_BAR_POSITIONS"
+          :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
           @change="updateTabBarPosition"
         />
       </FtSettingsRow>
@@ -376,6 +393,7 @@
               t('Settings.Theme Settings.Tab Loading Indicator.Dot')
             ]"
             :select-values="['bar', 'dot']"
+            :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
             @change="store.dispatch('updateTabLoadingIndicator', $event)"
           />
         </FtSettingsRow>
@@ -517,6 +535,7 @@
           setting-key="toastPosition"
           :select-names="toastPositionNames"
           :select-values="TOAST_POSITION_VALUES"
+          :option-icons="getOptionIcons(TOAST_POSITION_VALUES, TOAST_POSITION_ICONS)"
           @change="updateToastPosition"
         />
         <template #details>
@@ -618,7 +637,7 @@ import {
   normalizeScrollbarThumbWidth,
   SCROLLBAR_THUMB_WIDTH_STEP
 } from '../../../constants/scrollbar'
-import { normalizeToastPosition, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
+import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { setAnimationSpeed } from '../../../helpers/animationSpeed'
 import {
   MAX_SCROLL_SPEED,
@@ -628,6 +647,7 @@ import {
 } from '../../../helpers/scrollSpeed'
 import { getMissingTabAvatarTabs, loadMissingTabAvatars } from '../../../helpers/loadTabAvatars'
 import { showToast } from '../../../helpers/utils'
+import { getOptionIcons } from '../../../helpers/settingOptionIcons'
 import { CAPACITOR_UI_SCALE_MIN, CAPACITOR_UI_SCALE_MAX } from '../../../helpers/capacitorUiScale'
 import { UI_SCALE } from '../../../../constants.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from '../../../helpers/appFont'

@@ -30,7 +30,7 @@ import { useRoute } from 'vue-router'
 
 import store from '../../store/index'
 
-import { getThumbnailGridSizes, getThumbnailGridStyles, getThumbnailListSizes, PHONE_THUMBNAIL_VIEWPORT_WIDTH } from '../../constants/thumbnailSize'
+import { getThumbnailGridSizes, getThumbnailGridStyles, getThumbnailListSizes, PHONE_THUMBNAIL_VIEWPORT_WIDTH, TV_GRID_ITEM_SIZE } from '../../constants/thumbnailSize'
 import { getUiDensityScale } from '../../constants/uiDensity'
 import { thumbnailSizesKey } from '../../helpers/videoThumbnail.js'
 import { tabPresentedKey } from '../../tabs/TabContext'
@@ -195,7 +195,8 @@ function getGridStyles() {
     getViewportWidth(),
     gridWidth,
     getGridColumns(thumbnailSizeSetting, viewType.value),
-    getUiDensityScale(store.state.settings.uiDensity)
+    getUiDensityScale(store.state.settings.uiDensity),
+    store.state.settings.tvLayout ? TV_GRID_ITEM_SIZE : undefined
   )
 }
 
@@ -223,7 +224,8 @@ watch(() => [
   store.state.settings[thumbnailSizeSetting],
   viewType.value,
   store.state.settings[GRID_COLUMNS_SETTINGS[thumbnailSizeSetting]],
-  store.state.settings.uiDensity
+  store.state.settings.uiDensity,
+  store.state.settings.tvLayout
 ], applyThumbnailSizeStyles)
 
 // Items that fill an empty grid all fade in at once, so the grid fades in
@@ -317,6 +319,8 @@ function captureLeavingItemLayout(element) {
  * @param {KeyboardEvent} event
  */
 function moveTileFocus(event) {
+  // The TV layout moves by what lies in the direction, so left reaches its rail instead of the previous row.
+  if (store.getters.getTvLayout) return
   const grid = gridElement.value?.$el
   if (!(grid instanceof Element) || !(event.target instanceof Element)) return
   const direction = getTileDirection(event, getComputedStyle(grid).direction === 'rtl')

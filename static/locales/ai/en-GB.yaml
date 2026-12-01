@@ -727,6 +727,7 @@ Settings:
     Invalid Engine: Enter a name and a valid HTTP or HTTPS search URL containing %s.
     Engine Limit: You can add up to {count} custom search engines.
   Theme Settings:
+    TV Layout: TV layout
     Toggle Playback With Tab Icon: Play and Pause With the Tab Icon
     Show New Tab Button Next to Tabs: Show New Tab Button Next to Tabs
     Theme and Colors: "Theme and colours"
@@ -2053,6 +2054,11 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Chat Emotes:
+    Twitch: Twitch emotes
+    BetterTTV: BetterTTV emotes
+    FrankerFaceZ: FrankerFaceZ emotes
+    SevenTV: 7TV emotes
   Chat Filter: Chat filter
   Top Chat: Top chat
   All Messages: All messages
@@ -2701,6 +2707,7 @@ Tooltips:
     Track Removed Videos: When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos.
     Check Older Videos: How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed.
   Theme Settings:
+    TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
     Visible Search Suggestions: "Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window."
@@ -3268,3 +3275,9 @@ Twitch Account:
   Follow Failed: "Could not follow {name} on Twitch: {error}"
   Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
   Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Search emotes
+  No Emotes Found: No emotes found
+  Subscriber Emote: "{name}, for tier {tier} subscribers"
+  Follower Emote: "{name}, for followers"

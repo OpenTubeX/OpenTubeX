@@ -207,7 +207,7 @@
 
   &.profiles {
     justify-content: flex-end;
-    margin-inline: auto calc(var(--scrollbar-track-width) + 6px);
+    margin-inline-start: auto;
   }
 
   .navSearchButton {
@@ -736,4 +736,23 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
 // A menu that is closing, such as after "All settings", must not cover the window it opened.
 :root:not(.appSettingsMaximized) .topNav:has(.quickSettingsMenu:not(.phoneQuickSettings, .quick-settings-menu-leave-active)) {
   z-index: 10;
+}
+
+/* The TV layout's rail opens the search, which then covers the top of the page. */
+.topNav.tvLayout {
+  --top-nav-height: 60px;
+
+  position: fixed;
+  inset-block-start: var(--app-safe-area-inset-top);
+  inset-inline: var(--tv-nav-rail-width) var(--safe-area-inset-inline-end);
+  z-index: 9;
+  inline-size: auto;
+  background-color: var(--bg-color);
+
+  /* Dims the page, which the remote can't reach while the search is open. */
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 60%);
+
+  &:not(.phoneSearchOpen) {
+    display: none;
+  }
 }

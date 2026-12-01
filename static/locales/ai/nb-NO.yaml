@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Skriv inn et navn og en gyldig HTTP- eller HTTPS-søke-URL som inneholder %s.
     Engine Limit: Du kan legge til opptil {count} egendefinerte søkemotorer.
   Theme Settings:
+    TV Layout: TV-oppsett
     Toggle Playback With Tab Icon: Spill av og sett på pause med faneikonet
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved siden av fanene
     Theme and Colors: "Tema og farger"
@@ -2067,6 +2068,11 @@ Video:
   Close Live Chat Replay: Lukk reprisen av direktechatten
   Live Chat Settings: Innstillinger for direktechat
   Show Live Chat Timestamps: Vis tidsstempler
+  Chat Emotes:
+    Twitch: Twitch-emotes
+    BetterTTV: BetterTTV-emotes
+    FrankerFaceZ: FrankerFaceZ-emotes
+    SevenTV: 7TV-emotes
   Chat Filter: Chatfilter
   Top Chat: Fremhevet chat
   All Messages: Alle meldinger
@@ -2715,6 +2721,7 @@ Tooltips:
     Track Removed Videos: Når en video forsvinner fra de nyeste opplastingene til en kanal du abonnerer på, sjekker OpenTubeX den to ganger og viser den under Fjernede videoer hvis den ble slettet, gjort privat eller ikke oppført, eller ikke lenger er tilgjengelig. Den kan bare oppdage videoer som feedene viste tidligere, og sjekker de eldre fra tid til annen. Du kan slå det av for en kanal i abonnementsinnstillingene dens. Krever metadatahistorikken, som slås på sammen med denne. Den lagrer titlene og miniatyrbildene deres, og tømmer du den, tømmes også de fjernede videoene.
     Check Older Videos: Hvor ofte OpenTubeX sjekker noen av videoene som ikke lenger er blant de nyeste opplastingene til sporede kanaler, og det totale antallet visninger for noen kanaler. Når antallet visninger for en kanal synker, sjekkes videoene dens tidligere, men bare sjekken av hver video avgjør om den ble fjernet.
   Theme Settings:
+    TV Layout: Viser store rader med videoer som du beveger deg gjennom med en fjernkontroll, åpner sider fra en stolpe på siden og spiller av videoer på hele skjermen. Android TV og Google TV starter med dette slått på.
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
     Visible Search Suggestions: "Angir hvor mange oppføringer fra søkeloggen og forslag søkefeltet viser før listen må rulles. Listen går aldri forbi nederkanten av vinduet."
@@ -3282,3 +3289,9 @@ Twitch Account:
   Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
   Unfollow Failed: "Kunne ikke slutte å følge {name} på Twitch: {error}"
   Follows Synced: "Fulgte kanaler synkronisert fra Twitch: {added} lagt til, {removed} fjernet"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Søk etter emotes
+  No Emotes Found: Fant ingen emotes
+  Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
+  Follower Emote: "{name}, for følgere"

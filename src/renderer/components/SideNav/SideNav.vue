@@ -242,18 +242,16 @@ import SideNavMoreOptions from '../SideNavMoreOptions/SideNavMoreOptions.vue'
 import store from '../../store/index'
 
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
-import { filterAvailableNavigationItems } from '../../../navigationAvailability'
-import { getVideoThumbnailUrl, localizeAndAddKeyboardShortcutToActionTitle } from '../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../helpers/utils'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
-import { NAVIGATION_ITEM_DEFINITIONS } from '../../../navigationItems'
-import { getPlatformChannelRoute } from '../../../platforms/index'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { createMobileNavigationScroll, lastScrollPosition, mobileNavigationMinimizePreview, readScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { softwareKeyboardOpen } from '../../helpers/phoneViewport'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { sortSubscribedChannels } from '../../helpers/subscription-groups'
 import { useGridReorder } from '../../composables/useGridReorder'
+import { useNavigationItems } from '../../composables/useNavigationItems'
+import { usePinnedNavigation } from '../../composables/usePinnedNavigation'
 import { moveItemToRenderedOrder } from '../../../orderedItems'
 import { usePointerHold } from '../../composables/usePointerHold'
 import { lightHaptic } from '../../helpers/mobileHaptics.js'
@@ -263,7 +261,6 @@ const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
   store.getters.getKeyboardShortcuts
 ).APP.GENERAL)
 
-const SUPPORTS_LOCAL_API = process.env.SUPPORTS_LOCAL_API
 const activeSubscriptionsPerPage = 50
 
 const props = defineProps({
@@ -294,11 +291,6 @@ const isOpen = computed(() => {
   return store.getters.getIsSideNavOpen
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const backendFallback = computed(() => {
-  return store.getters.getBackendFallback
-})
-
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => {
   return store.getters.getBackendPreference
@@ -314,18 +306,7 @@ const activeProfile = computed(() => {
   return store.getters.getActiveProfile
 })
 
-// Channels of other platforms only have pages where yt-dlp plays their media
-const pinnedChannels = computed(() => store.getters.getPinnedChannels.flatMap(channel => {
-  channel = { ...channel, ...store.getters.getPinnedChannelMetadata[channel.id] }
-  if (channel.platform) {
-    return supportsYtDlp ? [{ ...channel, route: getPlatformChannelRoute(channel.platform, channel.channelId) }] : []
-  }
-  let thumbnail = channel.thumbnail?.replace(/=s\d+/, '=s35')
-  if (backendPreference.value === 'invidious') {
-    thumbnail = youtubeImageUrlToInvidious(thumbnail, currentInvidiousInstanceUrl.value)
-  }
-  return [{ ...channel, thumbnail, route: { path: `/channel/${channel.id}` } }]
-}))
+const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail } = usePinnedNavigation()
 
 const activeSubscriptions = computed(() => {
   const instanceUrl = backendPreference.value === 'invidious' ? currentInvidiousInstanceUrl.value : null
@@ -369,22 +350,6 @@ function onActiveSubscriptionsVisibilityChanged(isVisible) {
 }
 
 // Pins keep their own order, which the navigation arranges like pinned channels.
-const pinnedPlaylists = computed(() => {
-  const pinnedIds = store.getters.getPinnedPlaylistIds
-  if (pinnedIds.length === 0) return []
-  const playlists = new Map(store.getters.getAllPlaylists.map(playlist => [playlist._id, playlist]))
-  return pinnedIds.map(id => playlists.get(id)).filter(playlist => playlist != null)
-})
-
-function pinnedPlaylistThumbnail(playlist) {
-  const thumbnailPreference = store.getters.getThumbnailPreference
-  if (thumbnailPreference === 'hidden') return null
-  if (playlist.customThumbnail) return playlist.customThumbnail
-  const videoId = playlist.videos[0]?.videoId
-  if (videoId == null) return null
-  return getVideoThumbnailUrl(videoId, backendPreference.value, currentInvidiousInstanceUrl.value, thumbnailPreference)
-}
-
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 
 // ===== Reordering pins =====
@@ -509,35 +474,7 @@ const hideActiveSubscriptions = computed(() => {
   return store.getters.getHideActiveSubscriptions
 })
 
-/** @type {import('vue').ComputedRef<boolean>} */
-const showWatchStats = computed(() => {
-  return store.getters.getRememberHistory && store.getters.getEnableWatchStats
-})
-
-const navigationCatalog = computed(() => new Map(NAVIGATION_ITEM_DEFINITIONS.map(item => [
-  item.id,
-  {
-    ...item,
-    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-    label: t(item.labelKey),
-    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-    shortLabel: t(`Mobile Navigation.${item.id}`),
-  },
-])))
-
-const visibleNavigationItems = computed(() => filterAvailableNavigationItems(
-  store.getters.getNavigationItems,
-  {
-    supportsLocalApi: !!SUPPORTS_LOCAL_API,
-    backendPreference: backendPreference.value,
-    backendFallback: backendFallback.value,
-    showWatchStats: showWatchStats.value,
-    supportsYtDlp,
-    enableTwitchPage: store.getters.getEnableTwitchPage,
-  }
-)
-  .map(id => navigationCatalog.value.get(id))
-  .filter(item => item != null))
+const visibleNavigationItems = useNavigationItems()
 
 // The bottom bar has no room for pins, so More lists them below its destinations.
 const mobilePinnedItems = computed(() => [

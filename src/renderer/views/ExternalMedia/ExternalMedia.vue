@@ -126,6 +126,7 @@
                 :can-skip-next="nextQueuedItem !== null"
                 :queue-available="queueAvailable"
                 playback-engine="yt-dlp"
+                @tv-back="leaveTvPlayback(tabId, router)"
                 @error="playerErrorHandler"
                 @loaded="handleMediaLoaded"
                 @legacy-format-selected="setCompanionFormat"
@@ -592,6 +593,7 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
 
 const route = useRoute()
 const router = useRouter()

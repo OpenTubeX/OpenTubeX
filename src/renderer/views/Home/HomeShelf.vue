@@ -2,7 +2,7 @@
   <div
     ref="shelfElement"
     class="homeShelf"
-    :class="{ hasControls: layout.showControls }"
+    :class="{ hasControls: layout.showControls, tvRow: tvLayout }"
     :style="{ '--home-shelf-transition-duration': transitionDuration }"
     data-home-shelf
     data-animation-speed-managed
@@ -17,7 +17,26 @@
       @click="changePage(-1)"
     />
 
-    <div class="shelfViewport">
+    <!-- A pointer scrolls the TV layout's rows, which a remote scrolls with its focus. -->
+    <template v-if="tvLayout">
+      <button
+        v-for="direction in [-1, 1]"
+        :key="direction"
+        type="button"
+        class="tvRowArrow"
+        :class="direction < 0 ? 'tvRowArrowStart' : 'tvRowArrowEnd'"
+        :hidden="direction < 0 ? tvRowEnds.start : tvRowEnds.end"
+        tabindex="-1"
+        aria-hidden="true"
+        @click="tvRowScroll?.page(direction)"
+      >
+        <FtIcon :icon="['fas', direction < 0 ? 'angle-left' : 'angle-right']" />
+      </button>
+    </template>
+    <div
+      ref="shelfViewport"
+      class="shelfViewport"
+    >
       <Transition
         :name="slideTransitionName"
         @before-enter="showPage"
@@ -57,15 +76,17 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
 import { useI18n } from 'vue-i18n'
 
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
+import { FtIcon } from '@opentubex/icons'
 
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { getHomeShelfLayout } from '../../helpers/homeShelfPagination'
 import store from '../../store/index'
+import { attachTvRowScroll } from '../../helpers/tvRowScroll'
 
 const props = defineProps({
   items: {
@@ -94,12 +115,11 @@ const pageAnnouncement = ref('')
 const slideDirection = ref('next')
 let resizeObserver = null
 
-const layout = computed(() => getHomeShelfLayout(
-  shelfWidth.value,
-  props.items.length,
-  props.itemMinWidth,
-  props.itemGap
-))
+// The TV layout's remote moves through the whole shelf, which scrolls along.
+const tvLayout = computed(() => store.getters.getTvLayout)
+const layout = computed(() => tvLayout.value
+  ? { pageSize: Math.max(1, props.items.length), showControls: false }
+  : getHomeShelfLayout(shelfWidth.value, props.items.length, props.itemMinWidth, props.itemGap))
 const pageCount = computed(() => Math.max(1, Math.ceil(props.items.length / layout.value.pageSize)))
 const slideTransitionName = computed(() => `shelf-${slideDirection.value}`)
 const transitionDuration = computed(() => {
@@ -146,7 +166,20 @@ onMounted(() => {
   resizeObserver.observe(shelfElement.value)
 })
 
-onBeforeUnmount(() => resizeObserver?.disconnect())
+const shelfViewport = useTemplateRef('shelfViewport')
+/** @type {import('vue').ShallowRef<ReturnType<typeof attachTvRowScroll> | null>} */
+const tvRowScroll = shallowRef(null)
+const tvRowEnds = shallowRef({ start: true, end: true })
+watch([tvLayout, shelfViewport], ([enabled, viewport]) => {
+  tvRowScroll.value?.dispose()
+  tvRowScroll.value = enabled && viewport ? attachTvRowScroll(viewport, ends => { tvRowEnds.value = ends }) : null
+}, { flush: 'post' })
+watch(() => props.items, () => tvRowScroll.value?.refresh(), { flush: 'post' })
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  tvRowScroll.value?.dispose()
+})
 </script>
 
 <style scoped>
@@ -171,6 +204,15 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   display: grid;
   min-inline-size: 0;
   overflow: hidden;
+}
+
+/* Room for the focused item to grow, which the row would clip otherwise. */
+.tvRow .shelfViewport {
+  margin-block: -16px;
+  margin-inline: -16px;
+  padding-block: 16px;
+  padding-inline: 16px;
+  scroll-padding-inline: 64px;
 }
 
 .shelf-next-enter-active,
@@ -208,6 +250,44 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 .shelfArrow :deep(.iconButton) {
   min-inline-size: 44px;
   min-block-size: 44px;
+}
+
+/* Arrows for a pointer, at the ends of the TV layout's rows */
+.tvRowArrow {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  display: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+  color: var(--primary-text-color);
+  font-size: 20px;
+  cursor: pointer;
+  translate: 0 -50%;
+}
+
+.tvRowArrowStart {
+  inset-inline-start: 0;
+}
+
+.tvRowArrowEnd {
+  inset-inline-end: 0;
+}
+
+@media (hover: hover) {
+  .tvRow:hover .tvRowArrow:not([hidden]) {
+    display: grid;
+  }
+}
+
+.tvRow:dir(rtl) .tvRowArrow :deep(.icon) {
+  transform: scaleX(-1);
 }
 
 .shelfStatus {

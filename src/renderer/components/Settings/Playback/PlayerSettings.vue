@@ -48,6 +48,7 @@
             setting-key="defaultVideoFormat"
             :select-names="formatNames"
             :select-values="FORMAT_VALUES"
+            :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
             @change="updateDefaultVideoFormat"
           />
         </FtSettingsRow>
@@ -993,6 +994,7 @@
               setting-key="mobileLeftSwipeAction"
               :select-names="mobileSwipeActionNames"
               :select-values="MOBILE_SWIPE_ACTION_VALUES"
+              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
               @change="store.dispatch('updateMobileLeftSwipeAction', $event)"
             />
           </FtSettingsRow>
@@ -1008,6 +1010,7 @@
               setting-key="mobileRightSwipeAction"
               :select-names="mobileSwipeActionNames"
               :select-values="MOBILE_SWIPE_ACTION_VALUES"
+              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
               @change="store.dispatch('updateMobileRightSwipeAction', $event)"
             />
           </FtSettingsRow>
@@ -1031,6 +1034,7 @@
             setting-key="defaultViewingMode"
             :select-names="viewingModeNames"
             :select-values="viewingModeValues"
+            :option-icons="getOptionIcons(viewingModeValues, VIEWING_MODE_ICONS)"
             @change="updateDefaultViewingMode"
           />
         </FtSettingsRow>
@@ -1195,6 +1199,7 @@
               setting-key="screenshotMode"
               :select-names="screenshotModeNames"
               :select-values="screenshotModeValues"
+              :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
               @change="handleUpdateScreenshotMode"
             />
           </FtSettingsRow>
@@ -1335,6 +1340,7 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 
 import store from '../../../store/index'
 import { showToast } from '../../../helpers/utils'
+import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
 import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import {
@@ -1749,6 +1755,17 @@ const viewingModeValues = computed(() => {
 
   return viewingModeValues
 })
+
+const VIEWING_MODE_ICONS = {
+  default: ['fas', 'circle-play'],
+  theatre: ['fas', 'theatre-mode'],
+  fullwindow: ['fas', 'full-window'],
+  fullwindow_always_on: ['fas', 'full-window'],
+  fullscreen: ['fas', 'fullscreen'],
+  fullscreen_always_on: ['fas', 'fullscreen'],
+  pip: ['fas', 'picture-in-picture'],
+  external_player: ['fas', 'up-right-from-square'],
+}
 
 /**
  * @param {'default' | 'theatre' | 'fullwindow' | 'fullscreen' | 'pip' | 'external_player'} value
@@ -2535,6 +2552,11 @@ const screenshotModeNames = computed(() => [
   ...(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? [t('Settings.Player Settings.Screenshot.Modes.Save To Folder')] : [],
   t('Settings.Player Settings.Screenshot.Modes.Clipboard'),
 ])
+const SCREENSHOT_MODE_ICONS = {
+  prompt_folder: ['fas', 'folder-open'],
+  default_folder: ['fas', 'floppy-disk'],
+  clipboard: ['fas', 'paste'],
+}
 const screenshotModeValues = computed(() => [
   'prompt_folder',
   ...(process.env.IS_ELECTRON || process.env.IS_CAPACITOR) ? ['default_folder'] : [],

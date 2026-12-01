@@ -864,6 +864,7 @@ Settings:
     Invalid Engine: Įveskite pavadinimą ir tinkamą HTTP arba HTTPS paieškos URL su %s.
     Engine Limit: Galite pridėti iki {count} pasirinktinių paieškos sistemų.
   Theme Settings:
+    TV Layout: TV išdėstymas
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
     Theme and Colors: "Tema ir spalvos"
@@ -2412,6 +2413,11 @@ Video:
   Close Live Chat Replay: Uždaryti tiesioginio pokalbio pakartojimą
   Live Chat Settings: Tiesioginio pokalbio nustatymai
   Show Live Chat Timestamps: Rodyti laiko žymas
+  Chat Emotes:
+    Twitch: Twitch jaustukai
+    BetterTTV: BetterTTV jaustukai
+    FrankerFaceZ: FrankerFaceZ jaustukai
+    SevenTV: 7TV jaustukai
   Chat Filter: Pokalbio filtras
   Top Chat: Populiariausi pokalbiai
   All Messages: Visi pranešimai
@@ -3140,6 +3146,7 @@ Tooltips:
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
   Theme Settings:
+    TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
     Visible Search Suggestions: "Nustato, kiek paieškos istorijos įrašų ir pasiūlymų paieškos juosta rodo, kol jos sąrašą reikia slinkti. Sąrašas niekada nesiekia toliau už lango apačią."
@@ -3780,3 +3787,9 @@ Twitch Account:
   Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
   Unfollow Failed: "Nepavyko nustoti sekti {name} Twitch: {error}"
   Follows Synced: "Sekami kanalai sinchronizuoti iš Twitch: pridėta {added}, pašalinta {removed}"
+Emote Picker:
+  Emotes: Jaustukai
+  Search Emotes: Ieškoti jaustukų
+  No Emotes Found: Jaustukų nerasta
+  Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
+  Follower Emote: "{name}, sekėjams"

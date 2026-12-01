@@ -747,6 +747,7 @@ Settings:
     Invalid Engine: Unesite naziv i valjani HTTP ili HTTPS URL za pretraživanje koji sadrži %s.
     Engine Limit: Možete dodati najviše {count} prilagođenih tražilica.
   Theme Settings:
+    TV Layout: Raspored za TV
     Toggle Playback With Tab Icon: Reproduciraj i pauziraj ikonom kartice
     Show New Tab Button Next to Tabs: Prikaži gumb nove kartice pokraj kartica
     Theme and Colors: "Tema i boje"
@@ -2094,6 +2095,11 @@ Video:
   Close Live Chat Replay: Zatvori ponovnu reprodukciju razgovora uživo
   Live Chat Settings: Postavke razgovora uživo
   Show Live Chat Timestamps: Prikaži vremenske oznake
+  Chat Emotes:
+    Twitch: Twitch emotikoni
+    BetterTTV: BetterTTV emotikoni
+    FrankerFaceZ: FrankerFaceZ emotikoni
+    SevenTV: 7TV emotikoni
   Chat Filter: Filtar razgovora
   Top Chat: Istaknute poruke
   All Messages: Sve poruke
@@ -2748,6 +2754,7 @@ Tooltips:
     Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, a starija povremeno provjerava. Za kanal to možeš isključiti u njegovim postavkama pretplate. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
     Check Older Videos: Koliko često OpenTubeX provjerava dio videa koja više nisu među najnovijim objavama praćenih kanala te ukupan broj pregleda nekih kanala. Kad broj pregleda kanala padne, njegova se videa provjeravaju ranije, ali samo provjera svakog videa odlučuje je li uklonjen.
   Theme Settings:
+    TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
     Visible Search Suggestions: "Određuje koliko unosa povijesti pretraživanja i prijedloga traka za pretraživanje prikazuje prije nego što se njezin popis počne pomicati. Popis se nikada ne proteže ispod donjeg ruba prozora."
@@ -3319,3 +3326,9 @@ Twitch Account:
   Follow Failed: "Praćenje kanala {name} na Twitchu nije uspjelo: {error}"
   Unfollow Failed: "Prestanak praćenja kanala {name} na Twitchu nije uspio: {error}"
   Follows Synced: "Praćeni kanali sinkronizirani s Twitcha: dodano {added}, uklonjeno {removed}"
+Emote Picker:
+  Emotes: Emotikoni
+  Search Emotes: Pretraži emotikone
+  No Emotes Found: Nema pronađenih emotikona
+  Subscriber Emote: "{name}, za pretplatnike razine {tier}"
+  Follower Emote: "{name}, za pratitelje"

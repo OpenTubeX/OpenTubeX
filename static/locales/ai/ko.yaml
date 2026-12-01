@@ -843,6 +843,7 @@ Settings:
     Invalid Engine: 이름과 %s을(를) 포함하는 올바른 HTTP 또는 HTTPS 검색 URL을 입력하세요.
     Engine Limit: 사용자 지정 검색 엔진은 최대 {count}개까지 추가할 수 있습니다.
   Theme Settings:
+    TV Layout: TV 레이아웃
     Toggle Playback With Tab Icon: 탭 아이콘으로 재생 및 일시정지
     Show New Tab Button Next to Tabs: 새 탭 버튼을 탭 옆에 표시
     Theme and Colors: "테마 및 색상"
@@ -2389,6 +2390,11 @@ Video:
   Close Live Chat Replay: 실시간 채팅 다시보기 닫기
   Live Chat Settings: 실시간 채팅 설정
   Show Live Chat Timestamps: 시간 표시
+  Chat Emotes:
+    Twitch: Twitch 이모트
+    BetterTTV: BetterTTV 이모트
+    FrankerFaceZ: FrankerFaceZ 이모트
+    SevenTV: 7TV 이모트
   Chat Filter: 채팅 필터
   Top Chat: 주요 채팅
   All Messages: 모든 메시지
@@ -3102,6 +3108,7 @@ Tooltips:
     Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
     Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
   Theme Settings:
+    TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
     Visible Search Suggestions: "검색창 목록이 스크롤되기 전에 표시할 검색 기록 항목과 추천 검색어의 수를 설정합니다. 목록은 창 아래쪽 가장자리를 넘어가지 않습니다."
@@ -3734,3 +3741,9 @@ Twitch Account:
   Follow Failed: "Twitch에서 {name}을(를) 팔로우할 수 없습니다: {error}"
   Unfollow Failed: "Twitch에서 {name} 팔로우를 취소할 수 없습니다: {error}"
   Follows Synced: "Twitch에서 팔로우한 채널을 동기화했습니다: {added}개 추가, {removed}개 삭제"
+Emote Picker:
+  Emotes: 이모트
+  Search Emotes: 이모트 검색
+  No Emotes Found: 이모트를 찾을 수 없음
+  Subscriber Emote: "{name}, {tier}티어 구독자 전용"
+  Follower Emote: "{name}, 팔로워 전용"

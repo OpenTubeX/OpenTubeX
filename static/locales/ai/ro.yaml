@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Introduceți un nume și o adresă URL de căutare HTTP sau HTTPS validă, care conține %s.
     Engine Limit: Puteți adăuga până la {count} motoare de căutare personalizate.
   Theme Settings:
+    TV Layout: Aspect TV
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
     Theme and Colors: "Temă și culori"
@@ -2107,6 +2108,11 @@ Video:
   Close Live Chat Replay: Închide reluarea chatului în direct
   Live Chat Settings: Setările chatului în direct
   Show Live Chat Timestamps: Afișează marcajele temporale
+  Chat Emotes:
+    Twitch: Emoticoane Twitch
+    BetterTTV: Emoticoane BetterTTV
+    FrankerFaceZ: Emoticoane FrankerFaceZ
+    SevenTV: Emoticoane 7TV
   Chat Filter: Filtru pentru chat
   Top Chat: Mesaje importante
   All Messages: Toate mesajele
@@ -2765,6 +2771,7 @@ Tooltips:
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
   Theme Settings:
+    TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
@@ -3336,3 +3343,9 @@ Twitch Account:
   Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"
   Unfollow Failed: "Anularea urmăririi canalului {name} pe Twitch nu a reușit: {error}"
   Follows Synced: "Canale urmărite sincronizate de pe Twitch: {added} adăugate, {removed} eliminate"
+Emote Picker:
+  Emotes: Emoticoane
+  Search Emotes: Caută emoticoane
+  No Emotes Found: Nu s-au găsit emoticoane
+  Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
+  Follower Emote: "{name}, pentru urmăritori"

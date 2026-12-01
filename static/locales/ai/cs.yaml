@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Zadejte název a platnou adresu URL vyhledávání s protokolem HTTP nebo HTTPS, která obsahuje %s.
     Engine Limit: Můžete přidat až {count} vlastních vyhledávačů.
   Theme Settings:
+    TV Layout: Rozvržení pro TV
     Toggle Playback With Tab Icon: Přehrávat a pozastavovat ikonou karty
     Show New Tab Button Next to Tabs: Zobrazovat tlačítko nové karty vedle karet
     Theme and Colors: "Motiv a barvy"
@@ -2066,6 +2067,11 @@ Video:
   Close Live Chat Replay: Zavřít záznam živého chatu
   Live Chat Settings: Nastavení živého chatu
   Show Live Chat Timestamps: Zobrazovat časové údaje
+  Chat Emotes:
+    Twitch: Emoty Twitch
+    BetterTTV: Emoty BetterTTV
+    FrankerFaceZ: Emoty FrankerFaceZ
+    SevenTV: Emoty 7TV
   Chat Filter: Filtr chatu
   Top Chat: Nejlepší zprávy
   All Messages: Všechny zprávy
@@ -2710,6 +2716,7 @@ Tooltips:
     Track Removed Videos: Když video zmizí z nejnovějších nahrávek odebíraného kanálu, OpenTubeX ho dvakrát zkontroluje a zařadí do Odstraněných videí, pokud bylo smazáno, nastaveno jako soukromé nebo neveřejné, nebo již není dostupné. Všimne si jen videí, která se dříve objevila v přehledech odběrů, a ta starší čas od času zkontroluje. Pro kanál to můžete vypnout v jeho nastavení odběru. Vyžaduje historii metadat, která se zapne spolu s touto funkcí. Historie uchovává jejich názvy a náhledy a její vymazání vymaže i odstraněná videa.
     Check Older Videos: Jak často OpenTubeX kontroluje část videí, která už nepatří mezi nejnovější nahrávky sledovaných kanálů, a celkový počet zhlédnutí některých kanálů. Když počet zhlédnutí kanálu klesne, jeho videa se zkontrolují dříve, ale o tom, zda bylo video odstraněno, rozhoduje jen kontrola každého videa.
   Theme Settings:
+    TV Layout: Zobrazuje velké řady videí, mezi kterými se pohybujete dálkovým ovladačem, otevírá stránky z boční lišty a přehrává videa na celé obrazovce. Na Android TV a Google TV je zapnuté od začátku.
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s přehrávaným nebo pozastaveným videem jej pozastavíte nebo obnovíte, aniž byste na tuto kartu přepnuli.
     Only Show Important Notifications: Skryje oznámení v aplikaci, která pouze potvrzují akci nebo hlásí stav, včetně těch s možností Zpět. Chyby, varování, nastavená připomenutí a oznámení vyžadující rozhodnutí, například výzvy k aktualizaci, se zobrazují i nadále. Průběh operací na pozadí, například obnovování odběrů, se místo oznámení zobrazuje v globálním ukazateli průběhu. Systémová oznámení nejsou ovlivněna.
     Visible Search Suggestions: "Určuje, kolik položek historie vyhledávání a návrhů zobrazí vyhledávací pole, než se jeho seznam začne posouvat. Seznam nikdy nepřesáhne spodní okraj okna."
@@ -3278,3 +3285,9 @@ Twitch Account:
   Follow Failed: "Nepodařilo se začít sledovat {name} na Twitchi: {error}"
   Unfollow Failed: "Nepodařilo se přestat sledovat {name} na Twitchi: {error}"
   Follows Synced: "Sledované kanály synchronizovány z Twitche: přidáno {added}, odebráno {removed}"
+Emote Picker:
+  Emotes: Emoty
+  Search Emotes: Hledat emoty
+  No Emotes Found: Nebyly nalezeny žádné emoty
+  Subscriber Emote: "{name}, pro odběratele úrovně {tier}"
+  Follower Emote: "{name}, pro sledující"

@@ -1171,6 +1171,7 @@ Settings:
     Toggle Playback With Tab Icon: Play and Pause With the Tab Icon
     Show New Tab Button Next to Tabs: Show New Tab Button Next to Tabs
     Use Custom Title Bar: Use Custom Title Bar
+    TV Layout: TV layout
     Tab Width: Tab Width
     Vertical Tab Height: Vertical Tab Height
     Tab Layout:
@@ -3032,6 +3033,11 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Chat Emotes:
+    Twitch: Twitch emotes
+    BetterTTV: BetterTTV emotes
+    FrankerFaceZ: FrankerFaceZ emotes
+    SevenTV: 7TV emotes
   Chat Filter: Chat filter
   Top Chat: Top chat
   All Messages: All messages
@@ -3893,6 +3899,7 @@ Tooltips:
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
+    TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
     UI Density: Changes the spacing in lists, menus, the side bar, and Settings.
     Modal Backdrop: Sets how the app looks behind dialogs and menus. Blurring it can be slow on less powerful devices.
@@ -4478,6 +4485,12 @@ YouTube Account:
   Edit Comment Failed: "Could not edit the comment: {error}"
   Recommendations: "YouTube recommendations"
   Recommendations Failed: "Could not load your YouTube recommendations."
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Search emotes
+  No Emotes Found: No emotes found
+  Subscriber Emote: "{name}, for tier {tier} subscribers"
+  Follower Emote: "{name}, for followers"
 Twitch Account:
   Send a Message: "Send a message as {name}"
   Send: "Send"

@@ -71,6 +71,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     checkForUpdates: true,
     internetConnectivityChecks: true,
     capacitorLayoutMode: 'auto',
+    // Large focusable rows, a navigation rail and fullscreen playback for a TV and its remote
+    tvLayout: isTelevision,
     alwaysShowMobileSearchBar: false,
     commentTranslationIgnoredLanguages: [],
     confirmCloseApp: true,
@@ -317,6 +319,11 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     pausedInterfaceHideDelay: 2.5,
     playingInterfaceHideDelay: 3,
     showLiveChatTimestamps: false,
+    // Each service learns the channel and the user's IP address, so all are opt-in.
+    showTwitchChatEmotes: false,
+    showBttvChatEmotes: false,
+    showFfzChatEmotes: false,
+    show7tvChatEmotes: false,
     liveChatFilter: 'TOP_CHAT',
     landingPage: DEFAULT_LANDING_PAGE,
     enableMobileTabs: true,

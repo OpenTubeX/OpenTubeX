@@ -730,6 +730,28 @@ function handleInput(data) {
   emit('input', text)
 }
 
+/**
+ * Inserts text at the caret, or in place of the selection, as typing it would.
+ * @param {string} text
+ * @param {boolean} [asWord] adds the spaces that separate it from the text around it
+ * @returns {boolean} false when it would not fit within `maxlength`
+ */
+function insertText(text, asWord = false) {
+  const input = inputRef.value
+  if (!input) return false
+  const start = input.selectionStart ?? input.value.length
+  const end = input.selectionEnd ?? start
+  let insertion = text
+  if (asWord) {
+    if (start > 0 && !/\s/.test(input.value[start - 1])) insertion = ` ${insertion}`
+    if (!/\s/.test(input.value[end] ?? '')) insertion = `${insertion} `
+  }
+  if (input.maxLength >= 0 && input.value.length - (end - start) + insertion.length > input.maxLength) return false
+  input.setRangeText(insertion, start, end, 'end')
+  handleInput()
+  return true
+}
+
 function clearText() {
   // No action if no input text
   if (!inputDataPresent.value) { return }
@@ -1101,6 +1123,8 @@ defineExpose({
    * @param {string} text
    */
   setText: setInputText,
+
+  insertText,
 
   clear: clearText
 })

@@ -332,6 +332,10 @@ export const SYNC_SETTING_LABELS = {
     'Video.Player.Rotate Video.Rotate Video'
   ],
   showLiveChatTimestamps: 'Video.Show Live Chat Timestamps',
+  showTwitchChatEmotes: 'Video.Chat Emotes.Twitch',
+  showBttvChatEmotes: 'Video.Chat Emotes.BetterTTV',
+  showFfzChatEmotes: 'Video.Chat Emotes.FrankerFaceZ',
+  show7tvChatEmotes: 'Video.Chat Emotes.SevenTV',
   showMusicModeToggle: [
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Music Mode'

@@ -43,6 +43,8 @@ import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPl
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
+import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -239,6 +241,7 @@ export default defineComponent({
   name: 'Watch',
   components: {
     FtFixedBackground,
+    WatchTvUpNext,
     FtRetryImage,
     FtPhonePanel,
     PhoneCommentsButton,
@@ -971,7 +974,17 @@ export default defineComponent({
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
     },
+    tvLayout: function () {
+      return this.$store.getters.getTvLayout
+    },
+    tvUpNextAvailable: function () {
+      return this.$store.getters.getWatchQueueLength > 0 ||
+        (this.watchingPlaylist && this.upcomingPlaylistVideos.length > 0) ||
+        (!this.hideRecommendedVideos && this.displayedRecommendations.length > 0)
+    },
     defaultViewingMode: function () {
+      // The TV layout plays every video over the whole screen.
+      if (this.tvLayout) return 'fullwindow_always_on'
       const mode = this.$store.getters.getDefaultViewingMode
       // Android offers its rotation fullscreen, which needs no user gesture.
       const capacitorModes = process.env.IS_IOS ? ['theatre'] : ['theatre', 'fullscreen', 'fullscreen_always_on']
@@ -1600,6 +1613,11 @@ export default defineComponent({
     }
   },
   watch: {
+    // The late /next response can replace the description chapters of the
+    // /player response with a different list, even while the video is paused.
+    videoChapters() {
+      this.syncCurrentChapterIndex(this.currentTime)
+    },
     // Waiting for the player's turn starts once the streams are known
     playerStreamsReady(ready) {
       if (ready && this.loadingInBackground) this.waitForBackgroundPlaybackTurn()
@@ -1677,6 +1695,12 @@ export default defineComponent({
         console.error(`Showing error for ${this.videoId}: ${error}`)
         if (process.env.IS_ELECTRON) {
           window.ftElectron?.tabs?.setPlaybackState('failed', this.tabId)
+        }
+        // A remote has nothing to start from on the page without a player.
+        if (this.tvLayout && this.isCurrentlyPresented()) {
+          this.$nextTick(() => {
+            this.$refs.errorContainer?.querySelector('.errorActionButton button, .errorActionButton')?.focus({ focusVisible: true })
+          })
         }
       }
     },
@@ -3404,6 +3428,10 @@ export default defineComponent({
           this.startNextVideoInFullwindow = true
           break
       }
+    },
+
+    leaveTvPlayback: function () {
+      leaveTvPlayback(this.tabId, this.$router).catch(error => console.error('Failed to leave the video', error))
     },
 
     changeTimestamp: function (timestamp) {
@@ -5336,14 +5364,22 @@ export default defineComponent({
       this.watchTimeTracker.track()
       this.markAsWatchedIfFinished(currentSeconds)
       this.keepHistoryEntryAlive(currentSeconds)
+      this.syncCurrentChapterIndex(currentSeconds)
+    },
 
+    /**
+     * @param {number} currentSeconds
+     */
+    syncCurrentChapterIndex: function (currentSeconds) {
       const chapters = this.videoChapters
 
       if (this.hideChapters || chapters.length === 0) {
         return
       }
 
-      const currentChapterStart = chapters[this.videoCurrentChapterIndex].startSeconds
+      // The chapters can be replaced with a shorter list, which leaves the
+      // index past their end, so search those from the start.
+      const currentChapterStart = chapters[this.videoCurrentChapterIndex]?.startSeconds ?? Infinity
 
       if (currentSeconds !== currentChapterStart) {
         let i = currentSeconds < currentChapterStart ? 0 : this.videoCurrentChapterIndex
@@ -5351,9 +5387,11 @@ export default defineComponent({
         for (; i < chapters.length; i++) {
           if (currentSeconds < chapters[i].endSeconds) {
             this.videoCurrentChapterIndex = i
-            break
+            return
           }
         }
+
+        this.videoCurrentChapterIndex = Math.min(this.videoCurrentChapterIndex, chapters.length - 1)
       }
     },
 

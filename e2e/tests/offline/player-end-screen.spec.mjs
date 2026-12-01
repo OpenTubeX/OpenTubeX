@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { test, expect, sel, setWindowSize, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -109,6 +110,22 @@ test('a timeline seek to the end while playing still completes playback', async 
   await seekTimelineToEnd(page)
   await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
   await expect(page.locator('.endedPoster')).toBeVisible()
+})
+
+test('audio-only playback keeps end cards off its artwork, also after it ends', async ({ app, page }) => {
+  const { video, watch } = await openVideo({ app, page })
+  await expect(page.locator('.videoAnnotations')).toBeVisible()
+  // Like an audio download, which shows the audio surface instead of a picture.
+  await watch.evaluate((component, url) => {
+    component.proxy.manifestSrc = url
+    component.proxy.manifestMimeType = 'video/webm'
+    component.proxy.activeFormat = 'audio'
+  }, DEMO_MEDIA_URL)
+  await expect(page.locator('.musicAudioSurface')).toBeVisible()
+  await expect.poll(() => watch.evaluate(component => component.proxy.$refs.player.hasLoaded)).toBe(true)
+  await expect(page.locator('.videoAnnotations')).toHaveCount(0)
+  await endVideo(video)
+  await expect(page.locator('.videoAnnotations')).toHaveCount(0)
 })
 
 for (const dataSaver of [false, true]) {

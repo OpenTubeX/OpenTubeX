@@ -520,7 +520,9 @@ const playlistViewType = computed(() => store.getters.getPlaylistViewType)
 // A sticky top bar would cover too much of small windows, so they show the
 // playlist info like list view does. This never changes the item layout.
 /** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const pageLayout = computed(() => compactLayout.value || playlistViewType.value === 'list' ? 'list' : 'grid')
+// The TV layout keeps the playlist's details beside its videos, so the videos
+// start on the first screen.
+const pageLayout = computed(() => store.getters.getTvLayout || compactLayout.value || playlistViewType.value === 'list' ? 'list' : 'grid')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)

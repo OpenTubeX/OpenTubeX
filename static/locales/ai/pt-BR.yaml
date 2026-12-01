@@ -697,6 +697,7 @@ Settings:
     Invalid Engine: Insira um nome e um URL de pesquisa HTTP ou HTTPS válido que contenha %s.
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
+    TV Layout: Layout para TV
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
     Theme and Colors: "Tema e cores"
@@ -2020,6 +2021,11 @@ Video:
   Close Live Chat Replay: Fechar repetição da conversa ao vivo
   Live Chat Settings: Configurações da conversa ao vivo
   Show Live Chat Timestamps: Mostrar marcas temporais
+  Chat Emotes:
+    Twitch: Emotes do Twitch
+    BetterTTV: Emotes do BetterTTV
+    FrankerFaceZ: Emotes do FrankerFaceZ
+    SevenTV: Emotes do 7TV
   Chat Filter: Filtro da conversa
   Top Chat: Principais mensagens
   All Messages: Todas as mensagens
@@ -2664,6 +2670,7 @@ Tooltips:
     Track Removed Videos: Quando um vídeo desaparece dos envios mais recentes de um canal inscrito, o OpenTubeX o verifica duas vezes e o lista em Vídeos removidos se ele foi excluído, tornado privado ou não listado, ou não está mais disponível. Só é possível detectar vídeos que os feeds listaram antes, e os mais antigos são verificados de tempos em tempos. Você pode desativar isso para um canal nas configurações de inscrição dele. Requer o histórico de metadados, que é ativado junto. Ele guarda os títulos e miniaturas desses vídeos, e limpá-lo também limpa os vídeos removidos.
     Check Older Videos: Com que frequência o OpenTubeX verifica alguns dos vídeos que não estão mais entre os envios mais recentes dos canais rastreados, e o total de visualizações de alguns canais. Quando as visualizações de um canal caem, os vídeos dele são verificados mais cedo, mas só a verificação de cada vídeo decide se ele foi removido.
   Theme Settings:
+    TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.
     Visible Search Suggestions: "Define quantas entradas do histórico de pesquisa e sugestões a barra de pesquisa mostra antes de sua lista rolar. A lista nunca ultrapassa a parte inferior da janela."
@@ -3240,3 +3247,9 @@ Twitch Account:
   Follow Failed: "Não foi possível seguir {name} na Twitch: {error}"
   Unfollow Failed: "Não foi possível deixar de seguir {name} na Twitch: {error}"
   Follows Synced: "Canais seguidos sincronizados da Twitch: {added} adicionados, {removed} removidos"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Pesquisar emotes
+  No Emotes Found: Nenhum emote encontrado
+  Subscriber Emote: "{name}, para inscritos de nível {tier}"
+  Follower Emote: "{name}, para seguidores"

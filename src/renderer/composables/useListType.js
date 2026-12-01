@@ -6,7 +6,11 @@ import store from '../store/index'
 import { resolvePageListType, VIEW_TYPE_VALUES } from '../../pageListTypes'
 import { VIEW_TYPE_SETTINGS } from './useThumbnailSizeSlider'
 
-export const VIEW_TYPE_ICONS = Object.freeze({ grid: ['fas', 'grip'], fullWidth: ['fas', 'grip-lines'], list: ['fas', 'list'] })
+export const VIEW_TYPE_ICONS = Object.freeze({ grid: ['fas', 'border-all'], fullWidth: ['fas', 'grip-lines'], list: ['fas', 'list'] })
+/** The option icons of the view type selects, for the values in `VIEW_TYPE_VALUES`. */
+export const VIEW_TYPE_OPTION_ICONS = Object.freeze(VIEW_TYPE_VALUES.map(value => VIEW_TYPE_ICONS[value]))
+/** The option icons of a page's own view type select, which first offers to follow the global one. */
+export const PAGE_VIEW_TYPE_OPTION_ICONS = Object.freeze([['fas', 'link'], ...VIEW_TYPE_OPTION_ICONS])
 
 /**
  * The video view type of the page that the component shows on, which pages
@@ -16,7 +20,8 @@ export const VIEW_TYPE_ICONS = Object.freeze({ grid: ['fas', 'grip'], fullWidth:
 export function useListType() {
   // Each tab page provides its own route; elsewhere this is the app's route.
   const route = inject(routeLocationKey, null)
-  return computed(() => resolvePageListType(store.state.settings, route?.path))
+  // The TV layout's remote moves between whole items, which the grid shows side by side.
+  return computed(() => store.state.settings.tvLayout ? 'grid' : resolvePageListType(store.state.settings, route?.path))
 }
 
 /**

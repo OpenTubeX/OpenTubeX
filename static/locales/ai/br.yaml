@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: "Lakait un anv hag un URL enklask HTTP pe HTTPS talvoudek ennañ %s."
     Engine Limit: "Gallout a rit ouzhpennañ betek {count} keflusker enklask personelaet."
   Theme Settings:
+    TV Layout: Aozadur TV
     Toggle Playback With Tab Icon: Lenn hag ehanañ gant arlun an ivinell
     Show New Tab Button Next to Tabs: Diskouez an afell ivinell nevez e-kichen an ivinelloù
     Theme and Colors: "Tem ha livioù"
@@ -2068,6 +2069,11 @@ Video:
   Close Live Chat Replay: "Serriñ adlenn ar flapañ war-eeun"
   Live Chat Settings: "Arventennoù ar flapañ war-eeun"
   Show Live Chat Timestamps: "Diskouez ar mareoù"
+  Chat Emotes:
+    Twitch: Emojioù Twitch
+    BetterTTV: Emojioù BetterTTV
+    FrankerFaceZ: Emojioù FrankerFaceZ
+    SevenTV: Emojioù 7TV
   Chat Filter: "Sil ar flapañ"
   Top Chat: "Flap pennañ"
   All Messages: "An holl gemennadennoù"
@@ -2721,6 +2727,7 @@ Tooltips:
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
   Theme Settings:
+    TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
     Visible Search Suggestions: "Termeniñ a ra pet enmont eus ar roll-istor klask ha pet kinnig a ziskouez ar varrenn glask a-raok ma ranker dibunañ he roll. Ne ya morse ar roll en tu all da draoñ ar prenestr."
@@ -3289,3 +3296,9 @@ Twitch Account:
   Follow Failed: "N'eus ket bet gallet heuliañ {name} war Twitch: {error}"
   Unfollow Failed: "N'eus ket bet gallet paouez da heuliañ {name} war Twitch: {error}"
   Follows Synced: "Chadennoù heuliet goubredet eus Twitch: {added} ouzhpennet, {removed} lamet"
+Emote Picker:
+  Emotes: Emojioù
+  Search Emotes: Klask emojioù
+  No Emotes Found: N'eus bet kavet emoji ebet
+  Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
+  Follower Emote: "{name}, evit an heulierien"
