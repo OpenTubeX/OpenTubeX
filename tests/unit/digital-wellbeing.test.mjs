@@ -144,6 +144,10 @@ test('windows share the time and choices that limits count, but not the break se
     assert.equal(state.bedtimeSkippedNight, null)
   }
 
+  // A late skip of an earlier night keeps the later dismissal
+  first.commit('applySharedWellbeingChange', { type: 'setWellbeingBedtimeSkipped', payload: '2000-01-01' })
+  assert.equal(first.state.wellbeing.bedtimeDismissedNight, date)
+
   // Skipping a dismissed night still reaches the other window, which then lets autoplay continue too
   await first.dispatch('skipBedtime', date)
   for (const { state: { wellbeing: state } } of [first, second]) assert.equal(state.bedtimeSkippedNight, date)

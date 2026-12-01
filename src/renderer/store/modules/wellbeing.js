@@ -346,7 +346,8 @@ const mutations = {
       if (state.prompt === 'bedtime') state.prompt = null
     } else if (type === 'setWellbeingBedtimeSkipped' && !(payload <= state.bedtimeSkippedNight)) {
       mutations.setWellbeingBedtimeSkipped(state, payload)
-      if (state.prompt === 'bedtime') state.prompt = null
+      // The reminder was skipped in another window, unless the skip was for an earlier night
+      if (state.prompt === 'bedtime' && state.bedtimeDismissedNight === payload) state.prompt = null
     }
   },
 
@@ -375,7 +376,8 @@ const mutations = {
   },
 
   setWellbeingBedtimeSkipped(state, night) {
-    mutations.setWellbeingBedtimeDismissed(state, night)
+    // A late skip from another window must not replace a later night's dismissal
+    if (!(night <= state.bedtimeDismissedNight)) mutations.setWellbeingBedtimeDismissed(state, night)
     state.bedtimeSkippedNight = night
   },
 
