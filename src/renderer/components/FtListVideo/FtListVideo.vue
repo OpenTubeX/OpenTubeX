@@ -1766,6 +1766,12 @@ const mobileThumbnailActions = computed(() => {
 })
 
 const openMobileContextActions = inject('openMobileContextActions')
+// The bottom sheet leads with the thumbnail actions, so it leaves out list
+// actions that repeat them, such as moving a video in a user playlist.
+const sheetVideoContextMenuItems = computed(() => {
+  const thumbnailLabels = new Set(mobileThumbnailActions.value.map(action => action.label))
+  return videoContextMenuItems.value.filter(item => !props.rowMenuItems.includes(item) || !thumbnailLabels.has(item.label))
+})
 
 const { startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick } = useContextMenuHold(openVideoContextMenu)
 
@@ -1839,7 +1845,9 @@ const {
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
 onBeforeUnmount(() => {
-  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: videoContextMenuItems }))
+  for (const items of [videoContextMenuItems, sheetVideoContextMenuItems]) {
+    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
+  }
 })
 
 const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
@@ -1851,7 +1859,7 @@ function openVideoOptionsMenu() {
   if (process.env.IS_CAPACITOR || window.matchMedia(PHONE_LAYOUT_QUERY).matches) {
     openMobileContextActions({
       title: title.value,
-      actions: videoContextMenuItems,
+      actions: sheetVideoContextMenuItems,
       thumbnailActions: mobileThumbnailActions,
       trigger: videoMenuButton.value.$el.querySelector('button')
     })
@@ -1885,7 +1893,7 @@ function openVideoContextMenu(event) {
     suppressMenuHoldClick()
     openMobileContextActions({
       title: title.value,
-      actions: videoContextMenuItems,
+      actions: sheetVideoContextMenuItems,
       thumbnailActions: mobileThumbnailActions
     })
     lightHaptic()

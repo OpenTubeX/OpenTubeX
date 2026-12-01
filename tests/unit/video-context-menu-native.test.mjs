@@ -52,6 +52,7 @@ function openMenu ({ electron = false, capacitor = false, media = false, selecte
     openMobileContextActions: menu => mobileMenus.push(menu),
     lightHaptic: () => { if (capacitor) haptics.push('impact') },
     videoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
+    sheetVideoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
     event
   }
   vm.runInNewContext(handler + '\nopenVideoContextMenu(event)', context)
@@ -134,6 +135,7 @@ for (const { capacitor, phone } of [
       cancelMenuHold () {},
       title: { value: 'Test video' },
       videoContextMenuItems: items,
+      sheetVideoContextMenuItems: items,
       mobileThumbnailActions: { value: [] },
       openMobileContextActions: menu => mobileMenus.push(menu),
       videoMenuButton: {

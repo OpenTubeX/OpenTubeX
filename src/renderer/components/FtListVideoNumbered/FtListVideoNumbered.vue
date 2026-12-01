@@ -216,7 +216,6 @@ const inUserPlaylist = props.playlistType === 'user'
 const playlistRowMenu = inUserPlaylist && props.appearance === 'watchPlaylistItem'
 const showPlaylistItemMenu = computed(() => playlistRowMenu && store.getters.getShowWatchPlaylistMenuButtons)
 const touchLayout = usePhoneLayout('(width <= 600px), (pointer: coarse)')
-const phoneLayout = usePhoneLayout()
 const playlistItemMenuButton = useTemplateRef('playlistItemMenuButton')
 const listVideo = useTemplateRef('listVideo')
 const playlistItemMenuItems = computed(() => [
@@ -228,10 +227,9 @@ const playlistItemMenuItems = computed(() => [
   { label: t('User Playlists.Remove from Playlist'), icon: ['fas', 'trash'], enabled: props.canRemoveFromPlaylist, run: () => removeFromPlaylist(props.data.videoId, props.playlistItemId) },
 ])
 
-// Without the button, the video's own menu takes these actions. Phones already
-// lead its long-press sheet with them.
+// Without the button, the video's own menu takes these actions.
 const playlistItemContextMenuItems = computed(() =>
-  playlistRowMenu && !showPlaylistItemMenu.value && !process.env.IS_CAPACITOR && !phoneLayout.value ? playlistItemMenuItems.value : [])
+  playlistRowMenu && !showPlaylistItemMenu.value ? playlistItemMenuItems.value : [])
 
 function openPlaylistItemMenu() {
   openButtonMenu(playlistItemMenuButton.value.$el.querySelector('button'), playlistItemMenuItems, props.data.title)

@@ -267,6 +267,14 @@ test('playlist thumbnails remove videos with one click or tap, and phones from t
   const phoneRow = rowOf(sheet, 'Playlist video 4')
   await expect(phoneRow.locator('.videoThumbnail')).toBeVisible()
   await expect(phoneRow.locator('.playlistIcons button').filter({ visible: true })).toHaveCount(0)
+  // Without the row menu buttons, a right click at phone width still offers
+  // the row actions, and the long-press sheet below does not repeat them.
+  await page.evaluate(() => window.$store.dispatch('updateShowWatchPlaylistMenuButtons', false))
+  await expect(sheet.locator('.playlistItemMenu')).toHaveCount(0)
+  await phoneRow.locator('.h3Title').click({ button: 'right' })
+  await expect(page.locator('.contextMenu').getByRole('menuitem', { name: /^Move video up$/i })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.contextMenu')).toHaveCount(0)
   const menu = page.locator('.mobileLinkActions')
   // The toasts of both removals stack at the bottom of the phone sheet, over
   // the row, until they time out.
