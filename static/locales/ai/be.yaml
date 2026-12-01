@@ -2154,6 +2154,11 @@ Video:
   Close Live Chat Replay: Закрыць паўтор жывога чата
   Live Chat Settings: Налады жывога чата
   Show Live Chat Timestamps: Паказваць час паведамленняў
+  Chat Emotes:
+    Twitch: Эмоўты Twitch
+    BetterTTV: Эмоўты BetterTTV
+    FrankerFaceZ: Эмоўты FrankerFaceZ
+    SevenTV: Эмоўты 7TV
   Chat Filter: Фільтр чата
   Top Chat: Папулярныя паведамленні
   All Messages: Усе паведамленні
@@ -3388,3 +3393,9 @@ Twitch Account:
   Follow Failed: "Не ўдалося пачаць адсочваць {name} на Twitch: {error}"
   Unfollow Failed: "Не ўдалося перастаць адсочваць {name} на Twitch: {error}"
   Follows Synced: "Адсочваныя каналы сінхранізаваны з Twitch: дададзена {added}, выдалена {removed}"
+Emote Picker:
+  Emotes: Эмоўты
+  Search Emotes: Пошук эмоўтаў
+  No Emotes Found: Эмоўтаў не знойдзена
+  Subscriber Emote: "{name}, для падпісчыкаў узроўню {tier}"
+  Follower Emote: "{name}, для падпісчыкаў канала"

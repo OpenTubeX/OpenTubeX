@@ -2102,6 +2102,11 @@ Video:
   Close Live Chat Replay: Zatvori ponovnu reprodukciju razgovora uživo
   Live Chat Settings: Postavke razgovora uživo
   Show Live Chat Timestamps: Prikaži vremenske oznake
+  Chat Emotes:
+    Twitch: Twitch emotikoni
+    BetterTTV: BetterTTV emotikoni
+    FrankerFaceZ: FrankerFaceZ emotikoni
+    SevenTV: 7TV emotikoni
   Chat Filter: Filtar razgovora
   Top Chat: Istaknute poruke
   All Messages: Sve poruke
@@ -3327,3 +3332,9 @@ Twitch Account:
   Follow Failed: "Praćenje kanala {name} na Twitchu nije uspjelo: {error}"
   Unfollow Failed: "Prestanak praćenja kanala {name} na Twitchu nije uspio: {error}"
   Follows Synced: "Praćeni kanali sinkronizirani s Twitcha: dodano {added}, uklonjeno {removed}"
+Emote Picker:
+  Emotes: Emotikoni
+  Search Emotes: Pretraži emotikone
+  No Emotes Found: Nema pronađenih emotikona
+  Subscriber Emote: "{name}, za pretplatnike razine {tier}"
+  Follower Emote: "{name}, za pratitelje"

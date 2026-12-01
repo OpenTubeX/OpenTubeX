@@ -2156,6 +2156,11 @@ Video:
   Close Live Chat Replay: بستن بازپخش گفت‌وگوی زنده
   Live Chat Settings: تنظیمات گفت‌وگوی زنده
   Show Live Chat Timestamps: نمایش زمان پیام‌ها
+  Chat Emotes:
+    Twitch: شکلک‌های Twitch
+    BetterTTV: شکلک‌های BetterTTV
+    FrankerFaceZ: شکلک‌های FrankerFaceZ
+    SevenTV: شکلک‌های 7TV
   Chat Filter: فیلتر گفت‌وگو
   Top Chat: گفت‌وگوی برتر
   All Messages: همهٔ پیام‌ها
@@ -3384,3 +3389,9 @@ Twitch Account:
   Follow Failed: "دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Unfollow Failed: "لغو دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Follows Synced: "کانال‌های دنبال‌شده از Twitch همگام‌سازی شدند: {added} مورد افزوده شد، {removed} مورد حذف شد"
+Emote Picker:
+  Emotes: شکلک‌ها
+  Search Emotes: جستجوی شکلک‌ها
+  No Emotes Found: شکلکی پیدا نشد
+  Subscriber Emote: "{name}، برای مشترکان سطح {tier}"
+  Follower Emote: "{name}، برای دنبال‌کنندگان"

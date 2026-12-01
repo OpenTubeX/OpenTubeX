@@ -2075,6 +2075,11 @@ Video:
   Close Live Chat Replay: 關閉即時聊天重播
   Live Chat Settings: 即時聊天設定
   Show Live Chat Timestamps: 顯示時間戳記
+  Chat Emotes:
+    Twitch: Twitch 表情符號
+    BetterTTV: BetterTTV 表情符號
+    FrankerFaceZ: FrankerFaceZ 表情符號
+    SevenTV: 7TV 表情符號
   Chat Filter: 聊天篩選器
   Top Chat: 熱門聊天訊息
   All Messages: 所有訊息
@@ -3289,3 +3294,9 @@ Twitch Account:
   Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
   Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
   Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個
+Emote Picker:
+  Emotes: 表情符號
+  Search Emotes: 搜尋表情符號
+  No Emotes Found: 找不到表情符號
+  Subscriber Emote: "{name}，{tier} 級訂閱者專用"
+  Follower Emote: "{name}，追隨者專用"

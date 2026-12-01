@@ -2131,6 +2131,11 @@ Video:
   Close Live Chat Replay: நேரலை அரட்டை மறுஇயக்கத்தை மூடு
   Live Chat Settings: நேரலை அரட்டை அமைப்புகள்
   Show Live Chat Timestamps: நேரக் குறிப்புகளைக் காட்டு
+  Chat Emotes:
+    Twitch: Twitch உணர்ச்சிப்படங்கள்
+    BetterTTV: BetterTTV உணர்ச்சிப்படங்கள்
+    FrankerFaceZ: FrankerFaceZ உணர்ச்சிப்படங்கள்
+    SevenTV: 7TV உணர்ச்சிப்படங்கள்
   Chat Filter: அரட்டை வடிப்பான்
   Top Chat: முன்னணி அரட்டை
   All Messages: எல்லாச் செய்திகளும்
@@ -3351,3 +3356,9 @@ Twitch Account:
   Follow Failed: "Twitch இல் {name} ஐப் பின்தொடர முடியவில்லை: {error}"
   Unfollow Failed: "Twitch இல் {name} ஐப் பின்தொடர்வதை நிறுத்த முடியவில்லை: {error}"
   Follows Synced: "Twitch இலிருந்து பின்தொடரும் சேனல்கள் ஒத்திசைக்கப்பட்டன: {added} சேர்க்கப்பட்டன, {removed} அகற்றப்பட்டன"
+Emote Picker:
+  Emotes: உணர்ச்சிப்படங்கள்
+  Search Emotes: உணர்ச்சிப்படங்களைத் தேடு
+  No Emotes Found: உணர்ச்சிப்படங்கள் எதுவும் இல்லை
+  Subscriber Emote: "{name}, நிலை {tier} சந்தாதாரர்களுக்கு"
+  Follower Emote: "{name}, பின்தொடர்பவர்களுக்கு"

@@ -2125,6 +2125,11 @@ Video:
   Close Live Chat Replay: סגירת השידור החוזר של הצ׳אט החי
   Live Chat Settings: הגדרות הצ׳אט החי
   Show Live Chat Timestamps: הצגת חותמות זמן
+  Chat Emotes:
+    Twitch: אימוטים של Twitch
+    BetterTTV: אימוטים של BetterTTV
+    FrankerFaceZ: אימוטים של FrankerFaceZ
+    SevenTV: אימוטים של 7TV
   Chat Filter: סינון הצ׳אט
   Top Chat: צ׳אט מוביל
   All Messages: כל ההודעות
@@ -3350,3 +3355,9 @@ Twitch Account:
   Follow Failed: "לא ניתן לעקוב אחר {name} ב־Twitch: {error}"
   Unfollow Failed: "לא ניתן להפסיק לעקוב אחר {name} ב־Twitch: {error}"
   Follows Synced: "הערוצים שבמעקב סונכרנו מ־Twitch: {added} נוספו, {removed} הוסרו"
+Emote Picker:
+  Emotes: אימוטים
+  Search Emotes: חיפוש אימוטים
+  No Emotes Found: לא נמצאו אימוטים
+  Subscriber Emote: "{name}, למנויים בדרגה {tier}"
+  Follower Emote: "{name}, לעוקבים"

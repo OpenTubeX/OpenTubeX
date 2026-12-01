@@ -3040,6 +3040,11 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Chat Emotes:
+    Twitch: Twitch emotes
+    BetterTTV: BetterTTV emotes
+    FrankerFaceZ: FrankerFaceZ emotes
+    SevenTV: 7TV emotes
   Chat Filter: Chat filter
   Top Chat: Top chat
   All Messages: All messages
@@ -4486,6 +4491,12 @@ YouTube Account:
   Edit Comment Failed: "Could not edit the comment: {error}"
   Recommendations: "YouTube recommendations"
   Recommendations Failed: "Could not load your YouTube recommendations."
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Search emotes
+  No Emotes Found: No emotes found
+  Subscriber Emote: "{name}, for tier {tier} subscribers"
+  Follower Emote: "{name}, for followers"
 Twitch Account:
   Send a Message: "Send a message as {name}"
   Send: "Send"

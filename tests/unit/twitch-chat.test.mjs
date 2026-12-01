@@ -14,7 +14,7 @@ test('detects only Twitch live channels and VODs', () => {
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
   const message = parseTwitchIrcMessage('@display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
-  assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234 })
+  assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [] })
   assert.equal(parseTwitchIrcMessage('PING :tmi.twitch.tv'), null)
 })
 
@@ -51,7 +51,8 @@ test('parses VOD comments and continuation cursor', () => {
     }
   })
   assert.deepEqual(page, {
-    messages: [{ id: 'm1', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5 }],
+    messages: [{ id: 'm1', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5, emotes: [] }],
+    channelId: null,
     cursor: 'next'
   })
 })

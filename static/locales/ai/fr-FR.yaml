@@ -2073,6 +2073,11 @@ Video:
   Close Live Chat Replay: Fermer la rediffusion du chat en direct
   Live Chat Settings: Paramètres du chat en direct
   Show Live Chat Timestamps: Afficher les horodatages
+  Chat Emotes:
+    Twitch: Émoticônes Twitch
+    BetterTTV: Émoticônes BetterTTV
+    FrankerFaceZ: Émoticônes FrankerFaceZ
+    SevenTV: Émoticônes 7TV
   Chat Filter: Filtre du chat
   Top Chat: Principaux messages
   All Messages: Tous les messages
@@ -3284,3 +3289,9 @@ Twitch Account:
   Follow Failed: "Impossible de suivre {name} sur Twitch : {error}"
   Unfollow Failed: "Impossible d’arrêter de suivre {name} sur Twitch : {error}"
   Follows Synced: "Chaînes suivies synchronisées depuis Twitch : {added} ajoutées, {removed} retirées"
+Emote Picker:
+  Emotes: Émoticônes
+  Search Emotes: Rechercher des émoticônes
+  No Emotes Found: Aucune émoticône trouvée
+  Subscriber Emote: "{name}, pour les abonnés de niveau {tier}"
+  Follower Emote: "{name}, pour les followers"

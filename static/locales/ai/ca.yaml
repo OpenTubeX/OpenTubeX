@@ -2508,6 +2508,11 @@ Video:
   Close Live Chat Replay: Tanca la repetició del xat en directe
   Live Chat Settings: Configuració del xat en directe
   Show Live Chat Timestamps: Mostra les marques horàries
+  Chat Emotes:
+    Twitch: Emotes de Twitch
+    BetterTTV: Emotes de BetterTTV
+    FrankerFaceZ: Emotes de FrankerFaceZ
+    SevenTV: Emotes de 7TV
   Chat Filter: Filtre del xat
   Top Chat: Xat destacat
   All Messages: Tots els missatges
@@ -3932,3 +3937,9 @@ Twitch Account:
   Follow Failed: "No s'ha pogut seguir {name} a Twitch: {error}"
   Unfollow Failed: "No s'ha pogut deixar de seguir {name} a Twitch: {error}"
   Follows Synced: "Canals seguits sincronitzats des de Twitch: {added} afegits, {removed} suprimits"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Cerca emotes
+  No Emotes Found: No s'han trobat emotes
+  Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
+  Follower Emote: "{name}, per a seguidors"

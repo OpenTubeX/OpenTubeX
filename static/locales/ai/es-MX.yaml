@@ -2358,6 +2358,11 @@ Video:
   Close Live Chat Replay: Cerrar repetición del chat en directo
   Live Chat Settings: Ajustes del chat en directo
   Show Live Chat Timestamps: Mostrar marcas de tiempo
+  Chat Emotes:
+    Twitch: Emotes de Twitch
+    BetterTTV: Emotes de BetterTTV
+    FrankerFaceZ: Emotes de FrankerFaceZ
+    SevenTV: Emotes de 7TV
   Chat Filter: Filtro del chat
   Top Chat: Chat destacado
   All Messages: Todos los mensajes
@@ -3726,3 +3731,9 @@ Twitch Account:
   Follow Failed: "No se pudo seguir a {name} en Twitch: {error}"
   Unfollow Failed: "No se pudo dejar de seguir a {name} en Twitch: {error}"
   Follows Synced: "Canales seguidos sincronizados desde Twitch: {added} agregados, {removed} quitados"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Buscar emotes
+  No Emotes Found: No se encontraron emotes
+  Subscriber Emote: "{name}, para suscriptores de nivel {tier}"
+  Follower Emote: "{name}, para seguidores"

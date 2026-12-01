@@ -2121,6 +2121,11 @@ Video:
   Close Live Chat Replay: إغلاق إعادة تشغيل الدردشة المباشرة
   Live Chat Settings: إعدادات الدردشة المباشرة
   Show Live Chat Timestamps: إظهار الطوابع الزمنية
+  Chat Emotes:
+    Twitch: رموز Twitch التعبيرية
+    BetterTTV: رموز BetterTTV التعبيرية
+    FrankerFaceZ: رموز FrankerFaceZ التعبيرية
+    SevenTV: رموز 7TV التعبيرية
   Chat Filter: مرشح الدردشة
   Top Chat: أعلى الدردشة
   All Messages: جميع الرسائل
@@ -3349,3 +3354,9 @@ Twitch Account:
   Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"
   Unfollow Failed: "تعذّر إلغاء متابعة {name} على Twitch: {error}"
   Follows Synced: "تمت مزامنة القنوات المتابَعة من Twitch: أُضيف {added} وأُزيل {removed}"
+Emote Picker:
+  Emotes: الرموز التعبيرية
+  Search Emotes: البحث في الرموز التعبيرية
+  No Emotes Found: لم يُعثر على رموز تعبيرية
+  Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
+  Follower Emote: "{name}، للمتابعين"

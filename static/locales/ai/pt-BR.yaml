@@ -2028,6 +2028,11 @@ Video:
   Close Live Chat Replay: Fechar repetição da conversa ao vivo
   Live Chat Settings: Configurações da conversa ao vivo
   Show Live Chat Timestamps: Mostrar marcas temporais
+  Chat Emotes:
+    Twitch: Emotes do Twitch
+    BetterTTV: Emotes do BetterTTV
+    FrankerFaceZ: Emotes do FrankerFaceZ
+    SevenTV: Emotes do 7TV
   Chat Filter: Filtro da conversa
   Top Chat: Principais mensagens
   All Messages: Todas as mensagens
@@ -3248,3 +3253,9 @@ Twitch Account:
   Follow Failed: "Não foi possível seguir {name} na Twitch: {error}"
   Unfollow Failed: "Não foi possível deixar de seguir {name} na Twitch: {error}"
   Follows Synced: "Canais seguidos sincronizados da Twitch: {added} adicionados, {removed} removidos"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Pesquisar emotes
+  No Emotes Found: Nenhum emote encontrado
+  Subscriber Emote: "{name}, para inscritos de nível {tier}"
+  Follower Emote: "{name}, para seguidores"

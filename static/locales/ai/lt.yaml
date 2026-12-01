@@ -2420,6 +2420,11 @@ Video:
   Close Live Chat Replay: Uždaryti tiesioginio pokalbio pakartojimą
   Live Chat Settings: Tiesioginio pokalbio nustatymai
   Show Live Chat Timestamps: Rodyti laiko žymas
+  Chat Emotes:
+    Twitch: Twitch jaustukai
+    BetterTTV: BetterTTV jaustukai
+    FrankerFaceZ: FrankerFaceZ jaustukai
+    SevenTV: 7TV jaustukai
   Chat Filter: Pokalbio filtras
   Top Chat: Populiariausi pokalbiai
   All Messages: Visi pranešimai
@@ -3788,3 +3793,9 @@ Twitch Account:
   Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
   Unfollow Failed: "Nepavyko nustoti sekti {name} Twitch: {error}"
   Follows Synced: "Sekami kanalai sinchronizuoti iš Twitch: pridėta {added}, pašalinta {removed}"
+Emote Picker:
+  Emotes: Jaustukai
+  Search Emotes: Ieškoti jaustukų
+  No Emotes Found: Jaustukų nerasta
+  Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
+  Follower Emote: "{name}, sekėjams"
