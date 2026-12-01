@@ -744,6 +744,7 @@ Settings:
     Invalid Engine: Zadajte názov a platnú adresu URL vyhľadávania cez HTTP alebo HTTPS, ktorá obsahuje %s.
     Engine Limit: Môžete pridať najviac {count} vlastných vyhľadávačov.
   Theme Settings:
+    TV Layout: Rozloženie pre TV
     Toggle Playback With Tab Icon: Prehrávať a pozastavovať ikonou karty
     Show New Tab Button Next to Tabs: Zobraziť tlačidlo novej karty vedľa kariet
     Theme and Colors: "Téma a farby"
@@ -2716,6 +2717,7 @@ Tooltips:
     Track Removed Videos: Keď video zmizne z najnovšieho obsahu odoberaného kanála, OpenTubeX ho dvakrát skontroluje a zobrazí v sekcii Odstránené videá, ak bolo odstránené, nastavené ako súkromné, zmenené na neuvedené alebo už nie je dostupné. Dokáže zaznamenať iba videá, ktoré už predtým boli v kanáloch obsahu, a staršie z času na čas skontroluje. Pre kanál to môžete vypnúť v jeho nastaveniach odberu. Vyžaduje históriu metaúdajov, ktorá sa zapne spolu s touto funkciou. Uchováva ich názvy a miniatúry a jej vymazanie vymaže aj odstránené videá.
     Check Older Videos: Ako často OpenTubeX kontroluje časť videí, ktoré už nepatria medzi najnovší obsah sledovaných kanálov, a celkový počet zhliadnutí niektorých kanálov. Keď počet zhliadnutí kanála klesne, jeho videá sa skontrolujú skôr, ale o tom, či bolo video odstránené, rozhoduje iba kontrola každého videa.
   Theme Settings:
+    TV Layout: Zobrazuje veľké rady videí, medzi ktorými sa pohybujete diaľkovým ovládačom, otvára stránky z bočnej lišty a prehráva videá na celej obrazovke. Na Android TV a Google TV je zapnuté od začiatku.
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s prehrávaným alebo pozastaveným videom ho pozastavíte alebo obnovíte bez prepnutia na túto kartu.
     Only Show Important Notifications: Skryje upozornenia v aplikácii, ktoré iba potvrdzujú akciu alebo hlásia stav, vrátane tých s možnosťou Vrátiť späť. Chyby, varovania, nastavené pripomienky a upozornenia vyžadujúce rozhodnutie, napríklad výzvy na aktualizáciu, sa zobrazujú aj naďalej. Priebeh operácií na pozadí, napríklad obnovovania odberov, sa namiesto upozornenia zobrazuje v globálnom ukazovateli priebehu. Systémové upozornenia nie sú ovplyvnené.
     Visible Search Suggestions: "Určuje, koľko položiek histórie vyhľadávania a návrhov zobrazí vyhľadávacie pole, kým sa jeho zoznam začne posúvať. Zoznam nikdy nepresiahne spodný okraj okna."

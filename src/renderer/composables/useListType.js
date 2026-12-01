@@ -20,7 +20,8 @@ export const PAGE_VIEW_TYPE_OPTION_ICONS = Object.freeze([['fas', 'link'], ...VI
 export function useListType() {
   // Each tab page provides its own route; elsewhere this is the app's route.
   const route = inject(routeLocationKey, null)
-  return computed(() => resolvePageListType(store.state.settings, route?.path))
+  // The TV layout's remote moves between whole items, which the grid shows side by side.
+  return computed(() => store.state.settings.tvLayout ? 'grid' : resolvePageListType(store.state.settings, route?.path))
 }
 
 /**

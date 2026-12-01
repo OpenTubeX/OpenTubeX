@@ -71,6 +71,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     checkForUpdates: true,
     internetConnectivityChecks: true,
     capacitorLayoutMode: 'auto',
+    // Large focusable rows, a navigation rail and fullscreen playback for a TV and its remote
+    tvLayout: isTelevision,
     alwaysShowMobileSearchBar: false,
     commentTranslationIgnoredLanguages: [],
     confirmCloseApp: true,

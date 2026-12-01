@@ -6,6 +6,8 @@ export const PHONE_THUMBNAIL_MAX_SIZE = DEFAULT_THUMBNAIL_SIZE
 export const PHONE_THUMBNAIL_VIEWPORT_WIDTH = 680
 
 const DEFAULT_GRID_ITEM_SIZE = 262
+// The TV layout's screen is about 960 pixels wide, which fits three of these per row.
+export const TV_GRID_ITEM_SIZE = 200
 const DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE = 190
 // Full width cards fill the row on phones only. In wider windows one card the
 // width of the window would not fit on screen, so cap it and let the thumbnail
@@ -16,12 +18,12 @@ export const FULL_WIDTH_COLUMNS = -1
 // Matches the FtAutoGrid gap at the Default UI Density.
 const GRID_GAP = 8
 
-function getDefaultGridColumnCount(gridWidth, viewportWidth) {
+function getDefaultGridColumnCount(gridWidth, viewportWidth, itemSize) {
   // Start with two columns on phones, then scale the resulting card width
   // directly so every thumbnail slider step visibly changes its size.
   return Math.max(
     viewportWidth <= PHONE_THUMBNAIL_VIEWPORT_WIDTH ? 2 : 1,
-    Math.floor((gridWidth + GRID_GAP) / (DEFAULT_GRID_ITEM_SIZE + GRID_GAP))
+    Math.floor((gridWidth + GRID_GAP) / (itemSize + GRID_GAP))
   )
 }
 
@@ -42,15 +44,16 @@ function getDefaultGridColumnCount(gridWidth, viewportWidth) {
  * keep their sized grid in wider windows, where a few portrait cards per row
  * would not fit.
  * @param {number} [densityScale] the UI Density factor that scales the grid gap
+ * @param {number} [itemSize] the card width at the default thumbnail size
  */
-export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWidth = gridWidth, renderedWidth = gridWidth, columns = 0, densityScale = 1) {
+export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWidth = gridWidth, renderedWidth = gridWidth, columns = 0, densityScale = 1, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const gap = GRID_GAP * densityScale
   // Larger cards cannot fit two per row on a phone, so a size saved in a wider
   // window shows at the phone slider's endpoint.
   const phone = gridWidth > 0 && viewportWidth <= PHONE_THUMBNAIL_VIEWPORT_WIDTH
   const scale = (phone ? Math.min(thumbnailSize, PHONE_THUMBNAIL_MAX_SIZE) : thumbnailSize) / DEFAULT_THUMBNAIL_SIZE
   const widthAdjustment = renderedWidth - gridWidth
-  let size = DEFAULT_GRID_ITEM_SIZE * scale
+  let size = itemSize * scale
   let stretch = '0px'
 
   if (columns === FULL_WIDTH_COLUMNS && gridWidth > 0) {
@@ -69,7 +72,7 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
     stretch = `calc((100% - ${widthAdjustment + gaps}px) / ${columns})`
   } else if (gridWidth > 0) {
     // Every UI Density shows as many columns as Default, sized with its own gap.
-    const columnCount = getDefaultGridColumnCount(gridWidth, viewportWidth)
+    const columnCount = getDefaultGridColumnCount(gridWidth, viewportWidth, itemSize)
     const gaps = (columnCount - 1) * gap
     size = (gridWidth - gaps) / columnCount * scale
     stretch = `calc((100% - ${widthAdjustment + gaps}px) * ${scale / columnCount})`
@@ -92,11 +95,11 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
  * @param {number} densityScale
  * @param {boolean} youtubeStyleShorts Shorts grids have their own track size in wider windows
  */
-export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts) {
+export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const gap = GRID_GAP * densityScale
   const track = youtubeStyleShorts && viewportWidth > PHONE_THUMBNAIL_VIEWPORT_WIDTH
     ? DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
-    : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale)['--thumbnail-grid-size'])
+    : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size'])
   // A fixed column count divides the width exactly, so absorb rounding errors.
   return Math.max(1, Math.floor((gridWidth + gap) / (Math.min(track, gridWidth) + gap) + 1e-6))
 }
@@ -114,9 +117,9 @@ export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWi
  * @param {number} columns as for {@link getThumbnailGridStyles}
  * @param {number} densityScale
  */
-export function getNarrowestGridCardWidth(thumbnailSize, minGridWidth, maxGridWidth, viewportWidth, columns, densityScale) {
+export function getNarrowestGridCardWidth(thumbnailSize, minGridWidth, maxGridWidth, viewportWidth, columns, densityScale, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const getCardWidth = gridWidth => Math.min(gridWidth, Number.parseFloat(
-    getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale)['--thumbnail-grid-size']
+    getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size']
   ))
   let narrowest = getCardWidth(minGridWidth)
   for (let gridWidth = Math.ceil(minGridWidth); gridWidth <= maxGridWidth; gridWidth++) {

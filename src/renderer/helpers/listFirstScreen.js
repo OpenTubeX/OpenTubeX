@@ -58,8 +58,9 @@ function getContentWidth() {
  * @param {number} layout.columns as for getThumbnailGridStyles
  * @param {number} layout.densityScale
  * @param {ThumbnailRows | null} [layout.thumbnailRows]
+ * @param {number} [layout.itemSize] the card width at the default thumbnail size, as for getThumbnailGridStyles
  */
-export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSize, columns, densityScale, thumbnailRows = null }) {
+export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSize, columns, densityScale, thumbnailRows = null, itemSize = undefined }) {
   const width = getViewportWidth()
   const height = getViewportHeight()
   if (!(width > 0 && height > 0)) return FALLBACK_ITEM_COUNT
@@ -71,13 +72,13 @@ export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSiz
   if (grid && thumbnailRows !== null && contentWidth !== null) {
     const { minGridWidth, thumbnailInset, textHeight } = thumbnailRows({ contentWidth, viewportWidth: width, densityScale })
     const cardWidth = getNarrowestGridCardWidth(
-      thumbnailSize, Math.max(1, Math.min(minGridWidth, contentWidth)), contentWidth, width, columns, densityScale
+      thumbnailSize, Math.max(1, Math.min(minGridWidth, contentWidth)), contentWidth, width, columns, densityScale, itemSize
     )
     // A pixel less absorbs rounding at fractional UI Scales.
     rowHeight = Math.max(0, cardWidth - thumbnailInset) * 9 / 16 + textHeight + GRID_ROW_GAP * densityScale - 1
   }
   const rowLength = grid
-    ? getThumbnailGridColumnCount(thumbnailSize, contentWidth ?? width, width, columns, densityScale, youtubeStyleShorts)
+    ? getThumbnailGridColumnCount(thumbnailSize, contentWidth ?? width, width, columns, densityScale, youtubeStyleShorts, itemSize)
     : 1
   return Math.ceil(height / rowHeight) * rowLength
 }

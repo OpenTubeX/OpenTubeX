@@ -77,6 +77,7 @@
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
         fullWindow: fullWindowEnabled || androidFullscreenHostActive,
+        tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
         shortsPlayer,
         shortsPaused: shortsPaused && hasLoaded,
         sixteenByNine: (audioPlayerMode || (!shortsPlayer && !videoLayoutReady)) &&
@@ -631,6 +632,18 @@
           </div>
         </div>
       </Transition>
+      <!-- The TV layout shows what plays next below the controls. -->
+      <div
+        v-if="showTvUpNext && $slots['tv-up-next']"
+        class="tvUpNext shaka-no-propagation"
+        :class="{ tvUpNextVisible: playerControlsShown || tvUpNextFocused || tvOverlayRequested }"
+        @click.stop
+        @dblclick.stop
+        @focusin="tvUpNextFocused = true"
+        @focusout="handleTvUpNextFocusOut"
+      >
+        <slot name="tv-up-next" />
+      </div>
       <div
         v-if="visibleFullscreenActions.length > 0"
         ref="fullscreenActionsElement"
@@ -2820,6 +2833,7 @@ const props = defineProps({
 
 const emit = defineEmits([
   'error',
+  'tv-back',
   'loaded',
   'ended',
   'play',
@@ -3134,6 +3148,20 @@ const pausedInterfaceRevealed = ref(false)
 const shakaControlsShown = ref(false)
 const isSubMenuOpened = ref(false)
 const actionDockFocused = ref(false)
+const tvUpNextFocused = ref(false)
+// Back shows the controls and the row of what plays next until the video is used again.
+const tvOverlayRequested = ref(false)
+
+/**
+ * A menu that holding the center opens on an item moves the focus out of the
+ * player, and returns it to the item, which must still show then.
+ * @param {FocusEvent} event
+ */
+function handleTvUpNextFocusOut(event) {
+  const next = event.relatedTarget
+  tvUpNextFocused.value = !(next instanceof Node && container.value?.contains(next)) ||
+  /** @type {HTMLElement} */ (event.currentTarget).contains(next)
+}
 const fullscreenActionsElement = useTemplateRef('fullscreenActionsElement')
 const fullscreenActionsContent = useTemplateRef('fullscreenActionsContent')
 const fullscreenActionsBlockSize = ref(50)
@@ -3594,6 +3622,9 @@ const onlyUseOverFlowMenu = ref(false)
 const activeLegacyFormat = shallowRef(null)
 
 const fullWindowEnabled = ref(false)
+// Slots aren't reactive, so the template checks for the row's content itself.
+const showTvUpNext = computed(() => store.getters.getTvLayout && fullWindowEnabled.value && !props.shortsPlayer &&
+  !fullscreenDockOpen.value)
 const portraitLayout = usePhoneLayout('(orientation: portrait)')
 const portraitFullscreenDocks = computed(() => portraitLayout.value && (isFullscreen.value || fullWindowEnabled.value))
 const fullscreenDockTitles = computed(() => ({
@@ -9906,7 +9937,7 @@ function releaseControlsKeptForNavigation(event) {
     return
   }
   controlsKeptForNavigation = false
-  if (controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+  if (controlsContainer.classList.contains('shaka-keyboard-navigation') && !tvOverlayRequested.value) {
     // Lets them fade like after the pointer leaves.
     controlsContainer.classList.remove('shaka-keyboard-navigation')
     showOverlayControls()
@@ -10332,7 +10363,23 @@ watch(() => props.title, title => {
   }
 })
 
+// Shaka keeps its controls shown during keyboard navigation, which the
+// overlay that Back shows in the TV layout relies on until the video is used again.
+watch(tvOverlayRequested, requested => {
+  const controlsContainer = container.value?.querySelector('.shaka-controls-container')
+  if (controlsContainer == null) return
+  if (requested) {
+    showOverlayControls()
+    controlsContainer.classList.add('shaka-keyboard-navigation')
+  } else if (!controlsKeptForNavigation && controlsContainer.classList.contains('shaka-keyboard-navigation')) {
+    // Lets them fade like after the pointer leaves.
+    controlsContainer.classList.remove('shaka-keyboard-navigation')
+    showOverlayControls()
+  }
+})
+
 watch(fullWindowEnabled, enabled => {
+  if (!enabled) tvOverlayRequested.value = false
   if (!enabled && androidRotationFullscreen) exitAndroidRotationFullscreen()
   if (!enabled && !isNativeFullscreenActive()) {
     rememberAndCloseDockedPanels()
@@ -11827,6 +11874,10 @@ function handleGamepadAction(event) {
   // over another tab.
   if (!ui || !player) return
   const { action } = event.detail
+  // Like the keys, playing or seeking from the video puts away what Back showed.
+  if (['primary', 'left', 'right'].includes(action) && event.target === container.value) {
+    tvOverlayRequested.value = false
+  }
   switch (action) {
     case 'primary':
       if (event.target === container.value) {
@@ -11865,6 +11916,20 @@ function isVideoOrSeekBar(target) {
 function moveFocusBetweenVideoAndSeekBar(target, direction) {
   const seekBar = container.value?.querySelector('.shaka-seek-bar')
   if (direction === 'up') {
+    // In the TV layout, up from the video reaches the actions beside it, such
+    // as the comments, which show with the controls.
+    if (target === container.value && store.getters.getTvLayout && fullWindowEnabled.value) {
+      showOverlayControls()
+      // The actions become visible a few frames after the controls show.
+      const focusAction = (frames) => {
+        const action = fullscreenActionsElement.value?.querySelector('button:not(:disabled)')
+        if (document.activeElement !== container.value || !(action instanceof HTMLElement)) return
+        action.focus({ focusVisible: true })
+        if (document.activeElement !== action && frames > 0) requestAnimationFrame(() => focusAction(frames - 1))
+      }
+      focusAction(10)
+      return true
+    }
     if (seekBar == null || target !== seekBar) return false
     container.value.focus({ focusVisible: true })
     return true
@@ -11900,6 +11965,10 @@ async function keyboardShortcutHandler(event) {
   // destroyPlayer() releases ui before the player finishes destroying.
   if (!ui || !player) {
     return
+  }
+  // Playing, pausing or seeking from the video puts the controls that Back showed away again.
+  if (tvOverlayRequested.value && event.target === container.value && !['Escape', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+    tvOverlayRequested.value = false
   }
   // A TV remote's D-pad still plays and seeks the mini player that follows to
   // another tab once it focuses that player.
@@ -11988,6 +12057,25 @@ async function keyboardShortcutHandler(event) {
       if (ui?.getControls().anyContextMenusAreOpen()) {
         event.preventDefault()
         ui.getControls().hideContextMenus()
+        break
+      }
+      // The TV layout plays only in full window, where Back first shows the
+      // controls and what plays next, then leaves the video.
+      if (fullWindowEnabled.value && store.getters.getTvLayout && !props.shortsPlayer) {
+        event.preventDefault()
+        // Panels beside the video, such as the comments, close first.
+        if (fullscreenDockOpen.value) {
+          for (const panel of DOCKED_PANEL_RESTORE_ORDER) dockedPanels[panel]?.set(false)
+          container.value?.focus({ focusVisible: true })
+          break
+        }
+        if (tvOverlayRequested.value || tvUpNextFocused.value) {
+          emit('tv-back')
+        } else {
+          tvOverlayRequested.value = true
+          showOverlayControls()
+          if (!container.value?.contains(document.activeElement)) container.value?.focus({ focusVisible: true })
+        }
         break
       }
       // Exit full window
@@ -14776,6 +14864,7 @@ if (process.env.IS_IOS) {
 <style scoped src="./opentubex/classicPlayerControls.css" />
 <style scoped src="./opentubex/portraitFullscreenDocks.css" />
 <style scoped src="./opentubex/touchControlsLock.css" />
+<style scoped src="./opentubex/tvUpNext.css" />
 <style>
 /* Unscoped: pseudo-elements on range inputs do not work reliably with Vue scoped CSS. */
 .ftVideoPlayer.scrollMiniPlayer .scrollMiniVolumeBar {

@@ -291,7 +291,21 @@
               @sponsorblock-info-change="handleSponsorBlockInfoChange"
               @toggle-shorts-metadata="toggleShortsMetadata"
               @open-phone-panel="openShortsPhonePanel"
+              @tv-back="leaveTvPlayback"
             >
+              <template
+                v-if="tvLayout && tvUpNextAvailable"
+                #tv-up-next
+              >
+                <WatchTvUpNext
+                  :video-id="videoId"
+                  :queued-videos="$store.getters.getWatchQueue"
+                  :playlist-videos="watchingPlaylist ? upcomingPlaylistVideos : []"
+                  :playlist-id="playlistId"
+                  :playlist-type="playlistType"
+                  :recommendations="hideRecommendedVideos ? [] : displayedRecommendations"
+                />
+              </template>
               <template #shorts-fullscreen-metadata>
                 <div class="shortsFullscreenMetadataContent">
                   <FtPaidPromotionBadge

@@ -21,6 +21,19 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.Theme Settings.TV Layout')"
+        :tooltip="t('Tooltips.Theme Settings.TV Layout')"
+        :icon="['fas', 'tv']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Theme Settings.TV Layout')"
+          hide-label
+          :default-value="store.getters.getTvLayout"
+          setting-key="tvLayout"
+          @change="store.dispatch('updateTvLayout', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="usingElectron"
         :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
         :tooltip="$t('Tooltips.Theme Settings.Use Custom Title Bar')"

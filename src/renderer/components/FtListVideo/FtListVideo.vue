@@ -1274,6 +1274,14 @@ const videoMenuOptions = computed(() => {
           icon: ['fas', 'headphones']
         }]
       : []),
+    // The TV layout's remote reaches only the item, not its DeArrow button.
+    ...(store.getters.getTvLayout && (deArrowChangedContent.value || deArrowTogglePinned.value)
+      ? [{
+          label: deArrowToggleTitle.value,
+          value: 'toggleDeArrow',
+          icon: ['fas', deArrowTogglePinned.value ? 'eye-slash' : 'eye']
+        }]
+      : []),
     {
       label: t('Video.Play Next'),
       value: 'playNext',
@@ -1967,6 +1975,9 @@ function handleOptionsClick(option) {
       break
     case 'openExternalPlayer':
       openInExternalPlayer()
+      break
+    case 'toggleDeArrow':
+      toggleDeArrow()
       break
     case 'playNext':
       addToWatchQueue(true)
