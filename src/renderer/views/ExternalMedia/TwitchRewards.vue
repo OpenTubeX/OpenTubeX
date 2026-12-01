@@ -12,7 +12,7 @@
         class="twitchRewardsAction"
         :aria-label="t('Back')"
         :title="t('Back')"
-        @click="showList"
+        @click="goBack"
       >
         <FtIcon :icon="['fas', 'arrow-left']" />
       </button>
@@ -31,6 +31,7 @@
     <div
       v-if="selected"
       class="twitchRewardDetail"
+      :class="{ choosingEmote: selected.needsEmote && !chosenEmote }"
     >
       <p
         v-if="selected.prompt"
@@ -51,6 +52,26 @@
         :disabled="redeeming"
         @input="text = $event"
       />
+      <FtEmotePicker
+        v-if="selected.needsEmote && !chosenEmote"
+        ref="emotePicker"
+        class="twitchRewardEmotePicker"
+        :label="rewardTitle(selected)"
+        :sections="emoteSections"
+        @select="chooseEmote"
+      />
+      <div
+        v-else-if="chosenEmote"
+        class="twitchRewardChosenEmote"
+      >
+        <img
+          :src="chosenEmote.src"
+          :srcset="chosenEmote.srcset"
+          alt=""
+          referrerpolicy="no-referrer"
+        >
+        <span dir="auto">{{ chosenEmote.name }}</span>
+      </div>
       <p
         v-if="redeemError"
         class="twitchRewardsError"
@@ -59,6 +80,7 @@
         {{ redeemError }}
       </p>
       <FtButton
+        v-if="!selected.needsEmote || chosenEmote"
         ref="redeemButton"
         class="twitchRewardRedeem"
         :icon="['fas', 'coins']"
@@ -142,11 +164,14 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
+import FtEmotePicker from '../../components/FtEmotePicker/FtEmotePicker.vue'
 import { appFetch } from '../../helpers/rssHub'
 import { withTwitchAccount } from '../../helpers/twitchAccount'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { formatNumber } from '../../helpers/utils'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { redeemTwitchReward, TwitchRewardError } from '../../../twitchAccount.js'
+import { getTwitchEmoteImage } from '../../../twitchChannelEmotes.js'
 
 /** The channel's own picture for its points, or a coin */
 function PointsIcon({ image }) {
@@ -161,7 +186,11 @@ const props = defineProps({
   rewards: { type: Object, default: null },
   loadError: { type: String, default: '' },
   /** @type {import('vue').PropType<import('../../helpers/twitchAccount').TwitchAccount>} */
-  account: { type: Object, required: true }
+  account: { type: Object, required: true },
+  /** @type {import('vue').PropType<Set<string> | null>} The IDs of the emotes the account can send, null while unknown */
+  ownedEmotes: { type: Set, default: null },
+  /** Twitch draws some emotes differently on dark backgrounds. */
+  darkTheme: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close', 'reload', 'redeemed'])
 const { t } = useI18n()
@@ -178,7 +207,18 @@ const scroller = useTemplateRef('scroller')
 const backButton = useTemplateRef('backButton')
 const textInput = useTemplateRef('textInput')
 const redeemButton = useTemplateRef('redeemButton')
+const emotePicker = useTemplateRef('emotePicker')
 let listScrollTop = 0
+
+/**
+ * @typedef {{ id: string, name: string, src: string, srcset: string, label?: string }} EmoteChoice
+ * @typedef {{ id: string, title: string, emotes: EmoteChoice[] }} EmoteChoices
+ */
+/**
+ * The emote the viewer chose for an emote reward
+ * @type {import('vue').Ref<EmoteChoice | null>}
+ */
+const chosenEmote = ref(null)
 
 const pointsName = computed(() => props.rewards?.pointsName || t('Twitch Account.Channel Points'))
 
@@ -188,9 +228,57 @@ function rewardTitle(reward) {
     case 'SEND_HIGHLIGHTED_MESSAGE': return t('Twitch Account.Highlight My Message')
     case 'SINGLE_MESSAGE_BYPASS_SUB_MODE': return t('Twitch Account.Send a Message in Sub-Only Mode')
     case 'RANDOM_SUB_EMOTE_UNLOCK': return t('Twitch Account.Unlock a Random Sub Emote')
+    case 'CHOSEN_SUB_EMOTE_UNLOCK': return t('Twitch Account.Choose an Emote to Unlock')
+    case 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK': return t('Twitch Account.Modify a Single Emote')
     default: return reward.title
   }
 }
+
+/** @param {string} modifier */
+function modifierName(modifier) {
+  switch (modifier) {
+    case 'MOD_BW': return t('Twitch Account.Emote Modifiers.Black and White')
+    case 'MOD_HF': return t('Twitch Account.Emote Modifiers.Horizontal Flip')
+    case 'MOD_SG': return t('Twitch Account.Emote Modifiers.Sunglasses')
+    case 'MOD_SQ': return t('Twitch Account.Emote Modifiers.Squished')
+    case 'MOD_TK': return t('Twitch Account.Emote Modifiers.Thinking')
+    default: return ''
+  }
+}
+
+/**
+ * @param {import('../../../twitchAccount.js').TwitchEmoteChoice} emote
+ * @param {string} [label]
+ * @returns {EmoteChoice}
+ */
+function pickerEmote(emote, label = '') {
+  return { id: emote.id, name: emote.name, ...getTwitchEmoteImage(emote.id, props.darkTheme), ...(label ? { label } : {}) }
+}
+
+/**
+ * What the viewer can choose for an emote reward, without the emotes the account already has
+ * @param {import('../../../twitchAccount.js').TwitchReward} reward
+ * @returns {EmoteChoices[]}
+ */
+function emoteChoices(reward) {
+  const owned = props.ownedEmotes
+  const emotes = props.rewards?.emotes ?? []
+  if (reward.type === 'CHOSEN_SUB_EMOTE_UNLOCK') {
+    const choices = emotes.filter(emote => !owned?.has(emote.id)).map(emote => pickerEmote(emote))
+    return choices.length === 0 ? [] : [{ id: 'emotes', title: t('Emote Picker.Emotes'), emotes: choices }]
+  }
+  if (reward.type === 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK') {
+    // Each emote's modifications, under the emote's name
+    return emotes.flatMap(emote => {
+      const choices = emote.modifications.filter(modification => !owned?.has(modification.id))
+        .map(modification => pickerEmote(modification, modifierName(modification.modifier)))
+      return choices.length === 0 ? [] : [{ id: emote.id, title: emote.name, emotes: choices }]
+    })
+  }
+  return []
+}
+
+const emoteSections = computed(() => selected.value ? emoteChoices(selected.value) : [])
 
 /** @param {import('../../../twitchAccount.js').TwitchReward} reward */
 function unavailableReason(reward) {
@@ -198,6 +286,7 @@ function unavailableReason(reward) {
   if (reward.soldOut) return t('Twitch Account.Reward Sold Out')
   if (reward.cooldownUntil !== null && reward.cooldownUntil > Date.now()) return t('Twitch Account.Reward Cooldown')
   if (reward.subOnly) return t('Twitch Account.Reward Subscribers Only')
+  if (reward.needsEmote && emoteChoices(reward).length === 0) return t('Twitch Account.Reward No Emotes')
   return ''
 }
 
@@ -211,6 +300,14 @@ async function select(reward) {
   listScrollTop = scroller.value?.scrollTop ?? 0
   selected.value = reward
   text.value = ''
+  chosenEmote.value = null
+  redeemError.value = ''
+  await focusDetail()
+}
+
+/** @param {EmoteChoice} emote */
+async function chooseEmote(emote) {
+  chosenEmote.value = emote
   redeemError.value = ''
   await focusDetail()
 }
@@ -222,6 +319,7 @@ async function select(reward) {
 async function focusDetail() {
   await nextTick()
   if (selected.value?.needsText) textInput.value?.focus()
+  else if (selected.value?.needsEmote && !chosenEmote.value) emotePicker.value?.focus()
   else if (redeemButton.value?.$el && !redeemButton.value.$el.disabled) redeemButton.value.$el.focus()
   else backButton.value?.focus()
 }
@@ -238,22 +336,36 @@ async function showList() {
   button?.focus()
 }
 
+/** Returns from a chosen emote to the emotes, and from a reward to the list. */
+async function goBack() {
+  if (!chosenEmote.value) {
+    showList()
+    return
+  }
+  chosenEmote.value = null
+  redeemError.value = ''
+  await focusDetail()
+}
+
 /**
- * Escape returns from a reward to the list before it closes the panel, and
- * neither closes the sheet or leaves fullscreen.
+ * Escape goes back one step before it closes the panel, and neither closes
+ * the sheet or leaves fullscreen.
  * @param {KeyboardEvent} event
  */
 function handleEscape(event) {
   event.stopPropagation()
+  // Escape can cancel text that an input method composes.
+  if (isComposingKey(event)) return
   event.preventDefault()
-  if (selected.value) showList()
+  if (selected.value) goBack()
   else emit('close')
 }
 
 /** @param {unknown} error */
 function describeRedeemError(error) {
   if (error instanceof TwitchRewardError) {
-    if (error.code === 'NOT_ENOUGH_POINTS') return t('Twitch Account.Not Enough Points')
+    // Emote unlocks name it differently.
+    if (error.code === 'NOT_ENOUGH_POINTS' || error.code === 'INSUFFICIENT_POINTS') return t('Twitch Account.Not Enough Points')
     // The channel changed the reward, so its new version loads.
     if (error.code === 'PROPERTIES_MISMATCH') return t('Twitch Account.Reward Changed')
     return t('Twitch Account.Redeem Failed', { error: error.code })
@@ -269,12 +381,13 @@ async function redeem() {
   redeemError.value = ''
   try {
     const { emote } = await withTwitchAccount(
-      account => redeemTwitchReward(appFetch, account.accessToken, channelId, reward, text.value),
+      account => redeemTwitchReward(appFetch, account.accessToken, channelId, reward, { text: text.value, emoteId: chosenEmote.value?.id }),
       props.account
     )
-    emit('redeemed', emote
-      ? t('Twitch Account.Emote Unlocked', { emote })
-      : t('Twitch Account.Reward Redeemed', { reward: rewardTitle(reward) }))
+    const unlocked = emote ?? chosenEmote.value?.name ?? null
+    emit('redeemed', unlocked
+      ? t('Twitch Account.Emote Unlocked', { emote: unlocked })
+      : t('Twitch Account.Reward Redeemed', { reward: rewardTitle(reward) }), unlocked !== null)
   } catch (error) {
     console.error('Could not redeem the Twitch reward', error)
     redeemError.value = describeRedeemError(error)
@@ -291,8 +404,17 @@ async function redeem() {
 watch(() => props.rewards, rewards => {
   if (!selected.value || !rewards) return
   const current = rewards.rewards.find(reward => reward.type === selected.value.type && reward.id === selected.value.id)
-  if (current) selected.value = current
-  else showList()
+  if (!current) {
+    showList()
+    return
+  }
+  selected.value = current
+  // The channel may no longer offer the chosen emote.
+  const chosen = chosenEmote.value
+  if (chosen && !emoteSections.value.some(section => section.emotes.some(emote => emote.id === chosen.id))) {
+    chosenEmote.value = null
+    focusDetail()
+  }
 })
 // Reloads can remove rewards, which shortens the list.
 watch(scroller, (element, _previous, onCleanup) => {

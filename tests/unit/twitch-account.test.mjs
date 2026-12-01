@@ -178,6 +178,18 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
             isEnabled: true,
             name: ' Coins ',
             image,
+            emoteVariants: [
+              {
+                isUnlockable: true,
+                emote: { id: '101', token: 'exampleWave' },
+                modifications: [
+                  { emote: { id: '101_BW', token: 'exampleWave_BW' }, modifier: { id: 'MOD_BW' } },
+                  { emote: { id: '101_HF', token: 'example Wave' }, modifier: { id: 'MOD_HF' } }
+                ]
+              },
+              { isUnlockable: false, emote: { id: '102', token: 'exampleLocked' }, modifications: [] },
+              { isUnlockable: true, emote: { id: 'emotesv2_abc', token: 'exampleHug' }, modifications: null }
+            ],
             customRewards: [
               custom,
               { ...custom, id: 'reward-2', title: 'Song request', cost: 100, isSubOnly: false, isUserInputRequired: true, isPaused: true, cooldownExpiresAt: '2026-01-01T00:00:00Z', backgroundColor: 'red' },
@@ -188,9 +200,10 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
             automaticRewards: [
               { id: '7:SEND_HIGHLIGHTED_MESSAGE', type: 'SEND_HIGHLIGHTED_MESSAGE', cost: 200, isEnabled: true, isHiddenForSubs: false, image: null, defaultImage: image },
               { id: '7:RANDOM_SUB_EMOTE_UNLOCK', type: 'RANDOM_SUB_EMOTE_UNLOCK', cost: 300, isEnabled: true, isHiddenForSubs: true, image: null, defaultImage: null },
-              // Bits power-ups, and emotes the viewer would have to pick
-              { id: '7:CELEBRATION', type: 'CELEBRATION', cost: null, isEnabled: true },
-              { id: '7:CHOSEN_SUB_EMOTE_UNLOCK', type: 'CHOSEN_SUB_EMOTE_UNLOCK', cost: 80, isEnabled: true }
+              { id: '7:CHOSEN_SUB_EMOTE_UNLOCK', type: 'CHOSEN_SUB_EMOTE_UNLOCK', cost: 80, isEnabled: true },
+              { id: '7:CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', type: 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', cost: 900, isEnabled: true },
+              // A Bits power-up
+              { id: '7:CELEBRATION', type: 'CELEBRATION', cost: null, isEnabled: true }
             ],
             ...overrides
           }
@@ -205,12 +218,21 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
   assert.equal(rewards.balance, 1200)
   assert.equal(rewards.pointsName, 'Coins')
   assert.deepEqual(rewards.rewards.map(reward => [reward.type, reward.id, reward.cost]), [
+    ['CHOSEN_SUB_EMOTE_UNLOCK', 'CHOSEN_SUB_EMOTE_UNLOCK', 80],
     ['custom', 'reward-2', 100],
     ['SEND_HIGHLIGHTED_MESSAGE', 'SEND_HIGHLIGHTED_MESSAGE', 200],
     ['RANDOM_SUB_EMOTE_UNLOCK', 'RANDOM_SUB_EMOTE_UNLOCK', 300],
-    ['custom', 'reward-1', 500]
+    ['custom', 'reward-1', 500],
+    ['CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', 900]
   ])
-  const [songRequest, highlight, randomEmote, hydrate] = rewards.rewards
+  // Only the emotes Twitch lets viewers unlock, and the modifications with names chat can send
+  assert.deepEqual(rewards.emotes, [
+    { id: '101', name: 'exampleWave', modifications: [{ id: '101_BW', name: 'exampleWave_BW', modifier: 'MOD_BW' }] },
+    { id: 'emotesv2_abc', name: 'exampleHug', modifications: [] }
+  ])
+  const [chosenEmote, songRequest, highlight, randomEmote, hydrate, modifiedEmote] = rewards.rewards
+  assert.equal(chosenEmote.needsEmote, true)
+  assert.equal(modifiedEmote.needsEmote, true)
   assert.deepEqual(songRequest, {
     type: 'custom',
     id: 'reward-2',
@@ -218,6 +240,7 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
     prompt: 'Drink some water',
     cost: 100,
     needsText: true,
+    needsEmote: false,
     image: image.url2x,
     color: null,
     paused: true,
@@ -230,17 +253,26 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
   assert.equal(hydrate.subOnly, true)
   // Subscribers may redeem sub-only rewards, and don't get offered what Twitch hides from them
   const subscribed = await fetchTwitchChannelRewards(answer(channel(true)), TOKEN, 'examplestreamer')
-  assert.deepEqual(subscribed.rewards.map(reward => [reward.id, reward.subOnly]), [['reward-2', false], ['SEND_HIGHLIGHTED_MESSAGE', false], ['reward-1', false]])
+  assert.deepEqual(subscribed.rewards.map(reward => [reward.id, reward.subOnly]), [
+    ['CHOSEN_SUB_EMOTE_UNLOCK', false], ['reward-2', false], ['SEND_HIGHLIGHTED_MESSAGE', false], ['reward-1', false], ['CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', false]
+  ])
   assert.equal(await fetchTwitchChannelRewards(answer(channel(false, { isEnabled: false })), TOKEN, 'examplestreamer'), null)
+  // Without unlockable emotes, or modifications of them, the emote rewards offer nothing to choose
+  const withoutModifications = await fetchTwitchChannelRewards(answer(channel(false, { emoteVariants: [{ isUnlockable: true, emote: { id: '101', token: 'exampleWave' }, modifications: [] }] })), TOKEN, 'examplestreamer')
+  assert.equal(withoutModifications.rewards.some(reward => reward.type === 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK'), false)
+  assert.equal(withoutModifications.rewards.some(reward => reward.type === 'CHOSEN_SUB_EMOTE_UNLOCK'), true)
+  const withoutEmotes = await fetchTwitchChannelRewards(answer(channel(false, { emoteVariants: null })), TOKEN, 'examplestreamer')
+  assert.equal(withoutEmotes.rewards.some(reward => reward.needsEmote), false)
 
   requests.length = 0
-  await redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'r' } } } }), TOKEN, '7', songRequest, ' Play something ')
-  await redeemTwitchReward(answer({ data: { sendHighlightedChatMessage: { error: null } } }), TOKEN, '7', highlight, 'Hello')
+  await redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'r' } } } }), TOKEN, '7', songRequest, { text: ' Play something ' })
+  await redeemTwitchReward(answer({ data: { sendHighlightedChatMessage: { error: null } } }), TOKEN, '7', highlight, { text: 'Hello' })
   assert.deepEqual(
     await redeemTwitchReward(answer({ data: { unlockRandomSubscriberEmote: { error: null, emote: { token: 'exampleHype' } } } }), TOKEN, '7', randomEmote),
     { emote: 'exampleHype' }
   )
-  const [customInput, highlightInput, emoteInput] = requests.map(request => request.variables.input)
+  await redeemTwitchReward(answer({ data: { unlockChosenModifiedSubscriberEmote: { error: null } } }), TOKEN, '7', modifiedEmote, { emoteId: '101_BW' })
+  const [customInput, highlightInput, emoteInput, modifiedInput] = requests.map(request => request.variables.input)
   assert.match(customInput.transactionID, /^[\da-f]{32}$/)
   assert.deepEqual({ ...customInput, transactionID: '' }, {
     channelID: '7', rewardID: 'reward-2', cost: 100, title: 'Song request', prompt: 'Drink some water', textInput: 'Play something', transactionID: ''
@@ -248,14 +280,17 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
   assert.deepEqual({ ...highlightInput, transactionID: '' }, { channelID: '7', cost: 200, message: 'Hello', transactionID: '' })
   assert.deepEqual({ ...emoteInput, transactionID: '' }, { channelID: '7', cost: 300, transactionID: '' })
   assert.match(requests[1].query, /SendHighlightedChatMessageInput!/)
+  assert.deepEqual({ ...modifiedInput, transactionID: '' }, { channelID: '7', cost: 900, emoteID: '101_BW', transactionID: '' })
+  assert.match(requests[3].query, /UnlockChosenModifiedSubscriberEmoteInput!/)
 
   await assert.rejects(
     redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: { code: 'NOT_ENOUGH_POINTS' }, redemption: null } } }), TOKEN, '7', hydrate),
     error => error instanceof TwitchRewardError && error.code === 'NOT_ENOUGH_POINTS'
   )
   await assert.rejects(redeemTwitchReward(answer({ data: { redeemCommunityPointsCustomReward: { error: null, redemption: null } } }), TOKEN, '7', hydrate), /did not confirm/)
-  // Nothing is sent for a reward that needs a message without one
+  // Nothing is sent for a reward that needs a message or an emote without one
   requests.length = 0
-  await assert.rejects(redeemTwitchReward(answer({}), TOKEN, '7', highlight, '  '))
+  await assert.rejects(redeemTwitchReward(answer({}), TOKEN, '7', highlight, { text: '  ' }))
+  await assert.rejects(redeemTwitchReward(answer({}), TOKEN, '7', chosenEmote))
   assert.equal(requests.length, 0)
 })

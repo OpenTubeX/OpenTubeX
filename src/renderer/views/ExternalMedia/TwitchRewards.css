@@ -164,8 +164,35 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-block-size: 0;
   padding-inline: 6px;
   gap: 12px;
+}
+
+/* The emotes fill the panel and scroll below their search. */
+.twitchRewardDetail.choosingEmote {
+  flex: 1 1 auto;
+  padding-block-end: 6px;
+}
+
+.twitchRewardEmotePicker {
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+
+.twitchRewardChosenEmote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.twitchRewardChosenEmote img {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  object-fit: contain;
 }
 
 .twitchRewardInput {

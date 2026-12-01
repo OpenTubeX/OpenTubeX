@@ -133,6 +133,8 @@
         :rewards="channelRewards"
         :load-error="rewardsError"
         :account="account"
+        :owned-emotes="ownedEmoteIds"
+        :dark-theme="darkTheme"
         @close="closeRewards"
         @reload="loadRewards"
         @redeemed="handleRedeemed"
@@ -433,6 +435,7 @@ async function toggleRewards() {
     return
   }
   rewardsOpen.value = true
+  showEmotePicker.value = false
   loadRewards()
   await nextTick()
   rewardsPanel.value?.focus()
@@ -444,11 +447,15 @@ async function closeRewards() {
   rewardsButton.value?.focus()
 }
 
-/** @param {string} notice */
-function handleRedeemed(notice) {
+/**
+ * @param {string} notice
+ * @param {boolean} unlockedEmote whether the account can now send another emote
+ */
+function handleRedeemed(notice, unlockedEmote) {
   chatNotice.value = notice
   closeRewards()
   loadRewards()
+  if (unlockedEmote) loadTwitchEmotes(true)
 }
 /**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
@@ -534,22 +541,38 @@ const renderedMessages = computed(() => {
 
 /**
  * The channel's own Twitch emotes, and those the account can send there. Only
- * a signed-in chat loads them, to show its own messages' emotes and the picker.
+ * a signed-in chat loads them: to show its own messages' emotes and the picker,
+ * and for the rewards to leave out the emotes the account already has.
  * @type {import('vue').ShallowRef<import('../../../twitchChannelEmotes.js').TwitchChannelEmotes | null>}
  */
 const twitchEmoteData = shallowRef(null)
 let twitchEmoteGeneration = 0
-watch([showTwitchEmotes, channelId, () => account.value?.accessToken ?? null], async ([show, id, accessToken]) => {
+const needsTwitchEmotes = computed(() => showTwitchEmotes.value || rewardsOpen.value)
+
+/**
+ * @param {boolean} fresh true to ask Twitch again, after the account unlocked an emote
+ */
+async function loadTwitchEmotes(fresh) {
   const generation = ++twitchEmoteGeneration
-  twitchEmoteData.value = null
-  if (!show || id === null || accessToken === null) return
+  const id = channelId.value
+  const needed = needsTwitchEmotes.value && id !== null && account.value !== null
+  // A fresh load keeps showing the emotes until it is done.
+  if (!needed || !fresh) twitchEmoteData.value = null
+  // Even when they don't show, the next load must not get the emotes from before the unlock.
+  if (id === null || account.value === null || (!needed && !fresh)) return
   try {
-    const loaded = await getTwitchChannelEmotes(id)
-    if (generation === twitchEmoteGeneration && !stopped) twitchEmoteData.value = loaded
+    const loaded = await getTwitchChannelEmotes(id, fresh)
+    if (needed && generation === twitchEmoteGeneration && !stopped) twitchEmoteData.value = loaded
   } catch (error) {
     console.warn('Could not load the Twitch emotes of the channel', error)
   }
-}, { immediate: true })
+}
+watch([needsTwitchEmotes, channelId, () => account.value?.accessToken ?? null], () => loadTwitchEmotes(false), { immediate: true })
+
+/** The IDs of the Twitch emotes the account can send, null until they load */
+const ownedEmoteIds = computed(() => twitchEmoteData.value?.available
+  ? new Set(twitchEmoteData.value.available.flatMap(group => group.emotes.map(emote => emote.id)))
+  : null)
 
 /** The names and IDs of the Twitch emotes the account can send, for the messages it sends */
 const ownEmotes = computed(() => new Map((twitchEmoteData.value?.available ?? [])
@@ -611,6 +634,7 @@ const emotePickerSections = computed(() => {
 async function toggleEmotePicker() {
   showEmotePicker.value = !showEmotePicker.value
   if (!showEmotePicker.value) return
+  rewardsOpen.value = false
   // The picker renders on the next update.
   await nextTick()
   emotePicker.value?.focus()

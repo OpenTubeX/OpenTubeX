@@ -4257,7 +4257,9 @@ test.describe('with a Twitch account', () => {
     test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
     await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
       ws.onMessage(message => {
-        if (String(message).includes('JOIN #example')) ws.send('@color=;display-name=ExampleViewer :tmi.twitch.tv USERSTATE #example\r\n')
+        if (!String(message).includes('JOIN #example')) return
+        ws.send('@color=;display-name=ExampleViewer :tmi.twitch.tv USERSTATE #example\r\n')
+        ws.send('@emote-only=0;room-id=7;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
       })
     })
     const reward = (id, title, cost, more = {}) => ({
@@ -4281,9 +4283,30 @@ test.describe('with a Twitch account', () => {
     // Enough rewards to scroll, which the channel removes after the first redemption
     let fillers = Array.from({ length: 8 }, (_, index) => reward(`filler-${index}`, `Filler ${index}`, index + 1))
     const redemptions = []
+    const emote = (id, token) => ({ id, token, assetType: 'STATIC', type: 'SUBSCRIPTIONS' })
+    const modification = (id, token, modifier) => ({ emote: emote(id, token), modifier: { id: modifier } })
+    // The account unlocked one modification before
+    const owned = [emote('101_HF', 'exampleWave_HF')]
+    let emoteQueries = 0
     await page.route('https://gql.twitch.tv/gql', route => {
       const { query, variables } = route.request().postDataJSON()
       expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+      if (query.includes('subscriptionProducts')) {
+        emoteQueries++
+        return route.fulfill({
+          json: {
+            data: {
+              user: {
+                subscriptionProducts: [],
+                channel: {
+                  localEmoteSets: [],
+                  self: { availableEmoteSets: [{ id: '1', owner: { id: '7', login: 'example', displayName: 'Example' }, emotes: [...owned] }] }
+                }
+              }
+            }
+          }
+        })
+      }
       if (query.includes('communityPointsSettings')) {
         return route.fulfill({
           json: {
@@ -4297,7 +4320,17 @@ test.describe('with a Twitch account', () => {
                     isEnabled: true,
                     name: 'Coins',
                     image: null,
-                    automaticRewards: [],
+                    emoteVariants: [
+                      {
+                        isUnlockable: true,
+                        emote: emote('101', 'exampleWave'),
+                        modifications: [modification('101_BW', 'exampleWave_BW', 'MOD_BW'), modification('101_HF', 'exampleWave_HF', 'MOD_HF')]
+                      },
+                      { isUnlockable: true, emote: emote('102', 'exampleHug'), modifications: [modification('102_BW', 'exampleHug_BW', 'MOD_BW')] }
+                    ],
+                    automaticRewards: [
+                      { id: '7:CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', type: 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK', cost: 50, isEnabled: true, isHiddenForSubs: false, backgroundColor: null, image: null, defaultImage: null }
+                    ],
                     customRewards: [
                       ...fillers,
                       reward('song', 'Song request', 1000, { prompt: 'Name a song', isUserInputRequired: true }),
@@ -4319,6 +4352,12 @@ test.describe('with a Twitch account', () => {
         }
         balance -= variables.input.cost
         return route.fulfill({ json: { data: { redeemCommunityPointsCustomReward: { error: null, redemption: { id: 'redemption' } } } } })
+      }
+      if (query.includes('unlockChosenModifiedSubscriberEmote')) {
+        redemptions.push(variables.input)
+        balance -= variables.input.cost
+        owned.push(emote('101_BW', 'exampleWave_BW'))
+        return route.fulfill({ json: { data: { unlockChosenModifiedSubscriberEmote: { error: null, balance } } } })
       }
       return route.abort()
     })
@@ -4357,9 +4396,37 @@ test.describe('with a Twitch account', () => {
     await expect(chat.getByRole('status')).toHaveText('Redeemed Song request')
     await expect(rewards).toBeHidden()
     await expect(chat.getByRole('button', { name: 'Coins: 200' })).toBeFocused()
+
+    // An emote modification is chosen from those the account doesn't have yet
+    await chat.getByRole('button', { name: 'Coins: 200' }).click()
+    await rewards.getByRole('button', { name: /Modify a single emote/ }).click()
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    const waveModifications = rewards.getByRole('group', { name: 'exampleWave' }).getByRole('button')
+    await expect(waveModifications).toHaveAccessibleName('Black and white')
+    await expect(rewards.getByRole('group', { name: 'exampleHug' }).getByRole('button')).toHaveAccessibleName('Black and white')
+    await expect(rewards.getByRole('button', { name: 'Redeem for 50' })).toHaveCount(0)
+    await waveModifications.click()
+    await expect(rewards.getByText('exampleWave_BW')).toBeVisible()
+    await expect(rewards.getByRole('button', { name: 'Redeem for 50' })).toBeFocused()
+    // Escape returns to the emotes to choose another
+    await page.keyboard.press('Escape')
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    await waveModifications.click()
+    const queriesBefore = emoteQueries
+    await rewards.getByRole('button', { name: 'Redeem for 50' }).click()
+    await expect(chat.getByRole('status')).toHaveText('Unlocked the emote exampleWave_BW')
+    await expect(chat.getByRole('button', { name: 'Coins: 150' })).toBeFocused()
+    // The account's emotes load again, so the new one can be sent and isn't offered again
+    await expect.poll(() => emoteQueries).toBeGreaterThan(queriesBefore)
+    await chat.getByRole('button', { name: 'Coins: 150' }).click()
+    await rewards.getByRole('button', { name: /Modify a single emote/ }).click()
+    await expect(rewards.getByRole('group', { name: 'exampleWave' })).toHaveCount(0)
+    await expect(rewards.getByRole('group', { name: 'exampleHug' })).toBeVisible()
+
     expect(redemptions.map(({ transactionID, ...input }) => input)).toEqual([
       { channelID: '7', rewardID: 'hydrate', cost: 100, title: 'Hydrate', prompt: null, textInput: null },
-      { channelID: '7', rewardID: 'song', cost: 1000, title: 'Song request', prompt: 'Name a song', textInput: 'An example song' }
+      { channelID: '7', rewardID: 'song', cost: 1000, title: 'Song request', prompt: 'Name a song', textInput: 'An example song' },
+      { channelID: '7', cost: 50, emoteID: '101_BW' }
     ])
   })
 
