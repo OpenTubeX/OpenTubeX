@@ -6298,6 +6298,8 @@ export default defineComponent({
 
     retryWithYouTubeAccount: function () {
       this.youTubeAccountPlaybackVideoId = this.videoId
+      // The account's streams play in the built-in player, even when yt-dlp failed
+      this.playbackEngineFallbackTarget = 'built-in'
       this.customErrorIcon = null
       return this.reloadView({ preserveTitle: true })
     },
