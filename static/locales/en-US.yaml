@@ -876,6 +876,8 @@ Settings:
     Advanced: Advanced
     Advanced Description: Backends, buffering, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
+    Providers: Providers
+    System: System
   Highlight Changed Settings: Highlight settings changed from defaults
   Highlight Changed Settings Label: Changed
   Reset Setting to Default: Reset this setting to its default
@@ -1455,6 +1457,8 @@ Settings:
     Sections:
       Playback: Playback
       Autoplay: Autoplay
+      Volume: Volume
+      Seeking: Seeking
       Playback Speed: Playback Speed
       Player Controls: Player Controls
       Gestures: Gestures
@@ -2538,6 +2542,7 @@ Settings:
     Generated SponsorBlock User ID Copied: Generated SponsorBlock user ID copied to clipboard
     Notify when sponsor segment is skipped: Show notice after a segment is skipped
     Skip notification timeout: Skip notification timeout
+    Segment Categories: Segment categories
     DeArrow Settings: DeArrow
     UseDeArrowTitles: Use DeArrow Video Titles
     UseDeArrowThumbnails: Use DeArrow for thumbnails

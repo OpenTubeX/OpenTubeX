@@ -496,6 +496,8 @@ Settings:
     Advanced: Дополнительно
     Advanced Description: Бэкенды, буферизация, внешние инструменты, прокси и диагностика
     Alternative providers: Поставщики видео и метаданных
+    Providers: Поставщики
+    System: Система
   Highlight Changed Settings: Выделять настройки, отличающиеся от стандартных
   Reset Setting to Default: Восстановить стандартное значение
   Performance Impact:
@@ -1077,6 +1079,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Снимки экрана
       Timestamp Notes: Заметки с отметками времени
+      Volume: Громкость
+      Seeking: Перемотка
     Enable FCast: "Включить FCast"
     Screenshot:
       Legacy Formats: "Устаревшие форматы"
@@ -1772,6 +1776,7 @@ Settings:
     Custom Color: Пользовательский цвет
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Всегда показывать значок DeArrow
+    Segment Categories: Категории сегментов
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Включить Return YouTube Dislike

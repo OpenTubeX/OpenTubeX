@@ -539,6 +539,8 @@ Settings:
     Advanced: Qabaqcıl
     Advanced Description: Backend-lər, buferləmə, xarici alətlər, proksi və diaqnostika
     Alternative providers: Video və metaməlumat təminatçıları
+    Providers: Provayderlər
+    System: Sistem
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -1120,6 +1122,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekran görüntüləri
       Timestamp Notes: Zaman nişanlı qeydlər
+      Volume: Səs səviyyəsi
+      Seeking: Sarıma
     Enable FCast: "FCast aktivləşdir"
     Screenshot:
       Legacy Formats: "Köhnə formatlar"
@@ -1814,6 +1818,7 @@ Settings:
     Custom Color: Fərdi rəng
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
+    Segment Categories: Seqment kateqoriyaları
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike aktivləşdir

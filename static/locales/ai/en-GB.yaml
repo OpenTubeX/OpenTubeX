@@ -536,6 +536,8 @@ Settings:
     Advanced: Advanced
     Advanced Description: Backends, buffering, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
+    Providers: Providers
+    System: System
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -1100,6 +1102,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Screenshots
       Timestamp Notes: Timestamp Notes
+      Volume: Volume
+      Seeking: Seeking
     Enable FCast: "Enable FCast"
     Screenshot:
       Legacy Formats: "Legacy formats"
@@ -1792,6 +1796,7 @@ Settings:
     Custom Color: Custom colour
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
+    Segment Categories: Segment categories
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Enable Return YouTube Dislike

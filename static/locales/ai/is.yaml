@@ -537,6 +537,8 @@ Settings:
     Advanced: Ítarlegt
     Advanced Description: Bakendar, biðminni, ytri verkfæri, milliþjónn og greining
     Alternative providers: Veitur myndbanda og lýsigagna
+    Providers: Veitur
+    System: Kerfi
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -1120,6 +1122,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skjámyndir
       Timestamp Notes: Tímamerktar glósur
+      Volume: Hljóðstyrkur
+      Seeking: Spólun
     Enable FCast: "Virkja FCast"
     Screenshot:
       Legacy Formats: "Eldri snið"
@@ -1817,6 +1821,7 @@ Settings:
     Custom Color: Sérsniðinn litur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
+    Segment Categories: Flokkar búta
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Virkja Return YouTube Dislike

@@ -537,6 +537,8 @@ Settings:
     Advanced: Avancerat
     Advanced Description: Serverdelar, buffring, externa verktyg, proxy och diagnostik
     Alternative providers: Leverantörer av video och metadata
+    Providers: Leverantörer
+    System: System
   Highlight Changed Settings: Markera inställningar som skiljer sig från standardvärdena
   Reset Setting to Default: Återställ inställningen till standardvärdet
   Performance Impact:
@@ -1118,6 +1120,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skärmbilder
       Timestamp Notes: Tidsstämpelanteckningar
+      Volume: Volym
+      Seeking: Spolning
     Enable FCast: "Aktivera FCast"
     Screenshot:
       Legacy Formats: "Äldre format"
@@ -1811,6 +1815,7 @@ Settings:
     Custom Color: Egen färg
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visa alltid DeArrow-märke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktivera Return YouTube Dislike

@@ -537,6 +537,8 @@ Settings:
     Advanced: Lisäasetukset
     Advanced Description: Taustapalvelut, puskurointi, ulkoiset työkalut, välityspalvelin ja vianmääritys
     Alternative providers: Video- ja metatietojen palveluntarjoajat
+    Providers: Palveluntarjoajat
+    System: Järjestelmä
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -1121,6 +1123,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Kuvakaappaukset
       Timestamp Notes: Aikaleimamuistiinpanot
+      Volume: Äänenvoimakkuus
+      Seeking: Kelaus
     Enable FCast: "Ota FCast käyttöön"
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
     Timestamp Notes:
@@ -1813,6 +1817,7 @@ Settings:
     Custom Color: Mukautettu väri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
+    Segment Categories: Segmenttiluokat
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ota Return YouTube Dislike käyttöön

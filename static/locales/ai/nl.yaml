@@ -542,6 +542,8 @@ Settings:
     Advanced: Geavanceerd
     Advanced Description: Back-ends, buffering, externe hulpmiddelen, proxy en diagnostiek
     Alternative providers: Providers voor video en metadata
+    Providers: Aanbieders
+    System: Systeem
   Highlight Changed Settings: Instellingen markeren die afwijken van de standaardwaarden
   Reset Setting to Default: Deze instelling terugzetten op de standaardwaarde
   Performance Impact:
@@ -1136,6 +1138,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Schermafbeeldingen
       Timestamp Notes: Notities met tijdstempel
+      Volume: Volume
+      Seeking: Spoelen
     Enable FCast: "FCast inschakelen"
     Ask Before Preloading Large Playlists: "Vragen voordat grote afspeellijsten vooraf worden geladen"
     Timestamp Notes:
@@ -1842,6 +1846,7 @@ Settings:
     Custom Color: Aangepaste kleur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
+    Segment Categories: Segmentcategorieën
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike inschakelen

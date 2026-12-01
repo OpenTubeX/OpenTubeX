@@ -650,6 +650,8 @@ Settings:
     Advanced: Išplėstiniai
     Advanced Description: Vidinės sistemos, buferizavimas, išoriniai įrankiai, tarpinis serveris ir diagnostika
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
+    Providers: Teikėjai
+    System: Sistema
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -1320,6 +1322,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekrano kopijos
       Timestamp Notes: Laiko žymų pastabos
+      Volume: Garsumas
+      Seeking: Persukimas
     Enable FCast: "Įjungti FCast"
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
@@ -2074,6 +2078,7 @@ Settings:
     Custom Color: Pasirinktinė spalva
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
+    Segment Categories: Segmentų kategorijos
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Įjungti „Return YouTube Dislike“

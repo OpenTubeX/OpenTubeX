@@ -593,6 +593,8 @@ Settings:
     Advanced: ایڈوانسڈ
     Advanced Description: بیک اینڈز، بفرنگ، بیرونی ٹولز، پراکسی اور تشخیص
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
+    Providers: فراہم کنندگان
+    System: سسٹم
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -1020,6 +1022,8 @@ Settings:
       Shorts: شارٹس
       Screenshots: اسکرین شاٹس
       Timestamp Notes: ٹائم اسٹیمپ نوٹس
+      Volume: والیوم
+      Seeking: آگے پیچھے کرنا
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
     Show Lights Off Toggle: لائٹس بند کا ٹوگل دکھائیں
@@ -1893,6 +1897,7 @@ Settings:
       Excluded Channels: خارج شدہ چینلز
       Tooltip: کسی چینل کی ویڈیوز میں SponsorBlock سیگمنٹس کو اسکیپ ہونے سے روکنے کے لیے اس چینل کی ID درج کریں۔ ID بالکل مماثل ہونی چاہیے اور اس میں بڑے اور چھوٹے حروف کا فرق ہوتا ہے۔
     Always Show DeArrow Badge: DeArrow بیج ہمیشہ دکھائیں
+    Segment Categories: حصوں کے زمرے
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike فعال کریں

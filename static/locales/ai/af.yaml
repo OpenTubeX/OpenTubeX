@@ -701,6 +701,8 @@ Settings:
     Advanced: Gevorderd
     Advanced Description: Agterente, buffering, eksterne gereedskap, instaanbediener en diagnostiek
     Alternative providers: Video- en metadataverskaffers
+    Providers: Verskaffers
+    System: Stelsel
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -1136,6 +1138,8 @@ Settings:
       Shorts: Kortvideo’s
       Screenshots: Skermkiekies
       Timestamp Notes: Tydstempelnotas
+      Volume: Volume
+      Seeking: Spoel
     Lights Off: Ligte af
     Mirror Video: "Spieël video"
     Show Lights Off Toggle: Wys Ligte af-wisselaar
@@ -2026,6 +2030,7 @@ Settings:
       Excluded Channels: Uitgeslote kanale
       Tooltip: Voer ’n kanaal-ID in om te verhoed dat SponsorBlock-segmente in video’s van daardie kanaal oorgeslaan word. Die ID moet presies ooreenstem en is hooflettersensitief.
     Always Show DeArrow Badge: Wys DeArrow-kenteken altyd
+    Segment Categories: Segmentkategorieë
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktiveer Return YouTube Dislike

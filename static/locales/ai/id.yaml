@@ -538,6 +538,8 @@ Settings:
     Advanced: Lanjutan
     Advanced Description: Backend, buffering, alat eksternal, proksi, dan diagnostik
     Alternative providers: Penyedia video dan metadata
+    Providers: Penyedia
+    System: Sistem
   Highlight Changed Settings: Sorot pengaturan yang berbeda dari nilai bawaan
   Reset Setting to Default: Atur ulang pengaturan ini ke nilai bawaan
   Performance Impact:
@@ -1121,6 +1123,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Tangkapan layar
       Timestamp Notes: Catatan Stempel Waktu
+      Volume: Volume
+      Seeking: Maju dan mundur
     Enable FCast: "Aktifkan FCast"
     Screenshot:
       Legacy Formats: "Format lama"
@@ -1819,6 +1823,7 @@ Settings:
     Custom Color: Warna khusus
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Selalu tampilkan lencana DeArrow
+    Segment Categories: Kategori segmen
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktifkan Return YouTube Dislike

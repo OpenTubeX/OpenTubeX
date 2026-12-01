@@ -542,6 +542,8 @@ Settings:
     Advanced: מתקדם
     Advanced Description: שירותי צד שרת, אגירה, כלים חיצוניים, מתווך ואבחון
     Alternative providers: ספקי סרטונים ומטא־נתונים
+    Providers: ספקים
+    System: מערכת
   Highlight Changed Settings: הדגשת הגדרות ששונו מברירת המחדל
   Reset Setting to Default: איפוס ההגדרה לברירת המחדל
   Performance Impact:
@@ -1136,6 +1138,8 @@ Settings:
       Shorts: Shorts
       Screenshots: צילומי מסך
       Timestamp Notes: הערות עם חותמת זמן
+      Volume: עוצמת קול
+      Seeking: דילוג
     Enable FCast: "הפעלת FCast"
     Ask Before Preloading Large Playlists: "לשאול לפני טעינה מראש של פלייליסטים גדולים"
     Timestamp Notes:
@@ -1842,6 +1846,7 @@ Settings:
     Custom Color: צבע מותאם אישית
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: הצגת תג DeArrow תמיד
+    Segment Categories: קטגוריות מקטעים
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: הפעלת Return YouTube Dislike

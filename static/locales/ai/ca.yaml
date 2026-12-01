@@ -670,6 +670,8 @@ Settings:
     Advanced: Avançat
     Advanced Description: Backends, memòria intermèdia, eines externes, servidor intermediari i diagnòstic
     Alternative providers: Proveïdors de vídeo i metadades
+    Providers: Proveïdors
+    System: Sistema
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -1369,6 +1371,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures de pantalla
       Timestamp Notes: Notes amb marca de temps
+      Volume: Volum
+      Seeking: Desplaçament
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
     Timestamp Notes:
@@ -2152,6 +2156,7 @@ Settings:
     Custom Color: Color personalitzat
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
+    Segment Categories: Categories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activa Return YouTube Dislike

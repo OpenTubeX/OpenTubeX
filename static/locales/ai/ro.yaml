@@ -537,6 +537,8 @@ Settings:
     Advanced: Avansat
     Advanced Description: Backenduri, memorie tampon, instrumente externe, proxy și diagnosticare
     Alternative providers: Furnizori de videoclipuri și metadate
+    Providers: Furnizori
+    System: Sistem
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -1120,6 +1122,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Capturi de ecran
       Timestamp Notes: Note cu marcaj temporal
+      Volume: Volum
+      Seeking: Derulare
     Enable FCast: "Activează FCast"
     Screenshot:
       Legacy Formats: "Formate mai vechi"
@@ -1829,6 +1833,7 @@ Settings:
     Custom Color: Culoare personalizată
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Afișează întotdeauna insigna DeArrow
+    Segment Categories: Categorii de segmente
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activează Return YouTube Dislike

@@ -537,6 +537,8 @@ Settings:
     Advanced: Nâng cao
     Advanced Description: Phần phụ trợ, bộ đệm, công cụ bên ngoài, proxy và chẩn đoán
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
+    Providers: Nhà cung cấp
+    System: Hệ thống
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -1118,6 +1120,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ảnh chụp màn hình
       Timestamp Notes: Ghi chú theo mốc thời gian
+      Volume: Âm lượng
+      Seeking: Tua
     Enable FCast: "Bật FCast"
     Screenshot:
       Legacy Formats: "Định dạng cũ"
@@ -1816,6 +1820,7 @@ Settings:
     Custom Color: Màu tùy chỉnh
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
+    Segment Categories: Danh mục phân đoạn
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Bật Return YouTube Dislike

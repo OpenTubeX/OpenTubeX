@@ -647,6 +647,8 @@ Settings:
     Advanced: Napredno
     Advanced Description: Zaledja, medpomnjenje, zunanja orodja, posredniški strežnik in diagnostika
     Alternative providers: Ponudniki videoposnetkov in metapodatkov
+    Providers: Ponudniki
+    System: Sistem
   Highlight Changed Settings: Označi nastavitve, ki se razlikujejo od privzetih
   Reset Setting to Default: Ponastavi to nastavitev na privzeto vrednost
   Performance Impact:
@@ -1322,6 +1324,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Posnetki zaslona
       Timestamp Notes: Opombe s časovnimi oznakami
+      Volume: Glasnost
+      Seeking: Previjanje
     Enable FCast: "Omogoči FCast"
     Ask Before Preloading Large Playlists: "Vprašaj pred prednalaganjem velikih seznamov predvajanja"
     Timestamp Notes:
@@ -2105,6 +2109,7 @@ Settings:
     Custom Color: Barva po meri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vedno prikaži značko DeArrow
+    Segment Categories: Kategorije segmentov
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Omogoči Return YouTube Dislike

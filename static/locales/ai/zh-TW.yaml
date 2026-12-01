@@ -537,6 +537,8 @@ Settings:
     Advanced: 進階
     Advanced Description: 後端、緩衝、外部工具、Proxy 與診斷
     Alternative providers: 影片與中繼資料提供者
+    Providers: 提供者
+    System: 系統
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -1118,6 +1120,8 @@ Settings:
       Shorts: Shorts
       Screenshots: 螢幕截圖
       Timestamp Notes: 時間戳記筆記
+      Volume: 音量
+      Seeking: 跳轉
     Enable FCast: "啟用 FCast"
     Screenshot:
       Legacy Formats: "傳統格式"
@@ -1811,6 +1815,7 @@ Settings:
     Custom Color: 自訂色彩
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 一律顯示 DeArrow 標記
+    Segment Categories: 片段類別
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: 啟用 Return YouTube Dislike
