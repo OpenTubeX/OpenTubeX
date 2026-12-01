@@ -34,6 +34,7 @@ import {
   handleYtDlpPlaybackCacheDelete,
   handleYtDlpPlaybackCacheGet,
   handleYtDlpPlaybackCacheSet,
+  handleYtDlpPlaybackCacheUsableUntil,
 } from './ytDlpPlaybackCache'
 
 /**
@@ -152,6 +153,7 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
   ipcMain.handle(IpcChannels.YT_DLP_SEARCH, handleYtDlpSearch)
   ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, handleYtDlpPlaybackCacheGet)
   ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, handleYtDlpPlaybackCacheSet)
+  ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_USABLE_UNTIL, handleYtDlpPlaybackCacheUsableUntil)
   ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_DELETE, handleYtDlpPlaybackCacheDelete)
   ipcMain.handle(IpcChannels.YT_DLP_PLAYBACK_CACHE_CLEAR, handleYtDlpPlaybackCacheClear)
 

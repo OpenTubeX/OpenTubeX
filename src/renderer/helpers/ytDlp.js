@@ -303,6 +303,7 @@ const capacitor = {
   },
   ytDlpPlaybackCacheGet: (videoId, cacheKey) => native.cache({ action: 'get', videoId, cacheKey }).then(result => result.entry ?? null),
   ytDlpPlaybackCacheSet: (videoId, cacheKey, expiryTime, source) => native.cache({ action: 'set', videoId, cacheKey, expiryTime, source, maxEntryBytes: normalizeYtDlpPlaybackCacheMaxEntrySize(store.getters.getYtDlpPlaybackCacheMaxEntrySize) * 1024 * 1024 }),
+  ytDlpPlaybackCacheUsableUntil: (videoIds, cacheKey, requireSubtitles) => native.cache({ action: 'usableUntil', videoIds, cacheKey, requireSubtitles }).then(result => result.usableUntil ?? null),
   ytDlpPlaybackCacheDelete: videoId => native.cache({ action: 'delete', videoId }),
   ytDlpPlaybackCacheClear: () => native.cache({ action: 'clear' }),
 }

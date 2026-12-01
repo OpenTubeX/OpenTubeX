@@ -485,10 +485,18 @@ test.describe('seeded playlists', () => {
     await expect(await openPlaylistMenuItem(page, 'All playlist videos are already preloaded')).toBeDisabled()
     await page.keyboard.press('Escape')
 
+    // The sources stored on disk still cover the playlist after a restart.
+    await expect.poll(async () => (await readPlaybackCacheEntries(app.userDataDir)).length).toBe(2)
+    const { page: reopened } = await app.relaunch()
+    await goTo(reopened, 'userplaylists')
+    await reopened.getByText('My seeded playlist').click()
+    await expect(await openPlaylistMenuItem(reopened, 'All playlist videos are already preloaded')).toBeDisabled()
+    await reopened.keyboard.press('Escape')
+
     await app.electronApp.evaluate(({ BrowserWindow }, channel) => {
       BrowserWindow.getAllWindows()[0].webContents.send(channel)
     }, IpcChannels.YT_DLP_BINARY_UPDATED)
-    await expect(await openPlaylistMenuItem(page, 'Preload all videos')).toBeEnabled()
+    await expect(await openPlaylistMenuItem(reopened, 'Preload all videos')).toBeEnabled()
   })
 
   test('releases stale preload UI when switching playlists', async ({ app, page }) => {
