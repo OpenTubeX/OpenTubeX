@@ -4851,7 +4851,10 @@ function skipSponsorBlockSegments(currentTime) {
  */
 const atLiveEdge = ref(false)
 
-/** Follows the time display, which shows "Live" less than a second behind the edge. */
+/**
+ * Follows the time display, which shows "Live" from less than a second behind
+ * the edge until playback falls 2 seconds behind (see the shaka-player patch).
+ */
 function updateAtLiveEdge() {
   const controls = ui?.getControls()
   const player = controls?.getPlayer()
@@ -4860,8 +4863,9 @@ function updateAtLiveEdge() {
     return
   }
   const { start, end } = player.seekRange()
+  const behindLive = end - controls.getDisplayTime()
   const reachedLiveEdge = !Number.isFinite(end - start) ||
-    (player.isDynamic() && !controls.isSeeking() && end - controls.getDisplayTime() < 1)
+    (player.isDynamic() && !controls.isSeeking() && (behindLive < 1 || (atLiveEdge.value && behindLive < 2)))
   // The speed menu stays open after its button hides, so close it when playback catches up.
   // Shaka shows one settings menu at a time, so this leaves no other menu closed.
   if (reachedLiveEdge && !atLiveEdge.value && container.value?.querySelector('.shaka-playback-rates:not(.shaka-hidden)')) {
