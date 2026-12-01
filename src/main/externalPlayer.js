@@ -52,25 +52,13 @@ const externalPlayerCmdArgs = new Map()
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {ExternalPlayerPayload} payload
- * @returns {Promise<ExternalPlayerResult | null>} null when nothing was requested
+ * @returns {Promise<ExternalPlayerResult | null>} null when nothing was requested,
+ *   from a window in the background or without an external player
  */
 export async function handleOpenInExternalPlayer(event, payload) {
   if (!isTrustedSender(event) || !event.sender.isFocused()) {
     return null
   }
-
-  // Like yt-dlp, players only get web addresses without credentials from other sites
-  const hasValidUrl = isYtDlpMediaUrl(payload.url)
-  const hasValidVideoId = !hasValidUrl && typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
-  const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
-
-  if (!hasValidUrl && !hasValidVideoId && !hasValidPlaylistId) {
-    return null
-  }
-
-  const hasVideo = hasValidUrl || hasValidVideoId
-  // The parsed form, so no stray characters reach the player
-  const videoUrl = hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
 
   /** @type {string} */
   const externalPlayer = (await settings._findOne('externalPlayer'))?.value || ''
@@ -80,6 +68,23 @@ export async function handleOpenInExternalPlayer(event, payload) {
     return null
   }
 
+  // From here on, the user asked for a launch, so a refusal is reported as a failure.
+  /** @type {ExternalPlayerResult} */
+  const refused = { externalPlayer, unsupportedActions: [], isPlaylist: false, status: 'failed' }
+
+  // Like yt-dlp, players only get web addresses without credentials from other sites
+  const hasValidUrl = isYtDlpMediaUrl(payload.url)
+  const hasValidVideoId = !hasValidUrl && typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
+  const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
+
+  if (!hasValidUrl && !hasValidVideoId && !hasValidPlaylistId) {
+    return refused
+  }
+
+  const hasVideo = hasValidUrl || hasValidVideoId
+  // The parsed form, so no stray characters reach the player
+  const videoUrl = hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
+
   if (externalPlayerCmdArgs.size === 0) {
     await loadExternalPlayerData()
   }
@@ -87,7 +92,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const cmdArgs = externalPlayerCmdArgs.get(externalPlayer)
 
   if (cmdArgs === undefined) {
-    return null
+    return refused
   }
 
   const args = []
@@ -103,7 +108,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const customArgs = parseCustomArguments((await settings._findOne('externalPlayerCustomArgs'))?.value)
   if (customArgs === null) {
     console.error('Invalid external player arguments')
-    return null
+    return refused
   }
 
   if (customArgs.length > 0) {

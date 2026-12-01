@@ -326,8 +326,9 @@ async function openQueuedMediaInExternalPlayer(queueItemId, event) {
   const item = items.value.find(item => item.queueItemId === queueItemId)
   if (!queuedMediaOpensInExternalPlayer(item)) return
   emit('pause-player')
+  // Without pausing again, which could pause a video started in the meantime
   if (await openQueuedMediaInExternalPlayerHelper(item, event, isIncognitoTab.value)) {
-    playQueuedVideo(queueItemId, false)
+    remove(queueItemId)
   }
 }
 

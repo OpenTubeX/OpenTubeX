@@ -132,8 +132,9 @@ test('media from other sites opens by its web address, and other addresses are r
   settingValues.set('externalPlayerExecutable', process.execPath)
   settingValues.set('externalPlayerCustomArgs', JSON.stringify([script, output]))
   try {
-    for (const url of ['file:///etc/passwd', 'https://user:secret@example.com/video', 'javascript:alert(1)', 'https://example.com/a b']) {
-      assert.equal(await handleOpenInExternalPlayer(createEvent(), { url }), null, url)
+    for (const url of ['file:///etc/passwd', 'https://user:secret@example.com/video', 'javascript:alert(1)', 'https://example.com/a b', `https://example.com/${'a'.repeat(8192)}`]) {
+      // Reported, so that the click that asked for it shows a failure
+      assert.deepEqual(await handleOpenInExternalPlayer(createEvent(), { url }), result('failed'), url)
     }
 
     // The address replaces any YouTube video or playlist.
@@ -149,6 +150,7 @@ test('media from other sites opens by its web address, and other addresses are r
       launched = await readFile(output, 'utf8').then(JSON.parse, () => undefined)
       if (launched === undefined) await new Promise(resolve => setTimeout(resolve, 10))
     }
+    assert.ok(launched, 'the external player did not write its arguments')
     assert.deepEqual(launched, ['--start=42', '--speed=1.5', 'https://www.twitch.tv/videos/123456789'])
   } finally {
     settingValues.delete('externalPlayerCustomArgs')
