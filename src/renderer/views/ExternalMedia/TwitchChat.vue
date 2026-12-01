@@ -183,8 +183,9 @@
         />
       </div>
     </div>
+    <!-- The notice stays after signing out, as it can be about the last message sent -->
     <div
-      v-if="account"
+      v-if="account || chatNotice"
       class="twitchChatComposer"
     >
       <p
@@ -195,6 +196,7 @@
         {{ chatNotice }}
       </p>
       <FtInput
+        v-if="account"
         ref="composer"
         variant="rounded"
         :icon="['fas', 'message']"
