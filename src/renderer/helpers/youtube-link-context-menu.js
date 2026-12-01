@@ -2,6 +2,7 @@ import { shallowRef } from 'vue'
 
 import store from '../store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { downloadMenuItem } from './templateDownloads'
@@ -112,28 +113,37 @@ export function getVideoLinkDetails(link) {
  * The video's details for the watch queue, a playlist or the history. The
  * history has them already, otherwise they load like for shared links.
  * @param {string} videoId
+ * @param {boolean} [refreshLive] Whether a history entry saved while the video was live or upcoming loads its current state, keeping its progress
  */
-async function loadVideo(videoId) {
+async function loadVideo(videoId, refreshLive = false) {
   const entry = store.getters.getHistoryCacheById[videoId]
-  if (entry) return { ...entry, type: 'video' }
-  return await loadVideoMetadata(videoId, new AbortController().signal)
+  if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
+  const video = await loadVideoMetadata(videoId, new AbortController().signal)
+  if (!entry) return video
+  // Only the state, since the backends don't load every detail the entry has
+  return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
 }
 
 /**
  * Runs an action with the video's details, or reports that they didn't load.
+ * An action whose details load after a profile switch is dropped, so that it
+ * can't write into the other profile's data.
  * @param {string} videoId
  * @param {(key: string) => string} t
  * @param {(video: object) => unknown} action
+ * @param {boolean} [refreshLive] See `loadVideo`
  */
-async function withVideo(videoId, t, action) {
+async function withVideo(videoId, t, action, refreshLive = false) {
+  const scope = getDataScope()
   let video
   try {
-    video = await loadVideo(videoId)
+    video = await loadVideo(videoId, refreshLive)
   } catch (error) {
     console.error('Unable to load video information for a link', error)
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
     return
   }
+  if (scope !== getDataScope()) return
   await action(video)
 }
 
@@ -219,7 +229,9 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
         if (store.getters.getWatchedPercentageThreshold === 0) {
           await store.dispatch('removeFromHistory', videoId)
         } else {
-          await store.dispatch('updateHistory', { ...historyEntry, isWatched: false })
+          // Progress saved since the menu opened stays
+          const latestEntry = store.getters.getHistoryCacheById[videoId] ?? historyEntry
+          await store.dispatch('updateHistory', { ...latestEntry, isWatched: false })
         }
         showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
       }
@@ -228,7 +240,8 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
     items.push({
       label: t('Video.Mark As Watched'),
       icon: ['fas', 'eye'],
-      // `loadVideo` returns the history entry if there is one, which keeps its progress
+      // `loadVideo` returns the history entry if there is one, which keeps its progress,
+      // with the current state of a stream that was live when it was saved
       run: () => withVideo(videoId, t, async (video) => {
         // Like video cards, which offer it only for videos that already ended
         if (!canMarkHistoryEntryAsWatched(video)) {
@@ -247,7 +260,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
           type: 'video'
         })
         showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
-      })
+      }, true)
     })
   }
   if (historyEntry) {

@@ -97,6 +97,16 @@ export function getTabShareLink(route) {
   return url ? { url, isYouTube: false } : null
 }
 
+// The channel sections of the app's channel tabs. Other tabs link the channel itself.
+const YOUTUBE_CHANNEL_SECTIONS = new Map([
+  ['videos', 'videos'], ['shorts', 'shorts'], ['live', 'streams'], ['playlists', 'playlists'], ['podcasts', 'podcasts'],
+  ['courses', 'courses'], ['releases', 'releases'], ['community', 'community'], ['about', 'about']
+])
+const INVIDIOUS_CHANNEL_SECTIONS = new Map([
+  ['videos', 'videos'], ['shorts', 'shorts'], ['live', 'streams'], ['playlists', 'playlists'], ['podcasts', 'podcasts'],
+  ['releases', 'releases'], ['community', 'community']
+])
+
 /**
  * @param {string} routeWithQuery
  * @param {boolean} toYouTube
@@ -112,8 +122,11 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
   switch (route) {
     case 'playlist':
       return `${origin}/playlist?list=${id}`
-    case 'channel':
-      return `${origin}/channel/${id}`
+    case 'channel': {
+      const tab = path.split('/').filter(p => p)[2]
+      const section = (toYouTube ? YOUTUBE_CHANNEL_SECTIONS : INVIDIOUS_CHANNEL_SECTIONS).get(tab)
+      return `${origin}/channel/${id}${section ? `/${section}` : ''}`
+    }
     case 'hashtag':
       return `${origin}/hashtag/${id}`
     case 'watch': {
