@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sincronizar agora"
     Synced: "Sincronizado com o YouTube"
     Sync Failed: "Não foi possível sincronizar com o YouTube: {error}"
+    Play With Account: "Reproduzir automaticamente vídeos bloqueados com esta conta"
   Diagnostics:
     Diagnostics: Diagnóstico
     Description: Enquanto o registo de diagnóstico estiver ativo, o OpenTubeX mantém as mensagens de registo recentes na memória para que as possa anexar a relatórios de erros. Nunca as guarda nem as envia por iniciativa própria, e desativar o registo elimina-as. Os relatórios omitem cookies, tokens, endereços IP e parâmetros de URL, mas podem incluir os ID dos vídeos que reproduziu, por isso verifique o relatório antes de o partilhar.
@@ -2345,6 +2346,8 @@ Video:
     Run: "Executar"
     LaunchCanceledTemplate: "{externalPlayer} não foi aberto"
   Save Thumbnail: Guardar miniatura
+  IP block account hint: O OpenTubeX também pode reproduzir estes vídeos com a sua conta do YouTube. Inicie sessão em Configurações > Contas e sincronização.
+  Retry With YouTube Account: Tentar novamente com a conta do YouTube
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista já estão pré-carregados"
   Playlist Preload Progress: "A pré-carregar vídeos: {completed} de {requested}"
@@ -2581,6 +2584,7 @@ Tooltips:
     Add to YouTube Watch History: "Os vídeos que reproduz são adicionados ao seu histórico de visualizações do YouTube, para que as recomendações do YouTube aprendam com eles. Nada é adicionado enquanto o histórico estiver em pausa no YouTube."
     YouTube Watch History: "Se o YouTube guarda os vídeos que vê com este canal, em todos os dispositivos. Desativar esta opção coloca em pausa o histórico de visualizações no YouTube."
     Rate Videos: "Mostra os botões gosto e não gosto nos vídeos e nas publicações. Para mostrar a sua classificação, cada vídeo que abre é consultado no YouTube com a sua conta, por isso o YouTube fica a saber que vídeos abre, mesmo quando não são adicionados ao seu histórico de visualizações. As classificações das publicações não são consultadas, por isso só aparecem as que fizer aqui."
+    Play With Account: "Quando o YouTube se recusa a reproduzir um vídeo sem sessão iniciada, por exemplo devido a um bloqueio de IP, a uma verificação «não sou um robô» ou a uma restrição de idade, o OpenTubeX volta a pedi-lo de imediato com a sua conta, em vez de oferecer uma nova tentativa com ela. O YouTube fica então a saber quais destes vídeos reproduz, mesmo quando não são adicionados ao seu histórico de visualizações."
   General Settings:
     Invidious Instance Credentials: 'Só é necessário se a instância pedir um nome de utilizador e uma palavra-passe. São guardados apenas neste dispositivo e enviados apenas para esta instância.'
     Reply Notifications: "O OpenTubeX verifica se os comentários que acompanha receberam novas respostas. Também o avisa quando um criador dá um coração a um dos seus comentários. Um comentário continua a ser acompanhado até passarem 30 dias sem novas respostas, corações ou sem que o abra. Podem ser acompanhados até 50 comentários em simultâneo, pelo que acompanhar mais faz deixar de acompanhar os que estão inativos há mais tempo. Acompanhe qualquer comentário com o botão do sino ao lado."

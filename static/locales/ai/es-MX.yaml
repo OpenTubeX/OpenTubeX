@@ -500,6 +500,7 @@ Settings:
     Sync Now: "Sincronizar ahora"
     Synced: "Sincronizado con YouTube"
     Sync Failed: "No se pudo sincronizar con YouTube: {error}"
+    Play With Account: "Reproducir automáticamente videos bloqueados con esta cuenta"
   Diagnostics:
     Diagnostics: Diagnóstico
     Description: Mientras el registro de diagnóstico está activado, OpenTubeX guarda los mensajes de registro recientes en la memoria para que puedas adjuntarlos a reportes de errores. Nunca los guarda ni los envía por su cuenta, y desactivar el registro los elimina. Los reportes omiten cookies, tokens, direcciones IP y parámetros de URL, pero pueden incluir los ID de los videos que reprodujiste, así que revisa el reporte antes de compartirlo.
@@ -2300,7 +2301,7 @@ Video:
   Retry With yt-dlp Extraction: Reintentar con la extracción de yt-dlp
   Reloading video after streaming URL error: Recargando el video tras un error en la URL de emisión
   MembersOnly: Los videos solo para miembros no se pueden ver con OpenTubeX ya que requieren un inicio de sesión en Google y una membresía pagada al canal del cargador.
-  AgeRestricted: Los videos con restricciones de edad no se pueden ver con OpenTubeX ya que requieren iniciar sesión en Google y usar una cuenta de YouTube verificada por edad.
+  AgeRestricted: Este video con restricción de edad requiere una cuenta de Google con la edad verificada.
   Configure Restricted Playback Cookies Hint: "Configura las cookies en Ajustes → Avanzado → Software externo → Cookies de yt-dlp."
   Try With Configured Cookies: Probar con las cookies configuradas
   Restricted Playback Authentication Failed Template: 'yt-dlp no pudo acceder a este video con las cookies configuradas: {error}'
@@ -2672,6 +2673,8 @@ Video:
     Run: "Ejecutar"
     LaunchCanceledTemplate: "No se abrió {externalPlayer}"
   Save Thumbnail: Guardar miniatura
+  IP block account hint: OpenTubeX también puede reproducir estos videos con tu cuenta de YouTube. Inicia sesión en Ajustes > Cuentas y sincronización.
+  Retry With YouTube Account: Reintentar con la cuenta de YouTube
 Playlist:
   Playlist Already Preloaded: "Todos los videos de la lista ya están precargados"
   Playlist Preload Progress: "Precargando videos: {completed} de {requested}"
@@ -2938,6 +2941,7 @@ Tooltips:
     Add to YouTube Watch History: "Los videos que reproduces se agregan a tu historial de reproducciones de YouTube, para que las recomendaciones de YouTube aprendan de ellos. No se agrega nada mientras el historial esté en pausa en YouTube."
     YouTube Watch History: "Si YouTube guarda los videos que ves con este canal, en todos los dispositivos. Si desactivas esta opción, se pausa el historial de reproducciones en YouTube."
     Rate Videos: "Muestra los botones de me gusta y no me gusta en los videos y las publicaciones. Para mostrar tu calificación, cada video que abres se consulta en YouTube con tu cuenta, así que YouTube sabe qué videos abres, aunque no se agreguen a tu historial de reproducciones. Las calificaciones de las publicaciones no se consultan, así que solo se muestran las que haces aquí."
+    Play With Account: "Cuando YouTube se niega a reproducir un video sin iniciar sesión, por ejemplo por un bloqueo de IP, una verificación de «no soy un robot» o una restricción de edad, OpenTubeX vuelve a solicitarlo con tu cuenta de inmediato, en lugar de ofrecerte reintentar con ella. Así, YouTube sabe cuáles de estos videos reproduces, aunque no se agreguen a tu historial de reproducciones."
   General Settings:
     Invidious Instance Credentials: 'Solo es necesario si la instancia pide un nombre de usuario y una contraseña. Solo se guardan en este dispositivo y solo se envían a esta instancia.'
     Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."

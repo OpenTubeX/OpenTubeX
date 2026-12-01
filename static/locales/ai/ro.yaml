@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sincronizați acum"
     Synced: "Sincronizat cu YouTube"
     Sync Failed: "Sincronizarea cu YouTube nu a reușit: {error}"
+    Play With Account: "Redați automat videoclipurile blocate cu acest cont"
   Diagnostics:
     Diagnostics: Diagnosticare
     Description: Cât timp jurnalul de diagnosticare este activ, OpenTubeX păstrează în memorie mesajele recente din jurnal, ca să le poți atașa la rapoartele de erori. Nu le salvează și nu le trimite niciodată de la sine, iar dezactivarea jurnalului le șterge. Rapoartele omit cookie-urile, tokenurile, adresele IP și parametrii URL, dar pot include ID-urile videoclipurilor redate, așa că verifică un raport înainte de a-l distribui.
@@ -2393,6 +2394,8 @@ Video:
     Run: "Rulează"
     LaunchCanceledTemplate: "{externalPlayer} nu a fost deschis"
   Save Thumbnail: Salvează miniatura
+  IP block account hint: OpenTubeX poate reda aceste videoclipuri și cu contul dvs. YouTube. Conectați-vă în Setări > Conturi și sincronizare.
+  Retry With YouTube Account: Reîncearcă folosind contul YouTube
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2635,6 +2638,7 @@ Tooltips:
     Add to YouTube Watch History: "Videoclipurile pe care le redați sunt adăugate în istoricul vizionărilor YouTube, astfel încât recomandările YouTube să învețe din ele. Nu se adaugă nimic cât timp istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
     Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
+    Play With Account: "Când YouTube refuză să redea un videoclip fără conectare, de exemplu din cauza unei blocări IP, a unei verificări „nu sunt robot” sau a unei restricții de vârstă, OpenTubeX îl solicită imediat din nou folosind contul tău, în loc să ofere o nouă încercare cu acesta. Astfel, YouTube află care dintre aceste videoclipuri le redai, chiar și atunci când nu sunt adăugate în istoricul de vizionare."
   General Settings:
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
     Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."

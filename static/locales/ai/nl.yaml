@@ -470,6 +470,7 @@ Settings:
     Sync Now: "Nu synchroniseren"
     Synced: "Gesynchroniseerd met YouTube"
     Sync Failed: "Kan niet synchroniseren met YouTube: {error}"
+    Play With Account: "Geblokkeerde video's automatisch met dit account afspelen"
   Diagnostics:
     Diagnostics: Diagnostiek
     Description: Zolang het diagnoselogboek is ingeschakeld, bewaart OpenTubeX recente logberichten in het geheugen zodat je ze aan bugrapporten kunt toevoegen. Het slaat ze nooit uit zichzelf op en verstuurt ze nooit, en als je het logboek uitschakelt, worden ze verwijderd. Rapporten laten cookies, tokens, IP-adressen en URL-parameters weg, maar kunnen ID's bevatten van video's die je hebt afgespeeld, dus controleer een rapport voordat je het deelt.
@@ -2410,6 +2411,8 @@ Video:
     Run: "Uitvoeren"
     LaunchCanceledTemplate: "{externalPlayer} is niet geopend"
   Save Thumbnail: Miniatuur opslaan
+  IP block account hint: OpenTubeX kan deze video's ook met uw YouTube-account afspelen. Log in via Instellingen > Accounts en synchronisatie.
+  Retry With YouTube Account: Opnieuw proberen met YouTube-account
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2648,6 +2651,7 @@ Tooltips:
     Rate Videos: "Toont knoppen om video's en posts leuk of niet leuk te vinden. Om je beoordeling te tonen, wordt elke video die je opent met je account op YouTube opgezocht, zodat YouTube weet welke video's je opent, ook als ze niet aan je kijkgeschiedenis worden toegevoegd. Beoordelingen van posts worden niet opgezocht, dus alleen de beoordelingen die je hier geeft worden getoond."
     Sync Subscriptions: "Kanalen waarop u zich op YouTube abonneert, worden toegevoegd aan ‘Alle kanalen’, en kanalen waarvan u daar het abonnement opzegt, worden uit elk profiel verwijderd. Abonneren of deabonneren hier in ‘Alle kanalen’ doet hetzelfde op YouTube."
     Sync Playlists: "Uw YouTube-afspeellijsten, ‘Later bekijken’ en ‘Video's die ik leuk vind’ verschijnen in ‘Jouw afspeellijsten’, en wijzigingen die u er hier in aanbrengt, worden ook op YouTube doorgevoerd. Ze worden niet gesynchroniseerd met uw andere apparaten en niet meegenomen wanneer u alle afspeellijsten exporteert of een back-up van uw gegevens maakt. Wanneer u dit uitschakelt of uitlogt, kunt u ze als gewone afspeellijsten op dit apparaat behouden. Hoe dan ook blijven ze op YouTube staan."
+    Play With Account: "Als YouTube weigert een video zonder inloggen af te spelen, bijvoorbeeld door een IP-blokkade, een ‘ik ben geen robot’-controle of een leeftijdsbeperking, vraagt OpenTubeX deze meteen opnieuw op met je account, in plaats van aan te bieden het daarmee opnieuw te proberen. YouTube weet dan welke van deze video's je afspeelt, ook als ze niet aan je kijkgeschiedenis worden toegevoegd."
   General Settings:
     Invidious Instance Credentials: 'Alleen nodig als de instantie om een gebruikersnaam en wachtwoord vraagt. Ze worden alleen op dit apparaat opgeslagen en alleen naar deze instantie verzonden.'
     Reply Notifications: "OpenTubeX controleert de reacties die je volgt op nieuwe antwoorden. Het laat je ook weten wanneer een maker een van je reacties een hartje geeft. Een reactie blijft gevolgd totdat er 30 dagen voorbijgaan zonder nieuwe antwoorden, hartjes of dat je de reactie opent. Maximaal 50 reacties blijven gevolgd, dus als je er meer volgt, stop je met het volgen van de reacties die het langst inactief zijn. Volg een reactie met de belknop ernaast."

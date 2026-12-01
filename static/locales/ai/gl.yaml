@@ -470,6 +470,7 @@ Settings:
     Sync Now: "Sincronizar agora"
     Synced: "Sincronizado con YouTube"
     Sync Failed: "Non se puido sincronizar con YouTube: {error}"
+    Play With Account: "Reproducir automaticamente vídeos bloqueados con esta conta"
   Diagnostics:
     Diagnostics: Diagnóstico
     Description: Mentres o rexistro de diagnóstico está activado, OpenTubeX garda as mensaxes de rexistro recentes na memoria para que poidas achegalas aos informes de erros. Nunca as garda nin as envía pola súa conta, e desactivar o rexistro elimínaas. Os informes omiten cookies, tokens, enderezos IP e parámetros de URL, pero poden incluír os ID dos vídeos que reproduciches, así que revisa o informe antes de compartilo.
@@ -2404,6 +2405,8 @@ Video:
     Run: "Executar"
     LaunchCanceledTemplate: "Non se abriu {externalPlayer}"
   Save Thumbnail: Gardar miniatura
+  IP block account hint: OpenTubeX tamén pode reproducir estes vídeos coa túa conta de YouTube. Inicia sesión en Axustes > Contas e sincronización.
+  Retry With YouTube Account: Tentar de novo coa conta de YouTube
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista xa están precargados"
   Playlist Preload Progress: "Precargando vídeos: {completed} de {requested}"
@@ -2642,6 +2645,7 @@ Tooltips:
     Rate Videos: "Mostra os botóns de gústame e non me gusta nos vídeos e nas publicacións. Para mostrar a túa valoración, cada vídeo que abres consúltase en YouTube coa túa conta, así que YouTube sabe que vídeos abres, aínda que non se engadan ao teu historial de reprodución. As valoracións das publicacións non se consultan, así que só se mostran as que fas aquí."
     Sync Subscriptions: "As canles ás que te subscribes en YouTube engádense a «Tódalas canles», e as canles das que cancelas a subscrición alí elimínanse de todos os perfís. Subscribirse ou cancelar a subscrición aquí en «Tódalas canles» fai o mesmo en YouTube."
     Sync Playlists: "As túas listas de reprodución de YouTube, «Ver máis tarde» e «Vídeos que me gustan» aparecen en «As túas listaxes de reprodución», e os cambios que fagas nelas aquí tamén se fan en YouTube. Non se sincronizan cos teus outros dispositivos nin se inclúen cando exportas todas as listas de reprodución ou fas unha copia de seguranza dos teus datos. Cando desactivas isto ou pechas sesión, podes conservalas neste dispositivo como listas de reprodución normais. En calquera caso, seguen en YouTube."
+    Play With Account: "Cando YouTube se nega a reproducir un vídeo sen iniciar sesión, por exemplo por un bloqueo de IP, unha comprobación de «non son un robot» ou unha restrición de idade, OpenTubeX volve solicitalo de inmediato coa túa conta, en lugar de ofrecerche tentalo de novo con ela. Así, YouTube sabe cales destes vídeos reproduces, aínda que non se engadan ao teu historial de reprodución."
   General Settings:
     Invidious Instance Credentials: 'Só é necesario se a instancia pide un nome de usuario e un contrasinal. Só se gardan neste dispositivo e só se envían a esta instancia.'
     Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."

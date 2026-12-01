@@ -554,6 +554,7 @@ Settings:
     Remove Playlists: "Von diesem Gerät entfernen"
     Keep Playlists Failed: "Die Playlists konnten nicht behalten werden: {error}"
     Rate Videos: "Videos und Beiträge mit „Mag ich“ oder „Mag ich nicht“ bewerten"
+    Play With Account: "Gesperrte Videos automatisch mit diesem Konto abspielen"
     Sync Now: "Jetzt synchronisieren"
     Synced: "Mit YouTube synchronisiert"
     Sync Failed: "Synchronisierung mit YouTube fehlgeschlagen: {error}"
@@ -2965,8 +2966,10 @@ Video:
       No Devices: "Keine FCast-Empfänger gefunden"
       No Source: "Kein kompatibler Stream für FCast"
   IP block: YouTube hat deine IP-Adresse für das Ansehen von Videos gesperrt, oder dieses Video enthält möglicherweise Inhalte mit Minderjährigen, auf die YouTube für nicht angemeldete Nutzer den Zugriff einschränkt. Sollte es sich um eine IP-Sperre handeln, versuche es mit einem anderen VPN oder Proxy.
+  IP block account hint: OpenTubeX kann diese Videos auch mit deinem YouTube-Konto abspielen. Melde dich dazu unter Einstellungen > Konten & Synchronisierung an.
   Retry With Built-in Extraction: Erneut mit der integrierten Extraktion versuchen
   Retry With yt-dlp Extraction: Erneut mit der yt-dlp-Extraktion versuchen
+  Retry With YouTube Account: Erneut mit YouTube-Konto versuchen
   Unlisted: Nicht gelistet
   AI: KI
   AI-generated content: KI-generierte Inhalte
@@ -3350,6 +3353,7 @@ Tooltips:
     Sync Playlists: "Deine YouTube-Playlists, „Später ansehen“ und „Videos mit ‚Mag ich‘-Bewertung“ erscheinen unter „Deine Playlists“, und deine Änderungen daran werden auch auf YouTube übernommen. Sie werden nicht mit deinen anderen Geräten synchronisiert und nicht einbezogen, wenn du alle Playlists exportierst oder deine Daten sicherst. Wenn du das ausschaltest oder dich abmeldest, kannst du sie als normale Playlists auf diesem Gerät behalten. Auf YouTube bleiben sie in jedem Fall erhalten."
     Add to YouTube Watch History: "Videos, die du abspielst, werden zu deinem YouTube-Verlauf hinzugefügt, damit die Empfehlungen von YouTube daraus lernen. Solange der Verlauf auf YouTube pausiert ist, wird nichts hinzugefügt."
     YouTube Watch History: "Ob YouTube die Videos speichert, die du mit diesem Kanal ansiehst, auf allen Geräten. Wenn du das ausschaltest, wird der Verlauf auf YouTube pausiert."
+    Play With Account: "Wenn YouTube ein Video ohne Anmeldung nicht abspielt, etwa wegen einer IP-Sperre, einer „Kein Bot“-Prüfung oder einer Altersbeschränkung, fragt OpenTubeX es sofort erneut mit deinem Konto an, statt einen neuen Versuch damit anzubieten. YouTube erfährt dann, welche dieser Videos du abspielst, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden."
     Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
   Twitch Account Settings:
     Sync Follows: "Kanälen, denen du auf Twitch folgst, folgst du auch hier, und Kanälen, denen du dort entfolgst, entfolgst du auch hier. Wenn du hier einem Twitch-Kanal folgst oder entfolgst, passiert das auch auf Twitch. Die erste Synchronisierung fügt nur Kanäle hinzu."

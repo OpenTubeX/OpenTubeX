@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synchronizovať teraz"
     Synced: "Synchronizované s YouTube"
     Sync Failed: "Synchronizácia s YouTube zlyhala: {error}"
+    Play With Account: "Automaticky prehrávať blokované videá s týmto účtom"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kým je diagnostický denník zapnutý, OpenTubeX uchováva nedávne správy denníka v pamäti, aby ste ich mohli priložiť k hláseniam chýb. Nikdy ich sám neukladá ani neodosiela a vypnutím denníka sa vymažú. Hlásenia vynechávajú súbory cookie, tokeny, IP adresy a parametre URL, môžu však obsahovať ID prehratých videí, preto hlásenie pred zdieľaním skontrolujte.
@@ -2344,6 +2345,8 @@ Video:
     Run: "Spustiť"
     LaunchCanceledTemplate: "{externalPlayer} sa neotvoril"
   Save Thumbnail: Uložiť miniatúru
+  IP block account hint: OpenTubeX môže tieto videá prehrávať aj s vaším účtom YouTube. Prihláste sa v sekcii Nastavenia > Účty a synchronizácia.
+  Retry With YouTube Account: Skúsiť znova s účtom YouTube
 Playlist:
   Playlist Already Preloaded: "Všetky videá v playliste sú už predbežne načítané"
   Playlist Preload Progress: "Predbežné načítavanie videí: {completed} z {requested}"
@@ -2580,6 +2583,7 @@ Tooltips:
     Add to YouTube Watch History: "Prehrávané videá sa pridávajú do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania YouTube. Keď je história na YouTube pozastavená, nič sa nepridáva."
     YouTube Watch History: "Či YouTube ukladá videá, ktoré pozeráte s týmto kanálom, na všetkých zariadeniach. Vypnutím tejto možnosti sa história pozerania na YouTube pozastaví."
     Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
+    Play With Account: "Keď YouTube odmietne prehrať video bez prihlásenia, napríklad pre blokovanie IP adresy, overenie „nie som robot“ alebo vekové obmedzenie, OpenTubeX si ho hneď vyžiada znova s vaším účtom namiesto toho, aby ponúkol opakovanie pokusu s ním. YouTube sa potom dozvie, ktoré z týchto videí prehrávate, aj keď sa nepridávajú do vašej histórie pozerania."
   General Settings:
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
     Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."

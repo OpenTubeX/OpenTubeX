@@ -785,6 +785,7 @@ Settings:
     Remove Playlists: "Remove from this device"
     Keep Playlists Failed: "Could not keep the playlists: {error}"
     Rate Videos: "Like and dislike videos and posts"
+    Play With Account: "Automatically play blocked videos with this account"
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
@@ -2914,8 +2915,10 @@ Video:
     Empty: This transcript does not contain any text.
     No Results: No transcript segments match your search.
   IP block: 'YouTube has blocked your IP address from watching videos, or this video may contain content featuring minors that YouTube restricts access to for signed-out users. If this is an IP block, try switching to a different VPN or proxy.'
+  IP block account hint: 'OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.'
   Retry With Built-in Extraction: Retry with built-in extraction
   Retry With yt-dlp Extraction: Retry with yt-dlp extraction
+  Retry With YouTube Account: Retry with YouTube account
   Reloading video after streaming URL error: Reloading video after streaming URL error
   MembersOnly: This members-only video requires a Google account with an active membership to this channel.
   AgeRestricted: This age-restricted video requires an age-verified Google account.
@@ -3688,6 +3691,7 @@ Tooltips:
     Sync Playlists: "Your YouTube playlists, Watch later, and Liked videos appear in Your Playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
+    Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a \"not a bot\" check, or an age restriction, OpenTubeX requests it again with your account right away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
   Twitch Account Settings:
     Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."

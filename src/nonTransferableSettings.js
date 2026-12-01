@@ -66,6 +66,7 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'youTubeAccountWatchHistory',
   'youTubeAccountVideoRatings',
   'youTubeAccountReplyNotifications',
+  'youTubeAccountPlayback',
   // So is the Twitch account.
   'twitchAccount',
   'twitchAccountSyncFollows',

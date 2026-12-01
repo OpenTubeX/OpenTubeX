@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sincronizza ora"
     Synced: "Sincronizzato con YouTube"
     Sync Failed: "Impossibile sincronizzare con YouTube: {error}"
+    Play With Account: "Riproduci automaticamente i video bloccati con questo account"
   Diagnostics:
     Diagnostics: Diagnostica
     Description: Finché il log diagnostico è attivo, OpenTubeX conserva in memoria i messaggi di log recenti per consentirti di allegarli alle segnalazioni di bug. Non li salva né li invia mai di sua iniziativa, e disattivare il log li elimina. I rapporti escludono cookie, token, indirizzi IP e parametri URL, ma possono contenere gli ID dei video che hai riprodotto, quindi controlla un rapporto prima di condividerlo.
@@ -2344,6 +2345,8 @@ Video:
     Run: "Avvia"
     LaunchCanceledTemplate: "{externalPlayer} non è stato aperto"
   Save Thumbnail: Salva miniatura
+  IP block account hint: OpenTubeX può riprodurre questi video anche con il tuo account YouTube. Accedi in Impostazioni > Account e sincronizzazione.
+  Retry With YouTube Account: Riprova con l'account YouTube
 Playlist:
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
@@ -2580,6 +2583,7 @@ Tooltips:
     Rate Videos: "Mostra i pulsanti Mi piace e Non mi piace su video e post. Per mostrare la tua valutazione, ogni video che apri viene cercato su YouTube con il tuo account, quindi YouTube sa quali video apri, anche quando non vengono aggiunti alla cronologia visualizzazioni. Le valutazioni dei post non vengono cercate, quindi si vedono solo quelle che dai qui."
     Sync Subscriptions: "I canali a cui ti iscrivi su YouTube vengono aggiunti a «Tutti i canali», e quelli da cui annulli l'iscrizione lì vengono rimossi da tutti i profili. Iscriversi o annullare l'iscrizione qui in «Tutti i canali» fa lo stesso su YouTube."
     Sync Playlists: "Le tue playlist di YouTube, «Guarda più tardi» e «Video piaciuti» compaiono in «Le tue playlist», e le modifiche che vi apporti qui vengono applicate anche su YouTube. Non vengono sincronizzate con gli altri tuoi dispositivi né incluse quando esporti tutte le playlist o esegui il backup dei tuoi dati. Quando disattivi questa opzione o esci, puoi mantenerle su questo dispositivo come playlist normali. In ogni caso, restano su YouTube."
+    Play With Account: "Quando YouTube si rifiuta di riprodurre un video senza accesso, ad esempio a causa di un blocco dell'IP, di una verifica «non sono un robot» o di una limitazione d'età, OpenTubeX lo richiede subito di nuovo con il tuo account, invece di proporti di riprovare con esso. YouTube viene così a sapere quali di questi video riproduci, anche quando non vengono aggiunti alla cronologia visualizzazioni."
   General Settings:
     Invidious Instance Credentials: 'Necessari solo se l''istanza richiede un nome utente e una password. Vengono salvati solo su questo dispositivo e inviati solo a questa istanza.'
     Reply Notifications: "OpenTubeX controlla se i commenti che segui ricevono nuove risposte. Ti avvisa anche quando un creator mette un cuore a uno dei tuoi commenti. Un commento resta seguito finché non passano 30 giorni senza nuove risposte, cuori o che tu lo apra. Si possono seguire fino a 50 commenti alla volta, quindi seguirne altri interrompe il follow dei commenti inattivi da più tempo. Segui qualsiasi commento con il pulsante a forma di campanella accanto."
