@@ -31,6 +31,7 @@
             :setting-key="page.settingId"
             :select-names="pageViewTypeNames"
             :select-values="PAGE_VIEW_TYPE_VALUES"
+            :option-icons="PAGE_VIEW_TYPE_OPTION_ICONS"
             @change="store.dispatch(defaultUpdaterId(page.settingId), $event)"
           />
         </FtSettingsRow>
@@ -52,7 +53,7 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId } from '../../../store/modules/settings'
-import { useViewTypeNames } from '../../../composables/useListType'
+import { PAGE_VIEW_TYPE_OPTION_ICONS, useViewTypeNames } from '../../../composables/useListType'
 import { LIST_TYPE_PAGES, VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { filterAvailableNavigationItems } from '../../../../navigationAvailability'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'

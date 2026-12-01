@@ -1,10 +1,11 @@
-import { normalizeToastPosition, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
+import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './appFont.js'
 import {
   getHoldPlaybackRateMultiplierNames,
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
   normalizeHoldPlaybackRateMultiplier,
 } from './holdPlaybackRate.js'
+import { BLOCKED_ITEMS_MODE_ICONS, MEDIA_FORMAT_ICONS, VISIBILITY_MODE_ICONS } from './settingOptionIcons.js'
 
 const CORE_QUICK_SETTINGS = [
   ['baseTheme', 'appearance', 'Settings.Theme Settings.Base Theme.Base Theme', { control: 'select', icon: ['fas', 'palette'] }],
@@ -19,7 +20,7 @@ const CORE_QUICK_SETTINGS = [
   ['defaultPlayback', 'playback', 'Settings.Player Settings.Default Playback Rate', { control: 'slider', icon: ['fas', 'gauge-high'] }],
   ['playNextVideo', 'playback', 'Settings.Player Settings.Play Next Video', { control: 'toggle', icon: ['fas', 'forward-step'] }],
   ['enableSubtitlesByDefault', 'playback', 'Settings.Player Settings.Turn on Subtitles by Default', { control: 'toggle', icon: ['fas', 'closed-captioning'] }],
-  ['listType', 'content', 'Settings.General Settings.Video View Type.Video View Type', { control: 'select', icon: ['fas', 'grip'] }],
+  ['listType', 'content', 'Settings.General Settings.Video View Type.Video View Type', { control: 'select', icon: ['fas', 'border-all'] }],
   ['playlistViewType', 'content', 'Settings.General Settings.Playlist View Type.Playlist View Type', { control: 'select', icon: ['fas', 'list'] }],
   ['hideRecommendedVideos', 'content', 'Settings.Distraction Free Settings.Hide Recommended Videos', { control: 'toggle', icon: ['fas', 'eye-slash'] }],
   ['hideComments', 'content', 'Settings.Distraction Free Settings.Hide Comments', { control: 'toggle', icon: ['fas', 'comment'] }],
@@ -40,6 +41,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Player Settings.Default Media Format.Legacy Formats',
       'Settings.Player Settings.Default Media Format.Audio Formats',
     ],
+    optionIcons: MEDIA_FORMAT_ICONS,
     icon: ['fas', 'file-video'],
   },
   {
@@ -116,6 +118,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Theme Settings.Toast Position.Top Center',
       'Settings.Theme Settings.Toast Position.Top Right',
     ],
+    optionIcons: TOAST_POSITION_ICONS,
     effectiveValue: settings => normalizeToastPosition(settings.toastPosition),
     icon: ['fas', 'message'],
   },
@@ -130,6 +133,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Distraction Free Settings.Collapsed',
       'Settings.Distraction Free Settings.Expanded',
     ],
+    optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'robot'],
   },
   {
@@ -143,6 +147,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Distraction Free Settings.Blocked Items.Blur',
       'Settings.Distraction Free Settings.Blocked Items.Show',
     ],
+    optionIcons: BLOCKED_ITEMS_MODE_ICONS,
     icon: ['fas', 'eye-slash'],
   },
   {
@@ -156,6 +161,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Distraction Free Settings.Video Description Modes.Collapsed',
       'Settings.Distraction Free Settings.Video Description Modes.Expanded',
     ],
+    optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'file-lines'],
   },
   ['hideSideBarOnWatchPages', 'Settings.Theme Settings.Hide Side Bar on Watch Pages', 'appearance', ['fas', 'eye-slash']],

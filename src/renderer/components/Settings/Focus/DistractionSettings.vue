@@ -116,6 +116,7 @@
           setting-key="aiVideoSummaryMode"
           :select-names="visibilityModeNames"
           :select-values="VISIBILITY_MODES"
+          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
           @change="store.dispatch('updateAiVideoSummaryMode', $event)"
         />
       </FtSettingsRow>
@@ -132,6 +133,7 @@
           setting-key="videoCardAiSummaries"
           :select-names="videoCardAiSummaryNames"
           :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
+          :option-icons="[['fas', 'ellipsis-vertical'], ['fas', 'arrow-pointer']]"
           @change="store.dispatch('updateVideoCardAiSummaries', $event)"
         />
       </FtSettingsRow>
@@ -146,6 +148,7 @@
           setting-key="videoDescriptionMode"
           :select-names="videoDescriptionModeNames"
           :select-values="VISIBILITY_MODES"
+          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
           @change="store.dispatch('updateVideoDescriptionMode', $event)"
         />
       </FtSettingsRow>
@@ -166,6 +169,7 @@
           setting-key="blockedItemsMode"
           :select-names="blockedItemsModeNames"
           :select-values="BLOCKED_ITEMS_MODES"
+          :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
           @change="store.dispatch('updateBlockedItemsMode', $event)"
         />
       </FtSettingsRow>
@@ -221,6 +225,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import store from '../../../store/index'
 
 import { showToast } from '../../../helpers/utils'
+import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
 
 const { t } = useI18n()
