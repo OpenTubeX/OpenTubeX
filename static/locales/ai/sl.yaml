@@ -797,6 +797,9 @@ Settings:
       Tablet: 'Tablični računalnik'
     Video View Type:
       Full Width: Polna širina
+      Per-Page View Types: Vrste prikaza po straneh
+      Global Setting: Uporabi splošno nastavitev ({viewType})
+      For Page: Vrsta prikaza videoposnetkov za {page}
     Grid Columns:
       Grid Columns: Stolpci mreže
       Playlist Grid Columns: Stolpci mreže seznamov predvajanja

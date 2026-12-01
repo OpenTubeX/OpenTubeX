@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref, shallowReactive } from 'vue'
 
 import store from '../store/index'
+import { PAGE_LIST_TYPE_SETTINGS } from '../../pageListTypes'
 import {
   FULL_WIDTH_COLUMNS,
   MAX_THUMBNAIL_SIZE,
@@ -26,9 +27,9 @@ export const GRID_COLUMNS_SETTINGS = {
  * The `columns` value of getThumbnailGridStyles for a thumbnail size setting.
  * Grids forced on a list preference, such as Shorts, keep automatic columns.
  * @param {string} settingKey
+ * @param {string} viewType the view type of the page, see `useViewType`
  */
-export function getGridColumns(settingKey) {
-  const viewType = store.state.settings[VIEW_TYPE_SETTINGS[settingKey]]
+export function getGridColumns(settingKey, viewType) {
   if (viewType === 'fullWidth') return FULL_WIDTH_COLUMNS
   return viewType === 'grid' ? store.state.settings[GRID_COLUMNS_SETTINGS[settingKey]] : 0
 }
@@ -50,7 +51,10 @@ export function useThumbnailSizeSlider(settingKey = 'thumbnailSize') {
   onBeforeUnmount(() => query.removeEventListener('change', updatePhoneWidth))
 
   const maxThumbnailSize = computed(() => {
-    const prefersGrid = store.state.settings[VIEW_TYPE_SETTINGS[settingKey]] !== 'list'
+    const viewTypeSetting = VIEW_TYPE_SETTINGS[settingKey]
+    // The size applies to every page, including those with their own view type.
+    const prefersGrid = store.state.settings[viewTypeSetting] !== 'list' || (viewTypeSetting === 'listType' &&
+      Object.values(PAGE_LIST_TYPE_SETTINGS).some(id => ['grid', 'fullWidth'].includes(store.state.settings[id])))
     const hasVisibleGrid = [...visibleGrids.values()].includes(settingKey)
     return phoneWidth.value && (prefersGrid || hasVisibleGrid)
       ? PHONE_THUMBNAIL_MAX_SIZE

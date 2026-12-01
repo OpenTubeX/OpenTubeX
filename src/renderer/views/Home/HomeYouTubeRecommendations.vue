@@ -68,6 +68,7 @@ import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 import { getYouTubeAccountRecommendations } from '../../helpers/api/youtube-account'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
@@ -76,7 +77,7 @@ import { getYouTubeChannelKey } from '../../helpers/youtube-account-state'
 
 const { t } = useI18n()
 
-const listType = computed(() => store.getters.getListType)
+const listType = useListType()
 /** @type {import('vue').ShallowRef<object[]>} */
 const allVideos = shallowRef([])
 /** @type {import('vue').Ref<string | null>} */
