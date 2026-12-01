@@ -154,7 +154,7 @@ test.describe('break and bedtime reminders', () => {
     await expect(page.getByRole('dialog', { name: 'It\'s time for bed' })).toHaveCount(0)
   })
 
-  test('the bedtime reminder waits for the video to end', async ({ app, page }) => {
+  test('the bedtime reminder waits for the video to end, and skipping tonight lets autoplay continue', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     // Playback reports time while playing, which marks it as active.
@@ -164,7 +164,9 @@ test.describe('break and bedtime reminders', () => {
       store.dispatch('updateBedtimeStart', start)
       store.dispatch('updateBedtimeEnd', end)
       store.dispatch('updateBedtimeReminder', true)
+      store.dispatch('updateStopAutoplayAtBedtimeAndLimit', true)
     }, [timeOfDay(-30), timeOfDay(60)])
+    const stopsAutoplay = () => page.evaluate(() => window.$store.getters.getWellbeingStopsAutoplay)
 
     const prompt = page.getByRole('dialog', { name: 'It\'s time for bed' })
     await expect.poll(() => page.evaluate(() => {
@@ -175,8 +177,10 @@ test.describe('break and bedtime reminders', () => {
 
     await video.evaluate(element => { element.currentTime = element.duration })
     await expect(prompt).toBeVisible()
-    await prompt.getByRole('button', { name: 'Dismiss' }).click()
+    expect(await stopsAutoplay()).toBe(true)
+    await prompt.getByRole('button', { name: 'Skip Tonight' }).click()
     await expect(prompt).toBeHidden()
+    await expect.poll(stopsAutoplay).toBe(false)
   })
 })
 
