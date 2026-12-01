@@ -10,13 +10,14 @@
       hideLabelsSideBar: hideLabelsSideBar && !isSideNavOpen,
       compactNavigation: compactNavigationLabels,
       capacitorTabs: isCapacitor,
-      capacitorPhoneLayout: isCapacitor && !capacitorTabletLayout,
-      capacitorTabletLayout,
-      verticalTabs: useVerticalTabBar,
-      verticalTabsLeft: tabBarPosition === 'left',
-      verticalTabsRight: tabBarPosition === 'right',
-      bottomTabs: isElectron && tabBarPosition === 'bottom',
-      topTabs: (isElectron && tabBarPosition === 'top') || showTabletTabStrip,
+      capacitorPhoneLayout: isCapacitor && !capacitorTabletLayout && !tvLayout,
+      capacitorTabletLayout: capacitorTabletLayout && !tvLayout,
+      tvLayout,
+      verticalTabs: useVerticalTabBar && !tvLayout,
+      verticalTabsLeft: tabBarPosition === 'left' && !tvLayout,
+      verticalTabsRight: tabBarPosition === 'right' && !tvLayout,
+      bottomTabs: isElectron && tabBarPosition === 'bottom' && !tvLayout,
+      topTabs: ((isElectron && tabBarPosition === 'top') || showTabletTabStrip) && !tvLayout,
       customTitleBar: hasCustomTitleBar,
       watchSideNavOverlay: useWatchSideNavOverlay,
       watchSideNavTransitionDisabled
@@ -24,6 +25,7 @@
     :style="appStyle"
   >
     <TabBar
+      v-if="!tvLayout"
       :inert="isAnyPromptOpen"
     />
     <WindowControls
@@ -31,7 +33,7 @@
       @insets="windowControlsInsets = $event"
     />
     <CapacitorTabletTabBar
-      v-if="isCapacitor && store.getters.getTabsEnabled"
+      v-if="isCapacitor && store.getters.getTabsEnabled && !tvLayout"
       :inert="isAnyPromptOpen"
       @request-exit="requestAndroidAppExit"
     />
@@ -45,7 +47,12 @@
       @pointercancel.capture="cancelPageSwipe"
       @click.capture="suppressPageSwipeClick"
     />
+    <TvNavRail
+      v-if="tvLayout"
+      :inert="isAnyPromptOpen"
+    />
     <SideNav
+      v-else
       :inert="isAnyPromptOpen"
       :force-expanded="useWatchSideNavOverlay"
       :data-watch-return-expanded="sideNavOpenBeforeWatchOverlay"
@@ -707,6 +714,7 @@ import { routerKey, useRoute, useRouter } from 'vue-router'
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
+import TvNavRail from './components/TvNavRail/TvNavRail.vue'
 import TabBar from './components/TabBar/TabBar.vue'
 import WindowControls from './components/WindowControls/WindowControls.vue'
 import CapacitorTabletTabBar from './components/TabBar/CapacitorTabletTabBar.vue'
@@ -757,7 +765,7 @@ import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
 import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { calculateColorLuminance, resolveColor } from './helpers/colors'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
-import { deactivateActiveRangeInput, hasVisibleGamepadLayer, initializeGamepadNavigation, initializeRemoteNavigation } from './helpers/gamepadNavigation'
+import { deactivateActiveRangeInput, hasVisibleGamepadLayer, initializeGamepadNavigation, initializeRemoteNavigation, restorePageFocus } from './helpers/gamepadNavigation'
 import { initializeAndroidBack } from './helpers/androidBack'
 import {
   combineAndroidBackPreviews,
@@ -1129,7 +1137,9 @@ const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
 const capacitorTabletLayout = computed(() => isCapacitor && (
   usesCapacitorTabletLayout(capacitorLayoutMode.value, automaticTabletTabStrip.value)
 ))
-const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled)
+const tvLayout = computed(() => store.getters.getTvLayout)
+useRootClass('appTvLayout', tvLayout)
+const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled && !tvLayout.value)
 tabletTabStripQuery.addEventListener('change', handleTabletTabStripChange)
 
 const appStyle = computed(() => {
@@ -1153,7 +1163,7 @@ function handleTabletTabStripChange(event) {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useWatchSideNavOverlay = computed(() => {
-  return store.getters.getHideSideBarOnWatchPages && isPlayerRoutePath(route.path)
+  return store.getters.getHideSideBarOnWatchPages && isPlayerRoutePath(route.path) && !tvLayout.value
 })
 
 const sideNavOpenBeforeWatchOverlay = ref(null)
@@ -3086,6 +3096,10 @@ watch(television, enabled => {
   }
 }, { immediate: true })
 onBeforeUnmount(() => removeRemoteNavigation?.())
+// Back from a video returns the remote's focus to where the page had it.
+watch(() => route.fullPath, () => {
+  if (television.value) requestAnimationFrame(() => requestAnimationFrame(restorePageFocus))
+}, { flush: 'post' })
 
 // On <html>, like hideOutlines, so every list in the document matches.
 watch(() => store.getters.getTitleLineLimit, lines => {
@@ -5419,4 +5433,5 @@ function handleDragStart(event) {
 </script>
 
 <style src="./themes.css" />
+<style src="./tvLayout.css" />
 <style scoped src="./App.css" />

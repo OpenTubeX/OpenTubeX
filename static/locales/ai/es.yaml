@@ -688,6 +688,7 @@ Settings:
     Invalid Engine: Introduce un nombre y una URL de búsqueda HTTP o HTTPS válida que contenga %s.
     Engine Limit: Puedes añadir hasta {count} motores de búsqueda personalizados.
   Theme Settings:
+    TV Layout: Diseño para TV
     Toggle Playback With Tab Icon: Reproducir y pausar con el icono de la pestaña
     Show New Tab Button Next to Tabs: Mostrar el botón de nueva pestaña junto a las pestañas
     Theme and Colors: "Tema y colores"
@@ -2677,6 +2678,7 @@ Tooltips:
     Track Removed Videos: Cuando un video desaparece de las últimas subidas de un canal suscrito, OpenTubeX lo comprueba dos veces y lo muestra en Videos retirados si se eliminó, se hizo privado, se dejó como no listado o ya no está disponible. Solo puede detectar videos que los feeds mostraron antes, y comprueba los más antiguos de vez en cuando. Se puede desactivar para un canal en su configuración de suscripción. Requiere el historial de metadatos, que se activa junto con esta opción. Este guarda sus títulos y miniaturas, y borrarlo también borra los videos retirados.
     Check Older Videos: Con qué frecuencia OpenTubeX comprueba algunos de los videos que ya no están entre las últimas subidas de los canales registrados, y el total de vistas de algunos canales. Cuando las vistas de un canal bajan, sus videos se comprueban antes, pero solo la comprobación de cada video decide si se retiró.
   Theme Settings:
+    TV Layout: Muestra filas grandes de vídeos que recorres con el mando a distancia, abre páginas desde una barra lateral y reproduce los vídeos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
     Toggle Playback With Tab Icon: Al hacer clic en el icono de una pestaña con un vídeo en reproducción o en pausa, se pausa o se reanuda sin cambiar a esa pestaña.
     Only Show Important Notifications: Oculta las notificaciones de la aplicación que solo confirman una acción o informan de un estado, incluidas las que ofrecen Deshacer. Los errores, las advertencias, los recordatorios que hayas configurado y las notificaciones que piden una decisión, como los avisos de actualización, se siguen mostrando. El progreso de las operaciones en segundo plano, como la actualización de las suscripciones, se muestra en la barra de progreso global en lugar de en una notificación. Las notificaciones del sistema no se ven afectadas.
     Visible Search Suggestions: "Define cuántas entradas del historial de búsqueda y sugerencias muestra la barra de búsqueda antes de que su lista se desplace. La lista nunca se extiende más allá de la parte inferior de la ventana."

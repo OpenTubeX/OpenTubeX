@@ -1,0 +1,60 @@
+/* Over the video, so it keeps light text in every theme. */
+.watchTvUpNext {
+  --primary-text-color: #fff;
+  --secondary-text-color: rgb(255 255 255 / 75%);
+  --tertiary-text-color: rgb(255 255 255 / 75%);
+  --card-bg-color: rgb(255 255 255 / 16%);
+  --tv-focus-ring-color: #fff;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+  color: var(--primary-text-color);
+}
+
+.watchTvUpNextHeading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+/* Scrolls only along with the focus. The padding leaves room for the focused
+   item to grow, which the row would clip otherwise. */
+.watchTvUpNextRow {
+  display: grid;
+  grid-auto-columns: 176px;
+  grid-auto-flow: column;
+  gap: 16px;
+  margin-block: -12px;
+  margin-inline: -12px;
+  padding-block: 12px;
+  padding-inline: 12px;
+  overflow: hidden;
+  scroll-padding-inline: 48px;
+}
+
+.watchTvUpNextItem {
+  min-block-size: 0;
+}
+
+.watchTvUpNextItem :deep(.ft-list-video.grid) {
+  min-block-size: 0;
+}
+
+/* The thumbnail and title fit below the controls. Holding the center opens the rest. */
+.watchTvUpNextItem :deep(.info > :not(.titleRow)) {
+  display: none;
+}
+
+.watchTvUpNextItem :deep(.title) {
+  font-size: 15px;
+}
+
+.watchTvUpNextItem :deep(.h3Title) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

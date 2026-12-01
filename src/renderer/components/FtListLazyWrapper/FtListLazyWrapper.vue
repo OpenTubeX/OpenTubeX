@@ -452,9 +452,19 @@ function onFirstVisible() {
 
 // Tab and Shift+Tab skip rows that have not mounted, which leaves the list
 // early. Rows below or above the viewport mount next to the focused one.
+// Enough for the row above and below in a grid, where a remote moves up and down.
+const REVEALED_REMOTE_NEIGHBORS = 8
+
 function revealNeighbors() {
-  revealFirstVisible(shell.value?.previousElementSibling)
-  revealFirstVisible(shell.value?.nextElementSibling)
+  let previous = shell.value?.previousElementSibling
+  let next = shell.value?.nextElementSibling
+  const count = store.getters.getTelevision ? REVEALED_REMOTE_NEIGHBORS : 1
+  for (let revealed = 0; revealed < count && (previous || next); revealed++) {
+    revealFirstVisible(previous)
+    revealFirstVisible(next)
+    previous = previous?.previousElementSibling
+    next = next?.nextElementSibling
+  }
 }
 
 /**

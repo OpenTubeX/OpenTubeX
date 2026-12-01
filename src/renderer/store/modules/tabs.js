@@ -40,7 +40,9 @@ const state = {
 }
 
 const getters = {
-  getTabsEnabled: (_state, getters) => !process.env.IS_CAPACITOR || getters.getEnableMobileTabs !== false,
+  // The TV layout has no tab bar to reach other tabs with.
+  getTabsEnabled: (_state, getters) => !getters.getTvLayout &&
+    (!process.env.IS_CAPACITOR || getters.getEnableMobileTabs !== false),
   // The web build opens links in browser tabs, which cannot keep the history out
   getIncognitoTabsEnabled: (_state, getters) => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && getters.getTabsEnabled,
   getTabLightsOff: (state) => (tabId) => state.lightsOffByTabId[tabId] ?? false,

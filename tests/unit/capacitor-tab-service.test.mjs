@@ -36,7 +36,8 @@ function createStore (session, presentedTabId = session.activeTabId) {
     getClosedTabs: { get: () => runtime.closedTabs },
     getActiveTabId: { get: () => runtime.activeTabId },
     getActiveTab: { get: () => runtime.tabs.find(tab => tab.id === runtime.activeTabId) },
-    getPresentedTabId: { get: () => runtime.presentedTabId }
+    getPresentedTabId: { get: () => runtime.presentedTabId },
+    getTabsEnabled: { get: () => getters.getEnableMobileTabs !== false }
   })
 
   const state = { tabs: {} }

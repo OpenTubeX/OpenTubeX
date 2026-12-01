@@ -96,6 +96,25 @@
       <p>
         {{ allSectionsHidden ? t('Home Page.All sections hidden description') : t('Home Page.Empty description') }}
       </p>
+      <!-- A remote can't reach the header's search, nor easily the settings. -->
+      <FtFlexBox
+        v-if="tvLayout && !allSectionsHidden"
+        class="emptyStateActions"
+      >
+        <FtButton
+          v-if="!store.getters.getHideSearchBar"
+          :label="t('Search Bar.Search')"
+          :icon="['fas', 'magnifying-glass']"
+          @click="openSearch"
+        />
+        <FtButton
+          :label="t('Settings.Data Settings.Import Subscriptions')"
+          :icon="['fas', 'import']"
+          background-color="var(--secondary-card-bg-color)"
+          text-color="var(--primary-text-color)"
+          @click="openSubscriptionImport"
+        />
+      </FtFlexBox>
     </FtCard>
 
     <template
@@ -596,6 +615,7 @@ import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
@@ -923,6 +943,17 @@ function watchProgressPercent(video) {
   }
 
   return `${Math.min(100, Math.max(0, progress / duration * 100))}%`
+}
+
+const tvLayout = computed(() => store.getters.getTvLayout)
+
+function openSearch() {
+  window.dispatchEvent(new Event('opentubex:focus-search'))
+}
+
+function openSubscriptionImport() {
+  store.commit('setSettingsWindowSection', 'data')
+  store.dispatch('showSettingsWindow')
 }
 
 function playQueuedVideo(video, event) {

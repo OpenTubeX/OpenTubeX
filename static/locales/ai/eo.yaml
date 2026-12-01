@@ -786,6 +786,7 @@ Settings:
     Invalid Engine: Enigu nomon kaj validan HTTP- aŭ HTTPS-serĉan URL, kiu enhavas %s.
     Engine Limit: Vi povas aldoni ĝis {count} laŭmendajn serĉilojn.
   Theme Settings:
+    TV Layout: TV-aranĝo
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
     Theme and Colors: "Etoso kaj koloroj"
@@ -2774,6 +2775,7 @@ Tooltips:
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.
   Theme Settings:
+    TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
     Thumbnail Size: Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo "Plena larĝo" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%.

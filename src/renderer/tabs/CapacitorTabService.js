@@ -115,7 +115,8 @@ export class CapacitorTabService {
       })
     })
     this.removeStoreSubscription = this.store.subscribe((mutation) => {
-      if (mutation.type === 'setEnableMobileTabs') {
+      // The TV layout has no tab bar, so it keeps a single tab like disabled tabs.
+      if (mutation.type === 'setEnableMobileTabs' || mutation.type === 'setTvLayout') {
         if (this.tabsEnabled) this.enableTabs()
         else this.disableTabs().catch(error => console.error('Failed to disable mobile tabs:', error))
       }
@@ -452,7 +453,7 @@ export class CapacitorTabService {
   }
 
   get tabsEnabled() {
-    return this.store.getters.getEnableMobileTabs !== false
+    return this.store.getters.getTabsEnabled
   }
 
   async disableTabs() {

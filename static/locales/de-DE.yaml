@@ -1060,6 +1060,7 @@ Settings:
     Toggle Playback With Tab Icon: Mit dem Tab-Symbol abspielen und pausieren
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
+    TV Layout: TV-Layout
     Tab Width: Tab-Breite
     Vertical Tab Height: Vertikale Tab-Höhe
     Tab Layout:
@@ -3561,6 +3562,7 @@ Tooltips:
     Tab Width: Gibt jedem Tab in der horizontalen Tableiste dieselbe Breite. Automatisch passt jeden Tab an seinen Titel an.
     Toggle Playback With Tab Icon: Ein Klick auf das Symbol eines Tabs mit laufendem oder pausiertem Video pausiert es oder setzt es fort, ohne zu diesem Tab zu wechseln.
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
+    TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.
     UI Density: Ändert die Abstände in Listen, Menüs, der Seitenleiste und den Einstellungen.
     Modal Backdrop: Legt fest, wie die App hinter Dialogen und Menüs aussieht. Das Weichzeichnen kann auf leistungsschwächeren Geräten langsam sein.

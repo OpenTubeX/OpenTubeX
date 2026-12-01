@@ -688,7 +688,7 @@ let hasPlacedBounds = false
 let preservedScrollPositions = []
 
 const windowBounds = ref(getInitialBounds())
-const isMaximizationForced = computed(() => IS_CAPACITOR || isNarrowLayout.value)
+const isMaximizationForced = computed(() => IS_CAPACITOR || isNarrowLayout.value || store.getters.getTvLayout)
 const isWindowMaximized = computed(() => isMaximized.value || isMaximizationForced.value)
 const isInDesktopView = ref(
   (isWindowMaximized.value ? window.innerWidth : windowBounds.value.width) >= SETTINGS_DESKTOP_WIDTH_THRESHOLD

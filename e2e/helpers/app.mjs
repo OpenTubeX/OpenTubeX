@@ -620,9 +620,12 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
  * Waits until the renderer has booted far enough to interact with.
  */
 export async function waitForAppReady(page) {
-  // The top nav is rendered once Vue has mounted and the locale has loaded.
-  await expect(page.locator('.topNav')).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.tabBar')).toBeVisible()
+  // The top nav, or the TV layout's rail, is rendered once Vue has mounted and the locale has loaded.
+  const chrome = page.locator('.topNav, .tvNavRail').filter({ visible: true }).first()
+  await expect(chrome).toBeVisible({ timeout: 30_000 })
+  if (!await chrome.evaluate(element => element.matches('.tvNavRail'))) {
+    await expect(page.locator('.tabBar')).toBeVisible()
+  }
   await expect(page.locator('#startup-splash')).toHaveCount(0)
 }
 
@@ -1266,6 +1269,15 @@ export async function goTo(page, route) {
     }
     await expect(page.locator('.settingsWindow')).toBeVisible()
     await expect(page.locator('.quickSettingsMenu')).toBeHidden()
+    return
+  }
+
+  // The TV layout's rail lists every page.
+  const railLink = page.locator(`.tvNavRail a[href="#/${route}"]`)
+  if (await railLink.isVisible()) {
+    await railLink.click()
+    await expect(page).toHaveURL(new RegExp(`#/${route}`))
+    if (route === 'home') await expect(page.locator('.homePage')).toHaveAttribute('aria-busy', 'false')
     return
   }
 

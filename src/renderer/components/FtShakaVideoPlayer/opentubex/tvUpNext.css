@@ -1,0 +1,44 @@
+/* The TV layout's row of what plays next, below the controls in full window. */
+.ftVideoPlayer.fullWindow.tvUpNextShown {
+  --tv-up-next-block-size: 192px;
+}
+
+.tvUpNext {
+  position: absolute;
+  z-index: 4;
+  inset-block-end: 0;
+  inset-inline: 0;
+  box-sizing: border-box;
+  block-size: calc(var(--tv-up-next-block-size) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-block: 4px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  padding-inline: calc(var(--safe-area-inset-inline-start) + 24px) calc(var(--safe-area-inset-inline-end) + 24px);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 55%), rgb(0 0 0 / 85%));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-default-effects), visibility var(--motion-default-effects);
+}
+
+.tvUpNext.tvUpNextVisible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The controls and the action pill move up above the row, also over the TV
+   margins in androidTelevision.css. */
+:root.appTvLayout .ftVideoPlayer.fullWindow.tvUpNextShown :deep(.shaka-controls-container) {
+  inset-block-end: calc(var(--tv-up-next-block-size) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  block-size: auto;
+}
+
+:root.appTvLayout .ftVideoPlayer.fullWindow.tvUpNextShown:not(.fullscreenDockLayoutOpen) > .fullscreenActions {
+  inset-block-end: calc(82px + var(--tv-up-next-block-size) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+:root[data-reduced-motion='reduce'] .tvUpNext {
+  transition: none;
+}
+
+/* The TV layout only plays in full window, which its Back leaves. */
+:root.appTvLayout .ftVideoPlayer.fullWindow :deep(.full-window-button) {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import { isRendered } from './rendered'
+import { finishTvRowGlides } from './tvRowScroll'
 
 const GAMEPAD_AXIS_THRESHOLD = 0.55
 const GAMEPAD_REPEAT_DELAY = 350
@@ -37,6 +38,8 @@ const GAMEPAD_LAYER_SELECTOR = [
   '.shaka-settings-menu:not(.shaka-hidden)',
   '.shaka-sub-menu:not(.shaka-hidden)',
   '.shaka-context-menu:not(.shaka-hidden)',
+  // The TV layout's search, which opens over the page
+  '.topNav.tvLayout.phoneSearchOpen',
 ].join(',')
 // The page of the tab that is shown
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
@@ -64,7 +67,22 @@ const FOCUSABLE_SELECTOR = [
   '.tabBar .tab[role="button"]',
 ].join(',')
 
+// The TV layout's navigation rail beside the page, which the focus only enters
+// toward the start of the line, like the navigation of Android TV's own apps.
+const NAVIGATION_RAIL_SELECTOR = '[data-navigation-rail]'
+// A list's videos and playlists, where the TV layout stops the focus once.
+// Holding the center opens the item's menu. Channels keep their subscribe
+// button, and posts their links, polls and ratings.
+const LIST_ITEM_SELECTOR = '.ft-list-video.ft-list-item'
+
+// A page of a tab, which stays behind the watch page and keeps its place in the tab's history.
+const PAGE_ROOT_SELECTOR = `${PAGE_SELECTOR} > .routerView`
+
 let remoteNavigationActive = false
+/** The last focus of each page, to return to when it shows again. @type {WeakMap<Element, WeakRef<HTMLElement>>} */
+const pageFocus = new WeakMap()
+/** Where the focus left the page for the rail, to return to from there. @type {WeakRef<HTMLElement> | null} */
+let railReturnTarget = null
 // Instead of a next element: the page scrolls on, see findSpatialCandidate()
 const SCROLL_PAGE = Symbol('scroll page')
 const SCROLLING_OVERFLOW = new Set(['auto', 'scroll', 'overlay'])
@@ -349,6 +367,27 @@ export function initializeRemoteNavigation({ onNavigate }) {
     press = null
   }
 
+  /**
+   * Tabs switch with left and right, which would keep the TV layout's remote
+   * from reaching the rail or anything else beside them. There the center
+   * button switches to the focused tab instead.
+   * @param {KeyboardEvent} event
+   */
+  function handleTabKeydown(event) {
+    const direction = ARROW_KEY_DIRECTIONS[event.key]
+    if (!event.isTrusted || !isTvLayout() || (direction !== 'left' && direction !== 'right') ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      !(event.target instanceof Element) || !event.target.matches('[role="tab"]')) {
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    onNavigate()
+    moveGamepadFocus(direction, { remote: true })
+  }
+
+  window.addEventListener('focusin', rememberPageFocus)
+  window.addEventListener('keydown', handleTabKeydown, true)
   window.addEventListener('keydown', handleRepeatedEnter, true)
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('keyup', handleKeyup, true)
@@ -357,12 +396,45 @@ export function initializeRemoteNavigation({ onNavigate }) {
   return () => {
     remoteNavigationActive = false
     press = null
+    window.removeEventListener('focusin', rememberPageFocus)
+    window.removeEventListener('keydown', handleTabKeydown, true)
     window.removeEventListener('keydown', handleRepeatedEnter, true)
     window.removeEventListener('keydown', handleKeydown)
     window.removeEventListener('keyup', handleKeyup, true)
     window.removeEventListener('opentubex:remote-center-held', openHeldMenu)
     window.removeEventListener('blur', cancelPress)
   }
+}
+
+/** @param {FocusEvent} event */
+function rememberPageFocus(event) {
+  const target = event.target
+  if (!(target instanceof HTMLElement)) return
+  const page = target.closest(PAGE_ROOT_SELECTOR)
+  if (page !== null) pageFocus.set(page, new WeakRef(target))
+}
+
+/**
+ * A remote has no pointer to pick up where it left a page, so a page that
+ * shows again, such as after Back from a video, gets its last focus back.
+ * @returns {boolean} whether the focus returned
+ */
+export function restorePageFocus() {
+  if (!remoteNavigationActive) return false
+  const focused = document.activeElement
+  if (focused instanceof HTMLElement && focused !== document.body && isVisible(focused) &&
+    focused.closest('[aria-hidden="true"], [inert]') === null) {
+    return false
+  }
+  const page = Array.from(document.querySelectorAll(`${PAGE_ROOT_SELECTOR}[aria-hidden="false"]`)).find(isVisible)
+  const target = page === undefined ? undefined : pageFocus.get(page)?.deref()
+  if (target === undefined || !target.isConnected || !isVisible(target) ||
+    target.closest('[aria-hidden="true"], [inert]') !== null) {
+    return false
+  }
+  target.focus({ preventScroll: true, focusVisible: true })
+  getNavigationElement(target).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  return true
 }
 
 /**
@@ -458,6 +530,7 @@ function getPressedActions(gamepads) {
  * @returns {boolean}
  */
 export function moveGamepadFocus(direction, { remote = false } = {}) {
+  finishTvRowGlides()
   const activeElement = document.activeElement
   // A slider that scrolled out of view leaves for what shows instead of changing.
   if (
@@ -485,13 +558,32 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     return true
   }
 
+  if (remote && restorePageFocus()) return true
   const focusableElements = getFocusableElements()
   const focused = activeElement instanceof HTMLElement && activeElement !== document.body && isVisible(activeElement)
     ? activeElement
     : null
+  const rail = focused?.closest(NAVIGATION_RAIL_SELECTOR) ?? null
+  if (rail !== null && direction === getLineEndDirection(focused)) {
+    // Back to where the page had the focus, if it still shows.
+    const target = railReturnTarget?.deref()
+    railReturnTarget = null
+    if (target !== undefined && target.isConnected && focusableElements.includes(target) &&
+      isOnScreen(getNavigationRect(target))) {
+      target.focus({ preventScroll: true, focusVisible: true })
+      return true
+    }
+  }
   let nextElement
   const scroller = focused === null ? null : getScrollContainer(focused)
-  if (focused === null || isScrolledAway(focused, scroller)) {
+  // From the rail, or without a focus, the page starts with its content
+  // instead of the buttons in its header.
+  const content = (focused === null || (rail !== null && direction === getLineEndDirection(focused)))
+    ? findOnScreenContent(focusableElements)
+    : null
+  if (content !== null) {
+    nextElement = content
+  } else if (focused === null || isScrolledAway(focused, scroller)) {
     // Without a focus, or one that its list or the page scrolled away from,
     // such as with the right stick, start from what shows there.
     nextElement = findOnScreenCandidate(focusableElements, direction, scroller)
@@ -504,7 +596,8 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
   if (nextElement === null || nextElement === SCROLL_PAGE) {
     // Text can follow the last control, so the page scrolls on instead. With
     // more to focus beyond it, such as the header, the focus stays in view.
-    const distance = getNavigationRoot() === document
+    // The rail stays in place over the page, which scrolls only from the page.
+    const distance = getNavigationRoot() === document && rail === null
       ? getPageScrollDistance(direction, nextElement === SCROLL_PAGE && focused !== null ? getNavigationRect(focused) : null)
       : 0
     const scrolls = distance > 0
@@ -516,6 +609,13 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     return scrolls || remote
   }
 
+  const nextRail = nextElement.closest(NAVIGATION_RAIL_SELECTOR)
+  if (focused !== null && rail === null && nextRail !== null) {
+    railReturnTarget = new WeakRef(focused)
+    // The rail starts at the page that shows, like the navigation of Android TV's own apps.
+    const current = nextRail.querySelector('.tvNavCurrent')
+    if (current instanceof HTMLElement && focusableElements.includes(current)) nextElement = current
+  }
   if (remote && isTextField(nextElement)) {
     focusWithoutKeyboard(nextElement)
   } else {
@@ -707,7 +807,7 @@ export function deactivateActiveRangeInput() {
 function getFocusableElements(navigationRootOverride = null) {
   const navigationRoot = navigationRootOverride ?? getNavigationRoot()
 
-  return Array.from(navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
+  const elements = Array.from(navigationRoot.querySelectorAll(FOCUSABLE_SELECTOR)).filter(element => {
     if (!(element instanceof HTMLElement) || !isVisible(element)) {
       return false
     }
@@ -723,6 +823,30 @@ function getFocusableElements(navigationRootOverride = null) {
       element.matches('.tabBar .tab[role="button"]') ||
       element.matches(VIDEO_SELECTOR)
   })
+  return isTvLayout() ? keepOneStopPerListItem(elements) : elements
+}
+
+/**
+ * The TV layout stops once on each video or playlist in a list: on its title,
+ * which opens it, or else on its first control.
+ * @param {HTMLElement[]} elements
+ * @returns {HTMLElement[]}
+ */
+function keepOneStopPerListItem(elements) {
+  /** @type {Map<Element, HTMLElement>} */
+  const stops = new Map()
+  for (const element of elements) {
+    const listItem = element.closest(LIST_ITEM_SELECTOR)
+    if (listItem === null) continue
+    const stop = stops.get(listItem)
+    if (stop === undefined || (!stop.matches('.title[href]') && element.matches('.title[href]'))) {
+      stops.set(listItem, element)
+    }
+  }
+  return elements.filter(element => {
+    const listItem = element.closest(LIST_ITEM_SELECTOR)
+    return listItem === null || stops.get(listItem) === element
+  })
 }
 
 /**
@@ -737,10 +861,11 @@ function getNavigationRoot() {
   const visibleLayer = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
     .findLast(element => element instanceof HTMLElement && isVisible(element))
   if (visibleLayer !== undefined) return visibleLayer
-  // Fullscreen covers the rest of the watch page with the player, so what lies
-  // beneath it keeps its layout but cannot be seen.
+  // Fullscreen and full window cover the rest of the watch page with the
+  // player, so what lies beneath it keeps its layout but cannot be seen.
   const fullscreen = document.fullscreenElement
-  return fullscreen === null ? document : fullscreen.querySelector('.ftVideoPlayer') ?? fullscreen
+  if (fullscreen !== null) return fullscreen.querySelector('.ftVideoPlayer') ?? fullscreen
+  return Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow')).find(isVisible) ?? document
 }
 
 export function hasVisibleGamepadLayer() {
@@ -772,6 +897,9 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   const sections = new Map()
   const section = getNavigationSection(currentElement, sections)
   const sectionRect = section?.getBoundingClientRect() ?? new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+  const inRail = currentElement.closest(NAVIGATION_RAIL_SELECTOR) !== null
+  const lineEndDirection = getLineEndDirection(currentElement)
+  const lineStartDirection = lineEndDirection === 'right' ? 'left' : 'right'
   let best = null
   let bestInGroup = null
   let bestInSection = null
@@ -785,6 +913,11 @@ function findSpatialCandidate(currentElement, candidates, direction) {
 
     const rect = getNavigationRect(candidate)
     if (pinned !== null && !pinned.contains(candidate) && !isOnScreen(rect)) {
+      continue
+    }
+    // The rail is entered toward the start of the line and left toward its end.
+    if (inRail !== (candidate.closest(NAVIGATION_RAIL_SELECTOR) !== null) &&
+      direction !== (inRail ? lineEndDirection : lineStartDirection)) {
       continue
     }
     if (!isCandidate(source, rect, direction, currentElement.contains(candidate))) {
@@ -821,6 +954,19 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     return SCROLL_PAGE
   }
   return best?.element ?? null
+}
+
+/**
+ * The TV layout's first item of a list or row that shows in the page.
+ * @param {HTMLElement[]} candidates
+ * @returns {HTMLElement | null}
+ */
+function findOnScreenContent(candidates) {
+  if (!isTvLayout()) return null
+  return candidates.find(candidate => candidate.closest(PAGE_SELECTOR) !== null &&
+    candidate.closest('.ftVideoPlayer') === null &&
+    candidate.matches('.ft-list-item a[href], .mediaGrid a') &&
+    isOnScreen(getNavigationRect(candidate))) ?? null
 }
 
 /**
@@ -880,8 +1026,12 @@ function isScrolledAway(element, scroller) {
  * @returns {Element | null}
  */
 function getScrollContainer(element) {
-  for (let ancestor = element.parentElement; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    if (ancestor.scrollHeight > ancestor.clientHeight + 1 && SCROLLING_OVERFLOW.has(getComputedStyle(ancestor).overflowY)) {
+  for (let ancestor = element; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
+    const style = getComputedStyle(ancestor)
+    // What stays in place on the screen, such as the full-window player,
+    // doesn't scroll with the page around it.
+    if (style.position === 'fixed') return null
+    if (ancestor !== element && ancestor.scrollHeight > ancestor.clientHeight + 1 && SCROLLING_OVERFLOW.has(style.overflowY)) {
       return ancestor
     }
   }
@@ -1086,6 +1236,11 @@ function getWeightedDistance(source, destination, direction) {
  * @returns {HTMLElement}
  */
 function getNavigationElement(element) {
+  // The TV layout moves between whole items, with their thumbnails.
+  if (isTvLayout()) {
+    const listItem = element.closest(LIST_ITEM_SELECTOR)
+    if (listItem !== null) return listItem
+  }
   if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) {
     const { width, height } = element.getBoundingClientRect()
     if (width <= 1 || height <= 1) {
@@ -1096,9 +1251,22 @@ function getNavigationElement(element) {
   return element
 }
 
-/** @param {HTMLElement} element */
+/**
+ * Without the scale of the TV layout's focused item, which reaches into the
+ * neighboring rows, also while it shrinks back after the focus left it.
+ * @param {HTMLElement} element
+ */
 function getNavigationRect(element) {
-  return getNavigationElement(element).getBoundingClientRect()
+  const navigationElement = getNavigationElement(element)
+  const parent = navigationElement.offsetParent
+  if (navigationElement === element || parent === null) return navigationElement.getBoundingClientRect()
+  const parentRect = parent.getBoundingClientRect()
+  return new DOMRect(
+    parentRect.left + parent.clientLeft - parent.scrollLeft + navigationElement.offsetLeft,
+    parentRect.top + parent.clientTop - parent.scrollTop + navigationElement.offsetTop,
+    navigationElement.offsetWidth,
+    navigationElement.offsetHeight
+  )
 }
 
 /**
@@ -1143,6 +1311,19 @@ function getNavigationSection(element, cache) {
   // Elements below a section share it.
   for (const ancestor of visited) cache.set(ancestor, section)
   return section
+}
+
+function isTvLayout() {
+  return document.documentElement.classList.contains('appTvLayout')
+}
+
+/**
+ * The direction that lines of the element's text run toward.
+ * @param {Element} element
+ * @returns {'left' | 'right'}
+ */
+function getLineEndDirection(element) {
+  return element.matches(':dir(rtl)') ? 'left' : 'right'
 }
 
 /** @param {CSSStyleDeclaration} style */

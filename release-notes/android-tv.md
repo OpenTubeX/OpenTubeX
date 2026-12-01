@@ -3,7 +3,7 @@ category: feature
 platforms: [android]
 ---
 
-OpenTubeX now appears on Android TV and Google TV. The remote's D-pad moves through the app, holding its center button opens menus, and on a video it plays, pauses, and seeks. Effects that slow down TV boxes start off there.
+OpenTubeX now appears on Android TV and Google TV, with a layout made for the remote: a navigation rail, large rows of videos, and videos on the whole screen with what plays next. Holding the center button opens menus.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/78b6b2c2-5c1a-491e-9e3c-59939326fbbd">
