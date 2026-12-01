@@ -1,0 +1,15 @@
+// The app's identity and version. _scripts/prepareTvos.mjs writes them from
+// package.json into the Git-ignored Generated.xcconfig. Debug builds install as
+// OpenTubeX Dev (org.opentubex.tv.dev) beside them.
+APP_DISPLAY_NAME = OpenTubeX
+APP_BUNDLE_IDENTIFIER = org.opentubex.tv
+MARKETING_VERSION = 0.0.0
+CURRENT_PROJECT_VERSION = 1
+#include? "Generated.xcconfig"
+
+// To run the app on your own Apple TV, put your signing team in the
+// Git-ignored Local.xcconfig instead of choosing it in Xcode, which would
+// write it into the project:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+#include? "Local.xcconfig"

@@ -1,0 +1,89 @@
+.twitchChat {
+  --sidebar-panel-max-block-size: 500px;
+
+  block-size: 500px;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.twitchChatInner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.liveChatComments {
+  block-size: auto;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.comment {
+  display: block;
+}
+
+.twitchChatComposer {
+  --input-bottom-spacing: 0;
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-start: 8px;
+}
+
+.twitchChatComposer :deep(.ft-input-component) {
+  inline-size: 100%;
+}
+
+.twitchChatNotice {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.chatEmoteSettings {
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--side-nav-hover-color);
+}
+
+/* Zero-width emotes cover the emote they follow. Like on Twitch, emotes
+   reach into the spacing between lines instead of spreading them apart. */
+.chatEmote {
+  display: inline-grid;
+  margin-block: -6px;
+  vertical-align: middle;
+}
+
+.chatEmoteImage {
+  grid-area: 1 / 1;
+  place-self: center;
+  block-size: 28px;
+  inline-size: auto;
+}
+
+.twitchChatComposerRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.twitchChatComposerRow :deep(.ft-input-component) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.twitchEmotePickerButton {
+  flex: none;
+}
+
+.twitchEmotePicker {
+  block-size: 220px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--side-nav-hover-color);
+}
