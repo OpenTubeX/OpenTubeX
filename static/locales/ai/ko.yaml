@@ -2287,6 +2287,8 @@ Channel:
   Show refresh errors: "새로 고침 오류 표시"
   Track removed videos: 사라진 동영상 추적
 Video:
+  RegionRestricted: '이 동영상은 사용자의 국가에서 시청할 수 없습니다.'
+  RegionRestrictedAvailableIn: '이 동영상은 사용자의 국가에서 시청할 수 없습니다. 시청 가능한 국가: {countries}'
   Live videos cannot be marked as watched: '실시간 스트림과 예정된 동영상은 끝난 후에만 시청함으로 표시할 수 있습니다'
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'

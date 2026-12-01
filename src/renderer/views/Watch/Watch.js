@@ -101,6 +101,7 @@ import {
   generateAudioTrackField,
   getLocalShortLinkedVideo,
   getLocalVideoInfo,
+  getPlayabilitySubreason,
   mapLocalLegacyFormat,
   parseLocalSubscriberCount,
   parseLocalEndscreen,
@@ -3678,6 +3679,21 @@ export default defineComponent({
       this.skipUnavailablePlaylistVideo = type === 'private'
     },
 
+    /**
+     * @param {string[]} availableCountries the country codes of the only countries that can play the video
+     */
+    getRegionRestrictedMessage: function (availableCountries) {
+      // Long lists, such as everywhere but a few countries, don't help
+      if (availableCountries.length === 0 || availableCountries.length > 5) {
+        return this.t('Video.RegionRestricted')
+      }
+
+      const countryNames = new Intl.DisplayNames([this.currentLocale, 'en'], { type: 'region' })
+      const countries = new Intl.ListFormat(this.currentLocale, { style: 'long', type: 'conjunction' })
+        .format(availableCountries.map(country => countryNames.of(country)))
+      return this.t('Video.RegionRestrictedAvailableIn', { countries })
+    },
+
     getRestrictedPlaybackErrorType: function (message) {
       if (typeof message !== 'string') {
         return null
@@ -3943,6 +3959,8 @@ export default defineComponent({
           watchPageIpBlocked,
           triedYouTubeAccount,
           isAgeRestricted,
+          isRegionRestricted,
+          availableCountries,
           musicMediaType,
           contentDisclosures,
           infoPanels,
@@ -4349,10 +4367,12 @@ export default defineComponent({
             if (playabilityStatus.reason === BOT_MESSAGE || playabilityStatus.reason === 'Please sign in') {
               errorText = this.getIpBlockMessage()
               this.ipBlockDetectedInCurrentChain = true
+            } else if (isRegionRestricted) {
+              errorText = this.getRegionRestrictedMessage(availableCountries)
             } else {
               errorText = `[${playabilityStatus.status}] ${playabilityStatus.reason}`
 
-              const subreason = playabilityStatus.error_screen?.subreason?.text
+              const subreason = getPlayabilitySubreason(playabilityStatus)
               if (subreason) {
                 errorText += `: ${subreason}`
               }

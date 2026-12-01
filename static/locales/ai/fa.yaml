@@ -2056,6 +2056,8 @@ Channel:
   Show refresh errors: "نمایش خطاهای به‌روزرسانی"
   Track removed videos: ردیابی ویدیوهای برداشته‌شده
 Video:
+  RegionRestricted: 'این ویدیو در کشور شما در دسترس نیست.'
+  RegionRestrictedAvailableIn: 'این ویدیو در کشور شما در دسترس نیست. فقط در این کشورها در دسترس است: {countries}.'
   Live videos cannot be marked as watched: 'پخش‌های زنده و ویدیوهای آینده را تا پایان آن‌ها نمی‌توان به‌عنوان تماشاشده علامت زد'
   Play in Background: "پخش در پس‌زمینه"
   Info panel source: 'منبع: {source}'

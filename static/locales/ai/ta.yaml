@@ -2031,6 +2031,8 @@ Channel:
   Show refresh errors: "புதுப்பிப்புப் பிழைகளைக் காட்டு"
   Track removed videos: அகற்றப்பட்ட காணொளிகளைக் கண்காணி
 Video:
+  RegionRestricted: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை.'
+  RegionRestrictedAvailableIn: 'இந்த வீடியோ உங்கள் நாட்டில் கிடைக்கவில்லை. இது பின்வரும் நாடுகளில் மட்டுமே கிடைக்கும்: {countries}.'
   Live videos cannot be marked as watched: 'நேரலைகளையும் வரவிருக்கும் காணொளிகளையும் அவை முடிந்த பிறகே பார்த்தவையாகக் குறிக்க முடியும்'
   Play in Background: "பின்னணியில் இயக்கு"
   Info panel source: 'மூலம்: {source}'

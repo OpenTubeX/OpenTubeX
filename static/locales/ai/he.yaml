@@ -2025,6 +2025,8 @@ Channel:
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
 Video:
+  RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
+  RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'

@@ -2015,6 +2015,8 @@ Channel:
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
 Video:
+  RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
+  RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
   Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'

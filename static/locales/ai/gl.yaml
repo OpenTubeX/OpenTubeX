@@ -2021,6 +2021,8 @@ Channel:
   Show refresh errors: "Mostrar os erros de actualización"
   Track removed videos: Rexistrar vídeos retirados
 Video:
+  RegionRestricted: 'Este vídeo non está dispoñible no teu país.'
+  RegionRestrictedAvailableIn: 'Este vídeo non está dispoñible no teu país. Só está dispoñible en: {countries}.'
   Live videos cannot be marked as watched: 'As emisións en directo e os vídeos programados non se poden marcar como vistos ata que rematen'
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fonte: {source}'

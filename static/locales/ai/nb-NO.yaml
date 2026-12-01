@@ -1980,6 +1980,8 @@ Channel:
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
 Video:
+  RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
+  RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
   Live videos cannot be marked as watched: 'Direktesendinger og kommende videoer kan ikke merkes som sett før de er ferdige'
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'

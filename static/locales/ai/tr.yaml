@@ -1980,6 +1980,8 @@ Channel:
   Show refresh errors: "Yenileme hatalarını göster"
   Track removed videos: Kaldırılan videoları izle
 Video:
+  RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
+  RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
   Live videos cannot be marked as watched: 'Canlı yayınlar ve yaklaşan videolar ancak sona erdikten sonra izlendi olarak işaretlenebilir'
   Play in Background: "Arka Planda Oynat"
   Info panel source: 'Kaynak: {source}'

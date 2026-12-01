@@ -2028,6 +2028,8 @@ Channel:
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
 Video:
+  RegionRestricted: 'Deze video is niet beschikbaar in je land.'
+  RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
   Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'

@@ -1996,6 +1996,8 @@ Channel:
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
 Video:
+  RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
+  RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'

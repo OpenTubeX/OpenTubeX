@@ -1993,6 +1993,8 @@ Channel:
   Show refresh errors: "Εμφάνιση σφαλμάτων ανανέωσης"
   Track removed videos: Παρακολούθηση αφαιρεμένων βίντεο
 Video:
+  RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
+  RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'
   Live videos cannot be marked as watched: 'Οι ζωντανές μεταδόσεις και τα επερχόμενα βίντεο μπορούν να επισημανθούν ως προβληθέντα μόνο αφού τελειώσουν'
   Play in Background: "Αναπαραγωγή στο παρασκήνιο"
   Info panel source: 'Πηγή: {source}'

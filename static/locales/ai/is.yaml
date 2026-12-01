@@ -1986,6 +1986,8 @@ Channel:
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
 Video:
+  RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
+  RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'

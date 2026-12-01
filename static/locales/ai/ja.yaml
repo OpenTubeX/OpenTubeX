@@ -1980,6 +1980,8 @@ Channel:
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
 Video:
+  RegionRestricted: 'この動画はお住まいの国では視聴できません。'
+  RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
   Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'

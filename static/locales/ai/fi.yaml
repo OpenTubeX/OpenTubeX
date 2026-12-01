@@ -1986,6 +1986,8 @@ Channel:
   Show refresh errors: "Näytä päivitysvirheet"
   Track removed videos: Seuraa kadonneita videoita
 Video:
+  RegionRestricted: 'Tämä video ei ole saatavilla maassasi.'
+  RegionRestrictedAvailableIn: 'Tämä video ei ole saatavilla maassasi. Se on saatavilla vain seuraavissa maissa: {countries}.'
   Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'

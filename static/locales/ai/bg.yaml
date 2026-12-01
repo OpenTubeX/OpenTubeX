@@ -2003,6 +2003,8 @@ Channel:
   Show refresh errors: "Показване на грешките при опресняване"
   Track removed videos: Проследяване на премахнати видеоклипове
 Video:
+  RegionRestricted: 'Този видеоклип не е достъпен във вашата държава.'
+  RegionRestrictedAvailableIn: 'Този видеоклип не е достъпен във вашата държава. Достъпен е само в следните държави: {countries}.'
   Live videos cannot be marked as watched: 'Предаванията на живо и предстоящите видеоклипове могат да се отбележат като гледани едва след като приключат'
   Play in Background: "Възпроизвеждане във фонов режим"
   Info panel source: 'Източник: {source}'

@@ -1980,6 +1980,8 @@ Channel:
   Show refresh errors: "Erakutsi freskatze-erroreak"
   Track removed videos: Kendutako bideoen jarraipena
 Video:
+  RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
+  RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
   Live videos cannot be marked as watched: 'Zuzeneko emanaldiak eta datozen bideoak ezin dira ikusitako gisa markatu amaitu arte'
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'

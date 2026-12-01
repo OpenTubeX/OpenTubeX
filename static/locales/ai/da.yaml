@@ -2047,6 +2047,8 @@ Channel:
   Show refresh errors: "Vis opdateringsfejl"
   Track removed videos: Spor fjernede videoer
 Video:
+  RegionRestricted: 'Denne video er ikke tilgængelig i dit land.'
+  RegionRestrictedAvailableIn: 'Denne video er ikke tilgængelig i dit land. Den er kun tilgængelig i {countries}.'
   Live videos cannot be marked as watched: 'Livestreams og kommende videoer kan først markeres som set, når de er slut'
   Play in Background: "Afspil i baggrunden"
   Info panel source: 'Kilde: {source}'

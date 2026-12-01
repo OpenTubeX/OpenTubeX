@@ -1980,6 +1980,8 @@ Channel:
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
 Video:
+  RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
+  RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
   Live videos cannot be marked as watched: '直播和即將推出的影片要等結束後才能標示為已觀看'
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'
