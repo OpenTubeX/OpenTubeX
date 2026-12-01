@@ -267,6 +267,8 @@ function pickerEmote(emote, label = '') {
  */
 function emoteChoices(reward) {
   const owned = props.ownedEmotes
+  // Until the account's emotes load, the choices could include emotes it has.
+  if (owned === null) return []
   const emotes = props.rewards?.emotes ?? []
   if (reward.type === 'CHOSEN_SUB_EMOTE_UNLOCK') {
     const choices = emotes.filter(emote => !owned?.has(emote.id)).map(emote => pickerEmote(emote))
@@ -291,6 +293,7 @@ function unavailableReason(reward) {
   if (reward.soldOut) return t('Twitch Account.Reward Sold Out')
   if (reward.cooldownUntil !== null && reward.cooldownUntil > Date.now()) return t('Twitch Account.Reward Cooldown')
   if (reward.subOnly) return t('Twitch Account.Reward Subscribers Only')
+  if (reward.needsEmote && props.ownedEmotes === null) return t('Twitch Account.Reward Loading')
   if (reward.needsEmote && emoteChoices(reward).length === 0) return t('Twitch Account.Reward No Emotes')
   return ''
 }
@@ -381,15 +384,18 @@ function describeRedeemError(error) {
 async function redeem() {
   const reward = selected.value
   const channelId = props.rewards?.channelId
+  // Going back while Twitch answers must not change what the notice names.
+  const emoteChoice = chosenEmote.value
+  const message = text.value
   if (!reward || !channelId || redeeming.value) return
   redeeming.value = true
   redeemError.value = ''
   try {
     const { emote } = await withTwitchAccount(
-      account => redeemTwitchReward(appFetch, account.accessToken, channelId, reward, { text: text.value, emoteId: chosenEmote.value?.id }),
+      account => redeemTwitchReward(appFetch, account.accessToken, channelId, reward, { text: message, emoteId: emoteChoice?.id }),
       props.account
     )
-    const unlocked = emote ?? chosenEmote.value?.name ?? null
+    const unlocked = emote ?? emoteChoice?.name ?? null
     emit('redeemed', unlocked
       ? t('Twitch Account.Emote Unlocked', { emote: unlocked })
       : t('Twitch Account.Reward Redeemed', { reward: rewardTitle(reward) }), unlocked !== null)

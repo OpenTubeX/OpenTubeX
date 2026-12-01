@@ -3256,7 +3256,7 @@ Tooltips:
     Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
   Twitch Account Settings:
     Sync Follows: Kanale, ki jih spremljate v storitvi Twitch, spremljate tudi tukaj, kanale, ki jih tam prenehate spremljati, pa prenehate spremljati tudi tukaj. Če tukaj začnete ali prenehate spremljati kanal Twitch, se enako zgodi v storitvi Twitch. Prva sinhronizacija kanale samo doda.
-    Earn Channel Points: "Medtem ko gledate prenos v živo, OpenTubeX vsako minuto sporoči Twitchu, da gledate, tako kot to počne Twitchovo spletno mesto, da zbirate točke kanala in ohranite nize ogledov. Bonusne točke se prevzamejo za vas. Zavihki brez beleženja Twitchu ne sporočajo ničesar."
+    Earn Channel Points: "Medtem ko gledate prenos v živo, OpenTubeX vsako minuto sporoči Twitchu, da gledate, tako kot to počne Twitchovo spletno mesto, da zbirate točke kanala in ohranite nize ogledov. Bonusne točke se prevzamejo za vas. Zavihki brez beleženja ne sporočajo, kaj gledate."
 Unknown YouTube url type, cannot be opened in app: Tega URL-ja za YouTube ni mogoče odpreti v aplikaciji, ker njegova vrsta ni znana
 Autoplay Interruption Timer: Samodejno predvajanje je bilo preklicano zaradi {autoplayInterruptionIntervalHours} ur nedejavnosti
 Default Invidious instance has been set to {instance}: Privzeti primerek Invidious je nastavljen na {instance}
@@ -3890,6 +3890,7 @@ Twitch Account:
   Reward Cooldown: "V čakanju"
   Reward Subscribers Only: "Samo za naročnike"
   Reward No Emotes: "Že imaš vse emote"
+  Reward Loading: "Nalaganje…"
   Reward Message: "Vaše sporočilo"
   Redeem for: "Unovči za {points}"
   No Rewards: "Ta kanal trenutno ne ponuja nagrad za točke kanala."

@@ -3139,7 +3139,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
   Twitch Account Settings:
     Sync Follows: Twitch에서 팔로우한 채널은 여기서도 팔로우되며, Twitch에서 팔로우를 취소한 채널은 여기서도 팔로우가 취소됩니다. 여기서 Twitch 채널을 팔로우하거나 팔로우를 취소하면 Twitch에서도 똑같이 적용됩니다. 첫 동기화에서는 채널을 추가하기만 합니다.
-    Earn Channel Points: "라이브 방송을 시청하는 동안 OpenTubeX는 Twitch 웹사이트처럼 매분 시청 중임을 Twitch에 알려 채널 포인트를 얻고 시청 연속 기록을 유지할 수 있게 합니다. 보너스 포인트는 자동으로 받습니다. 시크릿 탭은 Twitch에 아무것도 알리지 않습니다."
+    Earn Channel Points: "라이브 방송을 시청하는 동안 OpenTubeX는 Twitch 웹사이트처럼 매분 시청 중임을 Twitch에 알려 채널 포인트를 얻고 시청 연속 기록을 유지할 수 있게 합니다. 보너스 포인트는 자동으로 받습니다. 시크릿 탭에서는 시청 내용을 알리지 않습니다."
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요
 Age Restricted:
@@ -3767,6 +3767,7 @@ Twitch Account:
   Reward Cooldown: "재사용 대기 중"
   Reward Subscribers Only: "구독자 전용"
   Reward No Emotes: "이미 모든 이모티콘이 있습니다"
+  Reward Loading: "불러오는 중…"
   Reward Message: "메시지"
   Redeem for: "{points}에 교환"
   No Rewards: "이 채널은 지금 채널 포인트로 교환할 수 있는 보상이 없습니다."

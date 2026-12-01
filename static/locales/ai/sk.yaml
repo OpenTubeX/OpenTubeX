@@ -2742,7 +2742,7 @@ Tooltips:
     Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou.
   Twitch Account Settings:
     Sync Follows: Kanály, ktoré sledujete na Twitchi, sa sledujú aj tu, a kanály, ktoré tam prestanete sledovať, sa prestanú sledovať aj tu. Začatie alebo zrušenie sledovania kanála Twitch tu urobí to isté na Twitchi. Prvá synchronizácia kanály iba pridáva.
-    Earn Channel Points: "Keď sledujete živý prenos, OpenTubeX každú minútu oznámi Twitchu, že sledujete, rovnako ako web Twitchu, takže získavate body kanála a udržíte si série sledovania. Bonusové body sa vyzdvihnú za vás. Anonymné karty Twitchu nič neoznamujú."
+    Earn Channel Points: "Keď sledujete živý prenos, OpenTubeX každú minútu oznámi Twitchu, že sledujete, rovnako ako web Twitchu, takže získavate body kanála a udržíte si série sledovania. Bonusové body sa vyzdvihnú za vás. Anonymné karty neoznamujú, čo sledujete."
 The playlist is at the beginning. Enable loop to continue playing: Zoznam videí je na začiatku. Ak chcete pokračovať v prehrávaní, zapnite opakovanie
 External link opening has been disabled in Settings → Privacy: Otváranie externých odkazov bolo vypnuté v časti Nastavenia → Súkromie
 KeyboardShortcutPrompt:
@@ -3311,6 +3311,7 @@ Twitch Account:
   Reward Cooldown: "Čaká sa na obnovenie"
   Reward Subscribers Only: "Len pre odberateľov"
   Reward No Emotes: "Už máte všetky emoty"
+  Reward Loading: "Načítava sa…"
   Reward Message: "Vaša správa"
   Redeem for: "Uplatniť za {points}"
   No Rewards: "Tento kanál teraz neponúka žiadne odmeny za body kanála."

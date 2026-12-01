@@ -2753,7 +2753,7 @@ Tooltips:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
   Twitch Account Settings:
     Sync Follows: Ar chadennoù a heuliit war Twitch a vez heuliet amañ ivez, hag ar chadennoù a baouezit d'o heuliañ eno ne vezont ket heuliet amañ ken. Heuliañ pe paouez da heuliañ ur chadenn Twitch amañ a ra kement all war Twitch. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù.
-    Earn Channel Points: "E-pad ma sellit ouzh ul lusk war-eeun e lavar OpenTubeX da Twitch bep munutenn emaoc’h o sellout, evel ma ra lec’hienn Twitch, evit ma c’hounezfec’h poentoù chadenn ha ma virfec’h ho heuliadoù sellout. Ar poentoù bonus a vez goulennet evidoc’h. Ne lavar ket an ivinelloù kuzh netra da Twitch."
+    Earn Channel Points: "E-pad ma sellit ouzh ul lusk war-eeun e lavar OpenTubeX da Twitch bep munutenn emaoc’h o sellout, evel ma ra lec’hienn Twitch, evit ma c’hounezfec’h poentoù chadenn ha ma virfec’h ho heuliadoù sellout. Ar poentoù bonus a vez goulennet evidoc’h. Ne lavar ket an ivinelloù kuzh petra a sellit outañ."
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:
@@ -3322,6 +3322,7 @@ Twitch Account:
   Reward Cooldown: "O c’hortoz"
   Reward Subscribers Only: "Koumananterien hepken"
   Reward No Emotes: "An holl fromlunioù ho peus dija"
+  Reward Loading: "O kargañ…"
   Reward Message: "Ho kemennadenn"
   Redeem for: "Eskemm evit {points}"
   No Rewards: "Ne ginnig ket ar chadenn-mañ gopr ebet evit poentoù chadenn evit poent."

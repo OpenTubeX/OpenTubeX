@@ -3707,7 +3707,7 @@ Tooltips:
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
   Twitch Account Settings:
     Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."
-    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs tell Twitch nothing."
+    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
   General Settings:
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
@@ -4524,6 +4524,7 @@ Twitch Account:
   Reward Cooldown: "On cooldown"
   Reward Subscribers Only: "Subscribers only"
   Reward No Emotes: "You have every emote"
+  Reward Loading: "Loading…"
   Reward Message: "Your message"
   Redeem for: "Redeem for {points}"
   No Rewards: "This channel offers no rewards for channel points right now."

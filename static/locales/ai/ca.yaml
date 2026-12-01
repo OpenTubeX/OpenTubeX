@@ -3312,7 +3312,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
   Twitch Account Settings:
     Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
-    Earn Channel Points: "Mentre mires una emissió en directe, l’OpenTubeX indica a Twitch cada minut que l’estàs mirant, com fa el lloc web de Twitch, perquè guanyis punts del canal i mantinguis les ratxes de visualització. Els punts de bonificació es reclamen per tu. Les pestanyes d’incògnit no diuen res a Twitch."
+    Earn Channel Points: "Mentre mires una emissió en directe, l’OpenTubeX indica a Twitch cada minut que l’estàs mirant, com fa el lloc web de Twitch, perquè guanyis punts del canal i mantinguis les ratxes de visualització. Els punts de bonificació es reclamen per tu. Les pestanyes d’incògnit no informen del que mires."
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3957,6 +3957,7 @@ Twitch Account:
   Reward Cooldown: "En temps de recàrrega"
   Reward Subscribers Only: "Només per a subscriptors"
   Reward No Emotes: "Ja tens totes les emoticones"
+  Reward Loading: "S'està carregant…"
   Reward Message: "El teu missatge"
   Redeem for: "Bescanvia per {points}"
   No Rewards: "Ara mateix aquest canal no ofereix recompenses per punts del canal."

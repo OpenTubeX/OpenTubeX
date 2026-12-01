@@ -4289,11 +4289,17 @@ test.describe('with a Twitch account', () => {
     const owned = [emote('101_HF', 'exampleWave_HF')]
     let emoteQueries = 0
     let rewardQueries = 0
-    await page.route('https://gql.twitch.tv/gql', route => {
+    // The account's emotes and the unlock answer when the test lets them
+    let releaseEmotes
+    const emotesHeld = new Promise(resolve => { releaseEmotes = resolve })
+    let releaseUnlock
+    const unlockHeld = new Promise(resolve => { releaseUnlock = resolve })
+    await page.route('https://gql.twitch.tv/gql', async route => {
       const { query, variables } = route.request().postDataJSON()
       expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
       if (query.includes('subscriptionProducts')) {
         emoteQueries++
+        await emotesHeld
         return route.fulfill({
           json: {
             data: {
@@ -4359,6 +4365,7 @@ test.describe('with a Twitch account', () => {
       if (query.includes('unlockChosenModifiedSubscriberEmote')) {
         redemptions.push(variables.input)
         balance -= variables.input.cost
+        await unlockHeld
         owned.push(emote('101_BW', 'exampleWave_BW'))
         return route.fulfill({ json: { data: { unlockChosenModifiedSubscriberEmote: { error: null, balance } } } })
       }
@@ -4375,6 +4382,12 @@ test.describe('with a Twitch account', () => {
     await expect(chat.getByRole('button', { name: 'Coins: 1,200' })).toBeVisible()
     // Rewards the account cannot afford stay listed but disabled
     await expect(rewards.getByRole('button', { name: /Play a horror game/ })).toBeDisabled()
+    // Emotes can't be chosen until the account's emotes load, as it could already have them
+    const modifyEmote = rewards.getByRole('button', { name: /Modify a single emote/ })
+    await expect(modifyEmote).toBeDisabled()
+    await expect(modifyEmote).toContainText('Loading…')
+    releaseEmotes()
+    await expect(modifyEmote).toBeEnabled()
     await expect(rewards.getByRole('button', { name: /Filler 0/ })).toBeFocused()
     await expect(chat.locator('.liveChatBody, .liveChatMessage')).toBeHidden()
 
@@ -4426,6 +4439,10 @@ test.describe('with a Twitch account', () => {
     await waveModifications.click()
     const queriesBefore = emoteQueries
     await rewards.getByRole('button', { name: 'Redeem for 50' }).click()
+    // Going back while Twitch answers keeps the emote that was redeemed
+    await rewards.getByRole('button', { name: 'Back' }).click()
+    await expect(rewards.getByRole('searchbox', { name: 'Search emotes' })).toBeFocused()
+    releaseUnlock()
     await expect(chat.getByRole('status')).toHaveText('Unlocked the emote exampleWave_BW')
     await expect(chat.getByRole('button', { name: 'Coins: 150' })).toBeFocused()
     // The account's emotes load again, so the new one can be sent and isn't offered again

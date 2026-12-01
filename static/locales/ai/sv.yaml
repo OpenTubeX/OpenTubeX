@@ -2743,7 +2743,7 @@ Tooltips:
     Always Show DeArrow Badge: Behåll DeArrow-knappen synlig på videor vars titel eller miniatyrbild har ersatts av DeArrow, i stället för bara vid hovring.
   Twitch Account Settings:
     Sync Follows: Kanaler som du följer på Twitch följs även här, och kanaler som du slutar följa där slutar följas här. Att följa eller sluta följa en Twitch-kanal här gör samma sak på Twitch. Den första synkroniseringen lägger bara till kanaler.
-    Earn Channel Points: "Medan du tittar på en livesändning berättar OpenTubeX för Twitch varje minut att du tittar, precis som Twitchs webbplats gör, så att du tjänar kanalpoäng och behåller dina tittarsviter. Bonuspoäng hämtas åt dig. Inkognitoflikar berättar ingenting för Twitch."
+    Earn Channel Points: "Medan du tittar på en livesändning berättar OpenTubeX för Twitch varje minut att du tittar, precis som Twitchs webbplats gör, så att du tjänar kanalpoäng och behåller dina tittarsviter. Bonuspoäng hämtas åt dig. Inkognitoflikar rapporterar inte vad du tittar på."
 The playlist is at the beginning. Enable loop to continue playing: Spellistan är vid början. Aktivera upprepning för att fortsätta spela
 External link opening has been disabled in Settings → Privacy: Öppning av externa länkar har inaktiverats under Inställningar → Integritet
 KeyboardShortcutPrompt:
@@ -3311,6 +3311,7 @@ Twitch Account:
   Reward Cooldown: "Nedkylning"
   Reward Subscribers Only: "Endast prenumeranter"
   Reward No Emotes: "Du har redan alla emotes"
+  Reward Loading: "Läser in…"
   Reward Message: "Ditt meddelande"
   Redeem for: "Lös in för {points}"
   No Rewards: "Den här kanalen erbjuder inga belöningar för kanalpoäng just nu."

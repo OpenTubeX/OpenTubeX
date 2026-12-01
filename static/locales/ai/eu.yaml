@@ -2752,7 +2752,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
   Twitch Account Settings:
     Sync Follows: Twitch-en jarraitzen dituzun kanalei hemen ere jarraitzen zaie, eta han jarraitzeari uzten diezun kanalei hemen ere uzten zaie jarraitzeari. Hemen Twitch kanal bati jarraitzeak edo jarraitzeari uzteak gauza bera egiten du Twitch-en. Lehen sinkronizazioak kanalak gehitu besterik ez du egiten.
-    Earn Channel Points: "Zuzeneko emanaldi bat ikusten duzun bitartean, OpenTubeX-ek minuturo esaten dio Twitch-i ikusten ari zarela, Twitch-en webguneak egiten duen bezala, kanaleko puntuak irabaz ditzazun eta ikusteko boladak mantendu ditzazun. Bonus-puntuak zure ordez eskatzen dira. Fitxa ezkutuek ez diote ezer esaten Twitch-i."
+    Earn Channel Points: "Zuzeneko emanaldi bat ikusten duzun bitartean, OpenTubeX-ek minuturo esaten dio Twitch-i ikusten ari zarela, Twitch-en webguneak egiten duen bezala, kanaleko puntuak irabaz ditzazun eta ikusteko boladak mantendu ditzazun. Bonus-puntuak zure ordez eskatzen dira. Fitxa ezkutuek ez dute jakinarazten zer ikusten duzun."
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
@@ -3321,6 +3321,7 @@ Twitch Account:
   Reward Cooldown: "Itxaronaldian"
   Reward Subscribers Only: "Harpidedunentzat soilik"
   Reward No Emotes: "Dagoeneko emote guztiak dituzu"
+  Reward Loading: "Kargatzen…"
   Reward Message: "Zure mezua"
   Redeem for: "Trukatu {points} truke"
   No Rewards: "Kanal honek ez du une honetan saririk eskaintzen kanaleko puntuen truke."

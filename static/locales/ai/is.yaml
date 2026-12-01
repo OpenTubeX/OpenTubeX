@@ -2758,7 +2758,7 @@ Tooltips:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
     Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
-    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar segja Twitch ekkert."
+    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar tilkynna ekki hvað þú horfir á."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -3327,6 +3327,7 @@ Twitch Account:
   Reward Cooldown: "Í kælingu"
   Reward Subscribers Only: "Aðeins áskrifendur"
   Reward No Emotes: "Þú átt nú þegar öll tjáknin"
+  Reward Loading: "Hleð…"
   Reward Message: "Skilaboðin þín"
   Redeem for: "Innleysa fyrir {points}"
   No Rewards: "Þessi rás býður engin verðlaun fyrir rásarstig eins og er."

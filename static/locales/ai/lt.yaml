@@ -3176,7 +3176,7 @@ Tooltips:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
   Twitch Account Settings:
     Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
-    Earn Channel Points: "Kol žiūrite tiesioginę transliaciją, „OpenTubeX“ kas minutę praneša „Twitch“, kad žiūrite, kaip tai daro „Twitch“ svetainė, todėl renkate kanalo taškus ir išlaikote žiūrėjimo serijas. Premijos taškai atsiimami už jus. Inkognito kortelės „Twitch“ nieko nepraneša."
+    Earn Channel Points: "Kol žiūrite tiesioginę transliaciją, „OpenTubeX“ kas minutę praneša „Twitch“, kad žiūrite, kaip tai daro „Twitch“ svetainė, todėl renkate kanalo taškus ir išlaikote žiūrėjimo serijas. Premijos taškai atsiimami už jus. Inkognito kortelės nepraneša, ką žiūrite."
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:
@@ -3813,6 +3813,7 @@ Twitch Account:
   Reward Cooldown: "Laukiama"
   Reward Subscribers Only: "Tik prenumeratoriams"
   Reward No Emotes: "Jau turite visus jaustukus"
+  Reward Loading: "Įkeliama…"
   Reward Message: "Jūsų žinutė"
   Redeem for: "Iškeisti už {points}"
   No Rewards: "Šis kanalas šiuo metu nesiūlo apdovanojimų už kanalo taškus."

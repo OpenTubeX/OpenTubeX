@@ -35,8 +35,8 @@ async function reportMinute(login, account) {
 export function createTwitchWatchTimeReporter(getLogin) {
   /** @type {number | null} */
   let lastTick = null
-  /** @type {string | null} */
-  let watchedLogin = null
+  /** The account and channel the watched time is for */
+  let watched = ''
   let watchedMs = 0
 
   return {
@@ -48,9 +48,10 @@ export function createTwitchWatchTimeReporter(getLogin) {
         lastTick = null
         return
       }
-      if (login !== watchedLogin) {
-        watchedLogin = login
+      if (`${account.id} ${login}` !== watched) {
+        watched = `${account.id} ${login}`
         watchedMs = 0
+        lastTick = null
       }
       const time = Date.now()
       const elapsed = lastTick === null ? 0 : time - lastTick
@@ -60,5 +61,9 @@ export function createTwitchWatchTimeReporter(getLogin) {
       watchedMs -= MINUTE_MS
       reportMinute(login, account)
     },
+    /** Call when playback stalls, so the time until it resumes doesn't count. */
+    reset() {
+      lastTick = null
+    }
   }
 }

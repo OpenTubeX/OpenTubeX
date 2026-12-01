@@ -2812,7 +2812,7 @@ Tooltips:
     Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen.
   Twitch Account Settings:
     Sync Follows: Kanalen die u op Twitch volgt, worden hier ook gevolgd, en kanalen die u daar ontvolgt, worden hier ook ontvolgd. Een Twitch-kanaal hier volgen of ontvolgen doet hetzelfde op Twitch. De eerste synchronisatie voegt alleen kanalen toe.
-    Earn Channel Points: "Terwijl je een livestream bekijkt, laat OpenTubeX Twitch elke minuut weten dat je kijkt, zoals de website van Twitch doet, zodat je kanaalpunten verdient en je kijkreeksen behoudt. Bonuspunten worden voor je geclaimd. Incognitotabbladen vertellen Twitch niets."
+    Earn Channel Points: "Terwijl je een livestream bekijkt, laat OpenTubeX Twitch elke minuut weten dat je kijkt, zoals de website van Twitch doet, zodat je kanaalpunten verdient en je kijkreeksen behoudt. Bonuspunten worden voor je geclaimd. Incognitotabbladen melden niet wat je kijkt."
 The playlist is at the beginning. Enable loop to continue playing: De afspeellijst staat aan het begin. Schakel herhalen in om door te gaan met afspelen
 External link opening has been disabled in Settings → Privacy: Het openen van externe links is uitgeschakeld via Instellingen → Privacy
 Screenshot Clipboard Success: Schermafbeelding op klembord opgeslagen
@@ -3384,6 +3384,7 @@ Twitch Account:
   Reward Cooldown: "Afkoelperiode"
   Reward Subscribers Only: "Alleen voor abonnees"
   Reward No Emotes: "Je hebt alle emotes al"
+  Reward Loading: "Laden…"
   Reward Message: "Je bericht"
   Redeem for: "Inwisselen voor {points}"
   No Rewards: "Dit kanaal biedt op dit moment geen beloningen voor kanaalpunten."

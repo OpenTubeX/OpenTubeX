@@ -2782,7 +2782,7 @@ Tooltips:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
   Twitch Account Settings:
     Sync Follows: Mae sianeli rydych chi'n eu dilyn ar Twitch yn cael eu dilyn yma hefyd, ac mae sianeli rydych chi'n eu dad-ddilyn yno yn cael eu dad-ddilyn yma. Mae dilyn neu ddad-ddilyn sianel Twitch yma yn gwneud yr un peth ar Twitch. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf.
-    Earn Channel Points: "Tra byddwch yn gwylio ffrwd fyw, mae OpenTubeX yn dweud wrth Twitch bob munud eich bod yn gwylio, fel y mae gwefan Twitch yn ei wneud, fel eich bod yn ennill pwyntiau sianel ac yn cadw eich rhediadau gwylio. Mae pwyntiau bonws yn cael eu hawlio ar eich rhan. Nid yw tabiau incognito yn dweud dim wrth Twitch."
+    Earn Channel Points: "Tra byddwch yn gwylio ffrwd fyw, mae OpenTubeX yn dweud wrth Twitch bob munud eich bod yn gwylio, fel y mae gwefan Twitch yn ei wneud, fel eich bod yn ennill pwyntiau sianel ac yn cadw eich rhediadau gwylio. Mae pwyntiau bonws yn cael eu hawlio ar eich rhan. Nid yw tabiau incognito yn adrodd yr hyn rydych yn ei wylio."
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
@@ -3350,6 +3350,7 @@ Twitch Account:
   Reward Cooldown: "Yn aros i ail-lwytho"
   Reward Subscribers Only: "Tanysgrifwyr yn unig"
   Reward No Emotes: "Mae gennych bob emote yn barod"
+  Reward Loading: "Yn llwytho…"
   Reward Message: "Eich neges"
   Redeem for: "Cyfnewid am {points}"
   No Rewards: "Nid yw’r sianel hon yn cynnig gwobrau am bwyntiau sianel ar hyn o bryd."

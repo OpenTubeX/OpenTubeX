@@ -2803,7 +2803,7 @@ Tooltips:
     Always Show DeArrow Badge: משאיר את לחצן DeArrow גלוי בסרטונים שהכותרת או התמונה הממוזערת שלהם הוחלפו על ידי DeArrow, במקום רק במעבר עכבר מעליהם.
   Twitch Account Settings:
     Sync Follows: ערוצים שבמעקב ב־Twitch נכנסים למעקב גם כאן, וערוצים שהמעקב אחריהם מופסק שם יוצאים מהמעקב גם כאן. מעקב אחר ערוץ Twitch כאן או הפסקת המעקב אחריו עושים את אותו הדבר ב־Twitch. הסנכרון הראשון רק מוסיף ערוצים.
-    Earn Channel Points: "בזמן שאתם צופים בשידור חי, OpenTubeX מודיע ל-Twitch בכל דקה שאתם צופים, כפי שעושה האתר של Twitch, כדי שתצברו נקודות ערוץ ותשמרו על רצפי הצפייה שלכם. נקודות בונוס נאספות עבורכם. כרטיסיות גלישה בסתר לא מודיעות דבר ל-Twitch."
+    Earn Channel Points: "בזמן שאתם צופים בשידור חי, OpenTubeX מודיע ל-Twitch בכל דקה שאתם צופים, כפי שעושה האתר של Twitch, כדי שתצברו נקודות ערוץ ותשמרו על רצפי הצפייה שלכם. נקודות בונוס נאספות עבורכם. כרטיסיות גלישה בסתר לא מדווחות במה אתם צופים."
 The playlist is at the beginning. Enable loop to continue playing: רשימת ההשמעה בתחילתה. הפעילו לולאה כדי להמשיך לנגן
 External link opening has been disabled in Settings → Privacy: פתיחת קישורים חיצוניים הושבתה בהגדרות → פרטיות
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
@@ -3375,6 +3375,7 @@ Twitch Account:
   Reward Cooldown: "בהמתנה"
   Reward Subscribers Only: "למנויים בלבד"
   Reward No Emotes: "כבר יש לך את כל האימוג׳ים"
+  Reward Loading: "בטעינה…"
   Reward Message: "ההודעה שלך"
   Redeem for: "מימוש תמורת {points}"
   No Rewards: "הערוץ הזה לא מציע כרגע פרסים תמורת נקודות ערוץ."

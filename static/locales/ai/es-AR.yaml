@@ -3220,7 +3220,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los videos cuyo título o miniatura fue reemplazado por DeArrow, en lugar de solo al pasar el cursor.
   Twitch Account Settings:
     Sync Follows: Los canales que seguís en Twitch también se siguen acá, y los que dejás de seguir allá se dejan de seguir acá. Seguir o dejar de seguir un canal de Twitch acá hace lo mismo en Twitch. La primera sincronización solo agrega canales.
-    Earn Channel Points: "Mientras mirás una transmisión en vivo, OpenTubeX le avisa a Twitch cada minuto que estás mirando, como lo hace el sitio de Twitch, para que ganes puntos del canal y mantengas tus rachas de visualización. Los puntos de bonificación se reclaman por vos. Las pestañas de incógnito no le dicen nada a Twitch."
+    Earn Channel Points: "Mientras mirás una transmisión en vivo, OpenTubeX le avisa a Twitch cada minuto que estás mirando, como lo hace el sitio de Twitch, para que ganes puntos del canal y mantengas tus rachas de visualización. Los puntos de bonificación se reclaman por vos. Las pestañas de incógnito no informan lo que mirás."
 Local API Error (Click to copy): Error de la API local (Clic para copiar el código)
 Invidious API Error (Click to copy): Error de la API de Invidious (Clic para copiar el código)
 Falling back to Invidious API: Recurriendo a la API de Invidious
@@ -3876,6 +3876,7 @@ Twitch Account:
   Reward Cooldown: "En enfriamiento"
   Reward Subscribers Only: "Solo suscriptores"
   Reward No Emotes: "Ya tenés todos los emotes"
+  Reward Loading: "Cargando…"
   Reward Message: "Tu mensaje"
   Redeem for: "Canjear por {points}"
   No Rewards: "Este canal no ofrece recompensas por puntos del canal en este momento."

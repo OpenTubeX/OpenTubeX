@@ -3062,7 +3062,7 @@ Tooltips:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
   Twitch Account Settings:
     Sync Follows: Kanalar du følgjer på Twitch, blir følgde her òg, og kanalar du sluttar å følgje der, sluttar du å følgje her òg. Følgjer du eller sluttar å følgje ein Twitch-kanal her, skjer det same på Twitch. Den første synkroniseringa legg berre til kanalar.
-    Earn Channel Points: "Medan du ser ei direktesending, fortel OpenTubeX Twitch kvart minutt at du ser på, slik nettstaden til Twitch gjer, så du tener kanalpoeng og held på sjåarrekkjene dine. Bonuspoeng vert henta for deg. Inkognitofaner fortel ikkje Twitch noko."
+    Earn Channel Points: "Medan du ser ei direktesending, fortel OpenTubeX Twitch kvart minutt at du ser på, slik nettstaden til Twitch gjer, så du tener kanalpoeng og held på sjåarrekkjene dine. Bonuspoeng vert henta for deg. Inkognitofaner rapporterer ikkje kva du ser på."
 Autoplay Interruption Timer: Automatisk avspeling vart avbroten etter {autoplayInterruptionIntervalHours} timar utan aktivitet
 The playlist is at the beginning. Enable loop to continue playing: Spelelista er på byrjinga. Slå på gjentaking for å spele vidare
 Age Restricted:
@@ -3706,6 +3706,7 @@ Twitch Account:
   Reward Cooldown: "Nedkjøling"
   Reward Subscribers Only: "Berre for abonnentar"
   Reward No Emotes: "Du har alt alle emotane"
+  Reward Loading: "Lastar…"
   Reward Message: "Meldinga di"
   Redeem for: "Løys inn for {points}"
   No Rewards: "Denne kanalen tilbyr ingen påskjøningar for kanalpoeng no."

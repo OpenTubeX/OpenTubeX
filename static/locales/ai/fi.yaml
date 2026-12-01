@@ -2751,7 +2751,7 @@ Tooltips:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
   Twitch Account Settings:
     Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
-    Earn Channel Points: "Kun katsot suoratoistoa, OpenTubeX kertoo Twitchille joka minuutti, että katsot, kuten Twitchin verkkosivusto tekee, jotta ansaitset kanavapisteitä ja pidät katseluputkesi. Bonuspisteet lunastetaan puolestasi. Incognito-välilehdet eivät kerro Twitchille mitään."
+    Earn Channel Points: "Kun katsot suoratoistoa, OpenTubeX kertoo Twitchille joka minuutti, että katsot, kuten Twitchin verkkosivusto tekee, jotta ansaitset kanavapisteitä ja pidät katseluputkesi. Bonuspisteet lunastetaan puolestasi. Incognito-välilehdet eivät ilmoita, mitä katsot."
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
@@ -3320,6 +3320,7 @@ Twitch Account:
   Reward Cooldown: "Jäähyllä"
   Reward Subscribers Only: "Vain tilaajille"
   Reward No Emotes: "Sinulla on jo kaikki hymiöt"
+  Reward Loading: "Ladataan…"
   Reward Message: "Viestisi"
   Redeem for: "Lunasta hintaan {points}"
   No Rewards: "Tämä kanava ei tarjoa nyt palkintoja kanavapisteillä."

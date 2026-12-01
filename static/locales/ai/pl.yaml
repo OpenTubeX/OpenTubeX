@@ -1941,7 +1941,7 @@ Tooltips:
     Always Show DeArrow Badge: Przycisk DeArrow pozostaje widoczny na filmach, których tytuł lub miniaturkę zastąpił DeArrow, zamiast pojawiać się tylko po najechaniu kursorem.
   Twitch Account Settings:
     Sync Follows: Kanały, które obserwujesz na Twitchu, są obserwowane także tutaj, a kanały, których przestajesz tam obserwować, przestają być obserwowane tutaj. Obserwowanie kanału Twitch tutaj lub rezygnacja z niego działa tak samo na Twitchu. Pierwsza synchronizacja tylko dodaje kanały.
-    Earn Channel Points: "Gdy oglądasz transmisję na żywo, OpenTubeX co minutę informuje Twitcha, że oglądasz, tak jak robi to witryna Twitcha, dzięki czemu zdobywasz punkty kanału i podtrzymujesz serie oglądania. Punkty bonusowe są odbierane za Ciebie. Karty incognito nie przekazują Twitchowi niczego."
+    Earn Channel Points: "Gdy oglądasz transmisję na żywo, OpenTubeX co minutę informuje Twitcha, że oglądasz, tak jak robi to witryna Twitcha, dzięki czemu zdobywasz punkty kanału i podtrzymujesz serie oglądania. Punkty bonusowe są odbierane za Ciebie. Karty incognito nie zgłaszają, co oglądasz."
 The playlist is at the beginning. Enable loop to continue playing: Playlista jest na początku. Włącz zapętlanie, aby kontynuować odtwarzanie
 External link opening has been disabled in Settings → Privacy: Otwieranie zewnętrznych odnośników wyłączono w sekcji Ustawienia → Prywatność
 KeyboardShortcutPrompt:
@@ -2577,6 +2577,7 @@ Twitch Account:
   Reward Cooldown: "Trwa odnowienie"
   Reward Subscribers Only: "Tylko dla subskrybentów"
   Reward No Emotes: "Masz już wszystkie emotki"
+  Reward Loading: "Wczytywanie…"
   Reward Message: "Twoja wiadomość"
   Redeem for: "Odbierz za {points}"
   No Rewards: "Ten kanał nie oferuje teraz nagród za punkty kanału."

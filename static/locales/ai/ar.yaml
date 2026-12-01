@@ -2804,7 +2804,7 @@ Tooltips:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
   Twitch Account Settings:
     Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
-    Earn Channel Points: "أثناء مشاهدتك بثًا مباشرًا، يُخبر OpenTubeX ‏Twitch كل دقيقة بأنك تشاهد، كما يفعل موقع Twitch، فتكسب نقاط القناة وتحافظ على سلاسل المشاهدة. يُطالَب بنقاط المكافأة نيابةً عنك. لا تُخبر علامات التبويب المتخفية Twitch بشيء."
+    Earn Channel Points: "أثناء مشاهدتك بثًا مباشرًا، يُخبر OpenTubeX ‏Twitch كل دقيقة بأنك تشاهد، كما يفعل موقع Twitch، فتكسب نقاط القناة وتحافظ على سلاسل المشاهدة. يُطالَب بنقاط المكافأة نيابةً عنك. لا تُبلغ علامات التبويب المتخفية عمّا تشاهده."
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
@@ -3374,6 +3374,7 @@ Twitch Account:
   Reward Cooldown: "في فترة الانتظار"
   Reward Subscribers Only: "للمشتركين فقط"
   Reward No Emotes: "لديك كل الرموز التعبيرية بالفعل"
+  Reward Loading: "جارٍ التحميل…"
   Reward Message: "رسالتك"
   Redeem for: "استبدال مقابل {points}"
   No Rewards: "لا تقدّم هذه القناة مكافآت مقابل نقاط القناة حاليًا."

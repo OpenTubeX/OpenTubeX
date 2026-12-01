@@ -2761,7 +2761,7 @@ Tooltips:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
     Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
-    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo gì cho Twitch."
+    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo cáo bạn đang xem gì."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -3329,6 +3329,7 @@ Twitch Account:
   Reward Cooldown: "Đang hồi"
   Reward Subscribers Only: "Chỉ người đăng ký"
   Reward No Emotes: "Bạn đã có mọi biểu tượng cảm xúc"
+  Reward Loading: "Đang tải…"
   Reward Message: "Tin nhắn của bạn"
   Redeem for: "Đổi với {points}"
   No Rewards: "Kênh này hiện không có phần thưởng nào cho điểm kênh."

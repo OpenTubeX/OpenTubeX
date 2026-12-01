@@ -1412,6 +1412,7 @@ function handleBuffering() {
   pauseCompanionAudio()
   // Buffering keeps the media unpaused, so restart the watch time baseline when playback resumes.
   watchTimeTracker.flush()
+  twitchWatchTime.reset()
 }
 function pauseCompanionVideo() { getCompanionVideo()?.pause() }
 function updateVolume(volume) {

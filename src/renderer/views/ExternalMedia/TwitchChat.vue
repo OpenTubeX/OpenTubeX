@@ -404,12 +404,17 @@ const rewardsLabel = computed(() => channelRewards.value
       points: formatNumber(channelRewards.value.balance)
     })
   : t('Twitch Account.Channel Points'))
+function refreshRewards() {
+  loadRewards()
+  // The emote rewards wait for the account's emotes, which can fail to load.
+  if (!twitchEmoteData.value) loadTwitchEmotes(false)
+}
 // Points arrive and cooldowns end while the rewards show.
 const REWARDS_REFRESH_MS = 60_000
 let rewardsTimer = null
 watch(rewardsOpen, open => {
   clearInterval(rewardsTimer)
-  rewardsTimer = open ? setInterval(loadRewards, REWARDS_REFRESH_MS) : null
+  rewardsTimer = open ? setInterval(refreshRewards, REWARDS_REFRESH_MS) : null
 })
 
 /**

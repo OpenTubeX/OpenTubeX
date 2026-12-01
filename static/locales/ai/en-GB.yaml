@@ -2735,7 +2735,7 @@ Tooltips:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
   Twitch Account Settings:
     Sync Follows: Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels.
-    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs tell Twitch nothing."
+    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy
 KeyboardShortcutPrompt:
@@ -3301,6 +3301,7 @@ Twitch Account:
   Reward Cooldown: "On cooldown"
   Reward Subscribers Only: "Subscribers only"
   Reward No Emotes: "You have every emote"
+  Reward Loading: "Loading…"
   Reward Message: "Your message"
   Redeem for: "Redeem for {points}"
   No Rewards: "This channel offers no rewards for channel points right now."

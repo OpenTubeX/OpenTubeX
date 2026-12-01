@@ -2745,7 +2745,7 @@ Tooltips:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
   Twitch Account Settings:
     Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
-    Earn Channel Points: "Kui vaatad otseülekannet, teatab OpenTubeX Twitchile iga minut, et vaatad, nagu teeb Twitchi veebisait, nii et teenid kanalipunkte ja hoiad oma vaatamisseeriad alles. Boonuspunktid lunastatakse sinu eest. Inkognito vahekaardid ei teata Twitchile midagi."
+    Earn Channel Points: "Kui vaatad otseülekannet, teatab OpenTubeX Twitchile iga minut, et vaatad, nagu teeb Twitchi veebisait, nii et teenid kanalipunkte ja hoiad oma vaatamisseeriad alles. Boonuspunktid lunastatakse sinu eest. Inkognito vahekaardid ei teata, mida sa vaatad."
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
@@ -3314,6 +3314,7 @@ Twitch Account:
   Reward Cooldown: "Ooteajal"
   Reward Subscribers Only: "Ainult tellijatele"
   Reward No Emotes: "Sul on juba kõik emoted"
+  Reward Loading: "Laadimine…"
   Reward Message: "Sinu sõnum"
   Redeem for: "Lunasta {points} eest"
   No Rewards: "See kanal ei paku praegu kanalipunktide eest preemiaid."

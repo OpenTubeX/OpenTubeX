@@ -3008,7 +3008,7 @@ Tooltips:
     Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
   Twitch Account Settings:
     Sync Follows: Kanale wat u op Twitch volg, word ook hier gevolg, en kanale wat u daar ontvolg, word ook hier ontvolg. As u ’n Twitch-kanaal hier volg of ontvolg, gebeur dieselfde op Twitch. Die eerste sinkronisering voeg slegs kanale by.
-    Earn Channel Points: "Terwyl jy ’n regstreekse stroom kyk, laat OpenTubeX Twitch elke minuut weet dat jy kyk, soos Twitch se webwerf doen, sodat jy kanaalpunte verdien en jou kykreekse behou. Bonuspunte word vir jou geëis. Incognito-oortjies vertel Twitch niks."
+    Earn Channel Points: "Terwyl jy ’n regstreekse stroom kyk, laat OpenTubeX Twitch elke minuut weet dat jy kyk, soos Twitch se webwerf doen, sodat jy kanaalpunte verdien en jou kykreekse behou. Bonuspunte word vir jou geëis. Incognito-oortjies rapporteer nie wat jy kyk nie."
 Yattee Server:
   API Error (Click to copy): Yattee-bedienerfout (klik om te kopieer)
   Errors:
@@ -3522,6 +3522,7 @@ Twitch Account:
   Reward Cooldown: "Afkoeltyd loop"
   Reward Subscribers Only: "Slegs intekenaars"
   Reward No Emotes: "Jy het reeds elke emote"
+  Reward Loading: Laai…
   Reward Message: "Jou boodskap"
   Redeem for: "Wissel in vir {points}"
   No Rewards: "Hierdie kanaal bied tans geen belonings vir kanaalpunte nie."

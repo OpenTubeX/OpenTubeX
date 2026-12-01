@@ -2743,7 +2743,7 @@ Tooltips:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
   Twitch Account Settings:
     Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
-    Earn Channel Points: "Amíg élő közvetítést nézel, az OpenTubeX percenként jelzi a Twitchnek, hogy nézed, ahogy a Twitch weboldala is teszi, így csatornapontokat gyűjtesz, és megtartod a nézési sorozataidat. A bónuszpontokat helyetted váltja be. Az inkognitó lapok semmit sem jeleznek a Twitchnek."
+    Earn Channel Points: "Amíg élő közvetítést nézel, az OpenTubeX percenként jelzi a Twitchnek, hogy nézed, ahogy a Twitch weboldala is teszi, így csatornapontokat gyűjtesz, és megtartod a nézési sorozataidat. A bónuszpontokat helyetted váltja be. Az inkognitó lapok nem jelzik, mit nézel."
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
@@ -3312,6 +3312,7 @@ Twitch Account:
   Reward Cooldown: "Várakozási idő"
   Reward Subscribers Only: "Csak feliratkozóknak"
   Reward No Emotes: "Már minden emote a tiéd"
+  Reward Loading: "Betöltés…"
   Reward Message: "Az üzeneted"
   Redeem for: "Beváltás {points} pontért"
   No Rewards: "Ez a csatorna jelenleg nem kínál jutalmakat csatornapontokért."

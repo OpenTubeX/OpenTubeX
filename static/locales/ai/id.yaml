@@ -2769,7 +2769,7 @@ Tooltips:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
     Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
-    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak memberi tahu Twitch apa pun."
+    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak melaporkan apa yang Anda tonton."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
@@ -3338,6 +3338,7 @@ Twitch Account:
   Reward Cooldown: "Masa tunggu"
   Reward Subscribers Only: "Khusus pelanggan"
   Reward No Emotes: "Anda sudah memiliki semua emote"
+  Reward Loading: "Memuat…"
   Reward Message: "Pesan Anda"
   Redeem for: "Tukar dengan {points}"
   No Rewards: "Kanal ini sedang tidak menawarkan hadiah untuk poin kanal."
