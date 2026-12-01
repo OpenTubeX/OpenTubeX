@@ -208,8 +208,8 @@ importers:
         specifier: ^8.0.3
         version: 8.0.3(@capacitor/core@8.6.3)
       '@capacitor/filesystem':
-        specifier: ^8.1.5
-        version: 8.1.5(@capacitor/core@8.6.3)
+        specifier: ^8.1.6
+        version: 8.1.6(@capacitor/core@8.6.3)
       '@capacitor/haptics':
         specifier: ^8.0.2
         version: 8.0.2(@capacitor/core@8.6.3)
@@ -648,8 +648,8 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/filesystem@8.1.5':
-    resolution: {integrity: sha512-m1RkI8L83NJeppEKyRWioK3MDp2vjlA+QfUQcF8/xRlcXNC2HYxqoyYJ+K4M0EcVovy+g+4F24S05+bhK4Vgdg==}
+  '@capacitor/filesystem@8.1.6':
+    resolution: {integrity: sha512-gDSaxJB85Q4Iy0Ot4Qd/i8bCFK+qkT6RDQdr1Mv51UgWvHJQHXw+kzGP8wniBklakOor4Gh/6r4rEEFd0U+6Ww==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -4875,7 +4875,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capacitor/filesystem@8.1.5(@capacitor/core@8.6.3)':
+  '@capacitor/filesystem@8.1.6(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
       '@capacitor/synapse': 1.0.4
