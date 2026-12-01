@@ -317,6 +317,8 @@ public class MobileTabSelectionTest {
                 evaluate(view, STORE + ".commit('setUiScale', 100);" + STORE + ".dispatch('showSettingsWindow')");
                 await(view, "!!document.querySelector('.settingsMenu [data-section=\"appearance\"]')");
                 evaluate(view, "document.querySelector('.settingsMenu [data-section=\"appearance\"]').click()");
+                await(view, "!!document.querySelector('.settingsWindow [data-settings-tab=\"layout\"]')");
+                evaluate(view, "document.querySelector('.settingsWindow [data-settings-tab=\"layout\"]').click()");
                 await(view, "!!document.querySelector('[data-setting-key=\"alwaysShowMobileSearchBar\"] .switch-label')");
                 evaluate(view, "document.querySelector('[data-setting-key=\"alwaysShowMobileSearchBar\"] .switch-label').click()");
                 await(view, STORE + ".getters.getAlwaysShowMobileSearchBar === true");

@@ -34,7 +34,7 @@ test.describe('settings', () => {
       }))
     })
 
-    const advanced = await goToSettingsSection(page, 'advanced')
+    const advanced = await goToSettingsSection(page, 'external-software')
     const externalSoftware = advanced.locator('.settingsSection').filter({
       has: page.getByRole('heading', { name: 'External Software', exact: true })
     })
@@ -116,7 +116,7 @@ test.describe('settings', () => {
       await window.ftElectron.dbSettings(findAction)).find(({ _id }) => _id === 'ytDlpPath')?.value ?? '',
     DBActions.GENERAL.FIND)
 
-    const advanced = await goToSettingsSection(page, 'advanced')
+    const advanced = await goToSettingsSection(page, 'external-software')
     const ytDlpTool = advanced.locator('.externalSoftwareTool').nth(0)
     const path = ytDlpTool.getByLabel('yt-dlp executable')
     await expect(path).toHaveAttribute('readonly', '')
@@ -149,7 +149,7 @@ test.describe('settings', () => {
       }))
     })
 
-    const advanced = await goToSettingsSection(page, 'advanced')
+    const advanced = await goToSettingsSection(page, 'external-software')
     const authentication = advanced.locator('.settingsSection').filter({
       has: page.getByRole('heading', { name: 'yt-dlp Cookies', exact: true })
     })

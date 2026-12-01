@@ -51,13 +51,15 @@
       v-if="$slots.details"
       class="settingsRowDetails"
     >
-      <slot name="details" />
+      <SettingsRowDetails>
+        <slot name="details" />
+      </SettingsRowDetails>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, provide, ref, useId, useTemplateRef } from 'vue'
+import { computed, defineComponent, provide, ref, useId, useTemplateRef } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
@@ -106,6 +108,16 @@ provide(SETTINGS_ROW_DESCRIPTION_ID, computed(() => props.description ? descript
 /** @type {import('vue').Ref<string | null>} */
 const switchPerformanceImpactKey = ref(null)
 provide(SETTINGS_ROW_SWITCH, (key) => { switchPerformanceImpactKey.value = key })
+
+// Controls in the details, such as a switch for a setting that depends on the
+// row's, keep their own label, description and badge instead of the row's.
+const SettingsRowDetails = defineComponent({
+  setup(_props, { slots }) {
+    provide(SETTINGS_ROW_DESCRIPTION_ID, null)
+    provide(SETTINGS_ROW_SWITCH, null)
+    return () => slots.default?.()
+  }
+})
 
 const row = useTemplateRef('row')
 

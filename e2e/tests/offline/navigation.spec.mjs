@@ -18,7 +18,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
       await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
     }
     await resize(900)
-    await goToSettingsSection(page, 'appearance')
+    await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Maximize', exact: true }).click()
     await openInterfaceCustomizer(page, 'navigation')
     await resize(350)

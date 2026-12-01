@@ -2244,6 +2244,7 @@ test.describe('scroll mini player', () => {
         .getByRole('button', { name: 'All settings' }).click()
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       await settings.locator('.settingsMenu [data-section="playback"]').click()
+      await settings.locator('[data-settings-tab="player"]').click()
       await settings.locator('label.switch-label').filter({ hasText: 'Keep playing after leaving a video' }).click()
 
       await expect(player).toBeHidden()

@@ -99,10 +99,13 @@ test('iOS ignores imported silence skipping preferences while other platforms re
       }
     }
   }
+  // Both switches share the Skip Silence settings row, which iOS leaves out.
   for (const key of ['showSkipSilenceButton', 'enableSkipSilenceByDefault']) {
-    const toggle = settings.match(new RegExp(`<FtToggleSwitch\\s[^>]*setting-key="${key}"[^>]*>`))?.[0]
-    assert.ok(toggle)
-    assert.match(toggle, /v-if="!IS_IOS"/)
+    const row = [...settings.matchAll(/<FtSettingsRow\s[\s\S]*?<\/FtSettingsRow>/g)]
+      .map(([template]) => template)
+      .find(template => template.includes(`setting-key="${key}"`))
+    assert.ok(row)
+    assert.match(row.slice(0, row.indexOf('>')), /v-if="!IS_IOS"/)
   }
 })
 

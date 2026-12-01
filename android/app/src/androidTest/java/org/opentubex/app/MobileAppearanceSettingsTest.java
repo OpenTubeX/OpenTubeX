@@ -36,57 +36,24 @@ public class MobileAppearanceSettingsTest {
                     })()
                     """);
                 awaitCondition(view, "!!document.querySelector('.settingsMenu [data-section=general]')");
-                // A labeled switch with help, which Playback has, and a switch whose
-                // label is a settings row's title, which General has. The row shows
-                // its switch's badge beside its title.
-                String control = "document.querySelector('.settingsContent [data-setting-key=ambientMode]')";
+                // Switches whose labels are settings rows' titles, in Playback and
+                // General. The rows show their switches' badges beside their titles.
+                String ambientSwitch = "document.querySelector('.settingsContent .settingsRow [data-setting-key=ambientMode]')";
                 String rowSwitch = "document.querySelector('.settingsContent .settingsRow [data-setting-key=generalAutoLoadMorePaginatedItemsEnabled]')";
-                String rowBadge = rowSwitch + "?.closest('.settingsRow').querySelector('.settingsRowTitle .performanceImpact')";
                 for (int scale : new int[] {100, 125, 150}) {
                     evaluate(view, String.format("""
                         (() => {
                             const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                            store.commit('setShowPerformanceImpactIndicators', false);
+                            store.commit('setShowPerformanceImpactIndicators', true);
                             store.commit('setUiScale', %d);
                         })()
                         """, scale));
-                    evaluate(view, "document.querySelector('.settingsMenu [data-section=playback]').click()");
-                    awaitCondition(view, "Math.abs(window.visualViewport.scale - " + scale / 100.0 + ") < 0.01 && !!" +
-                        control + " && !" + control + ".querySelector('.performanceImpact')");
-                    double originalWidth = json(view, "({width: " + control +
-                        ".querySelector('.switch-label-text').getBoundingClientRect().width})").getDouble("width");
-                    evaluate(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setShowPerformanceImpactIndicators', true)");
-                    awaitCondition(view, "!!" + control + ".querySelector('.performanceImpact')");
-                    JSONObject layout = json(view, String.format("""
-                        (() => {
-                            const element = %s;
-                            const text = element.querySelector('.switch-label-text');
-                            const badge = element.querySelector('.performanceImpact');
-                            const range = document.createRange();
-                            range.selectNodeContents(text);
-                            const textBottom = Math.max(...Array.from(range.getClientRects(), rect => rect.bottom));
-                            const bounds = badge.getBoundingClientRect();
-                            const thumb = text.querySelector('.switch-thumb').getBoundingClientRect();
-                            const textBounds = text.getBoundingClientRect();
-                            const knobCenter = thumb.top + thumb.height / 2;
-                            return {switchCenterOffset: Math.abs(knobCenter - textBounds.top - textBounds.height / 2), width: text.getBoundingClientRect().width, textBottom,
-                                badgeTop: bounds.top, badgeRight: bounds.right,
-                                helpLeft: element.querySelector('.tooltip').getBoundingClientRect().left,
-                                helpBottom: element.querySelector('.tooltip').getBoundingClientRect().bottom};
-                        })()
-                        """, control));
-                    assertTrue("The label retains its width at " + scale + "%: " + layout,
-                        layout.getDouble("width") >= originalWidth - 1);
-                    assertTrue("The badge wraps below the text at " + scale + "%: " + layout,
-                        layout.getDouble("badgeTop") >= layout.getDouble("textBottom") - 1);
-                    assertTrue("The switch stays centered beside its text at " + scale + "%: " + layout,
-                        layout.getDouble("switchCenterOffset") <= 1);
-                    assertTrue("The badge does not overlap help at " + scale + "%: " + layout,
-                        layout.getDouble("badgeRight") <= layout.getDouble("helpLeft") + 1 ||
-                            layout.getDouble("badgeTop") >= layout.getDouble("helpBottom") - 1);
-                    evaluate(view, "document.querySelector('.settingsMenu [data-section=general]').click()");
-                    awaitCondition(view, "!!" + rowBadge);
-                    assertRowSwitchLayout(view, rowSwitch, scale + "%");
+                    for (String[] target : new String[][] {{"playback", ambientSwitch}, {"general", rowSwitch}}) {
+                        evaluate(view, "document.querySelector('.settingsMenu [data-section=" + target[0] + "]').click()");
+                        awaitCondition(view, "Math.abs(window.visualViewport.scale - " + scale / 100.0 + ") < 0.01 && !!" +
+                            target[1] + "?.closest('.settingsRow').querySelector('.settingsRowTitle .performanceImpact')");
+                        assertRowSwitchLayout(view, target[1], target[0] + " at " + scale + "%");
+                    }
                 }
                 // On a 320dp phone at 150%, the switch still fits beside the text.
                 String density = shell("wm density");
@@ -150,6 +117,7 @@ public class MobileAppearanceSettingsTest {
                 evaluate(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('showSettingsWindow')");
                 for (String target : new String[] {
                     ".settingsMenu [data-section=appearance]",
+                    ".settingsWindow [data-settings-tab=layout]",
                     "[data-settings-subpage=customize-interface]",
                     // On phones the control bar tab previews the player menu.
                     ".interfaceCustomizer [data-settings-subpage-tab=controlBar]",

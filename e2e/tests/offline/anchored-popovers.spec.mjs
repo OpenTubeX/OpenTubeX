@@ -210,8 +210,8 @@ test('portaled icon menu stays within viewport bounds during real page scrolling
 test('help tooltip stays within viewport bounds during real nested scrolling', { tag: '@scale' }, async ({ app, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await setWindowSize(app, page, { width: 1200, height: 500 })
-  await goToSettingsSection(page, 'appearance')
-  const trigger = page.locator('.settingsContent .selectTooltip .button').first()
+  await goToSettingsSection(page, 'layout')
+  const trigger = page.locator('.settingsContent .settingsRowTooltip .button').first()
   await trigger.focus()
   const popup = page.locator('body > [role="tooltip"]').filter({ visible: true })
   await expect(popup).toBeVisible()
@@ -242,14 +242,16 @@ test('help tooltip stays within viewport bounds during real nested scrolling', {
   expect(overflowBetweenFrames, 'an active viewport correction persists between scroll frames').toBeLessThanOrEqual(1)
   await scroller.evaluate(element => { element.scrollTop = 0 })
   await expect.poll(() => popup.evaluate(element => {
-    const trigger = document.querySelector('.settingsContent .selectTooltip .button')
+    const trigger = document.querySelector('.settingsContent .settingsRowTooltip .button')
     const button = Element.prototype.getBoundingClientRect.call(trigger)
     const menu = element.getBoundingClientRect()
     const preferredLeft = element.classList.contains('bottom-left')
       ? button.right - menu.width
       : button.left + (button.width - menu.width) / 2
     const left = Math.max(8, Math.min(preferredLeft, innerWidth - menu.width - 8))
-    const top = Math.max(8, Math.min(button.bottom + 16, innerHeight - menu.height - 8))
+    // Settings rows show their help above it, where it fits.
+    const preferredTop = menu.bottom <= button.top ? button.top - menu.height - 16 : button.bottom + 16
+    const top = Math.max(8, Math.min(preferredTop, innerHeight - menu.height - 8))
     return Math.max(Math.abs(menu.left - left), Math.abs(menu.top - top))
   })).toBeLessThanOrEqual(1)
   expect(await page.evaluate(() => window.tooltipTriggerReads)).toBe(0)

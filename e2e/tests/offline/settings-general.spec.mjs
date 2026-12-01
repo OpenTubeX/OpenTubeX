@@ -116,6 +116,7 @@ test.describe('settings', () => {
   test('the vertical tab height slider only becomes usable with vertical tabs', { tag: '@scale' }, async ({ app, page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const slider = page.getByRole('slider', { name: /Vertical Tab Height/ })
     await expect(slider).toBeDisabled()
@@ -141,6 +142,7 @@ test.describe('settings', () => {
     await page.evaluate(() => window.$store.dispatch('updateAnimationSpeed', 50))
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
     const slider = page.getByRole('slider', { name: /Animation Speed/ })
     await slider.scrollIntoViewIfNeeded()
     const content = page.locator('.settingsContent')

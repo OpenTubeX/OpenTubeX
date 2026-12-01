@@ -1,12 +1,15 @@
 <template>
   <label
     class="pure-material-slider"
+    :class="{ labelHidden: hideLabel }"
     :for="id"
+    :data-setting-key="settingKey || undefined"
   >
     <span class="labelRow">
       <span class="labelMain">
         <span class="labelContent">
           <I18nT
+            v-if="!hideLabel"
             keypath="Display Label"
             tag="span"
             class="label"
@@ -32,6 +35,39 @@
               </span>
             </template>
           </I18nT>
+          <!-- Beside a visible title, such as a settings row's, the slider
+               shows only its value and keeps its label for assistive technology. -->
+          <span
+            v-else
+            class="label"
+          >
+            <I18nT
+              keypath="Display Label"
+              tag="span"
+              class="hiddenLabel"
+              scope="global"
+            >
+              <template #label>{{ label }}</template>
+              <template #value>{{ showsMinValueLabel ? minValueLabel : `${displayValue}${valueExtension ?? ''}` }}</template>
+            </I18nT>
+            <span
+              class="value"
+              :data-width-value="widestValue"
+              :data-width-label="minValueLabel || null"
+              aria-hidden="true"
+            >
+              <span
+                v-if="showsMinValueLabel"
+                class="valueText"
+              >{{ minValueLabel }}</span>
+              <span
+                v-else
+                class="valueText"
+              >
+                <span class="valueNumber">{{ displayValue }}</span>{{ valueExtension }}
+              </span>
+            </span>
+          </span>
         </span>
         <FtTooltip
           v-if="tooltip !== ''"
@@ -44,7 +80,11 @@
           @reset="emit('reset')"
         />
       </span>
-      <FtPerformanceImpact :setting-key="settingKey" />
+      <!-- Beside a visible title, the title shows the badge instead. -->
+      <FtPerformanceImpact
+        v-if="!hideLabel"
+        :setting-key="settingKey"
+      />
     </span>
     <span
       class="sliderControl"
@@ -68,6 +108,7 @@
         :min="minValue"
         :max="maxValue"
         :step="step"
+        :aria-describedby="rowDescriptionId?.value || undefined"
         @input="input"
         @change="change"
       >
@@ -77,12 +118,13 @@
 
 <script setup>
 import { vTouchRange } from '../../helpers/touchRange'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, inject, ref, useId, watch } from 'vue'
 import { Translation as I18nT } from 'vue-i18n'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
+import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
 
 const props = defineProps({
   label: {
@@ -118,6 +160,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // Shows only the value, for sliders beside a visible title such as a settings row's
+  hideLabel: {
+    type: Boolean,
+    default: false
+  },
   tooltip: {
     type: String,
     default: ''
@@ -135,6 +182,8 @@ const props = defineProps({
 const emit = defineEmits(['change', 'input', 'reset'])
 
 const id = useId()
+// A slider in a settings row is also described by the row's description.
+const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 const currentValue = ref(props.defaultValue)
 
 const progress = computed(() => {

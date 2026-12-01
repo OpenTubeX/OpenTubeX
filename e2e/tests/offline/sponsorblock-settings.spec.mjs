@@ -1,7 +1,8 @@
 import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
 
-async function openSettings(page) {
-  await goToSettingsSection(page, 'sponsor-block')
+async function openCategories(page) {
+  const addOns = await goToSettingsSection(page, 'sponsor-block')
+  await addOns.getByRole('button', { name: 'Segment categories', exact: true }).click()
   await expect(page.locator('.sponsorBlockCategory')).toHaveCount(10)
 }
 
@@ -10,7 +11,7 @@ test.describe('SponsorBlock settings', () => {
   test.use({ seed: { settings: { baseTheme: 'dark', currentLocale: 'en-US', useSponsorBlock: true, sponsorBlockEnableSubmission: true, sponsorBlockUserId: 'test-private-id', alwaysShowScrollbars: true, quickSettings: ['mainColor'] } } })
 
   test('masks the private user ID while preserving edits', async ({ page }) => {
-    await openSettings(page)
+    await goToSettingsSection(page, 'sponsor-block')
     const input = page.getByLabel('Private user ID (optional)', { exact: true })
     await expect(input).toHaveAttribute('type', 'password')
     await expect(input).toHaveValue('test-private-id')
@@ -22,12 +23,12 @@ test.describe('SponsorBlock settings', () => {
     await field.getByRole('button', { name: 'Hide password', exact: true }).click()
     await expect(input).toHaveAttribute('type', 'password')
     await page.locator('.settingsMenu [data-section="general"]').click()
-    await openSettings(page)
+    await goToSettingsSection(page, 'sponsor-block')
     await expect(input).toHaveValue('edited-private-id')
   })
 
   test('uses equal category widths and shows complete skip values across window sizes', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
-    await openSettings(page)
+    await openCategories(page)
     const categories = page.locator('.sponsorBlockCategory')
     for (const locale of ['de-DE']) {
       await page.evaluate(locale => window.$store.dispatch('updateCurrentLocale', locale), locale)
@@ -64,7 +65,7 @@ test.describe('SponsorBlock settings', () => {
   })
 
   test('widens narrow dropdowns around their select and keeps complete options inside viewport edges', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
-    await openSettings(page)
+    await openCategories(page)
     const category = page.locator('.sponsorBlockCategory').first()
     const select = category.getByRole('combobox', { name: 'Skip Option' })
     await select.evaluate(button => { button.style.inlineSize = '130px' })
