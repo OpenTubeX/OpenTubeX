@@ -920,7 +920,9 @@ async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTim
     const { playabilityStatus, streamingData, videoDetails } = response.data
     const hasManifest = !!(streamingData?.hlsManifestUrl || streamingData?.dashManifestUrl)
     // Ongoing streams play only from a manifest
-    const hasStreams = videoDetails?.isLive ? hasManifest : hasManifest || streamingData?.adaptiveFormats?.length > 0
+    const hasStreams = videoDetails?.isLive
+      ? hasManifest
+      : hasManifest || streamingData?.adaptiveFormats?.length > 0 || streamingData?.formats?.length > 0
     if (playabilityStatus?.status !== 'OK' || videoDetails?.videoId !== videoId || !hasStreams) {
       console.warn(`The YouTube account cannot play ${videoId} either: ${playabilityStatus?.status}: ${playabilityStatus?.reason}`)
       return null
