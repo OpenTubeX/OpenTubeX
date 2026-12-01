@@ -23,6 +23,8 @@ function createSwitcher() {
     tabSwitcherFailedPreviewUrls: { value: {} },
     tabSwitcherPointerActive: { value: false },
     showTabPreviews: { value: true },
+    tabPreviewFilter: { value: '' },
+    watch: () => () => {},
     process: { env: { IS_ELECTRON: true } },
     store: { getters: { getActiveTabId: 'first' }, dispatch: (_, id) => work.activated.push(id) },
     window: {
