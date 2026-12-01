@@ -50,8 +50,11 @@ function viewportFixture() {
   return {
     animations,
     getBoundingClientRect: () => ({ height: 600 }),
-    querySelectorAll: () => [surface('videoPlayer'), surface('shortsSwipePreview')],
+    querySelectorAll(selector) {
+      return selector === '[role="menu"]' ? this.menus : [surface('videoPlayer'), surface('shortsSwipePreview')]
+    },
     expandedPlayer: null,
+    menus: [],
     querySelector() { return this.expandedPlayer },
   }
 }
@@ -242,6 +245,27 @@ test('document scrolling behind a fullscreen or full window player does not navi
   viewport.expandedPlayer = null
   assert.deepEqual(opened, [])
   assert.equal(window.scrollY, 0)
+  navigation.removeListeners()
+})
+
+test('document scrolling while a menu is open does not navigate', () => {
+  const { navigation, opened, viewport } = fixture()
+  navigation.addListeners()
+  const scroll = listeners.window.get('scroll').listener
+  const openMenu = { getClientRects: () => [{}] }
+  viewport.menus = [{ getClientRects: () => [] }, openMenu]
+  // Bringing an item of the player's overflow menu into view scrolled the
+  // document just far enough to count as a movement.
+  window.scrollY = 4
+  scroll()
+  assert.deepEqual(opened, [])
+  assert.equal(window.scrollY, 0, 'resets the document')
+  scroll()
+
+  viewport.menus = [{ getClientRects: () => [] }]
+  window.scrollY = 40
+  scroll()
+  assert.deepEqual(opened, ['next'], 'a closed menu does not hold the feed')
   navigation.removeListeners()
 })
 
