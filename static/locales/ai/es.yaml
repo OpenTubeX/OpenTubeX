@@ -1810,6 +1810,7 @@ Settings:
     Revoke Failed: Has cerrado la sesión de Twitch, pero Twitch no ha confirmado que el inicio de sesión haya terminado. Puedes desconectarlo en «Conexiones», en la configuración de Twitch.
     Signed out by Twitch: Twitch ha cerrado la sesión. Vuelve a iniciar sesión en Configuración para seguir usando tu cuenta.
     Sync Follows: Sincronizar los canales seguidos con Twitch
+    Earn Channel Points: "Ganar puntos del canal y rachas de visualización"
     Synced: Sincronizado con Twitch
     Sync Failed: "No se ha podido sincronizar con Twitch: {error}"
 Tutorial:
@@ -2698,6 +2699,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los vídeos cuyo título o miniatura ha sustituido DeArrow, en lugar de solo al pasar el cursor.
   Twitch Account Settings:
     Sync Follows: Los canales que sigues en Twitch también se siguen aquí, y los que dejas de seguir allí se dejan de seguir aquí. Seguir o dejar de seguir un canal de Twitch aquí hace lo mismo en Twitch. La primera sincronización solo añade canales.
+    Earn Channel Points: "Mientras ves una emisión en directo, OpenTubeX le indica a Twitch cada minuto que estás viéndola, como hace la web de Twitch, para que ganes puntos del canal y mantengas tus rachas de visualización. Los puntos de bonificación se reclaman por ti. Las pestañas de incógnito no informan de lo que ves."
 The playlist is at the beginning. Enable loop to continue playing: La lista de reproducción está al principio. Activa la repetición para seguir reproduciendo
 External link opening has been disabled in Settings → Privacy: La apertura de enlaces externos se ha desactivado en Ajustes → Privacidad
 KeyboardShortcutPrompt:
@@ -3257,6 +3259,35 @@ Twitch Account:
   Follow Failed: "No se ha podido seguir a {name} en Twitch: {error}"
   Unfollow Failed: "No se ha podido dejar de seguir a {name} en Twitch: {error}"
   Follows Synced: "Canales seguidos sincronizados desde Twitch: {added} añadidos, {removed} quitados"
+  Channel Points: "Puntos del canal"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Destacar mi mensaje"
+  Send a Message in Sub-Only Mode: "Enviar un mensaje en modo solo suscriptores"
+  Unlock a Random Sub Emote: "Desbloquear un emote de suscriptor al azar"
+  Choose an Emote to Unlock: "Elegir un emote para desbloquear"
+  Modify a Single Emote: "Modificar un solo emote"
+  Emote Modifiers:
+    Black and White: "Blanco y negro"
+    Horizontal Flip: "Volteado horizontalmente"
+    Sunglasses: "Gafas de sol"
+    Squished: "Aplastado"
+    Thinking: "Pensativo"
+  Reward Paused: "En pausa"
+  Reward Sold Out: "Agotada para esta emisión"
+  Reward Cooldown: "En tiempo de espera"
+  Reward Subscribers Only: "Solo suscriptores"
+  Reward No Emotes: "Ya tienes todos los emotes"
+  Reward Loading: "Cargando…"
+  Reward Emotes Failed: "No se han podido cargar tus emotes"
+  Reward Message: "Tu mensaje"
+  Redeem for: "Canjear por {points}"
+  No Rewards: "Este canal no ofrece recompensas por puntos del canal ahora mismo."
+  Rewards Failed: "No se han podido cargar las recompensas: {error}"
+  Not Enough Points: "No tienes suficientes puntos para esta recompensa."
+  Reward Changed: "El canal ha cambiado esta recompensa. Revísala y vuelve a intentarlo."
+  Redeem Failed: "No se ha podido canjear la recompensa: {error}"
+  Reward Redeemed: "Has canjeado {reward}"
+  Emote Unlocked: "Has desbloqueado el emote {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

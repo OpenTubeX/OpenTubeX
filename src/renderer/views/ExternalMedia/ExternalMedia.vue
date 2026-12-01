@@ -586,6 +586,7 @@ import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
 import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched } from '../../helpers/history'
 import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
+import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
@@ -736,6 +737,11 @@ const watchTimeTracker = createWatchTimeTracker(
     }),
   }
 )
+// Incognito tabs leave no trace, also not on Twitch.
+const twitchWatchTime = createTwitchWatchTimeReporter(() => {
+  if (loading.value || isIncognitoTab.value || player.value?.isPaused() !== false) return null
+  return source.value?.twitchLiveLogin ?? null
+})
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
@@ -1413,6 +1419,7 @@ function handleBuffering() {
   pauseCompanionAudio()
   // Buffering keeps the media unpaused, so restart the watch time baseline when playback resumes.
   watchTimeTracker.flush()
+  twitchWatchTime.reset()
 }
 function pauseCompanionVideo() { getCompanionVideo()?.pause() }
 function updateVolume(volume) {
@@ -1480,6 +1487,7 @@ function updateCurrentTime(seconds) {
   currentTime.value = seconds
   syncCompanionAudio(seconds)
   watchTimeTracker.track()
+  twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
   // A looping soundtrack, as on Coub, starts over without ending.

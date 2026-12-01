@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Déconnexion de Twitch effectuée, mais Twitch n’a pas confirmé la fin de la connexion. Vous pouvez la révoquer dans la section Connexions de vos paramètres Twitch.
     Signed out by Twitch: Twitch a mis fin à la connexion. Reconnectez-vous dans les paramètres pour continuer à utiliser votre compte.
     Sync Follows: Synchroniser les chaînes suivies avec Twitch
+    Earn Channel Points: "Gagner des points de chaîne et des séries de visionnage"
     Synced: Synchronisé avec Twitch
     Sync Failed: "Impossible de synchroniser avec Twitch : {error}"
 Tutorial:
@@ -2735,6 +2736,7 @@ Tooltips:
     Always Show DeArrow Badge: Garde le bouton DeArrow visible sur les vidéos dont le titre ou la miniature a été remplacé par DeArrow, au lieu de ne l'afficher qu'au survol.
   Twitch Account Settings:
     Sync Follows: Les chaînes que vous suivez sur Twitch sont aussi suivies ici, et celles que vous ne suivez plus là-bas ne sont plus suivies ici. Suivre une chaîne Twitch ici ou arrêter de la suivre fait de même sur Twitch. La première synchronisation ne fait qu’ajouter des chaînes.
+    Earn Channel Points: "Pendant que vous regardez un live, OpenTubeX indique à Twitch chaque minute que vous regardez, comme le fait le site de Twitch, pour que vous gagniez des points de chaîne et conserviez vos séries de visionnage. Les points bonus sont récupérés pour vous. Les onglets de navigation privée ne signalent pas ce que vous regardez."
 The playlist is at the beginning. Enable loop to continue playing: La playlist est au début. Activez la lecture en boucle pour continuer
 External link opening has been disabled in Settings → Privacy: L’ouverture des liens externes a été désactivée dans Paramètres → Confidentialité
 KeyboardShortcutPrompt:
@@ -3286,6 +3288,35 @@ Twitch Account:
   Follow Failed: "Impossible de suivre {name} sur Twitch : {error}"
   Unfollow Failed: "Impossible d’arrêter de suivre {name} sur Twitch : {error}"
   Follows Synced: "Chaînes suivies synchronisées depuis Twitch : {added} ajoutées, {removed} retirées"
+  Channel Points: "Points de chaîne"
+  Points Balance: "{name} : {points}"
+  Highlight My Message: "Mettre mon message en évidence"
+  Send a Message in Sub-Only Mode: "Envoyer un message en mode réservé aux abonnés"
+  Unlock a Random Sub Emote: "Débloquer une emote d’abonné au hasard"
+  Choose an Emote to Unlock: "Choisir une emote à débloquer"
+  Modify a Single Emote: "Modifier une seule emote"
+  Emote Modifiers:
+    Black and White: "Noir et blanc"
+    Horizontal Flip: "Retournée horizontalement"
+    Sunglasses: "Lunettes de soleil"
+    Squished: "Écrasée"
+    Thinking: "Pensive"
+  Reward Paused: "En pause"
+  Reward Sold Out: "Épuisée pour ce live"
+  Reward Cooldown: "En recharge"
+  Reward Subscribers Only: "Réservée aux abonnés"
+  Reward No Emotes: "Vous avez déjà toutes les emotes"
+  Reward Loading: "Chargement…"
+  Reward Emotes Failed: "Impossible de charger vos emotes"
+  Reward Message: "Votre message"
+  Redeem for: "Échanger contre {points}"
+  No Rewards: "Cette chaîne ne propose actuellement aucune récompense contre des points de chaîne."
+  Rewards Failed: "Impossible de charger les récompenses : {error}"
+  Not Enough Points: "Vous n’avez pas assez de points pour cette récompense."
+  Reward Changed: "La chaîne a modifié cette récompense. Vérifiez-la et réessayez."
+  Redeem Failed: "Impossible d’échanger la récompense : {error}"
+  Reward Redeemed: "{reward} échangée"
+  Emote Unlocked: "Emote {emote} débloquée"
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes

@@ -1862,6 +1862,7 @@ Settings:
     Revoke Failed: Twitch-dən çıxış edildi, lakin Twitch girişin sonlandırıldığını təsdiqləmədi. Onu Twitch tənzimləmələrinizdə Bağlantılar bölməsindən ayıra bilərsiniz.
     Signed out by Twitch: Twitch girişi sonlandırdı. Hesabınızdan istifadəyə davam etmək üçün Tənzimləmələrdə yenidən daxil olun.
     Sync Follows: İzlənilən kanalları Twitch ilə sinxronlaşdır
+    Earn Channel Points: "Kanal xalları və izləmə seriyaları qazan"
     Synced: Twitch ilə sinxronlaşdırıldı
     Sync Failed: "Twitch ilə sinxronlaşdırmaq mümkün olmadı: {error}"
 Tutorial:
@@ -2750,6 +2751,7 @@ Tooltips:
     Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
   Twitch Account Settings:
     Sync Follows: Twitch-də izlədiyiniz kanallar burada da izlənilir, orada izləməyi dayandırdığınız kanallar isə burada da izlənilmir. Burada Twitch kanalını izləmək və ya izləməyi dayandırmaq Twitch-də də eyni şeyi edir. İlk sinxronlaşdırma yalnız kanal əlavə edir.
+    Earn Channel Points: "Canlı yayımı izləyərkən OpenTubeX, Twitch saytının etdiyi kimi, hər dəqiqə Twitch-ə izlədiyinizi bildirir, beləliklə kanal xalları qazanır və izləmə seriyalarınızı qoruyursunuz. Bonus xallar sizin üçün götürülür. Gizli vərəqlər nə izlədiyinizi bildirmir."
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb
 KeyboardShortcutPrompt:
@@ -3298,6 +3300,35 @@ Twitch Account:
   Follow Failed: "{name} kanalını Twitch-də izləmək mümkün olmadı: {error}"
   Unfollow Failed: "{name} kanalını Twitch-də izləməyi dayandırmaq mümkün olmadı: {error}"
   Follows Synced: "İzlənilən kanallar Twitch-dən sinxronlaşdırıldı: {added} əlavə edildi, {removed} silindi"
+  Channel Points: "Kanal xalları"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Mesajımı vurğula"
+  Send a Message in Sub-Only Mode: "Yalnız abunəçi rejimində mesaj göndər"
+  Unlock a Random Sub Emote: "Təsadüfi abunəçi emotesini aç"
+  Choose an Emote to Unlock: "Açmaq üçün emote seçin"
+  Modify a Single Emote: "Tək bir emotesi dəyişdirin"
+  Emote Modifiers:
+    Black and White: "Ağ-qara"
+    Horizontal Flip: "Üfüqi çevrilmiş"
+    Sunglasses: "Günəş eynəyi"
+    Squished: "Sıxılmış"
+    Thinking: "Düşünən"
+  Reward Paused: "Dayandırılıb"
+  Reward Sold Out: "Bu yayım üçün bitib"
+  Reward Cooldown: "Gözləmə müddətindədir"
+  Reward Subscribers Only: "Yalnız abunəçilər üçün"
+  Reward No Emotes: "Artıq bütün emotelər sizdədir"
+  Reward Loading: Yüklənilir…
+  Reward Emotes Failed: "Emoteləriniz yüklənmədi"
+  Reward Message: "Mesajınız"
+  Redeem for: "{points} ilə dəyiş"
+  No Rewards: "Bu kanal hazırda kanal xalları üçün mükafat təklif etmir."
+  Rewards Failed: "Mükafatları yükləmək mümkün olmadı: {error}"
+  Not Enough Points: "Bu mükafat üçün kifayət qədər xalınız yoxdur."
+  Reward Changed: "Kanal bu mükafatı dəyişib. Yoxlayın və yenidən cəhd edin."
+  Redeem Failed: "Mükafatı dəyişmək mümkün olmadı: {error}"
+  Reward Redeemed: "{reward} alındı"
+  Emote Unlocked: "{emote} emotesi açıldı"
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

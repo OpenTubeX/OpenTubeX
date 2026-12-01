@@ -1891,6 +1891,7 @@ Settings:
     Revoke Failed: تم تسجيل الخروج من Twitch، لكن Twitch لم تؤكد إنهاء تسجيل الدخول. يمكنك فصله من قسم «الاتصالات» في إعدادات Twitch.
     Signed out by Twitch: أنهت Twitch تسجيل الدخول. سجّل الدخول مجددًا من الإعدادات لمواصلة استخدام حسابك.
     Sync Follows: مزامنة القنوات المتابَعة مع Twitch
+    Earn Channel Points: "اكسب نقاط القناة وسلاسل المشاهدة"
     Synced: تمت المزامنة مع Twitch
     Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
 Tutorial:
@@ -2799,6 +2800,7 @@ Tooltips:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
   Twitch Account Settings:
     Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
+    Earn Channel Points: "أثناء مشاهدتك بثًا مباشرًا، يُخبر OpenTubeX ‏Twitch كل دقيقة بأنك تشاهد، كما يفعل موقع Twitch، فتكسب نقاط القناة وتحافظ على سلاسل المشاهدة. يُطالَب بنقاط المكافأة نيابةً عنك. لا تُبلغ علامات التبويب المتخفية عمّا تشاهده."
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
@@ -3351,6 +3353,35 @@ Twitch Account:
   Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"
   Unfollow Failed: "تعذّر إلغاء متابعة {name} على Twitch: {error}"
   Follows Synced: "تمت مزامنة القنوات المتابَعة من Twitch: أُضيف {added} وأُزيل {removed}"
+  Channel Points: "نقاط القناة"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "إبراز رسالتي"
+  Send a Message in Sub-Only Mode: "إرسال رسالة في وضع المشتركين فقط"
+  Unlock a Random Sub Emote: "فتح رمز تعبيري عشوائي للمشتركين"
+  Choose an Emote to Unlock: "اختر رمزًا تعبيريًا لفتحه"
+  Modify a Single Emote: "تعديل رمز تعبيري واحد"
+  Emote Modifiers:
+    Black and White: "أبيض وأسود"
+    Horizontal Flip: "انعكاس أفقي"
+    Sunglasses: "نظارة شمسية"
+    Squished: "مضغوط"
+    Thinking: "يفكر"
+  Reward Paused: "متوقفة مؤقتًا"
+  Reward Sold Out: "نفدت لهذا البث"
+  Reward Cooldown: "في فترة الانتظار"
+  Reward Subscribers Only: "للمشتركين فقط"
+  Reward No Emotes: "لديك كل الرموز التعبيرية بالفعل"
+  Reward Loading: "جارٍ التحميل…"
+  Reward Emotes Failed: "تعذّر تحميل رموزك التعبيرية"
+  Reward Message: "رسالتك"
+  Redeem for: "استبدال مقابل {points}"
+  No Rewards: "لا تقدّم هذه القناة مكافآت مقابل نقاط القناة حاليًا."
+  Rewards Failed: "تعذّر تحميل المكافآت: {error}"
+  Not Enough Points: "ليست لديك نقاط كافية لهذه المكافأة."
+  Reward Changed: "غيّرت القناة هذه المكافأة. راجعها وحاول مرة أخرى."
+  Redeem Failed: "تعذّر استبدال المكافأة: {error}"
+  Reward Redeemed: "تم استبدال {reward}"
+  Emote Unlocked: "تم فتح الرمز التعبيري {emote}"
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

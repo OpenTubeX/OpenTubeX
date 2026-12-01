@@ -1923,6 +1923,7 @@ Settings:
     Revoke Failed: از Twitch خارج شدید، اما Twitch پایان ورود را تأیید نکرد. می‌توانید اتصال آن را از بخش «اتصال‌ها» در تنظیمات Twitch خود قطع کنید.
     Signed out by Twitch: Twitch ورود شما را پایان داد. برای ادامهٔ استفاده از حساب خود، دوباره از تنظیمات وارد شوید.
     Sync Follows: همگام‌سازی کانال‌های دنبال‌شده با Twitch
+    Earn Channel Points: "کسب امتیاز کانال و رکورد تماشا"
     Synced: با Twitch همگام‌سازی شد
     Sync Failed: "همگام‌سازی با Twitch ممکن نشد: {error}"
 Tutorial:
@@ -2841,6 +2842,7 @@ Tooltips:
     Always Show DeArrow Badge: دکمه DeArrow را در ویدیوهایی که DeArrow عنوان یا تصویر بندانگشتی آن‌ها را جایگزین کرده است همیشه نشان بده، نه فقط هنگام قرار گرفتن نشانگر روی آن.
   Twitch Account Settings:
     Sync Follows: کانال‌هایی که در Twitch دنبال می‌کنید اینجا هم دنبال می‌شوند، و کانال‌هایی که آنجا دنبال کردنشان را لغو می‌کنید اینجا هم لغو می‌شوند. دنبال کردن یا لغو دنبال کردن یک کانال Twitch در اینجا، همین کار را در Twitch نیز انجام می‌دهد. نخستین همگام‌سازی فقط کانال اضافه می‌کند.
+    Earn Channel Points: "وقتی پخش زنده‌ای را تماشا می‌کنید، OpenTubeX هر دقیقه مانند وب‌سایت Twitch به Twitch اطلاع می‌دهد که در حال تماشا هستید تا امتیاز کانال کسب کنید و رکوردهای تماشای خود را حفظ کنید. امتیازهای جایزه برای شما دریافت می‌شوند. زبانه‌های ناشناس گزارش نمی‌دهند چه چیزی تماشا می‌کنید."
 The playlist is at the beginning. Enable loop to continue playing: فهرست پخش در ابتداست. برای ادامه پخش، تکرار را فعال کنید
 External link opening has been disabled in Settings → Privacy: بازکردن پیوندهای خارجی در تنظیمات → حریم خصوصی غیرفعال شده است
 Screenshot Clipboard Success: نماگرفت در بریده‌دان ذخیره شد
@@ -3386,6 +3388,35 @@ Twitch Account:
   Follow Failed: "دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Unfollow Failed: "لغو دنبال کردن {name} در Twitch ممکن نشد: {error}"
   Follows Synced: "کانال‌های دنبال‌شده از Twitch همگام‌سازی شدند: {added} مورد افزوده شد، {removed} مورد حذف شد"
+  Channel Points: "امتیاز کانال"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "برجسته کردن پیام من"
+  Send a Message in Sub-Only Mode: "ارسال پیام در حالت فقط مشترکان"
+  Unlock a Random Sub Emote: "باز کردن یک شکلک تصادفی مشترکان"
+  Choose an Emote to Unlock: "انتخاب شکلکی برای باز کردن"
+  Modify a Single Emote: "تغییر یک شکلک"
+  Emote Modifiers:
+    Black and White: "سیاه و سفید"
+    Horizontal Flip: "قرینهٔ افقی"
+    Sunglasses: "عینک آفتابی"
+    Squished: "فشرده"
+    Thinking: "در فکر"
+  Reward Paused: "متوقف شده"
+  Reward Sold Out: "برای این پخش تمام شده"
+  Reward Cooldown: "در زمان انتظار"
+  Reward Subscribers Only: "فقط مشترکان"
+  Reward No Emotes: "همهٔ شکلک‌ها را از قبل دارید"
+  Reward Loading: "در حال بارگیری…"
+  Reward Emotes Failed: "شکلک‌های شما بارگیری نشد"
+  Reward Message: "پیام شما"
+  Redeem for: "دریافت با {points}"
+  No Rewards: "این کانال در حال حاضر جایزه‌ای برای امتیاز کانال ارائه نمی‌دهد."
+  Rewards Failed: "بارگیری جایزه‌ها ممکن نبود: {error}"
+  Not Enough Points: "امتیاز کافی برای این جایزه ندارید."
+  Reward Changed: "کانال این جایزه را تغییر داده است. آن را بررسی کنید و دوباره امتحان کنید."
+  Redeem Failed: "دریافت جایزه ممکن نبود: {error}"
+  Reward Redeemed: "{reward} دریافت شد"
+  Emote Unlocked: "شکلک {emote} باز شد"
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

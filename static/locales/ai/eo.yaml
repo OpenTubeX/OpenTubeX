@@ -1907,6 +1907,7 @@ Settings:
     Revoke Failed: Vi elsalutis el Twitch, sed Twitch ne konfirmis, ke la ensaluto finiĝis. Vi povas malkonekti ĝin sub “Konektoj” en viaj Twitch-agordoj.
     Signed out by Twitch: Twitch finis la ensaluton. Ensalutu denove en Agordoj por plu uzi vian konton.
     Sync Follows: Sinkronigi sekvatajn kanalojn kun Twitch
+    Earn Channel Points: "Gajni kanalpoentojn kaj spektoseriojn"
     Synced: Sinkronigita kun Twitch
     Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
 Tutorial:
@@ -2795,6 +2796,7 @@ Tooltips:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
   Twitch Account Settings:
     Sync Follows: Kanaloj, kiujn vi sekvas ĉe Twitch, estas sekvataj ankaŭ ĉi tie, kaj kanaloj, kiujn vi tie ĉesas sekvi, ne plu estas sekvataj ĉi tie. Sekvi aŭ ĉesi sekvi Twitch-kanalon ĉi tie faras la samon ĉe Twitch. La unua sinkronigo nur aldonas kanalojn.
+    Earn Channel Points: "Dum vi spektas rektan elsendon, OpenTubeX ĉiuminute sciigas al Twitch, ke vi spektas, kiel faras la retejo de Twitch, por ke vi gajnu kanalpoentojn kaj konservu viajn spektoseriojn. Bonusaj poentoj estas prenataj por vi. Inkognitaj langetoj ne raportas, kion vi spektas."
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)
   Errors:
@@ -3289,6 +3291,35 @@ Twitch Account:
   Follow Failed: "Ne eblis sekvi {name} ĉe Twitch: {error}"
   Unfollow Failed: "Ne eblis ĉesi sekvi {name} ĉe Twitch: {error}"
   Follows Synced: "Sekvataj kanaloj sinkronigitaj el Twitch: {added} aldonitaj, {removed} forigitaj"
+  Channel Points: "Kanalpoentoj"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Emfazi mian mesaĝon"
+  Send a Message in Sub-Only Mode: "Sendi mesaĝon en abonantoj-nur-reĝimo"
+  Unlock a Random Sub Emote: "Malŝlosi hazardan abonantan emoĝion"
+  Choose an Emote to Unlock: "Elekti emoĝion por malŝlosi"
+  Modify a Single Emote: "Modifi unu emoĝion"
+  Emote Modifiers:
+    Black and White: "Nigrablanka"
+    Horizontal Flip: "Horizontale spegulita"
+    Sunglasses: "Sunokulvitroj"
+    Squished: "Premita"
+    Thinking: "Pensanta"
+  Reward Paused: "Paŭzigita"
+  Reward Sold Out: "Elĉerpita por ĉi tiu elsendo"
+  Reward Cooldown: "Atendotempo"
+  Reward Subscribers Only: "Nur por abonantoj"
+  Reward No Emotes: "Vi jam havas ĉiujn emoĝiojn"
+  Reward Loading: Ŝargado…
+  Reward Emotes Failed: "Ne eblis ŝargi viajn emoĝiojn"
+  Reward Message: "Via mesaĝo"
+  Redeem for: "Elaĉeti kontraŭ {points}"
+  No Rewards: "Ĉi tiu kanalo nun proponas neniujn premiojn por kanalpoentoj."
+  Rewards Failed: "Ne eblis ŝargi la premiojn: {error}"
+  Not Enough Points: "Vi ne havas sufiĉe da poentoj por ĉi tiu premio."
+  Reward Changed: "La kanalo ŝanĝis ĉi tiun premion. Kontrolu ĝin kaj reprovu."
+  Redeem Failed: "Ne eblis elaĉeti la premion: {error}"
+  Reward Redeemed: "Elaĉetis {reward}"
+  Emote Unlocked: "Malŝlosis la emoĝion {emote}"
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

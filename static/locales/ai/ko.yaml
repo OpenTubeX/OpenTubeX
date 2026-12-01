@@ -2115,6 +2115,7 @@ Settings:
     Revoke Failed: Twitch에서 로그아웃했지만 Twitch에서 로그인 종료를 확인하지 않았습니다. Twitch 설정의 연결에서 연결을 해제할 수 있습니다.
     Signed out by Twitch: Twitch에서 로그인을 종료했습니다. 계정을 계속 사용하려면 설정에서 다시 로그인하세요.
     Sync Follows: Twitch와 팔로우한 채널 동기화
+    Earn Channel Points: "채널 포인트와 시청 연속 기록 얻기"
     Synced: Twitch와 동기화했습니다
     Sync Failed: "Twitch와 동기화할 수 없습니다: {error}"
 Tutorial:
@@ -3134,6 +3135,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
   Twitch Account Settings:
     Sync Follows: Twitch에서 팔로우한 채널은 여기서도 팔로우되며, Twitch에서 팔로우를 취소한 채널은 여기서도 팔로우가 취소됩니다. 여기서 Twitch 채널을 팔로우하거나 팔로우를 취소하면 Twitch에서도 똑같이 적용됩니다. 첫 동기화에서는 채널을 추가하기만 합니다.
+    Earn Channel Points: "라이브 방송을 시청하는 동안 OpenTubeX는 Twitch 웹사이트처럼 매분 시청 중임을 Twitch에 알려 채널 포인트를 얻고 시청 연속 기록을 유지할 수 있게 합니다. 보너스 포인트는 자동으로 받습니다. 시크릿 탭에서는 시청 내용을 알리지 않습니다."
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요
 Age Restricted:
@@ -3744,6 +3746,35 @@ Twitch Account:
   Follow Failed: "Twitch에서 {name}을(를) 팔로우할 수 없습니다: {error}"
   Unfollow Failed: "Twitch에서 {name} 팔로우를 취소할 수 없습니다: {error}"
   Follows Synced: "Twitch에서 팔로우한 채널을 동기화했습니다: {added}개 추가, {removed}개 삭제"
+  Channel Points: "채널 포인트"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "내 메시지 강조"
+  Send a Message in Sub-Only Mode: "구독자 전용 모드에서 메시지 보내기"
+  Unlock a Random Sub Emote: "무작위 구독자 이모티콘 잠금 해제"
+  Choose an Emote to Unlock: "잠금 해제할 이모티콘 선택"
+  Modify a Single Emote: "이모티콘 하나 수정"
+  Emote Modifiers:
+    Black and White: "흑백"
+    Horizontal Flip: "좌우 반전"
+    Sunglasses: "선글라스"
+    Squished: "찌그러짐"
+    Thinking: "생각 중"
+  Reward Paused: "일시 중지됨"
+  Reward Sold Out: "이번 방송에서 품절"
+  Reward Cooldown: "재사용 대기 중"
+  Reward Subscribers Only: "구독자 전용"
+  Reward No Emotes: "이미 모든 이모티콘이 있습니다"
+  Reward Loading: "불러오는 중…"
+  Reward Emotes Failed: "이모티콘을 불러올 수 없습니다"
+  Reward Message: "메시지"
+  Redeem for: "{points}에 교환"
+  No Rewards: "이 채널은 지금 채널 포인트로 교환할 수 있는 보상이 없습니다."
+  Rewards Failed: "보상을 불러오지 못했습니다: {error}"
+  Not Enough Points: "이 보상에 필요한 포인트가 부족합니다."
+  Reward Changed: "채널에서 이 보상을 변경했습니다. 확인한 후 다시 시도하세요."
+  Redeem Failed: "보상을 교환하지 못했습니다: {error}"
+  Reward Redeemed: "{reward} 교환함"
+  Emote Unlocked: "{emote} 이모티콘 잠금 해제됨"
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색

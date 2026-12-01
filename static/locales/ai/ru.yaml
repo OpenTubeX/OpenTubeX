@@ -1821,6 +1821,7 @@ Settings:
     Revoke Failed: Вы вышли из Twitch, но Twitch не подтвердил завершение сеанса. Его можно отключить в разделе «Подключения» в настройках Twitch.
     Signed out by Twitch: Twitch завершил сеанс. Войдите снова в настройках, чтобы продолжить пользоваться аккаунтом.
     Sync Follows: Синхронизировать отслеживаемые каналы с Twitch
+    Earn Channel Points: "Получать баллы канала и серии просмотров"
     Synced: Синхронизировано с Twitch
     Sync Failed: "Не удалось синхронизировать с Twitch: {error}"
 Tutorial:
@@ -2705,6 +2706,7 @@ Tooltips:
     Always Show DeArrow Badge: Оставлять кнопку DeArrow видимой на видео, у которых DeArrow заменил название или миниатюру, а не только при наведении курсора.
   Twitch Account Settings:
     Sync Follows: Каналы, которые вы отслеживаете на Twitch, отслеживаются и здесь, а каналы, которые вы там перестаёте отслеживать, перестают отслеживаться и здесь. Если начать или перестать отслеживать канал Twitch здесь, то же самое произойдёт на Twitch. Первая синхронизация только добавляет каналы.
+    Earn Channel Points: "Пока вы смотрите трансляцию, OpenTubeX каждую минуту сообщает Twitch, что вы смотрите, как это делает сайт Twitch, чтобы вы получали баллы канала и сохраняли серии просмотров. Бонусные баллы забираются за вас. Вкладки инкогнито не сообщают, что вы смотрите."
 The playlist is at the beginning. Enable loop to continue playing: Достигнуто начало плейлиста. Включите повтор, чтобы продолжить воспроизведение
 External link opening has been disabled in Settings → Privacy: Открытие внешних ссылок отключено в разделе «Настройки» → «Конфиденциальность»
 KeyboardShortcutPrompt:
@@ -3272,6 +3274,35 @@ Twitch Account:
   Follow Failed: "Не удалось начать отслеживать {name} на Twitch: {error}"
   Unfollow Failed: "Не удалось перестать отслеживать {name} на Twitch: {error}"
   Follows Synced: "Отслеживаемые каналы синхронизированы с Twitch: добавлено {added}, удалено {removed}"
+  Channel Points: "Баллы канала"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Выделить моё сообщение"
+  Send a Message in Sub-Only Mode: "Отправить сообщение в режиме только для подписчиков"
+  Unlock a Random Sub Emote: "Открыть случайный смайлик подписчика"
+  Choose an Emote to Unlock: "Выбрать смайлик для разблокировки"
+  Modify a Single Emote: "Изменить один смайлик"
+  Emote Modifiers:
+    Black and White: "Чёрно-белый"
+    Horizontal Flip: "Отражённый по горизонтали"
+    Sunglasses: "Солнцезащитные очки"
+    Squished: "Сплющенный"
+    Thinking: "Задумчивый"
+  Reward Paused: "Приостановлено"
+  Reward Sold Out: "Закончилось на этой трансляции"
+  Reward Cooldown: "Перезарядка"
+  Reward Subscribers Only: "Только для подписчиков"
+  Reward No Emotes: "У вас уже есть все смайлики"
+  Reward Loading: "Загрузка…"
+  Reward Emotes Failed: "Не удалось загрузить ваши смайлики"
+  Reward Message: "Ваше сообщение"
+  Redeem for: "Получить за {points}"
+  No Rewards: "Сейчас этот канал не предлагает наград за баллы канала."
+  Rewards Failed: "Не удалось загрузить награды: {error}"
+  Not Enough Points: "У вас недостаточно баллов для этой награды."
+  Reward Changed: "Канал изменил эту награду. Проверьте её и попробуйте снова."
+  Redeem Failed: "Не удалось получить награду: {error}"
+  Reward Redeemed: "Получено: {reward}"
+  Emote Unlocked: "Смайлик {emote} открыт"
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов

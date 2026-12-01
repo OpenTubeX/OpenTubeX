@@ -1914,6 +1914,7 @@ Settings:
     Revoke Failed: Logget ud af Twitch, men Twitch bekræftede ikke, at login blev afsluttet. Du kan afbryde forbindelsen under Forbindelser i dine Twitch-indstillinger.
     Signed out by Twitch: Twitch har afsluttet login. Log ind igen i Indstillinger for at fortsætte med at bruge din konto.
     Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Earn Channel Points: "Optjen kanalpoint og seerstreaks"
     Synced: Synkroniseret med Twitch
     Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
@@ -2829,6 +2830,7 @@ Tooltips:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer, hvis titel eller miniaturebillede er erstattet af DeArrow, i stedet for kun når musen holdes over.
   Twitch Account Settings:
     Sync Follows: Kanaler, du følger på Twitch, følges også her, og når du stopper med at følge en kanal der, sker det samme her. Når du følger eller stopper med at følge en Twitch-kanal her, sker det samme på Twitch. Den første synkronisering tilføjer kun kanaler.
+    Earn Channel Points: "Mens du ser en livestream, fortæller OpenTubeX hvert minut Twitch, at du ser med, ligesom Twitchs websted gør, så du optjener kanalpoint og bevarer dine seerstreaks. Bonuspoint indløses for dig. Inkognitofaner rapporterer ikke, hvad du ser."
 The playlist is at the beginning. Enable loop to continue playing: Playlistens begyndelse er nået. Slå gentagelse til for at fortsætte afspilningen
 External link opening has been disabled in Settings → Privacy: Åbning af eksterne links er slået fra under Indstillinger → Privatliv
 Screenshot Clipboard Success: Skærmbilledet er gemt i udklipsholderen
@@ -3385,6 +3387,35 @@ Twitch Account:
   Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
   Unfollow Failed: "Kunne ikke stoppe med at følge {name} på Twitch: {error}"
   Follows Synced: "Fulgte kanaler synkroniseret fra Twitch: {added} tilføjet, {removed} fjernet"
+  Channel Points: "Kanalpoint"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Fremhæv min besked"
+  Send a Message in Sub-Only Mode: "Send en besked i kun-abonnenter-tilstand"
+  Unlock a Random Sub Emote: "Lås en tilfældig abonnent-emote op"
+  Choose an Emote to Unlock: "Vælg en emote, der skal låses op"
+  Modify a Single Emote: "Rediger en enkelt emote"
+  Emote Modifiers:
+    Black and White: "Sort-hvid"
+    Horizontal Flip: "Vendt vandret"
+    Sunglasses: "Solbriller"
+    Squished: "Mast"
+    Thinking: "Tænkende"
+  Reward Paused: "Sat på pause"
+  Reward Sold Out: "Udsolgt for denne stream"
+  Reward Cooldown: "Nedkøling"
+  Reward Subscribers Only: "Kun for abonnenter"
+  Reward No Emotes: "Du har allerede alle emotes"
+  Reward Loading: "Indlæser…"
+  Reward Emotes Failed: "Dine emotes kunne ikke indlæses"
+  Reward Message: "Din besked"
+  Redeem for: "Indløs for {points}"
+  No Rewards: "Denne kanal tilbyder ingen belønninger for kanalpoint lige nu."
+  Rewards Failed: "Kunne ikke indlæse belønningerne: {error}"
+  Not Enough Points: "Du har ikke nok point til denne belønning."
+  Reward Changed: "Kanalen har ændret denne belønning. Tjek den, og prøv igen."
+  Redeem Failed: "Kunne ikke indløse belønningen: {error}"
+  Reward Redeemed: "Indløste {reward}"
+  Emote Unlocked: "Låste emoten {emote} op"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes

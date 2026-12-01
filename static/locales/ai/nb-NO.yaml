@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Logget ut av Twitch, men Twitch bekreftet ikke at innloggingen ble avsluttet. Du kan koble den fra under Tilkoblinger i Twitch-innstillingene dine.
     Signed out by Twitch: Twitch avsluttet innloggingen. Logg inn igjen i innstillingene for å fortsette å bruke kontoen din.
     Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Earn Channel Points: "Tjen kanalpoeng og seerrekker"
     Synced: Synkronisert med Twitch
     Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
@@ -2742,6 +2743,7 @@ Tooltips:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over.
   Twitch Account Settings:
     Sync Follows: Kanaler du følger på Twitch, følges også her, og kanaler du slutter å følge der, slutter du å følge her også. Følger du eller slutter å følge en Twitch-kanal her, skjer det samme på Twitch. Den første synkroniseringen legger bare til kanaler.
+    Earn Channel Points: "Mens du ser en direktesending, forteller OpenTubeX Twitch hvert minutt at du ser på, slik Twitchs nettsted gjør, så du tjener kanalpoeng og beholder seerrekkene dine. Bonuspoeng hentes for deg. Inkognitofaner rapporterer ikke hva du ser på."
 The playlist is at the beginning. Enable loop to continue playing: Spillelisten er ved begynnelsen. Slå på gjentakelse for å fortsette avspillingen
 External link opening has been disabled in Settings → Privacy: Åpning av eksterne lenker er slått av under Innstillinger → Personvern
 KeyboardShortcutPrompt:
@@ -3292,6 +3294,35 @@ Twitch Account:
   Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
   Unfollow Failed: "Kunne ikke slutte å følge {name} på Twitch: {error}"
   Follows Synced: "Fulgte kanaler synkronisert fra Twitch: {added} lagt til, {removed} fjernet"
+  Channel Points: "Kanalpoeng"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Fremhev meldingen min"
+  Send a Message in Sub-Only Mode: "Send en melding i bare-abonnenter-modus"
+  Unlock a Random Sub Emote: "Lås opp en tilfeldig abonnent-emote"
+  Choose an Emote to Unlock: "Velg en emote å låse opp"
+  Modify a Single Emote: "Endre én emote"
+  Emote Modifiers:
+    Black and White: "Svart-hvitt"
+    Horizontal Flip: "Speilvendt vannrett"
+    Sunglasses: "Solbriller"
+    Squished: "Sammenklemt"
+    Thinking: "Tenkende"
+  Reward Paused: "Satt på pause"
+  Reward Sold Out: "Utsolgt for denne sendingen"
+  Reward Cooldown: "Nedkjøling"
+  Reward Subscribers Only: "Bare for abonnenter"
+  Reward No Emotes: "Du har allerede alle emotene"
+  Reward Loading: "Laster…"
+  Reward Emotes Failed: "Kunne ikke laste inn emotene dine"
+  Reward Message: "Meldingen din"
+  Redeem for: "Løs inn for {points}"
+  No Rewards: "Denne kanalen tilbyr ingen belønninger for kanalpoeng akkurat nå."
+  Rewards Failed: "Kunne ikke laste inn belønningene: {error}"
+  Not Enough Points: "Du har ikke nok poeng til denne belønningen."
+  Reward Changed: "Kanalen har endret denne belønningen. Sjekk den og prøv igjen."
+  Redeem Failed: "Kunne ikke løse inn belønningen: {error}"
+  Reward Redeemed: "Løste inn {reward}"
+  Emote Unlocked: "Låste opp emoten {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

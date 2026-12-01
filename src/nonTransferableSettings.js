@@ -70,6 +70,7 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   // So is the Twitch account.
   'twitchAccount',
   'twitchAccountSyncFollows',
+  'twitchAccountEarnChannelPoints',
   'twitchAccountSyncState',
   'ytDlpPlaybackAuthMode',
   'ytDlpPlaybackCookiesPath',

@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Twitch oturumu kapatıldı, ancak Twitch oturumun sonlandığını onaylamadı. Bağlantıyı Twitch ayarlarınızdaki Bağlantılar bölümünden kesebilirsiniz.
     Signed out by Twitch: Twitch oturumu sonlandırdı. Hesabınızı kullanmaya devam etmek için Ayarlar'da yeniden oturum açın.
     Sync Follows: Takip edilen kanalları Twitch ile eşitle
+    Earn Channel Points: "Kanal puanları ve izleme serileri kazan"
     Synced: Twitch ile eşitlendi
     Sync Failed: "Twitch ile eşitlenemedi: {error}"
 Tutorial:
@@ -2737,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
   Twitch Account Settings:
     Sync Follows: Twitch'te takip ettiğiniz kanallar burada da takip edilir, orada takibi bıraktığınız kanalların takibi burada da bırakılır. Burada bir Twitch kanalını takip etmek veya takibi bırakmak Twitch'te de aynısını yapar. İlk eşitleme yalnızca kanal ekler.
+    Earn Channel Points: "Bir canlı yayın izlerken OpenTubeX, Twitch'in web sitesinin yaptığı gibi her dakika Twitch'e izlediğinizi bildirir; böylece kanal puanları kazanır ve izleme serilerinizi korursunuz. Bonus puanlar sizin için alınır. Gizli sekmeler ne izlediğinizi bildirmez."
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı
 KeyboardShortcutPrompt:
@@ -3288,6 +3290,35 @@ Twitch Account:
   Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
   Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
   Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"
+  Channel Points: "Kanal puanları"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Mesajımı vurgula"
+  Send a Message in Sub-Only Mode: "Yalnızca abone modunda mesaj gönder"
+  Unlock a Random Sub Emote: "Rastgele bir abone ifadesinin kilidini aç"
+  Choose an Emote to Unlock: "Kilidini açmak için bir ifade seçin"
+  Modify a Single Emote: "Tek bir ifadeyi değiştirin"
+  Emote Modifiers:
+    Black and White: "Siyah beyaz"
+    Horizontal Flip: "Yatay çevrilmiş"
+    Sunglasses: "Güneş gözlüğü"
+    Squished: "Ezilmiş"
+    Thinking: "Düşünen"
+  Reward Paused: "Duraklatıldı"
+  Reward Sold Out: "Bu yayın için tükendi"
+  Reward Cooldown: "Bekleme süresinde"
+  Reward Subscribers Only: "Yalnızca aboneler"
+  Reward No Emotes: "Tüm ifadelere zaten sahipsiniz"
+  Reward Loading: "Yükleniyor…"
+  Reward Emotes Failed: "İfadeleriniz yüklenemedi"
+  Reward Message: "Mesajınız"
+  Redeem for: "{points} karşılığında kullan"
+  No Rewards: "Bu kanal şu anda kanal puanları karşılığında ödül sunmuyor."
+  Rewards Failed: "Ödüller yüklenemedi: {error}"
+  Not Enough Points: "Bu ödül için yeterli puanınız yok."
+  Reward Changed: "Kanal bu ödülü değiştirdi. Kontrol edip yeniden deneyin."
+  Redeem Failed: "Ödül kullanılamadı: {error}"
+  Reward Redeemed: "{reward} kullanıldı"
+  Emote Unlocked: "{emote} ifadesinin kilidi açıldı"
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

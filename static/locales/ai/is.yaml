@@ -1865,6 +1865,7 @@ Settings:
     Revoke Failed: Útskráning af Twitch tókst, en Twitch staðfesti ekki að innskráningunni væri lokið. Þú getur aftengt hana undir Tengingar í Twitch-stillingunum þínum.
     Signed out by Twitch: Twitch batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn.
     Sync Follows: Samstilla rásir sem þú fylgir við Twitch
+    Earn Channel Points: "Vinna inn rásarstig og áhorfsraðir"
     Synced: Samstillt við Twitch
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
 Tutorial:
@@ -2753,6 +2754,7 @@ Tooltips:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
     Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
+    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar tilkynna ekki hvað þú horfir á."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -3304,6 +3306,35 @@ Twitch Account:
   Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"
   Unfollow Failed: "Ekki tókst að hætta að fylgja {name} á Twitch: {error}"
   Follows Synced: "Rásir sem þú fylgir samstilltar frá Twitch: {added} bætt við, {removed} fjarlægðar"
+  Channel Points: "Rásarstig"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Auðkenna skilaboðin mín"
+  Send a Message in Sub-Only Mode: "Senda skilaboð í áskrifendaham"
+  Unlock a Random Sub Emote: "Opna handahófskennt áskrifendatjákn"
+  Choose an Emote to Unlock: "Veldu tjákn til að opna"
+  Modify a Single Emote: "Breyta einu tjákni"
+  Emote Modifiers:
+    Black and White: "Svarthvítt"
+    Horizontal Flip: "Speglað lárétt"
+    Sunglasses: "Sólgleraugu"
+    Squished: "Kramið"
+    Thinking: "Hugsandi"
+  Reward Paused: "Í bið"
+  Reward Sold Out: "Uppselt fyrir þetta streymi"
+  Reward Cooldown: "Í kælingu"
+  Reward Subscribers Only: "Aðeins áskrifendur"
+  Reward No Emotes: "Þú átt nú þegar öll tjáknin"
+  Reward Loading: "Hleð…"
+  Reward Emotes Failed: "Ekki tókst að hlaða tjáknunum þínum"
+  Reward Message: "Skilaboðin þín"
+  Redeem for: "Innleysa fyrir {points}"
+  No Rewards: "Þessi rás býður engin verðlaun fyrir rásarstig eins og er."
+  Rewards Failed: "Ekki tókst að hlaða verðlaununum: {error}"
+  Not Enough Points: "Þú átt ekki nógu mörg stig fyrir þessi verðlaun."
+  Reward Changed: "Rásin breytti þessum verðlaunum. Skoðaðu þau og reyndu aftur."
+  Redeem Failed: "Ekki tókst að innleysa verðlaunin: {error}"
+  Reward Redeemed: "Innleyst: {reward}"
+  Emote Unlocked: "Tjáknið {emote} opnað"
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

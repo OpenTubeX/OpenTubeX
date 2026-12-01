@@ -1865,6 +1865,7 @@ Settings:
     Revoke Failed: Đã đăng xuất khỏi Twitch, nhưng Twitch chưa xác nhận rằng phiên đăng nhập đã kết thúc. Bạn có thể ngắt kết nối trong mục Kết nối ở phần cài đặt Twitch.
     Signed out by Twitch: Twitch đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn.
     Sync Follows: Đồng bộ kênh đang theo dõi với Twitch
+    Earn Channel Points: "Nhận điểm kênh và chuỗi xem"
     Synced: Đã đồng bộ với Twitch
     Sync Failed: "Không thể đồng bộ với Twitch: {error}"
 Tutorial:
@@ -2756,6 +2757,7 @@ Tooltips:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
     Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
+    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo cáo bạn đang xem gì."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -3306,6 +3308,35 @@ Twitch Account:
   Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"
   Unfollow Failed: "Không thể bỏ theo dõi {name} trên Twitch: {error}"
   Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Twitch: thêm {added}, xóa {removed}"
+  Channel Points: "Điểm kênh"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Làm nổi bật tin nhắn của tôi"
+  Send a Message in Sub-Only Mode: "Gửi tin nhắn ở chế độ chỉ người đăng ký"
+  Unlock a Random Sub Emote: "Mở khóa một biểu tượng cảm xúc người đăng ký ngẫu nhiên"
+  Choose an Emote to Unlock: "Chọn một biểu tượng cảm xúc để mở khóa"
+  Modify a Single Emote: "Sửa đổi một biểu tượng cảm xúc"
+  Emote Modifiers:
+    Black and White: "Đen trắng"
+    Horizontal Flip: "Lật ngang"
+    Sunglasses: "Kính râm"
+    Squished: "Bị ép dẹt"
+    Thinking: "Đang suy nghĩ"
+  Reward Paused: "Đã tạm dừng"
+  Reward Sold Out: "Đã hết trong buổi phát này"
+  Reward Cooldown: "Đang hồi"
+  Reward Subscribers Only: "Chỉ người đăng ký"
+  Reward No Emotes: "Bạn đã có mọi biểu tượng cảm xúc"
+  Reward Loading: "Đang tải…"
+  Reward Emotes Failed: "Không thể tải biểu tượng cảm xúc của bạn"
+  Reward Message: "Tin nhắn của bạn"
+  Redeem for: "Đổi với {points}"
+  No Rewards: "Kênh này hiện không có phần thưởng nào cho điểm kênh."
+  Rewards Failed: "Không thể tải phần thưởng: {error}"
+  Not Enough Points: "Bạn không đủ điểm cho phần thưởng này."
+  Reward Changed: "Kênh đã thay đổi phần thưởng này. Hãy xem lại và thử lại."
+  Redeem Failed: "Không thể đổi phần thưởng: {error}"
+  Reward Redeemed: "Đã đổi {reward}"
+  Emote Unlocked: "Đã mở khóa biểu tượng cảm xúc {emote}"
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

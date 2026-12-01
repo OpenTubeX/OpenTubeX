@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Utloggad från Twitch, men Twitch bekräftade inte att inloggningen avslutades. Du kan koppla från den under Anslutningar i dina Twitch-inställningar.
     Signed out by Twitch: Twitch avslutade inloggningen. Logga in igen i Inställningar för att fortsätta använda ditt konto.
     Sync Follows: Synkronisera följda kanaler med Twitch
+    Earn Channel Points: "Tjäna kanalpoäng och tittarsviter"
     Synced: Synkroniserat med Twitch
     Sync Failed: "Det gick inte att synkronisera med Twitch: {error}"
 Tutorial:
@@ -2738,6 +2739,7 @@ Tooltips:
     Always Show DeArrow Badge: Behåll DeArrow-knappen synlig på videor vars titel eller miniatyrbild har ersatts av DeArrow, i stället för bara vid hovring.
   Twitch Account Settings:
     Sync Follows: Kanaler som du följer på Twitch följs även här, och kanaler som du slutar följa där slutar följas här. Att följa eller sluta följa en Twitch-kanal här gör samma sak på Twitch. Den första synkroniseringen lägger bara till kanaler.
+    Earn Channel Points: "Medan du tittar på en livesändning berättar OpenTubeX för Twitch varje minut att du tittar, precis som Twitchs webbplats gör, så att du tjänar kanalpoäng och behåller dina tittarsviter. Bonuspoäng hämtas åt dig. Inkognitoflikar rapporterar inte vad du tittar på."
 The playlist is at the beginning. Enable loop to continue playing: Spellistan är vid början. Aktivera upprepning för att fortsätta spela
 External link opening has been disabled in Settings → Privacy: Öppning av externa länkar har inaktiverats under Inställningar → Integritet
 KeyboardShortcutPrompt:
@@ -3288,6 +3290,35 @@ Twitch Account:
   Follow Failed: "Det gick inte att följa {name} på Twitch: {error}"
   Unfollow Failed: "Det gick inte att sluta följa {name} på Twitch: {error}"
   Follows Synced: "Följda kanaler synkroniserade från Twitch: {added} tillagda, {removed} borttagna"
+  Channel Points: "Kanalpoäng"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Markera mitt meddelande"
+  Send a Message in Sub-Only Mode: "Skicka ett meddelande i läget endast prenumeranter"
+  Unlock a Random Sub Emote: "Lås upp en slumpmässig prenumerant-emote"
+  Choose an Emote to Unlock: "Välj en emote att låsa upp"
+  Modify a Single Emote: "Ändra en enskild emote"
+  Emote Modifiers:
+    Black and White: "Svartvit"
+    Horizontal Flip: "Vänd vågrätt"
+    Sunglasses: "Solglasögon"
+    Squished: "Hoptryckt"
+    Thinking: "Fundersam"
+  Reward Paused: "Pausad"
+  Reward Sold Out: "Slutsåld för den här sändningen"
+  Reward Cooldown: "Nedkylning"
+  Reward Subscribers Only: "Endast prenumeranter"
+  Reward No Emotes: "Du har redan alla emotes"
+  Reward Loading: "Läser in…"
+  Reward Emotes Failed: "Det gick inte att läsa in dina emotes"
+  Reward Message: "Ditt meddelande"
+  Redeem for: "Lös in för {points}"
+  No Rewards: "Den här kanalen erbjuder inga belöningar för kanalpoäng just nu."
+  Rewards Failed: "Det gick inte att läsa in belöningarna: {error}"
+  Not Enough Points: "Du har inte tillräckligt med poäng för den här belöningen."
+  Reward Changed: "Kanalen har ändrat den här belöningen. Kontrollera den och försök igen."
+  Redeem Failed: "Det gick inte att lösa in belöningen: {error}"
+  Reward Redeemed: "Löste in {reward}"
+  Emote Unlocked: "Låste upp emoten {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

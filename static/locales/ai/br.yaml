@@ -1861,6 +1861,7 @@ Settings:
     Revoke Failed: Digennasket eus Twitch, met n'en deus ket kadarnaet Twitch eo bet echuet ar c'hennaskañ. Gallout a rit e zilemel e « Kennaskoù » en ho arventennoù Twitch.
     Signed out by Twitch: Twitch en deus echuet ar c'hennaskañ. Kennaskit en-dro en Arventennoù evit kenderc'hel da implijout ho kont.
     Sync Follows: Goubredañ ar chadennoù heuliet gant Twitch
+    Earn Channel Points: "Gounit poentoù chadenn ha heuliadoù sellout"
     Synced: Goubredet gant Twitch
     Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
 Tutorial:
@@ -2748,6 +2749,7 @@ Tooltips:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
   Twitch Account Settings:
     Sync Follows: Ar chadennoù a heuliit war Twitch a vez heuliet amañ ivez, hag ar chadennoù a baouezit d'o heuliañ eno ne vezont ket heuliet amañ ken. Heuliañ pe paouez da heuliañ ur chadenn Twitch amañ a ra kement all war Twitch. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù.
+    Earn Channel Points: "E-pad ma sellit ouzh ul lusk war-eeun e lavar OpenTubeX da Twitch bep munutenn emaoc’h o sellout, evel ma ra lec’hienn Twitch, evit ma c’hounezfec’h poentoù chadenn ha ma virfec’h ho heuliadoù sellout. Ar poentoù bonus a vez goulennet evidoc’h. Ne lavar ket an ivinelloù kuzh petra a sellit outañ."
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:
@@ -3299,6 +3301,35 @@ Twitch Account:
   Follow Failed: "N'eus ket bet gallet heuliañ {name} war Twitch: {error}"
   Unfollow Failed: "N'eus ket bet gallet paouez da heuliañ {name} war Twitch: {error}"
   Follows Synced: "Chadennoù heuliet goubredet eus Twitch: {added} ouzhpennet, {removed} lamet"
+  Channel Points: "Poentoù chadenn"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Lakaat ma c’hemennadenn war wel"
+  Send a Message in Sub-Only Mode: "Kas ur gemennadenn er mod koumananterien hepken"
+  Unlock a Random Sub Emote: "Dibrennañ ur fromlun koumananter dre zegouezh"
+  Choose an Emote to Unlock: "Dibab ur fromlun da zibrennañ"
+  Modify a Single Emote: "Kemmañ ur fromlun hepken"
+  Emote Modifiers:
+    Black and White: "Du-ha-gwenn"
+    Horizontal Flip: "Eilpennet a-blaen"
+    Sunglasses: "Lunedoù-heol"
+    Squished: "Moustret"
+    Thinking: "O soñjal"
+  Reward Paused: "Ehanet"
+  Reward Sold Out: "Echu evit al lusk-mañ"
+  Reward Cooldown: "O c’hortoz"
+  Reward Subscribers Only: "Koumananterien hepken"
+  Reward No Emotes: "An holl fromlunioù ho peus dija"
+  Reward Loading: "O kargañ…"
+  Reward Emotes Failed: "N’haller ket kargañ ho fromlunioù"
+  Reward Message: "Ho kemennadenn"
+  Redeem for: "Eskemm evit {points}"
+  No Rewards: "Ne ginnig ket ar chadenn-mañ gopr ebet evit poentoù chadenn evit poent."
+  Rewards Failed: "N’haller ket kargañ ar gopr : {error}"
+  Not Enough Points: "N’ho peus ket a-walc’h a boentoù evit ar gopr-mañ."
+  Reward Changed: "Cheñchet eo bet ar gopr-mañ gant ar chadenn. Gwiriit anezhañ hag adklaskit."
+  Redeem Failed: "N’haller ket eskemm ar gopr : {error}"
+  Reward Redeemed: "Eskemmet : {reward}"
+  Emote Unlocked: "Dibrennet eo ar fromlun {emote}"
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù

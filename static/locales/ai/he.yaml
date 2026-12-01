@@ -1895,6 +1895,7 @@ Settings:
     Revoke Failed: היציאה מ־Twitch בוצעה, אך Twitch לא אישרה שהכניסה הסתיימה. אפשר לנתק אותה בחיבורים שבהגדרות Twitch.
     Signed out by Twitch: Twitch סיימה את הכניסה לחשבון. יש להיכנס שוב בהגדרות כדי להמשיך להשתמש בחשבון.
     Sync Follows: סנכרון ערוצים במעקב עם Twitch
+    Earn Channel Points: "צבירת נקודות ערוץ ורצפי צפייה"
     Synced: הסנכרון עם Twitch הושלם
     Sync Failed: "לא ניתן לסנכרן עם Twitch: {error}"
 Tutorial:
@@ -2798,6 +2799,7 @@ Tooltips:
     Always Show DeArrow Badge: משאיר את לחצן DeArrow גלוי בסרטונים שהכותרת או התמונה הממוזערת שלהם הוחלפו על ידי DeArrow, במקום רק במעבר עכבר מעליהם.
   Twitch Account Settings:
     Sync Follows: ערוצים שבמעקב ב־Twitch נכנסים למעקב גם כאן, וערוצים שהמעקב אחריהם מופסק שם יוצאים מהמעקב גם כאן. מעקב אחר ערוץ Twitch כאן או הפסקת המעקב אחריו עושים את אותו הדבר ב־Twitch. הסנכרון הראשון רק מוסיף ערוצים.
+    Earn Channel Points: "בזמן שאתם צופים בשידור חי, OpenTubeX מודיע ל-Twitch בכל דקה שאתם צופים, כפי שעושה האתר של Twitch, כדי שתצברו נקודות ערוץ ותשמרו על רצפי הצפייה שלכם. נקודות בונוס נאספות עבורכם. כרטיסיות גלישה בסתר לא מדווחות במה אתם צופים."
 The playlist is at the beginning. Enable loop to continue playing: רשימת ההשמעה בתחילתה. הפעילו לולאה כדי להמשיך לנגן
 External link opening has been disabled in Settings → Privacy: פתיחת קישורים חיצוניים הושבתה בהגדרות → פרטיות
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
@@ -3352,6 +3354,35 @@ Twitch Account:
   Follow Failed: "לא ניתן לעקוב אחר {name} ב־Twitch: {error}"
   Unfollow Failed: "לא ניתן להפסיק לעקוב אחר {name} ב־Twitch: {error}"
   Follows Synced: "הערוצים שבמעקב סונכרנו מ־Twitch: {added} נוספו, {removed} הוסרו"
+  Channel Points: "נקודות ערוץ"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "הדגשת ההודעה שלי"
+  Send a Message in Sub-Only Mode: "שליחת הודעה במצב מנויים בלבד"
+  Unlock a Random Sub Emote: "פתיחת אימוג׳י מנויים אקראי"
+  Choose an Emote to Unlock: "בחירת אימוג׳י לפתיחה"
+  Modify a Single Emote: "שינוי אימוג׳י יחיד"
+  Emote Modifiers:
+    Black and White: "שחור-לבן"
+    Horizontal Flip: "היפוך אופקי"
+    Sunglasses: "משקפי שמש"
+    Squished: "מעוך"
+    Thinking: "חושב"
+  Reward Paused: "מושהה"
+  Reward Sold Out: "אזל בשידור הזה"
+  Reward Cooldown: "בהמתנה"
+  Reward Subscribers Only: "למנויים בלבד"
+  Reward No Emotes: "כבר יש לך את כל האימוג׳ים"
+  Reward Loading: "בטעינה…"
+  Reward Emotes Failed: "לא ניתן לטעון את האימוג׳ים שלך"
+  Reward Message: "ההודעה שלך"
+  Redeem for: "מימוש תמורת {points}"
+  No Rewards: "הערוץ הזה לא מציע כרגע פרסים תמורת נקודות ערוץ."
+  Rewards Failed: "לא ניתן לטעון את הפרסים: {error}"
+  Not Enough Points: "אין לך מספיק נקודות לפרס הזה."
+  Reward Changed: "הערוץ שינה את הפרס הזה. כדאי לבדוק אותו ולנסות שוב."
+  Redeem Failed: "לא ניתן לממש את הפרס: {error}"
+  Reward Redeemed: "מומש: {reward}"
+  Emote Unlocked: "האימוג׳י {emote} נפתח"
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

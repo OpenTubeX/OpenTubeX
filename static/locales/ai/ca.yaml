@@ -2223,6 +2223,7 @@ Settings:
     Revoke Failed: S'ha tancat la sessió de Twitch, però Twitch no ha confirmat que l'inici de sessió hagi acabat. Pots desconnectar-lo a «Connexions», a la configuració de Twitch.
     Signed out by Twitch: Twitch ha tancat la sessió. Torna a iniciar la sessió a la Configuració per continuar utilitzant el teu compte.
     Sync Follows: Sincronitza els canals seguits amb Twitch
+    Earn Channel Points: "Guanya punts del canal i ratxes de visualització"
     Synced: S'ha sincronitzat amb Twitch
     Sync Failed: "No s'ha pogut sincronitzar amb Twitch: {error}"
 Tutorial:
@@ -3307,6 +3308,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
   Twitch Account Settings:
     Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
+    Earn Channel Points: "Mentre mires una emissió en directe, l’OpenTubeX indica a Twitch cada minut que l’estàs mirant, com fa el lloc web de Twitch, perquè guanyis punts del canal i mantinguis les ratxes de visualització. Els punts de bonificació es reclamen per tu. Les pestanyes d’incògnit no informen del que mires."
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3934,6 +3936,35 @@ Twitch Account:
   Follow Failed: "No s'ha pogut seguir {name} a Twitch: {error}"
   Unfollow Failed: "No s'ha pogut deixar de seguir {name} a Twitch: {error}"
   Follows Synced: "Canals seguits sincronitzats des de Twitch: {added} afegits, {removed} suprimits"
+  Channel Points: "Punts del canal"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Destaca el meu missatge"
+  Send a Message in Sub-Only Mode: "Envia un missatge en mode només per a subscriptors"
+  Unlock a Random Sub Emote: "Desbloqueja una emoticona de subscriptor a l’atzar"
+  Choose an Emote to Unlock: "Tria una emoticona per desbloquejar"
+  Modify a Single Emote: "Modifica una sola emoticona"
+  Emote Modifiers:
+    Black and White: "Blanc i negre"
+    Horizontal Flip: "Girada horitzontalment"
+    Sunglasses: "Ulleres de sol"
+    Squished: "Aixafada"
+    Thinking: "Pensativa"
+  Reward Paused: "En pausa"
+  Reward Sold Out: "Esgotada per a aquesta emissió"
+  Reward Cooldown: "En temps de recàrrega"
+  Reward Subscribers Only: "Només per a subscriptors"
+  Reward No Emotes: "Ja tens totes les emoticones"
+  Reward Loading: "S'està carregant…"
+  Reward Emotes Failed: "No s’han pogut carregar les teves emoticones"
+  Reward Message: "El teu missatge"
+  Redeem for: "Bescanvia per {points}"
+  No Rewards: "Ara mateix aquest canal no ofereix recompenses per punts del canal."
+  Rewards Failed: "No s’han pogut carregar les recompenses: {error}"
+  Not Enough Points: "No tens prou punts per a aquesta recompensa."
+  Reward Changed: "El canal ha canviat aquesta recompensa. Revisa-la i torna-ho a provar."
+  Redeem Failed: "No s’ha pogut bescanviar la recompensa: {error}"
+  Reward Redeemed: "Has bescanviat {reward}"
+  Emote Unlocked: "S’ha desbloquejat l’emoticona {emote}"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

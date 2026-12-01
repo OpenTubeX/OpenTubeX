@@ -1901,6 +1901,7 @@ Settings:
     Revoke Failed: Twitch இலிருந்து வெளியேறிவிட்டீர்கள், ஆனால் உள்நுழைவு முடிந்ததை Twitch உறுதிப்படுத்தவில்லை. உங்கள் Twitch அமைப்புகளில் உள்ள "Connections" பகுதியில் அதைத் துண்டிக்கலாம்.
     Signed out by Twitch: Twitch உள்நுழைவை முடித்துவிட்டது. உங்கள் கணக்கைத் தொடர்ந்து பயன்படுத்த அமைப்புகளில் மீண்டும் உள்நுழையவும்.
     Sync Follows: பின்தொடரும் சேனல்களை Twitch உடன் ஒத்திசை
+    Earn Channel Points: "சேனல் புள்ளிகளையும் பார்வைத் தொடர்களையும் பெறுக"
     Synced: Twitch உடன் ஒத்திசைக்கப்பட்டது
     Sync Failed: "Twitch உடன் ஒத்திசைக்க முடியவில்லை: {error}"
 Tutorial:
@@ -2808,6 +2809,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow தலைப்பு அல்லது சிறுபடத்தை மாற்றிய வீடியோக்களில் DeArrow பொத்தானை, சுட்டி மேலே செல்லும்போது மட்டுமின்றி, எப்போதும் தெரியும்படி வைத்திருக்கவும்.
   Twitch Account Settings:
     Sync Follows: Twitch இல் நீங்கள் பின்தொடரும் சேனல்கள் இங்கும் பின்தொடரப்படும், அங்கு நீங்கள் பின்தொடர்வதை நிறுத்தும் சேனல்கள் இங்கும் நிறுத்தப்படும். இங்கே ஒரு Twitch சேனலைப் பின்தொடர்வதும் பின்தொடர்வதை நிறுத்துவதும் Twitch இலும் அதையே செய்யும். முதல் ஒத்திசைவு சேனல்களைச் சேர்க்க மட்டுமே செய்யும்.
+    Earn Channel Points: "நீங்கள் நேரலையைப் பார்க்கும்போது, Twitch இணையதளம் செய்வது போலவே, நீங்கள் பார்த்துக்கொண்டிருப்பதை OpenTubeX ஒவ்வொரு நிமிடமும் Twitch-க்குத் தெரிவிக்கிறது. இதனால் சேனல் புள்ளிகளைப் பெற்று உங்கள் பார்வைத் தொடர்களைத் தக்கவைக்கலாம். போனஸ் புள்ளிகள் உங்களுக்காகப் பெறப்படும். மறைநிலைத் தாவல்கள் நீங்கள் பார்ப்பதைத் தெரிவிப்பதில்லை."
 The playlist is at the beginning. Enable loop to continue playing: பிளேலிஸ்ட் தொடக்கத்தில் உள்ளது. தொடர்ந்து இயக்கச் சுழற்சியை இயக்கு
 External link opening has been disabled in Settings → Privacy: அமைப்புகள் → தனியுரிமை என்பதில் வெளிப்புற இணைப்புகளைத் திறப்பது முடக்கப்பட்டுள்ளது
 Screenshot Clipboard Success: திரைப்பிடிப்பு இடைநிலைப் பலகையில் சேமிக்கப்பட்டது
@@ -3353,6 +3355,35 @@ Twitch Account:
   Follow Failed: "Twitch இல் {name} ஐப் பின்தொடர முடியவில்லை: {error}"
   Unfollow Failed: "Twitch இல் {name} ஐப் பின்தொடர்வதை நிறுத்த முடியவில்லை: {error}"
   Follows Synced: "Twitch இலிருந்து பின்தொடரும் சேனல்கள் ஒத்திசைக்கப்பட்டன: {added} சேர்க்கப்பட்டன, {removed} அகற்றப்பட்டன"
+  Channel Points: "சேனல் புள்ளிகள்"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "என் செய்தியை முன்னிலைப்படுத்து"
+  Send a Message in Sub-Only Mode: "சந்தாதாரர்கள் மட்டும் பயன்முறையில் செய்தி அனுப்பு"
+  Unlock a Random Sub Emote: "சீரற்ற சந்தாதாரர் எமோட்டைத் திற"
+  Choose an Emote to Unlock: "திறக்க ஒரு எமோட்டைத் தேர்ந்தெடு"
+  Modify a Single Emote: "ஒரு எமோட்டை மாற்று"
+  Emote Modifiers:
+    Black and White: "கருப்பு வெள்ளை"
+    Horizontal Flip: "கிடைமட்டமாகப் புரட்டப்பட்டது"
+    Sunglasses: "குளிர் கண்ணாடி"
+    Squished: "நசுக்கப்பட்டது"
+    Thinking: "சிந்திக்கும்"
+  Reward Paused: "இடைநிறுத்தப்பட்டது"
+  Reward Sold Out: "இந்த நேரலைக்கு தீர்ந்துவிட்டது"
+  Reward Cooldown: "காத்திருப்பு நேரம்"
+  Reward Subscribers Only: "சந்தாதாரர்களுக்கு மட்டும்"
+  Reward No Emotes: "உங்களிடம் ஏற்கனவே எல்லா எமோட்டுகளும் உள்ளன"
+  Reward Loading: "ஏற்றுகிறது…"
+  Reward Emotes Failed: "உங்கள் எமோட்டுகளை ஏற்ற முடியவில்லை"
+  Reward Message: "உங்கள் செய்தி"
+  Redeem for: "{points}க்கு பெறு"
+  No Rewards: "இந்தச் சேனல் தற்போது சேனல் புள்ளிகளுக்கு வெகுமதிகள் எதையும் வழங்கவில்லை."
+  Rewards Failed: "வெகுமதிகளை ஏற்ற முடியவில்லை: {error}"
+  Not Enough Points: "இந்த வெகுமதிக்கு உங்களிடம் போதுமான புள்ளிகள் இல்லை."
+  Reward Changed: "சேனல் இந்த வெகுமதியை மாற்றியுள்ளது. சரிபார்த்து மீண்டும் முயலவும்."
+  Redeem Failed: "வெகுமதியைப் பெற முடியவில்லை: {error}"
+  Reward Redeemed: "{reward} பெறப்பட்டது"
+  Emote Unlocked: "{emote} எமோட் திறக்கப்பட்டது"
 Emote Picker:
   Emotes: உணர்ச்சிப்படங்கள்
   Search Emotes: உணர்ச்சிப்படங்களைத் தேடு

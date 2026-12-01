@@ -1950,6 +1950,7 @@ Settings:
     Revoke Failed: Twitch سے سائن آؤٹ ہو گیا، لیکن Twitch نے سائن ان ختم ہونے کی تصدیق نہیں کی۔ آپ اسے اپنی Twitch سیٹنگز میں "Connections" کے تحت منقطع کر سکتے ہیں۔
     Signed out by Twitch: Twitch نے سائن ان ختم کر دیا۔ اپنا اکاؤنٹ استعمال جاری رکھنے کے لیے سیٹنگز میں دوبارہ سائن ان کریں۔
     Sync Follows: فالو کیے گئے چینلز کو Twitch کے ساتھ سنک کریں
+    Earn Channel Points: "چینل پوائنٹس اور دیکھنے کے سلسلے حاصل کریں"
     Synced: Twitch کے ساتھ سنک ہو گیا
     Sync Failed: "Twitch کے ساتھ سنک نہیں ہو سکا: {error}"
 Tutorial:
@@ -2863,6 +2864,7 @@ Tooltips:
     Always Show DeArrow Badge: ان ویڈیوز پر جن کا عنوان یا تھمب نیل DeArrow نے تبدیل کیا ہے، DeArrow بٹن کو صرف ماؤس لے جانے پر نہیں بلکہ ہمیشہ نظر آنے دیں۔
   Twitch Account Settings:
     Sync Follows: جن چینلز کو آپ Twitch پر فالو کرتے ہیں وہ یہاں بھی فالو ہو جاتے ہیں، اور جنہیں آپ وہاں ان فالو کرتے ہیں وہ یہاں بھی ان فالو ہو جاتے ہیں۔ یہاں کسی Twitch چینل کو فالو یا ان فالو کرنے سے Twitch پر بھی یہی ہوتا ہے۔ پہلی سنک صرف چینلز شامل کرتی ہے۔
+    Earn Channel Points: "جب آپ لائیو اسٹریم دیکھتے ہیں تو OpenTubeX ہر منٹ Twitch کو بتاتا ہے کہ آپ دیکھ رہے ہیں، جیسا کہ Twitch کی ویب سائٹ کرتی ہے، تاکہ آپ چینل پوائنٹس حاصل کریں اور اپنے دیکھنے کے سلسلے برقرار رکھیں۔ بونس پوائنٹس آپ کے لیے حاصل کیے جاتے ہیں۔ پوشیدگی ٹیبز یہ نہیں بتاتے کہ آپ کیا دیکھ رہے ہیں۔"
 Yattee Server:
   API Error (Click to copy): Yattee سرور ایرر (کاپی کرنے کے لیے کلک کریں)
   Errors:
@@ -3359,6 +3361,35 @@ Twitch Account:
   Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"
   Unfollow Failed: "Twitch پر {name} کو ان فالو نہیں کیا جا سکا: {error}"
   Follows Synced: "Twitch سے فالو کیے گئے چینلز سنک ہو گئے: {added} شامل کیے گئے، {removed} ہٹائے گئے"
+  Channel Points: "چینل پوائنٹس"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "میرا پیغام نمایاں کریں"
+  Send a Message in Sub-Only Mode: "صرف سبسکرائبرز موڈ میں پیغام بھیجیں"
+  Unlock a Random Sub Emote: "ایک بے ترتیب سبسکرائبر ایموٹ کھولیں"
+  Choose an Emote to Unlock: "کھولنے کے لیے ایموٹ منتخب کریں"
+  Modify a Single Emote: "ایک ایموٹ میں تبدیلی کریں"
+  Emote Modifiers:
+    Black and White: "سیاہ و سفید"
+    Horizontal Flip: "افقی پلٹا ہوا"
+    Sunglasses: "دھوپ کا چشمہ"
+    Squished: "دبا ہوا"
+    Thinking: "سوچتا ہوا"
+  Reward Paused: "موقوف"
+  Reward Sold Out: "اس اسٹریم کے لیے ختم"
+  Reward Cooldown: "انتظار کا وقت"
+  Reward Subscribers Only: "صرف سبسکرائبرز"
+  Reward No Emotes: "آپ کے پاس پہلے سے سب ایموٹس ہیں"
+  Reward Loading: لوڈ ہو رہا ہے…
+  Reward Emotes Failed: "آپ کے ایموٹس لوڈ نہیں ہو سکے"
+  Reward Message: "آپ کا پیغام"
+  Redeem for: "{points} میں حاصل کریں"
+  No Rewards: "یہ چینل فی الحال چینل پوائنٹس کے بدلے کوئی انعام پیش نہیں کرتا۔"
+  Rewards Failed: "انعامات لوڈ نہیں ہو سکے: {error}"
+  Not Enough Points: "اس انعام کے لیے آپ کے پاس کافی پوائنٹس نہیں ہیں۔"
+  Reward Changed: "چینل نے یہ انعام تبدیل کر دیا ہے۔ اسے دیکھیں اور دوبارہ کوشش کریں۔"
+  Redeem Failed: "انعام حاصل نہیں ہو سکا: {error}"
+  Reward Redeemed: "{reward} حاصل کیا"
+  Emote Unlocked: "ایموٹ {emote} کھل گیا"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Logisid Twitchist välja, kuid Twitch ei kinnitanud, et sisselogimine lõppes. Saad selle lahti ühendada oma Twitchi seadete jaotises „Ühendused“.
     Signed out by Twitch: Twitch lõpetas sisselogimise. Konto kasutamise jätkamiseks logi seadistustes uuesti sisse.
     Sync Follows: Sünkrooni jälgitavad kanalid Twitchiga
+    Earn Channel Points: "Teeni kanalipunkte ja vaatamisseeriaid"
     Synced: Twitchiga sünkroonitud
     Sync Failed: "Twitchiga sünkroonimine nurjus: {error}"
 Tutorial:
@@ -2740,6 +2741,7 @@ Tooltips:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
   Twitch Account Settings:
     Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
+    Earn Channel Points: "Kui vaatad otseülekannet, teatab OpenTubeX Twitchile iga minut, et vaatad, nagu teeb Twitchi veebisait, nii et teenid kanalipunkte ja hoiad oma vaatamisseeriad alles. Boonuspunktid lunastatakse sinu eest. Inkognito vahekaardid ei teata, mida sa vaatad."
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
@@ -3291,6 +3293,35 @@ Twitch Account:
   Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"
   Unfollow Failed: "Kanali {name} jälgimise lõpetamine Twitchis nurjus: {error}"
   Follows Synced: "Jälgitavad kanalid Twitchist sünkroonitud: {added} lisatud, {removed} eemaldatud"
+  Channel Points: "Kanalipunktid"
+  Points Balance: "{name}: {points}"
+  Highlight My Message: "Tõsta minu sõnum esile"
+  Send a Message in Sub-Only Mode: "Saada sõnum ainult tellijate režiimis"
+  Unlock a Random Sub Emote: "Ava juhuslik tellija emote"
+  Choose an Emote to Unlock: "Vali avatav emote"
+  Modify a Single Emote: "Muuda üht emotet"
+  Emote Modifiers:
+    Black and White: "Mustvalge"
+    Horizontal Flip: "Horisontaalselt peegeldatud"
+    Sunglasses: "Päikeseprillid"
+    Squished: "Lapik"
+    Thinking: "Mõtlik"
+  Reward Paused: "Peatatud"
+  Reward Sold Out: "Selle ülekande jaoks otsas"
+  Reward Cooldown: "Ooteajal"
+  Reward Subscribers Only: "Ainult tellijatele"
+  Reward No Emotes: "Sul on juba kõik emoted"
+  Reward Loading: "Laadimine…"
+  Reward Emotes Failed: "Sinu emotesid ei õnnestunud laadida"
+  Reward Message: "Sinu sõnum"
+  Redeem for: "Lunasta {points} eest"
+  No Rewards: "See kanal ei paku praegu kanalipunktide eest preemiaid."
+  Rewards Failed: "Preemiaid ei õnnestunud laadida: {error}"
+  Not Enough Points: "Sul pole selle preemia jaoks piisavalt punkte."
+  Reward Changed: "Kanal muutis seda preemiat. Vaata see üle ja proovi uuesti."
+  Redeem Failed: "Preemiat ei õnnestunud lunastada: {error}"
+  Reward Redeemed: "Lunastatud: {reward}"
+  Emote Unlocked: "Emote {emote} avatud"
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone

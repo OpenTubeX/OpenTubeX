@@ -1859,6 +1859,7 @@ Settings:
     Revoke Failed: Twitch からログアウトしましたが、Twitch はログインの終了を確認しませんでした。Twitch の設定の「接続」から接続を解除できます。
     Signed out by Twitch: Twitch によってログインが終了されました。アカウントを引き続き使用するには、設定から再度ログインしてください。
     Sync Follows: フォロー中のチャンネルを Twitch と同期する
+    Earn Channel Points: "チャンネルポイントと視聴ストリークを獲得する"
     Synced: Twitch と同期しました
     Sync Failed: "Twitch と同期できませんでした: {error}"
 Tutorial:
@@ -2737,6 +2738,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow によってタイトルまたはサムネイルが置き換えられた動画で、ホバー時だけでなく常に DeArrow ボタンを表示します。
   Twitch Account Settings:
     Sync Follows: Twitch でフォローしているチャンネルはここでもフォローされ、Twitch でフォローを解除したチャンネルはここでもフォローが解除されます。ここで Twitch チャンネルをフォローまたはフォロー解除すると、Twitch でも同じ操作が行われます。初回の同期ではチャンネルの追加のみを行います。
+    Earn Channel Points: "ライブ配信を視聴している間、OpenTubeX は Twitch のウェブサイトと同様に、視聴中であることを毎分 Twitch に伝えます。これによりチャンネルポイントを獲得し、視聴ストリークを維持できます。ボーナスポイントは自動で受け取ります。シークレットタブでは視聴内容を報告しません。"
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:
@@ -3288,6 +3290,35 @@ Twitch Account:
   Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"
   Unfollow Failed: "Twitch で {name} のフォローを解除できませんでした: {error}"
   Follows Synced: "Twitch からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"
+  Channel Points: "チャンネルポイント"
+  Points Balance: "{name}：{points}"
+  Highlight My Message: "メッセージを強調表示"
+  Send a Message in Sub-Only Mode: "サブスク限定モードでメッセージを送信"
+  Unlock a Random Sub Emote: "ランダムなサブスクエモートをアンロック"
+  Choose an Emote to Unlock: "アンロックするエモートを選択"
+  Modify a Single Emote: "エモートを1つ変更"
+  Emote Modifiers:
+    Black and White: "白黒"
+    Horizontal Flip: "左右反転"
+    Sunglasses: "サングラス"
+    Squished: "つぶれ"
+    Thinking: "考え中"
+  Reward Paused: "一時停止中"
+  Reward Sold Out: "この配信では売り切れ"
+  Reward Cooldown: "クールダウン中"
+  Reward Subscribers Only: "サブスク限定"
+  Reward No Emotes: "すべてのエモートを持っています"
+  Reward Loading: "読み込み中…"
+  Reward Emotes Failed: "エモートを読み込めませんでした"
+  Reward Message: "メッセージ"
+  Redeem for: "{points} で引き換える"
+  No Rewards: "このチャンネルには現在、チャンネルポイントで引き換えられる特典がありません。"
+  Rewards Failed: "特典を読み込めませんでした: {error}"
+  Not Enough Points: "この特典に必要なポイントが足りません。"
+  Reward Changed: "チャンネルがこの特典を変更しました。内容を確認してもう一度お試しください。"
+  Redeem Failed: "特典を引き換えられませんでした: {error}"
+  Reward Redeemed: "{reward} を引き換えました"
+  Emote Unlocked: "エモート {emote} をアンロックしました"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索
