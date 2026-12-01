@@ -50,7 +50,11 @@ export function classifyRequestFailure(error) {
   const message = errorText(error)
   const signature = `${name} ${code} ${message}`.toLowerCase()
 
-  if (name === 'AbortError' || /cancel|aborted|err_canceled/.test(signature)) return 'cancellation'
+  if (name === 'AbortError') return 'cancellation'
+  // A JSON parse error quotes the response, which can contain any words, and
+  // the translated message that wraps one, and its instance URL, can too.
+  if (error instanceof SyntaxError || error?.cause instanceof SyntaxError) return 'parsing'
+  if (/cancel|aborted|err_canceled/.test(signature)) return 'cancellation'
   if (code === 'LOCAL_ACCESS_DENIED') return 'api'
   if (
     /foregroundservicestartnotallowed|backgroundservicestartnotallowed|(?:foreground|background) service.*(?:not allowed|restrict)|background execution.*(?:not allowed|restrict)/.test(signature)
@@ -59,8 +63,6 @@ export function classifyRequestFailure(error) {
     (Number.isInteger(error?.status) && error.status >= 100 && error.status <= 599) ||
     /\bhttp\s+\d{3}\b|\bstatus(?: code)?[: ]+\d{3}\b/.test(signature)
   ) return 'http'
-  // A JSON parse error quotes the response, which can contain any words.
-  if (error instanceof SyntaxError) return 'parsing'
   if (BROKEN_CONNECTION_ERROR.test(message)) return 'network'
   if (/ssl|tls|certificate|certpath|handshake/.test(signature)) return 'tls'
   if (/json|parse|parsing|unexpected token/.test(signature)) return 'parsing'
