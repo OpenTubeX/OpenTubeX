@@ -266,6 +266,20 @@ jobs:
         tags: tag:ci
         ping: ${{ vars.YOUTUBE_PROXY_HOST }}
 
+    # The ping only reaches the proxy's node, not the proxy itself.
+    - name: Check the YouTube proxy
+      id: youtube_proxy_check
+      if: ${{ steps.youtube_proxy.outcome == 'success' }}
+      env:
+        PROXY: ${{ vars.YOUTUBE_PROXY_HOST }}:3128
+      run: |
+        if curl -fsS --max-time 20 -o /dev/null -x "http://$PROXY" https://www.youtube.com/generate_204; then
+          echo "proxy=$PROXY" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::The YouTube proxy does not answer, so the network tests talk to YouTube directly."
+        fi
+      shell: bash
+
     # The network project talks to the real YouTube servers on the first
     # attempt and automatically falls back to recorded fixtures on retry.
     # PRs run only changed network tests. The repeat shards rerun changed
@@ -274,7 +288,7 @@ jobs:
       env:
         PROJECTS: ${{ matrix.projects }}
         E2E_XVFB: '1'
-        E2E_YOUTUBE_PROXY: ${{ steps.youtube_proxy.outcome == 'success' && format('{0}:3128', vars.YOUTUBE_PROXY_HOST) || '' }}
+        E2E_YOUTUBE_PROXY: ${{ steps.youtube_proxy_check.outputs.proxy }}
         E2E_FLAKY_REPORT: ${{ runner.temp }}/e2e-flaky.json
         # Every test starts from a new profile, whose databases the app syncs to
         # disk while it starts. A runner's disk can stall those syncs for half a
