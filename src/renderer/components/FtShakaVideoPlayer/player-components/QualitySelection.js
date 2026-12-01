@@ -240,11 +240,7 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
       return track.bandwidth ? formatBandwidth(track.bandwidth) : 'Unknown'
     }
 
-    // Only video with square pixels is portrait when it's taller than wide
-    const [width, height] = track.height > track.width && hasSquarePixels(track)
-      ? [track.height, track.width]
-      : [track.width, track.height]
-    let label = `${width / height > 16 / 9 ? Math.round(width * 9 / 16) : height}p`
+    let label = `${getResolutionHeight(track)}p`
 
     const frameRate = Math.round(track.frameRate ?? 0)
     if (showFrameRate && frameRate > 30) {
@@ -272,6 +268,20 @@ export class QualitySelection extends shaka.ui.ResolutionSelection {
 
     return label
   }
+}
+
+/**
+ * The height that names a track, measured against a 16:9 frame like Shaka's
+ * labels and marks, so that video with cropped black bars keeps its name.
+ * @param {shaka.extern.VideoTrack} track
+ * @returns {number}
+ */
+function getResolutionHeight(track) {
+  // Only video with square pixels is portrait when it's taller than wide
+  const [width, height] = track.height > track.width && hasSquarePixels(track)
+    ? [track.height, track.width]
+    : [track.width, track.height]
+  return Math.max(height, Math.round(width * 9 / 16))
 }
 
 /**
@@ -303,17 +313,14 @@ function formatBandwidth(bandwidth) {
  * @param {Record<string, string>} qualityMarks
  * @returns {string}
  */
-function getQualityMark({ width, height }, qualityMarks) {
-  if (!width || !height) {
+function getQualityMark(track, qualityMarks) {
+  if (!track.width || !track.height) {
     return ''
   }
-  let [longSide, shortSide] = height > width ? [height, width] : [width, height]
-  if (longSide / shortSide > 16 / 9) {
-    shortSide = Math.round(longSide * 9 / 16)
-  }
-  if (shortSide >= 8640) return `${shortSide}p`
+  const height = getResolutionHeight(track)
+  if (height >= 8640) return `${height}p`
   for (const threshold of [4320, 2160, 1440, 1080, 720]) {
-    if (shortSide >= threshold) return qualityMarks[threshold]
+    if (height >= threshold) return qualityMarks[threshold]
   }
   return ''
 }

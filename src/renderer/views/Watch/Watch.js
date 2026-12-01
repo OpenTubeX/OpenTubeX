@@ -4760,6 +4760,7 @@ export default defineComponent({
           if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
           this.isLoading = false
+          this.updateTitle()
 
           if (!this.thumbnail) {
             this.thumbnail = this.getUnavailableVideoThumbnail()

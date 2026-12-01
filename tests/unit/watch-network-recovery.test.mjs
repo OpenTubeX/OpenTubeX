@@ -53,6 +53,7 @@ for (const backend of ['local', 'invidious']) {
         runIpBlockRecoveryScriptAndReload: async () => false,
         getRestrictedPlaybackErrorType: () => null,
         getUnavailableVideoThumbnail: () => 'unavailable.png',
+        updateTitle() {},
       }
       const load = backend === 'local'
         ? watch.getVideoInformationLocal(1)

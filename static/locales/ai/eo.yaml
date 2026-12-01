@@ -1646,7 +1646,6 @@ Settings:
     Invalid channel playback speeds file: Neniuj kanalaj ludrapidoj troviĝis en ĉi tiu dosiero
     Channel playback speeds imported: Enportis la ludrapidon de {count} kanalo | Enportis la ludrapidojn de {count} kanaloj
     Channels not found: '{count} kanalo ne troviĝis | {count} kanaloj ne troviĝis'
-    Playlists have been successfully imported: "1/{total} ludlisto sukcese importita | {count}/{total} ludlistoj sukcese importitaj"
     Import subscription groups hint: Por ordigi kanalojn en grupojn, aldonu kolumnon post la kanaltitolo en .csv-dosiero kun grupnomoj apartigitaj per punktokomoj, aŭ importu .opml-dosieron kun dosierujoj. Mankantaj grupoj estas kreataj.
     Takeout description: "Importi abonojn, ludlistojn, spekthistorion kaj serĉhistorion el ZIP-dosiero de Google Takeout."
     Individual data: "Apartaj datumoj"
@@ -1885,7 +1884,6 @@ Settings:
     Incorrect Password: Malĝusta pasvorto
     Unlock: Malŝlosi
     Unlocking: Malŝlosado…
-  Search Settings: Serĉi agordojn
   No Settings Found: Neniu agordo trovita
   Password Settings:
     Failed to Save Password: Malsukcesis konservi la pasvorton.

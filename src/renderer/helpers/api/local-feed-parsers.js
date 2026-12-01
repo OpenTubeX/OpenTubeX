@@ -1471,7 +1471,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
    * @param {import('youtubei.js').Misc.Text} content
    */
   function parseLocalPostText(content) {
-    return content.isEmpty() ? '' : Autolinker.link(parseLocalTextRuns(content.runs, 16))
+    return content.isEmpty() ? '' : Autolinker.link(parseLocalTextRuns(content.runs, 16, { looseChannelNameDetection: true }))
   }
 
   /**
