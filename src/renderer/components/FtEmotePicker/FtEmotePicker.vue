@@ -234,7 +234,8 @@ function handleGridKeydown(event) {
 }
 
 /**
- * Down moves from the search into the grid, and Enter chooses the first match.
+ * Down moves from the search into the grid, and Enter chooses the first match
+ * that can be chosen.
  * @param {KeyboardEvent} event
  */
 function handleSearchKeydown(event) {
@@ -244,10 +245,14 @@ function handleSearchKeydown(event) {
     event.preventDefault()
     focusButton(emoteButtons()[0])
   } else if (event.key === 'Enter') {
-    const first = visibleSections.value[0]
-    if (!first) return
-    event.preventDefault()
-    choose(first.emotes[0].emote, first.source)
+    for (const section of visibleSections.value) {
+      const item = section.emotes.find(({ emote }) => !emote.locked || props.selectLocked)
+      if (item) {
+        event.preventDefault()
+        choose(item.emote, section.source)
+        return
+      }
+    }
   }
 }
 

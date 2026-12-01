@@ -529,9 +529,10 @@ async function toggleEmotePicker() {
  * @param {KeyboardEvent} event
  */
 function closeEmotePicker(event) {
-  // Escape in the search can cancel text that an input method composes.
-  if (!showEmotePicker.value || isComposingKey(event)) return
+  if (!showEmotePicker.value) return
   event.stopPropagation()
+  // Escape in the search can cancel text that an input method composes.
+  if (isComposingKey(event)) return
   event.preventDefault()
   showEmotePicker.value = false
   emotePickerButton.value?.focus()
