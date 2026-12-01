@@ -2,7 +2,7 @@ import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { choosePickerPaths, expect, goTo, sel, test } from '../../helpers/app.mjs'
+import { choosePickerPaths, expect, goTo, goToSettingsSection, sel, test } from '../../helpers/app.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { SYNC_KEY, SYNC_SALT, mockSyncServer, syncWithSyncServer } from '../../helpers/sync-history.mjs'
@@ -949,5 +949,70 @@ test.describe('Channels on other platforms', () => {
       await page.evaluate(() => window.$store.dispatch('updatePlatformFeedAutoRefreshInterval', '0'))
       await expect.poll(nextRefresh).toBe(0)
     })
+  })
+})
+
+test.describe('Channels followed with the Twitch account', () => {
+  const ACCESS_TOKEN = 'e2etwitchaccesstoken0000000000'
+  test.use({
+    seed: {
+      settings: {
+        ...SETTINGS,
+        twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' },
+        followedChannels: [followed(OTHER_CHANNEL)]
+      }
+    }
+  })
+
+  test('follow sync brings in what changed on Twitch and repeats follows made here', async ({ page }) => {
+    await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) })
+    let remote = [CHANNEL]
+    await page.route(url => url.href.startsWith('https://api.twitch.tv/helix/channels/followed?'), route => {
+      expect(route.request().headers().authorization).toBe(`Bearer ${ACCESS_TOKEN}`)
+      route.fulfill({ json: { data: remote.map(({ id, login, name }) => ({ broadcaster_id: id, broadcaster_login: login, broadcaster_name: name })), pagination: {} } })
+    })
+    const mutations = []
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { query, variables } = route.request().postDataJSON()
+      if (!query.startsWith('mutation')) return route.fallback()
+      expect(route.request().headers().authorization).toBe(`OAuth ${ACCESS_TOKEN}`)
+      const follow = !query.includes('unfollowUser(')
+      mutations.push({ follow, id: variables.id })
+      const result = { follow: { followedAt: new Date().toISOString() }, ...(follow ? { error: null } : {}) }
+      return route.fulfill({ json: { data: { [follow ? 'followUser' : 'unfollowUser']: result } } })
+    })
+    const followedIds = () => page.evaluate(() => window.$store.getters.getFollowedChannels.map(channel => channel.id))
+
+    // The first sync only adds the channels followed on Twitch
+    const section = await goToSettingsSection(page, 'twitch-account')
+    await expect(section.getByText('ExampleViewer', { exact: true })).toBeVisible()
+    await section.locator('label.switch-label').filter({ hasText: 'Sync followed channels with Twitch' }).click()
+    await expect.poll(followedIds).toEqual([OTHER_CHANNEL.id, CHANNEL.id])
+
+    // Unfollowed on Twitch since, and the channel followed only here stays
+    remote = [OTHER_CHANNEL]
+    await section.getByRole('button', { name: 'Sync now', exact: true }).click()
+    await expect.poll(followedIds).toEqual([OTHER_CHANNEL.id])
+    expect(mutations).toEqual([])
+    await page.locator('.settingsCloseButton').click()
+    await expect(page.locator('.settingsWindow')).toBeHidden()
+
+    await page.locator(sel.searchInput).fill('stream')
+    await page.locator(sel.searchInput).press('Enter')
+    await page.getByRole('combobox', { name: 'Platform' }).click()
+    await page.getByRole('option', { name: 'Twitch' }).click()
+    await page.getByRole('combobox', { name: 'Type' }).click()
+    await page.getByRole('option', { name: 'Channels' }).click()
+    const title = page.locator('.platformSearch .ft-list-channel .title')
+    await expect(title).toHaveText('Streamer')
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    await title.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Follow', exact: true }).click()
+    await expect.poll(() => mutations).toEqual([{ follow: true, id: CHANNEL.id }])
+    await title.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Unfollow', exact: true }).click()
+    await expect.poll(() => mutations).toEqual([{ follow: true, id: CHANNEL.id }, { follow: false, id: CHANNEL.id }])
+    // The next sync compares with Twitch as it is after these changes
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getTwitchAccountSyncState?.follows)).toEqual([OTHER_CHANNEL.id])
   })
 })

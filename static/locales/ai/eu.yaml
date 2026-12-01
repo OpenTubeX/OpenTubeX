@@ -1843,6 +1843,20 @@ Settings:
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch kontua
+    Unofficial App Warning: OpenTubeX ez da Twitch-en aplikazio ofiziala. Saioa hastean, hemen egiten duzuna zure Twitch kontuarekin lotzen da, eta Twitch-ek aplikazio ez-ofizialak erabiltzen dituzten kontuak mugatu ditzake.
+    Sign In Explanation: "OpenTubeX-ek Twitch-en telebista-aplikazioak bezala hasten du saioa: Twitch-en webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen. Saioa hasita, txatean idatz dezakezu, jarraitzen dituzun kanalak sinkroniza ditzakezu, eta zuzenekoak eta bideoak Twitch-ek saioa hasita duten ikusleei soilik eskaintzen dizkien kalitateetan ikus ditzakezu, 1440p esaterako, gailu honek erreproduzitu ahal dituenean."
+    Sign In Instructions: Ireki saioa hasteko orria, hasi saioa Twitch-en eta idatzi beheko kodea.
+    Sign In: Hasi saioa
+    Sign Out: Amaitu saioa
+    Signed In As: Twitch-en saioa hasita {name} gisa
+    Signed Out: Twitch-eko saioa amaitu da
+    Revoke Failed: Twitch-eko saioa amaitu da, baina Twitch-ek ez du berretsi saioa amaitu denik. Zure Twitch ezarpenetako Konexioak atalean deskonekta dezakezu.
+    Signed out by Twitch: Twitch-ek saioa amaitu du. Hasi saioa berriro Ezarpenetan zure kontua erabiltzen jarraitzeko.
+    Sync Follows: Sinkronizatu jarraitutako kanalak Twitch-ekin
+    Synced: Twitch-ekin sinkronizatuta
+    Sync Failed: "Ezin izan da Twitch-ekin sinkronizatu: {error}"
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa
@@ -2720,6 +2734,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Korritze-barra batean heldulekutik kanpo klik eginez gero, orrialde bat inguru korritzen da klikaren norabidean. Hau aktibatuta dagoen bitartean, korritze-barra ikusgai batek azpiko elementuentzako klikak harrapatzen ditu. Fitxa-barraren korritze-barrak beti horrela funtzionatzen du."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
+  Twitch Account Settings:
+    Sync Follows: Twitch-en jarraitzen dituzun kanalei hemen ere jarraitzen zaie, eta han jarraitzeari uzten diezun kanalei hemen ere uzten zaie jarraitzeari. Hemen Twitch kanal bati jarraitzeak edo jarraitzeari uzteak gauza bera egiten du Twitch-en. Lehen sinkronizazioak kanalak gehitu besterik ez du egiten.
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
@@ -3263,3 +3279,10 @@ Removed Videos:
     Private: "{channel} kanalak bideo bat pribatu bihurtu du"
     Unlisted: "{channel} kanalak bideo bat zerrendatik kendu du"
     Unavailable: "{channel} kanaleko bideo bat jada ez dago erabilgarri"
+Twitch Account:
+  Message Unconfirmed: "Twitch-ek ez du mezua berretsi, beraz, baliteke ez bidali izana."
+  Send a Message: Bidali mezu bat {name} gisa
+  Send: Bidali
+  Follow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitu: {error}"
+  Unfollow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitzeari utzi: {error}"
+  Follows Synced: "Jarraitutako kanalak Twitch-etik sinkronizatuta: {added} gehituta, {removed} kenduta"

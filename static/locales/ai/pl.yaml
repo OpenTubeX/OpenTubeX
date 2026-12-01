@@ -1281,6 +1281,20 @@ Settings:
     Hint: "Zmień kolejność kart na stronie Subskrypcje. Ukryte karty zachowują swoje miejsce na wypadek ponownego ich wyświetlenia."
     Hidden: "(ukryta)"
   Profile Setting: "Używane tylko przez {profile}. Wybierz, aby użyć wspólnej wartości."
+  Twitch Account Settings:
+    Twitch Account Settings: Konto Twitch
+    Unofficial App Warning: OpenTubeX nie jest oficjalną aplikacją Twitcha. Po zalogowaniu to, co tu robisz, zostaje powiązane z twoim kontem Twitch, a Twitch może ograniczać konta korzystające z nieoficjalnych aplikacji.
+    Sign In Explanation: "OpenTubeX loguje się jak aplikacja Twitcha na telewizor: zatwierdzasz logowanie na stronie Twitcha, a OpenTubeX nigdy nie widzi twojego hasła. Logowanie pozostaje na tym urządzeniu i nie jest synchronizowane ani uwzględniane w kopiach zapasowych. Po zalogowaniu możesz pisać na czacie, synchronizować obserwowane kanały oraz oglądać transmisje i filmy w jakościach, które Twitch oferuje tylko zalogowanym widzom, np. 1440p, tam gdzie to urządzenie potrafi je odtworzyć."
+    Sign In Instructions: Otwórz stronę logowania, zaloguj się na Twitchu i wpisz poniższy kod.
+    Sign In: Zaloguj się
+    Sign Out: Wyloguj się
+    Signed In As: Zalogowano na Twitchu jako {name}
+    Signed Out: Wylogowano z Twitcha
+    Revoke Failed: Wylogowano z Twitcha, ale Twitch nie potwierdził zakończenia logowania. Możesz je odłączyć w sekcji „Połączenia” w ustawieniach Twitcha.
+    Signed out by Twitch: Twitch zakończył logowanie. Zaloguj się ponownie w Ustawieniach, aby dalej korzystać ze swojego konta.
+    Sync Follows: Synchronizuj obserwowane kanały z Twitchem
+    Synced: Zsynchronizowano z Twitchem
+    Sync Failed: "Nie udało się zsynchronizować z Twitchem: {error}"
 Tutorial:
   Skip: Pomiń
   Next: Dalej
@@ -1909,6 +1923,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Kliknięcie paska przewijania poza jego suwakiem przewija o mniej więcej jedną stronę w kierunku kliknięcia. Gdy ta opcja jest włączona, widoczny pasek przewijania przechwytuje kliknięcia przeznaczone dla elementów pod nim. Pasek przewijania paska kart zawsze działa w ten sposób."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Przycisk DeArrow pozostaje widoczny na filmach, których tytuł lub miniaturkę zastąpił DeArrow, zamiast pojawiać się tylko po najechaniu kursorem.
+  Twitch Account Settings:
+    Sync Follows: Kanały, które obserwujesz na Twitchu, są obserwowane także tutaj, a kanały, których przestajesz tam obserwować, przestają być obserwowane tutaj. Obserwowanie kanału Twitch tutaj lub rezygnacja z niego działa tak samo na Twitchu. Pierwsza synchronizacja tylko dodaje kanały.
 The playlist is at the beginning. Enable loop to continue playing: Playlista jest na początku. Włącz zapętlanie, aby kontynuować odtwarzanie
 External link opening has been disabled in Settings → Privacy: Otwieranie zewnętrznych odnośników wyłączono w sekcji Ustawienia → Prywatność
 KeyboardShortcutPrompt:
@@ -2519,3 +2535,10 @@ Removed Videos:
     Private: Kanał {channel} ustawił film jako prywatny
     Unlisted: Kanał {channel} ustawił film jako niepubliczny
     Unavailable: Film z kanału {channel} nie jest już dostępny
+Twitch Account:
+  Message Unconfirmed: "Twitch nie potwierdził wiadomości, więc mogła nie zostać wysłana."
+  Send a Message: Wyślij wiadomość jako {name}
+  Send: Wyślij
+  Follow Failed: "Nie udało się obserwować kanału {name} na Twitchu: {error}"
+  Unfollow Failed: "Nie udało się przestać obserwować kanału {name} na Twitchu: {error}"
+  Follows Synced: "Zsynchronizowano obserwowane kanały z Twitcha: dodano {added}, usunięto {removed}"

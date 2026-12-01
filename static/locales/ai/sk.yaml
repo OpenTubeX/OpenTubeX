@@ -1843,6 +1843,20 @@ Settings:
     Hint: "Zmeňte poradie kariet na stránke Odbery. Skryté karty si ponechajú svoje miesto pre prípad, že ich znova zobrazíte."
     Hidden: "(skryté)"
   Profile Setting: "Používa len {profile}. Vyberte na použitie zdieľanej hodnoty."
+  Twitch Account Settings:
+    Twitch Account Settings: Účet Twitch
+    Unofficial App Warning: OpenTubeX nie je oficiálna aplikácia Twitch. Prihlásením sa to, čo tu robíte, prepojí s vaším účtom Twitch a Twitch môže účty, ktoré používajú neoficiálne aplikácie, obmedziť.
+    Sign In Explanation: "OpenTubeX sa prihlasuje ako aplikácia Twitch pre televízory: prihlásenie schválite na webe Twitch a OpenTubeX nikdy neuvidí vaše heslo. Prihlásenie zostáva v tomto zariadení a nesynchronizuje sa ani nezálohuje. Po prihlásení môžete četovať, synchronizovať sledované kanály a pozerať streamy a videá v kvalitách, ktoré Twitch ponúka iba prihláseným divákom, napríklad 1440p, ak ich toto zariadenie dokáže prehrať."
+    Sign In Instructions: Otvorte prihlasovaciu stránku, prihláste sa do Twitchu a zadajte kód nižšie.
+    Sign In: Prihlásiť sa
+    Sign Out: Odhlásiť sa
+    Signed In As: Ste prihlásení do Twitchu ako {name}
+    Signed Out: Ste odhlásení z Twitchu
+    Revoke Failed: Odhlásenie z Twitchu prebehlo, ale Twitch nepotvrdil ukončenie prihlásenia. Môžete ho odpojiť v časti Pripojenia v nastaveniach Twitchu.
+    Signed out by Twitch: Twitch ukončil prihlásenie. Ak chcete účet ďalej používať, znova sa prihláste v Nastaveniach.
+    Sync Follows: Synchronizovať sledované kanály s Twitchom
+    Synced: Synchronizované s Twitchom
+    Sync Failed: "Synchronizácia s Twitchom zlyhala: {error}"
 Tutorial:
   Skip: Preskočiť
   Next: Ďalej
@@ -2710,6 +2724,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Kliknutie na posúvač mimo jeho úchytu posunie obsah približne o jednu stránku smerom ku kliknutiu. Keď je táto možnosť zapnutá, viditeľný posúvač zachytáva kliknutia určené pre položky pod ním. Posúvač panela kariet takto funguje vždy."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou.
+  Twitch Account Settings:
+    Sync Follows: Kanály, ktoré sledujete na Twitchi, sa sledujú aj tu, a kanály, ktoré tam prestanete sledovať, sa prestanú sledovať aj tu. Začatie alebo zrušenie sledovania kanála Twitch tu urobí to isté na Twitchi. Prvá synchronizácia kanály iba pridáva.
 The playlist is at the beginning. Enable loop to continue playing: Zoznam videí je na začiatku. Ak chcete pokračovať v prehrávaní, zapnite opakovanie
 External link opening has been disabled in Settings → Privacy: Otváranie externých odkazov bolo vypnuté v časti Nastavenia → Súkromie
 KeyboardShortcutPrompt:
@@ -3253,3 +3269,10 @@ Removed Videos:
     Private: "{channel} nastavil video ako súkromné"
     Unlisted: "{channel} zmenil video na neuvedené"
     Unavailable: Video z kanála {channel} už nie je dostupné
+Twitch Account:
+  Message Unconfirmed: "Twitch správu nepotvrdil, takže možno nebola odoslaná."
+  Send a Message: Poslať správu ako {name}
+  Send: Odoslať
+  Follow Failed: "Kanál {name} sa na Twitchi nepodarilo začať sledovať: {error}"
+  Unfollow Failed: "Kanál {name} sa na Twitchi nepodarilo prestať sledovať: {error}"
+  Follows Synced: "Sledované kanály synchronizované z Twitchu: pridané {added}, odstránené {removed}"

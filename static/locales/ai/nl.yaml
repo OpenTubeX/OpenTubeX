@@ -1879,6 +1879,20 @@ Settings:
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-account
+    Unofficial App Warning: OpenTubeX is geen officiële Twitch-app. Als u inlogt, wordt wat u hier doet aan uw Twitch-account gekoppeld, en Twitch kan accounts die onofficiële apps gebruiken beperken.
+    Sign In Explanation: "OpenTubeX logt in zoals de tv-app van Twitch: u keurt het inloggen goed op de website van Twitch en OpenTubeX ziet uw wachtwoord nooit. De aanmelding blijft op dit apparaat en wordt niet gesynchroniseerd of in back-ups opgenomen. Als u bent ingelogd, kunt u chatten, de kanalen die u volgt synchroniseren en streams en video's bekijken in kwaliteiten die Twitch alleen aan ingelogde kijkers aanbiedt, zoals 1440p, waar dit apparaat ze kan afspelen."
+    Sign In Instructions: Open de inlogpagina, log in bij Twitch en voer de onderstaande code in.
+    Sign In: Inloggen
+    Sign Out: Uitloggen
+    Signed In As: Ingelogd bij Twitch als {name}
+    Signed Out: Uitgelogd bij Twitch
+    Revoke Failed: Afgemeld bij Twitch, maar Twitch heeft niet bevestigd dat de aanmelding is beëindigd. U kunt de verbinding verbreken onder Verbindingen in uw Twitch-instellingen.
+    Signed out by Twitch: Twitch heeft de aanmelding beëindigd. Log opnieuw in via Instellingen om uw account te blijven gebruiken.
+    Sync Follows: Gevolgde kanalen synchroniseren met Twitch
+    Synced: Gesynchroniseerd met Twitch
+    Sync Failed: "Kan niet synchroniseren met Twitch: {error}"
 Tutorial:
   Skip: Overslaan
   Next: Volgende
@@ -2780,6 +2794,8 @@ Tooltips:
     Disable Hardware Acceleration: Schakelt GPU-hardwareversnelling uit. Kan grafische problemen oplossen, maar zal waarschijnlijk de prestaties verminderen.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen.
+  Twitch Account Settings:
+    Sync Follows: Kanalen die u op Twitch volgt, worden hier ook gevolgd, en kanalen die u daar ontvolgt, worden hier ook ontvolgd. Een Twitch-kanaal hier volgen of ontvolgen doet hetzelfde op Twitch. De eerste synchronisatie voegt alleen kanalen toe.
 The playlist is at the beginning. Enable loop to continue playing: De afspeellijst staat aan het begin. Schakel herhalen in om door te gaan met afspelen
 External link opening has been disabled in Settings → Privacy: Het openen van externe links is uitgeschakeld via Instellingen → Privacy
 Screenshot Clipboard Success: Schermafbeelding op klembord opgeslagen
@@ -3326,3 +3342,10 @@ Removed Videos:
     Private: "{channel} heeft een video privé gemaakt"
     Unlisted: "{channel} heeft een video verborgen"
     Unavailable: Een video van {channel} is niet meer beschikbaar
+Twitch Account:
+  Message Unconfirmed: "Twitch heeft het bericht niet bevestigd, dus het is mogelijk niet verzonden."
+  Send a Message: Bericht versturen als {name}
+  Send: Versturen
+  Follow Failed: "Kan {name} niet volgen op Twitch: {error}"
+  Unfollow Failed: "Kan {name} niet ontvolgen op Twitch: {error}"
+  Follows Synced: "Gevolgde kanalen gesynchroniseerd vanaf Twitch: {added} toegevoegd, {removed} verwijderd"

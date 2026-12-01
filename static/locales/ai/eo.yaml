@@ -1891,6 +1891,20 @@ Settings:
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX ne estas oficiala aplikaĵo de Twitch. Ensalutante vi ligas tion, kion vi faras ĉi tie, al via Twitch-konto, kaj Twitch povas limigi kontojn, kiuj uzas neoficialajn aplikaĵojn.
+    Sign In Explanation: "OpenTubeX ensalutas kiel la televida aplikaĵo de Twitch: vi aprobas ĝin en la retejo de Twitch, kaj OpenTubeX neniam vidas vian pasvorton. La ensaluto restas en ĉi tiu aparato kaj estas nek sinkronigata nek sekurkopiata. Ensalutinte vi povas babili, sinkronigi la kanalojn, kiujn vi sekvas, kaj spekti elsendojn kaj videojn en kvalitoj, kiujn Twitch ofertas nur al ensalutintaj spektantoj, ekzemple 1440p, kie ĉi tiu aparato povas ilin ludi."
+    Sign In Instructions: Malfermu la ensalutan paĝon, ensalutu al Twitch kaj enigu la suban kodon.
+    Sign In: Ensaluti
+    Sign Out: Elsaluti
+    Signed In As: Ensalutinta al Twitch kiel {name}
+    Signed Out: Elsalutinta el Twitch
+    Revoke Failed: Vi elsalutis el Twitch, sed Twitch ne konfirmis, ke la ensaluto finiĝis. Vi povas malkonekti ĝin sub “Konektoj” en viaj Twitch-agordoj.
+    Signed out by Twitch: Twitch finis la ensaluton. Ensalutu denove en Agordoj por plu uzi vian konton.
+    Sync Follows: Sinkronigi sekvatajn kanalojn kun Twitch
+    Synced: Sinkronigita kun Twitch
+    Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
 Tutorial:
   Skip: Preterlasi
   Next: Sekva
@@ -2768,6 +2782,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Klako sur rulumskalo ekster ĝia tenilo rulumas proksimume unu paĝon al la direkto de la klako. Dum ĉi tio estas ŝaltita, videbla rulumskalo kaptas klakojn celitajn al eroj sub ĝi. La rulumskalo de la langeta breto ĉiam funkcias tiel."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
+  Twitch Account Settings:
+    Sync Follows: Kanaloj, kiujn vi sekvas ĉe Twitch, estas sekvataj ankaŭ ĉi tie, kaj kanaloj, kiujn vi tie ĉesas sekvi, ne plu estas sekvataj ĉi tie. Sekvi aŭ ĉesi sekvi Twitch-kanalon ĉi tie faras la samon ĉe Twitch. La unua sinkronigo nur aldonas kanalojn.
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)
   Errors:
@@ -3254,3 +3270,10 @@ Removed Videos:
     Private: "{channel} privatigis videaĵon"
     Unlisted: "{channel} nelistigis videaĵon"
     Unavailable: Videaĵo de {channel} ne plu disponeblas
+Twitch Account:
+  Message Unconfirmed: "Twitch ne konfirmis la mesaĝon, do eble ĝi ne estis sendita."
+  Send a Message: Sendi mesaĝon kiel {name}
+  Send: Sendi
+  Follow Failed: "Ne eblis sekvi {name} ĉe Twitch: {error}"
+  Unfollow Failed: "Ne eblis ĉesi sekvi {name} ĉe Twitch: {error}"
+  Follows Synced: "Sekvataj kanaloj sinkronigitaj el Twitch: {added} aldonitaj, {removed} forigitaj"

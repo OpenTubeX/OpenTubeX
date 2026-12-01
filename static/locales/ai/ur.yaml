@@ -1934,6 +1934,20 @@ Settings:
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch اکاؤنٹ
+    Unofficial App Warning: OpenTubeX، Twitch کی آفیشل ایپ نہیں ہے۔ سائن ان کرنے سے یہاں آپ جو کچھ کرتے ہیں وہ آپ کے Twitch اکاؤنٹ سے منسلک ہو جاتا ہے، اور Twitch غیر آفیشل ایپس استعمال کرنے والے اکاؤنٹس کو محدود کر سکتا ہے۔
+    Sign In Explanation: "OpenTubeX، Twitch کی ٹی وی ایپ کی طرح سائن ان کرتا ہے: آپ Twitch کی ویب سائٹ پر اسے منظور کرتے ہیں، اور OpenTubeX کبھی آپ کا پاس ورڈ نہیں دیکھتا۔ سائن ان اسی آلے پر رہتا ہے اور نہ مطابقت پذیر ہوتا ہے نہ اس کا بیک اپ بنتا ہے۔ سائن ان ہونے پر آپ چیٹ کر سکتے ہیں، فالو کیے گئے چینلز سنک کر سکتے ہیں، اور اسٹریمز اور ویڈیوز ان کوالٹیز میں دیکھ سکتے ہیں جو Twitch صرف سائن ان ناظرین کو دیتا ہے، جیسے 1440p، جہاں یہ آلہ انہیں چلا سکے۔"
+    Sign In Instructions: سائن ان صفحہ کھولیں، Twitch میں سائن ان کریں، اور نیچے دیا گیا کوڈ درج کریں۔
+    Sign In: سائن ان کریں
+    Sign Out: سائن آؤٹ کریں
+    Signed In As: Twitch میں {name} کے طور پر سائن ان ہو گیا
+    Signed Out: Twitch سے سائن آؤٹ ہو گیا
+    Revoke Failed: Twitch سے سائن آؤٹ ہو گیا، لیکن Twitch نے سائن ان ختم ہونے کی تصدیق نہیں کی۔ آپ اسے اپنی Twitch سیٹنگز میں "Connections" کے تحت منقطع کر سکتے ہیں۔
+    Signed out by Twitch: Twitch نے سائن ان ختم کر دیا۔ اپنا اکاؤنٹ استعمال جاری رکھنے کے لیے سیٹنگز میں دوبارہ سائن ان کریں۔
+    Sync Follows: فالو کیے گئے چینلز کو Twitch کے ساتھ سنک کریں
+    Synced: Twitch کے ساتھ سنک ہو گیا
+    Sync Failed: "Twitch کے ساتھ سنک نہیں ہو سکا: {error}"
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا
@@ -2836,6 +2850,8 @@ Tooltips:
     Disable Hardware Acceleration: GPU ہارڈ ویئر ایکسلریشن غیر فعال کرتا ہے۔ گرافیکل مسائل حل ہو سکتے ہیں، لیکن کارکردگی غالباً کم ہو جائے گی۔
   SponsorBlock Settings:
     Always Show DeArrow Badge: ان ویڈیوز پر جن کا عنوان یا تھمب نیل DeArrow نے تبدیل کیا ہے، DeArrow بٹن کو صرف ماؤس لے جانے پر نہیں بلکہ ہمیشہ نظر آنے دیں۔
+  Twitch Account Settings:
+    Sync Follows: جن چینلز کو آپ Twitch پر فالو کرتے ہیں وہ یہاں بھی فالو ہو جاتے ہیں، اور جنہیں آپ وہاں ان فالو کرتے ہیں وہ یہاں بھی ان فالو ہو جاتے ہیں۔ یہاں کسی Twitch چینل کو فالو یا ان فالو کرنے سے Twitch پر بھی یہی ہوتا ہے۔ پہلی سنک صرف چینلز شامل کرتی ہے۔
 Yattee Server:
   API Error (Click to copy): Yattee سرور ایرر (کاپی کرنے کے لیے کلک کریں)
   Errors:
@@ -3324,3 +3340,10 @@ Removed Videos:
     Private: "{channel} نے ایک ویڈیو نجی کر دی"
     Unlisted: "{channel} نے ایک ویڈیو ان لسٹڈ کر دی"
     Unavailable: "{channel} کی ایک ویڈیو اب دستیاب نہیں ہے"
+Twitch Account:
+  Message Unconfirmed: "Twitch نے پیغام کی تصدیق نہیں کی، اس لیے ہو سکتا ہے یہ نہ بھیجا گیا ہو۔"
+  Send a Message: "{name} کے طور پر پیغام بھیجیں"
+  Send: بھیجیں
+  Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"
+  Unfollow Failed: "Twitch پر {name} کو ان فالو نہیں کیا جا سکا: {error}"
+  Follows Synced: "Twitch سے فالو کیے گئے چینلز سنک ہو گئے: {added} شامل کیے گئے، {removed} ہٹائے گئے"

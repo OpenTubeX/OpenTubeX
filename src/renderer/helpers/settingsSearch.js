@@ -78,7 +78,7 @@ function getSettingsSearchSettingKeys(source, tm) {
 function getSettingsSearchSourceValues(source, options) {
   if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
   if (options.isCapacitor && source.type === 'context-menu-search') return []
-  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)) return []
+  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
   return flattenSettingsSearchMessageValues(
@@ -124,6 +124,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   // The account settings only show once signed in, and Sign in only before.
   if (sectionType === 'youtube-account' && group !== 'YouTube Account Settings') {
     return (group === 'Sign In') !== isSignedInToYouTube(store.getters)
+  }
+  if (sectionType === 'twitch-account' && group !== 'Twitch Account Settings') {
+    return (group === 'Sign In') !== (typeof store.getters.getTwitchAccount?.accessToken === 'string')
   }
 
   // These need the desktop main process or the Android background worker.

@@ -1846,6 +1846,20 @@ Settings:
     Hint: "Abunəliklər səhifəsindəki vərəqlərin sırasını dəyişin. Gizlədilmiş vərəqlər yenidən göstərildikdə öz yerlərini saxlayır."
     Hidden: "(gizli)"
   Profile Setting: "Yalnız {profile} istifadə edir. Əvəzində ortaq dəyərdən istifadə etmək üçün seçin."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch hesabı
+    Unofficial App Warning: OpenTubeX rəsmi Twitch tətbiqi deyil. Daxil olduqda burada etdikləriniz Twitch hesabınızla əlaqələndirilir və Twitch qeyri-rəsmi tətbiqlərdən istifadə edən hesabları məhdudlaşdıra bilər.
+    Sign In Explanation: "OpenTubeX Twitch-in TV tətbiqi kimi daxil olur: girişi Twitch-in saytında təsdiqləyirsiniz və OpenTubeX parolunuzu heç vaxt görmür. Giriş bu cihazda qalır, sinxronlaşdırılmır və ehtiyat nüsxəyə daxil edilmir. Daxil olduqdan sonra söhbət edə, izlədiyiniz kanalları sinxronlaşdıra, yayımları və videoları Twitch-in yalnız daxil olmuş izləyicilərə təqdim etdiyi keyfiyyətlərdə, məsələn, bu cihaz oxuya bildikdə 1440p-də izləyə bilərsiniz."
+    Sign In Instructions: Giriş səhifəsini açın, Twitch-ə daxil olun və aşağıdakı kodu daxil edin.
+    Sign In: Daxil ol
+    Sign Out: Çıxış et
+    Signed In As: Twitch-ə {name} kimi daxil olundu
+    Signed Out: Twitch-dən çıxış edildi
+    Revoke Failed: Twitch-dən çıxış edildi, lakin Twitch girişin sonlandırıldığını təsdiqləmədi. Onu Twitch tənzimləmələrinizdə Bağlantılar bölməsindən ayıra bilərsiniz.
+    Signed out by Twitch: Twitch girişi sonlandırdı. Hesabınızdan istifadəyə davam etmək üçün Tənzimləmələrdə yenidən daxil olun.
+    Sync Follows: İzlənilən kanalları Twitch ilə sinxronlaşdır
+    Synced: Twitch ilə sinxronlaşdırıldı
+    Sync Failed: "Twitch ilə sinxronlaşdırmaq mümkün olmadı: {error}"
 Tutorial:
   Skip: Ötür
   Next: Növbəti
@@ -2723,6 +2737,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Sürüşdürmə zolağına tutacağından kənarda klikləmək klik istiqamətində təxminən bir səhifə sürüşdürür. Bu aktiv olduqda, görünən sürüşdürmə zolağı altındakı elementlər üçün nəzərdə tutulan klikləri tutur. Tab panelinin sürüşdürmə zolağı həmişə belə işləyir."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
+  Twitch Account Settings:
+    Sync Follows: Twitch-də izlədiyiniz kanallar burada da izlənilir, orada izləməyi dayandırdığınız kanallar isə burada da izlənilmir. Burada Twitch kanalını izləmək və ya izləməyi dayandırmaq Twitch-də də eyni şeyi edir. İlk sinxronlaşdırma yalnız kanal əlavə edir.
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb
 KeyboardShortcutPrompt:
@@ -3263,3 +3279,10 @@ Removed Videos:
     Private: "{channel} bir videonu şəxsi etdi"
     Unlisted: "{channel} bir videonu siyahıdan çıxardı"
     Unavailable: "{channel} kanalından bir video artıq mövcud deyil"
+Twitch Account:
+  Message Unconfirmed: "Twitch mesajı təsdiqləmədi, ona görə də o, göndərilməmiş ola bilər."
+  Send a Message: "{name} kimi mesaj göndər"
+  Send: Göndər
+  Follow Failed: "{name} kanalını Twitch-də izləmək mümkün olmadı: {error}"
+  Unfollow Failed: "{name} kanalını Twitch-də izləməyi dayandırmaq mümkün olmadı: {error}"
+  Follows Synced: "İzlənilən kanallar Twitch-dən sinxronlaşdırıldı: {added} əlavə edildi, {removed} silindi"

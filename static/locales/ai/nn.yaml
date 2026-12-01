@@ -2018,6 +2018,20 @@ Settings:
     Hint: "Endra rekkjefølgja på fanene på Abonnement-sida. Gøymde faner held på plassen sin til du viser dei att."
     Hidden: "(gøymd)"
   Profile Setting: "Berre brukt av {profile}. Vel for å bruke den delte verdien i staden."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX er ikkje ein offisiell Twitch-app. Når du loggar inn, blir det du gjer her, knytt til Twitch-kontoen din, og Twitch kan avgrense kontoar som brukar uoffisielle appar.
+    Sign In Explanation: "OpenTubeX loggar inn som TV-appen til Twitch: du godkjenner innlogginga på nettstaden til Twitch, og OpenTubeX ser aldri passordet ditt. Innlogginga blir verande på denne eininga og blir korkje synkronisert eller sikkerheitskopiert. Når du er logga inn, kan du chatte, synkronisere kanalane du følgjer, og sjå straumar og videoar i kvalitetar som Twitch berre tilbyr innlogga searar, til dømes 1440p, der denne eininga kan spele dei av."
+    Sign In Instructions: Opne innloggingssida, logg inn på Twitch og skriv inn koden nedanfor.
+    Sign In: Logg inn
+    Sign Out: Logg ut
+    Signed In As: Logga inn på Twitch som {name}
+    Signed Out: Logga ut av Twitch
+    Revoke Failed: Logga ut av Twitch, men Twitch stadfesta ikkje at innlogginga vart avslutta. Du kan kople ho frå under Tilkoplingar i Twitch-innstillingane dine.
+    Signed out by Twitch: Twitch avslutta innlogginga. Logg inn att i innstillingane for å halde fram med å bruke kontoen din.
+    Sync Follows: Synkroniser følgde kanalar med Twitch
+    Synced: Synkronisert med Twitch
+    Sync Failed: "Klarte ikkje å synkronisere med Twitch: {error}"
 Tutorial:
   Skip: Hopp over
   Next: Neste
@@ -3030,6 +3044,8 @@ Tooltips:
     Always Show DeArrow Badge: Hald DeArrow-knappen synleg på videoar der tittelen eller miniatyrbiletet er bytt ut av DeArrow, i staden for berre når du held musepeikaren over.
   Experimental Settings:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
+  Twitch Account Settings:
+    Sync Follows: Kanalar du følgjer på Twitch, blir følgde her òg, og kanalar du sluttar å følgje der, sluttar du å følgje her òg. Følgjer du eller sluttar å følgje ein Twitch-kanal her, skjer det same på Twitch. Den første synkroniseringa legg berre til kanalar.
 Autoplay Interruption Timer: Automatisk avspeling vart avbroten etter {autoplayInterruptionIntervalHours} timar utan aktivitet
 The playlist is at the beginning. Enable loop to continue playing: Spelelista er på byrjinga. Slå på gjentaking for å spele vidare
 Age Restricted:
@@ -3648,3 +3664,10 @@ Removed Videos:
     Private: "{channel} gjorde ein video privat"
     Unlisted: "{channel} gjorde ein video ikkje oppført"
     Unavailable: Ein video frå {channel} er ikkje lenger tilgjengeleg
+Twitch Account:
+  Message Unconfirmed: "Twitch stadfesta ikkje meldinga, så ho er kanskje ikkje send."
+  Send a Message: Send ei melding som {name}
+  Send: Send
+  Follow Failed: "Klarte ikkje å følgje {name} på Twitch: {error}"
+  Unfollow Failed: "Klarte ikkje å slutte å følgje {name} på Twitch: {error}"
+  Follows Synced: "Følgde kanalar synkroniserte frå Twitch: {added} lagde til, {removed} fjerna"

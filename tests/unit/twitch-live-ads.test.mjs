@@ -77,3 +77,23 @@ test('returns no playlist when every player has ads, unless ads are allowed, or 
   assert.equal(await fetchTwitchAdFreeLivePlaylist('example") { id } #', fetcher), null)
   assert.deepEqual(requests, [])
 })
+
+test('requests the playlist as the Twitch account, which unlocks 1440p, and anonymously once Twitch refuses the sign-in', async () => {
+  const master = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=9000000,RESOLUTION=2560x1440,CODECS="hev1.1.2.L150.90.0.0.0.0.0,mp4a.40.2"\nhttps://euc1.playlist.ttvnw.net/v1/playlist/session.m3u8\n'
+  for (const accepted of [true, false]) {
+    const authorizations = []
+    const fetcher = async (url, options) => {
+      if (url === 'https://gql.twitch.tv/gql') {
+        authorizations.push(options.headers.Authorization ?? null)
+        if (options.headers.Authorization && !accepted) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+        return Response.json({ data: { streamPlaybackAccessToken: { value: 'token', signature: 'signature' } } })
+      }
+      if (url.startsWith('https://usher.ttvnw.net/')) return new Response(master)
+      return new Response(HEADER + live(0))
+    }
+
+    assert.equal(await fetchTwitchAdFreeLivePlaylist('examplechannel', fetcher, false, 'abcdefghijklmnopqrstuvwxyz0123'), master)
+    const signedIn = 'OAuth abcdefghijklmnopqrstuvwxyz0123'
+    assert.deepEqual(authorizations.toSorted(), accepted ? [signedIn, signedIn, signedIn] : [signedIn, signedIn, signedIn, null, null, null])
+  }
+})

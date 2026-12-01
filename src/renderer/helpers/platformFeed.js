@@ -35,6 +35,7 @@ import {
   sortNewestFirst,
   takeNewTwitchStreams
 } from '../../twitchFollows'
+import { mirrorTwitchFollow, syncTwitchFollowsBeforeRefresh } from './twitchFollowSync'
 
 /**
  * @typedef {import('../../platforms/types').Platform} Platform
@@ -586,6 +587,9 @@ export async function refreshPlatformFeed() {
   // Keep a hidden Android app running until the refresh ends
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   try {
+    // Channels followed or unfollowed on Twitch come in first.
+    await syncTwitchFollowsBeforeRefresh()
+    if (controller.signal.aborted) return
     const followed = getFollowedChannels()
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
@@ -712,8 +716,9 @@ export async function followPlatformChannel(platformId, id) {
   } finally {
     releaseBackgroundHold()
   }
-  if (process.env.IS_CAPACITOR && platformId === 'twitch' && store.getters.getTwitchLiveNotifications) {
-    requestCapacitorNotificationPermission()
+  if (platformId === 'twitch') {
+    mirrorTwitchFollow(followedChannel.id, true, followedChannel.name)
+    if (process.env.IS_CAPACITOR && store.getters.getTwitchLiveNotifications) requestCapacitorNotificationPermission()
   }
   return { channel: followedChannel, followed: true }
 }
@@ -733,8 +738,10 @@ export function followChannelByUrl(input) {
  */
 export async function unfollowPlatformChannel(channel) {
   const key = getPlatformChannelKey(channel)
+  const name = getFollowedChannels().find(entry => getPlatformChannelKey(entry) === key)?.name ?? channel.id
   // Forgotten once the setting changes, like channels unfollowed elsewhere
-  await store.dispatch('updateFollowedChannels', followed => followed.filter(entry => getPlatformChannelKey(entry) !== key))
+  const saved = await store.dispatch('updateFollowedChannels', followed => followed.filter(entry => getPlatformChannelKey(entry) !== key))
+  if (saved !== false && channel.platform === 'twitch') mirrorTwitchFollow(channel.id, false, name)
 }
 
 /**

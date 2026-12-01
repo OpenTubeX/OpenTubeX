@@ -21,6 +21,8 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'sync-blocked',
   'youtube-signed-out',
   'youtube-subscriptions',
+  'twitch-signed-out',
+  'twitch-follows',
   'tool-update-failed'
 ])
 
@@ -35,6 +37,8 @@ export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'sync-blocked',
   'youtube-signed-out',
   'youtube-subscriptions',
+  'twitch-signed-out',
+  'twitch-follows',
   'tool-update-failed'
 ])
 

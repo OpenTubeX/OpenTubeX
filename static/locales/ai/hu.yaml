@@ -1843,6 +1843,20 @@ Settings:
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-fiók
+    Unofficial App Warning: Az OpenTubeX nem hivatalos Twitch-alkalmazás. Bejelentkezéskor az itt végzett tevékenysége a Twitch-fiókjához kapcsolódik, és a Twitch korlátozhatja a nem hivatalos alkalmazásokat használó fiókokat.
+    Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint a Twitch tévéalkalmazása: a bejelentkezést a Twitch webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre. Bejelentkezve cseveghet, szinkronizálhatja a követett csatornákat, és olyan minőségben nézhet közvetítéseket és videókat, amelyet a Twitch csak bejelentkezett nézőknek kínál, például 1440p-ben, ha ez az eszköz le tudja játszani."
+    Sign In Instructions: Nyissa meg a bejelentkezési oldalt, jelentkezzen be a Twitchre, és adja meg az alábbi kódot.
+    Sign In: Bejelentkezés
+    Sign Out: Kijelentkezés
+    Signed In As: Bejelentkezve a Twitchre {name} néven
+    Signed Out: Kijelentkezve a Twitchről
+    Revoke Failed: Kijelentkezett a Twitchről, de a Twitch nem erősítette meg, hogy a bejelentkezés megszűnt. A kapcsolatot a Twitch-beállítások Kapcsolatok részében bonthatja.
+    Signed out by Twitch: A Twitch megszüntette a bejelentkezést. Jelentkezzen be újra a Beállításokban, hogy továbbra is használhassa fiókját.
+    Sync Follows: Követett csatornák szinkronizálása a Twitch-csel
+    Synced: Szinkronizálva a Twitch-csel
+    Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
 Tutorial:
   Skip: Kihagyás
   Next: Tovább
@@ -2711,6 +2725,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Ha a görgetősávra a csúszkán kívül kattint, a tartalom nagyjából egy oldalnyit görgetődik a kattintás irányába. Amíg ez be van kapcsolva, a látható görgetősáv elfogja az alatta lévő elemeknek szánt kattintásokat. A lapsáv görgetősávja mindig így működik."
   SponsorBlock Settings:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
+  Twitch Account Settings:
+    Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
@@ -3254,3 +3270,10 @@ Removed Videos:
     Private: "{channel} priváttá tett egy videót"
     Unlisted: "{channel} listázatlanná tett egy videót"
     Unavailable: "{channel} egyik videója már nem érhető el"
+Twitch Account:
+  Message Unconfirmed: "A Twitch nem erősítette meg az üzenetet, ezért lehet, hogy nem lett elküldve."
+  Send a Message: Üzenet küldése {name} néven
+  Send: Küldés
+  Follow Failed: "Nem sikerült követni a(z) {name} csatornát a Twitchen: {error}"
+  Unfollow Failed: "Nem sikerült megszüntetni a(z) {name} csatorna követését a Twitchen: {error}"
+  Follows Synced: "Követett csatornák szinkronizálva a Twitchről: {added} hozzáadva, {removed} eltávolítva"

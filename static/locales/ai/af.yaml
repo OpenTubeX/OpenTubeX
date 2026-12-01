@@ -2068,6 +2068,20 @@ Settings:
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-rekening
+    Unofficial App Warning: OpenTubeX is nie ’n amptelike Twitch-toep nie. Wanneer u aanmeld, word wat u hier doen aan u Twitch-rekening gekoppel, en Twitch kan rekeninge wat nie-amptelike toeps gebruik, beperk.
+    Sign In Explanation: "OpenTubeX meld aan soos Twitch se TV-toepassing: u keur dit op Twitch se webwerf goed, en OpenTubeX sien nooit u wagwoord nie. Die aanmelding bly op hierdie toestel en word nie gesinkroniseer of gerugsteun nie. Wanneer u aangemeld is, kan u klets, die kanale wat u volg sinkroniseer, en uitsendings en video’s kyk in kwaliteite wat Twitch net aan aangemelde kykers bied, soos 1440p, waar hierdie toestel dit kan speel."
+    Sign In Instructions: Maak die aanmeldbladsy oop, meld by Twitch aan en voer die kode hieronder in.
+    Sign In: Meld aan
+    Sign Out: Meld af
+    Signed In As: By Twitch aangemeld as {name}
+    Signed Out: Van Twitch afgemeld
+    Revoke Failed: Van Twitch afgemeld, maar Twitch het nie bevestig dat die aanmelding beëindig is nie. U kan dit onder Verbindings in u Twitch-instellings ontkoppel.
+    Signed out by Twitch: Twitch het die aanmelding beëindig. Meld weer in Instellings aan om u rekening verder te gebruik.
+    Sync Follows: Sinkroniseer gevolgde kanale met Twitch
+    Synced: Met Twitch gesinkroniseer
+    Sync Failed: "Kon nie met Twitch sinkroniseer nie: {error}"
 Tutorial:
   Skip: Slaan oor
   Next: Volgende
@@ -2976,6 +2990,8 @@ Tooltips:
     Disable Hardware Acceleration: Deaktiveer GPU-hardewareversnelling. Kan grafiese probleme oplos, maar sal waarskynlik swakker presteer.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
+  Twitch Account Settings:
+    Sync Follows: Kanale wat u op Twitch volg, word ook hier gevolg, en kanale wat u daar ontvolg, word ook hier ontvolg. As u ’n Twitch-kanaal hier volg of ontvolg, gebeur dieselfde op Twitch. Die eerste sinkronisering voeg slegs kanale by.
 Yattee Server:
   API Error (Click to copy): Yattee-bedienerfout (klik om te kopieer)
   Errors:
@@ -3464,3 +3480,10 @@ Removed Videos:
     Private: "{channel} het ’n video privaat gemaak"
     Unlisted: "{channel} het ’n video ongelys gemaak"
     Unavailable: ’n Video van {channel} is nie meer beskikbaar nie
+Twitch Account:
+  Message Unconfirmed: "Twitch het die boodskap nie bevestig nie, dus is dit dalk nie gestuur nie."
+  Send a Message: Stuur ’n boodskap as {name}
+  Send: Stuur
+  Follow Failed: "Kon nie {name} op Twitch volg nie: {error}"
+  Unfollow Failed: "Kon nie {name} op Twitch ontvolg nie: {error}"
+  Follows Synced: "Gevolgde kanale vanaf Twitch gesinkroniseer: {added} bygevoeg, {removed} verwyder"

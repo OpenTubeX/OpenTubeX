@@ -1843,6 +1843,20 @@ Settings:
     Hint: "Endre rekkefølgen på fanene på Abonnementer-siden. Skjulte faner beholder plassen sin til du viser dem igjen."
     Hidden: "(skjult)"
   Profile Setting: "Brukes bare av {profile}. Velg for å bruke den delte verdien i stedet."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX er ikke en offisiell Twitch-app. Når du logger inn, knyttes det du gjør her, til Twitch-kontoen din, og Twitch kan begrense kontoer som bruker uoffisielle apper.
+    Sign In Explanation: "OpenTubeX logger inn som Twitchs TV-app: du godkjenner innloggingen på Twitchs nettsted, og OpenTubeX ser aldri passordet ditt. Innloggingen blir værende på denne enheten og blir verken synkronisert eller sikkerhetskopiert. Når du er logget inn, kan du chatte, synkronisere kanalene du følger, og se strømmer og videoer i kvaliteter som Twitch bare tilbyr innloggede seere, for eksempel 1440p, der denne enheten kan spille dem av."
+    Sign In Instructions: Åpne innloggingssiden, logg inn på Twitch og skriv inn koden nedenfor.
+    Sign In: Logg inn
+    Sign Out: Logg ut
+    Signed In As: Logget inn på Twitch som {name}
+    Signed Out: Logget ut av Twitch
+    Revoke Failed: Logget ut av Twitch, men Twitch bekreftet ikke at innloggingen ble avsluttet. Du kan koble den fra under Tilkoblinger i Twitch-innstillingene dine.
+    Signed out by Twitch: Twitch avsluttet innloggingen. Logg inn igjen i innstillingene for å fortsette å bruke kontoen din.
+    Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Synced: Synkronisert med Twitch
+    Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
   Skip: Hopp over
   Next: Neste
@@ -2715,6 +2729,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Et klikk på et rullefelt utenfor håndtaket ruller omtrent én side i retning av klikket. Når dette er på, fanger et synlig rullefelt opp klikk som er ment for elementer under det. Rullefeltet i fanelinjen fungerer alltid slik."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over.
+  Twitch Account Settings:
+    Sync Follows: Kanaler du følger på Twitch, følges også her, og kanaler du slutter å følge der, slutter du å følge her også. Følger du eller slutter å følge en Twitch-kanal her, skjer det samme på Twitch. Den første synkroniseringen legger bare til kanaler.
 The playlist is at the beginning. Enable loop to continue playing: Spillelisten er ved begynnelsen. Slå på gjentakelse for å fortsette avspillingen
 External link opening has been disabled in Settings → Privacy: Åpning av eksterne lenker er slått av under Innstillinger → Personvern
 KeyboardShortcutPrompt:
@@ -3257,3 +3273,10 @@ Removed Videos:
     Private: "{channel} gjorde en video privat"
     Unlisted: "{channel} gjorde en video ikke oppført"
     Unavailable: En video fra {channel} er ikke lenger tilgjengelig
+Twitch Account:
+  Message Unconfirmed: "Twitch bekreftet ikke meldingen, så den er kanskje ikke sendt."
+  Send a Message: Send en melding som {name}
+  Send: Send
+  Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
+  Unfollow Failed: "Kunne ikke slutte å følge {name} på Twitch: {error}"
+  Follows Synced: "Fulgte kanaler synkronisert fra Twitch: {added} lagt til, {removed} fjernet"

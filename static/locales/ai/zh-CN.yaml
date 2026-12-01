@@ -1843,6 +1843,20 @@ Settings:
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch 账号
+    Unofficial App Warning: OpenTubeX 不是 Twitch 官方应用。登录后，你在这里的操作会与你的 Twitch 账号关联，Twitch 可能会限制使用非官方应用的账号。
+    Sign In Explanation: OpenTubeX 像 Twitch 的电视应用一样登录：你在 Twitch 网站上批准登录，OpenTubeX 永远不会看到你的密码。登录信息仅保存在此设备上，不会同步或备份。登录后，你可以聊天、同步关注的频道，并在此设备能够播放的情况下，以 Twitch 仅向已登录观众提供的画质（例如 1440p）观看直播和视频。
+    Sign In Instructions: 打开登录页面，登录 Twitch，然后输入下方的代码。
+    Sign In: 登录
+    Sign Out: 退出登录
+    Signed In As: 已以 {name} 的身份登录 Twitch
+    Signed Out: 已退出 Twitch 账号
+    Revoke Failed: 已退出 Twitch，但 Twitch 未确认登录已结束。你可以在 Twitch 设置的“关联”中断开连接。
+    Signed out by Twitch: Twitch 已终止登录。请在设置中重新登录以继续使用你的账号。
+    Sync Follows: 与 Twitch 同步关注的频道
+    Synced: 已与 Twitch 同步
+    Sync Failed: 无法与 Twitch 同步：{error}
 Tutorial:
   Skip: 跳过
   Next: 下一步
@@ -2710,6 +2724,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "点击滚动条滑块以外的位置，会朝点击方向滚动约一页。启用此选项时，可见的滚动条会拦截原本针对其下方项目的点击。标签栏的滚动条始终以这种方式工作。"
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
+  Twitch Account Settings:
+    Sync Follows: 你在 Twitch 上关注的频道也会在这里关注，在 Twitch 上取消关注的频道也会在这里取消关注。在这里关注或取消关注 Twitch 频道，也会在 Twitch 上执行相同操作。首次同步只会添加频道。
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接
 KeyboardShortcutPrompt:
@@ -3253,3 +3269,10 @@ Removed Videos:
     Private: "{channel} 将一个视频设为私密"
     Unlisted: "{channel} 将一个视频设为不公开列出"
     Unavailable: "{channel} 的一个视频已不可用"
+Twitch Account:
+  Message Unconfirmed: "Twitch 未确认这条消息，因此它可能没有发出。"
+  Send a Message: 以 {name} 的身份发送消息
+  Send: 发送
+  Follow Failed: 无法在 Twitch 上关注 {name}：{error}
+  Unfollow Failed: 无法在 Twitch 上取消关注 {name}：{error}
+  Follows Synced: 已从 Twitch 同步关注的频道：新增 {added} 个，移除 {removed} 个

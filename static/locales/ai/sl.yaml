@@ -2160,6 +2160,20 @@ Settings:
     Hint: "Spremenite vrstni red zavihkov na strani Naročnine. Skriti zavihki ohranijo svoje mesto za takrat, ko jih znova prikažete."
     Hidden: "(skrito)"
   Profile Setting: "Uporablja samo {profile}. Izberite za uporabo skupne vrednosti."
+  Twitch Account Settings:
+    Twitch Account Settings: Račun Twitch
+    Unofficial App Warning: OpenTubeX ni uradna aplikacija storitve Twitch. Ob prijavi se to, kar počnete tukaj, poveže z vašim računom Twitch, Twitch pa lahko omeji račune, ki uporabljajo neuradne aplikacije.
+    Sign In Explanation: "OpenTubeX se prijavi kot aplikacija Twitch za televizor: prijavo odobrite na spletnem mestu Twitch, OpenTubeX pa nikoli ne vidi vašega gesla. Prijava ostane v tej napravi in se ne sinhronizira ali varnostno kopira. Ko ste prijavljeni, lahko klepetate, sinhronizirate kanale, ki jih spremljate, ter gledate prenose in videoposnetke v kakovostih, ki jih Twitch ponuja samo prijavljenim gledalcem, na primer 1440p, če jih ta naprava lahko predvaja."
+    Sign In Instructions: Odprite stran za prijavo, se prijavite v Twitch in vnesite spodnjo kodo.
+    Sign In: Prijava
+    Sign Out: Odjava
+    Signed In As: V storitev Twitch ste prijavljeni kot {name}
+    Signed Out: Odjavljeni ste iz storitve Twitch
+    Revoke Failed: Odjava iz storitve Twitch je uspela, vendar Twitch ni potrdil, da je prijava končana. Prekinete jo lahko pod Povezave v nastavitvah storitve Twitch.
+    Signed out by Twitch: Twitch je končal prijavo. Za nadaljnjo uporabo računa se znova prijavite v nastavitvah.
+    Sync Follows: Sinhroniziraj spremljane kanale s storitvijo Twitch
+    Synced: Sinhronizirano s storitvijo Twitch
+    Sync Failed: "Sinhronizacija s storitvijo Twitch ni uspela: {error}"
 Tutorial:
   Skip: Preskoči
   Next: Naprej
@@ -3224,6 +3238,8 @@ Tooltips:
     UseDeArrowTitles: Naslove videoposnetkov zamenja z naslovi, ki so jih uporabniki poslali v DeArrow.
     UseDeArrowThumbnails: Sličice videoposnetkov zamenja s sličicami iz DeArrow.
     Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
+  Twitch Account Settings:
+    Sync Follows: Kanale, ki jih spremljate v storitvi Twitch, spremljate tudi tukaj, kanale, ki jih tam prenehate spremljati, pa prenehate spremljati tudi tukaj. Če tukaj začnete ali prenehate spremljati kanal Twitch, se enako zgodi v storitvi Twitch. Prva sinhronizacija kanale samo doda.
 Unknown YouTube url type, cannot be opened in app: Tega URL-ja za YouTube ni mogoče odpreti v aplikaciji, ker njegova vrsta ni znana
 Autoplay Interruption Timer: Samodejno predvajanje je bilo preklicano zaradi {autoplayInterruptionIntervalHours} ur nedejavnosti
 Default Invidious instance has been set to {instance}: Privzeti primerek Invidious je nastavljen na {instance}
@@ -3832,3 +3848,10 @@ Removed Videos:
     Private: "{channel} je videoposnetek nastavil kot zasebnega"
     Unlisted: "{channel} je videoposnetek nastavil kot nenavedenega"
     Unavailable: Videoposnetek kanala {channel} ni več na voljo
+Twitch Account:
+  Message Unconfirmed: "Twitch sporočila ni potrdil, zato morda ni bilo poslano."
+  Send a Message: Pošlji sporočilo kot {name}
+  Send: Pošlji
+  Follow Failed: "Spremljanje kanala {name} v storitvi Twitch ni uspelo: {error}"
+  Unfollow Failed: "Prenehanje spremljanja kanala {name} v storitvi Twitch ni uspelo: {error}"
+  Follows Synced: "Spremljani kanali iz storitve Twitch so sinhronizirani (dodano: {added}, odstranjeno: {removed})"

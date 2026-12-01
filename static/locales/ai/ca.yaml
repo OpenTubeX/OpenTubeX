@@ -2207,6 +2207,20 @@ Settings:
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."
+  Twitch Account Settings:
+    Twitch Account Settings: Compte de Twitch
+    Unofficial App Warning: OpenTubeX no és una aplicació oficial de Twitch. En iniciar la sessió, el que facis aquí queda vinculat al teu compte de Twitch, i Twitch pot restringir els comptes que fan servir aplicacions no oficials.
+    Sign In Explanation: "OpenTubeX inicia la sessió com l'aplicació de televisor de Twitch: l'aproves al lloc web de Twitch i OpenTubeX no veu mai la teva contrasenya. La sessió es queda en aquest dispositiu i no se sincronitza ni s'inclou a les còpies de seguretat. Amb la sessió iniciada, pots xatejar, sincronitzar els canals que segueixes i veure emissions i vídeos en les qualitats que Twitch només ofereix als espectadors amb la sessió iniciada, com ara 1440p, si aquest dispositiu les pot reproduir."
+    Sign In Instructions: Obre la pàgina d'inici de sessió, inicia la sessió a Twitch i introdueix el codi següent.
+    Sign In: Inicia la sessió
+    Sign Out: Tanca la sessió
+    Signed In As: Has iniciat la sessió a Twitch com a {name}
+    Signed Out: Has tancat la sessió de Twitch
+    Revoke Failed: S'ha tancat la sessió de Twitch, però Twitch no ha confirmat que l'inici de sessió hagi acabat. Pots desconnectar-lo a «Connexions», a la configuració de Twitch.
+    Signed out by Twitch: Twitch ha tancat la sessió. Torna a iniciar la sessió a la Configuració per continuar utilitzant el teu compte.
+    Sync Follows: Sincronitza els canals seguits amb Twitch
+    Synced: S'ha sincronitzat amb Twitch
+    Sync Failed: "No s'ha pogut sincronitzar amb Twitch: {error}"
 Tutorial:
   Skip: Omet
   Next: Següent
@@ -3280,6 +3294,8 @@ Tooltips:
     UseDeArrowTitles: Substitueix els títols dels vídeos pels títols enviats pels usuaris de DeArrow.
     UseDeArrowThumbnails: Substitueix les miniatures dels vídeos per miniatures de DeArrow.
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
+  Twitch Account Settings:
+    Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3899,3 +3915,10 @@ Removed Videos:
     Private: "{channel} ha fet privat un vídeo"
     Unlisted: "{channel} ha ocultat un vídeo"
     Unavailable: Un vídeo de {channel} ja no està disponible
+Twitch Account:
+  Message Unconfirmed: "Twitch no ha confirmat el missatge, així que potser no s'ha enviat."
+  Send a Message: Envia un missatge com a {name}
+  Send: Envia
+  Follow Failed: "No s'ha pogut seguir {name} a Twitch: {error}"
+  Unfollow Failed: "No s'ha pogut deixar de seguir {name} a Twitch: {error}"
+  Follows Synced: "Canals seguits sincronitzats des de Twitch: {added} afegits, {removed} suprimits"

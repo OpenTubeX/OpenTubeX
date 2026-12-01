@@ -185,6 +185,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Plays every video with the account that YouTube asks signed-out viewers to sign in for.
     // Otherwise, the error offers it for one video.
     youTubeAccountPlayback: false,
+    // The Twitch account signed in through the TV device-code flow, or null.
+    twitchAccount: null,
+    twitchAccountSyncFollows: false,
+    twitchAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
     ytDlpPlaybackCookiesBrowser: '',

@@ -1853,6 +1853,20 @@ Settings:
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
+  Twitch Account Settings:
+    Twitch Account Settings: Cyfrif Twitch
+    Unofficial App Warning: Nid yw OpenTubeX yn ap Twitch swyddogol. Mae mewngofnodi yn cysylltu'r hyn rydych yn ei wneud yma â'ch cyfrif Twitch, a gall Twitch gyfyngu ar gyfrifon sy'n defnyddio apiau answyddogol.
+    Sign In Explanation: "Mae OpenTubeX yn mewngofnodi fel ap teledu Twitch: rydych chi'n ei gymeradwyo ar wefan Twitch, a dydy OpenTubeX byth yn gweld eich cyfrinair. Mae'r mewngofnodi'n aros ar y ddyfais hon ac nid yw'n cael ei gysoni na'i gadw wrth gefn. Ar ôl mewngofnodi, gallwch sgwrsio, cysoni'r sianeli rydych chi'n eu dilyn, a gwylio ffrydiau a fideos mewn ansoddau y mae Twitch ond yn eu cynnig i wylwyr sydd wedi mewngofnodi, fel 1440p, lle mae'r ddyfais hon yn gallu eu chwarae."
+    Sign In Instructions: Agorwch y dudalen mewngofnodi, mewngofnodwch i Twitch, a rhowch y cod isod.
+    Sign In: Mewngofnodi
+    Sign Out: Allgofnodi
+    Signed In As: Wedi mewngofnodi i Twitch fel {name}
+    Signed Out: Wedi allgofnodi o Twitch
+    Revoke Failed: Wedi allgofnodi o Twitch, ond ni chadarnhaodd Twitch fod y mewngofnodi wedi dod i ben. Gallwch ei ddatgysylltu o dan Cysylltiadau yn eich gosodiadau Twitch.
+    Signed out by Twitch: Daeth Twitch â'r mewngofnodi i ben. Mewngofnodwch eto yn y Gosodiadau i barhau i ddefnyddio'ch cyfrif.
+    Sync Follows: Cysoni'r sianeli rydych yn eu dilyn â Twitch
+    Synced: Wedi cysoni â Twitch
+    Sync Failed: "Methu cysoni â Twitch: {error}"
 Tutorial:
   Skip: Hepgor
   Next: Nesaf
@@ -2750,6 +2764,8 @@ Tooltips:
     Disable Hardware Acceleration: Yn analluogi cyflymiad caledwedd y GPU. Gall ddatrys problemau graffeg, ond mae'n debygol o leihau perfformiad.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
+  Twitch Account Settings:
+    Sync Follows: Mae sianeli rydych chi'n eu dilyn ar Twitch yn cael eu dilyn yma hefyd, ac mae sianeli rydych chi'n eu dad-ddilyn yno yn cael eu dad-ddilyn yma. Mae dilyn neu ddad-ddilyn sianel Twitch yma yn gwneud yr un peth ar Twitch. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf.
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
@@ -3292,3 +3308,10 @@ Removed Videos:
     Private: Gwnaeth {channel} fideo'n breifat
     Unlisted: Tynnodd {channel} fideo o'r rhestr
     Unavailable: Nid yw fideo gan {channel} ar gael mwyach
+Twitch Account:
+  Message Unconfirmed: "Ni chadarnhaodd Twitch y neges, felly efallai nad yw wedi'i hanfon."
+  Send a Message: Anfon neges fel {name}
+  Send: Anfon
+  Follow Failed: "Methu dilyn {name} ar Twitch: {error}"
+  Unfollow Failed: "Methu dad-ddilyn {name} ar Twitch: {error}"
+  Follows Synced: "Sianeli a ddilynir wedi'u cysoni o Twitch: {added} wedi'u hychwanegu, {removed} wedi'u tynnu"

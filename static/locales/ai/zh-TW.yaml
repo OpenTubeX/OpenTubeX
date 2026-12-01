@@ -1843,6 +1843,20 @@ Settings:
     Hint: "變更「訂閱」頁面上分頁的順序。隱藏的分頁會保留其位置，以便再次顯示。"
     Hidden: "（已隱藏）"
   Profile Setting: "僅 {profile} 使用。選取以改用共用值。"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch 帳戶
+    Unofficial App Warning: OpenTubeX 不是 Twitch 官方應用程式。登入後，您在這裡的操作會與您的 Twitch 帳戶連結，Twitch 可能會限制使用非官方應用程式的帳戶。
+    Sign In Explanation: OpenTubeX 會像 Twitch 的電視應用程式一樣登入：您在 Twitch 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。登入後，您可以聊天、同步追隨的頻道，並在此裝置能夠播放的情況下，以 Twitch 僅向已登入觀眾提供的畫質（例如 1440p）觀看直播和影片。
+    Sign In Instructions: 開啟登入頁面，登入 Twitch，然後輸入下方的代碼。
+    Sign In: 登入
+    Sign Out: 登出
+    Signed In As: 已用 {name} 的身分登入 Twitch
+    Signed Out: 已登出 Twitch
+    Revoke Failed: 已登出 Twitch，但 Twitch 未確認登入已結束。您可以在 Twitch 設定的「連結」中解除連結。
+    Signed out by Twitch: Twitch 已結束登入。請在設定中重新登入，以繼續使用您的帳戶。
+    Sync Follows: 與 Twitch 同步追隨的頻道
+    Synced: 已與 Twitch 同步
+    Sync Failed: 無法與 Twitch 同步：{error}
 Tutorial:
   Skip: 略過
   Next: 下一步
@@ -2713,6 +2727,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "點擊捲軸滑桿以外的位置，會朝點擊方向捲動約一頁。啟用此選項時，可見的捲軸會攔截原本針對其下方項目的點擊。分頁列的捲軸一律以這種方式運作。"
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在標題或縮圖已被 DeArrow 取代的影片上一律顯示 DeArrow 按鈕，而非僅在滑鼠游標停留時顯示。
+  Twitch Account Settings:
+    Sync Follows: 您在 Twitch 上追隨的頻道也會在這裡追隨，在 Twitch 上取消追隨的頻道也會在這裡取消追隨。在這裡追隨或取消追隨 Twitch 頻道，也會在 Twitch 上進行相同操作。首次同步只會新增頻道。
 The playlist is at the beginning. Enable loop to continue playing: 播放清單已在開頭。啟用循環播放即可繼續播放
 External link opening has been disabled in Settings → Privacy: 已在「設定」→「隱私權」中停用開啟外部連結
 KeyboardShortcutPrompt:
@@ -3256,3 +3272,10 @@ Removed Videos:
     Private: "{channel} 將一部影片設為私人"
     Unlisted: "{channel} 將一部影片設為未公開"
     Unavailable: "{channel} 的一部影片已無法觀看"
+Twitch Account:
+  Message Unconfirmed: "Twitch 未確認這則訊息，因此可能沒有送出。"
+  Send a Message: 以 {name} 的身分傳送訊息
+  Send: 傳送
+  Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
+  Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
+  Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個
