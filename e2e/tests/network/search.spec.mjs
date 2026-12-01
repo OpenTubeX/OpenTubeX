@@ -174,6 +174,14 @@ test.describe('search', () => {
       store.commit('setTabBarPosition', 'left')
     })
     await expect(page.locator('.tabBar.vertical')).toBeVisible()
+    // Only a thumbnail shown as an image can morph, not the loading shimmer,
+    // which also shows while a missing resolution falls back to a smaller one.
+    // The thumbnails can still be loading here, and the new layout can pick a
+    // larger srcset candidate.
+    await expect.poll(() => page.locator('.ft-list-video').evaluateAll(videos => videos.slice(0, 3).map(video => {
+      const shown = video.querySelector('.thumbnailImage.retryImagePlaceholder') ?? video.querySelector('.thumbnailImage')
+      return shown instanceof HTMLImageElement && shown.complete
+    })), { timeout: 30_000 }).toEqual([true, true, true])
 
     // Pause thumbnail copies while subsequent real pointer clicks land.
     await page.evaluate(() => {
