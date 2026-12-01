@@ -144,7 +144,7 @@ test('moves storage controls into one searchable category', async ({ app, attach
     'The URL cache applies only to streams fetched with yt-dlp.'
   )
   const playbackCacheSize = storage.getByRole('slider', {
-    name: /yt-dlp stream URL cache limit/
+    name: /yt-dlp stream URL cache size per video/
   })
   const playbackCacheTooltip = 'Sets the maximum size of each cached yt-dlp stream entry. Set it to 0 MB to disable persistent caching for yt-dlp streams.'
   await playbackCaches.getByRole('button', { name: playbackCacheTooltip }).focus()
