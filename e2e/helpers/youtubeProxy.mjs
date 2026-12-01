@@ -86,19 +86,31 @@ function startRouter(upstream) {
     }
 
     // Repeat the CONNECT to the upstream proxy and relay its answer as is.
-    // When the proxy stops answering during a run, connect directly instead.
-    let connected = false
+    // When the proxy stops answering during a run, connect directly instead,
+    // as long as nothing has been relayed yet.
+    let settled = false
+    const fallBack = () => {
+      if (settled) return
+      settled = true
+      tunnel.destroy()
+      connectDirectly(socket, host, port, head)
+    }
     const tunnel = connect(upstreamProxy.port, upstreamProxy.host, () => {
-      connected = true
-      tunnel.setTimeout(0)
       tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
+    })
+    tunnel.setTimeout(10_000, fallBack)
+    tunnel.on('error', fallBack)
+    tunnel.on('close', fallBack)
+    let response = Buffer.alloc(0)
+    tunnel.on('data', function relayResponse(chunk) {
+      response = Buffer.concat([response, chunk])
+      if (!response.includes('\r\n\r\n')) return
+      settled = true
+      tunnel.off('data', relayResponse)
+      tunnel.setTimeout(0)
+      socket.write(response)
       tunnel.write(head)
       pipeBothWays(socket, tunnel)
-    })
-    tunnel.setTimeout(5000, () => tunnel.destroy(new Error('The YouTube proxy did not answer')))
-    tunnel.on('error', () => {
-      if (connected) return
-      connectDirectly(socket, host, port, head)
     })
   })
   server.on('clientError', (_error, socket) => socket.destroy())
