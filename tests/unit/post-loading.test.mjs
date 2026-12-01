@@ -33,6 +33,8 @@ function mountPost(t, backend, fallback = true) {
     useI18n: () => ({ t: value => value }),
     useTabTitle: () => title => titles.push(title),
     useIncognitoTab: () => ({ value: false }),
+    useTabContext: () => ({ isTabPresented: null }),
+    markPostNotificationsRead() {},
     store: {
       getters: {
         getBackendPreference: backend,

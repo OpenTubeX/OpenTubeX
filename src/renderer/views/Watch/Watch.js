@@ -713,6 +713,10 @@ export default defineComponent({
     }
   },
   computed: {
+    /** The video the user opened in a visible tab, or chose to play in the background */
+    presentedVideoId() {
+      return this.hasBeenPresented && this.videoId !== '' ? this.videoId : null
+    },
     castingActive() {
       return this.chromecastActive || this.dlnaCastActive
     },
@@ -1613,6 +1617,14 @@ export default defineComponent({
     }
   },
   watch: {
+    // Opening a video shows the news of its upload or reminder, even before it plays.
+    presentedVideoId: {
+      immediate: true,
+      handler(videoId) {
+        // Incognito tabs leave no trace.
+        if (videoId !== null && !this.isIncognitoTab) markVideoNotificationsRead(videoId)
+      }
+    },
     // The late /next response can replace the description chapters of the
     // /player response with a different list, even while the video is paused.
     videoChapters() {
@@ -5878,10 +5890,10 @@ export default defineComponent({
       this.$store.commit('markWellbeingPlay', Date.now())
       this.dropQueuedCopyOfCurrentVideo()
       this.addToYouTubeWatchHistory()
-      // A background tab's brief autoplay attempt is not watching. Each play
-      // updates again, which catches news that arrived in between.
+      // A background tab's brief autoplay attempt is not watching. Opening the
+      // video already marked its news read; each play also catches news that
+      // arrived since, except in incognito tabs, which leave no trace.
       if (this.isPlaybackPresented()) {
-        // Its upload or reminder was seen, except in incognito tabs, which leave no trace.
         if (!this.isIncognitoTab) markVideoNotificationsRead(this.videoId)
         // The download was announced so it could be played.
         if (this.localFilePlayback) removeDownloadNotifications([this.localPlaybackDownloadId])
