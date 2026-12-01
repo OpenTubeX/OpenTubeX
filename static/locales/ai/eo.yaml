@@ -580,6 +580,8 @@ Settings:
     Advanced: Altnivela
     Advanced Description: Internaj API-oj, bufrado, eksteraj iloj, prokurilo kaj diagnozo
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
+    Providers: Provizantoj
+    System: Sistemo
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -1007,6 +1009,8 @@ Settings:
       Shorts: Videaĵetoj
       Screenshots: Ekrankopioj
       Timestamp Notes: Tempomarkaj notoj
+      Volume: Laŭteco
+      Seeking: Saltado
     Lights Off: Lumoj estingitaj
     Mirror Video: "Speguli videon"
     Show Lights Off Toggle: Montri baskulon de estingitaj lumoj
@@ -1855,6 +1859,7 @@ Settings:
     DeArrow Settings: DeArrow
     Custom Color: Laŭmenda koloro
     Always Show DeArrow Badge: Ĉiam montri insignon de DeArrow
+    Segment Categories: Segmentaj kategorioj
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ŝalti Return YouTube Dislike

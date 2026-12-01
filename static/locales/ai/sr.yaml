@@ -548,6 +548,8 @@ Settings:
     Advanced: Напредно
     Advanced Description: Позадински сервиси, баферовање, спољни алати, прокси и дијагностика
     Alternative providers: Добављачи видео-снимака и метаподатака
+    Providers: Добављачи
+    System: Систем
   Highlight Changed Settings: Истакни подешавања која се разликују од подразумеваних
   Reset Setting to Default: Врати ово подешавање на подразумевано
   Performance Impact:
@@ -1145,6 +1147,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Снимци екрана
       Timestamp Notes: Белешке са временским ознакама
+      Volume: Јачина звука
+      Seeking: Премотавање
     Enable FCast: "Омогући FCast"
     Ask Before Preloading Large Playlists: "Питај пре учитавања великих плејлиста унапред"
     Timestamp Notes:
@@ -1859,6 +1863,7 @@ Settings:
     Custom Color: Прилагођена боја
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Увек прикажи DeArrow ознаку
+    Segment Categories: Категорије сегмената
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Омогући Return YouTube Dislike

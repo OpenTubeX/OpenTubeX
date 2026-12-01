@@ -538,6 +538,8 @@ Settings:
     Advanced: Aurreratua
     Advanced Description: Backendak, bufferra, kanpoko tresnak, proxya eta diagnostikoa
     Alternative providers: Bideoen eta metadatuen hornitzaileak
+    Providers: Hornitzaileak
+    System: Sistema
   Highlight Changed Settings: Nabarmendu lehenetsitako balioetatik aldatutako ezarpenak
   Reset Setting to Default: Berrezarri ezarpen honen balio lehenetsia
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Pantaila-argazkiak
       Timestamp Notes: Denbora-zigiludun oharrak
+      Volume: Bolumena
+      Seeking: Aurreratu eta atzeratu
     Enable FCast: "Gaitu FCast"
     Screenshot:
       Legacy Formats: "Formatu zaharrak"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Kolore pertsonalizatua
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
+    Segment Categories: Segmentu-kategoriak
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Gaitu Return YouTube Dislike

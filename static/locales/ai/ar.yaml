@@ -543,6 +543,8 @@ Settings:
     Advanced: متقدم
     Advanced Description: الواجهات الخلفية والتخزين المؤقت والأدوات الخارجية والوكيل والتشخيص
     Alternative providers: موفري الفيديو والبيانات الوصفية
+    Providers: المزوّدون
+    System: النظام
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -1130,6 +1132,8 @@ Settings:
       Shorts: Shorts
       Screenshots: لقطات الشاشة
       Timestamp Notes: ملاحظات الطوابع الزمنية
+      Volume: مستوى الصوت
+      Seeking: التقديم والإرجاع
     Enable FCast: "تفعيل FCast"
     Screenshot:
       Legacy Formats: "صيغ قديمة"
@@ -1839,6 +1843,7 @@ Settings:
     Custom Color: لون مخصص
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: إظهار شارة DeArrow دائمًا
+    Segment Categories: فئات المقاطع
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: إرجاع عدم الإعجاب على YouTube
     Enable Return YouTube Dislike: تمكين إرجاع عدم الإعجاب على YouTube

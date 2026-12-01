@@ -538,6 +538,8 @@ Settings:
     Advanced: Täpsemad seaded
     Advanced Description: Taustateenused, puhverdamine, välised tööriistad, puhverserver ja diagnostika
     Alternative providers: Video- ja metaandmete pakkujad
+    Providers: Teenusepakkujad
+    System: Süsteem
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekraanipildid
       Timestamp Notes: Ajatempliga märkmed
+      Volume: Helitugevus
+      Seeking: Kerimine
     Enable FCast: "Luba FCast"
     Screenshot:
       Legacy Formats: "Vanemad vormingud"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Kohandatud värv
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
+    Segment Categories: Segmendikategooriad
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Luba Return YouTube Dislike

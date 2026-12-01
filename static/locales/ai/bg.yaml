@@ -541,6 +541,8 @@ Settings:
     Advanced: Разширени
     Advanced Description: Бекенди, буфериране, външни инструменти, прокси и диагностика
     Alternative providers: Доставчици на видеоклипове и метаданни
+    Providers: Доставчици
+    System: Система
   Highlight Changed Settings: Откроявай настройките, променени спрямо стандартните
   Reset Setting to Default: Възстанови стандартната стойност на тази настройка
   Performance Impact:
@@ -1124,6 +1126,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Екранни снимки
       Timestamp Notes: Бележки с времеви отметки
+      Volume: Сила на звука
+      Seeking: Превъртане
     Enable FCast: "Активиране на FCast"
     Screenshot:
       Legacy Formats: "Остарели формати"
@@ -1824,6 +1828,7 @@ Settings:
     Custom Color: Цвят по избор
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Винаги показване на значка DeArrow
+    Segment Categories: Категории сегменти
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Включване на Return YouTube Dislike

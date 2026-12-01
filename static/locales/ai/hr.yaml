@@ -541,6 +541,8 @@ Settings:
     Advanced: Napredno
     Advanced Description: Pozadinski servisi, međuspremnik, vanjski alati, proxy i dijagnostika
     Alternative providers: Pružatelji videozapisa i metapodataka
+    Providers: Pružatelji
+    System: Sustav
   Highlight Changed Settings: Istakni postavke koje se razlikuju od zadanih
   Reset Setting to Default: Vrati ovu postavku na zadanu vrijednost
   Performance Impact:
@@ -1124,6 +1126,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Snimke zaslona
       Timestamp Notes: Bilješke s vremenskim oznakama
+      Volume: Glasnoća
+      Seeking: Premotavanje
     Enable FCast: "Omogući FCast"
     Screenshot:
       Legacy Formats: "Stariji formati"
@@ -1824,6 +1828,7 @@ Settings:
     Custom Color: Prilagođena boja
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Uvijek prikaži DeArrow oznaku
+    Segment Categories: Kategorije segmenata
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Omogući Return YouTube Dislike

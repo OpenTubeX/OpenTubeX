@@ -539,6 +539,8 @@ Settings:
     Advanced: Uwch
     Advanced Description: Cefnlenni, byffro, offer allanol, dirprwy a diagnosteg
     Alternative providers: Darparwyr fideo a metadata
+    Providers: Darparwyr
+    System: System
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -1122,6 +1124,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Sgrinluniau
       Timestamp Notes: Nodiadau Stamp Amser
+      Volume: Lefel sain
+      Seeking: Neidio
     Enable FCast: "Galluogi FCast"
     Screenshot:
       Legacy Formats: "Fformatau hŷn"
@@ -1819,6 +1823,7 @@ Settings:
     Custom Color: Lliw personol
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Dangos bathodyn DeArrow bob amser
+    Segment Categories: Categorïau segmentau
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Galluogi Return YouTube Dislike

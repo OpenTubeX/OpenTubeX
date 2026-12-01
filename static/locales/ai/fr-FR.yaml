@@ -538,6 +538,8 @@ Settings:
     Advanced: Avancé
     Advanced Description: Back-ends, mise en mémoire tampon, outils externes, proxy et diagnostics
     Alternative providers: Fournisseurs de vidéos et de métadonnées
+    Providers: Fournisseurs
+    System: Système
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures d’écran
       Timestamp Notes: Notes horodatées
+      Volume: Volume
+      Seeking: Avance et retour
     Enable FCast: "Activer FCast"
     Screenshot:
       Legacy Formats: "Formats classiques"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Couleur personnalisée
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Toujours afficher le badge DeArrow
+    Segment Categories: Catégories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activer Return YouTube Dislike

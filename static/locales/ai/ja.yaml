@@ -538,6 +538,8 @@ Settings:
     Advanced: 詳細設定
     Advanced Description: バックエンド、バッファリング、外部ツール、プロキシ、診断
     Alternative providers: 動画とメタデータのプロバイダー
+    Providers: プロバイダー
+    System: システム
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: ショート
       Screenshots: スクリーンショット
       Timestamp Notes: タイムスタンプメモ
+      Volume: 音量
+      Seeking: シーク
     Enable FCast: "FCastを有効にする"
     Screenshot:
       Legacy Formats: "従来の形式"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: カスタムカラー
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow バッジを常に表示
+    Segment Categories: セグメントのカテゴリ
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislikeを有効化

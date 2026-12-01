@@ -538,6 +538,8 @@ Settings:
     Advanced: Speciális
     Advanced Description: Háttérszolgáltatások, pufferelés, külső eszközök, proxy és diagnosztika
     Alternative providers: Videó- és metaadat-szolgáltatók
+    Providers: Szolgáltatók
+    System: Rendszer
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Képernyőképek
       Timestamp Notes: Időbélyeges jegyzetek
+      Volume: Hangerő
+      Seeking: Tekerés
     Enable FCast: "FCast engedélyezése"
     Screenshot:
       Legacy Formats: "Régebbi formátumok"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Egyéni szín
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
+    Segment Categories: Szegmenskategóriák
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike engedélyezése

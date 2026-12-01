@@ -538,6 +538,8 @@ Settings:
     Advanced: Gelişmiş
     Advanced Description: Arka uçlar, arabelleğe alma, harici araçlar, vekil sunucu ve tanılama
     Alternative providers: Video ve meta veri sağlayıcıları
+    Providers: Sağlayıcılar
+    System: Sistem
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekran görüntüleri
       Timestamp Notes: Zaman Damgalı Notlar
+      Volume: Ses düzeyi
+      Seeking: Sarma
     Enable FCast: "FCast özelliğini etkinleştir"
     Screenshot:
       Legacy Formats: "Eski biçimler"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Özel renk
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow rozetini her zaman göster
+    Segment Categories: Bölüm kategorileri
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike'ı Etkinleştir

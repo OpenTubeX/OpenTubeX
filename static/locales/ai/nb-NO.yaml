@@ -538,6 +538,8 @@ Settings:
     Advanced: Avansert
     Advanced Description: Bakgrunnstjenester, bufring, eksterne verktøy, mellomtjener og diagnostikk
     Alternative providers: Tilbydere av video og metadata
+    Providers: Leverandører
+    System: System
   Highlight Changed Settings: Fremhev innstillinger som avviker fra standardverdiene
   Reset Setting to Default: Tilbakestill denne innstillingen til standardverdien
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skjermbilder
       Timestamp Notes: Tidsstempelnotater
+      Volume: Lydstyrke
+      Seeking: Spoling
     Enable FCast: "Aktiver FCast"
     Screenshot:
       Legacy Formats: "Eldre formater"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Egendefinert farge
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå på Return YouTube Dislike

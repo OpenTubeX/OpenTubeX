@@ -549,6 +549,8 @@ Settings:
     Advanced: Avanceret
     Advanced Description: Backends, buffering, eksterne værktøjer, proxy og diagnosticering
     Alternative providers: Udbydere af video og metadata
+    Providers: Udbydere
+    System: System
   Highlight Changed Settings: Fremhæv indstillinger, der afviger fra standarden
   Reset Setting to Default: Nulstil denne indstilling til standardværdien
   Performance Impact:
@@ -1146,6 +1148,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skærmbilleder
       Timestamp Notes: Tidsstempelnoter
+      Volume: Lydstyrke
+      Seeking: Spoling
     Enable FCast: "Aktivér FCast"
     Ask Before Preloading Large Playlists: "Spørg før forudindlæsning af store playlister"
     Timestamp Notes:
@@ -1861,6 +1865,7 @@ Settings:
     Custom Color: Brugerdefineret farve
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis altid DeArrow-mærke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå Return YouTube Dislike til

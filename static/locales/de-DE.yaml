@@ -634,6 +634,8 @@ Settings:
     Advanced: Erweitert
     Advanced Description: Backends, Pufferung, externe Tools, Proxy und Diagnose
     Alternative providers: Video- und Metadatenanbieter
+    Providers: Anbieter
+    System: System
   General Settings:
     Sections:
       Startup and Tabs: Start und Tabs
@@ -1183,6 +1185,8 @@ Settings:
     Sections:
       Playback: Wiedergabe
       Autoplay: Automatische Wiedergabe
+      Volume: Lautstärke
+      Seeking: Spulen
       Playback Speed: Wiedergabegeschwindigkeit
       Player Controls: Player-Steuerelemente
       Gestures: Gesten
@@ -1917,6 +1921,7 @@ Settings:
       Disabled Message: Einige Kanäle wurden anhand ihrer ID ausgeschlossen und werden nicht verarbeitet. Die Funktion ist gesperrt, während diese IDs aktualisiert werden.
     Notify when sponsor segment is skipped: Hinweis nach dem Überspringen eines Segments anzeigen
     Skip notification timeout: Timeout für Benachrichtigung bei Überspringen
+    Segment Categories: Segmentkategorien
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-URL
     Enable SponsorBlock: SponsorBlock aktivieren
     Enable SponsorBlock Submission: SponsorBlock-Einreichung aktivieren

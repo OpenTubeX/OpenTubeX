@@ -562,6 +562,8 @@ Settings:
     Advanced: پیشرفته
     Advanced Description: پشتیبان‌های سمت سرور، بافر، ابزارهای خارجی، پراکسی و عیب‌یابی
     Alternative providers: ارائه‌دهندگان ویدیو و فراداده
+    Providers: ارائه‌دهندگان
+    System: سیستم
   Highlight Changed Settings: برجسته کردن تنظیمات تغییرکرده نسبت به پیش‌فرض‌ها
   Reset Setting to Default: بازنشانی این تنظیم به مقدار پیش‌فرض
   Performance Impact:
@@ -1159,6 +1161,8 @@ Settings:
       Shorts: Shorts
       Screenshots: نماگرفت‌ها
       Timestamp Notes: یادداشت‌های مهر زمانی
+      Volume: بلندی صدا
+      Seeking: جابه‌جایی
     Enable FCast: "فعال کردن FCast"
     Ask Before Preloading Large Playlists: "پرسیدن پیش از پیش‌بارگیری فهرست‌های پخش بزرگ"
     Timestamp Notes:
@@ -1871,6 +1875,7 @@ Settings:
     Custom Color: رنگ سفارشی
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: همیشه نمایش نشان DeArrow
+    Segment Categories: دسته‌های بخش‌ها
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: فعال‌کردن Return YouTube Dislike

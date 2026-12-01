@@ -538,6 +538,8 @@ Settings:
     Advanced: Για προχωρημένους
     Advanced Description: Υπηρεσίες υποστήριξης, προσωρινή αποθήκευση, εξωτερικά εργαλεία, διακομιστής μεσολάβησης και διαγνωστικά
     Alternative providers: Πάροχοι βίντεο και μεταδεδομένων
+    Providers: Πάροχοι
+    System: Σύστημα
   Highlight Changed Settings: Επισήμανση ρυθμίσεων που διαφέρουν από τις προεπιλεγμένες
   Reset Setting to Default: Επαναφορά αυτής της ρύθμισης στην προεπιλεγμένη τιμή
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Στιγμιότυπα οθόνης
       Timestamp Notes: Σημειώσεις χρονικής σήμανσης
+      Volume: Ένταση ήχου
+      Seeking: Μετάβαση
     Enable FCast: "Ενεργοποίηση FCast"
     Screenshot:
       Legacy Formats: "Παλαιότερες μορφές"
@@ -1817,6 +1821,7 @@ Settings:
     Custom Color: Προσαρμοσμένο χρώμα
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Πάντα εμφάνιση σήματος DeArrow
+    Segment Categories: Κατηγορίες τμημάτων
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ενεργοποίηση Return YouTube Dislike

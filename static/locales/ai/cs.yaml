@@ -538,6 +538,8 @@ Settings:
     Advanced: Pokročilé
     Advanced Description: Backendy, vyrovnávací paměť, externí nástroje, proxy a diagnostika
     Alternative providers: Poskytovatelé videí a metadat
+    Providers: Poskytovatelé
+    System: Systém
   Highlight Changed Settings: Zvýraznit nastavení změněná oproti výchozím hodnotám
   Reset Setting to Default: Obnovit výchozí hodnotu tohoto nastavení
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Snímky obrazovky
       Timestamp Notes: Poznámky s časovými značkami
+      Volume: Hlasitost
+      Seeking: Přetáčení
     Enable FCast: "Povolit FCast"
     Screenshot:
       Legacy Formats: "Starší formáty"
@@ -1812,6 +1816,7 @@ Settings:
     Custom Color: Vlastní barva
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobrazovat štítek DeArrow
+    Segment Categories: Kategorie segmentů
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Povolit Return YouTube Dislike

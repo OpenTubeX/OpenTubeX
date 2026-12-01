@@ -551,6 +551,8 @@ Settings:
     Advanced: மேம்பட்டவை
     Advanced Description: பின்னணி சேவைகள், இடையகம், வெளிப்புறக் கருவிகள், ப்ராக்ஸி மற்றும் கண்டறிதல்
     Alternative providers: காணொளி மற்றும் மெட்டாதரவு வழங்குநர்கள்
+    Providers: வழங்குநர்கள்
+    System: அமைப்பு
   Highlight Changed Settings: இயல்புநிலையிலிருந்து மாறிய அமைப்புகளைத் தனிப்படுத்திக் காட்டு
   Reset Setting to Default: இந்த அமைப்பை இயல்புநிலைக்கு மீட்டமை
   Performance Impact:
@@ -1143,6 +1145,8 @@ Settings:
       Shorts: Shorts
       Screenshots: திரைப்பிடிப்புகள்
       Timestamp Notes: நேர முத்திரைக் குறிப்புகள்
+      Volume: ஒலியளவு
+      Seeking: முன்/பின் நகர்த்தல்
     Enable FCast: "FCast-ஐ இயக்கு"
     Ask Before Preloading Large Playlists: "பெரிய பிளேலிஸ்ட்களை முன்பே ஏற்றும் முன் கேள்"
     Timestamp Notes:
@@ -1849,6 +1853,7 @@ Settings:
     Custom Color: தனிப்பயன் நிறம்
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow பட்டையை எப்போதும் காட்டு
+    Segment Categories: பகுதி வகைகள்
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike-ஐ இயக்கு

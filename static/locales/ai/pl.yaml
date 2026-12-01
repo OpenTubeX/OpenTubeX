@@ -328,6 +328,8 @@ Settings:
     Advanced: Zaawansowane
     Advanced Description: Backendy, buforowanie, narzędzia zewnętrzne, proxy i diagnostyka
     Alternative providers: Dostawcy filmów i metadanych
+    Providers: Dostawcy
+    System: System
   General Settings:
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
@@ -688,6 +690,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Zrzuty ekranu
       Timestamp Notes: Notatki ze znacznikami czasu
+      Volume: Głośność
+      Seeking: Przewijanie
     Enable FCast: "Włącz FCast"
     Caption Appearance:
       Default: Domyślnie
@@ -1251,6 +1255,7 @@ Settings:
     Custom Color: Własny kolor
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Zawsze pokazuj odznakę DeArrow
+    Segment Categories: Kategorie segmentów
   Password Dialog:
     Incorrect Password: Nieprawidłowe hasło
     Unlock: Odblokuj

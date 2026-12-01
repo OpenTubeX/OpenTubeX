@@ -538,6 +538,8 @@ Settings:
     Advanced: "Araokaet"
     Advanced Description: Backendoù, skurzer, ostilhoù diavaez, proksi ha diagnostik
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
+    Providers: Pourchaserien
+    System: Reizhiad
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -1119,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Tapadennoù skramm
       Timestamp Notes: Notennoù gant merk-amzer
+      Volume: Ampled
+      Seeking: Lammat
     Enable FCast: "Gweredekaat FCast"
     Screenshot:
       Legacy Formats: "Furmadoù kozh"
@@ -1813,6 +1817,7 @@ Settings:
     Custom Color: "Liv personelaet"
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
+    Segment Categories: Rummadoù rannoù
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: "Gweredekaat Return YouTube Dislike"
