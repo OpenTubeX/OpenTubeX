@@ -125,6 +125,7 @@ public class IOSStoragePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDele
     }
 
     @objc func clearCache(_ call: CAPPluginCall) {
+        IOSYtDlpPlaybackCache.clear()
         DispatchQueue.main.async {
             // Deliberately exclude IndexedDB, localStorage and cookies.
             WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast) {

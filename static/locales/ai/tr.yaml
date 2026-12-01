@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Şimdi eşitle"
     Synced: "YouTube ile eşitlendi"
     Sync Failed: "YouTube ile eşitlenemedi: {error}"
+    Play With Account: "Engellenen videoları otomatik olarak bu hesapla oynat"
   Diagnostics:
     Diagnostics: Tanılama
     Description: Tanılama günlüğü açıkken OpenTubeX, hata raporlarına ekleyebilmeniz için son günlük iletilerini bellekte tutar. Bunları hiçbir zaman kendiliğinden kaydetmez veya göndermez ve günlüğü kapatmak bunları siler. Raporlar çerezleri, belirteçleri, IP adreslerini ve URL parametrelerini içermez, ancak oynattığınız videoların kimliklerini içerebilir; bu yüzden paylaşmadan önce raporu kontrol edin.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Gelişmiş
     Advanced Description: Arka uçlar, arabelleğe alma, harici araçlar, vekil sunucu ve tanılama
     Alternative providers: Video ve meta veri sağlayıcıları
+    Providers: Sağlayıcılar
+    System: Sistem
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Tam genişlik
+      Per-Page View Types: Sayfaya Göre Görüntüleme Düzenleri
+      Global Setting: Genel ayarı kullan ({viewType})
+      For Page: "{page} için Video Görüntüleme Düzeni"
     Grid Columns:
       Grid Columns: Izgara sütunları
       Playlist Grid Columns: Oynatma listesi ızgara sütunları
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekran görüntüleri
       Timestamp Notes: Zaman Damgalı Notlar
+      Volume: Ses düzeyi
+      Seeking: Sarma
     Enable FCast: "FCast özelliğini etkinleştir"
     Screenshot:
       Legacy Formats: "Eski biçimler"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Sekme görselleri kısa süreliğine kaybolabilir ve sekmeler kullanıldıkça yeniden oluşturulur.
     Playback Caches: Oynatma önbellekleri
     Playback Caches Description: Uygulama oturumları arasında yt-dlp akış URL'lerini ve YouTube oynatıcı dosyalarını saklar. URL önbelleği yalnızca yt-dlp ile getirilen akışlar için geçerlidir.
-    Playback URL Cache Entry Size: yt-dlp akış URL'si önbellek sınırı
+    Playback URL Cache Entry Size: Video başına yt-dlp akış URL'si önbellek boyutu
     Playback URL Cache Entry Size Tooltip: Önbelleğe alınan her yt-dlp akış kaydının en büyük boyutunu belirler. yt-dlp akışlarında kalıcı önbelleği devre dışı bırakmak için 0 MB olarak ayarlayın.
     Clear Playback Caches: Oynatma önbelleklerini temizle
     Clear Playback Caches Confirmation: yt-dlp ve oynatıcı önbellekleri temizlensin mi?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Özel renk
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow rozetini her zaman göster
+    Segment Categories: Bölüm kategorileri
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike'ı Etkinleştir
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch Hesabı
+    Unofficial App Warning: OpenTubeX resmi bir Twitch uygulaması değildir. Oturum açtığınızda burada yaptıklarınız Twitch hesabınızla ilişkilendirilir ve Twitch resmi olmayan uygulamalar kullanan hesapları kısıtlayabilir.
+    Sign In Explanation: "OpenTubeX, Twitch'in TV uygulaması gibi oturum açar: oturum açmayı Twitch'in web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez. Oturum açtığınızda sohbete katılabilir, takip ettiğiniz kanalları eşitleyebilir ve yayınlarla videoları Twitch'in yalnızca oturum açmış izleyicilere sunduğu kalitelerde, örneğin bu cihaz oynatabiliyorsa 1440p'de izleyebilirsiniz."
+    Sign In Instructions: Oturum açma sayfasını açın, Twitch'te oturum açın ve aşağıdaki kodu girin.
+    Sign In: Oturum aç
+    Sign Out: Oturumu kapat
+    Signed In As: Twitch'te {name} olarak oturum açıldı
+    Signed Out: Twitch oturumu kapatıldı
+    Revoke Failed: Twitch oturumu kapatıldı, ancak Twitch oturumun sonlandığını onaylamadı. Bağlantıyı Twitch ayarlarınızdaki Bağlantılar bölümünden kesebilirsiniz.
+    Signed out by Twitch: Twitch oturumu sonlandırdı. Hesabınızı kullanmaya devam etmek için Ayarlar'da yeniden oturum açın.
+    Sync Follows: Takip edilen kanalları Twitch ile eşitle
+    Synced: Twitch ile eşitlendi
+    Sync Failed: "Twitch ile eşitlenemedi: {error}"
 Tutorial:
   Skip: Atla
   Next: İleri
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Yenileme hatalarını göster"
   Track removed videos: Kaldırılan videoları izle
 Video:
+  Live videos cannot be marked as watched: 'Canlı yayınlar ve yaklaşan videolar ancak sona erdikten sonra izlendi olarak işaretlenebilir'
   Play in Background: "Arka Planda Oynat"
   Info panel source: 'Kaynak: {source}'
   External DRM Protected: "DRM korumalı videolar, özel kapalı kaynak bileşenleri gerektirdiğinden OpenTubeX ile oynatılamaz."
@@ -2320,6 +2344,8 @@ Video:
     Run: "Çalıştır"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
   Save Thumbnail: Küçük Resmi Kaydet
+  IP block account hint: OpenTubeX bu videoları YouTube hesabınızla da oynatabilir. Ayarlar > Hesaplar ve Eşitleme bölümünden oturum açın.
+  Retry With YouTube Account: YouTube hesabıyla yeniden dene
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -2556,6 +2582,7 @@ Tooltips:
     Add to YouTube Watch History: "Oynattığınız videolar YouTube izleme geçmişinize eklenir, böylece YouTube önerileri bunlardan öğrenir. Geçmiş YouTube'da duraklatılmışken hiçbir şey eklenmez."
     YouTube Watch History: "YouTube'un bu kanalla izlediğiniz videoları tüm cihazlarda kaydedip kaydetmeyeceği. Bunu kapatmak YouTube'daki izleme geçmişini duraklatır."
     Rate Videos: "Videolarda ve gönderilerde beğen ve beğenme düğmelerini gösterir. Puanınızı göstermek için açtığınız her video hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmeseler bile hangi videoları açtığınızı öğrenir. Gönderi puanları sorgulanmaz, bu yüzden yalnızca burada verdikleriniz gösterilir."
+    Play With Account: "YouTube bir videoyu oturum açmadan oynatmayı reddettiğinde, örneğin bir IP engeli, “ben robot değilim” doğrulaması veya yaş kısıtlaması nedeniyle, OpenTubeX hesapla yeniden denemeyi önermek yerine videoyu hemen hesabınızla yeniden ister. YouTube bu durumda, izleme geçmişinize eklenmeseler bile bu videolardan hangilerini oynattığınızı öğrenir."
   General Settings:
     Invidious Instance Credentials: 'Yalnızca örnek bir kullanıcı adı ve parola isterse gerekir. Yalnızca bu cihazda saklanır ve yalnızca bu örneğe gönderilir.'
     Reply Notifications: "OpenTubeX, izlediğiniz yorumlara gelen yeni yanıtları denetler. Bir içerik üreticisi yorumlarınızdan birine kalp bıraktığında da sizi bilgilendirir. Bir yorum, yeni yanıt, kalp veya sizin açmanız olmadan 30 gün geçene kadar izlenmeye devam eder. En fazla 50 yorum izlenmeye devam eder; bu nedenle daha fazlasını izlerseniz en uzun süredir etkin olmayan yorumların izlenmesi durdurulur. Herhangi bir yorumu yanındaki zil düğmesiyle izleyin."
@@ -2699,6 +2726,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Bir kaydırma çubuğuna tutamacının dışında tıklamak, tıklama yönünde yaklaşık bir sayfa kaydırır. Bu açıkken, görünür bir kaydırma çubuğu altındaki öğelere yönelik tıklamaları yakalar. Sekme çubuğunun kaydırma çubuğu her zaman bu şekilde çalışır."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Başlığı veya önizleme görseli DeArrow tarafından değiştirilen videolarda DeArrow düğmesini yalnızca üzerine gelindiğinde değil, her zaman görünür tut.
+  Twitch Account Settings:
+    Sync Follows: Twitch'te takip ettiğiniz kanallar burada da takip edilir, orada takibi bıraktığınız kanalların takibi burada da bırakılır. Burada bir Twitch kanalını takip etmek veya takibi bırakmak Twitch'te de aynısını yapar. İlk eşitleme yalnızca kanal ekler.
 The playlist is at the beginning. Enable loop to continue playing: Oynatma listesinin başındasınız. Oynatmaya devam etmek için döngüyü etkinleştirin
 External link opening has been disabled in Settings → Privacy: Harici bağlantıları açma, Ayarlar → Gizlilik bölümünde devre dışı bırakıldı
 KeyboardShortcutPrompt:
@@ -2738,6 +2767,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B tekrarını temizle
   Video Zoom In: Videoyu yakınlaştır
   Video Zoom Out: Videoyu uzaklaştır
+  Rotate Video Clockwise: Videoyu saat yönünde döndür
+  Rotate Video Counterclockwise: Videoyu saat yönünün tersine döndür
   Tab Switcher: Sekme değiştirici
   Undo Seek: Son atlamayı geri al
   Redo Seek: Geri alınan atlamayı yinele
@@ -3116,6 +3147,7 @@ Digital Wellbeing:
   Time for bed: "Uyku vakti geldi"
   Bedtime started at: "Uyku vaktiniz saat {time} itibarıyla başladı."
   Remind Me in 10 Minutes: "10 Dakika Sonra Hatırlat"
+  Skip Tonight: "Bu Gece Atla"
 Notification Center:
   Notifications: "Bildirimler"
   Notifications With Unread: "Bildirimler ({count} okunmamış)"
@@ -3239,3 +3271,10 @@ Removed Videos:
     Private: "{channel} bir videoyu özel yaptı"
     Unlisted: "{channel} bir videoyu listelenmemiş yaptı"
     Unavailable: "{channel} kanalındaki bir video artık kullanılamıyor"
+Twitch Account:
+  Message Unconfirmed: "Twitch mesajı onaylamadı, bu yüzden gönderilmemiş olabilir."
+  Send a Message: "{name} olarak mesaj gönder"
+  Send: Gönder
+  Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
+  Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
+  Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"

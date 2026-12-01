@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import {
   completeYouTubePlaylistVideos,
-  diffYouTubeSubscriptions,
+  diffAccountChannels,
   mergeYouTubePlaylistDescription,
   mergeYouTubePlaylistVideos,
   planYouTubePlaylistMoves,
@@ -36,7 +36,7 @@ const savedVideo = (videoId, setVideoId, playlistItemId = `item-${videoId}`) => 
 test('subscription sync applies only the changes made on YouTube since the last sync', () => {
   // The first sync adds what is missing and removes nothing.
   assert.deepEqual(
-    diffYouTubeSubscriptions(null, [channel('A'), channel('B')], new Set(['B', 'local'])),
+    diffAccountChannels(null, [channel('A'), channel('B')], new Set(['B', 'local'])),
     { added: [channel('A')], removedIds: [], nextIds: ['A', 'B'] }
   )
 
@@ -44,18 +44,35 @@ test('subscription sync applies only the changes made on YouTube since the last 
   // are removed. A channel unsubscribed from here (C) stays unsubscribed, and
   // one subscribed to only here (local) stays.
   assert.deepEqual(
-    diffYouTubeSubscriptions(['A', 'B', 'C'], [channel('A'), channel('C'), channel('D')], new Set(['A', 'B', 'local'])),
+    diffAccountChannels(['A', 'B', 'C'], [channel('A'), channel('C'), channel('D')], new Set(['A', 'B', 'local'])),
     { added: [channel('D')], removedIds: ['B'], nextIds: ['A', 'C', 'D'] }
   )
 
   // An empty list removes nothing, as a misread page would otherwise empty
   // every profile, and the next sync still finds what changed since the last
   // list it could read.
-  const misread = diffYouTubeSubscriptions(['A', 'B'], [], new Set(['A', 'B']))
+  const misread = diffAccountChannels(['A', 'B'], [], new Set(['A', 'B']))
   assert.deepEqual(misread, { added: [], removedIds: [], nextIds: ['A', 'B'] })
   assert.deepEqual(
-    diffYouTubeSubscriptions(misread.nextIds, [channel('A')], new Set(['A', 'B'])),
+    diffAccountChannels(misread.nextIds, [channel('A')], new Set(['A', 'B'])),
     { added: [], removedIds: ['B'], nextIds: ['A'] }
+  )
+  // Twitch lists every follow, so its empty list unfollows the last channels.
+  assert.deepEqual(
+    diffAccountChannels(['A', 'B'], [], new Set(['A', 'B']), undefined, { emptyMeansNone: true }),
+    { added: [], removedIds: ['A', 'B'], nextIds: [] }
+  )
+
+  // Changes made here while the account's list loaded are not undone: A was
+  // unsubscribed from and B subscribed to here, and neither has reached the
+  // account yet.
+  assert.deepEqual(
+    diffAccountChannels(null, [channel('A')], new Set(['B']), new Set(['A'])),
+    { added: [], removedIds: [], nextIds: ['A'] }
+  )
+  assert.deepEqual(
+    diffAccountChannels(['B'], [channel('A')], new Set(['B']), new Set(['A'])),
+    { added: [], removedIds: [], nextIds: ['A'] }
   )
 })
 

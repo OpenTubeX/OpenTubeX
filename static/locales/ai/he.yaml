@@ -470,6 +470,7 @@ Settings:
     Sync Now: "סנכרון עכשיו"
     Synced: "הסנכרון עם YouTube הושלם"
     Sync Failed: "לא ניתן לסנכרן עם YouTube: {error}"
+    Play With Account: "הפעלה אוטומטית של סרטונים חסומים עם החשבון הזה"
   Diagnostics:
     Diagnostics: אבחון
     Description: כל עוד יומן האבחון פועל, OpenTubeX שומר הודעות יומן אחרונות בזיכרון כדי שתוכלו לצרף אותן לדיווחי באגים. הוא אף פעם לא שומר או שולח אותן מעצמו, וכיבוי היומן מוחק אותן. הדוחות אינם כוללים קובצי Cookie, אסימונים, כתובות IP ופרמטרים של כתובות URL, אך הם עשויים לכלול מזהים של סרטונים שניגנתם, לכן בדקו דוח לפני שתשתפו אותו.
@@ -542,6 +543,8 @@ Settings:
     Advanced: מתקדם
     Advanced Description: שירותי צד שרת, אגירה, כלים חיצוניים, מתווך ואבחון
     Alternative providers: ספקי סרטונים ומטא־נתונים
+    Providers: ספקים
+    System: מערכת
   Highlight Changed Settings: הדגשת הגדרות ששונו מברירת המחדל
   Reset Setting to Default: איפוס ההגדרה לברירת המחדל
   Performance Impact:
@@ -683,6 +686,9 @@ Settings:
       Tablet: 'טאבלט'
     Video View Type:
       Full Width: רוחב מלא
+      Per-Page View Types: סוגי תצוגה לפי עמוד
+      Global Setting: שימוש בהגדרה הכללית ({viewType})
+      For Page: סוג תצוגת הסרטונים עבור {page}
     Grid Columns:
       Grid Columns: עמודות רשת
       Playlist Grid Columns: עמודות רשת של רשימות השמעה
@@ -1125,6 +1131,8 @@ Settings:
       Shorts: Shorts
       Screenshots: צילומי מסך
       Timestamp Notes: הערות עם חותמת זמן
+      Volume: עוצמת קול
+      Seeking: דילוג
     Enable FCast: "הפעלת FCast"
     Ask Before Preloading Large Playlists: "לשאול לפני טעינה מראש של פלייליסטים גדולים"
     Timestamp Notes:
@@ -1382,7 +1390,7 @@ Settings:
     Tab Image Cache Effect: תמונות הכרטיסיות עשויות להיעלם לזמן קצר וייווצרו מחדש במהלך השימוש בהן.
     Playback Caches: מטמוני הפעלה
     Playback Caches Description: שומר כתובות URL של זרמי yt-dlp בין הפעלות היישום, וגם קובצי נגן של YouTube. מטמון הכתובות חל רק על זרמים שהתקבלו באמצעות yt-dlp.
-    Playback URL Cache Entry Size: מגבלת מטמון כתובות זרמי yt-dlp
+    Playback URL Cache Entry Size: גודל מטמון כתובות זרמי yt-dlp לכל סרטון
     Playback URL Cache Entry Size Tooltip: מגדיר את הגודל המרבי של כל רשומת זרם yt-dlp במטמון. הגדירו 0 MB כדי להשבית שמירה קבועה במטמון של זרמי yt-dlp.
     Clear Playback Caches: ניקוי מטמוני ההפעלה
     Clear Playback Caches Confirmation: לנקות את מטמוני yt-dlp והנגן?
@@ -1832,6 +1840,7 @@ Settings:
     Custom Color: צבע מותאם אישית
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: הצגת תג DeArrow תמיד
+    Segment Categories: קטגוריות מקטעים
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: הפעלת Return YouTube Dislike
@@ -1871,6 +1880,20 @@ Settings:
     Hint: "שינוי סדר הלשוניות בדף המינויים. לשוניות מוסתרות שומרות על מקומן לכשתציגו אותן שוב."
     Hidden: "(מוסתרת)"
   Profile Setting: "בשימוש רק על ידי {profile}. יש לבחור כדי להשתמש בערך המשותף במקום."
+  Twitch Account Settings:
+    Twitch Account Settings: חשבון Twitch
+    Unofficial App Warning: OpenTubeX אינה אפליקציה רשמית של Twitch. הכניסה לחשבון מקשרת את מה שנעשה כאן לחשבון Twitch, ו־Twitch עלולה להגביל חשבונות שמשתמשים באפליקציות לא רשמיות.
+    Sign In Explanation: "OpenTubeX נכנס לחשבון כמו אפליקציית הטלוויזיה של Twitch: האישור מתבצע באתר של Twitch, ו־OpenTubeX אף פעם לא רואה את הסיסמה שלך. הכניסה נשמרת במכשיר הזה בלבד ואינה מסונכרנת או מגובה. לאחר הכניסה אפשר לכתוב בצ׳אט, לסנכרן את הערוצים שבמעקב ולצפות בשידורים ובסרטונים באיכויות ש־Twitch מציעה רק לצופים שמחוברים לחשבון, כמו 1440p, אם המכשיר הזה יכול להפעיל אותן."
+    Sign In Instructions: יש לפתוח את דף הכניסה, להיכנס ל־Twitch ולהזין את הקוד שלהלן.
+    Sign In: כניסה
+    Sign Out: יציאה
+    Signed In As: הכניסה ל־Twitch בוצעה בתור {name}
+    Signed Out: היציאה מ־Twitch בוצעה
+    Revoke Failed: היציאה מ־Twitch בוצעה, אך Twitch לא אישרה שהכניסה הסתיימה. אפשר לנתק אותה בחיבורים שבהגדרות Twitch.
+    Signed out by Twitch: Twitch סיימה את הכניסה לחשבון. יש להיכנס שוב בהגדרות כדי להמשיך להשתמש בחשבון.
+    Sync Follows: סנכרון ערוצים במעקב עם Twitch
+    Synced: הסנכרון עם Twitch הושלם
+    Sync Failed: "לא ניתן לסנכרן עם Twitch: {error}"
 Tutorial:
   Skip: דילוג
   Next: הבא
@@ -1994,6 +2017,7 @@ Channel:
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
 Video:
+  Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'
   External DRM Protected: "סרטונים המוגנים ב-DRM אינם יכולים להתנגן ב-OpenTubeX, מכיוון שהם דורשים רכיבים קנייניים בקוד סגור."
@@ -2377,6 +2401,8 @@ Video:
     Run: "הפעלה"
     LaunchCanceledTemplate: "{externalPlayer} לא נפתח"
   Save Thumbnail: שמירת תמונה ממוזערת
+  IP block account hint: OpenTubeX יכול גם להפעיל את הסרטונים האלה עם חשבון ה־YouTube שלך. יש להיכנס לחשבון תחת הגדרות > חשבונות וסנכרון.
+  Retry With YouTube Account: ניסיון חוזר עם חשבון YouTube
 Playlist:
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -2615,6 +2641,7 @@ Tooltips:
     Rate Videos: "מציג כפתורי אהבתי ולא אהבתי בסרטונים ובפוסטים. כדי להציג את הדירוג שלך, כל סרטון שנפתח נבדק ב-YouTube עם החשבון שלך, כך ש-YouTube יודע אילו סרטונים פתחת, גם כשהם לא נוספים להיסטוריית הצפייה שלך. דירוגים של פוסטים לא נבדקים, ולכן מוצגים רק הדירוגים שנתת כאן."
     Sync Subscriptions: "ערוצים שנרשמת אליהם למינוי ב־YouTube נוספים אל „כל הערוצים”, וערוצים שביטלת את המינוי אליהם שם מוסרים מכל הפרופילים. הרשמה למינוי או ביטול מינוי כאן ב„כל הערוצים” עושים את אותו הדבר ב־YouTube."
     Sync Playlists: "רשימות הנגינה שלך ב־YouTube, „לצפייה בהמשך” ו„סרטונים שאהבתי” מופיעים ב„רשימות הנגינה שלך”, ושינויים שנעשים בהם כאן מתבצעים גם ב־YouTube. הם לא מסונכרנים למכשירים האחרים שלך ולא נכללים כשמייצאים את כל רשימות הנגינה או מגבים את הנתונים שלך. כשמכבים את האפשרות או יוצאים מהחשבון, אפשר לשמור אותם במכשיר הזה כרשימות נגינה רגילות. בכל מקרה, הם נשארים ב־YouTube."
+    Play With Account: "כאשר YouTube מסרב להפעיל סרטון ללא כניסה לחשבון, למשל בגלל חסימת IP, בדיקת „אני לא רובוט” או הגבלת גיל, OpenTubeX מבקש אותו שוב מיד עם החשבון שלך, במקום להציע ניסיון חוזר איתו. כך YouTube יודע אילו מהסרטונים האלה הופעלו, גם כשהם לא נוספים להיסטוריית הצפייה."
   General Settings:
     Invidious Instance Credentials: 'נחוץ רק אם המופע מבקש שם משתמש וסיסמה. הם נשמרים רק במכשיר הזה ונשלחים רק למופע הזה.'
     Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
@@ -2760,6 +2787,8 @@ Tooltips:
     Disable Hardware Acceleration: משבית את האצת החומרה של המעבד הגרפי. עשוי לפתור בעיות גרפיות, אך כנראה יפגע בביצועים.
   SponsorBlock Settings:
     Always Show DeArrow Badge: משאיר את לחצן DeArrow גלוי בסרטונים שהכותרת או התמונה הממוזערת שלהם הוחלפו על ידי DeArrow, במקום רק במעבר עכבר מעליהם.
+  Twitch Account Settings:
+    Sync Follows: ערוצים שבמעקב ב־Twitch נכנסים למעקב גם כאן, וערוצים שהמעקב אחריהם מופסק שם יוצאים מהמעקב גם כאן. מעקב אחר ערוץ Twitch כאן או הפסקת המעקב אחריו עושים את אותו הדבר ב־Twitch. הסנכרון הראשון רק מוסיף ערוצים.
 The playlist is at the beginning. Enable loop to continue playing: רשימת ההשמעה בתחילתה. הפעילו לולאה כדי להמשיך לנגן
 External link opening has been disabled in Settings → Privacy: פתיחת קישורים חיצוניים הושבתה בהגדרות → פרטיות
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
@@ -2801,6 +2830,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: ניקוי חזרה A-B
   Video Zoom In: התקרבות בווידאו
   Video Zoom Out: התרחקות מהווידאו
+  Rotate Video Clockwise: סיבוב הסרטון בכיוון השעון
+  Rotate Video Counterclockwise: סיבוב הסרטון נגד כיוון השעון
   Tab Switcher: בורר לשוניות
   Undo Seek: ביטול הקפיצה האחרונה
   Redo Seek: ביצוע מחדש של קפיצה שבוטלה
@@ -3180,6 +3211,7 @@ Digital Wellbeing:
   Time for bed: "הגיע הזמן ללכת לישון"
   Bedtime started at: "שעת השינה התחילה ב־{time}."
   Remind Me in 10 Minutes: "להזכיר בעוד 10 דקות"
+  Skip Tonight: "דלג הלילה"
 Notification Center:
   Notifications: "התראות"
   Notifications With Unread: "התראות (שלא נקראו: {count})"
@@ -3303,3 +3335,10 @@ Removed Videos:
     Private: הערוץ {channel} הפך סרטון לפרטי
     Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
     Unavailable: סרטון מהערוץ {channel} כבר לא זמין
+Twitch Account:
+  Message Unconfirmed: "Twitch לא אישרה את ההודעה, ולכן ייתכן שהיא לא נשלחה."
+  Send a Message: שליחת הודעה בתור {name}
+  Send: שליחה
+  Follow Failed: "לא ניתן לעקוב אחר {name} ב־Twitch: {error}"
+  Unfollow Failed: "לא ניתן להפסיק לעקוב אחר {name} ב־Twitch: {error}"
+  Follows Synced: "הערוצים שבמעקב סונכרנו מ־Twitch: {added} נוספו, {removed} הוסרו"

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sincronizați acum"
     Synced: "Sincronizat cu YouTube"
     Sync Failed: "Sincronizarea cu YouTube nu a reușit: {error}"
+    Play With Account: "Redați automat videoclipurile blocate cu acest cont"
   Diagnostics:
     Diagnostics: Diagnosticare
     Description: Cât timp jurnalul de diagnosticare este activ, OpenTubeX păstrează în memorie mesajele recente din jurnal, ca să le poți atașa la rapoartele de erori. Nu le salvează și nu le trimite niciodată de la sine, iar dezactivarea jurnalului le șterge. Rapoartele omit cookie-urile, tokenurile, adresele IP și parametrii URL, dar pot include ID-urile videoclipurilor redate, așa că verifică un raport înainte de a-l distribui.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Avansat
     Advanced Description: Backenduri, memorie tampon, instrumente externe, proxy și diagnosticare
     Alternative providers: Furnizori de videoclipuri și metadate
+    Providers: Furnizori
+    System: Sistem
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tabletă'
     Video View Type:
       Full Width: Lățime completă
+      Per-Page View Types: Tipuri de vizualizare pe pagină
+      Global Setting: Folosește setarea globală ({viewType})
+      For Page: Tip de vizualizare video pentru {page}
     Grid Columns:
       Grid Columns: Coloanele grilei
       Playlist Grid Columns: Coloanele grilei de playlisturi
@@ -1109,6 +1115,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Capturi de ecran
       Timestamp Notes: Note cu marcaj temporal
+      Volume: Volum
+      Seeking: Derulare
     Enable FCast: "Activează FCast"
     Screenshot:
       Legacy Formats: "Formate mai vechi"
@@ -1369,7 +1377,7 @@ Settings:
     Tab Image Cache Effect: Imaginile filelor pot dispărea pentru scurt timp și vor fi recreate pe măsură ce filele sunt folosite.
     Playback Caches: Memorii cache pentru redare
     Playback Caches Description: Stochează adresele URL ale fluxurilor yt-dlp între sesiunile aplicației, împreună cu fișierele playerului YouTube. Memoria cache pentru adrese URL se aplică numai fluxurilor preluate cu yt-dlp.
-    Playback URL Cache Entry Size: Limita memoriei cache pentru adresele URL ale fluxurilor yt-dlp
+    Playback URL Cache Entry Size: Dimensiunea memoriei cache pentru adresele URL ale fluxurilor yt-dlp per videoclip
     Playback URL Cache Entry Size Tooltip: Stabilește dimensiunea maximă a fiecărei înregistrări de flux yt-dlp din memoria cache. Setați 0 MB pentru a dezactiva stocarea persistentă în cache a fluxurilor yt-dlp.
     Clear Playback Caches: Golește memoriile cache pentru redare
     Clear Playback Caches Confirmation: Goliți memoriile cache yt-dlp și ale playerului?
@@ -1819,6 +1827,7 @@ Settings:
     Custom Color: Culoare personalizată
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Afișează întotdeauna insigna DeArrow
+    Segment Categories: Categorii de segmente
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activează Return YouTube Dislike
@@ -1858,6 +1867,20 @@ Settings:
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."
+  Twitch Account Settings:
+    Twitch Account Settings: Cont Twitch
+    Unofficial App Warning: OpenTubeX nu este o aplicație oficială Twitch. La conectare, ceea ce faceți aici este asociat contului dvs. Twitch, iar Twitch poate restricționa conturile care folosesc aplicații neoficiale.
+    Sign In Explanation: "OpenTubeX se conectează ca aplicația TV a Twitch: aprobați conectarea pe site-ul Twitch, iar OpenTubeX nu vă vede niciodată parola. Conectarea rămâne pe acest dispozitiv și nu este sincronizată sau inclusă în copiile de rezervă. După conectare, puteți scrie în chat, sincroniza canalele pe care le urmăriți și viziona transmisiuni și videoclipuri în calitățile pe care Twitch le oferă doar spectatorilor conectați, cum ar fi 1440p, unde acest dispozitiv le poate reda."
+    Sign In Instructions: Deschideți pagina de conectare, conectați-vă la Twitch și introduceți codul de mai jos.
+    Sign In: Conectați-vă
+    Sign Out: Deconectați-vă
+    Signed In As: V-ați conectat la Twitch ca {name}
+    Signed Out: V-ați deconectat de la Twitch
+    Revoke Failed: V-ați deconectat de la Twitch, dar Twitch nu a confirmat încheierea conectării. O puteți deconecta din secțiunea Conexiuni a setărilor Twitch.
+    Signed out by Twitch: Twitch a încheiat conectarea. Conectați-vă din nou din Setări pentru a continua să folosiți contul.
+    Sync Follows: Sincronizați canalele urmărite cu Twitch
+    Synced: Sincronizat cu Twitch
+    Sync Failed: "Sincronizarea cu Twitch nu a reușit: {error}"
 Tutorial:
   Skip: Omite
   Next: Înainte
@@ -1984,6 +2007,7 @@ Channel:
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
 Video:
+  Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'
   External DRM Protected: "Videoclipurile protejate DRM nu pot fi redate în OpenTubeX, deoarece necesită componente proprietare, cu sursă închisă."
@@ -2369,6 +2393,8 @@ Video:
     Run: "Rulează"
     LaunchCanceledTemplate: "{externalPlayer} nu a fost deschis"
   Save Thumbnail: Salvează miniatura
+  IP block account hint: OpenTubeX poate reda aceste videoclipuri și cu contul dvs. YouTube. Conectați-vă în Setări > Conturi și sincronizare.
+  Retry With YouTube Account: Reîncearcă folosind contul YouTube
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2611,6 +2637,7 @@ Tooltips:
     Add to YouTube Watch History: "Videoclipurile pe care le redați sunt adăugate în istoricul vizionărilor YouTube, astfel încât recomandările YouTube să învețe din ele. Nu se adaugă nimic cât timp istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
     Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
+    Play With Account: "Când YouTube refuză să redea un videoclip fără conectare, de exemplu din cauza unei blocări IP, a unei verificări „nu sunt robot” sau a unei restricții de vârstă, OpenTubeX îl solicită imediat din nou folosind contul tău, în loc să ofere o nouă încercare cu acesta. Astfel, YouTube află care dintre aceste videoclipuri le redai, chiar și atunci când nu sunt adăugate în istoricul de vizionare."
   General Settings:
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
     Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
@@ -2756,6 +2783,8 @@ Tooltips:
     Disable Hardware Acceleration: Dezactivează accelerarea hardware a GPU-ului. Poate rezolva problemele grafice, dar probabil va reduce performanța.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
+  Twitch Account Settings:
+    Sync Follows: Canalele pe care le urmăriți pe Twitch sunt urmărite și aici, iar canalele pe care nu le mai urmăriți acolo nu mai sunt urmărite nici aici. Urmărirea sau anularea urmăririi unui canal Twitch aici face același lucru pe Twitch. Prima sincronizare doar adaugă canale.
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard
@@ -2797,6 +2826,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Șterge repetarea A-B
   Video Zoom In: Mărește videoclipul
   Video Zoom Out: Micșorează videoclipul
+  Rotate Video Clockwise: Rotește videoclipul în sensul acelor de ceasornic
+  Rotate Video Counterclockwise: Rotește videoclipul în sens invers acelor de ceasornic
   Tab Switcher: Comutator de file
   Undo Seek: Anulați ultimul salt
   Redo Seek: Refaceți un salt anulat
@@ -3174,6 +3205,7 @@ Digital Wellbeing:
   Time for bed: "E timpul pentru culcare"
   Bedtime started at: "Ora de culcare a început la {time}."
   Remind Me in 10 Minutes: "Amintește-mi peste 10 minute"
+  Skip Tonight: "Omite în seara asta"
 Notification Center:
   Notifications: "Notificări"
   Notifications With Unread: "Notificări (necitite: {count})"
@@ -3297,3 +3329,10 @@ Removed Videos:
     Private: "{channel} a făcut privat un videoclip"
     Unlisted: "{channel} a făcut nelistat un videoclip"
     Unavailable: Un videoclip de la {channel} nu mai este disponibil
+Twitch Account:
+  Message Unconfirmed: "Twitch nu a confirmat mesajul, așa că este posibil să nu fi fost trimis."
+  Send a Message: Trimiteți un mesaj ca {name}
+  Send: Trimiteți
+  Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"
+  Unfollow Failed: "Anularea urmăririi canalului {name} pe Twitch nu a reușit: {error}"
+  Follows Synced: "Canale urmărite sincronizate de pe Twitch: {added} adăugate, {removed} eliminate"

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { measureFullscreenDockToggle } from '../../e2e/helpers/fullscreen-docks.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run on a locked emulator with a current debug APK and a forwarded WebView.
 test('Android fullscreen docks animate without reflowing the player every frame', {
@@ -41,37 +41,23 @@ test('Android fullscreen docks animate without reflowing the player every frame'
       location.hash = '#/watch/jNQXAC9IVRw'
       return saved
     })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((component, media) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: false,
-        activeFormat: 'legacy',
-        videoTitle: 'Fullscreen dock performance test',
-        videoLengthSeconds: 60,
-        legacyFormats: [{
-          itag: 0,
-          qualityLabel: 'Test',
-          mimeType: 'video/webm',
-          width: 320,
-          height: 180,
-          bitrate: 0,
-          localFile: true,
-          url: `data:video/webm;base64,${media}`
-        }],
-      })
-    }, media)
+    watch = await replaceWatchVideo(page, {
+      localFilePlayback: false,
+      activeFormat: 'legacy',
+      videoTitle: 'Fullscreen dock performance test',
+      videoLengthSeconds: 60,
+      legacyFormats: [{
+        itag: 0,
+        qualityLabel: 'Test',
+        mimeType: 'video/webm',
+        width: 320,
+        height: 180,
+        bitrate: 0,
+        localFile: true,
+        url: `data:video/webm;base64,${media}`
+      }],
+    })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)

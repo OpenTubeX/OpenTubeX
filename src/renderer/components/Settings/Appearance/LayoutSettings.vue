@@ -1,277 +1,393 @@
 <template>
   <FtSettingsSection
-    :title="t('Settings.Categories.Layout')"
-    :icon="['fas', 'table-columns']"
+    :title="t('Settings.Theme Settings.Sections.Interface')"
+    :icon="['fas', 'display']"
   >
-    <h4 class="groupTitle">
-      {{ t('Settings.Theme Settings.Sections.Interface') }}
-    </h4>
-    <FtFlexBox class="themeSelectRow">
-      <FtSelect
+    <div class="settingsRows">
+      <FtSettingsRow
         v-if="IS_CAPACITOR"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Mobile Layout.Mobile Layout')"
-        :value="capacitorLayoutMode"
-        setting-key="capacitorLayoutMode"
-        :select-names="capacitorLayoutModeNames"
-        :select-values="CAPACITOR_LAYOUT_MODE_VALUES"
-        :icon="['fas', 'display']"
-        @change="store.dispatch('updateCapacitorLayoutMode', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
-        :value="modalBackdrop"
-        setting-key="modalBackdrop"
-        :select-names="modalBackdropNames"
-        :select-values="MODAL_BACKDROP_VALUES"
-        :tooltip="t('Tooltips.Theme Settings.Modal Backdrop')"
-        :icon="['fas', 'opacity']"
-        @change="store.dispatch('updateModalBackdrop', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Theme Settings.UI Density.UI Density')"
-        :value="uiDensity"
-        setting-key="uiDensity"
-        :select-names="uiDensityNames"
-        :select-values="UI_DENSITY_VALUES"
-        :tooltip="t('Tooltips.Theme Settings.UI Density')"
-        :icon="['fas', 'density']"
-        @change="store.dispatch('updateUiDensity', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Link Underlines.Link Underlines')"
-        :value="linkUnderline"
-        setting-key="linkUnderline"
-        :select-names="linkUnderlineNames"
-        :select-values="LINK_UNDERLINE_VALUES"
-        :icon="['fas', 'underline']"
-        @change="store.dispatch('updateLinkUnderline', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
-        :value="store.getters.getReducedMotion"
-        setting-key="reducedMotion"
-        :select-names="reducedMotionNames"
-        :select-values="REDUCED_MOTION_VALUES"
-        :icon="['fas', 'gauge']"
-        @change="store.dispatch('updateReducedMotion', $event)"
-      />
-    </FtFlexBox>
-    <div
-      v-if="usingElectron"
-      class="switchColumnGrid"
-    >
-      <div class="switchColumn">
+        :title="t('Settings.General Settings.Mobile Layout.Mobile Layout')"
+        :icon="['fas', 'smartphone']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Mobile Layout.Mobile Layout')"
+          :value="capacitorLayoutMode"
+          setting-key="capacitorLayoutMode"
+          :select-names="capacitorLayoutModeNames"
+          :select-values="CAPACITOR_LAYOUT_MODE_VALUES"
+          @change="store.dispatch('updateCapacitorLayoutMode', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="usingElectron"
+        :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
+        :tooltip="$t('Tooltips.Theme Settings.Use Custom Title Bar')"
+        :icon="['fas', 'horizontal-tabs']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Use Custom Title Bar')"
-          :tooltip="$t('Tooltips.Theme Settings.Use Custom Title Bar')"
-          compact
+          hide-label
           :default-value="restartSettingValues.customTitleBar"
           setting-key="customTitleBar"
           @change="requestRestart('customTitleBar', $event)"
         />
-      </div>
-    </div>
-    <FtSliderGrid>
-      <FtSlider
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="usingElectron || IS_CAPACITOR"
-        :label="$t('Settings.Theme Settings.UI Scale')"
-        :default-value="uiScale"
-        :min-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MIN : UI_SCALE.MIN"
-        :max-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MAX : UI_SCALE.MAX"
-        :step="UI_SCALE.STEP"
-        value-extension="%"
-        @change="updateUiScale"
-      />
-      <FtSlider
-        :label="t('Settings.Theme Settings.Font Size')"
-        :default-value="fontSize"
-        setting-key="fontSize"
-        :min-value="MIN_FONT_SIZE"
-        :max-value="MAX_FONT_SIZE"
-        :step="5"
-        value-extension="%"
-        @change="store.dispatch('updateFontSize', $event)"
-      />
-      <FtSlider
-        :label="t('Settings.Theme Settings.UI Roundness')"
-        :default-value="uiRoundness"
-        setting-key="uiRoundness"
-        :min-value="0"
-        :max-value="200"
-        :step="5"
-        value-extension="%"
-        @input="previewUiRoundness"
-        @change="updateUiRoundness"
-      />
-      <FtSlider
-        :label="t('Settings.Theme Settings.Animation Speed')"
-        :default-value="animationSpeed"
-        setting-key="animationSpeed"
-        :min-value="25"
-        :max-value="200"
-        :step="5"
-        :disabled="reducedMotionEnabled"
-        value-extension="%"
-        @input="previewAnimationSpeed"
-        @change="updateAnimationSpeed"
-      />
-    </FtSliderGrid>
+        :title="$t('Settings.Theme Settings.UI Scale')"
+        :icon="['fas', 'magnifying-glass']"
+      >
+        <FtSlider
+          hide-label
+          :label="$t('Settings.Theme Settings.UI Scale')"
+          :default-value="uiScale"
+          :min-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MIN : UI_SCALE.MIN"
+          :max-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MAX : UI_SCALE.MAX"
+          :step="UI_SCALE.STEP"
+          value-extension="%"
+          @change="updateUiScale"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Font Size')"
+        :icon="['fas', 'font']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Font Size')"
+          :default-value="fontSize"
+          setting-key="fontSize"
+          :min-value="MIN_FONT_SIZE"
+          :max-value="MAX_FONT_SIZE"
+          :step="5"
+          value-extension="%"
+          @change="store.dispatch('updateFontSize', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.UI Density.UI Density')"
+        :description="t('Tooltips.Theme Settings.UI Density')"
+        :icon="['fas', 'density']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.Theme Settings.UI Density.UI Density')"
+          :value="uiDensity"
+          setting-key="uiDensity"
+          :select-names="uiDensityNames"
+          :select-values="UI_DENSITY_VALUES"
+          @change="store.dispatch('updateUiDensity', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.UI Roundness')"
+        :icon="['fas', 'circle']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.UI Roundness')"
+          :default-value="uiRoundness"
+          setting-key="uiRoundness"
+          :min-value="0"
+          :max-value="200"
+          :step="5"
+          value-extension="%"
+          @input="previewUiRoundness"
+          @change="updateUiRoundness"
+        />
+      </FtSettingsRow>
+      <!-- Mobile apps never blur behind dialogs and sheets (see App.vue). -->
+      <FtSettingsRow
+        v-if="!IS_CAPACITOR"
+        :title="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
+        :description="t('Tooltips.Theme Settings.Modal Backdrop')"
+        :icon="['fas', 'opacity']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
+          :value="modalBackdrop"
+          setting-key="modalBackdrop"
+          :select-names="modalBackdropNames"
+          :select-values="MODAL_BACKDROP_VALUES"
+          @change="store.dispatch('updateModalBackdrop', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Link Underlines.Link Underlines')"
+        :icon="['fas', 'underline']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Link Underlines.Link Underlines')"
+          :value="linkUnderline"
+          setting-key="linkUnderline"
+          :select-names="linkUnderlineNames"
+          :select-values="LINK_UNDERLINE_VALUES"
+          @change="store.dispatch('updateLinkUnderline', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
+        :icon="['fas', 'pause']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
+          :value="store.getters.getReducedMotion"
+          setting-key="reducedMotion"
+          :select-names="reducedMotionNames"
+          :select-values="REDUCED_MOTION_VALUES"
+          @change="store.dispatch('updateReducedMotion', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Animation Speed')"
+        :icon="['fas', 'gauge']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Animation Speed')"
+          :default-value="animationSpeed"
+          setting-key="animationSpeed"
+          :min-value="25"
+          :max-value="200"
+          :step="5"
+          :disabled="reducedMotionEnabled"
+          value-extension="%"
+          @input="previewAnimationSpeed"
+          @change="updateAnimationSpeed"
+        />
+      </FtSettingsRow>
+    </div>
     <InterfaceCustomizer />
-    <h4 class="groupTitle">
-      {{ t('Settings.Theme Settings.Sections.Side Bar and Header') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
+  </FtSettingsSection>
+  <FtSettingsSection
+    :title="t('Settings.Theme Settings.Sections.Side Bar and Header')"
+    :icon="['fas', 'bars']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Expand Side Bar by Default')"
+        :icon="['fas', 'bars']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Expand Side Bar by Default')"
-          compact
+          hide-label
           :default-value="expandSideBar"
           setting-key="expandSideBar"
           @change="handleExpandSideBar"
         />
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
-          compact
-          :default-value="hideSideBarOnWatchPages"
-          setting-key="hideSideBarOnWatchPages"
-          @change="updateHideSideBarOnWatchPages"
-        />
-        <FtToggleSwitch
-          v-if="usingElectron || IS_CAPACITOR"
-          :label="$t('Settings.Theme Settings.Move Downloads to App Header')"
-          compact
-          :default-value="moveDownloadsToAppHeader"
-          setting-key="moveDownloadsToAppHeader"
-          @change="updateMoveDownloadsToAppHeader"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
-          compact
-          :default-value="alwaysShowMobileSearchBar"
-          setting-key="alwaysShowMobileSearchBar"
-          @change="store.dispatch('updateAlwaysShowMobileSearchBar', $event)"
-        />
-      </div>
-      <div class="switchColumn">
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Hide Side Bar Labels')"
+        :icon="['fas', 'font']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Hide Side Bar Labels')"
-          compact
+          hide-label
           :default-value="hideLabelsSideBar"
           setting-key="hideLabelsSideBar"
           @change="updateHideLabelsSideBar"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
+        :icon="['fas', 'eye-slash']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Theme Settings.Hide Side Bar on Watch Pages')"
+          hide-label
+          :default-value="hideSideBarOnWatchPages"
+          setting-key="hideSideBarOnWatchPages"
+          @change="updateHideSideBarOnWatchPages"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Hide OpenTubeX Header Logo')"
+        :icon="['fas', 'house']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Hide OpenTubeX Header Logo')"
-          compact
+          hide-label
           :default-value="hideHeaderLogo"
           setting-key="hideHeaderLogo"
           @change="updateHideHeaderLogo"
         />
+      </FtSettingsRow>
+      <template v-if="usingElectron || IS_CAPACITOR">
+        <FtSettingsRow
+          :title="$t('Settings.Theme Settings.Move Downloads to App Header')"
+          :icon="['fas', 'download']"
+        >
+          <FtToggleSwitch
+            :label="$t('Settings.Theme Settings.Move Downloads to App Header')"
+            hide-label
+            :default-value="moveDownloadsToAppHeader"
+            setting-key="moveDownloadsToAppHeader"
+            @change="updateMoveDownloadsToAppHeader"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="$t('Settings.Theme Settings.Move Settings to App Header')"
+          :icon="['fas', 'gear']"
+        >
+          <FtToggleSwitch
+            :label="$t('Settings.Theme Settings.Move Settings to App Header')"
+            hide-label
+            :default-value="moveSettingsToAppHeader"
+            setting-key="moveSettingsToAppHeader"
+            @change="updateMoveSettingsToAppHeader"
+          />
+        </FtSettingsRow>
+      </template>
+      <FtSettingsRow
+        v-if="IS_CAPACITOR"
+        :title="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
+        :icon="['fas', 'magnifying-glass']"
+      >
         <FtToggleSwitch
-          v-if="usingElectron || IS_CAPACITOR"
-          :label="$t('Settings.Theme Settings.Move Settings to App Header')"
-          compact
-          :default-value="moveSettingsToAppHeader"
-          setting-key="moveSettingsToAppHeader"
-          @change="updateMoveSettingsToAppHeader"
+          :label="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
+          hide-label
+          :default-value="alwaysShowMobileSearchBar"
+          setting-key="alwaysShowMobileSearchBar"
+          @change="store.dispatch('updateAlwaysShowMobileSearchBar', $event)"
         />
-      </div>
-    </div>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Theme Settings.Visible Search Suggestions')"
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Visible Search Suggestions')"
         :tooltip="t('Tooltips.Theme Settings.Visible Search Suggestions')"
-        :default-value="visibleSearchSuggestions"
-        setting-key="visibleSearchSuggestions"
-        :min-value="5"
-        :max-value="50"
-        :step="1"
-        @change="store.dispatch('updateVisibleSearchSuggestions', $event)"
-      />
-    </FtSliderGrid>
-    <template v-if="usingElectron || IS_CAPACITOR">
-      <h4 class="groupTitle">
-        {{ t('Settings.Theme Settings.Sections.Tabs') }}
-      </h4>
-      <div class="switchColumnGrid">
-        <div class="switchColumn">
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Show Tab Icons')"
-            compact
-            :default-value="showTabIcons"
-            setting-key="showTabIcons"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="updateShowTabIcons"
-          />
-          <FtToggleSwitch
-            v-if="usingElectron"
-            :label="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
-            compact
-            :default-value="store.getters.getNewTabButtonNextToTabs"
-            setting-key="newTabButtonNextToTabs"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateNewTabButtonNextToTabs', $event)"
-          />
-        </div>
-        <div class="switchColumn">
-          <FtToggleSwitch
-            :label="$t('Settings.Theme Settings.Show Tab Previews')"
-            compact
-            :default-value="showTabPreviews"
-            setting-key="showTabPreviews"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="updateShowTabPreviews"
-          />
-          <FtToggleSwitch
-            v-if="usingElectron"
-            :label="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
-            :tooltip="$t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
-            compact
-            :default-value="store.getters.getToggleTabPlaybackWithIcon"
-            setting-key="toggleTabPlaybackWithIcon"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateToggleTabPlaybackWithIcon', $event)"
-          />
-        </div>
-      </div>
-      <FtFlexBox
+        :icon="['fas', 'search-suggestions']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Visible Search Suggestions')"
+          :default-value="visibleSearchSuggestions"
+          setting-key="visibleSearchSuggestions"
+          :min-value="5"
+          :max-value="50"
+          :step="1"
+          @change="store.dispatch('updateVisibleSearchSuggestions', $event)"
+        />
+      </FtSettingsRow>
+    </div>
+  </FtSettingsSection>
+  <FtSettingsSection
+    v-if="usingElectron || IS_CAPACITOR"
+    :title="t('Settings.Theme Settings.Sections.Tabs')"
+    :icon="['fas', 'horizontal-tabs']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
         v-if="usingElectron"
-        class="themeSelectRow"
+        :title="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
+        :icon="['fas', 'vertical-tabs']"
       >
         <FtSelect
-          size-to-content
+          hide-label
           :placeholder="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
           :value="tabBarPosition"
           setting-key="tabBarPosition"
           :select-names="tabBarPositionNames"
           :select-values="TAB_BAR_POSITIONS"
-          :icon="['fac', 'horizontal-tabs']"
           @change="updateTabBarPosition"
         />
-        <FtSelect
-          size-to-content
-          :placeholder="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
-          :value="store.getters.getTabLoadingIndicator"
-          setting-key="tabLoadingIndicator"
-          :select-names="[
-            t('Settings.Theme Settings.Tab Loading Indicator.Bar'),
-            t('Settings.Theme Settings.Tab Loading Indicator.Dot')
-          ]"
-          :select-values="['bar', 'dot']"
-          :icon="['fas', 'gauge']"
-          @change="store.dispatch('updateTabLoadingIndicator', $event)"
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Show Tab Icons')"
+        :icon="['fas', 'images']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Theme Settings.Show Tab Icons')"
+          hide-label
+          :default-value="showTabIcons"
+          setting-key="showTabIcons"
+          :disabled="!store.getters.getTabsEnabled"
+          @change="updateShowTabIcons"
         />
-      </FtFlexBox>
-      <FtSliderGrid>
+        <template
+          v-if="usingElectron && showTabIcons"
+          #details
+        >
+          <FtButton
+            class="loadTabIconsButton"
+            :label="loadingTabIcons
+              ? $t('Settings.Theme Settings.Loading Missing Tab Icons')
+              : $t('Settings.Theme Settings.Load Missing Tab Icons')"
+            :icon="['fas', 'download']"
+            :disabled="loadingTabIcons || !hasMissingTabIcons"
+            @click="loadTabIcons"
+          />
+        </template>
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Show Tab Previews')"
+        :icon="['fas', 'eye']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Theme Settings.Show Tab Previews')"
+          hide-label
+          :default-value="showTabPreviews"
+          setting-key="showTabPreviews"
+          :disabled="!store.getters.getTabsEnabled"
+          @change="updateShowTabPreviews"
+        />
+      </FtSettingsRow>
+      <template v-if="usingElectron">
+        <FtSettingsRow
+          :title="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
+          :icon="['fas', 'plus']"
+        >
+          <FtToggleSwitch
+            :label="$t('Settings.Theme Settings.Show New Tab Button Next to Tabs')"
+            hide-label
+            :default-value="store.getters.getNewTabButtonNextToTabs"
+            setting-key="newTabButtonNextToTabs"
+            :disabled="!store.getters.getTabsEnabled"
+            @change="store.dispatch('updateNewTabButtonNextToTabs', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
+          :description="$t('Tooltips.Theme Settings.Toggle Playback With Tab Icon')"
+          :icon="['fas', 'play']"
+        >
+          <FtToggleSwitch
+            :label="$t('Settings.Theme Settings.Toggle Playback With Tab Icon')"
+            hide-label
+            :default-value="store.getters.getToggleTabPlaybackWithIcon"
+            setting-key="toggleTabPlaybackWithIcon"
+            :disabled="!store.getters.getTabsEnabled"
+            @change="store.dispatch('updateToggleTabPlaybackWithIcon', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
+          :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
+          :icon="['fas', 'circle-half-stroke']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
+            :value="store.getters.getTabLoadingIndicator"
+            setting-key="tabLoadingIndicator"
+            :select-names="[
+              t('Settings.Theme Settings.Tab Loading Indicator.Bar'),
+              t('Settings.Theme Settings.Tab Loading Indicator.Dot')
+            ]"
+            :select-values="['bar', 'dot']"
+            @change="store.dispatch('updateTabLoadingIndicator', $event)"
+          />
+        </FtSettingsRow>
+      </template>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Tab Width')"
+        :description="$t('Tooltips.Theme Settings.Tab Width')"
+        :icon="['fas', 'right-left']"
+      >
         <FtSlider
+          hide-label
           :label="$t('Settings.Theme Settings.Tab Width')"
-          :tooltip="$t('Tooltips.Theme Settings.Tab Width')"
           :default-value="fixedTabWidthSliderValue"
           setting-key="fixedTabWidth"
           :min-value="AUTO_TAB_WIDTH_SLIDER_VALUE"
@@ -283,8 +399,14 @@
           @input="previewFixedTabWidth"
           @change="updateFixedTabWidth"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="usingElectron"
+        :title="$t('Settings.Theme Settings.Vertical Tab Height')"
+        :icon="['fas', 'grip-lines']"
+      >
         <FtSlider
-          v-if="usingElectron"
+          hide-label
           :label="$t('Settings.Theme Settings.Vertical Tab Height')"
           :default-value="verticalTabHeight"
           setting-key="verticalTabHeight"
@@ -296,163 +418,156 @@
           @input="previewVerticalTabHeight"
           @change="updateVerticalTabHeight"
         />
-      </FtSliderGrid>
-      <FtFlexBox v-if="usingElectron && showTabIcons">
-        <FtButton
-          :label="loadingTabIcons
-            ? $t('Settings.Theme Settings.Loading Missing Tab Icons')
-            : $t('Settings.Theme Settings.Load Missing Tab Icons')"
-          :icon="['fas', 'download']"
-          :disabled="loadingTabIcons || !hasMissingTabIcons"
-          @click="loadTabIcons"
-        />
-      </FtFlexBox>
-    </template>
-    <h4 class="groupTitle">
-      {{ t('Settings.Theme Settings.Sections.Player') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Use Grid Player Menu')"
-          :tooltip="$t('Tooltips.Theme Settings.Use Grid Player Menu')"
-          compact
-          :default-value="usePlayerMenuGrid"
-          setting-key="usePlayerMenuGrid"
-          @change="updateUsePlayerMenuGrid"
-        />
-        <FtToggleSwitch
-          v-if="IS_CAPACITOR"
-          :label="t('Settings.Theme Settings.Compact Mobile Mini Player')"
-          compact
-          :default-value="compactMobileMiniPlayer"
-          setting-key="compactMobileMiniPlayer"
-          @change="store.dispatch('updateCompactMobileMiniPlayer', $event)"
-        />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Frosted Glass Player UI')"
-          compact
-          :default-value="useFrostedGlassPlayerUi"
-          setting-key="useFrostedGlassPlayerUi"
-          @change="store.dispatch('updateUseFrostedGlassPlayerUi', $event)"
-        />
-      </div>
+      </FtSettingsRow>
     </div>
-    <h4 class="groupTitle">
-      {{ t('Settings.Theme Settings.Sections.Scrolling') }}
-    </h4>
-    <div class="switchColumnGrid">
-      <div
-        v-if="usingElectron || !IS_CAPACITOR"
-        class="switchColumn"
+  </FtSettingsSection>
+  <FtSettingsSection
+    :title="t('Settings.Theme Settings.Sections.Scrolling')"
+    :icon="['fas', 'arrow-down']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
+        v-if="usingElectron"
+        :title="$t('Settings.Theme Settings.Disable Smooth Scrolling')"
+        :icon="['fas', 'arrow-down']"
       >
         <FtToggleSwitch
-          v-if="usingElectron"
           :label="$t('Settings.Theme Settings.Disable Smooth Scrolling')"
-          compact
+          hide-label
           :default-value="restartSettingValues.disableSmoothScrolling"
           @change="requestRestart('disableSmoothScrolling', $event)"
         />
-        <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
-          :label="t('Settings.Theme Settings.Click Scrollbar Track to Scroll')"
-          :tooltip="t('Tooltips.Theme Settings.Click Scrollbar Track to Scroll')"
-          compact
-          :default-value="scrollbarTrackClicks"
-          setting-key="scrollbarTrackClicks"
-          @change="store.dispatch('updateScrollbarTrackClicks', $event)"
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Scroll Speed')"
+        :description="t('Tooltips.Theme Settings.Scroll Speed')"
+        :icon="['fas', 'gauge']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Scroll Speed')"
+          :default-value="scrollSpeed"
+          setting-key="scrollSpeed"
+          :min-value="MIN_SCROLL_SPEED"
+          :max-value="MAX_SCROLL_SPEED"
+          :step="SCROLL_SPEED_STEP"
+          value-extension="%"
+          @change="updateScrollSpeed"
         />
-      </div>
-      <div class="switchColumn">
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Always Show Scrollbars')"
+        :tooltip="$t('Tooltips.Theme Settings.Always Show Scrollbars')"
+        :icon="['fas', 'eye']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Always Show Scrollbars')"
-          :tooltip="$t('Tooltips.Theme Settings.Always Show Scrollbars')"
-          compact
+          hide-label
           :default-value="alwaysShowScrollbars"
           setting-key="alwaysShowScrollbars"
           @change="updateAlwaysShowScrollbars"
         />
-      </div>
-    </div>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Theme Settings.Scrollbar Width')"
-        :default-value="scrollbarThumbWidth"
-        setting-key="scrollbarThumbWidth"
-        :min-value="MIN_SCROLLBAR_THUMB_WIDTH"
-        :max-value="MAX_SCROLLBAR_THUMB_WIDTH"
-        :step="SCROLLBAR_THUMB_WIDTH_STEP"
-        value-extension="px"
-        @input="previewScrollbarThumbWidth"
-        @change="updateScrollbarThumbWidth"
-      />
-      <FtSlider
-        :label="t('Settings.Theme Settings.Scroll Speed')"
-        :tooltip="t('Tooltips.Theme Settings.Scroll Speed')"
-        :default-value="scrollSpeed"
-        setting-key="scrollSpeed"
-        :min-value="MIN_SCROLL_SPEED"
-        :max-value="MAX_SCROLL_SPEED"
-        :step="SCROLL_SPEED_STEP"
-        value-extension="%"
-        @change="updateScrollSpeed"
-      />
-    </FtSliderGrid>
-    <h4 class="groupTitle">
-      {{ t('Settings.Theme Settings.Sections.Notifications') }}
-    </h4>
-    <FtFlexBox class="themeSelectRow">
-      <FtSelect
-        size-to-content
-        :placeholder="$t('Settings.Theme Settings.Toast Position.Toast Position')"
-        :value="toastPosition"
-        setting-key="toastPosition"
-        :select-names="toastPositionNames"
-        :select-values="TOAST_POSITION_VALUES"
-        :icon="['fas', 'message']"
-        @change="updateToastPosition"
-      />
-      <div class="testToastAction">
-        <FtButton
-          class="testToastButton"
-          :label="t('Settings.Theme Settings.Toast Position.Test Toast')"
-          :icon="['fas', 'message']"
-          @click="showTestToast"
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="!IS_CAPACITOR"
+        :title="t('Settings.Theme Settings.Click Scrollbar Track to Scroll')"
+        :tooltip="t('Tooltips.Theme Settings.Click Scrollbar Track to Scroll')"
+        :icon="['fas', 'grip-lines']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Theme Settings.Click Scrollbar Track to Scroll')"
+          hide-label
+          :default-value="scrollbarTrackClicks"
+          setting-key="scrollbarTrackClicks"
+          @change="store.dispatch('updateScrollbarTrackClicks', $event)"
         />
-      </div>
-    </FtFlexBox>
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Scrollbar Width')"
+        :icon="['fas', 'right-left']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Scrollbar Width')"
+          :default-value="scrollbarThumbWidth"
+          setting-key="scrollbarThumbWidth"
+          :min-value="MIN_SCROLLBAR_THUMB_WIDTH"
+          :max-value="MAX_SCROLLBAR_THUMB_WIDTH"
+          :step="SCROLLBAR_THUMB_WIDTH_STEP"
+          value-extension="px"
+          @input="previewScrollbarThumbWidth"
+          @change="updateScrollbarThumbWidth"
+        />
+      </FtSettingsRow>
+    </div>
+  </FtSettingsSection>
+  <FtSettingsSection
+    :title="t('Settings.Theme Settings.Sections.Notifications')"
+    :icon="['fas', 'bell']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Toast Position.Toast Position')"
+        :icon="['fas', 'message']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="$t('Settings.Theme Settings.Toast Position.Toast Position')"
+          :value="toastPosition"
+          setting-key="toastPosition"
+          :select-names="toastPositionNames"
+          :select-values="TOAST_POSITION_VALUES"
+          @change="updateToastPosition"
+        />
+        <template #details>
+          <FtButton
+            class="testToastButton"
+            :label="t('Settings.Theme Settings.Toast Position.Test Toast')"
+            :icon="['fas', 'message']"
+            @click="showTestToast"
+          />
+        </template>
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Show Toast Timeout Indicator')"
+        :icon="['fas', 'clock']"
+      >
         <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Show Toast Timeout Indicator')"
-          compact
+          hide-label
           :default-value="showToastTimeoutIndicator"
           setting-key="showToastTimeoutIndicator"
           @change="updateShowToastTimeoutIndicator"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Only Show Important Notifications')"
+        :tooltip="$t('Tooltips.Theme Settings.Only Show Important Notifications')"
+        :icon="['fas', 'bell-slash']"
+      >
         <FtToggleSwitch
-          v-if="!IS_CAPACITOR"
+          :label="$t('Settings.Theme Settings.Only Show Important Notifications')"
+          hide-label
+          :default-value="onlyShowImportantToasts"
+          setting-key="onlyShowImportantToasts"
+          @change="store.dispatch('updateOnlyShowImportantToasts', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="!IS_CAPACITOR"
+        :title="$t('Settings.Theme Settings.Show Progress as Notification')"
+        :tooltip="$t('Tooltips.Theme Settings.Show Progress as Notification')"
+        :icon="['fas', 'bars-progress']"
+      >
+        <FtToggleSwitch
           :label="$t('Settings.Theme Settings.Show Progress as Notification')"
-          :tooltip="$t('Tooltips.Theme Settings.Show Progress as Notification')"
-          compact
+          hide-label
           :default-value="store.getters.getEffectiveShowProgressBarToast"
           setting-key="showProgressBarToast"
           :disabled="onlyShowImportantToasts"
           @change="updateShowProgressBarToast"
         />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="$t('Settings.Theme Settings.Only Show Important Notifications')"
-          :tooltip="$t('Tooltips.Theme Settings.Only Show Important Notifications')"
-          compact
-          :default-value="onlyShowImportantToasts"
-          setting-key="onlyShowImportantToasts"
-          @change="store.dispatch('updateOnlyShowImportantToasts', $event)"
-        />
-      </div>
+      </FtSettingsRow>
     </div>
     <FtPrompt
       v-if="restartPromptSetting !== null"
@@ -471,12 +586,11 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
-import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
@@ -524,9 +638,7 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
 const CAPACITOR_LAYOUT_MODE_VALUES = ['auto', 'phone', 'tablet']
-const compactMobileMiniPlayer = computed(() => store.getters.getCompactMobileMiniPlayer)
 const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
-const useFrostedGlassPlayerUi = computed(() => store.getters.getUseFrostedGlassPlayerUi)
 const capacitorLayoutModeNames = computed(() => [
   t('Settings.General Settings.Mobile Layout.Automatic'),
   t('Settings.General Settings.Mobile Layout.Phone'),
@@ -702,16 +814,6 @@ const showToastTimeoutIndicator = computed(() => store.getters.getShowToastTimeo
  */
 function updateShowToastTimeoutIndicator(value) {
   store.dispatch('updateShowToastTimeoutIndicator', value)
-}
-
-/** @type {import('vue').ComputedRef<boolean>} */
-const usePlayerMenuGrid = computed(() => store.getters.getUsePlayerMenuGrid)
-
-/**
- * @param {boolean} value
- */
-function updateUsePlayerMenuGrid(value) {
-  store.dispatch('updateUsePlayerMenuGrid', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -950,43 +1052,11 @@ function handleRestartPrompt(value) {
 }
 </script>
 
-<style scoped src="./themeSelectRow.css" />
 <style scoped>
-.groupTitle:not(:first-child) {
-  margin-block-start: 1.5em;
-}
-
-.testToastAction {
-  display: flex;
-  justify-content: center;
-}
-
-.testToastButton {
-  margin-block: var(--settings-control-margin);
-}
-
-@container settings-content (width <= 580px) {
-  .testToastAction {
-    inline-size: 100%;
-  }
-}
-
-/* A select's icons sit after its field, so space before it balances them,
-   minus the marker gutter, and centers the field in its row. */
-.themeSelectRow :deep(.select) {
-  margin-inline-start: max(0px, var(--select-indicator-space) - var(--settings-marker-gutter, 0px));
-}
-
-/* Stacked, the selects fill the card, as stacked selects on phones do
-   elsewhere. */
-@container settings-content (width <= 460px) {
-  .themeSelectRow {
-    grid-template-columns: minmax(0, 1fr);
-    padding-inline: 8px;
-  }
-
-  .themeSelectRow :deep(.select) {
-    margin-inline-start: 0;
-  }
+/* Buttons that act on a row's setting sit below its text. */
+.testToastButton,
+.loadTabIconsButton {
+  margin-block-start: 8px;
+  margin-inline-start: 0;
 }
 </style>

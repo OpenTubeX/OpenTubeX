@@ -32,7 +32,7 @@ test('builds a bounded Android media state for the presented player', () => {
   })
 })
 
-test('media updates throttle successful ticks and retry rejected requests', async () => {
+test('media updates skip steady position ticks and retry rejected requests', async () => {
   const capacitor = globalThis.Capacitor
   const previousHeaders = capacitor.PluginHeaders
   const previousNativePromise = capacitor.nativePromise
@@ -72,17 +72,24 @@ test('media updates throttle successful ticks and retry rejected requests', asyn
     await setImmediate()
     assert.equal(calls.length, 2)
 
-    time = 2250
-    updateAndroidMediaSession({ ...state, positionState: { ...state.positionState, position: 11.5 } })
+    // Android advances the position from the rate, so steady playback sends nothing more.
+    time = 11250
+    updateAndroidMediaSession({ ...state, positionState: { ...state.positionState, position: 20.25 } })
+    await setImmediate()
+    assert.equal(calls.length, 2)
+
+    // A seek or stall moves the position away from where Android expects it.
+    time = 11300
+    updateAndroidMediaSession({ ...state, positionState: { ...state.positionState, position: 60 } })
     await setImmediate()
     assert.equal(calls.length, 3)
 
-    time = 2300
-    updateAndroidMediaSession({ ...state, metadata: { title: 'Updated' } })
+    time = 11350
+    updateAndroidMediaSession({ ...state, metadata: { title: 'Updated' }, positionState: { ...state.positionState, position: 60.05 } })
     await setImmediate()
     assert.equal(calls.length, 4)
 
-    time = 2350
+    time = 11400
     updateAndroidMediaSession({ ...state, playbackState: 'none' })
     await setImmediate()
     assert.deepEqual(calls.map(call => call.method), ['update', 'update', 'update', 'update', 'clear'])

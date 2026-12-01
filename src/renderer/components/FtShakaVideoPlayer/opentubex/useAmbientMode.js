@@ -48,7 +48,8 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
       videoElement.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
       (!videoTimeChanged && blendTicksRemaining === 0)) {
       // Nothing left to draw and no new frames coming: 'play' restarts the timer.
-      if (playbackListenersAttached && videoElement?.paused && blendTicksRemaining === 0) {
+      // While the app is hidden, showing it again restarts the timer.
+      if (isAppHidden() || (playbackListenersAttached && videoElement?.paused && blendTicksRemaining === 0)) {
         pauseAmbientTicking()
       }
 
@@ -118,7 +119,7 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
   }
 
   function resumeAmbientTicking() {
-    if (frameInterval !== null || !enabled.value) {
+    if (frameInterval !== null || !enabled.value || isAppHidden()) {
       return
     }
 
@@ -191,7 +192,16 @@ export function useAmbientMode({ enabled, mirrored, rotation, video }) {
     }
   })
 
-  onBeforeUnmount(stopAmbientFrames)
+  function handleVisibilityChange() {
+    if (!isAppHidden()) resumeAmbientTicking()
+  }
+
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+    stopAmbientFrames()
+  })
 
   return {
     ambientCanvas,

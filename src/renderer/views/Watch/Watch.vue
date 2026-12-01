@@ -441,9 +441,18 @@
                     {{ $t('Video.Configure Restricted Playback Cookies Hint') }}
                   </p>
                   <div
-                    v-if="canTryRestrictedPlaybackWithCookies || canRetryWithOtherPlaybackEngine"
+                    v-if="canRetryWithYouTubeAccount || canTryRestrictedPlaybackWithCookies || canRetryWithOtherPlaybackEngine"
                     class="errorActions"
                   >
+                    <FtButton
+                      v-if="canRetryWithYouTubeAccount"
+                      class="errorActionButton"
+                      :label="$t('Video.Retry With YouTube Account')"
+                      :icon="['fas', 'circle-user']"
+                      :text-color="null"
+                      :background-color="null"
+                      @click="retryWithYouTubeAccount"
+                    />
                     <FtButton
                       v-if="canTryRestrictedPlaybackWithCookies"
                       class="errorActionButton"

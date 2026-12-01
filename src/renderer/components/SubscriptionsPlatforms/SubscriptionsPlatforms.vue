@@ -78,6 +78,7 @@ import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
@@ -170,7 +171,8 @@ watch(isBannerShown, shown => {
 })
 
 // Full width is a single-column grid, so its items render as grid cards.
-const layout = computed(() => store.getters.getListType === 'list' ? 'list' : 'grid')
+const listType = useListType()
+const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 
 const lastRefreshTimestamp = computed(() => platformFeedLastRefresh.value === null
   ? ''

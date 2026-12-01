@@ -141,12 +141,14 @@ export function createMobileDlnaCast(native, screenWake = playbackScreenWake, se
     },
 
     async hasFailed(castId) {
-      const result = await native.hasFailed({ castId })
-      return result.failed && !result.stopped
+      return (await cast.relayState(castId)).failed
     },
 
-    async hasStopped(castId) {
-      return Boolean((await native.hasFailed({ castId })).stopped)
+    /** Whether the relay failed, or was stopped from its notification, in one native call. */
+    async relayState(castId) {
+      const result = await native.hasFailed({ castId })
+      const stopped = Boolean(result.stopped)
+      return { stopped, failed: Boolean(result.failed) && !stopped }
     },
 
     async stop(castId) {

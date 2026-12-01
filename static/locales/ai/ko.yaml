@@ -557,6 +557,7 @@ Settings:
     Sync Now: "지금 동기화"
     Synced: "YouTube와 동기화했습니다"
     Sync Failed: "YouTube와 동기화할 수 없습니다: {error}"
+    Play With Account: "차단된 동영상을 이 계정으로 자동 재생"
   Diagnostics:
     Diagnostics: 진단
     Description: 진단 로그가 켜져 있는 동안 OpenTubeX는 최근 로그 메시지를 메모리에 보관하여 버그 보고서에 첨부할 수 있게 합니다. 스스로 저장하거나 전송하지 않으며, 로그를 끄면 삭제됩니다. 보고서에는 쿠키, 토큰, IP 주소, URL 매개변수가 포함되지 않지만 재생한 동영상의 ID가 포함될 수 있으므로 공유하기 전에 보고서를 확인하세요.
@@ -629,6 +630,8 @@ Settings:
     Advanced: 고급
     Advanced Description: 백엔드, 버퍼링, 외부 도구, 프록시 및 진단
     Alternative providers: 동영상 및 메타데이터 제공자
+    Providers: 제공자
+    System: 시스템
   Highlight Changed Settings: 기본값에서 변경된 설정 강조
   Reset Setting to Default: 이 설정을 기본값으로 초기화
   Performance Impact:
@@ -779,6 +782,9 @@ Settings:
       Tablet: '태블릿'
     Video View Type:
       Full Width: 전체 너비
+      Per-Page View Types: 페이지별 보기 유형
+      Global Setting: 전역 설정 사용 ({viewType})
+      For Page: "{page} 동영상 보기 유형"
     Grid Columns:
       Grid Columns: 그리드 열 수
       Playlist Grid Columns: 재생목록 그리드 열 수
@@ -1288,6 +1294,8 @@ Settings:
       Shorts: Shorts
       Screenshots: 스크린샷
       Timestamp Notes: 타임스탬프 메모
+      Volume: 음량
+      Seeking: 탐색
     Enable FCast: "FCast 활성화"
     Ask Before Preloading Large Playlists: "큰 재생목록을 미리 불러오기 전에 묻기"
     Timestamp Notes:
@@ -1561,7 +1569,7 @@ Settings:
     Tab Image Cache Effect: 탭 이미지가 잠시 사라질 수 있으며 해당 탭을 사용하면 다시 생성됩니다.
     Playback Caches: 재생 캐시
     Playback Caches Description: 앱 세션 사이에 yt-dlp 스트림 URL과 YouTube 플레이어 파일을 저장합니다. URL 캐시는 yt-dlp로 가져온 스트림에만 적용됩니다.
-    Playback URL Cache Entry Size: yt-dlp 스트림 URL 캐시 제한
+    Playback URL Cache Entry Size: 동영상당 yt-dlp 스트림 URL 캐시 크기
     Playback URL Cache Entry Size Tooltip: 캐시된 각 yt-dlp 스트림 항목의 최대 크기를 설정합니다. yt-dlp 스트림의 영구 캐시를 비활성화하려면 0 MB로 설정하세요.
     Clear Playback Caches: 재생 캐시 지우기
     Clear Playback Caches Confirmation: yt-dlp 및 플레이어 캐시를 지우시겠습니까?
@@ -2051,6 +2059,7 @@ Settings:
     Custom Color: 사용자 지정 색상
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow 배지 항상 표시
+    Segment Categories: 구간 카테고리
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike 활성화
@@ -2091,6 +2100,20 @@ Settings:
     Hint: "구독 페이지의 탭 순서를 변경합니다. 숨긴 탭은 다시 표시할 때를 위해 위치가 유지됩니다."
     Hidden: "(숨김)"
   Profile Setting: "{profile}에서만 사용됩니다. 공유 값을 사용하려면 선택하세요."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch 계정
+    Unofficial App Warning: OpenTubeX는 Twitch 공식 앱이 아닙니다. 로그인하면 여기서 하는 활동이 Twitch 계정에 연결되며, Twitch는 비공식 앱을 사용하는 계정을 제한할 수 있습니다.
+    Sign In Explanation: OpenTubeX는 Twitch의 TV 앱처럼 로그인합니다. Twitch 웹사이트에서 로그인을 승인하므로 OpenTubeX는 비밀번호를 볼 수 없습니다. 로그인 정보는 이 기기에만 저장되며 동기화되거나 백업되지 않습니다. 로그인하면 채팅하고, 팔로우한 채널을 동기화하고, Twitch가 로그인한 시청자에게만 제공하는 1440p 등의 화질로, 이 기기에서 재생할 수 있는 경우 방송과 동영상을 볼 수 있습니다.
+    Sign In Instructions: 로그인 페이지를 열고 Twitch에 로그인한 다음 아래 코드를 입력하세요.
+    Sign In: 로그인
+    Sign Out: 로그아웃
+    Signed In As: "{name}(으)로 Twitch에 로그인했습니다"
+    Signed Out: Twitch에서 로그아웃했습니다
+    Revoke Failed: Twitch에서 로그아웃했지만 Twitch에서 로그인 종료를 확인하지 않았습니다. Twitch 설정의 연결에서 연결을 해제할 수 있습니다.
+    Signed out by Twitch: Twitch에서 로그인을 종료했습니다. 계정을 계속 사용하려면 설정에서 다시 로그인하세요.
+    Sync Follows: Twitch와 팔로우한 채널 동기화
+    Synced: Twitch와 동기화했습니다
+    Sync Failed: "Twitch와 동기화할 수 없습니다: {error}"
 Tutorial:
   Skip: 건너뛰기
   Next: 다음
@@ -2256,6 +2279,7 @@ Channel:
   Show refresh errors: "새로 고침 오류 표시"
   Track removed videos: 사라진 동영상 추적
 Video:
+  Live videos cannot be marked as watched: '실시간 스트림과 예정된 동영상은 끝난 후에만 시청함으로 표시할 수 있습니다'
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'
   External DRM Protected: "DRM 보호 동영상에는 독점 비공개 소스 구성 요소가 필요하므로 OpenTubeX에서 재생할 수 없습니다."
@@ -2683,6 +2707,8 @@ Video:
     Run: "실행"
     LaunchCanceledTemplate: "{externalPlayer}을(를) 열지 않았습니다"
   Save Thumbnail: 썸네일 저장
+  IP block account hint: OpenTubeX는 이러한 동영상을 YouTube 계정으로 재생할 수도 있습니다. 설정 > 계정 및 동기화에서 로그인하세요.
+  Retry With YouTube Account: YouTube 계정으로 다시 시도
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -2942,6 +2968,7 @@ Tooltips:
     Rate Videos: "동영상과 게시물에 좋아요 및 싫어요 버튼을 표시합니다. 평가를 표시하려면 여는 모든 동영상을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 어떤 동영상을 열었는지 알게 됩니다. 게시물 평가는 조회하지 않으므로 여기서 한 평가만 표시됩니다."
     Sync Subscriptions: "YouTube에서 구독한 채널은 “모든 채널”에 추가되고, YouTube에서 구독 취소한 채널은 모든 프로필에서 삭제됩니다. 여기서 “모든 채널”의 채널을 구독하거나 구독 취소하면 YouTube에서도 똑같이 적용됩니다."
     Sync Playlists: "YouTube 재생 목록, “나중에 볼 동영상”, “좋아요 표시한 동영상”이 “나의 재생 목록”에 표시되며, 여기서 변경한 내용은 YouTube에도 반영됩니다. 다른 기기와 동기화되지 않으며 모든 재생 목록을 내보내거나 데이터를 백업할 때도 포함되지 않습니다. 이 옵션을 끄거나 로그아웃할 때 이 기기에 일반 재생 목록으로 유지할 수 있습니다. 어느 경우든 YouTube에는 그대로 남아 있습니다."
+    Play With Account: "IP 차단, “로봇이 아닙니다” 확인, 연령 제한 등의 이유로 YouTube가 로그인하지 않은 상태에서 동영상 재생을 거부하면 OpenTubeX가 계정으로 다시 시도하도록 제안하는 대신 바로 내 계정으로 다시 요청합니다. 그러면 시청 기록에 추가되지 않더라도 이러한 동영상 중 어떤 동영상을 재생하는지 YouTube가 알게 됩니다."
   General Settings:
     Invidious Instance Credentials: '인스턴스에서 사용자 이름과 비밀번호를 요구하는 경우에만 필요합니다. 이 기기에만 저장되며 이 인스턴스로만 전송됩니다.'
     Reply Notifications: "OpenTubeX는 확인 중인 댓글에 새 답글이 있는지 확인합니다. 크리에이터가 회원님의 댓글에 하트를 누르면 알려 드립니다. 새 답글이나 하트가 없고 회원님이 열어 보지도 않은 채 30일이 지나기 전까지는 댓글이 계속 확인 목록에 남아 있습니다. 댓글은 최대 50개까지 계속 확인 목록에 남으며, 더 많은 댓글을 추가하면 활동이 없었던 기간이 가장 긴 댓글부터 확인 목록에서 빠집니다. 댓글 옆의 종 버튼을 눌러 원하는 댓글을 확인 목록에 추가하세요."
@@ -3096,6 +3123,8 @@ Tooltips:
     UseDeArrowTitles: 동영상 제목을 DeArrow에서 사용자가 제출한 제목으로 바꿉니다.
     UseDeArrowThumbnails: 동영상 썸네일을 DeArrow의 썸네일로 바꿉니다.
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
+  Twitch Account Settings:
+    Sync Follows: Twitch에서 팔로우한 채널은 여기서도 팔로우되며, Twitch에서 팔로우를 취소한 채널은 여기서도 팔로우가 취소됩니다. 여기서 Twitch 채널을 팔로우하거나 팔로우를 취소하면 Twitch에서도 똑같이 적용됩니다. 첫 동기화에서는 채널을 추가하기만 합니다.
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요
 Age Restricted:
@@ -3193,6 +3222,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: 스크린샷 찍기
   Video Zoom In: 동영상 확대
   Video Zoom Out: 동영상 축소
+  Rotate Video Clockwise: 동영상을 시계 방향으로 회전
+  Rotate Video Counterclockwise: 동영상을 시계 반대 방향으로 회전
   Minimize Window: 창 최소화
   Close Window: 창 닫기
   Tab Switcher: 탭 전환기
@@ -3572,6 +3603,7 @@ Digital Wellbeing:
   Time for bed: "잠자리에 들 시간입니다"
   Bedtime started at: "취침 시간이 {time}에 시작되었습니다."
   Remind Me in 10 Minutes: "10분 후에 다시 알림"
+  Skip Tonight: "오늘 밤은 건너뛰기"
 Notification Center:
   Notifications: "알림"
   Notifications With Unread: "알림(읽지 않음 {count}개)"
@@ -3695,3 +3727,10 @@ Removed Videos:
     Private: "{channel}에서 동영상을 비공개로 전환했습니다"
     Unlisted: "{channel}에서 동영상을 일부 공개로 전환했습니다"
     Unavailable: "{channel}의 동영상을 더 이상 사용할 수 없습니다"
+Twitch Account:
+  Message Unconfirmed: "Twitch에서 메시지를 확인하지 않아 전송되지 않았을 수 있습니다."
+  Send a Message: "{name}(으)로 메시지 보내기"
+  Send: 보내기
+  Follow Failed: "Twitch에서 {name}을(를) 팔로우할 수 없습니다: {error}"
+  Unfollow Failed: "Twitch에서 {name} 팔로우를 취소할 수 없습니다: {error}"
+  Follows Synced: "Twitch에서 팔로우한 채널을 동기화했습니다: {added}개 추가, {removed}개 삭제"

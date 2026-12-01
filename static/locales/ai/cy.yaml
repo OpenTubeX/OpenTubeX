@@ -466,6 +466,7 @@ Settings:
     Sync Now: "Cysoni nawr"
     Synced: "Wedi cysoni â YouTube"
     Sync Failed: "Methu cysoni â YouTube: {error}"
+    Play With Account: "Chwarae fideos sydd wedi'u rhwystro gyda'r cyfrif hwn yn awtomatig"
   Diagnostics:
     Diagnostics: Diagnosteg
     Description: Tra bo'r log diagnostig ymlaen, mae OpenTubeX yn cadw negeseuon log diweddar yn y cof fel y gallwch eu hatodi i adroddiadau bygiau. Nid yw byth yn eu cadw na'u hanfon ar ei ben ei hun, ac mae diffodd y log yn eu dileu. Mae adroddiadau'n hepgor cwcis, tocynnau, cyfeiriadau IP a pharamedrau URL, ond gallant gynnwys IDs fideos rydych wedi'u chwarae, felly gwiriwch adroddiad cyn ei rannu.
@@ -538,6 +539,8 @@ Settings:
     Advanced: Uwch
     Advanced Description: Cefnlenni, byffro, offer allanol, dirprwy a diagnosteg
     Alternative providers: Darparwyr fideo a metadata
+    Providers: Darparwyr
+    System: System
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -679,6 +682,9 @@ Settings:
       Tablet: 'Tabled'
     Video View Type:
       Full Width: Lled llawn
+      Per-Page View Types: Mathau Gwedd fesul Tudalen
+      Global Setting: Defnyddio'r gosodiad cyffredinol ({viewType})
+      For Page: Math o wedd fideo ar gyfer {page}
     Grid Columns:
       Grid Columns: "Colofnau'r grid"
       Playlist Grid Columns: Colofnau grid rhestri chwarae
@@ -1110,6 +1116,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Sgrinluniau
       Timestamp Notes: Nodiadau Stamp Amser
+      Volume: Lefel sain
+      Seeking: Neidio
     Enable FCast: "Galluogi FCast"
     Screenshot:
       Legacy Formats: "Fformatau hŷn"
@@ -1370,7 +1378,7 @@ Settings:
     Tab Image Cache Effect: Gall delweddau tabiau ddiflannu am ychydig a chânt eu hail-greu wrth i'w tabiau gael eu defnyddio.
     Playback Caches: Storfeydd chwarae
     Playback Caches Description: Mae'n storio URLau ffrydiau yt-dlp rhwng sesiynau'r ap, ynghyd â ffeiliau chwaraewr YouTube. Dim ond i ffrydiau a gyrchir gydag yt-dlp y mae'r storfa URL yn berthnasol.
-    Playback URL Cache Entry Size: Terfyn storfa URL ffrwd yt-dlp
+    Playback URL Cache Entry Size: Maint storfa URL ffrwd yt-dlp fesul fideo
     Playback URL Cache Entry Size Tooltip: Mae'n gosod maint mwyaf pob cofnod ffrwd yt-dlp yn y storfa. Gosodwch 0 MB i analluogi storio parhaol ar gyfer ffrydiau yt-dlp.
     Clear Playback Caches: Clirio storfeydd chwarae
     Clear Playback Caches Confirmation: Clirio storfeydd yt-dlp a'r chwaraewr?
@@ -1808,6 +1816,7 @@ Settings:
     Custom Color: Lliw personol
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Dangos bathodyn DeArrow bob amser
+    Segment Categories: Categorïau segmentau
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Galluogi Return YouTube Dislike
@@ -1845,6 +1854,20 @@ Settings:
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
+  Twitch Account Settings:
+    Twitch Account Settings: Cyfrif Twitch
+    Unofficial App Warning: Nid yw OpenTubeX yn ap Twitch swyddogol. Mae mewngofnodi yn cysylltu'r hyn rydych yn ei wneud yma â'ch cyfrif Twitch, a gall Twitch gyfyngu ar gyfrifon sy'n defnyddio apiau answyddogol.
+    Sign In Explanation: "Mae OpenTubeX yn mewngofnodi fel ap teledu Twitch: rydych chi'n ei gymeradwyo ar wefan Twitch, a dydy OpenTubeX byth yn gweld eich cyfrinair. Mae'r mewngofnodi'n aros ar y ddyfais hon ac nid yw'n cael ei gysoni na'i gadw wrth gefn. Ar ôl mewngofnodi, gallwch sgwrsio, cysoni'r sianeli rydych chi'n eu dilyn, a gwylio ffrydiau a fideos mewn ansoddau y mae Twitch ond yn eu cynnig i wylwyr sydd wedi mewngofnodi, fel 1440p, lle mae'r ddyfais hon yn gallu eu chwarae."
+    Sign In Instructions: Agorwch y dudalen mewngofnodi, mewngofnodwch i Twitch, a rhowch y cod isod.
+    Sign In: Mewngofnodi
+    Sign Out: Allgofnodi
+    Signed In As: Wedi mewngofnodi i Twitch fel {name}
+    Signed Out: Wedi allgofnodi o Twitch
+    Revoke Failed: Wedi allgofnodi o Twitch, ond ni chadarnhaodd Twitch fod y mewngofnodi wedi dod i ben. Gallwch ei ddatgysylltu o dan Cysylltiadau yn eich gosodiadau Twitch.
+    Signed out by Twitch: Daeth Twitch â'r mewngofnodi i ben. Mewngofnodwch eto yn y Gosodiadau i barhau i ddefnyddio'ch cyfrif.
+    Sync Follows: Cysoni'r sianeli rydych yn eu dilyn â Twitch
+    Synced: Wedi cysoni â Twitch
+    Sync Failed: "Methu cysoni â Twitch: {error}"
 Tutorial:
   Skip: Hepgor
   Next: Nesaf
@@ -1967,6 +1990,7 @@ Channel:
   Show refresh errors: "Dangos gwallau adnewyddu"
   Track removed videos: Tracio fideos wedi'u tynnu
 Video:
+  Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
   External DRM Protected: "Nid oes modd chwarae fideos gwarchodedig DRM yn OpenTubeX, gan fod angen cydrannau ffynhonnell gaeedig perchnogol arnynt."
@@ -2356,6 +2380,8 @@ Video:
     Run: "Rhedeg"
     LaunchCanceledTemplate: "Heb agor {externalPlayer}"
   Save Thumbnail: Cadw Mân-lun
+  IP block account hint: Gall OpenTubeX hefyd chwarae'r fideos hyn gyda'ch cyfrif YouTube. Mewngofnodwch o dan Gosodiadau > Cyfrifon a chysoni.
+  Retry With YouTube Account: Rhoi cynnig arall arni gyda chyfrif YouTube
 Playlist:
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
@@ -2594,6 +2620,7 @@ Tooltips:
     Add to YouTube Watch History: "Mae fideos rydych chi'n eu chwarae yn cael eu hychwanegu at eich hanes gwylio YouTube, fel bod argymhellion YouTube yn dysgu ohonyn nhw. Does dim yn cael ei ychwanegu tra bo'r hanes wedi'i oedi ar YouTube."
     YouTube Watch History: "A yw YouTube yn cadw'r fideos rydych chi'n eu gwylio gyda'r sianel hon, ar bob dyfais. Mae diffodd hyn yn oedi'r hanes gwylio ar YouTube."
     Rate Videos: "Yn dangos botymau hoffi a pheidio â hoffi ar fideos a phostiadau. I ddangos eich sgôr, mae pob fideo rydych chi'n ei agor yn cael ei chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu pa fideos rydych chi'n eu hagor, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio. Nid yw sgoriau postiadau'n cael eu chwilio, felly dim ond y rhai rydych chi'n eu rhoi yma sy'n cael eu dangos."
+    Play With Account: "Pan fydd YouTube yn gwrthod chwarae fideo heb fewngofnodi, er enghraifft oherwydd rhwystr IP, gwiriad “nid robot ydw i” neu gyfyngiad oedran, mae OpenTubeX yn gofyn amdano eto ar unwaith gyda'ch cyfrif, yn hytrach na chynnig rhoi cynnig arall arni gydag ef. Yna mae YouTube yn dysgu pa rai o'r fideos hyn rydych chi'n eu chwarae, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio."
   General Settings:
     Invidious Instance Credentials: 'Dim ond ei angen os yw''r enghraifft yn gofyn am enw defnyddiwr a chyfrinair. Maen nhw''n cael eu cadw ar y ddyfais hon yn unig a''u hanfon at yr enghraifft hon yn unig.'
     Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
@@ -2739,6 +2766,8 @@ Tooltips:
     Disable Hardware Acceleration: Yn analluogi cyflymiad caledwedd y GPU. Gall ddatrys problemau graffeg, ond mae'n debygol o leihau perfformiad.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
+  Twitch Account Settings:
+    Sync Follows: Mae sianeli rydych chi'n eu dilyn ar Twitch yn cael eu dilyn yma hefyd, ac mae sianeli rydych chi'n eu dad-ddilyn yno yn cael eu dad-ddilyn yma. Mae dilyn neu ddad-ddilyn sianel Twitch yma yn gwneud yr un peth ar Twitch. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf.
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
@@ -2778,6 +2807,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Clirio ailadrodd A-B
   Video Zoom In: Chwyddo i mewn i'r fideo
   Video Zoom Out: Chwyddo allan o'r fideo
+  Rotate Video Clockwise: 'Cylchdroi''r fideo clocwedd'
+  Rotate Video Counterclockwise: 'Cylchdroi''r fideo gwrthglocwedd'
   Tab Switcher: Newidiwr tabiau
   Undo Seek: Dadwneud y naid olaf
   Redo Seek: Ail-wneud naid a ddadwnaed
@@ -3155,6 +3186,7 @@ Digital Wellbeing:
   Time for bed: "Mae'n amser gwely"
   Bedtime started at: "Dechreuodd eich amser gwely am {time}."
   Remind Me in 10 Minutes: "Atgoffa Fi Ymhen 10 Munud"
+  Skip Tonight: "Hepgor Heno"
 Notification Center:
   Notifications: "Hysbysiadau"
   Notifications With Unread: "Hysbysiadau (heb eu darllen: {count})"
@@ -3278,3 +3310,10 @@ Removed Videos:
     Private: Gwnaeth {channel} fideo'n breifat
     Unlisted: Tynnodd {channel} fideo o'r rhestr
     Unavailable: Nid yw fideo gan {channel} ar gael mwyach
+Twitch Account:
+  Message Unconfirmed: "Ni chadarnhaodd Twitch y neges, felly efallai nad yw wedi'i hanfon."
+  Send a Message: Anfon neges fel {name}
+  Send: Anfon
+  Follow Failed: "Methu dilyn {name} ar Twitch: {error}"
+  Unfollow Failed: "Methu dad-ddilyn {name} ar Twitch: {error}"
+  Follows Synced: "Sianeli a ddilynir wedi'u cysoni o Twitch: {added} wedi'u hychwanegu, {removed} wedi'u tynnu"

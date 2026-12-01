@@ -203,13 +203,14 @@ test.describe('music mode visibility setting', () => {
     await page.locator('.profileTrigger').click()
     await expect(page.locator('[data-setting-id="musicMode"]')).toHaveCount(0)
     await page.locator('.profileTrigger').click()
-    const playback = await goToSettingsSection(page, 'playback')
+    const playback = await goToSettingsSection(page, 'player')
     const control = playback.locator('[data-setting-key="showMusicModeToggle"]')
+    const row = playback.locator('.settingsRow').filter({ has: page.locator('[data-setting-key="showMusicModeToggle"]') })
     const visibility = control.getByRole('checkbox')
-    // The description explains the switch without becoming part of its name.
-    await expect(visibility).toHaveAccessibleName((await control.locator('.switch-label-name').allTextContents()).join(''))
+    // The row's description explains the switch without becoming part of its name.
+    await expect(visibility).toHaveAccessibleName(await row.locator('.settingsRowTitle').innerText())
     await expect(visibility).not.toBeChecked()
-    await expect(visibility).toHaveAccessibleDescription(await control.locator('.switch-label-description').innerText())
+    await expect(visibility).toHaveAccessibleDescription(await row.locator('.settingsRowDescription').innerText())
     await testInfo.attach('music-mode-visibility-setting', {
       body: await visibility.locator('..').screenshot(),
       contentType: 'image/png',

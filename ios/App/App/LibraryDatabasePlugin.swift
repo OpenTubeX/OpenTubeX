@@ -1,4 +1,7 @@
+// The Apple TV app shares this file without Capacitor, for the code above the plugin.
+#if canImport(Capacitor)
 import Capacitor
+#endif
 import Foundation
 import SQLite3
 
@@ -181,6 +184,7 @@ final class LibraryDatabase {
     deinit { close() }
 }
 
+#if canImport(Capacitor)
 /// Native SQLite for the library datastores.
 @objc(LibraryDatabasePlugin)
 public class LibraryDatabasePlugin: CAPPlugin, CAPBridgedPlugin {
@@ -229,3 +233,4 @@ public class LibraryDatabasePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 }
+#endif

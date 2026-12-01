@@ -55,7 +55,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 
-import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 
 import { formatNumber } from '../../helpers/utils'
 import { isRoundedNumber } from '../../helpers/viewCounts'
@@ -71,10 +71,7 @@ const props = defineProps({
   }
 })
 
-/** @type {import('vue').ComputedRef<'list'| 'grid'>} */
-const listType = computed(() => {
-  return store.getters.getListType
-})
+const listType = useListType()
 
 /** @type {string} */
 const title = props.data.title

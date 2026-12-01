@@ -39,31 +39,35 @@
           :is-locale-selector="true"
           @change="addLanguage"
         />
+        <template
+          v-if="selectedLanguages.length > 0"
+          #details
+        >
+          <ul
+            class="translationLanguages"
+            :aria-label="t('Settings.General Settings.Comment Translation.Never Translate')"
+          >
+            <li
+              v-for="language in selectedLanguages"
+              :key="language.code"
+              class="translationLanguage"
+            >
+              <bdi :lang="language.code">{{ language.name }}</bdi>
+              <button
+                type="button"
+                class="translationLanguageRemove"
+                :disabled="!readableLanguagesUsed"
+                :aria-label="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
+                :title="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
+                @click="removeLanguage(language.code)"
+              >
+                <FtIcon :icon="['fas', 'xmark']" />
+              </button>
+            </li>
+          </ul>
+        </template>
       </FtSettingsRow>
     </div>
-    <ul
-      v-if="selectedLanguages.length > 0"
-      class="translationLanguages"
-      :aria-label="t('Settings.General Settings.Comment Translation.Never Translate')"
-    >
-      <li
-        v-for="language in selectedLanguages"
-        :key="language.code"
-        class="translationLanguage"
-      >
-        <bdi :lang="language.code">{{ language.name }}</bdi>
-        <button
-          type="button"
-          class="translationLanguageRemove"
-          :disabled="!readableLanguagesUsed"
-          :aria-label="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
-          :title="t('Settings.General Settings.Comment Translation.Remove Language', { language: language.name })"
-          @click="removeLanguage(language.code)"
-        >
-          <FtIcon :icon="['fas', 'xmark']" />
-        </button>
-      </li>
-    </ul>
   </FtSettingsSection>
 </template>
 

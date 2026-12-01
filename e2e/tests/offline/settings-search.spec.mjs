@@ -186,9 +186,11 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Center Play Button', exact: true }).click()
     await expect(switchHighlight).toHaveAttribute('data-setting-key', 'displayVideoPlayButton')
 
+    // Search opens the tab of a tabbed category that has the setting.
     await search.fill('UI Scale')
     await page.getByRole('button', { name: 'UI Scale', exact: true }).click()
-    await expect(page.locator('.pure-material-slider.settingsSearchTarget')).toContainText('UI Scale')
+    await expect(page.locator('.settingsWindow [data-settings-tab="layout"]')).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('UI Scale')
     await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
 
     await search.fill('Region for Trending')

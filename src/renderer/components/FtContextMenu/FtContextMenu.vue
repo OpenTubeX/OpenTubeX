@@ -215,9 +215,10 @@ import { getTabDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { getWebContextMenuItems } from '../../helpers/webContextMenu'
+import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const menuRef = useTemplateRef('menuRef')
 const fullscreenTarget = ref(null)
@@ -445,7 +446,8 @@ function getContextParameters(event) {
     x: event.clientX,
     y: event.clientY,
     pageURL: window.location.href,
-    linkURL: link?.href ?? '',
+    // YouTube links that the app opens itself get the commands of links within the app
+    linkURL: link ? getAppLinkUrl(link.href) : '',
     linkText: link?.textContent?.trim() ?? '',
     srcURL: media?.currentSrc || media?.src || '',
     mediaType: media instanceof HTMLImageElement ? 'image' : media instanceof HTMLVideoElement ? 'video' : 'none',
@@ -468,9 +470,15 @@ async function open(event) {
   }
 
   event.preventDefault()
-  const request = ++openRequest
   const link = event.target instanceof Element ? event.target.closest('a[href]') : null
-  const channel = link ? getChannelLinkDetails(link) : null
+  const video = link ? getVideoLinkDetails(link) : null
+  if (video) {
+    openVideoLinkMenu(event, video)
+    return
+  }
+
+  const request = ++openRequest
+  const channel = link ? getChannelLinkDetails(link, getAppLinkUrl(link.href)) : null
   const tabId = event.target instanceof Element ? event.target.closest('.tab[data-tab-id]')?.dataset.tabId : null
   const selectedIds = store.getters.getSelectedTabIds
   const contextTabs = tabId
@@ -501,7 +509,16 @@ function openWebMenu(event) {
     target.closest('img, video')) return
 
   const link = target.closest('a[href]')
-  const channel = link ? getChannelLinkDetails(link) : null
+  const video = link ? getVideoLinkDetails(link) : null
+  const selection = window.getSelection()
+  // Like video cards, which leave selected text to the browser's menu
+  if (video && !(selection && !selection.isCollapsed && selection.containsNode(target, true))) {
+    event.preventDefault()
+    openVideoLinkMenu(event, video)
+    return
+  }
+
+  const channel = link ? getChannelLinkDetails(link, getAppLinkUrl(link.href)) : null
   const menuItems = getWebContextMenuItems(target)
   if (menuItems.length === 0 && !channel) return
 
@@ -509,6 +526,23 @@ function openWebMenu(event) {
   touchFriendly.value = false
   localItems.value = channel ? ref(getChannelLinkMenuItems(channel, t)) : null
   showMenu(menuItems, null, event.clientX, event.clientY, ++openRequest, event.button === -1)
+}
+
+/**
+ * Opens the commands of video cards for a link to a video, such as one in a
+ * description, with the selection and image commands of the browser's menu.
+ * @param {MouseEvent} event
+ * @param {import('../../helpers/youtube-link-context-menu').VideoLink} video
+ */
+function openVideoLinkMenu(event, video) {
+  openLocalMenu({
+    detail: {
+      items: ref(getVideoLinkMenuItems(video, { t, locale })),
+      x: event.clientX,
+      y: event.clientY,
+      contextEvent: event
+    }
+  })
 }
 
 /**

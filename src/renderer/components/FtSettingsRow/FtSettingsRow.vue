@@ -1,7 +1,11 @@
 <template>
+  <!-- The switch itself stays the keyboard's way to toggle it. -->
+  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
   <div
+    ref="row"
     class="settingsRow"
-    :class="{ stacked }"
+    :class="{ stacked, switchRow: switchPerformanceImpactKey !== null }"
+    @click="toggleSwitch"
   >
     <span
       v-if="icon"
@@ -17,10 +21,10 @@
       >
         {{ title }}
         <FtPerformanceImpact
-          v-if="performanceImpactKey"
+          v-if="performanceImpactKey || switchPerformanceImpactKey"
           class="settingsRowPerformanceImpact"
           compact
-          :setting-key="performanceImpactKey"
+          :setting-key="performanceImpactKey || switchPerformanceImpactKey"
         />
         <FtTooltip
           v-if="tooltip"
@@ -47,18 +51,20 @@
       v-if="$slots.details"
       class="settingsRowDetails"
     >
-      <slot name="details" />
+      <SettingsRowDetails>
+        <slot name="details" />
+      </SettingsRowDetails>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, provide, useId } from 'vue'
+import { computed, defineComponent, provide, ref, useId, useTemplateRef } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID } from './settingsRowContext'
+import { SETTINGS_ROW_DESCRIPTION_ID, SETTINGS_ROW_SWITCH } from './settingsRowContext'
 
 const props = defineProps({
   title: {
@@ -78,7 +84,8 @@ const props = defineProps({
     type: Array,
     default: null
   },
-  // Shows the badge for controls that hide the label it normally sits in, such as selects
+  // Shows the badge for controls that hide the label it normally sits in, such as selects.
+  // Switches show theirs here by themselves.
   performanceImpactKey: {
     type: String,
     default: ''
@@ -96,6 +103,36 @@ const descriptionId = `${id}-description`
 
 // The row's control is described by the description beside its title.
 provide(SETTINGS_ROW_DESCRIPTION_ID, computed(() => props.description ? descriptionId : null))
+
+// A switch hands its badge to the title, so the switch alone ends the row.
+/** @type {import('vue').Ref<string | null>} */
+const switchPerformanceImpactKey = ref(null)
+provide(SETTINGS_ROW_SWITCH, (key) => { switchPerformanceImpactKey.value = key })
+
+// Controls in the details, such as a switch for a setting that depends on the
+// row's, keep their own label, description and badge instead of the row's.
+const SettingsRowDetails = defineComponent({
+  setup(_props, { slots }) {
+    provide(SETTINGS_ROW_DESCRIPTION_ID, null)
+    provide(SETTINGS_ROW_SWITCH, null)
+    return () => slots.default?.()
+  }
+})
+
+const row = useTemplateRef('row')
+
+/**
+ * The whole row toggles its switch, as in Material settings lists. Links,
+ * buttons, and the details' controls keep their own clicks, and selecting the
+ * row's text doesn't toggle it.
+ * @param {MouseEvent} event
+ */
+function toggleSwitch(event) {
+  if (switchPerformanceImpactKey.value === null) return
+  if (event.target.closest('a, button, input, label, select, textarea, [role="button"], .settingsRowDetails')) return
+  if (!document.getSelection()?.isCollapsed) return
+  row.value.querySelector(':scope > .settingsRowControl .switch-input:not(:disabled)')?.click()
+}
 </script>
 
 <style scoped src="./FtSettingsRow.css" />

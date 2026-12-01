@@ -582,6 +582,7 @@ Settings:
     Sync Now: "Sinchronizuoti dabar"
     Synced: "Sinchronizuota su YouTube"
     Sync Failed: "Nepavyko sinchronizuoti su YouTube: {error}"
+    Play With Account: "Automatiškai leisti užblokuotus vaizdo įrašus su šia paskyra"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kol diagnostikos žurnalas įjungtas, OpenTubeX laiko naujausius žurnalo pranešimus atmintyje, kad galėtumėte juos pridėti prie pranešimų apie klaidas. Jis niekada jų neišsaugo ir nesiunčia pats, o išjungus žurnalą jie ištrinami. Ataskaitose nėra slapukų, prieigos raktų, IP adresų ir URL parametrų, tačiau jose gali būti jūsų paleistų vaizdo įrašų ID, todėl prieš dalindamiesi ataskaita ją peržiūrėkite.
@@ -650,6 +651,8 @@ Settings:
     Advanced: Išplėstiniai
     Advanced Description: Vidinės sistemos, buferizavimas, išoriniai įrankiai, tarpinis serveris ir diagnostika
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
+    Providers: Teikėjai
+    System: Sistema
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -800,6 +803,9 @@ Settings:
       Tablet: 'Planšetinis kompiuteris'
     Video View Type:
       Full Width: Visas plotis
+      Per-Page View Types: Atvaizdavimo tipai pagal puslapį
+      Global Setting: Naudoti bendrąjį nustatymą ({viewType})
+      For Page: "Vaizdo įrašų atvaizdavimo tipas: {page}"
     Grid Columns:
       Grid Columns: Tinklelio stulpeliai
       Playlist Grid Columns: Grojaraščių tinklelio stulpeliai
@@ -1309,6 +1315,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekrano kopijos
       Timestamp Notes: Laiko žymų pastabos
+      Volume: Garsumas
+      Seeking: Persukimas
     Enable FCast: "Įjungti FCast"
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
@@ -1581,7 +1589,7 @@ Settings:
     Tab Image Cache Effect: Skirtukų vaizdai gali trumpam dingti ir bus atkurti naudojant atitinkamus skirtukus.
     Playback Caches: Atkūrimo podėliai
     Playback Caches Description: Tarp programos seansų jame saugomi yt-dlp srauto URL ir YouTube leistuvo failai. URL podėlis taikomas tik per yt-dlp gautiems srautams.
-    Playback URL Cache Entry Size: yt-dlp srauto URL podėlio riba
+    Playback URL Cache Entry Size: yt-dlp srauto URL podėlio dydis vienam vaizdo įrašui
     Playback URL Cache Entry Size Tooltip: Nustatomas didžiausias kiekvieno podėlyje laikomo yt-dlp srauto įrašo dydis. Nustatykite 0 MB, kad išjungtumėte nuolatinį yt-dlp srautų kaupimą podėlyje.
     Clear Playback Caches: Išvalyti atkūrimo podėlius
     Clear Playback Caches Confirmation: Išvalyti yt-dlp ir leistuvo podėlius?
@@ -2064,6 +2072,7 @@ Settings:
     Custom Color: Pasirinktinė spalva
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
+    Segment Categories: Segmentų kategorijos
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Įjungti „Return YouTube Dislike“
@@ -2112,6 +2121,20 @@ Settings:
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch paskyra
+    Unofficial App Warning: OpenTubeX nėra oficiali Twitch programa. Prisijungus tai, ką čia darote, susiejama su jūsų Twitch paskyra, o Twitch gali apriboti paskyras, kurios naudoja neoficialias programas.
+    Sign In Explanation: "OpenTubeX prisijungia kaip Twitch TV programėlė: prisijungimą patvirtinate Twitch svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas. Prisijungę galite rašyti pokalbyje, sinchronizuoti sekamus kanalus ir žiūrėti transliacijas bei vaizdo įrašus kokybėmis, kurias Twitch siūlo tik prisijungusiems žiūrovams, pavyzdžiui, 1440p, jei šis įrenginys gali jas atkurti."
+    Sign In Instructions: Atidarykite prisijungimo puslapį, prisijunkite prie Twitch ir įveskite žemiau esantį kodą.
+    Sign In: Prisijungti
+    Sign Out: Atsijungti
+    Signed In As: Prisijungta prie Twitch kaip {name}
+    Signed Out: Atsijungta nuo Twitch
+    Revoke Failed: Atsijungta nuo Twitch, bet Twitch nepatvirtino, kad prisijungimas baigtas. Jį galite atjungti Twitch nustatymų skiltyje „Ryšiai“.
+    Signed out by Twitch: Twitch nutraukė prisijungimą. Prisijunkite iš naujo nustatymuose, kad galėtumėte toliau naudoti savo paskyrą.
+    Sync Follows: Sinchronizuoti sekamus kanalus su Twitch
+    Synced: Sinchronizuota su Twitch
+    Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
 Tutorial:
   Skip: Praleisti
   Next: Toliau
@@ -2278,6 +2301,7 @@ Channel:
   Show refresh errors: "Rodyti atnaujinimo klaidas"
   Track removed videos: Stebėti pašalintus vaizdo įrašus
 Video:
+  Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'
   External DRM Protected: "DRM apsaugotų vaizdo įrašų negalima leisti naudojant OpenTubeX, nes jiems reikia nuosavybinių uždarojo kodo komponentų."
@@ -2717,6 +2741,8 @@ Video:
     Run: "Paleisti"
     LaunchCanceledTemplate: "{externalPlayer} neatidarytas"
   Save Thumbnail: Išsaugoti miniatiūrą
+  IP block account hint: OpenTubeX taip pat gali leisti šiuos vaizdo įrašus su jūsų YouTube paskyra. Prisijunkite skiltyje Nustatymai > Paskyros ir sinchronizavimas.
+  Retry With YouTube Account: Bandyti dar kartą naudojant YouTube paskyrą
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -2978,6 +3004,7 @@ Tooltips:
     Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."
     Sync Subscriptions: "Kanalai, kuriuos užsiprenumeruojate YouTube, įtraukiami į „Visi kanalai“, o kanalai, kurių prenumeratą ten atšaukiate, pašalinami iš visų profilių. Užsiprenumeravus ar atšaukus prenumeratą čia, „Visi kanalai“, tas pats atliekama ir YouTube."
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
+    Play With Account: "Kai YouTube atsisako paleisti vaizdo įrašą neprisijungus, pavyzdžiui, dėl IP blokavimo, patikros „Aš ne robotas“ ar amžiaus apribojimo, OpenTubeX iškart jo užklausia dar kartą su jūsų paskyra, užuot pasiūlęs bandyti dar kartą su ja. Tada YouTube sužino, kuriuos iš šių vaizdo įrašų leidžiate, net jei jie nepridedami prie jūsų žiūrėjimo istorijos."
   General Settings:
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
     Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
@@ -3133,6 +3160,8 @@ Tooltips:
     Always Show DeArrow Badge: Palikti DeArrow mygtuką matomą prie vaizdo įrašų, kurių pavadinimą ar miniatiūrą pakeitė DeArrow, užuot rodžius tik užvedus žymiklį.
   Experimental Settings:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
+  Twitch Account Settings:
+    Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:
@@ -3230,6 +3259,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Padaryti ekrano kopiją
   Video Zoom In: Priartinti vaizdo įrašą
   Video Zoom Out: Atitolinti vaizdo įrašą
+  Rotate Video Clockwise: Pasukti vaizdo įrašą pagal laikrodžio rodyklę
+  Rotate Video Counterclockwise: Pasukti vaizdo įrašą prieš laikrodžio rodyklę
   Minimize Window: Sumažinti langą
   Close Window: Uždaryti langą
   Reset Zoom: Atkurti pradinį priartinimo lygį / sąsajos mastelį
@@ -3618,6 +3649,7 @@ Digital Wellbeing:
   Time for bed: "Laikas eiti miegoti"
   Bedtime started at: "Jūsų miego laikas prasidėjo {time}."
   Remind Me in 10 Minutes: "Priminti po 10 minučių"
+  Skip Tonight: "Praleisti šįvakar"
 Notification Center:
   Notifications: "Pranešimai"
   Notifications With Unread: "Pranešimai (neperskaityti: {count})"
@@ -3741,3 +3773,10 @@ Removed Videos:
     Private: "{channel} padarė vaizdo įrašą privatų"
     Unlisted: "{channel} padarė vaizdo įrašą neviešą"
     Unavailable: Vaizdo įrašas iš {channel} nebepasiekiamas
+Twitch Account:
+  Message Unconfirmed: "Twitch nepatvirtino žinutės, todėl ji galėjo būti neišsiųsta."
+  Send a Message: Siųsti žinutę kaip {name}
+  Send: Siųsti
+  Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
+  Unfollow Failed: "Nepavyko nustoti sekti {name} Twitch: {error}"
+  Follows Synced: "Sekami kanalai sinchronizuoti iš Twitch: pridėta {added}, pašalinta {removed}"

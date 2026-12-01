@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Đồng bộ ngay"
     Synced: "Đã đồng bộ với YouTube"
     Sync Failed: "Không thể đồng bộ với YouTube: {error}"
+    Play With Account: "Tự động phát video bị chặn bằng tài khoản này"
   Diagnostics:
     Diagnostics: Chẩn đoán
     Description: Khi nhật ký chẩn đoán đang bật, OpenTubeX giữ các thông báo nhật ký gần đây trong bộ nhớ để bạn có thể đính kèm chúng vào báo cáo lỗi. Ứng dụng không bao giờ tự lưu hay gửi chúng, và tắt nhật ký sẽ xóa chúng. Báo cáo bỏ qua cookie, token, địa chỉ IP và tham số URL, nhưng có thể chứa ID của các video bạn đã phát, vì vậy hãy kiểm tra báo cáo trước khi chia sẻ.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Nâng cao
     Advanced Description: Phần phụ trợ, bộ đệm, công cụ bên ngoài, proxy và chẩn đoán
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
+    Providers: Nhà cung cấp
+    System: Hệ thống
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Máy tính bảng'
     Video View Type:
       Full Width: Toàn chiều rộng
+      Per-Page View Types: Kiểu xem theo trang
+      Global Setting: Dùng cài đặt chung ({viewType})
+      For Page: Kiểu xem video cho {page}
     Grid Columns:
       Grid Columns: Số cột lưới
       Playlist Grid Columns: Số cột lưới danh sách phát
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ảnh chụp màn hình
       Timestamp Notes: Ghi chú theo mốc thời gian
+      Volume: Âm lượng
+      Seeking: Tua
     Enable FCast: "Bật FCast"
     Screenshot:
       Legacy Formats: "Định dạng cũ"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Ảnh thẻ có thể biến mất trong giây lát và sẽ được tạo lại khi dùng thẻ tương ứng.
     Playback Caches: Bộ nhớ đệm phát
     Playback Caches Description: Lưu URL luồng yt-dlp giữa các phiên ứng dụng cùng với tệp trình phát YouTube. Bộ nhớ đệm URL chỉ áp dụng cho luồng lấy bằng yt-dlp.
-    Playback URL Cache Entry Size: Giới hạn bộ nhớ đệm URL luồng yt-dlp
+    Playback URL Cache Entry Size: Kích thước bộ nhớ đệm URL luồng yt-dlp cho mỗi video
     Playback URL Cache Entry Size Tooltip: Đặt kích thước tối đa cho từng mục luồng yt-dlp trong bộ nhớ đệm. Đặt thành 0 MB để tắt lưu bền vững cho luồng yt-dlp.
     Clear Playback Caches: Xóa bộ nhớ đệm phát
     Clear Playback Caches Confirmation: Xóa bộ nhớ đệm yt-dlp và trình phát?
@@ -1806,6 +1814,7 @@ Settings:
     Custom Color: Màu tùy chỉnh
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
+    Segment Categories: Danh mục phân đoạn
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Bật Return YouTube Dislike
@@ -1841,6 +1850,20 @@ Settings:
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
+  Twitch Account Settings:
+    Twitch Account Settings: Tài khoản Twitch
+    Unofficial App Warning: OpenTubeX không phải là ứng dụng Twitch chính thức. Khi đăng nhập, những gì bạn làm ở đây sẽ được liên kết với tài khoản Twitch của bạn, và Twitch có thể hạn chế các tài khoản dùng ứng dụng không chính thức.
+    Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Twitch: bạn phê duyệt trên trang web của Twitch và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu. Khi đã đăng nhập, bạn có thể chat, đồng bộ các kênh bạn theo dõi và xem luồng trực tiếp cũng như video ở những chất lượng mà Twitch chỉ cung cấp cho người xem đã đăng nhập, chẳng hạn 1440p, nếu thiết bị này phát được."
+    Sign In Instructions: Mở trang đăng nhập, đăng nhập vào Twitch và nhập mã bên dưới.
+    Sign In: Đăng nhập
+    Sign Out: Đăng xuất
+    Signed In As: Đã đăng nhập Twitch với tên {name}
+    Signed Out: Đã đăng xuất khỏi Twitch
+    Revoke Failed: Đã đăng xuất khỏi Twitch, nhưng Twitch chưa xác nhận rằng phiên đăng nhập đã kết thúc. Bạn có thể ngắt kết nối trong mục Kết nối ở phần cài đặt Twitch.
+    Signed out by Twitch: Twitch đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn.
+    Sync Follows: Đồng bộ kênh đang theo dõi với Twitch
+    Synced: Đã đồng bộ với Twitch
+    Sync Failed: "Không thể đồng bộ với Twitch: {error}"
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp
@@ -1958,6 +1981,7 @@ Channel:
   Show refresh errors: "Hiển thị lỗi làm mới"
   Track removed videos: Theo dõi video đã bị gỡ
 Video:
+  Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'
   External DRM Protected: "Không thể phát video được bảo vệ DRM trong OpenTubeX vì chúng yêu cầu các thành phần nguồn đóng độc quyền."
@@ -2335,6 +2359,8 @@ Video:
     Run: "Chạy"
     LaunchCanceledTemplate: "Chưa mở {externalPlayer}"
   Save Thumbnail: Lưu hình thu nhỏ
+  IP block account hint: OpenTubeX cũng có thể phát những video này bằng tài khoản YouTube của bạn. Hãy đăng nhập trong Cài đặt > Tài khoản và đồng bộ.
+  Retry With YouTube Account: Thử lại bằng tài khoản YouTube
 Playlist:
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"
@@ -2573,6 +2599,7 @@ Tooltips:
     Add to YouTube Watch History: "Video bạn phát sẽ được thêm vào lịch sử xem YouTube của bạn để đề xuất của YouTube học hỏi từ đó. Không có gì được thêm khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
     Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
+    Play With Account: "Khi YouTube từ chối phát video nếu không đăng nhập, ví dụ do bị chặn IP, bước kiểm tra “không phải người máy” hoặc giới hạn độ tuổi, OpenTubeX sẽ yêu cầu lại video đó ngay bằng tài khoản của bạn, thay vì đề nghị thử lại bằng tài khoản đó. Khi đó, YouTube sẽ biết bạn phát những video nào trong số này, ngay cả khi chúng không được thêm vào lịch sử xem của bạn."
   General Settings:
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
     Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
@@ -2718,6 +2745,8 @@ Tooltips:
     Disable Hardware Acceleration: Tắt tăng tốc phần cứng GPU. Có thể khắc phục sự cố đồ họa, nhưng có thể làm giảm hiệu suất.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
+  Twitch Account Settings:
+    Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
@@ -2757,6 +2786,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Xóa lặp A-B
   Video Zoom In: Phóng to video
   Video Zoom Out: Thu nhỏ video
+  Rotate Video Clockwise: Xoay video theo chiều kim đồng hồ
+  Rotate Video Counterclockwise: Xoay video ngược chiều kim đồng hồ
   Tab Switcher: Trình chuyển thẻ
   Undo Seek: Hoàn tác lần tua gần nhất
   Redo Seek: Làm lại lần tua đã hoàn tác
@@ -3134,6 +3165,7 @@ Digital Wellbeing:
   Time for bed: "Đã đến giờ đi ngủ"
   Bedtime started at: "Giờ đi ngủ của bạn đã bắt đầu lúc {time}."
   Remind Me in 10 Minutes: "Nhắc tôi sau 10 phút"
+  Skip Tonight: "Bỏ qua tối nay"
 Notification Center:
   Notifications: "Thông báo"
   Notifications With Unread: "Thông báo ({count} chưa đọc)"
@@ -3257,3 +3289,10 @@ Removed Videos:
     Private: "{channel} đã chuyển một video sang riêng tư"
     Unlisted: "{channel} đã chuyển một video sang không liệt kê"
     Unavailable: Một video của {channel} không còn khả dụng
+Twitch Account:
+  Message Unconfirmed: "Twitch không xác nhận tin nhắn, nên có thể tin nhắn chưa được gửi."
+  Send a Message: Gửi tin nhắn với tên {name}
+  Send: Gửi
+  Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"
+  Unfollow Failed: "Không thể bỏ theo dõi {name} trên Twitch: {error}"
+  Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Twitch: thêm {added}, xóa {removed}"

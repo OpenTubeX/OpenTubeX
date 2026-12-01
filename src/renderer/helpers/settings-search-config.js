@@ -104,6 +104,52 @@ const THEME_GALLERY_KEYS = new Set([
   'Custom Theme'
 ])
 
+// Theme Settings strings shown on the Theme and Content tabs of Appearance;
+// the others are on its Layout tab.
+const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font'])
+const CONTENT_TAB_THEME_KEYS = new Set([
+  'Thumbnail Size',
+  'Playlist Thumbnail Size',
+  'Use Grid Player Menu',
+  'Frosted Glass Player UI',
+  'Compact Mobile Mini Player'
+])
+const LAYOUT_TAB_GENERAL_KEYS = new Set(['Link Underlines', 'Mobile Layout', 'Reduced Motion'])
+
+// Player Settings strings shown on the Player tab of Playback; the others
+// are on its Playback tab.
+const PLAYER_TAB_KEYS = new Set([
+  'Auto Picture in Picture',
+  'Default Viewing Mode',
+  'Display Play Button In Video Player',
+  'Double-Tap With Two Fingers to Skip Chapters',
+  'Enable DLNA Casting',
+  'Enable FCast',
+  'Enable Google Cast',
+  'Enable Skip Silence by Default',
+  'Enable Video Zoom',
+  'Enter Fullscreen on Display Rotate',
+  'Ignore System Rotation Lock for Fullscreen',
+  'Keep Player Visible When Scrolling',
+  'Keep Player Visible When Scrolling Tooltip',
+  'Keep Playing After Leaving Video',
+  'Keep Status Bar Hidden in Fullscreen',
+  'Lights Off',
+  'Mirror Video',
+  'Mono Audio',
+  'Rotate Wide Videos to Landscape in Fullscreen',
+  'Screenshot',
+  'Scroll Playback Rate Over Video Player',
+  'Scroll Volume Over Video Player',
+  'Show Swipe to Seek Preview',
+  'Skip by Scrolling Over Video Player',
+  'Skip Silence',
+  'Swipe Gestures',
+  'Swipe Left or Right to Seek in Fullscreen',
+  'Swipe Up or Down to Enter or Exit Fullscreen',
+  'Timestamp Notes'
+])
+
 // Distraction Free strings for the player's interface, shown in Playback.
 const PLAYER_INTERFACE_KEYS = new Set([
   'Playing Interface Hide Delay',
@@ -121,6 +167,9 @@ const QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS = new Set([
   'Reorder Playback Speed',
   'Playback Speed'
 ])
+
+// SponsorBlock strings shown on its segment categories subpage.
+const SPONSORBLOCK_CATEGORY_KEYS = new Set(['Segment Categories', 'Skip Options', 'Category Color', 'Custom Color'])
 
 const YT_DLP_STREAMING_KEYS = new Set([
   'yt-dlp Streaming',
@@ -142,51 +191,81 @@ export const SETTINGS_SEARCH_SOURCES = {
   appearance: [{
     type: 'theme',
     key: 'Settings.Theme Settings',
-    exclude: new Set(['Sections', ...THEME_GALLERY_KEYS])
+    include: THEME_TAB_KEYS,
+    tab: 'theme'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    exclude: new Set(['Sections', ...THEME_GALLERY_KEYS, ...THEME_TAB_KEYS, ...CONTENT_TAB_THEME_KEYS]),
+    tab: 'layout'
+  }, {
+    type: 'theme',
+    key: 'Settings.Theme Settings',
+    include: CONTENT_TAB_THEME_KEYS,
+    tab: 'content'
   }, {
     type: 'theme',
     key: 'Settings.Theme Settings',
     include: THEME_GALLERY_KEYS,
-    subpage: 'theme'
+    subpage: 'theme',
+    tab: 'theme'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: LAYOUT_TAB_GENERAL_KEYS,
+    tab: 'layout'
   }, {
     type: 'general',
     key: 'Settings.General Settings',
     include: GENERAL_APPEARANCE_KEYS,
-    exclude: new Set(['Navigation'])
+    exclude: new Set(['Navigation', ...LAYOUT_TAB_GENERAL_KEYS]),
+    tab: 'content'
+  }, {
+    type: 'page-view-types',
+    key: 'Settings.General Settings.Video View Type',
+    include: new Set(['Per-Page View Types']),
+    subpage: 'page-view-types',
+    tab: 'content'
   }, {
     type: 'interface-customizer',
     key: 'Settings.Interface Customizer',
-    include: new Set(['Customize Interface'])
+    include: new Set(['Customize Interface']),
+    tab: 'layout'
   }, {
     type: 'control-bar',
     key: 'Settings.Control Bar',
     include: new Set(['Title', 'Customize']),
     subpage: 'customize-interface',
-    subpageTab: 'controlBar'
+    subpageTab: 'controlBar',
+    tab: 'layout'
   }, {
     type: 'fullscreen-actions',
     key: 'Settings.Fullscreen Actions',
     include: new Set(['Title', 'Customize', 'Add Action', 'Quick Bookmark']),
     subpage: 'customize-interface',
-    subpageTab: 'fullscreenActions'
+    subpageTab: 'fullscreenActions',
+    tab: 'layout'
   }, {
     type: 'subscription-tabs',
     key: 'Settings.Subscription Tabs',
     include: new Set(['Title']),
     subpage: 'customize-interface',
-    subpageTab: 'subscriptionTabs'
+    subpageTab: 'subscriptionTabs',
+    tab: 'layout'
   }, {
     type: 'navigation',
     key: 'Settings.General Settings.Navigation',
     include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Always Show Navigation Bar', 'Navigation Bar Labels']),
     subpage: 'customize-interface',
-    subpageTab: 'navigation'
+    subpageTab: 'navigation',
+    tab: 'layout'
   }, {
     type: 'quick-settings',
     key: 'Settings.Quick Settings',
     include: new Set(['Quick Settings', 'Customize Quick Settings', 'Add Setting']),
     subpage: 'customize-interface',
-    subpageTab: 'quickSettings'
+    subpageTab: 'quickSettings',
+    tab: 'layout'
   }],
   playback: [{
     type: 'player',
@@ -194,6 +273,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     exclude: new Set([
       'Proxy Videos Through Invidious',
       'Sections',
+      'Caption Appearance',
       // Short labels, descriptions, and group titles that read well only in
       // their group. Search lists the full labels below instead, which
       // contain the short ones, except for the Center Play Button.
@@ -201,33 +281,47 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Display Play Button In Video Player',
       'Voice-over Translation',
       'Buffering',
+      ...PLAYER_TAB_KEYS,
       ...QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
       ...YT_DLP_STREAMING_KEYS
-    ])
+    ]),
+    tab: 'playback'
+  }, {
+    type: 'player',
+    key: 'Settings.Player Settings',
+    include: PLAYER_TAB_KEYS,
+    exclude: new Set(['Display Play Button In Video Player']),
+    tab: 'player'
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
-    include: new Set(['Seek Bar Filmstrip', 'Center Play Button'])
+    include: new Set(['Seek Bar Filmstrip', 'Center Play Button']),
+    tab: 'player'
   }, {
     // Player Controls switches that use their player control's own label
     type: 'player-control-labels',
     key: 'Video.Player',
-    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video'])
+    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
+    tab: 'player'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
-    subpage: 'quick-playback-speed'
+    subpage: 'quick-playback-speed',
+    tab: 'playback'
   }, {
     type: 'distraction',
     key: 'Settings.Distraction Free Settings',
-    include: PLAYER_INTERFACE_KEYS
+    include: PLAYER_INTERFACE_KEYS,
+    tab: 'player'
   }, {
     type: 'caption-appearance',
-    key: 'Settings.Player Settings.Caption Appearance'
+    key: 'Settings.Player Settings.Caption Appearance',
+    tab: 'captions'
   }, {
     type: 'channel',
-    key: 'Settings.Channel Settings'
+    key: 'Settings.Channel Settings',
+    tab: 'channels'
   }],
   subscriptions: [{
     type: 'subscription',
@@ -267,7 +361,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }],
   'add-ons': [{
     type: 'sponsor-block',
-    key: 'Settings.SponsorBlock Settings'
+    key: 'Settings.SponsorBlock Settings',
+    exclude: SPONSORBLOCK_CATEGORY_KEYS
+  }, {
+    type: 'sponsor-block',
+    key: 'Settings.SponsorBlock Settings',
+    include: SPONSORBLOCK_CATEGORY_KEYS,
+    subpage: 'sponsorblock-categories'
   }, {
     type: 'return-youtube-dislike',
     key: 'Settings.Return YouTube Dislike Settings'
@@ -324,52 +424,68 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'youtube-account',
     key: 'Settings.YouTube Account Settings',
-    include: new Set(['YouTube Account Settings', 'Sign In', 'Sign Out', 'Sync Subscriptions', 'Sync Playlists', 'YouTube Watch History', 'Add to YouTube Watch History', 'Import Watch History', 'Rate Videos', 'Watch Posted Comments']),
+    include: new Set(['YouTube Account Settings', 'Sign In', 'Sign Out', 'Sync Subscriptions', 'Sync Playlists', 'YouTube Watch History', 'Add to YouTube Watch History', 'Import Watch History', 'Rate Videos', 'Watch Posted Comments', 'Play With Account']),
     electronOnly: true,
     capacitorSupported: true,
     tab: 'youtube-account'
+  }, {
+    type: 'twitch-account',
+    key: 'Settings.Twitch Account Settings',
+    include: new Set(['Twitch Account Settings', 'Sign In', 'Sign Out', 'Sync Follows']),
+    electronOnly: true,
+    capacitorSupported: true,
+    tab: 'twitch-account'
   }],
   advanced: [{
     type: 'tab-unloading',
     key: 'Settings.Tab Unloading',
     include: new Set(['Automatically unload tabs', 'Memory threshold', 'Tabs to unload']),
     electronOnly: true,
-    capacitorSupported: true
+    capacitorSupported: true,
+    tab: 'system'
   }, {
     type: 'general',
     key: 'Settings.General Settings',
-    include: GENERAL_PROVIDER_KEYS
+    include: GENERAL_PROVIDER_KEYS,
+    tab: 'providers'
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
-    include: new Set(['Proxy Videos Through Invidious', 'Buffering'])
+    include: new Set(['Proxy Videos Through Invidious', 'Buffering']),
+    tab: 'providers'
   }, {
     type: 'external-player',
     key: 'Settings.External Player Settings',
-    electronOnly: true
+    electronOnly: true,
+    tab: 'external'
   }, {
     type: 'external-software',
     key: 'Settings.External Software Settings',
     exclude: new Set(['Managed Tool Errors']),
-    electronOnly: true
+    electronOnly: true,
+    tab: 'external'
   }, {
     type: 'yt-dlp-streaming',
     key: 'Settings.Player Settings',
     include: YT_DLP_STREAMING_KEYS,
-    electronOnly: true
+    electronOnly: true,
+    tab: 'providers'
   }, {
     type: 'proxy',
     key: 'Settings.Proxy Settings',
     capacitorSupported: true,
-    electronOnly: true
+    electronOnly: true,
+    tab: 'providers'
   }, {
     type: 'experimental',
     key: 'Settings.Experimental Settings',
-    electronOnly: true
+    electronOnly: true,
+    tab: 'system'
   }, {
     type: 'diagnostics',
     key: 'Settings.Diagnostics',
-    include: new Set(['Diagnostics', 'Enable Logging', 'Copy Report', 'Save Report', 'Clear Log'])
+    include: new Set(['Diagnostics', 'Enable Logging', 'Copy Report', 'Save Report', 'Clear Log']),
+    tab: 'system'
   }]
 }
 

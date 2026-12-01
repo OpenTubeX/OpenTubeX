@@ -785,9 +785,24 @@ Settings:
     Remove Playlists: "Remove from this device"
     Keep Playlists Failed: "Could not keep the playlists: {error}"
     Rate Videos: "Like and dislike videos and posts"
+    Play With Account: "Automatically play blocked videos with this account"
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
+  Twitch Account Settings:
+    Twitch Account Settings: "Twitch Account"
+    Unofficial App Warning: "OpenTubeX is not an official Twitch app. Signing in links what you do here to your Twitch account, and Twitch can restrict accounts that use unofficial apps."
+    Sign In Explanation: "OpenTubeX signs in like Twitch's TV app: you approve it on Twitch's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up. Signed in, you can chat, sync the channels you follow, and watch streams and videos in qualities Twitch only offers signed-in viewers, such as 1440p, where this device can play them."
+    Sign In Instructions: "Open the sign-in page, sign in to Twitch, and enter the code below."
+    Sign In: "Sign in"
+    Sign Out: "Sign out"
+    Signed In As: "Signed in to Twitch as {name}"
+    Signed Out: "Signed out of Twitch"
+    Revoke Failed: "Signed out of Twitch, but Twitch did not confirm that the sign-in ended. You can disconnect it under Connections in your Twitch settings."
+    Signed out by Twitch: "Twitch ended the sign-in. Sign in again in Settings to keep using your account."
+    Sync Follows: "Sync followed channels with Twitch"
+    Synced: "Synced with Twitch"
+    Sync Failed: "Could not sync with Twitch: {error}"
   Tab Unloading:
     Automatically unload tabs: "Automatically unload tabs"
     Memory threshold: "Memory threshold"
@@ -862,6 +877,8 @@ Settings:
     Advanced: Advanced
     Advanced Description: Backends, buffering, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
+    Providers: Providers
+    System: System
   Highlight Changed Settings: Highlight settings changed from defaults
   Highlight Changed Settings Label: Changed
   Reset Setting to Default: Reset this setting to its default
@@ -1034,6 +1051,9 @@ Settings:
       Grid: Grid
       Full Width: Full Width
       List: List
+      Per-Page View Types: Per-Page View Types
+      Global Setting: Use global setting ({viewType})
+      For Page: Video View Type for {page}
     Playlist View Type:
       Playlist View Type: Playlist View Type
     Grid Columns:
@@ -1438,6 +1458,8 @@ Settings:
     Sections:
       Playback: Playback
       Autoplay: Autoplay
+      Volume: Volume
+      Seeking: Seeking
       Playback Speed: Playback Speed
       Player Controls: Player Controls
       Gestures: Gestures
@@ -1954,7 +1976,7 @@ Settings:
     Tab Image Cache Effect: Tab images may disappear briefly and will be recreated as their tabs are used.
     Playback Caches: Playback caches
     Playback Caches Description: Stores yt-dlp stream URLs between app sessions, plus YouTube player files. The URL cache applies only to streams fetched with yt-dlp.
-    Playback URL Cache Entry Size: yt-dlp stream URL cache limit
+    Playback URL Cache Entry Size: yt-dlp stream URL cache size per video
     Playback URL Cache Entry Size Tooltip: Sets the maximum size of each cached yt-dlp stream entry. Set it to 0 MB to disable persistent caching for yt-dlp streams.
     Clear Playback Caches: Clear playback caches
     Clear Playback Caches Confirmation: Clear the yt-dlp and player caches?
@@ -2514,6 +2536,7 @@ Settings:
     Generated SponsorBlock User ID Copied: Generated SponsorBlock user ID copied to clipboard
     Notify when sponsor segment is skipped: Show notice after a segment is skipped
     Skip notification timeout: Skip notification timeout
+    Segment Categories: Segment categories
     DeArrow Settings: DeArrow
     UseDeArrowTitles: Use DeArrow Video Titles
     UseDeArrowThumbnails: Use DeArrow for thumbnails
@@ -2890,8 +2913,10 @@ Video:
     Empty: This transcript does not contain any text.
     No Results: No transcript segments match your search.
   IP block: 'YouTube has blocked your IP address from watching videos, or this video may contain content featuring minors that YouTube restricts access to for signed-out users. If this is an IP block, try switching to a different VPN or proxy.'
+  IP block account hint: 'OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.'
   Retry With Built-in Extraction: Retry with built-in extraction
   Retry With yt-dlp Extraction: Retry with yt-dlp extraction
+  Retry With YouTube Account: Retry with YouTube account
   Reloading video after streaming URL error: Reloading video after streaming URL error
   MembersOnly: This members-only video requires a Google account with an active membership to this channel.
   AgeRestricted: This age-restricted video requires an age-verified Google account.
@@ -2935,6 +2960,7 @@ Video:
   Video has been marked as watched: Video has been marked as watched
   Video has been unmarked as watched: Video has been unmarked as watched
   Video has been removed from your history: Video has been removed from your history
+  Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Save Watched Progress: Save Watched Progress
   Watched Progress Saved: Watched Progress Saved
   Save Channel Playback Speed: Save Channel Playback Speed
@@ -3664,7 +3690,10 @@ Tooltips:
     Sync Playlists: "Your YouTube playlists, Watch later, and Liked videos appear in Your Playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
+    Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a \"not a bot\" check, or an age restriction, OpenTubeX requests it again with your account right away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+  Twitch Account Settings:
+    Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."
   General Settings:
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
@@ -4036,6 +4065,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Take screenshot
   Video Zoom In: Zoom into the video
   Video Zoom Out: Zoom out of the video
+  Rotate Video Clockwise: Rotate the video clockwise
+  Rotate Video Counterclockwise: Rotate the video counterclockwise
   Minimize Window: Miminize window
   Close Window: Close window
   Toggle Developer Tools: Toggle developer tools
@@ -4375,6 +4406,7 @@ Digital Wellbeing:
   Time for bed: "It's time for bed"
   Bedtime started at: "Your bedtime started at {time}."
   Remind Me in 10 Minutes: "Remind Me in 10 Minutes"
+  Skip Tonight: "Skip Tonight"
 Platforms:
   Tracks: Tracks
   Playlists: Playlists
@@ -4446,6 +4478,13 @@ YouTube Account:
   Edit Comment Failed: "Could not edit the comment: {error}"
   Recommendations: "YouTube recommendations"
   Recommendations Failed: "Could not load your YouTube recommendations."
+Twitch Account:
+  Send a Message: "Send a message as {name}"
+  Send: "Send"
+  Message Unconfirmed: "Twitch did not confirm your message, so it may not have been sent."
+  Follow Failed: "Could not follow {name} on Twitch: {error}"
+  Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
+  Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"

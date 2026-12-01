@@ -470,6 +470,7 @@ Settings:
     Sync Now: "المزامنة الآن"
     Synced: "تمت المزامنة مع YouTube"
     Sync Failed: "تعذّرت المزامنة مع YouTube: {error}"
+    Play With Account: "تشغيل الفيديوهات المحظورة تلقائيًا باستخدام هذا الحساب"
   Diagnostics:
     Diagnostics: التشخيص
     Description: أثناء تفعيل سجل التشخيص، يحتفظ OpenTubeX برسائل السجل الحديثة في الذاكرة حتى تتمكن من إرفاقها بتقارير الأخطاء. لا يحفظها أو يرسلها من تلقاء نفسه أبدًا، ويؤدي إيقاف السجل إلى حذفها. لا تتضمن التقارير ملفات تعريف الارتباط أو الرموز المميزة أو عناوين IP أو معلمات عناوين URL، لكنها قد تتضمن معرّفات الفيديوهات التي شغّلتها، لذا راجع التقرير قبل مشاركته.
@@ -542,6 +543,8 @@ Settings:
     Advanced: متقدم
     Advanced Description: الواجهات الخلفية والتخزين المؤقت والأدوات الخارجية والوكيل والتشخيص
     Alternative providers: موفري الفيديو والبيانات الوصفية
+    Providers: المزوّدون
+    System: النظام
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -683,6 +686,9 @@ Settings:
       Tablet: 'جهاز لوحي'
     Video View Type:
       Full Width: عرض كامل
+      Per-Page View Types: أشكال العرض لكل صفحة
+      Global Setting: استخدام الإعداد العام ({viewType})
+      For Page: شكل عرض الفيديو في {page}
     Grid Columns:
       Grid Columns: أعمدة الشبكة
       Playlist Grid Columns: أعمدة شبكة قوائم التشغيل
@@ -1118,6 +1124,8 @@ Settings:
       Shorts: Shorts
       Screenshots: لقطات الشاشة
       Timestamp Notes: ملاحظات الطوابع الزمنية
+      Volume: مستوى الصوت
+      Seeking: التقديم والإرجاع
     Enable FCast: "تفعيل FCast"
     Screenshot:
       Legacy Formats: "صيغ قديمة"
@@ -1378,7 +1386,7 @@ Settings:
     Tab Image Cache Effect: قد تختفي صور علامات التبويب لفترة وجيزة وسيتم إعادة إنشائها عند استخدام علامات التبويب الخاصة بها.
     Playback Caches: ذاكرات التخزين المؤقت للتشغيل
     Playback Caches Description: يخزن عناوين URL لدفق yt-dlp بين جلسات التطبيق، بالإضافة إلى ملفات مشغل YouTube. تنطبق ذاكرة التخزين المؤقت لعنوان URL فقط على التدفقات التي تم جلبها باستخدام yt-dlp.
-    Playback URL Cache Entry Size: الحد الأقصى لذاكرة التخزين المؤقت لعنوان URL لدفق yt-dlp
+    Playback URL Cache Entry Size: حجم ذاكرة التخزين المؤقت لعناوين URL لدفق yt-dlp لكل فيديو
     Playback URL Cache Entry Size Tooltip: يضبط الحد الأقصى لحجم كل إدخال دفق yt-dlp مخبأ. اضبطه على 0 ميغابايت لتعطيل التخزين المؤقت المستمر لتدفقات yt-dlp.
     Clear Playback Caches: مسح ذاكرة التخزين المؤقت للتشغيل
     Clear Playback Caches Confirmation: هل تريد مسح yt-dlp وذاكرة التخزين المؤقت للمشغل؟
@@ -1828,6 +1836,7 @@ Settings:
     Custom Color: لون مخصص
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: إظهار شارة DeArrow دائمًا
+    Segment Categories: فئات المقاطع
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: إرجاع عدم الإعجاب على YouTube
     Enable Return YouTube Dislike: تمكين إرجاع عدم الإعجاب على YouTube
@@ -1867,6 +1876,20 @@ Settings:
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
+  Twitch Account Settings:
+    Twitch Account Settings: حساب Twitch
+    Unofficial App Warning: OpenTubeX ليس تطبيقًا رسميًا من Twitch. يؤدي تسجيل الدخول إلى ربط ما تفعله هنا بحسابك على Twitch، وقد تقيّد Twitch الحسابات التي تستخدم تطبيقات غير رسمية.
+    Sign In Explanation: "يسجّل OpenTubeX الدخول كما يفعل تطبيق Twitch للتلفاز: توافق على ذلك في موقع Twitch، ولا يرى OpenTubeX كلمة مرورك أبدًا. يبقى تسجيل الدخول على هذا الجهاز ولا تتم مزامنته أو نسخه احتياطيًا. بعد تسجيل الدخول، يمكنك الدردشة ومزامنة القنوات التي تتابعها ومشاهدة البثوث والفيديوهات بالجودات التي لا تتيحها Twitch إلا للمشاهدين المسجّلين دخولهم، مثل 1440p، حيثما يستطيع هذا الجهاز تشغيلها."
+    Sign In Instructions: افتح صفحة تسجيل الدخول، وسجّل الدخول إلى Twitch، ثم أدخل الرمز أدناه.
+    Sign In: تسجيل الدخول
+    Sign Out: تسجيل الخروج
+    Signed In As: تم تسجيل الدخول إلى Twitch باسم {name}
+    Signed Out: تم تسجيل الخروج من Twitch
+    Revoke Failed: تم تسجيل الخروج من Twitch، لكن Twitch لم تؤكد إنهاء تسجيل الدخول. يمكنك فصله من قسم «الاتصالات» في إعدادات Twitch.
+    Signed out by Twitch: أنهت Twitch تسجيل الدخول. سجّل الدخول مجددًا من الإعدادات لمواصلة استخدام حسابك.
+    Sync Follows: مزامنة القنوات المتابَعة مع Twitch
+    Synced: تمت المزامنة مع Twitch
+    Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
 Tutorial:
   Skip: تخطي
   Next: التالي
@@ -1990,6 +2013,7 @@ Channel:
   Show refresh errors: "إظهار أخطاء التحديث"
   Track removed videos: تتبّع الفيديوهات المُزالة
 Video:
+  Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'
   External DRM Protected: "لا يمكن تشغيل مقاطع الفيديو المحمية بنظام إدارة الحقوق الرقمية في OpenTubeX، لأنها تتطلب مكونات خاصة ومغلقة المصدر."
@@ -2371,6 +2395,8 @@ Video:
     Run: "تشغيل"
     LaunchCanceledTemplate: "لم يُفتح {externalPlayer}"
   Save Thumbnail: حفظ الصورة المصغرة
+  IP block account hint: يمكن لـ OpenTubeX أيضًا تشغيل هذه الفيديوهات باستخدام حسابك على YouTube. سجّل الدخول من الإعدادات > الحسابات والمزامنة.
+  Retry With YouTube Account: أعد المحاولة باستخدام حساب YouTube
 Playlist:
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
@@ -2609,6 +2635,7 @@ Tooltips:
     Add to YouTube Watch History: "تُضاف مقاطع الفيديو التي تشغّلها إلى سجلّ المشاهدات في YouTube، فتتعلّم منها اقتراحات YouTube. لا يُضاف أي شيء ما دام السجلّ متوقفًا مؤقتًا على YouTube."
     YouTube Watch History: "يحدّد ما إذا كان YouTube يحفظ الفيديوهات التي تشاهدها بهذه القناة، على جميع الأجهزة. يؤدي إيقاف هذا الخيار إلى إيقاف سجلّ المشاهدات على YouTube مؤقتًا."
     Rate Videos: "يعرض زرَّي الإعجاب وعدم الإعجاب في الفيديوهات والمنشورات. لعرض تقييمك، يُبحث عن كل فيديو تفتحه على YouTube باستخدام حسابك، فيعرف YouTube الفيديوهات التي تفتحها حتى إن لم تُضَف إلى سجل المشاهدة. لا يُبحث عن تقييمات المنشورات، لذا تظهر فقط التقييمات التي تضعها هنا."
+    Play With Account: "عندما يرفض YouTube تشغيل فيديو دون تسجيل الدخول، على سبيل المثال بسبب حظر عنوان IP أو التحقق من أنك «لست روبوتًا» أو قيود العمر، يطلبه OpenTubeX مرة أخرى فورًا باستخدام حسابك، بدلًا من أن يعرض إعادة المحاولة به. وبذلك يعرف YouTube أيّ هذه الفيديوهات تشغّلها، حتى عندما لا تُضاف إلى سجل المشاهدة."
   General Settings:
     Invidious Instance Credentials: 'مطلوبة فقط إذا طلب المثيل اسم مستخدم وكلمة مرور. تُحفظ على هذا الجهاز فقط ولا تُرسل إلا إلى هذا المثيل.'
     Reply Notifications: "يتحقق OpenTubeX من وجود ردود جديدة على التعليقات التي تتابعها. ويُعلمك أيضًا عندما يمنح صانع المحتوى أحد تعليقاتك قلبًا. يظل التعليق قيد المتابعة إلى أن تمر 30 يومًا دون ردود جديدة أو قلوب أو فتحك له. يمكن متابعة ما يصل إلى 50 تعليقًا في الوقت نفسه، لذا فإن متابعة المزيد توقف متابعة التعليقات التي مضى على خمولها أطول وقت. تابع أي تعليق باستخدام زر الجرس بجانبه."
@@ -2761,6 +2788,8 @@ Tooltips:
     Disable Hardware Acceleration: يعطّل تسريع الأجهزة بواسطة وحدة معالجة الرسومات. قد يحل مشاكل الرسومات، لكنه سيؤدي على الأرجح إلى انخفاض الأداء.
   SponsorBlock Settings:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
+  Twitch Account Settings:
+    Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:
@@ -2800,6 +2829,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: مسح تكرار A-B
   Video Zoom In: تكبير الفيديو
   Video Zoom Out: تصغير الفيديو
+  Rotate Video Clockwise: تدوير الفيديو باتجاه عقارب الساعة
+  Rotate Video Counterclockwise: تدوير الفيديو عكس اتجاه عقارب الساعة
   Tab Switcher: مبدل علامات التبويب
   Undo Seek: التراجع عن آخر انتقال
   Redo Seek: إعادة الانتقال الذي تم التراجع عنه
@@ -3179,6 +3210,7 @@ Digital Wellbeing:
   Time for bed: "حان وقت النوم"
   Bedtime started at: "بدأ وقت نومك في {time}."
   Remind Me in 10 Minutes: "ذكّرني بعد 10 دقائق"
+  Skip Tonight: "تخطَّ الليلة"
 Notification Center:
   Notifications: "الإشعارات"
   Notifications With Unread: "الإشعارات (غير المقروءة: {count})"
@@ -3302,3 +3334,10 @@ Removed Videos:
     Private: جعلت {channel} فيديو خاصًا
     Unlisted: ألغت {channel} إدراج فيديو
     Unavailable: لم يعد فيديو من {channel} متاحًا
+Twitch Account:
+  Message Unconfirmed: "لم يؤكد Twitch الرسالة، لذا ربما لم تُرسل."
+  Send a Message: إرسال رسالة باسم {name}
+  Send: إرسال
+  Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"
+  Unfollow Failed: "تعذّر إلغاء متابعة {name} على Twitch: {error}"
+  Follows Synced: "تمت مزامنة القنوات المتابَعة من Twitch: أُضيف {added} وأُزيل {removed}"

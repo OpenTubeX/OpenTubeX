@@ -465,6 +465,7 @@ Settings:
     Sync Now: "今すぐ同期"
     Synced: "YouTube と同期しました"
     Sync Failed: "YouTube と同期できませんでした: {error}"
+    Play With Account: "ブロックされた動画をこのアカウントで自動的に再生する"
   Diagnostics:
     Diagnostics: 診断
     Description: 診断ログが有効な間、OpenTubeX は最近のログメッセージをメモリに保持し、バグ報告に添付できるようにします。自動で保存や送信をすることはなく、ログを無効にすると削除されます。レポートには Cookie、トークン、IP アドレス、URL パラメーターは含まれませんが、再生した動画の ID が含まれる場合があるため、共有する前にレポートを確認してください。
@@ -537,6 +538,8 @@ Settings:
     Advanced: 詳細設定
     Advanced Description: バックエンド、バッファリング、外部ツール、プロキシ、診断
     Alternative providers: 動画とメタデータのプロバイダー
+    Providers: プロバイダー
+    System: システム
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'タブレット'
     Video View Type:
       Full Width: 全幅
+      Per-Page View Types: ページごとの表示方法
+      Global Setting: 全体の設定を使用 ({viewType})
+      For Page: "{page}の動画一覧の表示方法"
     Grid Columns:
       Grid Columns: グリッドの列数
       Playlist Grid Columns: 再生リストのグリッドの列数
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: ショート
       Screenshots: スクリーンショット
       Timestamp Notes: タイムスタンプメモ
+      Volume: 音量
+      Seeking: シーク
     Enable FCast: "FCastを有効にする"
     Screenshot:
       Legacy Formats: "従来の形式"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: タブ画像が一時的に消える場合があります。各タブを使用すると再作成されます。
     Playback Caches: 再生キャッシュ
     Playback Caches Description: yt-dlpのストリームURLとYouTubeプレーヤーファイルをアプリのセッションをまたいで保存します。URLキャッシュはyt-dlpで取得したストリームにのみ適用されます。
-    Playback URL Cache Entry Size: yt-dlpストリームURLのキャッシュ上限
+    Playback URL Cache Entry Size: 動画あたりのyt-dlpストリームURLキャッシュサイズ
     Playback URL Cache Entry Size Tooltip: キャッシュするyt-dlpストリーム1件あたりの最大サイズを設定します。0 MBにすると、yt-dlpストリームの永続キャッシュを無効にします。
     Clear Playback Caches: 再生キャッシュを消去
     Clear Playback Caches Confirmation: yt-dlpとプレーヤーのキャッシュを消去しますか？
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: カスタムカラー
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow バッジを常に表示
+    Segment Categories: セグメントのカテゴリ
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislikeを有効化
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch アカウント
+    Unofficial App Warning: OpenTubeX は Twitch の公式アプリではありません。ログインすると、ここでの操作が Twitch アカウントに関連付けられます。Twitch は非公式アプリを使用するアカウントを制限する場合があります。
+    Sign In Explanation: OpenTubeX は Twitch のテレビアプリと同じ方法でログインします。Twitch のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。ログインすると、チャットへの投稿、フォロー中のチャンネルの同期、Twitch がログイン済みの視聴者にのみ提供する画質（1440p など）で、このデバイスが再生できる場合に配信や動画を視聴できます。
+    Sign In Instructions: ログインページを開いて Twitch にログインし、下のコードを入力してください。
+    Sign In: ログイン
+    Sign Out: ログアウト
+    Signed In As: "{name} として Twitch にログインしました"
+    Signed Out: Twitch からログアウトしました
+    Revoke Failed: Twitch からログアウトしましたが、Twitch はログインの終了を確認しませんでした。Twitch の設定の「接続」から接続を解除できます。
+    Signed out by Twitch: Twitch によってログインが終了されました。アカウントを引き続き使用するには、設定から再度ログインしてください。
+    Sync Follows: フォロー中のチャンネルを Twitch と同期する
+    Synced: Twitch と同期しました
+    Sync Failed: "Twitch と同期できませんでした: {error}"
 Tutorial:
   Skip: スキップ
   Next: 次へ
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
 Video:
+  Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'
   External DRM Protected: "DRMで保護された動画は、独自のクローズドソースコンポーネントが必要なため、OpenTubeXでは再生できません。"
@@ -2320,6 +2344,8 @@ Video:
     Run: "実行"
     LaunchCanceledTemplate: "{externalPlayer} を開きませんでした"
   Save Thumbnail: サムネイルを保存
+  IP block account hint: OpenTubeX では、これらの動画を YouTube アカウントで再生することもできます。設定 > アカウントと同期 でログインしてください。
+  Retry With YouTube Account: YouTube アカウントで再試行
 Playlist:
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
@@ -2556,6 +2582,7 @@ Tooltips:
     Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
     Sync Subscriptions: "YouTube で登録したチャンネルは「すべてのチャンネル」に追加され、YouTube で登録解除したチャンネルはすべてのプロファイルから削除されます。ここで「すべてのチャンネル」でチャンネル登録または登録解除すると、YouTube でも同じ操作が行われます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
+    Play With Account: "IP ブロック、「ロボットではありません」の確認、年齢制限などの理由で YouTube がログインなしでの動画の再生を拒否した場合、OpenTubeX はアカウントでの再試行を提案する代わりに、すぐにお使いのアカウントで再度リクエストします。その際、再生履歴に追加されない場合でも、これらの動画のうちどれを再生したかが YouTube に伝わります。"
   General Settings:
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
     Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
@@ -2699,6 +2726,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "スクロールバーのつまみ以外の部分をクリックすると、クリックした方向へ約 1 ページ分スクロールします。この設定がオンの間は、表示中のスクロールバーがその下にある項目へのクリックを受け取ります。タブバーのスクロールバーは常にこのように動作します。"
   SponsorBlock Settings:
     Always Show DeArrow Badge: DeArrow によってタイトルまたはサムネイルが置き換えられた動画で、ホバー時だけでなく常に DeArrow ボタンを表示します。
+  Twitch Account Settings:
+    Sync Follows: Twitch でフォローしているチャンネルはここでもフォローされ、Twitch でフォローを解除したチャンネルはここでもフォローが解除されます。ここで Twitch チャンネルをフォローまたはフォロー解除すると、Twitch でも同じ操作が行われます。初回の同期ではチャンネルの追加のみを行います。
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:
@@ -2738,6 +2767,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-Bリピートを消去
   Video Zoom In: 動画を拡大
   Video Zoom Out: 動画を縮小
+  Rotate Video Clockwise: 動画を時計回りに回転
+  Rotate Video Counterclockwise: 動画を反時計回りに回転
   Tab Switcher: タブ切り替え
   Undo Seek: 最後のシークを元に戻す
   Redo Seek: 元に戻したシークをやり直す
@@ -3116,6 +3147,7 @@ Digital Wellbeing:
   Time for bed: "そろそろ寝る時間です"
   Bedtime started at: "就寝時間は{time}に始まりました。"
   Remind Me in 10 Minutes: "10分後にリマインド"
+  Skip Tonight: "今夜はスキップ"
 Notification Center:
   Notifications: "通知"
   Notifications With Unread: "通知（未読 {count} 件）"
@@ -3239,3 +3271,10 @@ Removed Videos:
     Private: "{channel}が動画を非公開にしました"
     Unlisted: "{channel}が動画を限定公開にしました"
     Unavailable: "{channel}の動画が利用できなくなりました"
+Twitch Account:
+  Message Unconfirmed: "Twitch がメッセージを確認しなかったため、送信されていない可能性があります。"
+  Send a Message: "{name} としてメッセージを送信"
+  Send: 送信
+  Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"
+  Unfollow Failed: "Twitch で {name} のフォローを解除できませんでした: {error}"
+  Follows Synced: "Twitch からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"

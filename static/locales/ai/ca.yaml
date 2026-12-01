@@ -602,6 +602,7 @@ Settings:
     Sync Now: "Sincronitza ara"
     Synced: "S'ha sincronitzat amb YouTube"
     Sync Failed: "No s'ha pogut sincronitzar amb YouTube: {error}"
+    Play With Account: "Reprodueix automàticament els vídeos blocats amb aquest compte"
   Diagnostics:
     Diagnostics: Diagnòstic
     Description: Mentre el registre de diagnòstic està activat, OpenTubeX conserva els missatges de registre recents a la memòria perquè els pugueu adjuntar als informes d'errors. Mai no els desa ni els envia pel seu compte, i desactivar el registre els elimina. Els informes ometen galetes, testimonis, adreces IP i paràmetres d'URL, però poden incloure identificadors dels vídeos que heu reproduït, així que reviseu l'informe abans de compartir-lo.
@@ -670,6 +671,8 @@ Settings:
     Advanced: Avançat
     Advanced Description: Backends, memòria intermèdia, eines externes, servidor intermediari i diagnòstic
     Alternative providers: Proveïdors de vídeo i metadades
+    Providers: Proveïdors
+    System: Sistema
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -820,6 +823,9 @@ Settings:
       Tablet: 'Tauleta'
     Video View Type:
       Full Width: Amplada completa
+      Per-Page View Types: Tipus de vista per pàgina
+      Global Setting: Utilitza la configuració global ({viewType})
+      For Page: Tipus de vista de vídeo per a {page}
     Grid Columns:
       Grid Columns: Columnes de la quadrícula
       Playlist Grid Columns: Columnes de la quadrícula de llistes
@@ -1358,6 +1364,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures de pantalla
       Timestamp Notes: Notes amb marca de temps
+      Volume: Volum
+      Seeking: Desplaçament
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
     Timestamp Notes:
@@ -1634,7 +1642,7 @@ Settings:
     Tab Image Cache Effect: Les imatges de les pestanyes poden desaparèixer breument i es tornaran a crear a mesura que s'utilitzin.
     Playback Caches: Memòries cau de reproducció
     Playback Caches Description: Desa els URL dels fluxos de yt-dlp entre sessions de l'aplicació, a més dels fitxers del reproductor de YouTube. La memòria cau d'URL només s'aplica als fluxos obtinguts amb yt-dlp.
-    Playback URL Cache Entry Size: Límit de la memòria cau d'URL de fluxos de yt-dlp
+    Playback URL Cache Entry Size: Mida de la memòria cau d'URL de fluxos de yt-dlp per vídeo
     Playback URL Cache Entry Size Tooltip: Defineix la mida màxima de cada entrada de flux de yt-dlp desada a la memòria cau. Establiu-la en 0 MB per desactivar la memòria cau persistent dels fluxos de yt-dlp.
     Clear Playback Caches: Neteja les memòries cau de reproducció
     Clear Playback Caches Confirmation: Voleu netejar les memòries cau de yt-dlp i del reproductor?
@@ -2142,6 +2150,7 @@ Settings:
     Custom Color: Color personalitzat
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
+    Segment Categories: Categories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activa Return YouTube Dislike
@@ -2199,6 +2208,20 @@ Settings:
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."
+  Twitch Account Settings:
+    Twitch Account Settings: Compte de Twitch
+    Unofficial App Warning: OpenTubeX no és una aplicació oficial de Twitch. En iniciar la sessió, el que facis aquí queda vinculat al teu compte de Twitch, i Twitch pot restringir els comptes que fan servir aplicacions no oficials.
+    Sign In Explanation: "OpenTubeX inicia la sessió com l'aplicació de televisor de Twitch: l'aproves al lloc web de Twitch i OpenTubeX no veu mai la teva contrasenya. La sessió es queda en aquest dispositiu i no se sincronitza ni s'inclou a les còpies de seguretat. Amb la sessió iniciada, pots xatejar, sincronitzar els canals que segueixes i veure emissions i vídeos en les qualitats que Twitch només ofereix als espectadors amb la sessió iniciada, com ara 1440p, si aquest dispositiu les pot reproduir."
+    Sign In Instructions: Obre la pàgina d'inici de sessió, inicia la sessió a Twitch i introdueix el codi següent.
+    Sign In: Inicia la sessió
+    Sign Out: Tanca la sessió
+    Signed In As: Has iniciat la sessió a Twitch com a {name}
+    Signed Out: Has tancat la sessió de Twitch
+    Revoke Failed: S'ha tancat la sessió de Twitch, però Twitch no ha confirmat que l'inici de sessió hagi acabat. Pots desconnectar-lo a «Connexions», a la configuració de Twitch.
+    Signed out by Twitch: Twitch ha tancat la sessió. Torna a iniciar la sessió a la Configuració per continuar utilitzant el teu compte.
+    Sync Follows: Sincronitza els canals seguits amb Twitch
+    Synced: S'ha sincronitzat amb Twitch
+    Sync Failed: "No s'ha pogut sincronitzar amb Twitch: {error}"
 Tutorial:
   Skip: Omet
   Next: Següent
@@ -2365,6 +2388,7 @@ Channel:
   Show refresh errors: "Mostra els errors d'actualització"
   Track removed videos: Segueix els vídeos retirats
 Video:
+  Live videos cannot be marked as watched: 'Les emissions en directe i els vídeos programats no es poden marcar com a vistos fins que acabin'
   Play in Background: "Reprodueix en segon pla"
   Info panel source: 'Font: {source}'
   External DRM Protected: "Els vídeos protegits amb DRM no es poden reproduir a l'OpenTubeX perquè requereixen components propietaris de codi tancat."
@@ -2815,6 +2839,8 @@ Video:
   Save Queue to Playlist: "Desa la cua en una llista de reproducció"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: El xat en directe no està actualment suportat pel servidor Yattee. Es requereix una connexió directa a YouTube.
   Save Thumbnail: Desa la miniatura
+  IP block account hint: OpenTubeX també pot reproduir aquests vídeos amb el vostre compte de YouTube. Inicieu la sessió a Configuració > Comptes i sincronització.
+  Retry With YouTube Account: Torna-ho a provar amb el compte de YouTube
 Playlist:
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
@@ -3096,6 +3122,7 @@ Tooltips:
     Add to YouTube Watch History: "Els vídeos que reprodueixes s'afegeixen al teu historial de visualitzacions de YouTube, perquè les recomanacions de YouTube n'aprenguin. No s'hi afegeix res mentre l'historial està en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
     Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
+    Play With Account: "Quan YouTube es nega a reproduir un vídeo sense iniciar la sessió, per exemple a causa d'un bloqueig d'IP, una comprovació de «no soc un robot» o una restricció d'edat, OpenTubeX el torna a sol·licitar immediatament amb el teu compte, en lloc d'oferir-te tornar-ho a provar amb el compte. Aleshores YouTube sap quins d'aquests vídeos reprodueixes, encara que no s'afegeixin a l'historial de visualitzacions."
   General Settings:
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
     Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
@@ -3269,6 +3296,8 @@ Tooltips:
     UseDeArrowTitles: Substitueix els títols dels vídeos pels títols enviats pels usuaris de DeArrow.
     UseDeArrowThumbnails: Substitueix les miniatures dels vídeos per miniatures de DeArrow.
     Always Show DeArrow Badge: Mantén visible el botó de DeArrow als vídeos el títol o la miniatura dels quals DeArrow ha substituït, en lloc de només en passar-hi el cursor per sobre.
+  Twitch Account Settings:
+    Sync Follows: Els canals que segueixes a Twitch també se segueixen aquí, i els canals que deixes de seguir allà es deixen de seguir aquí. Seguir o deixar de seguir un canal de Twitch aquí fa el mateix a Twitch. La primera sincronització només afegeix canals.
 Local API Error (Click to copy): Error de l'API local (feu clic per copiar-lo)
 Falling back to Local API: S'està utilitzant l'API local com a alternativa
 This video is unavailable because of missing formats. This can happen due to country unavailability.: Aquest vídeo no està disponible perquè falten formats. Pot ser que no estigui disponible al país.
@@ -3386,6 +3415,8 @@ KeyboardShortcutPrompt:
   Take Screenshot: Fes una captura de pantalla
   Video Zoom In: Apropa el vídeo
   Video Zoom Out: Allunya el vídeo
+  Rotate Video Clockwise: Gira el vídeo en sentit horari
+  Rotate Video Counterclockwise: Gira el vídeo en sentit antihorari
   Minimize Window: Minimitza la finestra
   Close Window: Tanca la finestra
   Reset Zoom: Restableix el nivell de zoom o l'escala de la interfície
@@ -3766,6 +3797,7 @@ Digital Wellbeing:
   Time for bed: "És hora d'anar a dormir"
   Bedtime started at: "La vostra hora d'anar a dormir ha començat a les {time}."
   Remind Me in 10 Minutes: "Recorda-m'ho d'aquí a 10 minuts"
+  Skip Tonight: "Omet aquesta nit"
 Notification Center:
   Notifications: "Notificacions"
   Notifications With Unread: "Notificacions ({count} sense llegir)"
@@ -3885,3 +3917,10 @@ Removed Videos:
     Private: "{channel} ha fet privat un vídeo"
     Unlisted: "{channel} ha ocultat un vídeo"
     Unavailable: Un vídeo de {channel} ja no està disponible
+Twitch Account:
+  Message Unconfirmed: "Twitch no ha confirmat el missatge, així que potser no s'ha enviat."
+  Send a Message: Envia un missatge com a {name}
+  Send: Envia
+  Follow Failed: "No s'ha pogut seguir {name} a Twitch: {error}"
+  Unfollow Failed: "No s'ha pogut deixar de seguir {name} a Twitch: {error}"
+  Follows Synced: "Canals seguits sincronitzats des de Twitch: {added} afegits, {removed} suprimits"

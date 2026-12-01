@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
-import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator, forwarding its WebView
 // socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
@@ -42,37 +42,22 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
       location.hash = '#/watch/jNQXAC9IVRw'
       return saved
     })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((component, media) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: true,
-        activeFormat: 'legacy',
-        videoTitle: 'Fullscreen controls test',
-        videoLengthSeconds: 60,
-        legacyFormats: [{
-          itag: 0,
-          qualityLabel: 'Test',
-          mimeType: 'video/webm',
-          width: 320,
-          height: 180,
-          bitrate: 0,
-          localFile: true,
-          url: `data:video/webm;base64,${media}`
-        }],
-      })
-    }, media)
+    watch = await replaceWatchVideo(page, {
+      activeFormat: 'legacy',
+      videoTitle: 'Fullscreen controls test',
+      videoLengthSeconds: 60,
+      legacyFormats: [{
+        itag: 0,
+        qualityLabel: 'Test',
+        mimeType: 'video/webm',
+        width: 320,
+        height: 180,
+        bitrate: 0,
+        localFile: true,
+        url: `data:video/webm;base64,${media}`
+      }],
+    })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
     const controls = player.locator('.shaka-controls-container')
@@ -82,17 +67,10 @@ test('fullscreen swipe controls respect the idle delay and subsequent surface ta
     await expect.poll(() => video.evaluate(video => video.paused)).toBe(false)
     await expect(controls).not.toHaveAttribute('shown', { timeout: 10000 })
 
-    const touch = (type, x, y, timestamp) => session.send('Input.dispatchTouchEvent', {
-      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }], timestamp,
+    const touch = (type, x, y) => session.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     })
-    // The player tells taps from holds by their event times. A slow device
-    // can take longer than a tap between two DevTools calls, so date the
-    // release like a finger would.
-    const tap = async (x, y) => {
-      const start = Date.now() / 1000
-      await touch('touchStart', x, y, start)
-      await touch('touchEnd', undefined, undefined, start + 0.08)
-    }
+    const tap = (x, y) => tapOnInputClock(session, { x, y })
     const swipe = async direction => {
       const bounds = await player.boundingBox()
       const x = bounds.x + bounds.width / 2

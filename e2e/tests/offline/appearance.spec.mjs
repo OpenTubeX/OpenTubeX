@@ -217,7 +217,7 @@ test.describe('default appearance', () => {
 
     const appFont = page.getByRole('combobox', { name: 'App font' })
     await expect(appFont).toHaveText('Geist')
-    await expect(page.locator('.select').filter({ has: appFont }).locator('.select-icon')).toBeVisible()
+    await expect(page.locator('.settingsRow').filter({ has: appFont }).locator('.settingsRowIcon')).toBeVisible()
     await appFont.click()
 
     const fontDropdown = page.locator(`#${await appFont.getAttribute('aria-controls')}`)
@@ -984,7 +984,7 @@ test.describe('font size', { tag: '@scale' }, () => {
     await expect(navLabel).toHaveCSS('font-size', '12px')
     await expect(navIcon).toHaveCSS('font-size', '24px')
 
-    await goToSettingsSection(page, 'theme')
+    await goToSettingsSection(page, 'layout')
     const sectionTitle = page.locator('.sectionTitle').first()
     await expect(sectionTitle).toHaveCSS('font-size', '22px')
     const spacing = await page.locator('.sectionBody > :not(h3, h4, p)').first().evaluate(element => getComputedStyle(element).padding)

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "立即同步"
     Synced: "已與 YouTube 同步"
     Sync Failed: "無法與 YouTube 同步：{error}"
+    Play With Account: "自動使用此帳戶播放被封鎖的影片"
   Diagnostics:
     Diagnostics: 診斷
     Description: 啟用診斷記錄後，OpenTubeX 會在記憶體中保留最近的記錄訊息，方便你將其附加到錯誤回報中。它絕不會自行儲存或傳送這些訊息，關閉記錄會將其刪除。報告不包含 Cookie、權杖、IP 位址和 URL 參數，但可能包含你播放過的影片 ID，因此分享前請檢查報告。
@@ -537,6 +538,8 @@ Settings:
     Advanced: 進階
     Advanced Description: 後端、緩衝、外部工具、Proxy 與診斷
     Alternative providers: 影片與中繼資料提供者
+    Providers: 提供者
+    System: 系統
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: '平板電腦'
     Video View Type:
       Full Width: 全寬
+      Per-Page View Types: 依頁面設定檢視類別
+      Global Setting: 使用全域設定（{viewType}）
+      For Page: "{page}的影片觀看類別"
     Grid Columns:
       Grid Columns: 網格欄數
       Playlist Grid Columns: 播放清單網格欄數
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: 螢幕截圖
       Timestamp Notes: 時間戳記筆記
+      Volume: 音量
+      Seeking: 跳轉
     Enable FCast: "啟用 FCast"
     Screenshot:
       Legacy Formats: "傳統格式"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: 分頁圖片可能會短暫消失，並在使用相應分頁時重新建立。
     Playback Caches: 播放快取
     Playback Caches Description: 在不同應用程式工作階段之間儲存 yt-dlp 串流 URL，以及 YouTube 播放器檔案。URL 快取僅適用於透過 yt-dlp 擷取的串流。
-    Playback URL Cache Entry Size: yt-dlp 串流 URL 快取上限
+    Playback URL Cache Entry Size: 每部影片的 yt-dlp 串流 URL 快取大小
     Playback URL Cache Entry Size Tooltip: 設定每筆 yt-dlp 串流快取項目的大小上限。設為 0 MB 可停用 yt-dlp 串流的保留快取。
     Clear Playback Caches: 清除播放快取
     Clear Playback Caches Confirmation: 要清除 yt-dlp 和播放器快取嗎？
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: 自訂色彩
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 一律顯示 DeArrow 標記
+    Segment Categories: 片段類別
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: 啟用 Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "變更「訂閱」頁面上分頁的順序。隱藏的分頁會保留其位置，以便再次顯示。"
     Hidden: "（已隱藏）"
   Profile Setting: "僅 {profile} 使用。選取以改用共用值。"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch 帳戶
+    Unofficial App Warning: OpenTubeX 不是 Twitch 官方應用程式。登入後，您在這裡的操作會與您的 Twitch 帳戶連結，Twitch 可能會限制使用非官方應用程式的帳戶。
+    Sign In Explanation: OpenTubeX 會像 Twitch 的電視應用程式一樣登入：您在 Twitch 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。登入後，您可以聊天、同步追隨的頻道，並在此裝置能夠播放的情況下，以 Twitch 僅向已登入觀眾提供的畫質（例如 1440p）觀看直播和影片。
+    Sign In Instructions: 開啟登入頁面，登入 Twitch，然後輸入下方的代碼。
+    Sign In: 登入
+    Sign Out: 登出
+    Signed In As: 已用 {name} 的身分登入 Twitch
+    Signed Out: 已登出 Twitch
+    Revoke Failed: 已登出 Twitch，但 Twitch 未確認登入已結束。您可以在 Twitch 設定的「連結」中解除連結。
+    Signed out by Twitch: Twitch 已結束登入。請在設定中重新登入，以繼續使用您的帳戶。
+    Sync Follows: 與 Twitch 同步追隨的頻道
+    Synced: 已與 Twitch 同步
+    Sync Failed: 無法與 Twitch 同步：{error}
 Tutorial:
   Skip: 略過
   Next: 下一步
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
 Video:
+  Live videos cannot be marked as watched: '直播和即將推出的影片要等結束後才能標示為已觀看'
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'
   External DRM Protected: "受 DRM 保護的影片無法在 OpenTubeX 上播放，因為它們需要專屬的封閉原始碼元件。"
@@ -2323,6 +2347,8 @@ Video:
     Run: "執行"
     LaunchCanceledTemplate: "未開啟 {externalPlayer}"
   Save Thumbnail: 儲存縮圖
+  IP block account hint: OpenTubeX 也可以使用您的 YouTube 帳戶播放這些影片。請在 設定 > 帳戶與同步 中登入。
+  Retry With YouTube Account: 使用 YouTube 帳戶重試
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -2559,6 +2585,7 @@ Tooltips:
     Add to YouTube Watch History: "您播放的影片會加入您的 YouTube 觀看紀錄，讓 YouTube 的推薦內容從中學習。在 YouTube 上暫停觀看紀錄時，不會加入任何內容。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
     Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
+    Play With Account: "當 YouTube 拒絕在未登入的情況下播放影片時（例如因為 IP 封鎖、「我不是機器人」驗證或年齡限制），OpenTubeX 會立即使用你的帳戶重新請求該影片，而不是提供使用該帳戶重試的選項。如此一來，即使這些影片沒有加入你的觀看紀錄，YouTube 仍會得知你播放了其中哪些影片。"
   General Settings:
     Invidious Instance Credentials: '僅在執行個體要求使用者名稱和密碼時需要。它們只會儲存在此裝置上，並且只會傳送到此執行個體。'
     Reply Notifications: "OpenTubeX 會檢查你追蹤的留言是否有新回覆。創作者為你的留言加上愛心時，也會通知你。留言會持續被追蹤，直到 30 天內沒有新回覆、新愛心，你也沒有開啟過它。最多可同時追蹤 50 則留言，追蹤更多時，會取消追蹤最久沒有動靜的留言。使用留言旁的鈴鐺按鈕即可追蹤任何留言。"
@@ -2702,6 +2729,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "點擊捲軸滑桿以外的位置，會朝點擊方向捲動約一頁。啟用此選項時，可見的捲軸會攔截原本針對其下方項目的點擊。分頁列的捲軸一律以這種方式運作。"
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在標題或縮圖已被 DeArrow 取代的影片上一律顯示 DeArrow 按鈕，而非僅在滑鼠游標停留時顯示。
+  Twitch Account Settings:
+    Sync Follows: 您在 Twitch 上追隨的頻道也會在這裡追隨，在 Twitch 上取消追隨的頻道也會在這裡取消追隨。在這裡追隨或取消追隨 Twitch 頻道，也會在 Twitch 上進行相同操作。首次同步只會新增頻道。
 The playlist is at the beginning. Enable loop to continue playing: 播放清單已在開頭。啟用循環播放即可繼續播放
 External link opening has been disabled in Settings → Privacy: 已在「設定」→「隱私權」中停用開啟外部連結
 KeyboardShortcutPrompt:
@@ -2741,6 +2770,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: 清除 A-B 循環
   Video Zoom In: 放大影片
   Video Zoom Out: 縮小影片
+  Rotate Video Clockwise: 順時針旋轉影片
+  Rotate Video Counterclockwise: 逆時針旋轉影片
   Tab Switcher: 分頁切換器
   Undo Seek: 復原上一次跳轉
   Redo Seek: 重做已復原的跳轉
@@ -3119,6 +3150,7 @@ Digital Wellbeing:
   Time for bed: "該睡覺了"
   Bedtime started at: "你的就寢時間已於 {time} 開始。"
   Remind Me in 10 Minutes: "10 分鐘後提醒我"
+  Skip Tonight: "今晚略過"
 Notification Center:
   Notifications: "通知"
   Notifications With Unread: "通知（{count} 則未讀）"
@@ -3242,3 +3274,10 @@ Removed Videos:
     Private: "{channel} 將一部影片設為私人"
     Unlisted: "{channel} 將一部影片設為未公開"
     Unavailable: "{channel} 的一部影片已無法觀看"
+Twitch Account:
+  Message Unconfirmed: "Twitch 未確認這則訊息，因此可能沒有送出。"
+  Send a Message: 以 {name} 的身分傳送訊息
+  Send: 傳送
+  Follow Failed: 無法在 Twitch 上追隨 {name}：{error}
+  Unfollow Failed: 無法在 Twitch 上取消追隨 {name}：{error}
+  Follows Synced: 已從 Twitch 同步追隨的頻道：新增 {added} 個，移除 {removed} 個

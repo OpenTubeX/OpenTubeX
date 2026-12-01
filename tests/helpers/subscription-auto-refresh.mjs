@@ -55,6 +55,7 @@ export function createStore(getters = {}) {
       getSubscriptionFeedRefreshInProgress: false,
       getSubscriptionFeedRefreshTab: null,
       getSubscriptionFeedRefreshProgress: 0,
+      getSubscriptionFeedImportTab: null,
       ...getters,
     },
     commit(type, value) {
@@ -62,6 +63,7 @@ export function createStore(getters = {}) {
       if (type === 'setSubscriptionFeedRefreshInProgress') store.getters.getSubscriptionFeedRefreshInProgress = value
       if (type === 'setSubscriptionFeedRefreshTab') store.getters.getSubscriptionFeedRefreshTab = value
       if (type === 'setSubscriptionFeedRefreshProgress') store.getters.getSubscriptionFeedRefreshProgress = value
+      if (type === 'setSubscriptionFeedImportTab') store.getters.getSubscriptionFeedImportTab = value
     },
     dispatch: async (type, value) => {
       store.dispatches.push(type)

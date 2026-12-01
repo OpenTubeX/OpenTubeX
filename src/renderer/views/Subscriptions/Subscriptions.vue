@@ -1012,7 +1012,7 @@ function changeTab(tab) {
     : (visibleTabs.value.length > 0 ? visibleTabs.value[0] : null)
 
   if (route.query.tab !== undefined && route.query.tab !== target) {
-    router.replace({ query: { ...route.query, tab: target } })
+    router.replace({ query: { ...route.query, tab: target }, state: { preserveScroll: true } })
   }
 
   if (target === selectedTab.value) {
@@ -1171,7 +1171,9 @@ const platformsPanel = useTemplateRef('platformsPanel')
 /** @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab */
 function newFeedTabRefreshing(tab) {
   if (tab === 'platforms') return platformFeedRefreshing.value
-  return tab === 'feeds' ? rssFeedsRefreshing.value : refreshingFeedTab.value === tab
+  if (tab === 'feeds') return rssFeedsRefreshing.value
+  // Closed-app refresh results that are still being applied add entries like a refresh
+  return refreshingFeedTab.value === tab || store.getters.getSubscriptionFeedImportTab === tab
 }
 
 function newFeedTabHasNewContent(tab) {

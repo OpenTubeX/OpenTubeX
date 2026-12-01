@@ -33,7 +33,6 @@
              word when the label wraps. Only beside a trailing switch's track
              can they move to a line of their own. -->
         <span
-          ref="labelText"
           class="switch-label-text"
           :class="{ hasLeadingIcon: icon !== null }"
         >
@@ -88,21 +87,23 @@
         />
         {{ t('Settings.Experimental Badge') }}
       </span>
-      <FtPerformanceImpact :setting-key="performanceImpactKey || settingKey" />
+      <FtPerformanceImpact
+        v-if="!registerRowSwitch"
+        :setting-key="performanceImpactKey || settingKey"
+      />
     </label>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, onActivated, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, useId, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext'
-import { cancelLabelFit, fitLabelInNextFrame, fitLabelToLines } from './fitSwitchLabels'
+import { SETTINGS_ROW_DESCRIPTION_ID, SETTINGS_ROW_SWITCH } from '../FtSettingsRow/settingsRowContext'
 
 const props = defineProps({
   label: {
@@ -190,6 +191,12 @@ const id = useId()
 const descriptionId = `${id}-description`
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 const inSettingsRow = rowDescriptionId !== null
+// In a settings row, the badge sits beside the row's title instead.
+const registerRowSwitch = inject(SETTINGS_ROW_SWITCH, null)
+if (registerRowSwitch) {
+  watchEffect(() => registerRowSwitch(props.performanceImpactKey || props.settingKey))
+  onBeforeUnmount(() => registerRowSwitch(null))
+}
 const describedBy = computed(() => [props.description ? descriptionId : null, rowDescriptionId?.value].filter(Boolean).join(' ') || undefined)
 
 const currentValue = ref(props.defaultValue)
@@ -212,51 +219,6 @@ function change() {
 const labelParts = computed(() => {
   const match = props.label.match(/^(.*\s)(\S+)$/s)
   return match ? { start: match[1], end: match[2] } : { start: '', end: props.label }
-})
-
-const labelText = useTemplateRef('labelText')
-let labelResizeObserver = null
-
-let refitLabel = null
-let refitLabelNow = null
-let labelMutationObserver = null
-
-onMounted(() => {
-  const text = labelText.value
-  const grid = text?.closest('.switchColumnGrid')
-  if (!grid) return
-  // Fitting resizes the observed label, so it runs in the next frame instead
-  // of during the observer's delivery, once for any number of requests.
-  refitLabel = () => fitLabelInNextFrame(text)
-  // Fit before the first paint, so a newly shown settings page doesn't
-  // shift its columns a frame later.
-  fitLabelToLines(text)
-  // New content, such as other text after a language change or an indicator
-  // that appears once its state has loaded, and a font that finishes loading
-  // are fitted before the next paint too. Fitting a frame later would show
-  // the column at its old width first and then jump.
-  refitLabelNow = () => fitLabelToLines(text)
-  labelMutationObserver = new MutationObserver(refitLabelNow)
-  labelMutationObserver.observe(text, { childList: true, characterData: true, subtree: true })
-  document.fonts.addEventListener('loadingdone', refitLabelNow)
-  // The grid follows the available width, and the label can still resize
-  // without changing its content, such as when the font size changes.
-  labelResizeObserver = new ResizeObserver(refitLabel)
-  labelResizeObserver.observe(grid)
-  labelResizeObserver.observe(text)
-})
-
-// A kept-alive page, such as the closed settings window, can come back in
-// another width, which the observer would only refit a frame after it shows.
-// Settings settles its layout during activation, so the fit waits for the
-// next frame, which is still before the reopened window first paints.
-onActivated(() => refitLabel?.())
-
-onBeforeUnmount(() => {
-  labelResizeObserver?.disconnect()
-  labelMutationObserver?.disconnect()
-  if (labelText.value) cancelLabelFit(labelText.value)
-  if (refitLabelNow) document.fonts.removeEventListener('loadingdone', refitLabelNow)
 })
 </script>
 

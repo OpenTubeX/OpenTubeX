@@ -31,6 +31,8 @@ export const NOTIFICATION_KIND_ICONS = {
   'sync-blocked': ['fas', 'triangle-exclamation'],
   'youtube-signed-out': ['fas', 'circle-user'],
   'youtube-subscriptions': ['fas', 'subscriptions'],
+  'twitch-signed-out': ['fab', 'twitch'],
+  'twitch-follows': ['fab', 'twitch'],
   'tool-update-failed': ['fas', 'circle-exclamation']
 }
 

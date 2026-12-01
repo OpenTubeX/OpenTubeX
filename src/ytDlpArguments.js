@@ -1,4 +1,6 @@
 /** Build the same yt-dlp options for desktop, Android, and iOS. */
+import { peerTubeYtDlpUrl } from './platforms/peertube.js'
+
 export const ID_REGEX = /^[\w-]{11}$/
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
@@ -15,6 +17,14 @@ export function isYtDlpMediaUrl(value) {
   } catch {
     return false
   }
+}
+/**
+ * What yt-dlp extracts for a validated web media URL: the URL itself, or a
+ * form that its extractor for the site takes on more hosts.
+ * @param {string} url
+ */
+export function ytDlpMediaInput(url) {
+  return peerTubeYtDlpUrl(url) ?? url
 }
 export function playbackImpersonationArguments(url) {
   const hostname = new URL(url).hostname.toLowerCase()
@@ -483,7 +493,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   )
 
   if (externalUrl !== undefined) {
-    args.push(new URL(externalUrl).href)
+    args.push(ytDlpMediaInput(new URL(externalUrl).href))
   } else if (isRemotePlaylist) {
     args.push(`https://www.youtube.com/playlist?list=${payload.playlistId}`)
   } else if (videoIds.length > 0) {

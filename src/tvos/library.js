@@ -1,0 +1,303 @@
+// @ts-check
+// The library part of the Apple TV app's core API: the shared store with the
+// profiles, subscriptions, history and playlists, loaded as App.vue loads it.
+
+import { nextTick } from 'vue'
+import store from '../renderer/store/index'
+import i18n from '../renderer/i18n/index'
+import { MAIN_PROFILE_ID } from '../constants'
+import { setDataScope } from '../datastores/handlers/dataScope.js'
+import { dataScopeLoading } from '../renderer/helpers/sync-data-scope.js'
+import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRefresh.js'
+import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
+import { ToastEventBus } from '../renderer/helpers/utils'
+import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
+import { thumbnailOf, toVideo } from './youtube.js'
+import { status as syncStatus } from './sync.js'
+
+/** @type {(name: string, data: unknown) => void} */
+let emit = () => {}
+
+/** @param {(name: string, data: unknown) => void} emitter */
+export function setEmitter(emitter) {
+  emit = emitter
+}
+
+/**
+ * @param {string} key
+ * @param {...any} args
+ * @returns {string}
+ */
+function t(key, ...args) {
+  return translate(key, ...args)
+}
+
+/**
+ * @param {string} key
+ * @param {...any} args
+ * @returns {string}
+ */
+function translate(key, ...args) {
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return /** @type {any} */ (i18n.global.t)(key, ...args)
+}
+
+/** @type {Promise<{ locale: string }> | null} */
+let started = null
+
+/** Loads the library like App.vue, once. */
+export function start() {
+  started ??= load()
+  return started
+}
+
+async function load() {
+  // Toasts of shared code show natively.
+  ToastEventBus.addEventListener('toast-open', event => {
+    const { message } = /** @type {CustomEvent} */ (event).detail ?? {}
+    const text = typeof message === 'function' ? message({ elapsedMs: 0, remainingMs: 0 }) : message
+    if (typeof text === 'string' && text) emit('toast', { message: text })
+  })
+
+  await store.dispatch('grabUserSettings')
+  const invidiousInstances = store.dispatch('fetchInvidiousInstancesFromFile').catch(error => console.error(error))
+  await store.dispatch('grabAllProfiles', t('Profile.All Channels'))
+  if (store.state.settings.defaultProfile !== MAIN_PROFILE_ID) {
+    const scope = store.getters.getActiveDataScope
+    if (scope !== null) {
+      setDataScope(scope)
+      store.commit('setSubscriptionSeenVideos', '[]')
+      store.commit('setSubscriptionSeenPosts', '[]')
+      await store.dispatch('grabSubscriptionSeenMarks').catch(error => {
+        console.error(error)
+        store.dispatch('markDataScopeIncomplete', scope)
+      })
+    }
+  }
+  await store.dispatch('loadDataScope')
+  await Promise.all([
+    store.dispatch('grabHistory'),
+    store.dispatch('grabAllPlaylists'),
+    store.dispatch('grabAllSubscriptions'),
+  ])
+  await invidiousInstances
+  if (!store.getters.getDefaultInvidiousInstance) {
+    await store.dispatch('setRandomCurrentInvidiousInstance').catch(error => console.error(error))
+  }
+
+  // Profile switches load the data of the profile switched to, as in App.vue.
+  store.watch(() => store.getters.getActiveDataScope, () => store.dispatch('loadDataScope'))
+  // The app redraws what changed. It reloads a switched profile's data once
+  // the store shows it, so that it does not read the previous profile's history.
+  store.watch(() => store.getters.getActiveProfile?._id, async () => {
+    await dataScopeSettled()
+    emit('profileChanged', {})
+  })
+  store.watch(() => store.getters.getProfileList, () => emit('profilesChanged', {}), { deep: true })
+  store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
+  store.watch(() => store.getters.getAllPlaylists, () => emit('playlistsChanged', {}), { deep: true })
+  store.watch(() => store.getters.getActiveProfile?.subscriptions, () => emit('subscriptionsChanged', {}))
+  store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
+  store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))
+  store.watch(syncStatus, status => emit('syncChanged', status))
+
+  // As in App.vue, the app does not wait for the sync, which an unreachable
+  // server would hold up until its request times out.
+  store.dispatch('initializeSyncServer').catch(error => console.error('Initial sync server sync failed', error))
+  return { locale: currentLocale() }
+}
+
+/** The locale the interface shows, such as `de-DE`. */
+export function currentLocale() {
+  return String(i18n.global.locale.value ?? 'en-US')
+}
+
+/**
+ * Translations of the app's strings, which come from the shared locales.
+ * @param {{ keys: string[] }} input
+ */
+export function messages({ keys }) {
+  // The raw messages, with their placeholders such as {date}, which the app fills in.
+  const locales = [currentLocale(), ...fallbackLocales(currentLocale()), 'en-US']
+  /** @param {string} key */
+  const raw = key => {
+    for (const locale of locales) {
+      let value = i18n.global.getLocaleMessage(locale)
+      for (const part of key.split('.')) value = value?.[part]
+      if (typeof value === 'string') return value
+    }
+    return translate(key)
+  }
+  return { locale: currentLocale(), messages: Object.fromEntries(keys.map(key => [key, raw(key)])) }
+}
+
+/** @param {string} locale such as `es-MX` */
+function fallbackLocales(locale) {
+  const base = locale.split('-')[0]
+  return base === locale ? [] : [base]
+}
+
+function activeProfile() {
+  return store.getters.getActiveProfile
+}
+
+export function profiles() {
+  const active = activeProfile()?._id
+  return store.getters.getProfileList.map(profile => ({
+    id: profile._id,
+    name: profile._id === MAIN_PROFILE_ID ? t('Profile.All Channels') : profile.name,
+    bgColor: profile.bgColor,
+    textColor: profile.textColor,
+    isActive: profile._id === active,
+  }))
+}
+
+/** @param {{ id: string }} input */
+export async function switchProfile({ id }) {
+  if (!store.getters.profileById(id)) throw new Error('This profile does not exist')
+  await store.dispatch('updateActiveProfile', id)
+  // The watcher in `start` loads the profile's data. The switch ends once the
+  // store shows it, so that the app does not read the previous profile's history.
+  await dataScopeSettled()
+  return profiles()
+}
+
+/** Waits until the store shows the data of the active profile's data scope. */
+export async function dataScopeSettled() {
+  // The data scope watcher starts its load in the next tick.
+  await nextTick()
+  for (let loading = dataScopeLoading(); loading; loading = dataScopeLoading()) await loading.catch(() => {})
+}
+
+export function subscriptions() {
+  return [...(activeProfile()?.subscriptions ?? [])]
+    .sort((a, b) => a.name.localeCompare(b.name, currentLocale()))
+    .map(channel => ({ id: channel.id, name: channel.name, thumbnail: channel.thumbnail?.replace(/^\/\//, 'https://') ?? undefined, handle: channel.handle }))
+}
+
+/** @param {{ id: string, name: string, thumbnail?: string, handle?: string }} channel */
+export async function subscribe(channel) {
+  return await subscribeToChannel(activeProfile(), channel, t)
+}
+
+/** @param {{ id: string }} input */
+export async function unsubscribe({ id }) {
+  return await unsubscribeFromChannel(activeProfile(), id, t)
+}
+
+/**
+ * The newest videos of the subscribed channels, from the cache the other apps
+ * keep. With `refresh`, loads the channels first, like the Refresh button.
+ * @param {{ refresh?: boolean }} input
+ */
+export async function feed({ refresh = false }) {
+  const cached = store.getters.getSubscriptionVideosFeed
+  if (refresh || cached.videos.length === 0) {
+    await refreshSubscriptionFeed('videos', { t })
+  }
+  const { videos } = store.getters.getSubscriptionVideosFeed
+  return {
+    items: videos.filter(video => !video.isShort).slice(0, 200).map(toVideo),
+    refreshedAt: store.getters.getSubscriptionVideosFeed.processedAt ?? null,
+  }
+}
+
+/** The watch history, newest first. */
+export function history() {
+  return store.getters.getHistoryCacheSorted.slice(0, 300).map(entry => ({ ...toVideo(entry), watched: isHistoryEntryWatched(entry) }))
+}
+
+/** Videos started and not finished, as in the Continue watching section. */
+export function continueWatching() {
+  return store.getters.getContinueWatchingHistory().slice(0, 50).map(toVideo)
+}
+
+/**
+ * Saves the position in a video, adding it to the history when it is new,
+ * like the watch page.
+ * @param {{ video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, viewCount?: number, published?: number }, seconds: number, watched?: boolean }} input
+ */
+export async function saveProgress({ video, seconds, watched = false }) {
+  if (!store.getters.getRememberHistory) return
+  const entry = store.getters.getHistoryCacheById[video.id]
+  const position = Math.max(0, Math.floor(seconds))
+  // Marks the video watched once it reaches the threshold in the settings, like the watch page.
+  watched ||= !entry?.isWatched && hasReachedWatchedThreshold(position, video.lengthSeconds ?? entry?.lengthSeconds ?? 0, store.getters.getWatchedPercentageThreshold)
+  if (entry && !watched) {
+    await store.dispatch('updateWatchProgress', { videoId: video.id, watchProgress: position })
+    return
+  }
+  await store.dispatch('updateHistory', {
+    ...entry,
+    videoId: video.id,
+    title: video.title,
+    author: video.author ?? entry?.author ?? '',
+    authorId: video.authorId ?? entry?.authorId ?? '',
+    published: video.published ?? entry?.published ?? '',
+    description: entry?.description ?? '',
+    viewCount: video.viewCount ?? entry?.viewCount ?? 0,
+    lengthSeconds: video.lengthSeconds ?? entry?.lengthSeconds ?? 0,
+    watchProgress: position,
+    isWatched: watched || entry?.isWatched === true,
+    timeWatched: Date.now(),
+    isLive: false,
+    isUpcoming: false,
+    type: 'video',
+  })
+}
+
+/** @param {{ id: string }} input */
+export async function removeFromHistory({ id }) {
+  await store.dispatch('removeFromHistory', id)
+}
+
+/** The profile's own playlists. */
+export function playlists() {
+  return store.getters.getAllPlaylists.map(playlist => {
+    const first = playlist.videos.at(0)
+    return {
+      id: playlist._id,
+      title: playlist.playlistName,
+      videoCount: playlist.videos.length,
+      thumbnail: first ? thumbnailOf(first.videoId) : undefined,
+      isUserPlaylist: true,
+    }
+  })
+}
+
+/** @param {{ id: string }} input */
+export function userPlaylist({ id }) {
+  const playlist = store.getters.getPlaylist(id)
+  if (!playlist) throw new Error('This playlist does not exist')
+  const [summary] = playlists().filter(item => item.id === id)
+  return { playlist: summary, videos: { items: playlist.videos.map(toVideo), continuation: null } }
+}
+
+/**
+ * @param {{ playlistId: string, video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, published?: number, viewCount?: number } }} input
+ */
+export async function addToPlaylist({ playlistId, video }) {
+  return await store.dispatch('addVideo', {
+    _id: playlistId,
+    videoData: {
+      videoId: video.id,
+      title: video.title,
+      author: video.author ?? '',
+      authorId: video.authorId ?? '',
+      lengthSeconds: video.lengthSeconds ?? 0,
+      published: video.published ?? '',
+      viewCount: video.viewCount,
+      isMembersOnly: false,
+    },
+  })
+}
+
+/** @param {{ playlistId: string, videoId: string }} input */
+export async function removeFromPlaylist({ playlistId, videoId }) {
+  await store.dispatch('removeVideo', { _id: playlistId, videoId })
+}
+
+/** @param {{ videoId: string }} input */
+export function playlistsContaining({ videoId }) {
+  return store.getters.getAllPlaylists.filter(playlist => playlist.videos.some(video => video.videoId === videoId)).map(playlist => playlist._id)
+}

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sinkronizatu orain"
     Synced: "YouTube-rekin sinkronizatuta"
     Sync Failed: "Ezin izan da YouTube-rekin sinkronizatu: {error}"
+    Play With Account: "Erreproduzitu automatikoki blokeatutako bideoak kontu honekin"
   Diagnostics:
     Diagnostics: Diagnostikoa
     Description: Diagnostiko-erregistroa aktibatuta dagoen bitartean, OpenTubeX-ek azken erregistro-mezuak memorian gordetzen ditu, akats-txostenei erantsi ahal izateko. Ez ditu inoiz bere kabuz gordetzen edo bidaltzen, eta erregistroa desaktibatzean ezabatu egiten dira. Txostenek ez dituzte cookieak, tokenak, IP helbideak eta URL parametroak barne hartzen, baina erreproduzitu dituzun bideoen IDak izan ditzakete; beraz, berrikusi txostena partekatu aurretik.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Aurreratua
     Advanced Description: Backendak, bufferra, kanpoko tresnak, proxya eta diagnostikoa
     Alternative providers: Bideoen eta metadatuen hornitzaileak
+    Providers: Hornitzaileak
+    System: Sistema
   Highlight Changed Settings: Nabarmendu lehenetsitako balioetatik aldatutako ezarpenak
   Reset Setting to Default: Berrezarri ezarpen honen balio lehenetsia
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tableta'
     Video View Type:
       Full Width: Zabalera osoa
+      Per-Page View Types: Ikuspegi motak orriko
+      Global Setting: Erabili ezarpen orokorra ({viewType})
+      For Page: "Bideo-ikuspegi mota: {page}"
     Grid Columns:
       Grid Columns: Saretako zutabeak
       Playlist Grid Columns: Erreprodukzio-zerrenden saretako zutabeak
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Pantaila-argazkiak
       Timestamp Notes: Denbora-zigiludun oharrak
+      Volume: Bolumena
+      Seeking: Aurreratu eta atzeratu
     Enable FCast: "Gaitu FCast"
     Screenshot:
       Legacy Formats: "Formatu zaharrak"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Fitxen irudiak une batez desager daitezke, eta fitxak erabili ahala birsortuko dira.
     Playback Caches: Erreprodukzio-cacheak
     Playback Caches Description: yt-dlp korronteen URLak aplikazioaren saioen artean gordetzen ditu, baita YouTube erreproduzigailuaren fitxategiak ere. URLen cachea yt-dlp bidez eskuratutako korronteei soilik aplikatzen zaie.
-    Playback URL Cache Entry Size: yt-dlp korronteen URLen cache-muga
+    Playback URL Cache Entry Size: yt-dlp korronteen URLen cachearen tamaina bideo bakoitzeko
     Playback URL Cache Entry Size Tooltip: Cacheko yt-dlp korronte-sarrera bakoitzaren gehieneko tamaina ezartzen du. Ezarri 0 MB yt-dlp korronteen cache iraunkorra desgaitzeko.
     Clear Playback Caches: Garbitu erreprodukzio-cacheak
     Clear Playback Caches Confirmation: yt-dlp eta erreproduzigailuaren cacheak garbitu?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Kolore pertsonalizatua
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
+    Segment Categories: Segmentu-kategoriak
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Gaitu Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch kontua
+    Unofficial App Warning: OpenTubeX ez da Twitch-en aplikazio ofiziala. Saioa hastean, hemen egiten duzuna zure Twitch kontuarekin lotzen da, eta Twitch-ek aplikazio ez-ofizialak erabiltzen dituzten kontuak mugatu ditzake.
+    Sign In Explanation: "OpenTubeX-ek Twitch-en telebista-aplikazioak bezala hasten du saioa: Twitch-en webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen. Saioa hasita, txatean idatz dezakezu, jarraitzen dituzun kanalak sinkroniza ditzakezu, eta zuzenekoak eta bideoak Twitch-ek saioa hasita duten ikusleei soilik eskaintzen dizkien kalitateetan ikus ditzakezu, 1440p esaterako, gailu honek erreproduzitu ahal dituenean."
+    Sign In Instructions: Ireki saioa hasteko orria, hasi saioa Twitch-en eta idatzi beheko kodea.
+    Sign In: Hasi saioa
+    Sign Out: Amaitu saioa
+    Signed In As: Twitch-en saioa hasita {name} gisa
+    Signed Out: Twitch-eko saioa amaitu da
+    Revoke Failed: Twitch-eko saioa amaitu da, baina Twitch-ek ez du berretsi saioa amaitu denik. Zure Twitch ezarpenetako Konexioak atalean deskonekta dezakezu.
+    Signed out by Twitch: Twitch-ek saioa amaitu du. Hasi saioa berriro Ezarpenetan zure kontua erabiltzen jarraitzeko.
+    Sync Follows: Sinkronizatu jarraitutako kanalak Twitch-ekin
+    Synced: Twitch-ekin sinkronizatuta
+    Sync Failed: "Ezin izan da Twitch-ekin sinkronizatu: {error}"
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Erakutsi freskatze-erroreak"
   Track removed videos: Kendutako bideoen jarraipena
 Video:
+  Live videos cannot be marked as watched: 'Zuzeneko emanaldiak eta datozen bideoak ezin dira ikusitako gisa markatu amaitu arte'
   Play in Background: "Erreproduzitu atzeko planoan"
   Info panel source: 'Iturria: {source}'
   External DRM Protected: "DRM babestutako bideoak ezin dira erreproduzitu OpenTubeXn, kode itxiko osagai jabedunak behar baitituzte."
@@ -2330,6 +2354,8 @@ Video:
     Run: "Exekutatu"
     LaunchCanceledTemplate: "Ez da {externalPlayer} ireki"
   Save Thumbnail: Gorde miniatura
+  IP block account hint: OpenTubeX-ek bideo horiek zure YouTube kontuarekin ere erreproduzi ditzake. Hasi saioa Ezarpenak > Kontuak eta sinkronizazioa atalean.
+  Retry With YouTube Account: Saiatu berriro YouTube kontuarekin
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2566,6 +2592,7 @@ Tooltips:
     Rate Videos: "Bideoetan eta argitalpenetan gustuko dut eta ez dut gustuko botoiak erakusten ditu. Zure balorazioa erakusteko, irekitzen duzun bideo bakoitza zure kontuarekin bilatzen da YouTuben, beraz YouTubek badaki zein bideo irekitzen dituzun, ikusitakoen historian gehitzen ez badira ere. Argitalpenen balorazioak ez dira bilatzen, beraz hemen ematen dituzunak bakarrik erakusten dira."
     Sync Subscriptions: "YouTube-n harpidetzen zaren kanalak «Kanal guztiak» profilera gehitzen dira, eta han harpidetza kentzen diezun kanalak profil guztietatik kentzen dira. Hemen «Kanal guztiak» profilean harpidetzeak edo harpidetza kentzeak gauza bera egiten du YouTube-n."
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
+    Play With Account: "YouTube-k bideo bat saioa hasi gabe erreproduzitzeari uko egiten dionean, adibidez IP blokeo bat, «ez naiz robota» egiaztapen bat edo adin-murrizketa bat dela eta, OpenTubeX-ek berehala berriro eskatzen du zure kontuarekin, harekin berriro saiatzea eskaini beharrean. Orduan, YouTube-k jakingo du bideo horietatik zein erreproduzitzen dituzun, ikusitakoen historian gehitzen ez badira ere."
   General Settings:
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
     Reply Notifications: "OpenTubeX-ek egiaztatzen du jarraitzen dituzun iruzkinek erantzun berririk duten. Sortzaile batek zure iruzkinetako bati bihotz bat ematen dionean ere jakinarazten dizu. Iruzkin bat jarraituta egoten da, erantzun berririk, bihotzik edo zuk irekitzerik gabe 30 egun igaro arte. Gehienez 50 iruzkin jarrai daitezke aldi berean; beraz, gehiago jarraitzen badituzu, gehien denbora daramaten aktibitaterik gabe dauden iruzkinak jarraitzeari utziko zaio. Jarraitu edozein iruzkin ondoko kanpai-botoiarekin."
@@ -2709,6 +2736,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Korritze-barra batean heldulekutik kanpo klik eginez gero, orrialde bat inguru korritzen da klikaren norabidean. Hau aktibatuta dagoen bitartean, korritze-barra ikusgai batek azpiko elementuentzako klikak harrapatzen ditu. Fitxa-barraren korritze-barrak beti horrela funtzionatzen du."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantendu DeArrow botoia ikusgai DeArrow-ek izenburua edo miniatura ordeztu dien bideoetan, kurtsorea gainetik pasatzen denean soilik erakutsi beharrean.
+  Twitch Account Settings:
+    Sync Follows: Twitch-en jarraitzen dituzun kanalei hemen ere jarraitzen zaie, eta han jarraitzeari uzten diezun kanalei hemen ere uzten zaie jarraitzeari. Hemen Twitch kanal bati jarraitzeak edo jarraitzeari uzteak gauza bera egiten du Twitch-en. Lehen sinkronizazioak kanalak gehitu besterik ez du egiten.
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
@@ -2748,6 +2777,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Garbitu A-B errepikapena
   Video Zoom In: Handiagotu bideoa
   Video Zoom Out: Txikiagotu bideoa
+  Rotate Video Clockwise: Biratu bideoa erlojuaren orratzen noranzkoan
+  Rotate Video Counterclockwise: Biratu bideoa erlojuaren orratzen aurkako noranzkoan
   Tab Switcher: Fitxa-aldatzailea
   Undo Seek: Desegin azken jauzia
   Redo Seek: Berregin desegindako jauzia
@@ -3126,6 +3157,7 @@ Digital Wellbeing:
   Time for bed: "Lotara joateko ordua da"
   Bedtime started at: "Zure lotara joateko ordua ordu honetan hasi da: {time}."
   Remind Me in 10 Minutes: "Gogorarazi 10 minutu barru"
+  Skip Tonight: "Saltatu gaur gauean"
 Notification Center:
   Notifications: "Jakinarazpenak"
   Notifications With Unread: "Jakinarazpenak ({count} irakurri gabe)"
@@ -3249,3 +3281,10 @@ Removed Videos:
     Private: "{channel} kanalak bideo bat pribatu bihurtu du"
     Unlisted: "{channel} kanalak bideo bat zerrendatik kendu du"
     Unavailable: "{channel} kanaleko bideo bat jada ez dago erabilgarri"
+Twitch Account:
+  Message Unconfirmed: "Twitch-ek ez du mezua berretsi, beraz, baliteke ez bidali izana."
+  Send a Message: Bidali mezu bat {name} gisa
+  Send: Bidali
+  Follow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitu: {error}"
+  Unfollow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitzeari utzi: {error}"
+  Follows Synced: "Jarraitutako kanalak Twitch-etik sinkronizatuta: {added} gehituta, {removed} kenduta"

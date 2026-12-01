@@ -58,6 +58,19 @@
       </div>
       <div class="settingsRows">
         <FtSettingsRow
+          :description="t('Tooltips.YouTube Account Settings.Play With Account')"
+          :title="t('Settings.YouTube Account Settings.Play With Account')"
+          :icon="['fas', 'user-lock']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.YouTube Account Settings.Play With Account')"
+            hide-label
+            :default-value="store.getters.getYouTubeAccountPlayback"
+            setting-key="youTubeAccountPlayback"
+            @change="store.dispatch('updateYouTubeAccountPlayback', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :description="t('Tooltips.YouTube Account Settings.Sync Subscriptions')"
           :title="t('Settings.YouTube Account Settings.Sync Subscriptions')"
           :icon="['fas', 'subscriptions']"
@@ -410,68 +423,17 @@ async function syncNow() {
 }
 </script>
 
+<style scoped src="../Accounts/accountSettings.css" />
+
 <style scoped>
-.accountWarning {
-  --warning-color: oklch(78% 0.16 75deg);
-
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  box-sizing: border-box;
-  margin-block: 0 1rem;
-  margin-inline: auto;
-  max-inline-size: 680px;
-  padding-block: 12px;
-  padding-inline: 14px;
-  border: 1px solid color-mix(in srgb, var(--warning-color) 45%, transparent);
-  border-radius: var(--shape-corner-medium);
-  background-color: color-mix(in srgb, var(--warning-color) 12%, var(--card-bg-color));
-  color: var(--primary-text-color);
-  line-height: 1.4;
-}
-
-.accountWarningIcon {
-  flex: none;
-  margin-block-start: 0.15em;
-
-  /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
-  color: oklch(from var(--primary-text-color) clamp(0.5, l, 0.82) 0.15 75deg);
-}
-
 .profileLabel {
   font-weight: 600;
   margin-block: 1rem 0.5rem;
   text-align: center;
 }
 
-/* Centered below its heading, and narrow enough that a selected channel's
-   check stays close to its name. The section pads it by 20px on each side. */
-.profileList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-block: 1rem;
-  max-inline-size: calc(480px + 40px);
-}
-
 .profileLabel + .profileList {
   margin-block-start: 0;
-}
-
-.profileOption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-sizing: border-box;
-  inline-size: 100%;
-  padding-block: 8px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: var(--shape-corner-medium, 12px);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
 }
 
 /* Only the button form can be enabled, disabled, or focused. */
@@ -496,35 +458,6 @@ async function syncNow() {
 .selectedProfile,
 .selectedProfile:enabled:hover {
   background-color: color-mix(in srgb, var(--primary-color) 14%, transparent);
-}
-
-.profileAvatar {
-  block-size: 40px;
-  border-radius: 50%;
-  flex: none;
-  font-size: 40px;
-  inline-size: 40px;
-  object-fit: cover;
-}
-
-.profileNames {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-inline-size: 0;
-}
-
-.profileName,
-.profileHandle {
-  overflow-wrap: anywhere;
-}
-
-.profileName {
-  font-weight: 600;
-}
-
-.profileHandle {
-  color: var(--secondary-text-color);
 }
 
 .profileCheck {

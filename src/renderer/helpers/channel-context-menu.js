@@ -21,15 +21,19 @@ function confirmUnsubscription(channelName) {
   })
 }
 
-export function getChannelLinkDetails(link) {
+/**
+ * @param {HTMLAnchorElement} link
+ * @param {string} [href] the link's address within the app, see `getAppLinkUrl`
+ */
+export function getChannelLinkDetails(link, href = link.href) {
   const appUrl = window.location.href.split('#')[0]
   const platformChannel = getPlatformChannelLinkDetails(link, appUrl)
   if (platformChannel) return platformChannel
 
   const prefix = `${appUrl}#/channel/`
-  if (!link.href.startsWith(prefix)) return null
+  if (!href.startsWith(prefix)) return null
 
-  const id = link.href.slice(prefix.length).match(/^[^/?#]+/)?.[0]
+  const id = href.slice(prefix.length).match(/^[^/?#]+/)?.[0]
   if (!id) return null
 
   const name = link.dataset.tabTitle?.trim() ||

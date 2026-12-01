@@ -72,15 +72,17 @@
 
       <section class="chartGrid">
         <article class="chartCard dailyChartCard">
-          <div class="chartHeading">
-            <div class="periodHeading">
+          <div class="chartHeading periodChartHeading">
+            <div>
               <p class="eyebrow">
                 {{ periodEyebrow }}
               </p>
+              <h2>{{ rangeLabel }}</h2>
+            </div>
+            <div class="headingActions">
               <FtSelect
                 class="rangeSelect"
                 :placeholder="t('Stats.Period')"
-                hide-label
                 size-to-content
                 :value="selectedRange"
                 :select-names="rangeNames"
@@ -88,10 +90,10 @@
                 :icon="['fas', 'calendar-days']"
                 @change="selectedRange = $event"
               />
+              <span class="chartScale">
+                {{ t('Stats.Highest', { duration: formatDuration(periodMaximum) }) }}
+              </span>
             </div>
-            <span class="chartScale">
-              {{ t('Stats.Highest', { duration: formatDuration(periodMaximum) }) }}
-            </span>
           </div>
 
           <div

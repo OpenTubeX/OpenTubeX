@@ -468,6 +468,7 @@ Settings:
     Sync Now: "Синхронизиране сега"
     Synced: "Синхронизирано с YouTube"
     Sync Failed: "Синхронизирането с YouTube не бе успешно: {error}"
+    Play With Account: "Автоматично възпроизвеждане на блокирани видеа с този профил"
   Diagnostics:
     Diagnostics: Диагностика
     Description: Докато диагностичният журнал е включен, OpenTubeX пази последните съобщения от журнала в паметта, за да можете да ги прикачите към доклади за грешки. Никога не ги запазва и не ги изпраща сам, а изключването на журнала ги изтрива. Докладите не съдържат бисквитки, токени, IP адреси и параметри на URL адреси, но може да съдържат идентификатори на пуснати от вас видеоклипове, затова прегледайте доклада, преди да го споделите.
@@ -540,6 +541,8 @@ Settings:
     Advanced: Разширени
     Advanced Description: Бекенди, буфериране, външни инструменти, прокси и диагностика
     Alternative providers: Доставчици на видеоклипове и метаданни
+    Providers: Доставчици
+    System: Система
   Highlight Changed Settings: Откроявай настройките, променени спрямо стандартните
   Reset Setting to Default: Възстанови стандартната стойност на тази настройка
   Performance Impact:
@@ -681,6 +684,9 @@ Settings:
       Tablet: 'Таблет'
     Video View Type:
       Full Width: Цяла ширина
+      Per-Page View Types: Подредба за всяка страница
+      Global Setting: Използване на общата настройка ({viewType})
+      For Page: Подредба на видеата за {page}
     Grid Columns:
       Grid Columns: Колони на мрежата
       Playlist Grid Columns: Колони на мрежата за плейлисти
@@ -1112,6 +1118,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Екранни снимки
       Timestamp Notes: Бележки с времеви отметки
+      Volume: Сила на звука
+      Seeking: Превъртане
     Enable FCast: "Активиране на FCast"
     Screenshot:
       Legacy Formats: "Остарели формати"
@@ -1372,7 +1380,7 @@ Settings:
     Tab Image Cache Effect: Изображенията на разделите може да изчезнат за кратко и ще бъдат създадени отново при използване на съответните раздели.
     Playback Caches: Кешове за възпроизвеждане
     Playback Caches Description: Съхранява URL адресите на потоците от yt-dlp между сесиите на приложението, както и файловете на плейъра на YouTube. Кешът за URL адреси се отнася само за потоци, заредени чрез yt-dlp.
-    Playback URL Cache Entry Size: Ограничение за кеша на URL адресите на потоци от yt-dlp
+    Playback URL Cache Entry Size: Размер на кеша на URL адресите на потоци от yt-dlp за видеоклип
     Playback URL Cache Entry Size Tooltip: Задава максималния размер на всеки кеширан запис за поток от yt-dlp. Задайте 0 MB, за да изключите постоянното кеширане на потоците от yt-dlp.
     Clear Playback Caches: Изчистване на кешовете за възпроизвеждане
     Clear Playback Caches Confirmation: Да се изчистят ли кешовете на yt-dlp и плейъра?
@@ -1813,6 +1821,7 @@ Settings:
     Custom Color: Цвят по избор
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Винаги показване на значка DeArrow
+    Segment Categories: Категории сегменти
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Включване на Return YouTube Dislike
@@ -1850,6 +1859,20 @@ Settings:
     Hint: "Променете реда на разделите на страницата „Абонаменти“. Скритите раздели запазват мястото си, когато ги покажете отново."
     Hidden: "(скрит)"
   Profile Setting: "Използва се само от {profile}. Изберете, за да използвате общата стойност."
+  Twitch Account Settings:
+    Twitch Account Settings: Профил в Twitch
+    Unofficial App Warning: OpenTubeX не е официално приложение на Twitch. При влизане действията ви тук се свързват с профила ви в Twitch, а Twitch може да ограничи профили, които използват неофициални приложения.
+    Sign In Explanation: "OpenTubeX влиза като приложението на Twitch за телевизор: одобрявате входа на уебсайта на Twitch и OpenTubeX никога не вижда паролата ви. Входът остава на това устройство и не се синхронизира и не се архивира. След като влезете, можете да пишете в чата, да синхронизирате следваните канали и да гледате предавания и видеоклипове в качества, които Twitch предлага само на влезли зрители, например 1440p, ако това устройство може да ги възпроизвежда."
+    Sign In Instructions: Отворете страницата за вход, влезте в Twitch и въведете кода по-долу.
+    Sign In: Вход
+    Sign Out: Изход
+    Signed In As: Влязохте в Twitch като {name}
+    Signed Out: Излязохте от Twitch
+    Revoke Failed: Излязохте от Twitch, но Twitch не потвърди, че входът е прекратен. Можете да го прекъснете от „Връзки“ в настройките си в Twitch.
+    Signed out by Twitch: Twitch прекрати входа. Влезте отново от Настройки, за да продължите да използвате профила си.
+    Sync Follows: Синхронизиране на следваните канали с Twitch
+    Synced: Синхронизирано с Twitch
+    Sync Failed: "Синхронизирането с Twitch не бе успешно: {error}"
 Tutorial:
   Skip: Пропускане
   Next: Напред
@@ -1972,6 +1995,7 @@ Channel:
   Show refresh errors: "Показване на грешките при опресняване"
   Track removed videos: Проследяване на премахнати видеоклипове
 Video:
+  Live videos cannot be marked as watched: 'Предаванията на живо и предстоящите видеоклипове могат да се отбележат като гледани едва след като приключат'
   Play in Background: "Възпроизвеждане във фонов режим"
   Info panel source: 'Източник: {source}'
   External DRM Protected: "Видеата, защитени с DRM, не могат да се възпроизвеждат в OpenTubeX, тъй като изискват собствени компоненти със затворен код."
@@ -2352,6 +2376,8 @@ Video:
     Run: "Стартиране"
     LaunchCanceledTemplate: "{externalPlayer} не беше отворен"
   Save Thumbnail: Запазване на миниатюрата
+  IP block account hint: OpenTubeX може да възпроизвежда тези видеа и с вашия профил в YouTube. Влезте от Настройки > Профили и синхронизиране.
+  Retry With YouTube Account: Нов опит с профил в YouTube
 Playlist:
   Playlist Already Preloaded: "Всички видеоклипове в плейлиста вече са предварително заредени"
   Playlist Preload Progress: "Предварително зареждане на видеоклипове: {completed} от {requested}"
@@ -2590,6 +2616,7 @@ Tooltips:
     Add to YouTube Watch History: "Видеата, които пускате, се добавят към историята на гледанията ви в YouTube, така че препоръките на YouTube се учат от тях. Нищо не се добавя, докато историята е на пауза в YouTube."
     YouTube Watch History: "Дали YouTube запазва видеата, които гледате с този канал, на всички устройства. Изключването на тази опция поставя на пауза историята на гледанията в YouTube."
     Rate Videos: "Показва бутони за харесване и нехаресване на видеоклиповете и публикациите. За да се покаже оценката ви, всеки отворен видеоклип се проверява в YouTube с профила ви, така че YouTube научава кои видеоклипове отваряте, дори когато не се добавят към историята на гледане. Оценките на публикациите не се проверяват, затова се показват само тези, които давате тук."
+    Play With Account: "Когато YouTube откаже да възпроизведе видео без вход, например заради блокиран IP адрес, проверка „Не съм робот“ или възрастово ограничение, OpenTubeX веднага го заявява отново с вашия профил, вместо да предлага нов опит с него. Тогава YouTube научава кои от тези видеа възпроизвеждате, дори когато не се добавят към историята ви на гледане."
   General Settings:
     Invidious Instance Credentials: 'Нужно е само ако инстанцията изисква потребителско име и парола. Те се съхраняват само на това устройство и се изпращат само до тази инстанция.'
     Reply Notifications: "OpenTubeX проверява следените от вас коментари за нови отговори. Също така ви уведомява, когато автор даде сърце на някой от коментарите ви. Коментарът остава следен, докато не минат 30 дни без нови отговори, сърца или отваряне от ваша страна. Могат да се следят най-много 50 коментара, така че при следене на още спира следенето на онези, които са неактивни най-дълго. Следете всеки коментар с бутона със звънче до него."
@@ -2735,6 +2762,8 @@ Tooltips:
     Disable Hardware Acceleration: Изключва хардуерното ускорение на графичния процесор. Може да отстрани графични проблеми, но вероятно ще намали производителността.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Бутонът DeArrow да остава видим при видеа, чието заглавие или миниатюра е заменено от DeArrow, а не само при посочване с мишката.
+  Twitch Account Settings:
+    Sync Follows: Каналите, които следвате в Twitch, се следват и тук, а каналите, които спрете да следвате там, спират да се следват и тук. Следването или спирането на следването на канал от Twitch тук прави същото и в Twitch. Първото синхронизиране само добавя канали.
 The playlist is at the beginning. Enable loop to continue playing: Плейлистът е в началото. Включете повтарянето, за да продължите възпроизвеждането
 External link opening has been disabled in Settings → Privacy: Отварянето на външни връзки е изключено в Настройки → Поверителност
 KeyboardShortcutPrompt:
@@ -2774,6 +2803,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Изчистване на повторението A-B
   Video Zoom In: Увеличаване на видеоклипа
   Video Zoom Out: Намаляване на видеоклипа
+  Rotate Video Clockwise: Завъртане на видеото по часовниковата стрелка
+  Rotate Video Counterclockwise: Завъртане на видеото обратно на часовниковата стрелка
   Tab Switcher: Превключвател на разделите
   Undo Seek: Отмяна на последното превъртане
   Redo Seek: Повторение на отмененото превъртане
@@ -3153,6 +3184,7 @@ Digital Wellbeing:
   Time for bed: "Време е за сън"
   Bedtime started at: "Времето ви за сън започна в {time}."
   Remind Me in 10 Minutes: "Напомни ми след 10 минути"
+  Skip Tonight: "Пропусни тази вечер"
 Notification Center:
   Notifications: "Известия"
   Notifications With Unread: "Известия (непрочетени: {count})"
@@ -3276,3 +3308,10 @@ Removed Videos:
     Private: "{channel} направи видеоклип частен"
     Unlisted: "{channel} скри видеоклип от списъка"
     Unavailable: Видеоклип от {channel} вече не е наличен
+Twitch Account:
+  Message Unconfirmed: "Twitch не потвърди съобщението, така че то може да не е изпратено."
+  Send a Message: Изпращане на съобщение като {name}
+  Send: Изпращане
+  Follow Failed: "Следването на {name} в Twitch не беше успешно: {error}"
+  Unfollow Failed: "Спирането на следването на {name} в Twitch не беше успешно: {error}"
+  Follows Synced: "Следваните канали са синхронизирани от Twitch: добавени {added}, премахнати {removed}"

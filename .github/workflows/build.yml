@@ -240,7 +240,7 @@ jobs:
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
-        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:bb29e2d05142ca96ae710dd5ce731e236b176e5daa49bea720181171bf29fd60 \
+        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:9301a10a432f716e2ee71a73cd653f76cad6c30c15364b34f3dfe9a1b9199ab0 \
           sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_amd64.deb"
 
     - name: Convert ARM64 AppImage to Anylinux AppImage
@@ -251,7 +251,7 @@ jobs:
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
-        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:bb29e2d05142ca96ae710dd5ce731e236b176e5daa49bea720181171bf29fd60 \
+        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN ghcr.io/pkgforge-dev/archlinux:latest@sha256:9301a10a432f716e2ee71a73cd653f76cad6c30c15364b34f3dfe9a1b9199ab0 \
           sh _scripts/package-anylinux-appimage.sh "build/opentubex_${VERSION}_arm64.deb"
 
     - name: Upload Linux .zip x64 Artifact
@@ -681,12 +681,21 @@ jobs:
     with:
       snapshot: true
 
+  tvos:
+    name: Build Apple TV IPA
+    if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-tvos.yml
+    with:
+      snapshot: true
+
   publish-nightly:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
       version: ${{ steps.release.outputs.version }}
     name: Publish nightly release
-    needs: [build, android, ios]
+    needs: [build, android, ios, tvos]
     if: github.event_name == 'workflow_dispatch' && inputs.publishNightly && github.ref == 'refs/heads/development'
     runs-on: ubuntu-latest
 

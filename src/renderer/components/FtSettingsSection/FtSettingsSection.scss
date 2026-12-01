@@ -81,7 +81,7 @@
     margin-block-end: calc(var(--settings-control-margin) - 6px);
   }
 
-  > :deep(:last-child:has(> .switch-ctn.compact:last-child, > .switchColumn:last-child > .switch-ctn.compact:last-child)) {
+  > :deep(:last-child:has(> .switch-ctn.compact:last-child)) {
     padding-block-end: calc(8px * var(--ui-density) + var(--settings-control-margin) - 6px);
   }
 
@@ -100,12 +100,11 @@
   /* Controls that start a card bring their own space above them: a switch
      its label padding, a select or text field its margin, minus the label
      that rises above its outline. */
-  > :deep(:first-child:has(> .switch-ctn:first-child, > .switchColumn > .switch-ctn:first-child, > .switchColumnGrid:first-child > .switchColumn > .switch-ctn:first-child)) {
+  > :deep(:first-child:has(> .switch-ctn:first-child)) {
     padding-block-start: 2px;
   }
 
-  > :deep(:first-child > .switch-ctn:first-child),
-  > :deep(:first-child > .switchColumn > .switch-ctn:first-child) {
+  > :deep(:first-child > .switch-ctn:first-child) {
     margin-block-start: 0;
   }
 
@@ -205,134 +204,6 @@
   margin-block: 0.5em;
 }
 
-%switch-grid {
-  align-items: center;
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, auto);
-  justify-content: space-evenly;
-
-  @container settings-content (width <= 680px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-:deep(.switchGrid) {
-  @extend %switch-grid;
-}
-
-:deep(.switchColumnGrid) {
-  @extend %switch-grid;
-
-  align-items: start;
-
-  /* Stacked, the columns form one block as wide as its widest switch,
-     centered like the other controls, with the switches lined up inside. */
-  @container settings-content (width <= 680px) {
-    grid-template-columns: minmax(0, max-content);
-    justify-content: center;
-  }
-}
-
-/* Switches the other column has no partner for are centered below both
-   columns. The longer column's other switches keep hugging the center line
-   in a track as wide as the widest of them, and the shorter column still
-   stacks on its own beside them. Columns that hold more than switches, such
-   as group titles, keep their layout, and so do switches that share the
-   select columns below them. */
-@mixin unpartnered-switches($long, $short, $n, $columns, $long-track, $short-track) {
-  $rows: 1fr;
-
-  @if $n > 1 {
-    $rows: repeat($n - 1, auto) 1fr;
-  }
-
-  $grid: '.switchColumnGrid:has(> .switchColumn:#{$short} > :nth-child(#{$n}):last-child):has(> .switchColumn:#{$long} > .switch-ctn:nth-child(#{$n + 1})):not(:has(> .switchColumn:#{$long} > :not(.switch-ctn))):not(:has(> .switchColumn:#{$short} > :not(.switch-ctn))):not(.generalSelectGrid > *)';
-
-  .sectionBody :deep(#{$grid}) {
-    grid-template-columns: $columns;
-    column-gap: 0;
-
-    /* When the shorter column is taller than the switches beside it, its
-       last row takes up the difference, so those switches stay packed. */
-    grid-template-rows: $rows;
-  }
-
-  .sectionBody :deep(#{$grid} > .switchColumn:#{$long}) {
-    display: contents;
-  }
-
-  .sectionBody :deep(#{$grid} > .switchColumn:#{$long} > .switch-ctn) {
-    grid-column: $long-track;
-    justify-self: start;
-  }
-
-  .sectionBody :deep(#{$grid} > .switchColumn:#{$long} > .switch-ctn:nth-child(n + #{$n + 1})) {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-
-  .sectionBody :deep(#{$grid} > .switchColumn:#{$short}) {
-    grid-column: $short-track;
-    grid-row: 1 / span $n;
-  }
-}
-
-/* The columns meet in the middle of the card and each hugs the center line,
-   so both sit the same distance from it. Each column stacks on its own, so a
-   label that wraps only lengthens its own column. */
-@container settings-content (width > 680px) {
-  .sectionBody :deep(.switchColumnGrid) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-
-  .sectionBody :deep(.switchColumnGrid > :nth-child(odd)) {
-    justify-self: end;
-  }
-
-  .sectionBody :deep(.switchColumnGrid > :nth-child(even)) {
-    justify-self: start;
-  }
-
-  /* A column without a partner stays centered. */
-  .sectionBody :deep(.switchColumnGrid > :nth-child(odd):last-child) {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-
-  @for $n from 1 through 9 {
-    @include unpartnered-switches(
-      first-child,
-      'nth-child(2):last-child',
-      $n,
-      minmax(0, 1fr) fit-content(calc(50% - 16px)) 32px calc(50% - 16px),
-      2,
-      4
-    );
-    @include unpartnered-switches(
-      'nth-child(2):last-child',
-      first-child,
-      $n,
-      calc(50% - 16px) 32px fit-content(calc(50% - 16px)) minmax(0, 1fr),
-      3,
-      1
-    );
-  }
-}
-
-/* Long labels wrap into balanced lines instead of making their switch much
-   wider than the ones beside or below it. FtToggleSwitch then narrows a
-   wrapped label to its longest line. */
-.sectionBody :deep(.switchColumnGrid .switch-label-text) {
-  max-inline-size: 20em;
-  text-wrap: balance;
-}
-
-/* A grid's only switch has no neighbor to match. */
-.sectionBody :deep(.switchColumnGrid:has(> :only-child):not(:has(.switch-ctn ~ .switch-ctn)) .switch-label-text) {
-  max-inline-size: none;
-}
-
 /* A checkbox list in two independent columns, so a label that wraps only
    lengthens its own column. Both are as wide as the widest checkbox, so the
    gap between them sits on the center line, under the centered title.
@@ -355,28 +226,6 @@
 .sectionBody :deep(.checkboxColumns .checkboxTitle) {
   column-span: all;
   text-align: center;
-}
-
-:deep(.switchColumn) {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.sectionBody :deep(.sliderGrid) {
-  row-gap: 0;
-}
-
-/* Flex items keep both margins, so a select after another select drops its top margin to keep one row gap. */
-:deep(.switchColumn > .select + .select) {
-  margin-block-start: 0;
-}
-
-:deep(.switchColumn .pure-material-slider) {
-  box-sizing: border-box;
-  inline-size: min(380px, calc(100% - 16px));
 }
 
 :deep(.center) {
@@ -467,42 +316,11 @@
 /* Layouts that line their selects up with other fields place them themselves. */
 .sectionBody :deep(.select:only-child:not(
   .settingsSelectGrid > *,
-  .generalSelectGrid > *,
   .settingsRowControl > *,
-  .switchColumn > *,
-  .captionControl > *,
   .externalSoftwareToolControls > *,
   .restrictedPlaybackAuthControl > *
 )) {
   @include balanced-select;
-}
-
-@container settings-content (width <= 680px) {
-  /* The player's select rows stack here. */
-  .sectionBody :deep(.playerSelectGrid > .select) {
-    @include balanced-select;
-  }
-}
-
-/* The player's select rows share the columns of the slider rows around them
-   (FtSliderGrid), with each field centered on its column. */
-@container settings-content (width > 680px) {
-  .sectionBody :deep(.playerSelectGrid) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 380px));
-    justify-content: center;
-    column-gap: 24px;
-  }
-
-  .sectionBody :deep(.playerSelectGrid > .select) {
-    @include balanced-select;
-
-    justify-self: center;
-  }
-
-  .sectionBody :deep(.playerSelectGrid > .select:nth-child(odd):last-child) {
-    grid-column: 1 / -1;
-  }
 }
 
 /* Balance the indicator gutter so a standalone field's outline is centered. */
@@ -558,11 +376,6 @@
       inset-inline-start: -85px;
     }
 
-    :deep(.switchColumn) {
-      align-items: center;
-      inline-size: 100%;
-    }
-
     :deep(.switch-label) {
       min-inline-size: 0;
       max-inline-size: 100%;
@@ -572,27 +385,6 @@
       min-inline-size: 0;
       hyphens: auto;
       overflow-wrap: break-word;
-    }
-
-    /* Space before the select balances its icons after the field, minus
-       the marker gutter, so the field is centered in the column. */
-    :deep(.switchColumn > .select) {
-      --switch-column-select-balance: max(0px, var(--select-indicator-space) - var(--settings-marker-gutter, 0px));
-
-      box-sizing: border-box;
-      inline-size: min(100% - var(--switch-column-select-balance), 270px);
-      margin-inline: var(--switch-column-select-balance) 0;
-    }
-
-    :deep(.switchColumn .switch-label-icons > .tooltip) {
-      position: static;
-      inset: auto;
-      vertical-align: middle;
-    }
-
-    :deep(.switchColumn .switch-ctn.containsTooltip .switch-label) {
-      align-items: center;
-      display: inline-flex;
     }
 
     /* A checkbox's tooltip stays beside its label. :where() keeps this rule's
@@ -623,9 +415,9 @@
       margin-block: 0;
     }
 
-    /* Outside the grids, a switch is as wide as its label, so containers
-       that center their controls center it too. */
-    :deep(:not(.switchColumn) > .switch-ctn:not(.trailing)) {
+    /* A switch is as wide as its label, so containers that center their
+       controls center it too. */
+    :deep(.switch-ctn:not(.trailing)) {
       inline-size: fit-content;
     }
   }
@@ -635,33 +427,30 @@
    option's width, so long captions and values fit. The fields start at the
    marker gutter and end where their own icons begin: a select keeps no room
    for icons it does not show, and without icons, it keeps as much room after
-   its field as the marker gutter takes before it. The theme selects keep
-   lining up with the theme picker instead. */
+   its field as the marker gutter takes before it. */
 @container settings-content (width <= 460px) {
-  .sectionBody :deep(.select.contentSized:not(.generalSelectGrid > *, .settingsRowControl > *)) {
+  /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
+  .sectionBody :deep(.select.contentSized:not(.settingsRowControl > *)) {
+    --select-reset-space: 0px;
+    --select-indicator-space: var(--settings-marker-gutter, 0px);
+
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: 100%;
     margin-inline: 0;
   }
-
-  /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
-  .sectionBody :deep(.select.contentSized:not(.themeControls *, .settingsRowControl > *)) {
-    --select-reset-space: 0px;
-    --select-indicator-space: var(--settings-marker-gutter, 0px);
-  }
   /* stylelint-enable length-zero-no-unit */
 
-  .sectionBody :deep(.select.contentSized:not(.themeControls *, .settingsRowControl > *):has(.changedSettingIndicator:not(.profileSettingIndicator))) {
+  .sectionBody :deep(.select.contentSized:not(.settingsRowControl > *):has(.changedSettingIndicator:not(.profileSettingIndicator))) {
     --select-reset-space: 22px;
   }
 
-  .sectionBody :deep(.select.contentSized:not(.themeControls *, .settingsRowControl > *):has(.selectIndicators > :not(.changedSettingIndicatorPlaceholder))) {
+  .sectionBody :deep(.select.contentSized:not(.settingsRowControl > *):has(.selectIndicators > :not(.changedSettingIndicatorPlaceholder))) {
     --select-indicator-space: calc(8px + var(--select-tooltip-space) + var(--select-sync-space) + var(--select-profile-space) + var(--select-reset-space));
   }
 
   /* The placeholder only keeps a dragged slider's label from reflowing. */
-  .sectionBody :deep(.select.contentSized:not(.themeControls *, .settingsRowControl > *) .changedSettingIndicatorPlaceholder) {
+  .sectionBody :deep(.select.contentSized:not(.settingsRowControl > *) .changedSettingIndicatorPlaceholder) {
     display: none;
   }
 

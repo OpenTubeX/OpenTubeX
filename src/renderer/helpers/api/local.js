@@ -42,6 +42,7 @@ import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './vi
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
+import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 
 const preferOriginalChannelNames = () => store.getters.getAvoidTranslation === 'entire_app'
@@ -861,9 +862,10 @@ function takeVisitorData() {
  * Requests the visionOS client's /player response, whose direct streams need
  * neither a PO token nor the player script.
  * @param {string} videoId
+ * @param {(playerResponse: any, videoId: string) => string | null} [fallbackReason] why the response cannot be used, `null` when it can
  * @returns {Promise<VisionOsStreams | null>} `null` when it cannot provide the streams
  */
-async function requestVisionOsStreams(videoId) {
+async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStreamsFallbackReason) {
   try {
     const signal = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
     const [visitorData, { session }] = await Promise.all([
@@ -881,14 +883,64 @@ async function requestVisionOsStreams(videoId) {
       contentCheckOk: true,
       parse: false,
     })
-    const fallbackReason = getVisionOsStreamsFallbackReason(data, videoId)
-    if (fallbackReason !== null) {
-      console.warn(`Using the WEB streams for ${videoId}: ${fallbackReason}`)
+    const reason = fallbackReason(data, videoId)
+    if (reason !== null) {
+      console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
     return { data, session, receivedAt: Date.now() }
   } catch (error) {
     console.warn(`Using the WEB streams for ${videoId}, as the visionOS request failed`, error)
+    return null
+  }
+}
+
+/**
+ * Whether to request the video as the signed-in YouTube account, because YouTube
+ * asks signed-out viewers to sign in, as for a bot check, an IP block, or an age restriction.
+ * @param {any} webPlayerData the signed-out /player response
+ * @param {boolean} requested whether the user asked to play this video with the account,
+ *   which otherwise only happens with the setting that does it for every such video
+ */
+function shouldRequestAccountPlayer(webPlayerData, requested) {
+  if (!(requested || store.getters.getYouTubeAccountPlayback) || !isSignedInToYouTube(store.getters)) return false
+  const playability = webPlayerData?.playabilityStatus
+  if (playability?.status === 'LOGIN_REQUIRED') return true
+  if (playability?.status !== 'UNPLAYABLE') return false
+  // The user asked after the error, which judged the reason in English. Its
+  // language here is the content language's, like an unplayable "Please sign in".
+  return requested || playability.reason === 'Please sign in' ||
+    playability.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playability)
+}
+
+/**
+ * Requests the video as the signed-in YouTube account, see `shouldRequestAccountPlayer`.
+ * @param {string} videoId
+ * @param {any} webPlayerData the signed-out /player response
+ * @param {number | undefined} signatureTimestamp
+ * @returns {Promise<{ data: any, client: { clientName: string, clientVersion: string, osName: string, osVersion: string } } | null>}
+ *   `null` unless the account can play the video
+ */
+async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTimestamp) {
+  const playability = webPlayerData?.playabilityStatus
+  try {
+    // Imported when needed, as the account's module imports this one
+    const { getYouTubeAccountPlayerResponse } = await import('./youtube-account')
+    const response = await getYouTubeAccountPlayerResponse(videoId, signatureTimestamp)
+    const { playabilityStatus, streamingData, videoDetails } = response.data
+    const hasManifest = !!(streamingData?.hlsManifestUrl || streamingData?.dashManifestUrl)
+    // Ongoing streams play only from a manifest
+    const hasStreams = videoDetails?.isLive
+      ? hasManifest
+      : hasManifest || streamingData?.adaptiveFormats?.length > 0 || streamingData?.formats?.length > 0
+    if (playabilityStatus?.status !== 'OK' || videoDetails?.videoId !== videoId || !hasStreams) {
+      console.warn(`The YouTube account cannot play ${videoId} either: ${playabilityStatus?.status}: ${playabilityStatus?.reason}`)
+      return null
+    }
+    console.warn(`Playing ${videoId} with the YouTube account, as YouTube asked to sign in: ${playability.reason}`)
+    return response
+  } catch (error) {
+    console.warn(`Could not request ${videoId} with the YouTube account`, error)
     return null
   }
 }
@@ -1157,6 +1209,45 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
   }
 }
 
+/**
+ * Loads a video for the Apple TV app, which plays YouTube's HLS manifests:
+ * the visionOS client's streams and the metadata of /next. Without the watch
+ * page, the player script and a PO token, it needs neither BotGuard, which
+ * tvOS cannot attest, nor much script parsing, which is slow there without a JIT.
+ * @param {string} id
+ * @returns {Promise<import('youtubei.js').YT.VideoInfo | null>} `null` when the request failed. A video
+ *   visionOS cannot play has its playability status and reason.
+ */
+export async function getLocalAppleTvVideoInfo(id) {
+  const nextRequest = createInnertube({ generateSessionLocally: true }).then(async ({ session }) => ({
+    session,
+    nextResponse: await session.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
+  }))
+  // A refused video comes back without its metadata from here.
+  nextRequest.catch(() => {})
+  // Unlike the other apps, which use the direct streams, this needs only the
+  // manifest, which live streams have too.
+  // A refusal, such as for videos made for kids, comes back with its reason.
+  const visionOsStreams = await requestVisionOsStreams(id, (playerResponse, videoId) => {
+    const playability = playerResponse?.playabilityStatus
+    if (playability?.status === 'OK' && typeof playerResponse.streamingData?.hlsManifestUrl !== 'string') return 'no HLS manifest'
+    return playability?.status && (playerResponse.videoDetails?.videoId ?? videoId) === videoId ? null : 'response for another video'
+  })
+  if (!visionOsStreams) return null
+  const playability = visionOsStreams.data.playabilityStatus
+  const status = playability.status
+  // VideoInfo rejects this status without its reason.
+  if (status === 'ERROR') throw new Error(typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable')
+  if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
+    return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+  }
+  const { session, nextResponse } = await nextRequest
+  normalizeVideoPopularityResponse(nextResponse.data)
+  const info = new YT.VideoInfo([{ data: visionOsStreams.data }, nextResponse], session.actions, Utils.generateRandomString(16))
+  prepareCaptionUrls(info.captions, undefined, 'VISIONOS')
+  return info
+}
+
 // Set once a video loaded YouTube's player script, which the idle refresh then keeps current
 const PLAYER_SCRIPT_LOADED_KEY = 'playerScriptLoaded'
 
@@ -1269,6 +1360,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  * @property {boolean} [lateWatchNext] whether the load may return before its metadata, see `getLocalVideoInfo`
  * @property {() => Promise<void>} [afterPlaybackStarts] resolves once optional requests can no
  *   longer slow down the start of playback
+ * @property {boolean} [useYouTubeAccount] plays the video with the YouTube account if YouTube
+ *   asks to sign in, even when the setting that does so for every video is off
  */
 
 /**
@@ -1292,6 +1385,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   isPremiere: boolean | undefined,
  *   isLiveDvrEnabled: boolean | undefined,
  *   watchPageIpBlocked: boolean,
+ *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -1334,7 +1428,7 @@ export async function getLocalVideoInfo(id, options = {}) {
  * @param {LocalVideoInfoOptions} options
  * @param {Promise<VisionOsStreams | null>} visionOsStreamsRequest
  */
-async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {} }, visionOsStreamsRequest) {
+async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false }, visionOsStreamsRequest) {
   let responseTime
   let paidPromotionDurationMs = null
   let isPremiere
@@ -1462,12 +1556,20 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     await playerReady
     const visionOsResult = await visionOsStreamsRequest
     const visionOsStreams = visionOsResult && getVisionOsStreamsData(visionOsResult)
+    // The direct request already sent the reload context
+    const pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
+    // The watch page already tells whether YouTube asks to sign in, and the
+    // account's streams need no token
+    const pageTriesAccount = !!pagePlayerResponse && !direct && shouldRequestAccountPlayer(pagePlayerResponse, useYouTubeAccount)
+    const pageAccount = pageTriesAccount
+      ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp)
+      : null
     let contentPoToken = direct?.poToken
     /** @type {(() => Promise<string>) | null} */
     let requestWebStreamsToken = null
     if (direct) {
       player.po_token = contentPoToken
-    } else if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+    } else if (!pageAccount && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
         !watchPageIpBlocked && shouldGeneratePoToken()) {
       const requestToken = () => generateContentPoToken(
         id,
@@ -1494,9 +1596,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
         }
       }
     }
-    // The direct request already sent the reload context
-    const playerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct)
-      ? { data: htmlExtracts.playerResponse }
+    const playerResponse = pagePlayerResponse
+      ? { data: pagePlayerResponse }
       : await htmlExtracts.session.actions.execute('/player', {
           videoId: id,
           racyCheckOk: true,
@@ -1514,12 +1615,33 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             poToken: contentPoToken
           }
         })
-    return { playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams }
+    const triedYouTubeAccount = pagePlayerResponse && !direct
+      ? pageTriesAccount
+      : shouldRequestAccountPlayer(playerResponse.data, useYouTubeAccount)
+    const account = pagePlayerResponse && !direct
+      ? pageAccount
+      : triedYouTubeAccount ? await requestAccountPlayerResponse(id, playerResponse.data, player.signature_timestamp) : null
+    if (account) {
+      // Its preroll holds its streams back from now on
+      responseTime = Date.now()
+      paidPromotionDurationMs ??= getPaidPromotionDurationMs(account.data)
+      return {
+        // The WEB response can still have the details the account's lacks
+        playerResponse: { data: { ...account.data, microformat: account.data.microformat ?? playerResponse.data.microformat } },
+        contentPoToken,
+        requestWebStreamsToken,
+        visionOsResult,
+        visionOsStreams,
+        accountClient: account.client,
+        triedYouTubeAccount
+      }
+    }
+    return { playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient: null, triedYouTubeAccount }
   }
 
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
-  const [{ playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams }, nextResponse] = await Promise.all([
+  const [{ playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
     loadPlayerResponse(),
     direct
       ? null
@@ -1588,7 +1710,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   // Legacy format requires this
   let adEndTimeUnixMs = responseTime + totalAdTimeMilliseconds
 
-  let { clientName, clientVersion, osName, osVersion } = context.client
+  let { clientName, clientVersion, osName, osVersion } = accountClient ?? context.client
 
   let hasTrailer = info.has_trailer
   let trailerIsAgeRestricted = info.getTrailerInfo() === null
@@ -1647,6 +1769,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       androidLiveHlsManifestUrl,
       androidLiveDashManifestUrl,
       watchPageIpBlocked,
+      triedYouTubeAccount,
       // The reason is localized when the English request failed
       isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
       musicMediaType,
@@ -1676,7 +1799,14 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The WEB streams' preroll doesn't hold these back
     adEndTimeUnixMs = visionOsResult.receivedAt + extractTotalAdTimeMilliseconds(visionOsStreams)
   }
-  const streamPoToken = usesVisionOsStreams ? undefined : contentPoToken
+  const usesAccountStreams = accountClient !== null && !usesVisionOsStreams
+  if (usesAccountStreams) {
+    // SABR would need the WEB token, which these streams cannot use
+    info.streaming_data.server_abr_streaming_url = undefined
+    // A WEB token would be added to the stream URLs
+    player.po_token = undefined
+  }
+  const streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
 
   // VR180 videos' mesh streams pack both eyes' half spheres side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
@@ -1736,7 +1866,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     isLiveDvrEnabled,
     androidLiveHlsManifestUrl,
     androidLiveDashManifestUrl,
-    watchPageIpBlocked,
+    // The account's streams play despite the blocked watch page
+    watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
+    triedYouTubeAccount,
     musicMediaType,
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),
@@ -1873,25 +2005,27 @@ export function extractLocalInfoPanels(info) {
  * @type {object}
  */
 function extractTotalAdTimeMilliseconds(json) {
+  // The WEB client lists its prerolls as ad slots, the TV client as ad placements
+  const prerolls = [
+    ...(Array.isArray(json.adSlots) ? json.adSlots : [])
+      .filter(adSlot => adSlot.adSlotRenderer?.adSlotMetadata?.triggerEvent === 'SLOT_TRIGGER_EVENT_BEFORE_CONTENT')
+      .map(adSlot => adSlot.adSlotRenderer.fulfillmentContent?.fulfilledLayout?.playerBytesAdLayoutRenderer
+        ?.renderingContent?.instreamVideoAdRenderer),
+    ...(Array.isArray(json.adPlacements) ? json.adPlacements : [])
+      .filter(adPlacement => adPlacement.adPlacementRenderer?.config?.adPlacementConfig?.kind === 'AD_PLACEMENT_KIND_START')
+      .map(adPlacement => adPlacement.adPlacementRenderer.renderer?.instreamVideoAdRenderer)
+  ]
+
   let totalAdTimeMilliseconds = 0
 
-  if (Array.isArray(json.adSlots)) {
-    for (const adSlot of json.adSlots) {
-      if (adSlot.adSlotRenderer?.adSlotMetadata?.triggerEvent === 'SLOT_TRIGGER_EVENT_BEFORE_CONTENT') {
-        const instreamVideoAdRenderer = adSlot.adSlotRenderer.fulfillmentContent?.fulfilledLayout?.playerBytesAdLayoutRenderer
-          ?.renderingContent?.instreamVideoAdRenderer
+  for (const instreamVideoAdRenderer of prerolls) {
+    if (typeof instreamVideoAdRenderer?.skipOffsetMilliseconds === 'number') {
+      totalAdTimeMilliseconds += instreamVideoAdRenderer.skipOffsetMilliseconds
+    } else if (instreamVideoAdRenderer?.playerVars) {
+      const match = instreamVideoAdRenderer.playerVars.match(/length_seconds=([\d.]+)/)
 
-        if (instreamVideoAdRenderer) {
-          if (typeof instreamVideoAdRenderer.skipOffsetMilliseconds === 'number') {
-            totalAdTimeMilliseconds += instreamVideoAdRenderer.skipOffsetMilliseconds
-          } else if (instreamVideoAdRenderer.playerVars) {
-            const match = instreamVideoAdRenderer.playerVars.match(/length_seconds=([\d.]+)/)
-
-            if (match) {
-              totalAdTimeMilliseconds += parseFloat(match[1]) * 1000
-            }
-          }
-        }
+      if (match) {
+        totalAdTimeMilliseconds += parseFloat(match[1]) * 1000
       }
     }
   }

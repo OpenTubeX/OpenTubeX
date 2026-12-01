@@ -464,6 +464,7 @@ Settings:
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
+    Play With Account: "Automatically play blocked videos with this account"
   Diagnostics:
     Diagnostics: Diagnostics
     Description: While diagnostic logging is on, OpenTubeX keeps recent log messages in memory so you can attach them to bug reports. It never saves or sends them on its own, and turning logging off deletes them. Reports leave out cookies, tokens, IP addresses and URL parameters, but they can include IDs of videos you played, so check a report before you share it.
@@ -536,6 +537,8 @@ Settings:
     Advanced: Advanced
     Advanced Description: Backends, buffering, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
+    Providers: Providers
+    System: System
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -664,6 +667,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Full Width
+      Per-Page View Types: Per-Page View Types
+      Global Setting: Use global setting ({viewType})
+      For Page: Video View Type for {page}
     Grid Columns:
       Grid Columns: Grid Columns
       Playlist Grid Columns: Playlist Grid Columns
@@ -1089,6 +1095,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Screenshots
       Timestamp Notes: Timestamp Notes
+      Volume: Volume
+      Seeking: Seeking
     Enable FCast: "Enable FCast"
     Screenshot:
       Legacy Formats: "Legacy formats"
@@ -1349,7 +1357,7 @@ Settings:
     Tab Image Cache Effect: Tab images may disappear briefly and will be recreated as their tabs are used.
     Playback Caches: Playback caches
     Playback Caches Description: Stores yt-dlp stream URLs between app sessions, plus YouTube player files. The URL cache applies only to streams fetched with yt-dlp.
-    Playback URL Cache Entry Size: yt-dlp stream URL cache limit
+    Playback URL Cache Entry Size: yt-dlp stream URL cache size per video
     Playback URL Cache Entry Size Tooltip: Sets the maximum size of each cached yt-dlp stream entry. Set it to 0 MB to disable persistent caching for yt-dlp streams.
     Clear Playback Caches: Clear playback caches
     Clear Playback Caches Confirmation: Clear the yt-dlp and player caches?
@@ -1782,6 +1790,7 @@ Settings:
     Custom Color: Custom colour
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
+    Segment Categories: Segment categories
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Enable Return YouTube Dislike
@@ -1818,6 +1827,20 @@ Settings:
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   Profile Setting: "Only used by {profile}. Select to use the shared value instead."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch Account
+    Unofficial App Warning: OpenTubeX is not an official Twitch app. Signing in links what you do here to your Twitch account, and Twitch can restrict accounts that use unofficial apps.
+    Sign In Explanation: "OpenTubeX signs in like Twitch's TV app: you approve it on Twitch's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up. Signed in, you can chat, sync the channels you follow, and watch streams and videos in qualities Twitch only offers signed-in viewers, such as 1440p, where this device can play them."
+    Sign In Instructions: Open the sign-in page, sign in to Twitch, and enter the code below.
+    Sign In: Sign in
+    Sign Out: Sign out
+    Signed In As: Signed in to Twitch as {name}
+    Signed Out: Signed out of Twitch
+    Revoke Failed: Signed out of Twitch, but Twitch did not confirm that the sign-in ended. You can disconnect it under Connections in your Twitch settings.
+    Signed out by Twitch: Twitch ended the sign-in. Sign in again in Settings to keep using your account.
+    Sync Follows: Sync followed channels with Twitch
+    Synced: Synced with Twitch
+    Sync Failed: "Could not sync with Twitch: {error}"
 Tutorial:
   Skip: Skip
   Next: Next
@@ -1940,6 +1963,7 @@ Channel:
   Show refresh errors: "Show refresh errors"
   Track removed videos: Track removed videos
 Video:
+  Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Play in Background: "Play in Background"
   Info panel source: 'Source: {source}'
   External DRM Protected: "DRM protected videos cannot be played in OpenTubeX, as they require proprietary, closed source components."
@@ -2311,6 +2335,8 @@ Video:
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
   Save Thumbnail: Save thumbnail
+  IP block account hint: OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.
+  Retry With YouTube Account: Retry with YouTube account
 Playlist:
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"
@@ -2549,6 +2575,7 @@ Tooltips:
     Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+    Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a ‘not a bot’ check or an age restriction, OpenTubeX requests it again with your account straight away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
   General Settings:
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
@@ -2692,6 +2719,8 @@ Tooltips:
     Disable Hardware Acceleration: Disables GPU hardware acceleration. May fix graphical issues, but will probably perform worse.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
+  Twitch Account Settings:
+    Sync Follows: Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels.
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy
 KeyboardShortcutPrompt:
@@ -2731,6 +2760,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Clear A-B repeat
   Video Zoom In: Zoom into the video
   Video Zoom Out: Zoom out of the video
+  Rotate Video Clockwise: Rotate the video clockwise
+  Rotate Video Counterclockwise: Rotate the video anticlockwise
   Tab Switcher: Tab switcher
   Undo Seek: Undo the last seek
   Redo Seek: Redo an undone seek
@@ -3106,6 +3137,7 @@ Digital Wellbeing:
   Time for bed: "It's time for bed"
   Bedtime started at: "Your bedtime started at {time}."
   Remind Me in 10 Minutes: "Remind Me in 10 Minutes"
+  Skip Tonight: "Skip Tonight"
 Notification Center:
   Notifications: "Notifications"
   Notifications With Unread: "Notifications ({count} unread)"
@@ -3229,3 +3261,10 @@ Removed Videos:
     Private: "{channel} made a video private"
     Unlisted: "{channel} unlisted a video"
     Unavailable: A video from {channel} is no longer available
+Twitch Account:
+  Message Unconfirmed: "Twitch did not confirm your message, so it may not have been sent."
+  Send a Message: Send a message as {name}
+  Send: Send
+  Follow Failed: "Could not follow {name} on Twitch: {error}"
+  Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
+  Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"

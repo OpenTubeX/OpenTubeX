@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synchroniser maintenant"
     Synced: "Synchronisé avec YouTube"
     Sync Failed: "Impossible de synchroniser avec YouTube : {error}"
+    Play With Account: "Lire automatiquement les vidéos bloquées avec ce compte"
   Diagnostics:
     Diagnostics: Diagnostic
     Description: Tant que le journal de diagnostic est activé, OpenTubeX conserve les messages de journal récents en mémoire pour que vous puissiez les joindre à vos rapports de bogue. Il ne les enregistre ni ne les envoie jamais de lui-même, et désactiver le journal les supprime. Les rapports excluent les cookies, les jetons, les adresses IP et les paramètres d'URL, mais ils peuvent contenir les identifiants des vidéos que vous avez lues ; vérifiez donc un rapport avant de le partager.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Avancé
     Advanced Description: Back-ends, mise en mémoire tampon, outils externes, proxy et diagnostics
     Alternative providers: Fournisseurs de vidéos et de métadonnées
+    Providers: Fournisseurs
+    System: Système
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablette'
     Video View Type:
       Full Width: Pleine largeur
+      Per-Page View Types: Types d’affichage par page
+      Global Setting: Utiliser le paramètre global ({viewType})
+      For Page: Type d’affichage des vidéos pour {page}
     Grid Columns:
       Grid Columns: Colonnes de la grille
       Playlist Grid Columns: Colonnes de la grille des playlists
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures d’écran
       Timestamp Notes: Notes horodatées
+      Volume: Volume
+      Seeking: Avance et retour
     Enable FCast: "Activer FCast"
     Screenshot:
       Legacy Formats: "Formats classiques"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Les images des onglets peuvent disparaître brièvement et seront recréées au fil de leur utilisation.
     Playback Caches: Caches de lecture
     Playback Caches Description: Stocke les URL des flux yt-dlp entre les sessions de l’application, ainsi que les fichiers du lecteur YouTube. Le cache d’URL s’applique uniquement aux flux récupérés avec yt-dlp.
-    Playback URL Cache Entry Size: Limite du cache des URL de flux yt-dlp
+    Playback URL Cache Entry Size: Taille du cache des URL de flux yt-dlp par vidéo
     Playback URL Cache Entry Size Tooltip: Définit la taille maximale de chaque entrée de flux yt-dlp mise en cache. Réglez-la sur 0 Mo pour désactiver le cache persistant des flux yt-dlp.
     Clear Playback Caches: Vider les caches de lecture
     Clear Playback Caches Confirmation: Vider les caches de yt-dlp et du lecteur ?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Couleur personnalisée
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Toujours afficher le badge DeArrow
+    Segment Categories: Catégories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activer Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Modifiez l’ordre des onglets de la page Abonnements. Les onglets masqués conservent leur place pour quand vous les afficherez à nouveau."
     Hidden: "(masqué)"
   Profile Setting: "Utilisé uniquement par {profile}. Sélectionnez pour utiliser plutôt la valeur partagée."
+  Twitch Account Settings:
+    Twitch Account Settings: Compte Twitch
+    Unofficial App Warning: OpenTubeX n’est pas une application officielle de Twitch. En vous connectant, ce que vous faites ici est associé à votre compte Twitch, et Twitch peut restreindre les comptes qui utilisent des applications non officielles.
+    Sign In Explanation: "OpenTubeX se connecte comme l’application TV de Twitch : vous autorisez la connexion sur le site de Twitch, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée. Une fois connecté, vous pouvez discuter dans le chat, synchroniser les chaînes que vous suivez et regarder les streams et les vidéos dans les qualités que Twitch ne propose qu’aux spectateurs connectés, comme 1440p, là où cet appareil peut les lire."
+    Sign In Instructions: Ouvrez la page de connexion, connectez-vous à Twitch et saisissez le code ci-dessous.
+    Sign In: Se connecter
+    Sign Out: Se déconnecter
+    Signed In As: Connecté à Twitch en tant que {name}
+    Signed Out: Déconnecté de Twitch
+    Revoke Failed: Déconnexion de Twitch effectuée, mais Twitch n’a pas confirmé la fin de la connexion. Vous pouvez la révoquer dans la section Connexions de vos paramètres Twitch.
+    Signed out by Twitch: Twitch a mis fin à la connexion. Reconnectez-vous dans les paramètres pour continuer à utiliser votre compte.
+    Sync Follows: Synchroniser les chaînes suivies avec Twitch
+    Synced: Synchronisé avec Twitch
+    Sync Failed: "Impossible de synchroniser avec Twitch : {error}"
 Tutorial:
   Skip: Ignorer
   Next: Suivant
@@ -1948,6 +1971,7 @@ Channel:
   Show refresh errors: "Afficher les erreurs d’actualisation"
   Track removed videos: Suivre les vidéos retirées
 Video:
+  Live videos cannot be marked as watched: 'Les diffusions en direct et les vidéos à venir ne peuvent être marquées comme vues qu’une fois terminées'
   Play in Background: "Lire en arrière-plan"
   Info panel source: 'Source : {source}'
   External DRM Protected: "Les vidéos protégées par DRM ne peuvent pas être lues dans OpenTubeX, car elles nécessitent des composants propriétaires et à source fermée."
@@ -2319,6 +2343,8 @@ Video:
     Run: "Lancer"
     LaunchCanceledTemplate: "{externalPlayer} n’a pas été ouvert"
   Save Thumbnail: Enregistrer la miniature
+  IP block account hint: OpenTubeX peut aussi lire ces vidéos avec votre compte YouTube. Connectez-vous dans Paramètres > Comptes et synchronisation.
+  Retry With YouTube Account: Réessayer avec le compte YouTube
 Playlist:
   Playlist Already Preloaded: "Toutes les vidéos de la playlist sont déjà préchargées"
   Playlist Preload Progress: "Préchargement des vidéos : {completed} sur {requested}"
@@ -2554,6 +2580,7 @@ Tooltips:
     Rate Videos: "Affiche les boutons J’aime et Je n’aime pas sur les vidéos et les posts. Pour afficher votre note, chaque vidéo que vous ouvrez est consultée sur YouTube avec votre compte : YouTube sait donc quelles vidéos vous ouvrez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage. Les notes des posts ne sont pas consultées : seules celles que vous donnez ici s’affichent."
     Sync Subscriptions: "Les chaînes auxquelles vous vous abonnez sur YouTube sont ajoutées à « Toutes les chaînes », et celles dont vous vous désabonnez là-bas sont retirées de tous les profils. S’abonner ou se désabonner ici dans « Toutes les chaînes » fait de même sur YouTube."
     Sync Playlists: "Vos playlists YouTube, « À regarder plus tard » et « Vidéos J’aime » apparaissent dans « Vos playlists », et les modifications que vous y apportez ici sont aussi effectuées sur YouTube. Elles ne sont pas synchronisées avec vos autres appareils, ni incluses lorsque vous exportez toutes les playlists ou sauvegardez vos données. Lorsque vous désactivez cette option ou vous déconnectez, vous pouvez les conserver sur cet appareil comme playlists ordinaires. Dans tous les cas, elles restent sur YouTube."
+    Play With Account: "Lorsque YouTube refuse de lire une vidéo sans connexion, par exemple en raison d’un blocage d’adresse IP, d’une vérification « je ne suis pas un robot » ou d’une limite d’âge, OpenTubeX la redemande immédiatement avec votre compte, au lieu de vous proposer de réessayer avec celui-ci. YouTube apprend alors lesquelles de ces vidéos vous lisez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage."
   General Settings:
     Invidious Instance Credentials: 'Nécessaire uniquement si l''instance demande un nom d''utilisateur et un mot de passe. Ils sont enregistrés uniquement sur cet appareil et envoyés uniquement à cette instance.'
     Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
@@ -2697,6 +2724,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Un clic sur une barre de défilement en dehors de son curseur fait défiler d'environ une page vers le clic. Lorsque cette option est activée, une barre de défilement visible intercepte les clics destinés aux éléments situés en dessous. La barre de défilement de la barre d'onglets fonctionne toujours ainsi."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Garde le bouton DeArrow visible sur les vidéos dont le titre ou la miniature a été remplacé par DeArrow, au lieu de ne l'afficher qu'au survol.
+  Twitch Account Settings:
+    Sync Follows: Les chaînes que vous suivez sur Twitch sont aussi suivies ici, et celles que vous ne suivez plus là-bas ne sont plus suivies ici. Suivre une chaîne Twitch ici ou arrêter de la suivre fait de même sur Twitch. La première synchronisation ne fait qu’ajouter des chaînes.
 The playlist is at the beginning. Enable loop to continue playing: La playlist est au début. Activez la lecture en boucle pour continuer
 External link opening has been disabled in Settings → Privacy: L’ouverture des liens externes a été désactivée dans Paramètres → Confidentialité
 KeyboardShortcutPrompt:
@@ -2736,6 +2765,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Effacer la répétition A-B
   Video Zoom In: Zoomer dans la vidéo
   Video Zoom Out: Dézoomer dans la vidéo
+  Rotate Video Clockwise: Faire pivoter la vidéo dans le sens horaire
+  Rotate Video Counterclockwise: Faire pivoter la vidéo dans le sens antihoraire
   Tab Switcher: Sélecteur d’onglets
   Undo Seek: Annuler le dernier saut
   Redo Seek: Rétablir un saut annulé
@@ -3114,6 +3145,7 @@ Digital Wellbeing:
   Time for bed: "C’est l’heure d’aller au lit"
   Bedtime started at: "Votre heure du coucher a commencé à {time}."
   Remind Me in 10 Minutes: "Me le rappeler dans 10 minutes"
+  Skip Tonight: "Ignorer ce soir"
 Notification Center:
   Notifications: "Notifications"
   Notifications With Unread: "Notifications (non lues : {count})"
@@ -3237,3 +3269,10 @@ Removed Videos:
     Private: "{channel} a rendu une vidéo privée"
     Unlisted: "{channel} a rendu une vidéo non répertoriée"
     Unavailable: Une vidéo de {channel} n'est plus disponible
+Twitch Account:
+  Message Unconfirmed: "Twitch n’a pas confirmé le message, il n’a donc peut-être pas été envoyé."
+  Send a Message: Envoyer un message en tant que {name}
+  Send: Envoyer
+  Follow Failed: "Impossible de suivre {name} sur Twitch : {error}"
+  Unfollow Failed: "Impossible d’arrêter de suivre {name} sur Twitch : {error}"
+  Follows Synced: "Chaînes suivies synchronisées depuis Twitch : {added} ajoutées, {removed} retirées"

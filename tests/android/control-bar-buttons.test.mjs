@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Use a current debug APK on a locked emulator with its WebView forwarded.
 test('Android places the compact controls on the control bar, in the player menu or nowhere', {
@@ -65,37 +65,22 @@ test('Android places the compact controls on the control bar, in the player menu
     await page.locator('.settingsCloseButton').click()
 
     await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    const watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo.webm', import.meta.url))).toString('base64')
-    await watch.evaluate((component, media) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: true,
-        activeFormat: 'legacy',
-        videoTitle: 'Control bar test',
-        videoLengthSeconds: 30,
-        legacyFormats: [{
-          itag: 0,
-          qualityLabel: 'Test',
-          mimeType: 'video/webm',
-          width: 640,
-          height: 360,
-          bitrate: 0,
-          localFile: true,
-          url: `data:video/webm;base64,${media}`
-        }],
-      })
-    }, media)
+    const watch = await replaceWatchVideo(page, {
+      activeFormat: 'legacy',
+      videoTitle: 'Control bar test',
+      videoLengthSeconds: 30,
+      legacyFormats: [{
+        itag: 0,
+        qualityLabel: 'Test',
+        mimeType: 'video/webm',
+        width: 640,
+        height: 360,
+        bitrate: 0,
+        localFile: true,
+        url: `data:video/webm;base64,${media}`
+      }],
+    })
     await watch.dispose()
     const player = page.locator('.ftVideoPlayer')
     await expect.poll(() => player.locator('video').evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)

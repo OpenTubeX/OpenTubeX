@@ -622,9 +622,13 @@ const selectedName = computed(() => selectedIndices.value.map(index => props.sel
  * another one never resizes them. Their other options get room up to a capped
  * width, and only longer values truncate. Multi-selects, selects without a
  * listed default and selects in settings rows reserve their longest option
- * instead.
+ * instead, and multi-selects their longest value: every option checked.
  */
-const allSizerNames = computed(() => [...props.selectNames, props.emptyLabel].filter(Boolean).join('\n'))
+const allSizerNames = computed(() => [
+  ...props.selectNames,
+  props.emptyLabel,
+  props.multiple ? props.selectNames.join(', ') : ''
+].filter(Boolean).join('\n'))
 const defaultSizerIndex = computed(() => {
   if (!props.sizeToContent || inSettingsRow || props.multiple || !props.settingKey || !Object.hasOwn(DEFAULT_SETTINGS, props.settingKey)) {
     return -1

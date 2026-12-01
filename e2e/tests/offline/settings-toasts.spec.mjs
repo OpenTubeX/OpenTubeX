@@ -13,6 +13,7 @@ test.describe('settings', () => {
   test('positions toasts and dismisses them towards the configured edge', async ({ page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const themeSection = page.locator('[data-section="appearance"]')
     const positionSelect = themeSection.locator('.select')
@@ -172,6 +173,7 @@ test.describe('settings', () => {
     await page.evaluate(() => window.$store.dispatch('updateToastPosition', 'top-left'))
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
     const setting = page.locator('[data-section="appearance"] .select').filter({ hasText: 'Toast Position' })
     const select = setting.locator('select')
     await app.electronApp.evaluate(({ ipcMain }, { channel, upsert }) => {
@@ -216,6 +218,7 @@ test.describe('settings', () => {
   test('only shows important notifications when enabled', async ({ page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const appearanceSection = page.locator('[data-section="appearance"]')
     const importantToggle = appearanceSection.getByRole('checkbox', { name: 'Only show important notifications' })
@@ -263,6 +266,7 @@ test.describe('settings', () => {
     await setWindowSize(app, page, { width: 375, height: 700 })
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
     await page.locator('.app').evaluate((element, safeArea) => {
       document.documentElement.style.setProperty('--safe-area-inset-top', `${safeArea.top}px`)
       document.documentElement.style.setProperty('--safe-area-inset-bottom', `${safeArea.bottom}px`)
@@ -390,14 +394,13 @@ test.describe('settings', () => {
     await setWindowSize(app, page, { width: 375, height: 700 })
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
     await page.locator('.app').evaluate((app) => {
       app.classList.add('capacitorTabletLayout', 'topTabs')
       app.style.setProperty('--top-tab-bar-height', '48px')
     })
 
-    const layoutSection = page.locator('[data-section="appearance"] .settingsSection')
-      .filter({ has: page.getByRole('heading', { name: 'Layout', exact: true }) })
-    const toastPositionRow = layoutSection.locator('.themeSelectRow')
+    const toastPositionRow = page.locator('[data-section="appearance"] .settingsRow')
       .filter({ hasText: 'Toast Position' })
     await chooseSelectOption(toastPositionRow.locator('.select')
       .filter({ hasText: 'Toast Position' })
@@ -437,6 +440,7 @@ test.describe('settings', () => {
   test('configures the toast timeout indicator and pauses toasts on hover', async ({ page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const themeSection = page.locator('[data-section="appearance"]')
     const indicatorToggle = themeSection.getByRole('checkbox', { name: 'Show toast timeout indicator' })

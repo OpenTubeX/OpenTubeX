@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Samstilla núna"
     Synced: "Samstillt við YouTube"
     Sync Failed: "Ekki tókst að samstilla við YouTube: {error}"
+    Play With Account: "Spila útilokuð myndskeið sjálfkrafa með þessum reikningi"
   Diagnostics:
     Diagnostics: Greining
     Description: Á meðan greiningarannáll er virkur geymir OpenTubeX nýleg annálaskilaboð í minni svo þú getir hengt þau við villutilkynningar. Það vistar þau aldrei né sendir að eigin frumkvæði og ef slökkt er á annálnum er þeim eytt. Skýrslur sleppa vafrakökum, tókum, IP-tölum og URL-færibreytum, en þær geta innihaldið auðkenni myndskeiða sem þú spilaðir, svo farðu yfir skýrslu áður en þú deilir henni.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Ítarlegt
     Advanced Description: Bakendar, biðminni, ytri verkfæri, milliþjónn og greining
     Alternative providers: Veitur myndbanda og lýsigagna
+    Providers: Veitur
+    System: Kerfi
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Spjaldtölva'
     Video View Type:
       Full Width: Full breidd
+      Per-Page View Types: Skoðunartegundir eftir síðu
+      Global Setting: Nota almenna stillingu ({viewType})
+      For Page: Tegund myndskeiðsskoðunar fyrir {page}
     Grid Columns:
       Grid Columns: Dálkar hnitanets
       Playlist Grid Columns: Dálkar hnitanets spilunarlista
@@ -1109,6 +1115,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skjámyndir
       Timestamp Notes: Tímamerktar glósur
+      Volume: Hljóðstyrkur
+      Seeking: Spólun
     Enable FCast: "Virkja FCast"
     Screenshot:
       Legacy Formats: "Eldri snið"
@@ -1369,7 +1377,7 @@ Settings:
     Tab Image Cache Effect: Myndir flipa kunna að hverfa um stund og verða endurgerðar þegar fliparnir eru notaðir.
     Playback Caches: Spilunarskyndiminni
     Playback Caches Description: Geymir vefslóðir yt-dlp-strauma milli forritsseta ásamt skrám YouTube-spilarans. Vefslóðaskyndiminnið á aðeins við um strauma sem eru sóttir með yt-dlp.
-    Playback URL Cache Entry Size: Stærðartakmörk vefslóðafærslna yt-dlp-strauma
+    Playback URL Cache Entry Size: Skyndiminnisstærð vefslóða yt-dlp-strauma fyrir hvert myndskeið
     Playback URL Cache Entry Size Tooltip: Stillir hámarksstærð hverrar færslu yt-dlp-straums í skyndiminni. Stilltu á 0 MB til að slökkva á varanlegri skyndivistun yt-dlp-strauma.
     Clear Playback Caches: Hreinsa spilunarskyndiminni
     Clear Playback Caches Confirmation: Hreinsa skyndiminni yt-dlp og spilarans?
@@ -1807,6 +1815,7 @@ Settings:
     Custom Color: Sérsniðinn litur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
+    Segment Categories: Flokkar búta
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Virkja Return YouTube Dislike
@@ -1841,6 +1850,20 @@ Settings:
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-reikningur
+    Unofficial App Warning: OpenTubeX er ekki opinbert Twitch-forrit. Þegar þú skráir þig inn tengist það sem þú gerir hér Twitch-reikningnum þínum og Twitch getur takmarkað reikninga sem nota óopinber forrit.
+    Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Twitch: þú samþykkir innskráninguna á vefsvæði Twitch og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð. Eftir innskráningu geturðu spjallað, samstillt rásirnar sem þú fylgir og horft á útsendingar og myndskeið í gæðum sem Twitch býður aðeins innskráðum áhorfendum, eins og 1440p, þar sem þetta tæki getur spilað þau."
+    Sign In Instructions: Opnaðu innskráningarsíðuna, skráðu þig inn á Twitch og sláðu inn kóðann hér fyrir neðan.
+    Sign In: Skrá inn
+    Sign Out: Skrá út
+    Signed In As: Innskráning á Twitch sem {name}
+    Signed Out: Skráð út af Twitch
+    Revoke Failed: Útskráning af Twitch tókst, en Twitch staðfesti ekki að innskráningunni væri lokið. Þú getur aftengt hana undir Tengingar í Twitch-stillingunum þínum.
+    Signed out by Twitch: Twitch batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn.
+    Sync Follows: Samstilla rásir sem þú fylgir við Twitch
+    Synced: Samstillt við Twitch
+    Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
 Tutorial:
   Skip: Sleppa
   Next: Næsta
@@ -1955,6 +1978,7 @@ Channel:
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
 Video:
+  Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'
   External DRM Protected: "Ekki er hægt að spila DRM-varin myndskeið í OpenTubeX, þar sem þau krefjast notkunar lokaðs séreignarhugbúnaðar."
@@ -2336,6 +2360,8 @@ Video:
     Run: "Keyra"
     LaunchCanceledTemplate: "{externalPlayer} var ekki opnað"
   Save Thumbnail: Vista smámynd
+  IP block account hint: OpenTubeX getur líka spilað þessi myndskeið með YouTube-reikningnum þínum. Skráðu þig inn undir Stillingar > Reikningar og samstilling.
+  Retry With YouTube Account: Reyna aftur með YouTube-reikningi
 Playlist:
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"
@@ -2572,6 +2598,7 @@ Tooltips:
     Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
     Sync Subscriptions: "Rásum sem þú gerist áskrifandi að á YouTube er bætt við „Allar rásir“, og rásir sem þú segir upp áskrift að þar eru fjarlægðar úr öllum notkunarsniðum. Að gerast áskrifandi eða segja upp áskrift hér í „Allar rásir“ gerir það sama á YouTube."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
+    Play With Account: "Þegar YouTube neitar að spila myndskeið án innskráningar, til dæmis vegna útilokunar á IP-vistfangi, „ég er ekki vélmenni“-prófunar eða aldurstakmarkana, biður OpenTubeX strax aftur um það með reikningnum þínum í stað þess að bjóða upp á að reyna aftur með honum. YouTube fær þá að vita hvaða myndskeið af þessum þú spilar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn."
   General Settings:
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
     Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
@@ -2715,6 +2742,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Smellur á skrunstiku utan við sleða hennar flettir um það bil einni síðu í átt að smellinum. Meðan þetta er virkt grípur sýnileg skrunstika smelli sem ætlaðir eru atriðum undir henni. Skrunstika flipastikunnar virkar alltaf svona."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
+  Twitch Account Settings:
+    Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
@@ -2754,6 +2783,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Hreinsa A-B-endurtekningu
   Video Zoom In: Auka aðdrátt á myndbandi
   Video Zoom Out: Minnka aðdrátt á myndbandi
+  Rotate Video Clockwise: Snúa myndskeiðinu réttsælis
+  Rotate Video Counterclockwise: Snúa myndskeiðinu rangsælis
   Tab Switcher: Flipaskiptir
   Undo Seek: Afturkalla síðasta stökk
   Redo Seek: Endurtaka afturkallað stökk
@@ -3132,6 +3163,7 @@ Digital Wellbeing:
   Time for bed: "Kominn háttatími"
   Bedtime started at: "Háttatíminn þinn hófst kl. {time}."
   Remind Me in 10 Minutes: "Minna mig á eftir 10 mínútur"
+  Skip Tonight: "Sleppa í kvöld"
 Notification Center:
   Notifications: "Tilkynningar"
   Notifications With Unread: "Tilkynningar (ólesnar: {count})"
@@ -3255,3 +3287,10 @@ Removed Videos:
     Private: "{channel} gerði myndskeið að einkamyndskeiði"
     Unlisted: "{channel} gerði myndskeið óskráð"
     Unavailable: Myndskeið frá {channel} er ekki lengur tiltækt
+Twitch Account:
+  Message Unconfirmed: "Twitch staðfesti ekki skilaboðin, svo þau hafa hugsanlega ekki verið send."
+  Send a Message: Senda skilaboð sem {name}
+  Send: Senda
+  Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"
+  Unfollow Failed: "Ekki tókst að hætta að fylgja {name} á Twitch: {error}"
+  Follows Synced: "Rásir sem þú fylgir samstilltar frá Twitch: {added} bætt við, {removed} fjarlægðar"

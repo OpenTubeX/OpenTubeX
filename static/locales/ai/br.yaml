@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Goubredañ bremañ"
     Synced: "Goubredet gant YouTube"
     Sync Failed: "N'haller ket goubredañ gant YouTube: {error}"
+    Play With Account: "Lenn ent emgefreek ar videoioù stanket gant ar gont-mañ"
   Diagnostics:
     Diagnostics: Diagnoz
     Description: E-pad ma vez gweredekaet an deizlevr diagnoz, OpenTubeX a vir ar c'hemennadennoù deizlevr nevez er memor evit ma c'hallfec'h o stagañ ouzh danevelloù fazioù. Biskoazh ne enrollo na ne gaso anezho e-unan, ha diweredekaat an deizlevr a ziverk anezho. An danevelloù n'int ket enno toupinoù, jedouerioù, chomlec'hioù IP na arventennoù URL, met gallout a reont kaout IDoù ar videoioù ho peus lennet, setu gwiriit an danevell a-raok he rannañ.
@@ -537,6 +538,8 @@ Settings:
     Advanced: "Araokaet"
     Advanced Description: Backendoù, skurzer, ostilhoù diavaez, proksi ha diagnostik
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
+    Providers: Pourchaserien
+    System: Reizhiad
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablezenn'
     Video View Type:
       Full Width: Led klok
+      Per-Page View Types: Doareoù diskouez dre bajenn
+      Global Setting: Implijout an arventenn hollek ({viewType})
+      For Page: Doare da ziskouez ar videoioù evit {page}
     Grid Columns:
       Grid Columns: Bannoù ar gael
       Playlist Grid Columns: Bannoù gael ar rolloù-lenn
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Tapadennoù skramm
       Timestamp Notes: Notennoù gant merk-amzer
+      Volume: Ampled
+      Seeking: Lammat
     Enable FCast: "Gweredekaat FCast"
     Screenshot:
       Legacy Formats: "Furmadoù kozh"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: "Gallout a ra skeudennoù an ivinelloù mont diwar wel berr-ha-berr. Adkrouet e vint pa vo implijet an ivinelloù."
     Playback Caches: "Krubuilhoù lenn"
     Playback Caches Description: "Kadaviñ a ra URLioù gwazh yt-dlp etre estezioù an arload, hag ivez restroù lenner YouTube. Ar grubuilh URL a dalvez hepken evit ar gwazhioù adtapet gant yt-dlp."
-    Playback URL Cache Entry Size: "Bevenn krubuilh URL gwazh yt-dlp"
+    Playback URL Cache Entry Size: Ment krubuilh URL gwazh yt-dlp dre video
     Playback URL Cache Entry Size Tooltip: "Termenañ a ra ment brasañ pep elfenn gwazh yt-dlp er grubuilh. Lakit 0 MB evit diweredekaat ar grubuilh padus evit gwazhioù yt-dlp."
     Clear Playback Caches: "Skarzhañ ar c'hrubuilhoù lenn"
     Clear Playback Caches Confirmation: "Skarzhañ krubuilhoù yt-dlp hag al lenner?"
@@ -1802,6 +1810,7 @@ Settings:
     Custom Color: "Liv personelaet"
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
+    Segment Categories: Rummadoù rannoù
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: "Gweredekaat Return YouTube Dislike"
@@ -1837,6 +1846,20 @@ Settings:
     Hint: "Kemmañ urzh an ivinelloù war ar bajenn Koumanantoù. An ivinelloù kuzhet a vir o lec'h evit pa vint diskouezet en-dro."
     Hidden: "(kuzhet)"
   Profile Setting: "Implijet gant {profile} hepken. Dibabit evit implijout an talvoud rannet kentoc'h."
+  Twitch Account Settings:
+    Twitch Account Settings: Kont Twitch
+    Unofficial App Warning: OpenTubeX n'eo ket un arload ofisiel Twitch. Pa gennaskit e vez liammet ar pezh a rit amañ ouzh ho kont Twitch, ha Twitch a c'hall bevenniñ ar c'hontoù a implij arloadoù n'int ket ofisiel.
+    Sign In Explanation: "OpenTubeX a gennask evel arload skinwel Twitch: aprouiñ a rit anezhañ war lec'hienn Twitch, ha ne wel morse OpenTubeX ho ker-tremen. Ar c'hennaskañ a chom war an trobarzhell-mañ ha n'eo ket goubredet nag enrollet en un enrolladenn gwarez. Ur wech kennasket e c'hallit flapañ, goubredañ ar chadennoù a heuliit ha sellet ouzh ar skignadennoù hag ar videoioù er berzhdedoù ne ginnig Twitch nemet d'ar sellerien kennasket, evel 1440p, ma c'hall an trobarzhell-mañ o c'hoari."
+    Sign In Instructions: Digorit ar bajenn gennaskañ, kennaskit ouzh Twitch ha roit ar c'hod amañ dindan.
+    Sign In: Kennaskañ
+    Sign Out: Digennaskañ
+    Signed In As: Kennasket ouzh Twitch evel {name}
+    Signed Out: Digennasket eus Twitch
+    Revoke Failed: Digennasket eus Twitch, met n'en deus ket kadarnaet Twitch eo bet echuet ar c'hennaskañ. Gallout a rit e zilemel e « Kennaskoù » en ho arventennoù Twitch.
+    Signed out by Twitch: Twitch en deus echuet ar c'hennaskañ. Kennaskit en-dro en Arventennoù evit kenderc'hel da implijout ho kont.
+    Sync Follows: Goubredañ ar chadennoù heuliet gant Twitch
+    Synced: Goubredet gant Twitch
+    Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
 Tutorial:
   Skip: "Lammat"
   Next: "War-lerc'h"
@@ -1951,6 +1974,7 @@ Channel:
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
 Video:
+  Live videos cannot be marked as watched: 'N''haller ket merkañ ar skignadennoù war-eeun hag ar videoioù da zont evel sellet a-raok ma vint echu'
   Play in Background: "Lenn en drekleur"
   Info panel source: 'Mammenn: {source}'
   External DRM Protected: "Ne c'heller ket lenn ar videoioù gwarezet gant DRM war OpenTubeX, peogwir e vije ezhomm implijout elfennoù perc'hennet gant gwirioù ha n'int ket digor."
@@ -2331,6 +2355,8 @@ Video:
     Run: "Lañsañ"
     LaunchCanceledTemplate: "N’eo ket bet digoret {externalPlayer}"
   Save Thumbnail: Enrollañ ar skeudennig
+  IP block account hint: Gallout a ra OpenTubeX lenn ar videoioù-se gant ho kont YouTube ivez. Kennaskit e Arventennoù > Kontoù ha goubredañ.
+  Retry With YouTube Account: Klask en-dro gant ar gont YouTube
 Playlist:
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
@@ -2567,6 +2593,7 @@ Tooltips:
     Add to YouTube Watch History: "Ar videoioù a lennit a vez ouzhpennet ouzh ho roll istor YouTube, evel-se e c'hall erbedadennoù YouTube deskiñ diouto. Netra ne vez ouzhpennet keit ha ma vez ehanet ar roll istor war YouTube."
     YouTube Watch History: "Ma enroll YouTube ar videoioù a sellit outo gant ar chadenn-mañ, war an holl benvegoù. Diweredekaat an dibarzh-mañ a ehan ar roll istor sellet war YouTube."
     Rate Videos: "Diskouez a ra an nozelennoù plijout ha displijout war ar videoioù hag an embannadurioù. Evit diskouez ho priziadenn e vez klasket pep video a zigorit war YouTube gant ho kont, neuze e oar YouTube peseurt videoioù a zigorit, ha pa ne vezont ket ouzhpennet d'ho roll-istor sellet zoken. Ne vez ket klasket priziadennoù an embannadurioù, neuze ne vez diskouezet nemet ar re a roit amañ."
+    Play With Account: "Pa nac'h YouTube lenn ur video hep kennaskañ, da skouer abalamour d'ur stankadur IP, d'ur gwiriadur « n'on ket ur robot » pe d'ur vevenn oad, e c'houlenn OpenTubeX anezhañ en-dro diouzhtu gant ho kont, e-lec'h kinnig klask en-dro ganti. Neuze e oar YouTube peseurt videoioù eus ar re-se a lennit, zoken pa ne vezont ket ouzhpennet d'ho roll-istor sellet."
   General Settings:
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
     Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
@@ -2710,6 +2737,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Klikañ war ur varrenn dibunañ er-maez eus he dorn a zibun war-dro ur bajenn war-du ar c'hlik. E-pad m'eo gweredekaet, ur varrenn dibunañ gwelus a dap ar c'hlikoù evit an elfennoù dindani. Barrenn dibunañ barrenn an ivinelloù a ya en doare-se bepred."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
+  Twitch Account Settings:
+    Sync Follows: Ar chadennoù a heuliit war Twitch a vez heuliet amañ ivez, hag ar chadennoù a baouezit d'o heuliañ eno ne vezont ket heuliet amañ ken. Heuliañ pe paouez da heuliañ ur chadenn Twitch amañ a ra kement all war Twitch. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù.
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:
@@ -2749,6 +2778,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: "Skarzhañ an adlenn A-B"
   Video Zoom In: "Brasaat ar video"
   Video Zoom Out: "Bihanaat ar video"
+  Rotate Video Clockwise: Treiñ ar video gant roud an horolaj
+  Rotate Video Counterclockwise: Treiñ ar video a-enep roud an horolaj
   Tab Switcher: "Cheñcher ivinelloù"
   Undo Seek: Dizober al lamm diwezhañ
   Redo Seek: Adober ul lamm dizobereet
@@ -3127,6 +3158,7 @@ Digital Wellbeing:
   Time for bed: "Poent eo mont da gousket"
   Bedtime started at: "Kroget eo ho mare kousket da {time}."
   Remind Me in 10 Minutes: "Degas da soñj din a-benn 10 munutenn"
+  Skip Tonight: "Tremen fenoz"
 Notification Center:
   Notifications: "Kemennoù"
   Notifications With Unread: "Kemennoù (n’int ket bet lennet: {count})"
@@ -3250,3 +3282,10 @@ Removed Videos:
     Private: "{channel} en deus lakaet ur video da vezañ prevez"
     Unlisted: "{channel} en deus anlistennet ur video"
     Unavailable: Ur video eus {channel} n'eo ket hegerz ken
+Twitch Account:
+  Message Unconfirmed: "N'en deus ket kadarnaet Twitch ar gemennadenn, marteze n'eo ket bet kaset eta."
+  Send a Message: Kas ur gemennadenn evel {name}
+  Send: Kas
+  Follow Failed: "N'eus ket bet gallet heuliañ {name} war Twitch: {error}"
+  Unfollow Failed: "N'eus ket bet gallet paouez da heuliañ {name} war Twitch: {error}"
+  Follows Synced: "Chadennoù heuliet goubredet eus Twitch: {added} ouzhpennet, {removed} lamet"

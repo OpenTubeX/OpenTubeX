@@ -76,6 +76,9 @@ function unmockedHostBlocker(launchArgs) {
       if (hostname === 'www.youtube.com') await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
       // Every launch fetches the instance list. An empty one keeps the bundled list without logging an error.
       else if (hostname === 'api.invidious.io') await route.fulfill({ json: [] })
+      // A seeded Twitch account is checked on launch, which must neither hold
+      // mocked requests to Twitch in the backoff nor end the sign-in.
+      else if (hostname === 'api.twitch.tv' || hostname === 'id.twitch.tv') await route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
       else await abortUnmockedRequest(route)
     } catch {
       // Like Playwright's own last-resort continue: a request can already be
@@ -1305,6 +1308,8 @@ export async function openPlaylistMenuItem(page, name) {
 
 const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   theme: 'appearance',
+  layout: 'appearance',
+  'content-appearance': 'appearance',
   player: 'playback',
   'caption-appearance': 'playback',
   channel: 'playback',
@@ -1316,22 +1321,42 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   'external-player': 'advanced',
   'external-software': 'advanced',
   proxy: 'advanced',
+  'tab-unloading': 'advanced',
+  diagnostics: 'advanced',
   'context-menu-search': 'general',
   storage: 'data',
   experimental: 'advanced',
   wellbeing: 'focus',
-  'youtube-account': 'sync'
+  'youtube-account': 'sync',
+  'twitch-account': 'sync'
 }
 
-// Sections shown as tabs of their category.
+// Sections shown as tabs of their category. A tabbed category opens on its
+// first tab.
 const SETTINGS_TAB_BY_SECTION = {
+  appearance: 'theme',
+  theme: 'theme',
+  layout: 'layout',
+  'content-appearance': 'content',
+  playback: 'playback',
+  player: 'player',
+  'caption-appearance': 'captions',
+  channel: 'channels',
+  advanced: 'providers',
+  proxy: 'providers',
+  'external-player': 'external',
+  'external-software': 'external',
+  'tab-unloading': 'system',
+  experimental: 'system',
+  diagnostics: 'system',
   data: 'data',
   storage: 'storage',
   distraction: 'distraction',
   wellbeing: 'wellbeing',
   'parental-control': 'parental',
   sync: 'sync',
-  'youtube-account': 'youtube-account'
+  'youtube-account': 'youtube-account',
+  'twitch-account': 'twitch-account'
 }
 
 /** Opens Settings and selects one category in the two-column modal layout. */
@@ -1458,7 +1483,7 @@ const INTERFACE_CUSTOMIZER_TABS = {
  * @param {'navigation' | 'quick settings' | 'subscription tabs' | 'control bar' | 'fullscreen actions'} tab
  */
 export async function openInterfaceCustomizer(page, tab) {
-  const appearance = await goToSettingsSection(page, 'appearance')
+  const appearance = await goToSettingsSection(page, 'layout')
   await appearance.getByRole('button', { name: 'Customize interface', exact: true }).click()
   const tabButton = page.locator(`.interfaceCustomizer [data-settings-subpage-tab="${INTERFACE_CUSTOMIZER_TABS[tab]}"]`)
   await tabButton.click()

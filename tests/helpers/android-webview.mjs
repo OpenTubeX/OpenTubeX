@@ -82,6 +82,20 @@ export async function connectAndroidApp() {
 }
 
 /**
+ * Taps a point with a touch that lasts 60 ms on the input clock. Each CDP touch
+ * resolves only once the page has handled it, so a release sent after the
+ * press resolved comes as late as a busy page is slow. Past Chromium's long
+ * press timeout, that tap becomes a long press, which dispatches no click.
+ * @param {import('@playwright/test').CDPSession} session
+ * @param {{ x: number, y: number }} point
+ */
+export async function tapOnInputClock(session, point) {
+  const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await new Promise(resolve => setTimeout(resolve, 60))
+  await Promise.all([press, session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })])
+}
+
+/**
  * Closes the phone tab organizer if it is open, and waits until it is gone.
  * Once idle after starting, the app also opens the organizer, invisible and
  * hidden from assistive technology, for a few frames to prewarm its drawing.

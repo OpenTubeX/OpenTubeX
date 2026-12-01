@@ -3,37 +3,48 @@
     :title="$t('Settings.Proxy Settings.Proxy Settings')"
     :icon="['fas', 'network-wired']"
   >
-    <FtFlexBox class="settingsFlexStart500px">
-      <p
-        v-if="useProxy"
-        class="proxy-warning"
-      >
+    <FtFlexBox
+      v-if="useProxy"
+      class="settingsFlexStart500px"
+    >
+      <p class="proxy-warning">
         <FtIcon
           :icon="['fas', 'circle-exclamation']"
           class="warning-icon"
         />
         {{ $t('Settings.Proxy Settings.Proxy Warning') }}
       </p>
-      <FtToggleSwitch
-        :label="$t('Settings.Proxy Settings.Enable Tor / Proxy')"
-        :default-value="useProxy"
-        @change="handleUpdateProxy"
-      />
     </FtFlexBox>
-    <template
-      v-if="useProxy"
-    >
-      <FtFlexBox>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="$t('Settings.Proxy Settings.Enable Tor / Proxy')"
+        :icon="['fas', 'network-wired']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Proxy Settings.Enable Tor / Proxy')"
+          hide-label
+          :default-value="useProxy"
+          @change="handleUpdateProxy"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="useProxy"
+        :title="$t('Settings.Proxy Settings.Proxy Protocol')"
+        :icon="['fas', 'shield-halved']"
+      >
         <FtSelect
+          hide-label
           :placeholder="$t('Settings.Proxy Settings.Proxy Protocol')"
           :value="proxyProtocol"
           :select-names="PROTOCOL_NAMES"
           :select-values="PROTOCOL_VALUES"
-          class="protocol-dropdown"
-          :icon="['fas', 'network-wired']"
           @change="handleUpdateProxyProtocol"
         />
-      </FtFlexBox>
+      </FtSettingsRow>
+    </div>
+    <template
+      v-if="useProxy"
+    >
       <FtFlexBox>
         <FtInput
           :icon="['fas', 'network-wired']"
@@ -139,6 +150,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtButton from '../../FtButton/FtButton.vue'

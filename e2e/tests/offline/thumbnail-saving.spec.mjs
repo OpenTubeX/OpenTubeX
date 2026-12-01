@@ -127,8 +127,10 @@ test('saves the thumbnails of new uploads once and on request, without replacing
   await expect(page.locator('.ft-list-video', { hasText: 'Fresh video: part 1/2' })).toBeVisible()
 
   // The next size replaces the placeholder, and the extension follows the image.
+  // The record follows the finished file, which exists while it is written.
+  await expect.poll(() => page.evaluate(() => window.ftElectron.hasSavedThumbnail('freshvideo0'))).toBe(true)
   const fileName = 'Channel 0 - Fresh video： part 1／2.png'
-  await expect.poll(() => readdir(thumbnailFolder)).toEqual([fileName])
+  expect(await readdir(thumbnailFolder)).toEqual([fileName])
   expect((await readFile(path.join(thumbnailFolder, fileName))).readUInt32BE(16)).toBe(640)
   expect(await page.evaluate(() => Object.keys(window.$store.getters.getYtDlpDownloads))).toEqual([])
 

@@ -135,10 +135,10 @@
             />
             <span class="musicTrackText">
               <component
-                :is="track.videoId ? 'RouterLink' : 'bdi'"
-                :to="track.videoId && `/watch/${track.videoId}`"
+                :is="track.videoId || track.playlistId ? 'RouterLink' : 'bdi'"
+                :to="track.videoId ? `/watch/${track.videoId}` : track.playlistId && `/playlist/${track.playlistId}`"
                 :data-tab-title="track.title"
-                :tabindex="track.videoId ? linkTabIndex : null"
+                :tabindex="track.videoId || track.playlistId ? linkTabIndex : null"
                 class="musicTrackTitle"
               >{{ track.title }}</component>
               <component
@@ -153,6 +153,10 @@
                 v-if="track.album"
                 class="musicTrackDetail"
               >{{ track.album }}</bdi>
+              <bdi
+                v-if="track.label"
+                class="musicTrackDetail"
+              >{{ track.label }}</bdi>
               <bdi
                 v-if="track.license"
                 class="musicTrackDetail"

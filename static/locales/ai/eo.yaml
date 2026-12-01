@@ -511,6 +511,7 @@ Settings:
     Sync Now: "Sinkronigi nun"
     Synced: "Sinkronigita kun YouTube"
     Sync Failed: "Ne eblis sinkronigi kun YouTube: {error}"
+    Play With Account: "Aŭtomate ludi blokitajn videaĵojn per ĉi tiu konto"
   Tab Unloading:
     Automatically unload tabs: Aŭtomate malŝargi langetojn
     Memory threshold: Memorsojlo
@@ -579,6 +580,8 @@ Settings:
     Advanced: Altnivela
     Advanced Description: Internaj API-oj, bufrado, eksteraj iloj, prokurilo kaj diagnozo
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
+    Providers: Provizantoj
+    System: Sistemo
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -715,6 +718,9 @@ Settings:
       Install Local API Extension: Instali la etendaĵon
     Video View Type:
       Full Width: Plena larĝo
+      Per-Page View Types: Vidspecoj laŭ paĝo
+      Global Setting: Uzi la ĝeneralan agordon ({viewType})
+      For Page: Videa vidspeco por {page}
     Playlist View Type:
       Playlist View Type: Aranĝo de ludlistoj
     Grid Columns:
@@ -1003,6 +1009,8 @@ Settings:
       Shorts: Videaĵetoj
       Screenshots: Ekrankopioj
       Timestamp Notes: Tempomarkaj notoj
+      Volume: Laŭteco
+      Seeking: Saltado
     Lights Off: Lumoj estingitaj
     Mirror Video: "Speguli videon"
     Swipe Gestures:
@@ -1409,7 +1417,7 @@ Settings:
     Tab Image Cache Effect: Langetaj bildoj eble malaperos mallonge kaj estos rekreitaj dum iliaj langetoj estas uzataj.
     Playback Caches: Ludadaj kaŝmemoroj
     Playback Caches Description: Konservas URL-ojn de yt-dlp-fluoj inter seancoj de la aplikaĵo, plus ludilajn dosierojn de YouTube. La URL-kaŝmemoro validas nur por fluoj venigitaj per yt-dlp.
-    Playback URL Cache Entry Size: Limo de URL-kaŝmemoro de yt-dlp-fluoj
+    Playback URL Cache Entry Size: Grando de URL-kaŝmemoro de yt-dlp-fluoj po video
     Playback URL Cache Entry Size Tooltip: Difinas la maksimuman grandecon de ĉiu kaŝmemorita yt-dlp-flua ero. Agordu ĝin al 0 MB por malŝalti daŭran kaŝmemoradon de yt-dlp-fluoj.
     Clear Playback Caches: Viŝi ludadajn kaŝmemorojn
     Clear Playback Caches Confirmation: Ĉu viŝi la kaŝmemorojn de yt-dlp kaj de la ludilo?
@@ -1844,6 +1852,7 @@ Settings:
     DeArrow Settings: DeArrow
     Custom Color: Laŭmenda koloro
     Always Show DeArrow Badge: Ĉiam montri insignon de DeArrow
+    Segment Categories: Segmentaj kategorioj
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ŝalti Return YouTube Dislike
@@ -1883,6 +1892,20 @@ Settings:
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX ne estas oficiala aplikaĵo de Twitch. Ensalutante vi ligas tion, kion vi faras ĉi tie, al via Twitch-konto, kaj Twitch povas limigi kontojn, kiuj uzas neoficialajn aplikaĵojn.
+    Sign In Explanation: "OpenTubeX ensalutas kiel la televida aplikaĵo de Twitch: vi aprobas ĝin en la retejo de Twitch, kaj OpenTubeX neniam vidas vian pasvorton. La ensaluto restas en ĉi tiu aparato kaj estas nek sinkronigata nek sekurkopiata. Ensalutinte vi povas babili, sinkronigi la kanalojn, kiujn vi sekvas, kaj spekti elsendojn kaj videojn en kvalitoj, kiujn Twitch ofertas nur al ensalutintaj spektantoj, ekzemple 1440p, kie ĉi tiu aparato povas ilin ludi."
+    Sign In Instructions: Malfermu la ensalutan paĝon, ensalutu al Twitch kaj enigu la suban kodon.
+    Sign In: Ensaluti
+    Sign Out: Elsaluti
+    Signed In As: Ensalutinta al Twitch kiel {name}
+    Signed Out: Elsalutinta el Twitch
+    Revoke Failed: Vi elsalutis el Twitch, sed Twitch ne konfirmis, ke la ensaluto finiĝis. Vi povas malkonekti ĝin sub “Konektoj” en viaj Twitch-agordoj.
+    Signed out by Twitch: Twitch finis la ensaluton. Ensalutu denove en Agordoj por plu uzi vian konton.
+    Sync Follows: Sinkronigi sekvatajn kanalojn kun Twitch
+    Synced: Sinkronigita kun Twitch
+    Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
 Tutorial:
   Skip: Preterlasi
   Next: Sekva
@@ -1997,6 +2020,7 @@ Channel:
   Show refresh errors: "Montri erarojn de aktualigo"
   Track removed videos: Spuri forigitajn videaĵojn
 Video:
+  Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
   AI-generated video summary: Resumo de videaĵo generita de AI
@@ -2378,6 +2402,8 @@ Video:
     Run: "Lanĉi"
     LaunchCanceledTemplate: "{externalPlayer} ne estis malfermita"
   Save Thumbnail: Konservi bildeton
+  IP block account hint: OpenTubeX ankaŭ povas ludi tiujn videaĵojn per via YouTube-konto. Ensalutu en Agordoj > Kontoj kaj sinkronigo.
+  Retry With YouTube Account: Reprovi per YouTube-konto
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2614,6 +2640,7 @@ Tooltips:
     Add to YouTube Watch History: "Videaĵoj, kiujn vi ludas, aldoniĝas al via YouTube-spekthistorio, do la rekomendoj de YouTube lernas el ili. Nenio aldoniĝas dum la historio estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
     Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
+    Play With Account: "Kiam YouTube rifuzas ludi videaĵon sen ensaluto, ekzemple pro IP-blokado, kontrolo “mi ne estas roboto” aŭ aĝolimigo, OpenTubeX tuj petas ĝin denove per via konto, anstataŭ proponi reprovi per ĝi. Tiam YouTube ekscias, kiujn el tiuj videaĵoj vi ludas, eĉ kiam ili ne estas aldonataj al via spekta historio."
   General Settings:
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
     Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
@@ -2757,6 +2784,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Klako sur rulumskalo ekster ĝia tenilo rulumas proksimume unu paĝon al la direkto de la klako. Dum ĉi tio estas ŝaltita, videbla rulumskalo kaptas klakojn celitajn al eroj sub ĝi. La rulumskalo de la langeta breto ĉiam funkcias tiel."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
+  Twitch Account Settings:
+    Sync Follows: Kanaloj, kiujn vi sekvas ĉe Twitch, estas sekvataj ankaŭ ĉi tie, kaj kanaloj, kiujn vi tie ĉesas sekvi, ne plu estas sekvataj ĉi tie. Sekvi aŭ ĉesi sekvi Twitch-kanalon ĉi tie faras la samon ĉe Twitch. La unua sinkronigo nur aldonas kanalojn.
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)
   Errors:
@@ -2808,6 +2837,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Viŝi A-B-ripeton
   Video Zoom In: Zomi en la videaĵon
   Video Zoom Out: Malzomi la videaĵon
+  Rotate Video Clockwise: Turni la videon dekstrumen
+  Rotate Video Counterclockwise: Turni la videon maldekstrumen
   Tab Switcher: Langeta ŝanĝilo
   Undo Seek: Malfari la lastan salton
   Redo Seek: Refari malfaritan salton
@@ -3117,6 +3148,7 @@ Digital Wellbeing:
   Time for bed: Estas tempo enlitiĝi
   Bedtime started at: Via dormotempo komenciĝis je {time}.
   Remind Me in 10 Minutes: Memorigi min post 10 minutoj
+  Skip Tonight: "Preterlasi ĉi-nokte"
 Notification Center:
   Notifications: "Sciigoj"
   Notifications With Unread: "Sciigoj (nelegitaj: {count})"
@@ -3240,3 +3272,10 @@ Removed Videos:
     Private: "{channel} privatigis videaĵon"
     Unlisted: "{channel} nelistigis videaĵon"
     Unavailable: Videaĵo de {channel} ne plu disponeblas
+Twitch Account:
+  Message Unconfirmed: "Twitch ne konfirmis la mesaĝon, do eble ĝi ne estis sendita."
+  Send a Message: Sendi mesaĝon kiel {name}
+  Send: Sendi
+  Follow Failed: "Ne eblis sekvi {name} ĉe Twitch: {error}"
+  Unfollow Failed: "Ne eblis ĉesi sekvi {name} ĉe Twitch: {error}"
+  Follows Synced: "Sekvataj kanaloj sinkronigitaj el Twitch: {added} aldonitaj, {removed} forigitaj"

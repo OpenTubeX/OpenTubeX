@@ -525,6 +525,7 @@ Settings:
     Sync Now: "ابھی سنک کریں"
     Synced: "YouTube کے ساتھ سنک ہو گیا"
     Sync Failed: "YouTube کے ساتھ سنک نہیں ہو سکا: {error}"
+    Play With Account: "بلاک شدہ ویڈیوز اس اکاؤنٹ کے ساتھ خودکار طور پر چلائیں"
   Tab Unloading:
     Automatically unload tabs: ٹیبز خود بخود ان لوڈ کریں
     Memory threshold: میموری کی حد
@@ -593,6 +594,8 @@ Settings:
     Advanced: ایڈوانسڈ
     Advanced Description: بیک اینڈز، بفرنگ، بیرونی ٹولز، پراکسی اور تشخیص
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
+    Providers: فراہم کنندگان
+    System: سسٹم
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -729,6 +732,9 @@ Settings:
       Install Local API Extension: ایکسٹینشن انسٹال کریں
     Video View Type:
       Full Width: پوری چوڑائی
+      Per-Page View Types: ہر صفحے کے لیے دیکھنے کی اقسام
+      Global Setting: عمومی ترتیب استعمال کریں ({viewType})
+      For Page: "{page} کے لیے ویڈیو دیکھنے کی قسم"
     Playlist View Type:
       Playlist View Type: پلے لسٹ دیکھنے کی قسم
     Grid Columns:
@@ -1017,6 +1023,8 @@ Settings:
       Shorts: شارٹس
       Screenshots: اسکرین شاٹس
       Timestamp Notes: ٹائم اسٹیمپ نوٹس
+      Volume: والیوم
+      Seeking: آگے پیچھے کرنا
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
     Swipe Gestures:
@@ -1433,7 +1441,7 @@ Settings:
     Tab Image Cache Effect: ٹیب کی تصاویر تھوڑی دیر کے لیے غائب ہو سکتی ہیں اور ٹیبز کے استعمال پر دوبارہ بن جائیں گی۔
     Playback Caches: پلے بیک کیشز
     Playback Caches Description: ایپ سیشنز کے درمیان yt-dlp اسٹریم URLs کے ساتھ YouTube پلیئر فائلیں محفوظ کرتا ہے۔ URL کیش صرف yt-dlp کے ذریعے حاصل کردہ اسٹریمز پر لاگو ہوتا ہے۔
-    Playback URL Cache Entry Size: yt-dlp اسٹریم URL کیش کی حد
+    Playback URL Cache Entry Size: فی ویڈیو yt-dlp اسٹریم URL کیش کا سائز
     Playback URL Cache Entry Size Tooltip: ہر کیش شدہ yt-dlp اسٹریم اندراج کا زیادہ سے زیادہ سائز مقرر کرتا ہے۔ yt-dlp اسٹریمز کے لیے مستقل کیشنگ غیر فعال کرنے کے لیے اسے 0 MB پر سیٹ کریں۔
     Clear Playback Caches: پلے بیک کیشز صاف کریں
     Clear Playback Caches Confirmation: yt-dlp اور پلیئر کیشز صاف کریں؟
@@ -1883,6 +1891,7 @@ Settings:
       Excluded Channels: خارج شدہ چینلز
       Tooltip: کسی چینل کی ویڈیوز میں SponsorBlock سیگمنٹس کو اسکیپ ہونے سے روکنے کے لیے اس چینل کی ID درج کریں۔ ID بالکل مماثل ہونی چاہیے اور اس میں بڑے اور چھوٹے حروف کا فرق ہوتا ہے۔
     Always Show DeArrow Badge: DeArrow بیج ہمیشہ دکھائیں
+    Segment Categories: حصوں کے زمرے
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike فعال کریں
@@ -1926,6 +1935,20 @@ Settings:
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch اکاؤنٹ
+    Unofficial App Warning: OpenTubeX، Twitch کی آفیشل ایپ نہیں ہے۔ سائن ان کرنے سے یہاں آپ جو کچھ کرتے ہیں وہ آپ کے Twitch اکاؤنٹ سے منسلک ہو جاتا ہے، اور Twitch غیر آفیشل ایپس استعمال کرنے والے اکاؤنٹس کو محدود کر سکتا ہے۔
+    Sign In Explanation: "OpenTubeX، Twitch کی ٹی وی ایپ کی طرح سائن ان کرتا ہے: آپ Twitch کی ویب سائٹ پر اسے منظور کرتے ہیں، اور OpenTubeX کبھی آپ کا پاس ورڈ نہیں دیکھتا۔ سائن ان اسی آلے پر رہتا ہے اور نہ مطابقت پذیر ہوتا ہے نہ اس کا بیک اپ بنتا ہے۔ سائن ان ہونے پر آپ چیٹ کر سکتے ہیں، فالو کیے گئے چینلز سنک کر سکتے ہیں، اور اسٹریمز اور ویڈیوز ان کوالٹیز میں دیکھ سکتے ہیں جو Twitch صرف سائن ان ناظرین کو دیتا ہے، جیسے 1440p، جہاں یہ آلہ انہیں چلا سکے۔"
+    Sign In Instructions: سائن ان صفحہ کھولیں، Twitch میں سائن ان کریں، اور نیچے دیا گیا کوڈ درج کریں۔
+    Sign In: سائن ان کریں
+    Sign Out: سائن آؤٹ کریں
+    Signed In As: Twitch میں {name} کے طور پر سائن ان ہو گیا
+    Signed Out: Twitch سے سائن آؤٹ ہو گیا
+    Revoke Failed: Twitch سے سائن آؤٹ ہو گیا، لیکن Twitch نے سائن ان ختم ہونے کی تصدیق نہیں کی۔ آپ اسے اپنی Twitch سیٹنگز میں "Connections" کے تحت منقطع کر سکتے ہیں۔
+    Signed out by Twitch: Twitch نے سائن ان ختم کر دیا۔ اپنا اکاؤنٹ استعمال جاری رکھنے کے لیے سیٹنگز میں دوبارہ سائن ان کریں۔
+    Sync Follows: فالو کیے گئے چینلز کو Twitch کے ساتھ سنک کریں
+    Synced: Twitch کے ساتھ سنک ہو گیا
+    Sync Failed: "Twitch کے ساتھ سنک نہیں ہو سکا: {error}"
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا
@@ -2052,6 +2075,7 @@ Channel:
   Show refresh errors: "ریفریش کی خرابیاں دکھائیں"
   Track removed videos: ہٹائی گئی ویڈیوز ٹریک کریں
 Video:
+  Live videos cannot be marked as watched: 'لائیو اسٹریمز اور آنے والی ویڈیوز کو ختم ہونے تک دیکھی گئی کے طور پر نشان زد نہیں کیا جا سکتا'
   Play in Background: "پس منظر میں چلائیں"
   Mark As Fully Watched: مکمل دیکھی گئی نشان زد کریں
   AI-generated video summary: AI سے تیار کردہ ویڈیو کا خلاصہ
@@ -2442,6 +2466,8 @@ Video:
     Run: "چلائیں"
     LaunchCanceledTemplate: "{externalPlayer} نہیں کھولا گیا"
   Save Thumbnail: تھمب نیل محفوظ کریں
+  IP block account hint: OpenTubeX یہ ویڈیوز آپ کے YouTube اکاؤنٹ کے ساتھ بھی چلا سکتا ہے۔ سیٹنگز > اکاؤنٹس اور سنک میں سائن ان کریں۔
+  Retry With YouTube Account: YouTube اکاؤنٹ کے ساتھ دوبارہ کوشش کریں
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
@@ -2680,6 +2706,7 @@ Tooltips:
     Add to YouTube Watch History: "آپ جو ویڈیوز چلاتے ہیں وہ آپ کی YouTube واچ ہسٹری میں شامل ہو جاتی ہیں، تاکہ YouTube کی تجاویز ان سے سیکھیں۔ جب YouTube پر ہسٹری موقوف ہو تو کچھ بھی شامل نہیں کیا جاتا۔"
     YouTube Watch History: "آیا YouTube ان ویڈیوز کو محفوظ کرتا ہے جو آپ اس چینل کے ساتھ دیکھتے ہیں، ہر ڈیوائس پر۔ اسے بند کرنے سے YouTube پر واچ ہسٹری موقوف ہو جاتی ہے۔"
     Rate Videos: "ویڈیوز اور پوسٹس پر پسند اور ناپسند کے بٹن دکھاتا ہے۔ آپ کی درجہ بندی دکھانے کے لیے، آپ کی کھولی ہوئی ہر ویڈیو آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہے، اس لیے YouTube جان لیتا ہے کہ آپ کون سی ویڈیوز کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہوں۔ پوسٹس کی درجہ بندی تلاش نہیں کی جاتی، اس لیے صرف وہی دکھائی دیتی ہیں جو آپ یہاں دیتے ہیں۔"
+    Play With Account: "جب YouTube سائن ان کیے بغیر کوئی ویڈیو چلانے سے انکار کرتا ہے، مثلاً آئی پی بلاک، “میں روبوٹ نہیں ہوں” کی جانچ یا عمر کی پابندی کی وجہ سے، تو OpenTubeX اکاؤنٹ کے ساتھ دوبارہ کوشش کی پیشکش کرنے کے بجائے آپ کے اکاؤنٹ کے ساتھ اسے فوراً دوبارہ طلب کرتا ہے۔ پھر YouTube کو معلوم ہو جاتا ہے کہ آپ ان میں سے کون سی ویڈیوز چلاتے ہیں، چاہے وہ آپ کی دیکھنے کی ہسٹری میں شامل نہ کی جائیں۔"
   General Settings:
     Invidious Instance Credentials: 'صرف اس صورت میں ضروری ہے جب انسٹینس صارف نام اور پاس ورڈ مانگے۔ یہ صرف اسی آلے پر محفوظ ہوتے ہیں اور صرف اسی انسٹینس کو بھیجے جاتے ہیں۔'
     Reply Notifications: "OpenTubeX آپ کے زیرِ نگرانی تبصروں پر نئے جوابات چیک کرتا ہے۔ جب کوئی تخلیق کار آپ کے کسی تبصرے کو دل دے تو یہ آپ کو اس کی اطلاع بھی دیتا ہے۔ کوئی تبصرہ اس وقت تک زیرِ نگرانی رہتا ہے جب تک 30 دن نئے جوابات، دل یا آپ کے اسے کھولنے کے بغیر نہ گزر جائیں۔ زیادہ سے زیادہ 50 تبصرے زیرِ نگرانی رہتے ہیں، اس لیے مزید تبصروں کی نگرانی شروع کرنے پر سب سے طویل عرصے سے غیر فعال تبصروں کی نگرانی ختم ہو جاتی ہے۔ کسی بھی تبصرے کو اس کے ساتھ موجود گھنٹی کے بٹن سے زیرِ نگرانی رکھیں۔"
@@ -2825,6 +2852,8 @@ Tooltips:
     Disable Hardware Acceleration: GPU ہارڈ ویئر ایکسلریشن غیر فعال کرتا ہے۔ گرافیکل مسائل حل ہو سکتے ہیں، لیکن کارکردگی غالباً کم ہو جائے گی۔
   SponsorBlock Settings:
     Always Show DeArrow Badge: ان ویڈیوز پر جن کا عنوان یا تھمب نیل DeArrow نے تبدیل کیا ہے، DeArrow بٹن کو صرف ماؤس لے جانے پر نہیں بلکہ ہمیشہ نظر آنے دیں۔
+  Twitch Account Settings:
+    Sync Follows: جن چینلز کو آپ Twitch پر فالو کرتے ہیں وہ یہاں بھی فالو ہو جاتے ہیں، اور جنہیں آپ وہاں ان فالو کرتے ہیں وہ یہاں بھی ان فالو ہو جاتے ہیں۔ یہاں کسی Twitch چینل کو فالو یا ان فالو کرنے سے Twitch پر بھی یہی ہوتا ہے۔ پہلی سنک صرف چینلز شامل کرتی ہے۔
 Yattee Server:
   API Error (Click to copy): Yattee سرور ایرر (کاپی کرنے کے لیے کلک کریں)
   Errors:
@@ -2878,6 +2907,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B ریپیٹ صاف کریں
   Video Zoom In: ویڈیو میں زوم ان کریں
   Video Zoom Out: ویڈیو سے زوم آؤٹ کریں
+  Rotate Video Clockwise: ویڈیو کو گھڑی کی سمت میں گھمائیں
+  Rotate Video Counterclockwise: ویڈیو کو گھڑی کی مخالف سمت میں گھمائیں
   Tab Switcher: ٹیب سوئچر
   Undo Seek: آخری سیک واپس لیں
   Redo Seek: واپس لیا گیا سیک دوبارہ کریں
@@ -3187,6 +3218,7 @@ Digital Wellbeing:
   Time for bed: سونے کا وقت ہو گیا ہے
   Bedtime started at: آپ کا سونے کا وقت {time} پر شروع ہوا۔
   Remind Me in 10 Minutes: مجھے 10 منٹ میں یاد دلائیں
+  Skip Tonight: "آج رات چھوڑیں"
 Notification Center:
   Notifications: "اطلاعات"
   Notifications With Unread: "اطلاعات (غیر پڑھی ہوئی: {count})"
@@ -3310,3 +3342,10 @@ Removed Videos:
     Private: "{channel} نے ایک ویڈیو نجی کر دی"
     Unlisted: "{channel} نے ایک ویڈیو ان لسٹڈ کر دی"
     Unavailable: "{channel} کی ایک ویڈیو اب دستیاب نہیں ہے"
+Twitch Account:
+  Message Unconfirmed: "Twitch نے پیغام کی تصدیق نہیں کی، اس لیے ہو سکتا ہے یہ نہ بھیجا گیا ہو۔"
+  Send a Message: "{name} کے طور پر پیغام بھیجیں"
+  Send: بھیجیں
+  Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"
+  Unfollow Failed: "Twitch پر {name} کو ان فالو نہیں کیا جا سکا: {error}"
+  Follows Synced: "Twitch سے فالو کیے گئے چینلز سنک ہو گئے: {added} شامل کیے گئے، {removed} ہٹائے گئے"

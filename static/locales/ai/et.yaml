@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sünkrooni kohe"
     Synced: "YouTube'iga sünkroonitud"
     Sync Failed: "YouTube'iga sünkroonimine nurjus: {error}"
+    Play With Account: "Esita blokeeritud videod automaatselt selle kontoga"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kui diagnostikalogi on sisse lülitatud, hoiab OpenTubeX viimaseid logisõnumeid mälus, et saaksid need veateadetele lisada. See ei salvesta ega saada neid kunagi ise ning logi väljalülitamine kustutab need. Aruanded jätavad välja küpsised, märgid, IP-aadressid ja URL-i parameetrid, kuid võivad sisaldada esitatud videote ID-sid, seega kontrolli aruannet enne jagamist.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Täpsemad seaded
     Advanced Description: Taustateenused, puhverdamine, välised tööriistad, puhverserver ja diagnostika
     Alternative providers: Video- ja metaandmete pakkujad
+    Providers: Teenusepakkujad
+    System: Süsteem
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tahvelarvuti'
     Video View Type:
       Full Width: Täislaius
+      Per-Page View Types: Vaated lehtede kaupa
+      Global Setting: Kasuta üldist seadistust ({viewType})
+      For Page: Videote vaade lehel {page}
     Grid Columns:
       Grid Columns: Ruudustiku veerud
       Playlist Grid Columns: Esitusloendite ruudustiku veerud
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekraanipildid
       Timestamp Notes: Ajatempliga märkmed
+      Volume: Helitugevus
+      Seeking: Kerimine
     Enable FCast: "Luba FCast"
     Screenshot:
       Legacy Formats: "Vanemad vormingud"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Vahekaartide pildid võivad korraks kaduda ja need luuakse vahekaartide kasutamisel uuesti.
     Playback Caches: Esituse vahemälud
     Playback Caches Description: Salvestab rakenduse seansside vahel yt-dlp voogude URL-id ja YouTube'i mängija failid. URL-i vahemälu kehtib ainult yt-dlp abil hangitud voogudele.
-    Playback URL Cache Entry Size: yt-dlp voo URL-i vahemälu piirang
+    Playback URL Cache Entry Size: yt-dlp voo URL-ide vahemälu suurus video kohta
     Playback URL Cache Entry Size Tooltip: Määrab iga vahemällu salvestatud yt-dlp voo kirje suurima mahu. yt-dlp voogude püsiva vahemälu keelamiseks määrake väärtuseks 0 MB.
     Clear Playback Caches: Tühjenda esituse vahemälud
     Clear Playback Caches Confirmation: Kas tühjendada yt-dlp ja mängija vahemälud?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Kohandatud värv
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
+    Segment Categories: Segmendikategooriad
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Luba Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitchi konto
+    Unofficial App Warning: OpenTubeX ei ole Twitchi ametlik rakendus. Sisselogimisel seotakse see, mida siin teed, sinu Twitchi kontoga, ja Twitch võib mitteametlikke rakendusi kasutavaid kontosid piirata.
+    Sign In Explanation: "OpenTubeX logib sisse nagu Twitchi teleri rakendus: kinnitad selle Twitchi veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata. Sisselogituna saad vestelda, oma jälgitavaid kanaleid sünkroonida ning vaadata ülekandeid ja videoid kvaliteetides, mida Twitch pakub ainult sisselogitud vaatajatele, näiteks 1440p, kui see seade neid esitada suudab."
+    Sign In Instructions: Ava sisselogimisleht, logi Twitchi sisse ja sisesta allolev kood.
+    Sign In: Logi sisse
+    Sign Out: Logi välja
+    Signed In As: Logitud Twitchi sisse kasutajana {name}
+    Signed Out: Twitchist välja logitud
+    Revoke Failed: Logisid Twitchist välja, kuid Twitch ei kinnitanud, et sisselogimine lõppes. Saad selle lahti ühendada oma Twitchi seadete jaotises „Ühendused“.
+    Signed out by Twitch: Twitch lõpetas sisselogimise. Konto kasutamise jätkamiseks logi seadistustes uuesti sisse.
+    Sync Follows: Sünkrooni jälgitavad kanalid Twitchiga
+    Synced: Twitchiga sünkroonitud
+    Sync Failed: "Twitchiga sünkroonimine nurjus: {error}"
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Kuva värskendamise vead"
   Track removed videos: Jälgi eemaldatud videoid
 Video:
+  Live videos cannot be marked as watched: 'Otseülekandeid ja tulevasi videoid saab vaadatuks märkida alles pärast nende lõppu'
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'
   External DRM Protected: "DRMiga kaitstud videoid ei saa OpenTubeXis esitada, kuna nende jaoks on vaja omanduslikke suletud lähtekoodiga komponente."
@@ -2322,6 +2346,8 @@ Video:
     Run: "Käivita"
     LaunchCanceledTemplate: "{externalPlayer} ei avatud"
   Save Thumbnail: Salvesta pisipilt
+  IP block account hint: OpenTubeX saab neid videoid esitada ka sinu YouTube'i kontoga. Logi sisse jaotises Seadistused > Kontod ja sünkroonimine.
+  Retry With YouTube Account: Proovi uuesti YouTube'i kontoga
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -2559,6 +2585,7 @@ Tooltips:
     Add to YouTube Watch History: "Sinu esitatud videod lisatakse sinu YouTube'i vaatamiste ajalukku, nii et YouTube'i soovitused õpivad neist. Kui ajalugu on YouTube'is peatatud, ei lisata midagi."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
     Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
+    Play With Account: "Kui YouTube keeldub videot ilma sisselogimiseta esitamast, näiteks IP-blokeeringu, „ma ei ole robot“ kontrolli või vanusepiirangu tõttu, küsib OpenTubeX seda kohe uuesti sinu kontoga, selle asemel et pakkuda sellega uuesti proovimist. Siis saab YouTube teada, milliseid neist videotest sa esitad, isegi kui neid sinu vaatamisajalukku ei lisata."
   General Settings:
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
     Reply Notifications: "OpenTubeX kontrollib sinu jälgitavaid kommentaare uute vastuste suhtes. Samuti annab see teada, kui autor annab mõnele sinu kommentaarile südame. Kommentaari jälgitakse seni, kuni möödub 30 päeva ilma uute vastuste, südamete või sinu avamiseta. Korraga saab jälgida kuni 50 kommentaari, nii et uute jälgimisel lõpetatakse kõige kauem tegevuseta olnud kommentaaride jälgimine. Jälgi mis tahes kommentaari selle kõrval oleva kellanupuga."
@@ -2702,6 +2729,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Kerimisribal väljaspool selle pidet klõpsamine kerib umbes ühe lehekülje klõpsu suunas. Kui see on sees, püüab nähtav kerimisriba kinni klõpsud, mis on mõeldud selle all olevatele elementidele. Vahekaardiriba kerimisriba töötab alati nii."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
+  Twitch Account Settings:
+    Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
@@ -2741,6 +2770,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Tühjenda A-B-kordus
   Video Zoom In: Suurenda videot
   Video Zoom Out: Vähenda videot
+  Rotate Video Clockwise: Pööra videot päripäeva
+  Rotate Video Counterclockwise: Pööra videot vastupäeva
   Tab Switcher: Vahelehtede vahetaja
   Undo Seek: Võta viimane kerimine tagasi
   Redo Seek: Tee tagasi võetud kerimine uuesti
@@ -3119,6 +3150,7 @@ Digital Wellbeing:
   Time for bed: "On aeg magama minna"
   Bedtime started at: "Sinu magamaminekuaeg algas kell {time}."
   Remind Me in 10 Minutes: "Tuleta meelde 10 minuti pärast"
+  Skip Tonight: "Jäta täna õhtul vahele"
 Notification Center:
   Notifications: "Teavitused"
   Notifications With Unread: "Teavitused ({count} lugemata)"
@@ -3242,3 +3274,10 @@ Removed Videos:
     Private: "{channel} muutis video privaatseks"
     Unlisted: "{channel} muutis video registriväliseks"
     Unavailable: Kanali {channel} video pole enam saadaval
+Twitch Account:
+  Message Unconfirmed: "Twitch ei kinnitanud sõnumit, seega ei pruugi see olla saadetud."
+  Send a Message: Saada sõnum kasutajana {name}
+  Send: Saada
+  Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"
+  Unfollow Failed: "Kanali {name} jälgimise lõpetamine Twitchis nurjus: {error}"
+  Follows Synced: "Jälgitavad kanalid Twitchist sünkroonitud: {added} lisatud, {removed} eemaldatud"

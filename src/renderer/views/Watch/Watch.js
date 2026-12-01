@@ -65,7 +65,7 @@ import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-pr
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
-import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
@@ -73,6 +73,7 @@ import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
+import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
@@ -428,8 +429,9 @@ export default defineComponent({
       /**
        * The creator's title and description, and YouTube's translation of them,
        * when the local API resolved them. The metadata history keeps the originals
-       * whichever of them the page shows.
-       * @type {{ title: string, description: string, localizedTitle: string, localizedDescription: string } | null}
+       * whichever of them the page shows. The description is plain text, the HTML
+       * ones are how the page renders the original and the translation.
+       * @type {{ title: string, description: string, descriptionHtml: string, localizedTitle: string, localizedDescriptionHtml: string } | null}
        */
       videoMetadataTexts: null,
       videoCategory: '',
@@ -653,6 +655,8 @@ export default defineComponent({
       preserveTitleOnNextReload: false,
       ipBlockDetectedInCurrentChain: false,
       ipBlockRecoveryAttemptedForCurrentVideo: false,
+      /** @type {string|null} the video the user asked to play with the YouTube account */
+      youTubeAccountPlaybackVideoId: null,
       androidHttpErrorRecoveryAttemptedForCurrentVideo: false,
       streamErrorReloadAttemptedForCurrentVideo: false,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
@@ -1232,6 +1236,17 @@ export default defineComponent({
       return this.otherPlaybackEngine === 'yt-dlp'
         ? this.t('Video.Retry With yt-dlp Extraction')
         : this.t('Video.Retry With Built-in Extraction')
+    },
+    canRetryWithYouTubeAccount: function () {
+      return process.env.SUPPORTS_LOCAL_API &&
+        this.backendPreference === 'local' &&
+        this.errorMessage !== null &&
+        (this.ipBlockDetectedInCurrentChain || this.restrictedPlaybackError === 'age') &&
+        !this.localFilePlayback &&
+        !this.ytDlpStreamsPending &&
+        isSignedInToYouTube(this.$store.getters) &&
+        // The setting or an earlier retry already tried it for this video
+        this.youTubeAccountPlaybackVideoId !== this.videoId
     },
     canRetryWithOtherPlaybackEngine: function () {
       return supportsYtDlp &&
@@ -2064,6 +2079,7 @@ export default defineComponent({
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
           lateWatchNext: true,
+          useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
           // Preloaded Shorts don't compete with the one that starts
           afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined
@@ -2201,17 +2217,22 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
-      const texts = this.videoMetadataTexts
+      // The local API's description is HTML, Invidious sends its HTML separately.
+      const texts = this.videoMetadataTexts ?? (this.videoDescriptionHtml === ''
+        ? { description: getDescriptionText(this.videoDescription ?? ''), descriptionHtml: this.videoDescription ?? '' }
+        : { description: this.videoDescription ?? '' })
 
       try {
         const history = await window.ftElectron.videoMetadataCache.update({
           videoId,
           // The history tracks the creator's edits, so it keeps the original
           // title and description, not YouTube's translation of them.
-          title: texts?.title || this.videoTitle,
-          description: texts ? texts.description : this.videoDescription ?? '',
-          localizedTitle: texts?.localizedTitle,
-          localizedDescription: texts?.localizedDescription,
+          title: texts.title || this.videoTitle,
+          description: texts.description,
+          descriptionHtml: texts.descriptionHtml,
+          localizedTitle: texts.localizedTitle,
+          localizedDescription: texts.localizedDescriptionHtml === undefined ? undefined : getDescriptionText(texts.localizedDescriptionHtml),
+          localizedDescriptionHtml: texts.localizedDescriptionHtml,
           thumbnailUrl: this.thumbnail ?? '',
           observedAt: Date.now()
         })
@@ -2878,6 +2899,7 @@ export default defineComponent({
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.$store.getters.getUseCustomShortsPlayer
           this.ipBlockRecoveryAttemptedForCurrentVideo = false
+          this.youTubeAccountPlaybackVideoId = null
           this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
           this.streamErrorReloadAttemptedForCurrentVideo = false
           this.playbackNetworkRetryPending = false
@@ -3782,6 +3804,7 @@ export default defineComponent({
               reloadPlaybackContext,
               lateWatchNext: true,
               afterPlaybackStarts,
+              useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -3835,6 +3858,7 @@ export default defineComponent({
               reloadPlaybackContext,
               lateWatchNext: true,
               afterPlaybackStarts,
+              useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
@@ -3853,6 +3877,7 @@ export default defineComponent({
           isPremiere,
           isLiveDvrEnabled,
           watchPageIpBlocked,
+          triedYouTubeAccount,
           isAgeRestricted,
           musicMediaType,
           contentDisclosures,
@@ -3873,6 +3898,9 @@ export default defineComponent({
         })
         this.contentDisclosures = contentDisclosures ?? null
         this.infoPanels = infoPanels ?? null
+
+        // Retrying with the account cannot help then, and its reloads keep using it
+        if (triedYouTubeAccount) this.youTubeAccountPlaybackVideoId = videoId
 
         if (watchPageIpBlocked) {
           this.ipBlockDetectedInCurrentChain = true
@@ -4092,9 +4120,10 @@ export default defineComponent({
         this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
           ? {
               title: originalTitle,
-              description: originalDescription,
+              description: result.basic_info.short_description,
+              descriptionHtml: originalDescription,
               localizedTitle,
-              localizedDescription: localizedDescriptionText
+              localizedDescriptionHtml: localizedDescriptionText
             }
           : null
 
@@ -4254,7 +4283,7 @@ export default defineComponent({
             let errorText
 
             if (playabilityStatus.reason === BOT_MESSAGE || playabilityStatus.reason === 'Please sign in') {
-              errorText = this.t('Video.IP block')
+              errorText = this.getIpBlockMessage()
               this.ipBlockDetectedInCurrentChain = true
             } else {
               errorText = `[${playabilityStatus.status}] ${playabilityStatus.reason}`
@@ -4640,7 +4669,7 @@ export default defineComponent({
         let handledError = err
         if (err.isIpBlock) {
           this.ipBlockDetectedInCurrentChain = true
-          handledError = new Error(this.t('Video.IP block'), { cause: err })
+          handledError = new Error(this.getIpBlockMessage(), { cause: err })
         }
 
         const canFallback = this.backendPreference === 'local' && this.backendFallback &&
@@ -5084,6 +5113,14 @@ export default defineComponent({
             this.errorMessage = err.message || err.toString()
           }
         })
+    },
+
+    /** Points out the YouTube account, which can play the videos YouTube blocks. Signed in, the error offers to retry with it. */
+    getIpBlockMessage() {
+      const message = this.t('Video.IP block')
+      return supportsYouTubeAccount && !isSignedInToYouTube(this.$store.getters)
+        ? `${message} ${this.t('Video.IP block account hint')}`
+        : message
     },
 
     async runIpBlockRecoveryScriptAndReload() {
@@ -6270,6 +6307,14 @@ export default defineComponent({
       this.ytDlpStreamsPending = false
     },
 
+    retryWithYouTubeAccount: function () {
+      this.youTubeAccountPlaybackVideoId = this.videoId
+      // The account's streams play in the built-in player, even when yt-dlp failed
+      this.playbackEngineFallbackTarget = 'built-in'
+      this.customErrorIcon = null
+      return this.reloadView({ preserveTitle: true })
+    },
+
     retryWithOtherPlaybackEngine: function () {
       this.customErrorIcon = null
       return this.handlePlaybackEngineChange(this.otherPlaybackEngine)
@@ -7410,7 +7455,7 @@ export default defineComponent({
           if (!this.isCurrentVideoLoad(loadGeneration, videoId) || didReload) {
             return
           }
-          this.errorMessage = this.t('Video.IP block')
+          this.errorMessage = this.getIpBlockMessage()
           return
         }
 

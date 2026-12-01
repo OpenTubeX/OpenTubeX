@@ -488,6 +488,7 @@ Settings:
     Sync Now: "Сінхранізаваць зараз"
     Synced: "Сінхранізавана з YouTube"
     Sync Failed: "Не ўдалося сінхранізаваць з YouTube: {error}"
+    Play With Account: "Аўтаматычна прайграваць заблакіраваныя відэа з гэтым уліковым запісам"
   Diagnostics:
     Diagnostics: Дыягностыка
     Description: Пакуль дыягнастычны журнал уключаны, OpenTubeX захоўвае апошнія паведамленні журнала ў памяці, каб вы маглі далучыць іх да справаздач пра памылкі. Ён ніколі не захоўвае і не адпраўляе іх сам, а выключэнне журнала выдаляе іх. Справаздачы не ўключаюць файлы cookie, токены, IP-адрасы і параметры URL, але могуць змяшчаць ідэнтыфікатары прайграных відэа, таму праверце справаздачу перад тым, як падзяліцца ёю.
@@ -560,6 +561,8 @@ Settings:
     Advanced: Пашыраныя
     Advanced Description: Бэкенды, буферызацыя, знешнія інструменты, проксі і дыягностыка
     Alternative providers: Пастаўшчыкі відэа і метаданых
+    Providers: Пастаўшчыкі
+    System: Сістэма
   Highlight Changed Settings: Вылучаць налады, змененыя адносна прадвызначаных
   Reset Setting to Default: Вярнуць прадвызначанае значэнне гэтай налады
   Performance Impact:
@@ -701,6 +704,9 @@ Settings:
       Tablet: 'Планшэт'
     Video View Type:
       Full Width: На ўсю шырыню
+      Per-Page View Types: Тыпы прагляду для старонак
+      Global Setting: Выкарыстоўваць агульную наладу ({viewType})
+      For Page: Тып прагляду відэа для «{page}»
     Grid Columns:
       Grid Columns: Слупкі сеткі
       Playlist Grid Columns: Слупкі сеткі плэйлістоў
@@ -1144,6 +1150,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Здымкі экрана
       Timestamp Notes: Нататкі з адзнакамі часу
+      Volume: Гучнасць
+      Seeking: Перамотка
     Enable FCast: "Уключыць FCast"
     Ask Before Preloading Large Playlists: "Пытацца перад папярэдняй загрузкай вялікіх плэйлістоў"
     Timestamp Notes:
@@ -1401,7 +1409,7 @@ Settings:
     Tab Image Cache Effect: Выявы ва ўкладках могуць ненадоўга знікнуць і будуць створаны нанова падчас выкарыстання гэтых укладак.
     Playback Caches: Кэшы прайгравання
     Playback Caches Description: Захоўвае URL патокаў yt-dlp паміж сеансамі праграмы, а таксама файлы прайгравальніка YouTube. Кэш URL дзейнічае толькі для патокаў, атрыманых праз yt-dlp.
-    Playback URL Cache Entry Size: Абмежаванне кэша URL патокаў yt-dlp
+    Playback URL Cache Entry Size: Памер кэша URL патокаў yt-dlp на відэа
     Playback URL Cache Entry Size Tooltip: Вызначае найбольшы памер кожнага кэшаванага запісу патоку yt-dlp. Задайце 0 МБ, каб адключыць пастаяннае кэшаванне патокаў yt-dlp.
     Clear Playback Caches: Ачысціць кэшы прайгравання
     Clear Playback Caches Confirmation: Ачысціць кэшы yt-dlp і прайгравальніка?
@@ -1859,6 +1867,7 @@ Settings:
     Custom Color: Уласны колер
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Заўсёды паказваць значок DeArrow
+    Segment Categories: Катэгорыі фрагментаў
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Уключыць Return YouTube Dislike
@@ -1899,6 +1908,20 @@ Settings:
     Hint: "Змяніце парадак укладак на старонцы «Падпіскі». Схаваныя ўкладкі захоўваюць сваё месца, калі вы зноў іх пакажаце."
     Hidden: "(схавана)"
   Profile Setting: "Выкарыстоўваецца толькі ў {profile}. Выберыце, каб выкарыстоўваць агульнае значэнне."
+  Twitch Account Settings:
+    Twitch Account Settings: Уліковы запіс Twitch
+    Unofficial App Warning: OpenTubeX не з'яўляецца афіцыйнай праграмай Twitch. Пры ўваходзе вашы дзеянні тут звязваюцца з вашым уліковым запісам Twitch, а Twitch можа абмежаваць уліковыя запісы, якія карыстаюцца неафіцыйнымі праграмамі.
+    Sign In Explanation: "OpenTubeX уваходзіць як праграма Twitch для тэлевізара: вы пацвярджаеце ўваход на сайце Twitch, і OpenTubeX ніколі не бачыць ваш пароль. Уваход захоўваецца толькі на гэтай прыладзе, не сінхранізуецца і не трапляе ў рэзервовыя копіі. Пасля ўваходу вы можаце пісаць у чат, сінхранізаваць адсочваныя каналы і глядзець трансляцыі і відэа ў тых варыянтах якасці, якія Twitch прапануе толькі тым, хто ўвайшоў, напрыклад 1440p, калі гэта прылада можа іх прайграваць."
+    Sign In Instructions: Адкрыйце старонку ўваходу, увайдзіце ў Twitch і ўвядзіце код ніжэй.
+    Sign In: Увайсці
+    Sign Out: Выйсці
+    Signed In As: Вы ўвайшлі ў Twitch як {name}
+    Signed Out: Вы выйшлі з Twitch
+    Revoke Failed: Вы выйшлі з Twitch, але Twitch не пацвердзіў, што сеанс завершаны. Яго можна адключыць у раздзеле «Падключэнні» ў наладах Twitch.
+    Signed out by Twitch: Twitch завяршыў сеанс. Увайдзіце зноў у Наладах, каб і далей карыстацца ўліковым запісам.
+    Sync Follows: Сінхранізаваць адсочваныя каналы з Twitch
+    Synced: Сінхранізавана з Twitch
+    Sync Failed: "Не ўдалося сінхранізаваць з Twitch: {error}"
 Tutorial:
   Skip: Прапусціць
   Next: Далей
@@ -2025,6 +2048,7 @@ Channel:
   Show refresh errors: "Паказваць памылкі абнаўлення"
   Track removed videos: Адсочваць выдаленыя відэа
 Video:
+  Live videos cannot be marked as watched: 'Прамыя трансляцыі і будучыя відэа можна адзначыць як прагледжаныя толькі пасля іх завяршэння'
   Play in Background: "Прайграваць у фоне"
   Info panel source: 'Крыніца: {source}'
   External DRM Protected: "Відэа, абароненыя DRM, нельга прайграваць у OpenTubeX, бо для іх патрэбны прапрыетарныя кампаненты з закрытым зыходным кодам."
@@ -2417,6 +2441,8 @@ Video:
     Run: "Запусціць"
     LaunchCanceledTemplate: "{externalPlayer} не адкрыты"
   Save Thumbnail: Захаваць мініяцюру
+  IP block account hint: OpenTubeX таксама можа прайграваць такія відэа з вашым уліковым запісам YouTube. Увайдзіце ў раздзеле Налады > Уліковыя запісы і сінхранізацыя.
+  Retry With YouTube Account: Паўтарыць з уліковым запісам YouTube
 Playlist:
   Playlist Already Preloaded: "Усе відэа плэйліста ўжо папярэдне загружаны"
   Playlist Preload Progress: "Папярэдняя загрузка відэа: {completed} з {requested}"
@@ -2659,6 +2685,7 @@ Tooltips:
     Add to YouTube Watch History: "Відэа, якія вы прайграеце, дадаюцца ў вашу гісторыю прагляду YouTube, і рэкамендацыі YouTube улічваюць іх. Пакуль гісторыя прыпынена на YouTube, нічога не дадаецца."
     YouTube Watch History: "Ці захоўвае YouTube відэа, якія вы глядзіце з гэтым каналам, на ўсіх прыладах. Калі выключыць гэта, гісторыя прагляду на YouTube будзе прыпынена."
     Rate Videos: "Паказвае кнопкі «Падабаецца» і «Не падабаецца» на відэа і допісах. Каб паказаць вашу адзнаку, кожнае адкрытае відэа правяраецца на YouTube праз ваш уліковы запіс, таму YouTube даведваецца, якія відэа вы адкрываеце, нават калі яны не дадаюцца ў гісторыю праглядаў. Адзнакі допісаў не правяраюцца, таму паказваюцца толькі тыя, што вы ставіце тут."
+    Play With Account: "Калі YouTube адмаўляецца прайграваць відэа без уваходу, напрыклад праз блакіроўку IP-адраса, праверку «Я не робат» або ўзроставае абмежаванне, OpenTubeX адразу запытвае яго паўторна з вашым уліковым запісам, замест таго каб прапанаваць паўтарыць спробу з ім. Тады YouTube даведваецца, якія з гэтых відэа вы прайграеце, нават калі яны не дадаюцца ў вашу гісторыю праглядаў."
   General Settings:
     Invidious Instance Credentials: 'Патрэбна, толькі калі экзэмпляр запытвае імя карыстальніка і пароль. Яны захоўваюцца толькі на гэтай прыладзе і адпраўляюцца толькі гэтаму экзэмпляру.'
     Reply Notifications: "OpenTubeX правярае адсочваныя вамі каментарыі на новыя адказы. Ён таксама паведамляе, калі аўтар адзначае сэрцам адзін з вашых каментарыяў. Каментарый застаецца пад адсочваннем, пакуль не мінуе 30 дзён без новых адказаў, сэрцаў або вашага адкрыцця. Пад адсочваннем можа быць не больш за 50 каментарыяў, таму калі вы пачняце адсочваць іншыя, адсочванне спыніцца для тых, што даўжэй за ўсё неактыўныя. Адсочвайце любы каментарый з дапамогай кнопкі са званочкам побач з ім."
@@ -2805,6 +2832,8 @@ Tooltips:
     Disable Hardware Acceleration: Адключае апаратнае паскарэнне GPU. Гэта можа вырашыць графічныя праблемы, але, верагодна, знізіць прадукцыйнасць.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Пакідаць кнопку DeArrow бачнай на відэа, у якіх DeArrow замяніў назву або мініяцюру, а не толькі пры навядзенні курсора.
+  Twitch Account Settings:
+    Sync Follows: Каналы, якія вы адсочваеце на Twitch, адсочваюцца і тут, а каналы, якія вы там перастаеце адсочваць, перастаюць адсочвацца і тут. Калі вы пачынаеце або перастаеце адсочваць канал Twitch тут, тое самае адбываецца на Twitch. Першая сінхранізацыя толькі дадае каналы.
 The playlist is at the beginning. Enable loop to continue playing: Гэта пачатак спіса прайгравання. Уключыце паўтор, каб працягнуць прайграванне
 External link opening has been disabled in Settings → Privacy: Адкрыццё вонкавых спасылак адключана ў раздзеле «Налады» → «Прыватнасць»
 Screenshot Clipboard Success: Здымак экрана захаваны ў буферы абмену
@@ -2846,6 +2875,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Ачысціць паўтор A-B
   Video Zoom In: Павялічыць відэа
   Video Zoom Out: Паменшыць відэа
+  Rotate Video Clockwise: Павярнуць відэа па гадзіннікавай стрэлцы
+  Rotate Video Counterclockwise: Павярнуць відэа супраць гадзіннікавай стрэлкі
   Tab Switcher: Пераключальнік укладак
   Skip to Next Video: Перайсці да наступнага відэа ў спісе прайгравання або да наступнага рэкамендаванага відэа
   Skip to Previous Video: Перайсці да папярэдняга відэа ў спісе прайгравання
@@ -3218,6 +3249,7 @@ Digital Wellbeing:
   Time for bed: "Пара спаць"
   Bedtime started at: "Ваш час сну пачаўся ў {time}."
   Remind Me in 10 Minutes: "Нагадаць праз 10 хвілін"
+  Skip Tonight: "Прапусціць сёння ўвечары"
 Notification Center:
   Notifications: "Апавяшчэнні"
   Notifications With Unread: "Апавяшчэнні (непрачытаныя: {count})"
@@ -3341,3 +3373,10 @@ Removed Videos:
     Private: Канал {channel} зрабіў відэа прыватным
     Unlisted: Канал {channel} прыбраў відэа са спісу
     Unavailable: Відэа з канала {channel} больш недаступна
+Twitch Account:
+  Message Unconfirmed: "Twitch не пацвердзіў паведамленне, таму яно магло не адправіцца."
+  Send a Message: Адправіць паведамленне як {name}
+  Send: Адправіць
+  Follow Failed: "Не ўдалося пачаць адсочваць {name} на Twitch: {error}"
+  Unfollow Failed: "Не ўдалося перастаць адсочваць {name} на Twitch: {error}"
+  Follows Synced: "Адсочваныя каналы сінхранізаваны з Twitch: дададзена {added}, выдалена {removed}"

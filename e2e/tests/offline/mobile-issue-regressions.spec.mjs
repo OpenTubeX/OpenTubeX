@@ -4,7 +4,7 @@ test.use({ seed: { settings: { thumbnailSize: 100, fetchSubscriptionsAutomatical
 
 test('touch sliders allow scrolling without changing settings', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 480, height: 850 })
-  await goToSettingsSection(page, 'appearance')
+  await goToSettingsSection(page, 'content-appearance')
   const slider = page.getByRole('slider', { name: /^Thumbnail Size:/ })
   await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
   const cdp = await page.context().newCDPSession(page)

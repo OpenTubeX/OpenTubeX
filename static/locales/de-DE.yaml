@@ -554,9 +554,24 @@ Settings:
     Remove Playlists: "Von diesem Gerät entfernen"
     Keep Playlists Failed: "Die Playlists konnten nicht behalten werden: {error}"
     Rate Videos: "Videos und Beiträge mit „Mag ich“ oder „Mag ich nicht“ bewerten"
+    Play With Account: "Gesperrte Videos automatisch mit diesem Konto abspielen"
     Sync Now: "Jetzt synchronisieren"
     Synced: "Mit YouTube synchronisiert"
     Sync Failed: "Synchronisierung mit YouTube fehlgeschlagen: {error}"
+  Twitch Account Settings:
+    Twitch Account Settings: "Twitch-Konto"
+    Unofficial App Warning: "OpenTubeX ist keine offizielle Twitch-App. Wenn du dich anmeldest, wird dein Handeln hier mit deinem Twitch-Konto verknüpft, und Twitch kann Konten, die inoffizielle Apps nutzen, einschränken."
+    Sign In Explanation: "OpenTubeX meldet sich wie die TV-App von Twitch an: Du bestätigst die Anmeldung auf der Website von Twitch, und OpenTubeX sieht dein Passwort nie. Die Anmeldung bleibt auf diesem Gerät und wird weder synchronisiert noch gesichert. Angemeldet kannst du chatten, gefolgte Kanäle synchronisieren und Streams und Videos in Qualitäten ansehen, die Twitch nur angemeldeten Zuschauern bietet, etwa 1440p, sofern dieses Gerät sie abspielen kann."
+    Sign In Instructions: "Öffne die Anmeldeseite, melde dich bei Twitch an und gib den Code unten ein."
+    Sign In: "Anmelden"
+    Sign Out: "Abmelden"
+    Signed In As: "Bei Twitch als {name} angemeldet"
+    Signed Out: "Von Twitch abgemeldet"
+    Revoke Failed: "Von Twitch abgemeldet, aber Twitch hat nicht bestätigt, dass die Anmeldung beendet ist. Du kannst sie in deinen Twitch-Einstellungen unter „Verbindungen“ trennen."
+    Signed out by Twitch: "Twitch hat die Anmeldung beendet. Melde dich in den Einstellungen erneut an, um dein Konto weiter zu nutzen."
+    Sync Follows: "Gefolgte Kanäle mit Twitch synchronisieren"
+    Synced: "Mit Twitch synchronisiert"
+    Sync Failed: "Synchronisierung mit Twitch fehlgeschlagen: {error}"
   Tab Unloading:
     Automatically unload tabs: "Tabs automatisch entladen"
     Memory threshold: "Speicherschwelle"
@@ -619,6 +634,8 @@ Settings:
     Advanced: Erweitert
     Advanced Description: Backends, Pufferung, externe Tools, Proxy und Diagnose
     Alternative providers: Video- und Metadatenanbieter
+    Providers: Anbieter
+    System: System
   General Settings:
     Sections:
       Startup and Tabs: Start und Tabs
@@ -709,6 +726,9 @@ Settings:
       Grid: Raster
       Full Width: Volle Breite
       List: Liste
+      Per-Page View Types: Ansicht pro Seite
+      Global Setting: Globale Einstellung verwenden ({viewType})
+      For Page: Videoübersicht für {page}
     Playlist View Type:
       Playlist View Type: Playlist-Ansicht
     Grid Columns:
@@ -1165,6 +1185,8 @@ Settings:
     Sections:
       Playback: Wiedergabe
       Autoplay: Automatische Wiedergabe
+      Volume: Lautstärke
+      Seeking: Spulen
       Playback Speed: Wiedergabegeschwindigkeit
       Player Controls: Player-Steuerelemente
       Gestures: Gesten
@@ -1566,7 +1588,7 @@ Settings:
     Tab Image Cache Effect: Tab-Bilder können kurzzeitig verschwinden und werden bei der Nutzung ihrer Tabs neu erstellt.
     Playback Caches: Wiedergabe-Caches
     Playback Caches Description: Speichert yt-dlp-Stream-URLs sitzungsübergreifend sowie YouTube-Playerdateien. Der URL-Cache gilt nur für Streams, die mit yt-dlp abgerufen werden.
-    Playback URL Cache Entry Size: Cache-Limit für yt-dlp-Stream-URLs
+    Playback URL Cache Entry Size: Cache-Größe für yt-dlp-Stream-URLs pro Video
     Playback URL Cache Entry Size Tooltip: Legt die maximale Größe eines zwischengespeicherten yt-dlp-Stream-Eintrags fest. Setze den Wert auf 0 MB, um die dauerhafte Zwischenspeicherung von yt-dlp-Streams zu deaktivieren.
     Clear Playback Caches: Wiedergabe-Caches leeren
     Clear Playback Caches Confirmation: yt-dlp- und Player-Caches leeren?
@@ -1892,6 +1914,7 @@ Settings:
       Disabled Message: Einige Kanäle wurden anhand ihrer ID ausgeschlossen und werden nicht verarbeitet. Die Funktion ist gesperrt, während diese IDs aktualisiert werden.
     Notify when sponsor segment is skipped: Hinweis nach dem Überspringen eines Segments anzeigen
     Skip notification timeout: Timeout für Benachrichtigung bei Überspringen
+    Segment Categories: Segmentkategorien
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-URL
     Enable SponsorBlock: SponsorBlock aktivieren
     Enable SponsorBlock Submission: SponsorBlock-Einreichung aktivieren
@@ -2533,6 +2556,7 @@ Channel:
     Shows: Shows
     This channel does not currently have any shows: Dieser Kanal hat derzeit keine Shows
 Video:
+  Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
   AI-generated video summary: "KI-generierte Videozusammenfassung"
   Quality and accuracy may vary: "Qualität und Genauigkeit können variieren"
@@ -2941,8 +2965,10 @@ Video:
       No Devices: "Keine FCast-Empfänger gefunden"
       No Source: "Kein kompatibler Stream für FCast"
   IP block: YouTube hat deine IP-Adresse für das Ansehen von Videos gesperrt, oder dieses Video enthält möglicherweise Inhalte mit Minderjährigen, auf die YouTube für nicht angemeldete Nutzer den Zugriff einschränkt. Sollte es sich um eine IP-Sperre handeln, versuche es mit einem anderen VPN oder Proxy.
+  IP block account hint: OpenTubeX kann diese Videos auch mit deinem YouTube-Konto abspielen. Melde dich dazu unter Einstellungen > Konten & Synchronisierung an.
   Retry With Built-in Extraction: Erneut mit der integrierten Extraktion versuchen
   Retry With yt-dlp Extraction: Erneut mit der yt-dlp-Extraktion versuchen
+  Retry With YouTube Account: Erneut mit YouTube-Konto versuchen
   Unlisted: Nicht gelistet
   AI: KI
   AI-generated content: KI-generierte Inhalte
@@ -3326,7 +3352,10 @@ Tooltips:
     Sync Playlists: "Deine YouTube-Playlists, „Später ansehen“ und „Videos mit ‚Mag ich‘-Bewertung“ erscheinen unter „Deine Playlists“, und deine Änderungen daran werden auch auf YouTube übernommen. Sie werden nicht mit deinen anderen Geräten synchronisiert und nicht einbezogen, wenn du alle Playlists exportierst oder deine Daten sicherst. Wenn du das ausschaltest oder dich abmeldest, kannst du sie als normale Playlists auf diesem Gerät behalten. Auf YouTube bleiben sie in jedem Fall erhalten."
     Add to YouTube Watch History: "Videos, die du abspielst, werden zu deinem YouTube-Verlauf hinzugefügt, damit die Empfehlungen von YouTube daraus lernen. Solange der Verlauf auf YouTube pausiert ist, wird nichts hinzugefügt."
     YouTube Watch History: "Ob YouTube die Videos speichert, die du mit diesem Kanal ansiehst, auf allen Geräten. Wenn du das ausschaltest, wird der Verlauf auf YouTube pausiert."
+    Play With Account: "Wenn YouTube ein Video ohne Anmeldung nicht abspielt, etwa wegen einer IP-Sperre, einer „Kein Bot“-Prüfung oder einer Altersbeschränkung, fragt OpenTubeX es sofort erneut mit deinem Konto an, statt einen neuen Versuch damit anzubieten. YouTube erfährt dann, welche dieser Videos du abspielst, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden."
     Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
+  Twitch Account Settings:
+    Sync Follows: "Kanälen, denen du auf Twitch folgst, folgst du auch hier, und Kanälen, denen du dort entfolgst, entfolgst du auch hier. Wenn du hier einem Twitch-Kanal folgst oder entfolgst, passiert das auch auf Twitch. Die erste Synchronisierung fügt nur Kanäle hinzu."
   General Settings:
     Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
@@ -3754,6 +3783,8 @@ KeyboardShortcutPrompt:
   Toggle Tab Orientation: Zwischen Tab-Anordnungen wechseln
   Video Zoom In: In das Video hineinzoomen
   Video Zoom Out: Aus dem Video herauszoomen
+  Rotate Video Clockwise: Video im Uhrzeigersinn drehen
+  Rotate Video Counterclockwise: Video gegen den Uhrzeigersinn drehen
 shortcutLabelSeparator: ｜
 Compact side navigation: Seitenleiste minimieren
 Expand side navigation: Seitenleiste erweitern
@@ -4371,6 +4402,7 @@ Digital Wellbeing:
   Time for bed: "Zeit fürs Bett"
   Bedtime started at: "Deine Schlafenszeit hat um {time} begonnen."
   Remind Me in 10 Minutes: "In 10 Minuten erinnern"
+  Skip Tonight: "Heute Nacht überspringen"
 Platforms:
   Tracks: Tracks
   Playlists: Playlists
@@ -4442,6 +4474,13 @@ YouTube Account:
   Edit Comment Failed: "Kommentar konnte nicht bearbeitet werden: {error}"
   Recommendations: "YouTube-Empfehlungen"
   Recommendations Failed: "Deine YouTube-Empfehlungen konnten nicht geladen werden."
+Twitch Account:
+  Send a Message: "Nachricht als {name} senden"
+  Send: "Senden"
+  Message Unconfirmed: "Twitch hat deine Nachricht nicht bestätigt, sie wurde also womöglich nicht gesendet."
+  Follow Failed: "Folgen von {name} auf Twitch fehlgeschlagen: {error}"
+  Unfollow Failed: "Entfolgen von {name} auf Twitch fehlgeschlagen: {error}"
+  Follows Synced: "Gefolgte Kanäle von Twitch synchronisiert: {added} hinzugefügt, {removed} entfernt"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

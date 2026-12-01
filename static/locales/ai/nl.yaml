@@ -470,6 +470,7 @@ Settings:
     Sync Now: "Nu synchroniseren"
     Synced: "Gesynchroniseerd met YouTube"
     Sync Failed: "Kan niet synchroniseren met YouTube: {error}"
+    Play With Account: "Geblokkeerde video's automatisch met dit account afspelen"
   Diagnostics:
     Diagnostics: Diagnostiek
     Description: Zolang het diagnoselogboek is ingeschakeld, bewaart OpenTubeX recente logberichten in het geheugen zodat je ze aan bugrapporten kunt toevoegen. Het slaat ze nooit uit zichzelf op en verstuurt ze nooit, en als je het logboek uitschakelt, worden ze verwijderd. Rapporten laten cookies, tokens, IP-adressen en URL-parameters weg, maar kunnen ID's bevatten van video's die je hebt afgespeeld, dus controleer een rapport voordat je het deelt.
@@ -542,6 +543,8 @@ Settings:
     Advanced: Geavanceerd
     Advanced Description: Back-ends, buffering, externe hulpmiddelen, proxy en diagnostiek
     Alternative providers: Providers voor video en metadata
+    Providers: Aanbieders
+    System: Systeem
   Highlight Changed Settings: Instellingen markeren die afwijken van de standaardwaarden
   Reset Setting to Default: Deze instelling terugzetten op de standaardwaarde
   Performance Impact:
@@ -683,6 +686,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Volledige breedte
+      Per-Page View Types: Weergavetypen per pagina
+      Global Setting: Algemene instelling gebruiken ({viewType})
+      For Page: Type videoweergave voor {page}
     Grid Columns:
       Grid Columns: Rasterkolommen
       Playlist Grid Columns: Rasterkolommen voor afspeellijsten
@@ -1125,6 +1131,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Schermafbeeldingen
       Timestamp Notes: Notities met tijdstempel
+      Volume: Volume
+      Seeking: Spoelen
     Enable FCast: "FCast inschakelen"
     Ask Before Preloading Large Playlists: "Vragen voordat grote afspeellijsten vooraf worden geladen"
     Timestamp Notes:
@@ -1382,7 +1390,7 @@ Settings:
     Tab Image Cache Effect: Afbeeldingen van tabbladen kunnen kort verdwijnen en worden opnieuw aangemaakt wanneer de tabbladen worden gebruikt.
     Playback Caches: Afspeelcaches
     Playback Caches Description: Bewaart URL's van yt-dlp-streams tussen appsessies en YouTube-spelerbestanden. De URL-cache geldt alleen voor streams die met yt-dlp zijn opgehaald.
-    Playback URL Cache Entry Size: Cachelimiet voor URL van yt-dlp-stream
+    Playback URL Cache Entry Size: Cachegrootte voor URL's van yt-dlp-streams per video
     Playback URL Cache Entry Size Tooltip: Stelt de maximale grootte van elk gecacht item voor een yt-dlp-stream in. Stel dit in op 0 MB om permanente caching van yt-dlp-streams uit te schakelen.
     Clear Playback Caches: Afspeelcaches wissen
     Clear Playback Caches Confirmation: Caches van yt-dlp en de speler wissen?
@@ -1832,6 +1840,7 @@ Settings:
     Custom Color: Aangepaste kleur
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
+    Segment Categories: Segmentcategorieën
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike inschakelen
@@ -1871,6 +1880,20 @@ Settings:
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-account
+    Unofficial App Warning: OpenTubeX is geen officiële Twitch-app. Als u inlogt, wordt wat u hier doet aan uw Twitch-account gekoppeld, en Twitch kan accounts die onofficiële apps gebruiken beperken.
+    Sign In Explanation: "OpenTubeX logt in zoals de tv-app van Twitch: u keurt het inloggen goed op de website van Twitch en OpenTubeX ziet uw wachtwoord nooit. De aanmelding blijft op dit apparaat en wordt niet gesynchroniseerd of in back-ups opgenomen. Als u bent ingelogd, kunt u chatten, de kanalen die u volgt synchroniseren en streams en video's bekijken in kwaliteiten die Twitch alleen aan ingelogde kijkers aanbiedt, zoals 1440p, waar dit apparaat ze kan afspelen."
+    Sign In Instructions: Open de inlogpagina, log in bij Twitch en voer de onderstaande code in.
+    Sign In: Inloggen
+    Sign Out: Uitloggen
+    Signed In As: Ingelogd bij Twitch als {name}
+    Signed Out: Uitgelogd bij Twitch
+    Revoke Failed: Afgemeld bij Twitch, maar Twitch heeft niet bevestigd dat de aanmelding is beëindigd. U kunt de verbinding verbreken onder Verbindingen in uw Twitch-instellingen.
+    Signed out by Twitch: Twitch heeft de aanmelding beëindigd. Log opnieuw in via Instellingen om uw account te blijven gebruiken.
+    Sync Follows: Gevolgde kanalen synchroniseren met Twitch
+    Synced: Gesynchroniseerd met Twitch
+    Sync Failed: "Kan niet synchroniseren met Twitch: {error}"
 Tutorial:
   Skip: Overslaan
   Next: Volgende
@@ -1997,6 +2020,7 @@ Channel:
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
 Video:
+  Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'
   External DRM Protected: "Video's die beschermd worden door DRM kunnen niet worden afgespeeld in OpenTubeX omdat ze propriëtaire onderdelen met gesloten broncode vereisen."
@@ -2386,6 +2410,8 @@ Video:
     Run: "Uitvoeren"
     LaunchCanceledTemplate: "{externalPlayer} is niet geopend"
   Save Thumbnail: Miniatuur opslaan
+  IP block account hint: OpenTubeX kan deze video's ook met uw YouTube-account afspelen. Log in via Instellingen > Accounts en synchronisatie.
+  Retry With YouTube Account: Opnieuw proberen met YouTube-account
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2624,6 +2650,7 @@ Tooltips:
     Rate Videos: "Toont knoppen om video's en posts leuk of niet leuk te vinden. Om je beoordeling te tonen, wordt elke video die je opent met je account op YouTube opgezocht, zodat YouTube weet welke video's je opent, ook als ze niet aan je kijkgeschiedenis worden toegevoegd. Beoordelingen van posts worden niet opgezocht, dus alleen de beoordelingen die je hier geeft worden getoond."
     Sync Subscriptions: "Kanalen waarop u zich op YouTube abonneert, worden toegevoegd aan ‘Alle kanalen’, en kanalen waarvan u daar het abonnement opzegt, worden uit elk profiel verwijderd. Abonneren of deabonneren hier in ‘Alle kanalen’ doet hetzelfde op YouTube."
     Sync Playlists: "Uw YouTube-afspeellijsten, ‘Later bekijken’ en ‘Video's die ik leuk vind’ verschijnen in ‘Jouw afspeellijsten’, en wijzigingen die u er hier in aanbrengt, worden ook op YouTube doorgevoerd. Ze worden niet gesynchroniseerd met uw andere apparaten en niet meegenomen wanneer u alle afspeellijsten exporteert of een back-up van uw gegevens maakt. Wanneer u dit uitschakelt of uitlogt, kunt u ze als gewone afspeellijsten op dit apparaat behouden. Hoe dan ook blijven ze op YouTube staan."
+    Play With Account: "Als YouTube weigert een video zonder inloggen af te spelen, bijvoorbeeld door een IP-blokkade, een ‘ik ben geen robot’-controle of een leeftijdsbeperking, vraagt OpenTubeX deze meteen opnieuw op met je account, in plaats van aan te bieden het daarmee opnieuw te proberen. YouTube weet dan welke van deze video's je afspeelt, ook als ze niet aan je kijkgeschiedenis worden toegevoegd."
   General Settings:
     Invidious Instance Credentials: 'Alleen nodig als de instantie om een gebruikersnaam en wachtwoord vraagt. Ze worden alleen op dit apparaat opgeslagen en alleen naar deze instantie verzonden.'
     Reply Notifications: "OpenTubeX controleert de reacties die je volgt op nieuwe antwoorden. Het laat je ook weten wanneer een maker een van je reacties een hartje geeft. Een reactie blijft gevolgd totdat er 30 dagen voorbijgaan zonder nieuwe antwoorden, hartjes of dat je de reactie opent. Maximaal 50 reacties blijven gevolgd, dus als je er meer volgt, stop je met het volgen van de reacties die het langst inactief zijn. Volg een reactie met de belknop ernaast."
@@ -2769,6 +2796,8 @@ Tooltips:
     Disable Hardware Acceleration: Schakelt GPU-hardwareversnelling uit. Kan grafische problemen oplossen, maar zal waarschijnlijk de prestaties verminderen.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Houd de DeArrow-knop zichtbaar op video's waarvan de titel of miniatuur door DeArrow is vervangen, in plaats van alleen bij aanwijzen.
+  Twitch Account Settings:
+    Sync Follows: Kanalen die u op Twitch volgt, worden hier ook gevolgd, en kanalen die u daar ontvolgt, worden hier ook ontvolgd. Een Twitch-kanaal hier volgen of ontvolgen doet hetzelfde op Twitch. De eerste synchronisatie voegt alleen kanalen toe.
 The playlist is at the beginning. Enable loop to continue playing: De afspeellijst staat aan het begin. Schakel herhalen in om door te gaan met afspelen
 External link opening has been disabled in Settings → Privacy: Het openen van externe links is uitgeschakeld via Instellingen → Privacy
 Screenshot Clipboard Success: Schermafbeelding op klembord opgeslagen
@@ -2810,6 +2839,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B-herhaling wissen
   Video Zoom In: Inzoomen op de video
   Video Zoom Out: Uitzoomen op de video
+  Rotate Video Clockwise: Video rechtsom draaien
+  Rotate Video Counterclockwise: Video linksom draaien
   Tab Switcher: Tabbladwisselaar
   Undo Seek: Laatste sprong ongedaan maken
   Redo Seek: Ongedaan gemaakte sprong opnieuw uitvoeren
@@ -3189,6 +3220,7 @@ Digital Wellbeing:
   Time for bed: "Het is bedtijd"
   Bedtime started at: "Je bedtijd begon om {time}."
   Remind Me in 10 Minutes: "Over 10 minuten herinneren"
+  Skip Tonight: "Vanavond overslaan"
 Notification Center:
   Notifications: "Meldingen"
   Notifications With Unread: "Meldingen ({count} ongelezen)"
@@ -3312,3 +3344,10 @@ Removed Videos:
     Private: "{channel} heeft een video privé gemaakt"
     Unlisted: "{channel} heeft een video verborgen"
     Unavailable: Een video van {channel} is niet meer beschikbaar
+Twitch Account:
+  Message Unconfirmed: "Twitch heeft het bericht niet bevestigd, dus het is mogelijk niet verzonden."
+  Send a Message: Bericht versturen als {name}
+  Send: Versturen
+  Follow Failed: "Kan {name} niet volgen op Twitch: {error}"
+  Unfollow Failed: "Kan {name} niet ontvolgen op Twitch: {error}"
+  Follows Synced: "Gevolgde kanalen gesynchroniseerd vanaf Twitch: {added} toegevoegd, {removed} verwijderd"

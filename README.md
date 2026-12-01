@@ -4,7 +4,7 @@
 
 OpenTubeX is an open-source, highly customizable, privacy-focused YouTube client.
 It runs on Windows 10 and later, macOS 13 and later, Linux, and Android 8.0 and later.
-Builds for iOS and iPadOS 17.4 and later are experimental, and you can [host the web app yourself](https://opentubex.org/docs/self-hosting/).
+Builds for iOS and iPadOS 17.4 and later and for Apple TV with tvOS 17 and later are experimental, and you can [host the web app yourself](https://opentubex.org/docs/self-hosting/).
 Features differ between platforms.
 
 It originated as a fork of [FreeTube](https://github.com/FreeTubeApp/FreeTube)
@@ -167,6 +167,7 @@ These extensions open YouTube links in OpenTubeX. They don't work with the Linux
 * Arch User Repository (AUR): [opentubex](https://aur.archlinux.org/packages/opentubex/) and [opentubex-bin](https://aur.archlinux.org/packages/opentubex-bin/) <a href="https://aur.archlinux.org/packages/opentubex-bin/"><img src="https://opentubex-badges.withered-flower-f0f2.workers.dev/aur.svg" alt="AUR version" align="absmiddle"></a>
 * Android: install and update through the [OpenTubeX F-Droid repository](https://fdroid.opentubex.org/) or [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.opentubex.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOpenTubeX%2FOpenTubeX%22%2C%22author%22%3A%22OpenTubeX%22%2C%22name%22%3A%22OpenTubeX%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22-lite%5B.-%5D%5C%22%2C%5C%22invertAPKFilter%5C%22%3Atrue%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D). On devices with little storage, install OpenTubeX Lite from the same F-Droid repository or [through Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.opentubex.app.lite%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FOpenTubeX%2FOpenTubeX%22%2C%22author%22%3A%22OpenTubeX%22%2C%22name%22%3A%22OpenTubeX%20Lite%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22-lite%5B.-%5D%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D). Lite is a separate app with smaller APKs that leave out yt-dlp and FFmpeg, so it can't download videos or use other yt-dlp features. OpenTubeX supports [Keep Android Open](https://keepandroidopen.org/) and will never be available on the Google Play Store.
 * iOS / iPadOS (experimental): see the [installation and update instructions](https://opentubex.org/docs/installing/#ios--ipados-experimental).
+* Apple TV (experimental): the unsigned `-tvos-unsigned.ipa` on [GitHub Releases](https://github.com/OpenTubeX/OpenTubeX/releases), which you sign with your own Apple account to install.
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/opentubex.svg)](https://repology.org/project/opentubex/versions)
 <br />

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synkronoi nyt"
     Synced: "Synkronoitu YouTuben kanssa"
     Sync Failed: "Synkronointi YouTuben kanssa epäonnistui: {error}"
+    Play With Account: "Toista estetyt videot automaattisesti tällä tilillä"
   Diagnostics:
     Diagnostics: Vianmääritys
     Description: Kun vianmääritysloki on käytössä, OpenTubeX säilyttää viimeisimmät lokiviestit muistissa, jotta voit liittää ne virheraportteihin. Se ei koskaan tallenna tai lähetä niitä itsestään, ja lokin poistaminen käytöstä poistaa ne. Raportit jättävät pois evästeet, tunnukset, IP-osoitteet ja URL-parametrit, mutta ne voivat sisältää toistamiesi videoiden tunnuksia, joten tarkista raportti ennen kuin jaat sen.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Lisäasetukset
     Advanced Description: Taustapalvelut, puskurointi, ulkoiset työkalut, välityspalvelin ja vianmääritys
     Alternative providers: Video- ja metatietojen palveluntarjoajat
+    Providers: Palveluntarjoajat
+    System: Järjestelmä
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tabletti'
     Video View Type:
       Full Width: Koko leveys
+      Per-Page View Types: Sivukohtaiset asettelut
+      Global Setting: Käytä yleistä asetusta ({viewType})
+      For Page: "Videonäkymän asettelu: {page}"
     Grid Columns:
       Grid Columns: Ruudukon sarakkeet
       Playlist Grid Columns: Soittolistojen ruudukon sarakkeet
@@ -1110,6 +1116,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Kuvakaappaukset
       Timestamp Notes: Aikaleimamuistiinpanot
+      Volume: Äänenvoimakkuus
+      Seeking: Kelaus
     Enable FCast: "Ota FCast käyttöön"
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
     Timestamp Notes:
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Välilehtien kuvat saattavat kadota hetkeksi. Ne luodaan uudelleen, kun välilehtiä käytetään.
     Playback Caches: Toiston välimuistit
     Playback Caches Description: Tallentaa yt-dlp-suoratoisto-osoitteet sovelluksen istuntojen välillä sekä YouTube-soittimen tiedostot. URL-välimuisti koskee vain yt-dlp:llä haettuja suoratoistoja.
-    Playback URL Cache Entry Size: yt-dlp-suoratoisto-osoitteen välimuistiraja
+    Playback URL Cache Entry Size: yt-dlp-suoratoisto-osoitteiden välimuistin koko videota kohden
     Playback URL Cache Entry Size Tooltip: Määrittää kunkin välimuistiin tallennetun yt-dlp-suoratoistotietueen enimmäiskoon. Poista yt-dlp-suoratoistojen pysyvä välimuisti käytöstä asettamalla arvoksi 0 Mt.
     Clear Playback Caches: Tyhjennä toiston välimuistit
     Clear Playback Caches Confirmation: Tyhjennetäänkö yt-dlp:n ja soittimen välimuistit?
@@ -1803,6 +1811,7 @@ Settings:
     Custom Color: Mukautettu väri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
+    Segment Categories: Segmenttiluokat
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ota Return YouTube Dislike käyttöön
@@ -1838,6 +1847,20 @@ Settings:
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-tili
+    Unofficial App Warning: OpenTubeX ei ole Twitchin virallinen sovellus. Kun kirjaudut sisään, täällä tekemäsi asiat yhdistetään Twitch-tiliisi, ja Twitch voi rajoittaa tilejä, jotka käyttävät epävirallisia sovelluksia.
+    Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Twitchin TV-sovellus: hyväksyt kirjautumisen Twitchin verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida. Kirjautuneena voit keskustella chatissa, synkronoida seuraamasi kanavat sekä katsoa lähetyksiä ja videoita laaduilla, joita Twitch tarjoaa vain kirjautuneille katsojille, kuten 1440p, jos tämä laite pystyy toistamaan ne."
+    Sign In Instructions: Avaa kirjautumissivu, kirjaudu Twitchiin ja syötä alla oleva koodi.
+    Sign In: Kirjaudu sisään
+    Sign Out: Kirjaudu ulos
+    Signed In As: Kirjauduttu Twitchiin käyttäjänä {name}
+    Signed Out: Kirjauduttu ulos Twitchistä
+    Revoke Failed: Kirjauduit ulos Twitchistä, mutta Twitch ei vahvistanut kirjautumisen päättymistä. Voit katkaista yhteyden Twitchin asetusten kohdassa Yhteydet.
+    Signed out by Twitch: Twitch päätti kirjautumisen. Kirjaudu uudelleen asetuksissa, jotta voit jatkaa tilisi käyttöä.
+    Sync Follows: Synkronoi seuratut kanavat Twitchin kanssa
+    Synced: Synkronoitu Twitchin kanssa
+    Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
 Tutorial:
   Skip: Ohita
   Next: Seuraava
@@ -1955,6 +1978,7 @@ Channel:
   Show refresh errors: "Näytä päivitysvirheet"
   Track removed videos: Seuraa kadonneita videoita
 Video:
+  Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
   External DRM Protected: "DRM-suojattuja videoita ei voida katsoa OpenTubeXissä, koska ne vaativat ei-vapaita, suljetun koodin osia."
@@ -2329,6 +2353,8 @@ Video:
     Run: "Suorita"
     LaunchCanceledTemplate: "Kohdetta {externalPlayer} ei avattu"
   Save Thumbnail: Tallenna pikkukuva
+  IP block account hint: OpenTubeX voi toistaa nämä videot myös YouTube-tililläsi. Kirjaudu sisään kohdassa Asetukset > Tilit ja synkronointi.
+  Retry With YouTube Account: Yritä uudelleen YouTube-tilillä
 Playlist:
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
@@ -2565,6 +2591,7 @@ Tooltips:
     Rate Videos: "Näyttää videoissa ja julkaisuissa tykkää- ja en tykkää -painikkeet. Arviosi näyttämiseksi jokainen avaamasi video haetaan YouTubesta tililläsi, joten YouTube saa tietää, mitä videoita avaat, vaikka niitä ei lisättäisi katseluhistoriaasi. Julkaisujen arvioita ei haeta, joten vain täällä antamasi arviot näkyvät."
     Sync Subscriptions: "YouTubessa tilaamasi kanavat lisätään profiiliin ”Kaikki kanavat”, ja kanavat, joiden tilauksen perut siellä, poistetaan kaikista profiileista. Kun tilaat kanavan tai perut tilauksen täällä profiilissa ”Kaikki kanavat”, sama tehdään myös YouTubessa."
     Sync Playlists: "YouTube-soittolistasi, ”Katso myöhemmin” ja ”Tykätyt videot” näkyvät kohdassa ”Omat soittolistat”, ja niihin täällä tekemäsi muutokset tehdään myös YouTubessa. Niitä ei synkronoida muille laitteillesi, eikä niitä sisällytetä, kun viet kaikki soittolistat tai varmuuskopioit tietosi. Kun poistat tämän käytöstä tai kirjaudut ulos, voit säilyttää ne tällä laitteella tavallisina soittolistoina. Ne säilyvät YouTubessa joka tapauksessa."
+    Play With Account: "Kun YouTube kieltäytyy toistamasta videota ilman kirjautumista, esimerkiksi IP-eston, ”en ole robotti” -tarkistuksen tai ikärajoituksen vuoksi, OpenTubeX pyytää sen heti uudelleen tililläsi sen sijaan, että tarjoaisi uutta yritystä sillä. YouTube saa silloin tietää, mitä näistä videoista toistat, vaikka niitä ei lisättäisi katseluhistoriaasi."
   General Settings:
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
     Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
@@ -2708,6 +2735,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Vierityspalkin napsauttaminen sen kahvan ulkopuolelta vierittää noin yhden sivun napsautuksen suuntaan. Kun tämä on käytössä, näkyvä vierityspalkki sieppaa sen alla oleville kohteille tarkoitetut napsautukset. Välilehtipalkin vierityspalkki toimii aina näin."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
+  Twitch Account Settings:
+    Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
@@ -2747,6 +2776,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Tyhjennä A-B-toisto
   Video Zoom In: Lähennä videota
   Video Zoom Out: Loitonna videota
+  Rotate Video Clockwise: Kierrä videota myötäpäivään
+  Rotate Video Counterclockwise: Kierrä videota vastapäivään
   Tab Switcher: Välilehtivalitsin
   Undo Seek: Kumoa viimeisin siirtymä
   Redo Seek: Tee kumottu siirtymä uudelleen
@@ -3125,6 +3156,7 @@ Digital Wellbeing:
   Time for bed: "On aika mennä nukkumaan"
   Bedtime started at: "Nukkumaanmenoaikasi alkoi klo {time}."
   Remind Me in 10 Minutes: "Muistuta 10 minuutin kuluttua"
+  Skip Tonight: "Ohita tänä iltana"
 Notification Center:
   Notifications: "Ilmoitukset"
   Notifications With Unread: "Ilmoitukset (lukemattomia: {count})"
@@ -3248,3 +3280,10 @@ Removed Videos:
     Private: "{channel} muutti videon yksityiseksi"
     Unlisted: "{channel} muutti videon listaamattomaksi"
     Unavailable: Kanavan {channel} video ei ole enää saatavilla
+Twitch Account:
+  Message Unconfirmed: "Twitch ei vahvistanut viestiä, joten sitä ei ehkä lähetetty."
+  Send a Message: Lähetä viesti käyttäjänä {name}
+  Send: Lähetä
+  Follow Failed: "Kanavan {name} seuraaminen Twitchissä epäonnistui: {error}"
+  Unfollow Failed: "Kanavan {name} seuraamisen lopettaminen Twitchissä epäonnistui: {error}"
+  Follows Synced: "Seuratut kanavat synkronoitu Twitchistä: {added} lisätty, {removed} poistettu"

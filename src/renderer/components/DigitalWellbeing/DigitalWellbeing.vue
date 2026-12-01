@@ -71,9 +71,11 @@ const shortsStatus = computed(() => dailyLimitStatus(shortsSeconds.value, store.
 
 const bedtimeStart = computed(() => parseTimeOfDay(store.getters.getBedtimeStart))
 const bedtimeEnd = computed(() => parseTimeOfDay(store.getters.getBedtimeEnd))
-// Bedtime grayscale, autoplay, and notifications follow the window; the reminder toggle only controls the prompt.
+// Bedtime grayscale and notifications follow the window; the reminder toggle only controls the prompt.
 const bedtime = computed(() => isWithinDailyWindow(minuteOfDay(new Date(now.value)), bedtimeStart.value, bedtimeEnd.value))
 const bedtimeNight = computed(() => bedtime.value ? bedtimeNightKey(new Date(now.value), bedtimeStart.value) : null)
+// Dismissing silences the reminder until the next bedtime starts; skipping the night also lifts the autoplay stop.
+const bedtimeSkipped = computed(() => bedtimeNight.value !== null && wellbeing.value.bedtimeSkippedNight === bedtimeNight.value)
 const bedtimeDue = computed(() => store.getters.getBedtimeReminder && bedtime.value &&
   wellbeing.value.bedtimeDismissedNight !== bedtimeNight.value &&
   now.value >= wellbeing.value.bedtimeSnoozedUntil)
@@ -83,7 +85,7 @@ watchEffect(() => {
   store.commit('updateWellbeingStatus', {
     watch: watchStatus.value,
     shorts: shortsStatus.value,
-    bedtime: bedtime.value,
+    bedtime: bedtime.value && !bedtimeSkipped.value,
     bedtimeWaiting: bedtimeWaiting.value,
   })
 })
@@ -205,8 +207,9 @@ const promptContent = computed(() => {
         title: t('Digital Wellbeing.Time for bed'),
         message: t('Digital Wellbeing.Bedtime started at', { time: formatTimeOfDay(bedtimeStart.value ?? 0) }),
         options: [
-          { label: t('Dismiss'), value: 'ok', icon: ['fas', 'check'] },
+          ok,
           { label: t('Digital Wellbeing.Remind Me in 10 Minutes'), value: 'snooze', icon: ['fas', 'clock'] },
+          { label: t('Digital Wellbeing.Skip Tonight'), value: 'skip', icon: ['fas', 'eye-slash'] },
         ],
       }
     default:
@@ -230,6 +233,8 @@ function handlePromptAnswer(value) {
   } else if (kind === 'bedtime') {
     if (value === 'snooze') {
       store.commit('snoozeWellbeingBedtime', Date.now() + BEDTIME_SNOOZE_MS)
+    } else if (value === 'skip' && bedtimeNight.value) {
+      store.dispatch('skipBedtime', bedtimeNight.value)
     } else if (bedtimeNight.value) {
       store.dispatch('dismissBedtime', bedtimeNight.value)
     }

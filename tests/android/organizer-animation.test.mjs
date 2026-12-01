@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { connectAndroidApp } from '../helpers/android-webview.mjs'
+import { connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on an exclusively locked emulator.
 test('Android organizer button morphs into the active card and remains interactive during settlement', {
@@ -18,10 +18,7 @@ test('Android organizer button morphs into the active card and remains interacti
   const tap = async selector => {
     const box = await page.locator(selector).boundingBox()
     assert.ok(box, `${selector} must be visible before tapping`)
-    await touch('touchStart', { x: box.x + box.width / 2, y: box.y + box.height / 2 })
-    // Model a real finger press; this is input duration, not a readiness wait.
-    await page.waitForTimeout(60)
-    await touch('touchEnd')
+    await tapOnInputClock(session, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
   }
   let saved
   try {

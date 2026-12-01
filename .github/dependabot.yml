@@ -94,6 +94,7 @@ updates:
       - dependency-name: "unist-util-visit"
       - dependency-name: "vfile"
       - dependency-name: "vue-sonner"
+      - dependency-name: "whatwg-url"
       - dependency-name: "yaml"
   - package-ecosystem: "gomod"
     directory: "/_scripts/cast-sender"

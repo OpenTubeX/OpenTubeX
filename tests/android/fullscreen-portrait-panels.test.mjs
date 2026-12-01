@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { findWatchComponent } from '../../e2e/helpers/player.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
 // Run against a current debug APK on a locked emulator with its WebView
 // socket forwarded to ANDROID_CDP_URL.
@@ -47,33 +47,18 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
       location.hash = '#/watch/jNQXAC9IVRw'
       return saved
     })
-    await expect.poll(async () => {
-      const handle = await page.evaluateHandle(findWatchComponent)
-      try { return await handle.evaluate(component => !!component && component.proxy.preparingVideoLoadGeneration === null) } finally { await handle.dispose() }
-    }).toBe(true)
-    watch = await page.evaluateHandle(findWatchComponent)
     const media = (await readFile(new URL('../../e2e/fixtures/media/demo-audio.mp3', import.meta.url))).toString('base64')
     const thumbnail = (await readFile(new URL('../../e2e/fixtures/media/video-thumbnail.svg', import.meta.url))).toString('base64')
-    await watch.evaluate((component, { media, thumbnail }) => {
-      const watch = component.proxy
-      watch.videoLoadGeneration++
-      Object.assign(watch, {
-        isLoading: false,
-        ytDlpStreamsPending: false,
-        errorMessage: null,
-        isUpcoming: false,
-        isLive: false,
-        localFilePlayback: true,
-        activeFormat: 'audio',
-        legacyFormats: [],
-        manifestSrc: `data:audio/mpeg;base64,${media}`,
-        manifestMimeType: 'audio/mpeg',
-        videoTitle: 'Portrait fullscreen audio',
-        channelName: 'Offline test channel',
-        videoLengthSeconds: 60,
-        thumbnail: `data:image/svg+xml;base64,${thumbnail}`,
-      })
-    }, { media, thumbnail })
+    watch = await replaceWatchVideo(page, {
+      activeFormat: 'audio',
+      legacyFormats: [],
+      manifestSrc: `data:audio/mpeg;base64,${media}`,
+      manifestMimeType: 'audio/mpeg',
+      videoTitle: 'Portrait fullscreen audio',
+      channelName: 'Offline test channel',
+      videoLengthSeconds: 60,
+      thumbnail: `data:image/svg+xml;base64,${thumbnail}`,
+    })
     const player = page.locator('.ftVideoPlayer')
     const video = player.locator('video')
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 15000 }).toBe(4)

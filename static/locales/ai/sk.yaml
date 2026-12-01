@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synchronizovať teraz"
     Synced: "Synchronizované s YouTube"
     Sync Failed: "Synchronizácia s YouTube zlyhala: {error}"
+    Play With Account: "Automaticky prehrávať blokované videá s týmto účtom"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kým je diagnostický denník zapnutý, OpenTubeX uchováva nedávne správy denníka v pamäti, aby ste ich mohli priložiť k hláseniam chýb. Nikdy ich sám neukladá ani neodosiela a vypnutím denníka sa vymažú. Hlásenia vynechávajú súbory cookie, tokeny, IP adresy a parametre URL, môžu však obsahovať ID prehratých videí, preto hlásenie pred zdieľaním skontrolujte.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Rozšírené
     Advanced Description: Backendy, vyrovnávacia pamäť, externé nástroje, proxy a diagnostika
     Alternative providers: Poskytovatelia videí a metaúdajov
+    Providers: Poskytovatelia
+    System: Systém
   Highlight Changed Settings: Zvýrazniť nastavenia odlišné od predvolených
   Reset Setting to Default: Obnoviť predvolenú hodnotu tohto nastavenia
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Celá šírka
+      Per-Page View Types: Typy zobrazenia podľa stránky
+      Global Setting: Použiť globálne nastavenie ({viewType})
+      For Page: Typ zobrazenia videa pre {page}
     Grid Columns:
       Grid Columns: Stĺpce mriežky
       Playlist Grid Columns: Stĺpce mriežky playlistov
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Snímky obrazovky
       Timestamp Notes: Poznámky s časovými pečiatkami
+      Volume: Hlasitosť
+      Seeking: Pretáčanie
     Enable FCast: "Povoliť FCast"
     Screenshot:
       Legacy Formats: "Staršie formáty"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Obrázky kariet môžu nakrátko zmiznúť. Pri používaní kariet sa znova vytvoria.
     Playback Caches: Vyrovnávacie pamäte prehrávania
     Playback Caches Description: Medzi reláciami aplikácie uchováva adresy URL streamov získané cez yt-dlp a súbory prehrávača YouTube. Vyrovnávacia pamäť adries URL sa používa len pre streamy získané cez yt-dlp.
-    Playback URL Cache Entry Size: Limit vyrovnávacej pamäte adries URL streamov yt-dlp
+    Playback URL Cache Entry Size: Veľkosť vyrovnávacej pamäte adries URL streamov yt-dlp na video
     Playback URL Cache Entry Size Tooltip: Nastaví maximálnu veľkosť každej uloženej položky streamu yt-dlp. Hodnota 0 MB vypne trvalé ukladanie streamov yt-dlp do vyrovnávacej pamäte.
     Clear Playback Caches: Vymazať vyrovnávacie pamäte prehrávania
     Clear Playback Caches Confirmation: Vymazať vyrovnávacie pamäte yt-dlp a prehrávača?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Vlastná farba
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobraziť štítok DeArrow
+    Segment Categories: Kategórie segmentov
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Zapnúť Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Zmeňte poradie kariet na stránke Odbery. Skryté karty si ponechajú svoje miesto pre prípad, že ich znova zobrazíte."
     Hidden: "(skryté)"
   Profile Setting: "Používa len {profile}. Vyberte na použitie zdieľanej hodnoty."
+  Twitch Account Settings:
+    Twitch Account Settings: Účet Twitch
+    Unofficial App Warning: OpenTubeX nie je oficiálna aplikácia Twitch. Prihlásením sa to, čo tu robíte, prepojí s vaším účtom Twitch a Twitch môže účty, ktoré používajú neoficiálne aplikácie, obmedziť.
+    Sign In Explanation: "OpenTubeX sa prihlasuje ako aplikácia Twitch pre televízory: prihlásenie schválite na webe Twitch a OpenTubeX nikdy neuvidí vaše heslo. Prihlásenie zostáva v tomto zariadení a nesynchronizuje sa ani nezálohuje. Po prihlásení môžete četovať, synchronizovať sledované kanály a pozerať streamy a videá v kvalitách, ktoré Twitch ponúka iba prihláseným divákom, napríklad 1440p, ak ich toto zariadenie dokáže prehrať."
+    Sign In Instructions: Otvorte prihlasovaciu stránku, prihláste sa do Twitchu a zadajte kód nižšie.
+    Sign In: Prihlásiť sa
+    Sign Out: Odhlásiť sa
+    Signed In As: Ste prihlásení do Twitchu ako {name}
+    Signed Out: Ste odhlásení z Twitchu
+    Revoke Failed: Odhlásenie z Twitchu prebehlo, ale Twitch nepotvrdil ukončenie prihlásenia. Môžete ho odpojiť v časti Pripojenia v nastaveniach Twitchu.
+    Signed out by Twitch: Twitch ukončil prihlásenie. Ak chcete účet ďalej používať, znova sa prihláste v Nastaveniach.
+    Sync Follows: Synchronizovať sledované kanály s Twitchom
+    Synced: Synchronizované s Twitchom
+    Sync Failed: "Synchronizácia s Twitchom zlyhala: {error}"
 Tutorial:
   Skip: Preskočiť
   Next: Ďalej
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Zobrazovať chyby obnovenia"
   Track removed videos: Sledovať odstránené videá
 Video:
+  Live videos cannot be marked as watched: 'Živé prenosy a nadchádzajúce videá možno označiť ako pozreté až po ich skončení'
   Play in Background: "Prehrať na pozadí"
   Info panel source: 'Zdroj: {source}'
   External DRM Protected: "Videá chránené DRM nemôžu byť prehrávané v OpenTubeX, pretože vyžadujú proprietárne, uzavreté zdrojové komponenty."
@@ -2320,6 +2344,8 @@ Video:
     Run: "Spustiť"
     LaunchCanceledTemplate: "{externalPlayer} sa neotvoril"
   Save Thumbnail: Uložiť miniatúru
+  IP block account hint: OpenTubeX môže tieto videá prehrávať aj s vaším účtom YouTube. Prihláste sa v sekcii Nastavenia > Účty a synchronizácia.
+  Retry With YouTube Account: Skúsiť znova s účtom YouTube
 Playlist:
   Playlist Already Preloaded: "Všetky videá v playliste sú už predbežne načítané"
   Playlist Preload Progress: "Predbežné načítavanie videí: {completed} z {requested}"
@@ -2556,6 +2582,7 @@ Tooltips:
     Add to YouTube Watch History: "Prehrávané videá sa pridávajú do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania YouTube. Keď je história na YouTube pozastavená, nič sa nepridáva."
     YouTube Watch History: "Či YouTube ukladá videá, ktoré pozeráte s týmto kanálom, na všetkých zariadeniach. Vypnutím tejto možnosti sa história pozerania na YouTube pozastaví."
     Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
+    Play With Account: "Keď YouTube odmietne prehrať video bez prihlásenia, napríklad pre blokovanie IP adresy, overenie „nie som robot“ alebo vekové obmedzenie, OpenTubeX si ho hneď vyžiada znova s vaším účtom namiesto toho, aby ponúkol opakovanie pokusu s ním. YouTube sa potom dozvie, ktoré z týchto videí prehrávate, aj keď sa nepridávajú do vašej histórie pozerania."
   General Settings:
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
     Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
@@ -2699,6 +2726,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Kliknutie na posúvač mimo jeho úchytu posunie obsah približne o jednu stránku smerom ku kliknutiu. Keď je táto možnosť zapnutá, viditeľný posúvač zachytáva kliknutia určené pre položky pod ním. Posúvač panela kariet takto funguje vždy."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Ponechá tlačidlo DeArrow viditeľné na videách, ktorých názov alebo náhľad nahradil DeArrow, namiesto zobrazenia len pri prechode myšou.
+  Twitch Account Settings:
+    Sync Follows: Kanály, ktoré sledujete na Twitchi, sa sledujú aj tu, a kanály, ktoré tam prestanete sledovať, sa prestanú sledovať aj tu. Začatie alebo zrušenie sledovania kanála Twitch tu urobí to isté na Twitchi. Prvá synchronizácia kanály iba pridáva.
 The playlist is at the beginning. Enable loop to continue playing: Zoznam videí je na začiatku. Ak chcete pokračovať v prehrávaní, zapnite opakovanie
 External link opening has been disabled in Settings → Privacy: Otváranie externých odkazov bolo vypnuté v časti Nastavenia → Súkromie
 KeyboardShortcutPrompt:
@@ -2738,6 +2767,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Vymazať opakovanie A-B
   Video Zoom In: Priblížiť video
   Video Zoom Out: Oddialiť video
+  Rotate Video Clockwise: Otočiť video v smere hodinových ručičiek
+  Rotate Video Counterclockwise: Otočiť video proti smeru hodinových ručičiek
   Tab Switcher: Prepínač kariet
   Undo Seek: Vrátiť späť posledný posun
   Redo Seek: Zopakovať vrátený posun
@@ -3116,6 +3147,7 @@ Digital Wellbeing:
   Time for bed: "Je čas ísť spať"
   Bedtime started at: "Váš čas spánku začal o {time}."
   Remind Me in 10 Minutes: "Pripomenúť o 10 minút"
+  Skip Tonight: "Dnes večer preskočiť"
 Notification Center:
   Notifications: "Upozornenia"
   Notifications With Unread: "Upozornenia (neprečítané: {count})"
@@ -3239,3 +3271,10 @@ Removed Videos:
     Private: "{channel} nastavil video ako súkromné"
     Unlisted: "{channel} zmenil video na neuvedené"
     Unavailable: Video z kanála {channel} už nie je dostupné
+Twitch Account:
+  Message Unconfirmed: "Twitch správu nepotvrdil, takže možno nebola odoslaná."
+  Send a Message: Poslať správu ako {name}
+  Send: Odoslať
+  Follow Failed: "Kanál {name} sa na Twitchi nepodarilo začať sledovať: {error}"
+  Unfollow Failed: "Kanál {name} sa na Twitchi nepodarilo prestať sledovať: {error}"
+  Follows Synced: "Sledované kanály synchronizované z Twitchu: pridané {added}, odstránené {removed}"

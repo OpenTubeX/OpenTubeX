@@ -352,7 +352,7 @@ function changeTab(tab) {
   currentTab.value = tab
   loadPage(tab)
   // Back and reload return to the tab
-  if (route.query.tab !== tab) router.replace({ query: { ...route.query, tab } })
+  if (route.query.tab !== tab) router.replace({ query: { ...route.query, tab }, state: { preserveScroll: true } })
 }
 
 /** @type {Map<string, HTMLElement>} */

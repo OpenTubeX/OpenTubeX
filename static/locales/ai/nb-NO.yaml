@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synkroniser nå"
     Synced: "Synkronisert med YouTube"
     Sync Failed: "Kunne ikke synkronisere med YouTube: {error}"
+    Play With Account: "Spill av blokkerte videoer automatisk med denne kontoen"
   Diagnostics:
     Diagnostics: Diagnostikk
     Description: Mens diagnoseloggen er på, holder OpenTubeX nylige loggmeldinger i minnet slik at du kan legge dem ved feilrapporter. Det lagrer eller sender dem aldri av seg selv, og når du slår av loggen, slettes de. Rapporter utelater informasjonskapsler, tokener, IP-adresser og URL-parametere, men de kan inneholde ID-er for videoer du har spilt av, så sjekk en rapport før du deler den.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Avansert
     Advanced Description: Bakgrunnstjenester, bufring, eksterne verktøy, mellomtjener og diagnostikk
     Alternative providers: Tilbydere av video og metadata
+    Providers: Leverandører
+    System: System
   Highlight Changed Settings: Fremhev innstillinger som avviker fra standardverdiene
   Reset Setting to Default: Tilbakestill denne innstillingen til standardverdien
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Nettbrett'
     Video View Type:
       Full Width: Full bredde
+      Per-Page View Types: Visningstyper per side
+      Global Setting: Bruk den globale innstillingen ({viewType})
+      For Page: Videovisningstype for {page}
     Grid Columns:
       Grid Columns: Rutenettkolonner
       Playlist Grid Columns: Rutenettkolonner for spillelister
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skjermbilder
       Timestamp Notes: Tidsstempelnotater
+      Volume: Lydstyrke
+      Seeking: Spoling
     Enable FCast: "Aktiver FCast"
     Screenshot:
       Legacy Formats: "Eldre formater"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: Fanebilder kan forsvinne en kort stund og opprettes på nytt når fanene brukes.
     Playback Caches: Hurtigbuffere for avspilling
     Playback Caches Description: Lagrer strømme-URL-er fra yt-dlp mellom programøkter samt YouTube-spillerfiler. URL-hurtigbufferen gjelder bare strømmer som er hentet med yt-dlp.
-    Playback URL Cache Entry Size: Grense for strømme-URL-er fra yt-dlp i hurtigbufferen
+    Playback URL Cache Entry Size: Hurtigbufferstørrelse for strømme-URL-er fra yt-dlp per video
     Playback URL Cache Entry Size Tooltip: Angir maksimal størrelse for hver bufrede yt-dlp-strøm. Sett den til 0 MB for å slå av permanent hurtigbufring av yt-dlp-strømmer.
     Clear Playback Caches: Tøm hurtigbufferne for avspilling
     Clear Playback Caches Confirmation: Vil du tømme hurtigbufferne for yt-dlp og spilleren?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Egendefinert farge
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå på Return YouTube Dislike
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Endre rekkefølgen på fanene på Abonnementer-siden. Skjulte faner beholder plassen sin til du viser dem igjen."
     Hidden: "(skjult)"
   Profile Setting: "Brukes bare av {profile}. Velg for å bruke den delte verdien i stedet."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-konto
+    Unofficial App Warning: OpenTubeX er ikke en offisiell Twitch-app. Når du logger inn, knyttes det du gjør her, til Twitch-kontoen din, og Twitch kan begrense kontoer som bruker uoffisielle apper.
+    Sign In Explanation: "OpenTubeX logger inn som Twitchs TV-app: du godkjenner innloggingen på Twitchs nettsted, og OpenTubeX ser aldri passordet ditt. Innloggingen blir værende på denne enheten og blir verken synkronisert eller sikkerhetskopiert. Når du er logget inn, kan du chatte, synkronisere kanalene du følger, og se strømmer og videoer i kvaliteter som Twitch bare tilbyr innloggede seere, for eksempel 1440p, der denne enheten kan spille dem av."
+    Sign In Instructions: Åpne innloggingssiden, logg inn på Twitch og skriv inn koden nedenfor.
+    Sign In: Logg inn
+    Sign Out: Logg ut
+    Signed In As: Logget inn på Twitch som {name}
+    Signed Out: Logget ut av Twitch
+    Revoke Failed: Logget ut av Twitch, men Twitch bekreftet ikke at innloggingen ble avsluttet. Du kan koble den fra under Tilkoblinger i Twitch-innstillingene dine.
+    Signed out by Twitch: Twitch avsluttet innloggingen. Logg inn igjen i innstillingene for å fortsette å bruke kontoen din.
+    Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Synced: Synkronisert med Twitch
+    Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
   Skip: Hopp over
   Next: Neste
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
 Video:
+  Live videos cannot be marked as watched: 'Direktesendinger og kommende videoer kan ikke merkes som sett før de er ferdige'
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'
   External DRM Protected: "DRM-beskyttede videoer kan ikke bli avspilt i OpenTubeX, ettersom de krever proprietære komponenter med lukket kildekode."
@@ -2325,6 +2349,8 @@ Video:
     Run: "Kjør"
     LaunchCanceledTemplate: "{externalPlayer} ble ikke åpnet"
   Save Thumbnail: Lagre miniatyrbilde
+  IP block account hint: OpenTubeX kan også spille av disse videoene med YouTube-kontoen din. Logg inn under Innstillinger > Kontoer og synkronisering.
+  Retry With YouTube Account: Prøv på nytt med YouTube-konto
 Playlist:
   Playlist Already Preloaded: "Alle videoene i spillelisten er allerede forhåndslastet"
   Playlist Preload Progress: "Forhåndslaster videoer: {completed} av {requested}"
@@ -2561,6 +2587,7 @@ Tooltips:
     Rate Videos: "Viser knapper for å like og mislike videoer og innlegg. For å vise vurderingen din blir hver video du åpner, slått opp på YouTube med kontoen din, så YouTube får vite hvilke videoer du åpner, også når de ikke legges til i seerloggen din. Vurderinger av innlegg slås ikke opp, så bare de du gir her, vises."
     Sync Subscriptions: "Når du abonnerer på en kanal på YouTube, legges den til i «Alle kanaler», og når du avslutter abonnementet der, fjernes den fra alle profiler. Å abonnere eller avslutte abonnementet her i «Alle kanaler» gjør det samme på YouTube."
     Sync Playlists: "YouTube-spillelistene dine, «Se senere» og «Likte videoer» vises i «Dine spillelister», og endringer du gjør i dem her, gjøres også på YouTube. De synkroniseres ikke til de andre enhetene dine og tas ikke med når du eksporterer alle spillelister eller sikkerhetskopierer dataene dine. Når du slår av dette eller logger ut, kan du beholde dem på denne enheten som vanlige spillelister. De blir værende på YouTube uansett."
+    Play With Account: "Når YouTube nekter å spille av en video uten innlogging, for eksempel på grunn av en IP-blokkering, en «jeg er ikke en robot»-sjekk eller en aldersgrense, ber OpenTubeX straks om den på nytt med kontoen din, i stedet for å tilby å prøve på nytt med den. YouTube får da vite hvilke av disse videoene du spiller av, også når de ikke legges til i seerloggen din."
   General Settings:
     Invidious Instance Credentials: 'Bare nødvendig hvis instansen ber om brukernavn og passord. De lagres bare på denne enheten og sendes bare til denne instansen.'
     Reply Notifications: "OpenTubeX sjekker kommentarene du overvåker for nye svar. Den varsler deg også når en skaper gir en av kommentarene dine et hjerte. En kommentar forblir overvåket til det har gått 30 dager uten nye svar, hjerter eller at du åpner den. Opptil 50 kommentarer forblir overvåket, så hvis du overvåker flere, slutter OpenTubeX å overvåke de som har vært inaktive lengst. Overvåk en hvilken som helst kommentar med bjelleknappen ved siden av."
@@ -2704,6 +2731,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Et klikk på et rullefelt utenfor håndtaket ruller omtrent én side i retning av klikket. Når dette er på, fanger et synlig rullefelt opp klikk som er ment for elementer under det. Rullefeltet i fanelinjen fungerer alltid slik."
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer der tittelen eller miniatyrbildet er erstattet av DeArrow, i stedet for bare når du holder musepekeren over.
+  Twitch Account Settings:
+    Sync Follows: Kanaler du følger på Twitch, følges også her, og kanaler du slutter å følge der, slutter du å følge her også. Følger du eller slutter å følge en Twitch-kanal her, skjer det samme på Twitch. Den første synkroniseringen legger bare til kanaler.
 The playlist is at the beginning. Enable loop to continue playing: Spillelisten er ved begynnelsen. Slå på gjentakelse for å fortsette avspillingen
 External link opening has been disabled in Settings → Privacy: Åpning av eksterne lenker er slått av under Innstillinger → Personvern
 KeyboardShortcutPrompt:
@@ -2743,6 +2772,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Fjern A-B-gjentakelse
   Video Zoom In: Zoom inn i videoen
   Video Zoom Out: Zoom ut av videoen
+  Rotate Video Clockwise: Roter videoen med klokken
+  Rotate Video Counterclockwise: Roter videoen mot klokken
   Tab Switcher: Fanebytter
   Undo Seek: Angre siste hopp
   Redo Seek: Gjør om et angret hopp
@@ -3120,6 +3151,7 @@ Digital Wellbeing:
   Time for bed: "Det er leggetid"
   Bedtime started at: "Leggetiden din startet kl. {time}."
   Remind Me in 10 Minutes: "Påminn meg om 10 minutter"
+  Skip Tonight: "Hopp over i kveld"
 Notification Center:
   Notifications: "Varsler"
   Notifications With Unread: "Varsler (uleste: {count})"
@@ -3243,3 +3275,10 @@ Removed Videos:
     Private: "{channel} gjorde en video privat"
     Unlisted: "{channel} gjorde en video ikke oppført"
     Unavailable: En video fra {channel} er ikke lenger tilgjengelig
+Twitch Account:
+  Message Unconfirmed: "Twitch bekreftet ikke meldingen, så den er kanskje ikke sendt."
+  Send a Message: Send en melding som {name}
+  Send: Send
+  Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
+  Unfollow Failed: "Kunne ikke slutte å følge {name} på Twitch: {error}"
+  Follows Synced: "Fulgte kanaler synkronisert fra Twitch: {added} lagt til, {removed} fjernet"

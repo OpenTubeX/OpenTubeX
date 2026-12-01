@@ -26,6 +26,29 @@ extension AppTests {
         XCTAssertEqual(try XCTUnwrap(after["appDataBytes"]) - XCTUnwrap(before["appDataBytes"]), 0, accuracy: 1024 * 1024)
     }
 
+    func testPlaybackCacheKeepsLargePlaylistPreloadsUntilCacheClear() async throws {
+        try await openApplication()
+        let result = try await webView.callPageScript("""
+            const cache = Capacitor.Plugins.YtDlp.cache
+            const expiryTime = Date.now() + 3600000
+            const videoIds = Array.from({ length: 150 }, (_, index) => `i${String(index).padStart(10, '0')}`)
+            for (const [index, videoId] of videoIds.entries()) {
+                await cache({ action: 'set', videoId, cacheKey: 'settings', expiryTime: expiryTime + index, maxEntryBytes: 5 * 1024 * 1024,
+                    source: { manifestSrc: 'data:application/dash+xml;base64,PE1QRD4=', subtitlesIncluded: true } })
+            }
+            const status = cacheKey => cache({ action: 'usableUntil', videoIds, cacheKey, requireSubtitles: true }).then(result => result.usableUntil ?? null)
+            const stored = await status('settings')
+            const otherSettings = await status('other')
+            const first = (await cache({ action: 'get', videoId: videoIds[0], cacheKey: 'settings' })).entry?.source?.manifestSrc ?? null
+            const disabled = (await cache({ action: 'set', videoId: videoIds[0], cacheKey: 'settings', expiryTime, maxEntryBytes: 0, source: {} })).ok
+            const afterDisabled = await status('settings')
+            await cache({ action: 'set', videoId: videoIds[0], cacheKey: 'settings', expiryTime, maxEntryBytes: 5 * 1024 * 1024, source: { subtitlesIncluded: true } })
+            await Capacitor.Plugins.IOSStorage.clearCache()
+            return JSON.stringify({ stored: stored === expiryTime - 120000, otherSettings, first, disabled, afterDisabled, cleared: await status('settings') })
+            """) as? String
+        XCTAssertEqual(result, #"{"stored":true,"otherSettings":null,"first":"data:application/dash+xml;base64,PE1QRD4=","disabled":false,"afterDisabled":null,"cleared":null}"#)
+    }
+
     func testLibraryDatabaseStoresTypedValuesLargeRowsAndRollsBack() async throws {
         try await openApplication()
         let result = try await webView.callPageScript("""

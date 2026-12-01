@@ -50,7 +50,7 @@ export function usePlatformFilters(platform, options) {
       const value = next[key]
       if (!value || (Array.isArray(value) && value.length === 0)) delete next[key]
     }
-    router.replace({ query: next })
+    router.replace({ query: next, state: { preserveScroll: true } })
   }
 
   return { filters, filtersKey, updateQuery }

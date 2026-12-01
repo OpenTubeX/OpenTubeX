@@ -468,6 +468,7 @@ Settings:
     Sync Now: "Sinkroniziraj sada"
     Synced: "Sinkronizirano s YouTubeom"
     Sync Failed: "Sinkronizacija s YouTubeom nije uspjela: {error}"
+    Play With Account: "Automatski reproduciraj blokirane videozapise ovim računom"
   Diagnostics:
     Diagnostics: Dijagnostika
     Description: Dok je dijagnostički zapisnik uključen, OpenTubeX čuva nedavne poruke zapisnika u memoriji kako biste ih mogli priložiti izvješćima o greškama. Nikad ih ne sprema niti šalje sam, a isključivanje zapisnika ih briše. Izvješća izostavljaju kolačiće, tokene, IP adrese i URL parametre, ali mogu sadržavati ID-ove videozapisa koje ste reproducirali, stoga provjerite izvješće prije dijeljenja.
@@ -540,6 +541,8 @@ Settings:
     Advanced: Napredno
     Advanced Description: Pozadinski servisi, međuspremnik, vanjski alati, proxy i dijagnostika
     Alternative providers: Pružatelji videozapisa i metapodataka
+    Providers: Pružatelji
+    System: Sustav
   Highlight Changed Settings: Istakni postavke koje se razlikuju od zadanih
   Reset Setting to Default: Vrati ovu postavku na zadanu vrijednost
   Performance Impact:
@@ -681,6 +684,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Puna širina
+      Per-Page View Types: Načini prikaza po stranici
+      Global Setting: Koristi globalnu postavku ({viewType})
+      For Page: Način prikaza videa za {page}
     Grid Columns:
       Grid Columns: Stupci rešetke
       Playlist Grid Columns: Stupci rešetke popisa za reprodukciju
@@ -1112,6 +1118,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Snimke zaslona
       Timestamp Notes: Bilješke s vremenskim oznakama
+      Volume: Glasnoća
+      Seeking: Premotavanje
     Enable FCast: "Omogući FCast"
     Screenshot:
       Legacy Formats: "Stariji formati"
@@ -1372,7 +1380,7 @@ Settings:
     Tab Image Cache Effect: Slike kartica mogu nakratko nestati i ponovno će se stvoriti tijekom uporabe tih kartica.
     Playback Caches: Predmemorije reprodukcije
     Playback Caches Description: Pohranjuje URL-ove yt-dlp tokova između sesija aplikacije i datoteke YouTube reproduktora. Predmemorija URL-ova primjenjuje se samo na tokove dohvaćene pomoću yt-dlp-a.
-    Playback URL Cache Entry Size: Ograničenje predmemorije URL-ova yt-dlp tokova
+    Playback URL Cache Entry Size: Veličina predmemorije URL-ova yt-dlp tokova po videozapisu
     Playback URL Cache Entry Size Tooltip: Postavlja najveću veličinu svakog predmemoriranog unosa yt-dlp toka. Postavite na 0 MB kako biste isključili trajno predmemoriranje yt-dlp tokova.
     Clear Playback Caches: Očisti predmemorije reprodukcije
     Clear Playback Caches Confirmation: Očistiti predmemorije yt-dlp-a i reproduktora?
@@ -1813,6 +1821,7 @@ Settings:
     Custom Color: Prilagođena boja
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Uvijek prikaži DeArrow oznaku
+    Segment Categories: Kategorije segmenata
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Omogući Return YouTube Dislike
@@ -1850,6 +1859,20 @@ Settings:
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch račun
+    Unofficial App Warning: OpenTubeX nije službena Twitch aplikacija. Prijavom se ono što ovdje radiš povezuje s tvojim Twitch računom, a Twitch može ograničiti račune koji koriste neslužbene aplikacije.
+    Sign In Explanation: "OpenTubeX se prijavljuje kao Twitchova TV aplikacija: prijavu odobravaš na Twitchovoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije. Kad si prijavljen, možeš pisati u razgovoru, sinkronizirati kanale koje pratiš te gledati prijenose i videozapise u kvalitetama koje Twitch nudi samo prijavljenim gledateljima, poput 1440p, ako ih ovaj uređaj može reproducirati."
+    Sign In Instructions: Otvori stranicu za prijavu, prijavi se na Twitch i unesi kod u nastavku.
+    Sign In: Prijavi se
+    Sign Out: Odjavi se
+    Signed In As: Prijavljeno na Twitch kao {name}
+    Signed Out: Odjavljeno s Twitcha
+    Revoke Failed: Odjava s Twitcha je uspjela, ali Twitch nije potvrdio da je prijava prekinuta. Možeš je prekinuti pod Veze u postavkama Twitcha.
+    Signed out by Twitch: Twitch je prekinuo prijavu. Ponovno se prijavi u postavkama za daljnje korištenje računa.
+    Sync Follows: Sinkroniziraj praćene kanale s Twitchom
+    Synced: Sinkronizirano s Twitchom
+    Sync Failed: "Sinkronizacija s Twitchom nije uspjela: {error}"
 Tutorial:
   Skip: Preskoči
   Next: Dalje
@@ -1972,6 +1995,7 @@ Channel:
   Show refresh errors: "Prikaži pogreške osvježavanja"
   Track removed videos: Prati uklonjena videa
 Video:
+  Live videos cannot be marked as watched: 'Prijenosi uživo i nadolazeći videozapisi mogu se označiti kao pogledani tek kad završe'
   Play in Background: "Reproduciraj u pozadini"
   Info panel source: 'Izvor: {source}'
   External DRM Protected: "DRM-om zaštićena videa ne mogu se reproducirati u OpenTubeXu jer zahtijevaju vlasničke komponente zatvorenog koda."
@@ -2356,6 +2380,8 @@ Video:
     Run: "Pokreni"
     LaunchCanceledTemplate: "{externalPlayer} nije otvoren"
   Save Thumbnail: Spremi minijaturu
+  IP block account hint: OpenTubeX može reproducirati te videozapise i tvojim YouTube računom. Prijavi se u Postavke > Računi i sinkronizacija.
+  Retry With YouTube Account: Pokušaj ponovno s YouTube računom
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -2594,6 +2620,7 @@ Tooltips:
     Rate Videos: "Prikazuje gumbe Sviđa mi se i Ne sviđa mi se na videozapisima i objavama. Kako bi se prikazala tvoja ocjena, svaki videozapis koji otvoriš provjerava se na YouTubeu s tvojim računom, pa YouTube saznaje koje videozapise otvaraš, čak i kad se ne dodaju u povijest gledanja. Ocjene objava ne provjeravaju se, pa se prikazuju samo one koje daš ovdje."
     Sync Subscriptions: "Kanali na koje se pretplatiš na YouTubeu dodaju se u „Svi kanali”, a kanali s kojih tamo otkažeš pretplatu uklanjaju se iz svih profila. Pretplata ili otkazivanje pretplate ovdje u „Svi kanali” čini isto na YouTubeu."
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
+    Play With Account: "Kada YouTube odbije reproducirati videozapis bez prijave, primjerice zbog blokade IP adrese, provjere „nisam robot” ili dobnog ograničenja, OpenTubeX ga odmah ponovno zatraži tvojim računom, umjesto da ponudi ponovni pokušaj s njim. YouTube tada saznaje koje od tih videozapisa reproduciraš, čak i kada se ne dodaju u tvoju povijest gledanja."
   General Settings:
     Invidious Instance Credentials: 'Potrebno samo ako instanca traži korisničko ime i lozinku. Spremaju se samo na ovom uređaju i šalju samo ovoj instanci.'
     Reply Notifications: "OpenTubeX provjerava ima li novih odgovora na komentare koje pratite. Također vas obavještava kada autor da srce nekom od vaših komentara. Komentar ostaje praćen dok ne prođe 30 dana bez novih odgovora, srca ili vašeg otvaranja. Istodobno se prati najviše 50 komentara, pa praćenje novih prestaje za one koji su najdulje neaktivni. Pratite bilo koji komentar pomoću gumba sa zvonom pokraj njega."
@@ -2739,6 +2766,8 @@ Tooltips:
     Disable Hardware Acceleration: Onemogućuje hardversko ubrzanje GPU-a. Može riješiti grafičke probleme, ali će vjerojatno smanjiti performanse.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
+  Twitch Account Settings:
+    Sync Follows: Kanali koje pratiš na Twitchu prate se i ovdje, a kanali koje tamo prestaneš pratiti prestaju se pratiti i ovdje. Praćenje ili prestanak praćenja Twitch kanala ovdje čini isto i na Twitchu. Prva sinkronizacija samo dodaje kanale.
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:
@@ -2778,6 +2807,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: Očisti A-B ponavljanje
   Video Zoom In: Povećaj videozapis
   Video Zoom Out: Smanji videozapis
+  Rotate Video Clockwise: Zakreni videozapis u smjeru kazaljke na satu
+  Rotate Video Counterclockwise: Zakreni videozapis suprotno od smjera kazaljke na satu
   Tab Switcher: Prebacivanje kartica
   Undo Seek: Poništi posljednje premotavanje
   Redo Seek: Ponovi poništeno premotavanje
@@ -3157,6 +3188,7 @@ Digital Wellbeing:
   Time for bed: "Vrijeme je za spavanje"
   Bedtime started at: "Vaše vrijeme za spavanje počelo je u {time}."
   Remind Me in 10 Minutes: "Podsjeti me za 10 minuta"
+  Skip Tonight: "Preskoči večeras"
 Notification Center:
   Notifications: "Obavijesti"
   Notifications With Unread: "Obavijesti (nepročitane: {count})"
@@ -3280,3 +3312,10 @@ Removed Videos:
     Private: Kanal {channel} je postavio video kao privatan
     Unlisted: Kanal {channel} je skrio video za javnost
     Unavailable: Video s kanala {channel} više nije dostupan
+Twitch Account:
+  Message Unconfirmed: "Twitch nije potvrdio poruku, pa možda nije poslana."
+  Send a Message: Pošalji poruku kao {name}
+  Send: Pošalji
+  Follow Failed: "Praćenje kanala {name} na Twitchu nije uspjelo: {error}"
+  Unfollow Failed: "Prestanak praćenja kanala {name} na Twitchu nije uspio: {error}"
+  Follows Synced: "Praćeni kanali sinkronizirani s Twitcha: dodano {added}, uklonjeno {removed}"

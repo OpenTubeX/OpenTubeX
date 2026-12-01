@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Szinkronizálás most"
     Synced: "Szinkronizálva a YouTube-bal"
     Sync Failed: "Nem sikerült szinkronizálni a YouTube-bal: {error}"
+    Play With Account: "Letiltott videók automatikus lejátszása ezzel a fiókkal"
   Diagnostics:
     Diagnostics: Diagnosztika
     Description: Amíg a diagnosztikai naplózás be van kapcsolva, az OpenTubeX a legutóbbi naplóüzeneteket a memóriában tartja, hogy hibajelentésekhez csatolhasd őket. Soha nem menti és nem küldi el őket magától, a naplózás kikapcsolása pedig törli őket. A jelentések nem tartalmaznak sütiket, tokeneket, IP-címeket és URL-paramétereket, de tartalmazhatják a lejátszott videók azonosítóit, ezért megosztás előtt ellenőrizd a jelentést.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Speciális
     Advanced Description: Háttérszolgáltatások, pufferelés, külső eszközök, proxy és diagnosztika
     Alternative providers: Videó- és metaadat-szolgáltatók
+    Providers: Szolgáltatók
+    System: Rendszer
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Táblagép'
     Video View Type:
       Full Width: Teljes szélesség
+      Per-Page View Types: Oldalankénti nézettípusok
+      Global Setting: Globális beállítás használata ({viewType})
+      For Page: "Videónézet típusa: {page}"
     Grid Columns:
       Grid Columns: Rácsoszlopok
       Playlist Grid Columns: Lejátszási listák rácsoszlopai
@@ -1107,6 +1113,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Képernyőképek
       Timestamp Notes: Időbélyeges jegyzetek
+      Volume: Hangerő
+      Seeking: Tekerés
     Enable FCast: "FCast engedélyezése"
     Screenshot:
       Legacy Formats: "Régebbi formátumok"
@@ -1367,7 +1375,7 @@ Settings:
     Tab Image Cache Effect: A lapok képei rövid időre eltűnhetnek, majd a lapok használatakor újra létrejönnek.
     Playback Caches: Lejátszási gyorsítótárak
     Playback Caches Description: Az yt-dlp adatfolyam-URL-jeit tárolja az alkalmazás munkamenetei között, valamint a YouTube lejátszófájljait. Az URL-gyorsítótár csak az yt-dlp használatával lekért adatfolyamokra vonatkozik.
-    Playback URL Cache Entry Size: yt-dlp adatfolyam-URL gyorsítótárának korlátja
+    Playback URL Cache Entry Size: yt-dlp adatfolyam-URL gyorsítótár mérete videónként
     Playback URL Cache Entry Size Tooltip: Beállítja az yt-dlp gyorsítótárazott adatfolyam-bejegyzéseinek legnagyobb méretét. Az yt-dlp adatfolyamok tartós gyorsítótárazásának kikapcsolásához állítsa 0 MB-ra.
     Clear Playback Caches: Lejátszási gyorsítótárak törlése
     Clear Playback Caches Confirmation: Törli az yt-dlp és a lejátszó gyorsítótárait?
@@ -1801,6 +1809,7 @@ Settings:
     Custom Color: Egyéni szín
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
+    Segment Categories: Szegmenskategóriák
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike engedélyezése
@@ -1835,6 +1844,20 @@ Settings:
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."
+  Twitch Account Settings:
+    Twitch Account Settings: Twitch-fiók
+    Unofficial App Warning: Az OpenTubeX nem hivatalos Twitch-alkalmazás. Bejelentkezéskor az itt végzett tevékenysége a Twitch-fiókjához kapcsolódik, és a Twitch korlátozhatja a nem hivatalos alkalmazásokat használó fiókokat.
+    Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint a Twitch tévéalkalmazása: a bejelentkezést a Twitch webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre. Bejelentkezve cseveghet, szinkronizálhatja a követett csatornákat, és olyan minőségben nézhet közvetítéseket és videókat, amelyet a Twitch csak bejelentkezett nézőknek kínál, például 1440p-ben, ha ez az eszköz le tudja játszani."
+    Sign In Instructions: Nyissa meg a bejelentkezési oldalt, jelentkezzen be a Twitchre, és adja meg az alábbi kódot.
+    Sign In: Bejelentkezés
+    Sign Out: Kijelentkezés
+    Signed In As: Bejelentkezve a Twitchre {name} néven
+    Signed Out: Kijelentkezve a Twitchről
+    Revoke Failed: Kijelentkezett a Twitchről, de a Twitch nem erősítette meg, hogy a bejelentkezés megszűnt. A kapcsolatot a Twitch-beállítások Kapcsolatok részében bonthatja.
+    Signed out by Twitch: A Twitch megszüntette a bejelentkezést. Jelentkezzen be újra a Beállításokban, hogy továbbra is használhassa fiókját.
+    Sync Follows: Követett csatornák szinkronizálása a Twitch-csel
+    Synced: Szinkronizálva a Twitch-csel
+    Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
 Tutorial:
   Skip: Kihagyás
   Next: Tovább
@@ -1949,6 +1972,7 @@ Channel:
   Show refresh errors: "Frissítési hibák megjelenítése"
   Track removed videos: Eltávolított videók követése
 Video:
+  Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'
   External DRM Protected: "A DRM-védelemmel ellátott videók nem játszhatók le az OpenTubeX-ban, mivel ezekhez zárt forráskódú, tulajdonosi komponensekre van szükség."
@@ -2320,6 +2344,8 @@ Video:
     Run: "Futtatás"
     LaunchCanceledTemplate: "A(z) {externalPlayer} nem nyílt meg"
   Save Thumbnail: Bélyegkép mentése
+  IP block account hint: Az OpenTubeX ezeket a videókat az Ön YouTube-fiókjával is le tudja játszani. Jelentkezzen be a Beállítások > Fiókok és szinkronizálás menüpontban.
+  Retry With YouTube Account: Újrapróbálkozás YouTube-fiókkal
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
@@ -2557,6 +2583,7 @@ Tooltips:
     Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."
     Sync Subscriptions: "Azok a csatornák, amelyekre a YouTube-on feliratkozik, bekerülnek az „Összes csatorna” profilba, azok pedig, amelyekről ott leiratkozik, minden profilból törlődnek. Ha itt az „Összes csatorna” profilban feliratkozik vagy leiratkozik, az a YouTube-on is megtörténik."
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
+    Play With Account: "Ha a YouTube bejelentkezés nélkül nem hajlandó lejátszani egy videót, például IP-tiltás, „nem vagyok robot” ellenőrzés vagy korhatár miatt, az OpenTubeX azonnal újra lekéri a fiókoddal ahelyett, hogy felajánlaná az újrapróbálkozást vele. A YouTube így megtudja, hogy ezek közül mely videókat játszod le, akkor is, ha nem kerülnek be a megtekintési előzményeidbe."
   General Settings:
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
     Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
@@ -2700,6 +2727,8 @@ Tooltips:
     Click Scrollbar Track to Scroll: "Ha a görgetősávra a csúszkán kívül kattint, a tartalom nagyjából egy oldalnyit görgetődik a kattintás irányába. Amíg ez be van kapcsolva, a látható görgetősáv elfogja az alatta lévő elemeknek szánt kattintásokat. A lapsáv görgetősávja mindig így működik."
   SponsorBlock Settings:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
+  Twitch Account Settings:
+    Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:
@@ -2739,6 +2768,8 @@ KeyboardShortcutPrompt:
   Clear A-B Repeat: A-B ismétlés törlése
   Video Zoom In: Videó nagyítása
   Video Zoom Out: Videó kicsinyítése
+  Rotate Video Clockwise: Videó elforgatása az óramutató járásával megegyezően
+  Rotate Video Counterclockwise: Videó elforgatása az óramutató járásával ellentétesen
   Tab Switcher: Lapváltó
   Undo Seek: Az utolsó ugrás visszavonása
   Redo Seek: Egy visszavont ugrás újbóli végrehajtása
@@ -3117,6 +3148,7 @@ Digital Wellbeing:
   Time for bed: "Ideje lefeküdni"
   Bedtime started at: "A lefekvési ideje ekkor kezdődött: {time}."
   Remind Me in 10 Minutes: "Emlékeztetés 10 perc múlva"
+  Skip Tonight: "Kihagyás ma este"
 Notification Center:
   Notifications: "Értesítések"
   Notifications With Unread: "Értesítések ({count} olvasatlan)"
@@ -3240,3 +3272,10 @@ Removed Videos:
     Private: "{channel} priváttá tett egy videót"
     Unlisted: "{channel} listázatlanná tett egy videót"
     Unavailable: "{channel} egyik videója már nem érhető el"
+Twitch Account:
+  Message Unconfirmed: "A Twitch nem erősítette meg az üzenetet, ezért lehet, hogy nem lett elküldve."
+  Send a Message: Üzenet küldése {name} néven
+  Send: Küldés
+  Follow Failed: "Nem sikerült követni a(z) {name} csatornát a Twitchen: {error}"
+  Unfollow Failed: "Nem sikerült megszüntetni a(z) {name} csatorna követését a Twitchen: {error}"
+  Follows Synced: "Követett csatornák szinkronizálva a Twitchről: {added} hozzáadva, {removed} eltávolítva"

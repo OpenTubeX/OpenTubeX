@@ -3,6 +3,7 @@ package org.opentubex.app;
 import android.content.Context;
 import android.content.ContextWrapper;
 import androidx.test.platform.app.InstrumentationRegistry;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 import java.io.File;
@@ -65,6 +66,30 @@ public class YtDlpPlaybackCacheTest {
 
             call(context, request("clear"));
             assertFalse(call(context, request("get")).has("entry"));
+        } finally { YtDlpFiles.deleteTree(root); }
+    }
+
+    @Test public void largePlaylistPreloadSurvivesRestartAndReportsWhenReusable() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File root = new File(app.getCacheDir(), "playback-test-" + UUID.randomUUID());
+        Context context = isolatedContext(app, root);
+        try {
+            long expiry = System.currentTimeMillis() + 3600000;
+            JSArray videoIds = new JSArray();
+            // More entries than the 128 earlier versions kept.
+            for (int i = 0; i < 150; i++) {
+                String videoId = String.format("v%010d", i);
+                videoIds.put(videoId);
+                call(context, new JSObject().put("action", "set").put("videoId", videoId).put("cacheKey", "settings")
+                    .put("expiryTime", expiry + i).put("source", new JSObject().put("manifestSrc", "<MPD/>").put("subtitlesIncluded", true)));
+            }
+            JSObject status = new JSObject().put("action", "usableUntil").put("videoIds", videoIds).put("cacheKey", "settings").put("requireSubtitles", true);
+            assertEquals(expiry - 2 * 60 * 1000, call(context, status).getLong("usableUntil"));
+            assertFalse("Other settings need new sources", call(context, status.put("cacheKey", "other")).has("usableUntil"));
+            assertTrue(call(context, new JSObject().put("action", "get").put("videoId", "v0000000000").put("cacheKey", "settings")).has("entry"));
+
+            call(context, new JSObject().put("action", "delete").put("videoId", "v0000000001"));
+            assertFalse(call(context, status.put("cacheKey", "settings")).has("usableUntil"));
         } finally { YtDlpFiles.deleteTree(root); }
     }
 

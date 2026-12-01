@@ -244,6 +244,13 @@
       :option-icons="[['fas', 'check'], ['fas', 'xmark']]"
       @click="answerChannelUnsubscribeConfirmation"
     />
+    <WatchVideoDownloadPrompt
+      v-if="videoLinkDownloadPrompt && supportsYtDlp && store.getters.getEnableDownloads"
+      :video-id="videoLinkDownloadPrompt.videoId"
+      :title="videoLinkDownloadPrompt.title"
+      :thumbnail="videoLinkDownloadPrompt.thumbnail"
+      @close="closeVideoLinkDownloadPrompt"
+    />
     <FtPrompt
       v-if="showAndroidExitPrompt"
       autosize
@@ -779,6 +786,7 @@ import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderR
 import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, shareLink, showToast } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelUnsubscribeConfirmation, getChannelLinkDetails, getChannelLinkMenuItems } from './helpers/channel-context-menu'
+import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems, videoLinkDownloadPrompt } from './helpers/youtube-link-context-menu'
 import { initializeCapacitorLiveReminderActions } from './helpers/liveReminders'
 import {
   getSettingsNotificationTarget,
@@ -842,11 +850,12 @@ import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefresh'
-import { initializeHapticFeedback } from './helpers/mobileHaptics'
+import { initializeHapticFeedback, lightHaptic } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import { holdWindowedLists } from './helpers/windowedList'
+import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
@@ -2200,6 +2209,11 @@ onMounted(async () => {
         .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
         .catch(error => console.error('Failed to start YouTube sync', error))
     }
+    if (supportsYtDlp) {
+      import('./helpers/twitchFollowSync')
+        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
+        .catch(error => console.error('Failed to start Twitch sync', error))
+    }
 
     dataReady.value = true
 
@@ -3084,8 +3098,10 @@ watch(() => store.getters.getLinkUnderline, value => {
   document.documentElement.dataset.linkUnderline = value
 }, { flush: 'sync', immediate: true })
 
+// Mobile apps only dim behind dialogs and sheets: Android WebViews blur the page
+// again on every frame a sheet moves or the page under it changes, which stutters.
 watch(() => store.getters.getModalBackdrop, value => {
-  document.documentElement.dataset.modalBackdrop = value
+  document.documentElement.dataset.modalBackdrop = isCapacitor ? 'dim' : value
 }, { flush: 'sync', immediate: true })
 
 watch(() => store.getters.getUiDensity, value => {
@@ -4509,14 +4525,29 @@ async function handleMobileLinkContextMenu(event) {
 
   event.preventDefault()
   event.stopPropagation()
+  const video = getVideoLinkDetails(link)
+  if (video) {
+    // The video's commands include opening, copying and sharing its link
+    openMobileContextActions({
+      title: video.title || link.textContent?.trim() || link.href,
+      actions: getVideoLinkMenuItems(video, { t, locale })
+    })
+    lightHaptic()
+    return
+  }
+
   if (!mobileContextActions.value && !mobileContextLink.value) rememberMobileContextFocus()
-  const channel = getChannelLinkDetails(link)
+  const channel = getChannelLinkDetails(link, getAppLinkUrl(link.href))
   mobileContextActions.value = channel
     ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t) }
     : null
   mobileContextLink.value = link
   await nextTick()
   focusMobileLinkActions()
+}
+
+function closeVideoLinkDownloadPrompt() {
+  videoLinkDownloadPrompt.value = null
 }
 
 /** @param {'yes' | 'no' | null} answer */
