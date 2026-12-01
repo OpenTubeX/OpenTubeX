@@ -416,8 +416,6 @@ function measureHeader() {
   }
 }
 const headerResizeObserver = new ResizeObserver(measureHeader)
-// The scrollbar setting changes the actions' margin without resizing their box.
-watch(() => store.getters.getScrollbarThumbWidth, measureHeader, { flush: 'post' })
 // The getter runs again whenever any tab changes, such as when a link opens in
 // a new one. Keep the previous state then so the header does not render again.
 const logicalHistoryState = computed(previous => {
