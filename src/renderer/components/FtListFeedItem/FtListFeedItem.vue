@@ -474,6 +474,8 @@ const queueVideo = computed(() => ({
   authorId: getExternalMediaAuthorId(props.data.platform, props.data.channelId),
   thumbnail: props.data.thumbnail,
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
+  // Like on the media page, live streams start live and stay out of the history in the external player.
+  ...(props.data.isLive ? { isLive: true } : {}),
   route: to.value
 }))
 // The media page only exists where yt-dlp plays the item.

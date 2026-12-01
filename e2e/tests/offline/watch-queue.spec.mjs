@@ -339,6 +339,7 @@ test('saves the queue to a new playlist and appends a playlist to the queue in i
 
 test('removes a queued video that a click opens in the default external player', async ({ app, page }) => {
   const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  const pageMediaUrl = 'https://www.twitch.tv/videos/987654321'
   await goTo(page, 'history')
   await page.evaluate(videos => {
     for (const video of videos) window.$store.commit('addVideoToWatchQueue', { video })
@@ -346,10 +347,11 @@ test('removes a queued video that a click opens in the default external player',
     { videoId: 'externalQ01', title: 'External player video', author: 'Queue Test Channel', lengthSeconds: 60 },
     { videoId: 'externalQ02', title: 'Next queued video', author: 'Queue Test Channel', lengthSeconds: 60 },
     { videoId: mediaUrl, title: 'Queued media', author: 'Queue Test Channel', lengthSeconds: 60, route: { path: '/external-media', query: { url: mediaUrl } } },
+    { videoId: pageMediaUrl, title: 'Queued page media', author: 'Queue Test Channel', route: { path: '/external-media', query: { url: pageMediaUrl } } },
   ])
   await page.locator('a.title').filter({ hasText: /Current video/ }).click()
   const queue = page.locator('.watchQueue')
-  await expect(queue.locator('.queueItem')).toHaveCount(3)
+  await expect(queue.locator('.queueItem')).toHaveCount(4)
 
   const executable = path.join(app.userDataDir, 'capture-player-arguments.mjs')
   const capturedArguments = path.join(app.userDataDir, 'player-arguments.json')
@@ -366,7 +368,7 @@ test('removes a queued video that a click opens in the default external player',
   await answerNextMessageBox(app, 0)
   await queue.locator('.queueItem a.title').filter({ hasText: 'External player video' }).click()
   await expect(page.locator('.toast .message', { hasText: 'Did not open mpv' })).toBeVisible()
-  await expect(queue.locator('.queueItem h3')).toHaveText(['External player video', 'Next queued video', 'Queued media'])
+  await expect(queue.locator('.queueItem h3')).toHaveText(['External player video', 'Next queued video', 'Queued media', 'Queued page media'])
   expect(await page.evaluate(() => window.$store.getters.getHistoryCacheById.externalQ01?.isWatched ?? false)).toBe(false)
 
   await answerNextMessageBox(app, 1)
@@ -379,15 +381,21 @@ test('removes a queued video that a click opens in the default external player',
       throw error
     }
   }).toBe('https://www.youtube.com/watch?v=externalQ01')
-  await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video', 'Queued media'])
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video', 'Queued media', 'Queued page media'])
 
   // Media from other sites opens there too, instead of its media page.
   const currentUrl = page.url()
-  await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: 'Queued media' }).click()
+  await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: /^Queued media/ }).click()
   await expect.poll(async () => JSON.parse(await readFile(capturedArguments, 'utf8')).at(-1)).toBe(mediaUrl)
-  await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video'])
+  await expect(queue.locator('.queueItem h3')).toHaveText(['Next queued video', 'Queued page media'])
   expect(page.url()).toBe(currentUrl)
   await expect.poll(() => page.evaluate(videoId => window.$store.getters.getHistoryCacheById[videoId]?.isWatched, mediaUrl)).toBe(true)
+
+  // In other viewing modes, a click plays it on its media page and takes it from the queue.
+  await page.evaluate(() => window.$store.dispatch('updateDefaultViewingMode', 'default'))
+  await queue.locator('.queueItem a.externalQueueVideo').filter({ hasText: 'Queued page media' }).click()
+  await expect(page).toHaveURL(/#\/external-media\?url=/)
+  await expect.poll(() => page.evaluate(() => window.$store.getters.getWatchQueue.map(item => item.title))).toEqual(['Next queued video'])
 })
 
 test('drops the next queued video when it starts playing from elsewhere', async ({ app, page }) => {
