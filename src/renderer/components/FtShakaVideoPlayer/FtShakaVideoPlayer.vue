@@ -3136,7 +3136,10 @@ const sleepTimer = useSleepTimer({
   isPaused: () => video.value?.paused ?? true,
   isSeeking: () => video.value?.seeking ?? false,
   onExpired: () => showToast({ message: t('Video.Player.Sleep Timer.Timer ended'), icon: ['fas', 'clock'], important: true }),
-  pausePlayback: () => video.value?.pause(),
+  pausePlayback: () => {
+    pauseWhenMuted.cancelResume()
+    video.value?.pause()
+  },
   seekTo: seconds => { if (video.value) setCurrentTime(seconds) },
   tabId,
 })
@@ -8523,6 +8526,7 @@ function handleMobileAdjustmentsVisibility() {
   // A Full Screen start that arrived while hidden waits for the app to return.
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS && mobileAdjustmentsVisible.value) applyPendingPresentationModes()
   if (process.env.IS_IOS && !mobileAdjustmentsVisible.value && !store.getters.getContinuePlaybackWhenScreenIsLocked) {
+    pauseWhenMuted.cancelResume()
     video.value?.pause()
   }
 }
@@ -11861,6 +11865,7 @@ function frameByFrame(step) {
     return
   }
 
+  pauseWhenMuted.cancelResume()
   video.value.pause()
 
   /** @type {number} */
@@ -12475,6 +12480,7 @@ async function keyboardShortcutHandler(event) {
           // as naturally completed playback.
           endSeekTarget = seekRange.end
           playbackEnded.value = !video_.seeking
+          pauseWhenMuted.cancelResume()
           syncPlayPauseControlIcons()
         }
         showOverlayControls()
@@ -14266,7 +14272,10 @@ watch(
 // Stream-failure recovery pauses in place so the notice can be read and
 // reported before playback continues.
 watch(() => props.streamRecoveryNotice, notice => {
-  if (notice !== null && props.pauseForStreamRecovery) video.value?.pause()
+  if (notice !== null && props.pauseForStreamRecovery) {
+    pauseWhenMuted.cancelResume()
+    video.value?.pause()
+  }
 })
 
 function dismissStreamRecoveryNotice() {
@@ -14458,6 +14467,7 @@ let resumeShortsAfterActivation = false
 function suspendForShortsNavigation() {
   if (!props.shortsPlayer || shortsNavigationSuspended.value || !video.value) return
   resumeShortsAfterActivation = !video.value.paused
+  pauseWhenMuted.cancelResume()
   video.value.pause()
   shortsNavigationSuspended.value = true
   sleepTimer.pauseCountdown()

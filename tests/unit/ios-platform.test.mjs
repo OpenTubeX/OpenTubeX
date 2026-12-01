@@ -75,6 +75,7 @@ test('iOS pauses on app hiding when background playback is disabled', async () =
       mobileAdjustmentsVisible: { value: true },
       store: { getters: { getContinuePlaybackWhenScreenIsLocked: continuePlaying } },
       video: { value: { pause: () => pauses++ } },
+      pauseWhenMuted: { cancelResume() {} },
     })
     vm.runInContext(`${handler}\nhandleMobileAdjustmentsVisibility()`, context)
     assert.equal(pauses, expectedPauses)
