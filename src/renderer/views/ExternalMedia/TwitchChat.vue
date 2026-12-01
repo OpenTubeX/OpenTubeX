@@ -293,6 +293,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp } from '../../helpers/utils'
 import store from '../../store/index'
@@ -528,7 +529,8 @@ async function toggleEmotePicker() {
  * @param {KeyboardEvent} event
  */
 function closeEmotePicker(event) {
-  if (!showEmotePicker.value) return
+  // Escape in the search can cancel text that an input method composes.
+  if (!showEmotePicker.value || isComposingKey(event)) return
   event.stopPropagation()
   event.preventDefault()
   showEmotePicker.value = false

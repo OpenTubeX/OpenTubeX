@@ -96,6 +96,7 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtInput from '../FtInput/FtInput.vue'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 
 /**
@@ -237,6 +238,8 @@ function handleGridKeydown(event) {
  * @param {KeyboardEvent} event
  */
 function handleSearchKeydown(event) {
+  // These keys pick and confirm candidates while an input method composes text.
+  if (isComposingKey(event)) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     focusButton(emoteButtons()[0])
