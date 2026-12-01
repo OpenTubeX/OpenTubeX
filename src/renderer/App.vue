@@ -450,9 +450,9 @@
                       class="mobileLinkSubmenuArrow"
                       aria-hidden="true"
                     />
-                    <!-- Image icons cannot turn into the check mark. -->
+                    <!-- For rows whose icon does not already turn into the check mark, such as images. -->
                     <FtIcon
-                      v-else-if="action.checked && typeof action.icon === 'string'"
+                      v-else-if="action.checked && action.icon?.[1] !== 'check'"
                       class="mobileLinkActionCheck"
                       :icon="['fas', 'check']"
                       aria-hidden="true"
