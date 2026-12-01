@@ -2401,7 +2401,7 @@ import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE
 import { NORMAL_PLAYBACK_RATE, getPlaybackRatePresets, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
-import { createMobilePlayerAdjustments } from '../../helpers/mobilePlayerAdjustments'
+import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
 import {
   isCapacitorMobilePlayer,
   useMobileFullscreenGestures,
@@ -6008,6 +6008,8 @@ function isPlayerSurfaceTarget(target) {
 }
 
 const mobileAdjustments = createMobilePlayerAdjustments({
+  // iOS sets the device brightness, which has no override to hand back.
+  systemBrightness: !process.env.IS_IOS,
   getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
   async read(action) {
     if (action === 'speed') {
@@ -6036,6 +6038,10 @@ const mobileAdjustments = createMobilePlayerAdjustments({
     // applyPlaybackRate already shows the multiplier OSD. Like it, the
     // brightness and volume OSDs show only their icon and value.
     if (action === 'speed') return
+    if (value === SYSTEM_BRIGHTNESS) {
+      showValueChange(t('Global.Auto'), 'sun', { revealControls: false })
+      return
+    }
     showValueChange(`${Math.round(value * 100)}%`, action === 'brightness' ? 'sun' : 'volume-high', { revealControls: false, level: value })
   },
   onError(error) {
