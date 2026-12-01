@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Badge delle promozioni a pagamento
       A-B Repeat: Ripetizione A-B
       Full Screen Video Title: Titolo del video in finestra intera e a schermo intero
+    Show Watch Dates: Mostra le date di visione
   Data Settings:
     Backup separate profile data: "Questo backup contiene anche i dati di {count} profilo separato, che vengono ripristinati in quel profilo. | Questo backup contiene anche i dati di {count} di profili separati, che vengono ripristinati in quei profili. | Questo backup contiene anche i dati di {count} profili separati, che vengono ripristinati in quei profili."
     Subscription cache file: "Questo file memorizza nella cache solo i video delle tue iscrizioni, non i canali. Scegli invece profiles.db o un'esportazione delle iscrizioni."
@@ -2359,6 +2360,7 @@ Video:
   Save Thumbnail: Salva miniatura
   IP block account hint: OpenTubeX può riprodurre questi video anche con il tuo account YouTube. Accedi in Impostazioni > Account e sincronizzazione.
   Retry With YouTube Account: Riprova con l'account YouTube
+  Watched On: Guardato il {date}
 Playlist:
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
@@ -2705,6 +2707,7 @@ Tooltips:
     Bedtime Reminder: "Mette in pausa il video e ti ricorda di smettere di guardare tra l'orario di inizio e quello di fine."
     Shorten View Counts: Mostra in forma abbreviata i conteggi delle visualizzazioni, dei commenti e dei Mi piace ai commenti già arrotondati da YouTube, ad esempio 14 mila invece di 14.000. I conteggi esatti vengono sempre mostrati per intero.
     Blocked Items: Nascondi rimuove video, playlist e canali che corrispondono agli elenchi qui sotto. Sfoca li mostra sfocati finché non li riveli. Mostra ignora gli elenchi.
+    Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
   Subscription Settings:
     Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
     Fetch Feed on Startup: Se abilitato, OpenTubeX recupera automaticamente il feed delle iscrizioni all'avvio e all'apertura di una nuova finestra.

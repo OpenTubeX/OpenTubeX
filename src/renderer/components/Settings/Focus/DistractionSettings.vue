@@ -46,6 +46,19 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :description="t('Tooltips.Distraction Free Settings.Show Watch Dates')"
+        :title="t('Settings.Distraction Free Settings.Show Watch Dates')"
+        :icon="['fas', 'clock-rotate-left']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Distraction Free Settings.Show Watch Dates')"
+          hide-label
+          :default-value="store.getters.getShowWatchDates"
+          setting-key="showWatchDates"
+          @change="store.dispatch('updateShowWatchDates', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :title="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
         :icon="['fas', 'font']"
       >

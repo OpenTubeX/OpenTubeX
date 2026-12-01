@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Ordainpeko sustapenaren bereizgarria
       A-B Repeat: A-B errepikapena
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
+    Show Watch Dates: Erakutsi ikusteko datak
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -2369,6 +2370,7 @@ Video:
   Save Thumbnail: Gorde miniatura
   IP block account hint: OpenTubeX-ek bideo horiek zure YouTube kontuarekin ere erreproduzi ditzake. Hasi saioa Ezarpenak > Kontuak eta sinkronizazioa atalean.
   Retry With YouTube Account: Saiatu berriro YouTube kontuarekin
+  Watched On: '{date} egunean ikusia'
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2715,6 +2717,7 @@ Tooltips:
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
     Shorten View Counts: YouTube-k dagoeneko biribildu dituen ikustaldi-, iruzkin- eta iruzkinetako atsegite-kopuruak modu laburtuan erakusten ditu; adibidez, 14K, 14.000 ordez. Kopuru zehatzak osorik erakusten dira beti.
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
+    Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
   Subscription Settings:
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Fetch Feed on Startup: Gaituta dagoenean, OpenTubeX aplikazioak harpidetza-jarioa automatikoki eskuratuko du abioan eta leiho berri bat irekitzean.

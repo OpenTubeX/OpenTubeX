@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: 付費宣傳標章
       A-B Repeat: A-B 循環
       Full Screen Video Title: 全視窗與全螢幕模式的影片標題
+    Show Watch Dates: 顯示觀看日期
   Data Settings:
     Backup separate profile data: "此備份還包含 {count} 個獨立設定檔的資料，這些資料會還原到對應的設定檔中。"
     Subscription cache file: "此檔案只快取了你訂閱中的影片，不包含頻道本身。請改為選擇 profiles.db 或訂閱匯出檔案。"
@@ -2362,6 +2363,7 @@ Video:
   Save Thumbnail: 儲存縮圖
   IP block account hint: OpenTubeX 也可以使用您的 YouTube 帳戶播放這些影片。請在 設定 > 帳戶與同步 中登入。
   Retry With YouTube Account: 使用 YouTube 帳戶重試
+  Watched On: 觀看於 {date}
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -2708,6 +2710,7 @@ Tooltips:
     Bedtime Reminder: "在開始時間與結束時間之間暫停影片，並提醒你停止觀看。"
     Shorten View Counts: 將 YouTube 已四捨五入的觀看次數、留言數與留言按讚數以縮寫顯示，例如以 14K 取代 14,000。精確數字一律完整顯示。
     Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。「顯示」會忽略這些清單。
+    Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
   Subscription Settings:
     Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Fetch Feed on Startup: 啟用後，OpenTubeX 會在啟動及開啟新視窗時自動擷取您的訂閱動態消息。

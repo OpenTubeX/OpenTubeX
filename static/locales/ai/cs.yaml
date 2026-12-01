@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Označení placené propagace
       A-B Repeat: Opakování A-B
       Full Screen Video Title: Název videa v režimu celého okna a celé obrazovky
+    Show Watch Dates: Zobrazovat data zhlédnutí
   Data Settings:
     Backup separate profile data: "Tato záloha obsahuje také data {count} samostatného profilu, která se obnoví do tohoto profilu. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů."
     Subscription cache file: "Tento soubor obsahuje jen mezipaměť videí z vašich odběrů, ne samotné kanály. Vyberte místo něj profiles.db nebo export odběrů."
@@ -2359,6 +2360,7 @@ Video:
   Save Thumbnail: Uložit miniaturu
   IP block account hint: OpenTubeX může tato videa přehrávat také s vaším účtem YouTube. Přihlaste se v sekci Nastavení > Účty a synchronizace.
   Retry With YouTube Account: Zkusit znovu pomocí účtu YouTube
+  Watched On: Zhlédnuto {date}
 Playlist:
   Playlist Already Preloaded: "Všechna videa v playlistu jsou již přednačtena"
   Playlist Preload Progress: "Přednačítání videí: {completed} z {requested}"
@@ -2705,6 +2707,7 @@ Tooltips:
     Bedtime Reminder: "Pozastaví video a mezi časem začátku a konce vám připomene, abyste přestali sledovat."
     Shorten View Counts: Zobrazí počty zhlédnutí, komentářů a hodnocení komentářů, které YouTube již zaokrouhlil do zkrácené podoby, například 14K místo 14,000. Přesné počty se vždy zobrazují celé.
     Blocked Items: Skrýt odstraní videa, playlisty a kanály, které odpovídají seznamům níže. Rozmazat je zobrazí rozmazané, dokud je neodkryjete. Zobrazit seznamy ignoruje.
+    Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
   Subscription Settings:
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
     Fetch Feed on Startup: Pokud je funkce zapnutá, OpenTubeX automaticky načte kanál odběrů při spuštění a při otevření nového okna.

@@ -1771,6 +1771,7 @@ Settings:
       Paid Promotion Badge: 유료 프로모션 배지
       A-B Repeat: A-B 반복
       Full Screen Video Title: 전체 창 및 전체 화면의 동영상 제목
+    Show Watch Dates: 시청 날짜 표시
   Data Settings:
     Backup separate profile data: "이 백업에는 독립 프로필 {count}개의 데이터도 포함되어 있으며, 해당 프로필로 복원됩니다."
     Subscription cache file: "이 파일에는 구독한 채널의 동영상 캐시만 있고 채널 자체는 없습니다. 대신 profiles.db 또는 구독 내보내기 파일을 선택하세요."
@@ -2722,6 +2723,7 @@ Video:
   Save Thumbnail: 썸네일 저장
   IP block account hint: OpenTubeX는 이러한 동영상을 YouTube 계정으로 재생할 수도 있습니다. 설정 > 계정 및 동기화에서 로그인하세요.
   Retry With YouTube Account: YouTube 계정으로 다시 시도
+  Watched On: '{date}에 시청함'
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -3097,6 +3099,7 @@ Tooltips:
     Hide Subscriptions Live: 이 설정은 "{settingsSection}"의 "{subsection}" 섹션에 있는 앱 전체 "{appWideSetting}" 설정으로 재정의됩니다
     Hide Videos, Playlists and Channels Containing Text: 단어, 단어 일부 또는 구문을 입력하면 원본 제목에 해당 텍스트가 포함된 모든 동영상, 재생목록 및 채널을 OpenTubeX 전체에서 숨깁니다. 대소문자를 구분하지 않습니다. 시청 기록, 내 재생목록 및 재생목록 안의 동영상은 제외됩니다.
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
+    Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
   Subscription Settings:
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.

@@ -1554,6 +1554,7 @@ Settings:
       Paid Promotion Badge: Oznaka plaćene promocije
       A-B Repeat: A-B ponavljanje
       Full Screen Video Title: Naslov videozapisa u punom prozoru i preko cijelog zaslona
+    Show Watch Dates: Prikaži datume gledanja
   Data Settings:
     Backup separate profile data: "Ova sigurnosna kopija sadrži i podatke {count} odvojenog profila, koji se vraćaju u taj profil. | Ova sigurnosna kopija sadrži i podatke za {count} odvojena profila, koji se vraćaju u te profile. | Ova sigurnosna kopija sadrži i podatke za {count} odvojenih profila, koji se vraćaju u te profile."
     Subscription cache file: "Ova datoteka samo sprema u predmemoriju videozapise iz tvojih pretplata, ne kanale. Umjesto nje odaberi profiles.db ili izvoz pretplata."
@@ -2395,6 +2396,7 @@ Video:
   Save Thumbnail: Spremi minijaturu
   IP block account hint: OpenTubeX može reproducirati te videozapise i tvojim YouTube računom. Prijavi se u Postavke > Računi i sinkronizacija.
   Retry With YouTube Account: Pokušaj ponovno s YouTube računom
+  Watched On: Pogledano {date}
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -2743,6 +2745,7 @@ Tooltips:
     Bedtime Reminder: "Pauzira videozapis i podsjeća vas da prestanete gledati između vremena početka i završetka."
     Shorten View Counts: Prikazuje skraćene brojeve pregleda, komentara i oznaka sviđanja komentara koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi uvijek se prikazuju u cijelosti.
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
+    Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
   Subscription Settings:
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.

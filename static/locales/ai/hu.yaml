@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Fizetett promóció jelvénye
       A-B Repeat: A-B ismétlés
       Full Screen Video Title: Videó címe teljes ablakos és teljes képernyős módban
+    Show Watch Dates: Megtekintési dátumok megjelenítése
   Data Settings:
     Backup separate profile data: "Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek abba a profilba állíthatók vissza. | Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek azokba a profilokba állíthatók vissza."
     Subscription cache file: "Ez a fájl csak a feliratkozásaid videóit tárolja gyorsítótárban, a csatornákat nem. Válaszd helyette a profiles.db fájlt vagy egy feliratkozás-exportot."
@@ -2359,6 +2360,7 @@ Video:
   Save Thumbnail: Bélyegkép mentése
   IP block account hint: Az OpenTubeX ezeket a videókat az Ön YouTube-fiókjával is le tudja játszani. Jelentkezzen be a Beállítások > Fiókok és szinkronizálás menüpontban.
   Retry With YouTube Account: Újrapróbálkozás YouTube-fiókkal
+  Watched On: 'Megtekintve: {date}'
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
@@ -2706,6 +2708,7 @@ Tooltips:
     Bedtime Reminder: "Szünetelteti a videót, és a kezdési és befejezési idő között emlékezteti, hogy hagyja abba a nézést."
     Shorten View Counts: A YouTube által már kerekített megtekintés-, hozzászólás- és hozzászóláskedvelési számok rövidített megjelenítése, például 14 E a 14 000 helyett. A pontos számok mindig teljesen jelennek meg.
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. A Megjelenítés figyelmen kívül hagyja a listákat.
+    Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
   Subscription Settings:
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.

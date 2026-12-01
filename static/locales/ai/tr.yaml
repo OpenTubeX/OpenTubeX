@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Ücretli tanıtım rozeti
       A-B Repeat: A-B tekrarı
       Full Screen Video Title: Tam pencerede ve tam ekranda video başlığı
+    Show Watch Dates: İzlenme Tarihlerini Göster
   Data Settings:
     Backup separate profile data: "Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profile geri yüklenir. | Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profillere geri yüklenir."
     Subscription cache file: "Bu dosya yalnızca aboneliklerinizdeki videoları önbelleğe alır, kanalları değil. Bunun yerine profiles.db dosyasını veya bir abonelik dışa aktarımını seçin."
@@ -2359,6 +2360,7 @@ Video:
   Save Thumbnail: Küçük Resmi Kaydet
   IP block account hint: OpenTubeX bu videoları YouTube hesabınızla da oynatabilir. Ayarlar > Hesaplar ve Eşitleme bölümünden oturum açın.
   Retry With YouTube Account: YouTube hesabıyla yeniden dene
+  Watched On: '{date} tarihinde izlendi'
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -2705,6 +2707,7 @@ Tooltips:
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: YouTube'un zaten yuvarlayarak kısalttığı izlenme, yorum ve yorum beğeni sayılarını gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar her zaman tam gösterilir.
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
+    Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
   Subscription Settings:
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
     Fetch Feed on Startup: Etkinleştirildiğinde OpenTubeX, başlangıçta ve yeni pencere açıldığında abonelik akışınızı otomatik olarak getirir.

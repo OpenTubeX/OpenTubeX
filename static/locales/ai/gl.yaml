@@ -1560,6 +1560,7 @@ Settings:
       Paid Promotion Badge: Distintivo de promoción pagada
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título do vídeo en xanela completa e pantalla completa
+    Show Watch Dates: Amosar as datas de visualización
   Data Settings:
     Backup separate profile data: "Esta copia de seguranza tamén contén os datos de {count} perfil separado, que se restaura nese perfil. | Esta copia de seguranza tamén contén os datos de {count} perfís separados, que se restauran eses perfís."
     Subscription cache file: "Este ficheiro só garda na caché os vídeos das túas subscricións, non as canles. Escolle profiles.db ou unha exportación de subscricións."
@@ -2419,6 +2420,7 @@ Video:
   Save Thumbnail: Gardar miniatura
   IP block account hint: OpenTubeX tamén pode reproducir estes vídeos coa túa conta de YouTube. Inicia sesión en Axustes > Contas e sincronización.
   Retry With YouTube Account: Tentar de novo coa conta de YouTube
+  Watched On: Visto o {date}
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista xa están precargados"
   Playlist Preload Progress: "Precargando vídeos: {completed} de {requested}"
@@ -2767,6 +2769,7 @@ Tooltips:
     Bedtime Reminder: "Pausa o vídeo e lémbrache que deixes de velo entre a hora de inicio e a de fin."
     Shorten View Counts: Amosa de forma abreviada as cifras de visualizacións, de comentarios e de valoracións positivas dos comentarios que YouTube xa redondeou, por exemplo 14 mil en lugar de 14 000. As cifras exactas sempre se amosan completas.
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
+    Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
   Subscription Settings:
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.

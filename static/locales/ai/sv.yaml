@@ -1546,6 +1546,7 @@ Settings:
       Paid Promotion Badge: Märket för betald marknadsföring
       A-B Repeat: A-B-upprepning
       Full Screen Video Title: Videotitel i helfönster och helskärm
+    Show Watch Dates: Visa visningsdatum
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -2360,6 +2361,7 @@ Video:
   Save Thumbnail: Spara miniatyrbild
   IP block account hint: OpenTubeX kan också spela upp de här videorna med ditt YouTube-konto. Logga in under Inställningar > Konton och synkronisering.
   Retry With YouTube Account: Försök igen med YouTube-konto
+  Watched On: Sedd {date}
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
@@ -2706,6 +2708,7 @@ Tooltips:
     Bedtime Reminder: "Pausar videon och påminner dig om att sluta titta mellan start- och sluttiden."
     Shorten View Counts: Visar antal visningar, kommentarer och gilla-markeringar på kommentarer i den förkortade form som YouTube redan har avrundat, exempelvis 14 tn i stället för 14 000. Exakta antal visas alltid i sin helhet.
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
+    Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
   Subscription Settings:
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.

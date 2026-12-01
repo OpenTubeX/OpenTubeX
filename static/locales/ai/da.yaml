@@ -1574,6 +1574,7 @@ Settings:
       Paid Promotion Badge: Mærkat for betalt promovering
       A-B Repeat: A-B-gentagelse
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
+    Show Watch Dates: Vis visningsdatoer
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -2442,6 +2443,7 @@ Video:
   Save Thumbnail: Gem miniaturebillede
   IP block account hint: OpenTubeX kan også afspille disse videoer med din YouTube-konto. Log ind under Indstillinger > Konti og synkronisering.
   Retry With YouTube Account: Prøv igen med YouTube-konto
+  Watched On: Set {date}
 Playlist:
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -2795,6 +2797,7 @@ Tooltips:
     Shorten View Counts: Viser antal visninger, kommentarer og likes på kommentarer i den forkortede form, som YouTube allerede har afrundet, f.eks. 14 t. i stedet for 14.000. Nøjagtige tal vises altid fuldt ud.
     Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
+    Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
   Subscription Settings:
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
     Fetch Feed on Startup: Når funktionen er slået til, henter OpenTubeX automatisk dit abonnementsfeed ved opstart, og når et nyt vindue åbnes.

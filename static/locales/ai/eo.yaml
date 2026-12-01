@@ -1588,6 +1588,7 @@ Settings:
       Paid Promotion Badge: Insigno de pagita reklamo
       A-B Repeat: A-B-ripeto
       Full Screen Video Title: Titolo de videaĵo en plena fenestro kaj plena ekrano
+    Show Watch Dates: Montri datojn de spektado
   Data Settings:
     Backup separate profile data: "Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} aparta profilo, kiuj restariĝos en tiu profilo. | Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} apartaj profiloj, kiuj restariĝos en tiuj profiloj."
     Subscription cache file: "Ĉi tiu dosiero nur kaŝmemoras la videojn de viaj abonoj, ne la kanalojn. Elektu anstataŭe profiles.db aŭ eksporton de abonoj."
@@ -2415,6 +2416,7 @@ Video:
   Save Thumbnail: Konservi bildeton
   IP block account hint: OpenTubeX ankaŭ povas ludi tiujn videaĵojn per via YouTube-konto. Ensalutu en Agordoj > Kontoj kaj sinkronigo.
   Retry With YouTube Account: Reprovi per YouTube-konto
+  Watched On: Spektita je {date}
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2761,6 +2763,7 @@ Tooltips:
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
     Shorten View Counts: Montras nombrojn de rigardoj, komentoj kaj ŝatoj de komentoj, kiujn YouTube jam rondigis, en mallongigita formo, ekz. 14K anstataŭ 14 000. Ĝustaj nombroj ĉiam estas montrataj plene.
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
+    Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
   Subscription Settings:
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
