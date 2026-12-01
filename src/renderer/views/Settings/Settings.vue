@@ -594,7 +594,9 @@ const LEGACY_SETTINGS_SECTION_TABS = {
   'external-software': 'external',
   proxy: 'providers',
   experimental: 'system',
-  player: 'playback',
+  // Links to the old Player Settings section, such as for casting, open the
+  // Player tab with the player's controls.
+  player: 'player',
   'caption-appearance': 'captions',
   channel: 'channels',
   storage: 'storage',
