@@ -642,6 +642,10 @@ function checkImportScope(scope) {
   if (importScopeChanged(scope)) throw new Error(PROFILE_CHANGED_MESSAGE)
 }
 
+function showProfileChangedToast() {
+  showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${PROFILE_CHANGED_MESSAGE}`, icon: ['fas', 'circle-exclamation'] })
+}
+
 async function importNewPipeBackup() {
   backupBusy.value = true
   const selected = new Set(selectedBackupSections.value)
@@ -1937,8 +1941,11 @@ async function importPlaylists() {
   // Playlist CSVs from one Takeout are imported together, so their names stay unique and
   // a picked playlists.csv can supply their original titles.
   const takeoutFiles = files.filter(file => file.name.toLowerCase().endsWith('.csv'))
-  if (takeoutFiles.length > 0) {
-    await importTakeoutPlaylistFiles(takeoutFiles)
+  // All selected files import into the profile that is active now.
+  const scope = getDataScope()
+  if (takeoutFiles.length > 0 && !await importTakeoutPlaylistFiles(takeoutFiles, scope)) {
+    showProfileChangedToast()
+    return
   }
 
   for (const file of files) {
@@ -1946,19 +1953,24 @@ async function importPlaylists() {
     try {
       if (file.name.toLowerCase().endsWith('.zip')) {
         const playlists = await readNewPipeBackupSection(file, 'playlists')
-        if (playlists !== null) await importPlaylistsByVideoId(playlists)
+        if (playlists !== null) await importPlaylistsByVideoId(playlists, scope)
         continue
       }
       const content = await file.text()
       const exportData = parseJsonObject(content)
       if (isInvidiousPlaylistsExport(exportData)) {
-        await importPlaylistsByVideoId(convertInvidiousPlaylists(exportData))
+        await importPlaylistsByVideoId(convertInvidiousPlaylists(exportData), scope)
       } else if (isLibreTubePlaylistsExport(exportData)) {
-        await importPlaylistsByVideoId(convertLibreTubePlaylists(exportData))
+        await importPlaylistsByVideoId(convertLibreTubePlaylists(exportData), scope)
       } else {
+        checkImportScope(scope)
         await importPlaylistDatabase(content)
       }
     } catch (err) {
+      if (importScopeChanged(scope)) {
+        showProfileChangedToast()
+        return
+      }
       console.error('Unable to import playlist file', file.name, err)
       showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${file.name}`, icon: ['fas', 'circle-exclamation'] })
     }
@@ -1994,9 +2006,15 @@ async function importPlaylistsByVideoId(playlists, scope = getDataScope()) {
   showPlaylistsImportedToast(playlists.length, playlists.length)
 }
 
-async function importTakeoutPlaylistFiles(files) {
+/**
+ * @param {File[]} files
+ * @param {string | null} scope the profile data the import started in
+ * @returns {Promise<boolean>} false when it stopped after a profile switch
+ */
+async function importTakeoutPlaylistFiles(files, scope) {
   let importedCount = 0
   let failed = false
+  let profileChanged = false
   const reportError = (error, filename) => {
     failed = true
     console.error('Unable to import Takeout playlist', filename, error)
@@ -2004,15 +2022,20 @@ async function importTakeoutPlaylistFiles(files) {
   }
   try {
     await forEachTakeoutPlaylistFile(files, async playlist => {
+      if (profileChanged || importScopeChanged(scope)) {
+        profileChanged = true
+        return
+      }
       await importExternalPlaylist(playlist)
       importedCount++
     }, reportError)
   } catch (error) {
     reportError(error, files.map(file => file.name).join(', '))
   }
-  if (importedCount > 0 && !failed) {
+  if (importedCount > 0 && !failed && !profileChanged) {
     showPlaylistsImportedToast(importedCount, importedCount)
   }
+  return !profileChanged
 }
 
 /**

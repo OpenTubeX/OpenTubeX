@@ -7,6 +7,8 @@ import * as playlistPreferences from '../../src/renderer/helpers/playlist-prefer
 
 const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
 const importSource = source.slice(source.indexOf('async function importPlaylists()'), source.indexOf('async function exportPlaylists()'))
+// Imports stop after a profile switch, which these tests do not make.
+const importScope = { getDataScope: () => null, importScopeChanged: () => false, checkImportScope: () => {} }
 const takeoutSource = source.slice(source.indexOf('async function importExternalPlaylist('), source.indexOf('async function normalizeImportedPlaylistThumbnail('))
 
 for (const [preference, existing] of [[undefined, true], [false, true], [true, false]]) {
@@ -19,6 +21,7 @@ for (const [preference, existing] of [[undefined, true], [false, true], [true, f
       isInvidiousPlaylistsExport: () => false,
       isLibreTubePlaylistsExport: () => false,
       ...playlistPreferences,
+      ...importScope,
       allPlaylists: { value: existing ? [current] : [] },
       pickFilesWithPicker: async () => [{ name: 'playlist.db', text: async () => JSON.stringify(imported) }],
       IMPORT_DIRECTORY_ID: 'import',
@@ -77,6 +80,7 @@ test('playlist import applies each picked database file to the previous file\'s 
     isInvidiousPlaylistsExport: () => false,
     isLibreTubePlaylistsExport: () => false,
     ...playlistPreferences,
+    ...importScope,
     allPlaylists: playlists,
     pickFilesWithPicker: async () => [file('first'), file('second')],
     IMPORT_DIRECTORY_ID: 'import',
@@ -109,6 +113,7 @@ test('playlist import reports a malformed database file and continues with the n
     isInvidiousPlaylistsExport: () => false,
     isLibreTubePlaylistsExport: () => false,
     ...playlistPreferences,
+    ...importScope,
     allPlaylists: { value: [] },
     pickFilesWithPicker: async () => [
       { name: 'broken.db', text: async () => '[not json]' },
