@@ -154,25 +154,11 @@
         </div>
       </div>
     </Teleport>
-    <div
+    <LiveChatSkeleton
       v-if="isLoading"
-      class="liveChatSkeleton"
       :style="{ blockSize: chatHeight }"
       data-tab-loading-indicator
-      aria-hidden="true"
-    >
-      <div
-        v-for="index in 24"
-        :key="index"
-        class="liveChatSkeletonMessage"
-      >
-        <div class="liveChatSkeletonAvatar ft-shimmer" />
-        <div class="liveChatSkeletonContent">
-          <div class="liveChatSkeletonAuthor ft-shimmer" />
-          <div class="liveChatSkeletonText ft-shimmer" />
-        </div>
-      </div>
-    </div>
+    />
     <div
       v-else-if="hasError"
       class="messageContainer"
@@ -461,6 +447,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import LiveChatSkeleton from '../LiveChatSkeleton/LiveChatSkeleton.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'
