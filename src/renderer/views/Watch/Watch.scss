@@ -70,6 +70,20 @@
   animation-play-state: paused;
 }
 
+@keyframes player-error-enter {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes player-error-icon-enter {
+  from {
+    scale: 0.4;
+    rotate: -60deg;
+  }
+}
+
 @keyframes video-player-placeholder-loader-appear {
   from {
     display: none;
@@ -208,87 +222,210 @@
         inline-size: 100%;
       }
 
+      // Material 3 Expressive error state: a dark card over the blurred
+      // thumbnail, its icon in an expressive shape, and pill actions.
       &.videoPlayerError {
         aspect-ratio: 16 / 9;
         inline-size: 100%;
         overflow: hidden;
+        border-radius: calc(12px * var(--ui-roundness));
         background-color: #000;
 
         .videoThumbnail {
           block-size: 100%;
           object-fit: cover;
-          filter: brightness(0.55) var(--content-filter,);
+          // Scaled so the blur does not fade in from the edges.
+          scale: 1.15;
+          filter: blur(20px) brightness(0.5) var(--content-filter,);
         }
       }
 
       .errorContainer {
         position: absolute;
-        inset: 30px;
+        inset: 24px;
         display: grid;
-        place-content: center;
+        // Long messages scroll from their start instead of overflowing above it.
+        place-content: safe center;
+        container: player-error / size;
       }
 
       .errorWrapper {
+        box-sizing: border-box;
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        gap: 20px;
-        padding: 10px;
-        border-radius: calc(20px * var(--ui-roundness));
-        background-color: rgb(0 0 0 / 90%);
+        gap: 16px;
+        max-inline-size: 520px;
+        padding-block: 28px 24px;
+        padding-inline: 28px;
+        border-radius: var(--shape-corner-extra-large);
         color: #fff;
+        // The card stays dark in every theme, like the player's other notices.
+        background: linear-gradient(145deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%)), rgb(20 20 20 / 82%);
+        // No drop shadow: the scrolling container would clip it.
+        box-shadow: inset 0 1px rgb(255 255 255 / 14%), inset 0 0 0 1px rgb(255 255 255 / 6%);
+        text-align: center;
+        animation: player-error-enter var(--motion-default-spatial) backwards;
+      }
+
+      .errorIconShape {
+        --error-shape-size: 88px;
+
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        inline-size: var(--error-shape-size);
+        block-size: var(--error-shape-size);
+        // Material's dark-scheme error container, as the card is always dark.
+        color: #ffdad6;
+        font-size: calc(var(--error-shape-size) * 0.42);
+        animation: player-error-icon-enter var(--motion-slow-spatial) backwards;
+
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background-color: #93000a;
+          clip-path: var(--shape-cookie-9);
+        }
+
+        // Other states, such as members-only videos, are not failures.
+        &.errorIconShapeCustom {
+          color: var(--text-with-main-color);
+
+          &::before {
+            background-color: var(--primary-color);
+          }
+        }
       }
 
       .errorIcon {
-        font-size: 80px;
+        position: relative;
       }
 
       .errorContent {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
+        align-items: center;
+        gap: 12px;
+        min-inline-size: 0;
       }
 
       .errorMessage {
         margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 26px;
+        overflow-wrap: anywhere;
       }
 
       .restrictedPlaybackHint {
         margin: 0;
-        color: rgb(255 255 255 / 75%);
+        color: rgb(255 255 255 / 72%);
         font-size: 14px;
+        line-height: 20px;
       }
 
       .errorActions {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        justify-content: center;
+        gap: 8px;
+        margin-block-start: 4px;
       }
 
       .errorActionButton {
-        // The overlay stays dark in every theme, so the outlined buttons
-        // cannot use the theme's text colors.
+        // Tonal pills on the dark card. The first action is the filled one.
+        --button-height: 48px;
+        --button-container: rgb(255 255 255 / 14%);
         --button-foreground: #fff;
-        --button-border: rgb(255 255 255 / 60%);
+        --button-border: transparent;
+        --button-padding-inline: 20px;
 
         margin: 0;
-        min-block-size: 44px;
         max-inline-size: 100%;
+        font-weight: 600;
         white-space: normal;
+
+        &:first-child {
+          --button-container: #fff;
+          --button-foreground: #1d1b20;
+        }
+      }
+
+      // Narrow players, such as Shorts next to their action rail.
+      @container player-error (width < 320px) {
+        .errorWrapper {
+          gap: 12px;
+          padding-block: 24px 20px;
+          padding-inline: 16px;
+        }
+
+        .errorIconShape {
+          --error-shape-size: 72px;
+        }
+
+        .errorMessage {
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        .errorActionButton {
+          --button-padding-inline: 16px;
+        }
+      }
+
+      // Short players, such as the inline one on phones: the icon moves beside the text.
+      @container player-error (height < 300px) {
+        .errorWrapper {
+          flex-direction: row;
+          align-items: center;
+          gap: 16px;
+          padding: 16px;
+          border-radius: var(--shape-corner-large-increased);
+          text-align: start;
+        }
+
+        .errorIconShape {
+          --error-shape-size: 56px;
+        }
+
+        .errorContent {
+          align-items: flex-start;
+          gap: 8px;
+        }
+
+        .errorMessage {
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        .errorActions {
+          justify-content: flex-start;
+          margin-block-start: 0;
+        }
+      }
+
+      @container player-error (height < 300px) and (width < 400px) {
+        .errorWrapper {
+          gap: 12px;
+        }
+
+        .errorIconShape {
+          --error-shape-size: 44px;
+        }
+      }
+
+      @container player-error (height < 300px) and (width < 280px) {
+        .errorIconShape {
+          display: none;
+        }
       }
 
       @media only screen and (width <= 680px) {
         .errorContainer {
-          inset: 10px;
-        }
-
-        .errorWrapper {
-          gap: 10px;
-        }
-
-        .errorIcon {
-          font-size: 60px;
+          inset: 12px;
         }
       }
     }
@@ -843,7 +980,8 @@
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
-      filter: brightness(0.55) var(--content-filter,);
+      scale: 1.15;
+      filter: blur(20px) brightness(0.5) var(--content-filter,);
     }
 
     .shortsNextPreview {
@@ -1218,16 +1356,54 @@
         -webkit-line-clamp: 2;
       }
 
+      // The rail overlays the player's end edge, like on phones: icons only,
+      // clear of the top controls and the seek bar, and scrolling when the
+      // player is too short for every action.
       .shortsActionRail {
-        position: absolute;
+        position: relative;
         z-index: 5;
-        inset-inline-end: 8px;
-        inset-block-end: 16px;
+        grid-column: 2;
+        grid-row: 1;
+        place-self: start end;
+        box-sizing: border-box;
+        block-size: max(0px, calc(var(--shorts-player-height) - 60px));
+        margin-block-start: 60px;
+        margin-inline-end: 8px;
+        justify-content: safe flex-end;
+        gap: 8px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
         color: #fff;
+
+        > :not(.os-scrollbar) {
+          flex-shrink: 0;
+        }
       }
 
       .shortsAction {
+        gap: 0;
+        max-inline-size: 44px;
         color: #fff;
+      }
+
+      .shortsComponentAction :deep(.iconButton),
+      .shortsSoundThumbnail,
+      .shortsNavigationButton,
+      .shortsActionSkeleton > span,
+      .shortsSkeletonSound {
+        inline-size: 42px;
+        block-size: 42px;
+      }
+
+      .shortsAction:not(.shortsActionSkeleton) > span {
+        display: none;
+      }
+
+      // Keep the error card centered and clear of the rail on both sides.
+      // :where() lets the landscape Capacitor layout, which places the rail
+      // beside the player, override it.
+      .shortsSwipeViewport > .videoPlayer :where(.errorContainer) {
+        inset-inline: 58px;
       }
 
       .shortsNextPreview {
@@ -1416,6 +1592,7 @@
   :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsLinkedVideo) {
     margin-block-start: 0;
   }
+
 }
 
 :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsMetadataAction) {
@@ -1500,8 +1677,21 @@
     background-color: #000;
   }
 
-  :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoPlayerError) {
+  // The error card extends past the narrow player, so the player stops clipping
+  // and its blurred thumbnail clips itself instead. These outrank the Shorts
+  // player's `.videoPlayer:has(.errorContainer)` rules. The card reaches over
+  // the title in the gutter, so it stacks above it and only the card itself
+  // takes input.
+  :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoArea .videoPlayer.videoPlayerError:has(.errorContainer)) {
+    z-index: 5;
+    // Without clipping, the grid would size the player to fit its thumbnail.
+    min-inline-size: 0;
     overflow: visible;
+  }
+
+  :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoArea .videoPlayerError .videoThumbnail) {
+    scale: none;
+    clip-path: inset(0 round calc(12px * var(--ui-roundness)));
   }
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoArea .ftVideoPlayer.shortsPlayer:has(.phonePlayerOptions[open])) {
@@ -1518,6 +1708,7 @@
     inline-size: min(560px, calc(100vw - 200px));
     padding: 8px;
     overflow: hidden auto;
+    pointer-events: none;
     transform: translateX(-50%);
   }
 
@@ -1529,6 +1720,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     flex: none;
+    pointer-events: auto;
   }
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoPlayerError .errorContent) {
@@ -1537,17 +1729,6 @@
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoPlayerError :is(.errorMessage, .errorActionButton)) {
     overflow-wrap: anywhere;
-  }
-
-  @media (width < 600px) {
-    :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoPlayerError .errorWrapper) {
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    :global(.capacitorTabs .videoLayout.shortsPlayerActive .videoPlayerError .errorIcon) {
-      font-size: 32px;
-    }
   }
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive .streamPlaceholderOverlay) {

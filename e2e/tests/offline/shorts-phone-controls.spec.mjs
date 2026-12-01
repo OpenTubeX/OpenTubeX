@@ -438,9 +438,16 @@ test('landscape Shorts keep long playback errors and retry actions readable', as
     expect(bounds.x).toBeGreaterThanOrEqual(containerBounds.x - 1)
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(containerBounds.x + containerBounds.width + 1)
   }
+  // The error extends past the narrow player, which must not clip its start.
+  const hitsStart = element => element.evaluate(node => {
+    const bounds = node.getBoundingClientRect()
+    return node.contains(document.elementFromPoint(bounds.left + 24, bounds.top + Math.min(bounds.height / 2, 12)))
+  })
+  expect(await hitsStart(container.locator('.errorMessage'))).toBe(true)
   await expect.poll(() => container.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto')
   await container.evaluate(element => { element.scrollTop = element.scrollHeight })
   expect(await container.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  expect(await hitsStart(container.locator('.errorActionButton').first())).toBe(true)
   await page.setViewportSize({ width: 420, height: 320 })
   const narrowContainerBounds = await container.boundingBox()
   const narrowRailBounds = await page.locator('.shortsActionRail').boundingBox()
