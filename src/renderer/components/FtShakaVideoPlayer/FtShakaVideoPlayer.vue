@@ -6102,9 +6102,8 @@ const {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
     const distance = seconds * multiplier
-    const startTime = video.value.currentTime
     seekBySeconds(distance, true, false, false)
-    return video.value.currentTime - startTime
+    return distance
   },
   isTwoFingerTapEnabled: mobileChapterTapsEnabled,
   onTwoFingerDoubleTap: direction => {
@@ -11552,6 +11551,7 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
 
   const currentTime = video_.currentTime
   const newTime = currentTime + seconds
+  if (showPopUp && accumulatedSeekSeconds === 0) accumulatedSeekOrigin = currentTime
 
   if (newTime < seekRange.start) {
     rememberSeekPosition(seekRange.start, true)
@@ -11568,7 +11568,11 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
     video_.currentTime = newTime
   }
   if (showPopUp) {
-    const totalSeconds = accumulatedSeekSeconds + seconds
+    // Measure from where the accumulated seek started. Each seek continues from
+    // the current position, so near the start or end of the video, adding up
+    // the requested seconds would count seconds that were never skipped.
+    const target = Math.min(Math.max(accumulatedSeekOrigin + accumulatedSeekSeconds + seconds, seekRange.start), seekRange.end)
+    const totalSeconds = target - accumulatedSeekOrigin
     const popUpLayout = totalSeconds > 0
       ? { icon: 'arrow-right', invertContentOrder: true }
       : { icon: 'arrow-left', invertContentOrder: false }
@@ -14632,6 +14636,8 @@ const invertValueChangeContentOrder = ref(false)
 const valueChangeLevel = ref(null)
 let valueChangeTimeout = null
 let accumulatedSeekSeconds = 0
+// The playback position where the accumulated seek started.
+let accumulatedSeekOrigin = 0
 
 // Gestures with live feedback take over the OSD while they run.
 const valueChangeOsd = computed(() => {

@@ -10,6 +10,7 @@ function fixture(t, { time = 50, live = false } = {}) {
   const writes = []
   const state = {
     accumulatedSeekSeconds: 0,
+    accumulatedSeekOrigin: 0,
     hasPlaybackPosition: { value: false },
     hasLoaded: { value: true },
     videoLayoutReady: { value: true },
@@ -58,8 +59,10 @@ for (const live of [false, true]) {
     const { state, writes, seekBySeconds } = fixture(t, { time: 98, live })
     seekBySeconds(5, false, true)
     assert.equal(writes.at(-1), 100)
+    // The OSD shows how far the position moved, not the requested seconds.
+    assert.equal(state.valueChangeMessage.value, '2s')
     seekBySeconds(-200, false, true)
     assert.equal(writes.at(-1), 0)
-    assert.equal(state.valueChangeMessage.value, '195s')
+    assert.equal(state.valueChangeMessage.value, '98s')
   })
 }
