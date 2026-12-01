@@ -93,30 +93,61 @@ function materializeRevision(revisions, index) {
 const VIDEO_FEED_FIELDS = new Set(['videos', 'liveStreams', 'shorts'])
 export const FEED_TITLES_TYPE = 'feed-titles'
 /**
+ * Link titles that YouTube shows for linked videos and channels change with
+ * those pages and with how the app parses them, not with the description.
+ * @param {string} html
+ */
+function withoutLinkTitles(html) {
+  return html.replaceAll(/<a href="([^"]*)" data-link-icon="[a-z\d]+">[^<]*<\/a>/g, '$1')
+}
+
+/**
  * The history used to keep the title and description that the watch page
- * showed, which YouTube may have translated. A saved translation of the
- * current text is that text, not an earlier one, so it becomes the original.
- * Revisions saved with known original texts are left alone, as the creator
- * may have rewritten the text in another language that translates the same.
+ * showed, which YouTube may have translated, and the description as the HTML
+ * that the page rendered. A saved rendering or translation of the current
+ * text is that text, not an earlier one, so it becomes the plain original.
+ * Descriptions are compared as saved, as those that the Invidious API sent
+ * were already plain text.
+ * Revisions saved with known original texts are not taken for translations,
+ * as the creator may have rewritten the text in another language that
+ * translates the same.
  * @param {object[]} revisions
- * @param {{ title: string, description: string, localizedTitle?: string, localizedDescription?: string }} input
+ * @param {{ title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string }} input
  */
 async function replaceSavedTranslations(revisions, input) {
   const title = normalizeText(input.title, MAX_TITLE_LENGTH)
   const description = normalizeText(input.description, MAX_DESCRIPTION_LENGTH)
   const localizedTitle = normalizeText(input.localizedTitle, MAX_TITLE_LENGTH)
+  const descriptionHtml = typeof input.descriptionHtml === 'string'
+    ? withoutLinkTitles(normalizeText(input.descriptionHtml, MAX_DESCRIPTION_LENGTH))
+    : null
+  const localizedDescriptionHtml = typeof input.localizedDescriptionHtml === 'string'
+    ? withoutLinkTitles(normalizeText(input.localizedDescriptionHtml, MAX_DESCRIPTION_LENGTH))
+    : null
   const localizedDescription = typeof input.localizedDescription === 'string'
     ? normalizeText(input.localizedDescription, MAX_DESCRIPTION_LENGTH)
     : null
 
+  // Only a page that knows the original texts also sends their translation.
+  const knowsOriginals = typeof input.localizedTitle === 'string'
+
   for (const revision of revisions) {
-    if (revision.originalTexts === true) continue
     const replacement = {}
-    if (title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
+    // Replaced texts are originals, which a later translation may equal.
+    const hasOriginalTitle = revision.originalTexts === true || revision.hasOriginalTitle === true
+    const hasOriginalDescription = revision.originalTexts === true || revision.hasOriginalDescription === true
+    if (!hasOriginalTitle && title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
       replacement.title = title
+      replacement.hasOriginalTitle = true
     }
-    if (localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription) {
+    const isTranslation = !hasOriginalDescription && (revision.plainDescription
+      // Saved from a page that did not know the original texts.
+      ? localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription
+      : localizedDescriptionHtml !== null && localizedDescriptionHtml !== descriptionHtml && withoutLinkTitles(revision.description ?? '') === localizedDescriptionHtml)
+    if (isTranslation || (!revision.plainDescription && withoutLinkTitles(revision.description ?? '') === descriptionHtml)) {
       replacement.description = description
+      replacement.plainDescription = true
+      if (knowsOriginals) replacement.hasOriginalDescription = true
     }
     if (Object.keys(replacement).length === 0) continue
 
@@ -160,10 +191,12 @@ async function findFeedTitles(videoId) {
  * bytes are supplied by the main process so a replacement is detected even when
  * YouTube reuses the same thumbnail URL.
  *
- * The title and description are the creator's originals. The localized ones
- * are YouTube's translation of them, if known.
+ * The title and description are the creator's originals, the description as
+ * plain text, so that the history does not change with how it is rendered.
+ * The HTML description is the watch page's rendering of the original, and the
+ * localized texts are YouTube's translation of them, if known.
  *
- * @param {{ videoId: string, title: string, description: string, localizedTitle?: string, localizedDescription?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
+ * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
   return enqueue(async () => {
@@ -196,6 +229,7 @@ export function updateVideoMetadataCache(input) {
     const current = {
       title: normalizeText(input.title, MAX_TITLE_LENGTH),
       description: normalizeText(input.description, MAX_DESCRIPTION_LENGTH),
+      plainDescription: true,
       thumbnailUrl,
       thumbnail,
       cachedAt: observedAt
@@ -255,7 +289,7 @@ export function updateVideoMetadataCache(input) {
       const latest = revisions.at(-1)
       // Original texts that confirm the latest revision keep it from being
       // taken for a saved translation later.
-      const confirmed = { lastObservedAt: current.cachedAt, ...originalTexts }
+      const confirmed = { lastObservedAt: current.cachedAt, plainDescription: true, ...originalTexts }
       await videoMetadataCache.updateAsync({ _id: latest._id }, { $set: confirmed })
       Object.assign(latest, confirmed)
     }
