@@ -35,6 +35,8 @@ const state = {
   subscriptionFeedRefreshInProgress: false,
   subscriptionFeedRefreshTab: null,
   subscriptionFeedRefreshProgress: 0,
+  // The feed whose closed-app refresh results are being applied to the cache
+  subscriptionFeedImportTab: null,
   subscriptionFeedLastRefreshTimestamp: null,
   subscriptionFeedNextAutoRefreshTimestamp: null,
   subscriptionShortsLastRefreshTimestamp: null,
@@ -51,6 +53,7 @@ const getters = {
   getSubscriptionFeedRefreshInProgress: (state) => state.subscriptionFeedRefreshInProgress,
   getSubscriptionFeedRefreshTab: (state) => state.subscriptionFeedRefreshTab,
   getSubscriptionFeedRefreshProgress: (state) => state.subscriptionFeedRefreshProgress,
+  getSubscriptionFeedImportTab: (state) => state.subscriptionFeedImportTab,
   getSubscriptionFeedLastRefreshTimestamp: (state) => state.subscriptionFeedLastRefreshTimestamp,
   getSubscriptionFeedNextAutoRefreshTimestamp: (state) => state.subscriptionFeedNextAutoRefreshTimestamp,
   getSubscriptionShortsLastRefreshTimestamp: (state) => state.subscriptionShortsLastRefreshTimestamp,
@@ -676,6 +679,9 @@ const mutations = {
   },
   setSubscriptionFeedRefreshProgress(state, payload) {
     state.subscriptionFeedRefreshProgress = payload
+  },
+  setSubscriptionFeedImportTab(state, payload) {
+    state.subscriptionFeedImportTab = payload
   },
   setSubscriptionFeedLastRefreshTimestamp(state, payload) {
     state.subscriptionFeedLastRefreshTimestamp = payload

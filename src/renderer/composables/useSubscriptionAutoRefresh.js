@@ -809,18 +809,21 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
 
     cancelledSubscriptionAutoRefreshKeys.add(`${profileId}:${tab}`)
-    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
-      // A reopened renderer has no local refresh promise to reschedule. Move its
-      // overdue timer now so cancelling native work does not immediately restart it.
-      const storedTimestamp = getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab)
-      const now = Date.now()
-      const timestamp = !isSubscriptionTabAutoRefreshEnabled(tab)
+    const now = Date.now()
+    for (const feed of subscriptionAutoRefreshTabs) {
+      const storedTimestamp = getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, feed)
+      // A reopened Android renderer has no local refresh promise to reschedule the
+      // cancelled feed. Other overdue feeds wait in the queue or for the refresh lock,
+      // and would start as soon as this one stops, as if the cancellation had failed.
+      const cancelsFeed = feed === tab && process.env.IS_CAPACITOR && !process.env.IS_IOS
+      if (!cancelsFeed && (storedTimestamp === null || storedTimestamp > now)) continue
+      const timestamp = !isSubscriptionTabAutoRefreshEnabled(feed)
         ? null
         : storedTimestamp === null || storedTimestamp <= now
-          ? now + getSubscriptionTabAutoRefreshInterval(tab)
+          ? now + getSubscriptionTabAutoRefreshInterval(feed)
           : storedTimestamp
-      setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, timestamp)
-      scheduleSubscriptionTabAutoRefresh(tab, profileId, timestamp)
+      setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, feed, timestamp)
+      scheduleSubscriptionTabAutoRefresh(feed, profileId, timestamp)
     }
   }
 
@@ -865,6 +868,23 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   async function handleSubscriptionRefreshStarted(event) {
     const isCurrentStart = subscriptionRefreshStartGuard.begin()
+    if (!process.env.IS_ELECTRON) {
+      try {
+        localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify({
+          ...event.detail,
+          percentage: 0
+        }))
+      } catch {
+        // The owner still has its renderer-local progress state.
+      }
+    }
+    // Shown before the native start returns, so the feed's tab shows the refresh
+    // as soon as it is in progress
+    applySubscriptionAutoRefreshState({
+      inProgress: true,
+      percentage: 0,
+      tab: event.detail.tab
+    })
     if (isCapacitor) {
       const { acquired, notificationsDenied } = await startAndroidSubscriptionRefresh(
         event.detail.refreshId,
@@ -878,21 +898,6 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         cancelSubscriptionRefresh()
       }
     }
-    if (!process.env.IS_ELECTRON) {
-      try {
-        localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify({
-          ...event.detail,
-          percentage: 0
-        }))
-      } catch {
-        // The owner still has its renderer-local progress state.
-      }
-    }
-    applySubscriptionAutoRefreshState({
-      inProgress: true,
-      percentage: 0,
-      tab: event.detail.tab
-    })
   }
 
   function showAndroidSubscriptionRefreshNotificationWarning() {
@@ -999,6 +1004,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         }
 
         if (result.kind === 'channel') {
+          // Results can take a while to apply, for example when Shorts need their dates
+          // looked up, and their entries show up meanwhile like those of a refresh.
+          store.commit('setSubscriptionFeedImportTab', result.feedType)
           await processAndroidSubscriptionRefreshChannelResult(
             result,
             reconcileAndroidSubscriptionRefreshChannelResult,
@@ -1034,6 +1042,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     } catch (error) {
       console.error('Failed to reconcile closed-app subscription refresh data', error)
     } finally {
+      if (store.getters.getSubscriptionFeedImportTab !== null) store.commit('setSubscriptionFeedImportTab', null)
       notifyNewSubscriptionChannelErrors(newErrors, t)
     }
   }

@@ -183,7 +183,9 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
 const lastVideoRefreshTimestamp = computed(() => {
   // Cache is not ready when data is just loaded from remote
   if (lastRemoteRefreshSuccessTimestamp.value) {
-    return getRelativeTimeFromDate(lastRemoteRefreshSuccessTimestamp.value, true, true, now.value)
+    // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
+    const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionFeedLastRefreshTimestamp ?? 0)
+    return getRelativeTimeFromDate(timestamp, true, true, now.value)
   }
 
   if (

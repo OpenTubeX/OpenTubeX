@@ -1171,7 +1171,9 @@ const platformsPanel = useTemplateRef('platformsPanel')
 /** @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab */
 function newFeedTabRefreshing(tab) {
   if (tab === 'platforms') return platformFeedRefreshing.value
-  return tab === 'feeds' ? rssFeedsRefreshing.value : refreshingFeedTab.value === tab
+  if (tab === 'feeds') return rssFeedsRefreshing.value
+  // Closed-app refresh results that are still being applied add entries like a refresh
+  return refreshingFeedTab.value === tab || store.getters.getSubscriptionFeedImportTab === tab
 }
 
 function newFeedTabHasNewContent(tab) {
