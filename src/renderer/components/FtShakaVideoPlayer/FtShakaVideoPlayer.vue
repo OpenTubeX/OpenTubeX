@@ -3146,6 +3146,9 @@ const pauseWhenMutedEnabled = computed(() => store.getters.getPauseWhenMuted)
 const pauseWhenMuted = createPauseWhenMutedController({
   isEnabled: () => pauseWhenMutedEnabled.value,
   getMedia: () => video.value,
+  isPlaybackIntended,
+  pause,
+  play,
 })
 let stopWatchingDeviceVolume = null
 watch(pauseWhenMutedEnabled, (enabled) => {
@@ -10768,15 +10771,16 @@ function registerLockControlsButton() {
 /** Settles once the latest legacy format has loaded or failed to */
 let legacyFormatSelection = Promise.resolve()
 
+/**
+ * Loading a new legacy source pauses the media element, and its autoplay
+ * attribute then starts it again. Keep the state from before the first
+ * pending user selection, as a newer one finds the element paused.
+ * @type {{ wasPaused: boolean, autoplay: boolean, trackPlayback: () => void } | null}
+ */
+let selectionPlaybackState = null
+
 function registerLegacyQualitySelection() {
   let selectionGeneration = 0
-  /**
-   * Loading a new source pauses the media element, and its autoplay
-   * attribute then starts it again. Keep the state from before the first
-   * pending user selection, as a newer one finds the element paused.
-   * @type {{ wasPaused: boolean, autoplay: boolean, trackPlayback: () => void } | null}
-   */
-  let selectionPlaybackState = null
 
   events.addEventListener('setLegacyFormat', (/** @type {CustomEvent} */ event) => {
     legacyFormatSelection = selectLegacyFormat(event)
@@ -14248,7 +14252,7 @@ watch(
 
     pendingFormatSwitchState = null
     // A pause during the switch updates its state.
-    if (switchState.wasPaused || (switchState.awaitingAutoplay && initialAutoplayCanceled) || props.pauseForStreamRecovery) {
+    if (formatSwitchEndsPaused(switchState)) {
       video_.pause()
     } else {
       video_.play()
@@ -14548,14 +14552,30 @@ function pause() {
 }
 
 /**
- * Records a play or pause request while a format switch loads, as the switch
- * otherwise restores the state from before it started.
+ * Records a play or pause request while a format switch or a legacy quality
+ * selection loads, as they otherwise restore the state from before they started.
  * @param {boolean} paused
  */
 function setFormatSwitchPaused(paused) {
+  if (selectionPlaybackState !== null) selectionPlaybackState.wasPaused = paused
   if (pendingFormatSwitchState === null) return
   pendingFormatSwitchState.wasPaused = paused
   if (!paused) pendingFormatSwitchState.awaitingAutoplay = false
+}
+
+/** @param {NonNullable<typeof pendingFormatSwitchState>} switchState */
+function formatSwitchEndsPaused(switchState) {
+  return switchState.wasPaused || (switchState.awaitingAutoplay && initialAutoplayCanceled) || props.pauseForStreamRecovery
+}
+
+/**
+ * Whether the video plays or is about to, as format switches and legacy
+ * quality selections pause the element while they load.
+ */
+function isPlaybackIntended() {
+  if (pendingFormatSwitchState !== null) return !formatSwitchEndsPaused(pendingFormatSwitchState)
+  if (selectionPlaybackState !== null) return !selectionPlaybackState.wasPaused
+  return !!video.value && !isPausedByUser(video.value) && !video.value.ended
 }
 
 function play() {

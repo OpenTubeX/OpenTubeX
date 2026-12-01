@@ -6,9 +6,18 @@ let mutePausedMedia = null
 /**
  * Pauses playback while the player or the device is muted, and resumes it
  * once neither is muted anymore, unless playback started again in between.
- * @param {{ isEnabled: () => boolean, getMedia: () => HTMLMediaElement | null | undefined }} options
+ * Playback can be about to start while the element is paused, during a
+ * format switch or before autoplay, so the player reports whether it should
+ * play and pauses and plays in a way that updates that intent.
+ * @param {{
+ *   isEnabled: () => boolean,
+ *   getMedia: () => HTMLMediaElement | null | undefined,
+ *   isPlaybackIntended: () => boolean,
+ *   pause: () => void,
+ *   play: () => Promise<void>,
+ * }} options
  */
-export function createPauseWhenMutedController({ isEnabled, getMedia }) {
+export function createPauseWhenMutedController({ isEnabled, getMedia, isPlaybackIntended, pause, play }) {
   let playerMuted = false
   let deviceMuted = false
 
@@ -21,14 +30,14 @@ export function createPauseWhenMutedController({ isEnabled, getMedia }) {
     if (!media || muted === wasMuted) return
 
     if (muted) {
-      if (isEnabled() && !media.paused && !media.ended) {
-        media.pause()
+      if (isEnabled() && isPlaybackIntended()) {
+        pause()
         mutePausedMedia = media
       }
     } else if (mutePausedMedia === media) {
       mutePausedMedia = null
-      if (isEnabled() && media.paused) {
-        media.play().catch(error => console.error('Could not resume playback after unmuting', error))
+      if (isEnabled() && !isPlaybackIntended()) {
+        play().catch(error => console.error('Could not resume playback after unmuting', error))
       }
     }
   }

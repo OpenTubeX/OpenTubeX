@@ -174,7 +174,6 @@
       </div>
     </FtSettingsSection>
     <FtSettingsSection
-      v-if="!IS_IOS"
       :title="t('Settings.Player Settings.Sections.Volume')"
       :icon="['fas', 'volume-high']"
     >
@@ -212,6 +211,7 @@
           </FtSettingsRow>
         </template>
         <FtSettingsRow
+          v-if="!IS_IOS"
           :title="t('Settings.Player Settings.Normalize Loudness')"
           :tooltip="t('Tooltips.Player Settings.Normalize Loudness')"
           :icon="['fas', 'bars-progress']"

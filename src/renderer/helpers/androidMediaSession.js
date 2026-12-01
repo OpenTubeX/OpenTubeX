@@ -124,7 +124,10 @@ export function watchDeviceMediaVolumeMuted(listener) {
 
   let stopped = false
   let handle = null
+  // A change that arrives before the first reading is newer than it.
+  let changed = false
   AndroidMediaSession.addListener('mediaVolume', ({ volume }) => {
+    changed = true
     if (!stopped) listener(volume === 0, false)
   }).then(listenerHandle => {
     handle = listenerHandle
@@ -133,7 +136,7 @@ export function watchDeviceMediaVolumeMuted(listener) {
       return
     }
     return getDeviceMediaVolume().then(volume => {
-      if (!stopped) listener(volume === 0, true)
+      if (!stopped && !changed) listener(volume === 0, true)
     })
   }).catch(error => {
     console.error('Failed to watch the device media volume', error)
