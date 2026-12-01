@@ -1997,6 +1997,7 @@ Channel:
   Show refresh errors: "إظهار أخطاء التحديث"
   Track removed videos: تتبّع الفيديوهات المُزالة
 Video:
+  Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'
   External DRM Protected: "لا يمكن تشغيل مقاطع الفيديو المحمية بنظام إدارة الحقوق الرقمية في OpenTubeX، لأنها تتطلب مكونات خاصة ومغلقة المصدر."

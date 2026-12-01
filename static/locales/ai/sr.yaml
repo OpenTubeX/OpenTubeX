@@ -2020,6 +2020,7 @@ Channel:
   Show refresh errors: "Прикажи грешке при освежавању"
   Track removed videos: Прати уклоњене видео-снимке
 Video:
+  Live videos cannot be marked as watched: 'Преноси уживо и предстојећи видео снимци могу се означити као одгледани тек када се заврше'
   Play in Background: "Репродукуј у позадини"
   Info panel source: 'Извор: {source}'
   External DRM Protected: "Видео снимци заштићени DRM не могу се репродуковати у OpenTubeX-у, јер захтевају власничке компоненте затвореног кода."

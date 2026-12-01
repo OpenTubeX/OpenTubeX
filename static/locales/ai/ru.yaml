@@ -1923,6 +1923,7 @@ Channel:
   Show refresh errors: "Показывать ошибки обновления"
   Track removed videos: Отслеживать удалённые видео
 Video:
+  Live videos cannot be marked as watched: 'Прямые трансляции и предстоящие видео можно отметить как просмотренные только после их окончания'
   Play in Background: "Воспроизвести в фоне"
   Info panel source: 'Источник: {source}'
   External DRM Protected: "Видео, защищенное DRM, не может быть воспроизведено в OpenTubeX, так как оно требует использования проприетарных компонентов с закрытым исходным кодом."

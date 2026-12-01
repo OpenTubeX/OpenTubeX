@@ -1956,6 +1956,7 @@ Channel:
   Show refresh errors: "Zobrazovat chyby obnovení"
   Track removed videos: Sledovat odstraněná videa
 Video:
+  Live videos cannot be marked as watched: 'Živé přenosy a nadcházející videa lze označit jako zhlédnutá až po jejich skončení'
   Play in Background: "Přehrát na pozadí"
   Info panel source: 'Zdroj: {source}'
   External DRM Protected: "Videa chráněná DRM nelze v aplikaci OpenTubeX přehrávat, protože vyžadují proprietární komponenty s uzavřeným zdrojovým kódem."

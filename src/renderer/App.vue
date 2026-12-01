@@ -244,6 +244,13 @@
       :option-icons="[['fas', 'check'], ['fas', 'xmark']]"
       @click="answerChannelUnsubscribeConfirmation"
     />
+    <WatchVideoDownloadPrompt
+      v-if="videoLinkDownloadPrompt && supportsYtDlp && store.getters.getEnableDownloads"
+      :video-id="videoLinkDownloadPrompt.videoId"
+      :title="videoLinkDownloadPrompt.title"
+      :thumbnail="videoLinkDownloadPrompt.thumbnail"
+      @close="closeVideoLinkDownloadPrompt"
+    />
     <FtPrompt
       v-if="showAndroidExitPrompt"
       autosize
@@ -779,6 +786,7 @@ import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderR
 import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, shareLink, showToast } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelUnsubscribeConfirmation, getChannelLinkDetails, getChannelLinkMenuItems } from './helpers/channel-context-menu'
+import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems, videoLinkDownloadPrompt } from './helpers/youtube-link-context-menu'
 import { initializeCapacitorLiveReminderActions } from './helpers/liveReminders'
 import {
   getSettingsNotificationTarget,
@@ -842,11 +850,12 @@ import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { initializeCapacitorPullToRefresh } from './helpers/capacitorPullToRefresh'
-import { initializeHapticFeedback } from './helpers/mobileHaptics'
+import { initializeHapticFeedback, lightHaptic } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import { holdWindowedLists } from './helpers/windowedList'
+import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
@@ -4511,14 +4520,29 @@ async function handleMobileLinkContextMenu(event) {
 
   event.preventDefault()
   event.stopPropagation()
+  const video = getVideoLinkDetails(link)
+  if (video) {
+    // The video's commands include opening, copying and sharing its link
+    openMobileContextActions({
+      title: video.title || link.textContent?.trim() || link.href,
+      actions: getVideoLinkMenuItems(video, { t, locale })
+    })
+    lightHaptic()
+    return
+  }
+
   if (!mobileContextActions.value && !mobileContextLink.value) rememberMobileContextFocus()
-  const channel = getChannelLinkDetails(link)
+  const channel = getChannelLinkDetails(link, getAppLinkUrl(link.href))
   mobileContextActions.value = channel
     ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t) }
     : null
   mobileContextLink.value = link
   await nextTick()
   focusMobileLinkActions()
+}
+
+function closeVideoLinkDownloadPrompt() {
+  videoLinkDownloadPrompt.value = null
 }
 
 /** @param {'yes' | 'no' | null} answer */

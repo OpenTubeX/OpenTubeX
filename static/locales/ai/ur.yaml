@@ -2059,6 +2059,7 @@ Channel:
   Show refresh errors: "ریفریش کی خرابیاں دکھائیں"
   Track removed videos: ہٹائی گئی ویڈیوز ٹریک کریں
 Video:
+  Live videos cannot be marked as watched: 'لائیو اسٹریمز اور آنے والی ویڈیوز کو ختم ہونے تک دیکھی گئی کے طور پر نشان زد نہیں کیا جا سکتا'
   Play in Background: "پس منظر میں چلائیں"
   Mark As Fully Watched: مکمل دیکھی گئی نشان زد کریں
   AI-generated video summary: AI سے تیار کردہ ویڈیو کا خلاصہ

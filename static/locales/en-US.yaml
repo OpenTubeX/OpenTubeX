@@ -2942,6 +2942,7 @@ Video:
   Video has been marked as watched: Video has been marked as watched
   Video has been unmarked as watched: Video has been unmarked as watched
   Video has been removed from your history: Video has been removed from your history
+  Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Save Watched Progress: Save Watched Progress
   Watched Progress Saved: Watched Progress Saved
   Save Channel Playback Speed: Save Channel Playback Speed

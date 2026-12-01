@@ -1958,6 +1958,7 @@ Channel:
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
 Video:
+  Live videos cannot be marked as watched: 'N''haller ket merkañ ar skignadennoù war-eeun hag ar videoioù da zont evel sellet a-raok ma vint echu'
   Play in Background: "Lenn en drekleur"
   Info panel source: 'Mammenn: {source}'
   External DRM Protected: "Ne c'heller ket lenn ar videoioù gwarezet gant DRM war OpenTubeX, peogwir e vije ezhomm implijout elfennoù perc'hennet gant gwirioù ha n'int ket digor."

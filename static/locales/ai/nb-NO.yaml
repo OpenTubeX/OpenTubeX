@@ -1956,6 +1956,7 @@ Channel:
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
 Video:
+  Live videos cannot be marked as watched: 'Direktesendinger og kommende videoer kan ikke merkes som sett før de er ferdige'
   Play in Background: "Spill av i bakgrunnen"
   Info panel source: 'Kilde: {source}'
   External DRM Protected: "DRM-beskyttede videoer kan ikke bli avspilt i OpenTubeX, ettersom de krever proprietære komponenter med lukket kildekode."

@@ -2324,6 +2324,7 @@ Channel:
   Show refresh errors: "Prikaži napake osveževanja"
   Track removed videos: Sledi odstranjenim videoposnetkom
 Video:
+  Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'
   External DRM Protected: "Videoposnetkov z zaščito DRM ni mogoče predvajati v OpenTubeX, saj zahtevajo lastniške zaprtokodne komponente."

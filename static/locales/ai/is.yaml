@@ -1962,6 +1962,7 @@ Channel:
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
 Video:
+  Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'
   External DRM Protected: "Ekki er hægt að spila DRM-varin myndskeið í OpenTubeX, þar sem þau krefjast notkunar lokaðs séreignarhugbúnaðar."

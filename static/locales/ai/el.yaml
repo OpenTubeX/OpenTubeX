@@ -1969,6 +1969,7 @@ Channel:
   Show refresh errors: "Εμφάνιση σφαλμάτων ανανέωσης"
   Track removed videos: Παρακολούθηση αφαιρεμένων βίντεο
 Video:
+  Live videos cannot be marked as watched: 'Οι ζωντανές μεταδόσεις και τα επερχόμενα βίντεο μπορούν να επισημανθούν ως προβληθέντα μόνο αφού τελειώσουν'
   Play in Background: "Αναπαραγωγή στο παρασκήνιο"
   Info panel source: 'Πηγή: {source}'
   External DRM Protected: "Τα βίντεο που προστατεύονται με DRM δεν μπορούν να αναπαραχθούν στο OpenTubeX, καθώς απαιτούν ιδιόκτητα εξαρτήματα κλειστού κώδικα."

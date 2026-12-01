@@ -1956,6 +1956,7 @@ Channel:
   Show refresh errors: "Kuva värskendamise vead"
   Track removed videos: Jälgi eemaldatud videoid
 Video:
+  Live videos cannot be marked as watched: 'Otseülekandeid ja tulevasi videoid saab vaadatuks märkida alles pärast nende lõppu'
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'
   External DRM Protected: "DRMiga kaitstud videoid ei saa OpenTubeXis esitada, kuna nende jaoks on vaja omanduslikke suletud lähtekoodiga komponente."

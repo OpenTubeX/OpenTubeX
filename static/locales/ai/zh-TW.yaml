@@ -1956,6 +1956,7 @@ Channel:
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
 Video:
+  Live videos cannot be marked as watched: '直播和即將推出的影片要等結束後才能標示為已觀看'
   Play in Background: "背景播放"
   Info panel source: '來源：{source}'
   External DRM Protected: "受 DRM 保護的影片無法在 OpenTubeX 上播放，因為它們需要專屬的封閉原始碼元件。"

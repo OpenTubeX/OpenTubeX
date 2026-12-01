@@ -1962,6 +1962,7 @@ Channel:
   Show refresh errors: "Näytä päivitysvirheet"
   Track removed videos: Seuraa kadonneita videoita
 Video:
+  Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
   External DRM Protected: "DRM-suojattuja videoita ei voida katsoa OpenTubeXissä, koska ne vaativat ei-vapaita, suljetun koodin osia."

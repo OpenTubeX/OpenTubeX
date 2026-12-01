@@ -1914,6 +1914,7 @@ Channel:
   Show refresh errors: "Mostrar errores de actualización"
   Track removed videos: Registrar videos retirados
 Video:
+  Live videos cannot be marked as watched: 'Las emisiones en directo y los vídeos programados no se pueden marcar como vistos hasta que terminen'
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fuente: {source}'
   External DRM Protected: "Los vídeos restringidos con DRM no pueden reproducirse en OpenTubeX, dado que requieren componentes propietarios de fuente cerrada."
