@@ -293,7 +293,8 @@ export class Request extends Body {
     const source = input instanceof Request ? input : null
     const url = source ? source.url : new URL(String(input), APP_ORIGIN).href
     const method = String(init.method ?? source?.method ?? 'GET').toUpperCase()
-    const inherits = init.body === undefined && source !== null && source._source !== null
+    // A null body, like an omitted one, keeps the body of the source request.
+    const inherits = init.body == null && source !== null && source._source !== null
     if (inherits && (source.bodyUsed || source._streamed?.locked)) throw new TypeError('Body has already been consumed')
     const { bytes, type } = inherits ? { bytes: source._source, type: null } : extractBody(init.body)
     if (bytes !== null && (method === 'GET' || method === 'HEAD')) throw new TypeError(`A ${method} request cannot have a body`)
@@ -309,9 +310,9 @@ export class Request extends Body {
      * as clones do. The stream stops only once every one of them was aborted.
      * @type {{ stream: ReadableStream, requests: Set<Request> } | null}
      */
-    this._streamSource = init.body !== undefined
-      ? (init.body instanceof ReadableStream ? { stream: init.body, requests: new Set() } : null)
-      : source?._streamSource ?? null
+    this._streamSource = inherits
+      ? source._streamSource
+      : init.body instanceof ReadableStream ? { stream: init.body, requests: new Set() } : null
     this._streamSource?.requests.add(this)
     // A request made from another one takes over its body, which leaves the
     // source unusable; clone() shares it.

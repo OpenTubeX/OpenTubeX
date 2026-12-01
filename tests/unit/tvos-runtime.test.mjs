@@ -234,6 +234,8 @@ test('sends no request that was aborted while its body was read, and serves ever
   assert.equal((await fetch(post)).status, 200)
   // The first fetch took the body over, so the same POST is never sent twice.
   await assert.rejects(fetch(post), TypeError)
+  // A null body keeps the body of the source request.
+  await assert.rejects(fetch(post, { body: null }), TypeError)
   assert.deepEqual(sent, ['POST'])
 
   // An abort stops the upload source of a request whose body is still being

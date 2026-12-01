@@ -34,6 +34,9 @@ final class AppModel: ObservableObject {
     /// screen were read in, so that a failed read never keeps another profile's data.
     private var profilesGeneration = 0
     private var libraryGeneration = 0
+    /// Numbers each reload, so that one that finishes after a newer one keeps its older data off screen.
+    private var reloadSequence = 0
+    private var appliedReload = 0
 
     var activeProfile: Profile? { profiles.first(where: \.isActive) }
     var subscribedIds: Set<String> { Set(subscriptions.map(\.id)) }
@@ -58,6 +61,8 @@ final class AppModel: ObservableObject {
     }
 
     func reloadLibrary() async {
+        reloadSequence += 1
+        let sequence = reloadSequence
         let generation = profileGeneration
         let syncRevision = syncStatusRevision
         async let profiles = try? core.invoke("profiles", as: [Profile].self)
@@ -65,7 +70,8 @@ final class AppModel: ObservableObject {
         async let playlists = try? core.invoke("playlists", as: [Playlist].self)
         async let sync = try? core.invoke("syncStatus", as: SyncStatus.self)
         let results = await (profiles, subscriptions, playlists, sync)
-        guard generation == profileGeneration else { return }
+        guard generation == profileGeneration, sequence > appliedReload else { return }
+        appliedReload = sequence
         // Without a new list, no profile shows as active rather than the previous one.
         self.profiles = results.0 ?? (generation == profilesGeneration ? self.profiles : self.profiles.map { profile in
             var profile = profile
