@@ -1879,6 +1879,7 @@ Settings:
     Revoke Failed: Odjava s Twitcha je uspjela, ali Twitch nije potvrdio da je prijava prekinuta. Možeš je prekinuti pod Veze u postavkama Twitcha.
     Signed out by Twitch: Twitch je prekinuo prijavu. Ponovno se prijavi u postavkama za daljnje korištenje računa.
     Sync Follows: Sinkroniziraj praćene kanale s Twitchom
+    Earn Channel Points: "Skupljaj bodove kanala i nizove gledanja"
     Synced: Sinkronizirano s Twitchom
     Sync Failed: "Sinkronizacija s Twitchom nije uspjela: {error}"
 Tutorial:
@@ -2781,6 +2782,7 @@ Tooltips:
     Always Show DeArrow Badge: Zadrži DeArrow gumb vidljivim na videozapisima čiji je naslov ili minijaturu zamijenio DeArrow, umjesto samo pri prelasku mišem.
   Twitch Account Settings:
     Sync Follows: Kanali koje pratiš na Twitchu prate se i ovdje, a kanali koje tamo prestaneš pratiti prestaju se pratiti i ovdje. Praćenje ili prestanak praćenja Twitch kanala ovdje čini isto i na Twitchu. Prva sinkronizacija samo dodaje kanale.
+    Earn Channel Points: "Dok gledaš prijenos uživo, OpenTubeX svake minute javlja Twitchu da gledaš, kao što to radi Twitchova web-stranica, kako bi skupljao bodove kanala i zadržao nizove gledanja. Bonus bodovi preuzimaju se za tebe. Anonimne kartice Twitchu ne javljaju ništa."
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:

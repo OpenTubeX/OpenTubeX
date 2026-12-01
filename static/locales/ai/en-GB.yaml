@@ -1847,6 +1847,7 @@ Settings:
     Revoke Failed: Signed out of Twitch, but Twitch did not confirm that the sign-in ended. You can disconnect it under Connections in your Twitch settings.
     Signed out by Twitch: Twitch ended the sign-in. Sign in again in Settings to keep using your account.
     Sync Follows: Sync followed channels with Twitch
+    Earn Channel Points: "Earn channel points and watch streaks"
     Synced: Synced with Twitch
     Sync Failed: "Could not sync with Twitch: {error}"
 Tutorial:
@@ -2734,6 +2735,7 @@ Tooltips:
     Always Show DeArrow Badge: Keep the DeArrow button visible on videos whose title or thumbnail DeArrow replaced, instead of only on hover.
   Twitch Account Settings:
     Sync Follows: Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels.
+    Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs tell Twitch nothing."
 The playlist is at the beginning. Enable loop to continue playing: The playlist is at the beginning. Enable loop to continue playing
 External link opening has been disabled in Settings → Privacy: External link opening has been disabled in Settings → Privacy
 KeyboardShortcutPrompt:

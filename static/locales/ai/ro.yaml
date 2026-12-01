@@ -1887,6 +1887,7 @@ Settings:
     Revoke Failed: V-ați deconectat de la Twitch, dar Twitch nu a confirmat încheierea conectării. O puteți deconecta din secțiunea Conexiuni a setărilor Twitch.
     Signed out by Twitch: Twitch a încheiat conectarea. Conectați-vă din nou din Setări pentru a continua să folosiți contul.
     Sync Follows: Sincronizați canalele urmărite cu Twitch
+    Earn Channel Points: "Câștigă puncte de canal și serii de vizionare"
     Synced: Sincronizat cu Twitch
     Sync Failed: "Sincronizarea cu Twitch nu a reușit: {error}"
 Tutorial:
@@ -2798,6 +2799,7 @@ Tooltips:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
   Twitch Account Settings:
     Sync Follows: Canalele pe care le urmăriți pe Twitch sunt urmărite și aici, iar canalele pe care nu le mai urmăriți acolo nu mai sunt urmărite nici aici. Urmărirea sau anularea urmăririi unui canal Twitch aici face același lucru pe Twitch. Prima sincronizare doar adaugă canale.
+    Earn Channel Points: "Cât timp urmărești o transmisiune live, OpenTubeX îi spune lui Twitch în fiecare minut că urmărești, așa cum face site-ul Twitch, ca să câștigi puncte de canal și să îți păstrezi seriile de vizionare. Punctele bonus sunt revendicate pentru tine. Filele incognito nu îi spun nimic lui Twitch."
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard

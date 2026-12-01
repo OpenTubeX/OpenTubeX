@@ -1867,6 +1867,7 @@ Settings:
     Revoke Failed: Kirjauduit ulos Twitchistä, mutta Twitch ei vahvistanut kirjautumisen päättymistä. Voit katkaista yhteyden Twitchin asetusten kohdassa Yhteydet.
     Signed out by Twitch: Twitch päätti kirjautumisen. Kirjaudu uudelleen asetuksissa, jotta voit jatkaa tilisi käyttöä.
     Sync Follows: Synkronoi seuratut kanavat Twitchin kanssa
+    Earn Channel Points: "Ansaitse kanavapisteitä ja katseluputkia"
     Synced: Synkronoitu Twitchin kanssa
     Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
 Tutorial:
@@ -2750,6 +2751,7 @@ Tooltips:
     Always Show DeArrow Badge: Pidä DeArrow-painike näkyvissä videoissa, joiden otsikon tai pikkukuvan DeArrow on korvannut, sen sijaan että se näkyisi vain osoitettaessa.
   Twitch Account Settings:
     Sync Follows: Twitchissä seuraamiasi kanavia seurataan myös täällä, ja kun lopetat kanavan seuraamisen siellä, se lopetetaan myös täällä. Kun seuraat Twitch-kanavaa tai lopetat sen seuraamisen täällä, sama tehdään myös Twitchissä. Ensimmäinen synkronointi vain lisää kanavia.
+    Earn Channel Points: "Kun katsot suoratoistoa, OpenTubeX kertoo Twitchille joka minuutti, että katsot, kuten Twitchin verkkosivusto tekee, jotta ansaitset kanavapisteitä ja pidät katseluputkesi. Bonuspisteet lunastetaan puolestasi. Incognito-välilehdet eivät kerro Twitchille mitään."
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:

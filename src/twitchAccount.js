@@ -13,6 +13,8 @@ const SCOPES = 'chat:read chat:edit user:read:follows user:edit:follows'
 const ID_URL = 'https://id.twitch.tv/oauth2'
 const HELIX_URL = 'https://api.twitch.tv/helix'
 const GQL_URL = 'https://gql.twitch.tv/gql'
+/** Where Twitch's website reports what its viewers watch */
+const SPADE_URL = 'https://spade.twitch.tv/track'
 const TWITCH_ACTIVATION_URL = 'https://www.twitch.tv/activate'
 const REQUEST_TIMEOUT_MS = 15_000
 
@@ -24,6 +26,7 @@ const MAX_FOLLOW_PAGES = 200
  * @typedef {(url: string, options: RequestInit) => Promise<Response>} Fetcher
  * @typedef {{ id: string, login: string, name: string, avatar?: string }} TwitchAccountUser
  * @typedef {{ userCode: string, signInUrl: string, verificationUrl: string, deviceCode: string, interval: number, expiresAt: number }} TwitchSignInCode
+ * @typedef {{ channelId: string, login: string, broadcastId: string, game: { id: string, name: string } | null, claimId: string | null }} TwitchWatchedBroadcast
  */
 
 /** The sign-in ended, for example because the user disconnected the app on Twitch. */
@@ -52,6 +55,14 @@ export class TwitchSignInError extends Error {
  */
 export function isTwitchAccessToken(token) {
   return typeof token === 'string' && TOKEN_PATTERN.test(token)
+}
+
+/**
+ * @param {unknown} id
+ * @returns {id is string}
+ */
+function isNumericId(id) {
+  return typeof id === 'string' && /^\d{1,20}$/.test(id)
 }
 
 /**
@@ -267,6 +278,95 @@ export async function setTwitchFollow(fetcher, accessToken, channelId, follow) {
   const code = result?.error?.code
   // Without an error, a follow that Twitch did not make has no follow either.
   if (body?.errors?.length || !result || code || (follow && !result.follow)) {
+    throw new Error(code ? `Twitch refused it: ${code}` : 'Twitch did not confirm it')
+  }
+}
+
+/**
+ * The broadcast a channel is live with, and the channel points bonus that
+ * waits for the account there.
+ * @param {Fetcher} fetcher
+ * @param {string} accessToken
+ * @param {string} login
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<TwitchWatchedBroadcast | null>} null when the channel is not live
+ */
+export async function fetchTwitchWatchedBroadcast(fetcher, accessToken, login, signal) {
+  const body = await postGql(
+    fetcher,
+    accessToken,
+    'query($login: String!) { user(login: $login) { id login stream { id game { id name } } channel { self { communityPoints { availableClaim { id } } } } } }',
+    { login },
+    signal
+  )
+  const user = body?.data?.user
+  const channel = parseChannel(user)
+  const broadcastId = user?.stream?.id
+  if (!channel || typeof broadcastId !== 'string' || !/^[\w-]{1,40}$/.test(broadcastId)) return null
+  const game = user.stream.game
+  const claimId = user.channel?.self?.communityPoints?.availableClaim?.id
+  return {
+    channelId: channel.id,
+    login: channel.login,
+    broadcastId,
+    game: isNumericId(game?.id) && typeof game.name === 'string' ? { id: game.id, name: game.name } : null,
+    claimId: typeof claimId === 'string' && claimId !== '' ? claimId : null
+  }
+}
+
+/**
+ * Tells Twitch that the account watched a minute of a broadcast, as Twitch's
+ * website does, which earns channel points and watch streaks.
+ * @param {Fetcher} fetcher
+ * @param {string} userId the account's
+ * @param {TwitchWatchedBroadcast} broadcast
+ * @param {AbortSignal} [signal]
+ */
+export async function sendTwitchMinuteWatched(fetcher, userId, broadcast, signal) {
+  const event = {
+    event: 'minute-watched',
+    properties: {
+      channel_id: broadcast.channelId,
+      channel: broadcast.login,
+      broadcast_id: broadcast.broadcastId,
+      user_id: userId,
+      player: 'site',
+      live: true,
+      ...(broadcast.game ? { game: broadcast.game.name, game_id: broadcast.game.id } : {})
+    }
+  }
+  // Base64 of the UTF-8 JSON, as Twitch's website sends it
+  const json = new TextEncoder().encode(JSON.stringify([event]))
+  const response = await fetcher(SPADE_URL, {
+    method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ data: btoa(String.fromCharCode(...json)) }).toString(),
+    signal: withTimeout(signal)
+  })
+  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
+}
+
+/**
+ * Claims the channel points bonus that Twitch offers while watching.
+ * @param {Fetcher} fetcher
+ * @param {string} accessToken
+ * @param {string} channelId
+ * @param {string} claimId
+ * @param {AbortSignal} [signal]
+ */
+export async function claimTwitchChannelPoints(fetcher, accessToken, channelId, claimId, signal) {
+  const body = await postGql(
+    fetcher,
+    accessToken,
+    'mutation($channelID: ID!, $claimID: ID!) { claimCommunityPoints(input: { channelID: $channelID, claimID: $claimID }) { claim { id } error { code } } }',
+    { channelID: channelId, claimID: claimId },
+    signal
+  )
+  const result = body?.data?.claimCommunityPoints
+  const code = result?.error?.code
+  if (body?.errors?.length || !result?.claim || code) {
     throw new Error(code ? `Twitch refused it: ${code}` : 'Twitch did not confirm it')
   }
 }

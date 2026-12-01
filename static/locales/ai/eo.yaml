@@ -1912,6 +1912,7 @@ Settings:
     Revoke Failed: Vi elsalutis el Twitch, sed Twitch ne konfirmis, ke la ensaluto finiĝis. Vi povas malkonekti ĝin sub “Konektoj” en viaj Twitch-agordoj.
     Signed out by Twitch: Twitch finis la ensaluton. Ensalutu denove en Agordoj por plu uzi vian konton.
     Sync Follows: Sinkronigi sekvatajn kanalojn kun Twitch
+    Earn Channel Points: "Gajni kanalpoentojn kaj spektoseriojn"
     Synced: Sinkronigita kun Twitch
     Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
 Tutorial:
@@ -2799,6 +2800,7 @@ Tooltips:
     Always Show DeArrow Badge: Konservi la butonon de DeArrow videbla ĉe videaĵoj, kies titolon aŭ bildeton anstataŭigis DeArrow, anstataŭ nur kiam la kursoro estas super ili.
   Twitch Account Settings:
     Sync Follows: Kanaloj, kiujn vi sekvas ĉe Twitch, estas sekvataj ankaŭ ĉi tie, kaj kanaloj, kiujn vi tie ĉesas sekvi, ne plu estas sekvataj ĉi tie. Sekvi aŭ ĉesi sekvi Twitch-kanalon ĉi tie faras la samon ĉe Twitch. La unua sinkronigo nur aldonas kanalojn.
+    Earn Channel Points: "Dum vi spektas rektan elsendon, OpenTubeX ĉiuminute sciigas al Twitch, ke vi spektas, kiel faras la retejo de Twitch, por ke vi gajnu kanalpoentojn kaj konservu viajn spektoseriojn. Bonusaj poentoj estas prenataj por vi. Inkognitaj langetoj diras nenion al Twitch."
 Yattee Server:
   API Error (Click to copy): Eraro de Yattee-servilo (alklaku por kopii)
   Errors:

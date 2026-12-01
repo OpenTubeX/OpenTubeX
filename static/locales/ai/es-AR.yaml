@@ -1998,6 +1998,7 @@ Settings:
     Revoke Failed: Cerraste la sesión de Twitch, pero Twitch no confirmó que el inicio de sesión haya terminado. Podés desconectarlo en “Conexiones”, en la configuración de Twitch.
     Signed out by Twitch: Twitch cerró la sesión. Volvé a iniciar sesión en Configuraciones para seguir usando tu cuenta.
     Sync Follows: Sincronizar canales seguidos con Twitch
+    Earn Channel Points: "Ganar puntos del canal y rachas de visualización"
     Synced: Sincronizado con Twitch
     Sync Failed: "No se pudo sincronizar con Twitch: {error}"
 Tutorial:
@@ -3219,6 +3220,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantiene visible el botón de DeArrow en los videos cuyo título o miniatura fue reemplazado por DeArrow, en lugar de solo al pasar el cursor.
   Twitch Account Settings:
     Sync Follows: Los canales que seguís en Twitch también se siguen acá, y los que dejás de seguir allá se dejan de seguir acá. Seguir o dejar de seguir un canal de Twitch acá hace lo mismo en Twitch. La primera sincronización solo agrega canales.
+    Earn Channel Points: "Mientras mirás una transmisión en vivo, OpenTubeX le avisa a Twitch cada minuto que estás mirando, como lo hace el sitio de Twitch, para que ganes puntos del canal y mantengas tus rachas de visualización. Los puntos de bonificación se reclaman por vos. Las pestañas de incógnito no le dicen nada a Twitch."
 Local API Error (Click to copy): Error de la API local (Clic para copiar el código)
 Invidious API Error (Click to copy): Error de la API de Invidious (Clic para copiar el código)
 Falling back to Invidious API: Recurriendo a la API de Invidious

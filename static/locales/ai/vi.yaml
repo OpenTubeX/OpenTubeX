@@ -1870,6 +1870,7 @@ Settings:
     Revoke Failed: Đã đăng xuất khỏi Twitch, nhưng Twitch chưa xác nhận rằng phiên đăng nhập đã kết thúc. Bạn có thể ngắt kết nối trong mục Kết nối ở phần cài đặt Twitch.
     Signed out by Twitch: Twitch đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn.
     Sync Follows: Đồng bộ kênh đang theo dõi với Twitch
+    Earn Channel Points: "Nhận điểm kênh và chuỗi xem"
     Synced: Đã đồng bộ với Twitch
     Sync Failed: "Không thể đồng bộ với Twitch: {error}"
 Tutorial:
@@ -2760,6 +2761,7 @@ Tooltips:
     Always Show DeArrow Badge: Giữ nút DeArrow luôn hiển thị trên video có tiêu đề hoặc ảnh thu nhỏ đã được DeArrow thay thế, thay vì chỉ khi di chuột qua.
   Twitch Account Settings:
     Sync Follows: Các kênh bạn theo dõi trên Twitch cũng sẽ được theo dõi ở đây, còn các kênh bạn bỏ theo dõi ở đó cũng sẽ bị bỏ theo dõi ở đây. Theo dõi hoặc bỏ theo dõi một kênh Twitch tại đây cũng sẽ thực hiện tương tự trên Twitch. Lần đồng bộ đầu tiên chỉ thêm kênh.
+    Earn Channel Points: "Khi bạn xem một buổi phát trực tiếp, OpenTubeX báo cho Twitch mỗi phút rằng bạn đang xem, giống như trang web của Twitch, để bạn nhận điểm kênh và giữ chuỗi xem của mình. Điểm thưởng được nhận giúp bạn. Các thẻ ẩn danh không báo gì cho Twitch."
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:

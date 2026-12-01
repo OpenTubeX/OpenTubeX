@@ -1870,6 +1870,7 @@ Settings:
     Revoke Failed: Útskráning af Twitch tókst, en Twitch staðfesti ekki að innskráningunni væri lokið. Þú getur aftengt hana undir Tengingar í Twitch-stillingunum þínum.
     Signed out by Twitch: Twitch batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn.
     Sync Follows: Samstilla rásir sem þú fylgir við Twitch
+    Earn Channel Points: "Vinna inn rásarstig og áhorfsraðir"
     Synced: Samstillt við Twitch
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
 Tutorial:
@@ -2757,6 +2758,7 @@ Tooltips:
     Always Show DeArrow Badge: Halda DeArrow-hnappnum sýnilegum á myndskeiðum þar sem DeArrow hefur skipt út titli eða smámynd, í stað þess að sýna hann aðeins þegar bendill er yfir.
   Twitch Account Settings:
     Sync Follows: Rásum sem þú fylgir á Twitch er líka fylgt hér, og þegar þú hættir að fylgja rás þar er líka hætt að fylgja henni hér. Ef þú fylgir Twitch-rás hér eða hættir að fylgja henni gerist það sama á Twitch. Fyrsta samstillingin bætir aðeins við rásum.
+    Earn Channel Points: "Á meðan þú horfir á beint streymi lætur OpenTubeX Twitch vita á hverri mínútu að þú sért að horfa, eins og vefsvæði Twitch gerir, svo þú vinnir inn rásarstig og haldir áhorfsröðunum þínum. Bónusstig eru sótt fyrir þig. Huliðsflipar segja Twitch ekkert."
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:

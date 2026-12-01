@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  claimTwitchChannelPoints,
   fetchTwitchFollowedChannels,
+  fetchTwitchWatchedBroadcast,
   pollTwitchSignIn,
+  sendTwitchMinuteWatched,
   setTwitchFollow,
   TwitchSignInError,
   TwitchUnauthorizedError
@@ -91,4 +94,49 @@ test('a follow fails when Twitch refuses it', async () => {
   await assert.rejects(setTwitchFollow(answer({ errors: [{ message: 'service error' }], data: { followUser: null } }), TOKEN, '7', true))
   // Synced as followed only once Twitch made the follow
   await assert.rejects(setTwitchFollow(answer({ data: { followUser: { error: null, follow: null } } }), TOKEN, '7', true), /did not confirm/)
+})
+
+test('a watched minute reports the live broadcast, and the bonus Twitch offers there is claimed', async () => {
+  const requests = []
+  const answer = body => async (url, options) => {
+    requests.push({ url, options })
+    return body instanceof Response ? body : Response.json(body)
+  }
+  const user = {
+    id: '7',
+    login: 'ExampleStreamer',
+    stream: { id: '123', game: { id: '32399', name: 'Example Gäme' } },
+    channel: { self: { communityPoints: { availableClaim: { id: 'claim-1' } } } }
+  }
+
+  const broadcast = await fetchTwitchWatchedBroadcast(answer({ data: { user } }), TOKEN, 'examplestreamer')
+  assert.deepEqual(broadcast, { channelId: '7', login: 'examplestreamer', broadcastId: '123', game: { id: '32399', name: 'Example Gäme' }, claimId: 'claim-1' })
+  assert.deepEqual(JSON.parse(requests[0].options.body).variables, { login: 'examplestreamer' })
+  assert.equal(requests[0].options.headers.Authorization, `OAuth ${TOKEN}`)
+  // Offline, or without a game or bonus
+  assert.equal(await fetchTwitchWatchedBroadcast(answer({ data: { user: { ...user, stream: null } } }), TOKEN, 'examplestreamer'), null)
+  assert.deepEqual(
+    await fetchTwitchWatchedBroadcast(answer({ data: { user: { ...user, stream: { id: '123', game: null }, channel: { self: null } } } }), TOKEN, 'examplestreamer'),
+    { ...broadcast, game: null, claimId: null }
+  )
+  await assert.rejects(fetchTwitchWatchedBroadcast(answer(new Response('', { status: 401 })), TOKEN, 'examplestreamer'), TwitchUnauthorizedError)
+
+  requests.length = 0
+  await sendTwitchMinuteWatched(answer(new Response(null, { status: 204 })), '42', broadcast)
+  assert.equal(requests[0].url, 'https://spade.twitch.tv/track')
+  // Without the token, which Twitch's website does not send either
+  assert.equal(requests[0].options.headers.Authorization, undefined)
+  const data = new URLSearchParams(requests[0].options.body).get('data')
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data), char => char.charCodeAt(0)))), [{
+    event: 'minute-watched',
+    properties: { channel_id: '7', channel: 'examplestreamer', broadcast_id: '123', user_id: '42', player: 'site', live: true, game: 'Example Gäme', game_id: '32399' }
+  }])
+
+  requests.length = 0
+  await claimTwitchChannelPoints(answer({ data: { claimCommunityPoints: { claim: { id: 'claim-1' }, error: null } } }), TOKEN, '7', 'claim-1')
+  assert.deepEqual(JSON.parse(requests[0].options.body).variables, { channelID: '7', claimID: 'claim-1' })
+  await assert.rejects(
+    claimTwitchChannelPoints(answer({ data: { claimCommunityPoints: { claim: null, error: { code: 'NOT_FOUND' } } } }), TOKEN, '7', 'claim-1'),
+    /NOT_FOUND/
+  )
 })

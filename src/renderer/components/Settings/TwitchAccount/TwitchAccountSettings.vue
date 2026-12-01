@@ -43,6 +43,19 @@
             @change="store.dispatch('updateTwitchAccountSyncFollows', $event)"
           />
         </FtSettingsRow>
+        <FtSettingsRow
+          :description="t('Tooltips.Twitch Account Settings.Earn Channel Points')"
+          :title="t('Settings.Twitch Account Settings.Earn Channel Points')"
+          :icon="['fas', 'coins']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.Twitch Account Settings.Earn Channel Points')"
+            hide-label
+            :default-value="earnChannelPoints"
+            setting-key="twitchAccountEarnChannelPoints"
+            @change="store.dispatch('updateTwitchAccountEarnChannelPoints', $event)"
+          />
+        </FtSettingsRow>
       </div>
       <FtFlexBox>
         <FtButton
@@ -109,6 +122,7 @@ const { t } = useI18n()
 
 const account = computed(() => getTwitchAccount())
 const syncFollows = computed(() => store.getters.getTwitchAccountSyncFollows)
+const earnChannelPoints = computed(() => store.getters.getTwitchAccountEarnChannelPoints)
 const signInOpen = ref(false)
 const syncing = ref(false)
 

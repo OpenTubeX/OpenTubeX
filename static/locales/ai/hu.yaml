@@ -1864,6 +1864,7 @@ Settings:
     Revoke Failed: Kijelentkezett a Twitchről, de a Twitch nem erősítette meg, hogy a bejelentkezés megszűnt. A kapcsolatot a Twitch-beállítások Kapcsolatok részében bonthatja.
     Signed out by Twitch: A Twitch megszüntette a bejelentkezést. Jelentkezzen be újra a Beállításokban, hogy továbbra is használhassa fiókját.
     Sync Follows: Követett csatornák szinkronizálása a Twitch-csel
+    Earn Channel Points: "Csatornapontok és nézési sorozatok gyűjtése"
     Synced: Szinkronizálva a Twitch-csel
     Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
 Tutorial:
@@ -2742,6 +2743,7 @@ Tooltips:
     Always Show DeArrow Badge: A DeArrow gomb látható marad azokon a videókon, amelyek címét vagy bélyegképét a DeArrow lecserélte, nem csak egérrel fölé mutatva.
   Twitch Account Settings:
     Sync Follows: A Twitchen követett csatornáit itt is követi, és ha ott megszünteti egy csatorna követését, itt is megszűnik. Ha itt követ egy Twitch-csatornát, vagy megszünteti a követését, ugyanez történik a Twitchen is. Az első szinkronizálás csak hozzáad csatornákat.
+    Earn Channel Points: "Amíg élő közvetítést nézel, az OpenTubeX percenként jelzi a Twitchnek, hogy nézed, ahogy a Twitch weboldala is teszi, így csatornapontokat gyűjtesz, és megtartod a nézési sorozataidat. A bónuszpontokat helyetted váltja be. Az inkognitó lapok semmit sem jeleznek a Twitchnek."
 The playlist is at the beginning. Enable loop to continue playing: A lejátszási lista elején jár. Kapcsolja be az ismétlést a lejátszás folytatásához
 External link opening has been disabled in Settings → Privacy: A külső hivatkozások megnyitása ki van kapcsolva a Beállítások → Adatvédelem menüben
 KeyboardShortcutPrompt:

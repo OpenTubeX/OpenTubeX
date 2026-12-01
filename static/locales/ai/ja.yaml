@@ -1864,6 +1864,7 @@ Settings:
     Revoke Failed: Twitch からログアウトしましたが、Twitch はログインの終了を確認しませんでした。Twitch の設定の「接続」から接続を解除できます。
     Signed out by Twitch: Twitch によってログインが終了されました。アカウントを引き続き使用するには、設定から再度ログインしてください。
     Sync Follows: フォロー中のチャンネルを Twitch と同期する
+    Earn Channel Points: "チャンネルポイントと視聴ストリークを獲得する"
     Synced: Twitch と同期しました
     Sync Failed: "Twitch と同期できませんでした: {error}"
 Tutorial:
@@ -2741,6 +2742,7 @@ Tooltips:
     Always Show DeArrow Badge: DeArrow によってタイトルまたはサムネイルが置き換えられた動画で、ホバー時だけでなく常に DeArrow ボタンを表示します。
   Twitch Account Settings:
     Sync Follows: Twitch でフォローしているチャンネルはここでもフォローされ、Twitch でフォローを解除したチャンネルはここでもフォローが解除されます。ここで Twitch チャンネルをフォローまたはフォロー解除すると、Twitch でも同じ操作が行われます。初回の同期ではチャンネルの追加のみを行います。
+    Earn Channel Points: "ライブ配信を視聴している間、OpenTubeX は Twitch のウェブサイトと同様に、視聴中であることを毎分 Twitch に伝えます。これによりチャンネルポイントを獲得し、視聴ストリークを維持できます。ボーナスポイントは自動で受け取ります。シークレットタブからは Twitch に何も伝えません。"
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:

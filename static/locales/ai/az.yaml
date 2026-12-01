@@ -1867,6 +1867,7 @@ Settings:
     Revoke Failed: Twitch-dən çıxış edildi, lakin Twitch girişin sonlandırıldığını təsdiqləmədi. Onu Twitch tənzimləmələrinizdə Bağlantılar bölməsindən ayıra bilərsiniz.
     Signed out by Twitch: Twitch girişi sonlandırdı. Hesabınızdan istifadəyə davam etmək üçün Tənzimləmələrdə yenidən daxil olun.
     Sync Follows: İzlənilən kanalları Twitch ilə sinxronlaşdır
+    Earn Channel Points: "Kanal xalları və izləmə seriyaları qazan"
     Synced: Twitch ilə sinxronlaşdırıldı
     Sync Failed: "Twitch ilə sinxronlaşdırmaq mümkün olmadı: {error}"
 Tutorial:
@@ -2754,6 +2755,7 @@ Tooltips:
     Always Show DeArrow Badge: Başlığı və ya miniatürü DeArrow tərəfindən əvəz edilmiş videolarda DeArrow düyməsini yalnız üzərinə gəldikdə yox, həmişə görünən saxla.
   Twitch Account Settings:
     Sync Follows: Twitch-də izlədiyiniz kanallar burada da izlənilir, orada izləməyi dayandırdığınız kanallar isə burada da izlənilmir. Burada Twitch kanalını izləmək və ya izləməyi dayandırmaq Twitch-də də eyni şeyi edir. İlk sinxronlaşdırma yalnız kanal əlavə edir.
+    Earn Channel Points: "Canlı yayımı izləyərkən OpenTubeX, Twitch saytının etdiyi kimi, hər dəqiqə Twitch-ə izlədiyinizi bildirir, beləliklə kanal xalları qazanır və izləmə seriyalarınızı qoruyursunuz. Bonus xallar sizin üçün götürülür. Gizli tablar Twitch-ə heç nə bildirmir."
 The playlist is at the beginning. Enable loop to continue playing: Pleylist başlanğıcdadır. Oynatmağa davam etmək üçün təkrarlanmanı aktivləşdir
 External link opening has been disabled in Settings → Privacy: Xarici linklərin açılması Tənzimləmələr → Məxfilik bölməsində bağlanıb
 KeyboardShortcutPrompt:

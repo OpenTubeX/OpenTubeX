@@ -570,6 +570,7 @@ Settings:
     Revoke Failed: "Von Twitch abgemeldet, aber Twitch hat nicht bestätigt, dass die Anmeldung beendet ist. Du kannst sie in deinen Twitch-Einstellungen unter „Verbindungen“ trennen."
     Signed out by Twitch: "Twitch hat die Anmeldung beendet. Melde dich in den Einstellungen erneut an, um dein Konto weiter zu nutzen."
     Sync Follows: "Gefolgte Kanäle mit Twitch synchronisieren"
+    Earn Channel Points: "Kanalpunkte und Zuschauerserien sammeln"
     Synced: "Mit Twitch synchronisiert"
     Sync Failed: "Synchronisierung mit Twitch fehlgeschlagen: {error}"
   Tab Unloading:
@@ -3368,6 +3369,7 @@ Tooltips:
     Rate Videos: "Zeigt bei Videos und Beiträgen die Schaltflächen „Mag ich“ und „Mag ich nicht“. Um deine Bewertung anzuzeigen, wird jedes Video, das du öffnest, mit deinem Konto bei YouTube abgefragt. So erfährt YouTube, welche Videos du öffnest, auch wenn sie nicht zu deinem Verlauf hinzugefügt werden. Bewertungen von Beiträgen werden nicht abgefragt, daher siehst du nur die, die du hier abgibst."
   Twitch Account Settings:
     Sync Follows: "Kanälen, denen du auf Twitch folgst, folgst du auch hier, und Kanälen, denen du dort entfolgst, entfolgst du auch hier. Wenn du hier einem Twitch-Kanal folgst oder entfolgst, passiert das auch auf Twitch. Die erste Synchronisierung fügt nur Kanäle hinzu."
+    Earn Channel Points: "Während du einen Livestream ansiehst, teilt OpenTubeX Twitch jede Minute mit, dass du zusiehst, wie es die Website von Twitch tut. So sammelst du Kanalpunkte und hältst deine Zuschauerserien. Bonuspunkte werden für dich eingelöst. Inkognito-Tabs teilen Twitch nichts mit."
   General Settings:
     Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |

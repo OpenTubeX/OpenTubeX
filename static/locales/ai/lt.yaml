@@ -2141,6 +2141,7 @@ Settings:
     Revoke Failed: Atsijungta nuo Twitch, bet Twitch nepatvirtino, kad prisijungimas baigtas. Jį galite atjungti Twitch nustatymų skiltyje „Ryšiai“.
     Signed out by Twitch: Twitch nutraukė prisijungimą. Prisijunkite iš naujo nustatymuose, kad galėtumėte toliau naudoti savo paskyrą.
     Sync Follows: Sinchronizuoti sekamus kanalus su Twitch
+    Earn Channel Points: "Rinkti kanalo taškus ir žiūrėjimo serijas"
     Synced: Sinchronizuota su Twitch
     Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
 Tutorial:
@@ -3175,6 +3176,7 @@ Tooltips:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
   Twitch Account Settings:
     Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
+    Earn Channel Points: "Kol žiūrite tiesioginę transliaciją, „OpenTubeX“ kas minutę praneša „Twitch“, kad žiūrite, kaip tai daro „Twitch“ svetainė, todėl renkate kanalo taškus ir išlaikote žiūrėjimo serijas. Premijos taškai atsiimami už jus. Inkognito kortelės „Twitch“ nieko nepraneša."
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:

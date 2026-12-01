@@ -1864,6 +1864,7 @@ Settings:
     Revoke Failed: 已退出 Twitch，但 Twitch 未确认登录已结束。你可以在 Twitch 设置的“关联”中断开连接。
     Signed out by Twitch: Twitch 已终止登录。请在设置中重新登录以继续使用你的账号。
     Sync Follows: 与 Twitch 同步关注的频道
+    Earn Channel Points: "赚取频道积分和观看连胜"
     Synced: 已与 Twitch 同步
     Sync Failed: 无法与 Twitch 同步：{error}
 Tutorial:
@@ -2741,6 +2742,7 @@ Tooltips:
     Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
   Twitch Account Settings:
     Sync Follows: 你在 Twitch 上关注的频道也会在这里关注，在 Twitch 上取消关注的频道也会在这里取消关注。在这里关注或取消关注 Twitch 频道，也会在 Twitch 上执行相同操作。首次同步只会添加频道。
+    Earn Channel Points: "观看直播时，OpenTubeX 会像 Twitch 网站一样每分钟告知 Twitch 你正在观看，让你赚取频道积分并保持观看连胜。奖励积分会自动为你领取。无痕标签页不会向 Twitch 发送任何信息。"
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接
 KeyboardShortcutPrompt:

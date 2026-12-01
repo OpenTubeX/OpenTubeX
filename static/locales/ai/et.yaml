@@ -1864,6 +1864,7 @@ Settings:
     Revoke Failed: Logisid Twitchist välja, kuid Twitch ei kinnitanud, et sisselogimine lõppes. Saad selle lahti ühendada oma Twitchi seadete jaotises „Ühendused“.
     Signed out by Twitch: Twitch lõpetas sisselogimise. Konto kasutamise jätkamiseks logi seadistustes uuesti sisse.
     Sync Follows: Sünkrooni jälgitavad kanalid Twitchiga
+    Earn Channel Points: "Teeni kanalipunkte ja vaatamisseeriaid"
     Synced: Twitchiga sünkroonitud
     Sync Failed: "Twitchiga sünkroonimine nurjus: {error}"
 Tutorial:
@@ -2744,6 +2745,7 @@ Tooltips:
     Always Show DeArrow Badge: Hoia DeArrow nupp nähtaval videotel, mille pealkirja või pisipildi on DeArrow asendanud, mitte ainult kursorit peale viies.
   Twitch Account Settings:
     Sync Follows: Kanaleid, mida Twitchis jälgid, jälgitakse ka siin, ja kui lõpetad seal mõne kanali jälgimise, lõpetatakse see ka siin. Kui hakkad siin Twitchi kanalit jälgima või lõpetad selle jälgimise, juhtub sama ka Twitchis. Esimene sünkroonimine ainult lisab kanaleid.
+    Earn Channel Points: "Kui vaatad otseülekannet, teatab OpenTubeX Twitchile iga minut, et vaatad, nagu teeb Twitchi veebisait, nii et teenid kanalipunkte ja hoiad oma vaatamisseeriad alles. Boonuspunktid lunastatakse sinu eest. Inkognito vahekaardid ei teata Twitchile midagi."
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:

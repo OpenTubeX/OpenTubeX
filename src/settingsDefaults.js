@@ -191,6 +191,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // The Twitch account signed in through the TV device-code flow, or null.
     twitchAccount: null,
     twitchAccountSyncFollows: false,
+    twitchAccountEarnChannelPoints: false,
     twitchAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',

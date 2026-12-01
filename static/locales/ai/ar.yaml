@@ -1896,6 +1896,7 @@ Settings:
     Revoke Failed: تم تسجيل الخروج من Twitch، لكن Twitch لم تؤكد إنهاء تسجيل الدخول. يمكنك فصله من قسم «الاتصالات» في إعدادات Twitch.
     Signed out by Twitch: أنهت Twitch تسجيل الدخول. سجّل الدخول مجددًا من الإعدادات لمواصلة استخدام حسابك.
     Sync Follows: مزامنة القنوات المتابَعة مع Twitch
+    Earn Channel Points: "اكسب نقاط القناة وسلاسل المشاهدة"
     Synced: تمت المزامنة مع Twitch
     Sync Failed: "تعذّرت المزامنة مع Twitch: {error}"
 Tutorial:
@@ -2803,6 +2804,7 @@ Tooltips:
     Always Show DeArrow Badge: إبقاء زر DeArrow ظاهرًا على مقاطع الفيديو التي استبدل DeArrow عنوانها أو صورتها المصغرة، بدلًا من إظهاره عند التمرير فوقها فقط.
   Twitch Account Settings:
     Sync Follows: القنوات التي تتابعها على Twitch تُتابَع هنا أيضًا، والقنوات التي تلغي متابعتها هناك تُلغى متابعتها هنا. ومتابعة قناة Twitch أو إلغاء متابعتها هنا يُطبَّق كذلك على Twitch. المزامنة الأولى تضيف القنوات فقط.
+    Earn Channel Points: "أثناء مشاهدتك بثًا مباشرًا، يُخبر OpenTubeX ‏Twitch كل دقيقة بأنك تشاهد، كما يفعل موقع Twitch، فتكسب نقاط القناة وتحافظ على سلاسل المشاهدة. يُطالَب بنقاط المكافأة نيابةً عنك. لا تُخبر علامات التبويب المتخفية Twitch بشيء."
 The playlist is at the beginning. Enable loop to continue playing: قائمة التشغيل في البداية. تمكين الحلقة لمواصلة اللعب
 External link opening has been disabled in Settings → Privacy: تم تعطيل فتح الرابط الخارجي في الإعدادات → الخصوصية
 KeyboardShortcutPrompt:

@@ -1817,6 +1817,7 @@ Settings:
     Revoke Failed: Você saiu da Twitch, mas a Twitch não confirmou que o login foi encerrado. Você pode desconectá-lo em Conexões, nas configurações da Twitch.
     Signed out by Twitch: A Twitch encerrou o login. Entre novamente nas Configurações para continuar usando sua conta.
     Sync Follows: Sincronizar canais seguidos com a Twitch
+    Earn Channel Points: "Ganhar pontos do canal e sequências de visualização"
     Synced: Sincronizado com a Twitch
     Sync Failed: "Não foi possível sincronizar com a Twitch: {error}"
 Tutorial:
@@ -2695,6 +2696,7 @@ Tooltips:
     Always Show DeArrow Badge: Mantém o botão do DeArrow visível nos vídeos cujo título ou miniatura foi substituído pelo DeArrow, em vez de só ao passar o mouse.
   Twitch Account Settings:
     Sync Follows: Os canais que você segue na Twitch também são seguidos aqui, e os que você deixa de seguir lá deixam de ser seguidos aqui. Seguir ou deixar de seguir um canal da Twitch aqui faz o mesmo na Twitch. A primeira sincronização só adiciona canais.
+    Earn Channel Points: "Enquanto você assiste a uma transmissão ao vivo, o OpenTubeX avisa o Twitch a cada minuto que você está assistindo, como o site do Twitch faz, para que você ganhe pontos do canal e mantenha suas sequências de visualização. Os pontos de bônus são resgatados por você. Abas anônimas não informam nada ao Twitch."
 The playlist is at the beginning. Enable loop to continue playing: A lista de reprodução está no início. Ative a repetição para continuar reproduzindo
 External link opening has been disabled in Settings → Privacy: A abertura de links externas foi desativada em Configurações → Privacidade
 KeyboardShortcutPrompt:

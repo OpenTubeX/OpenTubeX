@@ -1866,6 +1866,7 @@ Settings:
     Revoke Failed: Digennasket eus Twitch, met n'en deus ket kadarnaet Twitch eo bet echuet ar c'hennaskañ. Gallout a rit e zilemel e « Kennaskoù » en ho arventennoù Twitch.
     Signed out by Twitch: Twitch en deus echuet ar c'hennaskañ. Kennaskit en-dro en Arventennoù evit kenderc'hel da implijout ho kont.
     Sync Follows: Goubredañ ar chadennoù heuliet gant Twitch
+    Earn Channel Points: "Gounit poentoù chadenn ha heuliadoù sellout"
     Synced: Goubredet gant Twitch
     Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
 Tutorial:
@@ -2752,6 +2753,7 @@ Tooltips:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
   Twitch Account Settings:
     Sync Follows: Ar chadennoù a heuliit war Twitch a vez heuliet amañ ivez, hag ar chadennoù a baouezit d'o heuliañ eno ne vezont ket heuliet amañ ken. Heuliañ pe paouez da heuliañ ur chadenn Twitch amañ a ra kement all war Twitch. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù.
+    Earn Channel Points: "E-pad ma sellit ouzh ul lusk war-eeun e lavar OpenTubeX da Twitch bep munutenn emaoc’h o sellout, evel ma ra lec’hienn Twitch, evit ma c’hounezfec’h poentoù chadenn ha ma virfec’h ho heuliadoù sellout. Ar poentoù bonus a vez goulennet evidoc’h. Ne lavar ket an ivinelloù kuzh netra da Twitch."
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:

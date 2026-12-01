@@ -2089,6 +2089,7 @@ Settings:
     Revoke Failed: Van Twitch afgemeld, maar Twitch het nie bevestig dat die aanmelding beëindig is nie. U kan dit onder Verbindings in u Twitch-instellings ontkoppel.
     Signed out by Twitch: Twitch het die aanmelding beëindig. Meld weer in Instellings aan om u rekening verder te gebruik.
     Sync Follows: Sinkroniseer gevolgde kanale met Twitch
+    Earn Channel Points: "Verdien kanaalpunte en kykreekse"
     Synced: Met Twitch gesinkroniseer
     Sync Failed: "Kon nie met Twitch sinkroniseer nie: {error}"
 Tutorial:
@@ -3007,6 +3008,7 @@ Tooltips:
     Always Show DeArrow Badge: Hou die DeArrow-knoppie sigbaar op video's waarvan die titel of duimnael deur DeArrow vervang is, in plaas van net wanneer die muis daaroor beweeg.
   Twitch Account Settings:
     Sync Follows: Kanale wat u op Twitch volg, word ook hier gevolg, en kanale wat u daar ontvolg, word ook hier ontvolg. As u ’n Twitch-kanaal hier volg of ontvolg, gebeur dieselfde op Twitch. Die eerste sinkronisering voeg slegs kanale by.
+    Earn Channel Points: "Terwyl jy ’n regstreekse stroom kyk, laat OpenTubeX Twitch elke minuut weet dat jy kyk, soos Twitch se webwerf doen, sodat jy kanaalpunte verdien en jou kykreekse behou. Bonuspunte word vir jou geëis. Incognito-oortjies vertel Twitch niks."
 Yattee Server:
   API Error (Click to copy): Yattee-bedienerfout (klik om te kopieer)
   Errors:

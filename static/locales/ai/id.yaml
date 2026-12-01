@@ -1873,6 +1873,7 @@ Settings:
     Revoke Failed: Anda telah keluar dari Twitch, tetapi Twitch tidak mengonfirmasi bahwa sesi masuk telah berakhir. Anda dapat memutuskannya di bagian Koneksi pada pengaturan Twitch Anda.
     Signed out by Twitch: Twitch mengakhiri sesi masuk. Masuk lagi di Pengaturan untuk terus menggunakan akun Anda.
     Sync Follows: Selaraskan kanal yang diikuti dengan Twitch
+    Earn Channel Points: "Dapatkan poin kanal dan rentetan tontonan"
     Synced: Diselaraskan dengan Twitch
     Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
 Tutorial:
@@ -2768,6 +2769,7 @@ Tooltips:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
     Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
+    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak memberi tahu Twitch apa pun."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:

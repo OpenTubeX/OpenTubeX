@@ -1919,6 +1919,7 @@ Settings:
     Revoke Failed: Logget ud af Twitch, men Twitch bekræftede ikke, at login blev afsluttet. Du kan afbryde forbindelsen under Forbindelser i dine Twitch-indstillinger.
     Signed out by Twitch: Twitch har afsluttet login. Log ind igen i Indstillinger for at fortsætte med at bruge din konto.
     Sync Follows: Synkroniser fulgte kanaler med Twitch
+    Earn Channel Points: "Optjen kanalpoint og seerstreaks"
     Synced: Synkroniseret med Twitch
     Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
 Tutorial:
@@ -2833,6 +2834,7 @@ Tooltips:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer, hvis titel eller miniaturebillede er erstattet af DeArrow, i stedet for kun når musen holdes over.
   Twitch Account Settings:
     Sync Follows: Kanaler, du følger på Twitch, følges også her, og når du stopper med at følge en kanal der, sker det samme her. Når du følger eller stopper med at følge en Twitch-kanal her, sker det samme på Twitch. Den første synkronisering tilføjer kun kanaler.
+    Earn Channel Points: "Mens du ser en livestream, fortæller OpenTubeX hvert minut Twitch, at du ser med, ligesom Twitchs websted gør, så du optjener kanalpoint og bevarer dine seerstreaks. Bonuspoint indløses for dig. Inkognitofaner fortæller ikke Twitch noget."
 The playlist is at the beginning. Enable loop to continue playing: Playlistens begyndelse er nået. Slå gentagelse til for at fortsætte afspilningen
 External link opening has been disabled in Settings → Privacy: Åbning af eksterne links er slået fra under Indstillinger → Privatliv
 Screenshot Clipboard Success: Skærmbilledet er gemt i udklipsholderen

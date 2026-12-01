@@ -433,7 +433,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'twitch-account',
     key: 'Settings.Twitch Account Settings',
-    include: new Set(['Twitch Account Settings', 'Sign In', 'Sign Out', 'Sync Follows']),
+    include: new Set(['Twitch Account Settings', 'Sign In', 'Sign Out', 'Sync Follows', 'Earn Channel Points']),
     electronOnly: true,
     capacitorSupported: true,
     tab: 'twitch-account'

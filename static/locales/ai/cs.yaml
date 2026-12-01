@@ -1864,6 +1864,7 @@ Settings:
     Revoke Failed: Odhlášení z Twitche proběhlo, ale Twitch nepotvrdil ukončení přihlášení. Můžete ho odpojit v sekci Propojení v nastavení Twitche.
     Signed out by Twitch: Twitch ukončil přihlášení. Chcete-li účet dál používat, přihlaste se znovu v Nastavení.
     Sync Follows: Synchronizovat sledované kanály s Twitchem
+    Earn Channel Points: "Získávat body kanálu a série sledování"
     Synced: Synchronizováno s Twitchem
     Sync Failed: "Synchronizace s Twitchem se nezdařila: {error}"
 Tutorial:
@@ -2741,6 +2742,7 @@ Tooltips:
     Always Show DeArrow Badge: Ponechat tlačítko DeArrow viditelné u videí, jejichž název nebo náhled DeArrow nahradil, místo jen při najetí myší.
   Twitch Account Settings:
     Sync Follows: Kanály, které sledujete na Twitchi, se sledují i zde, a kanály, které tam přestanete sledovat, se přestanou sledovat i zde. Když zde začnete nebo přestanete sledovat kanál z Twitche, stane se totéž na Twitchi. První synchronizace kanály jen přidává.
+    Earn Channel Points: "Když sledujete živý přenos, OpenTubeX každou minutu sdělí Twitchi, že sledujete, stejně jako web Twitche, takže získáváte body kanálu a udržíte si série sledování. Bonusové body se vyzvednou za vás. Anonymní karty Twitchi nic nesdělují."
 The playlist is at the beginning. Enable loop to continue playing: Playlist je na začátku. Chcete-li pokračovat v přehrávání, zapněte opakování
 External link opening has been disabled in Settings → Privacy: Otevírání externích odkazů bylo zakázáno v Nastavení → Soukromí
 KeyboardShortcutPrompt:
