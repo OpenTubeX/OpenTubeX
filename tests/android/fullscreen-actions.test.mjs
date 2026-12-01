@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
-import { clickInFullscreen, goTo } from '../../e2e/helpers/app.mjs'
+import { clickInFullscreen, goTo, goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
@@ -42,7 +42,7 @@ test('Android customizes fullscreen actions and removes the empty bubble', {
     if (await page.locator('.settingsWindow').isVisible()) await page.locator('.settingsCloseButton').click()
     await goTo(page, 'settings')
     while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
+    await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Customize interface', exact: true }).click()
     await page.locator('[data-settings-subpage-tab="fullscreenActions"]').click()
     const rows = page.locator('.selectedAction')

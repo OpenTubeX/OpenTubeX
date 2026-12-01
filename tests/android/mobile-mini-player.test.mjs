@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { checkCompactMiniPlayer } from '../../e2e/helpers/compact-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mjs'
-import { goTo } from '../../e2e/helpers/app.mjs'
+import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
 import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
@@ -663,12 +663,10 @@ async function testMobileMiniPlayer(t, navigationOnly, { historyScrollOnly = fal
       return
     }
     if (compactOnly) {
-      if (!await page.locator('.settingsWindow').isVisible()) await goTo(page, 'settings')
-      const appearance = page.locator('.settingsContent > [data-section="appearance"]')
-      if (!await appearance.isVisible()) {
-        await page.locator('.settingsMenu [data-section="appearance"]').click()
-        await expect(appearance).toBeVisible()
+      if (await page.locator('.settingsWindow').isVisible()) {
+        while (!await page.locator('.settingsMenu').isVisible()) await page.locator('.settingsBackButton').click()
       }
+      const appearance = await goToSettingsSection(page, 'content-appearance')
       const setting = appearance.locator('[data-setting-key="compactMobileMiniPlayer"] input')
       await appearance.locator('[data-setting-key="compactMobileMiniPlayer"] .switch-label').click()
       await expect(setting).toBeChecked()
