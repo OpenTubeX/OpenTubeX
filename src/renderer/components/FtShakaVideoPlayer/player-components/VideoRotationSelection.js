@@ -9,7 +9,7 @@ import { resolveIconifyId } from '../../../icons/resolveIconifyId'
 import { VIDEO_ROTATIONS } from '../../../helpers/player/videoRotation'
 
 /** @type {Record<number, () => string>} */
-const ROTATION_LABELS = {
+export const ROTATION_LABELS = {
   0: () => i18n.global.t('Video.Player.Rotate Video.Off'),
   90: () => i18n.global.t('Video.Player.Rotate Video.Right'),
   180: () => i18n.global.t('Video.Player.Rotate Video.Upside Down'),
