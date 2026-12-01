@@ -112,7 +112,7 @@ function withoutLinkTitles(html) {
  * as the creator may have rewritten the text in another language that
  * translates the same.
  * @param {object[]} revisions
- * @param {{ title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescriptionHtml?: string }} input
+ * @param {{ title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string }} input
  */
 async function replaceSavedTranslations(revisions, input) {
   const title = normalizeText(input.title, MAX_TITLE_LENGTH)
@@ -124,23 +124,22 @@ async function replaceSavedTranslations(revisions, input) {
   const localizedDescriptionHtml = typeof input.localizedDescriptionHtml === 'string'
     ? withoutLinkTitles(normalizeText(input.localizedDescriptionHtml, MAX_DESCRIPTION_LENGTH))
     : null
+  const localizedDescription = typeof input.localizedDescription === 'string'
+    ? normalizeText(input.localizedDescription, MAX_DESCRIPTION_LENGTH)
+    : null
 
   for (const revision of revisions) {
     const replacement = {}
     if (revision.originalTexts !== true && title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
       replacement.title = title
     }
-    if (revision.plainDescription !== true) {
-      const savedDescription = revision.description ?? ''
-      const savedHtml = withoutLinkTitles(savedDescription)
-      if (
-        savedDescription === description ||
-        savedHtml === descriptionHtml ||
-        (revision.originalTexts !== true && localizedDescriptionHtml !== null && localizedDescriptionHtml !== descriptionHtml && savedHtml === localizedDescriptionHtml)
-      ) {
-        replacement.description = description
-        replacement.plainDescription = true
-      }
+    const isTranslation = revision.originalTexts !== true && (revision.plainDescription
+      // Saved from a page that did not know the original texts.
+      ? localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription
+      : localizedDescriptionHtml !== null && localizedDescriptionHtml !== descriptionHtml && withoutLinkTitles(revision.description ?? '') === localizedDescriptionHtml)
+    if (isTranslation || (!revision.plainDescription && withoutLinkTitles(revision.description ?? '') === descriptionHtml)) {
+      replacement.description = description
+      replacement.plainDescription = true
     }
     if (Object.keys(replacement).length === 0) continue
 
@@ -189,7 +188,7 @@ async function findFeedTitles(videoId) {
  * The HTML description is the watch page's rendering of the original, and the
  * localized texts are YouTube's translation of them, if known.
  *
- * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
+ * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
   return enqueue(async () => {

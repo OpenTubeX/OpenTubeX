@@ -2217,6 +2217,7 @@ export default defineComponent({
           description: texts.description,
           descriptionHtml: texts.descriptionHtml,
           localizedTitle: texts.localizedTitle,
+          localizedDescription: texts.localizedDescriptionHtml === undefined ? undefined : getDescriptionText(texts.localizedDescriptionHtml),
           localizedDescriptionHtml: texts.localizedDescriptionHtml,
           thumbnailUrl: this.thumbnail ?? '',
           observedAt: Date.now()

@@ -115,6 +115,21 @@ test('saves the original title and description instead of the translation the wa
   assert.deepEqual(renamed.revisions.slice(-2).map(({ title }) => title), ['Hello', 'Hola'],
     'a revision saved with its original texts keeps them')
 
+  // Saved by a page that did not know the original texts.
+  await updateVideoMetadataCache({ videoId: 'video000014', title: 'Title', description: 'Translated description', thumbnailUrl: '', thumbnail: null, observedAt: 1000 })
+  const translated = await updateVideoMetadataCache({
+    videoId: 'video000014',
+    title: 'Title',
+    description: 'Original description',
+    localizedTitle: 'Title',
+    localizedDescription: 'Translated description',
+    localizedDescriptionHtml: 'Translated description',
+    thumbnailUrl: '',
+    thumbnail: null,
+    observedAt: 2000
+  })
+  assert.equal(translated, null, 'a saved plain translation becomes the original')
+
   const observeLegacy = (videoId, texts, observedAt) => updateVideoMetadataCache({
     videoId, description: '', thumbnailUrl: '', thumbnail: null, observedAt, ...texts
   })
