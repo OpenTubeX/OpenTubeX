@@ -467,6 +467,7 @@ Settings:
     Sync Now: "İndi sinxronlaşdır"
     Synced: "YouTube ilə sinxronlaşdırıldı"
     Sync Failed: "YouTube ilə sinxronlaşdırmaq mümkün olmadı: {error}"
+    Play With Account: "Bloklanmış videoları avtomatik olaraq bu hesabla oynat"
   Diagnostics:
     Diagnostics: Diaqnostika
     Description: Diaqnostika jurnalı aktiv olduqda OpenTubeX son jurnal mesajlarını yaddaşda saxlayır ki, onları xəta hesabatlarına əlavə edə biləsiniz. Onları heç vaxt özbaşına saxlamır və ya göndərmir, jurnalı söndürdükdə isə onlar silinir. Hesabatlara kukilər, tokenlər, IP ünvanları və URL parametrləri daxil edilmir, lakin oynatdığınız videoların ID-ləri ola bilər, ona görə də hesabatı paylaşmazdan əvvəl yoxlayın.
@@ -2339,6 +2340,8 @@ Video:
     Run: "İşə sal"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
   Save Thumbnail: Miniatürü Saxla
+  IP block account hint: OpenTubeX bu videoları YouTube hesabınızla da oynada bilər. Tənzimləmələr > Hesablar və sinxronizasiya bölməsində daxil olun.
+  Retry With YouTube Account: YouTube hesabı ilə yenidən sına
 Playlist:
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -2576,6 +2579,7 @@ Tooltips:
     Add to YouTube Watch History: "Oxutduğunuz videolar YouTube baxış tarixçənizə əlavə olunur, beləliklə YouTube tövsiyələri onlardan öyrənir. YouTube-da tarixçə dayandırılıbsa, heç nə əlavə olunmur."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
     Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
+    Play With Account: "YouTube daxil olmadan videonu oynatmaqdan imtina etdikdə, məsələn, IP bloku, «robot deyiləm» yoxlaması və ya yaş məhdudiyyəti səbəbindən, OpenTubeX hesabla yenidən cəhd etməyi təklif etmək əvəzinə onu dərhal hesabınızla yenidən sorğulayır. Bu zaman YouTube bu videolardan hansılarını oynatdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilmədikdə belə."
   General Settings:
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
     Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə də sizə bildirir. Şərh, yeni cavab, ürək olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."

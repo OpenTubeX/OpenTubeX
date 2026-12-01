@@ -511,6 +511,7 @@ Settings:
     Sync Now: "Sinkronigi nun"
     Synced: "Sinkronigita kun YouTube"
     Sync Failed: "Ne eblis sinkronigi kun YouTube: {error}"
+    Play With Account: "Aŭtomate ludi blokitajn videaĵojn per ĉi tiu konto"
   Tab Unloading:
     Automatically unload tabs: Aŭtomate malŝargi langetojn
     Memory threshold: Memorsojlo
@@ -2385,6 +2386,8 @@ Video:
     Run: "Lanĉi"
     LaunchCanceledTemplate: "{externalPlayer} ne estis malfermita"
   Save Thumbnail: Konservi bildeton
+  IP block account hint: OpenTubeX ankaŭ povas ludi tiujn videaĵojn per via YouTube-konto. Ensalutu en Agordoj > Kontoj kaj sinkronigo.
+  Retry With YouTube Account: Reprovi per YouTube-konto
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2621,6 +2624,7 @@ Tooltips:
     Add to YouTube Watch History: "Videaĵoj, kiujn vi ludas, aldoniĝas al via YouTube-spekthistorio, do la rekomendoj de YouTube lernas el ili. Nenio aldoniĝas dum la historio estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
     Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
+    Play With Account: "Kiam YouTube rifuzas ludi videaĵon sen ensaluto, ekzemple pro IP-blokado, kontrolo “mi ne estas roboto” aŭ aĝolimigo, OpenTubeX tuj petas ĝin denove per via konto, anstataŭ proponi reprovi per ĝi. Tiam YouTube ekscias, kiujn el tiuj videaĵoj vi ludas, eĉ kiam ili ne estas aldonataj al via spekta historio."
   General Settings:
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
     Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."

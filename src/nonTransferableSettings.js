@@ -65,6 +65,7 @@ export const NON_TRANSFERABLE_SETTINGS = new Set([
   'youTubeAccountWatchHistory',
   'youTubeAccountVideoRatings',
   'youTubeAccountReplyNotifications',
+  'youTubeAccountPlayback',
   'ytDlpPlaybackAuthMode',
   'ytDlpPlaybackCookiesPath',
   'ytDlpPlaybackCookiesBrowser',

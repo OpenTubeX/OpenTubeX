@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synkroniser nå"
     Synced: "Synkronisert med YouTube"
     Sync Failed: "Kunne ikke synkronisere med YouTube: {error}"
+    Play With Account: "Spill av blokkerte videoer automatisk med denne kontoen"
   Diagnostics:
     Diagnostics: Diagnostikk
     Description: Mens diagnoseloggen er på, holder OpenTubeX nylige loggmeldinger i minnet slik at du kan legge dem ved feilrapporter. Det lagrer eller sender dem aldri av seg selv, og når du slår av loggen, slettes de. Rapporter utelater informasjonskapsler, tokener, IP-adresser og URL-parametere, men de kan inneholde ID-er for videoer du har spilt av, så sjekk en rapport før du deler den.
@@ -2332,6 +2333,8 @@ Video:
     Run: "Kjør"
     LaunchCanceledTemplate: "{externalPlayer} ble ikke åpnet"
   Save Thumbnail: Lagre miniatyrbilde
+  IP block account hint: OpenTubeX kan også spille av disse videoene med YouTube-kontoen din. Logg inn under Innstillinger > Kontoer og synkronisering.
+  Retry With YouTube Account: Prøv på nytt med YouTube-konto
 Playlist:
   Playlist Already Preloaded: "Alle videoene i spillelisten er allerede forhåndslastet"
   Playlist Preload Progress: "Forhåndslaster videoer: {completed} av {requested}"
@@ -2568,6 +2571,7 @@ Tooltips:
     Rate Videos: "Viser knapper for å like og mislike videoer og innlegg. For å vise vurderingen din blir hver video du åpner, slått opp på YouTube med kontoen din, så YouTube får vite hvilke videoer du åpner, også når de ikke legges til i seerloggen din. Vurderinger av innlegg slås ikke opp, så bare de du gir her, vises."
     Sync Subscriptions: "Når du abonnerer på en kanal på YouTube, legges den til i «Alle kanaler», og når du avslutter abonnementet der, fjernes den fra alle profiler. Å abonnere eller avslutte abonnementet her i «Alle kanaler» gjør det samme på YouTube."
     Sync Playlists: "YouTube-spillelistene dine, «Se senere» og «Likte videoer» vises i «Dine spillelister», og endringer du gjør i dem her, gjøres også på YouTube. De synkroniseres ikke til de andre enhetene dine og tas ikke med når du eksporterer alle spillelister eller sikkerhetskopierer dataene dine. Når du slår av dette eller logger ut, kan du beholde dem på denne enheten som vanlige spillelister. De blir værende på YouTube uansett."
+    Play With Account: "Når YouTube nekter å spille av en video uten innlogging, for eksempel på grunn av en IP-blokkering, en «jeg er ikke en robot»-sjekk eller en aldersgrense, ber OpenTubeX straks om den på nytt med kontoen din, i stedet for å tilby å prøve på nytt med den. YouTube får da vite hvilke av disse videoene du spiller av, også når de ikke legges til i seerloggen din."
   General Settings:
     Invidious Instance Credentials: 'Bare nødvendig hvis instansen ber om brukernavn og passord. De lagres bare på denne enheten og sendes bare til denne instansen.'
     Reply Notifications: "OpenTubeX sjekker kommentarene du overvåker for nye svar. Den varsler deg også når en skaper gir en av kommentarene dine et hjerte. En kommentar forblir overvåket til det har gått 30 dager uten nye svar, hjerter eller at du åpner den. Opptil 50 kommentarer forblir overvåket, så hvis du overvåker flere, slutter OpenTubeX å overvåke de som har vært inaktive lengst. Overvåk en hvilken som helst kommentar med bjelleknappen ved siden av."

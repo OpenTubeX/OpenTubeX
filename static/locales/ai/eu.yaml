@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sinkronizatu orain"
     Synced: "YouTube-rekin sinkronizatuta"
     Sync Failed: "Ezin izan da YouTube-rekin sinkronizatu: {error}"
+    Play With Account: "Erreproduzitu automatikoki blokeatutako bideoak kontu honekin"
   Diagnostics:
     Diagnostics: Diagnostikoa
     Description: Diagnostiko-erregistroa aktibatuta dagoen bitartean, OpenTubeX-ek azken erregistro-mezuak memorian gordetzen ditu, akats-txostenei erantsi ahal izateko. Ez ditu inoiz bere kabuz gordetzen edo bidaltzen, eta erregistroa desaktibatzean ezabatu egiten dira. Txostenek ez dituzte cookieak, tokenak, IP helbideak eta URL parametroak barne hartzen, baina erreproduzitu dituzun bideoen IDak izan ditzakete; beraz, berrikusi txostena partekatu aurretik.
@@ -2337,6 +2338,8 @@ Video:
     Run: "Exekutatu"
     LaunchCanceledTemplate: "Ez da {externalPlayer} ireki"
   Save Thumbnail: Gorde miniatura
+  IP block account hint: OpenTubeX-ek bideo horiek zure YouTube kontuarekin ere erreproduzi ditzake. Hasi saioa Ezarpenak > Kontuak eta sinkronizazioa atalean.
+  Retry With YouTube Account: Saiatu berriro YouTube kontuarekin
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2573,6 +2576,7 @@ Tooltips:
     Rate Videos: "Bideoetan eta argitalpenetan gustuko dut eta ez dut gustuko botoiak erakusten ditu. Zure balorazioa erakusteko, irekitzen duzun bideo bakoitza zure kontuarekin bilatzen da YouTuben, beraz YouTubek badaki zein bideo irekitzen dituzun, ikusitakoen historian gehitzen ez badira ere. Argitalpenen balorazioak ez dira bilatzen, beraz hemen ematen dituzunak bakarrik erakusten dira."
     Sync Subscriptions: "YouTube-n harpidetzen zaren kanalak «Kanal guztiak» profilera gehitzen dira, eta han harpidetza kentzen diezun kanalak profil guztietatik kentzen dira. Hemen «Kanal guztiak» profilean harpidetzeak edo harpidetza kentzeak gauza bera egiten du YouTube-n."
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
+    Play With Account: "YouTube-k bideo bat saioa hasi gabe erreproduzitzeari uko egiten dionean, adibidez IP blokeo bat, «ez naiz robota» egiaztapen bat edo adin-murrizketa bat dela eta, OpenTubeX-ek berehala berriro eskatzen du zure kontuarekin, harekin berriro saiatzea eskaini beharrean. Orduan, YouTube-k jakingo du bideo horietatik zein erreproduzitzen dituzun, ikusitakoen historian gehitzen ez badira ere."
   General Settings:
     Invidious Instance Credentials: 'Instantziak erabiltzaile-izena eta pasahitza eskatzen baditu bakarrik behar da. Gailu honetan bakarrik gordetzen dira eta instantzia honi bakarrik bidaltzen zaizkio.'
     Reply Notifications: "OpenTubeX-ek egiaztatzen du jarraitzen dituzun iruzkinek erantzun berririk duten. Sortzaile batek zure iruzkinetako bati bihotz bat ematen dionean ere jakinarazten dizu. Iruzkin bat jarraituta egoten da, erantzun berririk, bihotzik edo zuk irekitzerik gabe 30 egun igaro arte. Gehienez 50 iruzkin jarrai daitezke aldi berean; beraz, gehiago jarraitzen badituzu, gehien denbora daramaten aktibitaterik gabe dauden iruzkinak jarraitzeari utziko zaio. Jarraitu edozein iruzkin ondoko kanpai-botoiarekin."

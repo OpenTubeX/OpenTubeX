@@ -58,6 +58,19 @@
       </div>
       <div class="settingsRows">
         <FtSettingsRow
+          :description="t('Tooltips.YouTube Account Settings.Play With Account')"
+          :title="t('Settings.YouTube Account Settings.Play With Account')"
+          :icon="['fas', 'user-lock']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.YouTube Account Settings.Play With Account')"
+            hide-label
+            :default-value="store.getters.getYouTubeAccountPlayback"
+            setting-key="youTubeAccountPlayback"
+            @change="store.dispatch('updateYouTubeAccountPlayback', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :description="t('Tooltips.YouTube Account Settings.Sync Subscriptions')"
           :title="t('Settings.YouTube Account Settings.Sync Subscriptions')"
           :icon="['fas', 'subscriptions']"

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Samstilla núna"
     Synced: "Samstillt við YouTube"
     Sync Failed: "Ekki tókst að samstilla við YouTube: {error}"
+    Play With Account: "Spila útilokuð myndskeið sjálfkrafa með þessum reikningi"
   Diagnostics:
     Diagnostics: Greining
     Description: Á meðan greiningarannáll er virkur geymir OpenTubeX nýleg annálaskilaboð í minni svo þú getir hengt þau við villutilkynningar. Það vistar þau aldrei né sendir að eigin frumkvæði og ef slökkt er á annálnum er þeim eytt. Skýrslur sleppa vafrakökum, tókum, IP-tölum og URL-færibreytum, en þær geta innihaldið auðkenni myndskeiða sem þú spilaðir, svo farðu yfir skýrslu áður en þú deilir henni.
@@ -2343,6 +2344,8 @@ Video:
     Run: "Keyra"
     LaunchCanceledTemplate: "{externalPlayer} var ekki opnað"
   Save Thumbnail: Vista smámynd
+  IP block account hint: OpenTubeX getur líka spilað þessi myndskeið með YouTube-reikningnum þínum. Skráðu þig inn undir Stillingar > Reikningar og samstilling.
+  Retry With YouTube Account: Reyna aftur með YouTube-reikningi
 Playlist:
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"
@@ -2579,6 +2582,7 @@ Tooltips:
     Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
     Sync Subscriptions: "Rásum sem þú gerist áskrifandi að á YouTube er bætt við „Allar rásir“, og rásir sem þú segir upp áskrift að þar eru fjarlægðar úr öllum notkunarsniðum. Að gerast áskrifandi eða segja upp áskrift hér í „Allar rásir“ gerir það sama á YouTube."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
+    Play With Account: "Þegar YouTube neitar að spila myndskeið án innskráningar, til dæmis vegna útilokunar á IP-vistfangi, „ég er ekki vélmenni“-prófunar eða aldurstakmarkana, biður OpenTubeX strax aftur um það með reikningnum þínum í stað þess að bjóða upp á að reyna aftur með honum. YouTube fær þá að vita hvaða myndskeið af þessum þú spilar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn."
   General Settings:
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
     Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."

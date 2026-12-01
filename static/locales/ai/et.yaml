@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Sünkrooni kohe"
     Synced: "YouTube'iga sünkroonitud"
     Sync Failed: "YouTube'iga sünkroonimine nurjus: {error}"
+    Play With Account: "Esita blokeeritud videod automaatselt selle kontoga"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kui diagnostikalogi on sisse lülitatud, hoiab OpenTubeX viimaseid logisõnumeid mälus, et saaksid need veateadetele lisada. See ei salvesta ega saada neid kunagi ise ning logi väljalülitamine kustutab need. Aruanded jätavad välja küpsised, märgid, IP-aadressid ja URL-i parameetrid, kuid võivad sisaldada esitatud videote ID-sid, seega kontrolli aruannet enne jagamist.
@@ -2329,6 +2330,8 @@ Video:
     Run: "Käivita"
     LaunchCanceledTemplate: "{externalPlayer} ei avatud"
   Save Thumbnail: Salvesta pisipilt
+  IP block account hint: OpenTubeX saab neid videoid esitada ka sinu YouTube'i kontoga. Logi sisse jaotises Seadistused > Kontod ja sünkroonimine.
+  Retry With YouTube Account: Proovi uuesti YouTube'i kontoga
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -2566,6 +2569,7 @@ Tooltips:
     Add to YouTube Watch History: "Sinu esitatud videod lisatakse sinu YouTube'i vaatamiste ajalukku, nii et YouTube'i soovitused õpivad neist. Kui ajalugu on YouTube'is peatatud, ei lisata midagi."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
     Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
+    Play With Account: "Kui YouTube keeldub videot ilma sisselogimiseta esitamast, näiteks IP-blokeeringu, „ma ei ole robot“ kontrolli või vanusepiirangu tõttu, küsib OpenTubeX seda kohe uuesti sinu kontoga, selle asemel et pakkuda sellega uuesti proovimist. Siis saab YouTube teada, milliseid neist videotest sa esitad, isegi kui neid sinu vaatamisajalukku ei lisata."
   General Settings:
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
     Reply Notifications: "OpenTubeX kontrollib sinu jälgitavaid kommentaare uute vastuste suhtes. Samuti annab see teada, kui autor annab mõnele sinu kommentaarile südame. Kommentaari jälgitakse seni, kuni möödub 30 päeva ilma uute vastuste, südamete või sinu avamiseta. Korraga saab jälgida kuni 50 kommentaari, nii et uute jälgimisel lõpetatakse kõige kauem tegevuseta olnud kommentaaride jälgimine. Jälgi mis tahes kommentaari selle kõrval oleva kellanupuga."

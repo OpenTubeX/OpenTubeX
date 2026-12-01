@@ -32,7 +32,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -78,6 +78,12 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     mergeLateWatchNext,
     localApiFetch: () => assert.fail('Unexpected network request'),
     loadPlayerScript: createPlayer,
+    // As with the setting that plays every such video with the account off
+    requestAccountPlayerResponse: async (videoId, webPlayerData, signatureTimestamp, requested) => {
+      if (webPlayerData?.playabilityStatus?.status !== 'LOGIN_REQUIRED' || !account || !requested) return null
+      requests.push('account')
+      return { data: account, client: { clientName: 'TVHTML5', clientVersion: '5.test', osName: 'Tizen', osVersion: '2.4.0' } }
+    },
     generateContentPoToken: () => { requests.push('token'); return token },
     prewarmPlayerScriptEvaluator: () => {},
     process: { env: { IS_ELECTRON: true } },
@@ -417,6 +423,51 @@ test('a warm load keeps the minted token off the visionOS streams', async () => 
   assert.equal(player.po_token, undefined)
 })
 
+const BOT_CHECK = { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }
+const accountResponse = {
+  ...visionOsResponse,
+  streamingData: {
+    ...visionOsResponse.streamingData,
+    adaptiveFormats: [{ ...visionOsResponse.streamingData.adaptiveFormats[0], url: 'https://rr1---sn-test.googlevideo.com/videoplayback?itag=137&c=TVHTML5' }],
+    serverAbrStreamingUrl: 'https://rr1---sn-test.googlevideo.com/videoplayback?sabr=1',
+  },
+}
+
+test('a bot-checked watch page plays the account streams without minting a token', async () => {
+  const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse })
+  const result = await load('testVideo01', { useYouTubeAccount: true })
+  assert.equal(result.info.playability_status.status, 'OK')
+  assert.equal(result.info.streaming_data.adaptive_formats[0].url, accountResponse.streamingData.adaptiveFormats[0].url)
+  assert.ok(!requests.includes('token'), 'The account streams need no token')
+  assert.ok(!requests.includes('/player'), 'The watch page already told that YouTube asks to sign in')
+  assert.equal(requests.filter(request => request === 'account').length, 1)
+  assert.equal(result.poToken, undefined)
+  // A SABR stream would need the WEB token
+  assert.equal(result.info.streaming_data.server_abr_streaming_url, undefined)
+  const captionUrl = new URL(result.info.captions.caption_tracks[0].base_url)
+  assert.equal(captionUrl.searchParams.get('c'), 'TVHTML5')
+  assert.equal(captionUrl.searchParams.has('pot'), false)
+})
+
+test('a bot-checked /player response keeps its token off the account streams', async () => {
+  const player = { signature_timestamp: 1, decipher: async url => url, po_token: undefined }
+  const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse, embeddedPlayer: false, createPlayer: async () => player })
+  const result = await load('testVideo01', { useYouTubeAccount: true })
+  assert.deepEqual(requests.filter(request => ['token', '/player', 'account'].includes(request)), ['token', '/player', 'account'])
+  assert.equal(result.info.playability_status.status, 'OK')
+  assert.equal(result.poToken, undefined)
+  assert.equal(player.po_token, undefined)
+})
+
+test('a bot check stays unplayable unless the account is asked to play the video and can', async () => {
+  for (const [account, options] of [[accountResponse, {}], [null, { useYouTubeAccount: true }]]) {
+    const { load, requests } = loader({ playability: BOT_CHECK, account })
+    const result = await load('testVideo01', options)
+    assert.equal(result.info.playability_status.status, 'LOGIN_REQUIRED')
+    assert.ok(!requests.includes('account'))
+  }
+})
+
 test('playback starts from the visionOS streams while the watch page and player script still load', async () => {
   const watchPage = deferred()
   const script = deferred()
@@ -628,4 +679,24 @@ return { getVisionOsStreams, getVisionOsStreamsData }`,
   t.mock.timers.tick(10 * 60 * 1000)
   await getVisionOsStreams('testVideo01')
   assert.equal(requested.filter(videoId => videoId === 'testVideo01').length, 2)
+})
+
+test('holds the streams back for the prerolls of the WEB ad slots and the TV ad placements', () => {
+  const extractTotalAdTimeMilliseconds = compileFunction(`${functionSource('extractTotalAdTimeMilliseconds')}\nreturn extractTotalAdTimeMilliseconds`)()
+  const preroll = instreamVideoAdRenderer => ({ instreamVideoAdRenderer })
+  const response = {
+    adSlots: [{
+      adSlotRenderer: {
+        adSlotMetadata: { triggerEvent: 'SLOT_TRIGGER_EVENT_BEFORE_CONTENT' },
+        fulfillmentContent: { fulfilledLayout: { playerBytesAdLayoutRenderer: { renderingContent: preroll({ skipOffsetMilliseconds: 5000 }) } } }
+      }
+    }],
+    adPlacements: [
+      { adPlacementRenderer: { config: { adPlacementConfig: { kind: 'AD_PLACEMENT_KIND_START' } }, renderer: preroll({ playerVars: 'length_seconds=12&foo=bar' }) } },
+      // Midrolls do not hold back the start
+      { adPlacementRenderer: { config: { adPlacementConfig: { kind: 'AD_PLACEMENT_KIND_MILLISECONDS' } }, renderer: preroll({ skipOffsetMilliseconds: 5000 }) } },
+    ]
+  }
+  assert.equal(extractTotalAdTimeMilliseconds(response), 17_000)
+  assert.equal(extractTotalAdTimeMilliseconds({}), 0)
 })
