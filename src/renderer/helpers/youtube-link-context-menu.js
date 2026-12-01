@@ -88,7 +88,8 @@ export function getVideoLinkDetails(link) {
   const query = {}
   if (linkBase === appUrl && linkRoute.startsWith('/watch/')) {
     const url = new URL(linkRoute, 'https://app.invalid')
-    videoId = decodeURIComponent(url.pathname.slice('/watch/'.length))
+    // Not decoded, since IDs have no escapes and malformed ones would throw
+    videoId = url.pathname.slice('/watch/'.length)
     Object.assign(query, Object.fromEntries(url.searchParams))
   } else if (YOUTUBE_URL_PATTERN.test(link.href)) {
     const params = getVideoParamsFromUrl(link.href)
