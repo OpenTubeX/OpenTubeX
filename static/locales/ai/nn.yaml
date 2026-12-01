@@ -476,6 +476,7 @@ Settings:
     Sync Now: "Synkroniser no"
     Synced: "Synkronisert med YouTube"
     Sync Failed: "Klarte ikkje å synkronisere med YouTube: {error}"
+    Play With Account: "Spel av blokkerte videoar automatisk med denne kontoen"
   Diagnostics:
     Diagnostics: Diagnostikk
     Description: Medan diagnoseloggen er på, held OpenTubeX nylege loggmeldingar i minnet slik at du kan leggje dei ved feilrapportar. Det lagrar eller sender dei aldri av seg sjølv, og når du slår av loggen, vert dei sletta. Rapportar utelèt informasjonskapslar, token, IP-adresser og URL-parametrar, men dei kan innehalde ID-ar for videoar du har spelt av, så sjekk ein rapport før du deler han.
@@ -548,6 +549,8 @@ Settings:
     Advanced: Avansert
     Advanced Description: Bakgrunnstenester, bufring, eksterne verktøy, mellomtenar og diagnostikk
     Alternative providers: Tilbydarar av video og metadata
+    Providers: Leverandørar
+    System: System
   Highlight Changed Settings: Framhev innstillingar som er endra frå standardverdiane
   Reset Setting to Default: Still denne innstillinga tilbake til standardverdien
   Performance Impact:
@@ -1218,6 +1221,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skjermbilete
       Timestamp Notes: Tidsstempelnotat
+      Volume: Lydstyrke
+      Seeking: Spoling
     Enable FCast: "Aktiver FCast"
     Ask Before Preloading Large Playlists: "Spør før førehandslasting av store spelelister"
     Timestamp Notes:
@@ -1980,6 +1985,7 @@ Settings:
     Custom Color: Tilpassa farge
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis alltid DeArrow-merke
+    Segment Categories: Segmentkategoriar
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå på Return YouTube Dislike
@@ -2636,6 +2642,8 @@ Video:
     Run: "Køyr"
     LaunchCanceledTemplate: "{externalPlayer} vart ikkje opna"
   Save Thumbnail: Lagre miniatyrbilete
+  IP block account hint: OpenTubeX kan òg spele av desse videoane med YouTube-kontoen din. Logg inn under Innstillingar > Kontoar og synkronisering.
+  Retry With YouTube Account: Prøv igjen med YouTube-konto
 Playlist:
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
@@ -2895,6 +2903,7 @@ Tooltips:
     Rate Videos: "Viser knappar for å like og mislike videoar og innlegg. For å vise vurderinga di blir kvar video du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva videoar du opnar, også når dei ikkje blir lagde til i sjåarloggen din. Vurderingar av innlegg blir ikkje slått opp, så berre dei du gjev her, blir viste."
     Sync Subscriptions: "Når du abonnerer på ein kanal på YouTube, blir han lagd til i «Alle kanalar», og når du avsluttar abonnementet der, blir han fjerna frå alle profilar. Å abonnere eller avslutte abonnementet her i «Alle kanalar» gjer det same på YouTube."
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
+    Play With Account: "Når YouTube nektar å spele av ein video utan innlogging, til dømes på grunn av ei IP-blokkering, ein «eg er ikkje ein robot»-sjekk eller ei aldersgrense, ber OpenTubeX straks om han på nytt med kontoen din, i staden for å tilby eit nytt forsøk med kontoen. YouTube får då vite kva for nokre av desse videoane du spelar av, også når dei ikkje blir lagde til i sjåarloggen din."
   General Settings:
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
     Reply Notifications: "OpenTubeX sjekkar kommentarane du overvakar for nye svar. OpenTubeX varslar deg òg når ein skapar gjev ein av kommentarane dine eit hjarte. Ein kommentar blir overvaka til det har gått 30 dagar utan nye svar, hjarte eller at du opnar han. Opptil 50 kommentarar blir overvaka, så om du overvakar fleire, sluttar OpenTubeX å overvake dei som har vore inaktive lengst. Overvak kva kommentar som helst med bjølleknappen ved sida av."

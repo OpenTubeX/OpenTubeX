@@ -83,7 +83,7 @@ test('automatic unloading settings @scale can be changed and disabled', async ({
   await expect(percentage.locator('.select-text')).toBeDisabled()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getAutoUnloadTabs)).toBe(false)
   await page.reload()
-  await goToSettingsSection(page, 'advanced')
+  await goToSettingsSection(page, 'tab-unloading')
   await expect(toggle).not.toBeChecked()
   await expect(threshold.locator('.select-text')).toBeDisabled()
   await page.locator('[data-setting-key="autoUnloadTabs"] .switch-label').click()

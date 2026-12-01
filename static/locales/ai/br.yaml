@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Goubredañ bremañ"
     Synced: "Goubredet gant YouTube"
     Sync Failed: "N'haller ket goubredañ gant YouTube: {error}"
+    Play With Account: "Lenn ent emgefreek ar videoioù stanket gant ar gont-mañ"
   Diagnostics:
     Diagnostics: Diagnoz
     Description: E-pad ma vez gweredekaet an deizlevr diagnoz, OpenTubeX a vir ar c'hemennadennoù deizlevr nevez er memor evit ma c'hallfec'h o stagañ ouzh danevelloù fazioù. Biskoazh ne enrollo na ne gaso anezho e-unan, ha diweredekaat an deizlevr a ziverk anezho. An danevelloù n'int ket enno toupinoù, jedouerioù, chomlec'hioù IP na arventennoù URL, met gallout a reont kaout IDoù ar videoioù ho peus lennet, setu gwiriit an danevell a-raok he rannañ.
@@ -537,6 +538,8 @@ Settings:
     Advanced: "Araokaet"
     Advanced Description: Backendoù, skurzer, ostilhoù diavaez, proksi ha diagnostik
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
+    Providers: Pourchaserien
+    System: Reizhiad
   Highlight Changed Settings: "Usskediñ an arventennoù disheñvel diouzh ar re dre ziouer"
   Reset Setting to Default: "Adlakaat an arventenn-mañ d'he gwerzh dre ziouer"
   Performance Impact:
@@ -1118,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Tapadennoù skramm
       Timestamp Notes: Notennoù gant merk-amzer
+      Volume: Ampled
+      Seeking: Lammat
     Enable FCast: "Gweredekaat FCast"
     Screenshot:
       Legacy Formats: "Furmadoù kozh"
@@ -1812,6 +1817,7 @@ Settings:
     Custom Color: "Liv personelaet"
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
+    Segment Categories: Rummadoù rannoù
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: "Gweredekaat Return YouTube Dislike"
@@ -2360,6 +2366,8 @@ Video:
     Run: "Lañsañ"
     LaunchCanceledTemplate: "N’eo ket bet digoret {externalPlayer}"
   Save Thumbnail: Enrollañ ar skeudennig
+  IP block account hint: Gallout a ra OpenTubeX lenn ar videoioù-se gant ho kont YouTube ivez. Kennaskit e Arventennoù > Kontoù ha goubredañ.
+  Retry With YouTube Account: Klask en-dro gant ar gont YouTube
 Playlist:
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
@@ -2596,6 +2604,7 @@ Tooltips:
     Add to YouTube Watch History: "Ar videoioù a lennit a vez ouzhpennet ouzh ho roll istor YouTube, evel-se e c'hall erbedadennoù YouTube deskiñ diouto. Netra ne vez ouzhpennet keit ha ma vez ehanet ar roll istor war YouTube."
     YouTube Watch History: "Ma enroll YouTube ar videoioù a sellit outo gant ar chadenn-mañ, war an holl benvegoù. Diweredekaat an dibarzh-mañ a ehan ar roll istor sellet war YouTube."
     Rate Videos: "Diskouez a ra an nozelennoù plijout ha displijout war ar videoioù hag an embannadurioù. Evit diskouez ho priziadenn e vez klasket pep video a zigorit war YouTube gant ho kont, neuze e oar YouTube peseurt videoioù a zigorit, ha pa ne vezont ket ouzhpennet d'ho roll-istor sellet zoken. Ne vez ket klasket priziadennoù an embannadurioù, neuze ne vez diskouezet nemet ar re a roit amañ."
+    Play With Account: "Pa nac'h YouTube lenn ur video hep kennaskañ, da skouer abalamour d'ur stankadur IP, d'ur gwiriadur « n'on ket ur robot » pe d'ur vevenn oad, e c'houlenn OpenTubeX anezhañ en-dro diouzhtu gant ho kont, e-lec'h kinnig klask en-dro ganti. Neuze e oar YouTube peseurt videoioù eus ar re-se a lennit, zoken pa ne vezont ket ouzhpennet d'ho roll-istor sellet."
   General Settings:
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
     Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."

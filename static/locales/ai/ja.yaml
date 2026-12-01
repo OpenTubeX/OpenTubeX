@@ -465,6 +465,7 @@ Settings:
     Sync Now: "今すぐ同期"
     Synced: "YouTube と同期しました"
     Sync Failed: "YouTube と同期できませんでした: {error}"
+    Play With Account: "ブロックされた動画をこのアカウントで自動的に再生する"
   Diagnostics:
     Diagnostics: 診断
     Description: 診断ログが有効な間、OpenTubeX は最近のログメッセージをメモリに保持し、バグ報告に添付できるようにします。自動で保存や送信をすることはなく、ログを無効にすると削除されます。レポートには Cookie、トークン、IP アドレス、URL パラメーターは含まれませんが、再生した動画の ID が含まれる場合があるため、共有する前にレポートを確認してください。
@@ -537,6 +538,8 @@ Settings:
     Advanced: 詳細設定
     Advanced Description: バックエンド、バッファリング、外部ツール、プロキシ、診断
     Alternative providers: 動画とメタデータのプロバイダー
+    Providers: プロバイダー
+    System: システム
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -1118,6 +1121,8 @@ Settings:
       Shorts: ショート
       Screenshots: スクリーンショット
       Timestamp Notes: タイムスタンプメモ
+      Volume: 音量
+      Seeking: シーク
     Enable FCast: "FCastを有効にする"
     Screenshot:
       Legacy Formats: "従来の形式"
@@ -1811,6 +1816,7 @@ Settings:
     Custom Color: カスタムカラー
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow バッジを常に表示
+    Segment Categories: セグメントのカテゴリ
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislikeを有効化
@@ -2349,6 +2355,8 @@ Video:
     Run: "実行"
     LaunchCanceledTemplate: "{externalPlayer} を開きませんでした"
   Save Thumbnail: サムネイルを保存
+  IP block account hint: OpenTubeX では、これらの動画を YouTube アカウントで再生することもできます。設定 > アカウントと同期 でログインしてください。
+  Retry With YouTube Account: YouTube アカウントで再試行
 Playlist:
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
@@ -2585,6 +2593,7 @@ Tooltips:
     Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
     Sync Subscriptions: "YouTube で登録したチャンネルは「すべてのチャンネル」に追加され、YouTube で登録解除したチャンネルはすべてのプロファイルから削除されます。ここで「すべてのチャンネル」でチャンネル登録または登録解除すると、YouTube でも同じ操作が行われます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
+    Play With Account: "IP ブロック、「ロボットではありません」の確認、年齢制限などの理由で YouTube がログインなしでの動画の再生を拒否した場合、OpenTubeX はアカウントでの再試行を提案する代わりに、すぐにお使いのアカウントで再度リクエストします。その際、再生履歴に追加されない場合でも、これらの動画のうちどれを再生したかが YouTube に伝わります。"
   General Settings:
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
     Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"

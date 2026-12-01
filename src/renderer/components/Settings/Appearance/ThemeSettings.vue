@@ -2,18 +2,27 @@
   <FtSettingsSection
     :title="$t('Settings.Theme Settings.Theme Settings')"
     :icon="['fas', 'palette']"
+    hide-title
   >
-    <div class="themeControls">
-      <div class="themeGalleryEntry">
-        <ThemeGallery />
-      </div>
-      <FtFlexBox class="themeSelectRow">
+    <div class="themeGalleryEntry">
+      <ThemeGallery />
+    </div>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Icon Pack.Icon Pack')"
+        :icon="['fas', 'icons']"
+      >
         <IconPackSelect
-          size-to-content
+          hide-label
           @change="updateIconPack"
         />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Font.App Font')"
+        :icon="['fas', 'font']"
+      >
         <FtSelect
-          size-to-content
+          hide-label
           :placeholder="t('Settings.Theme Settings.Font.App Font')"
           :value="appFont"
           setting-key="appFont"
@@ -24,7 +33,6 @@
             bundled: t('Settings.Theme Settings.Font.Bundled Fonts'),
             system: t('Settings.Theme Settings.Font.System Fonts')
           }"
-          :icon="['fas', 'font']"
           searchable
           lazy-options
           :loading="loadingSystemFonts"
@@ -38,7 +46,7 @@
             >{{ label }}</span>
           </template>
         </FtSelect>
-      </FtFlexBox>
+      </FtSettingsRow>
     </div>
     <FtFlexBox
       v-if="IS_CAPACITOR || usingElectron"
@@ -61,6 +69,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -150,7 +159,6 @@ function updateIconPack(value) {
 }
 </script>
 
-<style scoped src="./themeSelectRow.css" />
 <style scoped>
 /* Loading every installed font to lay out the list stalls the first open, so
    offscreen previews wait until they scroll into view and the menu measures
@@ -169,50 +177,13 @@ function updateIconPack(value) {
   font-family: inherit !important;
 }
 
-/* The theme picker is as wide as the selects below it, which set the
-   width of the column, and its button spans from the start of the first
-   field to the end of the last, with its icons after it like theirs. The
-   row keeps as much room before its fields as its icons take after them,
-   counting the changed-setting marker gutter, so the fields are centered. */
-.themeControls {
-  display: grid;
-  grid-template-columns: minmax(0, max-content);
-  justify-content: center;
-  row-gap: calc(16px + 16px * var(--ui-density));
-
-  --theme-select-indicator-space: calc(8px + 22px + 22px);
-  --theme-row-inset: calc(var(--theme-select-indicator-space) - var(--settings-marker-gutter, 0px));
-}
-
+/* The theme picker spans the rows below it, with room after it for its sync
+   and reset icons, which sit outside the button. */
 .themeGalleryEntry {
-  margin-inline: var(--theme-select-indicator-space);
-}
-
-.themeControls > .themeSelectRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, calc(200px + var(--theme-select-indicator-space) + var(--settings-marker-gutter, 0px))));
-  margin-inline-start: var(--theme-row-inset);
-}
-
-/* Stacked, the selects and the picker share a wider column. */
-@container settings-content (width < 580px) {
-  .themeControls > .themeSelectRow {
-    grid-template-columns: minmax(0, 20rem);
-  }
-}
-
-/* Every select fills its column and keeps the same room for its icons,
-   whichever it shows, so the fields line up with the picker. Outweighs the
-   select's own room and content sizing. */
-.themeControls > .themeSelectRow :deep(.select.contentSized) {
-  --select-indicator-space: var(--theme-select-indicator-space);
-
-  box-sizing: border-box;
-  inline-size: auto;
-  grid-template-columns: minmax(0, 1fr) var(--select-indicator-space);
+  padding-inline-end: calc(20px + 4px + 22px + 22px);
 }
 
 .appIconActions {
-  margin-block-start: 24px;
+  margin-block-start: 8px;
 }
 </style>

@@ -59,6 +59,11 @@
   font-weight: 600;
   line-height: 1.5rem;
   text-wrap: pretty;
+
+  /* Long compound words, as in German, break at a syllable rather than run
+     past the text into the control. */
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .settingsRowPerformanceImpact {
@@ -76,6 +81,8 @@
 
 .settingsRowDescription {
   color: var(--secondary-text-color);
+  hyphens: auto;
+  overflow-wrap: break-word;
   font-size: 0.875rem;
   line-height: 1.25rem;
   margin-block: 2px 0;
@@ -113,6 +120,19 @@
 .settingsRow .settingsRowControl > :deep(.select) {
   inline-size: 100%;
   max-inline-size: 100%;
+}
+
+/* Sliders share one width, so their tracks line up across the lists of a
+   page, and end where the column does, like a select's outline. Their
+   padding, or the changed-setting marker gutter while highlighting is on,
+   moves outside the column. */
+.settingsRowControl > :deep(.pure-material-slider) {
+  --settings-row-slider-offset: max(5px, var(--settings-marker-gutter, 0px));
+
+  box-sizing: border-box;
+  inline-size: calc(260px + var(--settings-row-slider-offset) + 5px);
+  max-inline-size: calc(100% + var(--settings-row-slider-offset) + 5px);
+  margin-inline: calc(-1 * var(--settings-row-slider-offset)) -5px;
 }
 
 /* A row's controls show only the icons of their setting. The reset
@@ -242,6 +262,11 @@
     inline-size: calc(100% + var(--settings-marker-gutter, 0px));
     max-inline-size: none;
     margin-inline-start: calc(-1 * var(--settings-marker-gutter, 0px));
+  }
+
+  /* Stacked sliders fill the row like stacked fields. */
+  .settingsRowControl > :deep(.pure-material-slider) {
+    inline-size: calc(100% + var(--settings-row-slider-offset) + 5px);
   }
 
   /* Narrow sections stretch other switches across their line. */

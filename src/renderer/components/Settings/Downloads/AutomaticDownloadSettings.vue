@@ -39,6 +39,7 @@
             t('Settings.Download Settings.Automatic Download Conditions.While Charging'),
           ]"
           :select-values="['unmetered', 'charging']"
+          :option-icons="[['fas', 'wifi'], ['fas', 'battery-charging']]"
           :icon="['fas', 'clock']"
           @change="value => store.dispatch('updateYtDlpAutomaticDownloadConditions', value)"
         />

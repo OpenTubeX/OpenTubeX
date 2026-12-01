@@ -283,7 +283,13 @@ test.describe('local player request concurrency', () => {
       const watchPages = await routeDirectPlayer(page, id => {
         const response = demoPlayerResponse(id)
         response.streamingData.serverAbrStreamingUrl = 'https://rr1---sn-test.googlevideo.com/videoplayback?expire=4102444800'
-        Object.assign(response.videoDetails, { title: `Player title ${id}`, author: 'Test Channel', channelId: 'UC-test-channel-id' })
+        Object.assign(response.videoDetails, {
+          title: `Player title ${id}`,
+          author: 'Test Channel',
+          channelId: 'UC-test-channel-id',
+          // More chapters than the recorded /next data, whose chapters replace these
+          shortDescription: Array.from({ length: 6 }, (_, index) => `0:0${index} Description chapter ${index + 1}`).join('\n')
+        })
         return response
       })
       let finishNext
@@ -298,7 +304,7 @@ test.describe('local player request concurrency', () => {
         return route.fallback()
       })
       try {
-        await openMockedVideo(page)
+        const video = await openMockedVideo(page)
         expect(nextPending).toBe(true)
         const watch = await watchViewHandle(page)
         expect(await watch.evaluate(vm => [vm.isLoading, vm.watchNextPending, vm.recommendedVideos.length])).toEqual([false, true, 0])
@@ -318,8 +324,15 @@ test.describe('local player request concurrency', () => {
           await page.screenshot({ path: testInfo.outputPath('playback-before-next.png') })
           const historyTitle = () => page.evaluate(id => window.$store.getters.getHistoryCacheById[id]?.title, videoId)
           await expect.poll(historyTitle).toBe(`Player title ${videoId}`)
+          // The last description chapter is current when the shorter /next list replaces them
+          await video.evaluate(element => { element.currentTime = 6 })
+          await expect.poll(() => watch.evaluate(vm => [vm.videoChapters.length, vm.videoCurrentChapterIndex])).toEqual([6, 5])
           finishNext()
           await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
+          await expect.poll(() => watch.evaluate(vm => {
+            const chapter = vm.videoChapters[vm.videoCurrentChapterIndex]
+            return [vm.videoChapters.length, chapter?.startSeconds <= vm.currentTime && vm.currentTime < chapter?.endSeconds]
+          })).toEqual([3, true])
           // Playback saved the /player title, which the /next data replaces
           const nextTitle = await watch.evaluate(vm => vm.videoTitle)
           expect(nextTitle).not.toBe(`Player title ${videoId}`)

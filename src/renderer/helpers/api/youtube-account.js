@@ -456,12 +456,13 @@ export async function completeYouTubeSignIn(code, signal) {
       const profile = profiles.find(entry => entry.pageId === selectedPageId) ?? profiles[0]
       const channelId = await resolveChannelId(credentials, profile)
       // Each sign-in asks again before changing the account's subscriptions,
-      // playlists, or history, or loading its video ratings.
+      // playlists, or history, loading its video ratings, or playing with it.
       saved = !signal.aborted &&
         await store.dispatch('updateYouTubeAccountSyncSubscriptions', false) &&
         await store.dispatch('updateYouTubeAccountSyncPlaylists', false) &&
         await store.dispatch('updateYouTubeAccountWatchHistory', false) &&
         await store.dispatch('updateYouTubeAccountVideoRatings', false) &&
+        await store.dispatch('updateYouTubeAccountPlayback', false) &&
         !signal.aborted &&
         await store.dispatch('updateYouTubeAccount', {
           credentials,
@@ -846,6 +847,38 @@ export async function setYouTubeWatchHistoryPaused(paused) {
   await withAccount(innertube => innertube.actions.execute(paused ? '/history/pause_watch_history' : '/history/resume_watch_history', {}))
 }
 
+/**
+ * @param {Innertube} innertube a session signed in with the Tizen client and user agent
+ * @param {string} videoId
+ * @param {number | undefined} signatureTimestamp the player script's, which its stream URLs are deciphered with
+ * @returns {Promise<any>} the raw /player response
+ */
+async function requestPlayer(innertube, videoId, signatureTimestamp) {
+  const { data } = await innertube.actions.execute('/player', {
+    videoId,
+    racyCheckOk: true,
+    contentCheckOk: true,
+    playbackContext: { contentPlaybackContext: { signatureTimestamp } },
+    parse: false
+  })
+  return data
+}
+
+/**
+ * Requests a video's /player response as the account. YouTube answers it with
+ * streams where it asks signed-out viewers to sign in, as for a bot check or an
+ * age restriction. Unlike the WEB streams, they need no PO token, but the
+ * player script still deciphers them.
+ * @param {string} videoId
+ * @param {number | undefined} signatureTimestamp
+ * @returns {Promise<{ data: any, client: typeof TIZEN_CLIENT }>} the raw /player response and the client it was requested as
+ */
+export async function getYouTubeAccountPlayerResponse(videoId, signatureTimestamp) {
+  const data = await withAccount(innertube => requestPlayer(innertube, videoId, signatureTimestamp),
+    { userAgent: 'tizen', client: TIZEN_CLIENT })
+  return { data, client: TIZEN_CLIENT }
+}
+
 /** @type {Promise<number | undefined> | null} */
 let signatureTimestamp = null
 
@@ -868,18 +901,11 @@ export async function addToYouTubeWatchHistory(videoId) {
   const timestamp = await signatureTimestamp
 
   await withAccount(async innertube => {
-    Object.assign(innertube.session.context.client, TIZEN_CLIENT)
-    const response = await innertube.actions.execute('/player', {
-      videoId,
-      racyCheckOk: true,
-      contentCheckOk: true,
-      playbackContext: { contentPlaybackContext: { signatureTimestamp: timestamp } }
-    })
-
-    const trackingUrl = parseWatchHistoryUrl(response.data)
+    const data = await requestPlayer(innertube, videoId, timestamp)
+    const trackingUrl = parseWatchHistoryUrl(data)
     if (!trackingUrl) {
       signatureTimestamp = null
-      throw new Error(`YouTube did not return a watch history URL: ${response.data?.playabilityStatus?.status}`)
+      throw new Error(`YouTube did not return a watch history URL: ${data?.playabilityStatus?.status}`)
     }
 
     const url = new URL(trackingUrl.replace('https://s.youtube.com/', 'https://www.youtube.com/'))
@@ -900,5 +926,5 @@ export async function addToYouTubeWatchHistory(videoId) {
       }
     })
     if (!ping.ok) throw new Error(`YouTube did not add the video to the watch history: ${ping.status}`)
-  }, { userAgent: 'tizen', account })
+  }, { userAgent: 'tizen', account, client: TIZEN_CLIENT })
 }

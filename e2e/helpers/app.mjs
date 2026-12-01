@@ -11,6 +11,7 @@ import { brotliCompressSync } from 'node:zlib'
 import { test as base, expect, _electron as electron } from '@playwright/test'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
+import { youtubeProxyEnv } from './youtubeProxy.mjs'
 
 // Shared fixtures also run from the base checkout against candidate builds.
 export const INTERNET_CHECK_URL = 'https://connectivitycheck.grapheneos.network/generate_204'
@@ -451,7 +452,7 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
     LANG: 'en_GB.UTF-8',
     LANGUAGE: 'en_GB',
     LC_ALL: 'en_GB.UTF-8',
-    ...(projectBlocksUnmockedHosts() ? await egressBlockerEnv(loopbackMappedHosts(extraArgs)) : {}),
+    ...(projectBlocksUnmockedHosts() ? await egressBlockerEnv(loopbackMappedHosts(extraArgs)) : await youtubeProxyEnv()),
     ...options.env,
   }
   delete env.WAYLAND_DISPLAY
@@ -1308,6 +1309,8 @@ export async function openPlaylistMenuItem(page, name) {
 
 const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   theme: 'appearance',
+  layout: 'appearance',
+  'content-appearance': 'appearance',
   player: 'playback',
   'caption-appearance': 'playback',
   channel: 'playback',
@@ -1319,6 +1322,8 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   'external-player': 'advanced',
   'external-software': 'advanced',
   proxy: 'advanced',
+  'tab-unloading': 'advanced',
+  diagnostics: 'advanced',
   'context-menu-search': 'general',
   storage: 'data',
   experimental: 'advanced',
@@ -1327,8 +1332,24 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   'twitch-account': 'sync'
 }
 
-// Sections shown as tabs of their category.
+// Sections shown as tabs of their category. A tabbed category opens on its
+// first tab.
 const SETTINGS_TAB_BY_SECTION = {
+  appearance: 'theme',
+  theme: 'theme',
+  layout: 'layout',
+  'content-appearance': 'content',
+  playback: 'playback',
+  player: 'player',
+  'caption-appearance': 'captions',
+  channel: 'channels',
+  advanced: 'providers',
+  proxy: 'providers',
+  'external-player': 'external',
+  'external-software': 'external',
+  'tab-unloading': 'system',
+  experimental: 'system',
+  diagnostics: 'system',
   data: 'data',
   storage: 'storage',
   distraction: 'distraction',
@@ -1463,7 +1484,7 @@ const INTERFACE_CUSTOMIZER_TABS = {
  * @param {'navigation' | 'quick settings' | 'subscription tabs' | 'control bar' | 'fullscreen actions'} tab
  */
 export async function openInterfaceCustomizer(page, tab) {
-  const appearance = await goToSettingsSection(page, 'appearance')
+  const appearance = await goToSettingsSection(page, 'layout')
   await appearance.getByRole('button', { name: 'Customize interface', exact: true }).click()
   const tabButton = page.locator(`.interfaceCustomizer [data-settings-subpage-tab="${INTERFACE_CUSTOMIZER_TABS[tab]}"]`)
   await tabButton.click()

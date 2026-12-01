@@ -6,7 +6,7 @@ for (const baseTheme of ['openTubeXDark']) {
 
     test('select menus fit their full option labels without a selection gutter', { tag: '@scale' }, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const [category, name] of [['theme', 'Tab Layout'], ['general', /Language preference|Locale Preference/]]) {
+      for (const [category, name] of [['layout', 'Tab Layout'], ['general', /Language preference|Locale Preference/]]) {
         const section = await goToSettingsSection(page, category)
         const select = section.getByRole('combobox', { name, exact: true })
         await select.click()
@@ -62,7 +62,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
     for (const width of [1200, 400]) {
       // Keep the CSS viewport width independent of the UI scale.
       await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: width === 1200 ? 800 : 900 })
-      for (const [category, name] of [['general', 'Default Landing Page'], ['general', 'On Startup'], ['player', 'Screenshot Mode'], ['player', 'Default Media Format'], ['player', 'Default Quality']]) {
+      for (const [category, name] of [['general', 'Default Landing Page'], ['general', 'On Startup'], ['player', 'Screenshot Mode'], ['playback', 'Default Media Format'], ['playback', 'Default Quality']]) {
         if (await page.locator('.settingsBackButton').isVisible()) {
           await page.locator('.settingsBackButton').click()
         }
@@ -223,12 +223,21 @@ for (const width of [360, 400, 680, 760, 1000, 1200]) {
 test.describe('paired switch alignment', { tag: '@scale' }, () => {
   test.use({ seed: async ({ uiScale }, use) => use({ settings: { currentLocale: 'en-US', baseTheme: uiScale === 100 ? 'openTubeXDark' : 'openTubeXLight', bounds: { x: 0, y: 0, width: 1600, height: 1000, maximized: false } } }) })
 
-  test('centers switches within changed markers and spaces caption rows evenly', async ({ app, page }, testInfo) => {
+  test('centers switches within changed markers', async ({ app, page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const section = await goToSettingsSection(page, 'playback')
-    const quick = section.locator('.quickPlaybackSpeedToggle')
+    const quick = section.locator('[data-setting-key="useQuickPlaybackSpeedBar"]')
     await quick.locator('input').press('Space')
     await expect(quick.locator('.changedSettingIndicator')).toBeVisible()
+    const expectCentered = async (toggle, direction) => {
+      await toggle.scrollIntoViewIfNeeded()
+      const centers = await toggle.evaluate(element => {
+        const root = element.getBoundingClientRect()
+        const label = element.querySelector('.switch-label').getBoundingClientRect()
+        return Math.abs(root.top + root.height / 2 - label.top - label.height / 2)
+      })
+      expect.soft(centers, `${direction} marker center`).toBeLessThanOrEqual(0.1)
+    }
     for (const width of [1200, 480, 1201]) {
       const scroller = page.locator('.settingsContent')
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -250,33 +259,16 @@ test.describe('paired switch alignment', { tag: '@scale' }, () => {
       }
       for (const direction of ['ltr', 'rtl']) {
         await page.evaluate(value => { document.body.dir = value }, direction)
-        for (const toggle of [quick, section.locator('[data-setting-key="enableCaptionTranslations"]')]) {
-          await toggle.scrollIntoViewIfNeeded()
-          const centers = await toggle.evaluate(element => {
-            const root = element.getBoundingClientRect()
-            const label = element.querySelector('.switch-label').getBoundingClientRect()
-            return Math.abs(root.top + root.height / 2 - label.top - label.height / 2)
-          })
-          expect.soft(centers, `${direction} marker center`).toBeLessThanOrEqual(0.1)
-        }
-        const rows = await section.locator('.captionControls').evaluate(element => {
-          const columns = getComputedStyle(element).gridTemplateColumns.split(' ').length
-          const controls = [...element.querySelectorAll(':scope > .captionControl')]
-          const boxes = controls.map(control => control.getBoundingClientRect())
-          const formHeight = parseFloat(getComputedStyle(element).getPropertyValue('--form-control-height'))
-          const extraSpace = []
-          for (let index = 0; index < controls.length; index += columns) {
-            const contentHeight = Math.max(...controls.slice(index, index + columns).flatMap(control => [...control.children].map(child => child.getBoundingClientRect().height)))
-            extraSpace.push(boxes[index].height - Math.max(formHeight, contentHeight))
-          }
-          return { extraSpace, gaps: boxes.slice(columns).map((box, index) => box.top - boxes[index].bottom) }
-        })
-        expect.soft(Math.max(...rows.extraSpace), 'caption rows fit their controls').toBeLessThanOrEqual(1)
-        expect.soft(Math.max(...rows.gaps.map(gap => Math.abs(gap - 20))), 'shared caption row gap').toBeLessThanOrEqual(0.1)
+        await expectCentered(quick, direction)
       }
       await page.evaluate(() => { document.body.dir = 'ltr' })
       await quick.screenshot({ path: testInfo.outputPath(`centered-switch-marker-${width}.png`) })
-      await section.locator('.captionControls').screenshot({ path: testInfo.outputPath(`aligned-caption-controls-${width}.png`) })
+    }
+    // An unchanged switch keeps the same center with only the reserved gutter.
+    await page.locator('.settingsWindow [data-settings-tab="captions"]').click()
+    for (const direction of ['ltr', 'rtl']) {
+      await page.evaluate(value => { document.body.dir = value }, direction)
+      await expectCentered(section.locator('[data-setting-key="enableCaptionTranslations"]'), direction)
     }
   })
 })

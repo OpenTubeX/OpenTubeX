@@ -465,6 +465,7 @@ Settings:
     Sync Now: "立即同步"
     Synced: "已與 YouTube 同步"
     Sync Failed: "無法與 YouTube 同步：{error}"
+    Play With Account: "自動使用此帳戶播放被封鎖的影片"
   Diagnostics:
     Diagnostics: 診斷
     Description: 啟用診斷記錄後，OpenTubeX 會在記憶體中保留最近的記錄訊息，方便你將其附加到錯誤回報中。它絕不會自行儲存或傳送這些訊息，關閉記錄會將其刪除。報告不包含 Cookie、權杖、IP 位址和 URL 參數，但可能包含你播放過的影片 ID，因此分享前請檢查報告。
@@ -537,6 +538,8 @@ Settings:
     Advanced: 進階
     Advanced Description: 後端、緩衝、外部工具、Proxy 與診斷
     Alternative providers: 影片與中繼資料提供者
+    Providers: 提供者
+    System: 系統
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -1118,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: 螢幕截圖
       Timestamp Notes: 時間戳記筆記
+      Volume: 音量
+      Seeking: 跳轉
     Enable FCast: "啟用 FCast"
     Screenshot:
       Legacy Formats: "傳統格式"
@@ -1811,6 +1816,7 @@ Settings:
     Custom Color: 自訂色彩
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 一律顯示 DeArrow 標記
+    Segment Categories: 片段類別
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: 啟用 Return YouTube Dislike
@@ -2352,6 +2358,8 @@ Video:
     Run: "執行"
     LaunchCanceledTemplate: "未開啟 {externalPlayer}"
   Save Thumbnail: 儲存縮圖
+  IP block account hint: OpenTubeX 也可以使用您的 YouTube 帳戶播放這些影片。請在 設定 > 帳戶與同步 中登入。
+  Retry With YouTube Account: 使用 YouTube 帳戶重試
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -2588,6 +2596,7 @@ Tooltips:
     Add to YouTube Watch History: "您播放的影片會加入您的 YouTube 觀看紀錄，讓 YouTube 的推薦內容從中學習。在 YouTube 上暫停觀看紀錄時，不會加入任何內容。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
     Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
+    Play With Account: "當 YouTube 拒絕在未登入的情況下播放影片時（例如因為 IP 封鎖、「我不是機器人」驗證或年齡限制），OpenTubeX 會立即使用你的帳戶重新請求該影片，而不是提供使用該帳戶重試的選項。如此一來，即使這些影片沒有加入你的觀看紀錄，YouTube 仍會得知你播放了其中哪些影片。"
   General Settings:
     Invidious Instance Credentials: '僅在執行個體要求使用者名稱和密碼時需要。它們只會儲存在此裝置上，並且只會傳送到此執行個體。'
     Reply Notifications: "OpenTubeX 會檢查你追蹤的留言是否有新回覆。創作者為你的留言加上愛心時，也會通知你。留言會持續被追蹤，直到 30 天內沒有新回覆、新愛心，你也沒有開啟過它。最多可同時追蹤 50 則留言，追蹤更多時，會取消追蹤最久沒有動靜的留言。使用留言旁的鈴鐺按鈕即可追蹤任何留言。"

@@ -262,6 +262,7 @@ Settings:
     Sync Now: "Zsynchronizuj teraz"
     Synced: "Zsynchronizowano z YouTube"
     Sync Failed: "Nie udało się zsynchronizować z YouTube: {error}"
+    Play With Account: "Automatycznie odtwarzaj zablokowane filmy za pomocą tego konta"
   Diagnostics:
     Diagnostics: Diagnostyka
     Description: Gdy dziennik diagnostyczny jest włączony, OpenTubeX przechowuje ostatnie komunikaty dziennika w pamięci, aby można je było dołączyć do zgłoszeń błędów. Nigdy nie zapisuje ani nie wysyła ich samodzielnie, a wyłączenie dziennika je usuwa. Raporty pomijają pliki cookie, tokeny, adresy IP i parametry adresów URL, ale mogą zawierać identyfikatory odtwarzanych filmów, więc sprawdź raport przed udostępnieniem.
@@ -327,6 +328,8 @@ Settings:
     Advanced: Zaawansowane
     Advanced Description: Backendy, buforowanie, narzędzia zewnętrzne, proxy i diagnostyka
     Alternative providers: Dostawcy filmów i metadanych
+    Providers: Dostawcy
+    System: System
   General Settings:
     Invidious Instance Username: 'Nazwa użytkownika instancji'
     Invidious Instance Password: 'Hasło instancji'
@@ -687,6 +690,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Zrzuty ekranu
       Timestamp Notes: Notatki ze znacznikami czasu
+      Volume: Głośność
+      Seeking: Przewijanie
     Enable FCast: "Włącz FCast"
     Caption Appearance:
       Default: Domyślnie
@@ -1250,6 +1255,7 @@ Settings:
     Custom Color: Własny kolor
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Zawsze pokazuj odznakę DeArrow
+    Segment Categories: Kategorie segmentów
   Password Dialog:
     Incorrect Password: Nieprawidłowe hasło
     Unlock: Odblokuj
@@ -1665,6 +1671,8 @@ Video:
     Run: "Uruchom"
     LaunchCanceledTemplate: "Nie otwarto {externalPlayer}"
   Save Thumbnail: Zapisz miniaturę
+  IP block account hint: OpenTubeX może też odtwarzać te filmy za pomocą Twojego konta YouTube. Zaloguj się w sekcji Ustawienia > Konta i synchronizacja.
+  Retry With YouTube Account: Spróbuj ponownie za pomocą konta YouTube
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -1815,6 +1823,7 @@ Tooltips:
     Add to YouTube Watch History: "Odtwarzane filmy są dodawane do twojej historii oglądania na YouTube, więc rekomendacje YouTube uczą się na ich podstawie. Gdy historia jest wstrzymana na YouTube, nic nie jest dodawane."
     YouTube Watch History: "Czy YouTube zapisuje filmy, które oglądasz, korzystając z tego kanału, na wszystkich urządzeniach. Wyłączenie tej opcji wstrzymuje historię oglądania na YouTube."
     Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
+    Play With Account: "Gdy YouTube odmawia odtworzenia filmu bez zalogowania, na przykład z powodu blokady adresu IP, weryfikacji „nie jestem robotem” lub ograniczenia wiekowego, OpenTubeX od razu ponownie żąda go za pomocą Twojego konta, zamiast proponować ponowną próbę z jego użyciem. YouTube dowiaduje się wtedy, które z tych filmów odtwarzasz, nawet jeśli nie są dodawane do Twojej historii oglądania."
   General Settings:
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
     Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."

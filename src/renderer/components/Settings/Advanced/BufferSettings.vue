@@ -3,42 +3,47 @@
     :title="t('Settings.Player Settings.Buffering.Buffering')"
     :icon="['fas', 'bars-progress']"
   >
-    <div class="bufferNotes">
-      <p>{{ t('Settings.Player Settings.Buffering.Description') }}</p>
-      <ul>
-        <li>{{ t('Settings.Player Settings.Buffering.Buffer Ahead Hint') }}</li>
-        <li>{{ t('Settings.Player Settings.Buffering.Rewind Buffer Hint') }}</li>
-        <li>{{ t('Settings.Player Settings.Buffering.Buffer Before Playing Hint') }}</li>
-      </ul>
-    </div>
-    <FtFlexBox>
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.Player Settings.Buffering.Preset')"
-        :value="preset"
-        :select-names="presetNames"
-        :select-values="presetValues"
+    <p class="bufferDescription">
+      {{ t('Settings.Player Settings.Buffering.Description') }}
+    </p>
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Buffering.Preset')"
         :icon="['fas', 'sliders']"
-        :is-changed="preset !== 'default'"
-        @change="applyPreset"
-        @reset="applyPreset('default')"
-      />
-    </FtFlexBox>
-    <FtSliderGrid>
-      <FtSlider
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.Player Settings.Buffering.Preset')"
+          :value="preset"
+          :select-names="presetNames"
+          :select-values="presetValues"
+          :is-changed="preset !== 'default'"
+          @change="applyPreset"
+          @reset="applyPreset('default')"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-for="slider in sliders"
         :key="slider.key"
-        :label="slider.label"
-        :default-value="settings[slider.key]"
-        :setting-key="slider.key"
-        :min-value="BUFFER_SETTING_RANGES[slider.key].min"
-        :max-value="BUFFER_SETTING_RANGES[slider.key].max"
-        :step="BUFFER_SETTING_RANGES[slider.key].step"
-        value-extension="s"
+        :title="slider.label"
+        :description="slider.hint"
         :tooltip="slider.tooltip"
-        @change="store.dispatch(slider.action, $event)"
-      />
-    </FtSliderGrid>
+        :icon="slider.icon"
+        :performance-impact-key="slider.key"
+      >
+        <FtSlider
+          hide-label
+          :label="slider.label"
+          :default-value="settings[slider.key]"
+          :setting-key="slider.key"
+          :min-value="BUFFER_SETTING_RANGES[slider.key].min"
+          :max-value="BUFFER_SETTING_RANGES[slider.key].max"
+          :step="BUFFER_SETTING_RANGES[slider.key].step"
+          value-extension="s"
+          @change="store.dispatch(slider.action, $event)"
+        />
+      </FtSettingsRow>
+    </div>
   </FtSettingsSection>
 </template>
 
@@ -46,11 +51,10 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
 
 import store from '../../../store/index'
 import {
@@ -89,16 +93,22 @@ const presetNames = computed(() => {
 const sliders = computed(() => [{
   key: 'bufferAhead',
   label: t('Settings.Player Settings.Buffering.Buffer Ahead'),
+  hint: t('Settings.Player Settings.Buffering.Buffer Ahead Hint'),
+  icon: ['fas', 'forward'],
   tooltip: t('Settings.Player Settings.Buffering.Buffer Ahead Tooltip', { value: defaultValueLabel('bufferAhead') }),
   action: 'updateBufferAhead',
 }, {
   key: 'bufferBehind',
   label: t('Settings.Player Settings.Buffering.Rewind Buffer'),
+  hint: t('Settings.Player Settings.Buffering.Rewind Buffer Hint'),
+  icon: ['fas', 'backward-step'],
   tooltip: t('Settings.Player Settings.Buffering.Rewind Buffer Tooltip', { value: defaultValueLabel('bufferBehind') }),
   action: 'updateBufferBehind',
 }, {
   key: 'bufferBeforePlaying',
   label: t('Settings.Player Settings.Buffering.Buffer Before Playing'),
+  hint: t('Settings.Player Settings.Buffering.Buffer Before Playing Hint'),
+  icon: ['fas', 'play'],
   tooltip: t('Settings.Player Settings.Buffering.Buffer Before Playing Tooltip', { value: defaultValueLabel('bufferBeforePlaying') }),
   action: 'updateBufferBeforePlaying',
 }])

@@ -46,31 +46,41 @@
           @change="updateVoiceOverTranslationLanguage"
         />
       </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
+        :icon="['fas', 'volume-high']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
+          :default-value="voiceOverTranslationVolume"
+          setting-key="voiceOverTranslationVolume"
+          :min-value="0"
+          :max-value="100"
+          :step="1"
+          value-extension="%"
+          :disabled="!useVoiceOverTranslation"
+          @change="updateVoiceOverTranslationVolume"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
+        :icon="['fas', 'volume-low']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
+          :default-value="voiceOverTranslationOriginalVolume"
+          setting-key="voiceOverTranslationOriginalVolume"
+          :min-value="0"
+          :max-value="100"
+          :step="1"
+          value-extension="%"
+          :disabled="!useVoiceOverTranslation"
+          @change="updateVoiceOverTranslationOriginalVolume"
+        />
+      </FtSettingsRow>
     </div>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
-        :default-value="voiceOverTranslationVolume"
-        setting-key="voiceOverTranslationVolume"
-        :min-value="0"
-        :max-value="100"
-        :step="1"
-        value-extension="%"
-        :disabled="!useVoiceOverTranslation"
-        @change="updateVoiceOverTranslationVolume"
-      />
-      <FtSlider
-        :label="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
-        :default-value="voiceOverTranslationOriginalVolume"
-        setting-key="voiceOverTranslationOriginalVolume"
-        :min-value="0"
-        :max-value="100"
-        :step="1"
-        value-extension="%"
-        :disabled="!useVoiceOverTranslation"
-        @change="updateVoiceOverTranslationOriginalVolume"
-      />
-    </FtSliderGrid>
     <p
       class="voiceOverTranslationLanguageHint"
       :class="{ disabled: !useVoiceOverTranslation }"
@@ -88,7 +98,6 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../../store/index'

@@ -76,6 +76,35 @@
   inline-size: 100%;
 }
 
+/* Beside a visible title, the value follows the track on the same line. */
+.labelHidden {
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Short values keep the room of longer ones, so the tracks of a list end at
+   the same place, and each value follows its track. */
+.labelHidden .labelRow {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-inline-size: 3.5em;
+}
+
+.labelHidden > .sliderControl {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.hiddenLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .sliderTrack {
   position: absolute;
   inset-block-start: 50%;

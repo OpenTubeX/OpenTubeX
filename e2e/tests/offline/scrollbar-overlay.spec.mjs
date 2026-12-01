@@ -410,13 +410,14 @@ test.describe('overlay scrollbars', () => {
       store.commit('setScrollbarThumbWidth', 20)
     })
 
+    // The page scrollbar starts below the header instead of beside the avatar.
     await expect.poll(async () => {
-      const [avatarBox, scrollbarBox] = await Promise.all([
-        page.locator('.topNav .profileTrigger').boundingBox(),
+      const [headerBox, scrollbarBox] = await Promise.all([
+        page.locator('.topNav').boundingBox(),
         page.locator(PAGE_SCROLLBAR).boundingBox()
       ])
-      return scrollbarBox.x - (avatarBox.x + avatarBox.width)
-    }).toBeGreaterThanOrEqual(5)
+      return scrollbarBox.y - (headerBox.y + headerBox.height)
+    }).toBeGreaterThanOrEqual(-0.5)
 
     await page.setViewportSize({ width: 400, height: 720 })
     await page.locator('.topNav .profileTrigger').click()

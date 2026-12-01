@@ -464,6 +464,7 @@ Settings:
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
+    Play With Account: "Automatically play blocked videos with this account"
   Diagnostics:
     Diagnostics: Diagnostics
     Description: While diagnostic logging is on, OpenTubeX keeps recent log messages in memory so you can attach them to bug reports. It never saves or sends them on its own, and turning logging off deletes them. Reports leave out cookies, tokens, IP addresses and URL parameters, but they can include IDs of videos you played, so check a report before you share it.
@@ -536,6 +537,8 @@ Settings:
     Advanced: Advanced
     Advanced Description: Backends, buffering, external tools, proxy, and diagnostics
     Alternative providers: Video and metadata providers
+    Providers: Providers
+    System: System
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -1100,6 +1103,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Screenshots
       Timestamp Notes: Timestamp Notes
+      Volume: Volume
+      Seeking: Seeking
     Enable FCast: "Enable FCast"
     Screenshot:
       Legacy Formats: "Legacy formats"
@@ -1792,6 +1797,7 @@ Settings:
     Custom Color: Custom colour
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
+    Segment Categories: Segment categories
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Enable Return YouTube Dislike
@@ -2340,6 +2346,8 @@ Video:
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
   Save Thumbnail: Save thumbnail
+  IP block account hint: OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.
+  Retry With YouTube Account: Retry with YouTube account
 Playlist:
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"
@@ -2578,6 +2586,7 @@ Tooltips:
     Add to YouTube Watch History: "Videos you play are added to your YouTube watch history, so YouTube's recommendations learn from them. Nothing is added while the history is paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
     Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+    Play With Account: "When YouTube refuses to play a video without signing in, for example because of an IP block, a ‘not a bot’ check or an age restriction, OpenTubeX requests it again with your account straight away, instead of offering to retry with it. YouTube then learns which of these videos you play, even when they are not added to your watch history."
   General Settings:
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."

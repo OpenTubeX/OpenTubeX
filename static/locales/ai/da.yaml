@@ -476,6 +476,7 @@ Settings:
     Sync Now: "Synkroniser nu"
     Synced: "Synkroniseret med YouTube"
     Sync Failed: "Kunne ikke synkronisere med YouTube: {error}"
+    Play With Account: "Afspil automatisk blokerede videoer med denne konto"
   Diagnostics:
     Diagnostics: Diagnostik
     Description: Mens diagnosticeringsloggen er slået til, gemmer OpenTubeX de seneste logbeskeder i hukommelsen, så du kan vedhæfte dem til fejlrapporter. Det gemmer eller sender dem aldrig af sig selv, og når du slår loggen fra, slettes de. Rapporter udelader cookies, tokens, IP-adresser og URL-parametre, men de kan indeholde id'er for videoer, du har afspillet, så tjek en rapport, før du deler den.
@@ -548,6 +549,8 @@ Settings:
     Advanced: Avanceret
     Advanced Description: Backends, buffering, eksterne værktøjer, proxy og diagnosticering
     Alternative providers: Udbydere af video og metadata
+    Providers: Udbydere
+    System: System
   Highlight Changed Settings: Fremhæv indstillinger, der afviger fra standarden
   Reset Setting to Default: Nulstil denne indstilling til standardværdien
   Performance Impact:
@@ -1145,6 +1148,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skærmbilleder
       Timestamp Notes: Tidsstempelnoter
+      Volume: Lydstyrke
+      Seeking: Spoling
     Enable FCast: "Aktivér FCast"
     Ask Before Preloading Large Playlists: "Spørg før forudindlæsning af store playlister"
     Timestamp Notes:
@@ -1860,6 +1865,7 @@ Settings:
     Custom Color: Brugerdefineret farve
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis altid DeArrow-mærke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå Return YouTube Dislike til
@@ -2432,6 +2438,8 @@ Video:
     Run: "Kør"
     LaunchCanceledTemplate: "{externalPlayer} blev ikke åbnet"
   Save Thumbnail: Gem miniaturebillede
+  IP block account hint: OpenTubeX kan også afspille disse videoer med din YouTube-konto. Log ind under Indstillinger > Konti og synkronisering.
+  Retry With YouTube Account: Prøv igen med YouTube-konto
 Playlist:
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -2674,6 +2682,7 @@ Tooltips:
     Add to YouTube Watch History: "Videoer, du afspiller, føjes til din YouTube-visningshistorik, så YouTubes anbefalinger lærer af dem. Der føjes intet til, mens historikken er sat på pause på YouTube."
     YouTube Watch History: "Om YouTube gemmer de videoer, du ser med denne kanal, på alle enheder. Hvis du slår dette fra, sættes visningshistorikken på YouTube på pause."
     Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
+    Play With Account: "Når YouTube nægter at afspille en video uden login, for eksempel på grund af en IP-blokering, en “jeg er ikke en robot”-kontrol eller en aldersbegrænsning, anmoder OpenTubeX straks om den igen med din konto i stedet for at tilbyde at prøve igen med den. YouTube får så at vide, hvilke af disse videoer du afspiller, også når de ikke føjes til din visningshistorik."
   General Settings:
     Invidious Instance Credentials: 'Kun nødvendigt, hvis instansen beder om et brugernavn og en adgangskode. De gemmes kun på denne enhed og sendes kun til denne instans.'
     Reply Notifications: "OpenTubeX tjekker de kommentarer, du overvåger, for nye svar. Den giver dig også besked, når en skaber giver en af dine kommentarer et hjerte. En kommentar forbliver overvåget, indtil der er gået 30 dage uden nye svar, hjerter eller at du åbner den. Op til 50 kommentarer forbliver overvåget, så hvis du overvåger flere, stopper overvågningen af dem, der har været inaktive længst. Overvåg en kommentar med klokkeknappen ved siden af den."

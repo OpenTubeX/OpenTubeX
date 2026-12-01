@@ -41,6 +41,8 @@ jobs:
     needs: resolve-target
     permissions:
       contents: read
+      # The network shards join the tailnet with the YouTube proxy.
+      id-token: write
     uses: ./.github/workflows/e2e.yml
     with:
       checkoutRef: ${{ needs.resolve-target.outputs.sha }}
