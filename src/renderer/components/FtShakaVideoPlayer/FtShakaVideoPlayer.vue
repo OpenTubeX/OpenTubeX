@@ -818,9 +818,9 @@
         class="vrCanvas"
       />
       <FtVideoAnnotations
-        v-if="!hideAnnotations && !showEndedScreen"
+        v-if="!hideAnnotations"
         :active="isActiveTab"
-        :annotations="activeAnnotations"
+        :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
       />
@@ -3530,6 +3530,11 @@ function updateActiveAnnotations() {
 }
 
 watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
+// End cards are placed on the video picture, which the end screen and
+// audio-only playback cover. The overlay stays mounted to keep the viewer's
+// Hide choice.
+const shownAnnotations = computed(() =>
+  showEndedScreen.value || audioPlayerMode.value ? NO_ANNOTATIONS : activeAnnotations.value)
 const annotationVideoAspectRatio = ref(null)
 
 const hasMultipleAudioTracks = ref(false)
