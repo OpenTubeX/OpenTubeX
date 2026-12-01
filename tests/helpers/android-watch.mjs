@@ -5,7 +5,10 @@ import { findWatchComponent } from '../../e2e/helpers/player.mjs'
  * Waits for the Watch page to finish its own load, then replaces its video
  * with a local fixture until the fixture is ready. The tests block the page's
  * requests, and on a busy device the page can report that failure after the
- * fixture replaced its video, which removes the player.
+ * fixture replaced its video, which removes the player. A Watch page that
+ * loaded the real video before the test blocked its requests keeps that
+ * video's chapters and popularity graph, which label the seek bar's previews,
+ * so the fixture clears them.
  * @param {import('@playwright/test').Page} page
  * @param {Record<string, unknown>} fields Watch page data for the fixture,
  *   such as `legacyFormats` or `manifestSrc`
@@ -32,6 +35,8 @@ export async function replaceWatchVideo(page, fields) {
         isUpcoming: false,
         isLive: false,
         localFilePlayback: true,
+        videoChapters: [],
+        videoPopularity: [],
         ...fields,
       })
     }, fields)
