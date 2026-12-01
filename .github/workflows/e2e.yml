@@ -164,8 +164,16 @@ jobs:
     env:
       OPENTUBEX_SYNC_SERVER_URL: http://127.0.0.1:8080
 
+    # Only network shards from development may join the tailnet with the
+    # YouTube proxy; the environment and the federated identity both require it.
+    environment:
+      name: ${{ matrix.project == 'network' && github.ref == 'refs/heads/development' && 'youtube-proxy' || '' }}
+      deployment: false
+
     permissions:
       contents: read
+      # Exchanged for a Tailscale auth key, see "Connect to the YouTube proxy".
+      id-token: write
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -244,6 +252,20 @@ jobs:
       run: docker compose -f e2e/sync-server/compose.yml up -d --wait --pull always
       shell: bash
 
+    # YouTube bot-checks runner IPs, so the network project reaches it through
+    # a proxy on a residential connection when it can. Without the proxy, the
+    # tests talk to YouTube directly as before.
+    - name: Connect to the YouTube proxy
+      id: youtube_proxy
+      if: ${{ matrix.project == 'network' && github.ref == 'refs/heads/development' }}
+      continue-on-error: true
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      with:
+        oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+        audience: ${{ vars.TS_AUDIENCE }}
+        tags: tag:ci
+        ping: ${{ vars.YOUTUBE_PROXY_HOST }}
+
     # The network project talks to the real YouTube servers on the first
     # attempt and automatically falls back to recorded fixtures on retry.
     # PRs run only changed network tests. The repeat shards rerun changed
@@ -252,6 +274,7 @@ jobs:
       env:
         PROJECTS: ${{ matrix.projects }}
         E2E_XVFB: '1'
+        E2E_YOUTUBE_PROXY: ${{ steps.youtube_proxy.outcome == 'success' && format('{0}:3128', vars.YOUTUBE_PROXY_HOST) || '' }}
         E2E_FLAKY_REPORT: ${{ runner.temp }}/e2e-flaky.json
         # Every test starts from a new profile, whose databases the app syncs to
         # disk while it starts. A runner's disk can stall those syncs for half a

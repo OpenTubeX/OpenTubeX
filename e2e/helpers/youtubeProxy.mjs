@@ -1,0 +1,101 @@
+import { once } from 'node:events'
+import { createServer, request as httpRequest } from 'node:http'
+import { connect } from 'node:net'
+
+/**
+ * YouTube answers datacenter IPs, such as CI runners', with bot checks. With
+ * `E2E_YOUTUBE_PROXY` (host:port of an HTTP proxy on a residential
+ * connection), network tests hand the app a local proxy through the proxy
+ * environment variables, like the egress blocker. It tunnels the YouTube hosts
+ * that check for bots through that proxy and connects to everything else,
+ * such as thumbnails, directly. Chromium's PAC support would do the same, but
+ * its resolver restarts during a run and sends requests directly meanwhile.
+ */
+
+// Keep in sync with the proxy's allowlist.
+const PROXIED_DOMAINS = ['youtube.com', 'youtube-nocookie.com', 'googlevideo.com', 'youtubei.googleapis.com', 'jnn-pa.googleapis.com']
+
+/** @param {string} hostname */
+function isProxiedHost(hostname) {
+  return PROXIED_DOMAINS.some(domain => hostname === domain || hostname.endsWith(`.${domain}`))
+}
+
+/** @type {Promise<string> | undefined} */
+let routerUrl
+
+/**
+ * @param {import('node:net').Socket} a
+ * @param {import('node:net').Socket} b
+ */
+function pipeBothWays(a, b) {
+  a.on('error', () => b.destroy())
+  b.on('error', () => a.destroy())
+  a.pipe(b)
+  b.pipe(a)
+}
+
+/** @param {string} upstream host:port */
+function startRouter(upstream) {
+  const { hostname: upstreamHost, port: upstreamPort } = new URL(`http://${upstream}`)
+
+  // Plain HTTP requests carry the absolute URL. YouTube serves none of its
+  // bot-checked hosts over plain HTTP, so they go directly.
+  const server = createServer((request, response) => {
+    const forwarded = httpRequest(request.url ?? '', { method: request.method, headers: request.headers }, upstreamResponse => {
+      response.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers)
+      upstreamResponse.pipe(response)
+    })
+    forwarded.on('error', () => response.destroy())
+    request.pipe(forwarded)
+  })
+
+  server.on('connect', (request, socket, head) => {
+    // The HTTP server no longer handles errors on a CONNECT socket. Without a
+    // listener, an app that resets it while exiting crashes the test worker.
+    socket.on('error', () => socket.destroy())
+    const target = request.url ?? ''
+    const { hostname: host, port } = new URL(`http://${target}`)
+    const hostname = host.replace(/^\[|\]$/g, '')
+
+    if (isProxiedHost(hostname)) {
+      // Repeat the CONNECT to the upstream proxy and relay its answer as is.
+      const tunnel = connect(Number(upstreamPort), upstreamHost, () => {
+        tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
+        tunnel.write(head)
+        pipeBothWays(socket, tunnel)
+      })
+      tunnel.on('error', () => socket.destroy())
+      return
+    }
+
+    const direct = connect(Number(port || 443), hostname, () => {
+      socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+      direct.write(head)
+      pipeBothWays(socket, direct)
+    })
+    direct.on('error', () => socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n'))
+  })
+  server.on('clientError', (_error, socket) => socket.destroy())
+  server.listen(0, '127.0.0.1')
+  // Keeps no worker alive after its last test.
+  server.unref()
+  return once(server, 'listening').then(() => `http://127.0.0.1:${server.address().port}`)
+}
+
+/** @returns {Promise<Record<string, string>>} */
+export async function youtubeProxyEnv() {
+  const upstream = process.env.E2E_YOUTUBE_PROXY
+  if (!upstream) return {}
+  routerUrl ??= startRouter(upstream)
+  const url = await routerUrl
+  // Chromium also bypasses loopback hosts implicitly. Child processes do not.
+  const noProxy = 'localhost,.localhost,127.0.0.1,::1'
+  return {
+    http_proxy: url,
+    https_proxy: url,
+    no_proxy: noProxy,
+    HTTP_PROXY: url,
+    HTTPS_PROXY: url,
+    NO_PROXY: noProxy
+  }
+}

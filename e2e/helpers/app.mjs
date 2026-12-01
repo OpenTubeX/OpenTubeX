@@ -11,6 +11,7 @@ import { brotliCompressSync } from 'node:zlib'
 import { test as base, expect, _electron as electron } from '@playwright/test'
 
 import { egressBlockerEnv, takeBlockedRequests } from './egressBlocker.mjs'
+import { youtubeProxyEnv } from './youtubeProxy.mjs'
 
 // Shared fixtures also run from the base checkout against candidate builds.
 export const INTERNET_CHECK_URL = 'https://connectivitycheck.grapheneos.network/generate_204'
@@ -451,7 +452,7 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
     LANG: 'en_GB.UTF-8',
     LANGUAGE: 'en_GB',
     LC_ALL: 'en_GB.UTF-8',
-    ...(projectBlocksUnmockedHosts() ? await egressBlockerEnv(loopbackMappedHosts(extraArgs)) : {}),
+    ...(projectBlocksUnmockedHosts() ? await egressBlockerEnv(loopbackMappedHosts(extraArgs)) : await youtubeProxyEnv()),
     ...options.env,
   }
   delete env.WAYLAND_DISPLAY
