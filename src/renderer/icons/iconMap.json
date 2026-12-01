@@ -1034,5 +1034,9 @@
   "comment-unread": {
     "ri": "chat-unread-line",
     "material": "mark-chat-unread-outline-rounded"
+  },
+  "face-smile": {
+    "ri": "emotion-line",
+    "material": "mood-outline"
   }
 }

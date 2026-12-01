@@ -2067,6 +2067,11 @@ Video:
   Close Live Chat Replay: ライブチャットのリプレイを閉じる
   Live Chat Settings: ライブチャットの設定
   Show Live Chat Timestamps: 時刻を表示
+  Chat Emotes:
+    Twitch: Twitch のエモート
+    BetterTTV: BetterTTV のエモート
+    FrankerFaceZ: FrankerFaceZ のエモート
+    SevenTV: 7TV のエモート
   Chat Filter: チャットフィルター
   Top Chat: 上位のチャット
   All Messages: すべてのメッセージ
@@ -3275,3 +3280,9 @@ Twitch Account:
   Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"
   Unfollow Failed: "Twitch で {name} のフォローを解除できませんでした: {error}"
   Follows Synced: "Twitch からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"
+Emote Picker:
+  Emotes: エモート
+  Search Emotes: エモートを検索
+  No Emotes Found: エモートが見つかりません
+  Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
+  Follower Emote: "{name}（フォロワー向け）"

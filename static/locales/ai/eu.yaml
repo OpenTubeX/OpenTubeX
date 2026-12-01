@@ -2068,6 +2068,11 @@ Video:
   Close Live Chat Replay: Itxi zuzeneko txataren errepikapena
   Live Chat Settings: Zuzeneko txataren ezarpenak
   Show Live Chat Timestamps: Erakutsi denbora-markak
+  Chat Emotes:
+    Twitch: Twitch emoteak
+    BetterTTV: BetterTTV emoteak
+    FrankerFaceZ: FrankerFaceZ emoteak
+    SevenTV: 7TV emoteak
   Chat Filter: Txataren iragazkia
   Top Chat: Txat nagusia
   All Messages: Mezu guztiak
@@ -3285,3 +3290,9 @@ Twitch Account:
   Follow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitu: {error}"
   Unfollow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitzeari utzi: {error}"
   Follows Synced: "Jarraitutako kanalak Twitch-etik sinkronizatuta: {added} gehituta, {removed} kenduta"
+Emote Picker:
+  Emotes: Emoteak
+  Search Emotes: Bilatu emoteak
+  No Emotes Found: Ez da emoterik aurkitu
+  Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
+  Follower Emote: "{name}, jarraitzaileentzat"

@@ -2068,6 +2068,11 @@ Video:
   Close Live Chat Replay: Lukk reprisen av direktechatten
   Live Chat Settings: Innstillinger for direktechat
   Show Live Chat Timestamps: Vis tidsstempler
+  Chat Emotes:
+    Twitch: Twitch-emotes
+    BetterTTV: BetterTTV-emotes
+    FrankerFaceZ: FrankerFaceZ-emotes
+    SevenTV: 7TV-emotes
   Chat Filter: Chatfilter
   Top Chat: Fremhevet chat
   All Messages: Alle meldinger
@@ -3279,3 +3284,9 @@ Twitch Account:
   Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"
   Unfollow Failed: "Kunne ikke slutte å følge {name} på Twitch: {error}"
   Follows Synced: "Fulgte kanaler synkronisert fra Twitch: {added} lagt til, {removed} fjernet"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Søk etter emotes
+  No Emotes Found: Fant ingen emotes
+  Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
+  Follower Emote: "{name}, for følgere"

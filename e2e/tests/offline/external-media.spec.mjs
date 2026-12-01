@@ -2,7 +2,7 @@ import { chmod, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
-import { defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
+import { defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
@@ -4123,6 +4123,106 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect(chat.locator('.comment').filter({ hasText: 'After reconnecting' })).toContainText('ExampleViewer')
     await expect(chat.locator('.comment').filter({ hasText: 'Dropped' })).toHaveCount(0)
+  })
+
+  test.describe('and chat emotes', () => {
+    test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' }, showTwitchChatEmotes: true, showBttvChatEmotes: true } } })
+
+    test('the emote picker inserts the emotes the account can send, and its own messages show them', async ({ app, page }) => {
+      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+      const emote = (id, token, type = 'SUBSCRIPTIONS') => ({ id, token, assetType: 'STATIC', type })
+      const usable = Array.from({ length: 60 }, (_, index) => emote(`sub${index + 1}`, `chanEmote${index + 1}`))
+      const channelQueries = []
+      await page.route('https://gql.twitch.tv/gql', async route => {
+        const body = route.request().postDataJSON()
+        if (!String(body?.query).includes('subscriptionProducts')) return route.fallback()
+        channelQueries.push({ variables: body.variables, authorization: route.request().headers().authorization })
+        await route.fulfill({
+          json: {
+            data: {
+              user: {
+                subscriptionProducts: [
+                  { tier: '1000', emotes: usable },
+                  { tier: '2000', emotes: [emote('locked1', 'chanLocked')] }
+                ],
+                channel: {
+                  localEmoteSets: [],
+                  self: {
+                    availableEmoteSets: [
+                      { id: '1', owner: { id: '42', login: 'example', displayName: 'Example' }, emotes: usable },
+                      { id: '0', owner: null, emotes: [emote('25', 'Kappa', 'GLOBALS')] }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        })
+      })
+      await page.route(/^https:\/\/(static-cdn\.jtvnw\.net\/emoticons|cdn\.betterttv\.net\/emote)\//, route => fulfillVisualFixture(route, 'avatar'))
+      await page.route('https://api.betterttv.net/3/cached/emotes/global', route => route.fulfill({ json: [{ id: '000000000000000000000001', code: 'sharedEmote' }] }))
+      await page.route('https://api.betterttv.net/3/cached/users/twitch/42', route => route.fulfill({ status: 404, json: { message: 'user not found' } }))
+      await page.routeWebSocket(/irc-ws\.chat\.twitch\.tv/, ws => {
+        ws.onMessage(message => {
+          for (const line of String(message).split('\r\n').filter(Boolean)) {
+            if (line.startsWith('JOIN ')) {
+              ws.send('@emote-only=0;room-id=42;slow=0 :tmi.twitch.tv ROOMSTATE #example\r\n')
+              ws.send('@color=#1E90FF;display-name=ExampleViewer;emote-sets=0 :tmi.twitch.tv USERSTATE #example\r\n')
+            } else if (line.startsWith('PRIVMSG ')) {
+              ws.send('@color=#1E90FF;display-name=ExampleViewer;emote-sets=0;id=sent :tmi.twitch.tv USERSTATE #example\r\n')
+            }
+          }
+        })
+      })
+      const mediaUrl = 'https://www.twitch.tv/example'
+      await prepareTwitchYtDlp(app, page, mediaUrl, true)
+      await openLiveStream(page, mediaUrl)
+      await waitForPlayback(page)
+
+      const chat = page.locator(`${activeTab} .twitchChat`)
+      const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
+      await expect(composer).toBeEnabled()
+      const pickerButton = chat.getByRole('button', { name: 'Emotes' })
+      await pickerButton.click()
+      const picker = chat.getByRole('group', { name: 'Emotes' })
+      const search = picker.getByRole('searchbox', { name: 'Search emotes' })
+      await expect(search).toBeFocused()
+      await expect(picker.getByRole('button', { name: 'chanEmote60' })).toBeVisible()
+      expect(channelQueries).toEqual([{ variables: { id: '42' }, authorization: `OAuth ${ACCESS_TOKEN}` }])
+      await expect(picker.locator('.emotePickerSectionTitle')).toHaveText(['Example', 'Twitch', 'BetterTTV'])
+
+      // A locked emote can't be chosen.
+      const locked = picker.getByRole('button', { name: 'chanLocked, for tier 2 subscribers' })
+      await expect(locked).toHaveAttribute('aria-disabled', 'true')
+      await locked.click({ force: true })
+      await expect(composer).toHaveValue('')
+
+      // Searching shortens the list, which keeps the scroll offset within it.
+      const scroller = picker.locator('.emotePickerScroller')
+      await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+      await search.fill('chanEmote60')
+      await expect(picker.locator('.emotePickerEmote')).toHaveCount(1)
+      await expectOverlayScrollRange(scroller)
+
+      // The keyboard moves from the search through the grid.
+      await search.fill('')
+      await search.press('ArrowDown')
+      await expect(picker.getByRole('button', { name: 'chanEmote1', exact: true })).toBeFocused()
+      await page.keyboard.press('ArrowRight')
+      await expect(picker.getByRole('button', { name: 'chanEmote2', exact: true })).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(composer).toHaveValue('chanEmote2 ')
+      await picker.getByRole('button', { name: 'sharedEmote' }).click()
+      await expect(composer).toHaveValue('chanEmote2 sharedEmote ')
+      await page.keyboard.press('Escape')
+      await expect(picker).toHaveCount(0)
+      await expect(pickerButton).toBeFocused()
+
+      await composer.press('Enter')
+      const sent = chat.locator('.comment').filter({ hasText: 'ExampleViewer' })
+      await expect(sent.locator('img.chatEmoteImage')).toHaveCount(2)
+      await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
+    })
   })
 
   test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {

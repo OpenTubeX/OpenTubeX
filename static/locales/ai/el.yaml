@@ -2083,6 +2083,11 @@ Video:
   Close Live Chat Replay: Κλείσιμο επανάληψης ζωντανής συνομιλίας
   Live Chat Settings: Ρυθμίσεις ζωντανής συνομιλίας
   Show Live Chat Timestamps: Εμφάνιση χρονικών ενδείξεων
+  Chat Emotes:
+    Twitch: Emotes του Twitch
+    BetterTTV: Emotes του BetterTTV
+    FrankerFaceZ: Emotes του FrankerFaceZ
+    SevenTV: Emotes του 7TV
   Chat Filter: Φίλτρο συνομιλίας
   Top Chat: Κορυφαία συνομιλία
   All Messages: Όλα τα μηνύματα
@@ -3290,3 +3295,9 @@ Twitch Account:
   Follow Failed: "Δεν ήταν δυνατή η ακολούθηση του {name} στο Twitch: {error}"
   Unfollow Failed: "Δεν ήταν δυνατή η διακοπή παρακολούθησης του {name} στο Twitch: {error}"
   Follows Synced: "Τα κανάλια που ακολουθείτε συγχρονίστηκαν από το Twitch: {added} προστέθηκαν, {removed} αφαιρέθηκαν"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Αναζήτηση emotes
+  No Emotes Found: Δεν βρέθηκαν emotes
+  Subscriber Emote: "{name}, για συνδρομητές επιπέδου {tier}"
+  Follower Emote: "{name}, για ακολούθους"

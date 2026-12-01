@@ -2075,6 +2075,11 @@ Video:
   Close Live Chat Replay: Sulje livechatin tallenne
   Live Chat Settings: Livechatin asetukset
   Show Live Chat Timestamps: Näytä aikaleimat
+  Chat Emotes:
+    Twitch: Twitch-hymiöt
+    BetterTTV: BetterTTV-hymiöt
+    FrankerFaceZ: FrankerFaceZ-hymiöt
+    SevenTV: 7TV-hymiöt
   Chat Filter: Chat-suodatin
   Top Chat: Suosituimmat chat-viestit
   All Messages: Kaikki viestit
@@ -3284,3 +3289,9 @@ Twitch Account:
   Follow Failed: "Kanavan {name} seuraaminen Twitchissä epäonnistui: {error}"
   Unfollow Failed: "Kanavan {name} seuraamisen lopettaminen Twitchissä epäonnistui: {error}"
   Follows Synced: "Seuratut kanavat synkronoitu Twitchistä: {added} lisätty, {removed} poistettu"
+Emote Picker:
+  Emotes: Hymiöt
+  Search Emotes: Hae hymiöitä
+  No Emotes Found: Hymiöitä ei löytynyt
+  Subscriber Emote: "{name}, tason {tier} tilaajille"
+  Follower Emote: "{name}, seuraajille"

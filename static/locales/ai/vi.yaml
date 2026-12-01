@@ -2079,6 +2079,11 @@ Video:
   Close Live Chat Replay: Đóng bản phát lại trò chuyện trực tiếp
   Live Chat Settings: Cài đặt trò chuyện trực tiếp
   Show Live Chat Timestamps: Hiện mốc thời gian
+  Chat Emotes:
+    Twitch: Biểu tượng cảm xúc Twitch
+    BetterTTV: Biểu tượng cảm xúc BetterTTV
+    FrankerFaceZ: Biểu tượng cảm xúc FrankerFaceZ
+    SevenTV: Biểu tượng cảm xúc 7TV
   Chat Filter: Bộ lọc trò chuyện
   Top Chat: Trò chuyện nổi bật
   All Messages: Tất cả tin nhắn
@@ -3293,3 +3298,9 @@ Twitch Account:
   Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"
   Unfollow Failed: "Không thể bỏ theo dõi {name} trên Twitch: {error}"
   Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Twitch: thêm {added}, xóa {removed}"
+Emote Picker:
+  Emotes: Biểu tượng cảm xúc
+  Search Emotes: Tìm biểu tượng cảm xúc
+  No Emotes Found: Không tìm thấy biểu tượng cảm xúc
+  Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
+  Follower Emote: "{name}, dành cho người theo dõi"

@@ -2090,6 +2090,11 @@ Video:
   Close Live Chat Replay: Cau ailchwarae sgwrs fyw
   Live Chat Settings: Gosodiadau sgwrs fyw
   Show Live Chat Timestamps: Dangos stampiau amser
+  Chat Emotes:
+    Twitch: Emosiynau Twitch
+    BetterTTV: Emosiynau BetterTTV
+    FrankerFaceZ: Emosiynau FrankerFaceZ
+    SevenTV: Emosiynau 7TV
   Chat Filter: Hidlydd sgwrs
   Top Chat: Prif sgwrs
   All Messages: Pob neges
@@ -3314,3 +3319,9 @@ Twitch Account:
   Follow Failed: "Methu dilyn {name} ar Twitch: {error}"
   Unfollow Failed: "Methu dad-ddilyn {name} ar Twitch: {error}"
   Follows Synced: "Sianeli a ddilynir wedi'u cysoni o Twitch: {added} wedi'u hychwanegu, {removed} wedi'u tynnu"
+Emote Picker:
+  Emotes: Emosiynau
+  Search Emotes: Chwilio emosiynau
+  No Emotes Found: Heb ddod o hyd i emosiynau
+  Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
+  Follower Emote: "{name}, ar gyfer dilynwyr"

@@ -2068,6 +2068,11 @@ Video:
   Close Live Chat Replay: Stäng repris av livechatt
   Live Chat Settings: Inställningar för livechatt
   Show Live Chat Timestamps: Visa tidsstämplar
+  Chat Emotes:
+    Twitch: Twitch-emotes
+    BetterTTV: BetterTTV-emotes
+    FrankerFaceZ: FrankerFaceZ-emotes
+    SevenTV: 7TV-emotes
   Chat Filter: Chattfilter
   Top Chat: Toppchatt
   All Messages: Alla meddelanden
@@ -3275,3 +3280,9 @@ Twitch Account:
   Follow Failed: "Det gick inte att följa {name} på Twitch: {error}"
   Unfollow Failed: "Det gick inte att sluta följa {name} på Twitch: {error}"
   Follows Synced: "Följda kanaler synkroniserade från Twitch: {added} tillagda, {removed} borttagna"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Sök emotes
+  No Emotes Found: Inga emotes hittades
+  Subscriber Emote: "{name}, för prenumeranter på nivå {tier}"
+  Follower Emote: "{name}, för följare"

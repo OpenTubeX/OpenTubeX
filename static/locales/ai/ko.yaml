@@ -2390,6 +2390,11 @@ Video:
   Close Live Chat Replay: 실시간 채팅 다시보기 닫기
   Live Chat Settings: 실시간 채팅 설정
   Show Live Chat Timestamps: 시간 표시
+  Chat Emotes:
+    Twitch: Twitch 이모트
+    BetterTTV: BetterTTV 이모트
+    FrankerFaceZ: FrankerFaceZ 이모트
+    SevenTV: 7TV 이모트
   Chat Filter: 채팅 필터
   Top Chat: 주요 채팅
   All Messages: 모든 메시지
@@ -3731,3 +3736,9 @@ Twitch Account:
   Follow Failed: "Twitch에서 {name}을(를) 팔로우할 수 없습니다: {error}"
   Unfollow Failed: "Twitch에서 {name} 팔로우를 취소할 수 없습니다: {error}"
   Follows Synced: "Twitch에서 팔로우한 채널을 동기화했습니다: {added}개 추가, {removed}개 삭제"
+Emote Picker:
+  Emotes: 이모트
+  Search Emotes: 이모트 검색
+  No Emotes Found: 이모트를 찾을 수 없음
+  Subscriber Emote: "{name}, {tier}티어 구독자 전용"
+  Follower Emote: "{name}, 팔로워 전용"

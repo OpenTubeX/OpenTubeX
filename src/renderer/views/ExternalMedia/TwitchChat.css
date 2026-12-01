@@ -45,3 +45,45 @@
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
+
+.chatEmoteSettings {
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--side-nav-hover-color);
+}
+
+/* Zero-width emotes cover the emote they follow. Like on Twitch, emotes
+   reach into the spacing between lines instead of spreading them apart. */
+.chatEmote {
+  display: inline-grid;
+  margin-block: -6px;
+  vertical-align: middle;
+}
+
+.chatEmoteImage {
+  grid-area: 1 / 1;
+  place-self: center;
+  block-size: 28px;
+  inline-size: auto;
+}
+
+.twitchChatComposerRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.twitchChatComposerRow :deep(.ft-input-component) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.twitchEmotePickerButton {
+  flex: none;
+}
+
+.twitchEmotePicker {
+  block-size: 220px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--side-nav-hover-color);
+}

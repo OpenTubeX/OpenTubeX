@@ -2114,6 +2114,11 @@ Video:
   Close Live Chat Replay: Закрити повтор чату наживо
   Live Chat Settings: Налаштування чату наживо
   Show Live Chat Timestamps: Показувати позначки часу
+  Chat Emotes:
+    Twitch: Емоути Twitch
+    BetterTTV: Емоути BetterTTV
+    FrankerFaceZ: Емоути FrankerFaceZ
+    SevenTV: Емоути 7TV
   Chat Filter: Фільтр чату
   Top Chat: Популярні повідомлення
   All Messages: Усі повідомлення
@@ -3331,3 +3336,9 @@ Twitch Account:
   Follow Failed: "Не вдалося почати відстежувати {name} на Twitch: {error}"
   Unfollow Failed: "Не вдалося припинити відстежувати {name} на Twitch: {error}"
   Follows Synced: "Відстежувані канали синхронізовано з Twitch: додано {added}, видалено {removed}"
+Emote Picker:
+  Emotes: Емоути
+  Search Emotes: Пошук емоутів
+  No Emotes Found: Емоути не знайдено
+  Subscriber Emote: "{name}, для підписників рівня {tier}"
+  Follower Emote: "{name}, для фоловерів"

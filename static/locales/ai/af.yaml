@@ -2340,6 +2340,11 @@ Video:
   Close Live Chat Replay: Sluit herspeel van regstreekse klets
   Live Chat Settings: Instellings vir regstreekse klets
   Show Live Chat Timestamps: Wys tydstempels
+  Chat Emotes:
+    Twitch: Twitch-emotes
+    BetterTTV: BetterTTV-emotes
+    FrankerFaceZ: FrankerFaceZ-emotes
+    SevenTV: 7TV-emotes
   Chat Filter: Kletsfilter
   Top Chat: Topklets
   All Messages: Alle boodskappe
@@ -3486,3 +3491,9 @@ Twitch Account:
   Follow Failed: "Kon nie {name} op Twitch volg nie: {error}"
   Unfollow Failed: "Kon nie {name} op Twitch ontvolg nie: {error}"
   Follows Synced: "Gevolgde kanale vanaf Twitch gesinkroniseer: {added} bygevoeg, {removed} verwyder"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Soek emotes
+  No Emotes Found: Geen emotes gevind nie
+  Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
+  Follower Emote: "{name}, vir volgers"

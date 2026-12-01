@@ -2069,6 +2069,11 @@ Video:
   Close Live Chat Replay: "Serriñ adlenn ar flapañ war-eeun"
   Live Chat Settings: "Arventennoù ar flapañ war-eeun"
   Show Live Chat Timestamps: "Diskouez ar mareoù"
+  Chat Emotes:
+    Twitch: Emojioù Twitch
+    BetterTTV: Emojioù BetterTTV
+    FrankerFaceZ: Emojioù FrankerFaceZ
+    SevenTV: Emojioù 7TV
   Chat Filter: "Sil ar flapañ"
   Top Chat: "Flap pennañ"
   All Messages: "An holl gemennadennoù"
@@ -3286,3 +3291,9 @@ Twitch Account:
   Follow Failed: "N'eus ket bet gallet heuliañ {name} war Twitch: {error}"
   Unfollow Failed: "N'eus ket bet gallet paouez da heuliañ {name} war Twitch: {error}"
   Follows Synced: "Chadennoù heuliet goubredet eus Twitch: {added} ouzhpennet, {removed} lamet"
+Emote Picker:
+  Emotes: Emojioù
+  Search Emotes: Klask emojioù
+  No Emotes Found: N'eus bet kavet emoji ebet
+  Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
+  Follower Emote: "{name}, evit an heulierien"

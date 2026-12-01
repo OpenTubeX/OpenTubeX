@@ -2067,6 +2067,11 @@ Video:
   Close Live Chat Replay: 关闭实时聊天回放
   Live Chat Settings: 实时聊天设置
   Show Live Chat Timestamps: 显示时间戳
+  Chat Emotes:
+    Twitch: Twitch 表情
+    BetterTTV: BetterTTV 表情
+    FrankerFaceZ: FrankerFaceZ 表情
+    SevenTV: 7TV 表情
   Chat Filter: 聊天过滤器
   Top Chat: 热门聊天
   All Messages: 所有消息
@@ -3275,3 +3280,9 @@ Twitch Account:
   Follow Failed: 无法在 Twitch 上关注 {name}：{error}
   Unfollow Failed: 无法在 Twitch 上取消关注 {name}：{error}
   Follows Synced: 已从 Twitch 同步关注的频道：新增 {added} 个，移除 {removed} 个
+Emote Picker:
+  Emotes: 表情
+  Search Emotes: 搜索表情
+  No Emotes Found: 未找到表情
+  Subscriber Emote: "{name}，{tier} 级订阅者专用"
+  Follower Emote: "{name}，关注者专用"

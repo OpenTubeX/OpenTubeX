@@ -14,6 +14,7 @@ import {
   TwitchUnauthorizedError,
   validateTwitchToken
 } from '../../twitchAccount.js'
+import { fetchTwitchChannelEmotes } from '../../twitchChannelEmotes.js'
 
 export { TwitchSignInError }
 
@@ -208,6 +209,33 @@ async function checkTwitchAccount() {
     // Without a connection, the sign-in stays until Twitch can be asked.
     if (!(error instanceof TwitchUnauthorizedError)) console.warn('Could not check the Twitch sign-in', error)
   }
+}
+
+const CHANNEL_EMOTES_CACHE_MS = 10 * 60 * 1000
+/** @type {Map<string, { time: number, emotes: Promise<import('../../twitchChannelEmotes.js').TwitchChannelEmotes> }>} */
+const channelEmotes = new Map()
+
+/**
+ * A channel's own emotes, and the emotes the account in use can send there.
+ * @param {string} channelId
+ * @returns {Promise<import('../../twitchChannelEmotes.js').TwitchChannelEmotes>}
+ */
+export function getTwitchChannelEmotes(channelId) {
+  const account = getTwitchAccount()
+  const key = `${account?.accessToken ?? ''} ${channelId}`
+  const cached = channelEmotes.get(key)
+  if (cached && Date.now() - cached.time < CHANNEL_EMOTES_CACHE_MS) return cached.emotes
+  const emotes = account
+    ? withTwitchAccount(current => fetchTwitchChannelEmotes(appFetch, channelId, current.accessToken), account)
+    : fetchTwitchChannelEmotes(appFetch, channelId, null)
+  // Keeps only the latest channel, so the cache cannot grow.
+  channelEmotes.clear()
+  channelEmotes.set(key, { time: Date.now(), emotes })
+  // A failed request is tried again the next time.
+  emotes.catch(() => {
+    if (channelEmotes.get(key)?.emotes === emotes) channelEmotes.delete(key)
+  })
+  return emotes
 }
 
 let checkTimer = null

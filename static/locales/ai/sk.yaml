@@ -2067,6 +2067,11 @@ Video:
   Close Live Chat Replay: Zavrieť záznam živého četu
   Live Chat Settings: Nastavenia živého četu
   Show Live Chat Timestamps: Zobraziť časové údaje
+  Chat Emotes:
+    Twitch: Emoty Twitch
+    BetterTTV: Emoty BetterTTV
+    FrankerFaceZ: Emoty FrankerFaceZ
+    SevenTV: Emoty 7TV
   Chat Filter: Filter četu
   Top Chat: Hlavný čet
   All Messages: Všetky správy
@@ -3275,3 +3280,9 @@ Twitch Account:
   Follow Failed: "Kanál {name} sa na Twitchi nepodarilo začať sledovať: {error}"
   Unfollow Failed: "Kanál {name} sa na Twitchi nepodarilo prestať sledovať: {error}"
   Follows Synced: "Sledované kanály synchronizované z Twitchu: pridané {added}, odstránené {removed}"
+Emote Picker:
+  Emotes: Emoty
+  Search Emotes: Hľadať emoty
+  No Emotes Found: Nenašli sa žiadne emoty
+  Subscriber Emote: "{name}, pre odberateľov úrovne {tier}"
+  Follower Emote: "{name}, pre sledujúcich"

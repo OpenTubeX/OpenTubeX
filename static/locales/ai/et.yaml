@@ -2067,6 +2067,11 @@ Video:
   Close Live Chat Replay: Sulge otsevestluse kordus
   Live Chat Settings: Otsevestluse seaded
   Show Live Chat Timestamps: Näita ajatempleid
+  Chat Emotes:
+    Twitch: Twitch emotikonid
+    BetterTTV: BetterTTV emotikonid
+    FrankerFaceZ: FrankerFaceZ emotikonid
+    SevenTV: 7TV emotikonid
   Chat Filter: Vestluse filter
   Top Chat: Populaarseimad sõnumid
   All Messages: Kõik sõnumid
@@ -3278,3 +3283,9 @@ Twitch Account:
   Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"
   Unfollow Failed: "Kanali {name} jälgimise lõpetamine Twitchis nurjus: {error}"
   Follows Synced: "Jälgitavad kanalid Twitchist sünkroonitud: {added} lisatud, {removed} eemaldatud"
+Emote Picker:
+  Emotes: Emotikonid
+  Search Emotes: Otsi emotikone
+  No Emotes Found: Emotikone ei leitud
+  Subscriber Emote: "{name}, {tier}. taseme tellijatele"
+  Follower Emote: "{name}, jälgijatele"
