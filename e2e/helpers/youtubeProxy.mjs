@@ -92,13 +92,14 @@ function startRouter(upstream) {
     const fallBack = () => {
       if (settled) return
       settled = true
+      clearTimeout(deadline)
       tunnel.destroy()
       connectDirectly(socket, host, port, head)
     }
     const tunnel = connect(upstreamProxy.port, upstreamProxy.host, () => {
       tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
     })
-    tunnel.setTimeout(10_000, fallBack)
+    const deadline = setTimeout(fallBack, 10_000)
     tunnel.on('error', fallBack)
     tunnel.on('close', fallBack)
     let response = Buffer.alloc(0)
@@ -107,7 +108,7 @@ function startRouter(upstream) {
       if (!response.includes('\r\n\r\n')) return
       settled = true
       tunnel.off('data', relayResponse)
-      tunnel.setTimeout(0)
+      clearTimeout(deadline)
       socket.write(response)
       tunnel.write(head)
       pipeBothWays(socket, tunnel)
