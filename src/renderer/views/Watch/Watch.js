@@ -1243,8 +1243,7 @@ export default defineComponent({
         !this.localFilePlayback &&
         !this.ytDlpStreamsPending &&
         isSignedInToYouTube(this.$store.getters) &&
-        // The setting already tried it, like an earlier retry of this video
-        !this.$store.getters.getYouTubeAccountPlayback &&
+        // The setting or an earlier retry already tried it for this video
         this.youTubeAccountPlaybackVideoId !== this.videoId
     },
     canRetryWithOtherPlaybackEngine: function () {
@@ -3871,6 +3870,7 @@ export default defineComponent({
           isPremiere,
           isLiveDvrEnabled,
           watchPageIpBlocked,
+          triedYouTubeAccount,
           isAgeRestricted,
           musicMediaType,
           contentDisclosures,
@@ -3891,6 +3891,9 @@ export default defineComponent({
         })
         this.contentDisclosures = contentDisclosures ?? null
         this.infoPanels = infoPanels ?? null
+
+        // Retrying with the account cannot help then, and its reloads keep using it
+        if (triedYouTubeAccount) this.youTubeAccountPlaybackVideoId = videoId
 
         if (watchPageIpBlocked) {
           this.ipBlockDetectedInCurrentChain = true

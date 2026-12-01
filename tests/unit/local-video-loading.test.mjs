@@ -18,7 +18,7 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+const loadingSource = ['shouldRequestAccountPlayer', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
   'createVisionOsVideoInfo', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const mergeLateWatchNext = compileFunction(
   `${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
@@ -62,7 +62,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
       return { session, playerResponse: embeddedPlayer ? playerResponse : undefined, nextResponse: embeddedNext ? {} : undefined }
     },
     isDirectPlayerEnabled: () => true,
-    store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly } },
+    // The setting that plays every such video with the account is off
+    store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly, getYouTubeAccountPlayback: false } },
     isVisionOsStreamsEnabled: () => true,
     wantsVisionOsStreams: () => builtInStreams !== 'sabr',
     getVisionOsStreams: async () => {
@@ -79,9 +80,9 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     mergeLateWatchNext,
     localApiFetch: () => assert.fail('Unexpected network request'),
     loadPlayerScript: createPlayer,
-    // As with the setting that plays every such video with the account off
-    requestAccountPlayerResponse: async (videoId, webPlayerData, signatureTimestamp, requested) => {
-      if (webPlayerData?.playabilityStatus?.status !== 'LOGIN_REQUIRED' || !account || !requested) return null
+    isSignedInToYouTube: () => true,
+    requestAccountPlayerResponse: async () => {
+      if (!account) return null
       requests.push('account')
       return { data: account, client: { clientName: 'TVHTML5', clientVersion: '5.test', osName: 'Tizen', osVersion: '2.4.0' } }
     },
@@ -471,11 +472,21 @@ test('the account streams of a blocked watch page need no other engine', async (
 })
 
 test('a bot check stays unplayable unless the account is asked to play the video and can', async () => {
-  for (const [account, options] of [[accountResponse, {}], [null, { useYouTubeAccount: true }]]) {
+  for (const [account, options, tried] of [[accountResponse, {}, false], [null, { useYouTubeAccount: true }, true]]) {
     const { load, requests } = loader({ playability: BOT_CHECK, account })
     const result = await load('testVideo01', options)
     assert.equal(result.info.playability_status.status, 'LOGIN_REQUIRED')
     assert.ok(!requests.includes('account'))
+    assert.equal(result.triedYouTubeAccount, tried)
+  }
+})
+
+test('a retry asks the account for an unplayable video whose reason is in another language', async () => {
+  const localizedBlock = { status: 'UNPLAYABLE', reason: 'Bitte melde dich an' }
+  for (const [options, played] of [[{}, false], [{ useYouTubeAccount: true }, true]]) {
+    const { load } = loader({ playability: localizedBlock, account: accountResponse })
+    const result = await load('testVideo01', options)
+    assert.equal(result.info.playability_status.status, played ? 'OK' : 'UNPLAYABLE')
   }
 })
 

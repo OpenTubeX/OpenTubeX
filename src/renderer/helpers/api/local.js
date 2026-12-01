@@ -896,25 +896,33 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
 }
 
 /**
- * Requests the video as the signed-in YouTube account when YouTube asks
- * signed-out viewers to sign in, as for a bot check, an IP block, or an age restriction.
+ * Whether to request the video as the signed-in YouTube account, because YouTube
+ * asks signed-out viewers to sign in, as for a bot check, an IP block, or an age restriction.
+ * @param {any} webPlayerData the signed-out /player response
+ * @param {boolean} requested whether the user asked to play this video with the account,
+ *   which otherwise only happens with the setting that does it for every such video
+ */
+function shouldRequestAccountPlayer(webPlayerData, requested) {
+  if (!(requested || store.getters.getYouTubeAccountPlayback) || !isSignedInToYouTube(store.getters)) return false
+  const playability = webPlayerData?.playabilityStatus
+  if (playability?.status === 'LOGIN_REQUIRED') return true
+  if (playability?.status !== 'UNPLAYABLE') return false
+  // The user asked after the error, which judged the reason in English. Its
+  // language here is the content language's, like an unplayable "Please sign in".
+  return requested || playability.reason === 'Please sign in' ||
+    playability.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playability)
+}
+
+/**
+ * Requests the video as the signed-in YouTube account, see `shouldRequestAccountPlayer`.
  * @param {string} videoId
  * @param {any} webPlayerData the signed-out /player response
  * @param {number | undefined} signatureTimestamp
- * @param {boolean} requested whether the user asked to play this video with the account,
- *   which otherwise only happens with the setting that does it for every such video
  * @returns {Promise<{ data: any, client: { clientName: string, clientVersion: string, osName: string, osVersion: string } } | null>}
  *   `null` unless the account can play the video
  */
-async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTimestamp, requested) {
+async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTimestamp) {
   const playability = webPlayerData?.playabilityStatus
-  // Like the IP block error, which also takes an unplayable "Please sign in"
-  const asksToSignIn = playability?.status === 'LOGIN_REQUIRED' ||
-    (playability?.status === 'UNPLAYABLE' && (playability.reason === 'Please sign in' ||
-      playability.reason === 'Sign in to confirm your age' || isAgeRestrictedPlayability(playability)))
-  if (!asksToSignIn || !(requested || store.getters.getYouTubeAccountPlayback) || !isSignedInToYouTube(store.getters)) {
-    return null
-  }
   try {
     // Imported when needed, as the account's module imports this one
     const { getYouTubeAccountPlayerResponse } = await import('./youtube-account')
@@ -1377,6 +1385,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   isPremiere: boolean | undefined,
  *   isLiveDvrEnabled: boolean | undefined,
  *   watchPageIpBlocked: boolean,
+ *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -1551,8 +1560,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     const pagePlayerResponse = htmlExtracts.playerResponse && (!reloadPlaybackContext || direct) ? htmlExtracts.playerResponse : null
     // The watch page already tells whether YouTube asks to sign in, and the
     // account's streams need no token
-    const pageAccount = pagePlayerResponse && !direct
-      ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp, useYouTubeAccount)
+    const pageTriesAccount = !!pagePlayerResponse && !direct && shouldRequestAccountPlayer(pagePlayerResponse, useYouTubeAccount)
+    const pageAccount = pageTriesAccount
+      ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp)
       : null
     let contentPoToken = direct?.poToken
     /** @type {(() => Promise<string>) | null} */
@@ -1605,9 +1615,12 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             poToken: contentPoToken
           }
         })
+    const triedYouTubeAccount = pagePlayerResponse && !direct
+      ? pageTriesAccount
+      : shouldRequestAccountPlayer(playerResponse.data, useYouTubeAccount)
     const account = pagePlayerResponse && !direct
       ? pageAccount
-      : await requestAccountPlayerResponse(id, playerResponse.data, player.signature_timestamp, useYouTubeAccount)
+      : triedYouTubeAccount ? await requestAccountPlayerResponse(id, playerResponse.data, player.signature_timestamp) : null
     if (account) {
       // Its preroll holds its streams back from now on
       responseTime = Date.now()
@@ -1619,15 +1632,16 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
         requestWebStreamsToken,
         visionOsResult,
         visionOsStreams,
-        accountClient: account.client
+        accountClient: account.client,
+        triedYouTubeAccount
       }
     }
-    return { playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient: null }
+    return { playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient: null, triedYouTubeAccount }
   }
 
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
-  const [{ playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient }, nextResponse] = await Promise.all([
+  const [{ playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
     loadPlayerResponse(),
     direct
       ? null
@@ -1755,6 +1769,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       androidLiveHlsManifestUrl,
       androidLiveDashManifestUrl,
       watchPageIpBlocked,
+      triedYouTubeAccount,
       // The reason is localized when the English request failed
       isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
       musicMediaType,
@@ -1853,6 +1868,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     androidLiveDashManifestUrl,
     // The account's streams play despite the blocked watch page
     watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
+    triedYouTubeAccount,
     musicMediaType,
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),
