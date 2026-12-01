@@ -6,6 +6,14 @@ import { isReducedMotionEnabled } from '../../helpers/reducedMotion.js'
 const EXPANDED_PLAYER_SELECTOR = '.ftVideoPlayer:is(.fullWindow, :fullscreen)'
 
 /**
+ * Closed menus stay in the document without a layout box.
+ * @param {HTMLElement} viewport
+ */
+function hasOpenMenu(viewport) {
+  return Array.from(viewport.querySelectorAll('[role="menu"]')).some(menu => menu.getClientRects().length > 0)
+}
+
+/**
  * Moves through a feed of Shorts with swipes, the mouse wheel, the keyboard
  * and document scrolling, and previews the next Short while it loads. It owns
  * its gesture state and global listeners; the watch page decides which feed
@@ -106,8 +114,10 @@ export function createShortsFeedNavigation({
 
     // A fullscreen or full window player hides the page and its scrollbar,
     // so the document only scrolls when the browser brings a focused or
-    // clicked control in the player's overlay into view.
-    if (getViewport()?.querySelector(EXPANDED_PLAYER_SELECTOR)) {
+    // clicked control in the player's overlay into view. The browser does the
+    // same for an item of an open menu, such as the player's overflow menu.
+    const viewport = getViewport()
+    if (viewport?.querySelector(EXPANDED_PLAYER_SELECTOR) || (viewport && hasOpenMenu(viewport))) {
       lastWindowScrollY = scrollY
       resetDocumentScroll()
       return
