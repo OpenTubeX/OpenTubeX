@@ -458,7 +458,7 @@ test.describe('the refresh subscriptions shortcut', () => {
     await routeFeeds(page, () => 0)
     await goTo(page, 'history')
 
-    await page.keyboard.press('Control+Shift+E')
+    await page.keyboard.press('ControlOrMeta+Shift+E')
     await expect.poll(() => cachedVideoTitle(page, 0)).toBe('Fresh video 0')
     await expect(page).toHaveURL(/#\/history/)
   })
