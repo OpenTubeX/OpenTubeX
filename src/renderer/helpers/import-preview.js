@@ -2,7 +2,7 @@ import { getSearchHistoryEntryKeyFromEntry, DEFAULT_SEARCH_SETTINGS, normalizeSe
 import { migrateLegacySettings } from './settings-migrations.js'
 import { getOpmlYouTubeChannelId, parseOpmlFeeds } from './opml.js'
 import { parseImportedGroupNames } from './subscription-groups.js'
-import { forEachTakeoutImportEntry, parseCsvRecords } from './youtube-takeout-zip.js'
+import { forEachTakeoutImportEntry, nameImportedPlaylists, parseCsvRecords } from './youtube-takeout-zip.js'
 
 function countRecords(imported, current, key) {
   const existing = new Set(current.map(key))
@@ -55,7 +55,12 @@ export function previewBackupImport(data, current) {
 export function previewNewPipeImport(data, current) {
   const keys = { subscriptions: record => record.id, playlists: record => record.playlistName, history: record => record.videoId, searchHistory: getSearchHistoryEntryKeyFromEntry }
   const effects = { subscriptions: 'Subscriptions effect', playlists: 'Details effect', history: 'History merge effect', searchHistory: 'Merge effect' }
-  return Object.keys(data).map(category => ({ category, ...countRecords(data[category], current[category], keys[category]), effect: effects[category] }))
+  return Object.keys(data).map(category => ({
+    category,
+    // The import numbers the names of playlists that share one, which adds each.
+    ...countRecords(category === 'playlists' ? nameImportedPlaylists(data.playlists) : data[category], current[category], keys[category]),
+    effect: effects[category],
+  }))
 }
 
 /**

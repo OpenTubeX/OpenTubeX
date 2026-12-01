@@ -552,6 +552,16 @@ export function createTakeoutPlaylistNamer(reservedNames) {
   }
 }
 
+/**
+ * Number the names of playlists from other apps, which allow several playlists
+ * with one name, the same way for the preview and the import.
+ * @param {object[]} playlists
+ */
+export function nameImportedPlaylists(playlists) {
+  const namePlaylist = createTakeoutPlaylistNamer(new Set(playlists.map(playlist => playlist.playlistName.trim())))
+  return playlists.map(playlist => namePlaylist(playlist))
+}
+
 /** Read supported data one entry at a time, using the same names for preview and import. */
 export async function forEachTakeoutImportEntry(file, selected, entries, onEntry, onError) {
   let metadata = new Map()

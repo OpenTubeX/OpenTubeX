@@ -322,7 +322,8 @@ import { BACKUP_SECTIONS, PROFILE_DATA_SECTIONS } from '../../../helpers/unified
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId } from '../../../helpers/externalMediaHistory'
 import { compactAllDatastores, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSearchHistoryHandlers, DBWatchStatsHandlers, getDataScope, withDataScope } from '../../../../datastores/handlers/index'
-import { createTakeoutPlaylistNamer, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries } from '../../../helpers/youtube-takeout-zip'
+import { forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, nameImportedPlaylists } from '../../../helpers/youtube-takeout-zip'
+import { dataScopeLoading } from '../../../helpers/sync-data-scope'
 import { convertInvidiousPlaylists, convertInvidiousWatchHistory, isInvidiousPlaylistsExport, isInvidiousWatchHistoryExport } from '../../../helpers/invidious-import'
 import {
   getSearchHistoryEntryKeyFromEntry,
@@ -625,15 +626,38 @@ async function openNewPipeBackupImport(file) {
   return true
 }
 
+const PROFILE_CHANGED_MESSAGE = 'The profile changed during the import'
+
+/**
+ * Imports write to the active profile's data, so one stops when the user
+ * switches profiles meanwhile instead of splitting across both profiles.
+ * @param {string | null} scope the profile data the import started in
+ */
+function importScopeChanged(scope) {
+  return scope !== getDataScope() || scope !== store.getters.getActiveDataScope || dataScopeLoading() !== null
+}
+
+/** @param {string | null} scope */
+function checkImportScope(scope) {
+  if (importScopeChanged(scope)) throw new Error(PROFILE_CHANGED_MESSAGE)
+}
+
 async function importNewPipeBackup() {
   backupBusy.value = true
   const selected = new Set(selectedBackupSections.value)
   const data = backupData.value
+  const scope = getDataScope()
   try {
     if (selected.has('subscriptions')) await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(data.subscriptions))
-    if (selected.has('history')) await importNewPipeHistoryRecords(data.history)
-    if (selected.has('playlists')) await importPlaylistsByVideoId(data.playlists)
-    if (selected.has('searchHistory')) await importExternalSearchHistory(data.searchHistory)
+    if (selected.has('history')) {
+      checkImportScope(scope)
+      await importNewPipeHistoryRecords(data.history)
+    }
+    if (selected.has('playlists')) await importPlaylistsByVideoId(data.playlists, scope)
+    if (selected.has('searchHistory')) {
+      checkImportScope(scope)
+      await importExternalSearchHistory(data.searchHistory)
+    }
     closeBackupImport()
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
@@ -760,8 +784,16 @@ async function importSelectedTakeoutData() {
   const selected = new Set(selectedTakeoutTypes.value)
   let importedPlaylistCount = 0
   let failedPlaylists = false
+  const scope = getDataScope()
+  let profileChanged = false
   try {
     await forEachTakeoutImportEntry(takeoutFile.value, selected, takeoutEntries.value, async entry => {
+      // Skip the rest of the import after a profile switch, and report it once.
+      if (profileChanged) return
+      if (entry.type !== 'subscriptions' && importScopeChanged(scope)) {
+        profileChanged = true
+        return
+      }
       if (entry.type === 'subscriptions') {
         await addSubscriptionsToPrimaryProfile(parseTakeoutSubscriptions(entry))
       } else if (entry.type === 'history') {
@@ -777,6 +809,7 @@ async function importSelectedTakeoutData() {
       console.error('Unable to import Takeout entry', path, error)
       showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${path ?? error}`, icon: ['fas', 'circle-exclamation'] })
     })
+    if (profileChanged) throw new Error(PROFILE_CHANGED_MESSAGE)
     if (importedPlaylistCount > 0 && !failedPlaylists) {
       showPlaylistsImportedToast(importedPlaylistCount, importedPlaylistCount)
     }
@@ -1950,12 +1983,13 @@ function parseJsonObject(content) {
 /**
  * Imports playlists from other apps, which allow several playlists with one name.
  * @param {object[]} playlists
+ * @param {string | null} scope the profile data the import started in
  */
-async function importPlaylistsByVideoId(playlists) {
-  const namePlaylist = createTakeoutPlaylistNamer(new Set(playlists.map(playlist => playlist.playlistName.trim())))
-  for (const playlist of playlists) {
+async function importPlaylistsByVideoId(playlists, scope = getDataScope()) {
+  for (const playlist of nameImportedPlaylists(playlists)) {
+    checkImportScope(scope)
     // The add times are made up, so a repeated import must match videos by ID
-    await importExternalPlaylist(namePlaylist(playlist), video => video.videoId)
+    await importExternalPlaylist(playlist, video => video.videoId)
   }
   showPlaylistsImportedToast(playlists.length, playlists.length)
 }
