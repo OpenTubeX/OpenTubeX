@@ -1132,13 +1132,9 @@ async function addPlaylistToQueue() {
   showToast({ message: t('Playlist.Playlist Added to Queue'), icon: ['fas', 'queue'] })
 }
 
-async function savePlaylistInfo() {
-  // Still possible to attempt to create via pressing enter
-  if (playlistPersistenceDisabled.value) { return }
-
-  const playlist = {
+function getEditedPlaylistInfo() {
+  return {
     playlistName: newTitle.value,
-    protected: selectedUserPlaylist.value.protected,
     description: newDescription.value,
     addVideosToTop: newAddVideosToTop.value,
     shuffleByDefault: newShuffleByDefault.value,
@@ -1147,6 +1143,19 @@ async function savePlaylistInfo() {
     removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
     quickBookmarkIcon: newQuickBookmarkIcon.value,
     customThumbnail: newCustomThumbnail.value,
+  }
+}
+
+/** The values the editor opened with, so saving leaves the ones changed elsewhere meanwhile alone */
+let editedPlaylistInfoBaseline = {}
+
+async function savePlaylistInfo() {
+  // Still possible to attempt to create via pressing enter
+  if (playlistPersistenceDisabled.value) { return }
+
+  const playlist = {
+    ...Object.fromEntries(Object.entries(getEditedPlaylistInfo())
+      .filter(([key, value]) => value !== editedPlaylistInfoBaseline[key])),
     _id: props.id,
   }
   try {
@@ -1177,6 +1186,7 @@ function enterEditMode() {
   newRemoveWatchedVideosThreshold.value = normalizeRemoveWatchedVideosThreshold(selectedUserPlaylist.value.removeWatchedVideosThreshold)
   newQuickBookmarkIcon.value = getQuickBookmarkIconValue(selectedUserPlaylist.value)
   newCustomThumbnail.value = selectedUserPlaylist.value.customThumbnail || ''
+  editedPlaylistInfoBaseline = getEditedPlaylistInfo()
   thumbnailLoading.value = false
   editMode.value = true
 

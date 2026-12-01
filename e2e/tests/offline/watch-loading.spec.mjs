@@ -629,6 +629,21 @@ test.describe('local player request concurrency', () => {
     // Outside the playlist, videos use the default format again
     await openVideo('jNQXAC9IVRw')
     await expect.poll(playback).toEqual({ videoId: 'jNQXAC9IVRw', watchingPlaylist: false, activeFormat: 'dash' })
+
+    // A profile switch reloads the playlists, a video opened meanwhile plays audio only once they arrive
+    const playlists = await watch.evaluate(view => {
+      const playlists = JSON.parse(JSON.stringify(view.$store.getters.getAllPlaylists))
+      view.$store.commit('setAllPlaylists', [])
+      view.$store.commit('setPlaylistsReady', false)
+      return playlists
+    })
+    await openVideo('dQw4w9WgXc', 'second')
+    await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist])).toEqual(['dQw4w9WgXc', false])
+    await watch.evaluate((view, playlists) => {
+      view.$store.commit('setAllPlaylists', playlists)
+      view.$store.commit('setPlaylistsReady', true)
+    }, playlists)
+    await expect.poll(playback).toEqual({ videoId: 'dQw4w9WgXc', watchingPlaylist: true, activeFormat: 'audio' })
     await watch.dispose()
   })
 

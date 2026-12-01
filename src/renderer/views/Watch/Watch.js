@@ -1747,7 +1747,17 @@ export default defineComponent({
       }
       await this.reloadView()
     },
-    userPlaylistsReady() {
+    userPlaylistsReady(ready) {
+      // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
+      if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
+        this.checkIfPlaylist()
+        if (this.isLoading) {
+          this.applyPlaylistAudioOnly()
+        } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
+          this.formatBeforeBackground = null
+          this.activeFormat = 'audio'
+        }
+      }
       this.onMountedDependOnLocalStateLoading()
     },
     enableVideoMetadataCache(enabled) {
