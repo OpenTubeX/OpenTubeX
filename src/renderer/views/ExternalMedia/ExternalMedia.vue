@@ -1366,8 +1366,19 @@ function handleCompanionAudioEnded() {
   }
 }
 
-/** The stream whose notifications playback marked read already. */
-let notificationsReadSource = null
+/**
+ * Marks the live stream's notification seen once the user can see the stream,
+ * except in incognito tabs, which leave no trace.
+ */
+function markLiveNotificationsRead() {
+  // Like on the watch page, a background tab's brief autoplay attempt is not watching.
+  if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
+  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
+  if (login && !isIncognitoTab.value) markTwitchLiveNotificationsRead(login)
+}
+
+// Opening the stream shows it, even before it plays.
+watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
 
 function handlePlay() {
   const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
@@ -1377,12 +1388,8 @@ function handlePlay() {
     return
   }
   store.commit('markWellbeingPlay', Date.now())
-  // The stream's notification was seen, except in incognito tabs, which leave no trace.
-  const login = source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null
-  if (login && source.value !== notificationsReadSource && !isIncognitoTab.value) {
-    notificationsReadSource = source.value
-    markTwitchLiveNotificationsRead(login)
-  }
+  // Also when it plays on in the mini player. Each play catches news that arrived since opening.
+  markLiveNotificationsRead()
   playCompanionAudio()
 }
 
