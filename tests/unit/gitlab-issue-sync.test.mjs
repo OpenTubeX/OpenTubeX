@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { content, createClient, sync } from '../../_scripts/gitlabIssueSync.mjs'
+import { renderTemplates } from '../../_scripts/gitlabIssueTemplates.mjs'
+
+const template = renderTemplates().get('Feature request.md')
 
 function fixture() {
   const state = {
     sources: [{
       iid: 1,
       title: 'Report',
-      description: 'Description',
+      description: template,
       state: 'opened',
       confidential: false,
       imported: false,
@@ -107,6 +110,41 @@ test('skips imported and confidential issues and internal/system notes', async (
   assert.equal(state.comments.length, 0)
 })
 
+test('closes reports without a template on GitLab and syncs them once a template is applied and they are reopened', async () => {
+  const { state, client } = fixture()
+  const source = state.sources[0]
+  source.description = renderTemplates().get('Default.md')
+  state.sources.push({ ...source, iid: 2, state: 'closed', description: 'Closed by its reporter' })
+  await sync(client)
+  assert.equal(state.targets.length, 0)
+  assert.equal(source.state, 'closed')
+  assert.equal(state.notes.length, 1)
+  assert.match(state.notes[0].body, /^<!-- opentubex-sync:template:1 -->\n.*"Bug Report" or "Feature request" template/)
+  // A reopened report without a template is closed again without another note.
+  source.state = 'opened'
+  state.writes = []
+  await sync(client)
+  assert.deepEqual(state.writes.map(write => `${write.method} ${write.route}`), ['PUT projects/opentubex%2FOpenTubeX/issues/1'])
+  // Optional sections may be removed, but a closed rejected report waits for its reporter to reopen it.
+  source.description = template.replace(/### Alternatives Considered\n.*\n/, '').replace('### Problem Description', '### Problem description')
+  state.writes = []
+  await sync(client)
+  assert.deepEqual(state.writes, [])
+  source.state = 'opened'
+  await sync(client)
+  assert.equal(state.targets.length, 1)
+  assert.equal(state.targets[0].state, 'open')
+  assert.equal(state.comments.length, 0)
+})
+
+test('the GitLab templates match the GitHub issue forms the sync checks reports against', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const { GITLAB_DIRECTORY } = await import('../../_scripts/gitlabIssueTemplates.mjs')
+  const committed = new Map(readdirSync(GITLAB_DIRECTORY).map(file => [file, readFileSync(join(GITLAB_DIRECTORY, file), 'utf8')]))
+  assert.deepEqual(committed, renderTemplates(), 'Run node _scripts/gitlabIssueTemplates.mjs')
+})
+
 test('recovers from failure after issue creation before backlink creation', async () => {
   const { state, client } = fixture()
   const gl = client.gl
@@ -159,7 +197,7 @@ test('omits missing, confidential, and ambiguous counterparts without leaking pr
   state.sources.push({ ...state.sources[0], iid: 2, title: 'Duplicate', imported: true, imported_from: 'github', web_url: 'https://gitlab.com/issue/2' },
     { ...state.sources[0], iid: 3, title: 'Secret', confidential: true })
   state.targets.push(...[500, 501].map(number => ({ number, title: 'Duplicate', user: { login: 'reporter' }, html_url: `https://github.com/issue/${number}` })))
-  state.sources[0].description = 'See #2 #3 #999'
+  state.sources[0].description = `${template}\nSee #2 #3 #999`
   await sync(client)
   assert.ok(state.targets[2].body.endsWith('See [Duplicate](https://gitlab.com/issue/2) [GitLab #3](https://gitlab.com/opentubex/OpenTubeX/-/issues/3) [GitLab #999](https://gitlab.com/opentubex/OpenTubeX/-/issues/999)'))
   assert.doesNotMatch(state.targets[2].body, /Secret|GitHub #50/)

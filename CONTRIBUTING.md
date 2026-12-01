@@ -9,7 +9,7 @@ Thanks for helping out. A small team maintains OpenTubeX in its spare time, so w
 * Report bugs and request features with the [issue templates](https://github.com/OpenTubeX/OpenTubeX/issues/new/choose).
 * Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
-For now, we use the [GitLab mirror](https://gitlab.com/opentubex/OpenTubeX) only for issues, which sync to GitHub. Merge requests and everything else are disabled there, so send code changes as pull requests on GitHub.
+For now, we use the [GitLab mirror](https://gitlab.com/opentubex/OpenTubeX) only for issues, which sync to GitHub. Issues there must use one of its issue templates; the sync closes the others without copying them. Merge requests and everything else are disabled there, so send code changes as pull requests on GitHub.
 
 Ask questions on [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussions), our [Fluxer](https://fluxer.opentubex.org) server, or the [Matrix space](https://matrix.opentubex.org) `#opentubex:matrix.org`.
 
