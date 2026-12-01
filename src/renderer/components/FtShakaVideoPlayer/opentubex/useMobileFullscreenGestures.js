@@ -694,10 +694,15 @@ export function useMobileFullscreenGestures({
   function clearMobileSeekFeedback() {
     clearTimeout(mobileSeekFeedbackTimer)
     mobileSeekFeedbackTimer = null
-    if (mobileSeekFeedback) {
-      mobileSeekFeedback.style.opacity = '0'
-      const label = mobileSeekFeedback.querySelector('span')
-      if (label) label.textContent = '0s'
+    const feedback = mobileSeekFeedback
+    if (feedback) {
+      feedback.style.opacity = '0'
+      // Keep the total while the panel fades out. Shaka's own tap handling
+      // seeks by a label other than 0s, so reset it once the panel is hidden.
+      Promise.allSettled(feedback.getAnimations().map(animation => animation.finished)).then(() => {
+        const label = feedback.querySelector('span')
+        if (label && feedback.style.opacity === '0') label.textContent = '0s'
+      })
     }
     mobileSeekFeedback = null
     mobileSeekSeconds = 0
