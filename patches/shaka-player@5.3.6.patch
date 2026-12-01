@@ -12,7 +12,7 @@ index d8d87913d56c98796428b9d08c98da260af6473e..0323653196d632a9d1a46a2184436308
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index 154b08d85917a5bc702ca7155938ad42deb1ff4c..a6f62246b76cc44aada6b35b4f17b12c013c893a 100644
+index 154b08d85917a5bc702ca7155938ad42deb1ff4c..6c163a6e56ad9938a60e48ced7a9558eeba86012 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
 @@ -521,7 +521,7 @@ function Do(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
@@ -158,11 +158,13 @@ index 154b08d85917a5bc702ca7155938ad42deb1ff4c..a6f62246b76cc44aada6b35b4f17b12c
  alwaysShowVolumeBar:!1,shortcuts:{small_rewind:"ArrowLeft",small_fast_forward:"ArrowRight",large_rewind:"PageDown",large_fast_forward:"PageUp",home:"Home",end:"End",captions:"c",fullscreen:"f",mute:"m",picture_in_picture:"p",increase_video_speed:">",decrease_video_speed:"<",play:"k",take_screenshot:"u",last_frame:",",next_frame:"."},menuOpenUntilUserClosesIt:!0,allowTogglePresentationTime:!0,showRemainingTimeInPresentationTime:!1,enableVrDeviceMotion:!0,enableVrWheelZoom:!1,showUIAlways:!1,showUIAlwaysOnAudioOnly:!0,
  preferIntlDisplayNames:!0,mediaSession:{enabled:!0,handleMetadata:!0,handleActions:!0,handlePosition:!0,supportedActions:c,allowAutoPiP:!0},captionsStyles:!0,captionsFontScaleFactors:[.5,.75,1,1.25,1.5,1.75,2],captionsStyleElements:"captions-font-family captions-font-color captions-size captions-background-color captions-background-opacity captions-character-edge-style captions-font-opacity captions-position captions-style-reset".split(" "),documentPictureInPicture:{enabled:!0,preferInitialWindowPlacement:!1,
  disallowReturnToOpener:!1},showUIOnPaused:!0,customTrackLabel:()=>"",showBufferingSpinner:!0};if(a.rh()){b.bigButtons=["skip_previous_always","play_pause_buffering","skip_next_always"];b.customContextMenu=!1;b.singleClickForPlayAndPause=!1;b.seekOnTaps=!0;b.enableTooltips=!1;a=gb();b.enableFullscreenOnRotation=a.j()!=="WEBKIT";b.forceLandscapeOnFullscreen=!0;b.controlPanelElements=b.controlPanelElements.map(e=>e==="mute_volume"?"mute":e);let d=["play_pause","skip_previous","skip_next"];b.controlPanelElements=
-@@ -2174,7 +2174,7 @@ function IS(a,b){var c=a.controls.h,d=c.playbackRateSliderStep;HS(a,Math.max(c.p
+@@ -2173,8 +2173,8 @@ a.button.setAttribute("shaka-status",c+"x");a.l&&(a.l.textContent=c+"x");c=a.I.p
+ function IS(a,b){var c=a.controls.h,d=c.playbackRateSliderStep;HS(a,Math.max(c.playbackRateSliderMin,Math.min(c.playbackRateSliderMax,parseFloat((Math.round((Math.round(a.player.Ma()/d)*d+b)/d)*d).toPrecision(10)))))}function JS(a){var b=a.toString(),c=b.indexOf(".");return a.toFixed(Math.max(1,c===-1?0:b.length-c-1))}
  var LS=class extends GR{constructor(a,b){super(a,b,mO.PLAYBACK_RATE);this.I=this.controls.h;this.button.classList.add("shaka-playbackrate-button");this.menu.classList.add("shaka-playback-rates");this.button.classList.add("shaka-tooltip-status");this.isSubMenu||(this.l=U("span"),this.l.classList.add("shaka-overflow-playback-rate-mark"),this.button.appendChild(this.l));this.j=this.i=this.F=this.h=null;GS(this);this.eventManager.ia(this.player,["loaded","ratechange"],()=>{KS(this)});this.updateLocalizedStrings();
  KS(this)}release(){this.h&&(this.h.release(),this.h=null);super.release()}updateLocalizedStrings(){this.backButton.ariaLabel=this.localization.resolve("BACK");var a=this.localization.resolve("PLAYBACK_RATE");this.button.ariaLabel=a;this.nameSpan.textContent=a;this.backSpan.textContent=a}};x("shaka.ui.PlaybackRateSelection",LS);var MS=class{create(a,b){return new LS(a,b)}};TQ("playback_rate",new MS);aQ("playback_rate",new MS);function NS(a,b){b!=a.h.textContent&&(a.h.textContent=b)}
- function OS(a){var b=a.controls.O,c=a.controls.Ec(),d=a.player.ya(),e=d.end-d.start;isFinite(e)?a.player.ua()?(c=Math.max(0,Math.floor(d.end-c)),e=e>=3600,c>=1||b?(NS(a,"- "+vO(c,e)),a.h.disabled=!1):(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0)):(b=e>=3600,c=Math.max(0,c-d.start),e&&(c=Math.min(c,e)),d=vO(c,b),!a.i&&e&&(d="-"+vO(e-c,b)),e&&(d+=" / "+vO(e,b)),NS(a,d),a.h.disabled=!a.controls.h.allowTogglePresentationTime):(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0)}
+-function OS(a){var b=a.controls.O,c=a.controls.Ec(),d=a.player.ya(),e=d.end-d.start;isFinite(e)?a.player.ua()?(c=Math.max(0,Math.floor(d.end-c)),e=e>=3600,c>=1||b?(NS(a,"- "+vO(c,e)),a.h.disabled=!1):(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0)):(b=e>=3600,c=Math.max(0,c-d.start),e&&(c=Math.min(c,e)),d=vO(c,b),!a.i&&e&&(d="-"+vO(e-c,b)),e&&(d+=" / "+vO(e,b)),NS(a,d),a.h.disabled=!a.controls.h.allowTogglePresentationTime):(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0)}
 -var PS=class extends lO{constructor(a,b){super(a,b);this.h=Kl();this.h.classList.add("shaka-current-time");NS(this,"0:00");this.parent.appendChild(this.h);this.i=!this.controls.h.showRemainingTimeInPresentationTime;this.eventManager.B(this.h,"click",()=>{this.controls.Fa()&&(this.player.ua()?this.video.currentTime=this.player.ya().end:(this.i=!this.i,OS(this)))});this.eventManager.B(this.player,"loading",()=>{Y(this.h,!0)});this.eventManager.B(this.controls,"timeandseekrangeupdated",()=>{OS(this)});
++function OS(a){var b=a.controls.O,c=a.controls.Ec(),d=a.player.ya(),e=d.end-d.start;isFinite(e)?a.player.ua()?(c=Math.max(0,Math.floor(d.end-c)),e=e>=3600,b=!b&&(c<1||!!a.controls.ftAtLiveEdge&&c<2),a.controls.ftAtLiveEdge=b,b?(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0):(NS(a,"- "+vO(c,e)),a.h.disabled=!1)):(a.controls.ftAtLiveEdge=!1,b=e>=3600,c=Math.max(0,c-d.start),e&&(c=Math.min(c,e)),d=vO(c,b),!a.i&&e&&(d="-"+vO(e-c,b)),e&&(d+=" / "+vO(e,b)),NS(a,d),a.h.disabled=!a.controls.h.allowTogglePresentationTime):(NS(a,a.localization.resolve("LIVE")),a.h.disabled=!0,a.controls.ftAtLiveEdge=!0)}
 +var PS=class extends lO{constructor(a,b){super(a,b);this.h=Kl();this.h.classList.add("shaka-current-time");NS(this,"0:00");this.parent.appendChild(this.h);this.i=!this.controls.h.showRemainingTimeInPresentationTime;OS(this);this.eventManager.B(this.h,"click",()=>{this.controls.Fa()&&(this.player.ua()?this.video.currentTime=this.player.ya().end:(this.i=!this.i,OS(this)))});this.eventManager.B(this.player,"loading",()=>{Y(this.h,!0)});this.eventManager.B(this.controls,"timeandseekrangeupdated",()=>{OS(this)});
  this.eventManager.B(this.player,"trackschanged",()=>{this.player.ua()&&(this.h.ariaLabel=this.localization.resolve("SKIP_TO_LIVE"))});this.eventManager.B(this.adManager,gw,()=>{Y(this.h,!this.ad.isLinear())});this.eventManager.B(this.adManager,mw,()=>{Y(this.h,!0)})}};x("shaka.ui.PresentationTimeTracker",PS);aQ("time_and_duration",new class{create(a,b){return new PS(a,b)}});function QS(a){sO(a.menu);var b=RS(a);if(b.length>1){let e=a.h.getCurrentItemIndex(),f=a.h.getItems(),g=b.some(h=>h.metadata&&h.metadata.poster);for(let h of b){let k=f.indexOf(h);b=k===e;let l=Kl();l.setAttribute("role","menuitem");l.classList.add("shaka-queue-item");l.setAttribute("data-queue-index",String(k));b&&l.classList.add("shaka-queue-item-current");if(g){var c=U("div");c.classList.add("shaka-queue-poster");if(h.metadata.poster){var d=U("img");d.draggable=!1;d.setAttribute("loading","lazy");
  d.alt=h.metadata.title||"";d.src=h.metadata.poster;c.appendChild(d)}l.appendChild(c)}c=U("div");c.classList.add("shaka-queue-item-text");d=U("span");d.classList.add("shaka-queue-item-title");d.textContent=h.metadata.title;c.appendChild(d);b&&c.appendChild(tO());l.appendChild(c);a.eventManager.B(l,"click",()=>{a.controls.Fa()&&a.h.playItem(k)});a.menu.appendChild(l)}Y(a.button,!a.isSubMenuOpened);rO(a.menu)}else Y(a.button,!1)}
@@ -540,7 +542,7 @@ index e3242df55e38d600ffb6e49939bcd2ddd488bef9..d5cd1ee1c0e59518bc7965902bf9634f
   *   If true, we will use the fullscreen API of the video element itself if it
   *   is available in Vision OS. This is useful to be able to access 3D
 diff --git a/ui/presentation_time.js b/ui/presentation_time.js
-index 4ed5d1d9c9968e9ccb94775f59b981f8dc44d528..c328a442abd15d28f0aca4d61a050f51a6b638b8 100644
+index 4ed5d1d9c9968e9ccb94775f59b981f8dc44d528..606d600e9ce5b4b0c36845b186d3e0c75d07a0ad 100644
 --- a/ui/presentation_time.js
 +++ b/ui/presentation_time.js
 @@ -37,6 +37,10 @@ shaka.ui.PresentationTimeTracker = class extends shaka.ui.Element {
@@ -554,6 +556,39 @@ index 4ed5d1d9c9968e9ccb94775f59b981f8dc44d528..c328a442abd15d28f0aca4d61a050f51
      this.eventManager.listen(this.currentTime_, 'click', () => {
        if (!this.controls.isOpaque()) {
          return;
+@@ -98,6 +102,7 @@ shaka.ui.PresentationTimeTracker = class extends shaka.ui.Element {
+     if (!isFinite(seekRangeSize)) {
+       this.setValue_(this.localization.resolve(shaka.ui.Locales.Ids.LIVE));
+       this.currentTime_.disabled = true;
++      this.controls.ftAtLiveEdge = true;
+     } else if (this.player.isDynamic()) {
+       // The amount of time we are behind the live edge.
+       const behindLive = Math.floor(seekRange.end - displayTime);
+@@ -110,7 +115,15 @@ shaka.ui.PresentationTimeTracker = class extends shaka.ui.Element {
+       // otherwise, the time string "flickers" near the live-edge.
+       // The button should only be clickable when it's live stream content, and
+       // the current play time is behind live edge.
+-      if ((displayTime >= 1) || isSeeking) {
++      // The live edge advances with each playlist update while the playhead
++      // advances smoothly, so the distance between them jitters. Stay "LIVE"
++      // until playback falls 2 seconds behind, which keeps the time from
++      // flickering when playback runs about 1 second behind. The state lives
++      // on the controls, which keep it when they rebuild this element.
++      const atLiveEdge = !isSeeking &&
++          (displayTime < 1 || (!!this.controls.ftAtLiveEdge && displayTime < 2));
++      this.controls.ftAtLiveEdge = atLiveEdge;
++      if (!atLiveEdge) {
+         this.setValue_('- ' + Utils.buildTimeString(displayTime, showHour));
+         this.currentTime_.disabled = false;
+       } else {
+@@ -118,6 +131,7 @@ shaka.ui.PresentationTimeTracker = class extends shaka.ui.Element {
+         this.currentTime_.disabled = true;
+       }
+     } else {
++      this.controls.ftAtLiveEdge = false;
+       const showHour = seekRangeSize >= 3600;
+ 
+       let currentTime = Math.max(0, displayTime - seekRange.start);
 diff --git a/ui/range_element.js b/ui/range_element.js
 index d85839a80edc90dad46acdc2b74b412efa5ff838..fa472411ca8783db233e4caae57c160808691550 100644
 --- a/ui/range_element.js
