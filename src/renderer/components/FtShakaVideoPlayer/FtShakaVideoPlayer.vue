@@ -4787,8 +4787,14 @@ function updateAtLiveEdge() {
     return
   }
   const { start, end } = player.seekRange()
-  atLiveEdge.value = !Number.isFinite(end - start) ||
+  const reachedLiveEdge = !Number.isFinite(end - start) ||
     (player.isDynamic() && !controls.isSeeking() && end - controls.getDisplayTime() < 1)
+  // The speed menu stays open after its button hides, so close it when playback catches up.
+  // Shaka shows one settings menu at a time, so this leaves no other menu closed.
+  if (reachedLiveEdge && !atLiveEdge.value && container.value?.querySelector('.shaka-playback-rates:not(.shaka-hidden)')) {
+    controls.hideSettingsMenus()
+  }
+  atLiveEdge.value = reachedLiveEdge
 }
 
 const seekingIsPossible = computed(() => {
