@@ -2,6 +2,31 @@ import Foundation
 @preconcurrency import JavaScriptCore
 import os
 
+/// Calls the core's API. `AppModel` uses it, so that tests can answer calls in their own order.
+protocol CoreInvoking: AnyObject, Sendable {
+    /// Called on the main queue for events the core sends, such as sync changes.
+    var onEvent: ((String, Data) -> Void)? { get set }
+    /// Calls a method of the core's API with JSON-encodable arguments and returns its JSON result.
+    func invoke<Arguments: Encodable>(_ method: String, _ arguments: Arguments) async throws -> Data
+}
+
+extension CoreInvoking {
+    func invoke(_ method: String) async throws -> Data {
+        try await invoke(method, [String: String]())
+    }
+
+    /// Calls a method and decodes its result.
+    func invoke<Result: Decodable>(_ method: String, as type: Result.Type) async throws -> Result {
+        try await invoke(method, [String: String](), as: type)
+    }
+
+    /// Calls a method and decodes its result.
+    func invoke<Arguments: Encodable, Result: Decodable>(_ method: String, _ arguments: Arguments, as type: Result.Type) async throws -> Result {
+        let data = try await invoke(method, arguments)
+        return try JSONDecoder().decode(Result.self, from: data)
+    }
+}
+
 /// Runs the shared OpenTubeX core, the app's YouTube, library and sync code built
 /// from `src/tvos/core.js`, in a JSContext on its own queue.
 ///
@@ -10,7 +35,7 @@ import os
 /// the ECMAScript built-ins; `NativeHost` adds the functions that
 /// `src/tvos/runtime/native.js` documents, and the core builds the web platform
 /// APIs it needs on top of them.
-final class CoreRuntime: @unchecked Sendable {
+final class CoreRuntime: CoreInvoking, @unchecked Sendable {
     struct CoreError: LocalizedError {
         let message: String
         let code: String?
@@ -27,7 +52,6 @@ final class CoreRuntime: @unchecked Sendable {
     private var starting: Task<Void, Error>?
     private let startLock = NSLock()
     private let logger = Logger(subsystem: "org.opentubex.tv", category: "core")
-    /// Called on the main queue for events the core sends, such as sync changes.
     var onEvent: ((String, Data) -> Void)?
 
     /// Loads the core once. Later calls wait for the first.
@@ -91,8 +115,7 @@ final class CoreRuntime: @unchecked Sendable {
         }
     }
 
-    /// Calls a method of the core's API with JSON-encodable arguments and returns its JSON result.
-    func invoke(_ method: String, _ arguments: some Encodable = [String: String]()) async throws -> Data {
+    func invoke<Arguments: Encodable>(_ method: String, _ arguments: Arguments) async throws -> Data {
         try await start()
         let json = String(decoding: try JSONEncoder().encode(arguments), as: UTF8.self)
         return try await withCheckedThrowingContinuation { continuation in
@@ -113,12 +136,6 @@ final class CoreRuntime: @unchecked Sendable {
                 invoke.call(withArguments: [method, json, JSValue(object: callback, in: core.context) as Any])
             }
         }
-    }
-
-    /// Calls a method and decodes its result.
-    func invoke<Result: Decodable>(_ method: String, _ arguments: some Encodable = [String: String](), as type: Result.Type) async throws -> Result {
-        let data = try await invoke(method, arguments)
-        return try JSONDecoder().decode(Result.self, from: data)
     }
 
 }

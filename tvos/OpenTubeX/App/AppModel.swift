@@ -26,7 +26,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var feedRevision = 0
     @Published var playing: Video?
 
-    let core = CoreRuntime.shared
+    let core: any CoreInvoking
     private var toastTask: Task<Void, Never>?
     /// Changes with the active profile, so a reload that started before a switch keeps its data off screen.
     private var profileGeneration = 0
@@ -46,6 +46,10 @@ final class AppModel: ObservableObject {
         var error: String?
         var verificationCode: String?
         var expiresAt: Double?
+    }
+
+    init(core: any CoreInvoking = CoreRuntime.shared) {
+        self.core = core
     }
 
     func start() async {
