@@ -370,6 +370,7 @@
           setting-key="extraThumbnailAction"
           :select-names="extraThumbnailActionNames"
           :select-values="extraThumbnailActionValues"
+          :option-icons="extraThumbnailActionIcons"
           @change="updateExtraThumbnailAction"
         />
       </FtSettingsRow>
@@ -388,6 +389,7 @@
             :setting-key="side.settingKey"
             :select-names="thumbnailSwipeActionNames"
             :select-values="thumbnailSwipeActionValues"
+            :option-icons="thumbnailSwipeActionIcons"
             @change="store.dispatch(side.updater, $event)"
           />
         </FtSettingsRow>
@@ -693,31 +695,22 @@ const effectiveExtraThumbnailAction = computed(() => (
     : ''
 ))
 
-const extraThumbnailActionValues = computed(() => [
-  '',
-  'history',
-  'markAsFullySeen',
-  'markAsSeen',
-  'playNext',
-  'addToQueue',
-  ...(USING_ELECTRON && store.getters.getTabsEnabled ? ['openBackgroundTab'] : []),
-  'copyYoutube',
-  'openYoutube',
-  ...(supportsYtDlp && enableDownloads.value ? ['download'] : [])
+const extraThumbnailActions = computed(() => [
+  ['', t('Settings.General Settings.Extra Thumbnail Action Button.None'), ['fas', 'xmark']],
+  ['history', t('Settings.General Settings.Extra Thumbnail Action Button.Mark as Watched'), ['fas', 'eye']],
+  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
+  ['markAsSeen', t('Subscriptions.Mark As Seen'), ['fas', 'check']],
+  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
+  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
+  ...(USING_ELECTRON && store.getters.getTabsEnabled ? [['openBackgroundTab', t('Context Menu.Open in a Background Tab'), ['fas', 'clone']]] : []),
+  ['copyYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'), ['fas', 'link']],
+  ['openYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'), ['fab', 'youtube']],
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download Video'), ['fas', 'download']]] : []),
 ])
 
-const extraThumbnailActionNames = computed(() => [
-  t('Settings.General Settings.Extra Thumbnail Action Button.None'),
-  t('Settings.General Settings.Extra Thumbnail Action Button.Mark as Watched'),
-  t('Video.Mark As Fully Watched'),
-  t('Subscriptions.Mark As Seen'),
-  t('Video.Play Next'),
-  t('Video.Add to Queue'),
-  ...(USING_ELECTRON && store.getters.getTabsEnabled ? [t('Context Menu.Open in a Background Tab')] : []),
-  t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'),
-  t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'),
-  ...(supportsYtDlp && enableDownloads.value ? [t('Downloads.Download Video')] : [])
-])
+const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
+const extraThumbnailActionNames = computed(() => extraThumbnailActions.value.map(([, name]) => name))
+const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map(([, , icon]) => icon))
 
 /**
  * @param {'' | 'history' | 'markAsFullySeen' | 'markAsSeen' | 'playNext' | 'addToQueue' | 'openBackgroundTab' | 'copyYoutube' | 'openYoutube' | 'download'} value
@@ -754,6 +747,7 @@ function getThumbnailSwipeIcon(action) {
 
 const thumbnailSwipeActionValues = computed(() => thumbnailSwipeActions.value.map(([value]) => value))
 const thumbnailSwipeActionNames = computed(() => thumbnailSwipeActions.value.map(([, name]) => name))
+const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActionValues.value.map(getThumbnailSwipeIcon))
 
 function getThumbnailSwipeValue(action) {
   return thumbnailSwipeActionValues.value.includes(action) ? action : 'disabled'
