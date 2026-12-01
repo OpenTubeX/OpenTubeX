@@ -9,6 +9,8 @@ import { YTNodes } from 'youtubei.js'
  * @property {string} thumbnail the album art, can be empty
  * @property {string|undefined} videoId the song's video, undefined when YouTube doesn't link one
  * @property {string|undefined} channelId the artist's channel, undefined when YouTube doesn't link one
+ * @property {string} [label] what YouTube credits instead of a song, such as "Album"
+ * @property {string} [playlistId] the credited album's playlist
  */
 
 /**
@@ -44,6 +46,42 @@ export function parseLocalVideoMusicTracks(videoInfo) {
         thumbnail: (Array.isArray(card.image) ? card.image : card.image?.image)?.[0]?.url ?? '',
         videoId: card.on_tap?.payload?.videoId,
         channelId: undefined
+      })
+    }
+  }
+
+  if (tracks.length > 0) {
+    return tracks
+  }
+
+  // A newer layout credits only the album, in a hero card instead of a song list
+  for (const section of structuredDescription?.items ?? []) {
+    if (!section.is(YTNodes.ItemSection)) {
+      continue
+    }
+
+    for (const card of section.contents) {
+      // YouTube.js doesn't know `CardView`, so this is its generated class
+      if (card.type !== 'CardView' || card.accessibility_id !== 'music_album_hero_card') {
+        continue
+      }
+
+      const [title, artist] = card.body_content?.body_content?.items?.find(item => item.is(YTNodes.ContentMetadataView))
+        ?.metadata_rows.map(row => row.metadata_parts?.map(part => part.text?.text).filter(Boolean).join(' · ') ?? '') ?? []
+      if (!title) {
+        continue
+      }
+
+      tracks.push({
+        title,
+        artist: artist ?? '',
+        album: '',
+        license: '',
+        thumbnail: card.background?.image?.sources?.[0]?.url ?? '',
+        videoId: undefined,
+        channelId: undefined,
+        label: card.body_content.top_content?.text ?? '',
+        playlistId: card.renderer_context?.commandContext?.onTap?.innertubeCommand?.payload?.playlistId
       })
     }
   }
