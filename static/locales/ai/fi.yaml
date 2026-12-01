@@ -1150,7 +1150,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
-      Hide Video Description: Pimentää videon sen toiston jatkuessa
+      Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
   Channel Settings:
     Channel Settings: Kanava-asetukset

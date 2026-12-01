@@ -1173,7 +1173,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Паметни телевизори и медија плејери на вашој мрежи
       Cast To: Емитуј на
-      Hide Video Description: Затамњује видео док се репродукција наставља
+      Hide Video Description: Чини видео црним док се репродукција наставља
     Auto Select Dubs: Пуштај синхронизацију за видео-снимке на језицима које не разумете
   Channel Settings:
     Channel Settings: Подешавања канала

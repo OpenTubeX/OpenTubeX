@@ -1150,7 +1150,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
-      Hide Video Description: Video oynatılmaya devam ederken görüntüyü karartır
+      Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
   Channel Settings:
     Channel Settings: Kanal Ayarları

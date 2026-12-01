@@ -1161,7 +1161,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Смарт-телевізори та медіаплеєри у вашій мережі
       Cast To: Транслювати на
-      Hide Video Description: Затемнює відео, поки воно продовжує відтворюватися
+      Hide Video Description: Робить відео чорним, поки воно продовжує відтворюватися
     Auto Select Dubs: Вмикати дубляж для відео мовами, яких ви не розумієте
   Channel Settings:
     Channel Settings: Налаштування каналів

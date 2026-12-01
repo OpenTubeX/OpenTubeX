@@ -1150,7 +1150,7 @@ Settings:
       DLNA: DLNA
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
-      Hide Video Description: Elsötétíti a videót, miközben a lejátszás folytatódik
+      Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
   Channel Settings:
     Channel Settings: Csatornabeállítások
