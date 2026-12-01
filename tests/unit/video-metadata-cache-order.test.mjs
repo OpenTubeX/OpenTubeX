@@ -130,6 +130,17 @@ test('saves the original title and description instead of the translation the wa
   })
   assert.equal(translated, null, 'a saved plain translation becomes the original')
 
+  const observeTranslated = (texts, observedAt) => updateVideoMetadataCache({
+    videoId: 'video000015', thumbnailUrl: '', thumbnail: null, observedAt, localizedTitle: texts.title, ...texts
+  })
+  await updateVideoMetadataCache({ videoId: 'video000015', title: 'Earlier title', description: 'Hello', thumbnailUrl: '', thumbnail: null, observedAt: 1000 })
+  await updateVideoMetadataCache({ videoId: 'video000015', title: 'Title', description: 'Hello', thumbnailUrl: '', thumbnail: null, observedAt: 2000 })
+  await observeTranslated({ title: 'Title', description: 'Bonjour', localizedDescription: 'Hello', localizedDescriptionHtml: 'Hello' }, 3000)
+  // The creator rewrites the description in the language it was translated into.
+  const rewritten = await observeTranslated({ title: 'Title', description: 'Hello', localizedDescription: 'Bonjour', localizedDescriptionHtml: 'Bonjour' }, 4000)
+  assert.deepEqual(rewritten?.revisions.map(({ description }) => description), ['Bonjour', 'Bonjour', 'Hello'],
+    'a replaced translation stays the original')
+
   const observeLegacy = (videoId, texts, observedAt) => updateVideoMetadataCache({
     videoId, description: '', thumbnailUrl: '', thumbnail: null, observedAt, ...texts
   })

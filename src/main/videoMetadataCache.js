@@ -128,18 +128,26 @@ async function replaceSavedTranslations(revisions, input) {
     ? normalizeText(input.localizedDescription, MAX_DESCRIPTION_LENGTH)
     : null
 
+  // Only a page that knows the original texts also sends their translation.
+  const knowsOriginals = typeof input.localizedTitle === 'string'
+
   for (const revision of revisions) {
     const replacement = {}
-    if (revision.originalTexts !== true && title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
+    // Replaced texts are originals, which a later translation may equal.
+    const hasOriginalTitle = revision.originalTexts === true || revision.hasOriginalTitle === true
+    const hasOriginalDescription = revision.originalTexts === true || revision.hasOriginalDescription === true
+    if (!hasOriginalTitle && title && localizedTitle && localizedTitle !== title && revision.title === localizedTitle) {
       replacement.title = title
+      replacement.hasOriginalTitle = true
     }
-    const isTranslation = revision.originalTexts !== true && (revision.plainDescription
+    const isTranslation = !hasOriginalDescription && (revision.plainDescription
       // Saved from a page that did not know the original texts.
       ? localizedDescription !== null && localizedDescription !== description && revision.description === localizedDescription
       : localizedDescriptionHtml !== null && localizedDescriptionHtml !== descriptionHtml && withoutLinkTitles(revision.description ?? '') === localizedDescriptionHtml)
     if (isTranslation || (!revision.plainDescription && withoutLinkTitles(revision.description ?? '') === descriptionHtml)) {
       replacement.description = description
       replacement.plainDescription = true
+      if (knowsOriginals) replacement.hasOriginalDescription = true
     }
     if (Object.keys(replacement).length === 0) continue
 
