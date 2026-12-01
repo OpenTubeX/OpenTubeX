@@ -3,7 +3,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { readFile } from 'node:fs/promises'
 import { strToU8, zipSync } from 'fflate'
-import { previewBackupImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import-preview.js'
+import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import-preview.js'
 import { mergeTakeoutHistoryRecord } from '../../src/history.js'
 import { mergeBackupProfile, mergeBackupPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
 import { processToBeAddedPlaylistVideo } from '../../src/renderer/helpers/playlists.js'
@@ -157,6 +157,7 @@ test('duplicate backup identities accumulate subscriptions and videos promised b
   )
   const context = vm.createContext({
     backupBusy: { value: false },
+    backupSource: { value: 'opentubex' },
     backupData: { value: data },
     selectedBackupSections: { value: ['profiles', 'playlists'] },
     authorizeAutomaticDownloadRulesWrite: () => null,
@@ -214,6 +215,7 @@ test('a backup whose settings fail to save reports them instead of the backup as
   const toasts = []
   const context = vm.createContext({
     backupBusy: { value: false },
+    backupSource: { value: 'opentubex' },
     backupData: { value: { settings: { uiScale: 125, rememberHistory: false } } },
     selectedBackupSections: { value: ['settings'] },
     authorizeAutomaticDownloadRulesWrite: () => null,
@@ -372,6 +374,12 @@ test('preview reports existing generated playlist names as merge targets on repe
     assert.equal(playlists.value.length, 2)
     assert.deepEqual(Array.from(playlists.value[1].videos, video => video.videoId), ['zzzzzzzzzzz', 'lmnopqrstuv'])
   }
+})
+
+test('NewPipe preview counts playlists that share a name as the numbered playlists the import adds', () => {
+  const playlists = [{ playlistName: 'Mix' }, { playlistName: 'Mix ' }]
+  assert.deepEqual(counts(previewNewPipeImport({ playlists }, { playlists: [] })[0]), [2, 0, 0])
+  assert.deepEqual(counts(previewNewPipeImport({ playlists }, { playlists: [{ playlistName: 'Mix' }] })[0]), [1, 1, 0])
 })
 
 test('oversized history is reported without preventing smaller subscription previews or imports', async () => {
