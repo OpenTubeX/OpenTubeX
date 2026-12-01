@@ -2074,6 +2074,11 @@ Video:
   Close Live Chat Replay: Élő csevegés visszajátszásának bezárása
   Live Chat Settings: Élő csevegés beállításai
   Show Live Chat Timestamps: Időbélyegek megjelenítése
+  Chat Emotes:
+    Twitch: Twitch-emote-ok
+    BetterTTV: BetterTTV-emote-ok
+    FrankerFaceZ: FrankerFaceZ-emote-ok
+    SevenTV: 7TV-emote-ok
   Chat Filter: Csevegésszűrő
   Top Chat: Kiemelt csevegés
   All Messages: Összes üzenet
@@ -3287,3 +3292,9 @@ Twitch Account:
   Follow Failed: "Nem sikerült követni a(z) {name} csatornát a Twitchen: {error}"
   Unfollow Failed: "Nem sikerült megszüntetni a(z) {name} csatorna követését a Twitchen: {error}"
   Follows Synced: "Követett csatornák szinkronizálva a Twitchről: {added} hozzáadva, {removed} eltávolítva"
+Emote Picker:
+  Emotes: Emote-ok
+  Search Emotes: Emote-ok keresése
+  No Emotes Found: Nem található emote
+  Subscriber Emote: "{name}, {tier}. szintű feliratkozóknak"
+  Follower Emote: "{name}, követőknek"

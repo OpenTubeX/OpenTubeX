@@ -2081,6 +2081,11 @@ Video:
   Close Live Chat Replay: Loka endurspilun beins spjalls
   Live Chat Settings: Stillingar beins spjalls
   Show Live Chat Timestamps: Sýna tímamerki
+  Chat Emotes:
+    Twitch: Twitch-tjáknmyndir
+    BetterTTV: BetterTTV-tjáknmyndir
+    FrankerFaceZ: FrankerFaceZ-tjáknmyndir
+    SevenTV: 7TV-tjáknmyndir
   Chat Filter: Spjallsía
   Top Chat: Helstu skilaboð
   All Messages: Öll skilaboð
@@ -3302,3 +3307,9 @@ Twitch Account:
   Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"
   Unfollow Failed: "Ekki tókst að hætta að fylgja {name} á Twitch: {error}"
   Follows Synced: "Rásir sem þú fylgir samstilltar frá Twitch: {added} bætt við, {removed} fjarlægðar"
+Emote Picker:
+  Emotes: Tjáknmyndir
+  Search Emotes: Leita í tjáknmyndum
+  No Emotes Found: Engar tjáknmyndir fundust
+  Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
+  Follower Emote: "{name}, fyrir fylgjendur"

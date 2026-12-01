@@ -49,6 +49,16 @@
             :compact="true"
             @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
           />
+          <div class="chatEmoteSettings">
+            <FtToggleSwitch
+              v-for="option in emoteSettings"
+              :key="option.setting"
+              :label="option.label"
+              :default-value="store.getters[option.getter]"
+              :compact="true"
+              @change="store.dispatch(option.updater, $event)"
+            />
+          </div>
         </div>
       </div>
     </header>
@@ -103,6 +113,16 @@
                 :compact="true"
                 @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
               />
+              <div class="chatEmoteSettings">
+                <FtToggleSwitch
+                  v-for="option in emoteSettings"
+                  :key="option.setting"
+                  :label="option.label"
+                  :default-value="store.getters[option.getter]"
+                  :compact="true"
+                  @change="store.dispatch(option.updater, $event)"
+                />
+              </div>
             </div>
           </div>
         </header>
@@ -148,7 +168,7 @@
         >
           <div class="liveChatCommentList">
             <div
-              v-for="message in visibleMessages"
+              v-for="{ message, parts } in renderedMessages"
               :key="message.id"
               class="comment"
             >
@@ -162,7 +182,30 @@
                   :style="message.color ? { color: message.color } : undefined"
                   dir="auto"
                 >{{ message.name }}</span>
-                <bdi class="chatMessage">{{ message.text }}</bdi>
+                <bdi
+                  v-if="parts === null"
+                  class="chatMessage"
+                >{{ message.text }}</bdi>
+                <bdi
+                  v-else
+                  class="chatMessage"
+                ><template
+                  v-for="(part, index) in parts"
+                  :key="index"
+                ><span
+                  v-if="part.type === 'emote'"
+                  class="chatEmote"
+                  :title="[part.emote, ...part.overlays].map(emote => emote.name).join(' ')"
+                ><img
+                  v-for="(emote, layer) in [part.emote, ...part.overlays]"
+                  :key="layer"
+                  class="chatEmoteImage"
+                  :src="emote.src"
+                  :srcset="emote.srcset || undefined"
+                  :alt="emote.name"
+                  referrerpolicy="no-referrer"
+                  decoding="async"
+                ></span><template v-else>{{ part.text }}</template></template></bdi>
               </p>
             </div>
           </div>
@@ -195,38 +238,71 @@
       >
         {{ chatNotice }}
       </p>
-      <FtInput
-        v-if="account"
-        ref="composer"
-        variant="rounded"
-        :icon="['fas', 'message']"
-        :show-label="false"
-        :label="t('Twitch Account.Send a Message', { name: account.name })"
-        :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
-        :maxlength="MAX_MESSAGE_LENGTH"
-        :disabled="!joined"
-        :action-button-label="t('Twitch Account.Send')"
-        :force-action-button-icon-name="['fas', 'paper-plane']"
-        @input="updateDraft"
-        @click="sendMessage"
+      <FtEmotePicker
+        v-if="account && showEmotePicker"
+        :id="emotePickerId"
+        ref="emotePicker"
+        class="twitchEmotePicker"
+        :label="t('Emote Picker.Emotes')"
+        :sections="emotePickerSections"
+        @select="insertEmote"
+        @keydown.esc="closeEmotePicker"
       />
+      <div
+        v-if="account"
+        class="twitchChatComposerRow"
+      >
+        <FtInput
+          ref="composer"
+          variant="rounded"
+          :icon="['fas', 'message']"
+          :show-label="false"
+          :label="t('Twitch Account.Send a Message', { name: account.name })"
+          :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
+          :maxlength="MAX_MESSAGE_LENGTH"
+          :disabled="!joined"
+          :action-button-label="t('Twitch Account.Send')"
+          :force-action-button-icon-name="['fas', 'paper-plane']"
+          @input="updateDraft"
+          @click="sendMessage"
+        />
+        <button
+          v-if="canPickEmotes"
+          ref="emotePickerButton"
+          type="button"
+          class="liveChatActionButton twitchEmotePickerButton"
+          :class="{ active: showEmotePicker }"
+          :aria-label="t('Emote Picker.Emotes')"
+          :title="t('Emote Picker.Emotes')"
+          :aria-expanded="String(showEmotePicker)"
+          :aria-controls="showEmotePicker ? emotePickerId : undefined"
+          @click="toggleEmotePicker"
+        >
+          <FtIcon :icon="['fas', 'face-smile']" />
+        </button>
+      </div>
     </div>
   </FtCard>
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp } from '../../helpers/utils'
 import store from '../../store/index'
-import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from './twitchChat'
-import { getTwitchAccount, handleEndedTwitchSignIn } from '../../helpers/twitchAccount'
+import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
+import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
+import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn } from '../../helpers/twitchAccount'
+import { getTwitchEmoteImage } from '../../../twitchChannelEmotes'
+import FtEmotePicker from '../../components/FtEmotePicker/FtEmotePicker.vue'
+import { appFetch } from '../../helpers/rssHub'
 import { getTwitchReplayPage } from './twitchChatReplay'
 import { isRendered } from '../../helpers/rendered'
 
@@ -281,6 +357,7 @@ const account = computed(() => props.target.type === 'live' ? getTwitchAccount()
 const joined = ref(false)
 const chatNotice = ref('')
 const composer = useTemplateRef('composer')
+const emotePickerId = useId()
 /**
  * The message sent, until Twitch confirms or refuses it. Twitch drops some
  * messages without saying so, and its confirmations don't name the message,
@@ -306,6 +383,167 @@ let fetching = false
 let exhausted = false
 let stayAtEnd = true
 const MAX_MESSAGES = 1000
+
+/** Each emote service is opt-in, as it learns the channel and the user's IP address. */
+const emoteSettings = computed(() => [
+  { setting: 'showTwitchChatEmotes', label: t('Video.Chat Emotes.Twitch'), getter: 'getShowTwitchChatEmotes', updater: 'updateShowTwitchChatEmotes', provider: null },
+  { setting: 'showBttvChatEmotes', label: t('Video.Chat Emotes.BetterTTV'), getter: 'getShowBttvChatEmotes', updater: 'updateShowBttvChatEmotes', provider: 'bttv' },
+  { setting: 'showFfzChatEmotes', label: t('Video.Chat Emotes.FrankerFaceZ'), getter: 'getShowFfzChatEmotes', updater: 'updateShowFfzChatEmotes', provider: 'ffz' },
+  { setting: 'show7tvChatEmotes', label: t('Video.Chat Emotes.SevenTV'), getter: 'getShow7tvChatEmotes', updater: 'updateShow7tvChatEmotes', provider: '7tv' }
+])
+const showTwitchEmotes = computed(() => store.getters.getShowTwitchChatEmotes)
+const emoteProviders = computed(() => emoteSettings.value
+  .filter(option => option.provider !== null && store.getters[option.getter])
+  .map(option => option.provider))
+/** The channel's Twitch user ID, which names its emotes on the other services */
+const channelId = ref(null)
+/** The other services' emotes by name */
+const emotes = shallowRef(new Map())
+let emoteGeneration = 0
+watch([() => emoteProviders.value.join(), channelId], async () => {
+  const generation = ++emoteGeneration
+  const providers = emoteProviders.value
+  // A service turned off stops showing its emotes while the others load.
+  if ([...emotes.value.values()].some(emote => !providers.includes(emote.provider))) {
+    emotes.value = new Map([...emotes.value].filter(([, emote]) => providers.includes(emote.provider)))
+  }
+  const loaded = providers.length === 0 ? new Map() : await loadEmoteMap(appFetch, providers, channelId.value)
+  if (generation === emoteGeneration && !stopped) emotes.value = loaded
+}, { immediate: true })
+
+// Twitch draws some emotes differently on dark backgrounds.
+const isDarkTheme = () => getComputedStyle(document.body).getPropertyValue('--native-color-scheme').trim() === 'dark'
+const darkTheme = ref(isDarkTheme())
+const themeObserver = new MutationObserver(() => { darkTheme.value = isDarkTheme() })
+themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-system-theme', 'data-custom-theme'] })
+
+let partsCache = { key: '', emotes: null, ownEmotes: null, parts: new WeakMap() }
+const renderedMessages = computed(() => {
+  const thirdParty = emotes.value
+  const twitch = showTwitchEmotes.value
+  const dark = darkTheme.value
+  const own = ownEmotes.value
+  // The parts of a message only change with the emotes shown, so each message is split once.
+  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own) {
+    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, ownEmotes: own, parts: new WeakMap() }
+  }
+  const cache = partsCache.parts
+  return visibleMessages.value.map(message => {
+    let parts = cache.get(message)
+    if (parts === undefined) {
+      // The account's own messages find their emotes by name, once the account's emotes load.
+      const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
+      parts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
+      cache.set(message, parts)
+    }
+    return { message, parts }
+  })
+})
+
+/**
+ * The channel's own Twitch emotes, and those the account can send there. Only
+ * a signed-in chat loads them, to show its own messages' emotes and the picker.
+ * @type {import('vue').ShallowRef<import('../../../twitchChannelEmotes.js').TwitchChannelEmotes | null>}
+ */
+const twitchEmoteData = shallowRef(null)
+let twitchEmoteGeneration = 0
+watch([showTwitchEmotes, channelId, () => account.value?.accessToken ?? null], async ([show, id, accessToken]) => {
+  const generation = ++twitchEmoteGeneration
+  twitchEmoteData.value = null
+  if (!show || id === null || accessToken === null) return
+  try {
+    const loaded = await getTwitchChannelEmotes(id)
+    if (generation === twitchEmoteGeneration && !stopped) twitchEmoteData.value = loaded
+  } catch (error) {
+    console.warn('Could not load the Twitch emotes of the channel', error)
+  }
+}, { immediate: true })
+
+/** The names and IDs of the Twitch emotes the account can send, for the messages it sends */
+const ownEmotes = computed(() => new Map((twitchEmoteData.value?.available ?? [])
+  .flatMap(group => group.emotes.map(emote => [emote.name, emote.id]))))
+
+const showEmotePicker = ref(false)
+const emotePicker = useTemplateRef('emotePicker')
+const emotePickerButton = useTemplateRef('emotePickerButton')
+const canPickEmotes = computed(() => account.value !== null && (showTwitchEmotes.value || emoteProviders.value.length > 0))
+watch(canPickEmotes, canPick => { if (!canPick) showEmotePicker.value = false })
+
+const THIRD_PARTY_SECTIONS = [['7tv', '7TV'], ['bttv', 'BetterTTV'], ['ffz', 'FrankerFaceZ']]
+
+/** The channel's emotes, the account's other Twitch emotes, then the other services' */
+const emotePickerSections = computed(() => {
+  const dark = darkTheme.value
+  const sections = []
+  const data = twitchEmoteData.value
+  if (showTwitchEmotes.value && data) {
+    const pickerEmote = (emote, label) => ({ id: emote.id, name: emote.name, ...getTwitchEmoteImage(emote.id, dark), ...(label ? { label } : {}) })
+    const channelGroup = data.available?.find(group => group.ownerId === channelId.value)
+    const channelEmotes = data.channel.map(emote => ({
+      ...pickerEmote(emote, emote.usable
+        ? ''
+        : emote.type === 'follower'
+          ? t('Emote Picker.Follower Emote', { name: emote.name })
+          : t('Emote Picker.Subscriber Emote', { name: emote.name, tier: emote.tier })),
+      locked: !emote.usable
+    }))
+    // Emotes of the channel that are neither for subscribers nor followers, such as Bits rewards
+    const listed = new Set(data.channel.map(emote => emote.id))
+    for (const emote of channelGroup?.emotes ?? []) {
+      if (!listed.has(emote.id)) channelEmotes.push(pickerEmote(emote))
+    }
+    if (channelEmotes.length > 0) {
+      // The emotes the account can send come before the locked ones, like on Twitch.
+      const ordered = [...channelEmotes.filter(emote => !emote.locked), ...channelEmotes.filter(emote => emote.locked)]
+      sections.push({ id: 'channel', title: channelGroup?.ownerName || props.target.id, emotes: ordered })
+    }
+    const others = (data.available ?? []).filter(group => group !== channelGroup)
+    // Twitch's own emotes come after the other channels'.
+    for (const group of others.toSorted((a, b) => Number(a.ownerId === null) - Number(b.ownerId === null))) {
+      sections.push({
+        id: `twitch-${group.ownerId ?? 'global'}`,
+        title: group.ownerId === null || !group.ownerName ? 'Twitch' : group.ownerName,
+        emotes: group.emotes.map(emote => pickerEmote(emote))
+      })
+    }
+  }
+  const thirdParty = [...emotes.value.values()]
+  for (const [provider, title] of THIRD_PARTY_SECTIONS) {
+    const list = thirdParty.filter(emote => emote.provider === provider)
+      .map(emote => ({ id: emote.name, name: emote.name, src: emote.src, srcset: emote.srcset }))
+    if (list.length > 0) sections.push({ id: provider, title, emotes: list })
+  }
+  return sections
+})
+
+async function toggleEmotePicker() {
+  showEmotePicker.value = !showEmotePicker.value
+  if (!showEmotePicker.value) return
+  // The picker renders on the next update.
+  await nextTick()
+  emotePicker.value?.focus()
+}
+
+/**
+ * Escape closes the picker and returns to its button.
+ * @param {KeyboardEvent} event
+ */
+function closeEmotePicker(event) {
+  if (!showEmotePicker.value) return
+  event.stopPropagation()
+  // Escape in the search can cancel text that an input method composes.
+  if (isComposingKey(event)) return
+  event.preventDefault()
+  showEmotePicker.value = false
+  emotePickerButton.value?.focus()
+}
+
+/**
+ * @param {{ name: string }} emote
+ */
+function insertEmote(emote) {
+  composer.value?.insertText(emote.name, true)
+}
 
 function formatMessageTime(message) {
   return props.target.type === 'replay'
@@ -451,6 +689,8 @@ function connect() {
     for (const line of event.data.split('\r\n')) {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
       const message = parseTwitchIrcMessage(line)
+      const roomId = parseTwitchRoomId(line)
+      if (roomId !== null) channelId.value = roomId
       if (message) queueLiveMessage(message)
       else if (signedIn && socket === connection) handleChatCommand(parseTwitchIrcCommand(line), signedIn)
     }
@@ -482,7 +722,14 @@ function handleChatCommand(command, signedIn) {
     confirmedIds.add(id)
     const text = settlePendingMessage()
     if (text !== null) {
-      queueLiveMessage({ id, name: command.tags['display-name'] || signedIn.name, text, color: ownColor, timestamp: Date.now() })
+      queueLiveMessage({
+        id,
+        name: command.tags['display-name'] || signedIn.name,
+        text,
+        color: ownColor,
+        timestamp: Date.now(),
+        own: true
+      })
     }
     sendQueuedMessage()
     return
@@ -557,6 +804,7 @@ async function fetchReplay() {
     const payload = await getTwitchReplayPage(props.target.id, position)
     if (generation !== replayGeneration || stopped || props.seeking) return
     const page = parseTwitchReplayPage(payload)
+    if (page.channelId !== null) channelId.value = page.channelId
     addMessages(page.messages)
     fetchedUntil = page.messages.at(-1)?.offset ?? currentTime
     nextOffset = page.cursor ? Math.max(position + 1, Math.floor(fetchedUntil)) : null
@@ -630,6 +878,7 @@ else fetchReplay()
 
 onBeforeUnmount(() => {
   stopped = true
+  themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)

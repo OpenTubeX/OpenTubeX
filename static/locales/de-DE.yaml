@@ -3060,6 +3060,11 @@ Video:
   Close Live Chat Replay: Livechat-Wiederholung schließen
   Live Chat Settings: Livechat-Einstellungen
   Show Live Chat Timestamps: Zeitstempel anzeigen
+  Chat Emotes:
+    Twitch: Twitch-Emotes
+    BetterTTV: BetterTTV-Emotes
+    FrankerFaceZ: FrankerFaceZ-Emotes
+    SevenTV: 7TV-Emotes
   Chat Filter: Chatfilter
   Top Chat: Top-Chat
   All Messages: Alle Nachrichten
@@ -4482,6 +4487,12 @@ YouTube Account:
   Edit Comment Failed: "Kommentar konnte nicht bearbeitet werden: {error}"
   Recommendations: "YouTube-Empfehlungen"
   Recommendations Failed: "Deine YouTube-Empfehlungen konnten nicht geladen werden."
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Emotes suchen
+  No Emotes Found: Keine Emotes gefunden
+  Subscriber Emote: "{name}, für Abonnenten der Stufe {tier}"
+  Follower Emote: "{name}, für Follower"
 Twitch Account:
   Send a Message: "Nachricht als {name} senden"
   Send: "Senden"

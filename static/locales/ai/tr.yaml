@@ -2074,6 +2074,11 @@ Video:
   Close Live Chat Replay: Canlı Sohbet Tekrarını Kapat
   Live Chat Settings: Canlı sohbet ayarları
   Show Live Chat Timestamps: Zaman damgalarını göster
+  Chat Emotes:
+    Twitch: "Twitch emote'ları"
+    BetterTTV: "BetterTTV emote'ları"
+    FrankerFaceZ: "FrankerFaceZ emote'ları"
+    SevenTV: 7TV emote'ları
   Chat Filter: Sohbet süzgeci
   Top Chat: Öne çıkan sohbet
   All Messages: Tüm mesajlar
@@ -3286,3 +3291,9 @@ Twitch Account:
   Follow Failed: "{name} kanalı Twitch'te takip edilemedi: {error}"
   Unfollow Failed: "{name} kanalının Twitch'teki takibi bırakılamadı: {error}"
   Follows Synced: "Takip edilen kanallar Twitch'ten eşitlendi: {added} eklendi, {removed} kaldırıldı"
+Emote Picker:
+  Emotes: Emote'lar
+  Search Emotes: Emote ara
+  No Emotes Found: Emote bulunamadı
+  Subscriber Emote: "{name}, {tier}. seviye aboneler için"
+  Follower Emote: "{name}, takipçiler için"

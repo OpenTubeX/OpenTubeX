@@ -2095,6 +2095,11 @@ Video:
   Close Live Chat Replay: Tutup Pemutaran Ulang Chat Langsung
   Live Chat Settings: Pengaturan chat langsung
   Show Live Chat Timestamps: Tampilkan stempel waktu
+  Chat Emotes:
+    Twitch: Emote Twitch
+    BetterTTV: Emote BetterTTV
+    FrankerFaceZ: Emote FrankerFaceZ
+    SevenTV: Emote 7TV
   Chat Filter: Filter chat
   Top Chat: Chat teratas
   All Messages: Semua pesan
@@ -3313,3 +3318,9 @@ Twitch Account:
   Follow Failed: "Tidak dapat mengikuti {name} di Twitch: {error}"
   Unfollow Failed: "Tidak dapat berhenti mengikuti {name} di Twitch: {error}"
   Follows Synced: "Kanal yang diikuti diselaraskan dari Twitch: {added} ditambahkan, {removed} dihapus"
+Emote Picker:
+  Emotes: Emote
+  Search Emotes: Cari emote
+  No Emotes Found: Tidak ada emote yang ditemukan
+  Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
+  Follower Emote: "{name}, untuk pengikut"

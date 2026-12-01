@@ -223,6 +223,34 @@ export async function fetchTwitchFollowedChannels(fetcher, accessToken, userId, 
 }
 
 /**
+ * Sends a query to the API of Twitch's apps, as the account or signed out.
+ * @param {Fetcher} fetcher
+ * @param {string | null} accessToken null to ask as a signed-out viewer
+ * @param {string} query
+ * @param {Record<string, unknown>} variables
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<any>} the response, which can hold errors besides data
+ * @throws {TwitchUnauthorizedError} once the sign-in ended
+ */
+export async function postGql(fetcher, accessToken, query, variables, signal) {
+  const response = await fetcher(GQL_URL, {
+    method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: {
+      'Client-ID': TWITCH_TV_CLIENT_ID,
+      ...(accessToken === null ? {} : { Authorization: `OAuth ${accessToken}` }),
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ query, variables }),
+    signal: withTimeout(signal)
+  })
+  if (response.status === 401) throw new TwitchUnauthorizedError()
+  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
+  return await response.json()
+}
+
+/**
  * Follows or unfollows a channel. Helix can only read follows, so this uses
  * the API of Twitch's apps.
  * @param {Fetcher} fetcher
@@ -234,17 +262,7 @@ export async function setTwitchFollow(fetcher, accessToken, channelId, follow) {
   const query = follow
     ? 'mutation($id: ID!) { followUser(input: { targetID: $id, disableNotifications: false }) { error { code } follow { followedAt } } }'
     : 'mutation($id: ID!) { unfollowUser(input: { targetID: $id }) { follow { followedAt } } }'
-  const response = await fetcher(GQL_URL, {
-    method: 'POST',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    headers: { 'Client-ID': TWITCH_TV_CLIENT_ID, Authorization: `OAuth ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables: { id: channelId } }),
-    signal: withTimeout()
-  })
-  if (response.status === 401) throw new TwitchUnauthorizedError()
-  if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
-  const body = await response.json()
+  const body = await postGql(fetcher, accessToken, query, { id: channelId })
   const result = follow ? body?.data?.followUser : body?.data?.unfollowUser
   const code = result?.error?.code
   // Without an error, a follow that Twitch did not make has no follow either.

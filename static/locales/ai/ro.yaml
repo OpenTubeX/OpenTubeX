@@ -2115,6 +2115,11 @@ Video:
   Close Live Chat Replay: Închide reluarea chatului în direct
   Live Chat Settings: Setările chatului în direct
   Show Live Chat Timestamps: Afișează marcajele temporale
+  Chat Emotes:
+    Twitch: Emoticoane Twitch
+    BetterTTV: Emoticoane BetterTTV
+    FrankerFaceZ: Emoticoane FrankerFaceZ
+    SevenTV: Emoticoane 7TV
   Chat Filter: Filtru pentru chat
   Top Chat: Mesaje importante
   All Messages: Toate mesajele
@@ -3344,3 +3349,9 @@ Twitch Account:
   Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"
   Unfollow Failed: "Anularea urmăririi canalului {name} pe Twitch nu a reușit: {error}"
   Follows Synced: "Canale urmărite sincronizate de pe Twitch: {added} adăugate, {removed} eliminate"
+Emote Picker:
+  Emotes: Emoticoane
+  Search Emotes: Caută emoticoane
+  No Emotes Found: Nu s-au găsit emoticoane
+  Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
+  Follower Emote: "{name}, pentru urmăritori"

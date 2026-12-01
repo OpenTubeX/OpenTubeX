@@ -818,9 +818,9 @@
         class="vrCanvas"
       />
       <FtVideoAnnotations
-        v-if="!hideAnnotations && !showEndedScreen"
+        v-if="!hideAnnotations"
         :active="isActiveTab"
-        :annotations="activeAnnotations"
+        :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
       />
@@ -875,7 +875,7 @@
             @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'chapters')"
             @pointerdown.stop
             @wheel.stop
-            @keydown.esc.stop.prevent="closeChaptersOverlay"
+            @keydown.esc.stop="closeOnEscape($event, closeChaptersOverlay)"
           >
             <button
               v-if="fullscreenDockCanResize('chapters')"
@@ -949,7 +949,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'metadata')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenMetadata"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenMetadata)"
         >
           <button
             v-if="fullscreenDockCanResize('metadata')"
@@ -1004,7 +1004,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'transcript')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenTranscript"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenTranscript)"
         >
           <button
             v-if="fullscreenDockCanResize('transcript')"
@@ -1040,7 +1040,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'sponsorBlock')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenSponsorBlock"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenSponsorBlock)"
         >
           <button
             v-if="fullscreenDockCanResize('sponsorBlock')"
@@ -1076,7 +1076,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'liveChat')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenLiveChat"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenLiveChat)"
         >
           <button
             v-if="fullscreenDockCanResize('liveChat')"
@@ -1112,7 +1112,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'comments')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenComments"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenComments)"
         >
           <button
             v-if="fullscreenDockCanResize('comments')"
@@ -1144,7 +1144,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'playlist')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenPlaylist"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenPlaylist)"
         >
           <button
             v-if="fullscreenDockCanResize('playlist')"
@@ -1180,7 +1180,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'queue')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenQueue"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenQueue)"
         >
           <button
             v-if="fullscreenDockCanResize('queue')"
@@ -1216,7 +1216,7 @@
           @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'recommendations')"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop.prevent="closeFullscreenRecommendations"
+          @keydown.esc.stop="closeOnEscape($event, closeFullscreenRecommendations)"
         >
           <button
             v-if="fullscreenDockCanResize('recommendations')"
@@ -2211,6 +2211,7 @@
 </template>
 
 <script setup>
+import { isComposingKey } from '../../helpers/imeComposition'
 import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
 import { setupMenuTransitions } from '../../helpers/player/menuTransitions'
@@ -3530,6 +3531,11 @@ function updateActiveAnnotations() {
 }
 
 watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
+// End cards are placed on the video picture, which the end screen and
+// audio-only playback cover. The overlay stays mounted to keep the viewer's
+// Hide choice.
+const shownAnnotations = computed(() =>
+  showEndedScreen.value || audioPlayerMode.value ? NO_ANNOTATIONS : activeAnnotations.value)
 const annotationVideoAspectRatio = ref(null)
 
 const hasMultipleAudioTracks = ref(false)
@@ -10120,6 +10126,18 @@ function setFullscreenLiveChat(shouldOpen) {
     open,
     target: fullscreenLiveChatTarget.value
   })
+}
+
+/**
+ * Escape closes a dock or overlay, unless it cancels text that an input method
+ * composes in one of its fields.
+ * @param {KeyboardEvent} event
+ * @param {() => void} close
+ */
+function closeOnEscape(event, close) {
+  if (isComposingKey(event)) return
+  event.preventDefault()
+  close()
 }
 
 function closeFullscreenLiveChat() {

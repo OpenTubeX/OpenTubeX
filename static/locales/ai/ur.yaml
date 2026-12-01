@@ -2210,6 +2210,11 @@ Video:
   Close Live Chat Replay: لائیو چیٹ ری پلے بند کریں
   Live Chat Settings: لائیو چیٹ سیٹنگز
   Show Live Chat Timestamps: ٹائم اسٹیمپس دکھائیں
+  Chat Emotes:
+    Twitch: Twitch ایموٹس
+    BetterTTV: BetterTTV ایموٹس
+    FrankerFaceZ: FrankerFaceZ ایموٹس
+    SevenTV: 7TV ایموٹس
   Chat Filter: چیٹ فلٹر
   Top Chat: ٹاپ چیٹ
   All Messages: تمام پیغامات
@@ -3357,3 +3362,9 @@ Twitch Account:
   Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"
   Unfollow Failed: "Twitch پر {name} کو ان فالو نہیں کیا جا سکا: {error}"
   Follows Synced: "Twitch سے فالو کیے گئے چینلز سنک ہو گئے: {added} شامل کیے گئے، {removed} ہٹائے گئے"
+Emote Picker:
+  Emotes: ایموٹس
+  Search Emotes: ایموٹس تلاش کریں
+  No Emotes Found: کوئی ایموٹ نہیں ملا
+  Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
+  Follower Emote: "{name}، فالوورز کے لیے"

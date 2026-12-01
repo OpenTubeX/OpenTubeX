@@ -2128,6 +2128,11 @@ Video:
   Close Live Chat Replay: Herhaling van livechat sluiten
   Live Chat Settings: Instellingen voor livechat
   Show Live Chat Timestamps: Tijdsaanduidingen tonen
+  Chat Emotes:
+    Twitch: Twitch-emotes
+    BetterTTV: BetterTTV-emotes
+    FrankerFaceZ: FrankerFaceZ-emotes
+    SevenTV: 7TV-emotes
   Chat Filter: Chatfilter
   Top Chat: Topchat
   All Messages: Alle berichten
@@ -3359,3 +3364,9 @@ Twitch Account:
   Follow Failed: "Kan {name} niet volgen op Twitch: {error}"
   Unfollow Failed: "Kan {name} niet ontvolgen op Twitch: {error}"
   Follows Synced: "Gevolgde kanalen gesynchroniseerd vanaf Twitch: {added} toegevoegd, {removed} verwijderd"
+Emote Picker:
+  Emotes: Emotes
+  Search Emotes: Emotes zoeken
+  No Emotes Found: Geen emotes gevonden
+  Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
+  Follower Emote: "{name}, voor volgers"
