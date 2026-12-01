@@ -4104,10 +4104,13 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await expect(composer).toHaveValue('Queued')
     expect(ircLines).not.toContain('PRIVMSG #example :Queued')
+    // What the user types meanwhile stays
+    await composer.fill('Draft')
     confirmSlow()
     await expect(chat.locator('.comment').filter({ hasText: 'Queued' })).toContainText('ExampleViewer')
     await expect(chat.locator('.comment').filter({ hasText: 'Slow' })).toContainText('ExampleViewer')
-    await expect(composer).toHaveValue('')
+    await expect(composer).toHaveValue('Draft')
+    await composer.fill('')
 
     // A message Twitch never answers holds back the next one until chat reconnects
     await composer.fill('Dropped')

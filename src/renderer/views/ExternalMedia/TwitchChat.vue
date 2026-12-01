@@ -207,6 +207,7 @@
         :disabled="!joined"
         :action-button-label="t('Twitch Account.Send')"
         :force-action-button-icon-name="['fas', 'paper-plane']"
+        @input="updateDraft"
         @click="sendMessage"
       />
     </div>
@@ -290,6 +291,8 @@ let pendingMessage = null
 let pendingTimer = null
 /** @type {string | null} the message sent while another was on its way, which follows it */
 let queuedMessage = null
+/** What the message box holds */
+let draft = ''
 const CONFIRMATION_TIMEOUT_MS = 10_000
 /** IDs Twitch confirmed, as it can send a confirmation again */
 let confirmedIds = new Set()
@@ -503,15 +506,30 @@ function handleChatCommand(command, signedIn) {
 function sendQueuedMessage() {
   const text = queuedMessage
   queuedMessage = null
-  if (text !== null) sendMessage(text)
+  if (text !== null) sendMessage(text, true)
 }
 
 /**
  * @param {string} text
  */
-function sendMessage(text) {
+function updateDraft(text) {
+  draft = text
+}
+
+/**
+ * @param {string} text
+ */
+function toChatMessage(text) {
   // IRC ends a message at a line break.
-  const message = text.replaceAll(/[\r\n]+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH)
+  return text.replaceAll(/[\r\n]+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH)
+}
+
+/**
+ * @param {string} text
+ * @param {boolean} [queued] sent after waiting for the previous message
+ */
+function sendMessage(text, queued = false) {
+  const message = toChatMessage(text)
   if (!message || !joined.value || socket?.readyState !== WebSocket.OPEN) return
   if (pendingMessage !== null) {
     queuedMessage = message
@@ -522,7 +540,8 @@ function sendMessage(text) {
   // Twitch dropped it, so a new connection starts over without it.
   pendingTimer = setTimeout(reconnect, CONFIRMATION_TIMEOUT_MS)
   chatNotice.value = ''
-  composer.value?.clear()
+  // A message that waited leaves what the user typed since.
+  if (!queued || toChatMessage(draft) === message) composer.value?.clear()
   // Shows the message once Twitch confirms it.
   stayAtEnd = true
 }
