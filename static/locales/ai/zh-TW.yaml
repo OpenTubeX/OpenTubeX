@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "影片達到隱私設定中設定的已觀看百分比門檻後即會移除。"
   Removal threshold: "移除門檻"
   Removal threshold Tooltip: "影片播放到所選百分比且剩餘時間不超過 2 分鐘時，會被移除。設為 0% 時，影片會在開始播放時移除；設為 100% 時，則會在播放結束時移除。"
+  Play audio only: "僅播放音訊"
+  Play audio only Tooltip: "以音訊格式播放此播放清單中的影片，可節省數據用量。觀看時可以切換為影片格式。"
   Repair Playlists: 修復播放清單
   Repair Description: 匯入播放清單後還原缺少的影片資訊。播放清單順序保持不變。
   Remove Unavailable Videos: "刪除不可用的影片"

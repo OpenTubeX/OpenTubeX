@@ -189,6 +189,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Usuwa filmy, gdy tylko osiągną próg oznaczenia jako „obejrzany” ustawiony w ustawieniach prywatności."
   Removal threshold: "Próg usunięcia"
   Removal threshold Tooltip: "Filmy są usuwane po osiągnięciu wybranego procentu i gdy pozostały nie więcej niż 2 minuty. Przy wartości 0% są one usuwane w momencie rozpoczęcia odtwarzania. Przy wartości 100% są one usuwane po zakończeniu odtwarzania."
+  Play audio only: "Odtwarzaj tylko dźwięk"
+  Play audio only Tooltip: "Odtwarza filmy z tej playlisty w formatach audio, co oszczędza dane. Podczas oglądania możesz przełączyć się na formaty wideo."
   Repair Playlists: Napraw playlisty
   Repair Description: Przywróć brakujące dane filmów po zaimportowaniu playlist. Kolejność na playlistach pozostaje bez zmian.
   Remove Unavailable Videos: "Usuń niedostępne filmy"

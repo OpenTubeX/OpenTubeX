@@ -349,6 +349,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Remove os vídeos assim que atingem a percentagem para marcar como reproduzido definida nas definições de privacidade."
   Removal threshold: "Limiar de remoção"
   Removal threshold Tooltip: "Os vídeos são removidos depois de atingirem a percentagem selecionada e quando faltarem, no máximo, 2 minutos. Com 0%, são removidos quando a reprodução começa. Com 100%, são removidos quando a reprodução termina."
+  Play audio only: "Reproduzir apenas áudio"
+  Play audio only Tooltip: "Reproduz os vídeos desta lista com formatos de áudio, o que poupa dados. Pode mudar para formatos de vídeo enquanto vê."
   Repair Playlists: Reparar listas de reprodução
   Repair Description: Restaure os detalhes dos vídeos em falta após importar listas de reprodução. A ordem das listas mantém-se.
   Remove Unavailable Videos: "Remover vídeos indisponíveis"

@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Poistaa videot heti, kun ne saavuttavat tietosuoja-asetuksissa määritetyn katsotuksi merkitsemisen rajan."
   Removal threshold: "Poistoraja"
   Removal threshold Tooltip: "Video poistetaan, kun valittu prosenttiosuus on saavutettu ja videota on jäljellä enintään 2 minuuttia. Jos rajaksi valitaan 0 %, video poistetaan toiston alkaessa. Jos rajaksi valitaan 100 %, video poistetaan toiston päättyessä."
+  Play audio only: "Toista vain ääni"
+  Play audio only Tooltip: "Toistaa tämän soittolistan videot ääniformaateissa, mikä säästää dataa. Voit vaihtaa videoformaatteihin katselun aikana."
   Repair Playlists: Korjaa soittolistat
   Repair Description: Palauta puuttuvat videotiedot soittolistojen tuonnin jälkeen. Soittolistojen järjestys ei muutu.
   Remove Unavailable Videos: "Poista videot, jotka eivät ole käytettävissä"

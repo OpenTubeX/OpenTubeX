@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Eltávolítja a videókat, amint elérik az adatvédelmi beállításokban megadott megtekintési százalékküszöböt."
   Removal threshold: "Eltávolítási küszöb"
   Removal threshold Tooltip: "A videók eltávolításra kerülnek, ha elérik a kiválasztott százalékot, és legfeljebb 2 perc van hátra belőlük. 0%-nál a lejátszás kezdetekor, 100%-nál a lejátszás végén kerülnek eltávolításra."
+  Play audio only: "Csak hang lejátszása"
+  Play audio only Tooltip: "A lejátszási lista videóit hangformátumokkal játssza le, ami adatot takarít meg. Nézés közben átválthatsz videóformátumokra."
   Repair Playlists: Lejátszási listák javítása
   Repair Description: Állítsa vissza a hiányzó videóadatokat lejátszási listák importálása után. A listák sorrendje nem változik.
   Remove Unavailable Videos: "Távolítsa el a nem elérhető videókat"

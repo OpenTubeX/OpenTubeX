@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Fjarlægir myndskeið um leið og þau ná prósentumörkum fyrir áhorf sem stillt eru í persónuverndarstillingum."
   Removal threshold: "Mörk fyrir fjarlægingu"
   Removal threshold Tooltip: "Myndskeið eru fjarlægð þegar valinni prósentu er náð og ekki meira en 2 mínútur eru eftir. Við 0% eru þau fjarlægð þegar spilun hefst. Við 100% eru þau fjarlægð þegar spilun lýkur."
+  Play audio only: "Spila aðeins hljóð"
+  Play audio only Tooltip: "Spilar myndskeið þessa spilunarlista á hljóðsniðum, sem sparar gögn. Þú getur skipt yfir á myndsnið meðan þú horfir."
   Repair Playlists: Lagfæra spilunarlista
   Repair Description: Endurheimtu upplýsingar sem vantar um myndskeið eftir innflutning spilunarlista. Röð spilunarlista helst óbreytt.
   Remove Unavailable Videos: "Fjarlægðu ótiltæk myndbönd"

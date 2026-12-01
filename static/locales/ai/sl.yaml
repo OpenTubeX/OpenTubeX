@@ -380,6 +380,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Odstrani videoposnetke, takoj ko dosežejo odstotni prag za ogledano, nastavljen v nastavitvah zasebnosti."
   Removal threshold: "Prag za odstranitev"
   Removal threshold Tooltip: "Videoposnetki so odstranjeni, ko dosežejo izbrani odstotek in do konca ostaneta največ 2 minuti. Pri 0 % so odstranjeni ob začetku predvajanja. Pri 100 % so odstranjeni ob koncu predvajanja."
+  Play audio only: "Predvajaj samo zvok"
+  Play audio only Tooltip: "Predvaja videoposnetke s tega seznama predvajanja v zvočnih formatih, kar varčuje s podatki. Med gledanjem lahko preklopite na video formate."
   Repair Playlists: Popravi sezname predvajanja
   Repair Description: Obnovite manjkajoče podatke o videoposnetkih po uvozu seznamov predvajanja. Vrstni red videoposnetkov na seznamih predvajanja ostane nespremenjen.
   Remove Unavailable Videos: "Odstranite videoposnetke, ki niso na voljo"

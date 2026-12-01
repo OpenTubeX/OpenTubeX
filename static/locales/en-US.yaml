@@ -528,6 +528,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Removes videos once they reach the watched percentage threshold set in the Privacy settings."
   Removal threshold: "Removal threshold"
   Removal threshold Tooltip: "Videos are removed after reaching the selected percentage and having no more than 2 minutes remaining. At 0%, they are removed when playback begins. At 100%, they are removed when playback ends."
+  Play audio only: "Play audio only"
+  Play audio only Tooltip: "Plays the videos of this playlist with audio formats, which saves data. You can switch to video formats while watching."
   Repair Playlists: Repair Playlists
   Repair Description: Restore missing video details after importing playlists. Playlist order stays unchanged.
   Add Missing Videos: "Add missing videos from source playlist"

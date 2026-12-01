@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Dilemel a ra ar videoioù kerkent ha ma tizhont ar gwehin evit dregantad sellet termenet en arventennoù prevezded."
   Removal threshold: "Gwehin dilemel"
   Removal threshold Tooltip: "Dilamet e vez ar videoioù goude tizhout an dregantad diuzet pa chom 2 vunutenn d'ar muiañ. Gant 0% e vezont dilamet pa grog al lenn. Gant 100% e vezont dilamet pa echu al lenn."
+  Play audio only: "Lenn ar son hepken"
+  Play audio only Tooltip: "Lenn a ra videoioù ar roll-lenn-mañ gant furmadoù son, ar pezh a espern roadennoù. Gallout a rit tremen d'ar furmadoù video e-pad ma sellit."
   Repair Playlists: Ratreañ ar rolloù lenn
   Repair Description: Adkavit titouroù ar videoioù a vank goude enporzhiañ rolloù lenn. Urzh ar rolloù lenn a chom digemm.
   Remove Unavailable Videos: "Dilemel ar videoioù n'int ket hegerz"

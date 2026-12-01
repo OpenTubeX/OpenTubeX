@@ -1800,7 +1800,18 @@ export default defineComponent({
       }
       await this.reloadView()
     },
-    userPlaylistsReady() {
+    userPlaylistsReady(ready) {
+      // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
+      if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
+        this.checkIfPlaylist()
+        // Streams that arrive later fall back to video formats when they have no audio ones
+        if (this.playerStreamsPending) {
+          this.applyPlaylistAudioOnly()
+        } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
+          this.formatBeforeBackground = null
+          this.activeFormat = 'audio'
+        }
+      }
       this.onMountedDependOnLocalStateLoading()
     },
     enableVideoMetadataCache(enabled) {
@@ -2816,6 +2827,17 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Starts the videos of user playlists set to play audio only with audio
+     * formats. Runs after `checkIfPlaylist`, which needs the user playlists.
+     */
+    applyPlaylistAudioOnly() {
+      if (this.selectedUserPlaylist?.audioOnly !== true) return
+      // Audio formats keep playing once the app returns to the foreground.
+      this.formatBeforeBackground = null
+      this.activeFormat = 'audio'
+    },
+
     /** Plays the current video with audio only, as Play in Background does. */
     resumeInBackground() {
       // Play first: a format switch restores the paused state it started from.
@@ -2975,6 +2997,7 @@ export default defineComponent({
 
       this.checkIfTimestamp()
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -3371,6 +3394,7 @@ export default defineComponent({
       this.onMountedRun = true
 
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()
@@ -3749,7 +3773,7 @@ export default defineComponent({
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -6313,7 +6337,7 @@ export default defineComponent({
             this.isCurrentVideoLoad(loadGeneration, videoId) &&
             playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
           ) {
-            this.ytDlpStreamsPending = false
+            this.finishYtDlpStreams()
           }
         }
         return
@@ -7028,7 +7052,7 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -7407,9 +7431,15 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
+    },
+
+    /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
+    finishYtDlpStreams: function () {
+      this.alignActiveFormatWithAvailableSources()
+      this.ytDlpStreamsPending = false
     },
 
     alignActiveFormatWithAvailableSources: function () {
@@ -7533,7 +7563,7 @@ export default defineComponent({
               })
             }
           }
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },

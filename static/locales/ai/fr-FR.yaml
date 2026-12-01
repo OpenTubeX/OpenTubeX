@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Retire les vidéos dès qu’elles atteignent le seuil de visionnage en pourcentage défini dans les paramètres de confidentialité."
   Removal threshold: "Seuil de retrait"
   Removal threshold Tooltip: "Les vidéos sont retirées lorsque le pourcentage sélectionné est atteint et qu’il reste au maximum 2 minutes. À 0 %, elles le sont au début de la lecture. À 100 %, elles le sont à la fin de la lecture."
+  Play audio only: "Lire uniquement l’audio"
+  Play audio only Tooltip: "Lit les vidéos de cette playlist avec des formats audio, ce qui économise des données. Vous pouvez passer aux formats vidéo pendant le visionnage."
   Repair Playlists: Réparer les playlists
   Repair Description: Restaurez les informations vidéo manquantes après l’importation de playlists. L’ordre des playlists reste inchangé.
   Remove Unavailable Videos: "Supprimer les vidéos indisponibles"

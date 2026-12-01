@@ -345,6 +345,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Bideoak kentzen ditu pribatutasun-ezarpenetan ezarritako ikusitako ehunekoaren atalasera iristen direnean."
   Removal threshold: "Kentzeko atalasea"
   Removal threshold Tooltip: "Bideoak kendu egingo dira hautatutako ehunekora iritsi eta gehienez 2 minutu geratzen direnean. % 0 hautatuz gero, erreprodukzioa hastean kenduko dira; % 100 hautatuz gero, amaitzean."
+  Play audio only: "Erreproduzitu audioa soilik"
+  Play audio only Tooltip: "Erreprodukzio-zerrenda honetako bideoak audio-formatuekin erreproduzitzen ditu, eta horrek datuak aurrezten ditu. Ikusten ari zarela bideo-formatuetara alda zaitezke."
   Repair Playlists: Konpondu erreprodukzio-zerrendak
   Repair Description: Berreskuratu falta diren bideo-datuak erreprodukzio-zerrendak inportatu ondoren. Zerrenden ordena ez da aldatzen.
   Remove Unavailable Videos: "Kendu erabilgarri ez dauden bideoak"

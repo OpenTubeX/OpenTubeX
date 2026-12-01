@@ -402,6 +402,8 @@ User Playlists:
   Use global watched threshold Tooltip: "Elimina els vídeos en arribar al llindar de percentatge vist definit a la configuració de privadesa."
   Removal threshold: "Llindar d'eliminació"
   Removal threshold Tooltip: "Els vídeos s'eliminen després d'arribar al percentatge seleccionat i quan no els queden més de 2 minuts. Amb el 0%, s'eliminen en començar la reproducció. Amb el 100%, s'eliminen quan acaba."
+  Play audio only: "Reprodueix només l'àudio"
+  Play audio only Tooltip: "Reprodueix els vídeos d'aquesta llista amb formats d'àudio, cosa que estalvia dades. Pots canviar a formats de vídeo mentre mires."
   Repair Playlists: Repara les llistes
   Repair Description: Restaura les dades que falten dels vídeos després d’importar llistes de reproducció. L’ordre dels vídeos a les llistes de reproducció es manté.
   Remove Unavailable Videos: "Suprimeix els vídeos no disponibles"
