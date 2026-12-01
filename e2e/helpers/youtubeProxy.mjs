@@ -34,9 +34,33 @@ function pipeBothWays(a, b) {
   b.pipe(a)
 }
 
+/**
+ * Splits host:port without URL parsing, which drops the scheme's default port.
+ * @param {string} value
+ */
+function splitHostPort(value) {
+  const separator = value.lastIndexOf(':')
+  return { host: value.slice(0, separator).replace(/^\[|\]$/g, ''), port: Number(value.slice(separator + 1)) }
+}
+
+/**
+ * @param {import('node:net').Socket} socket
+ * @param {string} host
+ * @param {number} port
+ * @param {Buffer} head
+ */
+function connectDirectly(socket, host, port, head) {
+  const direct = connect(port, host, () => {
+    socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+    direct.write(head)
+    pipeBothWays(socket, direct)
+  })
+  direct.on('error', () => socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n'))
+}
+
 /** @param {string} upstream host:port */
 function startRouter(upstream) {
-  const { hostname: upstreamHost, port: upstreamPort } = new URL(`http://${upstream}`)
+  const upstreamProxy = splitHostPort(upstream)
 
   // Plain HTTP requests carry the absolute URL. YouTube serves none of its
   // bot-checked hosts over plain HTTP, so they go directly.
@@ -54,26 +78,28 @@ function startRouter(upstream) {
     // listener, an app that resets it while exiting crashes the test worker.
     socket.on('error', () => socket.destroy())
     const target = request.url ?? ''
-    const { hostname: host, port } = new URL(`http://${target}`)
-    const hostname = host.replace(/^\[|\]$/g, '')
+    const { host, port } = splitHostPort(target)
 
-    if (isProxiedHost(hostname)) {
-      // Repeat the CONNECT to the upstream proxy and relay its answer as is.
-      const tunnel = connect(Number(upstreamPort), upstreamHost, () => {
-        tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
-        tunnel.write(head)
-        pipeBothWays(socket, tunnel)
-      })
-      tunnel.on('error', () => socket.destroy())
+    if (!isProxiedHost(host)) {
+      connectDirectly(socket, host, port, head)
       return
     }
 
-    const direct = connect(Number(port || 443), hostname, () => {
-      socket.write('HTTP/1.1 200 Connection Established\r\n\r\n')
-      direct.write(head)
-      pipeBothWays(socket, direct)
+    // Repeat the CONNECT to the upstream proxy and relay its answer as is.
+    // When the proxy stops answering during a run, connect directly instead.
+    let connected = false
+    const tunnel = connect(upstreamProxy.port, upstreamProxy.host, () => {
+      connected = true
+      tunnel.setTimeout(0)
+      tunnel.write(`CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n\r\n`)
+      tunnel.write(head)
+      pipeBothWays(socket, tunnel)
     })
-    direct.on('error', () => socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n'))
+    tunnel.setTimeout(5000, () => tunnel.destroy(new Error('The YouTube proxy did not answer')))
+    tunnel.on('error', () => {
+      if (connected) return
+      connectDirectly(socket, host, port, head)
+    })
   })
   server.on('clientError', (_error, socket) => socket.destroy())
   server.listen(0, '127.0.0.1')
