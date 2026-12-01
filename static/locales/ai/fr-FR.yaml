@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synchroniser maintenant"
     Synced: "Synchronisé avec YouTube"
     Sync Failed: "Impossible de synchroniser avec YouTube : {error}"
+    Play With Account: "Lire automatiquement les vidéos bloquées avec ce compte"
   Diagnostics:
     Diagnostics: Diagnostic
     Description: Tant que le journal de diagnostic est activé, OpenTubeX conserve les messages de journal récents en mémoire pour que vous puissiez les joindre à vos rapports de bogue. Il ne les enregistre ni ne les envoie jamais de lui-même, et désactiver le journal les supprime. Les rapports excluent les cookies, les jetons, les adresses IP et les paramètres d'URL, mais ils peuvent contenir les identifiants des vidéos que vous avez lues ; vérifiez donc un rapport avant de le partager.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Avancé
     Advanced Description: Back-ends, mise en mémoire tampon, outils externes, proxy et diagnostics
     Alternative providers: Fournisseurs de vidéos et de métadonnées
+    Providers: Fournisseurs
+    System: Système
   Highlight Changed Settings: Mettre en évidence les paramètres différents des valeurs par défaut
   Reset Setting to Default: Rétablir la valeur par défaut de ce paramètre
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablette'
     Video View Type:
       Full Width: Pleine largeur
+      Per-Page View Types: Types d’affichage par page
+      Global Setting: Utiliser le paramètre global ({viewType})
+      For Page: Type d’affichage des vidéos pour {page}
     Grid Columns:
       Grid Columns: Colonnes de la grille
       Playlist Grid Columns: Colonnes de la grille des playlists
@@ -1115,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures d’écran
       Timestamp Notes: Notes horodatées
+      Volume: Volume
+      Seeking: Avance et retour
     Enable FCast: "Activer FCast"
     Screenshot:
       Legacy Formats: "Formats classiques"
@@ -1808,6 +1816,7 @@ Settings:
     Custom Color: Couleur personnalisée
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Toujours afficher le badge DeArrow
+    Segment Categories: Catégories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activer Return YouTube Dislike
@@ -2340,6 +2349,8 @@ Video:
     Run: "Lancer"
     LaunchCanceledTemplate: "{externalPlayer} n’a pas été ouvert"
   Save Thumbnail: Enregistrer la miniature
+  IP block account hint: OpenTubeX peut aussi lire ces vidéos avec votre compte YouTube. Connectez-vous dans Paramètres > Comptes et synchronisation.
+  Retry With YouTube Account: Réessayer avec le compte YouTube
 Playlist:
   Playlist Already Preloaded: "Toutes les vidéos de la playlist sont déjà préchargées"
   Playlist Preload Progress: "Préchargement des vidéos : {completed} sur {requested}"
@@ -2575,6 +2586,7 @@ Tooltips:
     Rate Videos: "Affiche les boutons J’aime et Je n’aime pas sur les vidéos et les posts. Pour afficher votre note, chaque vidéo que vous ouvrez est consultée sur YouTube avec votre compte : YouTube sait donc quelles vidéos vous ouvrez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage. Les notes des posts ne sont pas consultées : seules celles que vous donnez ici s’affichent."
     Sync Subscriptions: "Les chaînes auxquelles vous vous abonnez sur YouTube sont ajoutées à « Toutes les chaînes », et celles dont vous vous désabonnez là-bas sont retirées de tous les profils. S’abonner ou se désabonner ici dans « Toutes les chaînes » fait de même sur YouTube."
     Sync Playlists: "Vos playlists YouTube, « À regarder plus tard » et « Vidéos J’aime » apparaissent dans « Vos playlists », et les modifications que vous y apportez ici sont aussi effectuées sur YouTube. Elles ne sont pas synchronisées avec vos autres appareils, ni incluses lorsque vous exportez toutes les playlists ou sauvegardez vos données. Lorsque vous désactivez cette option ou vous déconnectez, vous pouvez les conserver sur cet appareil comme playlists ordinaires. Dans tous les cas, elles restent sur YouTube."
+    Play With Account: "Lorsque YouTube refuse de lire une vidéo sans connexion, par exemple en raison d’un blocage d’adresse IP, d’une vérification « je ne suis pas un robot » ou d’une limite d’âge, OpenTubeX la redemande immédiatement avec votre compte, au lieu de vous proposer de réessayer avec celui-ci. YouTube apprend alors lesquelles de ces vidéos vous lisez, même lorsqu’elles ne sont pas ajoutées à votre historique de visionnage."
   General Settings:
     Invidious Instance Credentials: 'Nécessaire uniquement si l''instance demande un nom d''utilisateur et un mot de passe. Ils sont enregistrés uniquement sur cet appareil et envoyés uniquement à cette instance.'
     Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."

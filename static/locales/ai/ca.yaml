@@ -602,6 +602,7 @@ Settings:
     Sync Now: "Sincronitza ara"
     Synced: "S'ha sincronitzat amb YouTube"
     Sync Failed: "No s'ha pogut sincronitzar amb YouTube: {error}"
+    Play With Account: "Reprodueix automàticament els vídeos blocats amb aquest compte"
   Diagnostics:
     Diagnostics: Diagnòstic
     Description: Mentre el registre de diagnòstic està activat, OpenTubeX conserva els missatges de registre recents a la memòria perquè els pugueu adjuntar als informes d'errors. Mai no els desa ni els envia pel seu compte, i desactivar el registre els elimina. Els informes ometen galetes, testimonis, adreces IP i paràmetres d'URL, però poden incloure identificadors dels vídeos que heu reproduït, així que reviseu l'informe abans de compartir-lo.
@@ -670,6 +671,8 @@ Settings:
     Advanced: Avançat
     Advanced Description: Backends, memòria intermèdia, eines externes, servidor intermediari i diagnòstic
     Alternative providers: Proveïdors de vídeo i metadades
+    Providers: Proveïdors
+    System: Sistema
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -820,6 +823,9 @@ Settings:
       Tablet: 'Tauleta'
     Video View Type:
       Full Width: Amplada completa
+      Per-Page View Types: Tipus de vista per pàgina
+      Global Setting: Utilitza la configuració global ({viewType})
+      For Page: Tipus de vista de vídeo per a {page}
     Grid Columns:
       Grid Columns: Columnes de la quadrícula
       Playlist Grid Columns: Columnes de la quadrícula de llistes
@@ -1366,6 +1372,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Captures de pantalla
       Timestamp Notes: Notes amb marca de temps
+      Volume: Volum
+      Seeking: Desplaçament
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
     Timestamp Notes:
@@ -2149,6 +2157,7 @@ Settings:
     Custom Color: Color personalitzat
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
+    Segment Categories: Categories de segments
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activa Return YouTube Dislike
@@ -2836,6 +2845,8 @@ Video:
   Save Queue to Playlist: "Desa la cua en una llista de reproducció"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: El xat en directe no està actualment suportat pel servidor Yattee. Es requereix una connexió directa a YouTube.
   Save Thumbnail: Desa la miniatura
+  IP block account hint: OpenTubeX també pot reproduir aquests vídeos amb el vostre compte de YouTube. Inicieu la sessió a Configuració > Comptes i sincronització.
+  Retry With YouTube Account: Torna-ho a provar amb el compte de YouTube
 Playlist:
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
@@ -3117,6 +3128,7 @@ Tooltips:
     Add to YouTube Watch History: "Els vídeos que reprodueixes s'afegeixen al teu historial de visualitzacions de YouTube, perquè les recomanacions de YouTube n'aprenguin. No s'hi afegeix res mentre l'historial està en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
     Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
+    Play With Account: "Quan YouTube es nega a reproduir un vídeo sense iniciar la sessió, per exemple a causa d'un bloqueig d'IP, una comprovació de «no soc un robot» o una restricció d'edat, OpenTubeX el torna a sol·licitar immediatament amb el teu compte, en lloc d'oferir-te tornar-ho a provar amb el compte. Aleshores YouTube sap quins d'aquests vídeos reprodueixes, encara que no s'afegeixin a l'historial de visualitzacions."
   General Settings:
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
     Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Şimdi eşitle"
     Synced: "YouTube ile eşitlendi"
     Sync Failed: "YouTube ile eşitlenemedi: {error}"
+    Play With Account: "Engellenen videoları otomatik olarak bu hesapla oynat"
   Diagnostics:
     Diagnostics: Tanılama
     Description: Tanılama günlüğü açıkken OpenTubeX, hata raporlarına ekleyebilmeniz için son günlük iletilerini bellekte tutar. Bunları hiçbir zaman kendiliğinden kaydetmez veya göndermez ve günlüğü kapatmak bunları siler. Raporlar çerezleri, belirteçleri, IP adreslerini ve URL parametrelerini içermez, ancak oynattığınız videoların kimliklerini içerebilir; bu yüzden paylaşmadan önce raporu kontrol edin.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Gelişmiş
     Advanced Description: Arka uçlar, arabelleğe alma, harici araçlar, vekil sunucu ve tanılama
     Alternative providers: Video ve meta veri sağlayıcıları
+    Providers: Sağlayıcılar
+    System: Sistem
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Tam genişlik
+      Per-Page View Types: Sayfaya Göre Görüntüleme Düzenleri
+      Global Setting: Genel ayarı kullan ({viewType})
+      For Page: "{page} için Video Görüntüleme Düzeni"
     Grid Columns:
       Grid Columns: Izgara sütunları
       Playlist Grid Columns: Oynatma listesi ızgara sütunları
@@ -1115,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekran görüntüleri
       Timestamp Notes: Zaman Damgalı Notlar
+      Volume: Ses düzeyi
+      Seeking: Sarma
     Enable FCast: "FCast özelliğini etkinleştir"
     Screenshot:
       Legacy Formats: "Eski biçimler"
@@ -1808,6 +1816,7 @@ Settings:
     Custom Color: Özel renk
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow rozetini her zaman göster
+    Segment Categories: Bölüm kategorileri
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike'ı Etkinleştir
@@ -2341,6 +2350,8 @@ Video:
     Run: "Çalıştır"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
   Save Thumbnail: Küçük Resmi Kaydet
+  IP block account hint: OpenTubeX bu videoları YouTube hesabınızla da oynatabilir. Ayarlar > Hesaplar ve Eşitleme bölümünden oturum açın.
+  Retry With YouTube Account: YouTube hesabıyla yeniden dene
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -2577,6 +2588,7 @@ Tooltips:
     Add to YouTube Watch History: "Oynattığınız videolar YouTube izleme geçmişinize eklenir, böylece YouTube önerileri bunlardan öğrenir. Geçmiş YouTube'da duraklatılmışken hiçbir şey eklenmez."
     YouTube Watch History: "YouTube'un bu kanalla izlediğiniz videoları tüm cihazlarda kaydedip kaydetmeyeceği. Bunu kapatmak YouTube'daki izleme geçmişini duraklatır."
     Rate Videos: "Videolarda ve gönderilerde beğen ve beğenme düğmelerini gösterir. Puanınızı göstermek için açtığınız her video hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmeseler bile hangi videoları açtığınızı öğrenir. Gönderi puanları sorgulanmaz, bu yüzden yalnızca burada verdikleriniz gösterilir."
+    Play With Account: "YouTube bir videoyu oturum açmadan oynatmayı reddettiğinde, örneğin bir IP engeli, “ben robot değilim” doğrulaması veya yaş kısıtlaması nedeniyle, OpenTubeX hesapla yeniden denemeyi önermek yerine videoyu hemen hesabınızla yeniden ister. YouTube bu durumda, izleme geçmişinize eklenmeseler bile bu videolardan hangilerini oynattığınızı öğrenir."
   General Settings:
     Invidious Instance Credentials: 'Yalnızca örnek bir kullanıcı adı ve parola isterse gerekir. Yalnızca bu cihazda saklanır ve yalnızca bu örneğe gönderilir.'
     Reply Notifications: "OpenTubeX, izlediğiniz yorumlara gelen yeni yanıtları denetler. Bir içerik üreticisi yorumlarınızdan birine kalp bıraktığında da sizi bilgilendirir. Bir yorum, yeni yanıt, kalp veya sizin açmanız olmadan 30 gün geçene kadar izlenmeye devam eder. En fazla 50 yorum izlenmeye devam eder; bu nedenle daha fazlasını izlerseniz en uzun süredir etkin olmayan yorumların izlenmesi durdurulur. Herhangi bir yorumu yanındaki zil düğmesiyle izleyin."

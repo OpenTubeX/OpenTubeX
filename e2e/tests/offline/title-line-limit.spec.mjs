@@ -46,7 +46,7 @@ function measure(heading) {
  * @param {number} lines
  */
 async function chooseTitleLines(page, lines) {
-  const appearance = await goToSettingsSection(page, 'appearance')
+  const appearance = await goToSettingsSection(page, 'content-appearance')
   const select = appearance.locator('.select').filter({
     has: page.getByRole('combobox', { name: 'Title Lines' })
   }).locator('select')

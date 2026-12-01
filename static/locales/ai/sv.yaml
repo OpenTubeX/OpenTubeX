@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synkronisera nu"
     Synced: "Synkroniserat med YouTube"
     Sync Failed: "Det gick inte att synkronisera med YouTube: {error}"
+    Play With Account: "Spela upp blockerade videor automatiskt med det här kontot"
   Diagnostics:
     Diagnostics: Diagnostik
     Description: Medan diagnostikloggen är på sparar OpenTubeX de senaste loggmeddelandena i minnet så att du kan bifoga dem till felrapporter. Det sparar eller skickar dem aldrig på egen hand, och när du stänger av loggen raderas de. Rapporter utelämnar kakor, token, IP-adresser och URL-parametrar, men de kan innehålla id:n för videor du har spelat upp, så granska en rapport innan du delar den.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Avancerat
     Advanced Description: Serverdelar, buffring, externa verktyg, proxy och diagnostik
     Alternative providers: Leverantörer av video och metadata
+    Providers: Leverantörer
+    System: System
   Highlight Changed Settings: Markera inställningar som skiljer sig från standardvärdena
   Reset Setting to Default: Återställ inställningen till standardvärdet
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Surfplatta'
     Video View Type:
       Full Width: Full bredd
+      Per-Page View Types: Visningslägen per sida
+      Global Setting: Använd den globala inställningen ({viewType})
+      For Page: Visningsläge för videor i {page}
     Grid Columns:
       Grid Columns: Rutnätskolumner
       Playlist Grid Columns: Rutnätskolumner för spellistor
@@ -1115,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Skärmbilder
       Timestamp Notes: Tidsstämpelanteckningar
+      Volume: Volym
+      Seeking: Spolning
     Enable FCast: "Aktivera FCast"
     Screenshot:
       Legacy Formats: "Äldre format"
@@ -1808,6 +1816,7 @@ Settings:
     Custom Color: Egen färg
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visa alltid DeArrow-märke
+    Segment Categories: Segmentkategorier
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktivera Return YouTube Dislike
@@ -2342,6 +2351,8 @@ Video:
     Run: "Kör"
     LaunchCanceledTemplate: "{externalPlayer} öppnades inte"
   Save Thumbnail: Spara miniatyrbild
+  IP block account hint: OpenTubeX kan också spela upp de här videorna med ditt YouTube-konto. Logga in under Inställningar > Konton och synkronisering.
+  Retry With YouTube Account: Försök igen med YouTube-konto
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
@@ -2578,6 +2589,7 @@ Tooltips:
     Add to YouTube Watch History: "Videor du spelar upp läggs till i din visningshistorik på YouTube, så att rekommendationerna på YouTube lär sig av dem. Inget läggs till medan historiken är pausad på YouTube."
     YouTube Watch History: "Om YouTube sparar videorna du tittar på med den här kanalen, på alla enheter. Om du stänger av detta pausas visningshistoriken på YouTube."
     Rate Videos: "Visar knappar för att gilla och ogilla videor och inlägg. För att visa ditt betyg slås varje video du öppnar upp på YouTube med ditt konto, så YouTube får veta vilka videor du öppnar, även när de inte läggs till i din visningshistorik. Betyg på inlägg slås inte upp, så bara de du ger här visas."
+    Play With Account: "När YouTube vägrar spela upp en video utan inloggning, till exempel på grund av en IP-blockering, en ”jag är inte en robot”-kontroll eller en åldersbegränsning, begär OpenTubeX den genast igen med ditt konto i stället för att erbjuda ett nytt försök med det. YouTube får då veta vilka av dessa videor du spelar upp, även när de inte läggs till i din visningshistorik."
   General Settings:
     Invidious Instance Credentials: 'Behövs bara om instansen ber om ett användarnamn och lösenord. De sparas bara på den här enheten och skickas bara till den här instansen.'
     Reply Notifications: "OpenTubeX kontrollerar kommentarerna du bevakar efter nya svar. Den meddelar dig också när en kreatör ger en av dina kommentarer ett hjärta. En kommentar förblir bevakad tills 30 dagar har gått utan nya svar, hjärtan eller att du öppnar den. Upp till 50 kommentarer förblir bevakade, så om du bevakar fler slutar de som har varit inaktiva längst att bevakas. Bevaka valfri kommentar med klockknappen bredvid den."

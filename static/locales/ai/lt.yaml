@@ -582,6 +582,7 @@ Settings:
     Sync Now: "Sinchronizuoti dabar"
     Synced: "Sinchronizuota su YouTube"
     Sync Failed: "Nepavyko sinchronizuoti su YouTube: {error}"
+    Play With Account: "Automatiškai leisti užblokuotus vaizdo įrašus su šia paskyra"
   Diagnostics:
     Diagnostics: Diagnostika
     Description: Kol diagnostikos žurnalas įjungtas, OpenTubeX laiko naujausius žurnalo pranešimus atmintyje, kad galėtumėte juos pridėti prie pranešimų apie klaidas. Jis niekada jų neišsaugo ir nesiunčia pats, o išjungus žurnalą jie ištrinami. Ataskaitose nėra slapukų, prieigos raktų, IP adresų ir URL parametrų, tačiau jose gali būti jūsų paleistų vaizdo įrašų ID, todėl prieš dalindamiesi ataskaita ją peržiūrėkite.
@@ -650,6 +651,8 @@ Settings:
     Advanced: Išplėstiniai
     Advanced Description: Vidinės sistemos, buferizavimas, išoriniai įrankiai, tarpinis serveris ir diagnostika
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
+    Providers: Teikėjai
+    System: Sistema
   Highlight Changed Settings: Paryškinti nuo numatytųjų pakeistus nustatymus
   Reset Setting to Default: Atkurti numatytąją šio nustatymo reikšmę
   Performance Impact:
@@ -800,6 +803,9 @@ Settings:
       Tablet: 'Planšetinis kompiuteris'
     Video View Type:
       Full Width: Visas plotis
+      Per-Page View Types: Atvaizdavimo tipai pagal puslapį
+      Global Setting: Naudoti bendrąjį nustatymą ({viewType})
+      For Page: "Vaizdo įrašų atvaizdavimo tipas: {page}"
     Grid Columns:
       Grid Columns: Tinklelio stulpeliai
       Playlist Grid Columns: Grojaraščių tinklelio stulpeliai
@@ -1317,6 +1323,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekrano kopijos
       Timestamp Notes: Laiko žymų pastabos
+      Volume: Garsumas
+      Seeking: Persukimas
     Enable FCast: "Įjungti FCast"
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
@@ -2071,6 +2079,7 @@ Settings:
     Custom Color: Pasirinktinė spalva
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
+    Segment Categories: Segmentų kategorijos
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Įjungti „Return YouTube Dislike“
@@ -2738,6 +2747,8 @@ Video:
     Run: "Paleisti"
     LaunchCanceledTemplate: "{externalPlayer} neatidarytas"
   Save Thumbnail: Išsaugoti miniatiūrą
+  IP block account hint: OpenTubeX taip pat gali leisti šiuos vaizdo įrašus su jūsų YouTube paskyra. Prisijunkite skiltyje Nustatymai > Paskyros ir sinchronizavimas.
+  Retry With YouTube Account: Bandyti dar kartą naudojant YouTube paskyrą
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -2999,6 +3010,7 @@ Tooltips:
     Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."
     Sync Subscriptions: "Kanalai, kuriuos užsiprenumeruojate YouTube, įtraukiami į „Visi kanalai“, o kanalai, kurių prenumeratą ten atšaukiate, pašalinami iš visų profilių. Užsiprenumeravus ar atšaukus prenumeratą čia, „Visi kanalai“, tas pats atliekama ir YouTube."
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
+    Play With Account: "Kai YouTube atsisako paleisti vaizdo įrašą neprisijungus, pavyzdžiui, dėl IP blokavimo, patikros „Aš ne robotas“ ar amžiaus apribojimo, OpenTubeX iškart jo užklausia dar kartą su jūsų paskyra, užuot pasiūlęs bandyti dar kartą su ja. Tada YouTube sužino, kuriuos iš šių vaizdo įrašų leidžiate, net jei jie nepridedami prie jūsų žiūrėjimo istorijos."
   General Settings:
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
     Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."

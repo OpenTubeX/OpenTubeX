@@ -166,6 +166,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 import { getDataScope } from '../../../datastores/handlers/index'
 
 import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar'
@@ -344,8 +345,7 @@ watch(showDownloadPrompt, (shown) => {
   else resetDownloadVideos()
 })
 
-/** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const listType = computed(() => store.getters.getListType)
+const listType = useListType()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)

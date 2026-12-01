@@ -16,6 +16,7 @@
     :setting-key="definition.id"
     :select-names="selectNames"
     :select-values="definition.values"
+    :option-icons="optionIcons"
     :disabled="disabled"
     @change="emitUpdate"
   />
@@ -41,6 +42,7 @@ import FtSlider from '../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { getOptionIcons } from '../../helpers/settingOptionIcons'
 
 const props = defineProps({
   definition: {
@@ -64,6 +66,8 @@ const selectNames = computed(() => props.definition.optionLabels?.(t) ?? props.d
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   return t(key)
 }) ?? [])
+// `optionIcons` maps option values to their icons.
+const optionIcons = computed(() => props.definition.optionIcons ? getOptionIcons(props.definition.values, props.definition.optionIcons) : [])
 
 function emitUpdate(value) {
   // Switches for non-boolean settings, such as Data Saver Thumbnails, map to `toggleValues`.

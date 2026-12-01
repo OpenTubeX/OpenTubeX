@@ -633,6 +633,7 @@ Settings:
     Sync Now: "Sinkroniseer nou"
     Synced: "Met YouTube gesinkroniseer"
     Sync Failed: "Kon nie met YouTube sinkroniseer nie: {error}"
+    Play With Account: "Speel versperde video’s outomaties met hierdie rekening"
   Tab Unloading:
     Automatically unload tabs: Ontlaai oortjies outomaties
     Memory threshold: Geheuedrempel
@@ -701,6 +702,8 @@ Settings:
     Advanced: Gevorderd
     Advanced Description: Agterente, buffering, eksterne gereedskap, instaanbediener en diagnostiek
     Alternative providers: Video- en metadataverskaffers
+    Providers: Verskaffers
+    System: Stelsel
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -842,6 +845,9 @@ Settings:
       Install Local API Extension: Installeer die uitbreiding
     Video View Type:
       Full Width: Volle breedte
+      Per-Page View Types: Aansigtipes per bladsy
+      Global Setting: Gebruik globale instelling ({viewType})
+      For Page: Video-aansigtipe vir {page}
     Playlist View Type:
       Playlist View Type: Afspeellys-aansigtipe
     Grid Columns:
@@ -1133,6 +1139,8 @@ Settings:
       Shorts: Kortvideo’s
       Screenshots: Skermkiekies
       Timestamp Notes: Tydstempelnotas
+      Volume: Volume
+      Seeking: Spoel
     Lights Off: Ligte af
     Mirror Video: "Spieël video"
     Show Lights Off Toggle: Wys Ligte af-wisselaar
@@ -2023,6 +2031,7 @@ Settings:
       Excluded Channels: Uitgeslote kanale
       Tooltip: Voer ’n kanaal-ID in om te verhoed dat SponsorBlock-segmente in video’s van daardie kanaal oorgeslaan word. Die ID moet presies ooreenstem en is hooflettersensitief.
     Always Show DeArrow Badge: Wys DeArrow-kenteken altyd
+    Segment Categories: Segmentkategorieë
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktiveer Return YouTube Dislike
@@ -2604,6 +2613,8 @@ Video:
     Run: "Laat loop"
     LaunchCanceledTemplate: "{externalPlayer} is nie oopgemaak nie"
   Save Thumbnail: Bewaar duimnael
+  IP block account hint: OpenTubeX kan hierdie video’s ook met u YouTube-rekening speel. Meld aan onder Instellings > Rekeninge en sinkronisering.
+  Retry With YouTube Account: Probeer weer met YouTube-rekening
 Playlist:
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou
@@ -2841,6 +2852,7 @@ Tooltips:
     Add to YouTube Watch History: "Video’s wat u speel, word by u YouTube-kykgeskiedenis gevoeg, sodat YouTube se aanbevelings daaruit leer. Niks word bygevoeg terwyl die geskiedenis op YouTube onderbreek is nie."
     YouTube Watch History: "Of YouTube die video’s wat u met hierdie kanaal kyk, op elke toestel stoor. As u dit afskakel, word die kykgeskiedenis op YouTube onderbreek."
     Rate Videos: "Wys knoppies om van video's en plasings te hou of nie te hou nie. Om jou gradering te wys, word elke video wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer watter video's jy oopmaak, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie. Graderings van plasings word nie opgesoek nie, so net dié wat jy hier gee, word gewys."
+    Play With Account: "Wanneer YouTube weier om ’n video sonder aanmelding te speel, byvoorbeeld weens ’n IP-versperring, ’n “ek is nie ’n robot nie”-kontrole of ’n ouderdomsbeperking, versoek OpenTubeX dit dadelik weer met jou rekening, in plaas daarvan om aan te bied om dit daarmee weer te probeer. YouTube kom dan te wete watter van hierdie video’s jy speel, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie."
   General Settings:
     Invidious Instance Credentials: 'Slegs nodig as die instansie ''n gebruikersnaam en wagwoord vra. Hulle word slegs op hierdie toestel gestoor en slegs na hierdie instansie gestuur.'
     Reply Notifications: "OpenTubeX kyk die kommentaar wat jy volg na vir nuwe antwoorde. Dit laat jou ook weet wanneer ’n skepper een van jou kommentare ’n hartjie gee. ’n Kommentaar bly gevolg totdat 30 dae verbygaan sonder nuwe antwoorde, hartjies of dat jy dit oopmaak. Tot 50 kommentare bly gevolg, so as jy meer volg, hou jy op om dié te volg wat die langste onaktief was. Volg enige kommentaar met die klokknoppie langsaan."

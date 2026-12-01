@@ -28,7 +28,7 @@ test.describe('large subscribed channel picker', { tag: '@scale' }, () => {
   test.use({ seed })
 
   test('mounts subscriptions in batches and starts over for each search and opening', async ({ page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
     const openPicker = async () => {
       await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
@@ -74,7 +74,7 @@ test.describe('channel settings scroll layout', { tag: '@scale' }, () => {
   test.use({ seed })
 
   test('keeps the subscribed channel search above scrolling results and clamps shorter lists', async ({ app, page, attachScreenshot }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (49)', exact: true }).click()
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
     const picker = page.getByRole('dialog', { name: 'Add subscribed channel', exact: true })
@@ -129,7 +129,7 @@ test.describe('saved channel incremental loading', { tag: '@scale' }, () => {
   test.use({ seed })
 
   test('preserves edits, reveals added channels, and clamps shorter results', async ({ app, page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (49)' }).click()
     const loadMore = page.getByRole('button', { name: 'Load more channels', exact: true })
     const scroller = page.locator('.channelListContainer')

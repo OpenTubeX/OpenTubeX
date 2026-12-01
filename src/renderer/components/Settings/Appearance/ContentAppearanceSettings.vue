@@ -3,143 +3,232 @@
     :title="t('Settings.Categories.Content appearance')"
     :icon="['fas', 'photo-film']"
   >
-    <div class="switchColumnGrid">
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Video Menu Button')"
-          :default-value="showVideoMenuButton"
-          setting-key="showVideoMenuButton"
-          :compact="true"
-          @change="store.dispatch('updateShowVideoMenuButton', $event)"
-        />
-        <FtToggleSwitch
-          v-if="!SUPPORTS_METERED_NETWORK_DETECTION"
-          :label="t('Settings.General Settings.Data Saver Thumbnails')"
-          :default-value="thumbnailDataSaverMode === 'always'"
-          setting-key="thumbnailDataSaverMode"
-          compact
-          :tooltip="t('Tooltips.General Settings.Data Saver Thumbnails')"
-          @change="store.dispatch('updateThumbnailDataSaverMode', $event ? 'always' : 'off')"
-        />
-      </div>
-      <div class="switchColumn">
-        <FtToggleSwitch
-          :label="t('Settings.General Settings.Show Thumbnail Previews')"
-          :default-value="showThumbnailPreviews"
-          setting-key="showThumbnailPreviews"
-          :compact="true"
-          :tooltip="t('Tooltips.General Settings.Show Thumbnail Previews')"
-          @change="updateShowThumbnailPreviews"
-        />
-      </div>
-    </div>
-    <div class="switchGrid generalSelectGrid">
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Video View Type.Video View Type')"
-        :value="listType"
-        setting-key="listType"
-        :select-names="viewTypeNames"
-        :select-values="VIEW_TYPE_VALUES"
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Video View Type.Video View Type')"
         :icon="VIEW_TYPE_ICONS[listType]"
-        @change="updateListType"
-      />
-      <FtSelect
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Video View Type.Video View Type')"
+          :value="listType"
+          setting-key="listType"
+          :select-names="viewTypeNames"
+          :select-values="VIEW_TYPE_VALUES"
+          :option-icons="VIEW_TYPE_OPTION_ICONS"
+          @change="updateListType"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="listType === 'grid'"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Grid Columns.Grid Columns')"
-        :value="gridColumns"
-        setting-key="gridColumns"
-        :select-names="gridColumnNames"
-        :select-values="GRID_COLUMN_VALUES"
+        :title="t('Settings.General Settings.Grid Columns.Grid Columns')"
         :icon="['fas', 'table-columns']"
-        @change="updateGridColumns"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Playlist View Type.Playlist View Type')"
-        :value="playlistViewType"
-        setting-key="playlistViewType"
-        :select-names="viewTypeNames"
-        :select-values="VIEW_TYPE_VALUES"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Grid Columns.Grid Columns')"
+          :value="gridColumns"
+          setting-key="gridColumns"
+          :select-names="gridColumnNames"
+          :select-values="GRID_COLUMN_VALUES"
+          @change="updateGridColumns"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Thumbnail Size')"
+        :tooltip="t('Tooltips.Theme Settings.Thumbnail Size')"
+        :icon="['fas', 'expand']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Thumbnail Size')"
+          :default-value="thumbnailSize"
+          setting-key="thumbnailSize"
+          :min-value="MIN_THUMBNAIL_SIZE"
+          :max-value="maxThumbnailSize"
+          :step="THUMBNAIL_SIZE_STEP"
+          value-extension="%"
+          @input="previewThumbnailSize"
+          @change="updateThumbnailSize"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Playlist View Type.Playlist View Type')"
         :icon="VIEW_TYPE_ICONS[playlistViewType]"
-        @change="updatePlaylistViewType"
-      />
-      <FtSelect
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Playlist View Type.Playlist View Type')"
+          :value="playlistViewType"
+          setting-key="playlistViewType"
+          :select-names="viewTypeNames"
+          :select-values="VIEW_TYPE_VALUES"
+          :option-icons="VIEW_TYPE_OPTION_ICONS"
+          @change="updatePlaylistViewType"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-if="playlistViewType === 'grid'"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Grid Columns.Playlist Grid Columns')"
-        :value="playlistGridColumns"
-        setting-key="playlistGridColumns"
-        :select-names="gridColumnNames"
-        :select-values="GRID_COLUMN_VALUES"
+        :title="t('Settings.General Settings.Grid Columns.Playlist Grid Columns')"
         :icon="['fas', 'table-columns']"
-        @change="updatePlaylistGridColumns"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Title Lines.Title Lines')"
-        :value="titleLineLimit"
-        setting-key="titleLineLimit"
-        :select-names="titleLineLimitNames"
-        :select-values="TITLE_LINE_LIMIT_VALUES"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Grid Columns.Playlist Grid Columns')"
+          :value="playlistGridColumns"
+          setting-key="playlistGridColumns"
+          :select-names="gridColumnNames"
+          :select-values="GRID_COLUMN_VALUES"
+          @change="updatePlaylistGridColumns"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.Theme Settings.Playlist Thumbnail Size')"
+        :tooltip="t('Tooltips.Theme Settings.Playlist Thumbnail Size')"
+        :icon="['fas', 'expand']"
+      >
+        <FtSlider
+          hide-label
+          :label="t('Settings.Theme Settings.Playlist Thumbnail Size')"
+          :default-value="playlistThumbnailSize"
+          setting-key="playlistThumbnailSize"
+          :min-value="MIN_THUMBNAIL_SIZE"
+          :max-value="maxPlaylistThumbnailSize"
+          :step="THUMBNAIL_SIZE_STEP"
+          value-extension="%"
+          @input="previewPlaylistThumbnailSize"
+          @change="updatePlaylistThumbnailSize"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Title Lines.Title Lines')"
         :tooltip="t('Tooltips.General Settings.Title Lines')"
         :icon="['fas', 'align-left']"
-        @change="store.dispatch('updateTitleLineLimit', $event)"
-      />
-      <FtSelect
-        size-to-content
-        :placeholder="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
-        :value="thumbnailPreference"
-        setting-key="thumbnailPreference"
-        :sync-setting-keys="['thumbnailPreference', 'blurThumbnails']"
-        :is-changed="thumbnailPreferenceChanged"
-        :select-names="thumbnailTypeNames"
-        :select-values="THUMBNAIL_TYPE_VALUES"
-        :tooltip="t('Tooltips.General Settings.Thumbnail Preference')"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Title Lines.Title Lines')"
+          :value="titleLineLimit"
+          setting-key="titleLineLimit"
+          :select-names="titleLineLimitNames"
+          :select-values="TITLE_LINE_LIMIT_VALUES"
+          @change="store.dispatch('updateTitleLineLimit', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Show Video Menu Button')"
+        :icon="['fas', 'ellipsis-vertical']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Show Video Menu Button')"
+          hide-label
+          :default-value="showVideoMenuButton"
+          setting-key="showVideoMenuButton"
+          @change="store.dispatch('updateShowVideoMenuButton', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
+        :description="t('Tooltips.General Settings.Thumbnail Preference')"
         :icon="['fas', 'images']"
-        @change="handleThumbnailPreferenceChange"
-        @reset="resetThumbnailPreference"
-      />
-      <FtSelect
-        v-if="SUPPORTS_METERED_NETWORK_DETECTION"
-        size-to-content
-        :placeholder="t('Settings.General Settings.Data Saver Thumbnails')"
-        :value="thumbnailDataSaverMode"
-        setting-key="thumbnailDataSaverMode"
-        :select-names="thumbnailDataSaverModeNames"
-        :select-values="THUMBNAIL_DATA_SAVER_MODE_VALUES"
-        :tooltip="t('Tooltips.General Settings.Data Saver Thumbnails')"
-        :icon="['fas', 'images']"
-        @change="store.dispatch('updateThumbnailDataSaverMode', $event)"
-      />
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
+          :value="thumbnailPreference"
+          setting-key="thumbnailPreference"
+          :sync-setting-keys="['thumbnailPreference', 'blurThumbnails']"
+          :is-changed="thumbnailPreferenceChanged"
+          :select-names="thumbnailTypeNames"
+          :select-values="THUMBNAIL_TYPE_VALUES"
+          @change="handleThumbnailPreferenceChange"
+          @reset="resetThumbnailPreference"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Show Thumbnail Previews')"
+        :description="t('Tooltips.General Settings.Show Thumbnail Previews')"
+        :icon="['fas', 'film']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Show Thumbnail Previews')"
+          hide-label
+          :default-value="showThumbnailPreviews"
+          setting-key="showThumbnailPreviews"
+          @change="updateShowThumbnailPreviews"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Data Saver Thumbnails')"
+        :description="t('Tooltips.General Settings.Data Saver Thumbnails')"
+        :icon="['fas', 'signal']"
+      >
+        <FtSelect
+          v-if="SUPPORTS_METERED_NETWORK_DETECTION"
+          hide-label
+          :placeholder="t('Settings.General Settings.Data Saver Thumbnails')"
+          :value="thumbnailDataSaverMode"
+          setting-key="thumbnailDataSaverMode"
+          :select-names="thumbnailDataSaverModeNames"
+          :select-values="THUMBNAIL_DATA_SAVER_MODE_VALUES"
+          @change="store.dispatch('updateThumbnailDataSaverMode', $event)"
+        />
+        <FtToggleSwitch
+          v-else
+          :label="t('Settings.General Settings.Data Saver Thumbnails')"
+          hide-label
+          :default-value="thumbnailDataSaverMode === 'always'"
+          setting-key="thumbnailDataSaverMode"
+          @change="store.dispatch('updateThumbnailDataSaverMode', $event ? 'always' : 'off')"
+        />
+      </FtSettingsRow>
     </div>
-    <FtSliderGrid>
-      <FtSlider
-        :label="t('Settings.Theme Settings.Thumbnail Size')"
-        :tooltip="t('Tooltips.Theme Settings.Thumbnail Size')"
-        :default-value="thumbnailSize"
-        setting-key="thumbnailSize"
-        :min-value="MIN_THUMBNAIL_SIZE"
-        :max-value="maxThumbnailSize"
-        :step="THUMBNAIL_SIZE_STEP"
-        value-extension="%"
-        @input="previewThumbnailSize"
-        @change="updateThumbnailSize"
-      />
-      <FtSlider
-        :label="t('Settings.Theme Settings.Playlist Thumbnail Size')"
-        :tooltip="t('Tooltips.Theme Settings.Playlist Thumbnail Size')"
-        :default-value="playlistThumbnailSize"
-        setting-key="playlistThumbnailSize"
-        :min-value="MIN_THUMBNAIL_SIZE"
-        :max-value="maxPlaylistThumbnailSize"
-        :step="THUMBNAIL_SIZE_STEP"
-        value-extension="%"
-        @input="previewPlaylistThumbnailSize"
-        @change="updatePlaylistThumbnailSize"
-      />
-    </FtSliderGrid>
+    <PageViewTypeSettings />
+  </FtSettingsSection>
+  <FtSettingsSection
+    :title="t('Settings.Theme Settings.Sections.Player')"
+    :icon="['fas', 'play']"
+  >
+    <div class="settingsRows">
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Use Grid Player Menu')"
+        :description="$t('Tooltips.Theme Settings.Use Grid Player Menu')"
+        :icon="['fas', 'border-all']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Theme Settings.Use Grid Player Menu')"
+          hide-label
+          :default-value="usePlayerMenuGrid"
+          setting-key="usePlayerMenuGrid"
+          @change="updateUsePlayerMenuGrid"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :title="$t('Settings.Theme Settings.Frosted Glass Player UI')"
+        :icon="['fas', 'opacity']"
+      >
+        <FtToggleSwitch
+          :label="$t('Settings.Theme Settings.Frosted Glass Player UI')"
+          hide-label
+          :default-value="useFrostedGlassPlayerUi"
+          setting-key="useFrostedGlassPlayerUi"
+          @change="store.dispatch('updateUseFrostedGlassPlayerUi', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        v-if="IS_CAPACITOR"
+        :title="t('Settings.Theme Settings.Compact Mobile Mini Player')"
+        :icon="['fas', 'picture-in-picture']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Theme Settings.Compact Mobile Mini Player')"
+          hide-label
+          :default-value="compactMobileMiniPlayer"
+          setting-key="compactMobileMiniPlayer"
+          @change="store.dispatch('updateCompactMobileMiniPlayer', $event)"
+        />
+      </FtSettingsRow>
+    </div>
   </FtSettingsSection>
 </template>
 
@@ -147,27 +236,23 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
-import FtSliderGrid from '../../FtSliderGrid/FtSliderGrid.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import PageViewTypeSettings from './PageViewTypeSettings.vue'
 
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
+import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
+import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
 import { MIN_THUMBNAIL_SIZE, THUMBNAIL_SIZE_STEP } from '../../../constants/thumbnailSize'
 
 const { t } = useI18n()
 
-const VIEW_TYPE_VALUES = ['grid', 'fullWidth', 'list']
-const VIEW_TYPE_ICONS = { grid: ['fas', 'grip'], fullWidth: ['fas', 'grip-lines'], list: ['fas', 'list'] }
-
-const viewTypeNames = computed(() => [
-  t('Settings.General Settings.Video View Type.Grid'),
-  t('Settings.General Settings.Video View Type.Full Width'),
-  t('Settings.General Settings.Video View Type.List')
-])
+const { viewTypeNames } = useViewTypeNames()
 
 /** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
 const listType = computed(() => store.getters.getListType)
@@ -249,6 +334,16 @@ const showThumbnailPreviews = computed(() => store.getters.getShowThumbnailPrevi
 
 // Only Android reports metered networks, elsewhere the switch toggles Always.
 const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_CAPACITOR && !process.env.IS_IOS
+const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+
+const usePlayerMenuGrid = computed(() => store.getters.getUsePlayerMenuGrid)
+const useFrostedGlassPlayerUi = computed(() => store.getters.getUseFrostedGlassPlayerUi)
+const compactMobileMiniPlayer = computed(() => store.getters.getCompactMobileMiniPlayer)
+
+/** @param {boolean} value */
+function updateUsePlayerMenuGrid(value) {
+  store.dispatch('updateUsePlayerMenuGrid', value)
+}
 const THUMBNAIL_DATA_SAVER_MODE_VALUES = ['off', 'metered', 'always']
 const thumbnailDataSaverModeNames = computed(() => [
   t('Settings.General Settings.Data Saver Thumbnail Modes.Off'),
@@ -316,5 +411,3 @@ function resetThumbnailPreference() {
   store.dispatch('updateThumbnailPreference', DEFAULT_SETTINGS.thumbnailPreference)
 }
 </script>
-
-<style scoped src="../generalSelectGrid.css" />

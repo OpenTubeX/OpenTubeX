@@ -294,6 +294,7 @@ import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 import { usesInvidiousApi } from '../../../apiBackends'
 
 import {
@@ -342,10 +343,7 @@ const { t } = useI18n()
 const relativeTimeNow = useRelativeTimeClock()
 const { hideSubscriptionFeedType, hideSubscriptionFeedTypeOption } = useHideSubscriptionFeedType(() => props.data.authorId, true)
 
-/** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const listType = computed(() => {
-  return store.getters.getListType
-})
+const listType = useListType()
 
 /** @type {import('vue').ComputedRef<string[]>} */
 const forbiddenTitles = computed(() => {

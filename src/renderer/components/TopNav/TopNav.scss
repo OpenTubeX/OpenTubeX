@@ -207,7 +207,7 @@
 
   &.profiles {
     justify-content: flex-end;
-    margin-inline: auto calc(var(--scrollbar-track-width) + 6px);
+    margin-inline-start: auto;
   }
 
   .navSearchButton {

@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Szinkronizálás most"
     Synced: "Szinkronizálva a YouTube-bal"
     Sync Failed: "Nem sikerült szinkronizálni a YouTube-bal: {error}"
+    Play With Account: "Letiltott videók automatikus lejátszása ezzel a fiókkal"
   Diagnostics:
     Diagnostics: Diagnosztika
     Description: Amíg a diagnosztikai naplózás be van kapcsolva, az OpenTubeX a legutóbbi naplóüzeneteket a memóriában tartja, hogy hibajelentésekhez csatolhasd őket. Soha nem menti és nem küldi el őket magától, a naplózás kikapcsolása pedig törli őket. A jelentések nem tartalmaznak sütiket, tokeneket, IP-címeket és URL-paramétereket, de tartalmazhatják a lejátszott videók azonosítóit, ezért megosztás előtt ellenőrizd a jelentést.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Speciális
     Advanced Description: Háttérszolgáltatások, pufferelés, külső eszközök, proxy és diagnosztika
     Alternative providers: Videó- és metaadat-szolgáltatók
+    Providers: Szolgáltatók
+    System: Rendszer
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Táblagép'
     Video View Type:
       Full Width: Teljes szélesség
+      Per-Page View Types: Oldalankénti nézettípusok
+      Global Setting: Globális beállítás használata ({viewType})
+      For Page: "Videónézet típusa: {page}"
     Grid Columns:
       Grid Columns: Rácsoszlopok
       Playlist Grid Columns: Lejátszási listák rácsoszlopai
@@ -1115,6 +1121,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Képernyőképek
       Timestamp Notes: Időbélyeges jegyzetek
+      Volume: Hangerő
+      Seeking: Tekerés
     Enable FCast: "FCast engedélyezése"
     Screenshot:
       Legacy Formats: "Régebbi formátumok"
@@ -1808,6 +1816,7 @@ Settings:
     Custom Color: Egyéni szín
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
+    Segment Categories: Szegmenskategóriák
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike engedélyezése
@@ -2341,6 +2350,8 @@ Video:
     Run: "Futtatás"
     LaunchCanceledTemplate: "A(z) {externalPlayer} nem nyílt meg"
   Save Thumbnail: Bélyegkép mentése
+  IP block account hint: Az OpenTubeX ezeket a videókat az Ön YouTube-fiókjával is le tudja játszani. Jelentkezzen be a Beállítások > Fiókok és szinkronizálás menüpontban.
+  Retry With YouTube Account: Újrapróbálkozás YouTube-fiókkal
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
@@ -2578,6 +2589,7 @@ Tooltips:
     Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."
     Sync Subscriptions: "Azok a csatornák, amelyekre a YouTube-on feliratkozik, bekerülnek az „Összes csatorna” profilba, azok pedig, amelyekről ott leiratkozik, minden profilból törlődnek. Ha itt az „Összes csatorna” profilban feliratkozik vagy leiratkozik, az a YouTube-on is megtörténik."
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
+    Play With Account: "Ha a YouTube bejelentkezés nélkül nem hajlandó lejátszani egy videót, például IP-tiltás, „nem vagyok robot” ellenőrzés vagy korhatár miatt, az OpenTubeX azonnal újra lekéri a fiókoddal ahelyett, hogy felajánlaná az újrapróbálkozást vele. A YouTube így megtudja, hogy ezek közül mely videókat játszod le, akkor is, ha nem kerülnek be a megtekintési előzményeidbe."
   General Settings:
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
     Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."

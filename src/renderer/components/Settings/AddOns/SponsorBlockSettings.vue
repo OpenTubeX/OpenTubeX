@@ -30,6 +30,23 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          :title="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
+          :icon="['fas', 'clock']"
+        >
+          <FtSlider
+            hide-label
+            :label="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
+            :default-value="sponsorBlockSkippedToastDuration"
+            setting-key="sponsorBlockSkippedToastDuration"
+            :min-value="2"
+            :max-value="15"
+            :step="1"
+            value-extension="s"
+            :disabled="!sponsorBlockShowSkippedToast"
+            @change="handleUpdateSponsorBlockSkippedToastDuration"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
           :icon="['fas', 'pen-to-square']"
         >
@@ -46,19 +63,6 @@
     <template
       v-if="showSponsorBlockUrl"
     >
-      <FtFlexBox v-if="useSponsorBlock">
-        <FtSlider
-          :label="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
-          :default-value="sponsorBlockSkippedToastDuration"
-          setting-key="sponsorBlockSkippedToastDuration"
-          :min-value="2"
-          :max-value="15"
-          :step="1"
-          value-extension="s"
-          :disabled="!sponsorBlockShowSkippedToast"
-          @change="handleUpdateSponsorBlockSkippedToastDuration"
-        />
-      </FtFlexBox>
       <FtFlexBox>
         <FtInput
           ref="sponsorBlockUrlInput"
@@ -153,17 +157,34 @@
           </div>
         </div>
       </FtFlexBox>
-      <FtFlexBox
-        v-if="useSponsorBlock"
-        class="sponsorBlockCategories"
-      >
-        <FtSponsorBlockCategory
-          v-for="category in CATEGORIES"
-          :key="category"
-          :category-name="category"
+      <FtFlexBox v-if="useSponsorBlock">
+        <FtButton
+          data-settings-subpage="sponsorblock-categories"
+          :label="t('Settings.SponsorBlock Settings.Segment Categories')"
+          :icon="['fas', 'sliders']"
+          @click="showCategories = true"
         />
       </FtFlexBox>
     </template>
+    <FtSettingsSubpage
+      :open="showCategories && useSponsorBlock"
+      :title="t('Settings.SponsorBlock Settings.Segment Categories')"
+      :icon="['fac', 'sponsorblock']"
+      @close="showCategories = false"
+    >
+      <FtSettingsSection
+        :title="t('Settings.SponsorBlock Settings.Segment Categories')"
+        hide-title
+      >
+        <div class="sponsorBlockCategories">
+          <FtSponsorBlockCategory
+            v-for="category in CATEGORIES"
+            :key="category"
+            :category-name="category"
+          />
+        </div>
+      </FtSettingsSection>
+    </FtSettingsSubpage>
   </FtSettingsSection>
 </template>
 
@@ -175,6 +196,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
@@ -237,6 +259,7 @@ const showSponsorBlockUrl = computed(() => (
 ))
 
 const sponsorBlockUrlInputRef = useTemplateRef('sponsorBlockUrlInput')
+const showCategories = ref(false)
 
 const sponsorBlockChannelWhitelist = computed(() => store.getters.getSponsorBlockChannelWhitelist)
 const sponsorBlockChannelInfo = ref({})
@@ -411,7 +434,6 @@ watch([sponsorBlockChannelWhitelist, showSponsorBlockChannels, backendOptions, u
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 30px 20px;
-  margin-block-start: 30px;
 }
 
 .sponsorBlockExcludedChannels {

@@ -92,7 +92,7 @@ export async function requestTwitchSignInCode(fetcher) {
   }
   return {
     userCode: data.user_code,
-    signInUrl: TWITCH_ACTIVATION_URL,
+    signInUrl: `${TWITCH_ACTIVATION_URL}?device-code=${encodeURIComponent(data.user_code)}`,
     // Shorter to type on another device
     verificationUrl: 'twitch.tv/activate',
     deviceCode: data.device_code,

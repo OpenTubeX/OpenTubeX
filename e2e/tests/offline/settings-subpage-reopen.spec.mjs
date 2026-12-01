@@ -189,12 +189,12 @@ test.describe('protected settings subpage reopening', () => {
           const store = window.$store
           store.commit('setChannelPlaybackSpeeds', JSON.stringify({ UCaaaaaaaaaaaaaaaaaaaaaa: 1.5 }))
         })
-        const playback = await goToSettingsSection(page, 'playback')
+        const playback = await goToSettingsSection(page, 'channel')
         await playback.getByRole('button', { name: /^Manage Saved Channels/ }).click()
         trigger = page.locator('.channelEntry').getByRole('button', { name: 'Remember another setting for this channel', exact: true })
         popup = page.locator('.iconDropdown')
       } else {
-        const appearance = await goToSettingsSection(page, 'appearance')
+        const appearance = await goToSettingsSection(page, overlay === 'tooltip' ? 'layout' : 'appearance')
         if (overlay === 'tooltip') {
           trigger = appearance.locator('.tooltip .button').first()
           popup = page.locator('body > [role="tooltip"]').visible()
@@ -491,7 +491,7 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.fill(password)
     await passwordInput.press('Enter')
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    const playback = await goToSettingsSection(page, 'playback')
+    const playback = await goToSettingsSection(page, 'channel')
     await playback.getByRole('button', { name: 'Manage Saved Channels (0)', exact: true }).click()
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
     const prompt = page.getByRole('dialog', { name: 'Add subscribed channel', exact: true })
@@ -803,7 +803,7 @@ test.describe('settings subpage reopening', () => {
   test('keeps category scrolling through a direct downloads switch at width 375', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     const width = 375
     await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: Math.round(650 * uiScale / 100) })
-    const category = await goToSettingsSection(page, 'appearance')
+    const category = await goToSettingsSection(page, 'layout')
     const content = page.locator('.settingsContent')
     const scrollbar = content.locator(':scope > .os-scrollbar-vertical')
     for (const resize of [false, true]) {
@@ -879,8 +879,8 @@ test.describe('settings subpage reopening', () => {
   })
 
   for (const { narrow, section, label, tab, title, content } of [
-    { narrow: false, section: 'appearance', label: 'Customize interface', tab: 'fullscreenActions', content: '.selectedAction' },
-    { narrow: true, section: 'playback', label: 'Manage Saved Channels', title: 'Saved Channel Settings', content: '.channelListContainer' },
+    { narrow: false, section: 'layout', label: 'Customize interface', tab: 'fullscreenActions', content: '.selectedAction' },
+    { narrow: true, section: 'channel', label: 'Manage Saved Channels', title: 'Saved Channel Settings', content: '.channelListContainer' },
   ]) {
     test(`keeps ${label}${tab ? ` ${tab} tab` : ''} when settings is closed and reopened${narrow ? ' in a narrow window' : ''}`, async ({ app, page }) => {
       if (narrow) await setWindowSize(app, page, { width: 500, height: 700 })

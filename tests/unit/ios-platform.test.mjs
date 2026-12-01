@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
 import test from 'node:test'
-import { computed, nextTick, ref, watch } from 'vue'
+import { compile, computed, createSSRApp, h, nextTick, ref, watch } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { normalizeSystemAccentColor } from '../../src/materialTheme.js'
 
 async function helper(name, exports, ios = true) {
@@ -99,10 +100,34 @@ test('iOS ignores imported silence skipping preferences while other platforms re
       }
     }
   }
-  for (const key of ['showSkipSilenceButton', 'enableSkipSilenceByDefault']) {
-    const toggle = settings.match(new RegExp(`<FtToggleSwitch\\s[^>]*setting-key="${key}"[^>]*>`))?.[0]
-    assert.ok(toggle)
-    assert.match(toggle, /v-if="!IS_IOS"/)
+  // Both switches share the Skip Silence settings row, which iOS leaves out.
+  const row = [...settings.matchAll(/<FtSettingsRow\s[\s\S]*?<\/FtSettingsRow>/g)]
+    .map(([template]) => template)
+    .find(template => template.includes('setting-key="showSkipSilenceButton"'))
+  assert.ok(row)
+  const render = compile(`<div>${row}</div>`)
+  for (const ios of [true, false]) {
+    const app = createSSRApp({
+      render,
+      setup: () => ({
+        IS_IOS: ios,
+        t: key => key,
+        showSkipSilenceButton: true,
+        enableSkipSilenceByDefault: false,
+        updateShowSkipSilenceButton() {},
+        updateEnableSkipSilenceByDefault() {}
+      })
+    })
+    app.component('FtSettingsRow', {
+      setup: (_props, { slots }) => () => h('div', [slots.default?.(), slots.details?.()])
+    })
+    app.component('FtToggleSwitch', {
+      setup: (_props, { attrs }) => () => h('span', { 'data-setting-key': attrs['setting-key'] })
+    })
+    const html = await renderToString(app)
+    for (const key of ['showSkipSilenceButton', 'enableSkipSilenceByDefault']) {
+      assert.equal(html.includes(`data-setting-key="${key}"`), !ios, `${key} on ${ios ? 'iOS' : 'other platforms'}`)
+    }
   }
 })
 

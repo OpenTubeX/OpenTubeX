@@ -62,7 +62,7 @@ test.describe('channel settings', () => {
   })
 
   test('configures saved channel setting sync beside the manager and in its breadcrumb', async ({ page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
 
     const manageButton = page.getByRole('button', { name: 'Manage Saved Channels (1)' })
     const manageControls = manageButton.locator('..')
@@ -105,7 +105,7 @@ test.describe('channel settings', () => {
   })
 
   test('adds subscriptions without saved channel settings', async ({ attachScreenshot, page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
 
     const settingsWindow = page.locator('.settingsWindow')
@@ -153,7 +153,7 @@ test.describe('channel settings', () => {
   })
 
   test('keeps the subscribed-channel picker open when initialization fails', async ({ page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
@@ -190,7 +190,7 @@ test.describe('channel settings', () => {
   })
 
   test('shows a partially saved channel when initialization cannot roll back', async ({ page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
@@ -221,7 +221,7 @@ test.describe('channel settings', () => {
   })
 
   test('preserves newer edits when initialization rolls back', async ({ page }) => {
-    await goToSettingsSection(page, 'playback')
+    await goToSettingsSection(page, 'channel')
     await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 

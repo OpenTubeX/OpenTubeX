@@ -1,7 +1,7 @@
 import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
 
 test('canceling experimental restart prompts restores both running settings', async ({ page }, testInfo) => {
-  const settings = await goToSettingsSection(page, 'advanced')
+  const settings = await goToSettingsSection(page, 'experimental')
   const labels = ['Disable Hardware Acceleration', 'Replace HTTP Cache']
 
   for (const label of labels) {

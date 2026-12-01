@@ -465,6 +465,7 @@ Settings:
     Sync Now: "Synkronoi nyt"
     Synced: "Synkronoitu YouTuben kanssa"
     Sync Failed: "Synkronointi YouTuben kanssa epäonnistui: {error}"
+    Play With Account: "Toista estetyt videot automaattisesti tällä tilillä"
   Diagnostics:
     Diagnostics: Vianmääritys
     Description: Kun vianmääritysloki on käytössä, OpenTubeX säilyttää viimeisimmät lokiviestit muistissa, jotta voit liittää ne virheraportteihin. Se ei koskaan tallenna tai lähetä niitä itsestään, ja lokin poistaminen käytöstä poistaa ne. Raportit jättävät pois evästeet, tunnukset, IP-osoitteet ja URL-parametrit, mutta ne voivat sisältää toistamiesi videoiden tunnuksia, joten tarkista raportti ennen kuin jaat sen.
@@ -537,6 +538,8 @@ Settings:
     Advanced: Lisäasetukset
     Advanced Description: Taustapalvelut, puskurointi, ulkoiset työkalut, välityspalvelin ja vianmääritys
     Alternative providers: Video- ja metatietojen palveluntarjoajat
+    Providers: Palveluntarjoajat
+    System: Järjestelmä
   Highlight Changed Settings: Korosta oletuksista poikkeavat asetukset
   Reset Setting to Default: Palauta tämä asetus oletusarvoon
   Performance Impact:
@@ -678,6 +681,9 @@ Settings:
       Tablet: 'Tabletti'
     Video View Type:
       Full Width: Koko leveys
+      Per-Page View Types: Sivukohtaiset asettelut
+      Global Setting: Käytä yleistä asetusta ({viewType})
+      For Page: "Videonäkymän asettelu: {page}"
     Grid Columns:
       Grid Columns: Ruudukon sarakkeet
       Playlist Grid Columns: Soittolistojen ruudukon sarakkeet
@@ -1118,6 +1124,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Kuvakaappaukset
       Timestamp Notes: Aikaleimamuistiinpanot
+      Volume: Äänenvoimakkuus
+      Seeking: Kelaus
     Enable FCast: "Ota FCast käyttöön"
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
     Timestamp Notes:
@@ -1810,6 +1818,7 @@ Settings:
     Custom Color: Mukautettu väri
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
+    Segment Categories: Segmenttiluokat
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ota Return YouTube Dislike käyttöön
@@ -2350,6 +2359,8 @@ Video:
     Run: "Suorita"
     LaunchCanceledTemplate: "Kohdetta {externalPlayer} ei avattu"
   Save Thumbnail: Tallenna pikkukuva
+  IP block account hint: OpenTubeX voi toistaa nämä videot myös YouTube-tililläsi. Kirjaudu sisään kohdassa Asetukset > Tilit ja synkronointi.
+  Retry With YouTube Account: Yritä uudelleen YouTube-tilillä
 Playlist:
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
@@ -2586,6 +2597,7 @@ Tooltips:
     Rate Videos: "Näyttää videoissa ja julkaisuissa tykkää- ja en tykkää -painikkeet. Arviosi näyttämiseksi jokainen avaamasi video haetaan YouTubesta tililläsi, joten YouTube saa tietää, mitä videoita avaat, vaikka niitä ei lisättäisi katseluhistoriaasi. Julkaisujen arvioita ei haeta, joten vain täällä antamasi arviot näkyvät."
     Sync Subscriptions: "YouTubessa tilaamasi kanavat lisätään profiiliin ”Kaikki kanavat”, ja kanavat, joiden tilauksen perut siellä, poistetaan kaikista profiileista. Kun tilaat kanavan tai perut tilauksen täällä profiilissa ”Kaikki kanavat”, sama tehdään myös YouTubessa."
     Sync Playlists: "YouTube-soittolistasi, ”Katso myöhemmin” ja ”Tykätyt videot” näkyvät kohdassa ”Omat soittolistat”, ja niihin täällä tekemäsi muutokset tehdään myös YouTubessa. Niitä ei synkronoida muille laitteillesi, eikä niitä sisällytetä, kun viet kaikki soittolistat tai varmuuskopioit tietosi. Kun poistat tämän käytöstä tai kirjaudut ulos, voit säilyttää ne tällä laitteella tavallisina soittolistoina. Ne säilyvät YouTubessa joka tapauksessa."
+    Play With Account: "Kun YouTube kieltäytyy toistamasta videota ilman kirjautumista, esimerkiksi IP-eston, ”en ole robotti” -tarkistuksen tai ikärajoituksen vuoksi, OpenTubeX pyytää sen heti uudelleen tililläsi sen sijaan, että tarjoaisi uutta yritystä sillä. YouTube saa silloin tietää, mitä näistä videoista toistat, vaikka niitä ei lisättäisi katseluhistoriaasi."
   General Settings:
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
     Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."

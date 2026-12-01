@@ -525,6 +525,7 @@ Settings:
     Sync Now: "ابھی سنک کریں"
     Synced: "YouTube کے ساتھ سنک ہو گیا"
     Sync Failed: "YouTube کے ساتھ سنک نہیں ہو سکا: {error}"
+    Play With Account: "بلاک شدہ ویڈیوز اس اکاؤنٹ کے ساتھ خودکار طور پر چلائیں"
   Tab Unloading:
     Automatically unload tabs: ٹیبز خود بخود ان لوڈ کریں
     Memory threshold: میموری کی حد
@@ -593,6 +594,8 @@ Settings:
     Advanced: ایڈوانسڈ
     Advanced Description: بیک اینڈز، بفرنگ، بیرونی ٹولز، پراکسی اور تشخیص
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
+    Providers: فراہم کنندگان
+    System: سسٹم
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -729,6 +732,9 @@ Settings:
       Install Local API Extension: ایکسٹینشن انسٹال کریں
     Video View Type:
       Full Width: پوری چوڑائی
+      Per-Page View Types: ہر صفحے کے لیے دیکھنے کی اقسام
+      Global Setting: عمومی ترتیب استعمال کریں ({viewType})
+      For Page: "{page} کے لیے ویڈیو دیکھنے کی قسم"
     Playlist View Type:
       Playlist View Type: پلے لسٹ دیکھنے کی قسم
     Grid Columns:
@@ -1017,6 +1023,8 @@ Settings:
       Shorts: شارٹس
       Screenshots: اسکرین شاٹس
       Timestamp Notes: ٹائم اسٹیمپ نوٹس
+      Volume: والیوم
+      Seeking: آگے پیچھے کرنا
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
     Show Lights Off Toggle: لائٹس بند کا ٹوگل دکھائیں
@@ -1890,6 +1898,7 @@ Settings:
       Excluded Channels: خارج شدہ چینلز
       Tooltip: کسی چینل کی ویڈیوز میں SponsorBlock سیگمنٹس کو اسکیپ ہونے سے روکنے کے لیے اس چینل کی ID درج کریں۔ ID بالکل مماثل ہونی چاہیے اور اس میں بڑے اور چھوٹے حروف کا فرق ہوتا ہے۔
     Always Show DeArrow Badge: DeArrow بیج ہمیشہ دکھائیں
+    Segment Categories: حصوں کے زمرے
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike فعال کریں
@@ -2463,6 +2472,8 @@ Video:
     Run: "چلائیں"
     LaunchCanceledTemplate: "{externalPlayer} نہیں کھولا گیا"
   Save Thumbnail: تھمب نیل محفوظ کریں
+  IP block account hint: OpenTubeX یہ ویڈیوز آپ کے YouTube اکاؤنٹ کے ساتھ بھی چلا سکتا ہے۔ سیٹنگز > اکاؤنٹس اور سنک میں سائن ان کریں۔
+  Retry With YouTube Account: YouTube اکاؤنٹ کے ساتھ دوبارہ کوشش کریں
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
@@ -2701,6 +2712,7 @@ Tooltips:
     Add to YouTube Watch History: "آپ جو ویڈیوز چلاتے ہیں وہ آپ کی YouTube واچ ہسٹری میں شامل ہو جاتی ہیں، تاکہ YouTube کی تجاویز ان سے سیکھیں۔ جب YouTube پر ہسٹری موقوف ہو تو کچھ بھی شامل نہیں کیا جاتا۔"
     YouTube Watch History: "آیا YouTube ان ویڈیوز کو محفوظ کرتا ہے جو آپ اس چینل کے ساتھ دیکھتے ہیں، ہر ڈیوائس پر۔ اسے بند کرنے سے YouTube پر واچ ہسٹری موقوف ہو جاتی ہے۔"
     Rate Videos: "ویڈیوز اور پوسٹس پر پسند اور ناپسند کے بٹن دکھاتا ہے۔ آپ کی درجہ بندی دکھانے کے لیے، آپ کی کھولی ہوئی ہر ویڈیو آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہے، اس لیے YouTube جان لیتا ہے کہ آپ کون سی ویڈیوز کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہوں۔ پوسٹس کی درجہ بندی تلاش نہیں کی جاتی، اس لیے صرف وہی دکھائی دیتی ہیں جو آپ یہاں دیتے ہیں۔"
+    Play With Account: "جب YouTube سائن ان کیے بغیر کوئی ویڈیو چلانے سے انکار کرتا ہے، مثلاً آئی پی بلاک، “میں روبوٹ نہیں ہوں” کی جانچ یا عمر کی پابندی کی وجہ سے، تو OpenTubeX اکاؤنٹ کے ساتھ دوبارہ کوشش کی پیشکش کرنے کے بجائے آپ کے اکاؤنٹ کے ساتھ اسے فوراً دوبارہ طلب کرتا ہے۔ پھر YouTube کو معلوم ہو جاتا ہے کہ آپ ان میں سے کون سی ویڈیوز چلاتے ہیں، چاہے وہ آپ کی دیکھنے کی ہسٹری میں شامل نہ کی جائیں۔"
   General Settings:
     Invidious Instance Credentials: 'صرف اس صورت میں ضروری ہے جب انسٹینس صارف نام اور پاس ورڈ مانگے۔ یہ صرف اسی آلے پر محفوظ ہوتے ہیں اور صرف اسی انسٹینس کو بھیجے جاتے ہیں۔'
     Reply Notifications: "OpenTubeX آپ کے زیرِ نگرانی تبصروں پر نئے جوابات چیک کرتا ہے۔ جب کوئی تخلیق کار آپ کے کسی تبصرے کو دل دے تو یہ آپ کو اس کی اطلاع بھی دیتا ہے۔ کوئی تبصرہ اس وقت تک زیرِ نگرانی رہتا ہے جب تک 30 دن نئے جوابات، دل یا آپ کے اسے کھولنے کے بغیر نہ گزر جائیں۔ زیادہ سے زیادہ 50 تبصرے زیرِ نگرانی رہتے ہیں، اس لیے مزید تبصروں کی نگرانی شروع کرنے پر سب سے طویل عرصے سے غیر فعال تبصروں کی نگرانی ختم ہو جاتی ہے۔ کسی بھی تبصرے کو اس کے ساتھ موجود گھنٹی کے بٹن سے زیرِ نگرانی رکھیں۔"

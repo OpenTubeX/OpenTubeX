@@ -467,6 +467,7 @@ Settings:
     Sync Now: "İndi sinxronlaşdır"
     Synced: "YouTube ilə sinxronlaşdırıldı"
     Sync Failed: "YouTube ilə sinxronlaşdırmaq mümkün olmadı: {error}"
+    Play With Account: "Bloklanmış videoları avtomatik olaraq bu hesabla oynat"
   Diagnostics:
     Diagnostics: Diaqnostika
     Description: Diaqnostika jurnalı aktiv olduqda OpenTubeX son jurnal mesajlarını yaddaşda saxlayır ki, onları xəta hesabatlarına əlavə edə biləsiniz. Onları heç vaxt özbaşına saxlamır və ya göndərmir, jurnalı söndürdükdə isə onlar silinir. Hesabatlara kukilər, tokenlər, IP ünvanları və URL parametrləri daxil edilmir, lakin oynatdığınız videoların ID-ləri ola bilər, ona görə də hesabatı paylaşmazdan əvvəl yoxlayın.
@@ -539,6 +540,8 @@ Settings:
     Advanced: Qabaqcıl
     Advanced Description: Backend-lər, buferləmə, xarici alətlər, proksi və diaqnostika
     Alternative providers: Video və metaməlumat təminatçıları
+    Providers: Provayderlər
+    System: Sistem
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -680,6 +683,9 @@ Settings:
       Open in YouTube: YouTube-da aç
     Video View Type:
       Full Width: Tam en
+      Per-Page View Types: Hər Səhifə Üçün Görünüş Növləri
+      Global Setting: Ümumi ayarı istifadə et ({viewType})
+      For Page: "{page} üçün Video Görünüş Növü"
     Grid Columns:
       Grid Columns: Şəbəkə sütunları
       Playlist Grid Columns: Pleylist şəbəkə sütunları
@@ -1117,6 +1123,8 @@ Settings:
       Shorts: Shorts
       Screenshots: Ekran görüntüləri
       Timestamp Notes: Zaman nişanlı qeydlər
+      Volume: Səs səviyyəsi
+      Seeking: Sarıma
     Enable FCast: "FCast aktivləşdir"
     Screenshot:
       Legacy Formats: "Köhnə formatlar"
@@ -1811,6 +1819,7 @@ Settings:
     Custom Color: Fərdi rəng
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
+    Segment Categories: Seqment kateqoriyaları
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike aktivləşdir
@@ -2353,6 +2362,8 @@ Video:
     Run: "İşə sal"
     LaunchCanceledTemplate: "{externalPlayer} açılmadı"
   Save Thumbnail: Miniatürü Saxla
+  IP block account hint: OpenTubeX bu videoları YouTube hesabınızla da oynada bilər. Tənzimləmələr > Hesablar və sinxronizasiya bölməsində daxil olun.
+  Retry With YouTube Account: YouTube hesabı ilə yenidən sına
 Playlist:
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -2590,6 +2601,7 @@ Tooltips:
     Add to YouTube Watch History: "Oxutduğunuz videolar YouTube baxış tarixçənizə əlavə olunur, beləliklə YouTube tövsiyələri onlardan öyrənir. YouTube-da tarixçə dayandırılıbsa, heç nə əlavə olunmur."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
     Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
+    Play With Account: "YouTube daxil olmadan videonu oynatmaqdan imtina etdikdə, məsələn, IP bloku, «robot deyiləm» yoxlaması və ya yaş məhdudiyyəti səbəbindən, OpenTubeX hesabla yenidən cəhd etməyi təklif etmək əvəzinə onu dərhal hesabınızla yenidən sorğulayır. Bu zaman YouTube bu videolardan hansılarını oynatdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilmədikdə belə."
   General Settings:
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
     Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə də sizə bildirir. Şərh, yeni cavab, ürək olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."
