@@ -4471,6 +4471,7 @@ YouTube Account:
 Twitch Account:
   Send a Message: "Send a message as {name}"
   Send: "Send"
+  Message Unconfirmed: "Twitch did not confirm your message, so it may not have been sent."
   Follow Failed: "Could not follow {name} on Twitch: {error}"
   Unfollow Failed: "Could not unfollow {name} on Twitch: {error}"
   Follows Synced: "Followed channels synced from Twitch: {added} added, {removed} removed"

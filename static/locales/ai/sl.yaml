@@ -3841,6 +3841,7 @@ Removed Videos:
     Unlisted: "{channel} je videoposnetek nastavil kot nenavedenega"
     Unavailable: Videoposnetek kanala {channel} ni več na voljo
 Twitch Account:
+  Message Unconfirmed: "Twitch sporočila ni potrdil, zato morda ni bilo poslano."
   Send a Message: Pošlji sporočilo kot {name}
   Send: Pošlji
   Follow Failed: "Spremljanje kanala {name} v storitvi Twitch ni uspelo: {error}"

@@ -3262,6 +3262,7 @@ Removed Videos:
     Unlisted: "{channel}が動画を限定公開にしました"
     Unavailable: "{channel}の動画が利用できなくなりました"
 Twitch Account:
+  Message Unconfirmed: "Twitch がメッセージを確認しなかったため、送信されていない可能性があります。"
   Send a Message: "{name} としてメッセージを送信"
   Send: 送信
   Follow Failed: "Twitch で {name} をフォローできませんでした: {error}"

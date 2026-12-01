@@ -2528,6 +2528,7 @@ Removed Videos:
     Unlisted: Kanał {channel} ustawił film jako niepubliczny
     Unavailable: Film z kanału {channel} nie jest już dostępny
 Twitch Account:
+  Message Unconfirmed: "Twitch nie potwierdził wiadomości, więc mogła nie zostać wysłana."
   Send a Message: Wyślij wiadomość jako {name}
   Send: Wyślij
   Follow Failed: "Nie udało się obserwować kanału {name} na Twitchu: {error}"

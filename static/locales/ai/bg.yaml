@@ -3299,6 +3299,7 @@ Removed Videos:
     Unlisted: "{channel} скри видеоклип от списъка"
     Unavailable: Видеоклип от {channel} вече не е наличен
 Twitch Account:
+  Message Unconfirmed: "Twitch не потвърди съобщението, така че то може да не е изпратено."
   Send a Message: Изпращане на съобщение като {name}
   Send: Изпращане
   Follow Failed: "Следването на {name} в Twitch не беше успешно: {error}"

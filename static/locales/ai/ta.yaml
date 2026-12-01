@@ -3327,6 +3327,7 @@ Removed Videos:
     Unlisted: "{channel} ஒரு காணொளியைப் பட்டியலிடப்படாததாக்கியது"
     Unavailable: "{channel} சேனலின் ஒரு காணொளி இனி கிடைக்கவில்லை"
 Twitch Account:
+  Message Unconfirmed: "Twitch செய்தியை உறுதிப்படுத்தவில்லை, எனவே அது அனுப்பப்படாமல் இருக்கலாம்."
   Send a Message: "{name} ஆக ஒரு செய்தியை அனுப்பு"
   Send: அனுப்பு
   Follow Failed: "Twitch இல் {name} ஐப் பின்தொடர முடியவில்லை: {error}"

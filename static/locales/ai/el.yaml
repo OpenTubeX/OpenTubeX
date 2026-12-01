@@ -3277,6 +3277,7 @@ Removed Videos:
     Unlisted: Το κανάλι {channel} κατάργησε την καταχώριση ενός βίντεο
     Unavailable: Ένα βίντεο από το κανάλι {channel} δεν είναι πλέον διαθέσιμο
 Twitch Account:
+  Message Unconfirmed: "Το Twitch δεν επιβεβαίωσε το μήνυμα, οπότε ίσως δεν στάλθηκε."
   Send a Message: Αποστολή μηνύματος ως {name}
   Send: Αποστολή
   Follow Failed: "Δεν ήταν δυνατή η ακολούθηση του {name} στο Twitch: {error}"

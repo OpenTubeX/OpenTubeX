@@ -3320,6 +3320,7 @@ Removed Videos:
     Unlisted: "{channel} a făcut nelistat un videoclip"
     Unavailable: Un videoclip de la {channel} nu mai este disponibil
 Twitch Account:
+  Message Unconfirmed: "Twitch nu a confirmat mesajul, așa că este posibil să nu fi fost trimis."
   Send a Message: Trimiteți un mesaj ca {name}
   Send: Trimiteți
   Follow Failed: "Urmărirea canalului {name} pe Twitch nu a reușit: {error}"

@@ -3262,6 +3262,7 @@ Removed Videos:
     Unlisted: "{channel} tornou um vídeo não listado"
     Unavailable: Um vídeo de {channel} já não está disponível
 Twitch Account:
+  Message Unconfirmed: "A Twitch não confirmou a mensagem, pelo que pode não ter sido enviada."
   Send a Message: Enviar uma mensagem como {name}
   Send: Enviar
   Follow Failed: "Não foi possível seguir {name} na Twitch: {error}"

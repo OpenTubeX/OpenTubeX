@@ -3289,6 +3289,7 @@ Removed Videos:
     Unlisted: "{channel} menjadikan sebuah video tidak terdaftar"
     Unavailable: Sebuah video dari {channel} tidak tersedia lagi
 Twitch Account:
+  Message Unconfirmed: "Twitch tidak mengonfirmasi pesan, jadi pesan mungkin tidak terkirim."
   Send a Message: Kirim pesan sebagai {name}
   Send: Kirim
   Follow Failed: "Tidak dapat mengikuti {name} di Twitch: {error}"

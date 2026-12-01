@@ -3262,6 +3262,7 @@ Removed Videos:
     Unlisted: Kanál {channel} nastavil video jako neveřejné
     Unavailable: Video z kanálu {channel} již není dostupné
 Twitch Account:
+  Message Unconfirmed: "Twitch zprávu nepotvrdil, takže možná nebyla odeslána."
   Send a Message: Odeslat zprávu jako {name}
   Send: Odeslat
   Follow Failed: "Nepodařilo se začít sledovat {name} na Twitchi: {error}"

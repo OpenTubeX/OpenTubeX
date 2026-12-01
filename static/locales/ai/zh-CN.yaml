@@ -3262,6 +3262,7 @@ Removed Videos:
     Unlisted: "{channel} 将一个视频设为不公开列出"
     Unavailable: "{channel} 的一个视频已不可用"
 Twitch Account:
+  Message Unconfirmed: "Twitch 未确认这条消息，因此它可能没有发出。"
   Send a Message: 以 {name} 的身份发送消息
   Send: 发送
   Follow Failed: 无法在 Twitch 上关注 {name}：{error}

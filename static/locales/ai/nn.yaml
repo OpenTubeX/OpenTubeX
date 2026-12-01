@@ -3657,6 +3657,7 @@ Removed Videos:
     Unlisted: "{channel} gjorde ein video ikkje oppført"
     Unavailable: Ein video frå {channel} er ikkje lenger tilgjengeleg
 Twitch Account:
+  Message Unconfirmed: "Twitch stadfesta ikkje meldinga, så ho er kanskje ikkje send."
   Send a Message: Send ei melding som {name}
   Send: Send
   Follow Failed: "Klarte ikkje å følgje {name} på Twitch: {error}"

@@ -3326,6 +3326,7 @@ Removed Videos:
     Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
     Unavailable: סרטון מהערוץ {channel} כבר לא זמין
 Twitch Account:
+  Message Unconfirmed: "Twitch לא אישרה את ההודעה, ולכן ייתכן שהיא לא נשלחה."
   Send a Message: שליחת הודעה בתור {name}
   Send: שליחה
   Follow Failed: "לא ניתן לעקוב אחר {name} ב־Twitch: {error}"

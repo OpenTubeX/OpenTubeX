@@ -3272,6 +3272,7 @@ Removed Videos:
     Unlisted: "{channel} bir videonu siyahıdan çıxardı"
     Unavailable: "{channel} kanalından bir video artıq mövcud deyil"
 Twitch Account:
+  Message Unconfirmed: "Twitch mesajı təsdiqləmədi, ona görə də o, göndərilməmiş ola bilər."
   Send a Message: "{name} kimi mesaj göndər"
   Send: Göndər
   Follow Failed: "{name} kanalını Twitch-də izləmək mümkün olmadı: {error}"

@@ -3278,6 +3278,7 @@ Removed Videos:
     Unlisted: "{channel} gerði myndskeið óskráð"
     Unavailable: Myndskeið frá {channel} er ekki lengur tiltækt
 Twitch Account:
+  Message Unconfirmed: "Twitch staðfesti ekki skilaboðin, svo þau hafa hugsanlega ekki verið send."
   Send a Message: Senda skilaboð sem {name}
   Send: Senda
   Follow Failed: "Ekki tókst að fylgja {name} á Twitch: {error}"

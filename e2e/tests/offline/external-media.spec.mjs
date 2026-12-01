@@ -4050,6 +4050,8 @@ test.describe('with a Twitch account', () => {
         for (const line of String(message).split('\r\n').filter(Boolean)) {
           ircLines.push(line)
           if (line.startsWith('JOIN ')) ws.send(userState(null))
+          // Twitch drops some messages without a word.
+          if (line === 'PRIVMSG #example :Dropped') continue
           if (line === 'PRIVMSG #example :Too fast') {
             ws.send('@msg-id=msg_ratelimit :tmi.twitch.tv NOTICE #example :Your message was not sent because you are sending messages too quickly.\r\n')
           } else if (line.startsWith('PRIVMSG ')) {
@@ -4088,6 +4090,18 @@ test.describe('with a Twitch account', () => {
     await expect(chat.getByRole('status')).toHaveText('Your message was not sent because you are sending messages too quickly.')
     await expect(chat.locator('.comment').filter({ hasText: 'Too fast' })).toHaveCount(0)
     expect(ircLines).toEqual(expect.arrayContaining(['PRIVMSG #example :Hello chat', 'PRIVMSG #example :Too fast']))
+
+    // A message Twitch never answers holds back the next one until chat reconnects
+    await composer.fill('Dropped')
+    await composer.press('Enter')
+    await composer.fill('After reconnecting')
+    await composer.press('Enter')
+    await expect(composer).toHaveValue('After reconnecting')
+    await expect(chat.getByRole('status')).toHaveText('Twitch did not confirm your message, so it may not have been sent.', { timeout: 15_000 })
+    await expect.poll(() => ircLines.filter(line => line === 'JOIN #example').length).toBe(2)
+    await composer.press('Enter')
+    await expect(chat.locator('.comment').filter({ hasText: 'After reconnecting' })).toContainText('ExampleViewer')
+    await expect(chat.locator('.comment').filter({ hasText: 'Dropped' })).toHaveCount(0)
   })
 
   test('plays a Twitch VOD with the account when yt-dlp fails and Twitch has no previews of it', async ({ app, page }) => {

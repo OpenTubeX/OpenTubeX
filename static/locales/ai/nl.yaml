@@ -3335,6 +3335,7 @@ Removed Videos:
     Unlisted: "{channel} heeft een video verborgen"
     Unavailable: Een video van {channel} is niet meer beschikbaar
 Twitch Account:
+  Message Unconfirmed: "Twitch heeft het bericht niet bevestigd, dus het is mogelijk niet verzonden."
   Send a Message: Bericht versturen als {name}
   Send: Versturen
   Follow Failed: "Kan {name} niet volgen op Twitch: {error}"

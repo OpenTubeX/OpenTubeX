@@ -3325,6 +3325,7 @@ Removed Videos:
     Unlisted: ألغت {channel} إدراج فيديو
     Unavailable: لم يعد فيديو من {channel} متاحًا
 Twitch Account:
+  Message Unconfirmed: "لم يؤكد Twitch الرسالة، لذا ربما لم تُرسل."
   Send a Message: إرسال رسالة باسم {name}
   Send: إرسال
   Follow Failed: "تعذّرت متابعة {name} على Twitch: {error}"

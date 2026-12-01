@@ -3301,6 +3301,7 @@ Removed Videos:
     Unlisted: Tynnodd {channel} fideo o'r rhestr
     Unavailable: Nid yw fideo gan {channel} ar gael mwyach
 Twitch Account:
+  Message Unconfirmed: "Ni chadarnhaodd Twitch y neges, felly efallai nad yw wedi'i hanfon."
   Send a Message: Anfon neges fel {name}
   Send: Anfon
   Follow Failed: "Methu dilyn {name} ar Twitch: {error}"

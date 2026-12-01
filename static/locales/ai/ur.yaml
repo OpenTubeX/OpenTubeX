@@ -3333,6 +3333,7 @@ Removed Videos:
     Unlisted: "{channel} نے ایک ویڈیو ان لسٹڈ کر دی"
     Unavailable: "{channel} کی ایک ویڈیو اب دستیاب نہیں ہے"
 Twitch Account:
+  Message Unconfirmed: "Twitch نے پیغام کی تصدیق نہیں کی، اس لیے ہو سکتا ہے یہ نہ بھیجا گیا ہو۔"
   Send a Message: "{name} کے طور پر پیغام بھیجیں"
   Send: بھیجیں
   Follow Failed: "Twitch پر {name} کو فالو نہیں کیا جا سکا: {error}"

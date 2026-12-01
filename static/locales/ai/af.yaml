@@ -3473,6 +3473,7 @@ Removed Videos:
     Unlisted: "{channel} het ’n video ongelys gemaak"
     Unavailable: ’n Video van {channel} is nie meer beskikbaar nie
 Twitch Account:
+  Message Unconfirmed: "Twitch het die boodskap nie bevestig nie, dus is dit dalk nie gestuur nie."
   Send a Message: Stuur ’n boodskap as {name}
   Send: Stuur
   Follow Failed: "Kon nie {name} op Twitch volg nie: {error}"

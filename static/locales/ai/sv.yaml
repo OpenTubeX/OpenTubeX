@@ -3262,6 +3262,7 @@ Removed Videos:
     Unlisted: "{channel} gjorde en video olistad"
     Unavailable: En video från {channel} är inte längre tillgänglig
 Twitch Account:
+  Message Unconfirmed: "Twitch bekräftade inte meddelandet, så det kanske inte skickades."
   Send a Message: Skicka ett meddelande som {name}
   Send: Skicka
   Follow Failed: "Det gick inte att följa {name} på Twitch: {error}"

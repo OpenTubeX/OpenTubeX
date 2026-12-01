@@ -3263,6 +3263,7 @@ Removed Videos:
     Unlisted: "{channel} nelistigis videaĵon"
     Unavailable: Videaĵo de {channel} ne plu disponeblas
 Twitch Account:
+  Message Unconfirmed: "Twitch ne konfirmis la mesaĝon, do eble ĝi ne estis sendita."
   Send a Message: Sendi mesaĝon kiel {name}
   Send: Sendi
   Follow Failed: "Ne eblis sekvi {name} ĉe Twitch: {error}"

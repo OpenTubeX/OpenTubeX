@@ -3359,6 +3359,7 @@ Removed Videos:
     Unlisted: "{channel} gjorde en video ikke-noteret"
     Unavailable: En video fra {channel} er ikke længere tilgængelig
 Twitch Account:
+  Message Unconfirmed: "Twitch bekræftede ikke beskeden, så den er muligvis ikke sendt."
   Send a Message: Send en besked som {name}
   Send: Send
   Follow Failed: "Kunne ikke følge {name} på Twitch: {error}"

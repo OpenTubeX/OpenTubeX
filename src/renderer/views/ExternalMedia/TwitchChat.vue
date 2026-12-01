@@ -497,8 +497,12 @@ function sendMessage(text) {
   if (!message || !joined.value || pendingMessage !== null || socket?.readyState !== WebSocket.OPEN) return
   socket.send(`PRIVMSG #${props.target.id} :${message}\r\n`)
   pendingMessage = message
-  // Twitch dropped it, so a new connection starts over without it.
-  pendingTimer = setTimeout(reconnect, CONFIRMATION_TIMEOUT_MS)
+  // Twitch dropped it, so a new connection starts over without it. It is not
+  // sent again, as it may have arrived after all.
+  pendingTimer = setTimeout(() => {
+    chatNotice.value = t('Twitch Account.Message Unconfirmed')
+    reconnect()
+  }, CONFIRMATION_TIMEOUT_MS)
   chatNotice.value = ''
   composer.value?.clear()
   // Shows the message once Twitch confirms it.

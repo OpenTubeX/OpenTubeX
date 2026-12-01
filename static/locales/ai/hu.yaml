@@ -3263,6 +3263,7 @@ Removed Videos:
     Unlisted: "{channel} listázatlanná tett egy videót"
     Unavailable: "{channel} egyik videója már nem érhető el"
 Twitch Account:
+  Message Unconfirmed: "A Twitch nem erősítette meg az üzenetet, ezért lehet, hogy nem lett elküldve."
   Send a Message: Üzenet küldése {name} néven
   Send: Küldés
   Follow Failed: "Nem sikerült követni a(z) {name} csatornát a Twitchen: {error}"

@@ -3718,6 +3718,7 @@ Removed Videos:
     Unlisted: "{channel}에서 동영상을 일부 공개로 전환했습니다"
     Unavailable: "{channel}의 동영상을 더 이상 사용할 수 없습니다"
 Twitch Account:
+  Message Unconfirmed: "Twitch에서 메시지를 확인하지 않아 전송되지 않았을 수 있습니다."
   Send a Message: "{name}(으)로 메시지 보내기"
   Send: 보내기
   Follow Failed: "Twitch에서 {name}을(를) 팔로우할 수 없습니다: {error}"

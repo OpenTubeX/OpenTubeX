@@ -3360,6 +3360,7 @@ Removed Videos:
     Unlisted: "{channel} یک ویدیو را از لیست خارج کرد"
     Unavailable: یک ویدیو از {channel} دیگر در دسترس نیست
 Twitch Account:
+  Message Unconfirmed: "Twitch پیام را تأیید نکرد، بنابراین ممکن است ارسال نشده باشد."
   Send a Message: ارسال پیام با نام {name}
   Send: ارسال
   Follow Failed: "دنبال کردن {name} در Twitch ممکن نشد: {error}"

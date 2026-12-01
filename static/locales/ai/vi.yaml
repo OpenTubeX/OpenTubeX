@@ -3280,6 +3280,7 @@ Removed Videos:
     Unlisted: "{channel} đã chuyển một video sang không liệt kê"
     Unavailable: Một video của {channel} không còn khả dụng
 Twitch Account:
+  Message Unconfirmed: "Twitch không xác nhận tin nhắn, nên có thể tin nhắn chưa được gửi."
   Send a Message: Gửi tin nhắn với tên {name}
   Send: Gửi
   Follow Failed: "Không thể theo dõi {name} trên Twitch: {error}"

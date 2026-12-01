@@ -3364,6 +3364,7 @@ Removed Videos:
     Unlisted: Канал {channel} прыбраў відэа са спісу
     Unavailable: Відэа з канала {channel} больш недаступна
 Twitch Account:
+  Message Unconfirmed: "Twitch не пацвердзіў паведамленне, таму яно магло не адправіцца."
   Send a Message: Адправіць паведамленне як {name}
   Send: Адправіць
   Follow Failed: "Не ўдалося пачаць адсочваць {name} на Twitch: {error}"

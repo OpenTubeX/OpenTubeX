@@ -3351,6 +3351,7 @@ Removed Videos:
     Unlisted: "{channel} је поставио видео-снимак као ненаведен"
     Unavailable: Видео-снимак са канала {channel} више није доступан
 Twitch Account:
+  Message Unconfirmed: "Twitch није потврдио поруку, па можда није послата."
   Send a Message: Пошаљи поруку као {name}
   Send: Пошаљи
   Follow Failed: "Праћење канала {name} на Twitch-у није успело: {error}"

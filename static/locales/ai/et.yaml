@@ -3265,6 +3265,7 @@ Removed Videos:
     Unlisted: "{channel} muutis video registriväliseks"
     Unavailable: Kanali {channel} video pole enam saadaval
 Twitch Account:
+  Message Unconfirmed: "Twitch ei kinnitanud sõnumit, seega ei pruugi see olla saadetud."
   Send a Message: Saada sõnum kasutajana {name}
   Send: Saada
   Follow Failed: "Kanali {name} jälgimine Twitchis nurjus: {error}"

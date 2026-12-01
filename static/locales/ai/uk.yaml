@@ -3318,6 +3318,7 @@ Removed Videos:
     Unlisted: "{channel} робить відео доступним лише за посиланням"
     Unavailable: Відео з каналу {channel} більше не доступне
 Twitch Account:
+  Message Unconfirmed: "Twitch не підтвердив повідомлення, тож воно могло не надіслатися."
   Send a Message: Надіслати повідомлення як {name}
   Send: Надіслати
   Follow Failed: "Не вдалося почати відстежувати {name} на Twitch: {error}"

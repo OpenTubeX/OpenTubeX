@@ -3272,6 +3272,7 @@ Removed Videos:
     Unlisted: "{channel} kanalak bideo bat zerrendatik kendu du"
     Unavailable: "{channel} kanaleko bideo bat jada ez dago erabilgarri"
 Twitch Account:
+  Message Unconfirmed: "Twitch-ek ez du mezua berretsi, beraz, baliteke ez bidali izana."
   Send a Message: Bidali mezu bat {name} gisa
   Send: Bidali
   Follow Failed: "Ezin izan zaio {name} kanalari Twitch-en jarraitu: {error}"

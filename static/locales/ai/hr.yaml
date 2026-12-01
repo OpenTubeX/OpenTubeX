@@ -3303,6 +3303,7 @@ Removed Videos:
     Unlisted: Kanal {channel} je skrio video za javnost
     Unavailable: Video s kanala {channel} više nije dostupan
 Twitch Account:
+  Message Unconfirmed: "Twitch nije potvrdio poruku, pa možda nije poslana."
   Send a Message: Pošalji poruku kao {name}
   Send: Pošalji
   Follow Failed: "Praćenje kanala {name} na Twitchu nije uspjelo: {error}"

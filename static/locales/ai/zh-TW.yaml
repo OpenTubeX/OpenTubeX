@@ -3265,6 +3265,7 @@ Removed Videos:
     Unlisted: "{channel} 將一部影片設為未公開"
     Unavailable: "{channel} 的一部影片已無法觀看"
 Twitch Account:
+  Message Unconfirmed: "Twitch 未確認這則訊息，因此可能沒有送出。"
   Send a Message: 以 {name} 的身分傳送訊息
   Send: 傳送
   Follow Failed: 無法在 Twitch 上追隨 {name}：{error}

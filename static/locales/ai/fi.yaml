@@ -3271,6 +3271,7 @@ Removed Videos:
     Unlisted: "{channel} muutti videon listaamattomaksi"
     Unavailable: Kanavan {channel} video ei ole enää saatavilla
 Twitch Account:
+  Message Unconfirmed: "Twitch ei vahvistanut viestiä, joten sitä ei ehkä lähetetty."
   Send a Message: Lähetä viesti käyttäjänä {name}
   Send: Lähetä
   Follow Failed: "Kanavan {name} seuraaminen Twitchissä epäonnistui: {error}"

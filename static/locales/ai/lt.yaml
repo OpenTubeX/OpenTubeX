@@ -3764,6 +3764,7 @@ Removed Videos:
     Unlisted: "{channel} padarė vaizdo įrašą neviešą"
     Unavailable: Vaizdo įrašas iš {channel} nebepasiekiamas
 Twitch Account:
+  Message Unconfirmed: "Twitch nepatvirtino žinutės, todėl ji galėjo būti neišsiųsta."
   Send a Message: Siųsti žinutę kaip {name}
   Send: Siųsti
   Follow Failed: "Nepavyko pradėti sekti {name} Twitch: {error}"
