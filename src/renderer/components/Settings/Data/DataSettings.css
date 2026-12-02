@@ -116,7 +116,7 @@
 }
 
 /* Narrow sections put a row's buttons below its text. */
-@container settings-content (width <= 560px) {
+@container settings-content (inline-size <= 560px) {
   .dataItem {
     grid-template:
       'icon title' auto
@@ -131,7 +131,7 @@
 }
 
 /* Tiles on phones give their buttons the full width, so a pair fits a row. */
-@container settings-content (width <= 480px) {
+@container settings-content (inline-size <= 480px) {
   .dataHighlight {
     grid-template-areas:
       'icon title'

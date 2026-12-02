@@ -8,7 +8,7 @@
 
 /* Leave a touch-scroll area below the inline iOS player and app navigation. */
 .capacitorTabs .ftVideoPlayer:not(:fullscreen, .fullWindow, .scrollMiniPlayer, .shortsPlayer) {
-  --inline-player-max-height: max(180px, calc(100svh - var(--top-nav-sticky-offset) - var(--mobile-progress-bar-space) - 160px));
+  --inline-player-max-height: max(180px, calc(100svb - var(--top-nav-sticky-offset) - var(--mobile-progress-bar-space) - 160px));
 
   /* Definite width prevents the startup aspect ratio from narrowing the box. */
   inline-size: 100%;

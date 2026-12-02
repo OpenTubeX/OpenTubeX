@@ -301,7 +301,7 @@ function selectPlaybackEngine(value) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  inline-size: min(440px, 80vw);
+  inline-size: min(440px, 80vi);
   margin-block-start: 8px;
 }
 

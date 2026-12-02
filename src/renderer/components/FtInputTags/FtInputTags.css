@@ -117,7 +117,7 @@
   }
 }
 
-@container settings-content (width <= 680px) {
+@container settings-content (inline-size <= 680px) {
   .ft-input-tags-component {
     inline-size: 100%;
   }

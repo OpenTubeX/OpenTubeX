@@ -203,13 +203,13 @@
   overflow-wrap: anywhere;
 }
 
-@container (width >= 54rem) {
+@container (inline-size >= 54rem) {
   .sessionDetails {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@container (width < 22rem) {
+@container (inline-size < 22rem) {
   .sessionDetails {
     grid-template-columns: 1fr;
   }

@@ -1,6 +1,6 @@
 :global(.channelSettingsDropdown) {
   inline-size: max-content;
-  max-inline-size: calc(100vw - 16px);
+  max-inline-size: calc(100vi - 16px);
   padding: 4px;
 }
 

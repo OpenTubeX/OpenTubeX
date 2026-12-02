@@ -28,7 +28,7 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
   color: #fff;
   font: inherit;
-  font-size: clamp(10px, 1.3cqw, 14px);
+  font-size: clamp(10px, 1.3cqi, 14px);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -43,7 +43,7 @@
   display: block;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 65%);
-  border-radius: clamp(calc(3px * var(--ui-roundness)), calc(0.7cqw * var(--ui-roundness)), calc(9px * var(--ui-roundness)));
+  border-radius: clamp(calc(3px * var(--ui-roundness)), calc(0.7cqi * var(--ui-roundness)), calc(9px * var(--ui-roundness)));
   background: #000;
   box-shadow: 0 2px 8px rgb(0 0 0 / 55%);
   color: #fff;
@@ -67,7 +67,7 @@
 }
 
 .annotationTitle {
-  --annotation-title-padding: clamp(3px, 0.75cqw, 10px);
+  --annotation-title-padding: clamp(3px, 0.75cqi, 10px);
 
   position: absolute;
   inset-block-start: 0;
@@ -75,7 +75,7 @@
   overflow: hidden;
   padding: var(--annotation-title-padding);
   background: linear-gradient(to bottom, rgb(0 0 0 / 88%), transparent);
-  font-size: clamp(8px, 1.55cqw, 20px);
+  font-size: clamp(8px, 1.55cqi, 20px);
   font-weight: 600;
   line-height: 1.2;
   text-shadow: 0 1px 2px #000;
@@ -90,13 +90,13 @@
 
 .annotationBadge {
   position: absolute;
-  inset-block-end: clamp(3px, 0.55cqw, 8px);
-  inset-inline-end: clamp(3px, 0.55cqw, 8px);
+  inset-block-end: clamp(3px, 0.55cqi, 8px);
+  inset-inline-end: clamp(3px, 0.55cqi, 8px);
   border-radius: calc(2px * var(--ui-roundness));
   padding-block: 2px;
   padding-inline: 4px;
   background: rgb(0 0 0 / 78%);
-  font-size: clamp(8px, 1.25cqw, 15px);
+  font-size: clamp(8px, 1.25cqi, 15px);
   line-height: 1.2;
 }
 
@@ -128,7 +128,7 @@
 }
 
 .channelHovercard {
-  --hovercard-padding: clamp(12px, 2.2cqw, 24px);
+  --hovercard-padding: clamp(12px, 2.2cqi, 24px);
 
   position: absolute;
   inset-block-start: 50%;
@@ -137,12 +137,12 @@
   display: block;
   visibility: hidden;
   box-sizing: border-box;
-  inline-size: 45cqw;
-  min-block-size: max(17cqw, calc(var(--channel-avatar-size) + 2 * var(--hovercard-padding)));
+  inline-size: 45cqi;
+  min-block-size: max(17cqi, calc(var(--channel-avatar-size) + 2 * var(--hovercard-padding)));
   padding-block: var(--hovercard-padding);
   padding-inline: var(--hovercard-padding) calc(var(--channel-avatar-size) + 2 * var(--hovercard-padding));
   border: 1px solid rgb(0 0 0 / 25%);
-  border-radius: min(calc(0.7cqw * var(--ui-roundness)), calc(8px * var(--ui-roundness)));
+  border-radius: min(calc(0.7cqi * var(--ui-roundness)), calc(8px * var(--ui-roundness)));
   background: #fff;
   box-shadow: 0 4px 18px rgb(0 0 0 / 55%);
   color: #282828;
@@ -174,7 +174,7 @@
 .channelHovercardTitle {
   overflow: hidden;
   color: #065fd4;
-  font-size: clamp(11px, 1.55cqw, 18px);
+  font-size: clamp(11px, 1.55cqi, 18px);
   font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
@@ -188,7 +188,7 @@
 }
 
 .annotationSubscribeButton {
-  margin-block: min(0.7cqw, 8px) min(1.1cqw, 12px);
+  margin-block: min(0.7cqi, 8px) min(1.1cqi, 12px);
 }
 
 .annotationSubscribeButton :deep(.buttonList) {
@@ -205,7 +205,7 @@
   background: transparent !important;
   box-shadow: none;
   color: #282828 !important;
-  font-size: clamp(10px, 1.25cqw, 15px);
+  font-size: clamp(10px, 1.25cqi, 15px);
   font-weight: 600;
 }
 
@@ -213,10 +213,10 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
-  padding-block-start: min(1.2cqw, 14px);
+  padding-block-start: min(1.2cqi, 14px);
   border-block-start: 1px solid #ddd;
   color: #707070;
-  font-size: clamp(9px, 1.2cqw, 14px);
+  font-size: clamp(9px, 1.2cqi, 14px);
   line-height: 1.35;
   white-space: pre-line;
   -webkit-box-orient: vertical;

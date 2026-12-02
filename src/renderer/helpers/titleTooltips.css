@@ -4,7 +4,7 @@
   inset: auto;
   box-sizing: border-box;
   min-block-size: 24px;
-  max-inline-size: min(320px, calc(100vw - 16px));
+  max-inline-size: min(320px, calc(100vi - 16px));
   margin: 0;
   padding-block: 4px;
   padding-inline: 8px;

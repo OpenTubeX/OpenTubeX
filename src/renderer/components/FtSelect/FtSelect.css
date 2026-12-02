@@ -231,7 +231,7 @@
   position: fixed;
   z-index: 12;
   box-sizing: border-box;
-  max-inline-size: calc(100vw - 16px);
+  max-inline-size: calc(100vi - 16px);
   font-family: var(--app-font-family);
   font-size: 16px;
   line-height: 24px;
@@ -790,6 +790,7 @@
   inline-size: 9px;
   block-size: 4px;
   border: solid var(--text-with-main-color);
+  /* stylelint-disable-next-line liberty/use-logical-spec -- the rotated borders draw a check mark, which must not mirror */
   border-width: 0 0 2px 2px;
   border-radius: 0;
   background: none;

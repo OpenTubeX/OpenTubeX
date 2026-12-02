@@ -573,7 +573,7 @@ function deleteTemplate() {
   padding-inline: 20px;
 }
 
-@container (width <= 600px) {
+@container (inline-size <= 600px) {
   .templateManagerHeader,
   .optionGrid,
   .toggleGrid,

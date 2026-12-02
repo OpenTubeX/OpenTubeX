@@ -615,7 +615,7 @@ function displayNumber(value) {
   font-size: 0.9rem;
 }
 
-@container (width <= 760px) {
+@container (inline-size <= 760px) {
   .templateAndTypes {
     grid-template-columns: repeat(3, minmax(0, max-content));
   }
@@ -625,7 +625,7 @@ function displayNumber(value) {
   }
 }
 
-@container (width <= 600px) {
+@container (inline-size <= 600px) {
   .templateAndTypes,
   .filterGrid,
   .titleFilters {

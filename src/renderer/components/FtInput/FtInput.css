@@ -686,7 +686,7 @@
 .search .list {
   --search-option-row-size: 2rem;
 
-  max-block-size: min(50vh, 20rem);
+  max-block-size: min(50vb, 20rem);
   overflow-y: scroll;
 }
 

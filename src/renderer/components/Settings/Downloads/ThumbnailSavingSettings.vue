@@ -188,7 +188,7 @@ function handleFilenamePatternChanged(input) {
   color: var(--tertiary-text-color);
 }
 
-@container settings-content (width <= 860px) {
+@container settings-content (inline-size <= 860px) {
   .thumbnailFieldGrid {
     grid-template-columns: minmax(0, calc(340px + 2 * 84px));
     justify-items: center;

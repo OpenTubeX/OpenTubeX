@@ -21,7 +21,7 @@
 
 .externalMediaState {
   inline-size: 100%;
-  max-inline-size: calc(80vh * 1.78);
+  max-inline-size: calc(80vb * 1.78);
   margin-inline: auto;
   aspect-ratio: 16 / 9;
   background-color: var(--card-bg-color);
@@ -76,7 +76,7 @@
   font-weight: 600;
 }
 
-@container external-media-loading (width <= 440px) {
+@container external-media-loading (inline-size <= 440px) {
   .externalMediaLoading .externalMediaStateContent {
     gap: 4px;
     padding: 8px;

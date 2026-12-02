@@ -5,7 +5,7 @@
 }
 
 /* The four short selects share a row when it has room for them. */
-@container settings-content (width > 1160px) {
+@container settings-content (inline-size > 1160px) {
   .autoRefreshIntervalSelects {
     --settings-select-grid-columns: 4;
   }

@@ -186,7 +186,7 @@
   // Wrappable labels must not shrink the menu to its icon-sized anchor.
   &:has(.wrapLabel) {
     inline-size: max-content;
-    max-inline-size: min(320px, calc(100vw - 16px));
+    max-inline-size: min(320px, calc(100vi - 16px));
   }
 
   &.hasFixedHeader {
@@ -311,7 +311,7 @@
 @media (pointer: coarse), (width <= 680px) {
   .iconDropdown.kebabMenu {
     &:has(> .list) {
-      min-inline-size: min(360px, calc(100vw - 16px));
+      min-inline-size: min(360px, calc(100vi - 16px));
     }
 
     .list {

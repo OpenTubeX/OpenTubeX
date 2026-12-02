@@ -11,13 +11,13 @@
   max-inline-size: 100%;
 }
 
-@container settings-content (width <= 760px) {
+@container settings-content (inline-size <= 760px) {
   .themeSelectRow :deep(.select) {
     flex: 0 0 auto;
   }
 }
 
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   /* Stack the selects at the width of the widest caption so they share edges. */
   .themeSelectRow {
     display: grid;

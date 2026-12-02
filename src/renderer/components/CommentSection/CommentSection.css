@@ -72,7 +72,7 @@
   gap: 4px;
 }
 
-@container comments (width <= 320px) {
+@container comments (inline-size <= 320px) {
   .fullscreenCommentHeader {
     block-size: auto;
     min-block-size: 52px;
@@ -153,7 +153,7 @@
   z-index: 5;
   inset-block-start: calc(100% + 8px);
   inset-inline-end: 0;
-  inline-size: min(240px, calc(100vw - 32px));
+  inline-size: min(240px, calc(100vi - 32px));
   padding: 6px;
   color: var(--primary-text-color);
   background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
@@ -229,7 +229,7 @@
   flex-direction: column;
   gap: 2px;
   inline-size: 260px;
-  max-inline-size: calc(40vw - 48px);
+  max-inline-size: calc(40vi - 48px);
   padding: 6px;
   background-color: var(--fullscreen-dock-bg, rgb(12 12 12 / 62%));
   border: 1px solid rgb(255 255 255 / 10%);
@@ -463,7 +463,7 @@
   color: var(--primary-text-color);
 }
 
-@container comments (width <= 520px) {
+@container comments (inline-size <= 520px) {
   .commentHeaderActions {
     flex: 1 1 100%;
     justify-content: flex-start;
@@ -963,6 +963,6 @@
 
 .phoneCommentHeader :is(.fullscreenSortMenu, .commentFilterMenu) {
   inline-size: max-content;
-  max-inline-size: calc(100vw - 40px);
+  max-inline-size: calc(100vi - 40px);
   inset-inline-end: 0;
 }

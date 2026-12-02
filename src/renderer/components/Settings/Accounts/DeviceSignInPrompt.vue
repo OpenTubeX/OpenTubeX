@@ -202,7 +202,7 @@ onBeforeUnmount(() => attempt?.abort())
 
 .signInCode {
   font-family: monospace;
-  font-size: clamp(2rem, 10vw, 3rem);
+  font-size: clamp(2rem, 10vi, 3rem);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: 0.15em;

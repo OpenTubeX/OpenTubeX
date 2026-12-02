@@ -422,7 +422,7 @@ function resetItems() {
 }
 
 .itemPickerList {
-  max-block-size: min(50vh, 20rem);
+  max-block-size: min(50vb, 20rem);
   overflow-y: auto;
 }
 

@@ -271,8 +271,8 @@ watch(() => props.count, count => {
   inset-inline-start: 8px;
   display: flex;
   flex-direction: column;
-  inline-size: min(280px, calc(100vw - 16px));
-  max-block-size: min(360px, 60vh);
+  inline-size: min(280px, calc(100vi - 16px));
+  max-block-size: min(360px, 60vb);
   overflow-y: auto;
   padding: 8px;
   border-radius: var(--shape-corner-large);

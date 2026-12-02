@@ -32,7 +32,7 @@
 .pairingQr {
   background: #fff;
   block-size: auto;
-  inline-size: min(100%, 18rem, 36vh);
+  inline-size: min(100%, 18rem, 36vb);
   margin-inline: auto;
 }
 
@@ -42,7 +42,7 @@
 
 .pairingVerificationCode {
   font-family: monospace;
-  font-size: clamp(2rem, 10vw, 3rem);
+  font-size: clamp(2rem, 10vi, 3rem);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: 0.15em;

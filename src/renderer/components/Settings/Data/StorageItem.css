@@ -144,7 +144,7 @@
   position: relative;
 }
 
-@container settings-content (width > 760px) {
+@container settings-content (inline-size > 760px) {
   /* Buttons alone sit in a trailing column beside the description. */
   .storageItem:not(.hasSetting) {
     grid-template:
@@ -168,7 +168,7 @@
   }
 }
 
-@container settings-content (width <= 480px) {
+@container settings-content (inline-size <= 480px) {
   .storageItem {
     grid-template-areas:
       'icon title size'

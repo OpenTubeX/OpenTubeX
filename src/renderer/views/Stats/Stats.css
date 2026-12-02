@@ -1,7 +1,7 @@
 .statsPage {
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: 92dvw;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
@@ -179,7 +179,7 @@
 .summaryCard strong {
   display: block;
   margin-block: 10px 5px;
-  font-size: clamp(1.35rem, 2.3vw, 2rem);
+  font-size: clamp(1.35rem, 2.3vi, 2rem);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -224,7 +224,7 @@
 }
 
 /* Narrow cards stack the heading's title and its period and maximum instead of squeezing them. */
-@container (width < 520px) {
+@container (inline-size < 520px) {
   /* Extra room for the select's floating label. */
   .periodChartHeading {
     flex-direction: column;
@@ -597,7 +597,7 @@
 }
 
 .historicalAdjustment {
-  inline-size: min(440px, 80vw);
+  inline-size: min(440px, 80vi);
 }
 
 .historicalAdjustment > p {

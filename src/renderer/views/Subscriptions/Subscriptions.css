@@ -4,7 +4,7 @@
 
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: 92dvw;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
   overflow: visible;
@@ -186,7 +186,7 @@
   gap: 4px 10px;
   margin-block: 0;
   position: relative;
-  overflow-inline: clip;
+  overflow-x: clip;
   color: var(--tertiary-text-color);
 }
 
@@ -306,7 +306,7 @@
   gap: 4px 10px;
   margin-block: 8px 0;
   position: relative;
-  overflow-inline: clip;
+  overflow-x: clip;
   color: var(--tertiary-text-color);
 }
 

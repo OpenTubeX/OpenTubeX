@@ -255,9 +255,9 @@
   /* Grows past the base width, when the viewport allows, to keep the feed type chips in one row.
      Unlike fit-content, max-content does not shrink toward the viewport edge the popover sits at. */
   inline-size: max-content;
-  min-inline-size: min(340px, calc(100vw - 16px));
-  max-inline-size: min(440px, calc(100vw - 16px));
-  max-block-size: min(540px, 70vh);
+  min-inline-size: min(340px, calc(100vi - 16px));
+  max-inline-size: min(440px, calc(100vi - 16px));
+  max-block-size: min(540px, 70vb);
   overflow: hidden;
   padding: 5px;
   position: fixed;

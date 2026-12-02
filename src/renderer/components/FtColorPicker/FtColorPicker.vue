@@ -819,7 +819,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 1001;
   box-sizing: border-box;
-  inline-size: min(300px, calc(100vw - 24px));
+  inline-size: min(300px, calc(100vi - 24px));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -1128,7 +1128,7 @@ onBeforeUnmount(() => {
   inset-block-start: calc(100% + 4px);
   inset-inline: 0;
   box-sizing: border-box;
-  block-size: min(220px, calc(100vh - 24px));
+  block-size: min(220px, calc(100vb - 24px));
   max-block-size: 220px;
   overflow-y: auto;
   border: 1px solid var(--border-color);

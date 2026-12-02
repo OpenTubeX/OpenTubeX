@@ -49,7 +49,7 @@
   flex-direction: column;
   box-sizing: border-box;
   inline-size: 100%;
-  max-block-size: calc(var(--phone-viewport-height, 100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
+  max-block-size: calc(var(--phone-viewport-height, 100dvb) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
   padding-block-end: max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   background: var(--card-bg-color);
   color: var(--primary-text-color);

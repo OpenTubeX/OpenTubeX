@@ -3,7 +3,7 @@
 
   display: grid;
   gap: 16px;
-  inline-size: min(600px, calc(100vw - 100px));
+  inline-size: min(600px, calc(100vi - 100px));
   max-inline-size: 100%;
   padding-block-end: 8px;
 }
@@ -18,7 +18,7 @@
    Staying positioned keeps the list's overlay scrollbars anchored to it. */
 .rssHubForm :deep(.list) {
   position: relative;
-  max-block-size: min(40vh, 16rem);
+  max-block-size: min(40vb, 16rem);
 }
 
 .formHint,

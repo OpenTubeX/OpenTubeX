@@ -185,7 +185,7 @@ h3 {
   text-align: center;
 }
 
-@container settings-content (width <= 800px) {
+@container settings-content (inline-size <= 800px) {
   .addEngine {
     grid-template-columns: 1fr;
   }

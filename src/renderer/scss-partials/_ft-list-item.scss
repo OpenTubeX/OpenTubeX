@@ -381,8 +381,8 @@ $grid-mode-grab-bar-padding: 1em;
       grid-area: optionsExternalButton;
 
       :deep(.iconDropdown) {
-        inline-size: min(320px, calc(100vw - 16px));
-        max-block-size: calc(100vh - 16px);
+        inline-size: min(320px, calc(100vi - 16px));
+        max-block-size: calc(100vb - 16px);
         overflow: hidden auto;
       }
 
@@ -549,20 +549,20 @@ $grid-mode-grab-bar-padding: 1em;
       .thumbnailLink,
       .thumbnailImage {
         inline-size: var(--thumbnail-list-size, 336px);
-        max-inline-size: var(--thumbnail-list-max-size, 25vw);
+        max-inline-size: var(--thumbnail-list-max-size, 25vi);
 
         @media only screen and (width <= 680px) {
-          max-inline-size: var(--thumbnail-list-mobile-max-size, 30vw);
+          max-inline-size: var(--thumbnail-list-mobile-max-size, 30vi);
         }
       }
 
       .channelImage {
-        max-inline-size: 25vw;
-        max-block-size: 25vw;
+        max-inline-size: 25vi;
+        max-block-size: 25vi;
 
         @media only screen and (width <= 680px) {
-          max-inline-size: 30vw;
-          max-block-size: 30vw;
+          max-inline-size: 30vi;
+          max-block-size: 30vi;
         }
       }
     }

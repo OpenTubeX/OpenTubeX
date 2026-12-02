@@ -305,7 +305,7 @@
 .searchInput :deep(.list) {
   max-block-size: min(
     calc(var(--visible-search-suggestions) * var(--search-option-row-size) + var(--search-preview-row-size, 0px)),
-    calc(100dvh - var(--top-nav-sticky-offset, 60px) - 20px)
+    calc(100dvb - var(--top-nav-sticky-offset, 60px) - 20px)
   );
 
   // The open dropdown continues the search field as one rounded panel.
@@ -654,7 +654,7 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   }
 }
 
-@container phone-logo (width < 138px) {
+@container phone-logo (inline-size < 138px) {
   // The full logo needs its 25px icon, 100px name, 5px internal gap and 8px padding.
   .app.capacitorTabs .phoneLayout .logoText {
     display: none;
@@ -689,7 +689,7 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   }
 }
 
-@container top-nav (width < 350px) {
+@container top-nav (inline-size < 350px) {
   .app.capacitorTabs .phoneLayout {
     .topNavInner {
       padding-inline: 8px;

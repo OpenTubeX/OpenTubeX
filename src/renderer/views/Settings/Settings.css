@@ -5,10 +5,10 @@
 
   position: fixed;
   z-index: 9;
-  min-inline-size: min(360px, calc(100vw - 24px));
-  min-block-size: min(360px, calc(100vh - 24px));
-  max-inline-size: calc(100vw - 24px);
-  max-block-size: calc(100vh - 24px);
+  min-inline-size: min(360px, calc(100vi - 24px));
+  min-block-size: min(360px, calc(100vb - 24px));
+  max-inline-size: calc(100vi - 24px);
+  max-block-size: calc(100vb - 24px);
   resize: none;
   overflow: hidden;
   flex: none;
@@ -34,7 +34,7 @@
      widths still follow the fixed-position containing viewport. */
   max-inline-size: 100%;
   min-block-size: 0;
-  max-block-size: calc(100dvh - var(--app-safe-area-inset-top, 0px) - var(--connection-status-space, 0px));
+  max-block-size: calc(100dvb - var(--app-safe-area-inset-top, 0px) - var(--connection-status-space, 0px));
   border-width: 0;
   border-radius: 0;
 
@@ -42,7 +42,7 @@
      attachment would do that too, but Chromium then repaints the whole window
      on every frame its content scrolls. */
   background-position: 0 calc(-1 * var(--app-safe-area-inset-top, 0px));
-  background-size: 100vw 100dvh;
+  background-size: 100vi 100dvb;
 }
 
 /* The app page keeps its own scrollbar behind the modal. Do not let it show
@@ -332,7 +332,7 @@
 }
 
 /* Three or more labels beside their icons wrap awkwardly in narrow windows. */
-@container (max-width: 600px) {
+@container (max-inline-size: 600px) {
   .settingsSectionTab:nth-last-child(n + 3),
   .settingsSectionTab:nth-last-child(n + 3) ~ .settingsSectionTab {
     flex-direction: column;
@@ -796,7 +796,7 @@
   cursor: nwse-resize;
 }
 
-@container settings-window (width < 760px) {
+@container settings-window (inline-size < 760px) {
   /* The window controls stay in the corner, and the tools wrap below the
      title, starting at the left, when they do not fit beside it. */
   .settingsWindowHeader {
@@ -865,7 +865,7 @@
 }
 
 /* Three unlabeled buttons are at most 160px wide beside the title. */
-@container settings-header-tools (width >= 170px) {
+@container settings-header-tools (inline-size >= 170px) {
   /* The buttons start at their labeled width. When the row is too narrow,
      they all shrink below it, and each label wraps onto a second line that
      the button clips. So either every label shows or none does, instead of
@@ -905,7 +905,7 @@
   }
 }
 
-@container settings-window (width <= 560px) {
+@container settings-window (inline-size <= 560px) {
   .settingsWindowHeader {
     --settings-header-button-size: 34px;
   }

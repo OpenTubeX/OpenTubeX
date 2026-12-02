@@ -5,14 +5,14 @@
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-block-size: calc(90vh - 80px);
+  max-block-size: calc(90vb - 80px);
   overflow: hidden;
 }
 
 :deep(.downloadPromptCard) {
   display: flex;
   flex-direction: column;
-  inline-size: min(1180px, 94vw);
+  inline-size: min(1180px, 94vi);
   overflow: hidden;
   padding-block: 0;
 }
@@ -44,7 +44,7 @@
 .downloadOptions {
   box-sizing: border-box;
   flex: 0 1 auto;
-  max-block-size: calc(90vh - 210px);
+  max-block-size: calc(90vb - 210px);
   min-block-size: 0;
   overflow-y: auto;
   padding-block: 2px 10px;
@@ -169,7 +169,7 @@
 .videoSelectionScroller {
   /* Room for the checkboxes' state layer, which extends 11px before them */
   margin-inline: -11px;
-  max-block-size: min(40vh, 360px);
+  max-block-size: min(40vb, 360px);
   overflow-y: auto;
   padding-inline: 11px;
   position: relative;
@@ -199,7 +199,7 @@
 }
 
 .saveTemplatePrompt {
-  inline-size: min(420px, 75vw);
+  inline-size: min(420px, 75vi);
   padding-block: 0 10px;
   padding-inline: 10px;
 }
@@ -316,11 +316,11 @@
 
 @media only screen and (width <= 680px) {
   :deep(.downloadPromptCard) {
-    inline-size: 88vw;
+    inline-size: 88vi;
   }
 
   .downloadPromptContent {
-    max-block-size: calc(90vh - 70px);
+    max-block-size: calc(90vb - 70px);
   }
 
   .optionGrid,
