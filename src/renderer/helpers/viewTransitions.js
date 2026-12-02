@@ -109,10 +109,31 @@ function captureNewTabMorphSource(element) {
     rect,
     image: box instanceof HTMLImageElement && isShownImage(box) ? box.currentSrc || box.src : null,
     objectFit: style.objectFit,
-    borderRadius: style.borderRadius,
+    borderRadius: getVisibleBorderRadius(box, style),
     // Blurred thumbnails must stay blurred.
     filter: style.filter
   }
+}
+
+/**
+ * The corners the box shows, which for an image are often those of a wrapper
+ * of the same size that clips it.
+ * @param {HTMLElement} box
+ * @param {CSSStyleDeclaration} style its computed style
+ */
+function getVisibleBorderRadius(box, style) {
+  const rect = box.getBoundingClientRect()
+  for (let element = box; element; element = element.parentElement) {
+    const elementStyle = element === box ? style : getComputedStyle(element)
+    if (element !== box) {
+      const wrapper = element.getBoundingClientRect()
+      // A larger ancestor rounds corners the box does not reach.
+      if (Math.abs(wrapper.width - rect.width) > 1 || Math.abs(wrapper.height - rect.height) > 1) break
+      if (elementStyle.overflow === 'visible') continue
+    }
+    if (elementStyle.borderRadius !== '0px') return elementStyle.borderRadius
+  }
+  return '0px'
 }
 
 /** @param {HTMLImageElement} image */

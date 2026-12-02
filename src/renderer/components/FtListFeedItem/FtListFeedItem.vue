@@ -31,6 +31,7 @@
       <FtIcon :icon="thumbnailSwipe.action.icon" />
     </div>
     <div
+      ref="card"
       class="ft-list-video ft-list-item result"
       :class="{ grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
       @contextmenu="openContextMenu"
@@ -474,7 +475,7 @@ function openElsewhere({ newWindow = false, background = false, incognito = fals
     doCreateNewWindow: newWindow,
     makeActive: !background,
     incognito,
-    morphFrom: menuButton.value?.$el.closest('.ft-list-item')
+    morphFrom: card.value
   })
   if (!incognito) markAsOpened()
 }
@@ -628,6 +629,7 @@ const thumbnailActions = computed(() => process.env.IS_CAPACITOR && store.getter
   : [])
 
 const menuButton = useTemplateRef('menuButton')
+const card = useTemplateRef('card')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
   openContextMenu, openOptionsMenu: openCardOptionsMenu, handleMenuKeydown,
