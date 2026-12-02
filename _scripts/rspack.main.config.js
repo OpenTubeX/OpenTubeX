@@ -106,6 +106,9 @@ const config = {
   ],
   output: {
     filename: '[name].js',
+    // The renderer build writes its numbered chunks to the same directory,
+    // often at the same time, so keep the main process's chunks apart.
+    chunkFilename: 'main.[id].js',
     library: { type: 'commonjs2' },
     path: path.join(__dirname, '../dist'),
   },
