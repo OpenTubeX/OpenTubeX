@@ -1,6 +1,6 @@
 import { getPlayabilityReasonText } from '../../removedVideos.js'
 
-const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b)/i
+const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b|\baccount associated with this video has been terminated\b)/i
 
 export function isUnavailablePlayerResponse(response, videoId) {
   if (response?.videoDetails?.videoId === videoId && response?.playabilityStatus?.status === 'OK') return false

@@ -681,6 +681,17 @@ test('the Apple TV gets the reason when visionOS refuses a video, without waitin
   const failed = appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
   await assert.rejects(failed.load('testVideo01'), { message: 'Video unavailable here' })
   failed.next.reject(new Error('offline'))
+
+  // YouTube's current error screen has the explanation in its description
+  const explained = appleTvLoader({
+    playabilityStatus: {
+      status: 'ERROR',
+      reason: 'Video unavailable',
+      errorScreen: { playerInterstitialRenderer: { content: { interstitialViewModel: { description: { content: 'The account was terminated' } } } } }
+    }
+  })
+  await assert.rejects(explained.load('testVideo01'), { message: 'Video unavailable: The account was terminated' })
+  explained.next.reject(new Error('offline'))
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {

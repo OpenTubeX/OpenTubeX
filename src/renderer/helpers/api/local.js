@@ -1264,7 +1264,11 @@ export async function getLocalAppleTvVideoInfo(id) {
   const playability = visionOsStreams.data.playabilityStatus
   const status = playability.status
   // VideoInfo rejects this status without its reason.
-  if (status === 'ERROR') throw new Error(typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable')
+  if (status === 'ERROR') {
+    const reason = typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable'
+    const description = playability.errorScreen?.playerInterstitialRenderer?.content?.interstitialViewModel?.description?.content
+    throw new Error(description && description !== reason ? `${reason}: ${description}` : reason)
+  }
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
     return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
   }
