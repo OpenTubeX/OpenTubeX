@@ -2549,6 +2549,31 @@ Tab Organizer:
     Research: Cercetare
     Art: Artă
     Travel: Călătorii
+    News: 'Știri'
+    Education: 'Educație'
+    Books: 'Cărți'
+    Ideas: 'Idei'
+    Programming: 'Programare'
+    Tech: 'Tehnologie'
+    Space: 'Spațiu'
+    History: 'Istorie'
+    Languages: 'Limbi'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Sănătate'
+    Food: 'Mâncare'
+    Nature: 'Natură'
+    Cars: 'Mașini'
+    Home: 'Acasă'
+    DIY: 'Fă-o singur'
+    Photography: 'Fotografie'
+    TV: 'TV'
+    Comedy: 'Comedie'
+    Horror: 'Groază'
+    Trending: 'În tendințe'
+    Fashion: 'Modă'
+    Shopping: 'Cumpărături'
+    Finance: 'Finanțe'
   Group Icon: Pictograma grupului
   Title: Organizator de file
   Open Tab Count: '{count} filă deschisă | {count} file deschise | {count} de file deschise'

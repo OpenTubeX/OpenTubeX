@@ -2554,6 +2554,31 @@ Tab Organizer:
     Calendar: Kalendaro
     Images: Bildoj
     Music: Muziko
+    News: 'Novaĵoj'
+    Education: 'Edukado'
+    Books: 'Libroj'
+    Ideas: 'Ideoj'
+    Programming: 'Programado'
+    Tech: 'Teknologio'
+    Space: 'Kosmo'
+    History: 'Historio'
+    Languages: 'Lingvoj'
+    Sports: 'Sporto'
+    Fitness: 'Taŭgeco'
+    Health: 'Sano'
+    Food: 'Manĝaĵo'
+    Nature: 'Naturo'
+    Cars: 'Aŭtoj'
+    Home: 'Hejmo'
+    DIY: 'Faru mem'
+    Photography: 'Fotografio'
+    TV: 'Televido'
+    Comedy: 'Komedio'
+    Horror: 'Hororo'
+    Trending: 'Tendencaj'
+    Fashion: 'Modo'
+    Shopping: 'Aĉetado'
+    Finance: 'Financoj'
   Group Icon: Grupa piktogramo
   Title: Langeta organizilo
   Open Tab Count: '{count} malfermita langeto | {count} malfermitaj langetoj'

@@ -2875,6 +2875,31 @@ Tab Organizer:
     Research: 연구
     Art: 예술
     Travel: 여행
+    News: '뉴스'
+    Education: '교육'
+    Books: '도서'
+    Ideas: '아이디어'
+    Programming: '프로그래밍'
+    Tech: '기술'
+    Space: '우주'
+    History: '역사'
+    Languages: '언어'
+    Sports: '스포츠'
+    Fitness: '피트니스'
+    Health: '건강'
+    Food: '음식'
+    Nature: '자연'
+    Cars: '자동차'
+    Home: '집'
+    DIY: 'DIY'
+    Photography: '사진'
+    TV: 'TV'
+    Comedy: '코미디'
+    Horror: '공포'
+    Trending: '인기'
+    Fashion: '패션'
+    Shopping: '쇼핑'
+    Finance: '금융'
   Group Icon: 그룹 아이콘
   Title: 탭 정리
   Open Tab Count: '열린 탭 {count}개'

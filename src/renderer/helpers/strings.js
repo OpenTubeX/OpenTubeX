@@ -99,6 +99,15 @@ export function getFirstCharacter(text, locale) {
 }
 
 /**
+ * Whether the text contains an emoji, including flags and keycaps
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function isEmoji(text) {
+  return /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(text)
+}
+
+/**
  * Returns the last user-perceived character, keeping multi-codepoint emojis whole.
  * Grapheme boundaries do not depend on the locale.
  * @param {string} text

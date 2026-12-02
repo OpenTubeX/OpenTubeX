@@ -22,7 +22,7 @@
       >
         <FtIcon
           v-if="tab.icon"
-          :icon="['fas', tab.icon]"
+          :icon="getSubscriptionGroupIconProp(tab.icon)"
           aria-hidden="true"
         />
         <span
@@ -83,6 +83,7 @@ import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscripti
 import FtTabs from '../FtTabs/FtTabs.vue'
 
 import store from '../../store/index'
+import { getSubscriptionGroupIconProp } from '../../helpers/subscription-groups'
 
 defineProps({
   /** ID of the element whose content the groups filter */

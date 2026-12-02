@@ -33,6 +33,20 @@ test('synced groups keep only well-formed entries and unique channel IDs', () =>
   ])
 })
 
+test('synced group icons keep known icons and custom emojis', () => {
+  const icons = normalizeSubscriptionGroups([
+    { icon: 'newspaper' },
+    { icon: { type: 'emoji', value: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' } },
+    { icon: 'layer-group' },
+    { icon: 'unknown-icon' },
+    { icon: { type: 'emoji', value: '' } },
+    { icon: { type: 'emoji', value: 'x'.repeat(33) } },
+    { icon: { type: 'image', value: 'data:image/png;base64,' } },
+  ].map((group, index) => ({ id: `${index}`, name: `Group ${index}`, ...group }))).map(group => group.icon)
+
+  assert.deepEqual(icons, ['newspaper', { type: 'emoji', value: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' }, undefined, undefined, undefined, undefined, undefined])
+})
+
 test('a group limits subscriptions to its channels without changing their order', () => {
   const subscriptions = [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCc' }]
   assert.equal(filterSubscriptionsByGroup(subscriptions, null), subscriptions)

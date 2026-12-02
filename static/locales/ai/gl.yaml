@@ -2559,6 +2559,31 @@ Tab Organizer:
     Research: Investigación
     Art: Arte
     Travel: Viaxes
+    News: 'Novas'
+    Education: 'Educación'
+    Books: 'Libros'
+    Ideas: 'Ideas'
+    Programming: 'Programación'
+    Tech: 'Tecnoloxía'
+    Space: 'Espazo'
+    History: 'Historia'
+    Languages: 'Idiomas'
+    Sports: 'Deportes'
+    Fitness: 'Fitness'
+    Health: 'Saúde'
+    Food: 'Comida'
+    Nature: 'Natureza'
+    Cars: 'Coches'
+    Home: 'Fogar'
+    DIY: 'Faino ti mesmo'
+    Photography: 'Fotografía'
+    TV: 'Televisión'
+    Comedy: 'Comedia'
+    Horror: 'Terror'
+    Trending: 'Tendencias'
+    Fashion: 'Moda'
+    Shopping: 'Compras'
+    Finance: 'Finanzas'
   Group Icon: Icona do grupo
   Title: Organizador de lapelas
   Open Tab Count: '{count} lapela aberta | {count} lapelas abertas'

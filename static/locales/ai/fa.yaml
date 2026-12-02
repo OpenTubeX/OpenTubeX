@@ -2596,6 +2596,31 @@ Tab Organizer:
     Research: پژوهش
     Art: هنر
     Travel: سفر
+    News: 'اخبار'
+    Education: 'آموزش'
+    Books: 'کتاب‌ها'
+    Ideas: 'ایده‌ها'
+    Programming: 'برنامه‌نویسی'
+    Tech: 'فناوری'
+    Space: 'فضا'
+    History: 'تاریخ'
+    Languages: 'زبان‌ها'
+    Sports: 'ورزش'
+    Fitness: 'تناسب اندام'
+    Health: 'سلامت'
+    Food: 'غذا'
+    Nature: 'طبیعت'
+    Cars: 'خودروها'
+    Home: 'خانه'
+    DIY: 'خودت انجام بده'
+    Photography: 'عکاسی'
+    TV: 'تلویزیون'
+    Comedy: 'کمدی'
+    Horror: 'ترسناک'
+    Trending: 'پرطرفدار'
+    Fashion: 'مد'
+    Shopping: 'خرید'
+    Finance: 'امور مالی'
   Group Icon: نماد گروه
   Title: سامان‌دهندهٔ زبانه‌ها
   Open Tab Count: '{count} زبانهٔ باز | {count} زبانهٔ باز'

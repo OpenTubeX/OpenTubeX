@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: 研究
     Art: 艺术
     Travel: 旅行
+    News: '新闻'
+    Education: '教育'
+    Books: '图书'
+    Ideas: '创意'
+    Programming: '编程'
+    Tech: '科技'
+    Space: '太空'
+    History: '历史'
+    Languages: '语言'
+    Sports: '体育'
+    Fitness: '健身'
+    Health: '健康'
+    Food: '美食'
+    Nature: '自然'
+    Cars: '汽车'
+    Home: '家居'
+    DIY: 'DIY'
+    Photography: '摄影'
+    TV: '电视'
+    Comedy: '喜剧'
+    Horror: '恐怖'
+    Trending: '热门'
+    Fashion: '时尚'
+    Shopping: '购物'
+    Finance: '财经'
   Group Icon: 分组图标
   Title: 标签页管理器
   Open Tab Count: '已打开 {count} 个标签页'

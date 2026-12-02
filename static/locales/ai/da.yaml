@@ -2583,6 +2583,31 @@ Tab Organizer:
     Research: Forskning
     Art: Kunst
     Travel: Rejser
+    News: 'Nyheder'
+    Education: 'Uddannelse'
+    Books: 'Bøger'
+    Ideas: 'Idéer'
+    Programming: 'Programmering'
+    Tech: 'Teknologi'
+    Space: 'Rummet'
+    History: 'Historie'
+    Languages: 'Sprog'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Sundhed'
+    Food: 'Mad'
+    Nature: 'Natur'
+    Cars: 'Biler'
+    Home: 'Hjem'
+    DIY: 'Gør det selv'
+    Photography: 'Fotografi'
+    TV: 'TV'
+    Comedy: 'Komedie'
+    Horror: 'Gyser'
+    Trending: 'Populært'
+    Fashion: 'Mode'
+    Shopping: 'Shopping'
+    Finance: 'Økonomi'
   Group Icon: Gruppeikon
   Title: Faneorganisering
   Open Tab Count: '{count} åben fane | {count} åbne faner'

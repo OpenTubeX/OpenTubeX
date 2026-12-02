@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: Araştırma
     Art: Sanat
     Travel: Seyahat
+    News: 'Haberler'
+    Education: 'Eğitim'
+    Books: 'Kitaplar'
+    Ideas: 'Fikirler'
+    Programming: 'Programlama'
+    Tech: 'Teknoloji'
+    Space: 'Uzay'
+    History: 'Tarih'
+    Languages: 'Diller'
+    Sports: 'Spor'
+    Fitness: 'Fitness'
+    Health: 'Sağlık'
+    Food: 'Yemek'
+    Nature: 'Doğa'
+    Cars: 'Arabalar'
+    Home: 'Ev'
+    DIY: 'Kendin yap'
+    Photography: 'Fotoğrafçılık'
+    TV: 'TV'
+    Comedy: 'Komedi'
+    Horror: 'Korku'
+    Trending: 'Trendler'
+    Fashion: 'Moda'
+    Shopping: 'Alışveriş'
+    Finance: 'Finans'
   Group Icon: Grup simgesi
   Title: Sekme Düzenleyici
   Open Tab Count: '{count} açık sekme | {count} açık sekme'

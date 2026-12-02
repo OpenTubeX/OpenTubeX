@@ -2762,6 +2762,31 @@ Tab Organizer:
     Calendar: Kalender
     Images: Prente
     Music: Musiek
+    News: 'Nuus'
+    Education: 'Onderwys'
+    Books: 'Boeke'
+    Ideas: 'Idees'
+    Programming: 'Programmering'
+    Tech: 'Tegnologie'
+    Space: 'Ruimte'
+    History: 'Geskiedenis'
+    Languages: 'Tale'
+    Sports: 'Sport'
+    Fitness: 'Fiksheid'
+    Health: 'Gesondheid'
+    Food: 'Kos'
+    Nature: 'Natuur'
+    Cars: 'Motors'
+    Home: 'Tuis'
+    DIY: 'Selfdoen'
+    Photography: 'Fotografie'
+    TV: 'TV'
+    Comedy: 'Komedie'
+    Horror: 'Gruwel'
+    Trending: 'Gewild'
+    Fashion: 'Mode'
+    Shopping: 'Inkopies'
+    Finance: 'Finansies'
   Group Icon: Groepikoon
   Title: Oortjie-organiseerder
   Open Tab Count: '{count} oop oortjie | {count} oop oortjies'

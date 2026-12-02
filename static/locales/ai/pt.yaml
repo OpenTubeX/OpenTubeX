@@ -2499,6 +2499,31 @@ Tab Organizer:
     Research: Investigação
     Art: Arte
     Travel: Viagens
+    News: 'Notícias'
+    Education: 'Educação'
+    Books: 'Livros'
+    Ideas: 'Ideias'
+    Programming: 'Programação'
+    Tech: 'Tecnologia'
+    Space: 'Espaço'
+    History: 'História'
+    Languages: 'Idiomas'
+    Sports: 'Esportes'
+    Fitness: 'Fitness'
+    Health: 'Saúde'
+    Food: 'Comida'
+    Nature: 'Natureza'
+    Cars: 'Carros'
+    Home: 'Casa'
+    DIY: 'Faça você mesmo'
+    Photography: 'Fotografia'
+    TV: 'TV'
+    Comedy: 'Comédia'
+    Horror: 'Terror'
+    Trending: 'Em alta'
+    Fashion: 'Moda'
+    Shopping: 'Compras'
+    Finance: 'Finanças'
   Group Icon: Ícone do grupo
   Title: Organizador de separadores
   Open Tab Count: '{count} separador aberto | {count} separadores abertos | {count} separadores abertos'

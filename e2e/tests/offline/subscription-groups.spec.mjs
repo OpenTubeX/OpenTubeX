@@ -186,7 +186,8 @@ test.describe('picking channels for a group', () => {
     const scroller = editor.locator('.promptContentScroller')
     await expect(scroller).toHaveAttribute('data-overlayscrollbars-viewport')
     // The name and search fields stay outside the scrolling channel list.
-    await expect(scroller.getByRole('textbox')).toHaveCount(0)
+    await expect(scroller.getByRole('textbox', { name: 'Group Name' })).toHaveCount(0)
+    await expect(scroller.getByRole('searchbox')).toHaveCount(0)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
 
@@ -308,18 +309,21 @@ test.describe('editing subscription groups', () => {
     await expect(editorChannels(editor)).toHaveText(['Alpha Channel', 'Gamma Channel', 'Beta Channel'])
     await expect(editor.getByText('2 selected')).toBeVisible()
     await editor.getByRole('textbox', { name: 'Group Name' }).fill('Songs')
+    await editor.locator('summary').filter({ hasText: 'Group icon' }).click()
+    await editor.getByRole('textbox', { name: 'Custom emoji' }).fill('🎸')
     await editor.getByRole('checkbox', { name: 'Alpha Channel' }).click()
     await editor.getByRole('checkbox', { name: 'Beta Channel' }).click()
     await editor.getByRole('button', { name: 'Save' }).click()
     await expect(editor).toBeHidden()
 
-    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', 'Songs'])
+    await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty', '🎸Songs'])
     await expect(channelNames(page)).toHaveText(['Beta Channel', 'Gamma Channel'])
     // Channels this device isn't subscribed to stay in the group for other devices
     expect((await storedGroups(page)).find(group => group.id === 'music')).toEqual({
       id: 'music',
       name: 'Songs',
-      channelIds: [GAMMA, 'UCnotsubscribedhere00000', BETA]
+      channelIds: [GAMMA, 'UCnotsubscribedhere00000', BETA],
+      icon: { type: 'emoji', value: '🎸' }
     })
 
     await page.getByRole('button', { name: 'Edit Group' }).click()

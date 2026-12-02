@@ -2507,6 +2507,31 @@ Tab Organizer:
     Research: Tutkimus
     Art: Taide
     Travel: Matkailu
+    News: 'Uutiset'
+    Education: 'Koulutus'
+    Books: 'Kirjat'
+    Ideas: 'Ideat'
+    Programming: 'Ohjelmointi'
+    Tech: 'Teknologia'
+    Space: 'Avaruus'
+    History: 'Historia'
+    Languages: 'Kielet'
+    Sports: 'Urheilu'
+    Fitness: 'Kuntoilu'
+    Health: 'Terveys'
+    Food: 'Ruoka'
+    Nature: 'Luonto'
+    Cars: 'Autot'
+    Home: 'Koti'
+    DIY: 'Tee se itse'
+    Photography: 'Valokuvaus'
+    TV: 'TV'
+    Comedy: 'Komedia'
+    Horror: 'Kauhu'
+    Trending: 'Nousussa'
+    Fashion: 'Muoti'
+    Shopping: 'Ostokset'
+    Finance: 'Talous'
   Group Icon: Ryhmän kuvake
   Title: Välilehtien järjestely
   Open Tab Count: '{count} avoin välilehti | {count} avointa välilehteä'

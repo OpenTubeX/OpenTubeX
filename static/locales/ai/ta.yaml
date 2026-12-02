@@ -2566,6 +2566,31 @@ Tab Organizer:
     Research: ஆராய்ச்சி
     Art: கலை
     Travel: பயணம்
+    News: 'செய்திகள்'
+    Education: 'கல்வி'
+    Books: 'புத்தகங்கள்'
+    Ideas: 'யோசனைகள்'
+    Programming: 'நிரலாக்கம்'
+    Tech: 'தொழில்நுட்பம்'
+    Space: 'விண்வெளி'
+    History: 'வரலாறு'
+    Languages: 'மொழிகள்'
+    Sports: 'விளையாட்டு'
+    Fitness: 'உடற்பயிற்சி'
+    Health: 'உடல்நலம்'
+    Food: 'உணவு'
+    Nature: 'இயற்கை'
+    Cars: 'கார்கள்'
+    Home: 'வீடு'
+    DIY: 'நீங்களே செய்யுங்கள்'
+    Photography: 'புகைப்படம்'
+    TV: 'தொலைக்காட்சி'
+    Comedy: 'நகைச்சுவை'
+    Horror: 'திகில்'
+    Trending: 'பிரபலமானவை'
+    Fashion: 'ஃபேஷன்'
+    Shopping: 'ஷாப்பிங்'
+    Finance: 'நிதி'
   Group Icon: குழு சின்னம்
   Title: தாவல் ஒருங்கிணைப்பான்
   Open Tab Count: '{count} திறந்த தாவல் | {count} திறந்த தாவல்கள்'

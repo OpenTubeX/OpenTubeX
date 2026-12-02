@@ -2550,6 +2550,31 @@ Tab Organizer:
     Research: بحث
     Art: فن
     Travel: سفر
+    News: 'أخبار'
+    Education: 'تعليم'
+    Books: 'كتب'
+    Ideas: 'أفكار'
+    Programming: 'برمجة'
+    Tech: 'تقنية'
+    Space: 'الفضاء'
+    History: 'تاريخ'
+    Languages: 'لغات'
+    Sports: 'رياضة'
+    Fitness: 'لياقة بدنية'
+    Health: 'صحة'
+    Food: 'طعام'
+    Nature: 'طبيعة'
+    Cars: 'سيارات'
+    Home: 'المنزل'
+    DIY: 'اصنعها بنفسك'
+    Photography: 'تصوير فوتوغرافي'
+    TV: 'تلفزيون'
+    Comedy: 'كوميديا'
+    Horror: 'رعب'
+    Trending: 'رائج'
+    Fashion: 'موضة'
+    Shopping: 'تسوق'
+    Finance: 'مالية'
   Group Icon: أيقونة المجموعة
   Title: منظم علامات التبويب
   Open Tab Count: 'لا توجد علامات تبويب مفتوحة ({count}) | علامة تبويب مفتوحة واحدة ({count}) | علامتا تبويب مفتوحتان ({count}) | {count} علامات تبويب مفتوحة | {count} علامة تبويب مفتوحة | {count} علامة تبويب مفتوحة'

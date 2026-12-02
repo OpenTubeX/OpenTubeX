@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: Kutatás
     Art: Művészet
     Travel: Utazás
+    News: 'Hírek'
+    Education: 'Oktatás'
+    Books: 'Könyvek'
+    Ideas: 'Ötletek'
+    Programming: 'Programozás'
+    Tech: 'Technológia'
+    Space: 'Űr'
+    History: 'Történelem'
+    Languages: 'Nyelvek'
+    Sports: 'Sport'
+    Fitness: 'Fitnesz'
+    Health: 'Egészség'
+    Food: 'Étel'
+    Nature: 'Természet'
+    Cars: 'Autók'
+    Home: 'Otthon'
+    DIY: 'Barkácsolás'
+    Photography: 'Fotózás'
+    TV: 'TV'
+    Comedy: 'Vígjáték'
+    Horror: 'Horror'
+    Trending: 'Felkapott'
+    Fashion: 'Divat'
+    Shopping: 'Vásárlás'
+    Finance: 'Pénzügyek'
   Group Icon: Csoportikon
   Title: Lapok rendezése
   Open Tab Count: '{count} nyitott lap | {count} nyitott lap'

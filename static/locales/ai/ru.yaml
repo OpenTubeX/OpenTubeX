@@ -2466,6 +2466,31 @@ Tab Organizer:
     Research: Исследования
     Art: Искусство
     Travel: Путешествия
+    News: 'Новости'
+    Education: 'Образование'
+    Books: 'Книги'
+    Ideas: 'Идеи'
+    Programming: 'Программирование'
+    Tech: 'Технологии'
+    Space: 'Космос'
+    History: 'История'
+    Languages: 'Языки'
+    Sports: 'Спорт'
+    Fitness: 'Фитнес'
+    Health: 'Здоровье'
+    Food: 'Еда'
+    Nature: 'Природа'
+    Cars: 'Автомобили'
+    Home: 'Дом'
+    DIY: 'Сделай сам'
+    Photography: 'Фотография'
+    TV: 'ТВ'
+    Comedy: 'Комедия'
+    Horror: 'Ужасы'
+    Trending: 'В тренде'
+    Fashion: 'Мода'
+    Shopping: 'Покупки'
+    Finance: 'Финансы'
   Group Icon: Значок группы
   Title: Организатор вкладок
   Open Tab Count: '{count} открытая вкладка | {count} открытые вкладки | {count} открытых вкладок'

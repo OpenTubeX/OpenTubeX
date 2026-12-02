@@ -138,7 +138,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
 import { QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
-import { getFirstCharacter } from '../../helpers/strings'
+import { getFirstCharacter, isEmoji } from '../../helpers/strings'
 import { showToast } from '../../helpers/utils'
 
 const props = defineProps({
@@ -204,10 +204,6 @@ function selectCustomEmoji(candidate) {
   emit('update:modelValue', candidate
     ? { type: 'emoji', value: candidate }
     : 'bookmark')
-}
-
-function isEmoji(value) {
-  return /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(value)
 }
 
 function openImagePicker() {

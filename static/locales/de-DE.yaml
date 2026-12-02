@@ -3924,6 +3924,31 @@ Tab Organizer:
     Calendar: Kalender
     Images: Bilder
     Music: Musik
+    News: Nachrichten
+    Education: Bildung
+    Books: Bücher
+    Ideas: Ideen
+    Programming: Programmierung
+    Tech: Technik
+    Space: Weltraum
+    History: Geschichte
+    Languages: Sprachen
+    Sports: Sport
+    Fitness: Fitness
+    Health: Gesundheit
+    Food: Essen
+    Nature: Natur
+    Cars: Autos
+    Home: Zuhause
+    DIY: Heimwerken
+    Photography: Fotografie
+    TV: Fernsehen
+    Comedy: Comedy
+    Horror: Horror
+    Trending: Trends
+    Fashion: Mode
+    Shopping: Shopping
+    Finance: Finanzen
   Group Icon: Gruppensymbol
   Title: Tab-Organizer
   Open Tab Count: '{count} offener Tab | {count} offene Tabs'

@@ -3013,6 +3013,31 @@ Tab Organizer:
     Research: Recerca
     Art: Art
     Travel: Viatges
+    News: 'Notícies'
+    Education: 'Educació'
+    Books: 'Llibres'
+    Ideas: 'Idees'
+    Programming: 'Programació'
+    Tech: 'Tecnologia'
+    Space: 'Espai'
+    History: 'Història'
+    Languages: 'Idiomes'
+    Sports: 'Esports'
+    Fitness: 'Fitness'
+    Health: 'Salut'
+    Food: 'Menjar'
+    Nature: 'Natura'
+    Cars: 'Cotxes'
+    Home: 'Llar'
+    DIY: 'Bricolatge'
+    Photography: 'Fotografia'
+    TV: 'Televisió'
+    Comedy: 'Comèdia'
+    Horror: 'Terror'
+    Trending: 'Tendències'
+    Fashion: 'Moda'
+    Shopping: 'Compres'
+    Finance: 'Finances'
   Group Icon: Icona del grup
   Title: Organitzador de pestanyes
   Open Tab Count: '{count} pestanya oberta | {count} pestanyes obertes | {count} pestanyes obertes'

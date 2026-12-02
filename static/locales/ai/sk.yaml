@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: Výskum
     Art: Umenie
     Travel: Cestovanie
+    News: 'Správy'
+    Education: 'Vzdelávanie'
+    Books: 'Knihy'
+    Ideas: 'Nápady'
+    Programming: 'Programovanie'
+    Tech: 'Technológie'
+    Space: 'Vesmír'
+    History: 'História'
+    Languages: 'Jazyky'
+    Sports: 'Šport'
+    Fitness: 'Fitnes'
+    Health: 'Zdravie'
+    Food: 'Jedlo'
+    Nature: 'Príroda'
+    Cars: 'Autá'
+    Home: 'Domov'
+    DIY: 'Urob si sám'
+    Photography: 'Fotografia'
+    TV: 'TV'
+    Comedy: 'Komédia'
+    Horror: 'Horor'
+    Trending: 'Trendy'
+    Fashion: 'Móda'
+    Shopping: 'Nakupovanie'
+    Finance: 'Financie'
   Group Icon: Ikona skupiny
   Title: Usporiadanie kariet
   Open Tab Count: '{count} otvorená karta | {count} otvorené karty | {count} otvorených kariet'

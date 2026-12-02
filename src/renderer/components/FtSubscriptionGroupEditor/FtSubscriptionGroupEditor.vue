@@ -81,13 +81,10 @@
       ref="phoneOptionsRef"
       class="phoneGroupOptions"
     />
-    <details
-      class="iconPickerDisclosure"
-      :open="!isCompactLayout"
-    >
+    <details class="iconPickerDisclosure">
       <summary class="iconPickerSummary">
         <FtIcon
-          :icon="['fas', icon ?? 'ban']"
+          :icon="getSubscriptionGroupIconProp(icon) ?? ['fas', 'ban']"
           aria-hidden="true"
         />
         <span>{{ t('Subscription Groups.Group Icon') }}</span>
@@ -118,6 +115,28 @@
           />
         </button>
       </div>
+      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -- FtInput renders the nested input control. -->
+      <label class="customEmojiLabel">
+        <span>{{ t('User Playlists.Custom Emoji') }}</span>
+        <FtInput
+          class="customEmojiInput"
+          :placeholder="CUSTOM_EMOJI_PLACEHOLDER"
+          :label="t('User Playlists.Custom Emoji')"
+          :show-label="false"
+          :value="customEmoji"
+          :show-action-button="false"
+          :input-filter="filterCustomEmoji"
+          @input="selectCustomEmoji"
+        >
+          <template #extraAction>
+            <span
+              v-if="!customEmoji"
+              class="customEmojiPlaceholder"
+              aria-hidden="true"
+            >{{ CUSTOM_EMOJI_PLACEHOLDER }}</span>
+          </template>
+        </FtInput>
+      </label>
     </details>
     <p
       v-if="channels.length === 0"
@@ -215,7 +234,8 @@ import store from '../../store/index'
 
 import { useListPagination } from '../../composables/useListPagination'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { SUBSCRIPTION_GROUP_ICONS } from '../../helpers/subscription-groups'
+import { getFirstCharacter, isEmoji } from '../../helpers/strings'
+import { SUBSCRIPTION_GROUP_ICONS, getSubscriptionGroupIconProp } from '../../helpers/subscription-groups'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { showToast } from '../../helpers/utils'
 
@@ -241,7 +261,7 @@ const title = computed(() => {
 })
 
 const name = ref(props.group?.name ?? '')
-/** @type {import('vue').Ref<string | null>} */
+/** @type {import('vue').Ref<import('../../helpers/subscription-groups').SubscriptionGroupIcon | null>} */
 const icon = ref(props.group?.icon ?? null)
 const showInAll = ref(props.group?.showInAll !== false)
 
@@ -252,6 +272,24 @@ const iconOptions = computed(() => {
     ...SUBSCRIPTION_GROUP_ICONS.map(icon => ({ icon, label: labels[icon] }))
   ]
 })
+
+const CUSTOM_EMOJI_PLACEHOLDER = '🙂'
+
+const customEmoji = computed(() => {
+  return typeof icon.value === 'object' && icon.value?.type === 'emoji' ? icon.value.value : ''
+})
+
+/** @param {string} value */
+function filterCustomEmoji(value) {
+  const candidate = value ? getFirstCharacter(value, locale.value) : ''
+  return candidate && !isEmoji(candidate) ? customEmoji.value : candidate
+}
+
+/** @param {string} candidate */
+function selectCustomEmoji(candidate) {
+  if (candidate === customEmoji.value) return
+  icon.value = candidate ? { type: 'emoji', value: candidate } : null
+}
 
 const query = ref('')
 const saving = ref(false)

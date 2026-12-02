@@ -1102,5 +1102,57 @@
   "octagon-exclamation": {
     "ri": "spam-2-line",
     "material": "report-outline"
+  },
+  "newspaper": {
+    "ri": "newspaper-line",
+    "material": "newspaper-rounded"
+  },
+  "code": {
+    "ri": "code-s-slash-line",
+    "material": "code-rounded"
+  },
+  "rocket": {
+    "ri": "rocket-line",
+    "material": "rocket-launch-outline"
+  },
+  "landmark": {
+    "ri": "ancient-gate-line",
+    "material": "museum-outline"
+  },
+  "futbol": {
+    "ri": "football-line",
+    "material": "sports-soccer-outline"
+  },
+  "person-running": {
+    "ri": "run-line",
+    "material": "directions-run-rounded"
+  },
+  "heart-pulse": {
+    "ri": "heart-pulse-line",
+    "material": "ecg-heart-outline"
+  },
+  "utensils": {
+    "ri": "restaurant-line",
+    "material": "restaurant-rounded"
+  },
+  "leaf": {
+    "ri": "leaf-line",
+    "material": "eco-outline"
+  },
+  "car": {
+    "ri": "car-line",
+    "material": "directions-car-outline-rounded"
+  },
+  "skull": {
+    "ri": "skull-line",
+    "material": "skull-outline"
+  },
+  "shirt": {
+    "ri": "t-shirt-line",
+    "material": "apparel-outline"
+  },
+  "cart-shopping": {
+    "ri": "shopping-cart-line",
+    "material": "shopping-cart-outline"
   }
 }

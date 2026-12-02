@@ -2509,6 +2509,31 @@ Tab Organizer:
     Research: Enklask
     Art: Arz
     Travel: Beajoù
+    News: 'Keleier'
+    Education: 'Deskadurezh'
+    Books: 'Levrioù'
+    Ideas: 'Mennozhioù'
+    Programming: 'Programmiñ'
+    Tech: 'Teknologiezh'
+    Space: 'Egor'
+    History: 'Istor'
+    Languages: 'Yezhoù'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Yec''hed'
+    Food: 'Boued'
+    Nature: 'Natur'
+    Cars: 'Kirri-tan'
+    Home: 'Ti'
+    DIY: 'Ober e-unan'
+    Photography: 'Luc''hskeudennerezh'
+    TV: 'TV'
+    Comedy: 'Fent'
+    Horror: 'Euzh'
+    Trending: 'Brudet'
+    Fashion: 'Giz'
+    Shopping: 'Prenadennoù'
+    Finance: 'Arc''hant'
   Group Icon: Arlun ar strollad
   Title: "Aozer ivinelloù"
   Open Tab Count: "{count} ivinell digor | {count} ivinell digor | {count} ivinell digor | {count} ivinell digor | {count} ivinell digor"

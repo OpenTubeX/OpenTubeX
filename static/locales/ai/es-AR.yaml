@@ -2922,6 +2922,31 @@ Tab Organizer:
     Research: Investigación
     Art: Arte
     Travel: Viajes
+    News: 'Noticias'
+    Education: 'Educación'
+    Books: 'Libros'
+    Ideas: 'Ideas'
+    Programming: 'Programación'
+    Tech: 'Tecnología'
+    Space: 'Espacio'
+    History: 'Historia'
+    Languages: 'Idiomas'
+    Sports: 'Deportes'
+    Fitness: 'Fitness'
+    Health: 'Salud'
+    Food: 'Comida'
+    Nature: 'Naturaleza'
+    Cars: 'Autos'
+    Home: 'Hogar'
+    DIY: 'Hacelo vos mismo'
+    Photography: 'Fotografía'
+    TV: 'TV'
+    Comedy: 'Comedia'
+    Horror: 'Terror'
+    Trending: 'Tendencias'
+    Fashion: 'Moda'
+    Shopping: 'Compras'
+    Finance: 'Finanzas'
   Group Icon: Icono del grupo
   Title: Organizador de pestañas
   Open Tab Count: '{count} pestaña abierta | {count} pestañas abiertas | {count} pestañas abiertas'
