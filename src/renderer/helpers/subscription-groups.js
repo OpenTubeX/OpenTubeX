@@ -4,7 +4,7 @@ import { TAB_GROUP_ICONS } from '../../tabGroupIcons.js'
 export const SUBSCRIPTION_GROUP_ICONS = TAB_GROUP_ICONS.filter(icon => icon !== 'layer-group')
 
 // Long enough for any single emoji, such as flags and ZWJ sequences
-const MAX_EMOJI_LENGTH = 32
+export const MAX_EMOJI_LENGTH = 32
 
 export const SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS = {
   NameAscending: 'name_ascending',
