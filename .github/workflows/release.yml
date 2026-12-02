@@ -568,15 +568,19 @@ jobs:
       env:
         GH_TOKEN: ${{ secrets.PUSH_TOKEN }}
         RELEASE_ID: ${{ inputs.releaseId }}
+        TAG: ${{ steps.assets.outputs.tag }}
       shell: bash
       run: |
         set -euo pipefail
 
         draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .draft)"
         if [[ "$draft" == true ]]; then
+          # Sending the checked tag keeps an edit made since the check from
+          # publishing the release under another tag.
           gh api \
             --method PATCH \
             "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" \
+            -f tag_name="$TAG" \
             -F draft=false \
             --silent
         fi
