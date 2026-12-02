@@ -17,6 +17,7 @@
         :aria-label="t('Context Menu.Context Menu')"
         @contextmenu.prevent
         @pointerdown.stop
+        @pointerover="rememberPointerType"
       >
         <div
           v-if="tabColorMenu || videoQuickActions.length"
@@ -236,13 +237,17 @@ const submenuAnchorBottom = ref(new Set())
 const submenusOpenStart = ref(false)
 const verticalTabLayout = ref(false)
 let openRequest = 0
+// Caps the menu's height while a hovered fly-out is expanded inline, see the resize observer
+const hoverMaxHeight = ref(null)
+let hoverPointerType = null
 let scrollResizeObserver = null
 let previousFocus = null
 
 const menuStyle = computed(() => ({
   left: `${position.value.x}px`,
   top: `${position.value.y}px`,
-  '--menu-origin': `${anchor.value.x - position.value.x}px ${anchor.value.y - position.value.y}px`
+  '--menu-origin': `${anchor.value.x - position.value.x}px ${anchor.value.y - position.value.y}px`,
+  ...(hoverMaxHeight.value === null ? {} : { maxBlockSize: `${hoverMaxHeight.value}px` })
 }))
 
 /**
@@ -593,6 +598,8 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   sessionId.value = menuSessionId
   anchorBottom.value = false
   submenuAnchorBottom.value = new Set()
+  hoverMaxHeight.value = null
+  hoverPointerType = null
   position.value = { x: clientX, y: clientY }
   anchor.value = { x: clientX, y: clientY }
   submenusOpenStart.value = clientX > window.innerWidth / 2
@@ -609,9 +616,18 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
       clampOverlayScrollTop(scroller, scroller.querySelector(':scope > .menuContent'))
     }
     if (localItems.value && menuRef.value) {
-      position.value = {
-        ...position.value,
-        y: Math.max(8, Math.min(position.value.y, window.innerHeight - menuRef.value.offsetHeight - 8))
+      // In narrow windows, video menus expand fly-outs inline. Moving the menu up
+      // to fit one that a mouse or pen hovers would move its entry out from under
+      // the pointer, so the next click would land on the fly-out's items instead.
+      // Such a menu keeps its place and scrolls; touch and keyboard still move it.
+      const hoverExpanded = hoverPointerType !== 'touch' &&
+        menuRef.value.querySelector('.submenuContainer:hover') !== null
+      hoverMaxHeight.value = hoverExpanded ? window.innerHeight - position.value.y - 8 : null
+      if (!hoverExpanded) {
+        position.value = {
+          ...position.value,
+          y: Math.max(8, Math.min(position.value.y, window.innerHeight - menuRef.value.offsetHeight - 8))
+        }
       }
     }
     positionOpenSubmenu()
@@ -722,6 +738,13 @@ function positionSubmenu(eventOrContainer) {
       }
     }
   }
+}
+
+/**
+ * @param {PointerEvent} event
+ */
+function rememberPointerType(event) {
+  hoverPointerType = event.pointerType
 }
 
 function positionOpenSubmenu() {

@@ -1418,7 +1418,15 @@ test.describe('list video actions', () => {
     const video = page.locator('.ft-list-video').first()
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
-    await page.getByRole('menuitem', { name: 'Download Video' }).click()
+    // At this width, hovering the entry expands its templates inline. The menu
+    // must not move up to fit them, which would take the entry from under the pointer.
+    const downloadEntry = page.getByRole('menuitem', { name: 'Download Video' })
+    const entryBox = await downloadEntry.boundingBox()
+    await downloadEntry.hover()
+    await expect(page.getByRole('menuitemradio', { name: 'Video - Best Quality', exact: true })).toBeVisible()
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await downloadEntry.boundingBox()).toEqual(entryBox)
+    await downloadEntry.click()
 
     for (const locator of [page.locator('.downloadPromptCard'), page.locator('.downloadOptions')]) {
       await expect.poll(() => locator.evaluate(element => element.scrollWidth - element.clientWidth)).toBe(0)
