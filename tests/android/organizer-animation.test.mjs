@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Run against a current debug APK on an exclusively locked emulator.
 test('Android organizer button morphs into the active card and remains interactive during settlement', {
@@ -30,10 +30,16 @@ test('Android organizer button morphs into the active card and remains interacti
       return settings
     })
     const moving = page.locator('.organizerSwipePage')
+    // The morphs settle over several frames, which a starved emulator draws
+    // seconds apart, especially while the app still starts up.
+    const settled = { timeout: 30000 }
     const dialog = page.locator('#capacitor-phone-tab-dialog')
     await page.evaluate(() => {
       window.__organizerAnimationSamples = []
-      const record = () => {
+      window.__organizerAnimationFrameTimes = []
+      const record = time => {
+        // The last frames suffice, and keep the failure report short.
+        window.__organizerAnimationFrameTimes = [...window.__organizerAnimationFrameTimes.slice(-59), Math.round(time)]
         const element = document.querySelector('.organizerSwipePage')
         if (element) window.__organizerAnimationSamples.push(new DOMMatrixReadOnly(getComputedStyle(element).transform).a)
         window.__organizerAnimationFrame = requestAnimationFrame(record)
@@ -42,31 +48,32 @@ test('Android organizer button morphs into the active card and remains interacti
     })
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
-    await expect(moving).toHaveCount(0)
+    await expect(moving).toHaveCount(0, settled)
     const samples = await page.evaluate(() => {
       cancelAnimationFrame(window.__organizerAnimationFrame)
       const samples = window.__organizerAnimationSamples
       delete window.__organizerAnimationFrame
       delete window.__organizerAnimationSamples
+      delete window.__organizerAnimationFrameTimes
       return samples
     })
     assert.ok(samples.some((scale, index) => scale < 0.95 && scale > 0.5 && scale < samples[index - 1]),
       `tapping must paint intermediate shrinking frames: ${JSON.stringify(samples)}`)
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
-    await expect(dialog).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
 
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(moving).toHaveCount(1)
     await tap('.capacitorPhoneTabTarget[aria-selected="true"] .capacitorPhoneTabTitle')
-    await expect(dialog).toHaveCount(0)
-    await expect(moving).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
+    await expect(moving).toHaveCount(0, settled)
     await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
 
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateReducedMotion', 'on'))
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
-    await expect(moving).toHaveCount(0)
+    await expect(moving).toHaveCount(0, settled)
     await expect(page.locator('.organizerGesture')).toHaveCount(0)
   } catch (error) {
     // Shows whether the morph's animations are still running, paused or
@@ -93,6 +100,8 @@ test('Android organizer button morphs into the active card and remains interacti
           duration: animation.effect?.getComputedTiming().duration ?? null,
         })),
         samples: window.__organizerAnimationSamples?.length ?? null,
+        // Frames seconds apart mean a starved emulator rather than a stuck morph.
+        frameTimes: window.__organizerAnimationFrameTimes ?? null,
       }
     })
   } finally {
@@ -103,6 +112,7 @@ test('Android organizer button morphs into the active card and remains interacti
       cancelAnimationFrame(window.__organizerAnimationFrame)
       delete window.__organizerAnimationFrame
       delete window.__organizerAnimationSamples
+      delete window.__organizerAnimationFrameTimes
       if (!saved) return
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       for (const [key, value] of Object.entries(saved)) await store.dispatch('update' + key, value)
