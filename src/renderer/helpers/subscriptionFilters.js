@@ -1,6 +1,6 @@
 import store from '../store/index'
 import { isOnAiSlopList } from './aiSlopList'
-import { isRssUpcomingPremiereCandidate } from './api/feed-rss'
+import { isRssUpcomingPremiereCandidate } from './premiere'
 import {
   getSubscriptionVideoSortTimestamp,
   getUpcomingPremiereTimestamp,

@@ -204,18 +204,33 @@ export function compareHistoryRecordsNewestFirst(a, b) {
  * Sorts stored history newest first and keeps one record per video: the
  * newest, or the first stored when several were watched at the same time.
  * Older sync runs could store a video twice.
- * @param {object[]} records sorted in place
+ * @param {object[]} records
  * @returns {{ records: object[], duplicateIds: unknown[] }}
  */
 export function newestUniqueHistoryRecords(records) {
-  records.sort(compareHistoryRecordsNewestFirst)
+  // Startup reads the whole history. Sorting positions by watch times copied
+  // into a typed array is several times faster than comparing the records,
+  // whose varying shapes make each property read slow.
+  const times = new Float64Array(records.length)
+  const order = new Uint32Array(records.length)
+  for (let index = 0; index < records.length; index++) {
+    times[index] = timeWatched(records[index])
+    order[index] = index
+  }
+  // Like compareHistoryRecordsNewestFirst, keeping the stored order for equal times.
+  order.sort((a, b) => (times[b] - times[a]) || (a - b))
   const seen = new Set()
   const duplicateIds = []
-  const unique = records.filter(record => {
-    if (!seen.has(record.videoId)) return seen.add(record.videoId)
-    duplicateIds.push(record._id)
-    return false
-  })
+  const unique = []
+  for (const index of order) {
+    const record = records[index]
+    if (seen.has(record.videoId)) {
+      duplicateIds.push(record._id)
+    } else {
+      seen.add(record.videoId)
+      unique.push(record)
+    }
+  }
   return { records: unique, duplicateIds }
 }
 

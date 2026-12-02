@@ -1,5 +1,5 @@
 import { base64EncodeUtf8, createStaticDataURL, fetchWithTimeout, randomArrayItem } from '../../helpers/utils'
-import { createYatteeAuthorization } from '../../helpers/api/yattee'
+import { createYatteeAuthorization } from '../../helpers/api/yatteeAuthorization'
 import { getInvidiousInstanceCredentials, normalizeInvidiousInstanceUrl, normalizeYatteeServerUrl, splitInvidiousInstanceCredentials } from '../../../apiBackends'
 
 const state = {

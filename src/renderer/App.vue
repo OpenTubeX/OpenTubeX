@@ -727,7 +727,6 @@ import TabContent from './components/TabContent/TabContent.vue'
 import FtPrompt from './components/FtPrompt/FtPrompt.vue'
 import { initializeAndroidIncomingShare } from './helpers/androidIncomingShare'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
-import { extractSharedMediaLink, extractSharedYoutubeLink } from './helpers/sharedYoutubeLink'
 import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from './helpers/externalMediaUrl'
 import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
 import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer'
@@ -791,7 +790,7 @@ import {
 } from './helpers/mobileLinkActions'
 import { startProgressBarOperation } from './helpers/progressBar'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from './helpers/platform'
-import { cacheStartupAppearance, revealStartupSplash } from './helpers/startupSplash'
+import { cacheStartupAppearance, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
 import {
   shouldShowProgressStartToast,
@@ -2328,7 +2327,9 @@ onMounted(async () => {
       })
     }
 
-    startSubscriptionAutoRefresh()
+    // Setting it up takes a while with many subscriptions, and the splash waits
+    // for the main thread to reveal the app.
+    whenStartupSplashHidden(startSubscriptionAutoRefresh)
 
     await nextTick()
     // Startup prompts teleport into .app, which only exists after dataReady renders.
@@ -5131,8 +5132,12 @@ function openExternalMedia(url, doCreateNewTab = false) {
   return openInternalPath({ ...getExternalUrlRoute(url), doCreateNewTab })
 }
 
+// Autolinker, which finds the links, would otherwise load with the app's startup bundle.
+const loadSharedLinkParsers = () => import('./helpers/sharedYoutubeLink')
+
 async function handleAndroidSharedText(text) {
   const id = ++sharedYoutubeLinkId
+  const { extractSharedMediaLink, extractSharedYoutubeLink } = await loadSharedLinkParsers()
   const url = extractSharedYoutubeLink(text)
   const mediaUrl = !url && supportsYtDlp ? extractSharedMediaLink(text, store.getters.getCurrentInvidiousInstanceUrl) : null
   if (mediaUrl) {
