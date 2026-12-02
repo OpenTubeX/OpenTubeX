@@ -1211,6 +1211,7 @@ Close Confirmation:
   Hide Window: Peida aken
   Quit: Välju
   Never Ask Again: Ära iialgi enam küsi seda
+  Background Sync Warning: Väljumisel peatub tellimuste taustal värskendamine.
 Older Version Changes:
   Title: Muudatused vanemast versioonist
 Library Format Changed:
