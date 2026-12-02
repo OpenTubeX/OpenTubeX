@@ -603,6 +603,8 @@ export async function refreshPlatformFeed() {
     /** @type {PlatformChannel[]} */
     const details = []
     const failed = new Set(followed.filter(channel => !getPlatform(channel.platform)).map(getPlatformChannelKey))
+    /** Channels whose other items loaded, but not their clips */
+    const failedClips = new Set()
     await Promise.all([...byPlatform].map(async ([platformId, channels]) => {
       const platform = /** @type {Platform} */ (getPlatform(platformId))
       if (platform.getFeed) {
@@ -611,6 +613,8 @@ export async function refreshPlatformFeed() {
           items.push(...result.items)
           clips.push(...result.clips)
           details.push(...result.channels)
+          for (const id of result.failed ?? []) failed.add(getPlatformChannelKey({ platform: platform.id, id }))
+          for (const id of result.failedClips ?? []) failedClips.add(getPlatformChannelKey({ platform: platform.id, id }))
         } catch (error) {
           if (!controller.signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
           channels.forEach(channel => failed.add(getPlatformChannelKey(channel)))
@@ -642,7 +646,9 @@ export async function refreshPlatformFeed() {
     const { live, videos } = splitLoadedItems(ofLoadedChannels(items), loadedKeys)
     // Uploads can be marked on another device before they load here
     unwatchItemsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
-    const saved = replaceChannelItems(loaded, { live, videos, clips: ofLoadedChannels(clips) })
+    // Channels whose clips failed keep the ones they had
+    const keptClips = platformFeed.value.clips.filter(item => failedClips.has(itemChannelKey(item)))
+    const saved = replaceChannelItems(loaded, { live, videos, clips: [...ofLoadedChannels(clips), ...ofLoadedChannels(keptClips)] })
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
     platformFeedLastRefresh.value = Date.now()
     localStorage.setItem(LAST_REFRESH_STORAGE_KEY, String(platformFeedLastRefresh.value))

@@ -150,6 +150,46 @@ test('loads the videos and clips of a category with their filters, and retries a
   assert.deepEqual(requests[4].variables.criteria, { period: 'LAST_WEEK', sort: 'VIEWS_DESC' })
 })
 
+test('retries a channel tab whose list fails once, and fails the tab, not the channel, when it fails again', async () => {
+  const channel = { id: '1001', login: 'streamer', displayName: 'Streamer', stream: null }
+  const video = { id: '31', title: 'Past broadcast', publishedAt: '2026-01-02T10:00:00Z' }
+  let failures = 1
+  const { fetcher, requests } = answer(({ query }) => {
+    const field = query.includes('clips(') ? 'clips' : 'videos'
+    if (failures-- > 0) return { errors: [{ message: 'service error', path: ['user', field] }], data: { user: { ...channel, [field]: null } } }
+    return { data: { user: { ...channel, videos: { edges: [{ node: video }] }, clips: { edges: [] } } } }
+  })
+
+  const loaded = await twitch.getChannelWithPage(fetcher, 'streamer', 'videos')
+  assert.equal(loaded.channel.name, 'Streamer')
+  assert.deepEqual((await loaded.page).results.map(result => result.item.id), ['31'])
+  assert.equal(requests.length, 2)
+
+  // A list that fails twice isn't a channel without videos or clips
+  failures = 2
+  const failed = await twitch.getChannelWithPage(fetcher, 'streamer', 'clips')
+  assert.equal(failed.channel.id, '1001')
+  await assert.rejects(failed.page, /no clips/)
+  failures = 2
+  await assert.rejects(twitch.getChannelPage(fetcher, failed.channel, 'videos', null), /no videos/)
+  // The tab's Retry button loads it again
+  assert.deepEqual((await twitch.getChannelPage(fetcher, failed.channel, 'clips', null)).results, [])
+  assert.equal(requests.length, 7)
+
+  // A retry that fails keeps the channel the first request loaded
+  let calls = 0
+  const refused = await twitch.getChannelWithPage(async () => ++calls === 1
+    ? Response.json({ data: { user: { ...channel, clips: null } } })
+    : new Response('', { status: 503 }), 'streamer', 'clips')
+  assert.equal(refused.channel.id, '1001')
+  await assert.rejects(refused.page, /HTTP 503/)
+
+  // The feed of a followed channel fails like its videos
+  failures = 0
+  const feedFetcher = async () => Response.json({ data: { users: [{ ...channel, videos: null, clips: { edges: [] } }] } })
+  await assert.rejects(twitch.getLatestItems(feedFetcher, failed.channel), /no videos/)
+})
+
 test('suggests stream tags, and fails when Twitch refuses the search', async () => {
   const { fetcher, requests } = answer(() => ({ data: { searchFreeformTags: { edges: [{ node: { tagName: 'Deutsch' } }, { node: { tagName: '' } }, null] } } }))
   assert.deepEqual(await twitch.searchStreamTags(fetcher, ' deu '), ['Deutsch'])

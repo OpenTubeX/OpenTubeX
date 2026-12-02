@@ -422,7 +422,11 @@ test.describe('Channels on other platforms', () => {
       await platformsTab.click()
       const videos = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
       await expect(videos).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+      const clips = page.locator('#subscriptionsPanel [data-platform-section="clips"] .h3Title')
+      await expect(clips).toHaveText(['Streamer clip'])
       user.videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      // Twitch's clip service fails now and then, also when the clips load again
+      user.clips = null
 
       const menu = page.getByRole('menu', { name: 'Context menu' })
       let requestCount = requests.length
@@ -431,6 +435,8 @@ test.describe('Channels on other platforms', () => {
       await menu.getByRole('menuitem', { name: 'Reload Platforms' }).click()
       await expect.poll(() => requests.length).toBeGreaterThan(requestCount)
       await expect(videos).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
+      // The channel keeps the clips it had
+      await expect(clips).toHaveText(['Streamer clip'])
 
       // The Platforms tab of the New feed has the same menu
       await page.locator('[data-subscription-feed-tab="all"]').click()

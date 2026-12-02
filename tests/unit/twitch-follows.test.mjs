@@ -54,7 +54,7 @@ test('lists live streams, videos and clips without the archive of the running st
             },
             clips: { edges: [{ node: { slug: 'Funny-Clip_1', title: 'Clip', createdAt: '2026-01-01T12:00:00Z', durationSeconds: 30 } }] }
           }),
-          // The clip service failed for this channel
+          // The clip service failed for this channel, and does again on the retry
           user({
             id: '1002',
             login: 'other',
@@ -70,12 +70,14 @@ test('lists live streams, videos and clips without the archive of the running st
     })
   }
 
-  const { channels, feed } = await fetchTwitchChannels(fetcher, ['1001', '1002', '1003', 'not-an-id', '1001'])
+  const { channels, feed, failed, failedClips } = await fetchTwitchChannels(fetcher, ['1001', '1002', '1003', 'not-an-id', '1001'])
 
-  assert.equal(requests.length, 1)
   assert.equal(requests[0].url, 'https://gql.twitch.tv/gql')
   assert.ok(requests[0].clientId)
-  assert.deepEqual(requests[0].body.variables, { ids: ['1001', '1002', '1003'] })
+  assert.deepEqual(requests.map(request => request.body.variables), [{ ids: ['1001', '1002', '1003'] }, { ids: ['1002'] }])
+  // Its videos loaded, so only its clips are unknown
+  assert.deepEqual(failed, [])
+  assert.deepEqual(failedClips, ['1002'])
   assert.deepEqual(channels, [
     { id: '1001', login: 'streamer', name: 'Streamer', avatar: 'https://cdn.example.test/avatar.png' },
     { id: '1002', login: 'other', name: 'other', avatar: 'https://cdn.example.test/avatar.png' }
@@ -96,6 +98,55 @@ test('lists live streams, videos and clips without the archive of the running st
   assert.equal(feed.videos[1].thumbnail, '')
   assert.equal(feed.videos[1].duration, 3600)
   assert.deepEqual(feed.clips.map(item => item.url), ['https://www.twitch.tv/streamer/clip/Funny-Clip_1'])
+})
+
+test('loads the channels whose videos or clips failed again, and reports the lists that fail twice', async () => {
+  const clips = { edges: [{ node: { slug: 'clip', title: 'Clip', createdAt: '2026-01-01T12:00:00Z' } }] }
+  const videos = { edges: [{ node: { id: '20', title: 'VOD', publishedAt: '2026-01-01T10:00:00Z' } }] }
+  const answers = [
+    // Twitch fails the videos of one channel and the clips of two
+    [user({ videos, clips: null }), user({ id: '1002', login: 'second', videos: null, clips }), user({ id: '1003', login: 'third', videos: null, clips: null }), user({ id: '1004', login: 'fourth', videos, clips })],
+    // The retry loads some of them, and fails others in their place
+    [user({ videos: null, clips: null }), user({ id: '1002', login: 'second', videos: null, clips: null }), user({ id: '1003', login: 'third', videos, clips })]
+  ]
+  const requests = []
+  const fetcher = async (_url, options) => {
+    requests.push(JSON.parse(options.body).variables)
+    return Response.json({ data: { users: answers[requests.length - 1] } })
+  }
+
+  const { channels, feed, failed, failedClips } = await fetchTwitchChannels(fetcher, ['1001', '1002', '1003', '1004'])
+
+  assert.deepEqual(requests, [{ ids: ['1001', '1002', '1003', '1004'] }, { ids: ['1001', '1002', '1003'] }])
+  assert.deepEqual(channels.map(channel => channel.id), ['1001', '1002', '1003', '1004'])
+  // Each list from the response that has it
+  assert.deepEqual(failed, ['1002'])
+  assert.deepEqual(failedClips, ['1001'])
+  assert.deepEqual(feed.videos.map(item => item.channelId).sort(), ['1001', '1003', '1004'])
+  assert.deepEqual(feed.clips.map(item => item.channelId).sort(), ['1002', '1003', '1004'])
+
+  // A failed retry leaves the lists failed
+  answers[1] = null
+  requests.length = 0
+  const unretried = await fetchTwitchChannels(async (_url, options) => {
+    requests.push(JSON.parse(options.body).variables)
+    return requests.length === 1 ? Response.json({ data: { users: answers[0] } }) : new Response('', { status: 503 })
+  }, ['1001', '1002', '1003', '1004'])
+  assert.equal(requests.length, 2)
+  assert.deepEqual(unretried.failed, ['1002', '1003'])
+  assert.deepEqual(unretried.failedClips, ['1001'])
+
+  // A retry batch that fails leaves the others loaded
+  const many = Array.from({ length: 25 }, (_, index) => String(2001 + index))
+  const asked = new Set()
+  const partly = await fetchTwitchChannels(async (_url, options) => {
+    const { ids } = JSON.parse(options.body).variables
+    const retry = asked.has(ids.join())
+    asked.add(ids.join())
+    if (retry && ids.length < 20) return new Response('', { status: 503 })
+    return Response.json({ data: { users: ids.map(id => user({ id, login: `user${id}`, videos: retry ? videos : null })) } })
+  }, many)
+  assert.deepEqual(partly.failed, many.slice(20))
 })
 
 test('loads many channels in batches and only the live status when asked', async () => {
