@@ -16,8 +16,10 @@ import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
@@ -209,11 +211,17 @@ public final class SubscriptionRefreshWorker extends Worker {
         ExecutorService fetches = Executors.newFixedThreadPool(FETCH_CONCURRENCY);
         try {
             List<String> orderedChannelIds = new ArrayList<>(channelIds);
+            int firstPassCount = orderedChannelIds.size();
             SubscriptionRefreshCheckpoint checkpoint = SubscriptionRefreshCheckpoint.load(
                 new File(context.getFilesDir(), "subscription-refresh-" + feedType + ".properties"),
                 SubscriptionRefreshCheckpoint.configurationId(feeds),
-                orderedChannelIds.size()
+                firstPassCount
             );
+            // Channels that failed once are fetched again after the others, so
+            // errors that go away on their own, such as HTTP 404 or 500, aren't listed
+            List<String> retryChannelIds = new ArrayList<>(checkpoint.retryChannelIds);
+            orderedChannelIds.addAll(retryChannelIds);
+            Map<String, JSONObject> pendingRetryFailures = new LinkedHashMap<>(checkpoint.pendingRetryFailures);
             completed = checkpoint.completed;
             failed = checkpoint.failed;
             failedProfileIds.addAll(checkpoint.failedProfileIds);
@@ -227,7 +235,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                     token,
                     feed.title,
                     feed.cancelLabel,
-                    channelIds.isEmpty() ? 100 : (int) Math.round(checkpoint.nextIndex * 100.0 / channelIds.size())
+                    channelIds.isEmpty() ? 100 : (int) Math.round((completed + failed) * 100.0 / channelIds.size())
                 )
             );
 
@@ -239,7 +247,11 @@ public final class SubscriptionRefreshWorker extends Worker {
             for (int index = checkpoint.nextIndex; index < orderedChannelIds.size(); index++) {
                 boolean batchEnded = SystemClock.elapsedRealtime() - batchStartedAt >= MAXIMUM_BATCH_MILLIS;
                 // Requests already sent finish this batch; later channels wait for the next one.
-                while (!batchEnded && nextFetch < orderedChannelIds.size() && fetching.size() < FETCH_CONCURRENCY) {
+                // Retries start once every channel of the first pass has finished.
+                while (
+                    !batchEnded && nextFetch < orderedChannelIds.size() && fetching.size() < FETCH_CONCURRENCY &&
+                    (nextFetch < firstPassCount || index >= firstPassCount)
+                ) {
                     String nextChannelId = orderedChannelIds.get(nextFetch++);
                     fetching.add(fetches.submit(() -> SubscriptionRefreshHttpClient.fetch(feed, nextChannelId)));
                 }
@@ -251,6 +263,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                 Exception fetchError = null;
                 while (payload == null && fetchError == null) {
                     if (SubscriptionRefreshCoordinator.isCancelled(token)) {
+                        recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
                         checkpoint.clear();
                         return Result.success();
                     }
@@ -267,6 +280,8 @@ public final class SubscriptionRefreshWorker extends Worker {
                         fetchError = error.getCause() instanceof Exception cause ? cause : error;
                     }
                 }
+                // The retry's own result replaces the first failure
+                if (index >= firstPassCount) pendingRetryFailures.remove(channelId);
                 try {
                     if (fetchError != null) throw fetchError;
                     // Profiles share the subscribed channel's response.
@@ -306,6 +321,17 @@ public final class SubscriptionRefreshWorker extends Worker {
                         failed++;
                     }
                 } catch (Exception error) {
+                    if (index < firstPassCount) {
+                        retryChannelIds.add(channelId);
+                        orderedChannelIds.add(channelId);
+                        // Listed if the retry doesn't run because the refresh is cancelled
+                        SubscriptionRefreshRequestDiagnostic diagnostic = logFailure(feedType, "Subscription backend", error);
+                        pendingRetryFailures.put(channelId, new JSONObject()
+                            .put("diagnostic", diagnostic.toJson())
+                            .put("unavailable", isUnavailable(error)));
+                        checkpoint.save(index + 1, completed, failed, failedProfileIds, retryChannelIds, pendingRetryFailures);
+                        continue;
+                    }
                     failed++;
                     failedProfileIds.addAll(profileIds);
                     recordFailure(
@@ -318,7 +344,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                     );
                 }
 
-                checkpoint.save(index + 1, completed, failed, failedProfileIds);
+                checkpoint.save(index + 1, completed, failed, failedProfileIds, retryChannelIds, pendingRetryFailures);
                 int progress = total == 0 ? 100 : (int) Math.round((completed + failed) * 100.0 / total);
                 if (notificationProgress.advanceTo(progress)) {
                     publishNotification(context,
@@ -333,6 +359,7 @@ public final class SubscriptionRefreshWorker extends Worker {
             }
 
             if (SubscriptionRefreshCoordinator.isCancelled(token)) {
+                recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
                 checkpoint.clear();
                 return Result.success();
             }
@@ -435,10 +462,58 @@ public final class SubscriptionRefreshWorker extends Worker {
         String backend,
         Throwable error
     ) {
+        writeFailure(
+            context,
+            profileIds,
+            feedType,
+            channelId,
+            logFailure(feedType, backend, error),
+            isUnavailable(error)
+        );
+    }
+
+    private static SubscriptionRefreshRequestDiagnostic logFailure(String feedType, String backend, Throwable error) {
         SubscriptionRefreshRequestDiagnostic diagnostic =
             SubscriptionRefreshRequestDiagnostic.create(feedType, backend, error);
         Log.w(LOG_TAG, diagnostic.toString());
-        boolean unavailable = error instanceof SubscriptionRefreshHttpClient.ChannelUnavailableException;
+        return diagnostic;
+    }
+
+    private static boolean isUnavailable(Throwable error) {
+        return error instanceof SubscriptionRefreshHttpClient.ChannelUnavailableException;
+    }
+
+    /** Lists the channels whose retry a cancellation stopped with their first failure. */
+    private static void recordPendingRetryFailures(
+        Context context,
+        List<SubscriptionRefreshConfiguration.Feed> feeds,
+        String feedType,
+        Map<String, JSONObject> pendingRetryFailures
+    ) {
+        for (Map.Entry<String, JSONObject> failure : pendingRetryFailures.entrySet()) {
+            try {
+                writeFailure(
+                    context,
+                    targetProfileIds(feeds, failure.getKey()),
+                    feedType,
+                    failure.getKey(),
+                    SubscriptionRefreshRequestDiagnostic.fromJson(failure.getValue().getJSONObject("diagnostic")),
+                    failure.getValue().optBoolean("unavailable")
+                );
+            } catch (org.json.JSONException error) {
+                Log.e(LOG_TAG, "Unable to read a subscription request diagnostic");
+            }
+        }
+    }
+
+    private static void writeFailure(
+        Context context,
+        List<String> profileIds,
+        String feedType,
+        String channelId,
+        SubscriptionRefreshRequestDiagnostic diagnostic,
+        boolean unavailable
+    ) {
         long timestamp = System.currentTimeMillis();
         for (String profileId : profileIds) {
             try {

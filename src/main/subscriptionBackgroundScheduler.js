@@ -62,51 +62,68 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
           const due = feeds().filter(feed => feed.feedType === feedType && deadlines.get(feed.key) <= now())
           const channelIds = [...new Set(due.flatMap(feed => feed.channelIds))]
           const failed = new Set()
-          // Bound concurrent HTTP and memory, and share each response across profiles.
-          for (let index = 0; index < channelIds.length && !controller.signal.aborted; index += 4) {
-            await Promise.all(channelIds.slice(index, index + 4).map(async channelId => {
-              const targets = due.filter(feed => feed.channelIds.includes(channelId))
-              let payload
-              try {
-                payload = await fetchChannel(snapshot, feedType, channelId, controller.signal)
-              } catch (error) {
+          const retryLater = []
+          const refreshChannel = async (channelId, retryLaterOnFailure) => {
+            const targets = due.filter(feed => feed.channelIds.includes(channelId))
+            let payload
+            try {
+              payload = await fetchChannel(snapshot, feedType, channelId, controller.signal)
+            } catch (error) {
+              if (controller.signal.aborted) {
                 for (const feed of targets) failed.add(feed.key)
-                if (controller.signal.aborted) return
-                console.error('Background subscription refresh failed', error)
-                // The app lists the channel above its feeds, like after a foreground refresh
-                const failure = {
-                  kind: 'channelFailure',
-                  feedType,
-                  channelId,
-                  timestamp: now(),
-                  diagnostic: buildRequestDiagnostic(error, { category: CATEGORIES[feedType], backend: 'Subscription backend', lifecycle: 'background' }),
-                  unavailable: error.channelUnavailable === true
-                }
-                for (const feed of targets) {
-                  if (controller.signal.aborted) return
-                  try {
-                    await saveResult({ ...failure, profileId: feed.profileId })
-                  } catch (saveError) {
-                    console.error('Background subscription failure could not be saved', saveError)
-                  }
-                }
                 return
               }
-              if (controller.signal.aborted) return
-              // One timestamp lets the app import the shared response once.
-              const timestamp = now()
+              // Errors such as HTTP 404 or 500 often go away on their own, so the
+              // channel is fetched again after the others. Its failure is saved
+              // anyway in case the refresh stops first; the app imports results
+              // oldest first, so a loaded retry clears it again.
+              if (retryLaterOnFailure) {
+                retryLater.push(channelId)
+              } else {
+                for (const feed of targets) failed.add(feed.key)
+              }
+              console.error('Background subscription refresh failed', error)
+              // The app lists the channel above its feeds, like after a foreground refresh
+              const failure = {
+                kind: 'channelFailure',
+                feedType,
+                channelId,
+                timestamp: now(),
+                diagnostic: buildRequestDiagnostic(error, { category: CATEGORIES[feedType], backend: 'Subscription backend', lifecycle: 'background' }),
+                unavailable: error.channelUnavailable === true
+              }
               for (const feed of targets) {
                 if (controller.signal.aborted) return
                 try {
-                  await saveResult({ kind: 'channel', profileId: feed.profileId, feedType, channelId, timestamp, payload })
-                } catch (error) {
-                  // The channel loaded, so only this profile's feed is retried sooner
-                  failed.add(feed.key)
-                  if (!controller.signal.aborted) console.error('Background subscription result could not be saved', error)
+                  await saveResult({ ...failure, profileId: feed.profileId })
+                } catch (saveError) {
+                  console.error('Background subscription failure could not be saved', saveError)
                 }
               }
-            }))
+              return
+            }
+            if (controller.signal.aborted) return
+            // One timestamp lets the app import the shared response once.
+            const timestamp = now()
+            for (const feed of targets) {
+              if (controller.signal.aborted) return
+              try {
+                await saveResult({ kind: 'channel', profileId: feed.profileId, feedType, channelId, timestamp, payload })
+              } catch (error) {
+                // The channel loaded, so only this profile's feed is retried sooner
+                failed.add(feed.key)
+                if (!controller.signal.aborted) console.error('Background subscription result could not be saved', error)
+              }
+            }
           }
+          // Bound concurrent HTTP and memory, and share each response across profiles.
+          const refreshChannels = async (ids, retryLaterOnFailure) => {
+            for (let index = 0; index < ids.length && !controller.signal.aborted; index += 4) {
+              await Promise.all(ids.slice(index, index + 4).map(channelId => refreshChannel(channelId, retryLaterOnFailure)))
+            }
+          }
+          await refreshChannels(channelIds, true)
+          await refreshChannels(retryLater, false)
           if (controller.signal.aborted) break
           for (const feed of due) {
             if (controller.signal.aborted) break
