@@ -828,41 +828,72 @@
 }
 
 .changeLogText :deep(blockquote[data-alert]) {
-  --change-log-alert-color: #0969da;
+  /* light-dark() picks GitHub's colors for the theme. Where it is missing
+     (iOS before 17.5), the color is invalid and the title, icon, and bar
+     fall back to the text color. */
+  --change-log-alert-color: light-dark(#0969da, #4493f8);
+  --change-log-alert-icon: var(--change-log-alert-icon-note);
 
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5em;
   margin-inline: 0;
-  padding-block: 0.75em;
+  padding-block: 0.5em;
   padding-inline: 1em;
-  background-color: color-mix(in srgb, var(--change-log-alert-color) 12%, var(--card-bg-color));
-  border-inline-start: 4px solid var(--change-log-alert-color);
-  border-start-end-radius: var(--shape-corner-small);
-  border-end-end-radius: var(--shape-corner-small);
+  border-inline-start: 0.25em solid;
+  border-inline-start-color: var(--change-log-alert-color);
+  color-scheme: var(--native-color-scheme);
+}
+
+/* Like GitHub, a title row with the type's icon and name */
+.changeLogText :deep(blockquote[data-alert]::before),
+.changeLogText :deep(blockquote[data-alert]::after) {
+  grid-row: 1;
+  color: var(--change-log-alert-color);
+}
+
+.changeLogText :deep(blockquote[data-alert]::after) {
+  grid-column: 1;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  background-color: currentcolor;
+  content: '';
+
+  /* Draw nothing while the icon pack loads */
+  mask: var(--change-log-alert-icon, linear-gradient(transparent, transparent)) no-repeat center / contain;
 }
 
 .changeLogText :deep(blockquote[data-alert]::before) {
-  display: block;
-  margin-block-end: 0.5em;
-  color: var(--change-log-alert-color);
+  grid-column: 2;
   content: attr(data-alert);
-  font-size: 0.8em;
-  font-weight: bold;
-  text-transform: uppercase;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.changeLogText :deep(blockquote[data-alert] > *) {
+  grid-column: 1 / -1;
+  margin-block: 0;
 }
 
 .changeLogText :deep(blockquote[data-alert='tip']) {
-  --change-log-alert-color: #1a7f37;
+  --change-log-alert-color: light-dark(#1a7f37, #3fb950);
+  --change-log-alert-icon: var(--change-log-alert-icon-tip);
 }
 
 .changeLogText :deep(blockquote[data-alert='important']) {
-  --change-log-alert-color: #8250df;
+  --change-log-alert-color: light-dark(#8250df, #ab7df8);
+  --change-log-alert-icon: var(--change-log-alert-icon-important);
 }
 
 .changeLogText :deep(blockquote[data-alert='warning']) {
-  --change-log-alert-color: #9a6700;
+  --change-log-alert-color: light-dark(#9a6700, #d29922);
+  --change-log-alert-icon: var(--change-log-alert-icon-warning);
 }
 
 .changeLogText :deep(blockquote[data-alert='caution']) {
-  --change-log-alert-color: #cf222e;
+  --change-log-alert-color: light-dark(#d1242f, #f85149);
+  --change-log-alert-icon: var(--change-log-alert-icon-caution);
 }
 
 /* A Material 3 search bar floating over the page: a full-pill container

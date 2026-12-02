@@ -1090,5 +1090,17 @@
   "face-smile": {
     "ri": "emotion-line",
     "material": "mood-outline"
+  },
+  "lightbulb": {
+    "ri": "lightbulb-line",
+    "material": "lightbulb-outline"
+  },
+  "comment-exclamation": {
+    "ri": "feedback-line",
+    "material": "feedback-outline"
+  },
+  "octagon-exclamation": {
+    "ri": "spam-2-line",
+    "material": "report-outline"
   }
 }

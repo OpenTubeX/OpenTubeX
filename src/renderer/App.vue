@@ -154,6 +154,7 @@
         ref="changeLogScroller"
         v-overlay-scrollbars
         class="changeLogText"
+        :style="changeLogAlertIconStyle"
         dir="ltr"
         lang="en"
       >
@@ -738,6 +739,8 @@ import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 import FtContextMenu from './components/FtContextMenu/FtContextMenu.vue'
 import { lockBodyScroll, unlockBodyScroll } from './components/FtPrompt/scrollLock'
 import { vSaferHtml } from './directives/vSaferHtml.js'
+import { getLoadedIconData } from './icons/registerMappedIcons.js'
+import { resolveIconifyId } from './icons/resolveIconifyId.js'
 
 import store from './store/index'
 import { isSyncServerOidcCallbackUrl } from './helpers/sync-server-oidc'
@@ -2929,6 +2932,27 @@ updateThumbnailListSize()
 const showReleaseNotes = ref(false)
 const changeLogTitle = ref('')
 const updateChangelog = ref('')
+// GitHub's alert icons, see the githubAlert extension in releaseNotesMarkdown
+const CHANGE_LOG_ALERT_ICONS = {
+  note: 'circle-info',
+  tip: 'lightbulb',
+  important: 'comment-exclamation',
+  warning: 'triangle-exclamation',
+  caution: 'octagon-exclamation'
+}
+// Sanitized release notes cannot mount FtIcon, so the alert titles mask
+// these glyphs of the selected pack instead.
+const changeLogAlertIconStyle = computed(() => Object.fromEntries(
+  Object.entries(CHANGE_LOG_ALERT_ICONS).flatMap(([type, name]) => {
+    const icon = getLoadedIconData(resolveIconifyId(name))
+    if (!icon) {
+      return []
+    }
+    // Iconify's default glyph size
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${icon.width ?? 16} ${icon.height ?? 16}">${icon.body}</svg>`
+    return [[`--change-log-alert-icon-${type}`, `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`]]
+  })
+))
 /** @type {import('vue').Ref<{ packageManager: string, command: string } | null>} */
 const packageManagerUpdate = ref(null)
 useScrollClamp(useTemplateRef('changeLogScroller'), useTemplateRef('changeLogContent'))
