@@ -13,6 +13,7 @@ import {
   renderReleaseNotes,
   selectPullRequests,
   validateDownloadedImageUrl,
+  validateReleaseNoteImages,
 } from '../../_scripts/releaseNotes.mjs'
 
 function noteFile({ frontMatter = 'category: improvement', note = 'Adds a compact player.', images = '' } = {}) {
@@ -248,6 +249,29 @@ test('nightly releases can render a fallback when there are no release notes', a
   })
 
   assert.equal(result, 'No noteworthy changes since the latest release.\n')
+})
+
+test('pull requests are rejected when a note image cannot be downloaded the way the release downloads it', async () => {
+  const notes = [
+    note({ images: [{ alt: 'Public', url: 'https://github.com/user-attachments/assets/public' }] }),
+    note({
+      file: 'release-notes/data-settings.md',
+      images: [{
+        alt: 'Private',
+        url: 'https://github.com/user-attachments/assets/public',
+        lightUrl: 'https://github.com/user-attachments/assets/private',
+      }],
+    }),
+  ]
+  const loadImage = async (url) => {
+    if (url.href.endsWith('/private')) { throw new Error('Could not download release note image (404).') }
+    return png(800, 600)
+  }
+
+  await assert.rejects(validateReleaseNoteImages(notes, loadImage), {
+    message: 'release-notes/data-settings.md: Could not download release note image (404).',
+  })
+  await validateReleaseNoteImages(notes.slice(0, 1), loadImage)
 })
 
 test('nightly releases omit images that cannot be processed', async () => {
