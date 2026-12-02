@@ -2,6 +2,7 @@ import { shallowRef } from 'vue'
 
 import store from '../store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
+import { findPlatformChannel, getPlatformChannelRoute } from '../../platforms/index'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
@@ -35,34 +36,63 @@ const CHANNEL_TABS = new Map([
 export const videoLinkDownloadPrompt = shallowRef(null)
 
 /**
- * The app's address for a YouTube channel, playlist, hashtag or post link,
- * which the app opens itself, so that its menu offers the same commands as for
- * links within the app. Channel handles only resolve with a request, so they
- * and other links keep their own address.
+ * The app's address for a link that the app opens itself when clicked: a
+ * YouTube channel, playlist, hashtag, post or search, or a channel of another
+ * platform, so that its menu offers the same commands as for links within the
+ * app. Other links, and links to videos, which have menus of their own, keep
+ * their own address.
  * @param {string} href
  * @returns {string}
  */
 export function getAppLinkUrl(href) {
-  if (!YOUTUBE_URL_PATTERN.test(href)) return href
+  const route = getAppLinkRoute(href)
+  return route ? `${window.location.href.split('#')[0]}#${route}` : href
+}
+
+/**
+ * @param {string} href
+ * @returns {string | null}
+ */
+function getAppLinkRoute(href) {
+  // Like `handleLinkClick` in `App.vue`, which opens these channels in the app
+  const platformChannel = supportsYtDlp && !YOUTUBE_URL_PATTERN.test(href) ? findPlatformChannel(href, { anyHost: false }) : null
+  if (platformChannel) {
+    const { path, query } = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
+    return `${path}?${new URLSearchParams(query)}`
+  }
+  if (!YOUTUBE_URL_PATTERN.test(href)) return null
 
   const url = new URL(href)
-  let route = null
-  const [, channelId, channelSection] = url.pathname.match(/^\/channel\/(UC[\w-]{22})(?:\/([^/]+))?\/?$/) ?? []
+  const [, channelId, handle, name, channelSection] =
+    url.pathname.match(/^\/(?:channel\/(UC[\w-]{22})|(@[^/]+)|(?:c|user)\/([^/]+))(?:\/([^/]+))?\/?$/) ?? []
   // Community links with `lb` link a post, and other sections aren't channel tabs
   const channelTab = channelSection && !url.searchParams.has('lb') ? CHANNEL_TABS.get(channelSection) : undefined
   const hashtag = url.pathname.match(/^\/hashtag\/([^#&/?]+)$/)?.[1]
   const postId = url.pathname.match(/^\/post\/([\w-]+)$/)?.[1]
-  if (channelId && (!channelSection || channelTab)) {
-    route = `/channel/${channelId}${channelTab ? `/${channelTab}` : ''}`
-  } else if (url.pathname === '/playlist' && /^[\w-]+$/.test(url.searchParams.get('list') ?? '')) {
-    route = `/playlist/${url.searchParams.get('list')}`
+  const playlistId = url.pathname.match(/^\/show\/VL([\w-]+)$/)?.[1] ??
+    // Watch links with only a playlist play it, those with a video are video links
+    (/^\/(?:playlist|watch|embed\/videoseries)\/?$/.test(url.pathname) && !getVideoParamsFromUrl(href).videoId
+      ? url.searchParams.get('list')
+      : null)
+  const searchQuery = url.pathname === '/results' ? url.searchParams.get('search_query') : null
+  if ((channelId || handle || name) && (!channelSection || channelTab)) {
+    const tabPath = channelTab ? `/${channelTab}` : ''
+    if (channelId) return `/channel/${channelId}${tabPath}`
+    // Handles and custom names resolve to the channel's ID when the page opens, like `handleYoutubeLink` opens them
+    const youTubeUrl = `https://www.youtube.com${url.pathname.replace(/\/$/, '')}`
+    return `/channel/${handle ?? name}${tabPath}?${new URLSearchParams({ url: youTubeUrl })}`
+  } else if (playlistId && /^[\w-]+$/.test(playlistId)) {
+    return `/playlist/${playlistId}`
   } else if (hashtag) {
-    route = `/hashtag/${hashtag}`
+    return `/hashtag/${hashtag}`
   } else if (postId) {
     const authorId = url.searchParams.get('ucid')
-    route = `/post/${postId}${authorId ? `?authorId=${encodeURIComponent(authorId)}` : ''}`
+    return `/post/${postId}${authorId ? `?authorId=${encodeURIComponent(authorId)}` : ''}`
+  } else if (searchQuery?.trim()) {
+    // They search YouTube, whichever platform the search page last searched
+    return `/search/${encodeURIComponent(searchQuery)}?platform=youtube`
   }
-  return route ? `${window.location.href.split('#')[0]}#${route}` : href
+  return null
 }
 
 /**

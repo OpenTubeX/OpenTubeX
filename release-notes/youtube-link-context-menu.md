@@ -2,7 +2,7 @@
 category: improvement
 ---
 
-Right-clicking or holding a YouTube video link in a description or comment now shows the same menu as video cards, with Play Next, Add to Queue, Mark As Watched and Download. Channel and playlist links get the commands of their pages too.
+Right-clicking or holding a YouTube video link in a description or comment now shows the same menu as video cards, with Play Next, Add to Queue, Mark As Watched and Download. Links to channels, including Twitch and other sites, playlists and searches get the commands of their pages too.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/7d950350-0026-46ba-af7d-c21e05d62161">
