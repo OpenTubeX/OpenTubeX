@@ -263,10 +263,15 @@ for (const { uiScale, iconPack, colorScheme } of [
           })).toBeGreaterThanOrEqual(3)
         }
         await expectQueueScrollbarClear()
+        const scrollRange = element => element.scrollHeight - element.clientHeight
+        const queueRange = await queueScroller.evaluate(scrollRange)
         const scrollbarWidth = await watch.evaluate(component => component.proxy.$store.getters.getScrollbarThumbWidth)
         await watch.evaluate(component => component.proxy.$store.dispatch('updateScrollbarThumbWidth', 16))
         await expectQueueScrollbarClear()
         await watch.evaluate((component, width) => component.proxy.$store.dispatch('updateScrollbarThumbWidth', width), scrollbarWidth)
+        // The rows reflow back to their old height over several frames, and the
+        // queue saves where it is when it closes, so read it only once they have
+        await expect.poll(() => queueScroller.evaluate(scrollRange)).toBe(queueRange)
         await expectValidScroll(queueScroller, '.queueItemsContent')
         const queuePosition = await queueScroller.evaluate(element => element.scrollTop)
         await queue.getByRole('button', { name: 'Close', exact: true }).click()
