@@ -234,7 +234,7 @@ import store from '../../store/index'
 
 import { useListPagination } from '../../composables/useListPagination'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { getFirstCharacter, isEmoji } from '../../helpers/strings'
+import { pickEmoji } from '../../helpers/strings'
 import { MAX_EMOJI_LENGTH, SUBSCRIPTION_GROUP_ICONS, getSubscriptionGroupIconProp } from '../../helpers/subscription-groups'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { showToast } from '../../helpers/utils'
@@ -280,13 +280,11 @@ const customEmoji = computed(() => {
 })
 
 /**
- * Keeps the previous emoji for text that isn't one, or that is too long to
- * survive the normalization when the group is read again.
+ * Ignores emojis too long to survive the normalization when the group is read again
  * @param {string} value
  */
 function filterCustomEmoji(value) {
-  const candidate = value ? getFirstCharacter(value, locale.value) : ''
-  return candidate && (!isEmoji(candidate) || candidate.length > MAX_EMOJI_LENGTH) ? customEmoji.value : candidate
+  return pickEmoji(value, customEmoji.value, locale.value, MAX_EMOJI_LENGTH)
 }
 
 /** @param {string} candidate */

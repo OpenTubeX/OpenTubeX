@@ -103,8 +103,28 @@ export function getFirstCharacter(text, locale) {
  * @param {string} text
  * @returns {boolean}
  */
-export function isEmoji(text) {
+function isEmoji(text) {
   return /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(text)
+}
+
+/**
+ * Picks the emoji a single-emoji field keeps after an edit: the first emoji that
+ * differs from the current one, so a newly typed or pasted emoji replaces it
+ * wherever the caret was. Text without a new emoji keeps the current emoji, and
+ * empty text clears it.
+ * @param {string} text
+ * @param {string} current
+ * @param {string} locale
+ * @param {number} [maxLength] longer emojis are ignored
+ * @returns {string}
+ */
+export function pickEmoji(text, current, locale, maxLength = Infinity) {
+  for (const { segment } of getGraphemeSegmenter(locale).segment(text)) {
+    if (segment !== current && segment.length <= maxLength && isEmoji(segment)) {
+      return segment
+    }
+  }
+  return text ? current : ''
 }
 
 /**

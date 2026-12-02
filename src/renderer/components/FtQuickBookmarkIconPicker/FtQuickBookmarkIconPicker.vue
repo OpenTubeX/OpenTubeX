@@ -138,7 +138,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
 import { QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
-import { getFirstCharacter, isEmoji } from '../../helpers/strings'
+import { pickEmoji } from '../../helpers/strings'
 import { showToast } from '../../helpers/utils'
 
 const props = defineProps({
@@ -195,8 +195,7 @@ function selectEmoji(emoji) {
 }
 
 function filterCustomEmoji(value) {
-  const candidate = value ? getFirstCharacter(value, locale.value) : ''
-  return candidate && !isEmoji(candidate) ? selectedEmoji.value : candidate
+  return pickEmoji(value, selectedEmoji.value, locale.value)
 }
 
 function selectCustomEmoji(candidate) {
