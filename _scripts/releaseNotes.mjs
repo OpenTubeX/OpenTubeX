@@ -683,6 +683,27 @@ function indentContinuationLines(value) {
   return value.split('\n').map((line, index) => index === 0 ? line : `  ${line}`).join('\n')
 }
 
+/**
+ * Downloads the images of the given notes as the release does, without
+ * credentials, so an image only signed-in accounts can load fails the pull
+ * request that adds it instead of the release.
+ */
+export async function validateReleaseNoteImages(notes, loadImage = downloadImage) {
+  const errors = []
+
+  for (const note of notes) {
+    for (const image of note.images) {
+      try {
+        await normalizeReleaseImage(image, note.note, loadImage)
+      } catch (error) {
+        errors.push(`${note.file}: ${error.message}`)
+      }
+    }
+  }
+
+  if (errors.length > 0) { throw new Error(errors.join('\n')) }
+}
+
 export async function renderReleaseNotes(notes, {
   emptyMessage = null,
   loadImage = downloadImage,
@@ -733,24 +754,57 @@ function validate() {
   console.log(`${notes.length} release notes are valid.`)
 }
 
-function validateEvent(eventPath) {
+async function validateEvent(eventPath) {
   const event = JSON.parse(fs.readFileSync(eventPath, 'utf8'))
   const pullRequest = event.pull_request
 
   if (!pullRequest) { throw new Error('The event does not contain a pull request.') }
 
-  const changedFiles = execFileSync('gh', [
+  const files = execFileSync('gh', [
     'api',
     '--paginate',
     `repos/${event.repository.full_name}/pulls/${pullRequest.number}/files`,
     '--jq',
-    '.[].filename',
+    '.[] | [.status, .filename] | @tsv',
   ], {
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
-  }).split('\n').filter(Boolean)
+  }).split('\n').filter(Boolean).map((line) => {
+    const [status, filename] = line.split('\t')
 
-  validatePullRequest(pullRequest.body ?? '', changedFiles)
+    return { status, filename }
+  })
+
+  validatePullRequest(pullRequest.body ?? '', files.map(({ filename }) => filename))
+
+  // The workflow checks out the base branch, so read the changed notes from the pull request.
+  const headRepository = pullRequest.head.repo?.full_name ?? event.repository.full_name
+  const errors = []
+  const notes = []
+
+  for (const { status, filename } of files) {
+    if (status === 'removed' || !isReleaseNoteFile(filename)) { continue }
+
+    const content = execFileSync('gh', [
+      'api',
+      '-H',
+      'Accept: application/vnd.github.raw',
+      `repos/${headRepository}/contents/${filename.split('/').map(encodeURIComponent).join('/')}?ref=${pullRequest.head.sha}`,
+    ], {
+      encoding: 'utf8',
+      maxBuffer: 10 * 1024 * 1024,
+    })
+
+    try {
+      notes.push({ file: filename, ...parseReleaseNoteFile(content) })
+    } catch (error) {
+      errors.push(`${filename}: ${error.message}`)
+    }
+  }
+
+  if (errors.length > 0) { throw new Error(errors.join('\n')) }
+
+  await validateReleaseNoteImages(notes)
   console.log('The pull request has a release note or does not need one.')
 }
 
