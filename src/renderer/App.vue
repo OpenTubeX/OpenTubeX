@@ -1831,9 +1831,6 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
       if (result !== null && !('error' in result)) updatedAt[binary] = Date.now()
     }
     localStorage.setItem(MANAGED_TOOL_UPDATES_KEY, JSON.stringify(updatedAt))
-    if (results.some(({ binary, result }) => binary === 'yt-dlp' && result !== null && !('error' in result))) {
-      forgetOutdatedYtDlpNotice()
-    }
     // An earlier failure is over once each of its tools updated fine since,
     // possibly in separate updates.
     removeOverNotifications(entry => entry.kind === 'tool-update-failed' && !!entry.query?.tools &&
@@ -2089,6 +2086,8 @@ onMounted(async () => {
   let tabsReady = Promise.resolve()
   if (supportsYtDlp) {
     removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
+      // Covers updates started from the settings too. A managed yt-dlp is current after one.
+      forgetOutdatedYtDlpNotice()
       import('./helpers/player/ytDlpPlayback')
         .then(({ invalidateAllYtDlpPlaybackSources }) => invalidateAllYtDlpPlaybackSources())
         .catch(error => console.error('Failed to invalidate yt-dlp playback sources', error))
