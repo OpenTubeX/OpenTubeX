@@ -21,6 +21,7 @@ test('channel context menus tolerate non-string imported subscription thumbnails
     const getDetails = vm.runInNewContext(
       source.slice(source.indexOf('export function')).replaceAll('export ', '') + '\ngetChannelLinkDetails',
       {
+        URLSearchParams,
         window: { location: { href: `${prefix}/history` } },
         store: {
           getters: {

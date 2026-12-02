@@ -66,7 +66,9 @@ export function isShareableOpenTubeXRoute(route) {
   }
 
   return ['/channel', '/watch', '/hashtag', '/post'].some(p => route.startsWith(p)) ||
-    (route.startsWith('/playlist') && !/playlistType=user/.test(route))
+    (route.startsWith('/playlist') && !/playlistType=user/.test(route)) ||
+    // Searches of other platforms have no YouTube or Invidious address
+    (route.startsWith('/search/') && new URLSearchParams(route.split('?')[1]).get('platform') === 'youtube')
 }
 
 /**
@@ -123,12 +125,25 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
     case 'playlist':
       return `${origin}/playlist?list=${id}`
     case 'channel': {
+      // Handles and custom names, whose ID the channel page resolves
+      const channelUrl = new URLSearchParams(query).get('url')
+      if (channelUrl?.startsWith('https://www.youtube.com/')) {
+        return toYouTube ? channelUrl : `${origin}${new URL(channelUrl).pathname}`
+      }
       const tab = path.split('/').filter(p => p)[2]
       const section = (toYouTube ? YOUTUBE_CHANNEL_SECTIONS : INVIDIOUS_CHANNEL_SECTIONS).get(tab)
       return `${origin}/channel/${id}${section ? `/${section}` : ''}`
     }
     case 'hashtag':
       return `${origin}/hashtag/${id}`
+    case 'search': {
+      let searchQuery = id
+      try {
+        // Malformed escapes stay as the route has them
+        searchQuery = encodeURIComponent(decodeURIComponent(id))
+      } catch {}
+      return toYouTube ? `${origin}/results?search_query=${searchQuery}` : `${origin}/search?q=${searchQuery}`
+    }
     case 'watch': {
       let url
 

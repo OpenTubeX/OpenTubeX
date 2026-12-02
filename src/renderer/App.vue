@@ -4574,7 +4574,8 @@ async function handleMobileLinkContextMenu(event) {
   if (!mobileContextActions.value && !mobileContextLink.value) rememberMobileContextFocus()
   const channel = getChannelLinkDetails(link, getAppLinkUrl(link.href))
   mobileContextActions.value = channel
-    ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t) }
+    // The sheet copies the address of links to other sites itself
+    ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t, { copyLink: !channel.url }) }
     : null
   mobileContextLink.value = link
   await nextTick()

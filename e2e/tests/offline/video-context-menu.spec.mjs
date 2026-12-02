@@ -426,7 +426,10 @@ test.describe('YouTube links in descriptions', () => {
     }, [
       `Next: https://youtu.be/${linkedVideoId}?t=42&lc=UgComment`,
       `By https://www.youtube.com/channel/${channelId}/playlists`,
-      `Live: https://youtu.be/${liveVideoId}`
+      `Live: https://youtu.be/${liveVideoId}`,
+      'Handle: https://www.youtube.com/@ExampleHandle/videos',
+      'Stream: https://www.twitch.tv/examplestreamer',
+      'Search: https://www.youtube.com/results?search_query=example+query'
     ].join('\n'))
 
     const description = page.locator(`${activeTab} .videoDescription`)
@@ -488,6 +491,33 @@ test.describe('YouTube links in descriptions', () => {
     await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
     await expect.poll(() => page.evaluate(async () => (await window.ftElectron.tabs.getState()).tabs.map(tab => tab.route.fullPath)))
       .toContain(`/channel/${channelId}/playlists`)
+
+    // Handles resolve to the channel when the page opens, so their links offer no channel commands
+    const handleLink = description.getByRole('link', { name: 'youtube.com/@ExampleHandle/videos', exact: true })
+    await handleLink.click({ button: 'right' })
+    await expect(menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true })).toBeVisible()
+    await expect(menu.getByRole('menuitem', { name: 'Pin to Navigation', exact: true })).toHaveCount(0)
+    await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe('https://www.youtube.com/@ExampleHandle/videos')
+
+    const platformChannelLink = description.getByRole('link', { name: 'twitch.tv/examplestreamer', exact: true })
+    await platformChannelLink.click({ button: 'right' })
+    for (const name of ['Follow', 'Open in a New Tab']) {
+      await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
+    }
+    await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe('https://www.twitch.tv/examplestreamer')
+
+    const searchLink = description.getByRole('link', { name: 'youtube.com/results?search_query=example+query', exact: true })
+    // The collapsed description hides its last line
+    await description.locator('.descriptionStatus').click()
+    await searchLink.click({ button: 'right' })
+    await expect(menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true })).toBeVisible()
+    await menu.getByRole('menuitem', { name: 'Copy YouTube Link', exact: true }).click()
+    await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText()))
+      .toBe('https://www.youtube.com/results?search_query=example%20query')
   })
 })
 

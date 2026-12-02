@@ -27,11 +27,12 @@ function confirmUnsubscription(channelName) {
  */
 export function getChannelLinkDetails(link, href = link.href) {
   const appUrl = window.location.href.split('#')[0]
-  const platformChannel = getPlatformChannelLinkDetails(link, appUrl)
+  const platformChannel = getPlatformChannelLinkDetails(link, href, appUrl)
   if (platformChannel) return platformChannel
 
   const prefix = `${appUrl}#/channel/`
-  if (!href.startsWith(prefix)) return null
+  // Handles and custom names only have an ID once the channel page resolves them
+  if (!href.startsWith(prefix) || new URLSearchParams(href.split('?')[1]).has('url')) return null
 
   const id = href.slice(prefix.length).match(/^[^/?#]+/)?.[0]
   if (!id) return null
@@ -58,8 +59,14 @@ export function getChannelLinkDetails(link, href = link.href) {
   }
 }
 
-export function getChannelLinkMenuItems(channel, t) {
-  if (channel.platform) return getPlatformChannelLinkMenuItems(channel, t)
+/**
+ * @param {object} channel see `getChannelLinkDetails`
+ * @param {(key: string, parameters?: object) => string} t
+ * @param {{ copyLink?: boolean }} [options] `copyLink: false` leaves copying
+ *   the address of a channel of another platform to the menu's link commands
+ */
+export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
+  if (channel.platform) return getPlatformChannelLinkMenuItems(channel, t, copyLink)
 
   const { id, name, thumbnail } = channel
   const hidden = store.getters.getChannelsHiddenNames.has(id)
@@ -132,12 +139,13 @@ export function getChannelLinkMenuItems(channel, t) {
 /**
  * The channel of another platform that a link opens.
  * @param {HTMLAnchorElement} link
+ * @param {string} href the link's address within the app
  * @param {string} appUrl
  */
-function getPlatformChannelLinkDetails(link, appUrl) {
+function getPlatformChannelLinkDetails(link, href, appUrl) {
   const prefix = `${appUrl}#/external-channel?`
-  if (!link.href.startsWith(prefix) || !supportsPlatformFollows) return null
-  const query = new URLSearchParams(link.href.slice(prefix.length))
+  if (!href.startsWith(prefix) || !supportsPlatformFollows) return null
+  const query = new URLSearchParams(href.slice(prefix.length))
   const platform = getPlatform(query.get('platform'))
   const id = query.get('id')
   if (!platform || !id) return null
@@ -146,7 +154,8 @@ function getPlatformChannelLinkDetails(link, appUrl) {
     link.closest('.ft-list-channel')?.querySelector('.h3Title')?.textContent?.trim() ||
     link.textContent?.trim() ||
     id
-  return { platform: platform.id, id, name }
+  // Links to the channel's own site copy their address instead of the one the channel loads with
+  return { platform: platform.id, id, name, url: href === link.href ? undefined : link.href }
 }
 
 /**
@@ -174,10 +183,11 @@ async function loadPlatformChannel(platformId, id) {
 }
 
 /**
- * @param {{ platform: string, id: string, name: string }} channel
+ * @param {{ platform: string, id: string, name: string, url?: string }} channel
  * @param {(key: string, parameters?: object) => string} t
+ * @param {boolean} copyLink
  */
-function getPlatformChannelLinkMenuItems({ platform, id, name }, t) {
+function getPlatformChannelLinkMenuItems({ platform, id, url: linkUrl }, t, copyLink) {
   const followed = findFollowedChannel(platform, id)
   const pinned = findPinnedPlatformChannel(platform, id)
   const showError = (message) => showToast({ message, icon: ['fas', 'circle-exclamation'] })
@@ -186,7 +196,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name }, t) {
     showError(t('Subscriptions.Platforms.Channel Could Not Be Loaded'))
   }
 
-  return [{
+  const items = [{
     label: followed ? t('Subscriptions.Platforms.Unfollow') : t('Subscriptions.Platforms.Follow'),
     icon: ['fas', followed ? 'user-minus' : 'user-plus'],
     enabled: true,
@@ -235,12 +245,15 @@ function getPlatformChannelLinkMenuItems({ platform, id, name }, t) {
       ])
       if (!saved) showError(t('Channel.Failed to save subscription settings'))
     }
-  }, {
+  }]
+  if (!copyLink) return items
+
+  items.push({
     label: t('Share.Copy Link'),
     icon: ['fas', 'link'],
     enabled: true,
     run: async () => {
-      let url = followed?.url ?? pinned?.url
+      let url = linkUrl ?? followed?.url ?? pinned?.url
       if (!url) {
         try {
           url = (await loadPlatformChannel(platform, id))?.url
@@ -255,5 +268,6 @@ function getPlatformChannelLinkMenuItems({ platform, id, name }, t) {
         showError(t('Subscriptions.Platforms.Channel Not Found'))
       }
     }
-  }]
+  })
+  return items
 }
