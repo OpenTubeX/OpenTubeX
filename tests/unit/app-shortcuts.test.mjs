@@ -12,7 +12,7 @@ import { getHomeWidgetPage } from '../../src/renderer/helpers/homeWidgetData.js'
 import { getNotificationOpenUrl } from '../../src/notificationHistory.js'
 import { shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
 import { isSyncServerOidcCallbackUrl } from '../../src/renderer/helpers/sync-server-oidc.js'
-import { resolveMobileContextLinkCopyUrl } from '../../src/renderer/helpers/mobileLinkActions.js'
+import { getTabShareLink } from '../../src/renderer/helpers/share.js'
 
 const pages = ['subscriptions', 'refreshSubscriptions', 'userplaylists', 'history', 'downloads']
 
@@ -257,7 +257,9 @@ test('copy-current-URL shortcut copies only portable active-route URLs', async (
     window: appWindow,
     KeyboardShortcuts: { APP: { GENERAL: { COPY_CURRENT_URL: 'copy-url' } } },
     matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'copy-url',
-    resolveMobileContextLinkCopyUrl,
+    URL,
+    // The platform pages that the renderer adds need the store
+    getTabLink: getTabShareLink,
     copyToClipboard: async (url, options) => { copied.push({ url, options }) },
     t: key => key,
   })
@@ -278,4 +280,9 @@ test('copy-current-URL shortcut copies only portable active-route URLs', async (
     'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/playlist/PL_PRIVATE?playlistType=user'
   handler({ preventDefault: () => {} })
   assert.equal(copied.length, 1)
+
+  appWindow.location.href =
+    `file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/external-media?url=${encodeURIComponent('https://example.com/video/1')}`
+  handler({ preventDefault: () => {} })
+  assert.deepEqual(copied[1], { url: 'https://example.com/video/1', options: undefined })
 })

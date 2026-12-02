@@ -204,6 +204,7 @@ import PlatformResultList from '../../components/PlatformResultList/PlatformResu
 import store from '../../store/index'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
+import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
@@ -329,6 +330,7 @@ async function loadCategory() {
     return
   }
   if (!sameCategory) setTabTitle(platform.value.name)
+  const pageRoute = route.fullPath
   try {
     const fetch = getPlatformFetch(platform.value.id)
     const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, controller.signal)
@@ -338,6 +340,7 @@ async function loadCategory() {
     if (result) {
       results.value = result.items.map(item => ({ kind: /** @type {const} */ ('item'), item }))
       setTabTitle(result.category.name)
+      rememberPlatformPageLink(pageRoute, result.category.url)
     }
   } catch (error) {
     if (generation !== loadGeneration) return
