@@ -1195,7 +1195,7 @@ test('opens the template menu from the Download button on external media pages',
 
   await downloadButton.click()
   await expect(menu).toBeVisible()
-  await menu.getByRole('menuitem', { name: 'Video - 720p', exact: true }).click()
+  await menu.getByRole('menuitemradio', { name: 'Video - 720p', exact: true }).click()
   await expect(prompt).toHaveCount(0)
   await expect.poll(() => readFile(argsFile, 'utf8').catch(() => '')).toContain(mediaUrl)
 })

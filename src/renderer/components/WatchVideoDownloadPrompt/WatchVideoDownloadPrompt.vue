@@ -608,11 +608,8 @@ function loadTemplate(value) {
   selectedTemplate.value = value
   isDirty.value = false
 }
-let initialTemplate = 'video:best'
-if (DEFAULT_DOWNLOAD_TEMPLATES.some(template => template.value === storedSelection) || storedSelection.startsWith('template:')) {
-  initialTemplate = storedSelection
-}
-loadTemplate(initialTemplate)
+// A custom template can be gone, for example deleted on a synced device.
+loadTemplate(getDownloadTemplateOptions(storedSelection, customTemplates.value) === null ? 'video:best' : storedSelection)
 
 const selectedCustomTemplate = computed(() => customTemplates.value.find(
   template => `template:${template.name}` === selectedTemplate.value
