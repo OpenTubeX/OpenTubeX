@@ -14,44 +14,48 @@
       </h2>
     </template>
 
-    <FtFlexBox class="radioFlexBox">
-      <FtRadioButton
+    <div class="filterGroups">
+      <FtFilterChips
         v-model="typeValue"
         :title="$t('Search Filters.Type.Type')"
         :labels="typeLabels"
         :values="TYPE_VALUES"
-        class="searchRadio"
+        :icons="TYPE_ICONS"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="durationValue"
         :title="$t('Search Filters.Duration.Duration')"
         :labels="durationLabels"
         :values="DURATION_VALUES"
-        class="searchRadio"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="timeValue"
         :title="$t('Search Filters.Time.Time')"
         :labels="timeLabels"
         :values="TIME_VALUES"
-        class="searchRadio"
+        class="searchFilterGroup"
       />
-      <FtCheckboxList
+      <FtFilterChips
         v-if="supportsFeatureFilters"
         v-model="featuresValue"
+        multiple
         :title="$t('Search Filters.Features.Features')"
         :labels="featureLabels"
         :values="FEATURE_VALUES"
-        class="searchRadio"
+        :icons="FEATURE_ICONS"
+        class="searchFilterGroup"
       />
-      <FtRadioButton
+      <FtFilterChips
         v-model="prioritizeValue"
         :title="$t('Search Filters.Prioritize.Prioritize')"
         :labels="prioritizeLabels"
         :values="PRIORITIZE_VALUES"
-        class="searchRadio"
+        :icons="PRIORITIZE_ICONS"
+        class="searchFilterGroup"
       />
-    </FtFlexBox>
+    </div>
     <template #footer>
       <FtButtonGroup>
         <FtButton
@@ -77,12 +81,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
-import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import FtFilterChips from '../FtFilterChips/FtFilterChips.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
-import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 
 import store from '../../store/index'
 import { getSearchFilterTabId } from '../../../search-history'
@@ -130,6 +132,33 @@ const FEATURE_VALUES = [
   '3d',
   'hdr',
   'location',
+]
+
+const TYPE_ICONS = [
+  ['fas', 'layer-group'],
+  ['fas', 'video'],
+  ['fas', 'smartphone'],
+  ['fas', 'circle-user'],
+  ['fas', 'list'],
+  ['fas', 'film']
+]
+
+const FEATURE_ICONS = [
+  ['fas', 'tower-broadcast'],
+  ['fas', '4k'],
+  ['fas', 'hd'],
+  ['fas', 'closed-captioning'],
+  ['fas', 'creative-commons'],
+  ['fas', '360'],
+  ['fas', 'vr180'],
+  ['fas', '3d'],
+  ['fas', 'hdr'],
+  ['fas', 'location-dot']
+]
+
+const PRIORITIZE_ICONS = [
+  ['fas', 'bullseye'],
+  ['fas', 'fire']
 ]
 
 const NOT_ALLOWED_FOR_MOVIES_FEATURES = [

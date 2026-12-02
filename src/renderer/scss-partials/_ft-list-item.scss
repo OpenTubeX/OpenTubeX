@@ -498,6 +498,11 @@ $grid-mode-grab-bar-padding: 1em;
       overflow-y: hidden;
 
       @include low-contrast-when-watched(var(--secondary-text-color));
+
+      // Phones have no room for description snippets beside the thumbnail
+      @media only screen and (width <= 680px) {
+        display: none;
+      }
     }
 
     .restArea {

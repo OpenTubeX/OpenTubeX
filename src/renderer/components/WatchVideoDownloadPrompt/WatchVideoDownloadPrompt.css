@@ -9,12 +9,25 @@
   overflow: hidden;
 }
 
-:deep(.downloadPromptCard) {
-  display: flex;
-  flex-direction: column;
-  inline-size: min(1180px, 94vi);
-  overflow: hidden;
+/* FtPrompt teleports the card out of this component, so :deep() can't reach
+   it. The header and footer pad themselves. */
+:global(.promptCard.fixedLayout.downloadPromptCard) {
   padding-block: 0;
+}
+
+/* The options form uses the room of wide windows, while the progress of an
+   active download keeps the prompt to its content. Phone layouts keep the
+   prompt's full width. */
+@media (width > 600px) and (height > 600px) {
+  :global(.promptCard.autosize.downloadPromptCard:not(.activeDownloadCard)) {
+    inline-size: min(1180px, 94vi);
+  }
+}
+
+@media (600px < width <= 680px) and (height > 600px) {
+  :global(.promptCard.autosize.downloadPromptCard:not(.activeDownloadCard)) {
+    inline-size: 88vi;
+  }
 }
 
 .downloadHeader {
@@ -245,12 +258,8 @@
   flex: none;
 }
 
-.downloadProgressBarTrack {
-  background-color: #9e9e9e;
-  block-size: 8px;
-  border-radius: var(--shape-corner-extra-small);
+.downloadProgressBar {
   margin-block-end: 10px;
-  overflow: hidden;
 }
 
 .downloadProgressState {
@@ -268,24 +277,6 @@
   inline-size: min(600px, 100%);
   margin-block-start: 16px;
   margin-inline: auto;
-}
-
-.downloadProgressBarFill {
-  background-color: var(--accent-color);
-  block-size: 100%;
-  border-radius: var(--shape-corner-extra-small);
-  inline-size: 100%;
-  transform-origin: left;
-  transition: transform var(--motion-default-effects);
-}
-
-.downloadProgressBarFill:dir(rtl) {
-  transform-origin: right;
-}
-
-.downloadProgressBarFill.indeterminate {
-  animation: download-progress-indeterminate 1.5s ease-in-out infinite;
-  transform: none !important;
 }
 
 .downloadErrorDetails {
@@ -308,17 +299,7 @@
   text-align: center;
 }
 
-@keyframes download-progress-indeterminate {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 @media only screen and (width <= 680px) {
-  :deep(.downloadPromptCard) {
-    inline-size: 88vi;
-  }
-
   .downloadPromptContent {
     max-block-size: calc(90vb - 70px);
   }
@@ -339,10 +320,6 @@
 }
 
 @media (width <= 600px), (height <= 600px) {
-  :deep(.downloadPromptCard) {
-    min-block-size: 0;
-  }
-
   .downloadPromptContent {
     flex: 1;
     min-block-size: 0;
@@ -377,10 +354,6 @@
 }
 
 @media (height <= 400px) {
-  :global(.promptCard.downloadPromptCard.fixedLayout) {
-    padding-block: 0;
-  }
-
   .downloadHeader {
     display: flex;
     align-items: center;

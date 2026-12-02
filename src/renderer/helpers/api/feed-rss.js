@@ -2,6 +2,8 @@ import sax from 'sax'
 import { extractAssignedJsonObject } from '../assigned-json.js'
 import { getLocalPremiereState } from '../premiere.js'
 
+export { isRssUpcomingPremiereCandidate } from '../premiere.js'
+
 /** Parse feed entries without DOM access or network enrichment. */
 export function parseSubscriptionRss(rss, channelId) {
   const parser = sax.parser(true, { xmlns: true })
@@ -67,9 +69,4 @@ export function parseRssUpcomingInfo(html) {
     isPremiere,
     premiereDate: scheduledStart ? new Date(Number(scheduledStart[1]) * 1000) : undefined
   }
-}
-
-export function isRssUpcomingPremiereCandidate(viewCount) {
-  const count = typeof viewCount === 'string' ? Number.parseInt(viewCount, 10) : viewCount
-  return count != null && Number.isFinite(count) && count <= 1
 }

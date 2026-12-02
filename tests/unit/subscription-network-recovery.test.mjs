@@ -476,7 +476,8 @@ for (const error of [404, 500, 503].map(status => Object.assign(new Error(`HTTP 
   test(`${error.message} keeps the existing error and fallback behavior`, async () => {
     const app = createRefresh({ error })
     await app.refresh({ t: key => key })
-    assert.equal(app.requests.length, 40)
+    // Each of the 20 channels tries RSS and the API, and once more after the others
+    assert.equal(app.requests.length, 80)
     assert.equal(app.toasts.length, 1)
     assert.equal(app.recovery.state, 'online')
     assert.deepEqual(app.events, ['completed', 'finished'])
@@ -728,7 +729,8 @@ for (const failure of ['playlist request', 'Shorts tab request', 'publication da
     app.getters.getBackendFallback = false
     app.reconnect()
     await app.refresh({ t: key => key })
-    assert.equal(tabRequests, failure === 'playlist request' ? 0 : 1)
+    // Once more after the other channels
+    assert.equal(tabRequests, failure === 'playlist request' ? 0 : 2)
     assert.equal(app.toasts.length, 1)
     assert.match(app.details, failure === 'publication date' ? /Could not load the publication date/ : /Request rejected/)
     assert.equal(app.writes.filter(write => write.key.endsWith('CacheByChannel')).length, 0)
@@ -848,23 +850,60 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   })
 }
 
-test('confirmed HTTP failures stay accessible while another channel retries and after cancellation', async () => {
-  const app = createRefresh({
-    error: url => url.includes('UC0')
-      ? Object.assign(new Error('HTTP 500'), { status: 500 })
-      : new TypeError('Failed to fetch')
+for (const outcome of ['reconnects', 'is cancelled']) {
+  test(`an HTTP failure waits for its retry while another channel recovers, and ${outcome === 'reconnects' ? 'is not listed when the retry loads' : 'keeps its error when the refresh is cancelled'}`, async () => {
+    const app = createRefresh({
+      error: url => url.includes('UC0')
+        ? Object.assign(new Error('HTTP 500'), { status: 500 })
+        : new TypeError('Failed to fetch')
+    })
+    app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }, { id: 'UC1' }]
+    const refresh = app.refresh({ t: translateSummary })
+    try {
+      await settle()
+      assert.deepEqual(app.events, [])
+      assert.equal(app.errors.size, 0, 'the failed channel is retried after the others before it is listed')
+      if (outcome === 'reconnects') {
+        app.reconnect()
+      } else {
+        app.cancelSubscriptionRefresh()
+      }
+      await refresh
+      if (outcome === 'reconnects') {
+        assert.equal(app.errors.size, 0)
+      } else {
+        assert.deepEqual([...app.errors.keys()], ['UC0'])
+        assert.match(app.details, /UC0:.*HTTP 500/)
+      }
+      assert.equal(app.toasts.length, 0, 'a cancelled refresh does not point to its errors')
+    } finally {
+      app.cancelSubscriptionRefresh()
+      await refresh
+    }
   })
-  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }, { id: 'UC1' }]
+}
+
+test('cancelling while a retry waits for the network keeps the first HTTP failure', async () => {
+  let requests = 0
+  const retryStarted = Promise.withResolvers()
+  const app = createRefresh({
+    // The first attempt gets HTTP 500 from RSS and the API, the retry loses the connection
+    error: () => {
+      if (++requests <= 2) return Object.assign(new Error('HTTP 500'), { status: 500 })
+      retryStarted.resolve()
+      return new TypeError('Failed to fetch')
+    }
+  })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
   const refresh = app.refresh({ t: translateSummary })
   try {
+    await retryStarted.promise
     await settle()
-    assert.deepEqual(app.events, [])
-    assert.match(app.details, /UC0:/, 'the finished HTTP failure must not wait for network recovery')
-    assert.doesNotMatch(app.details, /UC1:/)
+    assert.equal(app.errors.size, 0)
     app.cancelSubscriptionRefresh()
     await refresh
-    assert.match(app.details, /UC0:/)
-    assert.equal(app.toasts.length, 0, 'a cancelled refresh does not point to its errors')
+    assert.deepEqual([...app.errors.keys()], ['UC0'])
+    assert.match(app.details, /UC0:.*HTTP 500/)
   } finally {
     app.cancelSubscriptionRefresh()
     await refresh

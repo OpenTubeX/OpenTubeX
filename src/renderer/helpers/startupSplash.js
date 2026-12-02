@@ -20,6 +20,19 @@ export function cacheStartupAppearance(appearance) {
   }
 }
 
+/**
+ * Runs a callback once the startup splash has revealed the app, or right away
+ * when it has already.
+ * @param {() => void} callback
+ */
+export function whenStartupSplashHidden(callback) {
+  if (document.getElementById('startup-splash')) {
+    document.addEventListener('startup-splash-hidden', () => callback(), { once: true })
+  } else {
+    callback()
+  }
+}
+
 export function revealStartupSplash() {
   const splash = document.getElementById('startup-splash')
   if (!splash || splash.dataset.revealing) return

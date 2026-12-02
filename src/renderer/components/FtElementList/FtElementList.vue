@@ -178,6 +178,11 @@ const props = defineProps({
     type: Function,
     default: null,
   },
+  // For list rows shorter than the row shells, see listFirstScreen.js.
+  listRowHeight: {
+    type: Function,
+    default: null,
+  },
 })
 
 provide(subscriptionFeedTypeKey, computed(() => props.subscriptionFeedType))
@@ -220,6 +225,7 @@ function updateFirstScreenItemCount() {
         columns: getGridColumns(thumbnailSizeSetting, viewType.value),
         densityScale: getUiDensityScale(store.state.settings.uiDensity),
         thumbnailRows: props.thumbnailRows,
+        listRowHeight: props.listRowHeight,
         itemSize: store.state.settings.tvLayout ? TV_GRID_ITEM_SIZE : undefined,
       })
 }

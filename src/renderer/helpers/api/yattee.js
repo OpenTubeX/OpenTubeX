@@ -2,6 +2,8 @@ import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 
+export { createYatteeAuthorization } from './yatteeAuthorization.js'
+
 // yattee-server (https://github.com/yattee/yattee-server) mostly follows the
 // Invidious API. These helpers adapt the parts where its responses differ.
 
@@ -34,18 +36,6 @@ export function isYatteeServerPlayableOnAndroid(serverUrl) {
   } catch {
     return false
   }
-}
-
-/**
- * @param {string} username
- * @param {string} password
- * @returns {string | null}
- */
-export function createYatteeAuthorization(username, password) {
-  if (!username && !password) return null
-
-  const bytes = new TextEncoder().encode(`${username}:${password}`)
-  return `Basic ${btoa(String.fromCharCode(...bytes))}`
 }
 
 /**

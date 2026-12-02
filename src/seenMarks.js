@@ -119,7 +119,10 @@ function retainSeenMarks(kind, entries, keep) {
  */
 export function mergeSeenMarks(kind, local, remote, keep = () => true) {
   const byId = indexSeenMarks(kind, [...parseSeenMarks(kind, local), ...parseSeenMarks(kind, remote)])
-  return retainSeenMarks(kind, [...byId.values()], keep).sort(byIdOf(kind))
+  const kept = [...byId.values()].filter(keep)
+  // The result is sorted by ID, so only a full list, which evicts the oldest
+  // marks, needs them by age. Startup reads the saved lists this way.
+  return (kept.length > kind.max ? retainSeenMarks(kind, kept, () => true) : kept).sort(byIdOf(kind))
 }
 
 /**
