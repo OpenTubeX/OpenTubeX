@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: Ricerca
     Art: Arte
     Travel: Viaggi
+    News: 'Notizie'
+    Education: 'Istruzione'
+    Books: 'Libri'
+    Ideas: 'Idee'
+    Programming: 'Programmazione'
+    Tech: 'Tecnologia'
+    Space: 'Spazio'
+    History: 'Storia'
+    Languages: 'Lingue'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Salute'
+    Food: 'Cibo'
+    Nature: 'Natura'
+    Cars: 'Auto'
+    Home: 'Casa'
+    DIY: 'Fai da te'
+    Photography: 'Fotografia'
+    TV: 'TV'
+    Comedy: 'Commedia'
+    Horror: 'Horror'
+    Trending: 'Tendenze'
+    Fashion: 'Moda'
+    Shopping: 'Shopping'
+    Finance: 'Finanza'
   Group Icon: Icona del gruppo
   Title: Organizza schede
   Open Tab Count: '{count} scheda aperta | {count} schede aperte | {count} schede aperte'

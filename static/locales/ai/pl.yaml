@@ -1742,6 +1742,31 @@ Tab Organizer:
     Research: Badania
     Art: Sztuka
     Travel: Podróże
+    News: 'Wiadomości'
+    Education: 'Edukacja'
+    Books: 'Książki'
+    Ideas: 'Pomysły'
+    Programming: 'Programowanie'
+    Tech: 'Technologia'
+    Space: 'Kosmos'
+    History: 'Historia'
+    Languages: 'Języki'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Zdrowie'
+    Food: 'Jedzenie'
+    Nature: 'Przyroda'
+    Cars: 'Samochody'
+    Home: 'Dom'
+    DIY: 'Zrób to sam'
+    Photography: 'Fotografia'
+    TV: 'Telewizja'
+    Comedy: 'Komedia'
+    Horror: 'Horror'
+    Trending: 'Popularne'
+    Fashion: 'Moda'
+    Shopping: 'Zakupy'
+    Finance: 'Finanse'
   Group Icon: Ikona grupy
   Title: Organizator kart
   Open Tab Count: '{count} otwarta karta | {count} otwarte karty | {count} otwartych kart'

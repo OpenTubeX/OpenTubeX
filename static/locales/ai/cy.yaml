@@ -2535,6 +2535,31 @@ Tab Organizer:
     Research: Ymchwil
     Art: Celf
     Travel: Teithio
+    News: 'Newyddion'
+    Education: 'Addysg'
+    Books: 'Llyfrau'
+    Ideas: 'Syniadau'
+    Programming: 'Rhaglennu'
+    Tech: 'Technoleg'
+    Space: 'Gofod'
+    History: 'Hanes'
+    Languages: 'Ieithoedd'
+    Sports: 'Chwaraeon'
+    Fitness: 'Ffitrwydd'
+    Health: 'Iechyd'
+    Food: 'Bwyd'
+    Nature: 'Natur'
+    Cars: 'Ceir'
+    Home: 'Cartref'
+    DIY: 'Gwnewch eich hun'
+    Photography: 'Ffotograffiaeth'
+    TV: 'Teledu'
+    Comedy: 'Comedi'
+    Horror: 'Arswyd'
+    Trending: 'Poblogaidd'
+    Fashion: 'Ffasiwn'
+    Shopping: 'Siopa'
+    Finance: 'Cyllid'
   Group Icon: Eicon grŵp
   Title: Trefnydd tabiau
   Open Tab Count: '{count} o dabiau agored | {count} tab agored | {count} dab agored | {count} thab agored | {count} thab agored | {count} o dabiau agored'

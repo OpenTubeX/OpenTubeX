@@ -2490,6 +2490,31 @@ Tab Organizer:
     Research: Research
     Art: Art
     Travel: Travel
+    News: 'News'
+    Education: 'Education'
+    Books: 'Books'
+    Ideas: 'Ideas'
+    Programming: 'Programming'
+    Tech: 'Tech'
+    Space: 'Space'
+    History: 'History'
+    Languages: 'Languages'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Health'
+    Food: 'Food'
+    Nature: 'Nature'
+    Cars: 'Cars'
+    Home: 'Home'
+    DIY: 'DIY'
+    Photography: 'Photography'
+    TV: 'TV'
+    Comedy: 'Comedy'
+    Horror: 'Horror'
+    Trending: 'Trending'
+    Fashion: 'Fashion'
+    Shopping: 'Shopping'
+    Finance: 'Finance'
   Group Icon: Group icon
   Title: Tab Organiser
   Open Tab Count: "{count} open tab | {count} open tabs"

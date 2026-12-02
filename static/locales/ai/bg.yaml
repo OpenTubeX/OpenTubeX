@@ -2531,6 +2531,31 @@ Tab Organizer:
     Research: Изследвания
     Art: Изкуство
     Travel: Пътувания
+    News: 'Новини'
+    Education: 'Образование'
+    Books: 'Книги'
+    Ideas: 'Идеи'
+    Programming: 'Програмиране'
+    Tech: 'Технологии'
+    Space: 'Космос'
+    History: 'История'
+    Languages: 'Езици'
+    Sports: 'Спорт'
+    Fitness: 'Фитнес'
+    Health: 'Здраве'
+    Food: 'Храна'
+    Nature: 'Природа'
+    Cars: 'Автомобили'
+    Home: 'Дом'
+    DIY: 'Направи си сам'
+    Photography: 'Фотография'
+    TV: 'Телевизия'
+    Comedy: 'Комедия'
+    Horror: 'Ужаси'
+    Trending: 'Популярни'
+    Fashion: 'Мода'
+    Shopping: 'Пазаруване'
+    Finance: 'Финанси'
   Group Icon: Икона на групата
   Title: Организатор на раздели
   Open Tab Count: '{count} отворен раздел | {count} отворени раздела'

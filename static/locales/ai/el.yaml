@@ -2514,6 +2514,31 @@ Tab Organizer:
     Research: Έρευνα
     Art: Τέχνη
     Travel: Ταξίδια
+    News: 'Ειδήσεις'
+    Education: 'Εκπαίδευση'
+    Books: 'Βιβλία'
+    Ideas: 'Ιδέες'
+    Programming: 'Προγραμματισμός'
+    Tech: 'Τεχνολογία'
+    Space: 'Διάστημα'
+    History: 'Ιστορία'
+    Languages: 'Γλώσσες'
+    Sports: 'Αθλητικά'
+    Fitness: 'Γυμναστική'
+    Health: 'Υγεία'
+    Food: 'Φαγητό'
+    Nature: 'Φύση'
+    Cars: 'Αυτοκίνητα'
+    Home: 'Σπίτι'
+    DIY: 'Κάν'' το μόνος σου'
+    Photography: 'Φωτογραφία'
+    TV: 'Τηλεόραση'
+    Comedy: 'Κωμωδία'
+    Horror: 'Τρόμος'
+    Trending: 'Δημοφιλή'
+    Fashion: 'Μόδα'
+    Shopping: 'Αγορές'
+    Finance: 'Οικονομικά'
   Group Icon: Εικονίδιο ομάδας
   Title: Οργάνωση καρτελών
   Open Tab Count: '{count} ανοιχτή καρτέλα | {count} ανοιχτές καρτέλες'

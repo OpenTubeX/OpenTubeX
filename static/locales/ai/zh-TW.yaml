@@ -2501,6 +2501,31 @@ Tab Organizer:
     Research: 研究
     Art: 藝術
     Travel: 旅行
+    News: '新聞'
+    Education: '教育'
+    Books: '書籍'
+    Ideas: '創意'
+    Programming: '程式設計'
+    Tech: '科技'
+    Space: '太空'
+    History: '歷史'
+    Languages: '語言'
+    Sports: '運動'
+    Fitness: '健身'
+    Health: '健康'
+    Food: '美食'
+    Nature: '自然'
+    Cars: '汽車'
+    Home: '居家'
+    DIY: 'DIY'
+    Photography: '攝影'
+    TV: '電視'
+    Comedy: '喜劇'
+    Horror: '恐怖'
+    Trending: '熱門'
+    Fashion: '時尚'
+    Shopping: '購物'
+    Finance: '財經'
   Group Icon: 群組圖示
   Title: 分頁整理器
   Open Tab Count: '目前開啟 {count} 個分頁'

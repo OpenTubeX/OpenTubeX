@@ -2510,6 +2510,31 @@ Tab Organizer:
     Research: Araşdırma
     Art: İncəsənət
     Travel: Səyahət
+    News: 'Xəbərlər'
+    Education: 'Təhsil'
+    Books: 'Kitablar'
+    Ideas: 'İdeyalar'
+    Programming: 'Proqramlaşdırma'
+    Tech: 'Texnologiya'
+    Space: 'Kosmos'
+    History: 'Tarix'
+    Languages: 'Dillər'
+    Sports: 'İdman'
+    Fitness: 'Fitnes'
+    Health: 'Sağlamlıq'
+    Food: 'Yemək'
+    Nature: 'Təbiət'
+    Cars: 'Avtomobillər'
+    Home: 'Ev'
+    DIY: 'Özün et'
+    Photography: 'Fotoqrafiya'
+    TV: 'TV'
+    Comedy: 'Komediya'
+    Horror: 'Qorxu'
+    Trending: 'Trenddə'
+    Fashion: 'Moda'
+    Shopping: 'Alış-veriş'
+    Finance: 'Maliyyə'
   Group Icon: Qrup nişanı
   Title: Vərəq təşkilatçısı
   Open Tab Count: '{count} açıq vərəq | {count} açıq vərəq'

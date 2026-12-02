@@ -2500,6 +2500,31 @@ Tab Organizer:
     Research: Uurimistöö
     Art: Kunst
     Travel: Reisimine
+    News: 'Uudised'
+    Education: 'Haridus'
+    Books: 'Raamatud'
+    Ideas: 'Ideed'
+    Programming: 'Programmeerimine'
+    Tech: 'Tehnoloogia'
+    Space: 'Kosmos'
+    History: 'Ajalugu'
+    Languages: 'Keeled'
+    Sports: 'Sport'
+    Fitness: 'Treening'
+    Health: 'Tervis'
+    Food: 'Toit'
+    Nature: 'Loodus'
+    Cars: 'Autod'
+    Home: 'Kodu'
+    DIY: 'Tee ise'
+    Photography: 'Fotograafia'
+    TV: 'TV'
+    Comedy: 'Komöödia'
+    Horror: 'Õudus'
+    Trending: 'Populaarne'
+    Fashion: 'Mood'
+    Shopping: 'Ostlemine'
+    Finance: 'Rahandus'
   Group Icon: Rühma ikoon
   Title: Vahekaartide korraldaja
   Open Tab Count: '{count} avatud vahekaart | {count} avatud vahekaarti'

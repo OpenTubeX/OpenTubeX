@@ -2525,6 +2525,31 @@ Tab Organizer:
     Research: Riset
     Art: Seni
     Travel: Perjalanan
+    News: 'Berita'
+    Education: 'Pendidikan'
+    Books: 'Buku'
+    Ideas: 'Ide'
+    Programming: 'Pemrograman'
+    Tech: 'Teknologi'
+    Space: 'Luar Angkasa'
+    History: 'Sejarah'
+    Languages: 'Bahasa'
+    Sports: 'Olahraga'
+    Fitness: 'Kebugaran'
+    Health: 'Kesehatan'
+    Food: 'Makanan'
+    Nature: 'Alam'
+    Cars: 'Mobil'
+    Home: 'Rumah'
+    DIY: 'Buat Sendiri'
+    Photography: 'Fotografi'
+    TV: 'TV'
+    Comedy: 'Komedi'
+    Horror: 'Horor'
+    Trending: 'Tren'
+    Fashion: 'Mode'
+    Shopping: 'Belanja'
+    Finance: 'Keuangan'
   Group Icon: Ikon grup
   Title: Pengelola Tab
   Open Tab Count: '{count} tab terbuka'

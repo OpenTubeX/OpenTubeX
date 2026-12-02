@@ -2497,6 +2497,31 @@ Tab Organizer:
     Research: Recherche
     Art: Art
     Travel: Voyages
+    News: 'Actualités'
+    Education: 'Éducation'
+    Books: 'Livres'
+    Ideas: 'Idées'
+    Programming: 'Programmation'
+    Tech: 'Technologie'
+    Space: 'Espace'
+    History: 'Histoire'
+    Languages: 'Langues'
+    Sports: 'Sports'
+    Fitness: 'Fitness'
+    Health: 'Santé'
+    Food: 'Cuisine'
+    Nature: 'Nature'
+    Cars: 'Voitures'
+    Home: 'Maison'
+    DIY: 'Bricolage'
+    Photography: 'Photographie'
+    TV: 'Télévision'
+    Comedy: 'Comédie'
+    Horror: 'Horreur'
+    Trending: 'Tendances'
+    Fashion: 'Mode'
+    Shopping: 'Shopping'
+    Finance: 'Finance'
   Group Icon: Icône du groupe
   Title: Organisateur d’onglets
   Open Tab Count: '{count} onglet ouvert | {count} onglets ouverts | {count} onglets ouverts'

@@ -2799,6 +2799,31 @@ Tab Organizer:
     Research: Forsking
     Art: Kunst
     Travel: Reiser
+    News: 'Nyheiter'
+    Education: 'Utdanning'
+    Books: 'Bøker'
+    Ideas: 'Idear'
+    Programming: 'Programmering'
+    Tech: 'Teknologi'
+    Space: 'Verdsrommet'
+    History: 'Historie'
+    Languages: 'Språk'
+    Sports: 'Sport'
+    Fitness: 'Trening'
+    Health: 'Helse'
+    Food: 'Mat'
+    Nature: 'Natur'
+    Cars: 'Bilar'
+    Home: 'Heim'
+    DIY: 'Gjer det sjølv'
+    Photography: 'Fotografi'
+    TV: 'TV'
+    Comedy: 'Komedie'
+    Horror: 'Skrekk'
+    Trending: 'Populært'
+    Fashion: 'Mote'
+    Shopping: 'Shopping'
+    Finance: 'Økonomi'
   Group Icon: Gruppeikon
   Title: Organiser faner
   Open Tab Count: '{count} open fane | {count} opne faner'

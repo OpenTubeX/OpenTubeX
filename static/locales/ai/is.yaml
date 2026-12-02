@@ -2514,6 +2514,31 @@ Tab Organizer:
     Research: Rannsóknir
     Art: List
     Travel: Ferðalög
+    News: 'Fréttir'
+    Education: 'Menntun'
+    Books: 'Bækur'
+    Ideas: 'Hugmyndir'
+    Programming: 'Forritun'
+    Tech: 'Tækni'
+    Space: 'Geimurinn'
+    History: 'Saga'
+    Languages: 'Tungumál'
+    Sports: 'Íþróttir'
+    Fitness: 'Líkamsrækt'
+    Health: 'Heilsa'
+    Food: 'Matur'
+    Nature: 'Náttúra'
+    Cars: 'Bílar'
+    Home: 'Heimili'
+    DIY: 'Handverk'
+    Photography: 'Ljósmyndun'
+    TV: 'Sjónvarp'
+    Comedy: 'Grín'
+    Horror: 'Hrollvekja'
+    Trending: 'Vinsælt'
+    Fashion: 'Tíska'
+    Shopping: 'Verslun'
+    Finance: 'Fjármál'
   Group Icon: Hóptákn
   Title: Flipaskipuleggjari
   Open Tab Count: '{count} opinn flipi | {count} opnir flipar'

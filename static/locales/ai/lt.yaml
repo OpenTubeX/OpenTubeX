@@ -2909,6 +2909,31 @@ Tab Organizer:
     Research: Tyrimai
     Art: Menas
     Travel: Kelionės
+    News: 'Naujienos'
+    Education: 'Švietimas'
+    Books: 'Knygos'
+    Ideas: 'Idėjos'
+    Programming: 'Programavimas'
+    Tech: 'Technologijos'
+    Space: 'Kosmosas'
+    History: 'Istorija'
+    Languages: 'Kalbos'
+    Sports: 'Sportas'
+    Fitness: 'Fitnesas'
+    Health: 'Sveikata'
+    Food: 'Maistas'
+    Nature: 'Gamta'
+    Cars: 'Automobiliai'
+    Home: 'Namai'
+    DIY: 'Pasidaryk pats'
+    Photography: 'Fotografija'
+    TV: 'TV'
+    Comedy: 'Komedija'
+    Horror: 'Siaubas'
+    Trending: 'Populiaru'
+    Fashion: 'Mada'
+    Shopping: 'Apsipirkimas'
+    Finance: 'Finansai'
   Group Icon: Grupės piktograma
   Title: Kortelių tvarkytuvė
   Open Tab Count: '{count} atverta kortelė | {count} atvertos kortelės | {count} atvertų kortelių'

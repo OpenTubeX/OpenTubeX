@@ -2499,6 +2499,31 @@ Tab Organizer:
     Research: Forskning
     Art: Konst
     Travel: Resor
+    News: 'Nyheter'
+    Education: 'Utbildning'
+    Books: 'Böcker'
+    Ideas: 'Idéer'
+    Programming: 'Programmering'
+    Tech: 'Teknik'
+    Space: 'Rymden'
+    History: 'Historia'
+    Languages: 'Språk'
+    Sports: 'Sport'
+    Fitness: 'Träning'
+    Health: 'Hälsa'
+    Food: 'Mat'
+    Nature: 'Natur'
+    Cars: 'Bilar'
+    Home: 'Hem'
+    DIY: 'Gör det själv'
+    Photography: 'Fotografi'
+    TV: 'TV'
+    Comedy: 'Komedi'
+    Horror: 'Skräck'
+    Trending: 'Trendigt'
+    Fashion: 'Mode'
+    Shopping: 'Shopping'
+    Finance: 'Ekonomi'
   Group Icon: Gruppikon
   Title: Flikorganisatör
   Open Tab Count: '{count} öppen flik | {count} öppna flikar'

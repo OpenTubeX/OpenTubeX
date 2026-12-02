@@ -2565,6 +2565,31 @@ Tab Organizer:
     Research: Onderzoek
     Art: Kunst
     Travel: Reizen
+    News: 'Nieuws'
+    Education: 'Onderwijs'
+    Books: 'Boeken'
+    Ideas: 'Ideeën'
+    Programming: 'Programmeren'
+    Tech: 'Technologie'
+    Space: 'Ruimte'
+    History: 'Geschiedenis'
+    Languages: 'Talen'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Gezondheid'
+    Food: 'Eten'
+    Nature: 'Natuur'
+    Cars: 'Auto''s'
+    Home: 'Thuis'
+    DIY: 'Doe-het-zelf'
+    Photography: 'Fotografie'
+    TV: 'Tv'
+    Comedy: 'Comedy'
+    Horror: 'Horror'
+    Trending: 'Populair'
+    Fashion: 'Mode'
+    Shopping: 'Winkelen'
+    Finance: 'Financiën'
   Group Icon: Groepspictogram
   Title: Tabbladen beheren
   Open Tab Count: '{count} open tabblad | {count} open tabbladen'

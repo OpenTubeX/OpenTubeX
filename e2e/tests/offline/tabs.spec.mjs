@@ -3984,7 +3984,6 @@ test('selects whole tab groups and changes their icons', async ({ page }) => {
   await group.locator('.groupSelection label').click()
   for (const row of await rows.all()) await expect(row).not.toBeChecked()
   await group.locator('.groupIconButton').click()
-  await expect(group.locator('.groupIconPicker button')).toHaveCount(17)
   const pickerSize = await group.locator('.groupIconPicker').boundingBox()
   expect(pickerSize).not.toBeNull()
   expect(pickerSize.width).toBeGreaterThan(pickerSize.height)

@@ -2973,6 +2973,31 @@ Tab Organizer:
     Research: Raziskave
     Art: Umetnost
     Travel: Potovanja
+    News: 'Novice'
+    Education: 'Izobraževanje'
+    Books: 'Knjige'
+    Ideas: 'Ideje'
+    Programming: 'Programiranje'
+    Tech: 'Tehnologija'
+    Space: 'Vesolje'
+    History: 'Zgodovina'
+    Languages: 'Jeziki'
+    Sports: 'Šport'
+    Fitness: 'Fitnes'
+    Health: 'Zdravje'
+    Food: 'Hrana'
+    Nature: 'Narava'
+    Cars: 'Avtomobili'
+    Home: 'Dom'
+    DIY: 'Naredi sam'
+    Photography: 'Fotografija'
+    TV: 'TV'
+    Comedy: 'Komedija'
+    Horror: 'Grozljivke'
+    Trending: 'Priljubljeno'
+    Fashion: 'Moda'
+    Shopping: 'Nakupovanje'
+    Finance: 'Finance'
   Group Icon: Ikona skupine
   Title: Organizator zavihkov
   Open Tab Count: '{count} odprt zavihek | {count} odprta zavihka | {count} odprti zavihki | {count} odprtih zavihkov'

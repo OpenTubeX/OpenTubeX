@@ -2556,6 +2556,31 @@ Tab Organizer:
     Research: מחקר
     Art: אמנות
     Travel: טיולים
+    News: 'חדשות'
+    Education: 'חינוך'
+    Books: 'ספרים'
+    Ideas: 'רעיונות'
+    Programming: 'תכנות'
+    Tech: 'טכנולוגיה'
+    Space: 'חלל'
+    History: 'היסטוריה'
+    Languages: 'שפות'
+    Sports: 'ספורט'
+    Fitness: 'כושר'
+    Health: 'בריאות'
+    Food: 'אוכל'
+    Nature: 'טבע'
+    Cars: 'מכוניות'
+    Home: 'בית'
+    DIY: 'עשה זאת בעצמך'
+    Photography: 'צילום'
+    TV: 'טלוויזיה'
+    Comedy: 'קומדיה'
+    Horror: 'אימה'
+    Trending: 'פופולרי'
+    Fashion: 'אופנה'
+    Shopping: 'קניות'
+    Finance: 'כספים'
   Group Icon: סמל הקבוצה
   Title: ארגון כרטיסיות
   Open Tab Count: '{count} כרטיסייה פתוחה | {count} כרטיסיות פתוחות | {count} כרטיסיות פתוחות'

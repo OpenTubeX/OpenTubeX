@@ -2597,6 +2597,31 @@ Tab Organizer:
     Research: Даследаванні
     Art: Мастацтва
     Travel: Падарожжы
+    News: 'Навіны'
+    Education: 'Адукацыя'
+    Books: 'Кнігі'
+    Ideas: 'Ідэі'
+    Programming: 'Праграмаванне'
+    Tech: 'Тэхналогіі'
+    Space: 'Космас'
+    History: 'Гісторыя'
+    Languages: 'Мовы'
+    Sports: 'Спорт'
+    Fitness: 'Фітнес'
+    Health: 'Здароўе'
+    Food: 'Ежа'
+    Nature: 'Прырода'
+    Cars: 'Аўтамабілі'
+    Home: 'Дом'
+    DIY: 'Зрабі сам'
+    Photography: 'Фатаграфія'
+    TV: 'ТБ'
+    Comedy: 'Камедыя'
+    Horror: 'Жахі'
+    Trending: 'Папулярнае'
+    Fashion: 'Мода'
+    Shopping: 'Пакупкі'
+    Finance: 'Фінансы'
   Group Icon: Значок групы
   Title: Арганізатар укладак
   Open Tab Count: '{count} адкрытая ўкладка | {count} адкрытыя ўкладкі | {count} адкрытых укладак'

@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: 研究
     Art: アート
     Travel: 旅行
+    News: 'ニュース'
+    Education: '教育'
+    Books: '本'
+    Ideas: 'アイデア'
+    Programming: 'プログラミング'
+    Tech: 'テクノロジー'
+    Space: '宇宙'
+    History: '歴史'
+    Languages: '言語'
+    Sports: 'スポーツ'
+    Fitness: 'フィットネス'
+    Health: '健康'
+    Food: '料理'
+    Nature: '自然'
+    Cars: '車'
+    Home: '家'
+    DIY: 'DIY'
+    Photography: '写真'
+    TV: 'テレビ'
+    Comedy: 'コメディ'
+    Horror: 'ホラー'
+    Trending: 'トレンド'
+    Fashion: 'ファッション'
+    Shopping: 'ショッピング'
+    Finance: '金融'
   Group Icon: グループアイコン
   Title: タブ整理
   Open Tab Count: '開いているタブ: {count}個'

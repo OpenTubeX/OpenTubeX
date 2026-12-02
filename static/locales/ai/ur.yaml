@@ -2621,6 +2621,31 @@ Tab Organizer:
     Calendar: کیلنڈر
     Images: تصاویر
     Music: موسیقی
+    News: 'خبریں'
+    Education: 'تعلیم'
+    Books: 'کتابیں'
+    Ideas: 'خیالات'
+    Programming: 'پروگرامنگ'
+    Tech: 'ٹیکنالوجی'
+    Space: 'خلا'
+    History: 'تاریخ'
+    Languages: 'زبانیں'
+    Sports: 'کھیل'
+    Fitness: 'فٹنس'
+    Health: 'صحت'
+    Food: 'کھانا'
+    Nature: 'فطرت'
+    Cars: 'گاڑیاں'
+    Home: 'گھر'
+    DIY: 'خود کریں'
+    Photography: 'فوٹوگرافی'
+    TV: 'ٹی وی'
+    Comedy: 'مزاح'
+    Horror: 'ہارر'
+    Trending: 'مقبول'
+    Fashion: 'فیشن'
+    Shopping: 'خریداری'
+    Finance: 'مالیات'
   Group Icon: گروپ آئیکن
   Title: ٹیب آرگنائزر
   Open Tab Count: '{count} کھلا ٹیب | {count} کھلے ٹیبز'

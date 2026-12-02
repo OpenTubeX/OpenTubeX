@@ -3,6 +3,9 @@ import { TAB_GROUP_ICONS } from '../../tabGroupIcons.js'
 // The tab group icons, except the default one that stands for the tab organizer
 export const SUBSCRIPTION_GROUP_ICONS = TAB_GROUP_ICONS.filter(icon => icon !== 'layer-group')
 
+// Long enough for any single emoji, such as flags and ZWJ sequences
+export const MAX_EMOJI_LENGTH = 32
+
 export const SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS = {
   NameAscending: 'name_ascending',
   NameDescending: 'name_descending',
@@ -10,11 +13,16 @@ export const SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS = {
 }
 
 /**
+ * A SUBSCRIPTION_GROUP_ICONS value or a custom emoji
+ * @typedef {string | { type: 'emoji', value: string }} SubscriptionGroupIcon
+ */
+
+/**
  * @typedef {object} SubscriptionGroup
  * @property {string} id
  * @property {string} name
  * @property {string[]} channelIds
- * @property {string} [icon] a SUBSCRIPTION_GROUP_ICONS value
+ * @property {SubscriptionGroupIcon} [icon]
  * @property {boolean} [showInAll] whether this group's channels appear in the All subscription feed (defaults to true)
  */
 
@@ -38,11 +46,34 @@ export function normalizeSubscriptionGroups(value) {
       id: group.id,
       name: group.name.trim(),
       channelIds: normalizeChannelIds(group.channelIds),
-      ...(SUBSCRIPTION_GROUP_ICONS.includes(group.icon) ? { icon: group.icon } : {}),
+      ...normalizeSubscriptionGroupIcon(group.icon),
       ...(group.showInAll === false ? { showInAll: false } : {}),
     })
   }
   return groups
+}
+
+/**
+ * @param {unknown} icon
+ * @returns {{ icon?: SubscriptionGroupIcon }}
+ */
+function normalizeSubscriptionGroupIcon(icon) {
+  if (SUBSCRIPTION_GROUP_ICONS.includes(icon)) return { icon }
+  if (icon?.type === 'emoji' && typeof icon.value === 'string' && icon.value !== '' &&
+    icon.value.length <= MAX_EMOJI_LENGTH) {
+    return { icon: { type: 'emoji', value: icon.value } }
+  }
+  return {}
+}
+
+/**
+ * The icon prop for FtIcon
+ * @param {SubscriptionGroupIcon | undefined | null} icon
+ * @returns {[string, string] | { type: 'emoji', value: string } | null}
+ */
+export function getSubscriptionGroupIconProp(icon) {
+  if (icon == null) return null
+  return typeof icon === 'string' ? ['fas', icon] : icon
 }
 
 /**

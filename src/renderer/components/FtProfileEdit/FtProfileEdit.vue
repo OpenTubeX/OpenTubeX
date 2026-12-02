@@ -342,7 +342,7 @@ import store from '../../store/index'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { calculateColorLuminance, colors, resolveThemeColor } from '../../helpers/colors'
 import { deepCopy, showToast } from '../../helpers/utils'
-import { getFirstCharacter } from '../../helpers/strings'
+import { getFirstCharacter, pickEmoji } from '../../helpers/strings'
 import { DEFAULT_PROFILE_ICON, INITIAL_PROFILE_ICON, PROFILE_ICONS } from '../../helpers/profileIcons'
 import { canHaveOwnSettings } from '../../../profileSettings'
 
@@ -641,9 +641,8 @@ function selectEmoji(emoji) {
 }
 
 function filterCustomEmoji(value) {
-  const candidate = value ? getFirstCharacter(value, locale.value) : ''
   const currentEmoji = profileIcon.value?.type === 'emoji' ? profileIcon.value.value : ''
-  return candidate && !isEmoji(candidate) ? currentEmoji : candidate
+  return pickEmoji(value, currentEmoji, locale.value)
 }
 
 function selectCustomEmoji(candidate) {
@@ -653,10 +652,6 @@ function selectCustomEmoji(candidate) {
     return
   }
   selectEmoji(candidate)
-}
-
-function isEmoji(value) {
-  return /(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3)/u.test(value)
 }
 
 function openImagePicker() {

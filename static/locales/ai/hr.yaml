@@ -2535,6 +2535,31 @@ Tab Organizer:
     Research: Istraživanje
     Art: Umjetnost
     Travel: Putovanja
+    News: 'Vijesti'
+    Education: 'Obrazovanje'
+    Books: 'Knjige'
+    Ideas: 'Ideje'
+    Programming: 'Programiranje'
+    Tech: 'Tehnologija'
+    Space: 'Svemir'
+    History: 'Povijest'
+    Languages: 'Jezici'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Zdravlje'
+    Food: 'Hrana'
+    Nature: 'Priroda'
+    Cars: 'Automobili'
+    Home: 'Dom'
+    DIY: 'Uradi sam'
+    Photography: 'Fotografija'
+    TV: 'TV'
+    Comedy: 'Komedija'
+    Horror: 'Horor'
+    Trending: 'U trendu'
+    Fashion: 'Moda'
+    Shopping: 'Kupnja'
+    Finance: 'Financije'
   Group Icon: Ikona grupe
   Title: Organizator kartica
   Open Tab Count: '{count} otvorena kartica | {count} otvorene kartice | {count} otvorenih kartica'

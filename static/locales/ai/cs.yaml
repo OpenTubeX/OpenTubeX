@@ -2498,6 +2498,31 @@ Tab Organizer:
     Research: Výzkum
     Art: Umění
     Travel: Cestování
+    News: 'Zprávy'
+    Education: 'Vzdělávání'
+    Books: 'Knihy'
+    Ideas: 'Nápady'
+    Programming: 'Programování'
+    Tech: 'Technologie'
+    Space: 'Vesmír'
+    History: 'Historie'
+    Languages: 'Jazyky'
+    Sports: 'Sport'
+    Fitness: 'Fitness'
+    Health: 'Zdraví'
+    Food: 'Jídlo'
+    Nature: 'Příroda'
+    Cars: 'Auta'
+    Home: 'Domov'
+    DIY: 'Udělej si sám'
+    Photography: 'Fotografie'
+    TV: 'TV'
+    Comedy: 'Komedie'
+    Horror: 'Horor'
+    Trending: 'Trendy'
+    Fashion: 'Móda'
+    Shopping: 'Nakupování'
+    Finance: 'Finance'
   Group Icon: Ikona skupiny
   Title: Správce karet
   Open Tab Count: '{count} otevřená karta | {count} otevřené karty | {count} otevřených karet'

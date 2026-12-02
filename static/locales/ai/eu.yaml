@@ -2508,6 +2508,31 @@ Tab Organizer:
     Research: Ikerketa
     Art: Artea
     Travel: Bidaiak
+    News: 'Albisteak'
+    Education: 'Hezkuntza'
+    Books: 'Liburuak'
+    Ideas: 'Ideiak'
+    Programming: 'Programazioa'
+    Tech: 'Teknologia'
+    Space: 'Espazioa'
+    History: 'Historia'
+    Languages: 'Hizkuntzak'
+    Sports: 'Kirolak'
+    Fitness: 'Fitness'
+    Health: 'Osasuna'
+    Food: 'Janaria'
+    Nature: 'Natura'
+    Cars: 'Autoak'
+    Home: 'Etxea'
+    DIY: 'Egizu zeuk'
+    Photography: 'Argazkilaritza'
+    TV: 'Telebista'
+    Comedy: 'Komedia'
+    Horror: 'Beldurra'
+    Trending: 'Joerak'
+    Fashion: 'Moda'
+    Shopping: 'Erosketak'
+    Finance: 'Finantzak'
   Group Icon: Taldearen ikonoa
   Title: Fitxen antolatzailea
   Open Tab Count: 'Fitxa ireki {count} | {count} fitxa ireki'

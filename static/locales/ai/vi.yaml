@@ -2514,6 +2514,31 @@ Tab Organizer:
     Research: Nghiên cứu
     Art: Nghệ thuật
     Travel: Du lịch
+    News: 'Tin tức'
+    Education: 'Giáo dục'
+    Books: 'Sách'
+    Ideas: 'Ý tưởng'
+    Programming: 'Lập trình'
+    Tech: 'Công nghệ'
+    Space: 'Vũ trụ'
+    History: 'Lịch sử'
+    Languages: 'Ngôn ngữ'
+    Sports: 'Thể thao'
+    Fitness: 'Thể hình'
+    Health: 'Sức khỏe'
+    Food: 'Ẩm thực'
+    Nature: 'Thiên nhiên'
+    Cars: 'Ô tô'
+    Home: 'Nhà'
+    DIY: 'Tự làm'
+    Photography: 'Nhiếp ảnh'
+    TV: 'TV'
+    Comedy: 'Hài kịch'
+    Horror: 'Kinh dị'
+    Trending: 'Thịnh hành'
+    Fashion: 'Thời trang'
+    Shopping: 'Mua sắm'
+    Finance: 'Tài chính'
   Group Icon: Biểu tượng nhóm
   Title: Trình sắp xếp thẻ
   Open Tab Count: '{count} thẻ đang mở'

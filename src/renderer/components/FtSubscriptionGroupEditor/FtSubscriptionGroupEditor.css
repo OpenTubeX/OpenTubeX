@@ -44,12 +44,41 @@
 }
 
 .iconPickerDisclosure {
-  margin-block-end: 12px;
+  /* Into the scroller's top padding, to space the summary text from the
+     controls above like those controls from the fields above them */
+  margin-block: -12px 12px;
   border-block-end: 1px solid var(--divider-color);
 }
 
 .iconPickerSummary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  color: var(--secondary-text-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Space the closed summary from the divider like from the controls above */
+.iconPickerDisclosure:not([open]) > .iconPickerSummary {
+  padding-block-end: 11px;
+}
+
+.iconPickerSummary::-webkit-details-marker {
   display: none;
+}
+
+.iconPickerChevron {
+  transition: transform var(--motion-fast-spatial);
+}
+
+.iconPickerDisclosure[open] .iconPickerChevron {
+  transform: rotate(180deg);
 }
 
 .iconPicker {
@@ -93,6 +122,46 @@
   color: var(--on-selected-container-color);
 }
 
+/* Grid tracks fit the content, so the prompt's auto inline margins on inputs
+   cannot push the input away from its label. */
+.customEmojiLabel {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block-end: 12px;
+  font-size: 14px;
+}
+
+.customEmojiInput {
+  --input-bottom-spacing: 0;
+
+  inline-size: 64px;
+}
+
+.customEmojiInput :deep(.ft-input) {
+  padding-inline: 6px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.customEmojiInput :deep(.ft-input::placeholder) {
+  opacity: 0;
+}
+
+/* A gray emoji, as emoji placeholders keep their colors */
+.customEmojiPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  filter: grayscale(1);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 @media (any-pointer: coarse) {
   .iconOption {
     block-size: var(--phone-touch-target, 48px);
@@ -133,38 +202,20 @@
     gap: 6px;
   }
 
+  /* The toggle above it already sits in the scroller */
   .iconPickerDisclosure {
-    margin-block-end: 8px;
+    margin-block: 0 8px;
   }
 
-  .iconPickerSummary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-block-size: 40px;
-    padding-block: 4px;
-    color: var(--secondary-text-color);
-    font-size: 0.9rem;
-    font-weight: 500;
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .iconPickerSummary::-webkit-details-marker {
-    display: none;
-  }
-
-  .iconPickerChevron {
-    transition: transform var(--motion-fast-spatial);
-  }
-
-  .iconPickerDisclosure[open] .iconPickerChevron {
-    transform: rotate(180deg);
+  .iconPickerDisclosure:not([open]) > .iconPickerSummary {
+    padding-block-end: 2px;
   }
 
   .iconPicker {
     padding-block: 4px 8px;
+  }
+
+  .customEmojiLabel {
+    padding-block-end: 8px;
   }
 }
