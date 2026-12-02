@@ -72,8 +72,8 @@ command.
 
 ## Android
 
-The website shows phone screenshots of the Android app. To refresh them, build
-the debug APK, start an emulator, and pass its serial:
+The README and website show phone screenshots of the Android app. To refresh
+them, build the debug APK, start an emulator, and pass its serial:
 
 ```sh
 pnpm run capacitor:sync:android
