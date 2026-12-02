@@ -14,7 +14,7 @@ Delete: 'Kustuta'
 Select all: 'Vali kõik'
 Toggle Developer Tools: 'Lülita arendustööriistad sisse/välja'
 Actual size: 'Tegelik suurus'
-Zoom in: 'Suurenda'
+Zoom in: 'Suumi sisse'
 Zoom out: 'Suumi välja'
 Toggle fullscreen: 'Lülita täisekraan sisse/välja'
 Window: 'Aken'
@@ -244,7 +244,7 @@ Settings:
     Current instance will be randomized on startup: Hetkel kasutatav vaikimisi teenus valitakse rakenduse käivitamisel juhuslikult
     No default instance has been set: Vaikimisi kasutatav teenus on seadistamata
     The currently set default instance is {instance}: Hetkel kehtiv vaikimisi teenus on {instance}
-    Current Invidious Instance: Hetkel kasutusel olev Invidious'e teenuse server
+    Current Invidious Instance: Invidious'e teenuse server
     External Link Handling:
       No Action: Tegevus puudub
       External Link Handling: Rakenduseväline lingikäsitlus
@@ -426,7 +426,7 @@ Settings:
       File Name Tooltip: Võid kasutada allpool näidatud muutujaid. %Y 4-numbriline aasta. %M 2-numbriline kuu. %D 2-numbriline päev. %H 2-numbriline tund 2. %N 2-numbriline minut. %S 2-numbriline sekund. %T 3-numbriline millisekund. %s 2-numbriline videosekund. %t 3-numbriline video millisekund. %i video tunnus.
       Mode: Ekraanitõmmise tegemise viis
     Skip by Scrolling Over Video Player: Jäta vahele, kerides üle videopleieri
-    Enter Fullscreen on Display Rotate: Ekraani pööramisel ava täisekraanivaade
+    Enter Fullscreen on Display Rotate: Ekraani pööramisel rõhtvaatesse ava täisekraanivaade
     Autoplay Interruption Timer: Viivituse taimer järgmise video esitamise katkestamisel
     Default Viewing Mode:
       Full Screen: Täisekraanivaade
@@ -437,6 +437,7 @@ Settings:
       Full Window (Always On): Täiseaknavaade (alati sisselülitatuna)
       Full Screen (Always On): Täisekraanivaade (alati sisselülitatuna)
       Tooltip: Enamik vaikimisi vaatamisrežiime rakendub ainult iga vaatamissessiooni alguses. Sessiooni jooksul tehtud muudatused jäävad kehtima kuni sessiooni lõpuni. Püsivad vaatamisrežiimid rakenduvad iga kord, kui asud uut videot vaatama, sõltumata sellest, milliseid vaatamisrežiimi muudatusi tehti eelmise video vaatamise ajal.
+    Concurrent Preloads: Rööpne eellaadimine
   Privacy Settings:
     Privacy Settings: 'Privaatsus'
     Remember History: 'Jäta vaatamiste ajalugu meelde'
@@ -591,7 +592,7 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: See rakendus vajab muudatuste jõustamiseks uuesti käivitamist. Kas teeme seda nüüd?
   SponsorBlock Settings:
     Notify when sponsor segment is skipped: Kuva segmendi vahelejätmisel teatis
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Sponsorite blokeerija API URL (vaikimisi https://sponsor.ajay.app)
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Sponsorite blokeerija API võrguaadress
     Enable SponsorBlock: Kasuta sponsorite blokeerijat
     SponsorBlock Settings: Sponsorite blokeerija
     Skip Options:
@@ -603,15 +604,15 @@ Settings:
     Category Color: Kategooria värv
     UseDeArrowTitles: Laadi video pealkirjad DeArrow teenusest
     UseDeArrowThumbnails: Pisipiltide jaoks kasuta DeArrow teenust
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow pisipiltide loomise teenuse API url (Vaikimisi on see https://dearrow-thumb.ajay.app)
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow pisipiltide loomise teenuse API võrguaadress
     Excluded Channels:
       Excluded Channels: Välistatud kanalid
       Tooltip: SponsorBlocki väljalülitamiseks sisesta kanali tunnus. Selle kanali videotes olevaid sponsorsegmendid ei jää vahele. Sisestatud kanali tunnus peab olema täpne vaste ning suur- ja väiketähted peavad olema samad.
   External Player Settings:
     External Player: Väline meediamängija
     External Player Settings: Väline meediamängija
-    Custom External Player Arguments: Välise meediamängija rakenduse argumendid
-    Custom External Player Executable: Välise meediamängija rakenduse asukoht
+    Custom External Player Arguments: Täiendavad argumendid
+    Custom External Player Executable: Käivitusfaili asukoht
     Ignore Unsupported Action Warnings: Eira mittetoetatud toimingute hoiatusi
     Players:
       None:
@@ -716,7 +717,7 @@ Channel:
   Subscribe: 'Telli'
   Unsubscribe: 'Lõpeta tellimus'
   Channel has been removed from your subscriptions: 'Kustutasin kanali sinu tellimustest'
-  Removed subscription from {count} other channel(s): 'Kustutasin tellimuse ka {count}''st muust kanalist'
+  Removed subscription from {count} other channel(s): 'Kustutasin tellimuse ka ühest muust kanalist | Kustutasin tellimuse ka {count}''st muust kanalist'
   Added channel to your subscriptions: 'Lisasin kanali sinu tellimuste hulka'
   Search Channel: 'Otsi kanalit'
   Your search results have returned 0 results: 'Otsingul on 0 tulemust'
@@ -743,7 +744,7 @@ Channel:
     Location: Asukoht
     Tags:
       Search for: Otsi silti „{tag}“
-      Tags: Sildid
+      Tags: Kanali sildid
     Joined: Liitunud
     Links: Lingid
   This channel does not allow searching: See kanal ei luba otsingu kasutamist
@@ -757,7 +758,7 @@ Channel:
     This channel currently does not have any posts: Sellel kanalil pole hetkel postitusi
     Reveal Answers: Kuva vastused
     Hide Answers: Peida vastused
-    votes: '{votes} häält'
+    votes: 'Üks hääl | {votes} häält'
     Video hidden by OpenTubeX: OpenTubeX'i poolt peidetud video
     View Full Post: Vaata kogu postitust
     Viewing Posts Only Supported By Invidious: Postituste vaatamine toimib vaid Invidiouse liidestusega. Ilma selleta saad lugeda sisu, mida näed kanali kogukonna vaatest.
@@ -828,7 +829,7 @@ Video:
     outro: Lõpukaardid/-tiitrid
     sponsor: Sponsor
     filler: Teemavahetus/Naljad
-    recap: Kokkuvõte
+    recap: Eelvaade/kokkuvõte
     highlight: Esiletõst
     exclusive access: Eksklusiivne ligipääs
   Sponsor Block category short:
@@ -1055,7 +1056,7 @@ Channels:
   Channels: Kanalid
   Title: Kanalite loend
   Search bar placeholder: Otsi kanaleid
-  Count: Leidsime {number} kanali(t).
+  Count: Leidus 1 kanal. | Leidus {number} kanalit.
   Empty: Sinu kanalite loend on praegu tühi.
   Unsubscribe Prompt: Kas oled kindel, et soovid „{channelName}“ tellimusest loobuda?
 Screenshot Success: Ekraanitõmmis on salvestatud
@@ -1115,7 +1116,7 @@ Keys:
 Right-click or hold to see history: Ajaloo nägemiseks klõpsa parema hiireklahviga ja hoia klahvi all
 Autoplay Interruption Timer: Automaatne esitamine katkes peale {autoplayInterruptionIntervalHours} tundi jõudeolekut
 Description:
-  Expand Description: '...vaata lisaks'
+  Expand Description: 'Näita lisaks'
   Collapse Description: Näita vähem
 KeyboardShortcutPrompt:
   Keyboard Shortcuts: Klaviatuuri kiirklahvid
@@ -1173,5 +1174,63 @@ Compact side navigation: Näita külgpaani kompaktsena
 Expand side navigation: Näita külgpaani avatuna
 Screenshot Clipboard Success: Ekraanitõmmis on salvestatud lõikelauale
 Screenshot Clipboard Error: Ekraanitõmmise salvestamine lõikelauale ei õnnestunud
-New Incognito Tab: Uus inkognito vahekaart
-Incognito Tab: Inkognito vahekaart
+New Incognito Tab: Uus privaatne vahekaart
+Incognito Tab: Privaatne vahekaart
+Color Picker:
+  Opacity: Läbipaistmatus
+  Hue: Toon
+  Backdrop Blur: Tausta hägustamine
+  Apply Color: Rakenda
+  Reset Color: Lähtesta
+  Copy Color: Kopeeri
+  Copy From Another Color: Kopeeri teiselt värvilt
+  Color Copied: Värv on kopeeritud
+  Clipboard Unavailable: Lõikelaud pole saadaval
+  Invalid Color: Sisesta sobiv värv HEX-vormingus
+  Saturation and Brightness: Küllastus ja heledus
+New Tab: Uus vahekaart
+Restore: Taasta
+Close Tab: Sulge vahekaart
+App Menu:
+  About App: 'Rakenduse teave: {appName}'
+  Services: Teenused
+  Hide App: Peida {appName}
+  Hide Others: Peida teised
+  Show All: Näita kõiki
+  Quit App: Sulge {appName}
+  Reopen Closed Window: Ava suletud aken uuesti
+  Paste and Match Style: Kleebi ja sobita stiil
+  View: Vaade
+  GPU Internals: Graafikaprotsessori siseteave (chrome://gpu)
+  Next Tab: Järgmine vahekaart
+  Previous Tab: Eelmine vahekaart
+  Help: Abiteave
+Close Confirmation:
+  Message: Kas kindlasti soovid OpenTubeXist väljuda?
+  Title: Kas väljud OpenTubeXist?
+  Hide Window: Peida aken
+  Quit: Välju
+  Never Ask Again: Ära iialgi enam küsi seda
+Older Version Changes:
+  Title: Muudatused vanemast versioonist
+Library Format Changed:
+  Message: Sinu kogu kasutab nüüd uut salvestusvormingut.
+Close Multiple Tabs Confirmation:
+  Close Tabs: Sulge {count} vahekaarti
+Load Multiple Tabs Confirmation:
+  Title: Kas laadid mitu vahekaarti?
+  Message: Järgnevaga laadid {count} vahekaarti.
+  Load Tabs: Laadi {count} vahekaarti
+Unload Multiple Tabs Confirmation:
+  Title: Kas eemaldad mitu vahekaarti mälust?
+  Message: Järgnevaga eemaldad {count} vahekaarti mälust.
+  Unload Tabs: Eemalda {count} vahekaarti mälust
+Find in page: Otsi lehelt
+Previous match: Eelmine vaste
+Next match: Järgmine vaste
+Close find bar: Sulge otsinguriba
+No matches: Vasteid pole
+Version {versionNumber} is now available.: Versioon {versionNumber} on nüüd saadaval.
+See changes and update: Vaata muudatusi ja uuenda
+Dismiss: Loobu
+Update to {version}: Uuenda versioonini {version}
