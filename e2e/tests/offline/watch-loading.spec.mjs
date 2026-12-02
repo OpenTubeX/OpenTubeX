@@ -438,7 +438,8 @@ test.describe('local player request concurrency', () => {
     await openMockedVideo(page)
     expect(refusedStreams).toBeGreaterThan(0)
     await openMockedVideo(page, 'dQw4w9WgXc')
-    expect(visionOsRequests).toEqual(['jNQXAC9IVRw'])
+    // Fresh streams were refused too before the WEB streams took over
+    expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
   })
 
   /**
@@ -463,7 +464,8 @@ test.describe('local player request concurrency', () => {
     }
     const visionOsRequests = await routeVisionOsPlayer(page, (videoId, request) => {
       const { expiresInSeconds = '21540', ...rest } = response(videoId, request)
-      const url = (itag, kind) => `https://rr1---sn-opentubex-visionos.googlevideo.com/videoplayback?id=${videoId}&itag=${itag}&kind=${kind}&c=VISIONOS&request=${request}`
+      const expire = Math.floor(Date.now() / 1000) + Number(expiresInSeconds)
+      const url = (itag, kind) => `https://rr1---sn-opentubex-visionos.googlevideo.com/videoplayback?id=${videoId}&itag=${itag}&kind=${kind}&c=VISIONOS&expire=${expire}&request=${request}`
       const format = { lastModified: '1700000000000000', approxDurationMs: '6000' }
       // Both video qualities serve the same file
       const video = (itag, width, height) => ({
@@ -531,6 +533,37 @@ test.describe('local player request concurrency', () => {
     // The WEB stream needs the token that the visionOS streams skipped
     expect(new URL(legacyRequests[0]).searchParams.get('pot')).toBe('test-po-token')
     await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+  })
+
+  test('keeps the visionOS streams when fresh ones play after googlevideo refused a stream', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const visionOsRequests = await routePlayableVisionOsStreams(page)
+    const mediaRequests = []
+    page.on('request', request => {
+      const url = new URL(request.url())
+      if (url.hostname === 'rr1---sn-opentubex-visionos.googlevideo.com') mediaRequests.push(url.searchParams.get('request'))
+    })
+
+    const video = await openMockedVideo(page)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    const watch = await watchViewHandle(page)
+    // The WEB legacy formats come with the late metadata
+    await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+    // A single refusal, such as around a network or VPN change
+    await watch.evaluate(view => view.handlePlayerError({
+      code: 1001,
+      data: [new URL(decodeURIComponent(view.manifestSrc).match(/<BaseURL>([^<]+)</)[1].replaceAll('&amp;', '&')).toString(), 403],
+    }))
+
+    // The player streams from the fresh URLs
+    await expect.poll(() => mediaRequests.includes('1')).toBe(true)
+    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
+    expect(visionOsRequests).toEqual(['jNQXAC9IVRw', 'jNQXAC9IVRw'])
+    expect(await watch.evaluate(view => view.streamErrorReloadAttemptedForCurrentVideo)).toBe(false)
+    // Unlike after expired streams, the WEB legacy formats are still valid
+    expect(await watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
+    // Later videos keep using the visionOS streams
+    expect(await page.evaluate(() => sessionStorage.getItem('visionOsStreamsFallback'))).toBeNull()
   })
 
   test('plays the visionOS streams before the watch page arrives and fills in its metadata afterwards', async ({ app, page }) => {

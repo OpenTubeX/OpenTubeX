@@ -38,9 +38,9 @@ test('recognizes visionOS stream URLs', () => {
 })
 
 const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const refreshStart = watchSource.indexOf('    refreshExpiredVisionOsStreams: async function () {')
-const refreshExpiredVisionOsStreams = vm.runInNewContext(
-  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshExpiredVisionOsStreams`,
+const refreshStart = watchSource.indexOf('    refreshRefusedVisionOsStreams: async function (errorLabel) {')
+const refreshRefusedVisionOsStreams = vm.runInNewContext(
+  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshRefusedVisionOsStreams`,
   { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, console: { warn () {} } }
 )
 
@@ -54,7 +54,9 @@ function createRefreshView(refreshedCaptionTracks) {
     manifestMimeType: 'application/dash+xml',
     activeFormat: 'dash',
     manifestSrc: 'expired-manifest',
+    streamingDataExpiryDate: new Date(Date.now() - 1000),
     playbackSourceKey: 0,
+    formatSelectionGeneration: 0,
     $refs: { player },
     captions: [{ id: '.en', language: 'en', url: 'https://www.youtube.com/api/timedtext?lang=en&expire=1' }],
     captionTranslations: [],
@@ -74,7 +76,7 @@ function createRefreshView(refreshedCaptionTracks) {
 
 test('a refresh that finishes after another source was picked keeps that source', async () => {
   const { view, finish } = createRefreshView([{ vss_id: '.en', base_url: 'https://www.youtube.com/api/timedtext?lang=en&expire=2' }])
-  const refresh = refreshExpiredVisionOsStreams.call(view)
+  const refresh = refreshRefusedVisionOsStreams.call(view, 'expired')
   // Picking a downloaded file while the request runs
   view.manifestSrc = 'file:///downloads/video.webm'
   view.playbackSourceKey++
@@ -83,9 +85,19 @@ test('a refresh that finishes after another source was picked keeps that source'
   assert.deepEqual({ manifestSrc: view.manifestSrc, playbackSourceKey: view.playbackSourceKey }, { manifestSrc: 'file:///downloads/video.webm', playbackSourceKey: 1 })
 })
 
+test('a refresh that finishes while a picked format loads leaves the source to that format', async () => {
+  const { view, finish } = createRefreshView([{ vss_id: '.en', base_url: 'https://www.youtube.com/api/timedtext?lang=en&expire=2' }])
+  const refresh = refreshRefusedVisionOsStreams.call(view, 'refused')
+  // Legacy keeps the current source until its formats load
+  view.formatSelectionGeneration++
+  finish()
+  assert.equal(await refresh, true)
+  assert.deepEqual({ manifestSrc: view.manifestSrc, playbackSourceKey: view.playbackSourceKey }, { manifestSrc: 'expired-manifest', playbackSourceKey: 0 })
+})
+
 test('a refresh without fresh URLs for every caption falls back to the page reload', async () => {
   const { view, finish } = createRefreshView(undefined)
-  const refresh = refreshExpiredVisionOsStreams.call(view)
+  const refresh = refreshRefusedVisionOsStreams.call(view, 'expired')
   finish()
   assert.equal(await refresh, false)
   assert.deepEqual({ manifestSrc: view.manifestSrc, captionUrl: view.captions[0].url }, { manifestSrc: 'expired-manifest', captionUrl: 'https://www.youtube.com/api/timedtext?lang=en&expire=1' })

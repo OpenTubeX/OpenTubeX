@@ -636,6 +636,7 @@ export default defineComponent({
       /** @type {(() => Promise<import('youtubei.js').YT.VideoInfo | null>) | null} */
       refreshVisionOsStreams: null,
       visionOsStreamsRefreshPending: false,
+      visionOsRefusalRefreshAttemptedForCurrentVideo: false,
       /** @type {(() => Promise<import('youtubei.js').Misc.Format[]>) | null} */
       loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
@@ -2959,6 +2960,7 @@ export default defineComponent({
           this.youTubeAccountPlaybackVideoId = null
           this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
           this.streamErrorReloadAttemptedForCurrentVideo = false
+          this.visionOsRefusalRefreshAttemptedForCurrentVideo = false
           this.playbackNetworkRetryPending = false
           this.streamRecoveryNotice = null
           this.playbackProgressedForCurrentVideo = false
@@ -6877,11 +6879,13 @@ export default defineComponent({
     },
 
     /**
-     * Replaces expired visionOS streams in the current player. Unlike the WEB
-     * streams, they need neither a token nor the watch page, so the page stays.
+     * Replaces the visionOS streams of the current player after googlevideo
+     * refused them. Unlike the WEB streams, they need neither a token nor the
+     * watch page, so the page stays.
+     * @param {string} errorLabel why the streams were refused, for the notice
      * @returns {Promise<boolean>} whether the error was handled
      */
-    refreshExpiredVisionOsStreams: async function () {
+    refreshRefusedVisionOsStreams: async function (errorLabel) {
       const refresh = this.refreshVisionOsStreams
       if (refresh === null || this.manifestMimeType !== MANIFEST_TYPE_DASH || this.activeFormat === 'legacy') {
         return false
@@ -6892,8 +6896,12 @@ export default defineComponent({
       const player = this.$refs.player
       // Picking a downloaded file also replaces the source while the request runs
       const sourceKey = this.playbackSourceKey
+      // A format the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
+      const formatSelectionGeneration = this.formatSelectionGeneration
       const isCurrent = () => this.isCurrentVideoLoad(loadGeneration, videoId) && player === this.$refs.player &&
-        !this.isLoading && sourceKey === this.playbackSourceKey
+        !this.isLoading && sourceKey === this.playbackSourceKey && this.activeFormat !== 'legacy' &&
+        formatSelectionGeneration === this.formatSelectionGeneration
+      const expired = new Date() > this.streamingDataExpiryDate
       this.visionOsStreamsRefreshPending = true
       try {
         const videoInfo = await refresh()
@@ -6923,20 +6931,24 @@ export default defineComponent({
         this.captions = captions
         this.captionTranslations = captionTranslations
 
-        this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: [BAD_HTTP_STATUS: 403] YouTube watch session expired`)
+        this.showStreamRecoveryNotice(`${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`)
         this.manifestSrc = manifestSrc
-        this.streamingDataExpiryDate = videoInfo.streaming_data.expires
-        // The WEB legacy formats expired with the old streams, and the new expiry would hide that
-        if (this.loadWebLegacyFormats !== null) {
-          this.loadWebLegacyFormats = null
-          this.legacyFormats = []
+        // The WEB legacy formats expired with the old streams, and the new expiry would hide that.
+        // Unexpired ones keep their expiry, which their own recovery checks.
+        if (expired) {
+          this.streamingDataExpiryDate = videoInfo.streaming_data.expires
+          if (this.loadWebLegacyFormats !== null) {
+            this.loadWebLegacyFormats = null
+            this.legacyFormats = []
+          }
         }
         this.playbackSourceKey++
-        console.warn(`Loaded fresh visionOS streams for ${videoId} after its streams expired`)
+        console.warn(`Loaded fresh visionOS streams for ${videoId} after googlevideo refused them: ${errorLabel}`)
         return true
       } catch (error) {
-        console.warn(`Could not refresh the expired visionOS streams of ${videoId}`, error)
-        return false
+        console.warn(`Could not refresh the refused visionOS streams of ${videoId}`, error)
+        // An error for a replaced source must not change the current one
+        return !isCurrent()
       } finally {
         // A later video's load resets the flag and may have its own refresh pending
         if (this.isCurrentVideoLoad(loadGeneration, videoId)) this.visionOsStreamsRefreshPending = false
@@ -7181,27 +7193,35 @@ export default defineComponent({
             // apart from the extra reload before them.
             {
               const sessionExpired = new Date() > this.streamingDataExpiryDate
-
-              if (sessionExpired && this.activePlaybackEngine !== 'yt-dlp' && isVisionOsStreamUrl(error.data[0])) {
-                // Audio and video segments can both fail before the new streams load
-                if (this.visionOsStreamsRefreshPending) return
-                if (await this.refreshExpiredVisionOsStreams()) return
-              }
-
-              // YouTube can stop serving these streams without a token, as it did
-              // for other clients, so the reload below uses the WEB streams.
-              // Expired streams say nothing about that, so they reload from visionOS.
-              if (!sessionExpired && this.activePlaybackEngine !== 'yt-dlp' && isVisionOsStreamUrl(error.data[0])) {
-                disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
-                // Cached Shorts would reload with the same streams
-                this.shortsPlaybackCache.clearEntries()
-              }
-
               const specificError = sessionExpired
                 ? '[BAD_HTTP_STATUS: 403] YouTube watch session expired. Please reopen this video.'
                 : this.isMusicVideo
                   ? '[BAD_HTTP_STATUS: 403] Potential causes: IP block, streaming URL deciphering failed or music video geo-block'
                   : '[BAD_HTTP_STATUS: 403] Potential causes: IP block or streaming URL deciphering failed'
+
+              if (this.activePlaybackEngine !== 'yt-dlp' && isVisionOsStreamUrl(error.data[0])) {
+                // Audio and video segments can both fail before the new streams load
+                if (this.visionOsStreamsRefreshPending) return
+                // The page's expiry can be an older one, which the WEB legacy formats keep
+                const streamsExpired = new Date() > this.extractExpiryDateFromStreamingUrl(error.data[0])
+                if (streamsExpired && await this.refreshRefusedVisionOsStreams('[BAD_HTTP_STATUS: 403] YouTube watch session expired')) return
+
+                // googlevideo can refuse a stream once, such as around a network or VPN
+                // change, and still serve fresh visionOS streams, so those get a try first.
+                if (!streamsExpired && !this.visionOsRefusalRefreshAttemptedForCurrentVideo) {
+                  this.visionOsRefusalRefreshAttemptedForCurrentVideo = true
+                  if (await this.refreshRefusedVisionOsStreams(specificError)) return
+                }
+
+                // YouTube can stop serving these streams without a token, as it did
+                // for other clients, so the reload below uses the WEB streams.
+                // Expired streams say nothing about that, so they reload from visionOS.
+                if (!streamsExpired) {
+                  disableVisionOsStreams('googlevideo refused a visionOS stream with HTTP 403')
+                  // Cached Shorts would reload with the same streams
+                  this.shortsPlaybackCache.clearEntries()
+                }
+              }
 
               if (await this.reloadAfterStreamErrorOnce(specificError)) {
                 return
