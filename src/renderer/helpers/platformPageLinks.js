@@ -7,11 +7,13 @@ import { getPlatform } from '../../platforms/index'
 import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
 
 const PLATFORM_PAGE_PATHS = ['/external-channel', '/external-playlist', '/external-category']
+// Far more pages than tabs stay open, so only long sessions forget the oldest
+const MAX_LOADED_LINKS = 500
 
 /**
  * The web addresses of the channels, playlists and categories of other
- * platforms that pages loaded, by their route. Their IDs, like Twitch's
- * numeric ones, don't always tell the address.
+ * platforms that pages loaded, by their route, most recently loaded last.
+ * Their IDs, like Twitch's numeric ones, don't always tell the address.
  * @type {Map<string, string>}
  */
 const loadedLinks = reactive(new Map())
@@ -36,7 +38,10 @@ function parsePlatformPageRoute(route) {
  */
 export function rememberPlatformPageLink(route, url) {
   const page = parsePlatformPageRoute(route)
-  if (page && isYtDlpMediaUrl(url)) loadedLinks.set(page.key, /** @type {string} */ (url))
+  if (!page || !isYtDlpMediaUrl(url)) return
+  loadedLinks.delete(page.key)
+  loadedLinks.set(page.key, /** @type {string} */ (url))
+  if (loadedLinks.size > MAX_LOADED_LINKS) loadedLinks.delete(loadedLinks.keys().next().value)
 }
 
 /**
