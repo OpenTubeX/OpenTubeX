@@ -17,7 +17,6 @@ import {
   shareLink,
   showToast
 } from './utils'
-import { loadVideoMetadata } from './videoMetadata'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
 // The YouTube addresses that the app opens itself when clicked, see `handleLinkClick` in `App.vue`
@@ -149,6 +148,8 @@ export function getVideoLinkDetails(link) {
 async function loadVideo(videoId, refreshLive = false) {
   const entry = store.getters.getHistoryCacheById[videoId]
   if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
+  // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
+  const { loadVideoMetadata } = await import('./videoMetadata')
   const video = await loadVideoMetadata(videoId, new AbortController().signal)
   if (!entry) return video
   // Only the state, since the backends don't load every detail the entry has

@@ -85,8 +85,8 @@ function shareHandler(dispatch, { ytDlp = true } = {}) {
   const toasts = []
   const errors = []
   const store = { dispatch: async (action, ...args) => action === 'hideSettingsWindow' ? undefined : dispatch(action, ...args), getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' } }
-  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleAndroidSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'extractSharedYoutubeLink', 'extractSharedMediaLink', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console'])(
-    state, store, extractSharedYoutubeLink, extractSharedMediaLink, ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }
+  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleAndroidSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console'])(
+    state, store, async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }), ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }
   )
   return { state, opened, externalMedia, toasts, errors, share, open }
 }
