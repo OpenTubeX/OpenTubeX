@@ -517,7 +517,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "내가 작성한 댓글의 답글 확인"
     YouTube Account Settings: "YouTube 계정"
-    Unofficial App Warning: "OpenTubeX는 YouTube 공식 앱이 아닙니다. 로그인하면 여기서 하는 활동이 Google 계정에 연결되며, Google은 비공식 앱을 사용하는 계정을 제한하거나 정지할 수 있습니다. 잃어도 괜찮은 계정으로만 로그인하세요."
+    Unofficial App Warning: "OpenTubeX는 YouTube 공식 앱이 아닙니다. 로그인하면 여기서 하는 활동이 Google 계정에 연결되며, Google은 비공식 앱을 사용하는 계정을 제한하거나 정지할 수 있습니다. 지금까지 서드파티 YouTube 앱을 사용했다는 이유만으로 계정이 정지된 사례는 알려져 있지 않습니다. 이 계정을 잃는 것이 큰 문제가 된다면 별도의 계정으로 로그인하는 것을 고려하세요."
     Sign In Explanation: "OpenTubeX는 TV 앱처럼 로그인합니다. Google 웹사이트에서 로그인을 승인하므로 OpenTubeX는 비밀번호를 볼 수 없습니다. 로그인 정보는 이 기기에만 저장되며 동기화되거나 백업되지 않습니다."
     Sign In: "로그인"
     Sign In Anyway: "그래도 로그인"

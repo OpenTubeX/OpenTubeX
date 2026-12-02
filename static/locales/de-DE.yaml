@@ -517,7 +517,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Meine Kommentare auf Antworten beobachten"
     YouTube Account Settings: "YouTube-Konto"
-    Unofficial App Warning: "OpenTubeX ist keine offizielle YouTube-App. Wenn du dich anmeldest, wird dein Handeln hier mit deinem Google-Konto verknüpft, und Google kann Konten, die inoffizielle Apps nutzen, einschränken oder sperren. Melde dich nur mit einem Konto an, auf das du verzichten kannst."
+    Unofficial App Warning: "OpenTubeX ist keine offizielle YouTube-App. Wenn du dich anmeldest, wird dein Handeln hier mit deinem Google-Konto verknüpft. Google kann Konten, die inoffizielle Apps nutzen, einschränken oder sperren. Bisher sind aber keine Fälle bekannt, in denen ein Konto nur wegen der Nutzung einer YouTube-App eines Drittanbieters gesperrt wurde. Wenn der Verlust dieses Kontos ein ernstes Problem für dich wäre, melde dich besser mit einem separaten Konto an."
     Sign In Explanation: "OpenTubeX meldet sich wie eine TV-App an: Du bestätigst die Anmeldung auf der Website von Google, und OpenTubeX sieht dein Passwort nie. Die Anmeldung bleibt auf diesem Gerät und wird weder synchronisiert noch gesichert."
     Sign In: "Anmelden"
     Sign In Anyway: "Trotzdem anmelden"

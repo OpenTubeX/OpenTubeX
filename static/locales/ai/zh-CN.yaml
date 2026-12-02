@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "关注我发布的评论的回复"
     YouTube Account Settings: "YouTube 账号"
-    Unofficial App Warning: "OpenTubeX 不是 YouTube 官方应用。登录后，你在这里的操作会与你的 Google 账号关联，Google 可能会限制或封禁使用非官方应用的账号。请只使用你能承受丢失的账号登录。"
+    Unofficial App Warning: "OpenTubeX 不是 YouTube 官方应用。登录后，你在这里的操作会与你的 Google 账号关联，Google 可能会限制或封禁使用非官方应用的账号。目前还没有已知案例表明有账号仅因使用第三方 YouTube 应用而被封禁。如果失去这个账号会给你带来严重问题，请考虑使用单独的账号登录。"
     Sign In Explanation: "OpenTubeX 像电视应用一样登录：你在 Google 网站上批准登录，OpenTubeX 永远不会看到你的密码。登录信息仅保存在此设备上，不会同步或备份。"
     Sign In: "登录"
     Sign In Anyway: "仍然登录"

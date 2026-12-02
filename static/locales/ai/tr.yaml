@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Paylaştığım yorumlara gelen yanıtları izle"
     YouTube Account Settings: "YouTube Hesabı"
-    Unofficial App Warning: "OpenTubeX resmi bir YouTube uygulaması değildir. Oturum açtığınızda burada yaptıklarınız Google hesabınızla ilişkilendirilir ve Google resmi olmayan uygulamalar kullanan hesapları kısıtlayabilir veya yasaklayabilir. Yalnızca kaybetmeyi göze alabileceğiniz bir hesapla oturum açın."
+    Unofficial App Warning: "OpenTubeX resmi bir YouTube uygulaması değildir. Oturum açtığınızda burada yaptıklarınız Google hesabınızla ilişkilendirilir ve Google resmi olmayan uygulamalar kullanan hesapları kısıtlayabilir veya yasaklayabilir. Şimdiye kadar bir hesabın yalnızca üçüncü taraf bir YouTube uygulaması kullandığı için yasaklandığı bilinen bir vaka yok. Bu hesabı kaybetmek sizin için ciddi bir sorun olacaksa ayrı bir hesapla oturum açmayı düşünün."
     Sign In Explanation: "OpenTubeX bir TV uygulaması gibi oturum açar: oturum açmayı Google'ın web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez."
     Sign In: "Oturum aç"
     Sign In Anyway: "Yine de oturum aç"

@@ -426,7 +426,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Dilyn atebion i sylwadau rwy'n eu postio"
     YouTube Account Settings: "Cyfrif YouTube"
-    Unofficial App Warning: "Nid yw OpenTubeX yn ap YouTube swyddogol. Mae mewngofnodi yn cysylltu'r hyn rydych yn ei wneud yma â'ch cyfrif Google, a gall Google gyfyngu ar gyfrifon sy'n defnyddio apiau answyddogol neu eu gwahardd. Dim ond mewngofnodi gyda chyfrif y gallwch fforddio ei golli."
+    Unofficial App Warning: "Nid yw OpenTubeX yn ap YouTube swyddogol. Mae mewngofnodi yn cysylltu'r hyn rydych yn ei wneud yma â'ch cyfrif Google, a gall Google gyfyngu ar gyfrifon sy'n defnyddio apiau answyddogol neu eu gwahardd. Hyd yma, does dim achosion hysbys o gyfrif yn cael ei wahardd dim ond am ddefnyddio ap YouTube trydydd parti. Os byddai colli'r cyfrif hwn yn broblem ddifrifol i chi, ystyriwch fewngofnodi gyda chyfrif ar wahân."
     Sign In Explanation: "Mae OpenTubeX yn mewngofnodi fel ap teledu: rydych chi'n ei gymeradwyo ar wefan Google, a dydy OpenTubeX byth yn gweld eich cyfrinair. Mae'r mewngofnodi'n aros ar y ddyfais hon ac nid yw'n cael ei gysoni na'i gadw wrth gefn."
     Sign In: "Mewngofnodi"
     Sign In Anyway: "Mewngofnodi beth bynnag"

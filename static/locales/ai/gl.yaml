@@ -430,7 +430,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Seguir as respostas aos comentarios que publico"
     YouTube Account Settings: "Conta de YouTube"
-    Unofficial App Warning: "OpenTubeX non é unha aplicación oficial de YouTube. Ao iniciar sesión, o que fas aquí queda vinculado á túa conta de Google, e Google pode restrinxir ou bloquear as contas que usan aplicacións non oficiais. Inicia sesión só cunha conta que non che importe perder."
+    Unofficial App Warning: "OpenTubeX non é unha aplicación oficial de YouTube. Ao iniciar sesión, o que fas aquí queda vinculado á túa conta de Google, e Google pode restrinxir ou bloquear as contas que usan aplicacións non oficiais. Polo de agora non se coñece ningún caso dunha conta bloqueada só por usar unha aplicación de YouTube de terceiros. Se perder esta conta fose un problema grave para ti, considera iniciar sesión cunha conta á parte."
     Sign In Explanation: "OpenTubeX inicia sesión como unha aplicación de TV: aprobas o inicio de sesión no sitio web de Google, e OpenTubeX nunca ve o teu contrasinal. A sesión queda neste dispositivo e non se sincroniza nin se inclúe nas copias de seguranza."
     Sign In: "Iniciar sesión"
     Sign In Anyway: "Iniciar sesión igualmente"

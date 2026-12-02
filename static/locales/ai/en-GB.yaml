@@ -424,7 +424,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Watch comments I post for replies"
     YouTube Account Settings: "YouTube Account"
-    Unofficial App Warning: "OpenTubeX is not an official YouTube app. Signing in links what you do here to your Google account, and Google can restrict or ban accounts that use unofficial apps. Only sign in with an account you can afford to lose."
+    Unofficial App Warning: "OpenTubeX is not an official YouTube app. Signing in links what you do here to your Google account, and Google can restrict or ban accounts that use unofficial apps. So far, there are no known cases of an account being banned just for using a third-party YouTube app. If losing this account would be a serious problem for you, consider signing in with a separate one."
     Sign In Explanation: "OpenTubeX signs in like a TV app: you approve it on Google's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up."
     Sign In: "Sign in"
     Sign In Anyway: "Sign in anyway"
