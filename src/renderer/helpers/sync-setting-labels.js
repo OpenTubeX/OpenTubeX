@@ -338,6 +338,7 @@ export const SYNC_SETTING_LABELS = {
   showBttvChatEmotes: 'Video.Chat Emotes.BetterTTV',
   showFfzChatEmotes: 'Video.Chat Emotes.FrankerFaceZ',
   show7tvChatEmotes: 'Video.Chat Emotes.SevenTV',
+  showTwitchChatBadges: 'Video.Show Chat Badges',
   showMusicModeToggle: [
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Music Mode'

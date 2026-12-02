@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getTwitchChatTarget, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { readTwitchReplayResponse } from '../../src/twitchChatReplayRequest.js'
+import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
 test('detects only Twitch live channels and VODs', () => {
   assert.deepEqual(getTwitchChatTarget('https://www.twitch.tv/Example_1', true), { type: 'live', id: 'example_1' })
@@ -13,8 +14,9 @@ test('detects only Twitch live channels and VODs', () => {
 })
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
-  const message = parseTwitchIrcMessage('@display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
-  assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [] })
+  const message = parseTwitchIrcMessage('@badge-info=subscriber/14;badges=moderator/1,subscriber/12,final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1;display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
+  assert.deepEqual(message, { id: 'abc', name: 'Viewer', text: '<b>hello</b>', color: '#123ABC', timestamp: 1234, emotes: [], badges: ['moderator/1', 'subscriber/12', 'final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1'] })
+  assert.deepEqual(parseTwitchIrcMessage('@badges=;id=abc :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :hello').badges, [])
   assert.equal(parseTwitchIrcMessage('PING :tmi.twitch.tv'), null)
 })
 
@@ -43,7 +45,7 @@ test('parses VOD comments and continuation cursor', () => {
               id: 'm1',
               contentOffsetSeconds: 12.5,
               commenter: { displayName: 'Viewer' },
-              message: { userColor: '#123ABC', fragments: [{ text: 'Hello ' }, { text: 'world' }] }
+              message: { userColor: '#123ABC', fragments: [{ text: 'Hello ' }, { text: 'world' }], userBadges: [{ setID: 'vip', version: '1' }, { setID: null }] }
             }
           }]
         }
@@ -51,10 +53,20 @@ test('parses VOD comments and continuation cursor', () => {
     }
   })
   assert.deepEqual(page, {
-    messages: [{ id: 'm1', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5, emotes: [] }],
+    messages: [{ id: 'm1', name: 'Viewer', text: 'Hello world', color: '#123ABC', offset: 12.5, emotes: [], badges: ['vip/1'] }],
     channelId: null,
     cursor: 'next'
   })
+})
+
+test('loads badge images only from Twitch', () => {
+  const image = 'https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0'
+  const badges = parseTwitchBadges([
+    { setID: 'moderator', version: '1', title: 'Moderator', imageURL: `${image}/1` },
+    { setID: 'vip', version: '1', title: 'VIP', imageURL: 'https://tracker.example/badges/v1/b817aba4/1' },
+    { setID: 'subscriber', version: '0', title: 'Subscriber', imageURL: null }
+  ])
+  assert.deepEqual([...badges], [['moderator/1', { title: 'Moderator', src: `${image}/1`, srcset: `${image}/2 2x, ${image}/3 4x` }]])
 })
 
 test('limits replay responses even when their content length is missing', async () => {

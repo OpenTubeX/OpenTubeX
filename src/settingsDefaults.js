@@ -328,6 +328,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showBttvChatEmotes: false,
     showFfzChatEmotes: false,
     show7tvChatEmotes: false,
+    // Like Twitch's emotes, badges load from Twitch's image servers.
+    showTwitchChatBadges: false,
     liveChatFilter: 'TOP_CHAT',
     landingPage: DEFAULT_LANDING_PAGE,
     enableMobileTabs: true,
