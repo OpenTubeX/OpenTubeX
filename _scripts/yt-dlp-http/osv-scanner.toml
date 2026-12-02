@@ -1,3 +1,0 @@
-[[IgnoredVulns]]
-id = "GO-2026-5932"
-reason = "golang.org/x/crypto/openpgp is deprecated and will not be fixed; this program does not import it."
