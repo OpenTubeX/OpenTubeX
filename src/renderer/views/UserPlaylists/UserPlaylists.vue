@@ -162,6 +162,7 @@
         :is-video-dragging="draggedPlaylistId != null"
         :disable-move-transition="draggedPlaylistId != null"
         :thumbnail-rows="getPlaylistGridRows"
+        :list-row-height="getPlaylistListRowHeight"
         @pointerdown.capture="startPlaylistDrag"
         @move-video-up="id => movePlaylist(id, index => index - 1)"
         @move-video-down="id => movePlaylist(id, index => index + 1)"
@@ -288,6 +289,7 @@ import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
+import { getThumbnailListWidth } from '../../constants/thumbnailSize'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
@@ -317,6 +319,15 @@ function getPlaylistGridRows({ contentWidth, viewportWidth, densityScale }) {
     thumbnailInset: 2 * 6 * densityScale,
     textHeight: 6 + 12 * densityScale + 18 * store.getters.getFontSize / 100
   }
+}
+
+/**
+ * Playlist rows have no row shell minimum either, only their thumbnail's height
+ * and _ft-list-item.scss's block padding (UserPlaylists.css).
+ * @param {{ viewportWidth: number, densityScale: number, thumbnailSize: number }} layout
+ */
+function getPlaylistListRowHeight({ viewportWidth, densityScale, thumbnailSize }) {
+  return getThumbnailListWidth(thumbnailSize, viewportWidth) * 9 / 16 + 2 * 6 * densityScale
 }
 
 const SORT_BY_VALUES = Object.values(SORT_BY_OPTIONS)

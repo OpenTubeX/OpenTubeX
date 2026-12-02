@@ -265,11 +265,14 @@ test.describe('opening a list', () => {
     { name: 'in a desktop window', size: { width: 1920, height: 1080 }, from: 'userplaylists', to: 'history', rowKey: 'video-firstscreen', firstRow: 'First screen video 0' },
     // Playlist cards are shorter than the row shells, so more rows fit. Their
     // component loads lazily, with the page on its first visit.
-    { name: 'of playlists in a tall window', size: { width: 412, height: 1400 }, from: 'history', to: 'userplaylists', rowKey: 'playlist-firstscreenlist', firstRow: 'Short list 0' }
+    { name: 'of playlists in a tall window', size: { width: 412, height: 1400 }, from: 'history', to: 'userplaylists', rowKey: 'playlist-firstscreenlist', firstRow: 'Short list 0' },
+    // Playlist rows in the list view are only as tall as their thumbnails.
+    { name: 'of playlists in a list in a tall window', size: { width: 412, height: 1800 }, from: 'history', to: 'userplaylists', rowKey: 'playlist-firstscreenlist', firstRow: 'Short list 0', listType: 'list' }
   ]
-  for (const { name, size, from, to, rowKey, firstRow } of cases) {
+  for (const { name, size, from, to, rowKey, firstRow, listType } of cases) {
     test(`mounts the rows on screen in the first frame and no rows windowing unmounts again ${name}`, { tag: '@performance' }, async ({ page }) => {
       await page.setViewportSize(size)
+      if (listType) await page.evaluate(listType => window.$store.dispatch('updateListType', listType), listType)
       await goTo(page, from)
       await page.evaluate((rowKey) => {
         const rowSelector = `[data-feed-item-key^="${rowKey}"]`

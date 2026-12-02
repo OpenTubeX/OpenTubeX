@@ -144,6 +144,17 @@ export function getThumbnailListStyles(thumbnailSize) {
 }
 
 /**
+ * The width of the list thumbnails that {@link getThumbnailListStyles} sizes
+ * in a window this wide, as _ft-list-item.scss lays them out.
+ * @param {number} thumbnailSize
+ * @param {number} viewportWidth
+ */
+export function getThumbnailListWidth(thumbnailSize, viewportWidth) {
+  const share = viewportWidth <= PHONE_THUMBNAIL_VIEWPORT_WIDTH ? 0.3 : 0.25
+  return Math.min(336, viewportWidth * share) * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+}
+
+/**
  * The `<img sizes>` value for a grid card of the given width. Rounding up keeps
  * resizes from updating every card on each frame.
  * @param {number} size

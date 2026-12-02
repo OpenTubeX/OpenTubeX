@@ -46,9 +46,16 @@ function getContentWidth() {
  */
 
 /**
+ * @callback ListRowHeight Describes list rows that are shorter than the row
+ * shells.
+ * @param {{ viewportWidth: number, densityScale: number, thumbnailSize: number }} layout
+ * @returns {number} the least height of a row
+ */
+
+/**
  * The most rows a list starting inside the viewport can show in it. Rows are
- * never shorter than their shells, or the cards that `thumbnailRows` describes
- * at their narrowest, and the list is at most as wide as the pages' container,
+ * never shorter than their shells, the cards that `thumbnailRows` describes
+ * at their narrowest, or the rows that `listRowHeight` describes, and the list is at most as wide as the pages' container,
  * so mounting this many from the start of the list leaves no visible
  * placeholders.
  * @param {object} layout
@@ -58,9 +65,10 @@ function getContentWidth() {
  * @param {number} layout.columns as for getThumbnailGridStyles
  * @param {number} layout.densityScale
  * @param {ThumbnailRows | null} [layout.thumbnailRows]
+ * @param {ListRowHeight | null} [layout.listRowHeight]
  * @param {number} [layout.itemSize] the card width at the default thumbnail size, as for getThumbnailGridStyles
  */
-export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSize, columns, densityScale, thumbnailRows = null, itemSize = undefined }) {
+export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSize, columns, densityScale, thumbnailRows = null, listRowHeight = null, itemSize = undefined }) {
   const width = getViewportWidth()
   const height = getViewportHeight()
   if (!(width > 0 && height > 0)) return FALLBACK_ITEM_COUNT
@@ -76,6 +84,9 @@ export function getFirstScreenItemCount({ grid, youtubeStyleShorts, thumbnailSiz
     )
     // A pixel less absorbs rounding at fractional UI Scales.
     rowHeight = Math.max(0, cardWidth - thumbnailInset) * 9 / 16 + textHeight + GRID_ROW_GAP * densityScale - 1
+  } else if (!grid && listRowHeight !== null) {
+    // A pixel less absorbs rounding at fractional UI Scales.
+    rowHeight = listRowHeight({ viewportWidth: width, densityScale, thumbnailSize }) + LIST_ROW_GAP * densityScale - 1
   }
   const rowLength = grid
     ? getThumbnailGridColumnCount(thumbnailSize, contentWidth ?? width, width, columns, densityScale, youtubeStyleShorts, itemSize)
