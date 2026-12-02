@@ -111,6 +111,7 @@ const IpcChannels = {
   TABS_CAPTURE_PREVIEW: 'tabs-capture-preview',
   TABS_GET_CACHED_PREVIEWS: 'tabs-get-cached-previews',
   TABS_SET_PREVIEWS_ENABLED: 'tabs-set-previews-enabled',
+  TABS_SET_PREVIEW_FILTER: 'tabs-set-preview-filter',
   TABS_SET_PREVIEW_CAPTURE_PAUSED: 'tabs-set-preview-capture-paused',
   TABS_SET_SHORTCUTS_BLOCKED: 'tabs-set-shortcuts-blocked',
   TABS_REQUEST_PREVIEW_REFRESH: 'tabs-request-preview-refresh',

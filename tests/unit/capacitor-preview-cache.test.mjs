@@ -95,3 +95,27 @@ test('stored previews are mirrored and restored as the least recently seen', asy
   cache.prune([tab('a'), tab('d')])
   assert.deepEqual(removed, ['b', 'c'])
 })
+
+test('previews only show while the grayscale filter they were captured with applies', async () => {
+  let filter = ''
+  const frame = deferred()
+  const cache = createCapacitorPreviewCache(() => frame.promise, new Map(), 3, null, () => filter)
+  frame.resolve('color')
+  await cache.capture(tab('a'))
+  cache.restore(new Map([['b', { route: '/home', image: 'stored' }]]), [tab('a'), tab('b')])
+  filter = 'content'
+  assert.equal(cache.get(tab('a')), null)
+  assert.equal(cache.get(tab('b')), null)
+  filter = ''
+  assert.equal(cache.get(tab('a')), 'color')
+  assert.equal(cache.get(tab('b')), 'stored')
+
+  // A capture that the filter changed during is discarded.
+  const changing = deferred()
+  const changingCache = createCapacitorPreviewCache(() => changing.promise, new Map(), 3, null, () => filter)
+  const capture = changingCache.capture(tab('c'))
+  filter = 'content'
+  changing.resolve('mixed')
+  await capture
+  assert.equal(changingCache.entries.size, 0)
+})

@@ -4,6 +4,7 @@
       v-if="previewUrl"
       :src="previewUrl"
       alt=""
+      :class="{ tabPageCapture: isPageCapture(previewUrl) }"
       draggable="false"
       @error="previewUrl = null"
     />
@@ -54,7 +55,8 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl } from '../../tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, isPageCapture } from '../../tabs/tabPreview'
+import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 
 const props = defineProps({
   tab: { type: Object, required: true },
@@ -67,7 +69,8 @@ const avatarUrl = computed(() => getTabAvatarUrl(props.tab) || getTabPreviewFall
 const pageIcon = computed(() => getTabPageIcon(props.tab))
 let requestId = 0
 
-watch(() => props.tab.id, async tabId => {
+// Captures only match the grayscale filter they were taken with.
+watch([() => props.tab.id, tabPreviewFilter], async ([tabId]) => {
   const currentRequestId = ++requestId
   previewUrl.value = null
   if (!process.env.IS_ELECTRON || typeof window.ftElectron?.tabs?.getCachedPreviews !== 'function') return

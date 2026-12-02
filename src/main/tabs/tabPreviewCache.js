@@ -82,6 +82,16 @@ export function isTabPreviewDataUrl(value) {
 }
 
 /**
+ * The grayscale filter a preview was captured with: '' for none, otherwise the
+ * grayscale scope. Anything else counts as none.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function normalizeTabPreviewFilter(value) {
+  return typeof value === 'string' && /^\w{0,32}$/.test(value) ? value : ''
+}
+
+/**
  * @param {Buffer} buffer
  * @returns {string}
  */

@@ -280,7 +280,8 @@ body,
 }
 
 /* Content-only grayscale keeps the interface colors. Images the user picked, such as profile
-   pictures and custom icons, belong to the interface. These rules have no specificity, so rules that
+   pictures and custom icons, belong to the interface. Tab previews are screenshots of the page,
+   which already show its filtered content. These rules have no specificity, so rules that
    already filter content, such as blurred thumbnails, win and add var(--content-filter,) themselves. */
 :root.grayscaleContent {
   --content-filter: grayscale(1);
@@ -291,7 +292,7 @@ body,
 }
 
 :where(:root.grayscaleContent) :where(.ft-custom-icon, .appIconPreset) :where(img),
-:where(:root.grayscaleContent) :where(.profileIconImage, .cropCanvas) {
+:where(:root.grayscaleContent) :where(.profileIconImage, .cropCanvas, .tabPageCapture) {
   filter: none;
 }
 
