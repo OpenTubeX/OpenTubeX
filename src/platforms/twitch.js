@@ -35,7 +35,8 @@ const CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 // Later pages of streams and categories need a browser integrity token too,
 // so these lists are as long as one request allows
 const CATEGORY_ITEMS = 100
-const CATEGORY_ATTEMPTS = 2
+/** Twitch's lists, its clips in particular, now and then fail with a service error that the next request doesn't have */
+const LIST_ATTEMPTS = 2
 const BROWSE_CATEGORIES = 100
 const BROWSE_STREAMS = 30
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
@@ -299,6 +300,40 @@ function tabFields(tab) {
 }
 
 /**
+ * Loads a user with the list of a tab, and the list again when Twitch failed
+ * it. A list that fails twice fails the page, so that it doesn't look like a
+ * channel without videos or clips.
+ * @param {PlatformFetch} fetch
+ * @param {{ id: string } | { login: string }} variables
+ * @param {import('./types.js').PlatformChannelTab} tab
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<{ user: any, page: Promise<PlatformPage> }>} the user, null for unknown ones
+ */
+async function requestUserWithTab(fetch, variables, tab, signal) {
+  const field = tab === 'clips' ? 'clips' : 'videos'
+  const request = async () => (await requestTwitch(fetch, userQuery(tabFields(tab)), variables, signal)).user
+  const hasList = user => !user || Array.isArray(user[field]?.edges)
+  let user = await request()
+  /** @type {unknown} */
+  let error = new Error(`Twitch returned no ${field}`)
+  if (!hasList(user)) {
+    try {
+      // The channel from the first response stays, also when it's gone now
+      user = await request() ?? user
+    } catch (failure) {
+      if (signal?.aborted) throw failure
+      // The tab fails, not the channel that loaded already
+      error = failure
+    }
+  }
+  if (hasList(user)) return { user, page: Promise.resolve(tabPage(user, tab)) }
+  const page = Promise.reject(error)
+  // Callers that only take the channel drop it
+  page.catch(() => {})
+  return { user, page }
+}
+
+/**
  * @param {any} user
  * @param {import('./types.js').PlatformChannelTab} tab
  * @returns {PlatformPage}
@@ -336,24 +371,24 @@ const twitch = {
   async getChannelWithPage(fetch, id, tab, signal) {
     const variables = userVariables(id)
     if (!variables) return null
-    const data = await requestTwitch(fetch, userQuery(tabFields(tab)), variables, signal)
-    const channel = toPlatformChannel(data.user)
-    return channel && { channel, page: Promise.resolve(tabPage(data.user, tab)) }
+    const { user, page } = await requestUserWithTab(fetch, variables, tab, signal)
+    const channel = toPlatformChannel(user)
+    return channel && { channel, page }
   },
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
     if (!ID_PATTERN.test(channel.id) || continuation !== null) return { results: [], continuation: null }
-    const data = await requestTwitch(fetch, userQuery(tabFields(tab)), { id: channel.id }, signal)
-    return tabPage(data.user, tab)
+    return (await requestUserWithTab(fetch, { id: channel.id }, tab, signal)).page
   },
 
   async getLatestItems(fetch, channel, signal) {
-    const { feed } = await fetchTwitchChannels(fetch, [channel.id], { signal })
+    const { feed, failed } = await fetchTwitchChannels(fetch, [channel.id], { signal })
+    if (failed.length > 0) throw new Error('Twitch returned no videos')
     return [...feed.live, ...feed.videos]
   },
 
   async getFeed(fetch, channels, signal) {
-    const { channels: current, feed } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { signal })
+    const { channels: current, feed, failed, failedClips } = await fetchTwitchChannels(fetch, channels.map(channel => channel.id), { signal })
     return {
       channels: current.map(channel => ({
         platform: 'twitch',
@@ -363,7 +398,9 @@ const twitch = {
         ...(channel.avatar ? { avatar: channel.avatar } : {})
       })),
       items: [...feed.live, ...feed.videos],
-      clips: feed.clips
+      clips: feed.clips,
+      failed,
+      failedClips
     }
   },
 
@@ -407,9 +444,7 @@ const twitch = {
     if (!Object.hasOwn(CATEGORY_TABS, tab)) throw new Error(`Twitch categories have no ${tab} tab`)
     if (!CATEGORY_PATTERN.test(id)) return null
     const list = categoryList(tab, filters)
-    // Twitch's lists, its clips in particular, now and then fail with a
-    // service error that the next request doesn't have. Failed requests
-    // throw instead, for the page's Retry button.
+    // Failed requests throw, for the page's Retry button
     for (let attempt = 1; ; attempt++) {
       const data = await requestTwitch(fetch,
         `query($slug: String!, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
@@ -419,7 +454,7 @@ const twitch = {
       const edges = data.game[list.field]?.edges
       if (Array.isArray(edges)) return { category, items: edges.flatMap(edge => edge?.node ? list.items(edge.node) : []) }
       // A failed list must not look like a category nobody streams
-      if (attempt === CATEGORY_ATTEMPTS) throw new Error(`Twitch returned no ${list.field}`)
+      if (attempt === LIST_ATTEMPTS) throw new Error(`Twitch returned no ${list.field}`)
     }
   },
 

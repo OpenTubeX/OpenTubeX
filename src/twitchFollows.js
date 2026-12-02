@@ -238,35 +238,93 @@ export async function requestTwitch(fetcher, query, variables, signal) {
 }
 
 /**
+ * @param {Fetcher} fetcher
+ * @param {string} query
+ * @param {string[]} ids at most a batch
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<any[]>} the users Twitch knows
+ */
+async function requestTwitchUsers(fetcher, query, ids, signal) {
+  const users = (await requestTwitch(fetcher, query, { ids }, signal)).users
+  // Deleted channels are null entries, but without the list nothing was checked
+  if (!Array.isArray(users)) throw new Error('Twitch returned no channels')
+  return users.filter(Boolean)
+}
+
+/**
+ * @param {string[]} ids
+ */
+function batches(ids) {
+  const result = []
+  for (let index = 0; index < ids.length; index += BATCH_SIZE) {
+    result.push(ids.slice(index, index + BATCH_SIZE))
+  }
+  return result
+}
+
+/**
+ * @param {any} connection a list of videos or clips, which Twitch sends as null when it failed
+ */
+function listFailed(connection) {
+  return !Array.isArray(connection?.edges)
+}
+
+/**
  * Loads the channels in batches. Channels that Twitch doesn't know anymore,
  * for example because they were deleted, have no result.
+ *
+ * Twitch now and then fails the videos or clips of a channel and still sends
+ * the rest, its clips in particular for about one channel in ten. Those
+ * channels load again once, after the others. `failed` lists the channels
+ * whose videos fail again, whose items are unknown then, and `failedClips`
+ * the other ones whose clips fail again.
  * @param {Fetcher} fetcher
  * @param {string[]} ids
  * @param {{ liveOnly?: boolean, signal?: AbortSignal }} [options] `liveOnly` skips videos and clips
- * @returns {Promise<{ channels: TwitchChannel[], feed: TwitchFeed }>}
+ * @returns {Promise<{ channels: TwitchChannel[], feed: TwitchFeed, failed: string[], failedClips: string[] }>}
  */
 export async function fetchTwitchChannels(fetcher, ids, { liveOnly = false, signal } = {}) {
   const validIds = [...new Set(ids)].filter(id => ID_PATTERN.test(id))
   const query = `query($ids: [ID!]) { users(ids: $ids) { ${CHANNEL_FIELDS} ${STREAM_FIELDS} ${liveOnly ? '' : `${VIDEO_FIELDS} ${CLIP_FIELDS}`} } }`
-  const batches = []
-  for (let index = 0; index < validIds.length; index += BATCH_SIZE) {
-    batches.push(validIds.slice(index, index + BATCH_SIZE))
-  }
-  const results = await Promise.all(batches.map(async batch => {
-    const users = (await requestTwitch(fetcher, query, { ids: batch }, signal)).users
-    // Deleted channels are null entries, but without the list nothing was checked
-    if (!Array.isArray(users)) throw new Error('Twitch returned no channels')
-    return users.map(parseTwitchUser).filter(result => result !== null)
+  let users = (await Promise.all(batches(validIds).map(batch => requestTwitchUsers(fetcher, query, batch, signal)))).flat()
+  const incomplete = liveOnly ? [] : users.filter(user => listFailed(user.videos) || listFailed(user.clips))
+  /** @type {Map<string, any>} */
+  const retried = new Map()
+  await Promise.all(batches(incomplete.map(user => user.id)).map(async batch => {
+    try {
+      for (const user of await requestTwitchUsers(fetcher, query, batch, signal)) retried.set(user.id, user)
+    } catch (error) {
+      // The lists that failed stay failed
+      if (signal?.aborted) throw error
+    }
   }))
+  // Each list from the response that has it, the videos with the stream whose archive they leave out
+  users = users.map(user => {
+    const again = incomplete.includes(user) && retried.get(user.id)
+    if (!again) return user
+    return {
+      ...again,
+      ...(listFailed(again.videos) ? { stream: user.stream, videos: user.videos } : {}),
+      clips: listFailed(again.clips) ? user.clips : again.clips
+    }
+  })
 
-  const parsed = results.flat()
+  const parsed = users.flatMap(user => {
+    const result = parseTwitchUser(user)
+    return result ? [{ ...result, user }] : []
+  })
+  const failed = liveOnly ? [] : parsed.filter(({ user }) => listFailed(user.videos))
   return {
     channels: parsed.map(result => result.channel),
     feed: {
       live: parsed.flatMap(result => result.feed.live).sort((a, b) => (b.viewCount ?? 0) - (a.viewCount ?? 0)),
       videos: sortNewestFirst(parsed.flatMap(result => result.feed.videos)),
       clips: sortNewestFirst(parsed.flatMap(result => result.feed.clips))
-    }
+    },
+    failed: failed.map(({ channel }) => channel.id),
+    failedClips: liveOnly
+      ? []
+      : parsed.filter(result => !failed.includes(result) && listFailed(result.user.clips)).map(({ channel }) => channel.id)
   }
 }
 

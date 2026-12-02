@@ -98,7 +98,7 @@
  *   getLatestItems: (fetch: PlatformFetch, channel: PlatformChannel, signal?: AbortSignal) => Promise<PlatformItem[]>,
  *   search: (fetch: PlatformFetch, query: string, type: PlatformSearchType, continuation: string | null, signal?: AbortSignal) => Promise<PlatformPage>,
  *   getPlaylist: (fetch: PlatformFetch, id: string, continuation: string | null, signal?: AbortSignal) => Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>,
- *   getFeed?: (fetch: PlatformFetch, channels: PlatformChannel[], signal?: AbortSignal) => Promise<{ channels: PlatformChannel[], items: PlatformItem[], clips: PlatformItem[] }>,
+ *   getFeed?: (fetch: PlatformFetch, channels: PlatformChannel[], signal?: AbortSignal) => Promise<{ channels: PlatformChannel[], items: PlatformItem[], clips: PlatformItem[], failed?: string[], failedClips?: string[] }>,
  *   getCategory?: (fetch: PlatformFetch, id: string, tab: PlatformCategoryTab, filters?: PlatformFilters, signal?: AbortSignal) => Promise<{ category: PlatformCategory, items: PlatformItem[] } | null>,
  *   categoryTabs?: Partial<Record<PlatformCategoryTab, PlatformFilterOptions>>,
  *   getTopCategories?: (fetch: PlatformFetch, signal?: AbortSignal) => Promise<PlatformCategory[]>,
@@ -121,6 +121,8 @@
  *   newest first, a page of them, and the live stream first where the platform has one.
  * - `getFeed`, where a platform has it, loads the feed of many channels in a
  *   few requests, with their current details, instead of `getLatestItems`.
+ *   `failed` lists the IDs of channels whose items didn't load, and
+ *   `failedClips` those of the others whose clips didn't.
  * - `getCategory`, where a platform has categories, loads one by the `id` of
  *   a PlatformCategory with the items of one of its `categoryTabs`, or
  *   returns null for unknown categories.
