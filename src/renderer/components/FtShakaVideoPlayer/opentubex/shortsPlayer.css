@@ -64,8 +64,7 @@
 
 .ftVideoPlayer.presentationModeChanging .shortsTopControls,
 .ftVideoPlayer.presentationModeChanging .shortsTopControls::before,
-.ftVideoPlayer.presentationModeChanging .shortsTopControls *,
-.ftVideoPlayer.presentationModeChanging .shortsTopControls *::before {
+.ftVideoPlayer.presentationModeChanging .shortsTopControls * {
   transition: none !important;
 }
 
