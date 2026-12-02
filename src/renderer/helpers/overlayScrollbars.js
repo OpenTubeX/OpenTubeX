@@ -463,6 +463,12 @@ function create(element) {
     // A changed range can have clamped the offset, which must not count as
     // scrolling away from the end. The update for that layout decides.
     if (!intended && range !== instance.range) {
+      // A container at its end that is still at the end of the shorter range
+      // was clamped. Content that grows again before the next update, such
+      // as windowed rows remeasured over several frames, keeps it there.
+      if (instance.atEnd && scrollElement.scrollTop >= range - SCROLL_BOUNDARY_TOLERANCE) {
+        instance.range = range
+      }
       scheduleUpdate()
       return
     }
