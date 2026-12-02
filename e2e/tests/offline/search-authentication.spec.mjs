@@ -175,7 +175,7 @@ for (const invalidSearch of ['failed request', 'overlong query']) {
     const query = invalidSearch === 'overlong query' ? 'x'.repeat(101) : 'failed filtered search'
     await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ status: 503, json: { error: { message: 'Search unavailable' } } }))
     await page.locator('.navFilterButton').click()
-    await page.locator('.searchRadio', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
+    await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await page.locator(sel.searchInput).fill(query)
     await page.locator(sel.searchInput).press('Enter')
@@ -347,7 +347,7 @@ for (const mode of ['file', 'browser']) {
   test(`retries through yt-dlp with ${mode} cookies and the original filters`, async ({ app, page }) => {
     const { log, response } = await configureCookieSearch(app, mode, 3000)
     await page.locator('.navFilterButton').click()
-    await page.locator('.searchRadio', { hasText: 'Prioritize' }).getByText('Popularity', { exact: true }).click()
+    await page.locator('.searchFilterGroup', { hasText: 'Prioritize' }).getByText('Popularity', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     const requests = await searchForAgeGate(page)
     await expect(readFile(log)).rejects.toThrow()

@@ -90,7 +90,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
     await attachScreenshot('compact mobile download dialog')
 
     // A short viewport needs scrolling even with Advanced collapsed.
-    await page.setViewportSize({ width: 375, height: 650 })
+    await page.setViewportSize({ width: 375, height: 580 })
     await scrollToBottom(scroller)
     await expectFixedSections(prompt)
     await page.setViewportSize({ width: 461, height: 1200 })

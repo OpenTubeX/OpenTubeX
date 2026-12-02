@@ -15,7 +15,7 @@ test('sends the Invidious popularity sort parameter', async ({ page }) => {
   await page.route(`${INSTANCE_URL}/api/v1/search/**`, route => route.fulfill({ json: [] }))
 
   await page.locator('.navFilterButton').click()
-  await page.locator('.searchRadio', { hasText: 'Prioritize' })
+  await page.locator('.searchFilterGroup', { hasText: 'Prioritize' })
     .getByText('Popularity', { exact: true }).click()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
 

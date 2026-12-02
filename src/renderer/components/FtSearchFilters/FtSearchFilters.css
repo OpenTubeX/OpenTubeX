@@ -4,51 +4,20 @@
   user-select: none;
 }
 
-.searchRadio {
-  padding: 5px;
+.filterGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 4px 12px;
 }
 
-.radioFlexBox {
-  margin-block: 0;
-  margin-inline: auto;
-}
-
-@media (width > 680px) and (height > 600px) and (not (any-pointer: coarse)) {
-  /* Half the 40px state layer keeps it inside the column regardless of font height. */
-  .searchRadio {
-    padding-block-end: 20px;
-  }
-
-  /* Outranks the controls' own label rules, whose CSS other lazy chunks can load again later. */
-  .searchRadio :deep(:is(input[type='radio'], input[type='checkbox']) + label) {
-    min-block-size: 0;
-    padding-block: 0;
-    margin-block-start: 10px;
-    line-height: normal;
-  }
-}
-
-@media only screen and (width <= 680px) {
-  .searchRadio {
-    border-inline-end: 0;
-    padding-block-start: 0;
-  }
-
-  /* Shrinks to the widest group so the stacked groups center together and keep their radios aligned. */
-  .radioFlexBox {
-    flex-flow: column;
-    inline-size: fit-content;
-    max-inline-size: 100%;
-  }
-}
-
-@media (width <= 600px), (height <= 600px) {
-  .searchRadio :deep(input[type='radio'] + label),
-  .searchRadio :deep(input[type='checkbox'] + label) {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    min-block-size: var(--phone-touch-target, 48px);
-    inline-size: 100%;
+/* Wide enough for the content types to fit on one row, while the longer
+   feature set wraps instead of stretching across a wide window. Phone layouts keep
+   the prompt's full width. */
+@media (width > 600px) and (height > 600px) {
+  :global(.promptCard.slim.searchFiltersCard:not(.autosize)) {
+    max-inline-size: min(70%, 720px);
+    margin-inline: auto;
+    inset-inline: 0;
   }
 }

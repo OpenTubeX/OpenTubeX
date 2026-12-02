@@ -1102,5 +1102,33 @@
   "octagon-exclamation": {
     "ri": "spam-2-line",
     "material": "report-outline"
+  },
+  "4k": {
+    "ri": "4k-line",
+    "material": "4k-outline"
+  },
+  "hd": {
+    "ri": "hd-line",
+    "material": "hd-outline"
+  },
+  "hdr": {
+    "ri": "contrast-line",
+    "material": "hdr-on"
+  },
+  "3d": {
+    "ri": "box-3-line",
+    "material": "3d-outline"
+  },
+  "360": {
+    "ri": "360-line",
+    "material": "360"
+  },
+  "vr180": {
+    "ri": "goggles-line",
+    "material": "vrpano-outline"
+  },
+  "creative-commons": {
+    "ri": "creative-commons-line",
+    "material": "creative-commons-outline"
   }
 }

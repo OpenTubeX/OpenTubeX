@@ -8,7 +8,7 @@ test.describe('search filters', () => {
     await expect(page.locator('.ft-list-video').first()).toBeVisible({ timeout: 30_000 })
 
     await page.locator('.navFilterButton').click()
-    await page.locator('.searchRadio', { hasText: 'Type' }).getByText('Channels', { exact: true }).click()
+    await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Channels', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
 
     // Filters apply to the next submitted search.
