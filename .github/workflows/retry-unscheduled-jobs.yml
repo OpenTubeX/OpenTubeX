@@ -1,10 +1,11 @@
 name: Retry Unscheduled Jobs
 
 # Hosted macOS arm64 runners are sometimes unavailable, and GitHub cancels the job
-# after failing to acquire one. Rerun runs that failed only for that reason.
+# after failing to acquire one. Rerun runs that failed only for that reason,
+# including release uploads, which build on macOS too.
 on:
   workflow_run:
-    workflows: [Build, iOS and iPadOS]
+    workflows: [Build, iOS and iPadOS, Upload Release]
     types: [completed]
 
 permissions: {}
