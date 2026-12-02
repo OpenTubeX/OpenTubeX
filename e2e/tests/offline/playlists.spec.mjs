@@ -332,7 +332,8 @@ test.describe('seeded playlists', () => {
       `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
       'count=$((count + 1))',
       `printf '%s' "$count" > '${callsFile}'`,
-      'if [ "$count" -le 6 ]; then',
+      // Two preloads of two attempts each stay partial, the third preload recovers
+      'if [ "$count" -le 4 ]; then',
       "printf '%s\\n' 'WARNING: [youtube] Unable to download web client API page: The read operation timed out' >&2",
       `printf '%s\\n' '${JSON.stringify(metadata(360))}'`,
       'exit; fi;; esac',
@@ -352,7 +353,7 @@ test.describe('seeded playlists', () => {
 
     await expect(page.getByText('Preloaded videos: 2.')).toBeVisible()
     await expect(await openPlaylistMenuItem(page, 'All playlist videos are already preloaded')).toBeDisabled()
-    expect(Number(await readFile(callsFile, 'utf8'))).toBe(7)
+    expect(Number(await readFile(callsFile, 'utf8'))).toBe(5)
     await expect(async () => {
       const entries = await readPlaybackCacheEntries(app.userDataDir)
       expect(entries).toHaveLength(2)
