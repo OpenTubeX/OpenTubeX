@@ -52,6 +52,16 @@ final class SubscriptionRefreshRequestDiagnostic {
         );
     }
 
+    static SubscriptionRefreshRequestDiagnostic fromJson(JSONObject json) throws JSONException {
+        return new SubscriptionRefreshRequestDiagnostic(
+            json.getString("category"),
+            json.getString("backend"),
+            json.getString("failure"),
+            json.getString("code"),
+            json.getString("message")
+        );
+    }
+
     JSONObject toJson() throws JSONException {
         return new JSONObject()
             .put("category", category)

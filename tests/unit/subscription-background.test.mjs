@@ -206,12 +206,37 @@ test('background scheduling respects deadlines, deduplicates channels, and exclu
   assert.equal(fetched.length, 3)
 })
 
-test('a failed channel is saved for each profile, so the app lists it above the feed', async () => {
+test('a channel that fails once is fetched again after the others and not listed', async () => {
   let now = 0
+  const fetched = []
   const saved = []
   const scheduler = createSubscriptionBackgroundScheduler({
     now: () => now,
     fetchChannel: async (_, feed, id) => {
+      fetched.push(id)
+      if (id === 'UC1' && fetched.filter(fetchedId => fetchedId === 'UC1').length === 1) throw new Error('HTTP 500')
+      return { videos: [] }
+    },
+    saveResult: async result => saved.push(result)
+  })
+  scheduler.configure(configuration())
+  await scheduler.setBackground(true)
+  now = 100
+  await scheduler.tick()
+  assert.deepEqual(fetched, ['UC1', 'UC2', 'UC1'])
+  assert.equal(saved.some(result => result.kind === 'channelFailure'), false)
+  assert.deepEqual(saved.filter(result => result.kind === 'channel' && result.channelId === 'UC1').map(result => result.profileId).sort(), ['all', 'custom'])
+  assert.deepEqual(saved.filter(result => result.kind === 'completion').map(result => result.profileId).sort(), ['all', 'custom'])
+})
+
+test('a failed channel is saved for each profile, so the app lists it above the feed', async () => {
+  let now = 0
+  const fetched = []
+  const saved = []
+  const scheduler = createSubscriptionBackgroundScheduler({
+    now: () => now,
+    fetchChannel: async (_, feed, id) => {
+      fetched.push(id)
       if (id === 'UC1') throw Object.assign(new Error('HTTP 404'), { channelUnavailable: true })
       return { videos: [] }
     },
@@ -221,6 +246,8 @@ test('a failed channel is saved for each profile, so the app lists it above the 
   await scheduler.setBackground(true)
   now = 100
   await scheduler.tick()
+  // Only listed after it failed again
+  assert.deepEqual(fetched, ['UC1', 'UC2', 'UC1'])
   const failures = saved.filter(result => result.kind === 'channelFailure')
   assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'custom'])
   assert.deepEqual(failures[0], {

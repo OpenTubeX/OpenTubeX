@@ -86,6 +86,50 @@ test.describe('unavailable channels', () => {
   })
 })
 
+test.describe('channels that fail once', () => {
+  const channels = [channel(0), channel(1), channel(2)]
+  test.use({ seed: seed(channels) })
+
+  test('are retried after the other channels and not listed when the retry loads', async ({ page }) => {
+    const failingId = channels[0].id.slice(2)
+    const requests = []
+    let releaseRetry
+    const retryReleased = new Promise(resolve => { releaseRetry = resolve })
+    await page.route('https://feeds.example/**', async route => {
+      const url = route.request().url()
+      requests.push(url)
+      if (url.includes(failingId)) {
+        if (requests.filter(request => request.includes(failingId)).length === 1) {
+          return route.fulfill({ status: 500, body: 'Failed' })
+        }
+        await retryReleased
+      }
+      await route.fulfill({ contentType: 'application/atom+xml', body: '<feed xmlns="http://www.w3.org/2005/Atom"><author><name>Channel</name></author></feed>' }).catch(() => {})
+    })
+    try {
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-subscription-feed-tab="shorts"]').click()
+      await page.getByRole('button', { name: /Refresh Shorts/ }).click()
+
+      // The retry waits until the other channels have loaded
+      await expect.poll(() => requests.filter(url => url.includes(failingId)).length).toBe(2)
+      const retryIndex = requests.findLastIndex(url => url.includes(failingId))
+      for (const { id } of channels.slice(1)) {
+        expect(requests.findIndex(url => url.includes(id.slice(2)))).toBeLessThan(retryIndex)
+      }
+      expect(await page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(true)
+      await expect(page.locator('.channelErrors.hasErrors')).toHaveCount(0)
+
+      releaseRetry()
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(false)
+      await expect(page.locator('.channelErrors.hasErrors')).toHaveCount(0)
+      await expect(page.locator('.toast', { hasText: 'could not be refreshed' })).toHaveCount(0)
+    } finally {
+      releaseRetry()
+    }
+  })
+})
+
 test.describe('channels that could not be refreshed in several New feed categories', () => {
   const channels = [channel(0), channel(1)]
   test.use({ seed: seed(channels, { hideSubscriptionsVideos: false }) })

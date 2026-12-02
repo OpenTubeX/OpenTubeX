@@ -156,6 +156,7 @@ public class SubscriptionRefreshBackgroundTest {
         String allProfile = "background-test-all-" + UUID.randomUUID();
         String customProfile = "background-test-custom-" + UUID.randomUUID();
         java.util.Map<String, Integer> requests = new java.util.concurrent.ConcurrentHashMap<>();
+        List<String> requestOrder = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
         java.util.concurrent.atomic.AtomicInteger running = new java.util.concurrent.atomic.AtomicInteger();
         java.util.concurrent.atomic.AtomicInteger mostRunning = new java.util.concurrent.atomic.AtomicInteger();
         android.content.SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
@@ -181,10 +182,17 @@ public class SubscriptionRefreshBackgroundTest {
                             java.io.BufferedReader input = new java.io.BufferedReader(new java.io.InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
                             String requestLine = input.readLine();
                             for (String line; (line = input.readLine()) != null && !line.isEmpty();) {}
-                            requests.merge(requestLine.split(" ")[1].replace("/feed/", ""), 1, Integer::sum);
+                            String channelId = requestLine.split(" ")[1].replace("/feed/", "");
+                            int attempt = requests.merge(channelId, 1, Integer::sum);
+                            requestOrder.add(channelId);
                             Thread.sleep(300);
                             byte[] body = "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>".getBytes(StandardCharsets.UTF_8);
                             running.decrementAndGet();
+                            // UCb fails once, UCh every time
+                            if (channelId.equals("UCh") || (channelId.equals("UCb") && attempt == 1)) {
+                                connection.getOutputStream().write("HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+                                return;
+                            }
                             connection.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: application/atom+xml\r\nContent-Length: " + body.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
                             connection.getOutputStream().write(body);
                         } catch (Exception ignored) {
@@ -216,7 +224,18 @@ public class SubscriptionRefreshBackgroundTest {
             }
             assertEquals(androidx.work.WorkInfo.State.SUCCEEDED, info.getState());
 
-            for (String channelId : channelIds) assertEquals("each channel is fetched once", Integer.valueOf(1), requests.get(channelId));
+            for (String channelId : channelIds) {
+                boolean failed = channelId.equals("UCb") || channelId.equals("UCh");
+                assertEquals("only failed channels are fetched again", Integer.valueOf(failed ? 2 : 1), requests.get(channelId));
+            }
+            List<String> order = new java.util.ArrayList<>(requestOrder);
+            assertEquals("failed channels are fetched again after the others", channelIds.size(), order.lastIndexOf("UCb"));
+            assertEquals(channelIds.size() + 1, order.lastIndexOf("UCh"));
+            assertFalse("a channel that loads on its retry is not listed",
+                new File(results, slotName(allProfile + "\nvideos\nUCb\nfailure") + ".json").exists());
+            JSONObject failure = savedResult(results, allProfile + "\nvideos\nUCh\nfailure");
+            assertEquals("a channel that fails again is listed", "channelFailure", failure.getString("kind"));
+            assertEquals("HTTP 500", failure.getJSONObject("diagnostic").getString("message"));
             assertTrue("channels are fetched in parallel, at most four at a time", mostRunning.get() > 1 && mostRunning.get() <= 4);
             for (String channelId : channelIds.subList(0, 3)) {
                 JSONObject all = savedResult(results, allProfile + "\nvideos\n" + channelId);
@@ -226,18 +245,106 @@ public class SubscriptionRefreshBackgroundTest {
                 assertEquals("the index reads the ID from the start of a result", custom.getString("id"),
                     SubscriptionRefreshResultStore.readId(new File(results, slotName(customProfile + "\nvideos\n" + channelId) + ".json")));
             }
-            assertEquals("completion", savedResult(results, allProfile + "\nvideos\ncompletion").getString("kind"));
+            assertFalse("the profile with the failed channel is retried sooner",
+                new File(results, slotName(allProfile + "\nvideos\ncompletion") + ".json").exists());
             assertEquals("completion", savedResult(results, customProfile + "\nvideos\ncompletion").getString("kind"));
         } finally {
             java.net.ProxySelector.setDefault(original);
             if (savedConfiguration == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();
             else SubscriptionRefreshConfiguration.save(context, new JSONObject(savedConfiguration));
             for (String profileId : List.of(allProfile, customProfile)) {
-                for (String slot : new String[] { "completion", "failure", "UCa", "UCb", "UCc", "UCd", "UCe", "UCf", "UCg", "UCh" }) {
+                for (String slot : new String[] { "completion", "failure", "UCa", "UCb", "UCc", "UCd", "UCe", "UCf", "UCg", "UCh", "UCb\nfailure", "UCh\nfailure" }) {
                     File file = new File(results, slotName(profileId + "\nvideos\n" + slot) + ".json");
                     if (file.exists()) SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readId(file));
                     new File(results, slotName(profileId + "\nvideos\n" + slot) + ".fingerprint").delete();
                 }
+            }
+        }
+    }
+
+    @Test
+    public void cancellingBeforeAChannelsRetryListsItsFirstFailure() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertFalse(AppVisibility.isVisible());
+        List<String> channelIds = List.of("UCa", "UCb", "UCc");
+        String profileId = "background-test-cancel-" + UUID.randomUUID();
+        java.util.Map<String, Integer> requests = new java.util.concurrent.ConcurrentHashMap<>();
+        android.content.SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
+        String savedConfiguration = SubscriptionRefreshConfiguration.read(context);
+        File results = new File(context.getFilesDir(), "subscription-refresh-results");
+        java.net.ProxySelector original = java.net.ProxySelector.getDefault();
+        try (ServerSocket server = new ServerSocket(0, 16, java.net.InetAddress.getByName("127.0.0.1"))) {
+            java.net.ProxySelector.setDefault(new java.net.ProxySelector() {
+                @Override public List<java.net.Proxy> select(java.net.URI uri) {
+                    return "127.0.0.1".equals(uri.getHost()) ? List.of(java.net.Proxy.NO_PROXY) : original.select(uri);
+                }
+                @Override public void connectFailed(java.net.URI uri, java.net.SocketAddress address, java.io.IOException error) {
+                    original.connectFailed(uri, address, error);
+                }
+            });
+            Thread acceptor = new Thread(() -> {
+                while (!server.isClosed()) {
+                    Socket socket;
+                    try { socket = server.accept(); } catch (java.io.IOException closed) { return; }
+                    new Thread(() -> {
+                        try (Socket connection = socket) {
+                            java.io.BufferedReader input = new java.io.BufferedReader(new java.io.InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
+                            String requestLine = input.readLine();
+                            for (String line; (line = input.readLine()) != null && !line.isEmpty();) {}
+                            String channelId = requestLine.split(" ")[1].replace("/feed/", "");
+                            int attempt = requests.merge(channelId, 1, Integer::sum);
+                            if (channelId.equals("UCa")) {
+                                if (attempt == 1) {
+                                    connection.getOutputStream().write("HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+                                    return;
+                                }
+                                // The user cancels while the retry runs
+                                SubscriptionRefreshCoordinator.cancel(SubscriptionRefreshCoordinator.snapshot().token());
+                                Thread.sleep(3000);
+                            }
+                            byte[] body = "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>".getBytes(StandardCharsets.UTF_8);
+                            connection.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: application/atom+xml\r\nContent-Length: " + body.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                            connection.getOutputStream().write(body);
+                        } catch (Exception ignored) {
+                            // The refresh records a failed request itself.
+                        }
+                    }).start();
+                }
+            });
+            acceptor.start();
+            SubscriptionRefreshConfiguration.save(context, new JSONObject()
+                .put("intervals", new JSONObject().put("videos", 1800000))
+                .put("requests", new JSONObject().put("videos", new JSONArray().put(new JSONObject()
+                    .put("format", "rss").put("url", "http://127.0.0.1:" + server.getLocalPort() + "/feed/%CHANNEL%"))))
+                .put("profiles", new JSONArray()
+                    .put(new JSONObject().put("id", profileId).put("channels", new JSONObject().put("videos", new JSONArray(channelIds))))));
+
+            androidx.work.OneTimeWorkRequest request = new androidx.work.OneTimeWorkRequest.Builder(SubscriptionRefreshWorker.class)
+                .setInputData(new androidx.work.Data.Builder().putString(SubscriptionRefreshWorker.FEED_TYPE_INPUT, "videos").build())
+                .build();
+            androidx.work.WorkManager workManager = androidx.work.WorkManager.getInstance(context);
+            workManager.enqueue(request).getResult().get();
+            long deadline = android.os.SystemClock.elapsedRealtime() + 30000;
+            androidx.work.WorkInfo info;
+            while (!(info = workManager.getWorkInfoById(request.getId()).get()).getState().isFinished()) {
+                assertTrue("the refresh finishes", android.os.SystemClock.elapsedRealtime() < deadline);
+                Thread.sleep(100);
+            }
+            assertEquals(androidx.work.WorkInfo.State.SUCCEEDED, info.getState());
+            assertEquals("the retry was requested", Integer.valueOf(2), requests.get("UCa"));
+            JSONObject failure = savedResult(results, profileId + "\nvideos\nUCa\nfailure");
+            assertEquals("the channel is listed with its first failure", "channelFailure", failure.getString("kind"));
+            assertEquals("HTTP 500", failure.getJSONObject("diagnostic").getString("message"));
+            assertFalse(new File(results, slotName(profileId + "\nvideos\nUCa") + ".json").exists());
+            assertFalse("a cancelled refresh is not complete", new File(results, slotName(profileId + "\nvideos\ncompletion") + ".json").exists());
+        } finally {
+            java.net.ProxySelector.setDefault(original);
+            if (savedConfiguration == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();
+            else SubscriptionRefreshConfiguration.save(context, new JSONObject(savedConfiguration));
+            for (String slot : new String[] { "completion", "failure", "UCa", "UCb", "UCc", "UCa\nfailure" }) {
+                File file = new File(results, slotName(profileId + "\nvideos\n" + slot) + ".json");
+                if (file.exists()) SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readId(file));
+                new File(results, slotName(profileId + "\nvideos\n" + slot) + ".fingerprint").delete();
             }
         }
     }

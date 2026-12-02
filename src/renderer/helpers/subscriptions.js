@@ -550,9 +550,17 @@ export function notifyNewSubscriptionChannelErrors(errors, t) {
   })
 }
 
-// mapConcurrently waits for the channels in flight before it rejects, so the
-// refresh, and with it activeRefresh, outlives every worker.
-async function fetchSubscriptionsConcurrently(channels, fetchChannel) {
+/**
+ * mapConcurrently waits for the channels in flight before it rejects, so the
+ * refresh, and with it activeRefresh, outlives every worker.
+ * @param {{ id: string }[]} channels
+ * @param {(channel: any, backend?: string) => Promise<unknown>} fetchChannel
+ * @param {Map<string, { channel: { id: string }, messages: Map<string, string>, unavailable: boolean }>} deferred
+ *  the channels that failed in the first pass, with their errors, which are only listed when their retry fails or doesn't run
+ * @param {boolean} retrying whether this is the retry pass
+ * @param {() => void} onSettled called for each channel that loaded or whose errors were listed
+ */
+async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, retrying, onSettled) {
   const refresh = activeRefresh
   const { signal } = refresh.controller
   await mapConcurrently(
@@ -591,8 +599,20 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel) {
         throw error
       }
 
+      const messages = refresh.errors.get(channel.id)
+      // A retry that loaded replaces the first errors, also after a cancellation
+      if (retrying && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
       if (!refresh.cancelled) {
-        recordSubscriptionChannelResult(refresh, channel)
+        if (!retrying && messages?.size) {
+          // Errors such as HTTP 404 or 500 often go away on their own, so the
+          // channel only gets listed when it fails again after the others
+          deferred.set(channel.id, { channel, messages, unavailable: refresh.unavailableChannelIds.has(channel.id) })
+          refresh.errors.delete(channel.id)
+          refresh.unavailableChannelIds.delete(channel.id)
+        } else {
+          recordSubscriptionChannelResult(refresh, channel)
+          onSettled()
+        }
       }
 
       // Let input and navigation tasks run between parsing/cache updates.
@@ -825,30 +845,54 @@ async function omitRecentlyFetchedChannels(channels, feed, automatic, t) {
 /**
  * Pauses between batches in proportion to the channels that were fetched in
  * full, so channels kept unchanged after their upload check add no delay.
+ * Channels that failed are fetched once more after all the others, and only
+ * listed when that fails too, or doesn't happen because the refresh was
+ * cancelled or failed.
  * @param {{ id: string }[]} channels
  * @param {(channel: any, backend?: string) => Promise<unknown>} fetchChannel Resolves to false when it kept the cached feed
  */
 async function fetchSubscriptionsInBatches(channels, fetchChannel) {
+  const refresh = activeRefresh
   let fetchedInBatch = 0
   const countFetch = async (channel, backend) => {
     const result = await fetchChannel(channel, backend)
     if (result !== false) fetchedInBatch++
     return result
   }
+  let settled = 0
+  const reportProgress = () => {
+    settled++
+    setSubscriptionRefreshProgress((settled / channels.length) * 100)
+  }
 
-  for (let index = 0; index < channels.length; index += SUBSCRIPTION_FETCH_BATCH_SIZE) {
-    if (isRefreshCancelled()) {
-      break
+  const fetchBatches = async (list, retrying) => {
+    for (let index = 0; index < list.length; index += SUBSCRIPTION_FETCH_BATCH_SIZE) {
+      if (isRefreshCancelled()) {
+        break
+      }
+
+      if (fetchedInBatch > 0) {
+        const delay = SUBSCRIPTION_FETCH_BATCH_DELAY_MS * Math.min(fetchedInBatch / SUBSCRIPTION_FETCH_BATCH_SIZE, 1)
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
+
+      fetchedInBatch = 0
+      const batch = list.slice(index, index + SUBSCRIPTION_FETCH_BATCH_SIZE)
+      await fetchSubscriptionsConcurrently(batch, countFetch, deferred, retrying, reportProgress)
     }
+  }
 
-    if (fetchedInBatch > 0) {
-      const delay = SUBSCRIPTION_FETCH_BATCH_DELAY_MS * Math.min(fetchedInBatch / SUBSCRIPTION_FETCH_BATCH_SIZE, 1)
-      await new Promise(resolve => setTimeout(resolve, delay))
+  const deferred = new Map()
+  try {
+    await fetchBatches(channels, false)
+    await fetchBatches([...deferred.values()].map(({ channel }) => channel), true)
+  } finally {
+    // Channels whose retry didn't run or finish keep their first errors
+    for (const { channel, messages, unavailable } of deferred.values()) {
+      refresh.errors.set(channel.id, messages)
+      if (unavailable) refresh.unavailableChannelIds.add(channel.id)
+      recordSubscriptionChannelResult(refresh, channel)
     }
-
-    fetchedInBatch = 0
-    const batch = channels.slice(index, index + SUBSCRIPTION_FETCH_BATCH_SIZE)
-    await fetchSubscriptionsConcurrently(batch, countFetch)
   }
 }
 
@@ -1172,14 +1216,11 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
   }
 
   const subscriptionUpdates = []
-  let channelCount = 0
   const useRss = store.getters.getUseRssFeeds
 
   try {
     const fetchChannel = async (channel, backend = store.getters.getBackendPreference) => {
       if (await keepUnchangedSubscriptionFeed('videos', channel, backend, t)) {
-        channelCount++
-        setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
         return false
       }
 
@@ -1198,9 +1239,6 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
           ({ videos, name, thumbnailUrl, handle } = await getChannelVideosLocalScraper(channel, t))
         }
       }
-
-      channelCount++
-      setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
@@ -1296,13 +1334,10 @@ async function refreshSubscriptionShortsFromRemoteUnlocked({
   }
 
   const subscriptionUpdates = []
-  let channelCount = 0
 
   try {
     await fetchSubscriptionsInBatches(subscriptionList, async (channel, backend = store.getters.getBackendPreference) => {
       if (await keepUnchangedSubscriptionFeed('shorts', channel, backend, t)) {
-        channelCount++
-        setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
         return false
       }
 
@@ -1315,9 +1350,6 @@ async function refreshSubscriptionShortsFromRemoteUnlocked({
       } else {
         ({ videos, name } = await getChannelShortsLocal(channel, t))
       }
-
-      channelCount++
-      setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
@@ -1404,14 +1436,11 @@ async function refreshSubscriptionLiveFromRemoteUnlocked({
   }
 
   const subscriptionUpdates = []
-  let channelCount = 0
   const useRss = store.getters.getUseRssFeeds
 
   try {
     const fetchChannel = async (channel, backend = store.getters.getBackendPreference) => {
       if (await keepUnchangedSubscriptionFeed('live', channel, backend, t)) {
-        channelCount++
-        setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
         return false
       }
 
@@ -1430,9 +1459,6 @@ async function refreshSubscriptionLiveFromRemoteUnlocked({
           ({ videos, name, thumbnailUrl, handle } = await getChannelLiveLocal(channel, t))
         }
       }
-
-      channelCount++
-      setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
 
       if (videos != null) {
         activeRefresh.errors.delete(channel.id)
@@ -1531,7 +1557,6 @@ async function refreshSubscriptionPostsFromRemoteUnlocked({
   }
 
   const subscriptionUpdates = []
-  let channelCount = 0
 
   try {
     const processChannel = async (channel, backend = store.getters.getBackendPreference) => {
@@ -1545,9 +1570,6 @@ async function refreshSubscriptionPostsFromRemoteUnlocked({
       } else {
         posts = await getChannelPostsLocal(channel, t)
       }
-
-      channelCount++
-      setSubscriptionRefreshProgress((channelCount / subscriptionList.length) * 100)
 
       if (posts === null) return
       activeRefresh.errors.delete(channel.id)
