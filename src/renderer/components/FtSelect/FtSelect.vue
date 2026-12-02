@@ -390,6 +390,13 @@ const props = defineProps({
     type: Array,
     required: true
   },
+  // Names that size the field instead of every option, for lists whose
+  // options arrive later, such as installed fonts, so loading them does not
+  // widen it. Longer values truncate.
+  sizingNames: {
+    type: Array,
+    default: null
+  },
   optionGroupLabels: {
     type: Object,
     default: () => ({})
@@ -625,7 +632,7 @@ const selectedName = computed(() => selectedIndices.value.map(index => props.sel
  * instead, and multi-selects their longest value: every option checked.
  */
 const allSizerNames = computed(() => [
-  ...props.selectNames,
+  ...props.sizingNames ?? props.selectNames,
   props.emptyLabel,
   props.multiple ? props.selectNames.join(', ') : ''
 ].filter(Boolean).join('\n'))
