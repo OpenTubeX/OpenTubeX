@@ -196,6 +196,7 @@ const props = defineProps({
 
 const { t, locale } = useI18n()
 const menuButton = useTemplateRef('menuButton')
+const getCard = () => menuButton.value?.$el.closest('.ft-list-item')
 const openMobileContextActions = inject('openMobileContextActions')
 // Only the Playlists page sorts pinned playlists first.
 const canPinPlaylistsToTop = inject('canPinPlaylistsToTop', false)
@@ -212,7 +213,7 @@ const playlistMenuItems = computed(() => {
         shortLabel: t('New Tab'),
         icon: ['fas', 'arrow-up-right-from-square'],
         quickAction: true,
-        run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON })
+        run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom: getCard() })
       }]
     : []
   if (process.env.IS_ELECTRON) {
@@ -228,7 +229,7 @@ const playlistMenuItems = computed(() => {
     items.push({
       label: t('Context Menu.Open in an Incognito Tab'),
       icon: ['fas', 'user-secret'],
-      run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, incognito: true })
+      run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, incognito: true, morphFrom: getCard() })
     })
   }
   if (items.length > 0) items.push({ type: 'separator' })

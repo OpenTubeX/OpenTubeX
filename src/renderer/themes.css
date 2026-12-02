@@ -2633,15 +2633,20 @@ a:any-link {
   z-index: 1;
 }
 
-/* Animate only a thumbnail copy; creating a background tab must not wait for
-   document snapshots or freeze the subscriptions feed while it loads. */
-.newTabThumbnailMorph {
+/* Animate only a copy of the source; creating a background tab must not wait
+   for document snapshots or freeze the subscriptions feed while it loads. */
+.newTabMorph {
   position: fixed;
   z-index: 20000;
   margin: 0;
   object-fit: cover;
   pointer-events: none;
   transform-origin: top left;
+}
+
+/* Sources without a loaded image, such as text links, morph as a box. */
+.newTabMorphBox {
+  background-color: var(--selected-container-color);
 }
 
 ::view-transition-old(root),

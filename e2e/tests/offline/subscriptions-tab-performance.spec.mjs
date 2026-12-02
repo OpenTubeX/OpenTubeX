@@ -59,7 +59,7 @@ test('opens background videos promptly from a large subscriptions feed', async (
   const warmVideoId = /\/watch\/([^?]+)/.exec(await warmLink.getAttribute('href'))[1]
   await warmLink.click({ button: 'middle' })
   await expect(page.locator('.tabContent[aria-hidden="true"] .videoLayout')).toBeAttached()
-  await expect(page.locator('.newTabThumbnailMorph')).toHaveCount(0)
+  await expect(page.locator('.newTabMorph')).toHaveCount(0)
   await expect(page.locator('.feed-enter-active, .feed-enter-from, .feed-move')).toHaveCount(0)
   await expect.poll(() => page.evaluate(id => {
     const store = window.$store
@@ -116,7 +116,7 @@ test('opens background videos promptly from a large subscriptions feed', async (
       expect(await cards.evaluate(elements => elements.every(element => element.isConnected))).toBe(true)
       await cards.dispose()
       expect(await page.evaluate(() => window.__backgroundDocumentSnapshots)).toBe(0)
-      await expect(page.locator('.newTabThumbnailMorph')).toHaveCount(0)
+      await expect(page.locator('.newTabMorph')).toHaveCount(0)
       await expect.poll(() => page.evaluate(id => {
         const store = window.$store
         return [...store.getters.getSubscriptionSeenVideos.byId.values()]

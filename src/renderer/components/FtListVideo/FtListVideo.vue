@@ -671,10 +671,7 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowData, deArrowThumbnail, getSponsorBlockVideoLabel } from '../../helpers/sponsorblock.js'
-import {
-  morphThumbnailIntoNewTab,
-  requestWatchPageViewTransition
-} from '../../helpers/viewTransitions.js'
+import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
 import { useWatchDate } from '../../composables/useWatchDate.js'
@@ -1977,7 +1974,8 @@ function handleOptionsClick(option) {
         doCreateNewTab: option !== 'openNewWindow',
         doCreateNewWindow: option === 'openNewWindow',
         // Like in browsers, desktop keeps the current tab in front
-        makeActive: option === 'openNewTab' && !process.env.IS_ELECTRON
+        makeActive: option === 'openNewTab' && !process.env.IS_ELECTRON,
+        morphFrom: card.value
       })
       break
     case 'openIncognitoTab':
@@ -1986,7 +1984,8 @@ function handleOptionsClick(option) {
         query: watchPageLinkQuery.value,
         title: title.value,
         doCreateNewTab: true,
-        incognito: true
+        incognito: true,
+        morphFrom: card.value
       })
       break
     case 'copyYoutubeWithoutPlaylist':
@@ -2438,24 +2437,19 @@ async function handleWatchPageLinkClick(event) {
   if (process.env.IS_ELECTRON && event?.button === 1) {
     event.preventDefault()
 
-    const openVideo = () => openInternalPath({
-      path: `/watch/${id.value}`,
-      query: watchPageLinkQuery.value,
-      title: title.value,
-      doCreateNewWindow: event.shiftKey,
-      doCreateNewTab: !event.shiftKey,
-      makeActive: false,
-      lazyLoad: isUnloadedBackgroundTabClick(event)
-    })
-
-    if (event.shiftKey) {
-      openVideo()
-    } else {
-      try {
-        await morphThumbnailIntoNewTab(event.currentTarget, openVideo)
-      } catch (error) {
-        console.error('Failed to open the video in a new tab:', error)
-      }
+    try {
+      await openInternalPath({
+        path: `/watch/${id.value}`,
+        query: watchPageLinkQuery.value,
+        title: title.value,
+        doCreateNewWindow: event.shiftKey,
+        doCreateNewTab: !event.shiftKey,
+        makeActive: false,
+        lazyLoad: isUnloadedBackgroundTabClick(event),
+        morphFrom: card.value
+      })
+    } catch (error) {
+      console.error('Failed to open the video in a new tab:', error)
     }
     return
   }
@@ -2483,7 +2477,8 @@ function handleChannelLinkClick(event) {
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: false,
-    lazyLoad: isUnloadedBackgroundTabClick(event)
+    lazyLoad: isUnloadedBackgroundTabClick(event),
+    morphFrom: event.currentTarget
   })
 }
 
@@ -2641,6 +2636,8 @@ async function openChannelByline(event) {
   isFetchingCollaborators.value = true
   setCollaboratorsLoading(true)
   const videoId = id.value
+  // The event no longer has a current target once the collaborators load.
+  const byline = event?.currentTarget
 
   try {
     const collaborators = await getVideoChannels(videoId)
@@ -2662,7 +2659,8 @@ async function openChannelByline(event) {
         doCreateNewWindow: isMiddleClick && event.shiftKey,
         doCreateNewTab: isMiddleClick && !event.shiftKey,
         makeActive: !isMiddleClick,
-        lazyLoad: isUnloadedBackgroundTabClick(event)
+        lazyLoad: isUnloadedBackgroundTabClick(event),
+        morphFrom: byline
       })
     }
   } catch (error) {

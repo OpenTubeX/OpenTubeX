@@ -269,7 +269,7 @@ function handleClick(entry, event) {
     event.preventDefault()
     // Like plain clicks, but a new window leaves this one's settings open.
     if (!event.shiftKey) store.dispatch('hideSettingsWindow')
-    openInternalPath({ path: entry.path, query: entry.query, title: getNotificationTabTitle(entry), doCreateNewWindow: event.shiftKey, doCreateNewTab: !event.shiftKey })
+    openInternalPath({ path: entry.path, query: entry.query, title: getNotificationTabTitle(entry), doCreateNewWindow: event.shiftKey, doCreateNewTab: !event.shiftKey, morphFrom: event.currentTarget })
     emit('opened-in-tab', entry, event)
     return
   }

@@ -145,7 +145,7 @@ const menuItems = computed(() => {
       shortLabel: t('New Tab'),
       icon: ['fas', 'arrow-up-right-from-square'],
       quickAction: true,
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON })
+      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom: getCard() })
     })
   }
   if (process.env.IS_ELECTRON) {
@@ -161,7 +161,7 @@ const menuItems = computed(() => {
     items.push({
       label: t('Context Menu.Open in an Incognito Tab'),
       icon: ['fas', 'user-secret'],
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, incognito: true })
+      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, incognito: true, morphFrom: getCard() })
     })
   }
   if (items.length > 0) items.push({ type: 'separator' })
@@ -181,6 +181,7 @@ const menuItems = computed(() => {
 })
 
 const menuButton = useTemplateRef('menuButton')
+const getCard = () => menuButton.value?.$el.closest('.ft-list-item')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart,
   openContextMenu, openOptionsMenu, handleMenuKeydown,

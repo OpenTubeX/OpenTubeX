@@ -152,9 +152,10 @@ async function withVideo(videoId, t, action, refreshLive = false) {
  * Commands for a linked video, like those of video cards.
  * @param {VideoLink} video
  * @param {{ t: (key: string, parameters?: object) => string, locale: import('vue').Ref<string> }} i18n
+ * @param {{ morphFrom?: Element | null }} [options] the link, which morphs into new tabs
  * @returns {object[]}
  */
-export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) {
+export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, { morphFrom = null } = {}) {
   const path = `/watch/${videoId}`
   const playlistId = query.playlistId ?? ''
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
@@ -170,7 +171,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
       quickAction: true,
       icon: ['fas', 'arrow-up-right-from-square'],
       // Like in browsers, desktop keeps the current tab in front
-      run: () => open({ doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON })
+      run: () => open({ doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom })
     })
   }
   if (process.env.IS_ELECTRON) {
@@ -186,7 +187,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }) 
     items.push({
       label: t('Context Menu.Open in an Incognito Tab'),
       icon: ['fas', 'user-secret'],
-      run: () => open({ doCreateNewTab: true, incognito: true })
+      run: () => open({ doCreateNewTab: true, incognito: true, morphFrom })
     })
   }
 

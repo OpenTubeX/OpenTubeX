@@ -173,7 +173,8 @@ function open(thread, event) {
     ...getWatchedCommentTarget(thread),
     title: thread.videoTitle || undefined,
     doCreateNewWindow,
-    doCreateNewTab: opensElsewhere && !event.shiftKey
+    doCreateNewTab: opensElsewhere && !event.shiftKey,
+    morphFrom: event.currentTarget
   })
 }
 </script>

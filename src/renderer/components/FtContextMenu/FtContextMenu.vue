@@ -217,6 +217,7 @@ import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fulls
 import { getWebContextMenuItems } from '../../helpers/webContextMenu'
 import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems } from '../../helpers/youtube-link-context-menu'
 import { resolveSearchEngineFavicon } from '../../helpers/searchEngineFavicon'
+import { morphIntoNewTab } from '../../helpers/viewTransitions'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -226,6 +227,9 @@ let removeFullscreenListener = null
 const isOpen = ref(false)
 const items = ref([])
 const localItems = shallowRef(null)
+/** The link of the open native menu, which morphs into the tabs it opens. */
+let contextLink = null
+const NEW_TAB_LABEL_KEYS = new Set(['Context Menu.Open in a New Tab', 'Context Menu.Open in an Incognito Tab'])
 const touchFriendly = ref(false)
 const sessionId = ref(null)
 const position = ref({ x: 0, y: 0 })
@@ -478,6 +482,7 @@ async function open(event) {
   }
 
   const request = ++openRequest
+  contextLink = link
   const channel = link ? getChannelLinkDetails(link, getAppLinkUrl(link.href)) : null
   const tabId = event.target instanceof Element ? event.target.closest('.tab[data-tab-id]')?.dataset.tabId : null
   const selectedIds = store.getters.getSelectedTabIds
@@ -537,7 +542,9 @@ function openWebMenu(event) {
 function openVideoLinkMenu(event, video) {
   openLocalMenu({
     detail: {
-      items: ref(getVideoLinkMenuItems(video, { t, locale })),
+      items: ref(getVideoLinkMenuItems(video, { t, locale }, {
+        morphFrom: event.target instanceof Element ? event.target.closest('a[href]') : null
+      })),
       x: event.clientX,
       y: event.clientY,
       contextEvent: event
@@ -567,6 +574,7 @@ watch(() => route.fullPath, () => close())
 async function openLocalMenu(event) {
   const { items, x, y, anchorTop, contextEvent } = event.detail
   const request = ++openRequest
+  contextLink = null
   touchFriendly.value = event.detail.touchFriendly === true
   localItems.value = items
   let contextualMenu = { items: [], sessionId: null }
@@ -756,8 +764,11 @@ async function execute(item) {
   if (!item.actionId || sessionId.value == null) return
 
   const currentSessionId = sessionId.value
+  const link = contextLink
   close()
-  await window.ftElectron.contextMenu.execute(currentSessionId, item.actionId)
+  const run = () => window.ftElectron.contextMenu.execute(currentSessionId, item.actionId)
+    .then(result => result && { id: result.tabId })
+  await (link && NEW_TAB_LABEL_KEYS.has(item.labelKey) ? morphIntoNewTab(link, run) : run())
 }
 
 function localizedLabel(item) {

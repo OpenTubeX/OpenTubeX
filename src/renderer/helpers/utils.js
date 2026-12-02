@@ -13,6 +13,7 @@ import { getPreferredShortThumbnailUrl } from './player/shorts'
 import { isRoundedNumber } from './viewCounts'
 import { blobToDataUrl } from './fileData'
 import { saveAndroidFile } from './androidStorage'
+import { morphIntoNewTab } from './viewTransitions'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
@@ -484,8 +485,9 @@ export function isUnloadedBackgroundTabClick(event) {
  * @param {string | null} [params.thumbnail] image for the Android background-tab confirmation
  * @param {object} [params.query] the query params to use (optional)
  * @param {string} [params.searchQueryText] the text to show in the search bar in the new window (optional)
+ * @param {EventTarget | null} [params.morphFrom] the clicked element, which morphs into the new tab
  */
-export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, searchQueryText = null }) {
+export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, searchQueryText = null, morphFrom = null }) {
   if (process.env.IS_ELECTRON) {
     if (doCreateNewTab) {
       // Open in new tab
@@ -493,7 +495,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       if (route.startsWith('/')) {
         route = route.substring(1)
       }
-      const creation = window.ftElectron.tabs.create({
+      const createTab = () => window.ftElectron.tabs.create({
         route,
         query,
         title,
@@ -504,6 +506,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         openerTabId: getTabNavigationService().getPresentedTabId(),
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })
+      const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
       const videoId = /^\/watch\/([^/]+)/.exec(path)?.[1]
       if (lazyLoad && !makeActive && videoId) {
         // Its Watch page, which marks the video as seen, loads only once the

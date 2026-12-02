@@ -467,7 +467,15 @@ function removeFromHistory() {
 }
 
 function openElsewhere({ newWindow = false, background = false, incognito = false } = {}) {
-  openInternalPath({ ...to.value, title: props.data.title, doCreateNewTab: !newWindow, doCreateNewWindow: newWindow, makeActive: !background, incognito })
+  openInternalPath({
+    ...to.value,
+    title: props.data.title,
+    doCreateNewTab: !newWindow,
+    doCreateNewWindow: newWindow,
+    makeActive: !background,
+    incognito,
+    morphFrom: menuButton.value?.$el.closest('.ft-list-item')
+  })
   if (!incognito) markAsOpened()
 }
 
