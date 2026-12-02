@@ -25,6 +25,7 @@ test('an unparsable Expires header falls back to the default lifetime instead of
   assert.equal(extractExpiryTimestamp({ 'cache-control': 'max-age=60', age: '10' }), now + 50)
   assert.equal(extractExpiryTimestamp({ 'cache-control': 'public, Max-Age=0' }), now)
   assert.equal(extractExpiryTimestamp({ 'cache-control': 'foo="x, Max-Age=3600", max-age=0' }), now)
+  assert.equal(extractExpiryTimestamp({ 'cache-control': 'max-age="0"' }), now)
 })
 
 test('evicts the least recently used images beyond the byte budget', () => {

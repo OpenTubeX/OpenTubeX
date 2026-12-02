@@ -90,8 +90,9 @@ export function extractExpiryTimestamp(headers) {
   // Directive names are case-insensitive (RFC 9111 §5.2).
   const maxAgeRegex = /(?:^|,)\s*max-age\s*=\s*"?(\d+)/i
 
-  // Quoted directive values can contain commas and directive names
-  const cacheControl = headers['cache-control']?.replaceAll(/"(?:[^"\\]|\\.)*"/g, '""')
+  // Quoted directive values can contain commas and directive names. Quoted
+  // numbers can't, and may be a quoted max-age.
+  const cacheControl = headers['cache-control']?.replaceAll(/"(?:[^"\\]|\\.)*"/g, value => /^"\d+"$/.test(value) ? value : '""')
   // The cache cannot revalidate, so a no-cache image is as unreusable as a
   // no-store one; an expiry in the past keeps both out of it.
   if (cacheControl && /(?:^|,)\s*no-(?:store|cache)\s*(?:[,=]|$)/i.test(cacheControl)) {
