@@ -28,6 +28,7 @@
           setting-key="appFont"
           :select-names="fontNames"
           :select-values="fontValues"
+          :sizing-names="fixedFontNames"
           :option-groups="fontGroups"
           :option-group-labels="{
             bundled: t('Settings.Theme Settings.Font.Bundled Fonts'),
@@ -110,9 +111,14 @@ const otherFonts = computed(() => [...new Set([
   .filter(font => font !== SYSTEM_APP_FONT && !bundledFontValues.includes(font))
   .toSorted(new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }).compare))
 const fontValues = computed(() => [...bundledFontValues, SYSTEM_APP_FONT, ...otherFonts.value])
-const fontNames = computed(() => [
+// Installed fonts load once the list opens and can have long names, so the
+// field keeps the width of the fonts that are always listed.
+const fixedFontNames = computed(() => [
   ...bundledFonts.map(({ name }) => name),
-  t('Settings.Theme Settings.Font.System Default'),
+  t('Settings.Theme Settings.Font.System Default')
+])
+const fontNames = computed(() => [
+  ...fixedFontNames.value,
   ...otherFonts.value
 ])
 
