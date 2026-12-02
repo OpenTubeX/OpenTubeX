@@ -1,5 +1,6 @@
+Highlights
+• Android: OpenTubeX now appears on Android TV and Google TV, with a layout made for the remote: a navigation rail, large rows of videos, and videos on the whole screen with what plays next. Holding the center button opens menus.
+
 New features
 • iOS: A new setting plays audio only while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video, and the video returns when you open the app again.
-• Android, iOS: Share downloaded files with other apps from a download's menu. On Android, Show in Folder is now called Open With…, since it opens the file in another app.
-• YouTube playlists can now be sorted by duration, title, author, or publish date.
 …and more
