@@ -115,7 +115,9 @@ test.describe('channels that fail once', () => {
       await expect.poll(() => requests.filter(url => url.includes(failingId)).length).toBe(2)
       const retryIndex = requests.findLastIndex(url => url.includes(failingId))
       for (const { id } of channels.slice(1)) {
-        expect(requests.findIndex(url => url.includes(id.slice(2)))).toBeLessThan(retryIndex)
+        const index = requests.findIndex(url => url.includes(id.slice(2)))
+        expect(index).toBeGreaterThanOrEqual(0)
+        expect(index).toBeLessThan(retryIndex)
       }
       expect(await page.evaluate(() => window.$store.getters.getSubscriptionFeedRefreshInProgress)).toBe(true)
       await expect(page.locator('.channelErrors.hasErrors')).toHaveCount(0)

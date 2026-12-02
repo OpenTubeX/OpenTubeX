@@ -247,7 +247,11 @@ public final class SubscriptionRefreshWorker extends Worker {
             for (int index = checkpoint.nextIndex; index < orderedChannelIds.size(); index++) {
                 boolean batchEnded = SystemClock.elapsedRealtime() - batchStartedAt >= MAXIMUM_BATCH_MILLIS;
                 // Requests already sent finish this batch; later channels wait for the next one.
-                while (!batchEnded && nextFetch < orderedChannelIds.size() && fetching.size() < FETCH_CONCURRENCY) {
+                // Retries start once every channel of the first pass has finished.
+                while (
+                    !batchEnded && nextFetch < orderedChannelIds.size() && fetching.size() < FETCH_CONCURRENCY &&
+                    (nextFetch < firstPassCount || index >= firstPassCount)
+                ) {
                     String nextChannelId = orderedChannelIds.get(nextFetch++);
                     fetching.add(fetches.submit(() -> SubscriptionRefreshHttpClient.fetch(feed, nextChannelId)));
                 }

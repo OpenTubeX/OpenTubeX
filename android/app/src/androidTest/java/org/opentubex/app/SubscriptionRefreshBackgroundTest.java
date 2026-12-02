@@ -157,6 +157,8 @@ public class SubscriptionRefreshBackgroundTest {
         String customProfile = "background-test-custom-" + UUID.randomUUID();
         java.util.Map<String, Integer> requests = new java.util.concurrent.ConcurrentHashMap<>();
         List<String> requestOrder = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        java.util.concurrent.atomic.AtomicInteger firstPassRunning = new java.util.concurrent.atomic.AtomicInteger();
+        List<Integer> firstPassRunningAtRetry = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
         java.util.concurrent.atomic.AtomicInteger running = new java.util.concurrent.atomic.AtomicInteger();
         java.util.concurrent.atomic.AtomicInteger mostRunning = new java.util.concurrent.atomic.AtomicInteger();
         android.content.SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
@@ -185,9 +187,12 @@ public class SubscriptionRefreshBackgroundTest {
                             String channelId = requestLine.split(" ")[1].replace("/feed/", "");
                             int attempt = requests.merge(channelId, 1, Integer::sum);
                             requestOrder.add(channelId);
+                            if (attempt == 1) firstPassRunning.incrementAndGet();
+                            else firstPassRunningAtRetry.add(firstPassRunning.get());
                             Thread.sleep(300);
                             byte[] body = "<feed xmlns=\"http://www.w3.org/2005/Atom\"></feed>".getBytes(StandardCharsets.UTF_8);
                             running.decrementAndGet();
+                            if (attempt == 1) firstPassRunning.decrementAndGet();
                             // UCb fails once, UCh every time
                             if (channelId.equals("UCh") || (channelId.equals("UCb") && attempt == 1)) {
                                 connection.getOutputStream().write("HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
@@ -229,8 +234,10 @@ public class SubscriptionRefreshBackgroundTest {
                 assertEquals("only failed channels are fetched again", Integer.valueOf(failed ? 2 : 1), requests.get(channelId));
             }
             List<String> order = new java.util.ArrayList<>(requestOrder);
-            assertEquals("failed channels are fetched again after the others", channelIds.size(), order.lastIndexOf("UCb"));
-            assertEquals(channelIds.size() + 1, order.lastIndexOf("UCh"));
+            // The retries run concurrently, so only their place after the first pass is fixed
+            assertEquals("failed channels are fetched again after the others",
+                java.util.Set.of("UCb", "UCh"), new java.util.HashSet<>(order.subList(channelIds.size(), order.size())));
+            assertEquals("retries wait until every first request has finished", List.of(0, 0), firstPassRunningAtRetry);
             assertFalse("a channel that loads on its retry is not listed",
                 new File(results, slotName(allProfile + "\nvideos\nUCb\nfailure") + ".json").exists());
             JSONObject failure = savedResult(results, allProfile + "\nvideos\nUCh\nfailure");
