@@ -177,10 +177,6 @@ h3 {
   color: var(--accent-color);
 }
 
-:deep(.promptCard) {
-  overflow-x: hidden;
-}
-
 @media only screen and (width <= 600px) {
   .label {
     min-inline-size: 200px;
