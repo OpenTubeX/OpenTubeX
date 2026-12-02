@@ -49,6 +49,12 @@
             :compact="true"
             @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
           />
+          <FtToggleSwitch
+            :label="t('Video.Show Chat Badges')"
+            :default-value="showBadges"
+            :compact="true"
+            @change="store.dispatch('updateShowTwitchChatBadges', $event)"
+          />
           <div class="chatEmoteSettings">
             <FtToggleSwitch
               v-for="option in emoteSettings"
@@ -112,6 +118,12 @@
                 :default-value="showLiveChatTimestamps"
                 :compact="true"
                 @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
+              />
+              <FtToggleSwitch
+                :label="t('Video.Show Chat Badges')"
+                :default-value="showBadges"
+                :compact="true"
+                @change="store.dispatch('updateShowTwitchChatBadges', $event)"
               />
               <div class="chatEmoteSettings">
                 <FtToggleSwitch
@@ -185,7 +197,7 @@
         >
           <div class="liveChatCommentList">
             <div
-              v-for="{ message, parts } in renderedMessages"
+              v-for="{ message, parts, badges } in renderedMessages"
               :key="message.id"
               class="comment"
             >
@@ -194,6 +206,17 @@
                   v-if="showLiveChatTimestamps"
                   class="liveChatTimestamp"
                 >{{ formatMessageTime(message) }}</span>
+                <img
+                  v-for="badge in badges"
+                  :key="badge.src"
+                  class="chatBadge"
+                  :src="badge.src"
+                  :srcset="badge.srcset"
+                  :alt="badge.title"
+                  :title="badge.title"
+                  referrerpolicy="no-referrer"
+                  decoding="async"
+                >
                 <span
                   class="channelName"
                   :style="message.color ? { color: message.color } : undefined"
@@ -330,6 +353,7 @@ import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
 import { parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from './twitchChat'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
+import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
 import { getTwitchAccount, getTwitchChannelEmotes, handleEndedTwitchSignIn, withTwitchAccount } from '../../helpers/twitchAccount'
 import { getTwitchEmoteImage } from '../../../twitchChannelEmotes'
 import FtEmotePicker from '../../components/FtEmotePicker/FtEmotePicker.vue'
@@ -529,32 +553,56 @@ watch([() => emoteProviders.value.join(), channelId], async () => {
   if (generation === emoteGeneration && !stopped) emotes.value = loaded
 }, { immediate: true })
 
+/** Like the emotes, the badges are opt-in, as their images tell Twitch's image servers the user's IP address. */
+const showBadges = computed(() => store.getters.getShowTwitchChatBadges)
+/** @type {import('vue').ShallowRef<import('./twitchBadges').TwitchBadgeMap>} */
+const badgeMap = shallowRef(new Map())
+let badgeGeneration = 0
+watch([showBadges, channelId], async () => {
+  const generation = ++badgeGeneration
+  if (!showBadges.value) {
+    badgeMap.value = new Map()
+    return
+  }
+  try {
+    const loaded = await loadTwitchBadges(appFetch, channelId.value)
+    if (generation === badgeGeneration && !stopped) badgeMap.value = loaded
+  } catch (error) {
+    console.warn('Could not load the Twitch chat badges', error)
+  }
+}, { immediate: true })
+
 // Twitch draws some emotes differently on dark backgrounds.
 const isDarkTheme = () => getComputedStyle(document.body).getPropertyValue('--native-color-scheme').trim() === 'dark'
 const darkTheme = ref(isDarkTheme())
 const themeObserver = new MutationObserver(() => { darkTheme.value = isDarkTheme() })
 themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'style', 'data-system-theme', 'data-custom-theme'] })
 
-let partsCache = { key: '', emotes: null, ownEmotes: null, parts: new WeakMap() }
+let partsCache = { key: '', emotes: null, ownEmotes: null, badges: null, rendered: new WeakMap() }
 const renderedMessages = computed(() => {
   const thirdParty = emotes.value
   const twitch = showTwitchEmotes.value
   const dark = darkTheme.value
   const own = ownEmotes.value
-  // The parts of a message only change with the emotes shown, so each message is split once.
-  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own) {
-    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, ownEmotes: own, parts: new WeakMap() }
+  const badges = badgeMap.value
+  // The parts and badges of a message only change with the emotes and badges shown, so each message is split once.
+  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges) {
+    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, ownEmotes: own, badges, rendered: new WeakMap() }
   }
-  const cache = partsCache.parts
+  const cache = partsCache.rendered
   return visibleMessages.value.map(message => {
-    let parts = cache.get(message)
-    if (parts === undefined) {
+    let rendered = cache.get(message)
+    if (rendered === undefined) {
       // The account's own messages find their emotes by name, once the account's emotes load.
       const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
-      parts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
-      cache.set(message, parts)
+      rendered = {
+        message,
+        parts: splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark),
+        badges: message.badges.flatMap(key => badges.get(key) ?? [])
+      }
+      cache.set(message, rendered)
     }
-    return { message, parts }
+    return rendered
   })
 })
 
@@ -866,6 +914,7 @@ function handleChatCommand(command, signedIn) {
         text,
         color: ownColor,
         timestamp: Date.now(),
+        badges: parseTwitchBadgesTag(command.tags.badges),
         own: true
       })
     }
@@ -986,7 +1035,7 @@ function resetReplay() {
 
 watch(replaySecond, () => { if (props.target.type === 'replay') fetchReplay() })
 watch(() => [visibleMessages.value[0]?.id, visibleMessages.value.at(-1)?.id, visibleMessages.value.length], syncScrollPosition, { flush: 'post' })
-watch([showLiveChatTimestamps, () => props.fullscreenOverlay], syncScrollPosition, { flush: 'post' })
+watch([showLiveChatTimestamps, badgeMap, () => props.fullscreenOverlay], syncScrollPosition, { flush: 'post' })
 watch(scrollport, (viewport, _previous, onCleanup) => {
   if (!viewport) return
   const content = viewport.querySelector('.liveChatCommentList')

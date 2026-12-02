@@ -1,4 +1,5 @@
 import { getTwitchReplayEmotes, parseTwitchEmotesTag } from './twitchEmotes.js'
+import { getTwitchReplayBadges, parseTwitchBadgesTag } from './twitchBadges.js'
 
 export function getTwitchChatTarget(value, isLive) {
   try {
@@ -46,7 +47,8 @@ export function parseTwitchIrcMessage(line) {
     text: match[3],
     color: /^#[\da-f]{6}$/i.test(tags.color ?? '') ? tags.color : '',
     timestamp: Number(tags['tmi-sent-ts']) || Date.now(),
-    emotes: parseTwitchEmotesTag(tags.emotes)
+    emotes: parseTwitchEmotesTag(tags.emotes),
+    badges: parseTwitchBadgesTag(tags.badges)
   }
 }
 
@@ -73,7 +75,8 @@ export function parseTwitchReplayPage(payload) {
       text: fragments.map(fragment => fragment.text ?? '').join(''),
       color: /^#[\da-f]{6}$/i.test(node.message?.userColor ?? '') ? node.message.userColor : '',
       offset: node.contentOffsetSeconds,
-      emotes: getTwitchReplayEmotes(fragments)
+      emotes: getTwitchReplayEmotes(fragments),
+      badges: getTwitchReplayBadges(node.message?.userBadges)
     }]
   })
   const channelId = payload.data.video.creator?.id

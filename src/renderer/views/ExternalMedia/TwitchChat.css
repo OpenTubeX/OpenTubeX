@@ -60,6 +60,15 @@
   vertical-align: middle;
 }
 
+/* Like the emotes, badges reach into the spacing between lines. */
+.chatBadge {
+  block-size: 18px;
+  inline-size: 18px;
+  margin-block: -4px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+}
+
 .chatEmoteImage {
   grid-area: 1 / 1;
   place-self: center;
