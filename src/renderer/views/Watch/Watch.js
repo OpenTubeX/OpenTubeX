@@ -6896,8 +6896,11 @@ export default defineComponent({
       const player = this.$refs.player
       // Picking a downloaded file also replaces the source while the request runs
       const sourceKey = this.playbackSourceKey
+      // A format the user picks meanwhile, such as Legacy, which loads without changing the source yet, wins
+      const formatSelectionGeneration = this.formatSelectionGeneration
       const isCurrent = () => this.isCurrentVideoLoad(loadGeneration, videoId) && player === this.$refs.player &&
-        !this.isLoading && sourceKey === this.playbackSourceKey && this.activeFormat !== 'legacy'
+        !this.isLoading && sourceKey === this.playbackSourceKey && this.activeFormat !== 'legacy' &&
+        formatSelectionGeneration === this.formatSelectionGeneration
       const expired = new Date() > this.streamingDataExpiryDate
       this.visionOsStreamsRefreshPending = true
       try {
