@@ -156,7 +156,10 @@ jobs:
         # access point until a later check passes, and rejoining in between
         # leaves Wi-Fi off for the whole shard. Connecting explicitly overrides
         # that, and Android keeps a network the user picked when a check fails.
+        # A starved emulator can take longer than Android's 5-second input
+        # timeout to draw one frame, so the first line raises its timeouts.
         script: |
+          _scripts/raiseAndroidEmulatorTimeouts.sh
           timeout 60 sh -c "until adb root; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=0; do sleep 1; done"
           adb shell 'echo 100 > /sys/module/mac80211/parameters/beacon_loss_count'
           timeout 60 sh -c "until adb unroot; do sleep 2; done" && adb wait-for-device && timeout 30 sh -c "until adb shell id | grep -q uid=2000; do sleep 1; done"
@@ -211,6 +214,7 @@ jobs:
         # The same display and dialog settings as the instrumentation tests.
         # The tests play a local fixture, so they skip the Wi-Fi workarounds.
         script: |
+          _scripts/raiseAndroidEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0
@@ -244,6 +248,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
+          _scripts/raiseAndroidEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0
@@ -297,6 +302,7 @@ jobs:
         disable-animations: false
         emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swangle -skin 720x1600
         script: |
+          _scripts/raiseAndroidEmulatorTimeouts.sh
           adb shell settings put global hide_error_dialogs 1
           adb shell settings put secure anr_show_background 0
           adb shell settings put global heads_up_notifications_enabled 0

@@ -27,8 +27,9 @@ import org.junit.runner.notification.RunListener;
  * every thread's stack and ends its process so the shard can continue. Before
  * each test, it closes another app's "isn't responding" dialog, which would
  * otherwise keep focus for every later test. It also logs the main and test
- * thread stacks if the main looper stalls for more than 2.5 seconds, before
- * Android's 5-second ANR timeout kills the instrumented process.
+ * thread stacks if the main looper stalls for 2 seconds or more, before
+ * Android's ANR timeout kills the instrumented process (5 seconds, and 15 on CI,
+ * where _scripts/raiseAndroidEmulatorTimeouts.sh raises it).
  */
 public final class FailureDiagnostics extends RunListener {
     private static final String TAG = "FailureDiagnostics";
