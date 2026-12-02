@@ -144,8 +144,8 @@ test.describe('search history suggestions', () => {
 
   test('the same query saves and restores each distinct filter set', async ({ app, page }) => {
     await page.locator('.navFilterButton').click()
-    await filters(page).locator('.searchRadio', { hasText: 'Time' }).getByText('Today', { exact: true }).click()
-    await filters(page).locator('.searchRadio', { hasText: 'Duration' }).getByText('3 - 20 minutes', { exact: true }).click()
+    await filters(page).locator('.searchFilterGroup', { hasText: 'Time' }).getByText('Today', { exact: true }).click()
+    await filters(page).locator('.searchFilterGroup', { hasText: 'Duration' }).getByText('3 - 20 minutes', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
 
     await page.locator(sel.searchInput).fill('daily news')

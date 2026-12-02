@@ -83,7 +83,7 @@ test('searches for the original query when YouTube corrects its spelling', async
   })
 
   await page.locator('.navFilterButton').click()
-  await page.locator('.searchRadio', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
+  await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
 
   await page.locator(sel.searchInput).fill('minecarft speedrn')

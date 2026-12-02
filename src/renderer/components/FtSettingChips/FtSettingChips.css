@@ -42,12 +42,12 @@
   text-decoration-color: color-mix(in srgb, currentcolor 60%, transparent);
 }
 
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
 .settingChipIcon {
-  block-size: 18px;
   display: block;
   color: var(--secondary-text-color);
   flex: none;
-  inline-size: 18px;
+  font-size: 18px;
 }
 
 .settingChip.checked .settingChipIcon {

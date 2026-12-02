@@ -2115,7 +2115,7 @@ test.describe('tab bar', () => {
     const filterButton = page.locator('.navFilterButton')
 
     await filterButton.click()
-    await filters(page).locator('.searchRadio', { hasText: 'Time' }).getByText('Today', { exact: true }).click()
+    await filters(page).locator('.searchFilterGroup', { hasText: 'Time' }).getByText('Today', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(filterButton).toHaveClass(/filterChanged/)
 
@@ -2124,7 +2124,7 @@ test.describe('tab bar', () => {
 
     await filterButton.click()
     await expect(filters(page).locator('input[type="radio"][value="today"]')).not.toBeChecked()
-    await filters(page).locator('.searchRadio', { hasText: 'Prioritize' }).getByText('Popularity', { exact: true }).click()
+    await filters(page).locator('.searchFilterGroup', { hasText: 'Prioritize' }).getByText('Popularity', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
 
     await page.locator(sel.tabs).first().click()
