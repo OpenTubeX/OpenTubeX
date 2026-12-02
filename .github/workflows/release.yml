@@ -84,10 +84,12 @@ jobs:
           appimage-arch: arm64
 
         - runtime: osx-x64
-          os: macOS-latest
+          os: macos-26-intel
 
+        # Hosted macOS arm64 runners are rarely available, so osx-arm64
+        # cross-builds on Intel.
         - runtime: osx-arm64
-          os: macOS-latest
+          os: macos-26-intel
 
         - runtime: win-x64
           os: windows-latest
@@ -95,8 +97,7 @@ jobs:
         - runtime: win-arm64
           os: windows-latest
 
-    # Hosted macOS arm64 runners are sometimes unavailable, so reruns build on Intel.
-    runs-on: ${{ startsWith(matrix.runtime, 'osx') && github.run_attempt > 1 && 'macos-26-intel' || matrix.os }}
+    runs-on: ${{ matrix.os }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

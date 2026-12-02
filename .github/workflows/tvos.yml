@@ -29,7 +29,9 @@ concurrency:
 jobs:
   simulator:
     if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-15
+    # Hosted macOS arm64 runners are rarely available, so the tests run on
+    # Intel, which has the same Xcode.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer

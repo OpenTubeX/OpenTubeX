@@ -34,11 +34,10 @@ concurrency:
 jobs:
   simulator:
     if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
-    # Hosted macOS arm64 runners are sometimes unavailable, so reruns (see
-    # retry-unscheduled-jobs.yml) use Intel, which has the same Xcode.
-    # Intel runs the suite about twice as slowly.
-    runs-on: ${{ github.run_attempt > 1 && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: ${{ github.run_attempt > 1 && 60 || 40 }}
+    # Hosted macOS arm64 runners are rarely available, so the suite runs on
+    # Intel, which has the same Xcode.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     permissions:
@@ -90,7 +89,7 @@ jobs:
     - name: Build and test without Apple credentials
       # xcodebuild can stall after XCTest kills a hung test. Stop it in time to
       # upload the results that show which test hung.
-      timeout-minutes: ${{ github.run_attempt > 1 && 40 || 25 }}
+      timeout-minutes: 40
       env:
         TEST_PLAYBACK: ${{ inputs.playback || 'false' }}
       run: |
