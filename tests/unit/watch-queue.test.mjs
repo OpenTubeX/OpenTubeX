@@ -104,6 +104,24 @@ test('removing a download also removes its queued copies without affecting other
   assert.deepEqual(store.getters.getWatchQueue.map(item => item.route?.query.downloadId), ['2', undefined])
 })
 
+test('a download deleted while another profile was shown leaves that profile\'s queue once both are loaded', async () => {
+  const queued = downloadId => ({ ...video(`download-${downloadId}`), route: { query: { downloadId } } })
+  const storage = queueStorage([queued('1'), queued('2'), video('other')])
+  const store = createStore({
+    modules: {
+      downloads: { ...downloads, state: () => ({ ytDlpDownloads: { 2: { id: 2 } }, ytDlpDownloadsLoaded: false }) },
+      watchQueue,
+    },
+    plugins: [store => persistWatchQueue(store, storage)],
+  })
+  await Promise.resolve()
+  // Until the downloads load, a queued one may just not be listed yet
+  assert.equal(store.getters.getWatchQueueLength, 3)
+  store.commit('setYtDlpDownloadsLoaded')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['download-2', 'other'])
+})
+
 test('adds videos to the end or front of the watch queue', () => {
   const state = createWatchQueueState()
 

@@ -306,7 +306,7 @@ import {
 import { buildYtDlpPlaybackCacheKey, preloadYtDlpPlaybackSources } from '../../helpers/player/ytDlpPlaybackPreload'
 import { startProgressBarOperation } from '../../helpers/progressBar'
 import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_COMPACT_THRESHOLD, PLAYLIST_PRELOAD_CONFIRM_THRESHOLD } from '../../../constants'
-import { useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
+import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { keepTabLoaded } from '../../tabs/TabResidency'
 import { useTabToast } from '../../composables/useTabToast'
 import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
@@ -325,6 +325,7 @@ const { locale, t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { tabId } = useTabContext()
+const isIncognitoTab = useIncognitoTab()
 const playlistCacheTabId = tabId ?? 'web'
 const setTabTitle = useTabTitle()
 const showTabToast = useTabToast()
@@ -718,7 +719,10 @@ async function preloadPlaylist() {
         cacheKey,
         ytDlpPlaybackUseAuthentication.value,
         false,
-        true
+        true,
+        false,
+        false,
+        !isIncognitoTab.value
       ),
       onProgress: preloadProgress => {
         if (requestGeneration !== playlistRequestGeneration) return

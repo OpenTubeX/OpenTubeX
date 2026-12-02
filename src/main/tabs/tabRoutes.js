@@ -157,15 +157,6 @@ function isValidVideoId(value) {
 }
 
 /**
- * @param {string} url
- * @returns {string | null}
- */
-export function getVideoThumbnailUrl(url) {
-  const videoId = getVideoIdFromUrl(url)
-  return videoId == null ? null : `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`
-}
-
-/**
  * @param {string} title
  * @returns {string}
  */

@@ -80,6 +80,16 @@ export function persistWatchQueue(store, storage, sharedQueue) {
       })
     } else applySharedQueue(result)
   }
+  // Removals only reach the queue shown at the time, so another profile's
+  // queue can still hold a deleted download when it is shown again.
+  const pruneRemovedDownloads = () => {
+    const downloads = store.state.downloads
+    if (!downloads?.ytDlpDownloadsLoaded) return
+    const removedIds = new Set(store.getters.getWatchQueue
+      .map(item => item.route?.query?.downloadId)
+      .filter(id => typeof id === 'string' && !Object.hasOwn(downloads.ytDlpDownloads, id)))
+    for (const id of removedIds) store.commit('removeYtDlpDownload', Number(id))
+  }
   const restore = () => {
     if (sharedQueue) {
       try {
@@ -92,7 +102,8 @@ export function persistWatchQueue(store, storage, sharedQueue) {
     }
   }
   if (sharedQueue) sharedQueue.onUpdated(applySharedQueue)
-  restore()
+  Promise.resolve(restore()).then(pruneRemovedDownloads)
+  store.watch(state => state.downloads?.ytDlpDownloadsLoaded, pruneRemovedDownloads)
 
   switchScope = async (nextScope) => {
     // Snapshots of the shared queue carry a null scope.
@@ -104,6 +115,7 @@ export function persistWatchQueue(store, storage, sharedQueue) {
     pending.length = 0
     store.commit('setWatchQueue', [])
     await restore()
+    if (scope === nextScope) pruneRemovedDownloads()
   }
   forgetScope = async (forgottenScope) => {
     // Electron deletes the queue file with the profile's other data.

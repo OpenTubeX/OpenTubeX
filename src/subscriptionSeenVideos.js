@@ -1,5 +1,5 @@
 import { isHistoryEntryWatched } from './history.js'
-import { mergeSeenMarks, parseSeenMarks } from './seenMarks.js'
+import { mergeSeenMarks } from './seenMarks.js'
 
 export const MAX_SUBSCRIPTION_SEEN_VIDEOS = 10000
 
@@ -29,10 +29,6 @@ export const SEEN_VIDEO_MARKS = {
     }
   },
   latest: entry => Math.max(entry.seenAt, entry.unseenAt ?? 0),
-}
-
-export function parseSubscriptionSeenVideos(value) {
-  return parseSeenMarks(SEEN_VIDEO_MARKS, value)
 }
 
 /**

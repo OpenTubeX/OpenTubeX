@@ -1656,11 +1656,12 @@ export default defineComponent({
       immediate: true
     },
     // Opening a link to a comment, as from a notification or the list of
-    // watched comments, keeps the comments watched in its thread watched longer.
+    // watched comments, keeps the comments watched in its thread watched longer,
+    // except in incognito tabs, which leave no trace.
     'tabRoute.query.commentId': {
       handler(commentId) {
         const videoId = this.tabRoute.params.id
-        if (typeof commentId !== 'string' || typeof videoId !== 'string') return
+        if (typeof commentId !== 'string' || typeof videoId !== 'string' || this.isIncognitoTab) return
         markWatchedThreadOpened(videoId, commentId)
           .catch(error => console.error('Failed to count opening a watched comment', error))
       },
@@ -2095,7 +2096,10 @@ export default defineComponent({
           this.ytDlpPlaybackCacheKey,
           this.alwaysUseYtDlpPlaybackCookies,
           false,
-          true
+          true,
+          false,
+          false,
+          !this.isIncognitoTab
         )
       }).catch(error => {
         console.warn('Could not preload upcoming yt-dlp playback sources', error)
@@ -5873,7 +5877,7 @@ export default defineComponent({
       if (!supportsYtDlp || this.manifestMimeType !== MANIFEST_TYPE_SABR) return source
       try {
         const extracted = await getYtDlpPlaybackSource(this.videoId, this.ytDlpPlaybackCacheKey,
-          this.alwaysUseYtDlpPlaybackCookies, false, false)
+          this.alwaysUseYtDlpPlaybackCookies, false, false, false, false, !this.isIncognitoTab)
         return (extracted && selectCastSource(extracted.legacyFormats, extracted.manifestSrc, extracted.manifestMimeType)) ?? source
       } catch (error) {
         if (source) return source
@@ -6601,6 +6605,10 @@ export default defineComponent({
       }
 
       const nextVideoInterval = this.defaultInterval
+      // The video can end again during the countdown, as after seeking back.
+      // A second countdown would leave the first one's timers running.
+      clearTimeout(this.playNextTimeout)
+      clearInterval(this.playNextCountDownIntervalId)
       this.playNextTimeout = setTimeout(() => {
         // Bedtime or the daily limit can begin during the countdown.
         const getters = this.$store.getters
@@ -7638,7 +7646,7 @@ export default defineComponent({
         (source?.vrProjection === 'EQUIRECTANGULAR' && source.manifestMimeType === MANIFEST_TYPE_HLS))
       const vr180 = backendSources.some(source => source?.vrProjection === 'VR180')
       try {
-        source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180)
+        source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180, !this.isIncognitoTab)
       } catch (error) {
         if (
           !this.isCurrentVideoLoad(loadGeneration, videoId) ||

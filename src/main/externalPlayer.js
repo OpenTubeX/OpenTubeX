@@ -190,8 +190,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
       }
 
       // If the player supports opening playlists but not indexes, send only the video URL if an index is specified
-      if (cmdArgs.playlistIndex == null && typeof payload.playlistIndex === 'number') {
-        args.push(`${cmdArgs.videoUrl}https://youtube.com/watch?v=${payload.videoId}`)
+      if (cmdArgs.playlistIndex == null && typeof payload.playlistIndex === 'number' && hasValidVideoId) {
+        args.push(`${cmdArgs.videoUrl}${videoUrl}`)
       } else {
         args.push(`${cmdArgs.playlistUrl}https://youtube.com/playlist?list=${payload.playlistId}`)
       }

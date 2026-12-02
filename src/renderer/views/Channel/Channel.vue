@@ -2545,7 +2545,7 @@ async function getCommunityPostsLocal() {
     tabApiUsed.set('community', 'local')
     setElementListLoading('community', false)
 
-    if (latestCommunityPosts.value.length > 0) {
+    if (isSubscribedInAnyProfile.value && latestCommunityPosts.value.length > 0) {
       store.dispatch('updateSubscriptionPostsCacheByChannel', {
         channelId: id.value,
         posts: latestCommunityPosts.value
