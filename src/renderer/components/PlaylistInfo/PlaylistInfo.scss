@@ -53,7 +53,7 @@
 
 .playlistDescription {
   max-block-size: 20vb;
-  overflow-block: auto;
+  overflow-y: auto;
   white-space: break-spaces;
   margin-inline: auto;
   overflow-wrap: break-word;
@@ -226,7 +226,7 @@
 
   .playlistTitle,
   .playlistDescription {
-    overflow-inline: hidden;
+    overflow-x: hidden;
     text-align: center;
     text-overflow: ellipsis;
     max-inline-size: 750px;
@@ -235,7 +235,7 @@
   }
 
   .playlistDescription {
-    max-block-size: 10vh;
+    max-block-size: 10vb;
   }
 
   .playlistOptionsWrapper {

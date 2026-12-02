@@ -55,6 +55,7 @@
   box-sizing: content-box;
   content: '';
   border: solid var(--text-with-main-color);
+  /* stylelint-disable-next-line liberty/use-logical-spec -- the rotated borders draw a check mark, which must not mirror */
   border-width: 0 0 2px 2px;
   position: absolute;
   inset-block-start: 50%;
@@ -76,7 +77,8 @@
 }
 
 .pure-checkbox input:indeterminate + label::after {
-  border-width: 0 0 2px;
+  border-block-width: 0 2px;
+  border-inline-width: 0;
   block-size: 0;
   inline-size: 10px;
   translate: var(--checkbox-mark-offset) -50%;

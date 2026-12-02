@@ -101,7 +101,7 @@ const tabs = computed(() => visibleTabs.value.map(id => ({
 }
 
 /* Like the page's compact tabs, label only the selected tab when space runs out. */
-@container (width < 640px) {
+@container (inline-size < 640px) {
   .previewTabs [role='tab'][aria-selected='false'] .previewTabLabel {
     display: none;
   }

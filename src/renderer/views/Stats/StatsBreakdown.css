@@ -64,7 +64,7 @@
 }
 
 /* Narrow cards stack the heading's title and its total and sort instead of squeezing them. */
-@container (width < 520px) {
+@container (inline-size < 520px) {
   /* Extra room for the select's floating label. */
   .breakdownHeading {
     flex-direction: column;

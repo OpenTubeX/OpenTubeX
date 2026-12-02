@@ -245,7 +245,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  max-block-size: calc(var(--phone-viewport-height, 100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
+  max-block-size: calc(var(--phone-viewport-height, 100dvb) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px);
   gap: 4px;
   padding-block: 0 max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   padding-inline: max(16px, var(--safe-area-inset-inline-start)) max(16px, var(--safe-area-inset-inline-end));
@@ -464,7 +464,7 @@
   /* DOM rectangles use physical coordinates in both text directions. */
   /* stylelint-disable-next-line liberty/use-logical-spec */
   inset: var(--android-pip-source-top, 0) auto auto var(--android-pip-source-left, 0) !important;
-  inline-size: var(--android-pip-source-width, 100vw) !important;
+  inline-size: var(--android-pip-source-width, 100vi) !important;
   block-size: var(--android-pip-source-height, 0) !important;
   min-inline-size: 0 !important;
   max-inline-size: none !important;
@@ -517,13 +517,13 @@
 }
 
 :global(:root.appAmbientMode .app) {
-  overflow-inline: clip;
+  overflow-x: clip;
 }
 
 :global(:root.appPhoneLayout),
 :global(:root.appPhoneLayout body) {
   max-inline-size: 100%;
-  overflow-inline: clip;
+  overflow-x: clip;
   overscroll-behavior: none;
 }
 
@@ -704,7 +704,7 @@
     inline-size: 100%;
     margin-block: var(--top-nav-height) 0;
     margin-inline: 0;
-    overflow-inline: clip;
+    overflow-x: clip;
   }
 }
 
@@ -767,7 +767,7 @@
 .changeLogText {
   flex: 0 1 auto;
   overflow-y: scroll;
-  min-block-size: min(40vh, 240px);
+  min-block-size: min(40vb, 240px);
   display: block;
   margin-block-end: 16px;
   margin-inline: calc(-1 * var(--prompt-padding-inline));
@@ -876,7 +876,7 @@
   align-items: center;
   gap: 4px;
   box-sizing: border-box;
-  inline-size: min(440px, calc(100vw - 36px));
+  inline-size: min(440px, calc(100vi - 36px));
   min-block-size: 48px;
   padding-block: 4px;
   padding-inline: 14px 4px;
@@ -1031,8 +1031,8 @@
   justify-content: center;
   gap: 10px;
   inline-size: fit-content;
-  max-inline-size: min(88vw, 980px);
-  max-block-size: min(80vh, 720px);
+  max-inline-size: min(88vi, 980px);
+  max-block-size: min(80vb, 720px);
   overflow: auto;
   padding: 12px;
   background-color: color-mix(in srgb, var(--bg-color) 92%, #000);
@@ -1223,7 +1223,7 @@
   .tabSwitcher {
     grid-template-columns: repeat(auto-fit, minmax(138px, 176px));
     gap: 8px;
-    max-inline-size: 94vw;
+    max-inline-size: 94vi;
     padding: 10px;
   }
 
@@ -1243,12 +1243,12 @@
 
 /* The bottom strip includes a 2px compositor-safe inset. */
 .app.topTabs :deep(.sideNav) {
-  block-size: calc(100vh - var(--app-safe-area-inset-top) - var(--top-tab-bar-height) - var(--top-nav-height) - var(--connection-status-space, 0px));
+  block-size: calc(100vb - var(--app-safe-area-inset-top) - var(--top-tab-bar-height) - var(--top-nav-height) - var(--connection-status-space, 0px));
   inset-block-start: calc(var(--app-safe-area-inset-top) + var(--top-tab-bar-height) + var(--top-nav-height));
 }
 
 .app.bottomTabs :deep(.sideNav) {
-  block-size: calc(100vh - 60px - var(--bottom-tab-bar-height) - var(--connection-status-space, 0px));
+  block-size: calc(100vb - 60px - var(--bottom-tab-bar-height) - var(--connection-status-space, 0px));
   inset-block-start: 60px;
 }
 
@@ -1346,7 +1346,7 @@
 
 @media only screen and (width > 680px) {
   .app.verticalTabs :deep(.sideNav) {
-    block-size: calc(100vh - 60px - var(--connection-status-space, 0px));
+    block-size: calc(100vb - 60px - var(--connection-status-space, 0px));
     inset-block-start: 60px;
   }
 
@@ -1449,7 +1449,7 @@
 /* stylelint-disable length-zero-no-unit -- calc() needs units in the fallbacks */
 .app.customTitleBar {
   --title-bar-inset-left: env(titlebar-area-x, 0px);
-  --title-bar-inset-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  --title-bar-inset-right: calc(100vi - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vi));
   --title-bar-controls-height: env(titlebar-area-height, 0px);
 }
 /* stylelint-enable length-zero-no-unit */

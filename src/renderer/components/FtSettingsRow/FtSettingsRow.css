@@ -157,7 +157,7 @@
    a list keep the same width, so the icons sit outside the box, in room the
    text leaves them. Icons shown only for some values are furthest out, so no
    icon moves when they appear. */
-@container settings-content (width > 560px) {
+@container settings-content (inline-size > 560px) {
   /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
   .settingsRow {
     --settings-row-select-tooltip: 0px;
@@ -234,7 +234,7 @@
 /* Narrow sections put wide controls, such as selects, below a row's text,
    like the Data rows. A switch stays at the row's end, beside its text, as in
    Material settings lists. */
-@container settings-content (width <= 560px) {
+@container settings-content (inline-size <= 560px) {
   :global(.settingsRows) {
     grid-template-columns: 40px minmax(0, 1fr);
   }

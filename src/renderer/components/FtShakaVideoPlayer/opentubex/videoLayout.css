@@ -46,7 +46,7 @@
   :deep(.shaka-text-container),
   :deep(.shaka-speech-to-text-container)
 ),
-  .ftVideoPlayer.fullWindow.fullscreenDockLayoutOpen :is(
+.ftVideoPlayer.fullWindow.fullscreenDockLayoutOpen :is(
   :deep(.shaka-spinner-container),
   .musicAudioSurface,
   .endedPoster,

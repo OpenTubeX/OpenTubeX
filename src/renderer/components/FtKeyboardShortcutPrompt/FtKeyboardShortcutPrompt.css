@@ -178,7 +178,7 @@ h3 {
 }
 
 :deep(.promptCard) {
-  overflow-inline: hidden;
+  overflow-x: hidden;
 }
 
 @media only screen and (width <= 600px) {
@@ -192,7 +192,7 @@ h3 {
   }
 }
 
-@container (width <= 600px) {
+@container (inline-size <= 600px) {
   .shortcutToolbar {
     align-items: stretch;
     flex-direction: column;

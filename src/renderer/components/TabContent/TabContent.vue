@@ -918,7 +918,7 @@ function cancelLoaderSettle() {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-block-size: calc(100dvh - var(--top-nav-height) - var(--app-safe-area-inset-top) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  min-block-size: calc(100dvb - var(--top-nav-height) - var(--app-safe-area-inset-top) - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   gap: 16px;
   padding: 24px;
   color: var(--primary-text-color);

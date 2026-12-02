@@ -4,8 +4,8 @@
   position: fixed;
   inset: auto;
   box-sizing: border-box;
-  inline-size: min(360px, calc(100vw - 16px));
-  max-block-size: calc(100vh - 16px);
+  inline-size: min(360px, calc(100vi - 16px));
+  max-block-size: calc(100vb - 16px);
   margin: 0;
   padding-block: 12px;
   padding-inline: 16px;

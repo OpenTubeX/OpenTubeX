@@ -64,7 +64,8 @@
 
 .ftVideoPlayer.presentationModeChanging .shortsTopControls,
 .ftVideoPlayer.presentationModeChanging .shortsTopControls::before,
-.ftVideoPlayer.presentationModeChanging .shortsTopControls :is(*, ::before) {
+.ftVideoPlayer.presentationModeChanging .shortsTopControls *,
+.ftVideoPlayer.presentationModeChanging .shortsTopControls *::before {
   transition: none !important;
 }
 
@@ -488,7 +489,7 @@
   .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
   .chaptersOverlayOpen
 ),
-  .ftVideoPlayer.shortsPlayer.fullWindow:is(
+.ftVideoPlayer.shortsPlayer.fullWindow:is(
   .fullscreenDockLayoutOpen,
   .fullscreenMetadataOpen,
   .fullscreenTranscriptOpen,

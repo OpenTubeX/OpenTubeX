@@ -11,7 +11,7 @@
 
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: 92dvw;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
@@ -172,10 +172,10 @@
   }
 }
 
-@container route (width <= 220px) {
+@container route (inline-size <= 220px) {
   .headingActions {
     flex-wrap: nowrap;
-    overflow-inline: auto;
+    overflow-x: auto;
   }
 
   .headingActions > .historyActionButton {

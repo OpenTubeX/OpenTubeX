@@ -42,8 +42,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  inline-size: min(380px, calc(100vw - 24px));
-  max-block-size: calc(100dvh - 24px);
+  inline-size: min(380px, calc(100vi - 24px));
+  max-block-size: calc(100dvb - 24px);
   overflow: hidden;
   margin: 0;
   padding: var(--tutorial-card-padding);
@@ -59,14 +59,14 @@
 /* Gives the theme preview names one line and the selects their usual width
    side by side, with room for their sync and reset indicators on both sides. */
 .tutorialWideCard {
-  inline-size: min(680px, calc(100vw - 24px));
+  inline-size: min(680px, calc(100vi - 24px));
 }
 
 /* The theme gallery, also under the pages it opens, gets about the width it has
    in the settings window, so it can put its colors beside the theme modes and
    show more themes per row. */
 .tutorialCard:has(.tutorialSubpage .themeGallery) {
-  inline-size: min(1040px, calc(100vw - 24px));
+  inline-size: min(1040px, calc(100vi - 24px));
 }
 
 .tutorialSkip {
@@ -179,7 +179,7 @@
 /* Flush pages, like theme discovery, scroll on their own, so they fill the
    card's full height edge to edge instead of growing with their content. */
 .tutorialFlushCard {
-  block-size: calc(100dvh - 24px);
+  block-size: calc(100dvb - 24px);
 }
 
 .tutorialScroll.tutorialFlushScroll {

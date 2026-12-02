@@ -127,15 +127,14 @@
   transition-duration: 150ms, 250ms;
 }
 
-.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused.hidePlayerControlsWhenPaused
-  :is(
-    :deep(.shaka-scrim-container),
-    :deep(.shaka-controls-button-panel),
-    :deep(.shaka-seek-bar-container),
-    :deep(.shaka-play-button-container),
-    :deep(.shaka-fast-forward-container),
-    :deep(.shaka-rewind-container)
-  ) {
+.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused.hidePlayerControlsWhenPaused :is(
+  :deep(.shaka-scrim-container),
+  :deep(.shaka-controls-button-panel),
+  :deep(.shaka-seek-bar-container),
+  :deep(.shaka-play-button-container),
+  :deep(.shaka-fast-forward-container),
+  :deep(.shaka-rewind-container)
+) {
   transition-duration: 150ms;
 }
 

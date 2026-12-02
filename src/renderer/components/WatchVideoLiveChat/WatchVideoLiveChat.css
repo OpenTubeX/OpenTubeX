@@ -590,7 +590,7 @@
   inset-block-start: calc(100% + 8px);
   inset-inline-end: 0;
   inline-size: max-content;
-  max-inline-size: calc(100vw - 48px);
+  max-inline-size: calc(100vi - 48px);
   padding-block: 10px;
   padding-inline: 12px;
   color: var(--primary-text-color);

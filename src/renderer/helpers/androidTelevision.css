@@ -2,10 +2,10 @@
    apps keep a 5% margin around their interface. Capacitor sets the system's
    insets, which TVs don't have, on the root's style. */
 :root.appTelevision {
-  --safe-area-inset-top: 5vh !important;
-  --safe-area-inset-bottom: 5vh !important;
-  --safe-area-inset-left: 5vw !important;
-  --safe-area-inset-right: 5vw !important;
+  --safe-area-inset-top: 5vb !important;
+  --safe-area-inset-bottom: 5vb !important;
+  --safe-area-inset-left: 5vi !important;
+  --safe-area-inset-right: 5vi !important;
 }
 
 /* Pages end above the bottom margin, which the mini player also keeps clear of. */
@@ -20,7 +20,7 @@
 
 /* Fit the whole player, with its controls, on the screen. */
 :root.appTelevision .ftVideoPlayer:not(:fullscreen, .fullWindow, .scrollMiniPlayer, .shortsPlayer) {
-  --inline-player-max-height: max(180px, calc(100svh - var(--top-nav-sticky-offset) - var(--safe-area-inset-bottom) - 48px));
+  --inline-player-max-height: max(180px, calc(100svb - var(--top-nav-sticky-offset) - var(--safe-area-inset-bottom) - 48px));
 
   /* Definite width prevents the startup aspect ratio from narrowing the box. */
   inline-size: 100%;

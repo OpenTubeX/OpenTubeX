@@ -76,7 +76,7 @@
 }
 
 .metadataDescription {
-  max-block-size: min(30vh, 280px);
+  max-block-size: min(30vb, 280px);
   overflow: auto;
 }
 

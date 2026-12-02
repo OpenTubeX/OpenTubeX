@@ -122,7 +122,7 @@
 }
 
 /* Narrow boxes keep the text readable by moving the action below it */
-@container (width < 480px) {
+@container (inline-size < 480px) {
   .channelError {
     grid-template-columns: 24px minmax(0, 1fr);
     grid-template-areas:

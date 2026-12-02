@@ -585,7 +585,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 }
 
 /* Narrow rows list each theme and color on its own line, so names stay readable. */
-@container (width < 440px) {
+@container (inline-size < 440px) {
   .entryPreview {
     inline-size: 56px;
   }
@@ -669,7 +669,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   visibility: hidden;
 }
 
-@container (width < 760px) {
+@container (inline-size < 760px) {
   .themeHeader {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -703,7 +703,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 }
 
 /* Narrow rows keep the actions beside the tabs as icon buttons. */
-@container (width < 760px) {
+@container (inline-size < 760px) {
   .themeActionLabel {
     position: absolute;
     inline-size: 1px;

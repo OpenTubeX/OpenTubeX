@@ -430,7 +430,7 @@ function updateWatchedPercentageThreshold(value) {
 
 /* Alone in its row, a field is centered: the space before it balances its
    icons after it, minus the marker gutter. */
-@container settings-content (width <= 680px) {
+@container settings-content (inline-size <= 680px) {
   .privacyRetention :deep(.ft-input-component) {
     margin-inline-start: max(0px, var(--input-indicator-space, 0px) - var(--settings-marker-gutter, 0px));
   }

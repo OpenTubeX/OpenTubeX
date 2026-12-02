@@ -201,7 +201,7 @@
   overflow-wrap: anywhere;
 }
 
-@container (width <= 560px) {
+@container (inline-size <= 560px) {
   .channelSelectionSummary {
     align-items: stretch;
     flex-direction: column;
@@ -221,7 +221,7 @@
   }
 }
 
-@container (width <= 360px) {
+@container (inline-size <= 360px) {
   .channelSettingsHeader,
   .channelSettingsScroller {
     padding-inline: 12px;

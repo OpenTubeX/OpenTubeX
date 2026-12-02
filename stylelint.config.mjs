@@ -85,6 +85,10 @@ export default {
     'opentubex/no-layout-animation-properties': [true, {
       ignoreProperties: ['display', 'visibility', 'content-visibility', 'overlay']
     }],
-    'liberty/use-logical-spec': ['always']
+    // overflow-block and overflow-inline need Safari 26 and Chromium 135, and
+    // iOS Safari lacks resize: block, while we support iOS 17.4 and Chromium 119
+    // on Android 8.
+    'property-disallowed-list': [['overflow-block', 'overflow-inline']],
+    'liberty/use-logical-spec': ['always', { except: [/^overflow(-[xy])?$/, 'resize'] }]
   }
 }

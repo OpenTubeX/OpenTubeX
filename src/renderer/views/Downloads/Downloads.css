@@ -28,7 +28,7 @@
 .addDownloadPrompt {
   display: grid;
   gap: 20px;
-  min-inline-size: min(420px, 75vw);
+  min-inline-size: min(420px, 75vi);
 }
 
 .downloadHeaderActions {
@@ -275,7 +275,7 @@
 }
 
 .downloadMetadata {
-  inline-size: min(480px, 65vw);
+  inline-size: min(480px, 65vi);
   margin-inline: auto;
   overflow-wrap: anywhere;
   text-align: center;
@@ -355,13 +355,13 @@
   grid-area: notes;
 }
 
-@container downloads-page (width > 600px) {
+@container downloads-page (inline-size > 600px) {
   .bulkMenuButton {
     display: none;
   }
 }
 
-@container downloads-page (width <= 600px) {
+@container downloads-page (inline-size <= 600px) {
   .bulkActions {
     display: none;
   }
@@ -390,7 +390,7 @@
   }
 }
 
-@container downloads-page (width <= 420px) {
+@container downloads-page (inline-size <= 420px) {
   .downloadFilters {
     grid-template-columns: minmax(0, 1fr);
   }

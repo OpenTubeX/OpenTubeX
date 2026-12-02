@@ -228,7 +228,7 @@
 
 @media (width <= 600px), (height <= 600px) {
   .prompt {
-    block-size: var(--phone-viewport-height, 100dvh);
+    block-size: var(--phone-viewport-height, 100dvb);
     inset-block-start: var(--phone-viewport-top, 0);
     padding-block: max(8px, var(--safe-area-inset-top, env(safe-area-inset-top))) max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
     padding-inline: max(8px, var(--safe-area-inset-inline-start)) max(8px, var(--safe-area-inset-inline-end));

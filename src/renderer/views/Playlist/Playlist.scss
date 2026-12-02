@@ -79,7 +79,7 @@
       padding-inline: 16px;
       box-sizing: border-box;
       inline-size: 100%;
-      max-inline-size: 92dvw;
+      max-inline-size: 92dvi;
       background-color: var(--card-bg-color);
       backdrop-filter: var(--card-bg-blur, none);
 
@@ -95,7 +95,7 @@
     .playlistItemsCard {
       box-sizing: border-box;
       inline-size: 100%;
-      max-inline-size: 92dvw;
+      max-inline-size: 92dvi;
       margin-block: 0 60px;
       margin-inline: auto;
 
@@ -111,7 +111,7 @@
     .playlistInfoContainer {
       background-color: var(--card-bg-color);
       backdrop-filter: var(--card-bg-blur, none);
-      block-size: calc(100vh - var(--top-nav-sticky-offset) - var(--playlist-bottom-inset, 0px) - 40px);
+      block-size: calc(100vb - var(--top-nav-sticky-offset) - var(--playlist-bottom-inset, 0px) - 40px);
       inline-size: 30%;
       inset-block-start: calc(var(--top-nav-sticky-offset) + 4px);
       position: sticky;
@@ -257,7 +257,7 @@
     }
 
     // Tighten the icon-only label so it still fits beside an hours-long duration.
-    @container playlist-thumbnail (width < 140px) {
+    @container playlist-thumbnail (inline-size < 140px) {
       :deep(.ft-list-item.list .videoThumbnail:has(.externalPlayerIcon) .sponsorBlockVideoLabel) {
         margin-inline: 2px;
         padding-inline: 3px;
@@ -267,7 +267,7 @@
 
   // Below this width only a few letters fit beside the duration, so keep only the
   // icon and leave the text to screen readers.
-  @container playlist-thumbnail (width < 140px) {
+  @container playlist-thumbnail (inline-size < 140px) {
     :deep(.ft-list-item.list .sponsorBlockVideoLabel > span:last-child) {
       position: absolute;
       overflow: hidden;

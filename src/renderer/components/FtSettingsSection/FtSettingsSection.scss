@@ -1,7 +1,7 @@
 .settingsSection {
   margin-block: 0;
 
-  @container settings-content (width <= 800px) {
+  @container settings-content (inline-size <= 800px) {
     inline-size: 100%;
   }
 }
@@ -214,7 +214,7 @@
   inline-size: fit-content;
   max-inline-size: 100%;
 
-  @container settings-content (width <= 680px) {
+  @container settings-content (inline-size <= 680px) {
     columns: auto;
   }
 }
@@ -261,7 +261,7 @@
 }
 
 /* Stacked fields may narrow further on phones, so they can stay centered. */
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   .sectionBody {
     --settings-stacked-field-min: 150px;
   }
@@ -289,14 +289,14 @@
   @include balanced-select-column;
 }
 
-@container settings-content (width <= 680px) {
+@container settings-content (inline-size <= 680px) {
   :deep(.settingsSelectGrid) {
     @include balanced-select-column;
   }
 }
 
 /* The balancing track already keeps the fields off the card's edges. */
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   .sectionBody > :deep(.settingsSelectGrid) {
     padding-inline: 8px;
   }
@@ -332,7 +332,7 @@
   max-inline-size: calc(100% - 140px);
 }
 
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   :deep(.ft-flex-box > .ft-input-component:only-child:has(.inputIndicators > *)) {
     margin-inline: 32px;
     min-inline-size: min(340px, calc(100% - 64px));
@@ -364,13 +364,13 @@
   }
 }
 
-@container settings-content (width <= 500px) {
+@container settings-content (inline-size <= 500px) {
   :deep(.settingsFlexStart500px) {
     justify-content: flex-start;
   }
 }
 
-@container settings-content (width <= 680px) {
+@container settings-content (inline-size <= 680px) {
   .settingsSection {
     > :deep(div .text.bottom) {
       inset-inline-start: -85px;
@@ -428,7 +428,7 @@
    marker gutter and end where their own icons begin: a select keeps no room
    for icons it does not show, and without icons, it keeps as much room after
    its field as the marker gutter takes before it. */
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   /* stylelint-disable length-zero-no-unit -- the values are added inside calc() */
   .sectionBody :deep(.select.contentSized:not(.settingsRowControl > *)) {
     --select-reset-space: 0px;

@@ -506,8 +506,8 @@ function closeCropEditor() {
     linear-gradient(-45deg, transparent 75%, #bbb 75%);
   background-position: 0 0, 0 12px, 12px -12px, -12px 0;
   background-size: 24px 24px;
-  block-size: min(320px, calc(100vw - 80px));
-  inline-size: min(320px, calc(100vw - 80px));
+  block-size: min(320px, calc(100vi - 80px));
+  inline-size: min(320px, calc(100vi - 80px));
   overflow: hidden;
   position: relative;
 }
@@ -532,7 +532,7 @@ function closeCropEditor() {
 }
 
 .cropZoom {
-  inline-size: min(320px, calc(100vw - 80px));
+  inline-size: min(320px, calc(100vi - 80px));
   margin-block: 0;
   margin-inline: 0;
 }

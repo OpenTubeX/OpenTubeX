@@ -169,7 +169,8 @@ function updateIconPack(value) {
   text-overflow: ellipsis;
   white-space: nowrap;
   content-visibility: auto;
-  contain-intrinsic-size: auto none auto 24px;
+  contain-intrinsic-block-size: auto 24px;
+  contain-intrinsic-inline-size: auto none;
 }
 
 .measuringOptions .optionName > .fontPreview {

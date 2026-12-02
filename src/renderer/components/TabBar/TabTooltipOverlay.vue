@@ -218,7 +218,7 @@ function updateTooltipPosition() {
   inset: 0 auto auto 0;
   z-index: 10000;
   inline-size: max-content;
-  max-inline-size: min(340px, calc(100vw - 16px));
+  max-inline-size: min(340px, calc(100vi - 16px));
   padding: 8px;
   border: 1px solid var(--border-color);
   border-radius: var(--shape-corner-medium);
@@ -235,7 +235,7 @@ function updateTooltipPosition() {
 }
 
 .tabTooltip.withPreview {
-  inline-size: min(340px, calc(100vw - 16px));
+  inline-size: min(340px, calc(100vi - 16px));
 }
 
 .tabTooltipGroup {
@@ -290,9 +290,9 @@ function updateTooltipPosition() {
 }
 
 .tabTooltip.tabGroupTooltip.withPreview {
-  inline-size: min(420px, calc(100vw - 16px));
-  max-inline-size: min(420px, calc(100vw - 16px));
-  max-block-size: calc(100vh - 16px);
+  inline-size: min(420px, calc(100vi - 16px));
+  max-inline-size: min(420px, calc(100vi - 16px));
+  max-block-size: calc(100vb - 16px);
   display: flex;
   flex-direction: column;
 }

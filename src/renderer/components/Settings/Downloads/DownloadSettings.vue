@@ -199,7 +199,7 @@ async function chooseDownloadFolder() {
 
 /* Stacked, each field is centered: the space before it balances its icons
    after it, minus the marker gutter. */
-@container settings-content (width <= 860px) {
+@container settings-content (inline-size <= 860px) {
   .downloadFieldGrid {
     grid-template-columns: minmax(0, calc(340px + 2 * 84px));
     justify-items: center;

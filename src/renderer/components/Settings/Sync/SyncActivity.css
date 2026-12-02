@@ -45,7 +45,7 @@
   grid-row: 1;
 }
 
-@container (width <= 26rem) {
+@container (inline-size <= 26rem) {
   .activityTitle .activityIcon {
     display: none;
   }
@@ -58,8 +58,8 @@
 
 .activityExpanded {
   margin-inline-end: -0.5rem;
-  max-block-size: min(24rem, 50vh);
-  overscroll-behavior-y: contain;
+  max-block-size: min(24rem, 50vb);
+  overscroll-behavior-block: contain;
   padding-inline-end: calc(var(--scrollbar-track-width) + 0.5rem);
 }
 

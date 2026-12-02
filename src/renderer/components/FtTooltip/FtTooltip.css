@@ -23,7 +23,7 @@
   letter-spacing: 0.25px;
   line-height: 20px;
   margin: 0;
-  max-inline-size: min(320px, calc(100vw - 16px));
+  max-inline-size: min(320px, calc(100vi - 16px));
   padding-block: 12px;
   padding-inline: 16px;
   pointer-events: none;
@@ -104,7 +104,7 @@
 
 .text.allowNewlines {
   white-space: pre-wrap;
-  inline-size: 55vw;
+  inline-size: 55vi;
 }
 
 .tooltip {

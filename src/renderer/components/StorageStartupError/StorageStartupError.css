@@ -1,6 +1,6 @@
 .storageError {
   box-sizing: border-box;
-  min-block-size: 100dvh;
+  min-block-size: 100dvb;
   display: grid;
   place-items: center;
   padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom));

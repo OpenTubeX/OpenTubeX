@@ -120,7 +120,7 @@
   display: inline-block;
   max-inline-size: calc(80vb * 1.78);
 
-  @container route (width >= 1051px) {
+  @container route (inline-size >= 1051px) {
     inline-size: 300%;
   }
 }
@@ -355,7 +355,7 @@
       }
 
       // Narrow players, such as Shorts next to their action rail.
-      @container player-error (width < 320px) {
+      @container player-error (inline-size < 320px) {
         .errorWrapper {
           gap: 12px;
           padding-block: 24px 20px;
@@ -377,7 +377,7 @@
       }
 
       // Short players, such as the inline one on phones: the icon moves beside the text.
-      @container player-error (height < 300px) {
+      @container player-error (block-size < 300px) {
         .errorWrapper {
           flex-direction: row;
           align-items: center;
@@ -407,7 +407,7 @@
         }
       }
 
-      @container player-error (height < 300px) and (width < 400px) {
+      @container player-error (block-size < 300px) and (inline-size < 400px) {
         .errorWrapper {
           gap: 12px;
         }
@@ -417,7 +417,7 @@
         }
       }
 
-      @container player-error (height < 300px) and (width < 280px) {
+      @container player-error (block-size < 300px) and (inline-size < 280px) {
         .errorIconShape {
           display: none;
         }
@@ -448,7 +448,7 @@
   &.shortsPlayerActive {
     @include single-column-template;
 
-    --shorts-player-height: calc(100dvh - 156px);
+    --shorts-player-height: calc(100dvb - 156px);
 
     .infoArea,
     .commentsArea,
@@ -1060,7 +1060,7 @@
       inset-block-start: 0;
       inset-inline-end: 88px;
       block-size: var(--shorts-player-height);
-      inline-size: min(420px, calc(100vw - 32px));
+      inline-size: min(420px, calc(100vi - 32px));
       overflow: hidden;
       border-radius: var(--shape-corner-extra-large);
       background-color: var(--card-bg-color);
@@ -1320,7 +1320,7 @@
       }
     }
 
-    @container route (width <= 900px) {
+    @container route (inline-size <= 900px) {
       .videoArea .videoAreaMargin {
         grid-template-columns: minmax(0, 1fr) min(
           100%,
@@ -1445,7 +1445,7 @@
       margin-block: auto;
     }
 
-    @container route (width <= 768px) {
+    @container route (inline-size <= 768px) {
       block-size: auto;
       margin-inline: 0;
     }
@@ -1460,7 +1460,7 @@
     margin-block: 0 16px;
     margin-inline: 0;
 
-    @container route (width >= 1051px) {
+    @container route (inline-size >= 1051px) {
       margin-block: 0 16px;
       margin-inline: 8px;
     }
@@ -1492,8 +1492,8 @@
 :global(.capacitorTabs .videoLayout:is(:popover-open, .\:popover-open)) {
   position: fixed;
   inset: 0;
-  inline-size: 100vw;
-  block-size: 100vh;
+  inline-size: 100vi;
+  block-size: 100vb;
   max-inline-size: none;
   max-block-size: none;
   margin: 0;
@@ -1556,7 +1556,7 @@
     --shorts-player-height: max(
       0px,
       calc(
-        100dvh - var(--top-nav-sticky-offset) - var(--mobile-nav-height) -
+        100dvb - var(--top-nav-sticky-offset) - var(--mobile-nav-height) -
         var(--mobile-progress-bar-space) - 48px
       )
     ) !important;
@@ -1648,7 +1648,7 @@
   :global(.capacitorTabletLayout .videoLayout.shortsPlayerActive .videoArea) {
     --shorts-player-height: max(
       0px,
-      calc(100dvh - var(--top-nav-sticky-offset) - var(--mobile-progress-bar-space) - 48px)
+      calc(100dvb - var(--top-nav-sticky-offset) - var(--mobile-progress-bar-space) - 48px)
     ) !important;
   }
 
@@ -1705,7 +1705,7 @@
     display: flex;
     flex-direction: column;
     justify-content: safe center;
-    inline-size: min(560px, calc(100vw - 200px));
+    inline-size: min(560px, calc(100vi - 200px));
     padding: 8px;
     overflow: hidden auto;
     pointer-events: none;
@@ -1843,7 +1843,7 @@
   }
 }
 
-@container shorts-landscape-player (width < 100px) {
+@container shorts-landscape-player (inline-size < 100px) {
   :global(.shortsSkeletonControls) {
     align-items: center;
     flex-direction: column;

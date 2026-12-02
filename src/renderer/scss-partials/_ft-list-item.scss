@@ -381,8 +381,8 @@ $grid-mode-grab-bar-padding: 1em;
       grid-area: optionsExternalButton;
 
       :deep(.iconDropdown) {
-        inline-size: min(320px, calc(100vw - 16px));
-        max-block-size: calc(100vh - 16px);
+        inline-size: min(320px, calc(100vi - 16px));
+        max-block-size: calc(100vb - 16px);
         overflow: hidden auto;
       }
 
@@ -495,7 +495,7 @@ $grid-mode-grab-bar-padding: 1em;
       font-size: 14px;
       grid-area: description;
       max-block-size: 50px;
-      overflow-block: hidden;
+      overflow-y: hidden;
 
       @include low-contrast-when-watched(var(--secondary-text-color));
     }
@@ -549,10 +549,10 @@ $grid-mode-grab-bar-padding: 1em;
       .thumbnailLink,
       .thumbnailImage {
         inline-size: var(--thumbnail-list-size, 336px);
-        max-inline-size: var(--thumbnail-list-max-size, 25vw);
+        max-inline-size: var(--thumbnail-list-max-size, 25vi);
 
         @media only screen and (width <= 680px) {
-          max-inline-size: var(--thumbnail-list-mobile-max-size, 30vw);
+          max-inline-size: var(--thumbnail-list-mobile-max-size, 30vi);
         }
       }
 

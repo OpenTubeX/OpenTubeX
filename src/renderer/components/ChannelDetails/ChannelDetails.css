@@ -2,7 +2,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--shape-corner-large) var(--shape-corner-large) 0 0;
-  block-size: 13vw;
+  block-size: 13vi;
   min-block-size: 110px;
   max-block-size: 32vb;
   inline-size: 100%;

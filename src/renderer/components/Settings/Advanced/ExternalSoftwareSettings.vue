@@ -928,7 +928,7 @@ async function createYouTubeSession() {
   max-inline-size: calc(100% - 70px);
 }
 
-@container settings-content (width <= 860px) {
+@container settings-content (inline-size <= 860px) {
   .restrictedPlaybackAuthControl {
     flex-basis: 340px;
   }
@@ -1000,14 +1000,14 @@ async function createYouTubeSession() {
   }
 }
 
-@container settings-content (width <= 800px) {
+@container settings-content (inline-size <= 800px) {
   .externalSoftwareTools {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: max(20px, calc((100% - 480px) / 2));
   }
 }
 
-@container settings-content (width <= 460px) {
+@container settings-content (inline-size <= 460px) {
   .externalSoftwareTool {
     padding-inline: 14px;
   }

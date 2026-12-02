@@ -759,7 +759,7 @@ onBeforeUnmount(() => {
   padding-inline: var(--theme-editor-padding-inline);
 }
 
-@container (width < 560px) {
+@container (inline-size < 560px) {
   .customThemeEditor {
     --theme-editor-padding-inline: 16px;
 

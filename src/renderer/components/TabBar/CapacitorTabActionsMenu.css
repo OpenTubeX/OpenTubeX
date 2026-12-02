@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  max-block-size: min(100%, calc(var(--phone-viewport-height, 100dvh) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px));
+  max-block-size: min(100%, calc(var(--phone-viewport-height, 100dvb) - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) - 24px));
   gap: 4px;
   padding-block: 0 max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   padding-inline: 16px;

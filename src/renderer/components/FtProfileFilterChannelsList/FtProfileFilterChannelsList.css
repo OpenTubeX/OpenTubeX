@@ -49,6 +49,6 @@ h2 {
   /* The profiles and actions wrap and leave little room for the channels, so
      the window scrolls to a list that still shows a few rows. */
   .channelScroller {
-    min-block-size: 50vh;
+    min-block-size: 50vb;
   }
 }

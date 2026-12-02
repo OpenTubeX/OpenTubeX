@@ -361,7 +361,7 @@
   }
 }
 
-@container queue (width <= 200px) {
+@container queue (inline-size <= 200px) {
   .fullscreenQueue .queueHeader.fullscreenDockHeader {
     gap: 0 4px;
     padding-inline-start: 8px;
@@ -375,7 +375,7 @@
 }
 
 /* Narrow docks stack the menu under the handle and the thumbnail above the text. */
-@container queue (width <= 320px) {
+@container queue (inline-size <= 320px) {
   .fullscreenQueue .queueItem {
     grid-template-columns: var(--phone-touch-target, 48px) minmax(0, 1fr);
     align-items: start;

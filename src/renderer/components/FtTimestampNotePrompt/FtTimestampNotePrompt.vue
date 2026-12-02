@@ -159,7 +159,7 @@ function close() {
 
 <style scoped>
 .noteInput {
-  inline-size: min(600px, calc(100vw - 100px));
+  inline-size: min(600px, calc(100vi - 100px));
   max-inline-size: 100%;
 }
 

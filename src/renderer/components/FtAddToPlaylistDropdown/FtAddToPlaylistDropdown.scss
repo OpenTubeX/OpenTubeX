@@ -166,6 +166,6 @@
 /* Long lists leave the page in view above the bottom sheet, so it does not read as a full-screen page */
 @media (orientation: portrait) {
   :global(.mobileSheet[open].compactSheet.bottomSheet.playlistMobileSheet) {
-    max-block-size: calc(var(--phone-viewport-height, 100dvh) * 0.75);
+    max-block-size: calc(var(--phone-viewport-height, 100dvb) * 0.75);
   }
 }

@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   inline-size: max-content;
-  min-inline-size: min(272px, calc(100vw - 26px));
+  min-inline-size: min(272px, calc(100vi - 26px));
   max-inline-size: 100%;
   padding: 4px;
 }

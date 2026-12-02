@@ -44,7 +44,7 @@
 @media (pointer: coarse) {
   /* Let swipes at the list's edges continue scrolling the watch page. */
   .watchVideoChaptersPanel :deep(.chaptersWrapper) {
-    overscroll-behavior-y: auto;
+    overscroll-behavior-block: auto;
   }
 }
 

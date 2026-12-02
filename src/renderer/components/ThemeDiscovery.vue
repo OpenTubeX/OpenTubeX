@@ -479,7 +479,7 @@ async function install(entry) {
 .fullScreenshotStage {
   display: grid;
   place-items: center;
-  block-size: max(120px, calc(90dvh - 150px));
+  block-size: max(120px, calc(90dvb - 150px));
 }
 
 .screenshotZoom {

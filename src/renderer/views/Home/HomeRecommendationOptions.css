@@ -1,5 +1,5 @@
 .iconDropdown.recommendationOptionsPopover {
-  inline-size: min(360px, calc(100vw - 16px));
+  inline-size: min(360px, calc(100vi - 16px));
 }
 
 .recommendationSettings {

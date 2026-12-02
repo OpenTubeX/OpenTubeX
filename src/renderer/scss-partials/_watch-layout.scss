@@ -77,7 +77,7 @@
       grid-column: 1;
       margin-block: 0;
       margin-inline: auto;
-      max-inline-size: calc(80vh * 16 / 9);
+      max-inline-size: calc(80vb * 16 / 9);
       position: relative;
     }
   }
@@ -115,7 +115,7 @@
       z-index: 3;
     }
 
-    @container route (width >= 1051px) {
+    @container route (inline-size >= 1051px) {
       min-inline-size: 380px;
     }
 
@@ -171,7 +171,7 @@
   // (helpers/watchLayout.js), so it keeps its height and only fades. An
   // animation starts with the column, while a transition would wait for the
   // leave-to class a frame later.
-  @container route (width >= 1051px) {
+  @container route (inline-size >= 1051px) {
     &.noSidebar {
       .chapters-panel-leave-active,
       .sidebar-panel-leave-active {
@@ -206,7 +206,7 @@
   // Theater mode and pages without a sidebar keep the same side gaps as the
   // default layout.
   @media (width > 1350px) {
-    @container route (width >= 1051px) {
+    @container route (inline-size >= 1051px) {
       &:not(.shortsPlayerActive) {
         .videoAreaMargin,
         .watchVideo {
@@ -223,20 +223,20 @@
   @media (width <= 1350px) {
     @include theatre-mode-template;
 
-    @container route (width >= 1051px) {
+    @container route (inline-size >= 1051px) {
       .watchVideoSideBar {
         margin-inline-end: 0;
       }
     }
   }
 
-  @container route (width >= 1051px) {
+  @container route (inline-size >= 1051px) {
     &.useTheatreMode {
       @include theatre-mode-template;
     }
   }
 
-  @container route (width <= 1050px) {
+  @container route (inline-size <= 1050px) {
     @include single-column-template;
     @include pinned-player-column;
   }
@@ -248,7 +248,7 @@
     @include pinned-player-column;
   }
 
-  @container route (width >= 1051px) {
+  @container route (inline-size >= 1051px) {
     .infoArea {
       scroll-margin-block-start: 76px;
     }
