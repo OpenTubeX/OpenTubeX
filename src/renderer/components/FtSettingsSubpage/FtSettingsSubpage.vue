@@ -73,7 +73,10 @@ onBeforeUnmount(() => settingsWindow.close(close))
 </script>
 
 <style scoped>
+/* Settings rows and sections lay out against the subpage's width, as on the
+   pages it opens from, so narrow windows stack their controls. */
 .settingsSubpageContent {
+  container-name: settings-content;
   container-type: inline-size;
   min-block-size: 100%;
   block-size: 100%;
