@@ -10,6 +10,7 @@ import { classifyMusicMediaType } from '../../src/renderer/helpers/player/musicM
 import { getLocalPremiereState } from '../../src/renderer/helpers/premiere.js'
 import { getVideoPopularity, normalizeVideoPopularityResponse } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../../src/renderer/helpers/player/liveManifest.js'
+import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/removedVideos.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -18,8 +19,9 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['shouldRequestAccountPlayer', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+const loadingSource = ['shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
   'createVisionOsVideoInfo', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
+const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
 const mergeLateWatchNext = compileFunction(
   `${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
   ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels']
@@ -32,7 +34,7 @@ function deferred() {
   return { promise, resolve, reject }
 }
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false } = {}) {
+function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -41,6 +43,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     playabilityStatus: playability,
     videoDetails: { videoId: 'testVideo01', title: 'Ready video', lengthSeconds: '30', ...details },
     streamingData: { formats: [], adaptiveFormats: [] },
+    microformat,
   }
   const session = {
     context: { client: { clientName: 'WEB', clientVersion: 'test', osName: 'Linux', osVersion: 'test' } },
@@ -77,6 +80,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
     disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
     isAgeRestrictedPlayability,
+    getPlayabilityReasonText,
+    isRegionRestrictedReason,
     mergeLateWatchNext,
     localApiFetch: () => assert.fail('Unexpected network request'),
     loadPlayerScript: createPlayer,
@@ -481,6 +486,33 @@ test('a bot check stays unplayable unless the account is asked to play the video
   }
 })
 
+test('a video blocked in the viewer\'s country says so, with the countries that can play it', async () => {
+  // YouTube's current error screen, which has the restriction in its description
+  const regionBlock = {
+    status: 'UNPLAYABLE',
+    reason: 'Video unavailable',
+    errorScreen: {
+      playerInterstitialRenderer: {
+        content: {
+          interstitialViewModel: {
+            title: { content: 'Video unavailable' },
+            description: { content: 'The uploader has not made this video available in your country' }
+          }
+        }
+      }
+    }
+  }
+  const { load } = loader({ playability: regionBlock, microformat: { playerMicroformatRenderer: { availableCountries: ['FR', 'BE'] } } })
+  const result = await load('testVideo01')
+  assert.equal(result.isRegionRestricted, true)
+  assert.deepEqual(result.availableCountries, ['FR', 'BE'])
+  assert.equal(getPlayabilitySubreason(result.info.playability_status), 'The uploader has not made this video available in your country')
+
+  const other = await loader({ playability: { status: 'UNPLAYABLE', reason: 'Video unavailable' } }).load('testVideo01')
+  assert.equal(other.isRegionRestricted, false)
+  assert.deepEqual(other.availableCountries, [])
+})
+
 test('a retry asks the account for an unplayable video whose reason is in another language', async () => {
   const localizedBlock = { status: 'UNPLAYABLE', reason: 'Bitte melde dich an' }
   for (const [options, played] of [[{}, false], [{ useYouTubeAccount: true }, true]]) {
@@ -649,6 +681,17 @@ test('the Apple TV gets the reason when visionOS refuses a video, without waitin
   const failed = appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
   await assert.rejects(failed.load('testVideo01'), { message: 'Video unavailable here' })
   failed.next.reject(new Error('offline'))
+
+  // YouTube's current error screen has the explanation in its description
+  const explained = appleTvLoader({
+    playabilityStatus: {
+      status: 'ERROR',
+      reason: 'Video unavailable',
+      errorScreen: { playerInterstitialRenderer: { content: { interstitialViewModel: { description: { content: 'The account was terminated' } } } } }
+    }
+  })
+  await assert.rejects(explained.load('testVideo01'), { message: 'Video unavailable: The account was terminated' })
+  explained.next.reject(new Error('offline'))
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {

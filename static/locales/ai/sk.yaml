@@ -1981,6 +1981,8 @@ Channel:
   Show refresh errors: "Zobrazovať chyby obnovenia"
   Track removed videos: Sledovať odstránené videá
 Video:
+  RegionRestricted: 'Toto video nie je vo vašej krajine dostupné.'
+  RegionRestrictedAvailableIn: 'Toto video nie je vo vašej krajine dostupné. Je dostupné iba v týchto krajinách: {countries}.'
   Live videos cannot be marked as watched: 'Živé prenosy a nadchádzajúce videá možno označiť ako pozreté až po ich skončení'
   Play in Background: "Prehrať na pozadí"
   Info panel source: 'Zdroj: {source}'

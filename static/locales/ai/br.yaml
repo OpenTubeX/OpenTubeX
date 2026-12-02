@@ -1983,6 +1983,8 @@ Channel:
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
 Video:
+  RegionRestricted: 'N''eo ket hegerz ar video-mañ en ho pro.'
+  RegionRestrictedAvailableIn: 'N''eo ket hegerz ar video-mañ en ho pro. Hegerz eo hepken e: {countries}.'
   Live videos cannot be marked as watched: 'N''haller ket merkañ ar skignadennoù war-eeun hag ar videoioù da zont evel sellet a-raok ma vint echu'
   Play in Background: "Lenn en drekleur"
   Info panel source: 'Mammenn: {source}'

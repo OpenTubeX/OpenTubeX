@@ -1999,6 +1999,8 @@ Channel:
   Show refresh errors: "Dangos gwallau adnewyddu"
   Track removed videos: Tracio fideos wedi'u tynnu
 Video:
+  RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
+  RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'

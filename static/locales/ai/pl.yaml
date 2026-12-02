@@ -1419,6 +1419,8 @@ Channel:
   Show refresh errors: "Pokazuj błędy odświeżania"
   Track removed videos: Śledź usunięte filmy
 Video:
+  RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
+  RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'
   Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'

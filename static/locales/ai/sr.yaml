@@ -2045,6 +2045,8 @@ Channel:
   Show refresh errors: "Прикажи грешке при освежавању"
   Track removed videos: Прати уклоњене видео-снимке
 Video:
+  RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
+  RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
   Live videos cannot be marked as watched: 'Преноси уживо и предстојећи видео снимци могу се означити као одгледани тек када се заврше'
   Play in Background: "Репродукуј у позадини"
   Info panel source: 'Извор: {source}'

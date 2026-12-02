@@ -7,7 +7,7 @@ import {
   isUnavailablePlayerResponse,
 } from '../../src/renderer/helpers/playlist-dead-videos.js'
 
-test('only deleted or private responses are treated as dead', () => {
+test('only deleted, private, or terminated-account responses are treated as dead', () => {
   assert.equal(isUnavailablePlayerResponse({ playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'Private video' } }, 'a'), true)
   assert.equal(isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'This video has been deleted' } }, 'a'), true)
   assert.equal(isUnavailablePlayerResponse({ videoDetails: { videoId: 'a' }, playabilityStatus: { status: 'OK' } }, 'a'), false)
@@ -17,6 +17,14 @@ test('only deleted or private responses are treated as dead', () => {
   assert.throws(() => isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'This video is not available in your country' } }, 'a'))
   assert.throws(() => isUnavailableInvidiousResponse({ error: 'This video is not available in your country' }, 'a'))
   assert.throws(() => isUnavailablePlayerResponse({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable' } }, 'a'))
+  // YouTube's current error screen has the explanation in its description
+  const interstitial = description => ({ playerInterstitialRenderer: { content: { interstitialViewModel: { title: { content: 'Video unavailable' }, description: { content: description } } } } })
+  assert.equal(isUnavailablePlayerResponse({
+    playabilityStatus: { status: 'ERROR', reason: 'Video unavailable', errorScreen: interstitial('This video is no longer available because the YouTube account associated with this video has been terminated.') }
+  }, 'a'), true)
+  assert.throws(() => isUnavailablePlayerResponse({
+    playabilityStatus: { status: 'UNPLAYABLE', reason: 'Video unavailable', errorScreen: interstitial('The uploader has not made this video available in your country') }
+  }, 'a'))
   assert.throws(() => isUnavailableInvidiousResponse({ error: 'This video is unavailable' }, 'a'))
 })
 

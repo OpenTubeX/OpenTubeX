@@ -39,7 +39,13 @@ test('player responses tell removed videos from blocked ones', () => {
       errorScreen: { playerErrorMessageRenderer: { subreason: { runs: [{ text: 'This video is no longer available because the YouTube account associated with this video has been terminated.' }] } } }
     }
   }, id), 'unavailable')
+  // YouTube's current error screen
+  const interstitial = description => ({ playerInterstitialRenderer: { content: { interstitialViewModel: { title: { content: 'Video unavailable' }, description: { content: description } } } } })
+  assert.equal(classifyPlayerAvailability({
+    playabilityStatus: { status: 'ERROR', reason: 'Video unavailable', errorScreen: interstitial('This video is no longer available because the YouTube account associated with this video has been terminated.') }
+  }, id), 'unavailable')
   for (const playabilityStatus of [
+    { status: 'UNPLAYABLE', reason: 'Video unavailable', errorScreen: interstitial('The uploader has not made this video available in your country') },
     { status: 'ERROR', reason: 'Video unavailable' },
     { status: 'UNPLAYABLE', reason: 'The uploader has not made this video available in your country' },
     { status: 'UNPLAYABLE', reason: 'Video unavailable', errorScreen: { playerErrorMessageRenderer: { subreason: { simpleText: 'This video contains content from a label, who has blocked it in your country on copyright grounds.' } } } },

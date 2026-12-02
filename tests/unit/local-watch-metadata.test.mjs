@@ -23,6 +23,11 @@ const end = source.indexOf('\n    },', start)
 const chapterStart = source.indexOf('    extractChaptersFromDescription:')
 const chapterEnd = source.indexOf('\n    },', chapterStart)
 const extractChaptersFromDescription = compileFunction(`return ({${source.slice(chapterStart, chapterEnd)}\n} }).extractChaptersFromDescription`)()
+const regionStart = source.indexOf('    getRegionRestrictedMessage:')
+const getRegionRestrictedMessage = compileFunction(`return ({${source.slice(regionStart, source.indexOf('\n    },', regionStart))}\n} }).getRegionRestrictedMessage`)()
+const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
+const subreasonStart = localSource.indexOf('export function getPlayabilitySubreason(')
+const getPlayabilitySubreason = compileFunction(`${localSource.slice(subreasonStart + 'export '.length, localSource.indexOf('\n}\n', subreasonStart) + 2)}\nreturn getPlayabilitySubreason`)()
 
 async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
   info.streaming_data = { formats: [], adaptive_formats: [{ url: 'https://example.com/video' }], hls_manifest_url: 'manifest' }
@@ -35,6 +40,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
       paidPromotionDurationMs: options.paidPromotionDurationMs ?? null,
       paidPromotionPromise: options.paidPromotionPromise,
       contentDisclosures: options.contentDisclosures,
+      ...options.videoInfo,
     }),
     getOembedTitle: options.getOembedTitle ?? (async () => null),
     showsOriginalText: options.showsOriginalText ?? (() => true),
@@ -61,6 +67,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     parseInRequestLanguage,
     getAuthorVerification,
     isOriginalLocalText,
+    getPlayabilitySubreason,
     window: { innerWidth: options.windowWidth ?? 1000 },
     formatNumber: String,
     formatSubscriberCount: String,
@@ -106,7 +113,7 @@ async function loadMetadata(info, avoidTranslation = 'disabled', options = {}) {
     backendPreference: 'local',
     backendFallback: options.backendFallback ?? false,
     getVideoInformationInvidious: options.getVideoInformationInvidious,
-    t: value => value,
+    t: options.t ?? (value => value),
     showTabToast() {},
   })
   await load.call(watch)
@@ -132,15 +139,43 @@ for (const [windowWidth, boards] of [[1000, []], [375, [{ thumbnail_height: 180 
   })
 }
 
-for (const [status, subreason] of [['UNPLAYABLE', null], ['LOGIN_REQUIRED', { text: 'More details' }]]) {
-  test(`formats ${status} errors with subreason ${JSON.stringify(subreason)}`, async () => {
+for (const [status, errorScreen] of [
+  ['UNPLAYABLE', { subreason: null }],
+  ['LOGIN_REQUIRED', { subreason: { text: 'More details' } }],
+  // YouTube's current error screen has the details in its description
+  ['UNPLAYABLE', { content: { title: { text: 'Video unavailable' }, description: { text: 'More details' } } }],
+]) {
+  const hasDetails = errorScreen.subreason?.text || errorScreen.content?.description?.text
+  test(`formats ${status} errors with error screen ${JSON.stringify(errorScreen)}`, async () => {
     await loadMetadata({
-      playability_status: { status, reason: 'Video unavailable', error_screen: { subreason } },
+      playability_status: { status, reason: 'Video unavailable', error_screen: errorScreen },
       basic_info: { title: 'Unavailable video', duration: 42 },
       page: [],
     }, 'disabled', {
       watch: { isYtDlpPlaybackRequested: () => false },
-      expectedErrorMessage: `[${status}] Video unavailable${subreason?.text ? ': More details' : ''}`,
+      expectedErrorMessage: `[${status}] Video unavailable${hasDetails ? ': More details' : ''}`,
+    })
+  })
+}
+
+for (const [availableCountries, expectedErrorMessage] of [
+  [['FR', 'BE'], 'Video.RegionRestrictedAvailableIn:France and Belgium'],
+  [[], 'Video.RegionRestricted'],
+]) {
+  test(`explains a region block with ${availableCountries.length} available countries`, async () => {
+    await loadMetadata({
+      playability_status: { status: 'UNPLAYABLE', reason: 'Video unavailable', error_screen: { content: { description: { text: 'Not available in your country' } } } },
+      basic_info: { title: 'Blocked video', duration: 42 },
+      page: [],
+    }, 'disabled', {
+      videoInfo: { isRegionRestricted: true, availableCountries },
+      watch: {
+        isYtDlpPlaybackRequested: () => false,
+        currentLocale: 'en-US',
+        getRegionRestrictedMessage,
+      },
+      t: (key, values) => values ? `${key}:${values.countries}` : key,
+      expectedErrorMessage,
     })
   })
 }

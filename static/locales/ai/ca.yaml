@@ -2397,6 +2397,8 @@ Channel:
   Show refresh errors: "Mostra els errors d'actualització"
   Track removed videos: Segueix els vídeos retirats
 Video:
+  RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
+  RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'
   Live videos cannot be marked as watched: 'Les emissions en directe i els vídeos programats no es poden marcar com a vistos fins que acabin'
   Play in Background: "Reprodueix en segon pla"
   Info panel source: 'Font: {source}'

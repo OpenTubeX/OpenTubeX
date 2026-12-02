@@ -1984,6 +1984,8 @@ Channel:
   Show refresh errors: "Yeniləmə xətalarını göstər"
   Track removed videos: Silinmiş videoları izlə
 Video:
+  RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
+  RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'
   Live videos cannot be marked as watched: 'Canlı yayımlar və gələcək videolar yalnız bitdikdən sonra baxılmış kimi qeyd edilə bilər'
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'

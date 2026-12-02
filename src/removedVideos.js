@@ -57,6 +57,36 @@ const DELETED = /\bremoved by the uploader\b|\bvideo (?:has been |was )?deleted\
 const UNAVAILABLE = /\bterminated\b|\bviolat|\bcopyright\b|\bno longer available\b|\bisn't available anymore\b|\bhas been removed\b/i
 
 /**
+ * Whether a reason says that the video is blocked in the viewer's country.
+ * @param {string} reason
+ * @returns {boolean}
+ */
+export function isRegionRestrictedReason(reason) {
+  return REGION.test(reason)
+}
+
+/**
+ * The texts of a raw `playabilityStatus` that say why YouTube can't play a
+ * video, from its reason and either kind of error screen.
+ * @param {any} playability
+ * @returns {string}
+ */
+export function getPlayabilityReasonText(playability) {
+  const screen = playability?.errorScreen
+  const errorReason = screen?.playerErrorMessageRenderer
+  const interstitial = screen?.playerInterstitialRenderer?.content?.interstitialViewModel
+  return [
+    playability?.reason,
+    errorReason?.reason?.simpleText,
+    ...(errorReason?.reason?.runs?.map(run => run.text) ?? []),
+    errorReason?.subreason?.simpleText,
+    ...(errorReason?.subreason?.runs?.map(run => run.text) ?? []),
+    interstitial?.title?.content,
+    interstitial?.description?.content
+  ].filter(text => typeof text === 'string').join(' ')
+}
+
+/**
  * @param {string} reason
  * @returns {VideoAvailability | null}
  */
@@ -82,16 +112,8 @@ export function classifyPlayerAvailability(response, videoId) {
   if (response?.videoDetails?.videoId === videoId && (status === 'OK' || status === 'LIVE_STREAM_OFFLINE')) {
     return response.microformat?.playerMicroformatRenderer?.isUnlisted === true ? 'unlisted' : 'available'
   }
-  const errorReason = playability?.errorScreen?.playerErrorMessageRenderer
-  const reason = [
-    playability?.reason,
-    errorReason?.reason?.simpleText,
-    ...(errorReason?.reason?.runs?.map(run => run.text) ?? []),
-    errorReason?.subreason?.simpleText,
-    ...(errorReason?.subreason?.runs?.map(run => run.text) ?? [])
-  ].filter(text => typeof text === 'string').join(' ')
   // Region blocks are errors too, with a bare "Video unavailable" among them.
-  return classifyReason(reason) ?? 'uncertain'
+  return classifyReason(getPlayabilityReasonText(playability)) ?? 'uncertain'
 }
 
 /**

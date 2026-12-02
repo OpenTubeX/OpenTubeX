@@ -1981,6 +1981,8 @@ Channel:
   Show refresh errors: "Frissítési hibák megjelenítése"
   Track removed videos: Eltávolított videók követése
 Video:
+  RegionRestricted: 'Ez a videó nem érhető el az országodban.'
+  RegionRestrictedAvailableIn: 'Ez a videó nem érhető el az országodban. Csak a következő országokban érhető el: {countries}.'
   Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'

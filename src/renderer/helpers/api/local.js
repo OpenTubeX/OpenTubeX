@@ -9,6 +9,7 @@ import Autolinker from 'autolinker'
 import { parseLooseJSON } from 'bgutils-js/utils'
 
 import { checkHistoryRepairResponse } from '../../../historyRepair'
+import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../../removedVideos'
 
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import store from '../../store/index'
@@ -1147,11 +1148,32 @@ export function mergeLateWatchNext(info, playerResponse, nextResponse, actions) 
 }
 
 /**
+ * The explanation below the reason why YouTube can't play a video, such as which
+ * restriction applies, from either kind of error screen.
+ * @param {any} playabilityStatus the playability status of a youtubei.js `VideoInfo`
+ * @returns {string | undefined}
+ */
+export function getPlayabilitySubreason(playabilityStatus) {
+  const screen = playabilityStatus?.error_screen
+  return screen?.subreason?.text || screen?.content?.description?.text || undefined
+}
+
+/**
+ * Whether the uploader or a rights holder blocked the video in the viewer's country.
+ * @param {any} playability the raw `playabilityStatus` of an English /player response
+ * @returns {boolean}
+ */
+export function isRegionRestrictedPlayability(playability) {
+  return playability?.status === 'UNPLAYABLE' && isRegionRestrictedReason(getPlayabilityReasonText(playability))
+}
+
+/**
  * Replaces the reason why a video can't play with YouTube's English one, as only English
  * reasons such as "Private video" or "Sign in to confirm your age" are recognized.
  * Keeps the reason in the content language when the English request fails or disagrees.
  * @param {YT.VideoInfo} info
  * @param {string} videoId
+ * @returns {Promise<any>} the raw English playability status, or `null` when it is unknown
  */
 async function useEnglishPlayabilityReason(info, videoId) {
   try {
@@ -1164,14 +1186,16 @@ async function useEnglishPlayabilityReason(info, videoId) {
       parse: false
     })
     const playability = data?.playabilityStatus
-    if (playability?.status !== info.playability_status.status) return
+    if (playability?.status !== info.playability_status.status) return null
 
     // Only the reason, as the English screen can lack the original's trailer or offer
     const errorReason = playability.errorScreen?.playerErrorMessageRenderer?.reason
     const reason = playability.reason || errorReason?.simpleText || errorReason?.runs?.map(run => run.text).join('')
     if (reason) info.playability_status.reason = reason
+    return playability
   } catch (error) {
     console.warn(`Could not get the English reason why ${videoId} can't play`, error)
+    return null
   }
 }
 
@@ -1240,7 +1264,11 @@ export async function getLocalAppleTvVideoInfo(id) {
   const playability = visionOsStreams.data.playabilityStatus
   const status = playability.status
   // VideoInfo rejects this status without its reason.
-  if (status === 'ERROR') throw new Error(typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable')
+  if (status === 'ERROR') {
+    const reason = typeof playability.reason === 'string' && playability.reason ? playability.reason : 'This video is unavailable'
+    const description = playability.errorScreen?.playerInterstitialRenderer?.content?.interstitialViewModel?.description?.content
+    throw new Error(description && description !== reason ? `${reason}: ${description}` : reason)
+  }
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
     return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
   }
@@ -1390,6 +1418,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   watchPageIpBlocked: boolean,
  *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
+ *   isRegionRestricted?: boolean,
+ *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
  *   getVrHlsManifest: () => Promise<string | null>,
@@ -1667,9 +1697,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   if (nextResponse) normalizeVideoPopularityResponse(nextResponse.data)
   const isLiveDvrEnabled = getLiveDvrEnabled(playerResponse.data.videoDetails)
   const info = new YT.VideoInfo([playerResponse, nextResponse], htmlExtracts.session.actions, cpn)
+  let englishPlayability = playerResponse.data.playabilityStatus
   if ((info.playability_status.status === 'LOGIN_REQUIRED' || info.playability_status.status === 'UNPLAYABLE') &&
     (context.client.hl ?? 'en') !== 'en') {
-    await useEnglishPlayabilityReason(info, id)
+    englishPlayability = await useEnglishPlayabilityReason(info, id)
   }
   // A video that is unavailable either way says nothing about the direct requests
   if (directFallback?.sessionWide && info.playability_status.status === 'OK') {
@@ -1775,6 +1806,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       triedYouTubeAccount,
       // The reason is localized when the English request failed
       isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
+      isRegionRestricted: isRegionRestrictedPlayability(englishPlayability),
+      availableCountries: playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [],
       musicMediaType,
       musicMediaTypePromise,
       contentDisclosures: extractLocalContentDisclosures(info),

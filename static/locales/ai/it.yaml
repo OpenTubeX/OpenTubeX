@@ -1981,6 +1981,8 @@ Channel:
   Show refresh errors: "Mostra errori di aggiornamento"
   Track removed videos: Monitora video rimossi
 Video:
+  RegionRestricted: 'Questo video non è disponibile nel tuo paese.'
+  RegionRestrictedAvailableIn: 'Questo video non è disponibile nel tuo paese. È disponibile solo nei seguenti paesi: {countries}.'
   Live videos cannot be marked as watched: 'Le dirette e i video in arrivo possono essere segnati come visti solo dopo la loro fine'
   Play in Background: "Riproduci in background"
   Info panel source: 'Fonte: {source}'

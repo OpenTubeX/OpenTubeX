@@ -1990,6 +1990,8 @@ Channel:
   Show refresh errors: "Hiển thị lỗi làm mới"
   Track removed videos: Theo dõi video đã bị gỡ
 Video:
+  RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
+  RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'

@@ -2310,6 +2310,8 @@ Channel:
   Show refresh errors: "Rodyti atnaujinimo klaidas"
   Track removed videos: Stebėti pašalintus vaizdo įrašus
 Video:
+  RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
+  RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
   Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'

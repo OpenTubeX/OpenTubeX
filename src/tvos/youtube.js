@@ -12,6 +12,7 @@ import {
   getLocalSearchContinuation,
   getLocalSearchResults,
   getLocalSearchSuggestions,
+  getPlayabilitySubreason,
   parseLocalPlaylistPage,
   parseLocalWatchNextVideo,
 } from '../renderer/helpers/api/local'
@@ -297,7 +298,9 @@ export async function playback({ id }) {
   if (!info) throw new Error('This video could not be loaded')
   const status = info.playability_status?.status
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
-    throw new Error(info.playability_status?.reason || 'This video is unavailable')
+    const reason = info.playability_status?.reason || 'This video is unavailable'
+    const subreason = getPlayabilitySubreason(info.playability_status)
+    throw new Error(subreason ? `${reason}: ${subreason}` : reason)
   }
   const details = info.basic_info
   const streaming = info.streaming_data

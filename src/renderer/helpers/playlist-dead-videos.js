@@ -1,11 +1,11 @@
-const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b)/i
+import { getPlayabilityReasonText } from '../../removedVideos.js'
+
+const unavailableReason = /(?:\bprivate video\b|\bvideo is private\b|\bvideo (?:is |has been )?(?:deleted|removed)\b|\bvideo does not exist\b|\baccount associated with this video has been terminated\b)/i
 
 export function isUnavailablePlayerResponse(response, videoId) {
   if (response?.videoDetails?.videoId === videoId && response?.playabilityStatus?.status === 'OK') return false
   const status = response?.playabilityStatus
-  const errorReason = status?.errorScreen?.playerErrorMessageRenderer?.reason
-  const reason = [status?.reason, errorReason?.simpleText, ...(errorReason?.runs?.map(run => run.text) ?? [])]
-    .filter(Boolean).join(' ')
+  const reason = getPlayabilityReasonText(status)
   if (unavailableReason.test(reason)) return true
   throw new Error(`Could not determine video availability: ${reason || status?.status || 'unknown response'}`)
 }
