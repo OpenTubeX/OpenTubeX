@@ -41,6 +41,9 @@ Global:
     Like Count: 1 meeldimine | {count} meeldimist
     Comment Count: 1 kommentaar | {count} kommentaari
   New: Uus
+  Auto: Automaatne
+  Off: Väljas
+  None: Puudub
 Version {versionNumber} is now available!  Click for more details: 'Versioon {versionNumber} in nüüd saadaval! Lisateavet leiad siit'
 Download From Site: 'Laadi veebisaidist alla'
 
@@ -1051,6 +1054,8 @@ Search Bar:
   Open Search Container: Ava otsingukointeiner
   Search: Otsi
   Use Suggestion: Kasuta soovitust
+  Video Link: 'Video: {title}'
+  Channel Link: 'Kanal: {title}'
 External link opening has been disabled in the general settings: Väliste linkide avamine on üldistes seadistustes keelatud
 Are you sure you want to open this link?: Oled kindel, et soovid seda linki avada?
 New Window: Uus aken
