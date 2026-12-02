@@ -76,7 +76,10 @@
   font-size: 0.875rem;
   font-weight: 400;
   margin-inline-start: 4px;
-  vertical-align: middle;
+
+  /* Fills the title's line, so this centers it on the line. Middle would
+     center it on the x-height, which Firefox places lower. */
+  vertical-align: top;
 }
 
 .settingsRowDescription {
