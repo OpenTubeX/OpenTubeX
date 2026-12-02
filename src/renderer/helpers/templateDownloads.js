@@ -106,6 +106,9 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
 
   const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
   if (templateOptions === null) return
+  // The menus mark the last used template, and the download prompt starts from it. Stored before
+  // the download starts, so renaming or deleting the template in the meantime still updates it.
+  store.dispatch('updateYtDlpSelectedTemplate', templateValue)
 
   const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
   let result
@@ -128,8 +131,6 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
   }
 
   if (result != null && 'id' in result) {
-    // The menus mark it, and the download prompt starts from it.
-    store.dispatch('updateYtDlpSelectedTemplate', templateValue)
     showToast({
       message: t('Downloads.Download Started', { title: target.title }),
       icon: ['fas', 'download'],
