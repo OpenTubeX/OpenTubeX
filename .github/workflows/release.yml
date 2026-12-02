@@ -573,10 +573,17 @@ jobs:
       run: |
         set -euo pipefail
 
-        draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .draft)"
+        release="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq '"\(.draft) \(.tag_name)"')"
+        draft="${release%% *}"
+        current_tag="${release#* }"
         if [[ "$draft" == true ]]; then
-          # Sending the checked tag keeps an edit made since the check from
-          # publishing the release under another tag.
+          # The tag was checked before attesting the assets. Stop if the draft
+          # was retagged since, and send the checked tag, as an edit without
+          # one would reset it to a placeholder.
+          if [[ "$current_tag" != "$TAG" ]]; then
+            echo "::error::The release tag changed from '${TAG}' to '${current_tag}' after it was checked. Run the workflow again."
+            exit 1
+          fi
           gh api \
             --method PATCH \
             "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" \
