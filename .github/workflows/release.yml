@@ -534,7 +534,14 @@ jobs:
           echo "::error::The release assets do not match the files the build jobs uploaded."
           exit 1
         fi
-        echo "tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .tag_name)" >> "$GITHUB_OUTPUT"
+        # Editing a draft through the API without its tag_name resets the tag to
+        # an untagged-<hash> placeholder, which publishing would make permanent.
+        tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .tag_name)"
+        if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|nightly-[0-9]+)$ ]]; then
+          echo "::error::The release has the tag '${tag}' instead of a version tag. Set its tag before publishing."
+          exit 1
+        fi
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
     - name: Attest build provenance
       id: attest
