@@ -101,6 +101,15 @@ Subscriptions, playlists and history stay on your device unless you turn on sync
 | --- |
 | <picture> <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/OpenTubeX3-light.png"> <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/OpenTubeX3-dark.png"> <img alt="OpenTubeX settings dialog maximized" src="docs/screenshots/OpenTubeX3-dark.png"> </picture> |
 
+<details>
+<summary>Phone screenshots</summary>
+
+| Subscriptions | Watching a video | Settings |
+| --- | --- | --- |
+| <picture> <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/OpenTubeX1-mobile-light.png"> <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/OpenTubeX1-mobile-dark.png"> <img alt="OpenTubeX subscriptions on a phone" src="docs/screenshots/OpenTubeX1-mobile-dark.png" width="250"> </picture> | <picture> <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/OpenTubeX2-mobile-light.png"> <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/OpenTubeX2-mobile-dark.png"> <img alt="OpenTubeX on a phone playing Flying over Japan, paused at 3:41:58" src="docs/screenshots/OpenTubeX2-mobile-dark.png" width="250"> </picture> | <picture> <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/OpenTubeX3-mobile-light.png"> <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/OpenTubeX3-mobile-dark.png"> <img alt="OpenTubeX settings on a phone" src="docs/screenshots/OpenTubeX3-mobile-dark.png" width="250"> </picture> |
+
+</details>
+
 <a id="features-added-by-opentubex"></a>
 <a id="features"></a>
 ## 🚀 Features
