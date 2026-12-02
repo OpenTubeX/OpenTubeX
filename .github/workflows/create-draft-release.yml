@@ -12,6 +12,11 @@ on:
         required: true
         default: development
         type: string
+      skipE2e:
+        description: Skip the full E2E run, for example when releasing again a commit whose app code already passed it
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -39,6 +44,7 @@ jobs:
   full-e2e:
     name: Full E2E test run
     needs: resolve-target
+    if: ${{ !inputs.skipE2e }}
     permissions:
       contents: read
       # The network shards join the tailnet with the YouTube proxy.
@@ -49,6 +55,8 @@ jobs:
 
   create:
     needs: [ resolve-target, full-e2e ]
+    # A skipped E2E run would skip this job too, unless it was skipped on request.
+    if: ${{ !cancelled() && needs.resolve-target.result == 'success' && (needs.full-e2e.result == 'success' || (inputs.skipE2e && needs.full-e2e.result == 'skipped')) }}
     runs-on: ubuntu-latest
 
     permissions:
