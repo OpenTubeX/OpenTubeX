@@ -1250,6 +1250,7 @@ Settings:
       System: Sistema (PATH edo bide-izen pertsonalizatua)
       Managed: OpenTubeX aplikazioak kudeatua
     Detected Version Template: 'Hautemandako yt-dlp bertsioa: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} zaharkituta dago. Eguneratu {minimum} bertsiora edo berriagora; bestela, baliteke YouTubeko bideoak ez erreproduzitzea.'
     Managed Not Downloaded: yt-dlp ez da deskargatu oraindik. Egin klik beheko botoian deskargatzeko.
     System yt-dlp Missing Warning: Ez da yt-dlp aurkitu sisteman. Instalatu, ezarri bide-izen pertsonalizatu bat behean edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
     Download yt-dlp: Deskargatu yt-dlp
@@ -2407,7 +2408,6 @@ Change Format:
     Legacy: Bideoa eta audioa batera dituen fitxategi bakarra, bereizmen txikiagoetara mugatua
     Audio: Audioa soilik, banda-zabalera aurrezteko edo atzeko planoan entzuteko
   yt-dlp Fallback Template: 'yt-dlp-k ezin izan ditu korronteak eman; motor integratua erabiliko da: {error}'
-  yt-dlp Default Clients Fallback: Hobetsitako yt-dlp bezeroek ezin izan dituzte korronte erreproduzigarriak eman; yt-dlp-ren bezero lehenetsiekin saiatzen
   Built-in Fallback Template: 'Motor integratuak ezin izan du korrontea erreproduzitu; yt-dlp-rekin saiatzen: {error}'
 Share:
   Shared YouTube Link: "Partekatutako YouTube esteka"

@@ -1250,6 +1250,7 @@ Settings:
       System: Süsteem (PATH või kohandatud asukoht)
       Managed: OpenTubeXi hallatav
     Detected Version Template: 'Tuvastatud yt-dlp versioon: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} on aegunud. Uuenda see versioonile {minimum} või uuemale, muidu ei pruugi YouTube''i videod esituda.'
     Managed Not Downloaded: yt-dlp pole veel alla laaditud. Allalaadimiseks klõpsa allolevat nuppu.
     System yt-dlp Missing Warning: Sinu süsteemist ei leitud yt-dlp-d. Paigalda see, määra allpool kohandatud asukoht või vali allikaks "OpenTubeXi hallatav".
     Download yt-dlp: Laadi yt-dlp alla
@@ -2399,7 +2400,6 @@ Change Format:
     Legacy: Video ja heli on ühes failis, saadaval on ainult väiksemad eraldusvõimed
     Audio: Ainult heli, sobib andmemahu säästmiseks või taustal kuulamiseks
   yt-dlp Fallback Template: 'yt-dlp ei saanud vooge hankida, selle asemel kasutatakse sisseehitatud mootorit: {error}'
-  yt-dlp Default Clients Fallback: Eelistatud yt-dlp kliendid ei saanud esitatavaid vooge hankida, proovitakse yt-dlp vaikekliente
   Built-in Fallback Template: 'Sisseehitatud mootor ei saanud voogu esitada, selle asemel proovitakse yt-dlp-d: {error}'
 Share:
   Shared YouTube Link: "Jagatud YouTube’i link"

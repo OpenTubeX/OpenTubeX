@@ -1825,6 +1825,7 @@ Settings:
       System: System (PATH or custom path)
       Managed: Managed by OpenTubeX
     Detected Version Template: 'Detected yt-dlp version: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} is outdated. Update it to {minimum} or newer, or YouTube videos may not play.'
     Managed Not Downloaded: yt-dlp has not been downloaded yet. Click the button below to download it.
     System yt-dlp Missing Warning: yt-dlp was not found on your system. Install it, set a custom path below, or switch the source to "Managed by OpenTubeX".
     Download yt-dlp: Download yt-dlp
@@ -3452,8 +3453,6 @@ Change Format:
     Audio: Audio only, useful for saving bandwidth or listening in the background
   yt-dlp Fallback Template: 'yt-dlp could not provide the streams, using the built-in
     engine instead: {error}'
-  yt-dlp Default Clients Fallback: The preferred yt-dlp clients could not provide playable
-    streams, trying yt-dlp's default clients instead
   Built-in Fallback Template: 'The built-in engine could not play the stream, trying
     yt-dlp instead: {error}'
 Share:

@@ -896,20 +896,20 @@ export default {
 
   /**
    * @param {string} videoId
-   * @param {boolean} [useDefaultClients]
    * @param {boolean} [useAuthentication]
    * @param {boolean} [includeSubtitles]
    * @param {boolean} [liveFromStart]
+   * @param {boolean} [preferHls]
    * @returns {Promise<import('../main/ytDlp').YtDlpPlaybackInfo | { error: string } | null>}
    */
-  ytDlpGetPlaybackInfo: (videoId, useDefaultClients = false, useAuthentication = false, includeSubtitles = true, liveFromStart = false) => {
+  ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false) => {
     return ipcRenderer.invoke(
       IpcChannels.YT_DLP_GET_PLAYBACK_INFO,
       videoId,
-      useDefaultClients,
       useAuthentication,
       includeSubtitles,
-      liveFromStart
+      liveFromStart,
+      preferHls
     )
   },
 

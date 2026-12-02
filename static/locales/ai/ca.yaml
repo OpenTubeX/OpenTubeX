@@ -1503,6 +1503,7 @@ Settings:
       System: Sistema (PATH o camí personalitzat)
       Managed: Gestionat per l'OpenTubeX
     Detected Version Template: 'Versió de yt-dlp detectada: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} està obsolet. Actualitzeu-lo a la {minimum} o posterior; si no, és possible que els vídeos de YouTube no es reprodueixin.'
     Managed Not Downloaded: Encara no s'ha baixat yt-dlp. Feu clic al botó de sota per baixar-lo.
     System yt-dlp Missing Warning: No s'ha trobat yt-dlp al sistema. Instal·leu-lo, definiu un camí personalitzat a sota o canvieu l'origen a "Gestionat per l'OpenTubeX".
     Download yt-dlp: Baixa yt-dlp
@@ -2906,7 +2907,6 @@ Change Format:
     Legacy: Un sol fitxer amb vídeo i àudio combinats, limitat a resolucions més baixes
     Audio: Només àudio, útil per estalviar amplada de banda o escoltar en segon pla
   yt-dlp Fallback Template: 'yt-dlp no ha pogut proporcionar els fluxos; s''utilitza el motor integrat: {error}'
-  yt-dlp Default Clients Fallback: Els clients preferits de yt-dlp no han pogut proporcionar fluxos reproduïbles; es proven els clients predeterminats de yt-dlp
   Built-in Fallback Template: 'El motor integrat no ha pogut reproduir el flux; es prova yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Enllaç de YouTube compartit"

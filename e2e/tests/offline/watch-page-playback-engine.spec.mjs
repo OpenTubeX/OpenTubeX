@@ -170,8 +170,8 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
     ipcMain.removeHandler('yt-dlp-get-playback-info')
     ipcMain.handle(
       'yt-dlp-get-playback-info',
-      (_event, _videoId, useDefaultClients, useAuthentication, includeSubtitles) => {
-        globalThis.__restrictedPlaybackCalls.push({ useDefaultClients, useAuthentication, includeSubtitles })
+      (_event, _videoId, useAuthentication, includeSubtitles) => {
+        globalThis.__restrictedPlaybackCalls.push({ useAuthentication, includeSubtitles })
         return {
           isLive: false,
           liveStatus: 'not_live',
@@ -244,7 +244,7 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
 
   await expect.poll(() => app.electronApp.evaluate(
     () => globalThis.__restrictedPlaybackCalls
-  )).toEqual([{ useDefaultClients: false, useAuthentication: true, includeSubtitles: true }])
+  )).toEqual([{ useAuthentication: true, includeSubtitles: true }])
   await expect.poll(() => page.evaluate(
     () => window.__restrictedPlaybackResult
   )).toEqual({
@@ -335,7 +335,7 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
   })
   await expect.poll(() => app.electronApp.evaluate(
     () => globalThis.__restrictedPlaybackCalls
-  )).toEqual([{ useDefaultClients: false, useAuthentication: true, includeSubtitles: true }])
+  )).toEqual([{ useAuthentication: true, includeSubtitles: true }])
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
 })
 
@@ -410,8 +410,8 @@ test('uses configured cookies for every yt-dlp extraction when enabled', async (
     ipcMain.removeHandler('yt-dlp-get-playback-info')
     ipcMain.handle(
       'yt-dlp-get-playback-info',
-      (_event, _videoId, useDefaultClients, useAuthentication) => {
-        globalThis.__alwaysUseCookiesCalls.push({ useDefaultClients, useAuthentication })
+      (_event, _videoId, useAuthentication) => {
+        globalThis.__alwaysUseCookiesCalls.push(useAuthentication)
         return { error: 'expected test extraction failure' }
       }
     )
@@ -426,11 +426,7 @@ test('uses configured cookies for every yt-dlp extraction when enabled', async (
       view.playbackEngineSwitchGeneration
     )
   })).toBe(false)
-  expect(await app.electronApp.evaluate(() => globalThis.__alwaysUseCookiesCalls)).toEqual([
-    { useDefaultClients: false, useAuthentication: true },
-    { useDefaultClients: true, useAuthentication: true },
-    { useDefaultClients: true, useAuthentication: true }
-  ])
+  expect(await app.electronApp.evaluate(() => globalThis.__alwaysUseCookiesCalls)).toEqual([true, true])
 })
 
 test.describe('watch page', () => {
@@ -707,7 +703,7 @@ test.describe('watch page', () => {
     await app.electronApp.evaluate(({ ipcMain }) => {
       globalThis.__ytDlpRetryIncludeSubtitles = []
       ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, _useDefaultClients, _useAuthentication, includeSubtitles) => {
+      ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, _useAuthentication, includeSubtitles) => {
         globalThis.__ytDlpRetryIncludeSubtitles.push(includeSubtitles)
         if (includeSubtitles) {
           return { error: 'subtitle extraction failed' }
@@ -799,7 +795,7 @@ test.describe('watch page', () => {
       )
     })).toBe(true)
     expect(await app.electronApp.evaluate(() => globalThis.__ytDlpRetryIncludeSubtitles))
-      .toEqual([false, true, true, true])
+      .toEqual([false, true, true])
   })
 
   test('shows the automatic yt-dlp live fallback while streams are pending', async ({ app, page }) => {
@@ -927,7 +923,7 @@ test.describe('watch page', () => {
     ])).toEqual(['nextvideo01', 'nextvideo02'])
   })
 
-  test('an IP-blocked playback fallback retries yt-dlp with its default clients', async ({ app, page }) => {
+  test('an IP-blocked playback fallback retries yt-dlp once', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await page.route('https://example.invalid/rejected.m3u8', route => route.fulfill({
       contentType: 'text/html',
@@ -935,12 +931,10 @@ test.describe('watch page', () => {
     }))
     await app.electronApp.evaluate(({ ipcMain }) => {
       globalThis.__ytDlpIpBlockFallbackCalls = 0
-      globalThis.__ytDlpIpBlockFallbackDefaultClients = []
       ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, useDefaultClients) => {
+      ipcMain.handle('yt-dlp-get-playback-info', () => {
         globalThis.__ytDlpIpBlockFallbackCalls++
-        globalThis.__ytDlpIpBlockFallbackDefaultClients.push(useDefaultClients)
-        return globalThis.__ytDlpIpBlockFallbackCalls <= 2
+        return globalThis.__ytDlpIpBlockFallbackCalls === 1
           ? {
               isLive: true,
               liveStatus: 'is_live',
@@ -963,11 +957,7 @@ test.describe('watch page', () => {
       await view.applyYtDlpPlaybackSource(view.videoLoadGeneration, view.videoId)
     })
 
-    await expect.poll(() => app.electronApp.evaluate(() => globalThis.__ytDlpIpBlockFallbackCalls)).toBe(3)
-    expect(await app.electronApp.evaluate(() => globalThis.__ytDlpIpBlockFallbackDefaultClients)).toEqual([false, true, true])
-    await expect(page.locator('.toast', {
-      hasText: 'The preferred yt-dlp clients could not provide playable streams'
-    })).toHaveCount(1)
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.__ytDlpIpBlockFallbackCalls)).toBe(2)
     expect(await watchView.evaluate((view) => ({
       ipBlockDetected: view.ipBlockDetectedInCurrentChain,
       fallbackAttempted: view.playbackEngineFallbackAttemptedForCurrentVideo,
@@ -992,50 +982,32 @@ test.describe('watch page', () => {
     })).toBe(1)
   })
 
-  test('retries yt-dlp with its default clients for a limited live DVR manifest', async ({ app, page }) => {
+  test('retries yt-dlp for a limited live DVR manifest', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     // An unplayable manifest would make the player's own stream error recovery
-    // extract again at an unpredictable time, adding calls to the list below.
+    // extract again at an unpredictable time, adding calls to the count below.
     await routeLiveHls(page, /^https:\/\/example\.invalid\/.*\.m3u8$/)
     await openMockedVideo(page)
 
     await app.electronApp.evaluate(({ ipcMain }) => {
-      globalThis.__ytDlpLiveDvrFallbackDefaultClients = []
+      globalThis.__ytDlpLiveDvrCalls = 0
       ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, useDefaultClients) => {
-        globalThis.__ytDlpLiveDvrFallbackDefaultClients.push(useDefaultClients)
-        return {
-          isLive: true,
-          liveStatus: 'is_live',
-          hlsManifestUrl: useDefaultClients
-            ? 'https://example.invalid/playlist_type/DVR/full.m3u8'
-            : 'https://example.invalid/manifest_duration/30/limited.m3u8',
-          formats: [],
-          duration: null,
-          version: 'test'
-        }
-      })
+      ipcMain.handle('yt-dlp-get-playback-info', () => ({
+        isLive: true,
+        liveStatus: 'is_live',
+        hlsManifestUrl: globalThis.__ytDlpLiveDvrCalls++ === 0
+          ? 'https://example.invalid/manifest_duration/30/limited.m3u8'
+          : 'https://example.invalid/playlist_type/DVR/full.m3u8',
+        formats: [],
+        duration: null,
+        version: 'test'
+      }))
     })
 
     const watchView = await watchViewHandle(page)
-    // The toast expires after a few seconds, so count the notifications instead
-    // of the toasts still on screen at the end.
-    await watchView.evaluate((view) => {
-      const showTabToast = view.showTabToast
-      window.__tabToastMessages = []
-      view.showTabToast = (options) => {
-        window.__tabToastMessages.push(options.message)
-        return showTabToast(options)
-      }
-    })
     await watchView.evaluate((view) => view.handlePlaybackEngineChange('yt-dlp'))
 
-    expect(await app.electronApp.evaluate(
-      () => globalThis.__ytDlpLiveDvrFallbackDefaultClients
-    )).toEqual([false, true])
-    await expect(page.locator('.toast', {
-      hasText: 'The preferred yt-dlp clients could not provide playable streams'
-    })).toHaveCount(1)
+    expect(await app.electronApp.evaluate(() => globalThis.__ytDlpLiveDvrCalls)).toBe(2)
     expect(await watchView.evaluate((view) => ({
       activeEngine: view.activePlaybackEngine,
       manifest: view.manifestSrc
@@ -1043,23 +1015,9 @@ test.describe('watch page', () => {
       activeEngine: 'yt-dlp',
       manifest: 'https://example.invalid/playlist_type/DVR/full.m3u8'
     })
-
-    // A stream error can cause a fresh extraction for the same video. The retry
-    // still uses the default clients, but should not repeat the same notification.
-    await watchView.evaluate((view) => view.extractYtDlpPlaybackSource(
-      view.videoLoadGeneration,
-      view.videoId,
-      view.playbackEngineSwitchGeneration
-    ))
-    expect(await app.electronApp.evaluate(
-      () => globalThis.__ytDlpLiveDvrFallbackDefaultClients
-    )).toEqual([false, true, false, true])
-    expect(await page.evaluate(() => window.__tabToastMessages.filter(
-      message => message.startsWith('The preferred yt-dlp clients could not provide playable streams')
-    ))).toHaveLength(1)
   })
 
-  for (const scenario of ['preferred clients', 'default clients', 'authenticated default clients', 'anonymous extraction fails']) {
+  for (const scenario of ['anonymous extraction succeeds', 'anonymous extraction fails']) {
     test(`retries a limited authenticated live manifest without cookies: ${scenario}`, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       // A playable manifest keeps the yt-dlp player, so the seek bar check
@@ -1075,18 +1033,15 @@ test.describe('watch page', () => {
       await app.electronApp.evaluate(({ ipcMain }, scenario) => {
         globalThis.__premiereAuthenticationCalls = []
         ipcMain.removeHandler('yt-dlp-get-playback-info')
-        ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, useDefaultClients, useAuthentication) => {
-          globalThis.__premiereAuthenticationCalls.push({ useDefaultClients, useAuthentication })
-          if (scenario === 'default clients' && !useDefaultClients) {
-            return { error: 'Preferred clients could not extract formats' }
-          }
-          if (['authenticated default clients', 'anonymous extraction fails'].includes(scenario) && !useAuthentication) {
+        ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, useAuthentication) => {
+          globalThis.__premiereAuthenticationCalls.push(useAuthentication)
+          if (scenario === 'anonymous extraction fails' && !useAuthentication) {
             return { error: 'This live stream requires authentication' }
           }
           return {
             isLive: true,
             liveStatus: 'is_live',
-            hlsManifestUrl: !useAuthentication || (scenario === 'authenticated default clients' && useDefaultClients)
+            hlsManifestUrl: !useAuthentication
               ? 'https://example.invalid/manifest_duration/3600/full.m3u8'
               : 'https://example.invalid/manifest_duration/30/limited.m3u8',
             formats: [],
@@ -1097,10 +1052,7 @@ test.describe('watch page', () => {
       }, scenario)
       const view = await watchViewHandle(page)
       await view.evaluate(view => view.handlePlaybackEngineChange('yt-dlp'))
-      const calls = [{ useDefaultClients: false, useAuthentication: true }]
-      calls.push({ useDefaultClients: true, useAuthentication: true })
-      if (scenario !== 'authenticated default clients') calls.push({ useDefaultClients: true, useAuthentication: false })
-      expect(await app.electronApp.evaluate(() => globalThis.__premiereAuthenticationCalls)).toEqual(calls)
+      expect(await app.electronApp.evaluate(() => globalThis.__premiereAuthenticationCalls)).toEqual([true, false])
       const retainedLimitedStream = scenario === 'anonymous extraction fails'
       expect(await view.evaluate(view => view.manifestSrc)).toBe(retainedLimitedStream
         ? 'https://example.invalid/manifest_duration/30/limited.m3u8'
@@ -1109,46 +1061,35 @@ test.describe('watch page', () => {
     })
   }
 
-  for (const incompletePreferredSource of [true, false]) {
-    test(`retains the complete limited live source when preferred clients are incomplete: ${incompletePreferredSource}`, async ({ app, page }) => {
+  for (const incompleteFirstSource of [true, false]) {
+    test(`retains the complete limited live source when one extraction is incomplete: ${incompleteFirstSource}`, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       await page.route(/^https:\/\/example\.invalid\/.*\.m3u8$/, route => route.fulfill({
         contentType: 'application/x-mpegURL',
         body: '#EXTM3U\n'
       }))
       await openMockedVideo(page)
-      await page.evaluate(async () => {
-        const store = window.$store
-        await store.dispatch('updateYtDlpPlaybackAuthMode', 'browser')
-        await store.dispatch('updateYtDlpPlaybackCookiesBrowser', 'firefox')
-        await store.dispatch('updateYtDlpCookieUses', ['playback'])
-      })
-      await app.electronApp.evaluate(({ ipcMain }, incompletePreferredSource) => {
-        globalThis.__limitedSourceAuthenticationCalls = []
+      await app.electronApp.evaluate(({ ipcMain }, incompleteFirstSource) => {
+        globalThis.__limitedSourceCalls = 0
         ipcMain.removeHandler('yt-dlp-get-playback-info')
-        ipcMain.handle('yt-dlp-get-playback-info', (_event, _videoId, useDefaultClients, useAuthentication) => {
-          globalThis.__limitedSourceAuthenticationCalls.push({ useDefaultClients, useAuthentication })
-          if (!useAuthentication) return { error: 'This live stream requires authentication' }
+        ipcMain.handle('yt-dlp-get-playback-info', () => {
+          const first = globalThis.__limitedSourceCalls++ === 0
           return {
             isLive: true,
             liveStatus: 'is_live',
-            hlsManifestUrl: `https://example.invalid/manifest_duration/30/${useDefaultClients ? 'default' : 'preferred'}.m3u8`,
-            incomplete: useDefaultClients ? !incompletePreferredSource : incompletePreferredSource,
+            hlsManifestUrl: `https://example.invalid/manifest_duration/30/${first ? 'first' : 'second'}.m3u8`,
+            incomplete: first === incompleteFirstSource,
             formats: [],
             duration: null,
             version: 'test'
           }
         })
-      }, incompletePreferredSource)
+      }, incompleteFirstSource)
       const view = await watchViewHandle(page)
       await view.evaluate(view => view.handlePlaybackEngineChange('yt-dlp'))
-      expect(await app.electronApp.evaluate(() => globalThis.__limitedSourceAuthenticationCalls)).toEqual([
-        { useDefaultClients: false, useAuthentication: true },
-        { useDefaultClients: true, useAuthentication: true },
-        { useDefaultClients: true, useAuthentication: false }
-      ])
+      expect(await app.electronApp.evaluate(() => globalThis.__limitedSourceCalls)).toBe(2)
       expect(await view.evaluate(view => view.manifestSrc)).toBe(
-        `https://example.invalid/manifest_duration/30/${incompletePreferredSource ? 'default' : 'preferred'}.m3u8`
+        `https://example.invalid/manifest_duration/30/${incompleteFirstSource ? 'second' : 'first'}.m3u8`
       )
       await expect(page.locator('.shaka-seek-bar-container')).toHaveCount(0)
     })

@@ -1261,6 +1261,7 @@ Settings:
       System: النظام (PATH أو المسار المخصص)
       Managed: تتم إدارته بواسطة OpenTubeX
     Detected Version Template: 'تم اكتشاف إصدار yt-dlp: {version}'
+    Outdated yt-dlp Template: 'إصدار yt-dlp {version} قديم. حدّثه إلى {minimum} أو أحدث، وإلا فقد لا تعمل مقاطع فيديو YouTube.'
     Managed Not Downloaded: لم يتم تنزيل yt-dlp بعد. انقر على الزر أدناه لتنزيله.
     System yt-dlp Missing Warning: لم يتم العثور على yt-dlp على نظامك. قم بتثبيته، أو قم بتعيين مسار مخصص أدناه، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
     Download yt-dlp: تحميل yt-dlp
@@ -2449,7 +2450,6 @@ Change Format:
     Legacy: ملف واحد يحتوي على فيديو وصوت مدمجين، ويقتصر على دقة أقل
     Audio: الصوت فقط، مفيد لحفظ النطاق الترددي أو الاستماع في الخلفية
   yt-dlp Fallback Template: 'تعذر على yt-dlp توفير التدفقات، باستخدام المحرك المدمج بدلاً من ذلك: {error}'
-  yt-dlp Default Clients Fallback: لم يتمكن عملاء yt-dlp المفضلين من توفير تدفقات قابلة للتشغيل، وجربوا عملاء yt-dlp الافتراضيين بدلاً من ذلك
   Built-in Fallback Template: 'لم يتمكن المحرك المدمج من تشغيل البث، جرب yt-dlp بدلاً من ذلك: {error}'
 Share:
   Shared YouTube Link: "رابط YouTube مشترك"

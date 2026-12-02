@@ -32,6 +32,17 @@ export function playbackImpersonationArguments(url) {
     ? ['--impersonate', 'chrome']
     : []
 }
+/**
+ * yt-dlp's default clients for signed-in sessions return no HLS manifest for
+ * videos. Mesh videos need one, as the player cannot render their projection
+ * mesh, so add the client that yt-dlp recommends for it:
+ * https://github.com/yt-dlp/yt-dlp/issues/17143
+ * @param {boolean} useAuthentication
+ * @param {boolean} preferHls
+ */
+export function playbackClientArguments(useAuthentication, preferHls) {
+  return useAuthentication && preferHls ? ['--extractor-args', 'youtube:player_client=default,web_safari'] : []
+}
 export function playbackSubtitleArguments(isYouTubeVideo) {
   return [
     ...(!isYouTubeVideo ? ['--write-subs'] : []),

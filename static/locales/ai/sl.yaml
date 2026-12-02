@@ -1455,6 +1455,7 @@ Settings:
       System: Sistemski (PATH ali pot po meri)
       Managed: Upravlja OpenTubeX
     Detected Version Template: 'Zaznana različica yt-dlp: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} je zastarel. Posodobite ga na {minimum} ali novejšo različico, sicer se videoposnetki YouTube morda ne bodo predvajali.'
     Managed Not Downloaded: yt-dlp še ni prenesen. Za prenos kliknite spodnji gumb.
     System yt-dlp Missing Warning: Orodja yt-dlp ni bilo mogoče najti v sistemu. Namestite ga, spodaj nastavite pot po meri ali kot vir izberite »Upravlja OpenTubeX«.
     Download yt-dlp: Prenesi yt-dlp
@@ -2868,7 +2869,6 @@ Change Format:
     Legacy: Ena datoteka z združenima videoposnetkom in zvokom, omejena na nižje ločljivosti
     Audio: Samo zvok, uporabno za varčevanje s pasovno širino ali poslušanje v ozadju
   yt-dlp Fallback Template: 'yt-dlp ni mogel zagotoviti pretokov, zato bo uporabljen vgrajeni pogon: {error}'
-  yt-dlp Default Clients Fallback: Prednostni odjemalci yt-dlp niso mogli zagotoviti predvajljivih pretokov, zato se poskuša s privzetimi odjemalci yt-dlp
   Built-in Fallback Template: 'Vgrajeni pogon ni mogel predvajati pretoka, zato se poskuša z yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Deljena povezava YouTube"

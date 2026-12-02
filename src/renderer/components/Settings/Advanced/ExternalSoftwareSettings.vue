@@ -65,6 +65,16 @@
               : t('Settings.External Software Settings.System yt-dlp Missing Warning') }}
           </p>
           <p
+            v-else-if="isOutdatedYtDlpVersion(ytDlpInfo.version, signedInPlayback)"
+            class="ytDlpStatus ytDlpWarning"
+          >
+            <FtIcon :icon="['fas', 'triangle-exclamation']" />
+            {{ t('Settings.External Software Settings.Outdated yt-dlp Template', {
+              version: ytDlpInfo.version,
+              minimum: minimumRecommendedYtDlpVersion(signedInPlayback)
+            }) }}
+          </p>
+          <p
             v-else
             class="ytDlpStatus"
           >
@@ -354,6 +364,8 @@ import store from '../../../store/index'
 
 import { showToast } from '../../../helpers/utils'
 import { YT_DLP_COOKIE_USES } from '../../../../ytDlpCookieUses'
+import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../../../ytDlpVersion'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/restricted-playback'
 
 const { t } = useI18n()
 
@@ -453,6 +465,9 @@ const ytDlpInfo = computed(() => ytDlpSource.value === 'managed'
   : binariesInfoCache.value.ytDlp.system?.path === ytDlpPath.value
     ? binariesInfoCache.value.ytDlp.system.info
     : null)
+
+// Signed-in playback needs a newer yt-dlp
+const signedInPlayback = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 
 const supportedBrowsers = computed(() => ytDlpInfo.value?.supportedBrowsers ?? [])
 const browserValues = computed(() => {

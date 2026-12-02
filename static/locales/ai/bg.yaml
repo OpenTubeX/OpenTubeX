@@ -1255,6 +1255,7 @@ Settings:
       System: Системен (от PATH или друг път)
       Managed: Управляван от OpenTubeX
     Detected Version Template: 'Открита версия на yt-dlp: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} е остарял. Обновете го до {minimum} или по-нова версия, иначе видеоклиповете в YouTube може да не се възпроизвеждат.'
     Managed Not Downloaded: yt-dlp все още не е изтеглен. Натиснете бутона по-долу, за да го изтеглите.
     System yt-dlp Missing Warning: yt-dlp не е намерен в системата. Инсталирайте го, задайте друг път по-долу или сменете източника на „Управляван от OpenTubeX“.
     Download yt-dlp: Изтегляне на yt-dlp
@@ -2430,7 +2431,6 @@ Change Format:
     Legacy: Един файл с обединени видео и аудио, ограничен до по-ниски разделителни способности
     Audio: Само аудио, подходящо за пестене на трафик или слушане във фонов режим
   yt-dlp Fallback Template: 'yt-dlp не можа да предостави потоците, затова се използва вграденият модул: {error}'
-  yt-dlp Default Clients Fallback: Предпочитаните клиенти на yt-dlp не можаха да предоставят потоци за възпроизвеждане, затова се прави опит с клиентите по подразбиране на yt-dlp
   Built-in Fallback Template: 'Вграденият модул не можа да възпроизведе потока, затова се прави опит с yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Споделена връзка към YouTube"

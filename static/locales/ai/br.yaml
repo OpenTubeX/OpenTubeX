@@ -1250,6 +1250,7 @@ Settings:
       System: "Reizhiad (PATH pe hent personelaet)"
       Managed: "Meret gant OpenTubeX"
     Detected Version Template: "Stumm yt-dlp dinoet: {version}"
+    Outdated yt-dlp Template: 'Diamzeret eo yt-dlp {version}. Hizivait anezhañ da {minimum} pe nevesoc''h, a-hend-all e c''hallfe videoioù YouTube chom hep bezañ lennet.'
     Managed Not Downloaded: "N'eo ket bet pellgarget yt-dlp c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ."
     System yt-dlp Missing Warning: "N'eo ket bet kavet yt-dlp war ho reizhiad. Staliit anezhañ, lakait un hent personelaet amañ dindan pe dibabit «Meret gant OpenTubeX» evel tarzh."
     Download yt-dlp: "Pellgargañ yt-dlp"
@@ -2408,7 +2409,6 @@ Change Format:
     Legacy: "Ur restr hepken gant video ha son kendeuziñ, bevennet d'an diarunusted izelañ"
     Audio: "Son hepken, evit espern ledander-bann pe selaou en drekleur"
   yt-dlp Fallback Template: "N'eus ket bet gallet da yt-dlp pourchas ar gwazhioù; implijet e vo ar c'heflusker enframmat en e lec'h: {error}"
-  yt-dlp Default Clients Fallback: "N'eus ket bet gallet da arvalien yt-dlp gwellañ-garet pourchas gwazhioù lennadus; o klask gant arvalien dre ziouer yt-dlp"
   Built-in Fallback Template: "N'eus ket bet gallet d'ar c'heflusker enframmat lenn ar gwazh; o klask gant yt-dlp en e lec'h: {error}"
 Share:
   Shared YouTube Link: "Liamm YouTube rannet"

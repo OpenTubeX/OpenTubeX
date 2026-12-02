@@ -1250,6 +1250,7 @@ Settings:
       System: Systém (PATH alebo vlastná cesta)
       Managed: Spravované aplikáciou OpenTubeX
     Detected Version Template: 'Zistená verzia yt-dlp: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} je zastaraný. Aktualizujte ho na {minimum} alebo novší, inak sa videá z YouTube nemusia prehrať.'
     Managed Not Downloaded: yt-dlp ešte nebol stiahnutý. Stiahnite ho tlačidlom nižšie.
     System yt-dlp Missing Warning: yt-dlp sa v systéme nenašiel. Nainštalujte ho, nastavte vlastnú cestu nižšie alebo zmeňte zdroj na „Spravované aplikáciou OpenTubeX“.
     Download yt-dlp: Stiahnuť yt-dlp
@@ -2397,7 +2398,6 @@ Change Format:
     Legacy: Jeden súbor so spojeným obrazom a zvukom, obmedzený na nižšie rozlíšenia
     Audio: Len zvuk, vhodné na úsporu šírky pásma alebo počúvanie na pozadí
   yt-dlp Fallback Template: 'yt-dlp neposkytol streamy, preto sa použije vstavaný modul: {error}'
-  yt-dlp Default Clients Fallback: Uprednostnení klienti yt-dlp neposkytli prehrateľné streamy, preto sa skúšajú predvolení klienti yt-dlp
   Built-in Fallback Template: 'Vstavaný modul nedokázal prehrať stream, preto sa skúša yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Zdieľaný odkaz na YouTube"

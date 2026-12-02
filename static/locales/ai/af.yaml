@@ -1432,6 +1432,7 @@ Settings:
       System: Stelsel (PATH of pasgemaakte pad)
       Managed: Bestuur deur OpenTubeX
     Detected Version Template: 'Bespeurde yt-dlp-weergawe: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} is verouderd. Werk dit by na {minimum} of nuwer, anders speel YouTube-video''s dalk nie.'
     Managed Not Downloaded: yt-dlp is nog nie afgelaai nie. Klik op die knoppie hieronder om dit af te laai.
     System yt-dlp Missing Warning: yt-dlp is nie op u stelsel gevind nie. Installeer dit, stel hieronder ’n pasgemaakte pad in, of skakel die bron oor na "Bestuur deur OpenTubeX".
     Download yt-dlp: Laai yt-dlp af
@@ -2661,7 +2662,6 @@ Change Format:
     Legacy: ’n Enkele lêer met video en oudio gekombineer, beperk tot laer resolusies
     Audio: Slegs oudio, nuttig om bandwydte te bespaar of in die agtergrond te luister
   yt-dlp Fallback Template: 'yt-dlp kon nie die strome verskaf nie; gebruik eerder die ingeboude enjin: {error}'
-  yt-dlp Default Clients Fallback: Die voorkeur-yt-dlp-kliënte kon nie speelbare strome verskaf nie; probeer eerder yt-dlp se verstekkliënte
   Built-in Fallback Template: 'Die ingeboude enjin kon nie die stroom speel nie; probeer eerder yt-dlp: {error}'
 Share:
   Shared YouTube Link: Gedeelde YouTube-skakel

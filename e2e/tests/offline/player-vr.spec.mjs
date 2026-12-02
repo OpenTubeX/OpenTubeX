@@ -11,12 +11,13 @@ async function mockVrYtDlpInfo(app, initialHls = true, panoramicHls = true) {
   await app.electronApp.evaluate(({ ipcMain }, { mediaUrl, initialHls, panoramicHls }) => {
     globalThis.__vrAttempts = []
     ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', (_event, _id, defaults) => {
-      globalThis.__vrAttempts.push(defaults)
+    ipcMain.handle('yt-dlp-get-playback-info', () => {
+      const retry = globalThis.__vrAttempts.length > 0
+      globalThis.__vrAttempts.push(globalThis.__vrAttempts.length)
       return {
         isLive: false,
         liveStatus: 'not_live',
-        hlsManifestUrl: panoramicHls && (initialHls || defaults) ? 'https://vr.example.test/master.m3u8' : null,
+        hlsManifestUrl: panoramicHls && (initialHls || retry) ? 'https://vr.example.test/master.m3u8' : null,
         formats: [{
           formatId: '18',
           url: `${mediaUrl}&expire=4102444800`,
@@ -66,7 +67,7 @@ for (const rejectedHls of [false, true]) {
       error: view.errorMessage,
     }))).toEqual({ engine: 'yt-dlp', projection: 'MESH', format: 'legacy', manifest: null, error: null })
     await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(video => video.currentTime)).toBeGreaterThan(0)
-    expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([false, true, true])
+    expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
   })
 }
 
@@ -92,7 +93,7 @@ test('yt-dlp retries panoramic extraction when backend projection metadata is ab
   const watch = await watchViewHandle(page)
   await expect.poll(() => watch.evaluate(view => view.vrProjection)).toBe('EQUIRECTANGULAR')
   await expect(page.locator('.ftVideoPlayer .vrCanvas')).toBeVisible()
-  expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([false, true])
+  expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
   await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(element => element.ui.getControls().isPlayingVR())).toBe(true)
   releaseManifest?.()
 })

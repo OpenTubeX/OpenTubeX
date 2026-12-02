@@ -1250,6 +1250,7 @@ Settings:
       System: 系统（PATH 或自定义路径）
       Managed: 由 OpenTubeX 管理
     Detected Version Template: '检测到的 yt-dlp 版本：{version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} 已过时。请更新到 {minimum} 或更高版本，否则 YouTube 视频可能无法播放。'
     Managed Not Downloaded: 尚未下载 yt-dlp。点击下方按钮进行下载。
     System yt-dlp Missing Warning: 系统中未找到 yt-dlp。请安装该工具，在下方设置自定义路径，或将来源切换为“由 OpenTubeX 管理”。
     Download yt-dlp: 下载 yt-dlp
@@ -2397,7 +2398,6 @@ Change Format:
     Legacy: 视频和音频合并为单个文件，仅支持较低分辨率
     Audio: 仅音频，适合节省带宽或后台收听
   yt-dlp Fallback Template: 'yt-dlp 无法提供流，改用内置引擎：{error}'
-  yt-dlp Default Clients Fallback: 首选的 yt-dlp 客户端无法提供可播放的流，改用 yt-dlp 的默认客户端
   Built-in Fallback Template: '内置引擎无法播放此流，改用 yt-dlp：{error}'
 Share:
   Shared YouTube Link: "分享的 YouTube 链接"

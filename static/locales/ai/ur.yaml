@@ -1316,6 +1316,7 @@ Settings:
       System: سسٹم (PATH یا حسب ضرورت راستہ)
       Managed: OpenTubeX کے زیر انتظام
     Detected Version Template: 'yt-dlp کا ورژن ملا: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} پرانا ہے۔ اسے {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، ورنہ YouTube ویڈیوز شاید نہ چلیں۔'
     Managed Not Downloaded: yt-dlp ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System yt-dlp Missing Warning: آپ کے سسٹم پر yt-dlp نہیں ملا۔ اسے انسٹال کریں، نیچے حسب ضرورت راستہ سیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
     Download yt-dlp: yt-dlp ڈاؤن لوڈ کریں
@@ -2520,7 +2521,6 @@ Change Format:
     Legacy: ویڈیو اور آڈیو پر مشتمل ایک ہی فائل، کم ریزولوشنز تک محدود
     Audio: صرف آڈیو، بینڈوڈتھ بچانے یا پس منظر میں سننے کے لیے مفید
   yt-dlp Fallback Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا، اس کے بجائے بلٹ ان انجن استعمال ہو رہا ہے: {error}'
-  yt-dlp Default Clients Fallback: ترجیحی yt-dlp کلائنٹس قابل پلے اسٹریمز فراہم نہیں کر سکے، اس کے بجائے yt-dlp کے ڈیفالٹ کلائنٹس آزمائے جا رہے ہیں
   Built-in Fallback Template: 'بلٹ ان انجن اسٹریم نہیں چلا سکا، اس کے بجائے yt-dlp آزمایا جا رہا ہے: {error}'
 Share:
   Shared YouTube Link: شیئر کیا گیا YouTube لنک

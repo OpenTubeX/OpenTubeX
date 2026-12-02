@@ -1252,6 +1252,7 @@ Settings:
       System: Sistem (PATH və ya fərdi yol)
       Managed: OpenTubeX tərəfindən idarə olunur
     Detected Version Template: 'Aşkarlanan yt-dlp versiyası: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} köhnədir. Onu {minimum} və ya daha yeni versiyaya yeniləyin, əks halda YouTube videoları oynadılmaya bilər.'
     Managed Not Downloaded: yt-dlp hələ endirilməyib. Endirmək üçün aşağıdakı düyməni klikləyin.
     System yt-dlp Missing Warning: Sisteminizdə yt-dlp tapılmadı. Onu quraşdırın, aşağıda fərdi yol təyin edin və ya mənbəni “OpenTubeX tərəfindən idarə olunur” seçiminə dəyişin.
     Download yt-dlp: yt-dlp endir
@@ -2409,7 +2410,6 @@ Change Format:
     Legacy: Video və səsin birləşdirildiyi, aşağı təsvir ölçüləri ilə məhdudlaşan tək fayl
     Audio: Yalnız səs, internet trafikinə qənaət etmək və ya arxa planda dinləmək üçün faydalıdır
   yt-dlp Fallback Template: 'yt-dlp axınları təmin edə bilmədi, daxili mühərrik istifadə olunur: {error}'
-  yt-dlp Default Clients Fallback: Üstünlük verilən yt-dlp müştəriləri oynadıla bilən axınlar təmin edə bilmədi, yt-dlp-nin ilkin müştəriləri sınanır
   Built-in Fallback Template: 'Daxili mühərrik axını oynada bilmədi, yt-dlp sınanır: {error}'
 Share:
   Shared YouTube Link: "Paylaşılan YouTube keçidi"

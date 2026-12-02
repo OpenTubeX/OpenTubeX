@@ -85,7 +85,7 @@ async function refreshSource() {
   sourceLoading = true
   mergedSource.value = null
   try {
-    const info = await ytDlp.ytDlpGetPlaybackInfo(props.videoId, true, usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters), false)
+    const info = await ytDlp.ytDlpGetPlaybackInfo(props.videoId, usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters), false)
     if (!disposed && !castId.value && info && !info.error && !info.isLive) mergedSource.value = selectDlnaTracks(info.formats)
   } catch { /* The existing combined MP4 remains available. */ } finally {
     sourceLoading = false

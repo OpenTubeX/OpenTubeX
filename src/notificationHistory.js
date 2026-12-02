@@ -23,7 +23,8 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'youtube-subscriptions',
   'twitch-signed-out',
   'twitch-follows',
-  'tool-update-failed'
+  'tool-update-failed',
+  'tool-outdated'
 ])
 
 /**
@@ -39,7 +40,8 @@ export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'youtube-subscriptions',
   'twitch-signed-out',
   'twitch-follows',
-  'tool-update-failed'
+  'tool-update-failed',
+  'tool-outdated'
 ])
 
 /** News about this device alone, which other devices cannot dismiss. */

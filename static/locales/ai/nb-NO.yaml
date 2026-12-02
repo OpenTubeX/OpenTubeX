@@ -1250,6 +1250,7 @@ Settings:
       System: Systemet (PATH eller egendefinert bane)
       Managed: Administrert av OpenTubeX
     Detected Version Template: 'Oppdaget yt-dlp-versjon: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} er utdatert. Oppdater til {minimum} eller nyere, ellers kan det hende at YouTube-videoer ikke spilles av.'
     Managed Not Downloaded: yt-dlp er ikke lastet ned ennå. Klikk på knappen nedenfor for å laste det ned.
     System yt-dlp Missing Warning: Fant ikke yt-dlp på systemet. Installer det, angi en egendefinert bane nedenfor eller bytt kilde til «Administrert av OpenTubeX».
     Download yt-dlp: Last ned yt-dlp
@@ -2402,7 +2403,6 @@ Change Format:
     Legacy: Én fil med kombinert video og lyd, begrenset til lavere oppløsninger
     Audio: Bare lyd, nyttig for å spare båndbredde eller lytte i bakgrunnen
   yt-dlp Fallback Template: 'yt-dlp kunne ikke hente strømmene. Bruker den innebygde motoren i stedet: {error}'
-  yt-dlp Default Clients Fallback: De foretrukne yt-dlp-klientene kunne ikke hente strømmer som kan spilles av. Prøver standardklientene til yt-dlp i stedet
   Built-in Fallback Template: 'Den innebygde motoren kunne ikke spille av strømmen. Prøver yt-dlp i stedet: {error}'
 Share:
   Shared YouTube Link: "Delt YouTube-lenke"

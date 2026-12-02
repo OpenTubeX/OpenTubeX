@@ -692,6 +692,8 @@ import { initializeCapacitorYtDlp, ytDlp } from './helpers/ytDlp'
 import { managedToolErrorMessage } from './helpers/managedToolErrors'
 import { playDownloadedFile, refreshDownloadRecords } from './helpers/downloadPlayback'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
+import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
+import { hasConfiguredRestrictedPlaybackAuthentication } from './helpers/restricted-playback'
 import { setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { createAppShortcuts, getAppShortcutPath } from './helpers/appShortcuts'
@@ -1726,6 +1728,12 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
     binariesToUpdate.push('ffmpeg')
   }
 
+  // An update replaces an outdated managed yt-dlp below
+  const outdatedYtDlpReported = info.ytDlp.available && !binariesToUpdate.includes('yt-dlp') &&
+    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || store.getters.getYtDlpSource === 'managed')
+  // The outdated warning already offers its update
+  const notOffered = outdatedYtDlpReported ? ['yt-dlp'] : []
+
   const settingUpdates = []
   if (missingBinaries.includes('yt-dlp') && store.getters.getYtDlpSource !== 'managed') {
     settingUpdates.push(store.dispatch('updateYtDlpSource', 'managed'))
@@ -1738,7 +1746,7 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
 
   if (binariesToUpdate.length === 0) {
     if (updateMode === 'ask' && requestedUpdates === null) {
-      await notifyAboutManagedExternalSoftwareUpdates([])
+      await notifyAboutManagedExternalSoftwareUpdates(notOffered)
     }
     return
   }
@@ -1863,22 +1871,98 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
   }
 
   if (updateMode === 'ask' && requestedUpdates === null) {
-    await notifyAboutManagedExternalSoftwareUpdates(missingManagedBinaries)
+    await notifyAboutManagedExternalSoftwareUpdates([...missingManagedBinaries, ...notOffered])
   }
+}
+
+// The outdated yt-dlp version the user was last told about, with the minimum it
+// missed, so each one is reported once.
+const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
+/** @type {AbortController | null} closes the outdated warning once it no longer applies */
+let outdatedYtDlpToast = null
+
+/**
+ * Asks to update a yt-dlp older than the one playback is verified with.
+ * @param {string} version
+ * @param {boolean} managed whether OpenTubeX can update it
+ * @returns {boolean} whether the warning was shown
+ */
+function notifyAboutOutdatedYtDlp(version, managed) {
+  const signedIn = hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+  if (!isOutdatedYtDlpVersion(version, signedIn)) {
+    forgetOutdatedYtDlpNotice()
+    return false
+  }
+  const minimum = minimumRecommendedYtDlpVersion(signedIn)
+  // Configuring cookies later raises the minimum, which is reported again
+  const notice = `${version} ${minimum}`
+  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
+    return false
+  }
+  localStorage.setItem(OUTDATED_YT_DLP_NOTICE_KEY, notice)
+  outdatedYtDlpToast?.abort()
+  outdatedYtDlpToast = new AbortController()
+
+  const message = t('Settings.External Software Settings.Outdated yt-dlp Template', { version, minimum })
+  const target = getSettingsNotificationTarget('external-software')
+  showToast({
+    message,
+    time: Infinity,
+    abortSignal: outdatedYtDlpToast.signal,
+    icon: ['fas', 'triangle-exclamation'],
+    buttons: [
+      { label: t('Cancel') },
+      managed
+        ? {
+            label: t('Settings.External Software Settings.Update yt-dlp'),
+            icon: ['fas', 'download'],
+            primary: true,
+            action: () => {
+              initializeManagedExternalSoftware(['yt-dlp'])
+                .catch(error => console.error('Failed to update yt-dlp', error))
+            }
+          }
+        : {
+            // A system yt-dlp updates through its package manager, or the source can be switched
+            label: t('Settings.Settings'),
+            icon: ['fas', 'gear'],
+            primary: true,
+            action: () => {
+              store.commit('setSettingsWindowSection', target.query.section)
+              store.dispatch('showSettingsWindow')
+            }
+          }
+    ]
+  })
+  recordNotification({
+    kind: 'tool-outdated',
+    ...target,
+    title: t('Settings.External Software Settings.External Software Settings'),
+    body: message
+  })
+  return true
+}
+
+function forgetOutdatedYtDlpNotice() {
+  outdatedYtDlpToast?.abort()
+  outdatedYtDlpToast = null
+  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === null) return
+  localStorage.removeItem(OUTDATED_YT_DLP_NOTICE_KEY)
+  removeOverNotifications(entry => entry.kind === 'tool-outdated')
 }
 
 /**
  * Checks installed managed tools and offers an explicit update action.
- * @param {('yt-dlp' | 'ffmpeg' | 'ffprobe')[]} binariesInstalledThisRun
+ * @param {('yt-dlp' | 'ffmpeg' | 'ffprobe')[]} skippedBinaries installed this run, or offered by another prompt
  */
-async function notifyAboutManagedExternalSoftwareUpdates(binariesInstalledThisRun) {
+async function notifyAboutManagedExternalSoftwareUpdates(skippedBinaries) {
   await initializeNetworkRecovery().run('managed-tools', async () => {})
   const candidates = []
-  if ((isCapacitor || store.getters.getYtDlpSource === 'managed') && !binariesInstalledThisRun.includes('yt-dlp')) {
+  if ((isCapacitor || store.getters.getYtDlpSource === 'managed') && !skippedBinaries.includes('yt-dlp')) {
     candidates.push('yt-dlp')
   }
   if (!isCapacitor && store.getters.getYtDlpFfmpegSource === 'managed' &&
-    !binariesInstalledThisRun.includes('ffmpeg') && !binariesInstalledThisRun.includes('ffprobe')) {
+    !skippedBinaries.includes('ffmpeg') && !skippedBinaries.includes('ffprobe')) {
     candidates.push('ffmpeg')
   }
 
@@ -2011,6 +2095,8 @@ onMounted(async () => {
   let tabsReady = Promise.resolve()
   if (supportsYtDlp) {
     removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
+      // Covers updates started from the settings too. A managed yt-dlp is current after one.
+      forgetOutdatedYtDlpNotice()
       import('./helpers/player/ytDlpPlayback')
         .then(({ invalidateAllYtDlpPlaybackSources }) => invalidateAllYtDlpPlaybackSources())
         .catch(error => console.error('Failed to invalidate yt-dlp playback sources', error))
