@@ -15,13 +15,61 @@ on:
 
 permissions: {}
 
+# A newer validation run supersedes a waiting one. Runs whose jobs are skipped
+# below get their own group so they can't cancel one that publishes results.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{
+    (github.event_name != 'workflow_run' ||
+    (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    && 'analysis' || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  analysis:
+  wait-for-validation:
     # Results are only published for the default branch of OpenTubeX/OpenTubeX.
     if: >-
       github.repository == 'OpenTubeX/OpenTubeX' &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    name: Wait for the Gradle wrapper validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    permissions:
+      actions: read
+
+    steps:
+      # Scorecard looks for the latest commit among the successful runs that
+      # GitHub lists with `status=success`, and that filter sometimes lists a
+      # run only half an hour or more after it finishes. Wait until the latest
+      # commit is listed there.
+      # The analysis job can't do this itself: Scorecard rejects results from
+      # jobs with `run` steps.
+      - name: Wait until the latest commit is listed as validated
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          deadline=$((SECONDS + 230 * 60))
+          while :; do
+            # Tolerate API errors; the next attempt retries them.
+            head=$(gh api "repos/$REPOSITORY/commits/$DEFAULT_BRANCH" --jq .sha) || head=
+            if [ -n "$head" ] && gh api "repos/$REPOSITORY/actions/workflows/gradle-wrapper.yml/runs?status=success" \
+              --jq '.workflow_runs[].head_sha' | grep -qx "$head"; then
+              echo "Validation run for $head is listed."
+              break
+            fi
+            if ((SECONDS >= deadline)); then
+              echo "::warning::No listed validation run for $head; Binary-Artifacts will report the Gradle wrapper."
+              break
+            fi
+            sleep 60
+          done
+
+  analysis:
+    needs: wait-for-validation
     name: Scorecard analysis
     runs-on: ubuntu-latest
 
