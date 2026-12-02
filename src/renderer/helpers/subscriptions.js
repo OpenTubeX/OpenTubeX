@@ -580,15 +580,19 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         if (signal.aborted) return
       }
 
+      // Network recovery returns without fetching when the refresh is cancelled
+      let fetched = false
       try {
         if (refresh.networkRecovery) {
           const preferredBackend = store.getters.getBackendPreference
-          await refresh.networkRecovery.run(useFallback => {
+          await refresh.networkRecovery.run(async useFallback => {
             if (useFallback && usesInvidiousApi(preferredBackend)) showInvidiousFallbackToast(preferredBackend)
-            return fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
+            await fetchChannel(channel, useFallback ? (preferredBackend === 'local' ? 'invidious' : 'local') : preferredBackend)
+            fetched = true
           })
         } else {
           await fetchChannel(channel)
+          fetched = true
         }
       } catch (error) {
         if (refresh.cancelled) return
@@ -601,7 +605,7 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
 
       const messages = refresh.errors.get(channel.id)
       // A retry that loaded replaces the first errors, also after a cancellation
-      if (retrying && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
+      if (retrying && fetched && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
       if (!refresh.cancelled) {
         if (!retrying && messages?.size) {
           // Errors such as HTTP 404 or 500 often go away on their own, so the

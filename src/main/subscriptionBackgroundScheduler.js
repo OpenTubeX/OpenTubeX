@@ -74,12 +74,14 @@ export function createSubscriptionBackgroundScheduler({ fetchChannel, saveResult
                 return
               }
               // Errors such as HTTP 404 or 500 often go away on their own, so the
-              // channel is fetched again after the others before it is listed
+              // channel is fetched again after the others. Its failure is saved
+              // anyway in case the refresh stops first; the app imports results
+              // oldest first, so a loaded retry clears it again.
               if (retryLaterOnFailure) {
                 retryLater.push(channelId)
-                return
+              } else {
+                for (const feed of targets) failed.add(feed.key)
               }
-              for (const feed of targets) failed.add(feed.key)
               console.error('Background subscription refresh failed', error)
               // The app lists the channel above its feeds, like after a foreground refresh
               const failure = {

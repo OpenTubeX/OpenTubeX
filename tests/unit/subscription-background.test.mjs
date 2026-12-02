@@ -224,9 +224,40 @@ test('a channel that fails once is fetched again after the others and not listed
   now = 100
   await scheduler.tick()
   assert.deepEqual(fetched, ['UC1', 'UC2', 'UC1'])
-  assert.equal(saved.some(result => result.kind === 'channelFailure'), false)
+  // The app imports results oldest first, so the loaded retry clears the saved failure
+  const failure = saved.findIndex(result => result.kind === 'channelFailure' && result.channelId === 'UC1')
+  const loaded = saved.findLastIndex(result => result.kind === 'channel' && result.channelId === 'UC1')
+  assert.ok(failure !== -1 && failure < loaded)
+  assert.ok(saved[failure].timestamp <= saved[loaded].timestamp)
   assert.deepEqual(saved.filter(result => result.kind === 'channel' && result.channelId === 'UC1').map(result => result.profileId).sort(), ['all', 'custom'])
   assert.deepEqual(saved.filter(result => result.kind === 'completion').map(result => result.profileId).sort(), ['all', 'custom'])
+})
+
+test('a channel whose retry is stopped by reopening keeps its first failure', async () => {
+  let now = 0
+  let attempts = 0
+  let retryStarted
+  const retrying = new Promise(resolve => { retryStarted = resolve })
+  const saved = []
+  const scheduler = createSubscriptionBackgroundScheduler({
+    now: () => now,
+    fetchChannel: (_, feed, id, signal) => {
+      if (id !== 'UC1') return Promise.resolve({ videos: [] })
+      if (++attempts === 1) return Promise.reject(new Error('HTTP 500'))
+      retryStarted()
+      return new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))))
+    },
+    saveResult: async result => saved.push(result)
+  })
+  scheduler.configure(configuration())
+  await scheduler.setBackground(true)
+  now = 100
+  const running = scheduler.tick()
+  await retrying
+  await scheduler.setBackground(false)
+  await running
+  assert.deepEqual(saved.filter(result => result.kind === 'channelFailure').map(result => [result.profileId, result.diagnostic.message]).sort(), [['all', 'HTTP 500'], ['custom', 'HTTP 500']])
+  assert.equal(saved.some(result => result.kind === 'completion'), false)
 })
 
 test('a failed channel is saved for each profile, so the app lists it above the feed', async () => {
@@ -246,10 +277,10 @@ test('a failed channel is saved for each profile, so the app lists it above the 
   await scheduler.setBackground(true)
   now = 100
   await scheduler.tick()
-  // Only listed after it failed again
+  // Fetched again after the others, whose failure replaces the first one in its slot
   assert.deepEqual(fetched, ['UC1', 'UC2', 'UC1'])
   const failures = saved.filter(result => result.kind === 'channelFailure')
-  assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'custom'])
+  assert.deepEqual(failures.map(result => result.profileId).sort(), ['all', 'all', 'custom', 'custom'])
   assert.deepEqual(failures[0], {
     kind: 'channelFailure',
     profileId: failures[0].profileId,

@@ -883,6 +883,28 @@ for (const outcome of ['reconnects', 'is cancelled']) {
   })
 }
 
+test('cancelling while a retry waits for the network keeps the first HTTP failure', async () => {
+  let requests = 0
+  const app = createRefresh({
+    // The first attempt gets HTTP 500 from RSS and the API, the retry loses the connection
+    error: () => ++requests <= 2 ? Object.assign(new Error('HTTP 500'), { status: 500 }) : new TypeError('Failed to fetch')
+  })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
+  const refresh = app.refresh({ t: translateSummary })
+  try {
+    await settle()
+    assert.ok(requests > 2, 'the retry started')
+    assert.equal(app.errors.size, 0)
+    app.cancelSubscriptionRefresh()
+    await refresh
+    assert.deepEqual([...app.errors.keys()], ['UC0'])
+    assert.match(app.details, /UC0:.*HTTP 500/)
+  } finally {
+    app.cancelSubscriptionRefresh()
+    await refresh
+  }
+})
+
 test('a channel failing in several feeds is listed once and clears each feed once it loads', async () => {
   const app = createRefresh({ error: Object.assign(new Error('HTTP 500'), { status: 500 }) })
   app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }, { id: 'UC1' }]
