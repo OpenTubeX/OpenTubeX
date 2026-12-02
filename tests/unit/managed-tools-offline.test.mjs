@@ -21,6 +21,7 @@ function setup(t, online, checkInternet) {
   const recorded = []
   const removals = []
   const signedIn = { value: false }
+  const offeredUpdates = []
   const context = vm.createContext({
     isElectron: false,
     isCapacitor: true,
@@ -31,6 +32,8 @@ function setup(t, online, checkInternet) {
     isOutdatedYtDlpVersion,
     minimumRecommendedYtDlpVersion,
     hasConfiguredRestrictedPlaybackAuthentication: () => signedIn.value,
+    notifyAboutManagedExternalSoftwareUpdates: async skipped => offeredUpdates.push(skipped),
+    AbortController,
     getConnectionState: () => recovery.state,
     navigator: { get onLine() { return online } },
     store: { getters: { getExternalSoftwareUpdateMode: 'automatic', getYtDlpSource: 'managed', getYtDlpFfmpegSource: 'managed' } },
@@ -50,7 +53,7 @@ function setup(t, online, checkInternet) {
     startProgressBarOperation: () => ({ update() {}, finish() {} }),
   })
   vm.runInContext(initializeSource, context)
-  return { calls, toasts, recorded, removals, signedIn, context, connect(value) { online = value; events.dispatchEvent(new Event(value ? 'online' : 'offline')) } }
+  return { calls, toasts, recorded, removals, signedIn, offeredUpdates, context, connect(value) { online = value; events.dispatchEvent(new Event(value ? 'online' : 'offline')) } }
 }
 
 test('iOS startup skips unsupported managed tools without network probes or toasts', async t => {
@@ -235,4 +238,22 @@ test('an outdated system yt-dlp is reported once per version and minimum until a
   await app.context.initializeManagedExternalSoftware()
   assert.equal(app.removals.length, 2)
   assert.equal(app.calls.length, 0)
+})
+
+test('an outdated managed yt-dlp is reported even when the ask prompt cannot check for updates, and its toast closes once current', async t => {
+  const app = setup(t, true)
+  app.context.isCapacitor = false
+  Object.assign(app.context.store.getters, { getExternalSoftwareUpdateMode: 'ask', getYtDlpFfmpegSource: 'system' })
+  let version = '2026.06.09'
+  app.context.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { available: true, version }, ffmpeg: { available: true }, ffprobe: { available: true } })
+
+  await app.context.initializeManagedExternalSoftware()
+  assert.deepEqual(app.recorded.map(notification => notification.kind), ['tool-outdated'])
+  // The warning offers the update, so the generic prompt leaves yt-dlp out
+  assert.deepEqual(app.offeredUpdates.map(skipped => [...skipped]), [['yt-dlp']])
+
+  version = MINIMUM_SIGNED_IN_YT_DLP_VERSION
+  await app.context.initializeManagedExternalSoftware()
+  assert.equal(app.toasts[0].abortSignal.aborted, true)
+  assert.deepEqual([...app.offeredUpdates[1]], [])
 })

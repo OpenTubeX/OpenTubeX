@@ -1250,7 +1250,7 @@ Settings:
       System: Système (PATH ou chemin personnalisé)
       Managed: Géré par OpenTubeX
     Detected Version Template: 'Version de yt-dlp détectée : {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} est obsolète. Mettez-le à jour vers la {minimum} ou une version plus récente, sinon les vidéos YouTube risquent de ne pas être lues.'
+    Outdated yt-dlp Template: 'yt-dlp {version} est obsolète. Mettez-le à jour vers la version {minimum} ou une version plus récente, sinon les vidéos YouTube risquent de ne pas être lues.'
     Managed Not Downloaded: yt-dlp n’a pas encore été téléchargé. Cliquez sur le bouton ci-dessous pour le télécharger.
     System yt-dlp Missing Warning: yt-dlp est introuvable sur votre système. Installez-le, indiquez un chemin personnalisé ci-dessous ou choisissez la source « Géré par OpenTubeX ».
     Download yt-dlp: Télécharger yt-dlp
