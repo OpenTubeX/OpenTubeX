@@ -382,6 +382,8 @@ export class TabManager {
     this.contextMenuTabId = null
     /** @type {string[]} */
     this.contextMenuSelectedTabIds = []
+    /** @type {Map<string, string>} The web addresses of the selected tabs' pages of other platforms */
+    this.contextMenuPlatformLinks = new Map()
     /** @type {string[]} */
     this.selectedTabIds = []
     this.lastReorderRequestId = null

@@ -116,6 +116,7 @@ import PlatformResultList from '../../components/PlatformResultList/PlatformResu
 
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
@@ -158,6 +159,7 @@ async function loadPlaylist() {
     return
   }
   setTabTitle(platform.value.name)
+  const pageRoute = route.fullPath
   try {
     const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null)
     if (generation !== loadGeneration) return
@@ -165,7 +167,10 @@ async function loadPlaylist() {
     notFound.value = result.playlist === null
     results.value = result.page.results
     continuation.value = result.page.continuation
-    if (result.playlist) setTabTitle(result.playlist.title)
+    if (result.playlist) {
+      setTabTitle(result.playlist.title)
+      rememberPlatformPageLink(pageRoute, result.playlist.url)
+    }
   } catch (error) {
     if (generation !== loadGeneration) return
     console.error('Failed to load the playlist', error)

@@ -184,6 +184,7 @@ import PlatformRetryButton from '../../components/PlatformRetryButton/PlatformRe
 import store from '../../store/index'
 import { canPassBrowserCheck, getPlatformFetch } from '../../helpers/platformFetch'
 import { forgetChannel, getRecentChannel, rememberChannel, startChannelLoad } from '../../helpers/recentPlatformChannels'
+import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
 import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
@@ -253,6 +254,7 @@ async function loadChannel() {
     return
   }
   setTabTitle(platform.value.name)
+  const pageRoute = route.fullPath
   const requested = route.query.tab
   const tab = platform.value.channelTabs.includes(requested) ? requested : platform.value.channelTabs[0]
   // Shown at once, so going back also restores the scroll position
@@ -263,7 +265,7 @@ async function loadChannel() {
     for (const [key, cached] of Object.entries(recent.pages)) {
       pages[key] = { ...cached, loading: false, error: false, cause: null, loaded: true }
     }
-    showChannel(recent.channel, tab)
+    showChannel(recent.channel, tab, pageRoute)
     isLoading.value = false
     // Unless the tab didn't load before
     loadPage(tab)
@@ -275,7 +277,7 @@ async function loadChannel() {
     channel.value = result?.channel ?? null
     notFound.value = result === null
     if (result) {
-      showChannel(result.channel, tab)
+      showChannel(result.channel, tab, pageRoute)
       loadPage(tab, false, result.page)
     }
   } catch (error) {
@@ -290,11 +292,13 @@ async function loadChannel() {
 /**
  * @param {import('../../../platforms/types').PlatformChannel} shown
  * @param {string} tab
+ * @param {string} pageRoute the route the channel loaded for
  */
-function showChannel(shown, tab) {
+function showChannel(shown, tab, pageRoute) {
   channel.value = shown
   setTabTitle(shown.name)
   if (shown.avatar) setTabAvatar(shown.avatar)
+  rememberPlatformPageLink(pageRoute, shown.url)
   currentTab.value = tab
   store.dispatch('refreshPinnedChannelMetadata', { id: getPlatformChannelKey(shown), name: shown.name, thumbnail: shown.avatar })
 }

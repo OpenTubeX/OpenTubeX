@@ -2,7 +2,7 @@ import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { MULTIPLE_TABS_CONFIRM_THRESHOLD } from '../../../constants'
-import { getTabShareLink } from '../../helpers/share'
+import { getTabLink } from '../../helpers/platformPageLinks'
 import { copyToClipboard, showToast } from '../../helpers/utils'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
@@ -52,7 +52,7 @@ export function useCapacitorTabActions({
   const actionTab = computed(() => (
     tabs.value.find(tab => tab.id === actionTabId.value) ?? null
   ))
-  const actionTabShareLink = computed(() => getTabShareLink(actionTab.value?.route?.fullPath))
+  const actionTabShareLink = computed(() => getTabLink(actionTab.value?.route?.fullPath))
   const canToggleActionTabLoaded = computed(() => {
     const tab = actionTab.value
     if (!tab || tab.loadState === 'mounting' || tab.loadState === 'unloading') return false
@@ -178,7 +178,7 @@ export function useCapacitorTabActions({
     !['unloaded', 'unloading', 'mounting'].includes(tab.loadState) &&
     !(presentedTabId?.value === tab.id && !tab.isActive)
   const canUnloadSelectedTabs = computed(() => selectedTabs.value.some(canUnloadTab))
-  const selectedTabLinks = computed(() => selectedTabs.value.map(tab => getTabShareLink(tab.route?.fullPath)))
+  const selectedTabLinks = computed(() => selectedTabs.value.map(tab => getTabLink(tab.route?.fullPath)))
   const canCopySelectedTabLinks = computed(() => (
     selectedTabLinks.value.length > 0 && selectedTabLinks.value.every(Boolean)
   ))

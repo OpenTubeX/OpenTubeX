@@ -184,6 +184,7 @@ import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { fetchTabAvatarBytes } from '../../helpers/tabAvatar'
+import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import SortableTab from './SortableTab.vue'
@@ -1308,7 +1309,7 @@ function createNewTab() {
 
 // ===== Context menu =====
 /**
- * @param {{ tabId: string | null, selectedTabIds?: string[], groupId?: string, surface: 'tab' | 'tabBar' | 'tabGroup' | 'content' | 'subscriptionFeedTab', feedTab?: 'videos' | 'shorts' | 'live' | 'posts' | 'all' | 'feeds' | 'platforms' | null, isNewFeedTab?: boolean, hasNewContent?: boolean }} payload
+ * @param {{ tabId: string | null, selectedTabIds?: string[], platformLinks?: Record<string, string>, groupId?: string, surface: 'tab' | 'tabBar' | 'tabGroup' | 'content' | 'subscriptionFeedTab', feedTab?: 'videos' | 'shorts' | 'live' | 'posts' | 'all' | 'feeds' | 'platforms' | null, isNewFeedTab?: boolean, hasNewContent?: boolean }} payload
  */
 function updateContextMenuTab(payload) {
   window.ftElectron.tabs.setContextMenuTab({ ...payload, verticalLayout: vertical.value })
@@ -1330,6 +1331,7 @@ function updateContextMenuTarget(target) {
   updateContextMenuTab({
     tabId,
     selectedTabIds: contextMenuSelectedTabIds,
+    platformLinks: getPlatformLinks(contextMenuSelectedTabIds),
     groupId,
     surface: tabId ? 'tab' : groupId ? 'tabGroup' : isTabBar ? 'tabBar' : feedTab ? 'subscriptionFeedTab' : 'content',
     feedTab,
@@ -1358,6 +1360,19 @@ function handleContextMenuEvent(event) {
   }
 
   updateContextMenuTarget(event.target)
+}
+
+/**
+ * The web addresses of the channels, playlists and categories of other
+ * platforms that tabs show, which the main process can't tell from their routes.
+ * @param {string[]} tabIds
+ * @returns {Record<string, string>}
+ */
+function getPlatformLinks(tabIds) {
+  return Object.fromEntries(tabIds.flatMap(tabId => {
+    const url = getPlatformPageLink(store.getters.getTabById(tabId)?.route?.fullPath)
+    return url ? [[tabId, url]] : []
+  }))
 }
 
 /**

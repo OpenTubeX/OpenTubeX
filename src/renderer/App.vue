@@ -821,6 +821,7 @@ import { useRssFeedAutoRefresh } from './composables/useRssFeedAutoRefresh'
 import { usePlatformFeedAutoRefresh } from './composables/usePlatformFeedAutoRefresh'
 import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
 import { startTwitchLiveNotifications } from './helpers/platformFeed'
+import { getTabLink } from './helpers/platformPageLinks'
 import { findPlatformChannel, getPlatformChannelRoute } from '../platforms/index'
 import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
@@ -3739,12 +3740,11 @@ function handleKeyboardShortcuts(event) {
 
   if (matchesKeyboardShortcut(event, shortcuts.COPY_CURRENT_URL)) {
     event.preventDefault()
-    const appUrl = window.location.href.split('#')[0]
-    const publicUrl = resolveMobileContextLinkCopyUrl(window.location.href, appUrl)
-    if (publicUrl) {
-      copyToClipboard(publicUrl, {
-        messageOnSuccess: t('Share.YouTube URL copied to clipboard')
-      })
+    const link = getTabLink(new URL(window.location.href).hash.slice(1))
+    if (link) {
+      copyToClipboard(link.url, link.isYouTube
+        ? { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
+        : undefined)
     }
     return
   }

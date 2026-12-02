@@ -4,6 +4,7 @@ import { IpcChannels } from '../../constants.js'
 import { isTrustedSender } from '../ipc.js'
 import { TabManager } from './TabManager.js'
 import { replaceAllTabSessions } from './TabSessionStore.js'
+import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
 
 /**
  * @param {object} [options]
@@ -471,6 +472,11 @@ export async function setupTabsIPC(options = {}) {
     ) {
       manager.contextMenuSelectedTabIds = [manager.contextMenuTabId]
     }
+    // Only copied to the clipboard, so any web address will do
+    manager.contextMenuPlatformLinks = new Map(manager.contextMenuSelectedTabIds.flatMap(tabId => {
+      const url = Object.hasOwn(payload?.platformLinks ?? {}, tabId) ? payload.platformLinks[tabId] : null
+      return isYtDlpMediaUrl(url) ? [[tabId, url]] : []
+    }))
     manager.contextMenuSurface = ['tab', 'tabBar', 'tabGroup', 'content', 'subscriptionFeedTab'].includes(payload?.surface)
       ? payload.surface
       : payload?.isTabBar === true ? 'tabBar' : 'content'

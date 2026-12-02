@@ -300,7 +300,11 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       platforms: 'Reload Platforms',
       all: 'Reload All Feeds'
     }
-    const contextMenuTabLinks = contextMenuTabs.map(tab => getTabShareLink(tab.route?.fullPath ?? getOpenTubeXRouteFromUrl(tab.url)))
+    const contextMenuTabLinks = contextMenuTabs.map(tab => {
+      const link = getTabShareLink(tab.route?.fullPath ?? getOpenTubeXRouteFromUrl(tab.url))
+      const platformUrl = manager?.contextMenuPlatformLinks.get(tab.id)
+      return link ?? (platformUrl ? { url: platformUrl, isYouTube: false } : null)
+    })
     const canCopyContextMenuTabLinks = contextMenuTabLinks.length > 0 && contextMenuTabLinks.every(Boolean)
     const copyContextMenuTabLinksLabel = contextMenuTabLinks.every(link => link?.isYouTube)
       ? isBulkTabAction ? 'Copy YouTube Links' : 'Copy YouTube Link'
