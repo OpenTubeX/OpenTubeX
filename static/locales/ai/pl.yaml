@@ -222,7 +222,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Obserwuj odpowiedzi na moje komentarze"
     YouTube Account Settings: "Konto YouTube"
-    Unofficial App Warning: "OpenTubeX nie jest oficjalną aplikacją YouTube. Po zalogowaniu to, co tu robisz, zostaje powiązane z Twoim kontem Google, a Google może ograniczyć lub zablokować konta korzystające z nieoficjalnych aplikacji. Loguj się tylko na konto, którego utrata nie będzie dla Ciebie problemem."
+    Unofficial App Warning: "OpenTubeX nie jest oficjalną aplikacją YouTube. Po zalogowaniu to, co tu robisz, zostaje powiązane z Twoim kontem Google, a Google może ograniczyć lub zablokować konta korzystające z nieoficjalnych aplikacji. Jak dotąd nie są znane przypadki zablokowania konta tylko za korzystanie z zewnętrznej aplikacji YouTube. Jeśli utrata tego konta byłaby dla Ciebie poważnym problemem, rozważ zalogowanie się na osobne konto."
     Sign In Explanation: "OpenTubeX loguje się jak aplikacja na telewizor: zatwierdzasz logowanie na stronie Google, a OpenTubeX nigdy nie widzi twojego hasła. Logowanie pozostaje na tym urządzeniu i nie jest synchronizowane ani uwzględniane w kopiach zapasowych."
     Sign In: "Zaloguj się"
     Sign In Anyway: "Zaloguj się mimo to"

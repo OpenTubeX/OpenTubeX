@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Jälgi minu postitatud kommentaaride vastuseid"
     YouTube Account Settings: "YouTube'i konto"
-    Unofficial App Warning: "OpenTubeX ei ole YouTube'i ametlik rakendus. Sisselogimisel seotakse see, mida siin teed, sinu Google'i kontoga, ja Google võib mitteametlikke rakendusi kasutavaid kontosid piirata või blokeerida. Logi sisse ainult kontoga, mille kaotamist saad endale lubada."
+    Unofficial App Warning: "OpenTubeX ei ole YouTube'i ametlik rakendus. Sisselogimisel seotakse see, mida siin teed, sinu Google'i kontoga, ja Google võib mitteametlikke rakendusi kasutavaid kontosid piirata või blokeerida. Seni pole teada ühtegi juhtumit, kus konto oleks blokeeritud ainult kolmanda osapoole YouTube'i rakenduse kasutamise pärast. Kui selle konto kaotamine oleks sulle tõsine probleem, kaalu sisselogimist eraldi kontoga."
     Sign In Explanation: "OpenTubeX logib sisse nagu teleri rakendus: kinnitad selle Google'i veebisaidil ja OpenTubeX ei näe kunagi sinu parooli. Sisselogimine jääb sellesse seadmesse ning seda ei sünkroonita ega varundata."
     Sign In: "Logi sisse"
     Sign In Anyway: "Logi ikkagi sisse"

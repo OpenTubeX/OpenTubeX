@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "追蹤我發布的留言的回覆"
     YouTube Account Settings: "YouTube 帳戶"
-    Unofficial App Warning: "OpenTubeX 不是 YouTube 官方應用程式。登入後，您在這裡的操作會與您的 Google 帳戶連結，Google 可能會限制或停用使用非官方應用程式的帳戶。請只使用您能承受失去的帳戶登入。"
+    Unofficial App Warning: "OpenTubeX 不是 YouTube 官方應用程式。登入後，您在這裡的操作會與您的 Google 帳戶連結，Google 可能會限制或停用使用非官方應用程式的帳戶。目前尚無已知案例顯示有帳戶僅因使用第三方 YouTube 應用程式而遭停用。如果失去這個帳戶會對您造成嚴重問題，請考慮使用另一個帳戶登入。"
     Sign In Explanation: "OpenTubeX 會像電視應用程式一樣登入：您在 Google 網站上核准登入，OpenTubeX 永遠不會看到您的密碼。登入資訊只會保留在這部裝置上，不會同步或備份。"
     Sign In: "登入"
     Sign In Anyway: "仍要登入"

@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Sledovať odpovede na moje komentáre"
     YouTube Account Settings: "Účet YouTube"
-    Unofficial App Warning: "OpenTubeX nie je oficiálna aplikácia YouTube. Prihlásením sa to, čo tu robíte, prepojí s vaším účtom Google a Google môže účty, ktoré používajú neoficiálne aplikácie, obmedziť alebo zablokovať. Prihlasujte sa iba účtom, o ktorý si môžete dovoliť prísť."
+    Unofficial App Warning: "OpenTubeX nie je oficiálna aplikácia YouTube. Prihlásením sa to, čo tu robíte, prepojí s vaším účtom Google a Google môže účty, ktoré používajú neoficiálne aplikácie, obmedziť alebo zablokovať. Zatiaľ nie je známy žiadny prípad, keď by bol účet zablokovaný len pre používanie aplikácie YouTube tretej strany. Ak by pre vás strata tohto účtu bola vážnym problémom, zvážte prihlásenie samostatným účtom."
     Sign In Explanation: "OpenTubeX sa prihlasuje ako aplikácia pre televízory: prihlásenie schválite na webe Google a OpenTubeX nikdy neuvidí vaše heslo. Prihlásenie zostáva v tomto zariadení a nesynchronizuje sa ani nezálohuje."
     Sign In: "Prihlásiť sa"
     Sign In Anyway: "Napriek tomu sa prihlásiť"

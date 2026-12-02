@@ -426,7 +426,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Pantau balasan untuk komentar yang saya posting"
     YouTube Account Settings: "Akun YouTube"
-    Unofficial App Warning: "OpenTubeX bukan aplikasi resmi YouTube. Saat masuk, aktivitas Anda di sini terhubung ke akun Google Anda, dan Google dapat membatasi atau memblokir akun yang menggunakan aplikasi tidak resmi. Masuklah hanya dengan akun yang tidak masalah jika hilang."
+    Unofficial App Warning: "OpenTubeX bukan aplikasi resmi YouTube. Saat masuk, aktivitas Anda di sini terhubung ke akun Google Anda, dan Google dapat membatasi atau memblokir akun yang menggunakan aplikasi tidak resmi. Sejauh ini, belum ada kasus yang diketahui tentang akun yang diblokir hanya karena menggunakan aplikasi YouTube pihak ketiga. Jika kehilangan akun ini akan menjadi masalah serius bagi Anda, pertimbangkan untuk masuk dengan akun terpisah."
     Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV: Anda menyetujuinya di situs web Google, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan."
     Sign In: "Masuk"
     Sign In Anyway: "Tetap masuk"

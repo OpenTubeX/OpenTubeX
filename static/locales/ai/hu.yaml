@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Az általam közzétett hozzászólások válaszainak figyelése"
     YouTube Account Settings: "YouTube-fiók"
-    Unofficial App Warning: "Az OpenTubeX nem hivatalos YouTube-alkalmazás. Bejelentkezéskor az itt végzett tevékenysége a Google-fiókjához kapcsolódik, és a Google korlátozhatja vagy letilthatja a nem hivatalos alkalmazásokat használó fiókokat. Csak olyan fiókkal jelentkezzen be, amelynek elvesztését megengedheti magának."
+    Unofficial App Warning: "Az OpenTubeX nem hivatalos YouTube-alkalmazás. Bejelentkezéskor az itt végzett tevékenysége a Google-fiókjához kapcsolódik, és a Google korlátozhatja vagy letilthatja a nem hivatalos alkalmazásokat használó fiókokat. Eddig nem ismert olyan eset, amikor egy fiókot csak azért tiltottak volna le, mert harmadik féltől származó YouTube-alkalmazást használt. Ha komoly gondot jelentene Önnek ennek a fióknak az elvesztése, fontolja meg, hogy külön fiókkal jelentkezik be."
     Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint egy tévéalkalmazás: a bejelentkezést a Google webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre."
     Sign In: "Bejelentkezés"
     Sign In Anyway: "Bejelentkezés ennek ellenére"

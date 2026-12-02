@@ -539,7 +539,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Spremljaj odgovore na komentarje, ki jih objavim"
     YouTube Account Settings: "Račun YouTube"
-    Unofficial App Warning: "OpenTubeX ni uradna aplikacija storitve YouTube. Ob prijavi se to, kar počnete tukaj, poveže z vašim Google računom, Google pa lahko omeji ali prepove račune, ki uporabljajo neuradne aplikacije. Prijavite se samo z računom, ki si ga lahko privoščite izgubiti."
+    Unofficial App Warning: "OpenTubeX ni uradna aplikacija storitve YouTube. Ob prijavi se to, kar počnete tukaj, poveže z vašim Google računom, Google pa lahko omeji ali prepove račune, ki uporabljajo neuradne aplikacije. Zaenkrat ni znanih primerov, da bi bil račun prepovedan samo zaradi uporabe aplikacije YouTube drugega ponudnika. Če bi bila izguba tega računa za vas resna težava, razmislite o prijavi z ločenim računom."
     Sign In Explanation: "OpenTubeX se prijavi kot aplikacija za televizor: prijavo odobrite na spletnem mestu Google, OpenTubeX pa nikoli ne vidi vašega gesla. Prijava ostane v tej napravi in se ne sinhronizira ali varnostno kopira."
     Sign In: "Prijava"
     Sign In Anyway: "Vseeno se prijavi"

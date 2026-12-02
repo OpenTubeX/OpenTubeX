@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Overvåk kommentarer jeg legger ut, for svar"
     YouTube Account Settings: "YouTube-konto"
-    Unofficial App Warning: "OpenTubeX er ikke en offisiell YouTube-app. Når du logger inn, knyttes det du gjør her, til Google-kontoen din, og Google kan begrense eller utestenge kontoer som bruker uoffisielle apper. Logg bare inn med en konto du har råd til å miste."
+    Unofficial App Warning: "OpenTubeX er ikke en offisiell YouTube-app. Når du logger inn, knyttes det du gjør her, til Google-kontoen din, og Google kan begrense eller utestenge kontoer som bruker uoffisielle apper. Så langt er det ingen kjente tilfeller av at en konto er blitt utestengt bare for å ha brukt en YouTube-app fra en tredjepart. Hvis det ville vært et alvorlig problem for deg å miste denne kontoen, bør du vurdere å logge inn med en egen konto."
     Sign In Explanation: "OpenTubeX logger inn som en TV-app: du godkjenner innloggingen på Googles nettsted, og OpenTubeX ser aldri passordet ditt. Innloggingen blir værende på denne enheten og blir verken synkronisert eller sikkerhetskopiert."
     Sign In: "Logg inn"
     Sign In Anyway: "Logg inn likevel"

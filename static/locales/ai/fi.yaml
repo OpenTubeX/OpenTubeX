@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "Seuraa julkaisemieni kommenttien vastauksia"
     YouTube Account Settings: "YouTube-tili"
-    Unofficial App Warning: "OpenTubeX ei ole YouTuben virallinen sovellus. Kun kirjaudut sisään, täällä tekemäsi asiat yhdistetään Google-tiliisi, ja Google voi rajoittaa tai estää tilejä, jotka käyttävät epävirallisia sovelluksia. Kirjaudu sisään vain tilillä, jonka olet valmis menettämään."
+    Unofficial App Warning: "OpenTubeX ei ole YouTuben virallinen sovellus. Kun kirjaudut sisään, täällä tekemäsi asiat yhdistetään Google-tiliisi, ja Google voi rajoittaa tai estää tilejä, jotka käyttävät epävirallisia sovelluksia. Toistaiseksi ei tiedetä yhtään tapausta, jossa tili olisi estetty pelkästään kolmannen osapuolen YouTube-sovelluksen käytön vuoksi. Jos tämän tilin menettäminen olisi sinulle vakava ongelma, harkitse kirjautumista erillisellä tilillä."
     Sign In Explanation: "OpenTubeX kirjautuu sisään kuten TV-sovellus: hyväksyt kirjautumisen Googlen verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida."
     Sign In: "Kirjaudu sisään"
     Sign In Anyway: "Kirjaudu silti"

@@ -425,7 +425,7 @@ Settings:
   YouTube Account Settings:
     Watch Posted Comments: "投稿したコメントへの返信を監視"
     YouTube Account Settings: "YouTube アカウント"
-    Unofficial App Warning: "OpenTubeX は YouTube の公式アプリではありません。ログインすると、ここでの操作が Google アカウントに関連付けられます。Google は非公式アプリを使用するアカウントを制限または停止する場合があります。失っても構わないアカウントでのみログインしてください。"
+    Unofficial App Warning: "OpenTubeX は YouTube の公式アプリではありません。ログインすると、ここでの操作が Google アカウントに関連付けられます。Google は非公式アプリを使用するアカウントを制限または停止する場合があります。これまでのところ、サードパーティ製の YouTube アプリを使っただけでアカウントが停止された事例は知られていません。このアカウントを失うと深刻な問題になる場合は、別のアカウントでログインすることを検討してください。"
     Sign In Explanation: "OpenTubeX はテレビアプリと同じ方法でログインします。Google のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。"
     Sign In: "ログイン"
     Sign In Anyway: "それでもログイン"
