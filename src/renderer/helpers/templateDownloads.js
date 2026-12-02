@@ -106,6 +106,9 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
 
   const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
   if (templateOptions === null) return
+  // The menus mark the last used template, and the download prompt starts from it. Stored before
+  // the download starts, so renaming or deleting the template in the meantime still updates it.
+  store.dispatch('updateYtDlpSelectedTemplate', templateValue)
 
   const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
   let result
@@ -154,12 +157,21 @@ function templateIcon(mode) {
 
 /**
  * Menu entries that start a download with any template, below an entry that
- * opens the download prompt to customize it first.
+ * opens the download prompt to customize it first. The last used template is checked.
  * @param {DownloadMenu} menu
  */
 export function downloadTemplateMenuItems({ target, customize, t, locale }) {
   const start = value => startTemplateDownload(value, target(), { t, locale: locale.value })
   const customTemplates = parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
+  const lastUsed = store.getters.getYtDlpSelectedTemplate
+  const templateItem = (value, label, mode) => ({
+    type: 'radio',
+    label,
+    icon: templateIcon(mode),
+    checked: value === lastUsed,
+    enabled: true,
+    run: () => start(value)
+  })
   return [
     {
       label: t('Downloads.Customize Download'),
@@ -169,19 +181,9 @@ export function downloadTemplateMenuItems({ target, customize, t, locale }) {
       run: customize
     },
     { type: 'separator' },
-    ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => ({
-      label: template.label(t),
-      icon: templateIcon(template.options.mode),
-      enabled: true,
-      run: () => start(template.value)
-    })),
+    ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => templateItem(template.value, template.label(t), template.options.mode)),
     ...(customTemplates.length > 0 ? [{ type: 'separator' }] : []),
-    ...customTemplates.map(template => ({
-      label: template.name,
-      icon: templateIcon(template.options?.mode),
-      enabled: true,
-      run: () => start(`template:${template.name}`)
-    }))
+    ...customTemplates.map(template => templateItem(`template:${template.name}`, template.name, template.options?.mode))
   ]
 }
 

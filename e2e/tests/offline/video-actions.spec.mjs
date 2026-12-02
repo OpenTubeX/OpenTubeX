@@ -351,7 +351,7 @@ test.describe('video downloads', () => {
     await video.locator('.title').click({ button: 'right' })
     // Clicking the entry opens the prompt, hovering it the templates
     await page.getByRole('menuitem', { name: 'Download Video' }).hover()
-    await page.getByRole('menuitem', { name: 'Audio - MP3', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: 'Audio - MP3', exact: true }).click()
 
     await expect(page.getByText(/^Started downloading ".+"$/)).toBeVisible()
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
@@ -377,6 +377,8 @@ test.describe('video downloads', () => {
     expect(belowMenuBox.y).toBeGreaterThanOrEqual(topButtonBox.y + topButtonBox.height - 2)
     await expect(menu.getByRole('menuitem').first()).toHaveText('Customize…')
     await expect(menu.getByRole('menuitem', { name: 'Customize…', exact: true })).toBeFocused()
+    // The menus check the template the last download started with.
+    await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveAccessibleName('Audio - MP3')
     await page.keyboard.press('Escape')
 
     // In a shorter window, the menu opens above the button so Customize… moves to the bottom.
@@ -387,12 +389,20 @@ test.describe('video downloads', () => {
     expect(aboveMenuBox.y + aboveMenuBox.height).toBeLessThanOrEqual(bottomButtonBox.y + 2)
     await expect(menu.getByRole('menuitem').last()).toHaveText('Customize…')
     await expect(menu.getByRole('menuitem', { name: 'Customize…', exact: true })).toBeFocused()
-    await page.getByRole('menuitem', { name: 'Video - 720p', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: 'Video - 720p', exact: true }).click()
 
     await expect.poll(() => readFile(capturedArgs, 'utf8')).toContain('jNQXAC9IVRw')
     await expect(page.locator('.downloadPromptCard')).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => Object.values(window.$store.getters.getYtDlpDownloads)
       .map(download => [download.videoId, download.status, download.template]))).toContainEqual(['jNQXAC9IVRw', 'completed', 'video:720'])
+
+    // A deleted custom template can leave its name behind, for example when a download stored it as the last used one during the deletion.
+    await page.evaluate(() => window.$store.dispatch('updateYtDlpSelectedTemplate', 'template:Deleted elsewhere'))
+    await downloadButton.click()
+    await expect(menu).toBeVisible()
+    await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveCount(0)
+    await menu.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
+    await expect(page.locator('.downloadPromptCard .templateSection select')).toHaveValue('video:best')
   })
 
   test('requests automatic subtitles only when needed and can retry playback extraction with yt-dlp default clients', async ({ app, page }) => {
