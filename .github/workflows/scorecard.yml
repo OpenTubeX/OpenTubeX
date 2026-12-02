@@ -15,9 +15,14 @@ on:
 
 permissions: {}
 
-# A newer validation run supersedes a waiting one.
+# A newer validation run supersedes a waiting one. Runs whose jobs are skipped
+# below get their own group so they can't cancel one that publishes results.
 concurrency:
-  group: ${{ github.workflow }}
+  group: >-
+    ${{ github.workflow }}-${{
+    (github.event_name != 'workflow_run' ||
+    (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    && 'analysis' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
