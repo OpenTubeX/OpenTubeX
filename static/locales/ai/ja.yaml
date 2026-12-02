@@ -1250,6 +1250,7 @@ Settings:
       System: システム（PATHまたはカスタムパス）
       Managed: OpenTubeXで管理
     Detected Version Template: '検出したyt-dlpのバージョン: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} は古いバージョンです。{minimum} 以降に更新しないと、YouTube の動画を再生できない場合があります。'
     Managed Not Downloaded: yt-dlpはまだダウンロードされていません。下のボタンをクリックしてダウンロードしてください。
     System yt-dlp Missing Warning: システムにyt-dlpが見つかりません。インストールするか、下でカスタムパスを指定するか、入手元を「OpenTubeXで管理」に変更してください。
     Download yt-dlp: yt-dlpをダウンロード
@@ -2397,7 +2398,6 @@ Change Format:
     Legacy: 動画と音声を一つにまとめたファイルです。低い解像度に制限されます
     Audio: 音声のみです。帯域幅の節約やバックグラウンド再生に適しています
   yt-dlp Fallback Template: 'yt-dlpでストリームを取得できないため、代わりに内蔵エンジンを使用します: {error}'
-  yt-dlp Default Clients Fallback: 優先するyt-dlpクライアントで再生可能なストリームを取得できないため、yt-dlpの既定のクライアントを試します
   Built-in Fallback Template: '内蔵エンジンでストリームを再生できないため、代わりにyt-dlpを試します: {error}'
 Share:
   Shared YouTube Link: "共有された YouTube リンク"

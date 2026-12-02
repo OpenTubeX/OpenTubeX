@@ -1265,6 +1265,7 @@ Settings:
       System: מערכת (PATH או נתיב מותאם אישית)
       Managed: מנוהל בידי OpenTubeX
     Detected Version Template: 'גרסת yt-dlp שזוהתה: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} מיושן. יש לעדכן אותו לגרסה {minimum} ומעלה, אחרת ייתכן שסרטוני YouTube לא יתנגנו.'
     Managed Not Downloaded: yt-dlp עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו.
     System yt-dlp Missing Warning: yt-dlp לא נמצא במערכת. התקינו אותו, הגדירו נתיב מותאם אישית למטה או החליפו את המקור ל"מנוהל בידי OpenTubeX".
     Download yt-dlp: הורדת yt-dlp
@@ -2455,7 +2456,6 @@ Change Format:
     Legacy: קובץ יחיד המשלב וידאו ושמע, ברזולוציות נמוכות בלבד
     Audio: שמע בלבד, לחיסכון בתעבורה או להאזנה ברקע
   yt-dlp Fallback Template: 'yt-dlp לא הצליח לספק את הסטרימים, ולכן נעשה שימוש במנוע המובנה: {error}'
-  yt-dlp Default Clients Fallback: לקוחות yt-dlp המועדפים לא הצליחו לספק סטרימים שניתנים להפעלה, ולכן נעשה ניסיון עם לקוחות ברירת המחדל של yt-dlp
   Built-in Fallback Template: 'המנוע המובנה לא הצליח להפעיל את הסטרים, ולכן נעשה ניסיון עם yt-dlp: {error}'
 Share:
   Shared YouTube Link: "קישור YouTube ששותף"

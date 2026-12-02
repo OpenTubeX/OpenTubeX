@@ -139,7 +139,7 @@ test('keeps usable formats cacheable when another format is rejected without a t
 })
 
 test('recovers timed-out formats after the bulk playlist preload before reporting completion', async () => {
-  const { getSource, extractions, saved } = playbackLoader({ timeoutAttempts: 3 })
+  const { getSource, extractions, saved } = playbackLoader({ timeoutAttempts: 2 })
   const progressUpdates = []
   const result = await preloadYtDlpPlaybackSources(['video000001', 'video000002'], {
     concurrency: 1,
@@ -148,7 +148,7 @@ test('recovers timed-out formats after the bulk playlist preload before reportin
   })
 
   assert.deepEqual(result, { requested: 2, preloaded: 2, failed: 0 })
-  assert.deepEqual(extractions, ['video000001', 'video000001', 'video000001', 'video000002', 'video000001'])
+  assert.deepEqual(extractions, ['video000001', 'video000001', 'video000002', 'video000001'])
   const recovered = saved.find(entry => entry.videoId === 'video000001').source
   assert.match(decodeURIComponent(recovered.manifestSrc), /height="1080"/)
   assert.equal(recovered.incomplete, false)
@@ -161,7 +161,7 @@ test('reports persistent format timeouts as a preload failure after bounded retr
   const result = await preloadYtDlpPlaybackSources(['video000001'], { loadSource: getSource })
 
   assert.deepEqual(result, { requested: 1, preloaded: 0, failed: 1 })
-  assert.equal(extractions.length, 9)
+  assert.equal(extractions.length, 6)
   assert.equal(saved.length, 0)
 })
 
@@ -183,7 +183,7 @@ test('preserves a panoramic fallback when legacy format probes keep timing out',
   assert.equal(source.manifestSrc, 'https://media.test/panorama.m3u8?expire=4102444800')
   assert.equal(source.incomplete, true)
   assert.equal(saved.length, 0)
-  assert.equal(hlsProbes.length, 3)
+  assert.equal(hlsProbes.length, 2)
 })
 
 test('returns a recovered complete DASH source when panoramic HLS remains unavailable', async () => {
@@ -197,8 +197,8 @@ test('returns a recovered complete DASH source when panoramic HLS remains unavai
   assert.equal(source.incomplete, false)
   assert.equal(source.vrProjection, 'MESH')
   assert.match(decodeURIComponent(source.manifestSrc), /height="1080"/)
-  assert.equal(extractions.length, 3)
-  assert.equal(hlsProbes.length, 3)
+  assert.equal(extractions.length, 2)
+  assert.equal(hlsProbes.length, 2)
 })
 
 test('prefers an incomplete panorama to a later complete flat DASH fallback', async () => {
@@ -213,8 +213,8 @@ test('prefers an incomplete panorama to a later complete flat DASH fallback', as
   assert.equal(source.incomplete, true)
   assert.equal(source.vrProjection, 'EQUIRECTANGULAR')
   assert.equal(source.manifestSrc, 'https://media.test/panorama.m3u8?expire=4102444800')
-  assert.equal(extractions.length, 3)
-  assert.equal(hlsProbes.length, 3)
+  assert.equal(extractions.length, 2)
+  assert.equal(hlsProbes.length, 2)
 })
 
 test('keeps complete DASH when extraction becomes incomplete after attempt 1', async () => {
@@ -229,8 +229,8 @@ test('keeps complete DASH when extraction becomes incomplete after attempt 1', a
   assert.equal(source.incomplete, false)
   assert.equal(source.vrProjection, 'MESH')
   assert.match(decodeURIComponent(source.manifestSrc), /height="1080"/)
-  assert.equal(extractions.length, 3)
-  assert.equal(hlsProbes.length, 3)
+  assert.equal(extractions.length, 2)
+  assert.equal(hlsProbes.length, 2)
 })
 
 test('waits for delayed legacy probes before caching an adaptive source', async () => {
@@ -259,7 +259,7 @@ test('plays ongoing streams from their sq segments and falls back to HLS', async
       process: { env: {} },
       ytDlp: {
         ytDlpPlaybackCacheGet: async () => null,
-        ytDlpGetPlaybackInfo: async (videoId, _defaults, _auth, _subtitles, liveFromStart = false) => {
+        ytDlpGetPlaybackInfo: async (videoId, _auth, _subtitles, liveFromStart = false) => {
           liveFromStartCalls.push(liveFromStart)
           return {
             isLive: true,

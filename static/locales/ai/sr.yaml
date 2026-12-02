@@ -1273,6 +1273,7 @@ Settings:
       System: Системски (PATH или прилагођена путања)
       Managed: Управља OpenTubeX
     Detected Version Template: 'Откривена верзија програма yt-dlp: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} је застарео. Ажурирајте га на {minimum} или новију верзију, иначе се YouTube видео снимци можда неће репродуковати.'
     Managed Not Downloaded: yt-dlp још није преузет. Кликни на дугме испод да га преузмеш.
     System yt-dlp Missing Warning: yt-dlp није пронађен на систему. Инсталирај га, подеси прилагођену путању испод или пребаци извор на „Управља OpenTubeX“.
     Download yt-dlp: Преузми yt-dlp
@@ -2476,7 +2477,6 @@ Change Format:
     Legacy: Једна датотека са спојеним видео-снимком и звуком, ограничена на ниже резолуције
     Audio: Само звук, погодно за уштеду пропусног опсега или слушање у позадини
   yt-dlp Fallback Template: 'yt-dlp није могао да обезбеди стримове, па се користи уграђени механизам: {error}'
-  yt-dlp Default Clients Fallback: Жељени yt-dlp клијенти нису могли да обезбеде стримове за репродукцију, па се покушава са подразумеваним yt-dlp клијентима
   Built-in Fallback Template: 'Уграђени механизам није могао да репродукује стрим, па се покушава помоћу yt-dlp-а: {error}'
 Share:
   Shared YouTube Link: "Дељена YouTube веза"

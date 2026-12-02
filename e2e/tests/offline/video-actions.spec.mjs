@@ -405,7 +405,7 @@ test.describe('video downloads', () => {
     await expect(page.locator('.downloadPromptCard .templateSection select')).toHaveValue('video:best')
   })
 
-  test('requests automatic subtitles only when needed and can retry playback extraction with yt-dlp default clients', async ({ app, page }) => {
+  test('requests automatic subtitles only when needed and keeps yt-dlp\'s default clients', async ({ app, page }) => {
     const executable = path.join(app.userDataDir, 'capture-yt-dlp-playback-args.sh')
     const capturedArgs = path.join(app.userDataDir, 'captured-yt-dlp-playback-args.txt')
     await writeFile(executable, [
@@ -418,16 +418,15 @@ test.describe('video downloads', () => {
     await choosePickerPaths(app, page, { ytDlpPath: executable })
 
     await page.bringToFront()
-    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, false, false))
+    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, false))
 
     let passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     expect(passedArguments).not.toContain('--write-auto-subs')
     expect(passedArguments).not.toContain('--sub-langs')
     expect(passedArguments).not.toContain('--sub-format')
-    const extractorArgsIndex = passedArguments.indexOf('--extractor-args')
-    expect(passedArguments[extractorArgsIndex + 1]).toBe('youtube:player_client=default,web_embedded,-android_vr')
+    expect(passedArguments).not.toContain('--extractor-args')
 
-    const info = await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true, false, true))
+    const info = await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, true))
 
     passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     expect(passedArguments).toContain('--write-auto-subs')
@@ -529,27 +528,34 @@ test.describe('video downloads', () => {
       await store.dispatch('updateYtDlpPlaybackCookiesBrowser', 'firefox')
     })
 
-    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee'))
+    // Signed out, yt-dlp's defaults already include HLS manifests
+    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, true, false, true))
     let passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     expect(passedArguments).not.toContain('--cookies')
     expect(passedArguments).not.toContain('--cookies-from-browser')
+    expect(passedArguments).not.toContain('--extractor-args')
 
-    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, true))
+    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true))
     passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
-    const extractorArgsIndex = passedArguments.indexOf('--extractor-args')
-    expect(passedArguments[extractorArgsIndex + 1]).toBe(
-      'youtube:player_client=default,web_safari'
-    )
+    // yt-dlp picks its own clients for signed-in sessions
+    expect(passedArguments).not.toContain('--extractor-args')
     let cookiesIndex = passedArguments.indexOf('--cookies-from-browser')
     expect(cookiesIndex).toBeGreaterThanOrEqual(0)
     expect(passedArguments[cookiesIndex + 1]).toBe('firefox:/tmp/restricted-profile')
+
+    // except for mesh videos, whose flat view needs an HLS manifest
+    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true, true, false, true))
+    passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
+    const extractorArgsIndex = passedArguments.indexOf('--extractor-args')
+    expect(passedArguments.slice(extractorArgsIndex, extractorArgsIndex + 2))
+      .toEqual(['--extractor-args', 'youtube:player_client=default,web_safari'])
 
     await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/restricted-cookies.txt' })
     await page.evaluate(async () => {
       const store = window.$store
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
     })
-    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', false, true))
+    await page.evaluate(() => window.ftElectron.ytDlpGetPlaybackInfo('eeeeeeeeeee', true))
     passedArguments = (await readFile(capturedArgs, 'utf8')).trim().split('\n')
     cookiesIndex = passedArguments.indexOf('--cookies')
     expect(cookiesIndex).toBeGreaterThanOrEqual(0)

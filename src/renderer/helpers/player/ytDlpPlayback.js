@@ -229,7 +229,7 @@ export function invalidateAllYtDlpPlaybackSources() {
  * @param {Promise<string | null> | null} vodManifestRequest an HLS playlist to try before yt-dlp's for a recording
  */
 async function getExternalYtDlpPlaybackSourceFromYtDlp(url, useAuthentication, liveManifestRequest = null, vodManifestRequest = null) {
-  const info = await ytDlp.ytDlpGetPlaybackInfo(url, true, useAuthentication)
+  const info = await ytDlp.ytDlpGetPlaybackInfo(url, useAuthentication)
   if (info === null) throw new Error('yt-dlp is not available')
   if ('error' in info) throw new Error(info.error === 'ENOENT' ? 'yt-dlp could not be found' : info.error)
 
@@ -999,7 +999,6 @@ async function createLiveDashManifestSrc(formats) {
  * limited to 1080p. Both keep the DVR window available, so they can be rewound.
  * @param {string} videoId
  * @param {string} cacheKey identifies the yt-dlp executable and proxy configuration
- * @param {() => void} [onDefaultClientsFallback] called before retrying with yt-dlp's default clients
  * @param {boolean} [useAuthentication] whether to use the explicitly configured cookie source
  * @param {boolean} [cachedOnly] prevents a cache miss from starting a new extraction
  * @param {boolean} [includeSubtitles] whether yt-dlp should request automatic subtitles
@@ -1012,7 +1011,6 @@ async function createLiveDashManifestSrc(formats) {
 export function getYtDlpPlaybackSource(
   videoId,
   cacheKey = '',
-  onDefaultClientsFallback,
   useAuthentication = false,
   cachedOnly = false,
   includeSubtitles = true,
@@ -1020,65 +1018,26 @@ export function getYtDlpPlaybackSource(
   vr180 = false
 ) {
   if (cachedOnly) {
-    return loadYtDlpPlaybackSource(
-      videoId,
-      cacheKey,
-      onDefaultClientsFallback,
-      useAuthentication,
-      true,
-      includeSubtitles,
-      preferVrHls,
-      vr180
-    )
+    return loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, true, includeSubtitles, preferVrHls, vr180)
   }
 
   const requestKey = JSON.stringify([videoId, cacheKey, useAuthentication, includeSubtitles, preferVrHls, vr180])
   const pendingLoad = pendingPlaybackSourceLoads.get(requestKey)
-  if (pendingLoad !== undefined) {
-    if (onDefaultClientsFallback !== undefined) {
-      pendingLoad.defaultClientsFallbackCallbacks.add(onDefaultClientsFallback)
-      if (pendingLoad.defaultClientsFallbackStarted) {
-        onDefaultClientsFallback()
+  if (pendingLoad !== undefined) return pendingLoad
+
+  const promise = loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, false, includeSubtitles, preferVrHls, vr180)
+    .finally(() => {
+      if (pendingPlaybackSourceLoads.get(requestKey) === promise) {
+        pendingPlaybackSourceLoads.delete(requestKey)
       }
-    }
-    return pendingLoad.promise
-  }
-
-  const defaultClientsFallbackCallbacks = new Set()
-  if (onDefaultClientsFallback !== undefined) {
-    defaultClientsFallbackCallbacks.add(onDefaultClientsFallback)
-  }
-
-  const pendingEntry = {
-    defaultClientsFallbackCallbacks,
-    defaultClientsFallbackStarted: false,
-    promise: null,
-  }
-  pendingEntry.promise = loadYtDlpPlaybackSource(
-    videoId,
-    cacheKey,
-    () => {
-      pendingEntry.defaultClientsFallbackStarted = true
-      for (const callback of defaultClientsFallbackCallbacks) callback()
-    },
-    useAuthentication,
-    false,
-    includeSubtitles,
-    preferVrHls,
-    vr180
-  ).finally(() => {
-    if (pendingPlaybackSourceLoads.get(requestKey) === pendingEntry) {
-      pendingPlaybackSourceLoads.delete(requestKey)
-    }
-  })
-  pendingPlaybackSourceLoads.set(requestKey, pendingEntry)
-  return pendingEntry.promise
+    })
+  pendingPlaybackSourceLoads.set(requestKey, promise)
+  return promise
 }
 
 async function loadYtDlpPlaybackSource(
   videoId,
   cacheKey,
-  onDefaultClientsFallback,
   useAuthentication,
   cachedOnly,
   includeSubtitles,
@@ -1132,28 +1091,21 @@ async function loadYtDlpPlaybackSource(
   let incompleteSourceHeight = -1
   let flatVrSource = null
 
-  // A fresh extraction with the same default clients can return working URLs after
-  // an immediately preceding extraction returned URLs that respond with 403. Give
-  // yt-dlp's defaults one bounded retry before falling back to the built-in source.
-  let defaultClientsFallbackAnnounced = false
   // iOS only proxies progressive googlevideo URLs, not live segments
   let liveFromStart = !process.env.IS_IOS
-  const attempts = [false, true, true]
-  for (let attemptIndex = 0; attemptIndex < attempts.length; attemptIndex++) {
-    const useDefaultClients = attempts[attemptIndex]
-    if (useDefaultClients && !defaultClientsFallbackAnnounced) {
-      defaultClientsFallbackAnnounced = true
-      onDefaultClientsFallback?.()
-    }
-
+  // A fresh extraction can return working URLs after an immediately preceding
+  // extraction returned URLs that respond with 403. Give yt-dlp one bounded
+  // retry before falling back to the built-in source.
+  for (let attemptIndex = 0; attemptIndex < 2; attemptIndex++) {
     let info = await ytDlp.ytDlpGetPlaybackInfo(
       videoId,
-      useDefaultClients,
-      // Try authenticated default clients before using the final attempt for
-      // a public DVR stream without cookies. Keep the limited source if it fails.
-      useAuthentication && (attemptIndex < 2 || limitedLiveSource === null),
+      // Retry a public DVR stream whose authenticated extraction only exposed a
+      // limited window without cookies. Keep the limited source if that fails.
+      useAuthentication && (attemptIndex === 0 || limitedLiveSource === null),
       includeSubtitles,
-      liveFromStart
+      liveFromStart,
+      // Includes mesh formats found by the first attempt
+      preferVrHls
     )
 
     if (info === null) {
@@ -1349,9 +1301,9 @@ async function loadYtDlpPlaybackSource(
         version: info.version
       }
 
-      // Web clients, including authenticated defaults, can expose only the last
-      // 30 seconds of a rewindable live stream. Use the remaining retries for its
-      // full DVR manifest, preferring a complete source if those fail.
+      // Web clients, including yt-dlp's authenticated defaults, can expose only
+      // the last 30 seconds of a rewindable live stream. Use the retry for its
+      // full DVR manifest, preferring a complete source if that fails.
       if (
         isLive &&
         hasLimitedLiveDvrWindow(info.hlsManifestUrl)

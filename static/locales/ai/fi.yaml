@@ -1250,6 +1250,7 @@ Settings:
       System: Järjestelmästä (PATH tai mukautettu polku)
       Managed: OpenTubeX:n hallitsema
     Detected Version Template: 'Havaittu yt-dlp:n versio: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} on vanhentunut. Päivitä se versioon {minimum} tai uudempaan, muuten YouTube-videot eivät ehkä toistu.'
     Managed Not Downloaded: yt-dlp:tä ei ole vielä ladattu. Lataa se napsauttamalla alla olevaa painiketta.
     System yt-dlp Missing Warning: yt-dlp:tä ei löytynyt järjestelmästä. Asenna se, määritä mukautettu polku alla tai vaihda lähteeksi "OpenTubeX:n hallitsema".
     Download yt-dlp: Lataa yt-dlp
@@ -2406,7 +2407,6 @@ Change Format:
     Legacy: Video ja ääni yhdessä tiedostossa, käytettävissä vain pienemmillä tarkkuuksilla
     Audio: Vain ääni, säästää tiedonsiirtoa ja sopii taustakuunteluun
   yt-dlp Fallback Template: 'yt-dlp ei voinut tarjota mediavirtoja, joten käytetään sisäistä moottoria: {error}'
-  yt-dlp Default Clients Fallback: Ensisijaiset yt-dlp-asiakasohjelmat eivät tarjonneet toistettavia mediavirtoja, joten yritetään yt-dlp:n oletusasiakasohjelmia
   Built-in Fallback Template: 'Sisäinen moottori ei voinut toistaa mediavirtaa, joten yritetään yt-dlp:tä: {error}'
 Share:
   Shared YouTube Link: "Jaettu YouTube-linkki"

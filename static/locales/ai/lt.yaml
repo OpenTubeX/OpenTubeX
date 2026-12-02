@@ -1451,6 +1451,7 @@ Settings:
       System: Sistemos (PATH arba pasirinktinis kelias)
       Managed: Valdo OpenTubeX
     Detected Version Template: 'Aptikta yt-dlp versija: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} yra pasenusi. Atnaujinkite ją į {minimum} ar naujesnę versiją, kitaip YouTube vaizdo įrašai gali nepasileisti.'
     Managed Not Downloaded: yt-dlp dar neatsisiųsta. Norėdami atsisiųsti, spustelėkite toliau esantį mygtuką.
     System yt-dlp Missing Warning: Sistemoje nerasta yt-dlp. Įdiekite ją, toliau nurodykite pasirinktinį kelią arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
     Download yt-dlp: Atsisiųsti yt-dlp
@@ -2807,7 +2808,6 @@ Change Format:
     Legacy: Vienas failas su vaizdu ir garsu, galimos tik mažesnės raiškos
     Audio: Tik garsas, taupomas duomenų srautas ir galima klausytis fone
   yt-dlp Fallback Template: 'yt-dlp nepateikė srautų, todėl naudojamas integruotas modulis: {error}'
-  yt-dlp Default Clients Fallback: Pageidaujami yt-dlp klientai nepateikė atkuriamų srautų, todėl bandomi numatytieji yt-dlp klientai
   Built-in Fallback Template: 'Integruotas modulis negalėjo paleisti srauto, todėl bandoma naudoti yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Bendrinta YouTube nuoroda"

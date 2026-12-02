@@ -785,6 +785,7 @@ Settings:
       Title: Tytuł filmu
       Channel: Nazwa kanału
   External Software Settings:
+    Outdated yt-dlp Template: 'yt-dlp {version} jest nieaktualny. Zaktualizuj go do wersji {minimum} lub nowszej, w przeciwnym razie filmy z YouTube mogą się nie odtwarzać.'
     Create YouTube session: "Utwórz sesję YouTube"
     YouTube session hint: "Zaloguj się w razie potrzeby i zapisz sesję. W ustawieniach wybierz, czy używać jej do pobierania, odtwarzania lub napisów."
     YouTube session failed: "Nie udało się zapisać sesji YouTube."
@@ -1699,7 +1700,6 @@ Change Format:
     Legacy: Jeden plik zawierający obraz i dźwięk, dostępny tylko w niższych rozdzielczościach
     Audio: Tylko dźwięk, przydatne do ograniczenia transferu lub słuchania w tle
   yt-dlp Fallback Template: 'yt-dlp nie dostarczył strumieni. Zostanie użyty wbudowany mechanizm: {error}'
-  yt-dlp Default Clients Fallback: Preferowani klienci yt-dlp nie dostarczyli strumieni możliwych do odtworzenia. Zostaną użyci domyślni klienci yt-dlp
   Built-in Fallback Template: 'Wbudowany mechanizm nie odtworzył strumienia. Zostanie użyty yt-dlp: {error}'
 Context Menu:
   Reload RSS Feeds: Załaduj ponownie kanały RSS

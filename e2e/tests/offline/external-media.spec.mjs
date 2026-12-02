@@ -3354,7 +3354,7 @@ test('deduplicates cookies separately for parent and subdomain streams', async (
       const store = window.$store
       await store.dispatch('updateYtDlpSource', 'system')
       await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-      await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true, true)
+      await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true)
     })
 
     for (const url of streamUrls) {
@@ -3417,7 +3417,7 @@ test('decodes and deduplicates format cookies for browser-authenticated external
     })
 
     await page.evaluate(async () => {
-      await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true, true)
+      await window.ftElectron.ytDlpGetPlaybackInfo('https://media.example.test/video', true)
     })
     expect(await page.evaluate(async url => (await fetch(url)).status, streamUrl)).toBe(200)
 

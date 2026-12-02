@@ -1250,6 +1250,7 @@ Settings:
       System: Hệ thống (PATH hoặc đường dẫn tùy chỉnh)
       Managed: Do OpenTubeX quản lý
     Detected Version Template: 'Phiên bản yt-dlp đã phát hiện: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} đã lỗi thời. Hãy cập nhật lên {minimum} hoặc mới hơn, nếu không video YouTube có thể không phát được.'
     Managed Not Downloaded: Chưa tải yt-dlp. Nhấp vào nút bên dưới để tải.
     System yt-dlp Missing Warning: Không tìm thấy yt-dlp trên hệ thống. Hãy cài đặt, đặt đường dẫn tùy chỉnh bên dưới hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
     Download yt-dlp: Tải yt-dlp
@@ -2413,7 +2414,6 @@ Change Format:
     Legacy: Một tệp kết hợp video và âm thanh, giới hạn ở độ phân giải thấp hơn
     Audio: Chỉ âm thanh, phù hợp để tiết kiệm băng thông hoặc nghe trong nền
   yt-dlp Fallback Template: 'yt-dlp không thể cung cấp luồng, chuyển sang dùng bộ máy tích hợp: {error}'
-  yt-dlp Default Clients Fallback: Các máy khách yt-dlp ưu tiên không cung cấp được luồng có thể phát, đang thử máy khách mặc định của yt-dlp
   Built-in Fallback Template: 'Bộ máy tích hợp không thể phát luồng, đang thử yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Liên kết YouTube được chia sẻ"

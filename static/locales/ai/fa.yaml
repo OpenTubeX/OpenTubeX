@@ -1287,6 +1287,7 @@ Settings:
       System: سیستم (PATH یا مسیر سفارشی)
       Managed: تحت مدیریت OpenTubeX
     Detected Version Template: 'نسخهٔ شناسایی‌شدهٔ yt-dlp: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} قدیمی است. آن را به {minimum} یا جدیدتر به‌روز کنید، وگرنه ممکن است ویدیوهای YouTube پخش نشوند.'
     Managed Not Downloaded: yt-dlp هنوز بارگیری نشده است. برای بارگیری، روی دکمهٔ زیر کلیک کنید.
     System yt-dlp Missing Warning: yt-dlp در سیستم شما پیدا نشد. آن را نصب کنید، در پایین مسیر سفارشی تعیین کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
     Download yt-dlp: بارگیری yt-dlp
@@ -2494,7 +2495,6 @@ Change Format:
     Legacy: یک فایل ترکیبی ویدیو و صدا، محدود به وضوح‌های پایین‌تر
     Audio: فقط صدا، مناسب برای کاهش مصرف پهنای باند یا گوش‌دادن در پس‌زمینه
   yt-dlp Fallback Template: 'yt-dlp نتوانست جریان‌ها را فراهم کند، به‌جای آن از موتور داخلی استفاده می‌شود: {error}'
-  yt-dlp Default Clients Fallback: کارخواه‌های ترجیحی yt-dlp نتوانستند جریان قابل پخش فراهم کنند، کارخواه‌های پیش‌فرض yt-dlp امتحان می‌شوند
   Built-in Fallback Template: 'موتور داخلی نتوانست جریان را پخش کند، به‌جای آن yt-dlp امتحان می‌شود: {error}'
 Share:
   Shared YouTube Link: "پیوند اشتراک‌گذاری‌شدهٔ YouTube"

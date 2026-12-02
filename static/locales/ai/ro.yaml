@@ -1252,6 +1252,7 @@ Settings:
       System: Sistem (PATH sau cale personalizată)
       Managed: Gestionată de OpenTubeX
     Detected Version Template: 'Versiune yt-dlp detectată: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} este învechit. Actualizați-l la {minimum} sau mai nou, altfel este posibil ca videoclipurile YouTube să nu fie redate.'
     Managed Not Downloaded: yt-dlp nu a fost descărcat încă. Apăsați butonul de mai jos pentru a-l descărca.
     System yt-dlp Missing Warning: yt-dlp nu a fost găsit în sistem. Instalați-l, setați mai jos o cale personalizată sau schimbați sursa la „Gestionată de OpenTubeX”.
     Download yt-dlp: Descarcă yt-dlp
@@ -2447,7 +2448,6 @@ Change Format:
     Legacy: Un singur fișier cu imaginea și sunetul combinate, limitat la rezoluții mai mici
     Audio: Numai audio, util pentru economisirea lățimii de bandă sau ascultarea în fundal
   yt-dlp Fallback Template: 'yt-dlp nu a putut furniza fluxurile; se folosește în schimb motorul încorporat: {error}'
-  yt-dlp Default Clients Fallback: Clienții yt-dlp preferați nu au putut furniza fluxuri redabile; se încearcă în schimb clienții impliciți ai yt-dlp
   Built-in Fallback Template: 'Motorul încorporat nu a putut reda fluxul; se încearcă în schimb yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Link YouTube distribuit"

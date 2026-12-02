@@ -716,7 +716,6 @@ async function preloadPlaylist() {
       loadSource: videoId => getYtDlpPlaybackSource(
         videoId,
         cacheKey,
-        undefined,
         ytDlpPlaybackUseAuthentication.value,
         false,
         true

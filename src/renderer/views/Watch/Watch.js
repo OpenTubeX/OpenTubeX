@@ -520,7 +520,6 @@ export default defineComponent({
       // immediately and only the player waits behind a thumbnail placeholder.
       ytDlpStreamsPending: false,
       vrStreamsPending: false,
-      ytDlpDefaultClientsFallbackToastShown: false,
       legacyFormats: [],
       chromecastActive: false,
       dlnaCastActive: false,
@@ -2093,7 +2092,6 @@ export default defineComponent({
         loadSource: videoId => getYtDlpPlaybackSource(
           videoId,
           this.ytDlpPlaybackCacheKey,
-          undefined,
           this.alwaysUseYtDlpPlaybackCookies,
           false,
           true
@@ -2967,7 +2965,6 @@ export default defineComponent({
           this.nextVideoStreamsPreloaded = false
           this.playbackEngineFallbackAttemptedForCurrentVideo = false
           this.playbackEngineFallbackTarget = null
-          this.ytDlpDefaultClientsFallbackToastShown = false
           this.sabrErrorRecoveryAttempts = 0
           this.sabrErrorRecoveriesForCurrentVideo = 0
           this.sabrErrorRecoveryLastSeconds = null
@@ -3762,7 +3759,6 @@ export default defineComponent({
       this.customErrorIcon = null
       this.playbackEngineFallbackTarget = 'yt-dlp'
       this.ytDlpStreamsPending = true
-      this.ytDlpDefaultClientsFallbackToastShown = false
 
       try {
         const sourceApplied = await this.extractYtDlpPlaybackSource(
@@ -5874,7 +5870,7 @@ export default defineComponent({
       const source = selectCastSource(this.legacyFormats, this.manifestSrc, this.manifestMimeType)
       if (!supportsYtDlp || this.manifestMimeType !== MANIFEST_TYPE_SABR) return source
       try {
-        const extracted = await getYtDlpPlaybackSource(this.videoId, this.ytDlpPlaybackCacheKey, undefined,
+        const extracted = await getYtDlpPlaybackSource(this.videoId, this.ytDlpPlaybackCacheKey,
           this.alwaysUseYtDlpPlaybackCookies, false, false)
         return (extracted && selectCastSource(extracted.legacyFormats, extracted.manifestSrc, extracted.manifestMimeType)) ?? source
       } catch (error) {
@@ -7622,19 +7618,7 @@ export default defineComponent({
         (source?.vrProjection === 'EQUIRECTANGULAR' && source.manifestMimeType === MANIFEST_TYPE_HLS))
       const vr180 = backendSources.some(source => source?.vrProjection === 'VR180')
       try {
-        source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, () => {
-          if (
-            this.isCurrentVideoLoad(loadGeneration, videoId) &&
-            playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration &&
-            !this.ytDlpDefaultClientsFallbackToastShown
-          ) {
-            this.ytDlpDefaultClientsFallbackToastShown = true
-            this.showTabToast({
-              message: this.t('Change Format.yt-dlp Default Clients Fallback'),
-              icon: ['fas', 'right-left'],
-            })
-          }
-        }, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180)
+        source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180)
       } catch (error) {
         if (
           !this.isCurrentVideoLoad(loadGeneration, videoId) ||

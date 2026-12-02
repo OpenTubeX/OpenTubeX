@@ -692,6 +692,8 @@ import { initializeCapacitorYtDlp, ytDlp } from './helpers/ytDlp'
 import { managedToolErrorMessage } from './helpers/managedToolErrors'
 import { playDownloadedFile, refreshDownloadRecords } from './helpers/downloadPlayback'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
+import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
+import { hasConfiguredRestrictedPlaybackAuthentication } from './helpers/restricted-playback'
 import { setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { createAppShortcuts, getAppShortcutPath } from './helpers/appShortcuts'
@@ -1726,6 +1728,12 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
     binariesToUpdate.push('ffmpeg')
   }
 
+  const managedYtDlp = isCapacitor || store.getters.getYtDlpSource === 'managed'
+  // An update replaces an outdated managed yt-dlp below, or the prompt at the end offers one
+  if (info.ytDlp.available && !binariesToUpdate.includes('yt-dlp') && !(managedYtDlp && updateMode === 'ask')) {
+    notifyAboutOutdatedYtDlp(info.ytDlp.version, managedYtDlp)
+  }
+
   const settingUpdates = []
   if (missingBinaries.includes('yt-dlp') && store.getters.getYtDlpSource !== 'managed') {
     settingUpdates.push(store.dispatch('updateYtDlpSource', 'managed'))
@@ -1823,6 +1831,9 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
       if (result !== null && !('error' in result)) updatedAt[binary] = Date.now()
     }
     localStorage.setItem(MANAGED_TOOL_UPDATES_KEY, JSON.stringify(updatedAt))
+    if (results.some(({ binary, result }) => binary === 'yt-dlp' && result !== null && !('error' in result))) {
+      forgetOutdatedYtDlpNotice()
+    }
     // An earlier failure is over once each of its tools updated fine since,
     // possibly in separate updates.
     removeOverNotifications(entry => entry.kind === 'tool-update-failed' && !!entry.query?.tools &&
@@ -1865,6 +1876,73 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
   if (updateMode === 'ask' && requestedUpdates === null) {
     await notifyAboutManagedExternalSoftwareUpdates(missingManagedBinaries)
   }
+}
+
+// The outdated yt-dlp version the user was last told about, with the minimum it
+// missed, so each one is reported once.
+const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
+
+/**
+ * Asks to update a yt-dlp older than the one playback is verified with.
+ * @param {string} version
+ * @param {boolean} managed whether OpenTubeX can update it
+ */
+function notifyAboutOutdatedYtDlp(version, managed) {
+  const signedIn = hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+  if (!isOutdatedYtDlpVersion(version, signedIn)) {
+    forgetOutdatedYtDlpNotice()
+    return
+  }
+  const minimum = minimumRecommendedYtDlpVersion(signedIn)
+  // Configuring cookies later raises the minimum, which is reported again
+  const notice = `${version} ${minimum}`
+  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
+    return
+  }
+  localStorage.setItem(OUTDATED_YT_DLP_NOTICE_KEY, notice)
+
+  const message = t('Settings.External Software Settings.Outdated yt-dlp Template', { version, minimum })
+  const target = getSettingsNotificationTarget('external-software')
+  showToast({
+    message,
+    time: Infinity,
+    icon: ['fas', 'triangle-exclamation'],
+    buttons: [
+      { label: t('Cancel') },
+      managed
+        ? {
+            label: t('Settings.External Software Settings.Update yt-dlp'),
+            icon: ['fas', 'download'],
+            primary: true,
+            action: () => {
+              initializeManagedExternalSoftware(['yt-dlp'])
+                .catch(error => console.error('Failed to update yt-dlp', error))
+            }
+          }
+        : {
+            // A system yt-dlp updates through its package manager, or the source can be switched
+            label: t('Settings.Settings'),
+            icon: ['fas', 'gear'],
+            primary: true,
+            action: () => {
+              store.commit('setSettingsWindowSection', target.query.section)
+              store.dispatch('showSettingsWindow')
+            }
+          }
+    ]
+  })
+  recordNotification({
+    kind: 'tool-outdated',
+    ...target,
+    title: t('Settings.External Software Settings.External Software Settings'),
+    body: message
+  })
+}
+
+function forgetOutdatedYtDlpNotice() {
+  if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === null) return
+  localStorage.removeItem(OUTDATED_YT_DLP_NOTICE_KEY)
+  removeOverNotifications(entry => entry.kind === 'tool-outdated')
 }
 
 /**

@@ -33,7 +33,8 @@ export const NOTIFICATION_KIND_ICONS = {
   'youtube-subscriptions': ['fas', 'subscriptions'],
   'twitch-signed-out': ['fab', 'twitch'],
   'twitch-follows': ['fab', 'twitch'],
-  'tool-update-failed': ['fas', 'circle-exclamation']
+  'tool-update-failed': ['fas', 'circle-exclamation'],
+  'tool-outdated': ['fas', 'triangle-exclamation']
 }
 
 /**

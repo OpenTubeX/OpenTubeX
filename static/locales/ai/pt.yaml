@@ -1250,6 +1250,7 @@ Settings:
       System: Sistema (PATH ou caminho personalizado)
       Managed: Gerido pelo OpenTubeX
     Detected Version Template: 'Versão do yt-dlp detetada: {version}'
+    Outdated yt-dlp Template: 'O yt-dlp {version} está desatualizado. Atualize-o para a {minimum} ou posterior; caso contrário, os vídeos do YouTube poderão não ser reproduzidos.'
     Managed Not Downloaded: O yt-dlp ainda não foi transferido. Clique no botão abaixo para o transferir.
     System yt-dlp Missing Warning: O yt-dlp não foi encontrado no sistema. Instale-o, defina um caminho personalizado abaixo ou altere a origem para «Gerido pelo OpenTubeX».
     Download yt-dlp: Transferir yt-dlp
@@ -2398,7 +2399,6 @@ Change Format:
     Legacy: Um único ficheiro com vídeo e áudio combinados, limitado a resoluções mais baixas
     Audio: Apenas áudio, útil para poupar largura de banda ou ouvir em segundo plano
   yt-dlp Fallback Template: 'O yt-dlp não conseguiu fornecer as transmissões. Será utilizado o motor integrado: {error}'
-  yt-dlp Default Clients Fallback: Os clientes preferidos do yt-dlp não conseguiram fornecer transmissões reproduzíveis. Serão utilizados os clientes predefinidos do yt-dlp
   Built-in Fallback Template: 'O motor integrado não conseguiu reproduzir a transmissão. Será utilizado o yt-dlp: {error}'
 Share:
   Shared YouTube Link: "Ligação do YouTube partilhada"

@@ -1252,6 +1252,7 @@ Settings:
       System: Kerfið (PATH eða sérsniðin slóð)
       Managed: Umsjón OpenTubeX
     Detected Version Template: 'Útgáfa yt-dlp fannst: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} er úrelt. Uppfærðu í {minimum} eða nýrri, annars gætu YouTube-myndskeið ekki spilast.'
     Managed Not Downloaded: yt-dlp hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður.
     System yt-dlp Missing Warning: yt-dlp fannst ekki í kerfinu. Settu það upp, tilgreindu sérsniðna slóð fyrir neðan eða veldu "Umsjón OpenTubeX" sem uppruna.
     Download yt-dlp: Hlaða niður yt-dlp
@@ -2413,7 +2414,6 @@ Change Format:
     Legacy: Ein skrá með mynd og hljóði, takmörkuð við lægri upplausn
     Audio: Aðeins hljóð, hentugt til að spara bandbreidd eða hlusta í bakgrunni
   yt-dlp Fallback Template: 'yt-dlp gat ekki útvegað streymi, nota innbyggðu vélina í staðinn: {error}'
-  yt-dlp Default Clients Fallback: Valdir yt-dlp-biðlarar gátu ekki útvegað spilanlegt streymi, reyni sjálfgefna yt-dlp-biðlara í staðinn
   Built-in Fallback Template: 'Innbyggða vélin gat ekki spilað streymið, reyni yt-dlp í staðinn: {error}'
 Share:
   Shared YouTube Link: "Samnýttur YouTube-tengill"

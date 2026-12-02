@@ -1250,6 +1250,7 @@ Settings:
       System: 系統（PATH 或自訂路徑）
       Managed: 由 OpenTubeX 管理
     Detected Version Template: '偵測到的 yt-dlp 版本：{version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} 已過時。請更新至 {minimum} 或更新版本，否則 YouTube 影片可能無法播放。'
     Managed Not Downloaded: 尚未下載 yt-dlp。請按下方按鈕下載。
     System yt-dlp Missing Warning: 系統中找不到 yt-dlp。請安裝 yt-dlp、在下方設定自訂路徑，或將來源切換為「由 OpenTubeX 管理」。
     Download yt-dlp: 下載 yt-dlp
@@ -2400,7 +2401,6 @@ Change Format:
     Legacy: 影片與音訊合併在單一檔案中，僅支援較低解析度
     Audio: 僅播放音訊，適合節省頻寬或在背景收聽
   yt-dlp Fallback Template: 'yt-dlp 無法提供串流，改用內建引擎：{error}'
-  yt-dlp Default Clients Fallback: 偏好的 yt-dlp 用戶端無法提供可播放的串流，改用 yt-dlp 的預設用戶端
   Built-in Fallback Template: '內建引擎無法播放串流，改用 yt-dlp：{error}'
 Share:
   Shared YouTube Link: "分享的 YouTube 連結"

@@ -1253,6 +1253,7 @@ Settings:
       System: Sistem (PATH atau jalur khusus)
       Managed: Dikelola oleh OpenTubeX
     Detected Version Template: 'Versi yt-dlp yang terdeteksi: {version}'
+    Outdated yt-dlp Template: 'yt-dlp {version} sudah usang. Perbarui ke {minimum} atau yang lebih baru, jika tidak video YouTube mungkin tidak dapat diputar.'
     Managed Not Downloaded: yt-dlp belum diunduh. Klik tombol di bawah untuk mengunduhnya.
     System yt-dlp Missing Warning: yt-dlp tidak ditemukan di sistem Anda. Pasang yt-dlp, tentukan jalur khusus di bawah, atau ubah sumber ke "Dikelola oleh OpenTubeX".
     Download yt-dlp: Unduh yt-dlp
@@ -2424,7 +2425,6 @@ Change Format:
     Legacy: Satu berkas yang menggabungkan video dan audio, terbatas pada resolusi rendah
     Audio: Hanya audio, berguna untuk menghemat lebar pita atau mendengarkan di latar belakang
   yt-dlp Fallback Template: 'yt-dlp tidak dapat menyediakan stream, menggunakan mesin bawaan sebagai gantinya: {error}'
-  yt-dlp Default Clients Fallback: Klien yt-dlp pilihan tidak dapat menyediakan stream yang bisa diputar, mencoba klien bawaan yt-dlp sebagai gantinya
   Built-in Fallback Template: 'Mesin bawaan tidak dapat memutar stream, mencoba yt-dlp sebagai gantinya: {error}'
 Share:
   Shared YouTube Link: "Tautan YouTube yang dibagikan"

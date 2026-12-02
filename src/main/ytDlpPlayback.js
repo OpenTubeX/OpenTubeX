@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { ID_REGEX, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -210,19 +210,19 @@ export async function handleYtDlpGetSubtitle(event, url) {
  * without relying on the SABR streaming protocol.
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {string} videoId
- * @param {boolean} useDefaultClients
  * @param {boolean} useAuthentication
  * @param {boolean} includeSubtitles
  * @param {boolean} liveFromStart whether ongoing YouTube streams should list their `sq` segmented formats instead of HLS
+ * @param {boolean} preferHls whether signed-in extraction should also request an HLS manifest
  * @returns {Promise<YtDlpPlaybackInfo | { error: string } | null>}
  */
 export async function handleYtDlpGetPlaybackInfo(
   event,
   videoId,
-  useDefaultClients = false,
   useAuthentication = false,
   includeSubtitles = true,
-  liveFromStart = false
+  liveFromStart = false,
+  preferHls = false
 ) {
   if (!isTrustedSender(event)) {
     return null
@@ -232,11 +232,11 @@ export async function handleYtDlpGetPlaybackInfo(
 
   // Preloading a video while it is opened, or tabs restoring the same video,
   // request it at once. They share one extraction instead of running several.
-  const key = JSON.stringify([event.sender.id, videoId, useDefaultClients, useAuthentication, includeSubtitles, liveFromStart])
+  const key = JSON.stringify([event.sender.id, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls])
   let entry = playbackInfoRequests.get(key)
   // A reloaded renderer gets a new signal and must not share an aborted run.
   if (!entry || entry.signal !== signal) {
-    const request = getPlaybackInfo(event, signal, videoId, useDefaultClients, useAuthentication, includeSubtitles, liveFromStart)
+    const request = getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls)
     const current = { signal, request }
     entry = current
     playbackInfoRequests.set(key, current)
@@ -255,13 +255,13 @@ const playbackInfoRequests = new Map()
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {AbortSignal | undefined} signal aborted once the renderer exits
  * @param {string} videoId
- * @param {boolean} useDefaultClients
  * @param {boolean} useAuthentication
  * @param {boolean} includeSubtitles
  * @param {boolean} liveFromStart
+ * @param {boolean} preferHls
  * @returns {Promise<YtDlpPlaybackInfo | { error: string } | null>}
  */
-async function getPlaybackInfo(event, signal, videoId, useDefaultClients, useAuthentication, includeSubtitles, liveFromStart) {
+async function getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls) {
   if (typeof videoId !== 'string') {
     return null
   }
@@ -279,10 +279,10 @@ async function getPlaybackInfo(event, signal, videoId, useDefaultClients, useAut
   }
 
   if (
-    typeof useDefaultClients !== 'boolean' ||
     typeof useAuthentication !== 'boolean' ||
     typeof includeSubtitles !== 'boolean' ||
-    typeof liveFromStart !== 'boolean'
+    typeof liveFromStart !== 'boolean' ||
+    typeof preferHls !== 'boolean'
   ) {
     return null
   }
@@ -322,20 +322,7 @@ async function getPlaybackInfo(event, signal, videoId, useDefaultClients, useAut
 
   args.push(...playbackImpersonationArguments(mediaUrl))
 
-  if (isYouTubeVideo && useDefaultClients !== true) {
-    // Keep yt-dlp's account-aware defaults first. For authenticated playback,
-    // upstream recommends appending web_safari to obtain its merged HLS formats:
-    // https://github.com/yt-dlp/yt-dlp/issues/17143
-    // Without authentication, retain web_embedded for alternate audio and exclude
-    // Android VR URLs that can face selective PO-token enforcement. The renderer
-    // retries with yt-dlp's defaults if these formats are not playable.
-    args.push(
-      '--extractor-args',
-      useAuthentication
-        ? 'youtube:player_client=default,web_safari'
-        : 'youtube:player_client=default,web_embedded,-android_vr'
-    )
-  }
+  if (isYouTubeVideo) args.push(...playbackClientArguments(useAuthentication, preferHls))
 
   if (useAuthentication) {
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
