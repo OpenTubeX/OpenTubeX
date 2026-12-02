@@ -20,21 +20,14 @@
           aria-hidden="true"
         >{{ video.statusText }}</span>
       </p>
-      <div
-        class="activeVideoTrack"
-        role="progressbar"
+      <FtLinearProgress
+        class="activeVideoProgress"
+        flat
+        :value="video.percent"
+        :indeterminate="video.indeterminate"
         :aria-label="video.label"
-        :aria-valuenow="video.indeterminate ? undefined : video.percent"
         :aria-valuetext="video.statusText"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <div
-          class="activeVideoFill"
-          :class="{ indeterminate: video.indeterminate }"
-          :style="{ transform: `scaleX(${video.percent / 100})` }"
-        />
-      </div>
+      />
     </li>
   </ul>
 </template>
@@ -42,6 +35,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
 
 const props = defineProps({
   download: { type: Object, required: true }
@@ -99,35 +94,7 @@ const videos = computed(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.activeVideoTrack {
-  background: color-mix(in srgb, var(--accent-color) 24%, var(--secondary-card-bg-color));
-  block-size: 4px;
-  border-radius: var(--shape-corner-extra-small);
+.activeVideoProgress {
   margin-block-start: 3px;
-  overflow: hidden;
 }
-
-.activeVideoFill {
-  background: var(--accent-color);
-  block-size: 100%;
-  inline-size: 100%;
-  transform-origin: left;
-  transition: transform var(--motion-default-effects);
-}
-
-.activeVideoFill:dir(rtl) {
-  transform-origin: right;
-}
-
-.activeVideoFill.indeterminate {
-  animation: active-video-pulse 1.5s ease-in-out infinite;
-  transform: none !important;
-}
-
-@keyframes active-video-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 </style>

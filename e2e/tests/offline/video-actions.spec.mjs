@@ -274,7 +274,7 @@ test.describe('video downloads', () => {
       'https://github.com/yt-dlp/yt-dlp/issues?q=is%3Aissue%20sort%3Acreated-desc%20YouTube'
     )
     await expect(page.getByText(/then try switching the yt-dlp channel to Nightly or Master/)).toBeVisible()
-    await expect(page.locator('.downloadProgressBarTrack')).toHaveCount(0)
+    await expect(page.locator('.downloadProgressBar')).toHaveCount(0)
     const separatorSpacing = await page.locator('.downloadPromptCard').evaluate(prompt => ({
       above: Number.parseFloat(getComputedStyle(prompt.querySelector('.downloadProgress')).paddingBottom),
       below: Number.parseFloat(getComputedStyle(prompt.querySelector('.downloadFooter')).paddingTop)

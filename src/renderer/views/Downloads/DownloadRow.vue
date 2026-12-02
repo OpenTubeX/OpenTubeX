@@ -77,23 +77,14 @@
               {{ availabilityText }}
             </p>
           </div>
-          <div
+          <FtLinearProgress
             v-if="inProgress"
-            class="progressTrack"
-            role="progressbar"
+            class="downloadRowProgress"
+            :value="progressPercentage"
+            :indeterminate="download.status !== 'downloading' || download.live"
             :aria-label="download.title || t('Downloads.Downloading')"
-            :aria-valuenow="download.status === 'downloading' && !download.live ? progressPercentage : undefined"
             :aria-valuetext="statusText"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <div
-              class="progressFill"
-              :class="{ indeterminate: download.status !== 'downloading' || download.live }"
-              :style="{ transform: `scaleX(${progressPercentage / 100})` }"
-              aria-hidden="true"
-            />
-          </div>
+          />
           <p
             v-if="COMPACT ? compactSummary : summary"
             class="downloadSummary"
@@ -378,6 +369,7 @@
 <script setup>
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtLinearProgress from '../../components/FtLinearProgress/FtLinearProgress.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import { downloadFormats } from '../../helpers/downloadFilters'
 import FtRetryImage from '../../components/FtRetryImage.vue'

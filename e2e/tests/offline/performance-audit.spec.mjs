@@ -19,6 +19,35 @@ test.use({
   },
 })
 
+/**
+ * How far along the bar the active indicator reaches. Clip paths draw the
+ * progress without changing the layout, and they clip hit testing too.
+ * @param {import('@playwright/test').Locator} progress
+ */
+function activeIndicatorEnd(progress) {
+  return progress.evaluate(element => {
+    const bounds = element.getBoundingClientRect()
+    const active = element.querySelector('.linearProgressActive')
+    const rtl = getComputedStyle(element).direction === 'rtl'
+    const y = bounds.top + bounds.height / 2
+    let end = 0
+    for (let step = 1; step < 100; step++) {
+      const offset = bounds.width * step / 100
+      if (active.contains(document.elementFromPoint(rtl ? bounds.right - offset : bounds.left + offset, y))) {
+        end = step / 100
+      }
+    }
+    return end
+  })
+}
+
+/**
+ * @param {import('@playwright/test').Locator} progress
+ */
+function layoutWidths(progress) {
+  return progress.evaluate(element => [element.clientWidth, element.querySelector('.linearProgressActive').clientWidth])
+}
+
 test('download progress animates without changing layout width', { tag: '@scale' }, async ({ page }) => {
   await goTo(page, 'downloads')
   const setProgress = percent => page.evaluate(percent => {
@@ -27,21 +56,16 @@ test('download progress animates without changing layout width', { tag: '@scale'
   }, percent)
   await setProgress(10)
   const row = page.locator('.downloadRow').filter({ hasText: 'Progress animation fixture' })
-  const fill = row.locator('.progressFill')
-  const track = row.locator('.progressTrack')
-  const layoutWidth = await track.evaluate(element => element.clientWidth)
-  await expect.poll(() => fill.evaluate(element => element.clientWidth)).toBe(layoutWidth)
+  const progress = row.locator('.downloadRowProgress')
+  const widths = await layoutWidths(progress)
+  expect(widths[1]).toBe(widths[0])
   for (const direction of ['ltr', 'rtl']) {
     await row.evaluate((element, direction) => { element.dir = direction }, direction)
     await setProgress(90)
-    await expect.poll(() => fill.evaluate(element => element.getBoundingClientRect().width /
-      element.parentElement.getBoundingClientRect().width)).toBeCloseTo(0.9, 2)
-    expect(await fill.evaluate(element => element.clientWidth)).toBe(layoutWidth)
-    const bounds = await fill.boundingBox()
-    const parent = await track.boundingBox()
-    expect(direction === 'rtl' ? parent.x + parent.width - bounds.x - bounds.width : bounds.x - parent.x).toBeCloseTo(0, 0)
+    await expect.poll(() => activeIndicatorEnd(progress)).toBeCloseTo(0.9, 1)
+    expect(await layoutWidths(progress)).toEqual(widths)
     await setProgress(0)
-    await expect.poll(() => fill.evaluate(element => element.getBoundingClientRect().width)).toBe(0)
+    await expect.poll(() => activeIndicatorEnd(progress)).toBe(0)
   }
   await page.getByRole('dialog', { name: 'Downloads', exact: true }).press('Escape')
   await goTo(page, 'history')
@@ -50,21 +74,16 @@ test('download progress animates without changing layout width', { tag: '@scale'
   await video.locator('.title').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Download Video', exact: true }).click()
   const prompt = page.locator('.activeDownloadCard')
-  const promptFill = prompt.locator('.downloadProgressBarFill')
-  const promptTrack = prompt.locator('.downloadProgressBarTrack')
-  const promptLayoutWidth = await promptTrack.evaluate(element => element.clientWidth)
+  const promptProgress = prompt.locator('.downloadProgressBar')
+  const promptWidths = await layoutWidths(promptProgress)
+  expect(promptWidths[1]).toBe(promptWidths[0])
   for (const direction of ['ltr', 'rtl']) {
     await prompt.evaluate((element, direction) => { element.dir = direction }, direction)
     await setProgress(50)
-    await expect.poll(() => promptFill.evaluate(element => element.getBoundingClientRect().width /
-      element.parentElement.getBoundingClientRect().width)).toBeCloseTo(0.5, 2)
-    expect(await promptFill.evaluate(element => element.clientWidth)).toBe(promptLayoutWidth)
-    const bounds = await promptFill.boundingBox()
-    const parent = await promptTrack.boundingBox()
-    expect(direction === 'rtl' ? parent.x + parent.width - bounds.x - bounds.width : bounds.x - parent.x).toBeCloseTo(0, 0)
+    await expect.poll(() => activeIndicatorEnd(promptProgress)).toBeCloseTo(0.5, 1)
+    expect(await layoutWidths(promptProgress)).toEqual(promptWidths)
     await setProgress(142)
-    await expect.poll(() => promptFill.evaluate(element => element.getBoundingClientRect().width /
-      element.parentElement.getBoundingClientRect().width)).toBeCloseTo(1, 2)
+    await expect.poll(() => activeIndicatorEnd(promptProgress)).toBe(0.99)
   }
 })
 

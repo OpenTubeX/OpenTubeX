@@ -210,29 +210,8 @@
   gap: 6px;
 }
 
-.progressTrack {
-  background: color-mix(in srgb, var(--accent-color) 24%, var(--secondary-card-bg-color));
-  block-size: 7px;
-  border-radius: var(--shape-corner-extra-small);
-  margin-block: 10px;
-  overflow: hidden;
-}
-
-.progressFill {
-  background: var(--accent-color);
-  block-size: 100%;
-  inline-size: 100%;
-  transform-origin: left;
-  transition: transform var(--motion-default-effects);
-}
-
-.progressFill:dir(rtl) {
-  transform-origin: right;
-}
-
-.progressFill.indeterminate {
-  animation: download-pulse 1.5s ease-in-out infinite;
-  transform: none !important;
+.downloadRowProgress {
+  margin-block: 8px;
 }
 
 .emptyDownloads {
@@ -258,12 +237,6 @@
 .emptyDownloads > h2,
 .downloadSection h2 {
   letter-spacing: -0.01em;
-}
-
-@keyframes download-pulse {
-  50% {
-    opacity: 0.4;
-  }
 }
 
 .downloadActions :deep(.btn) {
@@ -305,7 +278,7 @@
   padding: 12px;
 }
 
-.compact.downloadRow:has(.progressTrack) {
+.compact.downloadRow:has(.downloadRowProgress) {
   grid-template-areas:
     'thumbnail text text'
     'progress progress actions'
@@ -336,7 +309,7 @@
   overflow: hidden;
 }
 
-.compact .progressTrack {
+.compact .downloadRowProgress {
   grid-area: progress;
 }
 
