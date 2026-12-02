@@ -127,11 +127,14 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
     case 'channel': {
       // Handles and custom names, whose ID the channel page resolves
       const channelUrl = new URLSearchParams(query).get('url')
-      if (channelUrl?.startsWith('https://www.youtube.com/')) {
-        return toYouTube ? channelUrl : `${origin}${new URL(channelUrl).pathname}`
-      }
       const tab = path.split('/').filter(p => p)[2]
       const section = (toYouTube ? YOUTUBE_CHANNEL_SECTIONS : INVIDIOUS_CHANNEL_SECTIONS).get(tab)
+      if (channelUrl?.startsWith('https://www.youtube.com/')) {
+        if (toYouTube) return channelUrl
+        // Invidious names some sections differently, so only the channel part stays
+        const channelPath = new URL(channelUrl).pathname.match(/^\/(?:@[^/]+|(?:c|user)\/[^/]+)/)?.[0] ?? new URL(channelUrl).pathname
+        return `${origin}${channelPath}${section ? `/${section}` : ''}`
+      }
       return `${origin}/channel/${id}${section ? `/${section}` : ''}`
     }
     case 'hashtag':
