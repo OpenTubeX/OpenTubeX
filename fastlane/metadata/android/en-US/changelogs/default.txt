@@ -1,7 +1,5 @@
-Highlights
-• Profiles can now keep their data, their settings, or both separate. With separate data, a profile has its own subscriptions, history, playlists, and queue. With separate settings, changes only apply to it, so a car profile can hide comments and live chat while sharing your subscriptions.
-
 New features
-• Watched comments of yours now also notify you when the video's creator hearts them.
-• Twitch livestreams now play without Twitch's ads, and also play on iPhone and iPad.
+• iOS: A new setting plays audio only while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video, and the video returns when you open the app again.
+• Android, iOS: Share downloaded files with other apps from a download's menu. On Android, Show in Folder is now called Open With…, since it opens the file in another app.
+• YouTube playlists can now be sorted by duration, title, author, or publish date.
 …and more
