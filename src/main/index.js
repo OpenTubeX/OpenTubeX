@@ -500,28 +500,27 @@ function runApp() {
           label: contextMenuLabel('Open in a New Tab'),
           // Only show the option for in-app URLs and not external ones
           visible: isInAppUrl,
+          // Resolves with the tab, which the link morphs into
           click: () => {
             const manager = TabManager.getFromWebContents(webContents)
-            if (manager) {
-              // Like in browsers, the current tab stays in front
-              manager.createTabWithPreferenceFromOpener(
-                {
-                  url: parameters.linkURL,
-                  makeActive: false,
-                  preloadInBackground: parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
-                },
-                manager.contextMenuTabId ?? manager.presentedTabId ?? manager.activeTabId
-              ).catch(error => {
-                console.error('Failed to open link in a new tab:', error)
-              })
-            }
+            // Like in browsers, the current tab stays in front
+            return manager?.createTabWithPreferenceFromOpener(
+              {
+                url: parameters.linkURL,
+                makeActive: false,
+                preloadInBackground: parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
+              },
+              manager.contextMenuTabId ?? manager.presentedTabId ?? manager.activeTabId
+            ).catch(error => {
+              console.error('Failed to open link in a new tab:', error)
+            })
           }
         },
         {
           label: contextMenuLabel('Open in an Incognito Tab'),
           visible: isInAppUrl,
           click: () => {
-            TabManager.getFromWebContents(webContents)?.createTabWithPreference({
+            return TabManager.getFromWebContents(webContents)?.createTabWithPreference({
               url: parameters.linkURL,
               makeActive: true,
               isIncognito: true

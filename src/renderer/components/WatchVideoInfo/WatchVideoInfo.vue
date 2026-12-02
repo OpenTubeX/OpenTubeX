@@ -1099,7 +1099,8 @@ function handleChannelLinkClick(event) {
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: !isMiddleClick,
-    lazyLoad: isUnloadedBackgroundTabClick(event)
+    lazyLoad: isUnloadedBackgroundTabClick(event),
+    morphFrom: event.currentTarget
   })
 }
 </script>

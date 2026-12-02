@@ -1545,7 +1545,7 @@ export default {
      * Run an action from the currently open custom context menu.
      * @param {number} sessionId
      * @param {string} actionId
-     * @returns {Promise<void>}
+     * @returns {Promise<{ tabId: string } | null>} the tab the action opened
      */
     execute: (sessionId, actionId) => {
       return ipcRenderer.invoke(IpcChannels.CONTEXT_MENU_EXECUTE, { sessionId, actionId })

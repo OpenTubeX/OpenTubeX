@@ -4533,7 +4533,8 @@ function handleInternalLinkShortcut(event, link) {
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: isCtrlOrCmdClick,
-    lazyLoad: isUnloadedBackgroundTabClick(event)
+    lazyLoad: isUnloadedBackgroundTabClick(event),
+    morphFrom: link
   })
   return true
 }
@@ -4814,7 +4815,8 @@ function handleLinkClick(event, link) {
       doCreateNewTab,
       isMiddleClick,
       lazyLoad: isUnloadedBackgroundTabClick(event),
-      channelTitle: linkText.startsWith('@') ? linkText : undefined
+      channelTitle: linkText.startsWith('@') ? linkText : undefined,
+      morphFrom: link
     })
   } else if (platformChannel) {
     openInternalPath({
@@ -4822,7 +4824,8 @@ function handleLinkClick(event, link) {
       doCreateNewWindow,
       doCreateNewTab,
       makeActive: !isMiddleClick,
-      lazyLoad: isUnloadedBackgroundTabClick(event)
+      lazyLoad: isUnloadedBackgroundTabClick(event),
+      morphFrom: link
     })
   } else {
     handleExternalLink(href, { background: isMiddleClick })
@@ -4845,7 +4848,8 @@ async function handleYoutubeLink(href, {
   isMiddleClick = false,
   lazyLoad = false,
   channelTitle = undefined,
-  tabId = null
+  tabId = null,
+  morphFrom = null
 } = {}) {
   // The viewer can switch tabs while the link resolves, so the link stays with the tab it came from
   const sourceTabId = tabId ?? (navigation ? navigation.getPresentedTabId() : null)
@@ -4862,7 +4866,7 @@ async function handleYoutubeLink(href, {
         state: options.title ? { tabTitle: options.title } : undefined
       })
     }
-    return openInternalPath({ ...options, lazyLoad, incognito })
+    return openInternalPath({ ...options, lazyLoad, incognito, morphFrom })
   }
 
   switch (result.urlType) {

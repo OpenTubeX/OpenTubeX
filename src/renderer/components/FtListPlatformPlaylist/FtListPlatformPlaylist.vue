@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="card"
     class="ft-list-video ft-list-item"
     :class="{ list: layout === 'list', grid: layout !== 'list' }"
     @contextmenu="openContextMenu"
@@ -145,7 +146,7 @@ const menuItems = computed(() => {
       shortLabel: t('New Tab'),
       icon: ['fas', 'arrow-up-right-from-square'],
       quickAction: true,
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON })
+      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom: card.value })
     })
   }
   if (process.env.IS_ELECTRON) {
@@ -161,7 +162,7 @@ const menuItems = computed(() => {
     items.push({
       label: t('Context Menu.Open in an Incognito Tab'),
       icon: ['fas', 'user-secret'],
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, incognito: true })
+      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, incognito: true, morphFrom: card.value })
     })
   }
   if (items.length > 0) items.push({ type: 'separator' })
@@ -181,6 +182,7 @@ const menuItems = computed(() => {
 })
 
 const menuButton = useTemplateRef('menuButton')
+const card = useTemplateRef('card')
 const {
   startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart,
   openContextMenu, openOptionsMenu, handleMenuKeydown,

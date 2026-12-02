@@ -65,50 +65,123 @@ export function requestWatchPageViewTransition(linkElement, { isShort, allowVisi
 }
 
 /**
- * Morph a clicked video thumbnail into a newly created background tab.
+ * Opens a tab and morphs what the user opened it from into the new tab in the
+ * tab bar: a video's thumbnail, an image in the clicked element such as a
+ * channel avatar or a notification's thumbnail, or else the element's box.
  *
- * @param {EventTarget | null} linkElement the clicked watch page link
- * @param {() => Promise<{ id?: string } | null>} createTab creates the background tab
+ * @template T
+ * @param {EventTarget | null} element the clicked link, button or card
+ * @param {() => Promise<T>} createTab creates the tab and resolves with it
+ * @returns {Promise<T>} the tab creation
  */
-export async function morphThumbnailIntoNewTab(linkElement, createTab) {
-  const found = !isReducedMotionEnabled() && linkElement instanceof HTMLElement
-    ? findThumbnail(linkElement)
-    : null
-  // Only an image can be cloned below; loading skeletons and icons are skipped.
-  const thumbnail = found instanceof HTMLImageElement ? found : null
-  const source = thumbnail?.getBoundingClientRect()
+export function morphIntoNewTab(element, createTab) {
+  const source = isReducedMotionEnabled() ? null : captureNewTabMorphSource(element)
   // Capture only the source geometry. Document View Transitions delay creation
   // until the old snapshot and freeze rendering while the new tab mounts.
-  const tab = await createTab()
-  if (!source?.width || !source.height || !tab?.id) return
+  const creation = createTab()
+  if (source) {
+    Promise.resolve(creation)
+      .then(tab => tab?.id ? animateIntoNewTab(source, tab.id) : undefined, () => {})
+      .catch(error => console.error('Failed to morph into the new tab:', error))
+  }
+  return creation
+}
 
+/** @param {EventTarget | null} element */
+function captureNewTabMorphSource(element) {
+  if (!(element instanceof HTMLElement)) return null
+
+  // A card's or channel row's title links to the same page as its thumbnail or
+  // avatar, which morphs instead.
+  const container = element instanceof HTMLAnchorElement
+    ? Array.from(element.closest('.ft-list-item, .channel')?.querySelectorAll('a[href]') ?? [])
+      .find(link => link.href === element.href && link.querySelector('.thumbnailImage, img')) ?? element
+    : element
+  // A video card's thumbnail morphs as a box while it still shows a loading shimmer.
+  const box = (container.querySelector('.thumbnailImage') && findThumbnail(container)) ||
+    Array.from(container.querySelectorAll('img')).find(isShownImage) ||
+    container
+  const rect = box.getBoundingClientRect()
+  if (!rect.width || !rect.height) return null
+
+  const style = getComputedStyle(box)
+  return {
+    rect,
+    image: box instanceof HTMLImageElement && isShownImage(box) ? box.currentSrc || box.src : null,
+    objectFit: style.objectFit,
+    borderRadius: getVisibleBorderRadius(box, style),
+    // Blurred thumbnails must stay blurred.
+    filter: style.filter
+  }
+}
+
+/**
+ * The corners the box shows, which for an image are often those of a wrapper
+ * of the same size that clips it.
+ * @param {HTMLElement} box
+ * @param {CSSStyleDeclaration} style its computed style
+ */
+function getVisibleBorderRadius(box, style) {
+  const rect = box.getBoundingClientRect()
+  for (let element = box; element; element = element.parentElement) {
+    const elementStyle = element === box ? style : getComputedStyle(element)
+    if (element !== box) {
+      const wrapper = element.getBoundingClientRect()
+      // A larger ancestor rounds corners the box does not reach.
+      if (Math.abs(wrapper.width - rect.width) > 1 || Math.abs(wrapper.height - rect.height) > 1) break
+      if (elementStyle.overflow === 'visible') continue
+    }
+    if (elementStyle.borderRadius !== '0px') return elementStyle.borderRadius
+  }
+  return '0px'
+}
+
+/** @param {HTMLImageElement} image */
+function isShownImage(image) {
+  // FtRetryImage keeps an image that is still loading as a hidden 1px box.
+  return image.complete && image.naturalWidth > 0 && image.offsetWidth > 1 && image.offsetHeight > 1
+}
+
+/**
+ * @param {NonNullable<ReturnType<typeof captureNewTabMorphSource>>} source
+ * @param {string} tabId
+ */
+async function animateIntoNewTab(source, tabId) {
   await nextTick()
-  const target = await waitForNewTabTarget(tab.id)
+  const target = await waitForNewTabTarget(tabId)
   const destination = target?.getBoundingClientRect()
   if (!destination?.width || !destination.height) return
 
-  const image = thumbnail.cloneNode(false)
-  image.removeAttribute('id')
-  image.removeAttribute('srcset')
-  image.src = thumbnail.currentSrc || thumbnail.src
-  image.alt = ''
-  image.setAttribute('aria-hidden', 'true')
-  image.className = 'newTabThumbnailMorph'
-  Object.assign(image.style, {
-    left: `${source.x}px`,
-    top: `${source.y}px`,
-    width: `${source.width}px`,
-    height: `${source.height}px`
+  const { rect } = source
+  let morph
+  if (source.image) {
+    morph = document.createElement('img')
+    morph.src = source.image
+    morph.alt = ''
+    morph.style.objectFit = source.objectFit
+  } else {
+    morph = document.createElement('div')
+    morph.classList.add('newTabMorphBox')
+  }
+  morph.classList.add('newTabMorph')
+  morph.setAttribute('aria-hidden', 'true')
+  Object.assign(morph.style, {
+    left: `${rect.x}px`,
+    top: `${rect.y}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    filter: source.filter
   })
-  document.body.append(image)
-  const animation = applyAnimationSpeed(image.animate([
+  if (source.borderRadius !== '0px') morph.style.borderRadius = source.borderRadius
+  document.body.append(morph)
+  const animation = applyAnimationSpeed(morph.animate([
     { transform: 'none', opacity: 1 },
     {
-      transform: `translate(${destination.x - source.x}px, ${destination.y - source.y}px) scale(${destination.width / source.width}, ${destination.height / source.height})`,
+      transform: `translate(${destination.x - rect.x}px, ${destination.y - rect.y}px) scale(${destination.width / rect.width}, ${destination.height / rect.height})`,
       opacity: 0
     }
   ], { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }))
-  animation.finished.then(() => image.remove(), () => image.remove())
+  animation.finished.then(() => morph.remove(), () => morph.remove())
 }
 
 /** @param {string} tabId */

@@ -16,6 +16,7 @@ test('background tab creation starts before an animation can capture the documen
   const context = vm.createContext({
     HTMLElement: Element,
     HTMLImageElement: Element,
+    HTMLAnchorElement: class {},
     applyAnimationSpeed: animation => animation,
     document: {
       documentElement: { classList: { add() {}, remove() {} } },
@@ -28,7 +29,7 @@ test('background tab creation starts before an animation can capture the documen
   })
   vm.runInContext(source, context)
   let created = 0
-  const opening = context.morphThumbnailIntoNewTab(new Element(), async () => {
+  const opening = context.morphIntoNewTab(new Element(), async () => {
     created++
     return null
   })
@@ -44,7 +45,7 @@ test('reduced motion opens the tab without measuring or cloning the thumbnail', 
   const context = vm.createContext({ HTMLElement: Element, HTMLImageElement: Element, isReducedMotionEnabled: () => true })
   vm.runInContext(source, context)
   let created = 0
-  await context.morphThumbnailIntoNewTab(new Element(), async () => { created++; return { id: 'new-tab' } })
+  await context.morphIntoNewTab(new Element(), async () => { created++; return { id: 'new-tab' } })
   assert.equal(created, 1)
 })
 

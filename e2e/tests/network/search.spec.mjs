@@ -189,7 +189,7 @@ test.describe('search', () => {
       const animate = Element.prototype.animate
       Element.prototype.animate = function (keyframes, options) {
         const animation = animate.call(this, keyframes, options)
-        if (this.classList.contains('newTabThumbnailMorph')) {
+        if (this.classList.contains('newTabMorph')) {
           animation.pause()
           window.__thumbnailMorphs.push(animation)
         }
@@ -207,20 +207,20 @@ test.describe('search', () => {
     await expect(page.locator(sel.tabs)).toHaveCount(2)
     await expect(page).toHaveURL(/#\/search\//)
     await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
-    await expect(page.locator('.newTabThumbnailMorph')).toHaveCount(1)
-    await expect(page.locator('.newTabThumbnailMorph')).toHaveCSS('pointer-events', 'none')
+    await expect(page.locator('.newTabMorph')).toHaveCount(1)
+    await expect(page.locator('.newTabMorph')).toHaveCSS('pointer-events', 'none')
 
     for (const index of [1, 2]) {
       const video = page.locator('.ft-list-video').nth(index)
       const link = video.locator(index === 1 ? '.title' : '.thumbnailLink')
       await link.click({ button: 'middle' })
       await expect(page.locator(sel.tabs)).toHaveCount(index + 2, { timeout: 3000 })
-      await expect(page.locator('.newTabThumbnailMorph')).toHaveCount(index + 1)
+      await expect(page.locator('.newTabMorph')).toHaveCount(index + 1)
     }
 
     expect(await page.evaluate(() => window.__backgroundDocumentSnapshots)).toBe(0)
     await page.evaluate(() => window.__thumbnailMorphs.forEach(animation => animation.finish()))
-    await expect(page.locator('.newTabThumbnailMorph')).toHaveCount(0)
+    await expect(page.locator('.newTabMorph')).toHaveCount(0)
 
     await page.evaluate(() => {
       document.documentElement.dataset.reducedMotion = 'reduce'

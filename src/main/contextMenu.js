@@ -882,7 +882,9 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
     if (!session || payload?.sessionId !== session.sessionId) return
 
     const action = session.actions.get(payload?.actionId)
-    if (action) await action()
+    const result = await action?.()
+    // Links opened in a new tab morph into it, which needs the tab's id
+    return typeof result?.id === 'string' ? { tabId: result.id } : null
   })
 
   ipcMain.handle(IpcChannels.RESOLVE_FAVICON, async (event, url) => {
