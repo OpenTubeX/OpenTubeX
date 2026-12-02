@@ -36,9 +36,22 @@
 
   &.list {
     .infoAndSubscribe {
+      column-gap: 12px;
+      justify-content: flex-start;
+
+      // Wrap the subscribe button below the name instead of squeezing it on phones
+      .info {
+        flex-basis: 10em;
+      }
+
       .channelSubscribeButton {
         margin-block: auto;
-        margin-inline: 7px;
+        // The column gap spaces it from the name, so a wrapped button lines up with it
+        margin-inline: 0 12px;
+
+        :deep(.buttonList) {
+          margin-inline: 0;
+        }
       }
     }
   }
