@@ -137,8 +137,13 @@ for (const [browse, autoplayVideos] of [[false, true], [true, false]]) {
       assert.match(lockedState, /PlaybackState \{state=(?:3|PLAYING\(3\)),/, 'first track is playing while locked')
       for (const number of sameVideo ? [3] : [2, 3]) {
         await expect.poll(() => {
-          const state = adb('shell', 'dumpsys', 'media_session')
-          return state.includes(`Offline queue track ${number}`) && /PlaybackState \{state=(?:3|PLAYING\(3\)), position=[1-9]/.test(state)
+          // The app reports a position only on state changes, seeks and
+          // stalls, and Android advances a playing one from its rate and
+          // update time (on the boot clock /proc/uptime reads), like controllers do.
+          const [uptime, state] = adb('shell', 'cat /proc/uptime; dumpsys media_session').split(/\n(.*)/s)
+          const playing = state.match(/PlaybackState \{state=(?:3|PLAYING\(3\)), position=(\d+), buffered position=-?\d+, speed=([\d.]+), updated=(\d+)/)
+          if (!state.includes(`Offline queue track ${number}`) || !playing) return false
+          return Number(playing[1]) + (Number.parseFloat(uptime) * 1000 - Number(playing[3])) * Number(playing[2]) >= 1000
         }, { timeout: sameDownload ? 60000 : 35000, intervals: [200] }).toBe(true)
         assert.match(adb('shell', 'dumpsys', 'power'), /mWakefulness=Asleep/, 'screen stays locked')
       }
