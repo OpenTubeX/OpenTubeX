@@ -137,6 +137,8 @@
             class="queueVideo externalQueueVideo"
             :to="item.route ?? `/watch/${item.videoId}`"
             :data-tab-title="item.title"
+            @click.capture="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
+            @auxclick.middle="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
             @click="playExternalQueuedVideo(item.queueItemId, $event)"
             @contextmenu="openContextMenu"
             @keydown="handleMenuKeydown"
@@ -205,6 +207,14 @@ import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
+import {
+  canOpenQueuedMediaInExternalPlayer,
+  isPlainLeftClick,
+  openQueuedItemInExternalPlayer,
+  openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
+  queuedMediaOpensInExternalPlayer,
+} from '../../helpers/externalMediaPlayer'
+import { useIncognitoTab } from '../../tabs/TabContext'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
@@ -301,9 +311,24 @@ function playQueuedVideo(queueItemId, opensWatchPage = true) {
   if (videoId && opensWatchPage && videoId !== props.currentVideoId) store.commit('setPlayedQueueVideoId', videoId)
 }
 
+const isIncognitoTab = useIncognitoTab()
+
 function playExternalQueuedVideo(queueItemId, event) {
-  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+  // The link prevents the default action itself, so this checks the mode instead.
+  const item = items.value.find(item => item.queueItemId === queueItemId)
+  if (!queuedMediaOpensInExternalPlayer(item) && isPlainLeftClick(event)) {
     playQueuedVideo(queueItemId)
+  }
+}
+
+/** This runs before the link navigates. */
+async function openQueuedMediaInExternalPlayer(queueItemId, event) {
+  const item = items.value.find(item => item.queueItemId === queueItemId)
+  if (!queuedMediaOpensInExternalPlayer(item)) return
+  emit('pause-player')
+  // Without pausing again, which could pause a video started in the meantime
+  if (await openQueuedMediaInExternalPlayerHelper(item, event, isIncognitoTab.value)) {
+    remove(queueItemId)
   }
 }
 
@@ -317,7 +342,19 @@ const openMenuQueueItemId = ref(null)
 function queueItemActions(queueItemId) {
   const index = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (index === -1) return []
+  const item = items.value[index]
   return [
+    ...(canOpenQueuedMediaInExternalPlayer(item)
+      ? [{
+          label: t('Video.External Player.OpenInTemplate', { externalPlayer: store.getters.getExternalPlayer }),
+          icon: ['fas', 'external-player'],
+          enabled: true,
+          run: () => {
+            emit('pause-player')
+            openQueuedItemInExternalPlayer(item, isIncognitoTab.value)
+          },
+        }]
+      : []),
     { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveWithKeyboard(queueItemId, -1) },
     { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveWithKeyboard(queueItemId, 1) },
     { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },

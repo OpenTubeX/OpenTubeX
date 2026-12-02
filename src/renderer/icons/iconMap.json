@@ -259,6 +259,10 @@
     "ri": "arrow-right-up-box-line",
     "material": "open-in-new-down"
   },
+  "external-player": {
+    "ri": "slideshow-3-line",
+    "material": "live-tv-outline-rounded"
+  },
   "eye": {
     "ri": "eye-line",
     "material": "visibility-outline"

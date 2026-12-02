@@ -39,6 +39,8 @@
               class="title"
               :to="entry.video.route ?? `/watch/${entry.video.videoId}`"
               :data-tab-title="entry.video.title"
+              @click.capture="openQueuedMediaInExternalPlayer(entry.video, $event)"
+              @auxclick.middle="openQueuedMediaInExternalPlayer(entry.video, $event)"
               @click="playExternalQueuedVideo(entry.video, $event)"
             >
               <FtRetryImage
@@ -71,6 +73,12 @@ import FtRetryImage from '../FtRetryImage.vue'
 
 import store from '../../store/index'
 import { attachTvRowScroll } from '../../helpers/tvRowScroll'
+import {
+  isPlainLeftClick,
+  openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
+  queuedMediaOpensInExternalPlayer,
+} from '../../helpers/externalMediaPlayer'
+import { useIncognitoTab } from '../../tabs/TabContext'
 
 // A row longer than this is more than a remote would ever reach.
 const MAX_VIDEOS = 20
@@ -102,8 +110,11 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits(['pause-player'])
+
 const { t } = useI18n()
 const headingId = useId()
+const isIncognitoTab = useIncognitoTab()
 
 // In the order they play: the queue, the rest of the playlist, then recommendations.
 const entries = computed(() => {
@@ -153,8 +164,22 @@ function playQueuedVideo(video, opensWatchPage = true) {
  * @param {MouseEvent} event
  */
 function playExternalQueuedVideo(video, event) {
-  if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+  // The link prevents the default action itself, so this checks the mode instead.
+  if (!queuedMediaOpensInExternalPlayer(video) && isPlainLeftClick(event)) {
     playQueuedVideo(video)
+  }
+}
+
+/**
+ * This runs before the link navigates.
+ * @param {{ queueItemId: string, videoId: string }} video
+ * @param {MouseEvent} event
+ */
+async function openQueuedMediaInExternalPlayer(video, event) {
+  if (!queuedMediaOpensInExternalPlayer(video)) return
+  emit('pause-player')
+  if (await openQueuedMediaInExternalPlayerHelper(video, event, isIncognitoTab.value)) {
+    playQueuedVideo(video, false)
   }
 }
 </script>

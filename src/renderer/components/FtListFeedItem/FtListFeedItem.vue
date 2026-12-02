@@ -48,8 +48,8 @@
           :to="to"
           :data-tab-title="data.title"
           :aria-label="data.title"
-          @click="markAsOpened"
-          @auxclick.middle="markAsOpened"
+          @click.capture="handleLinkClick"
+          @auxclick.middle="handleLinkClick"
         >
           <FtRetryImage
             v-if="thumbnail"
@@ -90,6 +90,16 @@
         >
           {{ t('Video.Watched') }}
         </div>
+        <FtIconButton
+          v-if="canOpenInExternalPlayer && !externalPlayerIsDefaultViewingMode"
+          :title="externalPlayerItem.label"
+          :icon="externalPlayerItem.icon"
+          class="externalPlayerIcon"
+          theme="base"
+          :padding="7"
+          :size="16"
+          @click="openInExternalPlayer"
+        />
       </div>
       <div class="info">
         <RouterLink
@@ -97,8 +107,8 @@
           :to="to"
           :data-tab-title="data.title"
           :title="store.getters.getTitleLineLimit > 0 ? data.title : null"
-          @click="markAsOpened"
-          @auxclick.middle="markAsOpened"
+          @click.capture="handleLinkClick"
+          @auxclick.middle="handleLinkClick"
         >
           <h3
             class="h3Title"
@@ -220,6 +230,7 @@ import {
   formatViewCount,
   getRelativeTimeFromDate,
   openExternalLink,
+  openInExternalPlayer as openExternalPlayer,
   openInternalPath,
   shareLink,
   showToast
@@ -364,6 +375,45 @@ function markAsUnseen() {
   markUnseen([props.data])
 }
 
+const externalPlayer = computed(() => store.getters.getExternalPlayer)
+// External players take the same web addresses as the media page.
+const canOpenInExternalPlayer = computed(() => process.env.IS_ELECTRON && externalPlayer.value !== '' && historyId.value !== null)
+const externalPlayerIsDefaultViewingMode = computed(() => canOpenInExternalPlayer.value &&
+  store.getters.getDefaultViewingMode === 'external_player')
+const externalPlayerItem = computed(() => ({
+  label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
+  icon: ['fas', 'external-player'],
+  run: openInExternalPlayer
+}))
+
+/**
+ * Like YouTube videos, the item counts as opened and watched once the player has started.
+ */
+async function openInExternalPlayer() {
+  const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
+  const opened = await openExternalPlayer({
+    url: props.data.url,
+    startTime: saveProgress && !props.data.isLive ? historyEntry.value?.watchProgress ?? 0 : 0,
+    playbackRate: props.data.isLive ? null : store.getters.getDefaultPlayback,
+  })
+  if (!opened || isIncognitoTab.value) return
+  if (store.getters.getRememberHistory && !props.data.isLive) {
+    setWatched(true)
+  } else {
+    markAsSeen()
+  }
+}
+
+/** @param {MouseEvent} event */
+function handleLinkClick(event) {
+  if (externalPlayerIsDefaultViewingMode.value) {
+    event.preventDefault()
+    openInExternalPlayer()
+    return
+  }
+  markAsOpened()
+}
+
 const showDownloadPrompt = ref(false)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)
 watch(canDownload, (enabled) => {
@@ -437,6 +487,8 @@ const queueVideo = computed(() => ({
   authorId: getExternalMediaAuthorId(props.data.platform, props.data.channelId),
   thumbnail: props.data.thumbnail,
   ...(props.data.duration > 0 ? { lengthSeconds: props.data.duration } : {}),
+  // Like on the media page, live streams start live and stay out of the history in the external player.
+  ...(props.data.isLive ? { isLive: true } : {}),
   route: to.value
 }))
 // The media page only exists where yt-dlp plays the item.
@@ -490,6 +542,7 @@ const menuItems = computed(() => {
       run: () => openElsewhere({ incognito: true })
     })
   }
+  if (canOpenInExternalPlayer.value) items.push({ ...externalPlayerItem.value, actionId: 'externalPlayer' })
   if (items.length > 0) items.push({ type: 'separator' })
   if (canQueue.value) {
     items.push({

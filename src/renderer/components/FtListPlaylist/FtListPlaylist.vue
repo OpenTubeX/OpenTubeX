@@ -235,7 +235,7 @@ const playlistMenuItems = computed(() => {
   if (externalPlayer.value !== '' && !isUserPlaylist.value) {
     items.push({
       label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
-      icon: ['fas', 'up-right-from-square'],
+      icon: ['fas', 'external-player'],
       run: handleExternalPlayer,
     })
   }

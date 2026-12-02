@@ -2,7 +2,7 @@ import { chmod, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 
-import { defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
+import { answerNextMessageBox, defaultThemeClass, choosePickerPaths, dropInlineHandlerViolations, expect, expectOverlayScrollRange, goTo, repoRoot, sel, setWindowSize, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_PATH, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
@@ -2012,6 +2012,56 @@ test('external media starts at the default playback speed', async ({ app, page }
   const video = page.locator(`${activeTab} .videoPlayer video`)
   await waitForPlayback(page)
   await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.5)
+})
+
+test('external media opens in the external player from its page and from lists', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+  const mediaUrl = 'https://www.twitch.tv/videos/123456789'
+  await prepareTwitchYtDlp(app, page, mediaUrl, false)
+  const executable = path.join(app.userDataDir, 'capture-player-arguments.mjs')
+  const capturedArguments = path.join(app.userDataDir, 'player-arguments.json')
+  await writeFile(executable, "import { writeFileSync } from 'node:fs'\nwriteFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)))\n")
+  await choosePickerPaths(app, page, { externalPlayerExecutable: process.execPath })
+  await page.evaluate(async ({ executable, capturedArguments }) => {
+    const store = window.$store
+    await store.dispatch('updateExternalPlayer', 'mpv')
+    await store.dispatch('updateDefaultPlayback', 1.5)
+    await store.dispatch('updateExternalPlayerCustomArgs', JSON.stringify([executable, capturedArguments]))
+    await store.dispatch('updateHideSideBarOnWatchPages', false)
+  }, { executable, capturedArguments })
+  const launchedArguments = async () => {
+    try {
+      return JSON.parse(await readFile(capturedArguments, 'utf8'))
+    } catch (error) {
+      if (error.code === 'ENOENT') return null
+      throw error
+    }
+  }
+
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  await video.evaluate(element => element.pause())
+  await video.evaluate(seekAsViewer, 12)
+  await video.evaluate(element => element.play())
+  await answerNextMessageBox(app, 1)
+  await page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Open in mpv' }).click()
+  // The player continues where and how fast the page played.
+  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(mediaUrl)
+  const [start, speed] = (await launchedArguments()).slice(0, 2)
+  expect(Number(start.replace('--start=', ''))).toBeGreaterThanOrEqual(12)
+  expect(speed).toBe('--speed=1.5')
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+
+  // As the default viewing mode, clicking the media in lists opens it there too.
+  await rm(capturedArguments)
+  await page.evaluate(() => window.$store.dispatch('updateDefaultViewingMode', 'external_player'))
+  await goTo(page, 'history')
+  const item = page.locator(`${activeTab} .ft-list-item`, { hasText: 'A Twitch broadcast' })
+  await item.locator('.title').click()
+  await expect.poll(async () => (await launchedArguments())?.at(-1)).toBe(mediaUrl)
+  await expect(page).toHaveURL(/#\/history/)
+  await expect(item.locator('.videoWatched')).toBeVisible()
 })
 
 test('external media applies and saves the playback settings of its platform channel', async ({ app, page }) => {

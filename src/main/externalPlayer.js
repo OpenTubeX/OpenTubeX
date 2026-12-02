@@ -7,9 +7,11 @@ import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { isTrustedSender } from './ipc'
 import { UnsupportedPlayerActions } from '../constants'
+import { isYtDlpMediaUrl } from '../ytDlpArguments'
 
 /**
  * @typedef ExternalPlayerPayload
+ * @property {string | undefined | null} [url] media from another site, which replaces the video and playlist
  * @property {string | undefined | null} [videoId]
  * @property {string | undefined | null} [playlistId]
  * @property {number | undefined | null} [startTime]
@@ -50,17 +52,11 @@ const externalPlayerCmdArgs = new Map()
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {ExternalPlayerPayload} payload
- * @returns {Promise<ExternalPlayerResult | null>} null when nothing was requested
+ * @returns {Promise<ExternalPlayerResult | null>} null when nothing was requested,
+ *   from a window in the background or without an external player
  */
 export async function handleOpenInExternalPlayer(event, payload) {
   if (!isTrustedSender(event) || !event.sender.isFocused()) {
-    return null
-  }
-
-  const hasValidVideoId = typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
-  const hasValidPlaylistId = typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
-
-  if (!hasValidVideoId && !hasValidPlaylistId) {
     return null
   }
 
@@ -72,6 +68,23 @@ export async function handleOpenInExternalPlayer(event, payload) {
     return null
   }
 
+  // From here on, the user asked for a launch, so a refusal is reported as a failure.
+  /** @type {ExternalPlayerResult} */
+  const refused = { externalPlayer, unsupportedActions: [], isPlaylist: false, status: 'failed' }
+
+  // Like yt-dlp, players only get web addresses without credentials from other sites
+  const hasValidUrl = isYtDlpMediaUrl(payload.url)
+  const hasValidVideoId = !hasValidUrl && typeof payload.videoId === 'string' && payload.videoId.length === 11 && ID_REGEX.test(payload.videoId)
+  const hasValidPlaylistId = !hasValidUrl && typeof payload.playlistId === 'string' && payload.playlistId.length > 2 && ID_REGEX.test(payload.playlistId)
+
+  if (!hasValidUrl && !hasValidVideoId && !hasValidPlaylistId) {
+    return refused
+  }
+
+  const hasVideo = hasValidUrl || hasValidVideoId
+  // The parsed form, so no stray characters reach the player
+  const videoUrl = hasValidUrl ? new URL(payload.url).href : `https://www.youtube.com/watch?v=${payload.videoId}`
+
   if (externalPlayerCmdArgs.size === 0) {
     await loadExternalPlayerData()
   }
@@ -79,7 +92,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const cmdArgs = externalPlayerCmdArgs.get(externalPlayer)
 
   if (cmdArgs === undefined) {
-    return null
+    return refused
   }
 
   const args = []
@@ -95,7 +108,7 @@ export async function handleOpenInExternalPlayer(event, payload) {
   const customArgs = parseCustomArguments((await settings._findOne('externalPlayerCustomArgs'))?.value)
   if (customArgs === null) {
     console.error('Invalid external player arguments')
-    return null
+    return refused
   }
 
   if (customArgs.length > 0) {
@@ -111,8 +124,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
       } else if (!ignoreWarnings) {
         unsupportedActions.push(UnsupportedPlayerActions.OPENING_PLAYLISTS)
       }
-    } else if (hasValidVideoId) {
-      args.push(`${cmdArgs.videoUrl}https://www.youtube.com/watch?v=${payload.videoId}`)
+    } else if (hasVideo) {
+      args.push(`${cmdArgs.videoUrl}${videoUrl}`)
     }
   } else {
     if (typeof payload.startTime === 'number' && payload.startTime > 0) {
@@ -187,8 +200,8 @@ export async function handleOpenInExternalPlayer(event, payload) {
         unsupportedActions.push(UnsupportedPlayerActions.OPENING_PLAYLISTS)
       }
 
-      if (hasValidVideoId) {
-        args.push(`${cmdArgs.videoUrl}https://www.youtube.com/watch?v=${payload.videoId}`)
+      if (hasVideo) {
+        args.push(`${cmdArgs.videoUrl}${videoUrl}`)
       }
     }
   }

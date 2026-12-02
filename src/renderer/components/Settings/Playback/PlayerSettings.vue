@@ -1777,7 +1777,7 @@ const VIEWING_MODE_ICONS = {
   fullscreen: ['fas', 'fullscreen'],
   fullscreen_always_on: ['fas', 'fullscreen'],
   pip: ['fas', 'picture-in-picture'],
-  external_player: ['fas', 'up-right-from-square'],
+  external_player: ['fas', 'external-player'],
 }
 
 /**

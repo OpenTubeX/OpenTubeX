@@ -304,6 +304,7 @@
                   :playlist-id="playlistId"
                   :playlist-type="playlistType"
                   :recommendations="hideRecommendedVideos ? [] : displayedRecommendations"
+                  @pause-player="pausePlayer"
                 />
               </template>
               <template #shorts-fullscreen-metadata>
