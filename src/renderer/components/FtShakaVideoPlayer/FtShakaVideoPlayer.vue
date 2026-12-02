@@ -4914,8 +4914,11 @@ function getSecondsBehindLive(seekRangeEnd, displayTime) {
   // Like Shaka, count playback as live until it falls a second behind the edge,
   // and once live, until it falls another second behind. While the edge steps,
   // playback that seeks to Shaka's edge falls up to a segment behind the
-  // smoothed one until Shaka's edge moves, so that is still live too.
-  const liveThreshold = (liveEdgeSteps ? segmentDuration : 0) + (liveEdgeLatched ? 2 : 1)
+  // smoothed one until Shaka's edge moves, so that is still live too. Paused
+  // playback only falls further behind, so it doesn't become live again just
+  // because the edge turned out to step.
+  const segmentAllowance = liveEdgeSteps && (liveEdgeLatched || !controls.getVideo().paused) ? segmentDuration : 0
+  const liveThreshold = segmentAllowance + (liveEdgeLatched ? 2 : 1)
   liveEdgeLatched = !controls.isSeeking() && behindLive < liveThreshold
   return liveEdgeLatched ? 0 : Math.floor(behindLive)
 }
