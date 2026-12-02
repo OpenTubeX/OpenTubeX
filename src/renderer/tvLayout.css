@@ -1,0 +1,125 @@
+/* The TV layout: a navigation rail instead of the header, side navigation and
+   tabs, and pages that a remote moves through from across the room. */
+:root.appTvLayout .app.tvLayout {
+  --tv-nav-rail-width: calc(var(--safe-area-inset-inline-start) + 72px);
+
+  /* Keep a length so the header's height can be added inside calc(). */
+  /* stylelint-disable-next-line length-zero-no-unit */
+  --top-nav-height: 0px;
+
+  padding-inline: var(--tv-nav-rail-width) var(--safe-area-inset-inline-end);
+}
+
+:root.appTvLayout .app.tvLayout > .routerView {
+  margin-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  margin-inline: 16px 0;
+}
+
+/* Content sits on the background, as in Android TV's own apps, instead of on cards. */
+.app.tvLayout > .routerView .ft-card {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+/* How much the focus lifts an item. The focused item stays inside the margin
+   that TVs may crop. */
+:root.appTvLayout {
+  --tv-focus-scale: 1.05;
+
+  scroll-padding-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+}
+
+:root[data-reduced-motion='reduce'].appTvLayout {
+  --tv-focus-scale: 1;
+}
+
+/* Items in lists are a single stop, so the focus lifts the whole item. */
+:root.appTvLayout .ft-list-item {
+  transition: scale var(--motion-fast-effects), background-color var(--motion-fast-effects), box-shadow var(--motion-fast-effects);
+}
+
+:root.appTvLayout:not(.hideOutlines) .ft-list-item:has(.title:focus-visible):not(:has(.ft-list-item .title:focus-visible)) {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--tv-focus-ring-color, var(--primary-color));
+  outline-offset: 0;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+  scale: var(--tv-focus-scale);
+}
+
+/* Holding the center opens the item's menu, which has these actions too. */
+:root.appTvLayout .ft-list-item :is(.playlistIcons, .externalPlayerIcon, .optionsButton) {
+  display: none;
+}
+
+/* Home's shelves are rows of large items, which scroll along with the focus. */
+:root.appTvLayout .mediaGrid {
+  grid-template-columns: none;
+  grid-auto-columns: 208px;
+  grid-auto-flow: column;
+  gap: 20px;
+}
+
+:root.appTvLayout .mediaGrid a {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 0;
+  background: none;
+}
+
+/* Downloads and reminders form rows of their own width, too. */
+:root.appTvLayout .homePage .activityList {
+  grid-template-columns: none;
+  grid-auto-columns: 300px;
+  grid-auto-flow: column;
+}
+
+/* stylelint-disable-next-line a11y/no-outline-none -- the thumbnail shows the focus */
+:root.appTvLayout .mediaGrid :is(a:hover, a:focus-visible, a:active) {
+  outline: none;
+  background: none;
+  box-shadow: none;
+  color: var(--primary-text-color);
+}
+
+:root.appTvLayout .mediaThumbnail {
+  inline-size: 100%;
+  border-radius: var(--shape-corner-medium);
+  transition: scale var(--motion-fast-effects), box-shadow var(--motion-fast-effects);
+}
+
+:root.appTvLayout:not(.hideOutlines) a:focus-visible > .mediaThumbnail {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 2px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+  scale: var(--tv-focus-scale);
+}
+
+/* A TV's screen is too short for headers that stay while its pages scroll. */
+:root.appTvLayout .subscriptionsHeader,
+:root.appTvLayout .trendingPage .pageHeader,
+:root.appTvLayout .popularPage .pageHeader {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* The video covers the margin that the page keeps above itself. */
+:root.appPlayerFullWindow .app.tvLayout::before {
+  display: none;
+}
+
+/* The pages scroll along with the remote's focus, so their scrollbar would only
+   sit in the margin that TVs may crop. */
+:root.appTvLayout body > .os-scrollbar {
+  display: none;
+}
+
+/* The playlist's details beside its videos end above the TV's margin. */
+:root.appTvLayout .playlistPage {
+  --playlist-bottom-inset: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+}

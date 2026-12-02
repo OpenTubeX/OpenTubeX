@@ -1,0 +1,149 @@
+import { localDateKey } from './digitalWellbeing.js'
+
+// Ticks further apart than this mean a suspended or heavily delayed timer, not playback.
+const MAX_TICK_GAP_MS = 5000
+const FLUSH_THRESHOLD_MS = 10000
+
+/**
+ * @typedef {object} PendingWatchTime
+ * @property {string} date
+ * @property {number} milliseconds
+ * @property {import('./watchStatsChannels.js').WatchTimeSource | null} source
+ */
+
+/**
+ * Accumulates played time per local day, and per channel and video, for the watch statistics.
+ *
+ * @param {() => boolean} isCounting whether elapsed time currently counts as watched
+ * @param {(date: string, seconds: number, retry: boolean, source: import('./watchStatsChannels.js').WatchTimeSource | null) => Promise<unknown>} record
+ *   persists watched seconds for a day and resolves to `false` when the write failed. `retry` marks seconds that were
+ *   already counted once and are only written again. Zero seconds only mark the source's video as completed.
+ * @param {object} [options]
+ * @param {() => number} [options.now]
+ * @param {() => { id?: string, name?: string, videoId?: string } | null} [options.getSource]
+ *   the channel and video that are playing, or null when the playback has no known channel
+ */
+export function createWatchTimeTracker(isCounting, record, { now = Date.now, getSource = () => null } = {}) {
+  /** @type {number|null} */
+  let lastTick = null
+  /** @type {Map<string, PendingWatchTime>} */
+  let pending = new Map()
+  // Time that was counted but failed to save.
+  /** @type {Map<string, PendingWatchTime>} */
+  let unsaved = new Map()
+  // Writes that fail after a clear() must not restore the cleared time.
+  let generation = 0
+  // The videos already counted as completed on their day
+  /** @type {Set<string>} */
+  let completed = new Set()
+
+  function currentSource() {
+    const source = getSource()
+    return source?.id && source.videoId ? { id: source.id, name: source.name ?? '', videoId: source.videoId } : null
+  }
+
+  /**
+   * @param {Map<string, PendingWatchTime>} entries
+   * @param {string} date
+   * @param {PendingWatchTime['source']} source
+   */
+  function entryFor(entries, date, source) {
+    const key = JSON.stringify([date, source?.id ?? null, source?.videoId ?? null])
+    let entry = entries.get(key)
+    if (!entry) {
+      entry = { date, milliseconds: 0, source }
+      entries.set(key, entry)
+    } else if (source) {
+      // Keep the name that loaded last, and a completion counted before
+      entry.source = { ...source, name: source.name || entry.source?.name || '', ...(source.completed || entry.source?.completed ? { completed: true } : {}) }
+    }
+    return entry
+  }
+
+  function persistPending() {
+    // A completion goes with the failed time of its video, which can be what
+    // starts the day: completing a video alone does not.
+    for (const [key, entry] of pending) {
+      const failed = unsaved.get(key)
+      if (!failed || !entry.source?.completed) continue
+      failed.source = { ...entry.source }
+      if (entry.milliseconds === 0) pending.delete(key)
+    }
+    // Retries go first, so the datastore saves them before the new time.
+    const batches = [
+      ...[...unsaved.values()].map(entry => ({ entry, retry: true })),
+      ...[...pending.values()].map(entry => ({ entry, retry: false })),
+    ]
+    pending = new Map()
+    unsaved = new Map()
+    const written = generation
+    return Promise.all(batches.map(async ({ entry, retry }) => {
+      if (await record(entry.date, entry.milliseconds / 1000, retry, entry.source) === false && written === generation) {
+        const failed = entryFor(unsaved, entry.date, entry.source)
+        failed.milliseconds += entry.milliseconds
+      }
+    }))
+  }
+
+  /** @param {Map<string, PendingWatchTime>} entries */
+  function sum(entries) {
+    let total = 0
+    for (const entry of entries.values()) total += entry.milliseconds
+    return total
+  }
+
+  const tracker = {
+    get lastTick() {
+      return lastTick
+    },
+    get pendingMilliseconds() {
+      return sum(pending) + sum(unsaved)
+    },
+    /** Call on every playback time update. */
+    track() {
+      if (!isCounting()) {
+        lastTick = null
+        return
+      }
+
+      const time = now()
+      if (lastTick !== null) {
+        const elapsed = time - lastTick
+        if (elapsed > 0 && elapsed <= MAX_TICK_GAP_MS) {
+          entryFor(pending, localDateKey(time), currentSource()).milliseconds += elapsed
+        }
+      }
+      lastTick = time
+
+      // Keep the baseline so continuous playback does not lose the next interval.
+      // Only new time triggers a write, so failed writes retry with the next batch instead of on every tick.
+      if (sum(pending) >= FLUSH_THRESHOLD_MS) {
+        persistPending()
+      }
+    },
+    /** Counts the playing video as completed today, with the next write. Later calls on the same day do nothing. */
+    markCompleted() {
+      const source = currentSource()
+      if (!source) return
+      const date = localDateKey(now())
+      const key = JSON.stringify([date, source.id, source.videoId])
+      if (completed.has(key)) return
+      completed.add(key)
+      entryFor(pending, date, { ...source, completed: true })
+    },
+    /** Persists pending time and starts a new baseline, e.g. when playback stops. */
+    flush() {
+      lastTick = null
+      return persistPending()
+    },
+    clear() {
+      lastTick = null
+      pending = new Map()
+      unsaved = new Map()
+      completed = new Set()
+      generation++
+    },
+  }
+
+  return tracker
+}

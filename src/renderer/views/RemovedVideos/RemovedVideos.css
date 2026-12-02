@@ -1,0 +1,191 @@
+.removedVideosPage {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvw;
+  margin-block: 0 60px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.pageTitle {
+  padding-block-start: var(--page-title-offset);
+}
+
+.headingIcon {
+  color: var(--primary-color);
+}
+
+.removedVideosDescription,
+.removedVideosEmpty {
+  margin-block: 0 16px;
+  color: var(--tertiary-text-color);
+}
+
+.removedVideosEmpty {
+  margin-block: 24px;
+  text-align: center;
+}
+
+.trackingOff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-block-end: 16px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: calc(12px * var(--ui-roundness));
+  background-color: var(--secondary-card-bg-color);
+}
+
+.removedVideoFilters {
+  --settings-control-margin: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.removedVideoList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.removedVideo {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+  border-radius: calc(12px * var(--ui-roundness));
+}
+
+.removedVideo.highlighted {
+  background-color: var(--secondary-card-bg-color);
+}
+
+.removedVideoThumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(8px * var(--ui-roundness));
+  background-color: var(--secondary-card-bg-color);
+  color: var(--tertiary-text-color);
+}
+
+.removedVideoThumbnail :deep(img) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.removedVideoThumbnail .blur,
+.removedVideoThumbnail .blur :deep(img) {
+  filter: blur(20px);
+}
+
+.thumbnailFallback {
+  font-size: 1.5rem;
+}
+
+.removedVideoDuration {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  padding-block: 1px;
+  padding-inline: 4px;
+  border-radius: calc(4px * var(--ui-roundness));
+  background-color: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.removedVideoDetails {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.removedVideoTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--primary-text-color);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.removedVideoChannel {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.removedVideoTitle:hover,
+.removedVideoChannel:hover {
+  text-decoration: underline;
+}
+
+.removedVideoStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.removedVideoStatus[data-status='deleted'],
+.removedVideoStatus[data-status='unavailable'] {
+  color: var(--destructive-color);
+}
+
+.removedVideoDates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--tertiary-text-color);
+  font-size: 0.8125rem;
+}
+
+.removedVideoActions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Narrow pages keep the actions as icons beside the details. */
+@container (inline-size < 760px) {
+  .actionLabel {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+}
+
+@container (inline-size < 520px) {
+  .removedVideo {
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 12px;
+  }
+
+  .removedVideoActions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,95 @@
+name: Apple TV
+
+on:
+  # The tests only run on macOS runners, which are scarce, so pull requests
+  # don't run them. Each push to development that changes the app or its core
+  # runs them, and the nightly run covers changes to the shared code.
+  push:
+    branches: [ development ]
+    paths:
+      - 'tvos/**'
+      - 'src/tvos/**'
+      - '.github/workflows/tvos.yml'
+      - '.github/workflows/package-tvos.yml'
+      - '_scripts/*[Tt]vos*'
+      # Shared with the iOS app
+      - 'ios/App/App/LibraryDatabasePlugin.swift'
+      - 'ios/App/App/SecretStoragePlugin.swift'
+  schedule:
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+cache-mode: none
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  simulator:
+    if: github.repository == 'OpenTubeX/OpenTubeX' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: false
+    - run: pnpm run ci
+    - run: pnpm run tvos:prepare
+    - name: Boot an Apple TV simulator
+      timeout-minutes: 20
+      run: |
+        python3 - <<'PY'
+        import json, os, subprocess
+        def devices():
+            data = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '--json']))
+            return [device for runtime, group in data['devices'].items() if '.tvOS-' in runtime for device in group]
+        if not devices():
+            # Runner images don't always include the tvOS simulator.
+            subprocess.run(['xcodebuild', '-downloadPlatform', 'tvOS'], check=True)
+        found = devices()
+        if not found:
+            raise SystemExit('No tvOS simulator installed')
+        device = next((device for device in found if device['name'].startswith('Apple TV 4K')), found[-1])
+        subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=240)
+        with open(os.environ['GITHUB_ENV'], 'a') as output:
+            output.write('SIMULATOR_ID=' + device['udid'] + '\n')
+        PY
+    - name: Build and test without Apple credentials
+      timeout-minutes: 20
+      run: |
+        xcodebuild -project tvos/OpenTubeX.xcodeproj -scheme OpenTubeX \
+          -destination "platform=tvOS Simulator,id=$SIMULATOR_ID" \
+          -derivedDataPath tvos/DerivedData -resultBundlePath tvos/TestResults \
+          CODE_SIGN_IDENTITY=- test
+    - name: Preserve simulator test results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: tvos-tests
+        path: |
+          tvos/TestResults.xcresult
+          tvos/TestResults
+        if-no-files-found: ignore
+
+  device:
+    name: Package device IPA
+    if: github.event_name == 'workflow_dispatch'
+    needs: simulator
+    permissions:
+      contents: read
+    uses: ./.github/workflows/package-tvos.yml
+    with:
+      snapshot: true

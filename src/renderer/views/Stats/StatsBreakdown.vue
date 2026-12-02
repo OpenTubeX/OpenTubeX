@@ -1,0 +1,309 @@
+<template>
+  <article
+    class="breakdownCard"
+    :aria-labelledby="headingId"
+  >
+    <div class="chartHeading breakdownHeading">
+      <div>
+        <p class="eyebrow">
+          {{ t('Stats.Breakdown') }}
+        </p>
+        <h2 :id="headingId">
+          {{ periodLabel }}
+        </h2>
+      </div>
+      <div class="headingActions">
+        <FtSelect
+          v-if="rows.length > 1"
+          class="sortSelect"
+          :placeholder="t('Stats.Sort by')"
+          size-to-content
+          :value="selectedSort"
+          :select-names="sortNames"
+          :select-values="SORTS"
+          :icon="['fas', 'arrow-down-wide-short']"
+          @change="selectedSort = $event"
+        />
+        <span class="chartScale">
+          {{ t('Stats.In total', { duration: formatDuration(totalSeconds) }) }}
+        </span>
+      </div>
+    </div>
+
+    <FtTabs
+      v-if="groupSummaries.length > 0"
+      class="breakdownTabs"
+      variant="segmented"
+      role="tablist"
+      :aria-label="t('Stats.Breakdown')"
+    >
+      <button
+        v-for="view in VIEWS"
+        :id="`${panelId}-${view}`"
+        :key="view"
+        type="button"
+        role="tab"
+        :aria-controls="panelId"
+        :aria-selected="selectedView === view"
+        :tabindex="selectedView === view ? 0 : -1"
+        @click="selectView(view)"
+        @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
+        @keydown.home.prevent="selectView(VIEWS[0], true)"
+        @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
+      >
+        <FtIcon
+          :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
+          aria-hidden="true"
+        />
+        {{ view === 'channels' ? t('Stats.Channels') : t('Stats.Groups') }}
+      </button>
+    </FtTabs>
+
+    <div
+      :id="panelId"
+      :role="groupSummaries.length > 0 ? 'tabpanel' : null"
+      :aria-labelledby="groupSummaries.length > 0 ? `${panelId}-${shownView}` : null"
+    >
+      <ol
+        v-if="rows.length > 0"
+        class="breakdownList"
+      >
+        <li
+          v-for="row in shownRows"
+          :key="row.id"
+        >
+          <component
+            :is="row.to ? 'router-link' : row.groupId ? 'button' : 'div'"
+            class="breakdownRow"
+            :class="{ interactive: row.to || row.groupId }"
+            v-bind="row.to ? { to: row.to } : row.groupId ? { type: 'button' } : {}"
+            @click="row.groupId && openGroup(row.groupId)"
+          >
+            <span
+              v-if="shownView === 'groups'"
+              class="groupIcon"
+              aria-hidden="true"
+            >
+              <FtIcon :icon="['fas', row.icon]" />
+            </span>
+            <FtChannelAvatar
+              v-else-if="showAvatars"
+              class="rowAvatar"
+              :thumbnail="row.thumbnail"
+            />
+            <span class="rowMain">
+              <span class="rowTitle">
+                <span
+                  class="rowName"
+                  dir="auto"
+                >{{ row.name }}</span>
+                <strong class="rowTime">{{ formatDuration(row.seconds) }}</strong>
+              </span>
+              <span
+                class="rowBar"
+                aria-hidden="true"
+              >
+                <span :style="{ inlineSize: `${row.share}%` }" />
+              </span>
+              <span class="rowMeta">{{ row.meta }}</span>
+            </span>
+          </component>
+        </li>
+      </ol>
+      <p
+        v-else
+        class="breakdownEmpty"
+      >
+        {{ t('Stats.No channel data') }}
+      </p>
+    </div>
+
+    <FtButton
+      v-if="rows.length > COLLAPSED_ROWS"
+      class="showAllButton"
+      :label="showAll ? t('Stats.Show fewer') : t('Stats.Show all', { count: rows.length })"
+      :icon="showAll ? ['fas', 'angle-up'] : ['fas', 'angle-down']"
+      background-color="var(--secondary-card-bg-color)"
+      text-color="var(--primary-text-color)"
+      @click="showAll = !showAll"
+    />
+
+    <p
+      v-if="shownView === 'groups' && rows.length > 0"
+      class="breakdownNote"
+    >
+      {{ t('Stats.Group totals overlap') }}
+    </p>
+    <p
+      v-if="unattributedSeconds >= 60"
+      class="breakdownNote"
+    >
+      {{ t('Stats.Unattributed time', { duration: formatDuration(unattributedSeconds) }) }}
+    </p>
+  </article>
+</template>
+
+<script setup>
+import { FtIcon } from '@opentubex/icons'
+import { computed, nextTick, ref, useId, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+
+import FtButton from '../../components/FtButton/FtButton.vue'
+import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vue'
+import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import FtTabs from '../../components/FtTabs/FtTabs.vue'
+import store from '../../store'
+import { getPlatformChannelRoute } from '../../../platforms/index'
+import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { getCachedChannelInfo } from '../../helpers/channel-preferences'
+import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
+import { findFollowedChannel } from '../../helpers/platformFeed'
+import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
+
+const props = defineProps({
+  /** The watch time per channel of each day in the period */
+  channelsByDate: {
+    type: Object,
+    required: true
+  },
+  /** All watch time in the period, also the time without a known channel */
+  totalSeconds: {
+    type: Number,
+    required: true
+  },
+  periodLabel: {
+    type: String,
+    required: true
+  },
+  formatDuration: {
+    type: Function,
+    required: true
+  }
+})
+
+const { locale, t } = useI18n()
+const router = useRouter()
+
+const VIEWS = ['channels', 'groups']
+const SORTS = ['time', 'videos', 'completion']
+const COLLAPSED_ROWS = 8
+
+const headingId = useId()
+const panelId = useId()
+const selectedView = ref('channels')
+const selectedSort = ref('time')
+const showAll = ref(false)
+
+const sortNames = computed(() => [t('Stats.Watch time'), t('Stats.Videos'), t('Stats.Completion rate')])
+const showAvatars = computed(() => !store.getters.getHideChannelAvatars)
+const channelLinks = computed(() => !store.getters.getDisableChannelLinks)
+
+const channelSummaries = computed(() => summarizeChannelWatchTime(props.channelsByDate))
+const groupSummaries = computed(() => summarizeGroupWatchTime(channelSummaries.value, store.getters.getSubscriptionGroupList))
+// Without groups that have watch time, the channels are all there is to show.
+const shownView = computed(() => groupSummaries.value.length > 0 ? selectedView.value : 'channels')
+const unattributedSeconds = computed(() => Math.max(0,
+  props.totalSeconds - channelSummaries.value.reduce((total, channel) => total + channel.seconds, 0)))
+
+const percentFormatter = computed(() => new Intl.NumberFormat(locale.value, { style: 'percent' }))
+
+/**
+ * @param {{ seconds: number, videos: number, completed: number }} summary
+ */
+function completionRate(summary) {
+  return summary.videos > 0 ? summary.completed / summary.videos : 0
+}
+
+/** @param {import('../../helpers/watchStatsChannels').ChannelWatchSummary} summary */
+function formatMeta(summary) {
+  return [
+    t('Stats.Video count', { count: summary.videos }, summary.videos),
+    t('Stats.Completed share', { percent: percentFormatter.value.format(completionRate(summary)) }),
+    t('Stats.Average per video', { duration: props.formatDuration(summary.videos > 0 ? summary.seconds / summary.videos : 0) }),
+  ].join(' · ')
+}
+
+function thumbnailUrl(url) {
+  if (typeof url !== 'string' || url === '') return null
+  const absolute = url.startsWith('//') ? `https:${url}` : url
+  return store.getters.getBackendPreference === 'invidious'
+    ? youtubeImageUrlToInvidious(absolute, store.getters.getCurrentInvidiousInstanceUrl)
+    : absolute
+}
+
+// External media saves the avatar of its channel with its history entries, which are newest first.
+const historyAvatars = computed(() => {
+  const avatars = new Map()
+  for (const entry of store.getters.getHistoryCacheSorted) {
+    if (entry.authorThumbnail && entry.authorId && !avatars.has(entry.authorId)) avatars.set(entry.authorId, entry.authorThumbnail)
+  }
+  return avatars
+})
+
+/** @param {import('../../helpers/watchStatsChannels').ChannelWatchSummary} summary */
+function channelRow(summary) {
+  const platformChannel = parseExternalMediaAuthorId(summary.id)
+  // Only what is already known about a channel: the list makes no requests.
+  const known = platformChannel
+    ? findFollowedChannel(platformChannel.platform, platformChannel.id)
+    : getCachedChannelInfo(summary.id, store.getters.getSubscribedChannelsById)
+  const name = summary.name || known?.name || t('Stats.Unknown channel')
+  return {
+    to: !channelLinks.value
+      ? null
+      : platformChannel ? getPlatformChannelRoute(platformChannel.platform, platformChannel.id) : `/channel/${summary.id}`,
+    thumbnail: thumbnailUrl((platformChannel ? known?.avatar : known?.thumbnail) || historyAvatars.value.get(summary.id)),
+    name,
+  }
+}
+
+const rows = computed(() => {
+  const groupIcons = new Map(store.getters.getSubscriptionGroupList.map(group => [group.id, group.icon ?? 'layer-group']))
+  const summaries = shownView.value === 'groups' ? groupSummaries.value : channelSummaries.value
+  const maximum = Math.max(...summaries.map(summary => summary.seconds), 1)
+  const compare = {
+    time: (a, b) => b.seconds - a.seconds,
+    videos: (a, b) => b.videos - a.videos || b.seconds - a.seconds,
+    completion: (a, b) => completionRate(b) - completionRate(a) || b.seconds - a.seconds,
+  }[selectedSort.value]
+
+  return summaries.toSorted(compare).map(summary => {
+    const details = shownView.value === 'groups'
+      ? { to: null, groupId: summary.id, icon: groupIcons.get(summary.id), name: summary.name }
+      : channelRow(summary)
+    const meta = shownView.value === 'groups'
+      ? `${t('Stats.Channel count', { count: summary.channels }, summary.channels)} · ${formatMeta(summary)}`
+      : formatMeta(summary)
+    return {
+      ...details,
+      id: summary.id,
+      seconds: summary.seconds,
+      share: summary.seconds / maximum * 100,
+      meta,
+    }
+  })
+})
+
+const shownRows = computed(() => showAll.value ? rows.value : rows.value.slice(0, COLLAPSED_ROWS))
+
+watch(shownView, () => { showAll.value = false })
+
+/**
+ * @param {string} view
+ * @param {boolean} [focus]
+ */
+async function selectView(view, focus = false) {
+  selectedView.value = view
+  if (!focus) return
+  await nextTick()
+  document.getElementById(`${panelId}-${view}`)?.focus()
+}
+
+function openGroup(groupId) {
+  store.dispatch('selectSubscriptionGroup', groupId)
+  router.push('/subscriptions')
+}
+</script>
+
+<style scoped src="./StatsBreakdown.css" />

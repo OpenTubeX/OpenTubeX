@@ -1,0 +1,39 @@
+:global(.promptCard.videoSummaryPrompt.fixedLayout) {
+  inline-size: min(560px, 100%);
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.summaryHeader {
+  flex: 0 0 auto;
+}
+
+/* Keeps the default top margin that other prompt titles use as their top padding */
+.summaryTitle {
+  margin-block-end: 0;
+}
+
+.summaryVideoTitle {
+  margin-block: 4px 0;
+  color: var(--secondary-text-color);
+  overflow-wrap: anywhere;
+}
+
+.summaryParagraph,
+.summaryMessage {
+  margin-block: 0 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.summaryDisclaimer {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.875em;
+}
+
+.summaryClose {
+  min-block-size: 48px;
+  inline-size: 100%;
+  margin: 0;
+}

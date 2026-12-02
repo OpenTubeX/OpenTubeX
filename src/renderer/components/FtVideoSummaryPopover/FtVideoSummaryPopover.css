@@ -1,0 +1,78 @@
+/* Material 3 rich tooltip: a tonal surface at elevation level 2 that only
+   shows information, so the pointer passes through it. */
+.videoSummaryPopover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  inline-size: min(360px, calc(100vw - 16px));
+  max-block-size: calc(100vh - 16px);
+  margin: 0;
+  padding-block: 12px;
+  padding-inline: 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--md-sys-color-surface-container, color-mix(in srgb, var(--card-bg-color) 94%, var(--primary-text-color)));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  color: var(--primary-text-color);
+  font-family: var(--app-font-family);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform-origin: left top;
+
+  /* Only opacity and transform animate, so the compositor runs the animation
+     at full frame rate even while the main thread is busy. */
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--motion-fast-effects),
+    transform var(--motion-fast-effects),
+    display var(--motion-fast-effects) allow-discrete,
+    overlay var(--motion-fast-effects) allow-discrete;
+}
+
+.videoSummaryPopover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-fast-effects),
+    transform var(--motion-fast-spatial),
+    display var(--motion-fast-effects) allow-discrete,
+    overlay var(--motion-fast-effects) allow-discrete;
+}
+
+.videoSummaryPopover[data-placement='left'] {
+  transform-origin: right top;
+}
+
+.videoSummaryPopover[data-placement='above'] {
+  transform-origin: left bottom;
+}
+
+@starting-style {
+  .videoSummaryPopover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.popoverHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 8px;
+  font-weight: 600;
+}
+
+.popoverParagraph {
+  margin-block: 0 8px;
+}
+
+.popoverDisclaimer {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  line-height: 16px;
+}

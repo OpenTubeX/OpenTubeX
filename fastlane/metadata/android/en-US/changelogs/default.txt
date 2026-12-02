@@ -1,0 +1,7 @@
+Highlights
+• Profiles can now keep their data, their settings, or both separate. With separate data, a profile has its own subscriptions, history, playlists, and queue. With separate settings, changes only apply to it, so a car profile can hide comments and live chat while sharing your subscriptions.
+
+New features
+• Watched comments of yours now also notify you when the video's creator hearts them.
+• Twitch livestreams now play without Twitch's ads, and also play on iPhone and iPad.
+…and more
