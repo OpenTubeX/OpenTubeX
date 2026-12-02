@@ -40,6 +40,7 @@ Global:
     Watching Count: 1 vaatamas | {count} vaatamas
     Like Count: 1 meeldimine | {count} meeldimist
     Comment Count: 1 kommentaar | {count} kommentaari
+  New: Uus
 Version {versionNumber} is now available!  Click for more details: 'Versioon {versionNumber} in nüüd saadaval! Lisateavet leiad siit'
 Download From Site: 'Laadi veebisaidist alla'
 
@@ -91,6 +92,7 @@ Search Filters:
     VR180: VR180-video
   Clear Filters: Eemalda filtrid
   No results found: Tulemusi ei leidunud. Proovi muid otsingusõnu või kohenda otsingufiltreid
+  Possible Age Restriction Hint: YouTube võib olla sellele otsingupäringule kehtestanud vanusepiirangu.
 Subscriptions:
     # On Subscriptions Page
   Subscriptions: 'Tellimused'
@@ -1048,6 +1050,7 @@ Search Bar:
   Remove: Eemalda
   Open Search Container: Ava otsingukointeiner
   Search: Otsi
+  Use Suggestion: Kasuta soovitust
 External link opening has been disabled in the general settings: Väliste linkide avamine on üldistes seadistustes keelatud
 Are you sure you want to open this link?: Oled kindel, et soovid seda linki avada?
 New Window: Uus aken
@@ -1101,6 +1104,8 @@ Search Listing:
     8K: 8K
     VR180: VR180
     360 Video: 360°
+    Members Only: Ainult liikmetele
+    Possibly AI-generated: Võib olla tehisaru loodud
 shortcutJoinOperator: +
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 Keys:
@@ -1211,13 +1216,15 @@ Close Confirmation:
   Hide Window: Peida aken
   Quit: Välju
   Never Ask Again: Ära iialgi enam küsi seda
-  Background Sync Warning: Väljumisel peatub tellimuste taustal värskendamine.
+  Background Sync Warning: Väljumisel peatub tellimuste taustal uuendamine.
 Older Version Changes:
   Title: Muudatused vanemast versioonist
 Library Format Changed:
   Message: Sinu kogu kasutab nüüd uut salvestusvormingut.
 Close Multiple Tabs Confirmation:
   Close Tabs: Sulge {count} vahekaarti
+  Title: Kas sulged mitu vahekaarti?
+  Message: Järgnevaga sulged {count} vahekaarti.
 Load Multiple Tabs Confirmation:
   Title: Kas laadid mitu vahekaarti?
   Message: Järgnevaga laadid {count} vahekaarti.
@@ -1236,3 +1243,9 @@ See changes and update: Vaata muudatusi ja uuenda
 Dismiss: Loobu
 Update to {version}: Uuenda versioonini {version}
 Download for Apple Silicon: Laadi alla Apple siliconi jaoks
+Close Window Confirmation:
+  Title: Kas sulged akna?
+  Message: Selles aknas on {count} vahekaarti. Kas soovid selle kindlasti sulgeda?
+  Close Window: Sulge aken
+Stats:
+  Replace old device: Asenda vana seade
