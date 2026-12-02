@@ -1,5 +1,5 @@
 /* Material 3 Expressive linear progress indicator. The active indicator is a
-   travelling wave (or a flat bar), followed by a gap, the remaining track and
+   traveling wave (or a flat bar), followed by a gap, the remaining track and
    a stop indicator at its end. Only clip paths and transforms change, so
    progress updates and the wave run on the compositor without layout. */
 .linearProgress {
