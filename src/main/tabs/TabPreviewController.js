@@ -258,6 +258,9 @@ export class TabPreviewController {
     const presentedTab = this.manager.presentedTabId == null ? null : this.manager.tabs.get(this.manager.presentedTabId)
     if (presentedTab != null && !this.manager._getTabLoadingState(presentedTab)) {
       this.scheduleRefresh(presentedTab)
+      // A capture still running keeps the previous filter, and a refresh
+      // during it would only wait for that capture, so start another after it.
+      presentedTab.previewCapturePromise?.finally(() => this.scheduleRefresh(presentedTab)).catch(() => {})
     }
   }
 
