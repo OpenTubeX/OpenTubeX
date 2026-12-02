@@ -39,6 +39,13 @@ test('saving a thumbnail never replaces an existing file', async () => {
     assert.equal(await readFile(path.join(directory, 'Channel - Title.jpg'), 'utf8'), 'existing')
     assert.equal(await readFile(second, 'utf8'), 'second')
     assert.equal((await readdir(directory)).length, 3)
+
+    // A name at the length limit is shortened to fit its suffix
+    const longName = `${'ä'.repeat(125)}a.jpg`
+    await writeFile(path.join(directory, longName), 'existing')
+    const shortened = path.basename(await writeNewFile(directory, longName, encoder.encode('long').buffer))
+    assert.equal(shortened, `${'ä'.repeat(123)} (1).jpg`)
+    assert.ok(Buffer.byteLength(shortened) <= 255)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

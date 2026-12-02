@@ -7,6 +7,7 @@ import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { handleTrusted, onTrusted, sendToAppWindows } from './ipc'
 import { settingSyncMessage, writeSynced } from './datastoreSync'
+import { writeNewFile } from './writeNewFile'
 
 /**
  * Lets the user pick a folder for an image setting and saves it.
@@ -94,7 +95,8 @@ export function setupScreenshotFolderIpc() {
     try {
       await asyncFs.mkdir(directory, { recursive: true })
 
-      await asyncFs.writeFile(filePath, new DataView(arrayBuffer))
+      // Screenshots taken within the same second share a name by default.
+      await writeNewFile(directory, path.basename(filePath), arrayBuffer)
     } catch (error) {
       console.error('WRITE_TO_DEFAULT_FOLDER failed', error)
       // throw a new error so that we don't expose the real error to the renderer

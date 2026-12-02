@@ -387,6 +387,9 @@ const actions = {
 
   parseScreenshotCustomFileName: function({ rootState }, payload) {
     const { pattern = rootState.settings.screenshotFilenamePattern, date, playerTime, videoId } = payload
+    // Splitting whole milliseconds keeps %s and %t consistent and avoids the
+    // float noise of `playerTime % 1`.
+    const playerTimeMs = Math.round(playerTime * 1000)
     const keywords = [
       ['%Y', date.getFullYear()], // year 4 digits
       ['%M', (date.getMonth() + 1).toString().padStart(2, '0')], // month 2 digits
@@ -395,8 +398,8 @@ const actions = {
       ['%N', date.getMinutes().toString().padStart(2, '0')], // minute 2 digits
       ['%S', date.getSeconds().toString().padStart(2, '0')], // second 2 digits
       ['%T', date.getMilliseconds().toString().padStart(3, '0')], // millisecond 3 digits
-      ['%s', parseInt(playerTime)], // video position second n digits
-      ['%t', (playerTime % 1).toString().slice(2, 5) || '000'], // video position millisecond 3 digits
+      ['%s', Math.floor(playerTimeMs / 1000)], // video position second n digits
+      ['%t', (playerTimeMs % 1000).toString().padStart(3, '0')], // video position millisecond 3 digits
       ['%i', videoId] // video id
     ]
 

@@ -2,6 +2,9 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { createMediaServer } from './dlnaMediaServer.js'
 
+// Container demuxers, which don't open other addresses, unlike playlist and manifest ones
+const MEDIA_DEMUXERS = 'mov,matroska,mp3,aac,ogg,flac,wav'
+
 async function listen(server) {
   await new Promise((resolve, reject) => {
     server.once('error', reject)
@@ -52,7 +55,9 @@ export async function createMuxedMediaServer(videoUrl, audioUrl, address, token,
     const args = ['-nostdin', '-hide_banner', '-loglevel', 'error']
     for (const url of urls) {
       if (options.startSeconds > 0) args.push('-ss', String(options.startSeconds))
-      args.push('-i', url)
+      // A source that serves a DASH or HLS manifest would otherwise make FFmpeg
+      // fetch the addresses in it itself, past the relay's address checks.
+      args.push('-protocol_whitelist', 'http,tcp', '-format_whitelist', MEDIA_DEMUXERS, '-i', url)
     }
     args.push('-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags',
       '+frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1')

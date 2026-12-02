@@ -1,4 +1,4 @@
-import { mergeSeenMarks, parseSeenMarks } from './seenMarks.js'
+import { mergeSeenMarks } from './seenMarks.js'
 
 export const MAX_SUBSCRIPTION_SEEN_POSTS = 10000
 
@@ -12,10 +12,6 @@ export const SEEN_POST_MARKS = {
   )),
   merge: (previous, entry) => ({ postId: entry.postId, seenAt: Math.max(previous?.seenAt ?? 0, entry.seenAt) }),
   latest: entry => entry.seenAt,
-}
-
-export function parseSubscriptionSeenPosts(value) {
-  return parseSeenMarks(SEEN_POST_MARKS, value)
 }
 
 export function mergeSubscriptionSeenPosts(local, remote) {

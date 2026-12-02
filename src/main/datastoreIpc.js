@@ -178,7 +178,11 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           return null
 
         case DBActions.GENERAL.DELETE:
-          if (typeof data !== 'string') return null
+          // Deleting resets a setting to its default, which the guard treats like an empty value
+          if (!canRendererWriteSetting(data, '')) {
+            console.warn(`Refused a renderer delete of the ${String(data)} setting`)
+            return null
+          }
           await baseHandlers.settings.delete(data)
           onSettingDeleted(data)
           return null

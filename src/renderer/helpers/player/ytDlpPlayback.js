@@ -171,13 +171,13 @@ export function reserveYtDlpPlaybackSourceCache(entries) {
   playbackSourceCache.ensureCapacity(entries)
 }
 
-async function cacheYtDlpPlaybackSource(videoId, cacheKey, source) {
+async function cacheYtDlpPlaybackSource(videoId, cacheKey, source, persist) {
   if (source.isLive) return
 
   if (playbackSourceCache.set(videoId, cacheKey, source)) {
     notifyPlaybackSourceCacheChanged()
   }
-  if (source.expiryDate === null) return
+  if (source.expiryDate === null || !persist) return
 
   // Playback does not wait for the main process to serialize and write the
   // cache file. The in-memory cache above already serves this source.
@@ -1006,6 +1006,8 @@ async function createLiveDashManifestSrc(formats) {
  * @param {boolean} [vr180] whether the backend identified a VR180 video. yt-dlp's
  *   mesh formats of those pack both eyes and mix with flat ones, so only the flat
  *   view is used.
+ * @param {boolean} [persist] whether a new extraction may be saved to the disk
+ *   cache, which incognito tabs leave alone
  * @returns {Promise<YtDlpPlaybackSource | null>}
  */
 export function getYtDlpPlaybackSource(
@@ -1015,17 +1017,18 @@ export function getYtDlpPlaybackSource(
   cachedOnly = false,
   includeSubtitles = true,
   preferVrHls = false,
-  vr180 = false
+  vr180 = false,
+  persist = true
 ) {
   if (cachedOnly) {
-    return loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, true, includeSubtitles, preferVrHls, vr180)
+    return loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, true, includeSubtitles, preferVrHls, vr180, persist)
   }
 
   const requestKey = JSON.stringify([videoId, cacheKey, useAuthentication, includeSubtitles, preferVrHls, vr180])
   const pendingLoad = pendingPlaybackSourceLoads.get(requestKey)
   if (pendingLoad !== undefined) return pendingLoad
 
-  const promise = loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, false, includeSubtitles, preferVrHls, vr180)
+  const promise = loadYtDlpPlaybackSource(videoId, cacheKey, useAuthentication, false, includeSubtitles, preferVrHls, vr180, persist)
     .finally(() => {
       if (pendingPlaybackSourceLoads.get(requestKey) === promise) {
         pendingPlaybackSourceLoads.delete(requestKey)
@@ -1042,7 +1045,8 @@ async function loadYtDlpPlaybackSource(
   cachedOnly,
   includeSubtitles,
   preferVrHls,
-  vr180
+  vr180,
+  persist
 ) {
   preferVrHls &&= !vr180
   const effectiveCacheKey = effectivePlaybackSourceCacheKey(cacheKey, useAuthentication, preferVrHls, vr180)
@@ -1219,7 +1223,7 @@ async function loadYtDlpPlaybackSource(
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
-        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source)
+        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
         return source
       }
     }
@@ -1267,7 +1271,7 @@ async function loadYtDlpPlaybackSource(
         if (needsPanorama) {
           if (!source.incomplete) flatVrSource = source
         } else {
-          await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source)
+          await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
           return source
         }
       }
@@ -1318,7 +1322,7 @@ async function loadYtDlpPlaybackSource(
         format.url === info.hlsManifestUrl || format.manifestUrl === info.hlsManifestUrl
       )
       if (deferIncompleteSource(source, [...manifestFormats, ...source.legacyFormats])) continue
-      await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source)
+      await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
       return source
     }
 
@@ -1349,7 +1353,7 @@ async function loadYtDlpPlaybackSource(
           flatVrSource ??= source
           continue
         }
-        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source)
+        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
         return source
       }
     }

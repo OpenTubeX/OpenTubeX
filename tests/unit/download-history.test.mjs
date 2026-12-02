@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import * as fsPromises from 'node:fs/promises'
 import { mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -27,6 +28,8 @@ const multiFileRecord = {
 await writeFile(join(userData, 'downloads.json'), JSON.stringify([...oldCompletedRecords, ...failedRecords, multiFileRecord]))
 
 const broadcasts = []
+/** Holds the list's file checks while set, and reports when the first one starts */
+let statGate = null
 // Each test checks only the broadcasts its own changes send.
 test.beforeEach(() => { broadcasts.length = 0 })
 const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js')], {
@@ -38,6 +41,16 @@ const [downloads] = await importWithStubs([sourceUrl('src/main/ytDlpDownloads.js
         if (path === lockedFile) throw new Error('EBUSY: resource busy or locked')
         await unlink(path)
       },
+    },
+  },
+  'node:fs/promises': {
+    ...fsPromises,
+    stat: async (...args) => {
+      if (statGate) {
+        statGate.started()
+        await statGate.released
+      }
+      return fsPromises.stat(...args)
     },
   },
   [sourceUrl('src/datastores/handlers/base.js')]: { settings: { _findOne: async () => null } },
@@ -82,4 +95,23 @@ test('trims only the oldest failed, canceled, and skipped records from the saved
     saved.filter(record => record.status === 'failed').map(record => record.id),
     failedRecords.slice(1, -1).map(record => record.id)
   )
+})
+
+test('a download cleared while the list checks its files does not come back', async () => {
+  let started
+  let release
+  const checking = new Promise(resolve => { started = resolve })
+  statGate = { started, released: new Promise(resolve => { release = resolve }) }
+  try {
+    const listed = downloads.handleYtDlpListDownloads(event)
+    await checking
+    assert.equal(await downloads.handleYtDlpClearDownloads(event, [1]), true)
+    release()
+    const records = await listed
+    assert.ok(records.some(record => record.id === 2))
+    assert.equal(records.some(record => record.id === 1), false)
+  } finally {
+    release()
+    statGate = null
+  }
 })

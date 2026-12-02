@@ -857,7 +857,7 @@ import { initializeCapacitorTabAvatars } from './tabs/capacitorTabAvatars'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
 import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, isPageCapture } from './tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
 import { tabPreviewFilter } from './tabs/tabPreviewFilter'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
@@ -4206,9 +4206,12 @@ function loadTabSwitcherPreviews() {
       return
     }
 
-    tabSwitcherPreviewUrls.value = Object.fromEntries(
-      Object.entries(previews).filter(([, dataUrl]) => typeof dataUrl === 'string' && dataUrl.length > 0)
-    )
+    tabSwitcherPreviewUrls.value = Object.fromEntries(tabSwitcherTabs.value
+      .map(tab => {
+        const dataUrl = previews[tab.id]
+        return [tab.id, typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(tab)]
+      })
+      .filter(([, url]) => url !== null))
   }).catch(() => {}).finally(() => {
     if (requestId === tabSwitcherPreviewRequestId && tabSwitcherVisible.value) {
       tabSwitcherPreviewPending.value = {}

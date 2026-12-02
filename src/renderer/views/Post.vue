@@ -175,14 +175,15 @@ async function loadDataInvidiousAsync(generation) {
 // loadPost resets the route-derived state (id, authorId, post, isLoading)
 // before loading either backend.
 watch(() => route.params.id, loadPost, { immediate: true })
+const isIncognitoTab = useIncognitoTab()
 // Opening a link to a comment, as from a notification or the list of
-// watched comments, keeps the comments watched in its thread watched longer.
+// watched comments, keeps the comments watched in its thread watched longer,
+// except in incognito tabs, which leave no trace.
 watch([() => route.params.id, highlightedCommentId], ([postId, commentId]) => {
-  if (typeof postId !== 'string' || commentId === null) return
+  if (typeof postId !== 'string' || commentId === null || isIncognitoTab.value) return
   markWatchedThreadOpened(postId, commentId)
     .catch(error => console.error('Failed to count opening a watched comment', error))
 }, { immediate: true })
-const isIncognitoTab = useIncognitoTab()
 const { isTabPresented } = useTabContext()
 // Opening the post in a visible tab shows its notification's news, except in
 // incognito tabs, which leave no trace.

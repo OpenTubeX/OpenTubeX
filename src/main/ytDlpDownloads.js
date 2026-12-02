@@ -1747,7 +1747,7 @@ export async function handleYtDlpListDownloads(event) {
   if (!isTrustedSender(event)) return []
   await loadDownloadRecords()
   await restorePersistedDownloadQueue(event)
-  return Promise.all([...downloadRecords.values()].map(async record => {
+  const records = await Promise.all([...downloadRecords.values()].map(async record => {
     if (record.status !== 'completed') return record
 
     const destinations = Array.isArray(record.destinations) && record.destinations.length > 0
@@ -1787,6 +1787,9 @@ export async function handleYtDlpListDownloads(event) {
       })))
     }
   }))
+  // Downloads removed while their files were checked would come back, as the
+  // renderer applies the list after their removal events.
+  return records.filter(record => downloadRecords.get(record.id) !== undefined)
 }
 
 /**

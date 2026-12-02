@@ -370,7 +370,7 @@ test('playback does not wait for the persistent cache write and still reports fa
   const cacheSource = compileFunction(`${functionSource}\nreturn cacheYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
   const expiryDate = new Date(Date.now() + 60 * 60 * 1000)
   const settled = await Promise.race([
-    cacheSource('aaaaaaaaaaa', 'key', { isLive: false, expiryDate }).then(() => true),
+    cacheSource('aaaaaaaaaaa', 'key', { isLive: false, expiryDate }, true).then(() => true),
     new Promise(resolve => setImmediate(() => resolve(false))),
   ])
   assert.equal(settled, true, 'the source is returned while the write is still pending')
@@ -380,4 +380,8 @@ test('playback does not wait for the persistent cache write and still reports fa
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(warnings.length, 1)
   assert.equal(warnings[0][1].message, 'Disk full')
+
+  // Incognito tabs keep their extractions off the disk
+  await cacheSource('bbbbbbbbbbb', 'key', { isLive: false, expiryDate }, false)
+  assert.equal(writes.length, 1)
 })

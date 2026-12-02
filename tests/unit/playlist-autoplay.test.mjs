@@ -132,15 +132,20 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     $store: { getters: { getAvoidTranslation: 'never', getWellbeingPlaybackBlock: () => null }, commit() {} },
   }
   const tabMediaCoordinator = { releaseEndedPlayback() {} }
+  // The countdown's running timers, so tests can tell whether cancelling stops them all
+  const timers = new Set()
+  let nextTimer = 1
+  const startTimer = () => { timers.add(nextTimer); return nextTimer++ }
+  const stopTimer = id => { timers.delete(id) }
   const ended = vm.runInNewContext(`({${extractSourceBetweenMarkers(watchSource, '    handleVideoEnded: function () {', '\n    playNextVideoNow:')} })`, {
-    setTimeout: () => 1, setInterval: () => 1, Date, tabMediaCoordinator,
+    setTimeout: startTimer, setInterval: startTimer, clearTimeout: stopTimer, clearInterval: stopTimer, Date, tabMediaCoordinator,
   })
   watch.continueAfterVideoEnded = () => ended.continueAfterVideoEnded.call(watch)
   watch.handleVideoEnded = () => ended.handleVideoEnded.call(watch)
   watch.stopAfterVideoEnded = () => ended.stopAfterVideoEnded.call(watch)
   Object.assign(watch, vm.runInNewContext(`({${extractSourceBetweenMarkers(watchSource, '    handleUpcomingPlaylistVideosChange(videos) {', '\n    preloadUpcomingYtDlpPlaybackSources(')} })`))
   const cancel = vm.runInNewContext(`({${extractSourceBetweenMarkers(watchSource, '    abortAutoplayCountdown: function (', '\n    handleRouteChange:')} })`, {
-    clearTimeout() {}, clearInterval() {}, tabMediaCoordinator,
+    clearTimeout: stopTimer, clearInterval: stopTimer, tabMediaCoordinator,
   }).abortAutoplayCountdown
   const replay = vm.runInNewContext(`({${extractSourceBetweenMarkers(watchSource, '    handleVideoPlay() {', '\n    handlePlayerSeeking()')} })`, {
     markVideoNotificationsRead() {}, removeDownloadNotifications() {},
@@ -178,8 +183,20 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     router,
     playNext,
     endVideo: () => watch.handleVideoEnded(),
+    timers,
   }
 }
+
+test('cancelling stops the countdown of a video that ended again during it', async () => {
+  const state = harness()
+  state.load()
+  state.endVideo()
+  // Seeking back and playing to the end again restarts the countdown
+  state.endVideo()
+  assert.equal(state.watch.autoplayCountdown?.video.videoId, 'second')
+  state.cancelAutoplay()
+  assert.equal(state.timers.size, 0, 'a timer of the first countdown would still start the next video')
+})
 
 test('YouTube playlist autoplay uses cached next videos while a later page is loading', async () => {
   const state = harness()

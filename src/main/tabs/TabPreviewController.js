@@ -12,7 +12,6 @@ import {
   getTabPreviewTargetSize,
   measureTabPreviewContentBounds
 } from './tabPreviewGeometry.js'
-import { getVideoThumbnailUrl } from './tabRoutes.js'
 
 const TAB_PREVIEW_REFRESH_DELAY_MS = 700
 const TAB_PREVIEW_CAPTURE_STYLE_ID = 'opentubex-tab-preview-capture-style'
@@ -199,7 +198,8 @@ export class TabPreviewController {
     }
     // Read after the refresh, since the filter can change while the page is
     // captured. A new capture is still in memory, so this does not hit the disk.
-    return await this._getCachedDataUrl(tab) ?? getVideoThumbnailUrl(tab.url)
+    // The renderer shows a video tab's thumbnail instead, from the user's backend
+    return await this._getCachedDataUrl(tab)
   }
 
   /**
@@ -215,7 +215,7 @@ export class TabPreviewController {
       const tab = this.manager.tabs.get(tabId)
       const preview = tab == null
         ? null
-        : await this._getCachedDataUrl(tab) ?? getVideoThumbnailUrl(tab.url)
+        : await this._getCachedDataUrl(tab)
       return [tabId, preview]
     }))
     return Object.fromEntries(previews)

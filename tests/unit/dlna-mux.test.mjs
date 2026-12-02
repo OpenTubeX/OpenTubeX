@@ -112,6 +112,32 @@ test('a merged stream that stalls after its first output reports failure and clo
   })
 })
 
+test('a source that serves a manifest cannot make FFmpeg fetch the addresses in it', { skip: !available }, async t => {
+  const { audio } = await createTracks(t)
+  let canaryRequests = 0
+  const canary = createServer((_request, response) => { canaryRequests++; response.writeHead(404).end() })
+  await listen(canary)
+  t.after(() => close(canary))
+  const manifest = '<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT1S" ' +
+    'minBufferTime="PT1S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011"><Period><AdaptationSet mimeType="video/mp4">' +
+    `<Representation id="1" bandwidth="1000"><BaseURL>http://127.0.0.1:${canary.address().port}/internal.mp4</BaseURL>` +
+    '</Representation></AdaptationSet></Period></MPD>'
+  const upstream = createServer((request, response) => {
+    response.end(request.url === '/video' ? manifest : audio)
+  })
+  await listen(upstream)
+  t.after(() => close(upstream))
+  const base = `http://127.0.0.1:${upstream.address().port}`
+  const relay = await createMuxedMediaServer(`${base}/video`, `${base}/audio`, '127.0.0.1', 'secret', {
+    ffmpegPath: ffmpeg, resolveAddresses: async () => [{ address: '127.0.0.1', family: 4 }]
+  })
+  await listen(relay)
+  t.after(() => close(relay))
+  const response = await fetch(`http://127.0.0.1:${relay.address().port}/secret/video.mp4`)
+  assert.equal(response.status, 502)
+  assert.equal(canaryRequests, 0)
+})
+
 test('a missing mux executable produces an HTTP error and can be stopped', async t => {
   const relay = await createMuxedMediaServer('https://media.test/video', 'https://media.test/audio', '127.0.0.1', 'secret', { ffmpegPath: '/nonexistent/otx-ffmpeg' })
   await listen(relay)

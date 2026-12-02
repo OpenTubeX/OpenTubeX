@@ -48,8 +48,18 @@ export function createSubscriptionBackgroundResults(directory) {
     },
     next() {
       return run(async () => {
-        const first = [...index.entries()].sort(([, a], [, b]) => a.timestamp - b.timestamp || Number(a.kind === 'completion') - Number(b.kind === 'completion'))[0]
-        return first ? JSON.parse(await readFile(filenameFor(first[0]), 'utf8')) : null
+        // The oldest result, with completions after results of the same time.
+        // A scan instead of a sort, as the app imports a backlog one at a time.
+        let firstKey = null
+        let first = null
+        for (const [key, result] of index) {
+          if (first === null || (result.timestamp - first.timestamp ||
+            Number(result.kind === 'completion') - Number(first.kind === 'completion')) < 0) {
+            firstKey = key
+            first = result
+          }
+        }
+        return firstKey === null ? null : JSON.parse(await readFile(filenameFor(firstKey), 'utf8'))
       })
     },
     acknowledge(id) {

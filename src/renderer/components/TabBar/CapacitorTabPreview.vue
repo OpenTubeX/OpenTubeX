@@ -46,8 +46,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, ref } from 'vue'
 import store from '../../store/index'
-import { getVideoThumbnailUrl } from '../../helpers/utils'
-import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl } from '../../tabs/tabPreview'
 import { getCapacitorTabPreview } from '../../tabs/capacitorTabPreviews'
 import FtRetryImage from '../FtRetryImage.vue'
 
@@ -62,17 +61,7 @@ const pagePreview = computed(() => {
 const failedThumbnailUrl = ref(null)
 const failedAvatarUrl = ref(null)
 const avatarUrl = computed(() => getTabAvatarUrl(props.tab))
-const thumbnailUrl = computed(() => {
-  const videoId = props.tab.route?.path?.match(/^\/watch\/([^/]+)/)?.[1]
-  return videoId
-    ? getVideoThumbnailUrl(
-        videoId,
-        store.getters.getBackendPreference,
-        store.getters.getCurrentInvidiousInstanceUrl,
-        store.getters.getThumbnailPreference
-      )
-    : null
-})
+const thumbnailUrl = computed(() => getTabVideoThumbnailUrl(props.tab))
 </script>
 
 <style scoped src="./CapacitorTabPreview.css" />

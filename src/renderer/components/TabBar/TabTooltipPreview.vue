@@ -55,7 +55,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 
 const props = defineProps({
@@ -77,7 +77,7 @@ watch([() => props.tab.id, tabPreviewFilter], async ([tabId]) => {
   try {
     const dataUrl = (await window.ftElectron.tabs.getCachedPreviews([tabId]))[tabId]
     if (currentRequestId === requestId) {
-      previewUrl.value = typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : null
+      previewUrl.value = typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(props.tab)
     }
   } catch {
     // Unloaded tabs or failed captures keep their avatar or page icon.
