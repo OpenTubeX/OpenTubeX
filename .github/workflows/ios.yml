@@ -37,7 +37,7 @@ jobs:
     # Hosted macOS arm64 runners are rarely available, so the suite runs on
     # Intel, which has the same Xcode.
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: ${{ inputs.playback && 80 || 60 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     permissions:
@@ -88,8 +88,9 @@ jobs:
         PY
     - name: Build and test without Apple credentials
       # xcodebuild can stall after XCTest kills a hung test. Stop it in time to
-      # upload the results that show which test hung.
-      timeout-minutes: 40
+      # upload the results that show which test hung. The live playback tests
+      # took up to 39 minutes on Intel.
+      timeout-minutes: ${{ inputs.playback && 60 || 40 }}
       env:
         TEST_PLAYBACK: ${{ inputs.playback || 'false' }}
       run: |
