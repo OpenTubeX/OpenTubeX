@@ -396,7 +396,7 @@ test.describe('video downloads', () => {
     await expect.poll(() => page.evaluate(() => Object.values(window.$store.getters.getYtDlpDownloads)
       .map(download => [download.videoId, download.status, download.template]))).toContainEqual(['jNQXAC9IVRw', 'completed', 'video:720'])
 
-    // A synced device can delete the last used custom template, which leaves its name behind.
+    // A deleted custom template can leave its name behind, for example when a download stored it as the last used one during the deletion.
     await page.evaluate(() => window.$store.dispatch('updateYtDlpSelectedTemplate', 'template:Deleted elsewhere'))
     await downloadButton.click()
     await expect(menu).toBeVisible()
