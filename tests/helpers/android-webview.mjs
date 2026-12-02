@@ -105,6 +105,15 @@ export async function tapOnInputClock(session, point) {
 export async function closeTabOrganizer(page) {
   const organizer = page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog')
   if (await organizer.count()) await organizer.getByRole('button', { name: 'Close', exact: true }).click()
+  await expectTabOrganizerClosed(page)
+}
+
+/**
+ * Waits until the phone tab organizer is gone after an action that closes it.
+ * It closes over several frames, which a starved emulator draws seconds apart.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function expectTabOrganizerClosed(page) {
   await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0, { timeout: 30000 })
 }
 

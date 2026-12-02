@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { closeTabOrganizer, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -39,7 +39,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
     await page.locator(`.capacitorPhoneTabTarget[data-tab-id="${id}"]`).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
     await expect.poll(presented).toBe(id)
   }
   try {
@@ -82,7 +82,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     const first = await presented()
     await tap('.capacitorPhoneTabSwitcherButton')
     await page.getByRole('button', { name: 'New Tab', exact: true }).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
     await goTo(page, 'history')
     const second = await presented()
     assert.notEqual(first, second)
@@ -214,7 +214,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
     await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
 
     // Browser cancellation produces no click; it must not affect the next tap.
     await touch('touchStart', point)
@@ -226,14 +226,14 @@ test('Android header swipes include controls and preserve taps and long presses'
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
     await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
 
     // Change tabs without starting another pointer, keeping this drag alive.
     const selectTabDuringDrag = async id => {
       await page.locator('.capacitorPhoneTabSwitcherButton').evaluate(button => button.click())
       await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
       await page.locator(`.capacitorPhoneTabTarget[data-tab-id="${id}"]`).evaluate(button => button.click())
-      await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+      await expectTabOrganizerClosed(page)
       await expect.poll(presented).toBe(id)
     }
     const interruptedPoint = await pointFor('.profileTrigger')
@@ -272,7 +272,7 @@ test('Android header swipes include controls and preserve taps and long presses'
       await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
       await expect(page.locator('.quickSettingsMenu')).toHaveCount(0)
       await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-      await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+      await expectTabOrganizerClosed(page)
       await tap('.profileTrigger')
       await expect(page.locator('.quickSettingsMenu')).toBeVisible()
       await page.getByRole('button', { name: 'Close', exact: true }).filter({ visible: true }).click()

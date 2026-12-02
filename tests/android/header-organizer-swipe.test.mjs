@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { expect as baseExpect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { closeTabOrganizer, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -85,7 +85,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
     const first = await presented()
     await tap('.capacitorPhoneTabSwitcherButton')
     await page.getByRole('button', { name: 'New Tab', exact: true }).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
     await goTo(page, 'history')
     const second = await presented()
     assert.notEqual(first, second)
@@ -374,6 +374,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await expect(dialog).toHaveCount(0)
     await expect(page.locator('.topNav .ft-input')).toHaveValue('keep this draft')
     await tap('.closeMobileSearch')
+    await expect(page.locator('.topNav .ft-input')).toBeHidden()
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
-import { closeTabOrganizer, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 // Install the current debug APK on a locked emulator, forward its WebView
 // socket, and set ANDROID_CDP_URL to run these real touch regressions.
@@ -29,7 +29,7 @@ test('Android header swipes reveal the next tab at its own scroll position', {
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
     await page.locator(`.capacitorPhoneTabTarget[data-tab-id="${id}"]`).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
     await expect.poll(presented).toBe(id)
   }
   const scrollTo = async top => {
@@ -62,7 +62,7 @@ test('Android header swipes reveal the next tab at its own scroll position', {
     const first = await presented()
     await tap('.capacitorPhoneTabSwitcherButton')
     await page.getByRole('button', { name: 'New Tab', exact: true }).click()
-    await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0)
+    await expectTabOrganizerClosed(page)
     await goTo(page, 'history')
     const second = await presented()
     assert.notEqual(first, second)
