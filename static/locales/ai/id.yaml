@@ -581,6 +581,7 @@ Settings:
     Title Lines:
       Title Lines: "Baris judul"
       Unlimited: "Tanpa batas"
+    Switch to New Tabs: "Beralih ke tab baru"
     Close Window With Last Tab: 'Tutup jendela saat menutup tab terakhir'
     Preferred Video Codec: Codec video pilihan
     Always Use Backup Media Server: "Selalu gunakan server media cadangan"
@@ -2660,6 +2661,7 @@ Tooltips:
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
     Title Lines: "Memendekkan judul video dan playlist di daftar dan kisi menjadi jumlah baris yang dipilih dengan elipsis, agar kartu lebih seragam. Arahkan kursor ke judul untuk melihatnya secara lengkap."
+    Switch to New Tabs: "\"Buka di Tab Baru\" beralih ke tab baru alih-alih membukanya di latar belakang. Klik tengah pada tautan tetap membukanya di latar belakang."
     Close Window With Last Tab: 'Jika dinonaktifkan, menutup tab terakhir akan membuka tab baru, sehingga jendela tetap terbuka sampai Anda menutupnya.'
     Preferred Video Codec: |
       Mode otomatis mengutamakan codec yang dapat didekode perangkat Anda secara hardware.

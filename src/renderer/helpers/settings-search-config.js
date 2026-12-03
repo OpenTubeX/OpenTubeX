@@ -21,6 +21,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'Reply Notifications',
   'Startup Behavior',
   'Swipe to refresh',
+  'Switch to New Tabs',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
   'Thumbnail Swipe Gestures',

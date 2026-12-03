@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Línur titils"
       Unlimited: "Ótakmarkað"
+    Switch to New Tabs: "Skipta yfir í nýja flipa"
     Close Window With Last Tab: 'Loka glugga þegar síðasta flipanum er lokað'
     Preferred Video Codec: Valinn myndmerkjakóði
     Always Use Backup Media Server: "Nota alltaf vara-miðlaþjón"
@@ -2649,6 +2650,7 @@ Tooltips:
       Sjálfvirkt spilar flest myndskeið í gegnum visionOS-biðlara YouTube, sem byrjar hraðar og styður sjálfvirk gæði. Beinar útsendingar og myndskeið sem hann getur ekki spilað nota SABR.
       Aðeins SABR notar alltaf vefbiðlara YouTube, sem byrjar hægar og hefur engin sjálfvirk gæði.
     Title Lines: "Styttir titla myndskeiða og spilunarlista í listum og reitum í valinn fjölda lína með úrfellingarmerki, svo spjöldin verði samræmdari. Haltu bendlinum yfir titli til að sjá hann allan."
+    Switch to New Tabs: "„Opna í nýjum flipa“ skiptir yfir í nýja flipann í stað þess að opna hann í bakgrunni. Miðsmellur á tengil opnar hann samt í bakgrunni."
     Close Window With Last Tab: 'Þegar slökkt er á þessu opnar lokun síðasta flipans nýjan flipa í staðinn, svo glugginn helst opinn þar til þú lokar honum.'
     Preferred Video Codec: |
       Sjálfvirk stilling tekur fram kóðara sem tækið þitt getur afkóðað með vélbúnaði.

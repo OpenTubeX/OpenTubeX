@@ -201,8 +201,7 @@ export function getVideoLinkMenuItems({ videoId, title, query }, { t, locale }, 
       shortLabel: t('New Tab'),
       quickAction: true,
       icon: ['fas', 'arrow-up-right-from-square'],
-      // Like in browsers, desktop keeps the current tab in front
-      run: () => open({ doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom })
+      run: () => open({ doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom })
     })
   }
   if (process.env.IS_ELECTRON) {

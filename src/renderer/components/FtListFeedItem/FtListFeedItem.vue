@@ -531,8 +531,7 @@ const menuItems = computed(() => {
       shortLabel: t('New Tab'),
       icon: ['fas', 'arrow-up-right-from-square'],
       quickAction: true,
-      // Like in browsers, desktop keeps the current tab in front
-      run: () => openElsewhere({ background: process.env.IS_ELECTRON })
+      run: () => openElsewhere({ background: store.getters.getOpenNewTabsInBackground })
     })
   }
   if (process.env.IS_ELECTRON) {
@@ -616,9 +615,10 @@ const menuItems = computed(() => {
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })
 })
 
-// Like on YouTube videos, phones can open the item without leaving the page.
-// Desktop opens new tabs in the background already.
-const thumbnailActions = computed(() => process.env.IS_CAPACITOR && store.getters.getTabsEnabled
+// Like on YouTube videos, phones can open the item without leaving the page,
+// unless "Open in a New Tab" opens tabs in the background already.
+const thumbnailActions = computed(() => (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+  !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled
   ? [{
       label: t('Context Menu.Open in a Background Tab'),
       shortLabel: t('Context Menu.Background Tab'),

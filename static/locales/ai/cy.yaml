@@ -581,6 +581,7 @@ Settings:
     Title Lines:
       Title Lines: "Llinellau teitl"
       Unlimited: "Diderfyn"
+    Switch to New Tabs: "Newid i dabiau newydd"
     Close Window With Last Tab: 'Cau’r ffenestr wrth gau’r tab olaf'
     Preferred Video Codec: Codec fideo dewisol
     Always Use Backup Media Server: "Defnyddio'r gweinydd cyfryngau wrth gefn bob amser"
@@ -2671,6 +2672,7 @@ Tooltips:
       Mae Awtomatig yn chwarae'r rhan fwyaf o fideos drwy gleient visionOS YouTube, sy'n cychwyn yn gynt ac yn cefnogi ansawdd awtomatig. Mae ffrydiau byw a fideos na all eu chwarae yn defnyddio SABR.
       Mae SABR yn unig bob amser yn defnyddio cleient gwe YouTube, sy'n cychwyn yn arafach ac nad oes ganddo ansawdd awtomatig.
     Title Lines: "Yn byrhau teitlau fideos a rhestrau chwarae mewn rhestrau a gridiau i'r nifer o linellau a ddewiswyd gydag elipsis, ar gyfer cardiau mwy unffurf. Hofran dros deitl i'w weld yn llawn."
+    Switch to New Tabs: "Mae “Agor mewn tab newydd” yn newid i’r tab newydd yn lle ei agor yn y cefndir. Mae clicio canol ar ddolen yn dal i’w hagor yn y cefndir."
     Close Window With Last Tab: 'Pan fydd i ffwrdd, mae cau’r tab olaf yn agor tab newydd yn lle hynny, felly mae’r ffenestr yn aros ar agor nes i chi ei chau.'
     Preferred Video Codec: |
       Mae'r modd awtomatig yn ffafrio codecs y gall eich dyfais eu datgodio â chaledwedd.

@@ -593,6 +593,7 @@ Settings:
     Title Lines:
       Title Lines: "Tittellinjer"
       Unlimited: "Uavgrensa"
+    Switch to New Tabs: "Byt til nye faner"
     Close Window With Last Tab: 'Lukk vindauget når den siste fana vert lukka'
     Preferred Video Codec: Føretrekt videokodek
     Always Use Backup Media Server: "Bruk alltid reservemedietenaren"
@@ -2943,6 +2944,7 @@ Tooltips:
       Automatisk spelar dei fleste videoane via visionOS-klienten til YouTube, som startar raskare og støttar automatisk kvalitet. Direktesendingar og videoar han ikkje kan spela av, brukar SABR.
       Berre SABR brukar alltid nettklienten til YouTube, som startar seinare og ikkje har automatisk kvalitet.
     Title Lines: "Kortar ned video- og spelelistetitlar i lister og rutenett til valt tal på linjer med ein ellipse, for meir einsarta kort. Hald peikaren over ein tittel for å sjå heile."
+    Switch to New Tabs: "«Opna i ei ny fane» byter til den nye fana i staden for å opna henne i bakgrunnen. Midtklikk på ei lenkje opnar henne framleis i bakgrunnen."
     Close Window With Last Tab: 'Når dette er av, opnar lukking av den siste fana ei ny fane i staden, slik at vindauget held seg ope til du lukkar det.'
     Preferred Video Codec: |
       Automatisk føretrekkjer kodekar som eininga di kan dekode med maskinvare.

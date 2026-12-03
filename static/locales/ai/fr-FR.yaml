@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Lignes de titre"
       Unlimited: "Illimité"
+    Switch to New Tabs: "Basculer vers les nouveaux onglets"
     Close Window With Last Tab: 'Fermer la fenêtre à la fermeture du dernier onglet'
     Preferred Video Codec: Codec vidéo préféré
     Always Use Backup Media Server: "Toujours utiliser le serveur multimédia de secours"
@@ -2631,6 +2632,7 @@ Tooltips:
       Automatique lit la plupart des vidéos via le client visionOS de YouTube, qui démarre plus vite et prend en charge la qualité automatique. Les diffusions en direct et les vidéos qu’il ne peut pas lire utilisent SABR.
       SABR uniquement utilise toujours le client web de YouTube, qui démarre plus lentement et n’a pas de qualité automatique.
     Title Lines: "Raccourcit les titres des vidéos et des playlists dans les listes et les grilles au nombre de lignes choisi avec des points de suspension, pour des cartes plus uniformes. Survolez un titre pour le voir en entier."
+    Switch to New Tabs: "« Ouvrir dans un nouvel onglet » bascule vers le nouvel onglet au lieu de l’ouvrir en arrière-plan. Un clic du milieu sur un lien l’ouvre toujours en arrière-plan."
     Close Window With Last Tab: 'Si désactivé, fermer le dernier onglet en ouvre un nouveau à la place, et la fenêtre reste ouverte jusqu’à ce que vous la fermiez.'
     Preferred Video Codec: |
       Le mode automatique privilégie les codecs que votre appareil peut décoder matériellement.

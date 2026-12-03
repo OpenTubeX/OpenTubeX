@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Cím sorainak száma"
       Unlimited: "Korlátlan"
+    Switch to New Tabs: "Váltás az új lapokra"
     Close Window With Last Tab: 'Ablak bezárása az utolsó lap bezárásakor'
     Preferred Video Codec: Előnyben részesített videokodek
     Always Use Backup Media Server: "Mindig a tartalék médiaszerver használata"
@@ -2634,6 +2635,7 @@ Tooltips:
       Az automatikus mód a legtöbb videót a YouTube visionOS-kliensével játssza le, amely gyorsabban indul és támogatja az automatikus minőséget. Az élő közvetítések és az általa nem lejátszható videók SABR-t használnak.
       A Csak SABR mindig a YouTube webes kliensét használja, amely lassabban indul, és nincs automatikus minősége.
     Title Lines: "A listákban és rácsokban a kiválasztott számú sorra rövidíti a videók és lejátszási listák címét három ponttal, hogy a kártyák egységesebbek legyenek. A teljes címet a kurzort fölé víve láthatja."
+    Switch to New Tabs: "A „Megnyitás új lapon” az új lapra vált ahelyett, hogy a háttérben nyitná meg. Egy hivatkozásra középső gombbal kattintva továbbra is a háttérben nyílik meg."
     Close Window With Last Tab: 'Kikapcsolva az utolsó lap bezárása helyette új lapot nyit, így az ablak nyitva marad, amíg be nem zárod.'
     Preferred Video Codec: |
       Az automatikus mód azokat a kodekeket részesíti előnyben, amelyeket az eszköz hardveresen tud dekódolni.

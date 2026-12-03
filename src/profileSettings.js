@@ -50,6 +50,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'keyboardShortcuts',
   'tabCloseFocus',
   'newTabPosition',
+  'switchToNewTabs',
   'rememberTabNavigationHistory',
   'currentLocale',
   'useAITranslationCompletions',

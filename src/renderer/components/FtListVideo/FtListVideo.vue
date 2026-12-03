@@ -1724,8 +1724,8 @@ const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || pho
 const mobilePlaylistPickerOpen = ref(false)
 const mobileThumbnailActions = computed(() => {
   const actions = []
-  // Desktop opens new tabs in the background already
-  if (process.env.IS_CAPACITOR && store.getters.getTabsEnabled) {
+  // Unless "Open in a New Tab" opens tabs in the background already
+  if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && !store.getters.getOpenNewTabsInBackground && store.getters.getTabsEnabled) {
     actions.push({
       label: t('Context Menu.Open in a Background Tab'),
       shortLabel: t('Context Menu.Background Tab'),
@@ -1973,8 +1973,7 @@ function handleOptionsClick(option) {
         thumbnail: toastThumbnail.value,
         doCreateNewTab: option !== 'openNewWindow',
         doCreateNewWindow: option === 'openNewWindow',
-        // Like in browsers, desktop keeps the current tab in front
-        makeActive: option === 'openNewTab' && !process.env.IS_ELECTRON,
+        makeActive: option === 'openNewTab' && !store.getters.getOpenNewTabsInBackground,
         morphFrom: card.value
       })
       break

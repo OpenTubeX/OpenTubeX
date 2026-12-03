@@ -986,6 +986,7 @@ Settings:
     Enable Search Suggestions: Enable Search Suggestions
     Open Deep Links In New Window: Open URLs Passed to OpenTubeX in a New Window
     Close Window With Last Tab: Close window when closing the last tab
+    Switch to New Tabs: Switch to New Tabs
     Remember Tab Navigation History: Remember Tab Navigation History
     Auto Load Next Page:
       Label: Auto Load Next Page
@@ -3798,6 +3799,8 @@ Tooltips:
       browser extensions or command line arguments, are opened in a new window.
     Close Window With Last Tab: When off, closing the last tab opens a new tab instead,
       so the window stays open until you close it.
+    Switch to New Tabs: '"Open in a New Tab" switches to the new tab instead of opening
+      it in the background. Middle-clicking a link still opens it in the background.'
     Remember Tab Navigation History: Each tab's back and forward navigation history
       is saved and restored when OpenTubeX restarts.
     Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.

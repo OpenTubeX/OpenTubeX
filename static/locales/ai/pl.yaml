@@ -358,6 +358,7 @@ Settings:
     Title Lines:
       Title Lines: "Wiersze tytułu"
       Unlimited: "Bez ograniczeń"
+    Switch to New Tabs: "Przełączaj na nowe karty"
     Close Window With Last Tab: 'Zamykaj okno po zamknięciu ostatniej karty'
     Preferred Video Codec: Preferowany kodek wideo
     Always Use Backup Media Server: "Zawsze używaj zapasowego serwera multimediów"
@@ -1864,6 +1865,7 @@ Tooltips:
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
     Title Lines: "Skraca tytuły filmów i playlist na listach i w siatkach do wybranej liczby wierszy z wielokropkiem, aby karty były bardziej jednolite. Najedź kursorem na tytuł, aby zobaczyć go w całości."
+    Switch to New Tabs: "„Otwórz w nowej karcie” przełącza na nową kartę zamiast otwierać ją w tle. Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle."
     Close Window With Last Tab: 'Gdy wyłączone, zamknięcie ostatniej karty otwiera zamiast tego nową kartę, więc okno pozostaje otwarte, dopóki go nie zamkniesz.'
     Preferred Video Codec: |
       Tryb automatyczny preferuje kodeki, które urządzenie może dekodować sprzętowo.

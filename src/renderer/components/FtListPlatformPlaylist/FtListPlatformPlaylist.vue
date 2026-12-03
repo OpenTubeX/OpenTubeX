@@ -146,7 +146,7 @@ const menuItems = computed(() => {
       shortLabel: t('New Tab'),
       icon: ['fas', 'arrow-up-right-from-square'],
       quickAction: true,
-      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom: card.value })
+      run: () => openInternalPath({ ...route.value, title: props.playlist.title, doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom: card.value })
     })
   }
   if (process.env.IS_ELECTRON) {

@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Titelrader"
       Unlimited: "Obegränsat"
+    Switch to New Tabs: "Växla till nya flikar"
     Close Window With Last Tab: 'Stäng fönstret när den sista fliken stängs'
     Preferred Video Codec: Föredragen videokodek
     Always Use Backup Media Server: "Använd alltid reservmedieservern"
@@ -2634,6 +2635,7 @@ Tooltips:
       Automatiskt spelar de flesta videor via YouTubes visionOS-klient, som startar snabbare och stöder automatisk kvalitet. Direktsändningar och videor som den inte kan spela upp använder SABR.
       Endast SABR använder alltid YouTubes webbklient, som startar långsammare och saknar automatisk kvalitet.
     Title Lines: "Kortar video- och spellisttitlar i listor och rutnät till valt antal rader med en ellips, för mer enhetliga kort. Håll pekaren över en titel för att se hela."
+    Switch to New Tabs: "”Öppna i ny flik” växlar till den nya fliken i stället för att öppna den i bakgrunden. Ett mittenklick på en länk öppnar den fortfarande i bakgrunden."
     Close Window With Last Tab: 'När detta är av öppnar stängning av den sista fliken en ny flik i stället, så att fönstret förblir öppet tills du stänger det.'
     Preferred Video Codec: |
       Automatiskt föredrar kodekar som din enhet kan avkoda med hårdvara.

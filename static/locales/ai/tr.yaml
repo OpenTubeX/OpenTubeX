@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Başlık satırları"
       Unlimited: "Sınırsız"
+    Switch to New Tabs: "Yeni sekmelere geç"
     Close Window With Last Tab: 'Son sekme kapatılınca pencereyi kapat'
     Preferred Video Codec: Tercih edilen video codec'i
     Always Use Backup Media Server: "Her zaman yedek medya sunucusunu kullan"
@@ -2633,6 +2634,7 @@ Tooltips:
       Otomatik, çoğu videoyu YouTube'un visionOS istemcisiyle oynatır; bu istemci daha hızlı başlar ve otomatik kaliteyi destekler. Canlı yayınlar ve oynatamadığı videolar SABR kullanır.
       Yalnızca SABR her zaman YouTube'un web istemcisini kullanır; bu istemci daha yavaş başlar ve otomatik kalite sunmaz.
     Title Lines: "Listelerde ve ızgaralarda video ve oynatma listesi başlıklarını üç nokta ile seçilen satır sayısına kısaltır, böylece kartlar daha düzenli görünür. Başlığın tamamını görmek için imleci üzerine getirin."
+    Switch to New Tabs: "\"Yeni Sekmede Aç\", yeni sekmeyi arka planda açmak yerine ona geçer. Bir bağlantıya orta tıklamak onu yine arka planda açar."
     Close Window With Last Tab: 'Kapalıyken son sekmeyi kapatmak bunun yerine yeni bir sekme açar; böylece pencere siz kapatana kadar açık kalır.'
     Preferred Video Codec: |
       Otomatik mod, cihazınızın donanımla çözebildiği kodekleri tercih eder.

@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Righe del titolo"
       Unlimited: "Illimitato"
+    Switch to New Tabs: "Passa alle nuove schede"
     Close Window With Last Tab: 'Chiudi la finestra alla chiusura dell’ultima scheda'
     Preferred Video Codec: Codec video preferito
     Always Use Backup Media Server: "Usa sempre il server multimediale di riserva"
@@ -2633,6 +2634,7 @@ Tooltips:
       Automatico riproduce la maggior parte dei video tramite il client visionOS di YouTube, che si avvia più rapidamente e supporta la qualità automatica. Le dirette e i video che non può riprodurre usano SABR.
       Solo SABR usa sempre il client web di YouTube, che si avvia più lentamente e non ha la qualità automatica.
     Title Lines: "Accorcia i titoli di video e playlist in elenchi e griglie al numero di righe scelto con i puntini di sospensione, per schede più uniformi. Passa il puntatore su un titolo per vederlo per intero."
+    Switch to New Tabs: "«Apri in una nuova scheda» passa alla nuova scheda invece di aprirla in background. Il clic centrale su un link lo apre ancora in background."
     Close Window With Last Tab: 'Se disattivato, chiudere l’ultima scheda ne apre una nuova e la finestra resta aperta finché non la chiudi.'
     Preferred Video Codec: |
       La modalità automatica preferisce i codec che il dispositivo può decodificare via hardware.

@@ -692,6 +692,7 @@ Settings:
     Title Lines:
       Title Lines: "Vrstice naslova"
       Unlimited: "Neomejeno"
+    Switch to New Tabs: "Preklopi na nove zavihke"
     Close Window With Last Tab: 'Zapri okno ob zaprtju zadnjega zavihka'
     Preferred Video Codec: Prednostni video kodek
     Always Use Backup Media Server: "Vedno uporabi rezervni predstavnostni strežnik"
@@ -3120,6 +3121,7 @@ Tooltips:
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
     Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Premaknite kazalec nad naslov, da ga vidite v celoti."
+    Switch to New Tabs: "»Odpri v novem zavihku« preklopi na novi zavihek, namesto da bi ga odprlo v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
     Close Window With Last Tab: 'Ko je izklopljeno, zaprtje zadnjega zavihka namesto tega odpre nov zavihek, zato okno ostane odprto, dokler ga ne zaprete.'
     Preferred Video Codec: |
       Samodejni način daje prednost kodekom, ki jih vaša naprava lahko dekodira strojno.

@@ -214,7 +214,7 @@ const playlistMenuItems = computed(() => {
         shortLabel: t('New Tab'),
         icon: ['fas', 'arrow-up-right-from-square'],
         quickAction: true,
-        run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, makeActive: !process.env.IS_ELECTRON, morphFrom: card.value })
+        run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom: card.value })
       }]
     : []
   if (process.env.IS_ELECTRON) {

@@ -695,6 +695,7 @@ Settings:
     Title Lines:
       Title Lines: "Pavadinimo eilutės"
       Unlimited: "Neribota"
+    Switch to New Tabs: "Pereiti į naujas korteles"
     Close Window With Last Tab: 'Uždaryti langą uždarius paskutinį skirtuką'
     Preferred Video Codec: Pageidaujamas vaizdo kodekas
     Always Use Backup Media Server: "Visada naudoti atsarginį medijos serverį"
@@ -3055,6 +3056,7 @@ Tooltips:
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
     Title Lines: "Sąrašuose ir tinkleliuose sutrumpina vaizdo įrašų ir grojaraščių pavadinimus iki pasirinkto eilučių skaičiaus su daugtaškiu, kad kortelės būtų vienodesnės. Užveskite žymeklį ant pavadinimo, kad pamatytumėte visą."
+    Switch to New Tabs: "„Atverti naujoje kortelėje“ pereina į naują kortelę, užuot atvėrusi ją fone. Spustelėjus nuorodą viduriniu mygtuku, ji vis tiek atveriama fone."
     Close Window With Last Tab: 'Išjungus, uždarius paskutinį skirtuką vietoj to atidaromas naujas skirtukas, todėl langas lieka atidarytas, kol jį uždarysite.'
     Preferred Video Codec: |
       Automatinis režimas teikia pirmenybę kodekams, kuriuos jūsų įrenginys gali dekoduoti aparatiškai.

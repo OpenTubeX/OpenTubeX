@@ -84,6 +84,55 @@ test.describe('new tabs from the mobile menu', () => {
   })
 })
 
+test.describe('with Switch to New Tabs on', () => {
+  test.use({ seed: { ...SEED, settings: { ...SEED.settings, switchToNewTabs: true } } })
+
+  test('"Open in a New Tab" switches to the tab and the mobile menu offers a background tab', async ({ page }) => {
+    await goTo(page, 'history')
+    const title = page.locator('.ft-list-video .title').first()
+    const initialState = await page.evaluate(() => window.ftElectron.tabs.getState())
+    const newTab = async (before) => {
+      await expect.poll(async () => (await page.evaluate(() => window.ftElectron.tabs.getState())).tabs.length).toBe(before.tabs.length + 1)
+      const after = await page.evaluate(() => window.ftElectron.tabs.getState())
+      return { after, created: after.tabs.find(tab => !before.tabs.some(previous => previous.id === tab.id)) }
+    }
+
+    const sheet = page.locator('.mobileLinkActions')
+    const session = await page.context().newCDPSession(page)
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+    try {
+      await page.setViewportSize({ width: 375, height: 812 })
+      await title.scrollIntoViewIfNeeded()
+      const titleBounds = await title.boundingBox()
+      expect(titleBounds).not.toBeNull()
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: titleBounds.x + 8, y: titleBounds.y + 8 }]
+      })
+      await expect(sheet).toBeVisible({ timeout: 3000 })
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sheet.getByRole('menuitem', { name: 'Open in a Background Tab', exact: true }).click()
+      await expect(sheet).toHaveCount(0)
+      const { after, created } = await newTab(initialState)
+      expect(after.activeTabId).toBe(initialState.activeTabId)
+      expect(created.route.path).toBe(`/watch/${VIDEO_ID}`)
+    } finally {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+      await session.detach()
+    }
+
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await expect(page).toHaveURL(/#\/history/)
+    const before = await page.evaluate(() => window.ftElectron.tabs.getState())
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    await page.locator('.ft-list-video .videoInfo').first().click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Open in a New Tab', exact: true }).click()
+    const { after, created } = await newTab(before)
+    expect(after.activeTabId).toBe(created.id)
+    expect(created.route.path).toBe(`/watch/${VIDEO_ID}`)
+    await expect(page).toHaveURL(new RegExp(`#/watch/${VIDEO_ID}`))
+  })
+})
+
 test('video thumbnails, titles, and metadata share one menu', async ({ page, app, attachScreenshot }) => {
   await goTo(page, 'history')
   const card = page.locator('.ft-list-video').first()
