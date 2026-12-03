@@ -103,13 +103,18 @@ function nativeDrivers() {
   // magnitude faster than one huge bridge message.
   // Documents come back parsed: Android writes their stored JSON into the
   // result as it is, so it is neither escaped there nor parsed twice here.
-  const read = name => async (sql, params = [], documentColumn = undefined) => {
+  const read = name => async (sql, params = [], documentColumn = undefined, deferParse = false) => {
     const result = await plugin.query({ name, sql, params, documentColumn })
-    if (typeof result.rows === 'string') return JSON.parse(result.rows)
+    if (typeof result.rows === 'string') return deferParse ? () => JSON.parse(result.rows) : JSON.parse(result.rows)
     const { path } = result
     try {
       const response = await fetch(Capacitor.convertFileSrc(path))
       if (!response.ok) throw new Error(`Unable to read library results: ${response.status}`)
+      if (deferParse) {
+        // Decoding the text takes the main thread too, so it waits as well.
+        const bytes = await response.arrayBuffer()
+        return () => JSON.parse(new TextDecoder().decode(bytes))
+      }
       return await response.json()
     } finally {
       plugin.release({ path }).catch(() => {})

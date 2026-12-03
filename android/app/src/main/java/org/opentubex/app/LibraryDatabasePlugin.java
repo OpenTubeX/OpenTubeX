@@ -65,6 +65,31 @@ public class LibraryDatabasePlugin extends Plugin {
         "tab-session", "live-reminders", "video-metadata-cache"
     };
 
+    // The app's first read of the whole history is the largest before it shows
+    // (see prefetchAll in src/datastores/sqlite.js). Run it while WebView
+    // starts, and hand it to that read unless a write committed in between.
+    private static final String PREFETCH_DATABASE = "history";
+    private static final String PREFETCH_SQL = "SELECT id, data, has_children FROM docs";
+    private static final int PREFETCH_DOCUMENT_COLUMN = 1;
+
+    /** A read made before JavaScript asked for it, and the database state it saw. */
+    private static final class Prefetched {
+        final InlineOrFileOutput output;
+        final String stamp;
+
+        Prefetched(InlineOrFileOutput output, String stamp) {
+            this.output = output;
+            this.stamp = stamp;
+        }
+
+        void discard() {
+            File file = output.spilledFile();
+            if (file != null) file.delete();
+        }
+    }
+
+    private final Map<String, Prefetched> prefetched = new ConcurrentHashMap<>();
+
     private File results() {
         return new File(getContext().getCacheDir(), "library-results");
     }
@@ -84,15 +109,55 @@ public class LibraryDatabasePlugin extends Plugin {
             for (String name : PREWARM_DATABASES) {
                 if (!new File(dbDir, "library-" + name + ".sqlite").isFile()) continue;
                 used.add(name);
+                // The renderer that syncs in the background reads only what it syncs.
+                boolean prefetch = name.equals(PREFETCH_DATABASE) && getActivity() instanceof MainActivity;
                 executor(name).execute(() -> {
                     try {
                         database(name).warm();
+                        if (prefetch) prefetch(name);
                     } catch (RuntimeException ignored) {
                         // Normal JS open will report any database error.
                     }
                 });
             }
         }
+    }
+
+    private void prefetch(String name) {
+        InlineOrFileOutput output = new InlineOrFileOutput(results());
+        Prefetched read;
+        try {
+            try {
+                database(name).query(PREFETCH_SQL, null, PREFETCH_DOCUMENT_COLUMN, output);
+            } finally {
+                output.close();
+            }
+            read = new Prefetched(output, database(name).changeStamp());
+        } catch (Exception error) {
+            // The renderer's own read reports any error.
+            File file = output.spilledFile();
+            if (file != null) file.delete();
+            return;
+        }
+        synchronized (this) {
+            if (destroyed) read.discard();
+            else prefetched.put(name, read);
+        }
+    }
+
+    /** The prefetched result of this read, if the database has not changed since. */
+    private Prefetched takePrefetched(String name, String sql, JSArray params, int documentColumn) {
+        if (!PREFETCH_SQL.equals(sql) || (params != null && params.length() > 0) ||
+            documentColumn != PREFETCH_DOCUMENT_COLUMN) return null;
+        Prefetched read = prefetched.remove(name);
+        if (read == null) return null;
+        try {
+            if (read.stamp.equals(database(name).changeStamp())) return read;
+        } catch (RuntimeException error) {
+            // Read again, which reports the error if it persists.
+        }
+        read.discard();
+        return null;
     }
 
     private LibraryDatabase database(String name) {
@@ -189,13 +254,16 @@ public class LibraryDatabasePlugin extends Plugin {
         JSArray params = call.getArray("params");
         int documentColumn = call.getInt("documentColumn", -1);
         run(call, name, () -> {
-            InlineOrFileOutput output = new InlineOrFileOutput(results());
+            Prefetched read = takePrefetched(name, sql, params, documentColumn);
+            InlineOrFileOutput output = read != null ? read.output : new InlineOrFileOutput(results());
             try {
                 if (sql == null) throw new IllegalArgumentException("Missing statement");
-                try {
-                    database(name).query(sql, params, documentColumn, output);
-                } finally {
-                    output.close();
+                if (read == null) {
+                    try {
+                        database(name).query(sql, params, documentColumn, output);
+                    } finally {
+                        output.close();
+                    }
                 }
                 JSObject result = new JSObject();
                 File file = output.spilledFile();
@@ -237,6 +305,8 @@ public class LibraryDatabasePlugin extends Plugin {
         }
         run(call, name, () -> {
             try {
+                Prefetched read = prefetched.remove(name);
+                if (read != null) read.discard();
                 database(name).drop();
                 databases.remove(name);
                 call.resolve();
@@ -249,6 +319,8 @@ public class LibraryDatabasePlugin extends Plugin {
     @Override
     protected synchronized void handleOnDestroy() {
         destroyed = true;
+        for (Prefetched read : prefetched.values()) read.discard();
+        prefetched.clear();
         // Close after the statements already queued, without waiting on the main thread.
         for (String name : used) {
             executor(name).execute(() -> {

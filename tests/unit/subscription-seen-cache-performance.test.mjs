@@ -86,10 +86,14 @@ for (const reactiveMarks of [false, true]) {
     if (reactiveMarks) marks.value[0].unseenAt = 3000
     else marks.value = JSON.stringify([{ ...publicMark[0], unseenAt: 3000 }])
     assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true)
+    if (reactiveMarks) marks.value[0].seenAt = 4000
+    else marks.value = JSON.stringify([{ ...publicMark[0], unseenAt: 3000, seenAt: 4000 }])
+    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, false)
     cache.channel.videos.push({ videoId: 'added', isNewInSubscriptionFeed: true })
     assert.equal(feed.value.channel.videos.length, 2)
     cache.channel.videos.splice(0, 1)
     assert.equal(feed.value.channel.videos[0].videoId, 'added')
+    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true, 'the remaining entry keeps its own seen state')
     cache.channel.videos = [{ videoId: 'replaced' }]
     assert.equal(feed.value.channel.videos[0].videoId, 'replaced')
     marks.value = reactiveMarks ? [] : '[]'
