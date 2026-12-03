@@ -4578,6 +4578,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"
   Search Placeholder: "Kategorien und Kanäle"
+  Following: "Gefolgt"
+  Offline: "Offline"
+  No Followed Channels: "Du folgst noch keinen Twitch-Kanälen."
+  No Followed Channels Live: "Keiner der Kanäle, denen du folgst, ist gerade live."
 Text Translation:
   Translating, please wait: Wird übersetzt, bitte warten
   Translation failed: Text konnte nicht übersetzt werden

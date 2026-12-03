@@ -3289,6 +3289,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch'te ara"
   Search Placeholder: "Kategoriler ve kanallar"
+  Following: "Takip edilenler"
+  Offline: "Çevrimdışı"
+  No Followed Channels: "Henüz hiçbir Twitch kanalını takip etmiyorsunuz."
+  No Followed Channels Live: "Takip ettiğiniz kanalların hiçbiri şu anda canlı yayında değil."
 New Incognito Tab: Yeni Gizli Sekme
 Incognito Tab: Gizli sekme
 Text Translation:

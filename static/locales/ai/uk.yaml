@@ -3345,6 +3345,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Пошук у Twitch"
   Search Placeholder: "Категорії та канали"
+  Following: "Відстежувані"
+  Offline: "Не в мережі"
+  No Followed Channels: "Ви ще не відстежуєте жодного каналу Twitch."
+  No Followed Channels Live: "Жоден із каналів, які ви відстежуєте, зараз не веде трансляцію."
 New Incognito Tab: Нова вкладка в режимі анонімного перегляду
 Incognito Tab: Вкладка в режимі анонімного перегляду
 Text Translation:

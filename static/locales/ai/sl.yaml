@@ -3874,6 +3874,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Iskanje po Twitchu"
   Search Placeholder: "Kategorije in kanali"
+  Following: "Sledeni"
+  Offline: "Brez povezave"
+  No Followed Channels: "Ne sledite še nobenemu kanalu Twitch."
+  No Followed Channels Live: "Noben od kanalov, ki jim sledite, trenutno ne oddaja v živo."
 Text Translation:
   Translating, please wait: Prevajanje. Počakajte …
   Translation failed: Prevajanje ni uspelo

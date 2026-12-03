@@ -3314,6 +3314,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Търсене в Twitch"
   Search Placeholder: "Категории и канали"
+  Following: "Следвани"
+  Offline: "Офлайн"
+  No Followed Channels: "Все още не следвате канали в Twitch."
+  No Followed Channels Live: "Никой от каналите, които следвате, не е на живо в момента."
 Text Translation:
   Translating, please wait: Превежда се. Моля, изчакайте…
   Translation failed: Преводът е неуспешен
