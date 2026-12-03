@@ -1,5 +1,7 @@
 import store from '../store/index'
 import { showToast } from './utils'
+import { getDataScope } from '../../datastores/handlers/index'
+import { dataScopeLoading } from './sync-data-scope'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { configureShareActions, drainShareActions, onShareActionsQueued } from './shareActionQueue'
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
@@ -27,10 +29,21 @@ const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
 export async function initializeAppShareActions(openSharedText) {
   if (!process.env.IS_CAPACITOR) return () => {}
   const controller = new AbortController()
-  // Profile actions wait for the playlists, which a failed load leaves unready.
-  const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
-    (store.getters.getPlaylistsReady && shareActionScope(scope) === store.getters.getActiveDataScope)
-  const run = () => drainShareActions(async entry => {
+  // Profile actions wait until the store shows their profile's data: a switch
+  // changes the active profile before it loads its data, and a failed load
+  // leaves the playlists unready.
+  const runsHere = ({ action, scope }) => {
+    if (!PROFILE_ACTIONS.has(action)) return true
+    const target = shareActionScope(scope)
+    return target === store.getters.getActiveDataScope && target === getDataScope() &&
+      dataScopeLoading() === null && store.getters.getPlaylistsReady
+  }
+  const run = () => {
+    // Runs the actions that wait for the switch once it loaded.
+    dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) run() }).catch(() => {})
+    return drain()
+  }
+  const drain = () => drainShareActions(async entry => {
     if (entry.action === 'open') {
       await openSharedText(entry.text)
       return null
