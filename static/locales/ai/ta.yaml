@@ -538,7 +538,7 @@ Settings:
     Appearance Description: தீம், தளவமைப்பு, வழிசெலுத்தல் மற்றும் வீடியோ பட்டியல்கள்
     Content appearance: காணொளிப் பட்டியல்களும் சிறுபடங்களும்
     Layout: தளவமைப்பு
-    Playback Description: இயக்கியின் இயல்புநிலைகள், வசன வரிகள் மற்றும் ஒவ்வொரு சேனலுக்குமான அமைப்புகள்
+    Playback Description: "தரம், இடையகம், இயக்கிக் கட்டுப்பாடுகள், வசனங்கள் மற்றும் ஒவ்வொரு சேனலுக்குமான அமைப்புகள்"
     Subscriptions Description: ஊட்டப் புதுப்பிப்பு, புதிய வீடியோ அறிவிப்புகள் மற்றும் RSS ஊட்டங்கள்
     Downloads Description: பதிவிறக்கக் கோப்புறை, வார்ப்புருக்கள், தானியங்கு பதிவிறக்கங்கள் மற்றும் சிறுபடங்கள்
     Focus: கவனம்
@@ -551,7 +551,7 @@ Settings:
     Accounts and Sync: "கணக்குகளும் ஒத்திசைவும்"
     Accounts and Sync Description: "YouTube கணக்கு, ஒத்திசைவு சேவையகக் கணக்கு, சாதன இணைப்பு"
     Advanced: மேம்பட்டவை
-    Advanced Description: பின்னணி சேவைகள், இடையகம், வெளிப்புறக் கருவிகள், ப்ராக்ஸி மற்றும் கண்டறிதல்
+    Advanced Description: "பின்னணி சேவைகள், வெளிப்புறக் கருவிகள், ப்ராக்ஸி மற்றும் கண்டறிதல்"
     Alternative providers: காணொளி மற்றும் மெட்டாதரவு வழங்குநர்கள்
     Providers: வழங்குநர்கள்
     System: அமைப்பு
@@ -641,7 +641,7 @@ Settings:
       Loading Tabs: பல தாவல்களை ஏற்றுதல்
       Unloading Tabs: பல தாவல்களை இறக்குதல்
       Refreshing All Feeds: பல சந்தாக்களைப் புதுப்பித்தல்
-    Remember Tab Navigation History: தாவல் வழிசெலுத்தல் வரலாற்றை நினைவில் கொள்
+    Remember Tab Navigation History: "தாவல்களின் பின்னோக்கி மற்றும் முன்னோக்கி வரலாற்றை நினைவில் கொள்"
     New Tab Position:
       New Tab Position: புதிய தாவல்களைத் திறத்தல்
       At the end: இறுதியில்
@@ -685,10 +685,10 @@ Settings:
       All Languages: அனைத்து மொழிகளும்
       Readable Languages: நீங்கள் படிக்கும் மொழிகள்
     Playlist View Type:
-      Playlist View Type: பிளேலிஸ்ட் காட்சி வகை
+      Playlist View Type: "பிளேலிஸ்ட் தளவமைப்பு"
     Show Thumbnail Previews: சிறுபட முன்னோட்டங்களைக் காட்டு
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: கூடுதல் சிறுபடச் செயல் பொத்தான்
+      Extra Thumbnail Action Button: "சிறுபடங்களில் கூடுதல் பொத்தான்"
       None: ஏதுமில்லை
       Mark as Watched: பார்த்ததாகக் குறி
       Copy YouTube Link: YouTube இணைப்பை நகலெடு
@@ -700,7 +700,7 @@ Settings:
       Tablet: 'கைக்கணினி'
     Video View Type:
       Full Width: முழு அகலம்
-      Per-Page View Types: பக்கவாரியான பார்வை வகைகள்
+      Per-Page View Types: "பக்கவாரியான தளவமைப்புகள்"
       Global Setting: பொது அமைப்பைப் பயன்படுத்து ({viewType})
       For Page: "{page} க்கான வீடியோ பார்வை வகை"
     Grid Columns:
@@ -749,7 +749,7 @@ Settings:
       Content Language: உள்ளடக்க மொழி
       App Language: செயலி மொழி
   Context Menu Search Settings:
-    Context Menu Search Settings: சூழல் மெனுத் தேடல்
+    Context Menu Search Settings: "தேர்ந்தெடுத்த உரையைத் தேடு"
     Description: தேர்ந்தெடுத்த உரையை வலது கிளிக் செய்யும்போது தோன்ற வேண்டிய தேடுபொறிகளைத் தேர்ந்தெடுக்கவும். தேடல்கள் உங்கள் இயல்புநிலை உலாவியில் திறக்கும்.
     Icon Hint: ஒரு தேடுபொறியை இயக்கினால், அதன் ஃபேவிகானை ஏற்ற அந்த இணையதளத்தைத் தொடர்புகொள்ளும்.
     Engine Name: தேடுபொறியின் பெயர்
@@ -786,7 +786,7 @@ Settings:
       Bar: பட்டை
       Dot: புள்ளி (பழைய பாணி)
     UI Density:
-      UI Density: "இடைமுக அடர்த்தி"
+      UI Density: "இடைவெளி"
       Compact: "நெருக்கமான"
       Default: "இயல்புநிலை"
       Comfortable: "விசாலமான"
@@ -812,7 +812,7 @@ Settings:
     Move Downloads to App Header: பதிவிறக்கங்களைச் செயலித் தலைப்புக்கு நகர்த்து
     Move Settings to App Header: அமைப்புகளைச் செயலித் தலைப்புக்கு நகர்த்து
     Hide Side Bar on Watch Pages: காணொளிப் பக்கங்களில் பக்கப் பட்டையை மறை
-    UI Roundness: இடைமுக வளைவு
+    UI Roundness: "மூலை வளைவு"
     Scrollbar Width: உருள் பட்டை அகலம்
     Scroll Speed: உருள் வேகம்
     Animation Speed: அசைவூட்ட வேகம்
@@ -833,13 +833,13 @@ Settings:
       Horizontal Bottom: கீழே கிடைமட்டமாக
       Vertical Left: இடப்புறம் செங்குத்தாக
       Vertical Right: வலப்புறம் செங்குத்தாக
-    Show Toast Timeout Indicator: அறிவிப்பின் மறைவு நேரக் குறிகாட்டியைக் காட்டு
-    Use Grid Player Menu: கட்ட வடிவ இயக்கி மெனுவைப் பயன்படுத்து
+    Show Toast Timeout Indicator: "பாப்-அப் செய்திகள் எவ்வளவு நேரம் இருக்கும் எனக் காட்டு"
+    Use Grid Player Menu: "இயக்கி மெனுவைக் கட்டமாகக் காட்டு"
     Show Progress as Notification: முன்னேற்றத்தை அறிவிப்பாகக் காட்டு
     Operation in Progress: செயல் நடைபெறுகிறது
     Toast Position:
-      Test Toast: சோதனை அறிவிப்பு
-      Toast Position: அறிவிப்பு இடம்
+      Test Toast: "சோதனைச் செய்தியைக் காட்டு"
+      Toast Position: "பாப்-அப் செய்தியின் இடம்"
       Bottom Left: கீழ் இடது
       Bottom Center: கீழ் நடு
       Bottom Right: கீழ் வலது
@@ -981,7 +981,7 @@ Settings:
     Normalize Loudness: 'ஒலியளவை இயல்பாக்கு'
     Default Media Format:
       Default Media Format: 'இயல்புநிலை ஊடக வடிவம்'
-    Pause on Stream Recovery: "ஸ்ட்ரீம் மீட்டெடுப்பின்போது இடைநிறுத்து"
+    Pause on Stream Recovery: "இயக்கப் பிழைகளுக்குப் பிறகு இடைநிறுத்து"
     Pause When Muted: "ஒலியடக்கும்போது இடைநிறுத்து"
     Buffering:
       Buffering: இடையகப்படுத்தல்
@@ -1082,8 +1082,8 @@ Settings:
     Keep Playing After Leaving Video: காணொளியை விட்டு வெளியேறிய பிறகும் தொடர்ந்து இயக்கு
     Keep Player Visible When Scrolling: உருட்டும்போது இயக்கியைத் தெரியும்படி வை
     Keep Player Visible When Scrolling Tooltip: சாளர உயரத்தில் அதிகபட்சம் பாதியை மட்டும் எடுத்துக்கொள்ளும் வரை மட்டுமே இயக்கி பொருத்தப்படும். இல்லையெனில், கிடைமட்ட நிலையிலுள்ள தொலைபேசிகள் அல்லது அகலமான சாளரங்கள் போன்றவற்றில், அதற்குப் பதிலாக சிறு இயக்கி காட்டப்படும்.
-    Multiply Seek Interval by Playback Rate: நகர்த்தல் இடைவெளியை இயக்க வேகத்தால் பெருக்கு
-    Show Playback Rate Adjusted Timestamp: இயக்க வேகத்திற்கேற்பச் சரிசெய்த நேரத்தைக் காட்டு
+    Multiply Seek Interval by Playback Rate: "அதிக வேகத்தில் மேலும் தொலைவு தாவு"
+    Show Playback Rate Adjusted Timestamp: "இயக்க வேகத்திற்கேற்பச் சரிசெய்த நேரங்களைக் காட்டு"
     Use YouTube-style Shorts: YouTube பாணி Shorts-ஐப் பயன்படுத்து
     Loop Shorts: Shorts-ஐச் சுழற்சியில் இயக்கு
     Autoplay Next Short: அடுத்த Short-ஐத் தானாக இயக்கு
@@ -1091,7 +1091,7 @@ Settings:
     Skip Silence: அமைதியைத் தவிர்
     Enable Skip Silence by Default: இயல்பாக அமைதியைத் தவிர்ப்பதை இயக்கு
     Enable Video Zoom: காணொளிப் பெரிதாக்கலை இயக்கு
-    Enable Seek History: நகர்வு வரலாற்றை இயக்கு
+    Enable Seek History: "எங்கிருந்து தாவினீர்கள் என்பதை நினைவில் கொள்"
     Voice-over Translation:
       Title: குரல்வழி மொழிபெயர்ப்பு
       Attribution: (Yandex வழங்குகிறது)
@@ -1147,6 +1147,7 @@ Settings:
       Timestamp Notes: நேர முத்திரைக் குறிப்புகள்
       Volume: ஒலியளவு
       Seeking: முன்/பின் நகர்த்தல்
+      Video and Audio: "வீடியோ மற்றும் ஆடியோ"
     Enable FCast: "FCast-ஐ இயக்கு"
     Ask Before Preloading Large Playlists: "பெரிய பிளேலிஸ்ட்களை முன்பே ஏற்றும் முன் கேள்"
     Timestamp Notes:
@@ -1180,6 +1181,13 @@ Settings:
       Cast To: இதற்கு ஒளிபரப்பு
       Hide Video Description: வீடியோ தொடர்ந்து இயங்கும்போது அதைக் கருப்பாக்குகிறது
     Auto Select Dubs: நீங்கள் படிக்காத மொழிகளிலுள்ள காணொளிகளை டப்பிங்கில் இயக்கு
+    Data Saver:
+      Data Saver: "தரவுச் சேமிப்பு"
+      Description: "குறைந்த வீடியோ தரம், சிறிய சிறுபடங்கள் மற்றும் குறைந்த இடையகத்துடன் குறைவான தரவைப் பயன்படுத்துகிறது."
+      Off: "முடக்கப்பட்டது"
+      Metered: "அளவிடப்பட்ட நெட்வொர்க்குகளில்"
+      Always: "எப்போதும்"
+      Custom: "தனிப்பயன்"
   Channel Settings:
     Channel Settings: சேனல் அமைப்புகள்
     Channel Settings Description: ஒவ்வொரு சேனலையும் பார்க்கும்போது தேர்ந்தெடுக்கும் அமைப்புகளைத் தனித்தனியாக நினைவில் கொண்டு, அதன் காணொளியை அடுத்த முறை பார்க்கும்போது மீண்டும் பயன்படுத்தும்.
@@ -1349,7 +1357,7 @@ Settings:
     Week Starts On: வாரம் தொடங்கும் நாள்
     Cache Video Metadata: மெட்டாதரவு வரலாறு
     Cache Video Metadata Tooltip: நீங்கள் பார்வையிடும் காணொளிகளுக்கான ஆதரிக்கப்படும் மெட்டாதரவின் எல்லாப் பதிப்புகளையும் வைத்திருக்கும். இதில் தலைப்புகள், சிறுபடங்கள், விளக்கங்கள் அடங்கும். உங்கள் சந்தா ஊட்டங்களில் காட்டப்படும் தலைப்புகளையும் வைத்திருக்கும். மெட்டாதரவு வரலாற்றைச் சேமிப்பது வட்டுப் பயன்பாட்டை அதிகரிப்பதால் இயல்பாக இது முடக்கப்பட்டுள்ளது.
-    Watched Percentage Threshold: பார்த்ததாகக் குறிக்கும் சதவீத வரம்பு
+    Watched Percentage Threshold: "இவ்வளவு பார்த்த பிறகு வீடியோக்களைப் பார்த்ததாகக் கணக்கிடு"
     Watched Percentage Threshold Tooltip: தேர்ந்தெடுத்த சதவீதத்தை அடைந்து, 2 நிமிடங்களுக்கு மேல் மீதமில்லாதபோது காணொளிகள் பார்த்ததாகக் குறிக்கப்படும். 0%-இல் இயக்கம் தொடங்கும்போதும், 100%-இல் இயக்கம் முடியும் போதும் குறிக்கப்படும்.
     Clear Video Metadata Cache: காணொளி மெட்டாதரவுத் தேக்ககத்தை அழி
     Are you sure you want to clear the video metadata cache?: தேக்கப்பட்ட காணொளித் தலைப்புகள், சிறுபடங்கள் மற்றும் விளக்கங்களை அழிக்க விரும்புகிறீர்களா?
@@ -1372,7 +1380,7 @@ Settings:
     Clear Download History Confirmation: முடிந்த பதிவிறக்கப் பதிவுகள் அனைத்தையும் அழிக்கவா?
     Download Files Stay On Disk: பதிவிறக்கிய கோப்புகள் வட்டில் இருக்கும். ஆனால் பதிவிறக்கங்கள் பக்கத்தில் இனி தோன்றாது.
     Clear Records: பதிவுகளை அழி
-    Replaceable Caches: மீண்டும் உருவாக்கக்கூடிய தேக்ககங்கள்
+    Replaceable Caches: "தற்காலிகத் தரவு"
     Application Caches: செயலித் தேக்ககங்கள்
     Browser Caches: உலாவித் தேக்ககங்கள்
     Browser Caches Hint: Chromium-இன் HTTP, GPU, நிரல், shader, service-worker மற்றும் அகராதித் தேக்ககங்கள்.
@@ -1386,17 +1394,17 @@ Settings:
     Clear Subscription Feed Cache: சந்தா மற்றும் ஊட்டத் தேக்ககத்தை அழி
     Clear Subscription Feed Cache Confirmation: சந்தா மற்றும் ஊட்டத் தேக்ககத்தை அழிக்கவா?
     Subscription Feed Cache Effect: புதுப்பிக்கப்படும் வரை சந்தா ஊட்டங்கள் காலியாகத் தோன்றலாம். உங்கள் சந்தாக்களும் சுயவிவரங்களும் மாறாது.
-    Session Search Cache: அமர்வுத் தேடல் தேக்ககம்
+    Session Search Cache: "சமீபத்திய தேடல் முடிவுகள்"
     In Memory: நினைவகத்தில்
     Session Search Cache Description: 'வேகமாகப் பின்னால் செல்ல {count} தேடல் நினைவகத்தில் தேக்கப்படுகிறது. OpenTubeX மூடப்படும்போது இந்தத் தேக்ககம் கைவிடப்படும். | வேகமாகப் பின்னால் செல்ல {count} தேடல்கள் நினைவகத்தில் தேக்கப்படுகின்றன. OpenTubeX மூடப்படும்போது இந்தத் தேக்ககம் கைவிடப்படும்.'
     Clear Session Search Cache: அமர்வுத் தேடல் தேக்ககத்தை அழி
     Clear Session Search Cache Confirmation: அமர்வுத் தேடல் தேக்ககத்தை அழிக்கவா?
     Session Search Cache Effect: தேக்கப்பட்ட முடிவுப் பக்கங்கள் கைவிடப்படும். சேமித்த தேடல் வரலாறு மாறாது.
-    HTTP Cache: HTTP தேக்ககம்
+    HTTP Cache: "நெட்வொர்க் தேக்ககம்"
     HTTP Cache Description: ஒரே தரவை மீண்டும் பதிவிறக்காமல் தொடர்ந்த கோரிக்கைகளை ஏற்ற, Electron பிணையப் பதில்களை வட்டில் சேமிக்கும். தேவைக்கேற்ப OpenTubeX இந்தத் தேக்ககத்தை மீண்டும் உருவாக்கும்.
     Managed By Electron: Electron நிர்வகிப்பது
-    Clear HTTP Cache: HTTP தேக்ககத்தை அழி
-    Clear HTTP Cache Confirmation: Electron-இன் HTTP தேக்ககத்தை அழிக்கவா?
+    Clear HTTP Cache: "நெட்வொர்க் தேக்ககத்தை அழி"
+    Clear HTTP Cache Confirmation: "நெட்வொர்க் தேக்ககத்தை அழிக்கவா?"
     HTTP Cache Effect: தேக்ககம் மீண்டும் உருவாகும்போது படங்களும் பிற பிணைய வளங்களும் ஒருமுறை மெதுவாக ஏறலாம்.
     Tab Image Cache: தாவல் சிறுபடங்களும் சேனல் அவதார்களும்
     Tab Image Cache Description: திறந்த மற்றும் மீட்டெடுத்த தாவல்களின் முன்னோட்டப் படங்களையும் சேனல் அவதார்களையும் சேமிக்கும். தாவல்களைப் பயன்படுத்தும்போது OpenTubeX இவற்றை மீண்டும் உருவாக்கும்.
@@ -1445,7 +1453,7 @@ Settings:
     Fetch Feed on Startup: தொடக்கத்தில் ஊட்டத்தைப் பெறு
     Show New Content Feed: புதிய உள்ளடக்க ஊட்டத்தைக் காட்டு
     RSS Feeds: RSS ஊட்டங்கள்
-    Enable RSS Feeds: பிற தளங்களுக்கான RSS ஊட்டங்களை இயக்கவும்
+    Enable RSS Feeds: "பிற இணையதளங்களின் RSS ஊட்டங்களைப் பின்தொடர்"
     Manage RSS Feeds: RSS ஊட்டங்களை நிர்வகிக்கவும்
     Show New Content Indicators: புதிய உள்ளடக்கக் குறிகாட்டிகளைக் காட்டு
     Show Scheduled Live Streams / Premieres First: திட்டமிட்ட நேரலைகள் / முதல் காட்சிகளை முதலில் காட்டு
@@ -1516,7 +1524,7 @@ Settings:
       Hide: மறை
       Collapsed: சுருக்கப்பட்டது
       Expanded: விரிவாக்கப்பட்டது
-    Playing Interface Hide Delay: இயக்கத்தின்போது இடைமுகத்தை மறைப்பதற்கான தாமதம்
+    Playing Interface Hide Delay: "இயக்கத்தின்போது கட்டுப்பாடுகளை இவ்வளவு நேரத்திற்குப் பிறகு மறை"
     Hide Startup Splash: தொடக்கத் திரையை மறை
     Hide Header Sync Indicator: பயன்பாட்டுத் தலைப்பில் ஒத்திசைவு காட்டியை மறை
     Hide Repeat Stats: மீளியக்கப் புள்ளிவிவரங்களை மறை
@@ -1536,8 +1544,8 @@ Settings:
     Hide Paid Promotion Badge: கட்டண விளம்பர அடையாளத்தை மறை
     Show Player Controls: இயக்கிக் கட்டுப்பாடுகளைக் காட்டு
     Show Video Title: காணொளித் தலைப்பைக் காட்டு
-    Show Bottom Right Actions Dock: கீழ் வலது செயல் பலகையைக் காட்டு
-    Paused Interface Hide Delay: இடைநிறுத்திய இடைமுகம் மறையும் தாமதம்
+    Show Bottom Right Actions Dock: "கீழ் வலதுபுறத்தில் உள்ள செயல்களைக் காட்டு"
+    Paused Interface Hide Delay: "இடைநிறுத்தத்தின்போது கட்டுப்பாடுகளை இவ்வளவு நேரத்திற்குப் பிறகு மறை"
     Add: சேர்
     Remove: அகற்று
     Hide Channel Shows: சேனல் "நிகழ்ச்சிகள்" தாவலை மறைக்கவும்
@@ -1560,7 +1568,7 @@ Settings:
       Watched in Subscriptions: சந்தாக்களில் பார்த்த வீடியோக்கள்
       Watched in Search and Recommendations: தேடல் மற்றும் பரிந்துரைகளில் பார்த்த வீடியோக்கள்
       Startup Splash: தொடக்கத் திரை
-      Header Sync Indicator: தலைப்பில் ஒத்திசைவு காட்டி
+      Header Sync Indicator: "ஒத்திசைவு நிலை"
       Featured Channels: பிரத்யேக சேனல்கள்
       Likes and Dislikes: விருப்பங்களும் விருப்பமின்மைகளும்
       Comment Likes: கருத்து விருப்பங்கள்
@@ -1576,6 +1584,13 @@ Settings:
       Full Screen Video Title: முழுச் சாளரம் மற்றும் முழுத்திரையில் காணொளித் தலைப்பு
     Show Watch Dates: பார்த்த தேதிகளைக் காட்டு
     Minimum Views in Search Results: தேடல் முடிவுகளில் குறைந்தபட்ச பார்வைகள்
+    Level:
+      Level: "கவனச்சிதறல்களை மறை"
+      Description: "லேசானது பரிந்துரைகளை மறைக்கும். கடுமையானது கருத்துகள், நேரலை அரட்டை, பார்வை, விருப்பம் மற்றும் சந்தாதாரர் எண்ணிக்கைகள், Shorts ஆகியவற்றையும் மறைக்கும்."
+      Off: "முடக்கப்பட்டது"
+      Light: "லேசானது"
+      Strict: "கடுமையானது"
+      Custom: "தனிப்பயன்"
   Data Settings:
     Backup separate profile data: "இந்தக் காப்புப் பிரதியில் {count} தனிச் சுயவிவரத்தின் தரவும் உள்ளது, அது அந்தச் சுயவிவரத்தில் மீட்டமைக்கப்படும். | இந்தக் காப்புப் பிரதியில் {count} தனிச் சுயவிவரங்களின் தரவும் உள்ளது, அவை அந்தச் சுயவிவரங்களில் மீட்டமைக்கப்படும்."
     Subscription cache file: "இந்தக் கோப்பு உங்கள் சந்தாக்களின் வீடியோக்களை மட்டுமே தற்காலிகமாகச் சேமிக்கிறது, அலைவரிசைகளை அல்ல. அதற்குப் பதிலாக profiles.db அல்லது சந்தா ஏற்றுமதியைத் தேர்ந்தெடுக்கவும்."
@@ -1860,10 +1875,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow பட்டையை எப்போதும் காட்டு
     Segment Categories: பகுதி வகைகள்
+    Enable SponsorBlock Description: "SponsorBlock சமூகம் குறித்த ஸ்பான்சர் பகுதிகள், அறிமுகங்கள் மற்றும் வீடியோக்களின் பிற பகுதிகளைத் தவிர்க்கிறது."
+    Enable SponsorBlock Submission Description: "பிற பார்வையாளர்களுடன் பகிர, இயக்கியில் பகுதிகளைக் குறிக்க உங்களை அனுமதிக்கிறது."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike-ஐ இயக்கு
     Return YouTube Dislike Url: API URL
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike திட்டத்திலிருந்து மதிப்பிடப்பட்ட டிஸ்லைக் எண்ணிக்கைகளைக் காட்டுகிறது."
   Parental Control Settings:
     Disable Channel Links: சேனல் இணைப்புகளை முடக்கு
   Password Dialog:
@@ -1888,7 +1906,7 @@ Settings:
     Off: "அணை"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: தரமற்ற AI உள்ளடக்க சேனல்களை மறை
+    Hide AI Slop Channels: "குறைந்த முயற்சியிலான AI வீடியோக்களை வெளியிடும் சேனல்களை மறை"
     Hide AI Slop Channels Tooltip: சமூகம் பராமரிக்கும் AiSList தடுப்புப் பட்டியலில் (aisloplist.com) உள்ள சேனல்களைத் தேடல் முடிவுகள், டிரெண்டிங் மற்றும் பரிந்துரைகளிலிருந்து மறைக்கிறது, மேலும் அதன் எச்சரிக்கைப் பட்டியலில் உள்ள சேனல்களின் காணொளிகளுக்குக் குறியிடுகிறது. சந்தாக்கள் பாதிக்கப்படாது. பட்டியல்கள் நாளொன்றுக்கு ஒருமுறை GitHub இலிருந்து பதிவிறக்கப்படுகின்றன, மேலும் உள்ளக பநிஇ மூலம் ஏற்றப்பட்ட முடிவுகளுக்கு மட்டுமே பொருந்தும்.
     Downloading: பட்டியல்கள் பதிவிறக்கப்படுகின்றன…
     Failed to Download: பட்டியல்களைப் பதிவிறக்க முடியவில்லை
@@ -1914,6 +1932,69 @@ Settings:
     Earn Channel Points: "சேனல் புள்ளிகளையும் பார்வைத் தொடர்களையும் பெறுக"
     Synced: Twitch உடன் ஒத்திசைக்கப்பட்டது
     Sync Failed: "Twitch உடன் ஒத்திசைக்க முடியவில்லை: {error}"
+  Advanced Options: "மேம்பட்ட விருப்பங்கள்"
+  Related Settings: "தொடர்புடைய அமைப்புகள்"
+  Turn Off Elsewhere: "இதை மாற்ற, {location} பிரிவில் “{setting}” என்பதை முடக்கவும்."
+  Turn On Elsewhere: "இதை மாற்ற, {location} பிரிவில் “{setting}” என்பதை இயக்கவும்."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "விளம்பரங்கள், ஸ்பான்சர்கள், ஸ்பான்சரைத் தவிர், அறிமுகம், முடிவுரை, சுய விளம்பரம்"
+      UseDeArrowTitles: "கிளிக்பெய்ட், clickbait, தவறான தலைப்புகள்"
+      UseDeArrowThumbnails: "கிளிக்பெய்ட், clickbait, தவறான சிறுபடங்கள்"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "டிஸ்லைக், பிடிக்கவில்லை, டிஸ்லைக் எண்ணிக்கை, மதிப்பீடுகள்"
+    Theme Settings:
+      Theme and Colors: "இருண்ட பயன்முறை, ஒளி பயன்முறை, இரவு பயன்முறை, நிறங்கள், dark mode"
+      Font Size: "எழுத்து அளவு, பெரிய எழுத்து, சிறிய எழுத்து"
+      UI Scale: "பெரிதாக்கு, zoom, அளவு, பெரியது, சிறியது"
+      TV Layout: "தொலைக்காட்சி, டிவி, ரிமோட், சோபா"
+    Parental Control Settings:
+      Show Family Friendly Only: "குழந்தைகள், சிறுவர்கள், குடும்பம், குழந்தைப் பாதுகாப்பு"
+    General Settings:
+      Locale Preference: "மொழி, காட்சி மொழி, தமிழ்"
+      Reduced Motion:
+        Reduced Motion: "அனிமேஷன்கள், இயக்க நோய், அசைவு"
+      Data Saver Thumbnails: "மொபைல் டேட்டா, டேட்டா சேமிப்பு, தரவு சேமிப்பு, அளவிடப்பட்ட இணைப்பு"
+      Check for Updates: "புதுப்பிப்பு, அப்டேட், புதிய பதிப்பு"
+      Default Landing Page: "முகப்புப் பக்கம், தொடக்கப் பக்கம்"
+    Player Settings:
+      Default Quality:
+        Default Quality: "தெளிவுத்திறன், தரம், HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "மொபைல் டேட்டா, அளவிடப்பட்ட இணைப்பு, அலைவரிசை, டேட்டா சேமிப்பு, மெதுவான இணையம்"
+      Buffering:
+        Preset: "தடுமாற்றம், லேக், சீரான இயக்கம், மொபைல் டேட்டா, பஃபரிங்"
+      Turn on Subtitles by Default: "வசனங்கள், சப்டைட்டில், CC"
+      Play Next Video: "தானியங்கு இயக்கம், autoplay, அடுத்த வீடியோ, அடுத்து"
+      Autoplay Videos: "தானியங்கு இயக்கம், autoplay, இயக்கத் தொடங்கு"
+      Use YouTube-style Shorts: "reels, குறும்படங்கள், குறுகிய வீடியோக்கள், செங்குத்து வீடியோக்கள்"
+      Default Playback Rate: "வேகம், வேகமாக, மெதுவாக"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, மிதக்கும் சாளரம், மினி பிளேயர், படத்திற்குள் படம்"
+      Normalize Loudness: "ஒலியளவு, சத்தம், அமைதி"
+    Privacy Settings:
+      Remember History: "பார்த்த வரலாறு, கண்காணிப்பு, தனியுரிமை"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, தணிக்கை, ப்ராக்ஸி"
+    Download Settings:
+      Enable Downloads: "ஆஃப்லைன், வீடியோக்களைச் சேமி, பதிவிறக்கம்"
+    Password Settings:
+      Set Password: "பூட்டு, PIN, அமைப்புகளைப் பாதுகா, கடவுச்சொல்"
+    Distraction Free Settings:
+      Level:
+        Level: "கவனப் பயன்முறை, குறைந்தபட்சம், பரிந்துரைகள், கருத்துகள்"
+      Digital Wellbeing:
+        Grayscale: "கருப்பு வெள்ளை, சாம்பல்"
+        Daily Watch Time Limit: "திரை நேரம், நேர வரம்பு"
+        Take a Break Reminder: "திரை நேரம், இடைவேளை, ஓய்வு"
+        Bedtime Reminder: "தூக்கம், இரவு"
+      Blocked Items:
+        Blocked Items: "தடு, தடுப்புப் பட்டியல், பிளாக்"
+      Hide Channels: "சேனல்களைத் தடு, தடுப்புப் பட்டியல்"
+    Sync Settings:
+      Enable Sync: "பிற சாதனங்கள், தொலைபேசி, கணினி, மொபைல்"
+    Data Settings:
+      Export backup: "புதிய சாதனத்திற்கு மாற்று, தரவைச் சேமி, காப்புப்பிரதி"
 Tutorial:
   Skip: தவிர்
   Next: அடுத்து
@@ -2766,7 +2847,6 @@ Tooltips:
     Voice-over Translation: நீங்கள் மொழிபெயர்ப்பைக் கோரும்போது காணொளி ID, கால அளவு மற்றும் தேர்ந்தெடுத்த மொழியை அதிகாரப்பூர்வமற்ற Yandex குரல்வழி மொழிபெயர்ப்புச் சேவைக்கு அனுப்பும். இயல்பாக முடக்கப்பட்டுள்ளது.
     Hold to Speed Up: தற்போதைய இயக்க வேகத்தைத் தேர்ந்தெடுத்த மதிப்பால் தற்காலிகமாகப் பெருக்க, இயக்கியின் மேல் Spacebar அல்லது இடது சுட்டிப் பொத்தானை அழுத்திப் பிடிக்கவும்.
     Ambient Mode: காணொளியின் நிறங்களை இயக்கியைச் சுற்றியுள்ள பகுதியில் கலக்கும்.
-    Default Volume: ஒலியளவை நினைவில் கொள் இயக்கப்பட்டிருக்கும்போது இது முடக்கப்படும். ஒவ்வொரு காணொளிக்கும் நிலையான தொடக்க ஒலியளவை அமைக்க ஒலியளவை நினைவில் கொள் என்பதை முடக்கவும்.
     Parallel Segment Loading: |
       இயக்கத்திற்கு முன்னதாக ஒரே நேரத்தில் எத்தனை காணொளி மற்றும் ஒலிப் பகுதிகளை ஏற்ற வேண்டும்.
       அதிக மதிப்புகள் மெதுவான அல்லது நிலையற்ற இணைப்புகளில் உதவலாம். ஆனால் அதிக அலைவரிசையையும் நினைவகத்தையும் பயன்படுத்தும்.
@@ -2838,8 +2918,8 @@ Tooltips:
     Only Show Important Notifications: ஒரு செயலை உறுதிப்படுத்தும் அல்லது நிலையைத் தெரிவிக்கும் பயன்பாட்டு அறிவிப்புகளை, செயல்தவிர் வழங்குபவை உட்பட, மறைக்கிறது. பிழைகள், எச்சரிக்கைகள், நீங்கள் அமைத்த நினைவூட்டல்கள் மற்றும் புதுப்பிப்புக் கோரிக்கைகள் போன்ற முடிவு கேட்கும் அறிவிப்புகள் தொடர்ந்து தோன்றும். சந்தாக்களைப் புதுப்பித்தல் போன்ற பின்னணி செயல்பாடுகளின் முன்னேற்றம் அறிவிப்புக்குப் பதிலாக பொது முன்னேற்றப் பட்டியில் காட்டப்படும். கணினி அறிவிப்புகள் பாதிக்கப்படாது.
     Visible Search Suggestions: "தேடல் பட்டியை உருட்ட வேண்டிய முன் அது எத்தனை தேடல் வரலாற்றுப் பதிவுகளையும் பரிந்துரைகளையும் காட்டும் என்பதை அமைக்கிறது. பட்டியல் ஒருபோதும் சாளரத்தின் கீழ் விளிம்பைத் தாண்டாது."
     Tab Width: கிடைமட்டத் தாவல் பட்டையில் ஒவ்வொரு தாவலுக்கும் ஒரே அகலத்தை வழங்கும். தானியங்கு ஒவ்வொரு தாவலையும் அதன் தலைப்புக்கேற்ப அளவிடுகிறது.
-    Thumbnail Size: "கட்டங்களிலும் பட்டியல்களிலும் உள்ள காணொளி சிறுபடங்களின் அளவை மாற்றுகிறது. நிலையான நெடுவரிசை எண்ணிக்கை அல்லது முழு அகலக் காட்சி கொண்ட கட்டங்கள் அதற்குப் பதிலாக ஒவ்வொரு வரிசையையும் நிரப்பும், எனவே அங்கு பட்டியல் சிறுபடங்களையும் Shorts-ஐயும் மட்டுமே மாற்றும். தொலைபேசி அளவிலான சாளரங்களில் கட்ட சிறுபடங்கள் 100% வரை மட்டுமே."
-    Playlist Thumbnail Size: "பிளேலிஸ்ட் பக்கங்களில் உள்ள காணொளி சிறுபடங்களின் அளவை மாற்றுகிறது. நிலையான நெடுவரிசை எண்ணிக்கை அல்லது முழு அகலக் காட்சி கொண்ட கட்டங்கள் அதற்குப் பதிலாக ஒவ்வொரு வரிசையையும் நிரப்பும், எனவே அங்கு பட்டியல் சிறுபடங்களையும் Shorts-ஐயும் மட்டுமே மாற்றும். தொலைபேசி அளவிலான சாளரங்களில் கட்ட சிறுபடங்கள் 100% வரை மட்டுமே."
+    Thumbnail Size: "கட்டங்களிலும் பட்டியல்களிலும் உள்ள காணொளி சிறுபடங்களின் அளவை மாற்றுகிறது. நிலையான நெடுவரிசை எண்ணிக்கை அல்லது முழு அகலத் தளவமைப்பு கொண்ட கட்டங்கள் அதற்குப் பதிலாக ஒவ்வொரு வரிசையையும் நிரப்பும், எனவே அங்கு பட்டியல் சிறுபடங்களையும் Shorts-ஐயும் மட்டுமே மாற்றும். தொலைபேசி அளவிலான சாளரங்களில் கட்ட சிறுபடங்கள் 100% வரை மட்டுமே."
+    Playlist Thumbnail Size: "பிளேலிஸ்ட் பக்கங்களில் உள்ள காணொளி சிறுபடங்களின் அளவை மாற்றுகிறது. நிலையான நெடுவரிசை எண்ணிக்கை அல்லது முழு அகலத் தளவமைப்பு கொண்ட கட்டங்கள் அதற்குப் பதிலாக ஒவ்வொரு வரிசையையும் நிரப்பும், எனவே அங்கு பட்டியல் சிறுபடங்களையும் Shorts-ஐயும் மட்டுமே மாற்றும். தொலைபேசி அளவிலான சாளரங்களில் கட்ட சிறுபடங்கள் 100% வரை மட்டுமே."
     UI Density: "பட்டியல்கள், பட்டிகள், பக்கப்பட்டி மற்றும் அமைப்புகளில் இடைவெளியை மாற்றுகிறது."
     Show Progress as Notification: பொதுவான முன்னேற்றப் பட்டையைப் பயன்படுத்தாமல், சந்தா புதுப்பிப்புகள் மற்றும் நிர்வகிக்கப்பட்ட கருவிப் பதிவிறக்கங்கள் போன்ற பின்னணிச் செயல்களின் நேரடி முன்னேற்றத்துடன் நிலையான அறிவிப்பைக் காட்டும்.
     Always Show Scrollbars: உருள் பட்டைகளை எப்போதும் தெரியும்படி வைத்திருக்கும். முடக்கப்பட்டால் சுட்டியை நகர்த்துவதை நிறுத்திய சிறிது நேரத்தில் அவை மறைந்து, மீண்டும் நகர்த்தியவுடன் தோன்றும்.

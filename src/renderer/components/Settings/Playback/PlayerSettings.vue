@@ -192,8 +192,8 @@
             />
           </FtSettingsRow>
           <FtSettingsRow
+            v-if="!rememberVolume"
             :title="t('Settings.Player Settings.Default Volume')"
-            :description="rememberVolume ? t('Tooltips.Player Settings.Default Volume') : ''"
             :icon="['fas', 'volume-low']"
           >
             <FtSlider
@@ -205,7 +205,6 @@
               :max-value="100"
               :step="1"
               value-extension="%"
-              :disabled="rememberVolume"
               @change="updateDefaultVolume"
             />
           </FtSettingsRow>

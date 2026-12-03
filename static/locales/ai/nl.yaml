@@ -530,7 +530,7 @@ Settings:
     Appearance Description: Thema, indeling, navigatie en videolijsten
     Content appearance: Videolijsten en miniaturen
     Layout: Indeling
-    Playback Description: Standaardinstellingen van de speler, ondertiteling en instellingen per kanaal
+    Playback Description: "Kwaliteit, buffering, spelerbediening, ondertiteling en instellingen per kanaal"
     Subscriptions Description: Feeds vernieuwen, meldingen over nieuwe video's en RSS-feeds
     Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
@@ -543,7 +543,7 @@ Settings:
     Accounts and Sync: "Accounts en synchronisatie"
     Accounts and Sync Description: "YouTube-account, account op de synchronisatieserver en apparaten koppelen"
     Advanced: Geavanceerd
-    Advanced Description: Back-ends, buffering, externe hulpmiddelen, proxy en diagnostiek
+    Advanced Description: "Back-ends, externe hulpmiddelen, proxy en diagnostiek"
     Alternative providers: Providers voor video en metadata
     Providers: Aanbieders
     System: Systeem
@@ -633,7 +633,7 @@ Settings:
       Loading Tabs: Meerdere tabbladen laden
       Unloading Tabs: Meerdere tabbladen uit het geheugen verwijderen
       Refreshing All Feeds: Veel abonnementen vernieuwen
-    Remember Tab Navigation History: Navigatiegeschiedenis van tabbladen onthouden
+    Remember Tab Navigation History: "Terug- en vooruitgeschiedenis van tabbladen onthouden"
     New Tab Position:
       New Tab Position: Nieuwe tabbladen openen
       At the end: Aan het einde
@@ -677,10 +677,10 @@ Settings:
       All Languages: Alle talen
       Readable Languages: Talen die je kunt lezen
     Playlist View Type:
-      Playlist View Type: Weergavetype voor afspeellijsten
+      Playlist View Type: "Indeling van afspeellijsten"
     Show Thumbnail Previews: Voorbeelden van miniaturen tonen
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Extra actieknop op miniaturen
+      Extra Thumbnail Action Button: "Extra knop op miniaturen"
       None: Geen
       Mark as Watched: Markeren als bekeken
       Copy YouTube Link: YouTube-link kopiëren
@@ -692,7 +692,7 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Volledige breedte
-      Per-Page View Types: Weergavetypen per pagina
+      Per-Page View Types: "Indeling per pagina"
       Global Setting: Algemene instelling gebruiken ({viewType})
       For Page: Type videoweergave voor {page}
     Grid Columns:
@@ -741,7 +741,7 @@ Settings:
       Content Language: Taal van inhoud
       App Language: App-taal
   Context Menu Search Settings:
-    Context Menu Search Settings: Zoeken via contextmenu
+    Context Menu Search Settings: "Geselecteerde tekst zoeken"
     Description: Kies welke zoekmachines verschijnen wanneer je met de rechtermuisknop op geselecteerde tekst klikt. Zoekopdrachten worden in je standaardbrowser geopend.
     Icon Hint: Als je een zoekmachine inschakelt, wordt de website benaderd om het favicon te laden.
     Engine Name: Naam van zoekmachine
@@ -778,7 +778,7 @@ Settings:
       Bar: Balk
       Dot: Stip (klassiek)
     UI Density:
-      UI Density: "Dichtheid van de interface"
+      UI Density: "Witruimte"
       Compact: "Compact"
       Default: "Standaard"
       Comfortable: "Ruim"
@@ -804,7 +804,7 @@ Settings:
     Move Downloads to App Header: Downloads naar appkop verplaatsen
     Move Settings to App Header: Instellingen naar appkop verplaatsen
     Hide Side Bar on Watch Pages: Zijbalk op kijkpagina's verbergen
-    UI Roundness: Afronding van interface
+    UI Roundness: "Afronding van hoeken"
     Scrollbar Width: Breedte van schuifbalk
     Scroll Speed: Scrollsnelheid
     Animation Speed: Animatiesnelheid
@@ -825,13 +825,13 @@ Settings:
       Horizontal Bottom: Horizontaal onderaan
       Vertical Left: Verticaal links
       Vertical Right: Verticaal rechts
-    Show Toast Timeout Indicator: Aftelindicator in meldingen tonen
-    Use Grid Player Menu: Rasterindeling voor spelermenu gebruiken
+    Show Toast Timeout Indicator: "Tonen hoelang pop-upmeldingen zichtbaar blijven"
+    Use Grid Player Menu: "Spelermenu als raster tonen"
     Show Progress as Notification: Voortgang als melding tonen
     Operation in Progress: Bewerking wordt uitgevoerd
     Toast Position:
-      Test Toast: Testmelding
-      Toast Position: Positie van meldingen
+      Test Toast: "Testmelding tonen"
+      Toast Position: "Positie van pop-upmeldingen"
       Bottom Left: Linksonder
       Bottom Center: Middenonder
       Bottom Right: Rechtsonder
@@ -973,7 +973,7 @@ Settings:
     Normalize Loudness: 'Volume normaliseren'
     Default Media Format:
       Default Media Format: 'Standaardmediaformaat'
-    Pause on Stream Recovery: "Pauzeren bij streamherstel"
+    Pause on Stream Recovery: "Pauzeren na afspeelfouten"
     Pause When Muted: "Pauzeren bij dempen"
     Buffering:
       Buffering: Buffering
@@ -1076,8 +1076,8 @@ Settings:
     Keep Playing After Leaving Video: Blijven afspelen na het verlaten van een video
     Keep Player Visible When Scrolling: Speler zichtbaar houden bij scrollen
     Keep Player Visible When Scrolling Tooltip: De speler wordt alleen vastgezet zolang die hoogstens de helft van de vensterhoogte inneemt. Anders, zoals op telefoons in liggende stand of in brede vensters, wordt in plaats daarvan de minispeler getoond.
-    Multiply Seek Interval by Playback Rate: Zoekinterval vermenigvuldigen met afspeelsnelheid
-    Show Playback Rate Adjusted Timestamp: Tijdsaanduiding aangepast aan afspeelsnelheid tonen
+    Multiply Seek Interval by Playback Rate: "Verder springen bij hogere snelheden"
+    Show Playback Rate Adjusted Timestamp: "Tijden aangepast aan de afspeelsnelheid tonen"
     Use YouTube-style Shorts: Shorts in YouTube-stijl gebruiken
     Loop Shorts: Shorts herhalen
     Autoplay Next Short: Volgende Short automatisch afspelen
@@ -1085,7 +1085,7 @@ Settings:
     Skip Silence: Stiltes overslaan
     Enable Skip Silence by Default: Stiltes standaard overslaan
     Enable Video Zoom: Videozoom inschakelen
-    Enable Seek History: Spoelgeschiedenis inschakelen
+    Enable Seek History: "Onthouden vanaf waar je hebt gesprongen"
     Voice-over Translation:
       Title: Voice-oververtaling
       Attribution: (mogelijk gemaakt door Yandex)
@@ -1141,6 +1141,7 @@ Settings:
       Timestamp Notes: Notities met tijdstempel
       Volume: Volume
       Seeking: Spoelen
+      Video and Audio: "Video en audio"
     Enable FCast: "FCast inschakelen"
     Ask Before Preloading Large Playlists: "Vragen voordat grote afspeellijsten vooraf worden geladen"
     Timestamp Notes:
@@ -1174,6 +1175,13 @@ Settings:
       Cast To: Casten naar
       Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
     Auto Select Dubs: Video's in talen die je niet kunt lezen nagesynchroniseerd afspelen
+    Data Saver:
+      Data Saver: "Databesparing"
+      Description: "Gebruikt minder data door een lagere videokwaliteit, kleinere miniaturen en minder buffering."
+      Off: "Uit"
+      Metered: "Op netwerken met datalimiet"
+      Always: "Altijd"
+      Custom: "Aangepast"
   Channel Settings:
     Channel Settings: Kanaalinstellingen
     Channel Settings Description: Onthoud de instellingen die je tijdens het kijken kiest afzonderlijk voor elk kanaal, zodat ze weer worden toegepast wanneer je een andere video van dat kanaal bekijkt.
@@ -1343,7 +1351,7 @@ Settings:
     Week Starts On: Week begint op
     Cache Video Metadata: Metadatageschiedenis
     Cache Video Metadata Tooltip: Bewaart elke versie van ondersteunde videometadata voor video's die je bezoekt, waaronder titels, miniaturen en beschrijvingen. Bewaart ook de titels die in je abonnementsfeeds worden getoond. Dit is standaard uitgeschakeld omdat het bewaren van metadatageschiedenis meer schijfruimte gebruikt.
-    Watched Percentage Threshold: Drempel voor percentage bekeken
+    Watched Percentage Threshold: "Video's als bekeken tellen na"
     Watched Percentage Threshold Tooltip: Video's worden als bekeken gemarkeerd zodra het geselecteerde percentage is bereikt en er niet meer dan 2 minuten over zijn. Bij 0% gebeurt dit wanneer het afspelen begint. Bij 100% wanneer het afspelen eindigt.
     Clear Video Metadata Cache: Cache met videometadata wissen
     Are you sure you want to clear the video metadata cache?: Weet je zeker dat je de gecachte videotitels, miniaturen en beschrijvingen wilt wissen?
@@ -1366,7 +1374,7 @@ Settings:
     Clear Download History Confirmation: Alle voltooide downloads uit de geschiedenis wissen?
     Download Files Stay On Disk: Gedownloade bestanden blijven op de schijf staan, maar worden niet meer op de pagina Downloads weergegeven.
     Clear Records: Geschiedenis wissen
-    Replaceable Caches: Vervangbare caches
+    Replaceable Caches: "Tijdelijke gegevens"
     Application Caches: Appcaches
     Browser Caches: Browsercaches
     Browser Caches Hint: HTTP-, GPU-, code-, shader-, serviceworker- en woordenboekcaches van Chromium.
@@ -1380,17 +1388,17 @@ Settings:
     Clear Subscription Feed Cache: Cache van abonnementen en feeds wissen
     Clear Subscription Feed Cache Confirmation: Cache van abonnementen en feeds wissen?
     Subscription Feed Cache Effect: Abonnementsfeeds kunnen leeg lijken totdat ze worden vernieuwd. Je abonnementen en profielen worden niet gewijzigd.
-    Session Search Cache: Zoekcache van sessie
+    Session Search Cache: "Recente zoekresultaten"
     In Memory: In geheugen
     Session Search Cache Description: '{count} zoekopdracht is in het geheugen gecacht om sneller terug te navigeren. Deze cache wordt verwijderd wanneer OpenTubeX wordt afgesloten. | {count} zoekopdrachten zijn in het geheugen gecacht om sneller terug te navigeren. Deze cache wordt verwijderd wanneer OpenTubeX wordt afgesloten.'
     Clear Session Search Cache: Zoekcache van sessie wissen
     Clear Session Search Cache Confirmation: Zoekcache van sessie wissen?
     Session Search Cache Effect: Gecachte resultaatpagina's worden verwijderd. De opgeslagen zoekgeschiedenis wordt niet gewijzigd.
-    HTTP Cache: HTTP-cache
+    HTTP Cache: "Netwerkcache"
     HTTP Cache Description: Electron bewaart netwerkreacties op de schijf, zodat herhaalde aanvragen kunnen laden zonder dezelfde gegevens opnieuw te downloaden. OpenTubeX maakt deze cache naar behoefte opnieuw aan.
     Managed By Electron: Beheerd door Electron
-    Clear HTTP Cache: HTTP-cache wissen
-    Clear HTTP Cache Confirmation: HTTP-cache van Electron wissen?
+    Clear HTTP Cache: "Netwerkcache wissen"
+    Clear HTTP Cache Confirmation: "Netwerkcache wissen?"
     HTTP Cache Effect: Afbeeldingen en andere netwerkbronnen kunnen eenmalig langzamer laden terwijl de cache opnieuw wordt opgebouwd.
     Tab Image Cache: Miniaturen van tabbladen en kanaalavatars
     Tab Image Cache Description: Bewaart voorbeeldafbeeldingen en kanaalavatars voor geopende en herstelde tabbladen. OpenTubeX maakt ze opnieuw aan terwijl de tabbladen worden gebruikt.
@@ -1439,7 +1447,7 @@ Settings:
     Fetch Feed on Startup: Feed ophalen bij opstarten
     Show New Content Feed: Feed met nieuwe content tonen
     RSS Feeds: RSS-feeds
-    Enable RSS Feeds: RSS-feeds voor andere platforms inschakelen
+    Enable RSS Feeds: "RSS-feeds van andere websites volgen"
     Manage RSS Feeds: RSS-feeds beheren
     Show New Content Indicators: Indicatoren voor nieuwe content tonen
     Show Scheduled Live Streams / Premieres First: Geplande livestreams en premières eerst tonen
@@ -1510,7 +1518,7 @@ Settings:
       Hide: Verbergen
       Collapsed: Ingeklapt
       Expanded: Uitgeklapt
-    Playing Interface Hide Delay: Vertraging bij het verbergen van de interface tijdens het afspelen
+    Playing Interface Hide Delay: "Bediening tijdens het afspelen verbergen na"
     Hide Startup Splash: Opstartscherm verbergen
     Hide Header Sync Indicator: Synchronisatie-indicator in de appkop verbergen
     Hide Repeat Stats: Herhaalstatistieken verbergen
@@ -1530,8 +1538,8 @@ Settings:
     Hide Paid Promotion Badge: Label voor betaalde promotie verbergen
     Show Player Controls: Spelerbediening tonen
     Show Video Title: Videotitel tonen
-    Show Bottom Right Actions Dock: Actiebalk rechtsonder tonen
-    Paused Interface Hide Delay: Wachttijd voor verbergen van gepauzeerde interface
+    Show Bottom Right Actions Dock: "Acties rechtsonder tonen"
+    Paused Interface Hide Delay: "Bediening tijdens pauze verbergen na"
     Add: Toevoegen
     Remove: Verwijderen
     Hide Channel Shows: Kanaal­tabblad ‘Programma's’ verbergen
@@ -1554,7 +1562,7 @@ Settings:
       Watched in Subscriptions: Bekeken video's in abonnementen
       Watched in Search and Recommendations: Bekeken video's in zoekresultaten en aanbevelingen
       Startup Splash: Opstartscherm
-      Header Sync Indicator: Synchronisatie-indicator in de appkop
+      Header Sync Indicator: "Synchronisatiestatus"
       Featured Channels: Uitgelichte kanalen
       Likes and Dislikes: Likes en dislikes
       Comment Likes: Likes op opmerkingen
@@ -1570,6 +1578,13 @@ Settings:
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
+    Level:
+      Level: "Afleidingen verbergen"
+      Description: "Licht verbergt aanbevelingen. Streng verbergt ook reacties, livechat, het aantal weergaven, likes en abonnees, en Shorts."
+      Off: "Uit"
+      Light: "Licht"
+      Strict: "Streng"
+      Custom: "Aangepast"
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -1854,10 +1869,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
     Segment Categories: Segmentcategorieën
+    Enable SponsorBlock Description: "Slaat sponsorsegmenten, intro's en andere delen van video's over die de SponsorBlock-community heeft gemarkeerd."
+    Enable SponsorBlock Submission Description: "Hiermee kun je in de speler segmenten markeren om ze met andere kijkers te delen."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike inschakelen
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Toont het geschatte aantal dislikes van het Return YouTube Dislike-project."
   Parental Control Settings:
     Disable Channel Links: Kanaallinks uitschakelen
   Password Dialog:
@@ -1882,7 +1900,7 @@ Settings:
     Off: "Uit"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Kanalen met AI-rommel verbergen
+    Hide AI Slop Channels: "Kanalen verbergen die AI-video's van lage kwaliteit plaatsen"
     Hide AI Slop Channels Tooltip: Verbergt kanalen op de door de community bijgehouden AiSList-blokkeerlijst (aisloplist.com) in zoekresultaten, trending en aanbevelingen, en labelt video's van kanalen op de waarschuwingslijst ervan. Abonnementen worden niet beïnvloed. De lijsten worden eenmaal per dag van GitHub gedownload en gelden alleen voor resultaten die met de lokale API zijn geladen.
     Downloading: Lijsten downloaden…
     Failed to Download: Kan de lijsten niet downloaden
@@ -1908,6 +1926,69 @@ Settings:
     Earn Channel Points: "Kanaalpunten en kijkreeksen verdienen"
     Synced: Gesynchroniseerd met Twitch
     Sync Failed: "Kan niet synchroniseren met Twitch: {error}"
+  Advanced Options: "Geavanceerde opties"
+  Related Settings: "Gerelateerde instellingen"
+  Turn Off Elsewhere: "Schakel ‘{setting}’ uit onder {location} om dit te wijzigen."
+  Turn On Elsewhere: "Schakel ‘{setting}’ in onder {location} om dit te wijzigen."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reclame, advertenties, sponsors, sponsors overslaan, intro's, outro's, zelfpromotie"
+      UseDeArrowTitles: "clickbait, misleidende titels, sensationele titels"
+      UseDeArrowThumbnails: "clickbait, misleidende miniaturen, thumbnails"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislikes, duimpje omlaag, aantal dislikes, beoordelingen"
+    Theme Settings:
+      Theme and Colors: "donkere modus, lichte modus, nachtmodus, dark mode, kleuren"
+      Font Size: "tekstgrootte, grotere tekst, kleinere tekst, lettertype"
+      UI Scale: "zoom, inzoomen, grootte, groter, kleiner"
+      TV Layout: "televisie, tv, afstandsbediening, bank"
+    Parental Control Settings:
+      Show Family Friendly Only: "kinderen, kids, gezin, kinderbeveiliging, ouderlijk toezicht"
+    General Settings:
+      Locale Preference: "taal, weergavetaal, interfacetaal"
+      Reduced Motion:
+        Reduced Motion: "animaties, minder beweging, bewegingsziekte, misselijk"
+      Data Saver Thumbnails: "mobiele data, data besparen, datalimiet, databundel"
+      Check for Updates: "update, bijwerken, nieuwe versie"
+      Default Landing Page: "startpagina, beginpagina, homepagina"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resolutie, beeldkwaliteit, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobiele data, datalimiet, bandbreedte, data besparen, traag internet"
+      Buffering:
+        Preset: "haperen, hapering, vertraging, vloeiend afspelen, mobiele data, bufferen"
+      Turn on Subtitles by Default: "ondertitels, ondertiteling, CC"
+      Play Next Video: "automatisch afspelen, autoplay, volgende video"
+      Autoplay Videos: "automatisch afspelen, autoplay, direct starten"
+      Use YouTube-style Shorts: "reels, korte video's, verticale video's"
+      Default Playback Rate: "snelheid, afspeelsnelheid, sneller, langzamer"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, beeld-in-beeld, zwevend venster, minispeler"
+      Normalize Loudness: "volume, geluidssterkte, luid, zacht"
+    Privacy Settings:
+      Remember History: "kijkgeschiedenis, tracking, volgen, privacy"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, censuur, proxy"
+    Download Settings:
+      Enable Downloads: "offline, video's opslaan, downloaden"
+    Password Settings:
+      Set Password: "vergrendelen, slot, pincode, instellingen beveiligen"
+    Distraction Free Settings:
+      Level:
+        Level: "focusmodus, minimalistisch, afleiding, aanbevelingen, reacties"
+      Digital Wellbeing:
+        Grayscale: "zwart-wit, grijstinten"
+        Daily Watch Time Limit: "schermtijd, tijdslimiet, kijktijd"
+        Take a Break Reminder: "schermtijd, pauze, pauze nemen"
+        Bedtime Reminder: "slapen, nacht, bedtijd"
+      Blocked Items:
+        Blocked Items: "blokkeren, blokkeerlijst, zwarte lijst"
+      Hide Channels: "kanalen blokkeren, blokkeerlijst, zwarte lijst"
+    Sync Settings:
+      Enable Sync: "andere apparaten, telefoon, computer, synchroniseren"
+    Data Settings:
+      Export backup: "overzetten naar nieuw apparaat, gegevens opslaan, back-up"
 Tutorial:
   Skip: Overslaan
   Next: Volgende
@@ -2765,7 +2846,6 @@ Tooltips:
     Voice-over Translation: Stuurt de video-ID, duur en geselecteerde taal naar de onofficiële voice-oververtaaldienst van Yandex wanneer je om een vertaling vraagt. Standaard uitgeschakeld.
     Hold to Speed Up: Houd de spatiebalk of linkermuisknop boven de speler ingedrukt om de huidige afspeelsnelheid tijdelijk met de gekozen waarde te vermenigvuldigen.
     Ambient Mode: Laat de kleuren van de video overvloeien in het gebied rond de speler.
-    Default Volume: Uitgeschakeld zolang Volume onthouden is ingeschakeld. Schakel Volume onthouden uit om voor elke video een vast beginvolume in te stellen.
     Parallel Segment Loading: |
       Hoeveel video- en audiosegmenten vóór het afspelen tegelijk moeten worden geladen.
       Hogere waarden kunnen helpen bij langzame of instabiele verbindingen, maar gebruiken meer bandbreedte en geheugen.
@@ -2837,8 +2917,8 @@ Tooltips:
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."
     Tab Width: Geeft elk tabblad in de horizontale tabbladbalk dezelfde breedte. Automatisch past de breedte van elk tabblad aan de titel aan.
-    Thumbnail Size: "Schaalt videominiaturen in rasters en lijsten. Rasters met een vast aantal kolommen of de weergave Volledige breedte vullen in plaats daarvan elke rij, dus daar verandert de schuifregelaar alleen lijstminiaturen en Shorts. In vensters ter grootte van een telefoon zijn rasterminiaturen beperkt tot 100%."
-    Playlist Thumbnail Size: "Schaalt videominiaturen op afspeellijstpagina's. Rasters met een vast aantal kolommen of de weergave Volledige breedte vullen in plaats daarvan elke rij, dus daar verandert de schuifregelaar alleen lijstminiaturen en Shorts. In vensters ter grootte van een telefoon zijn rasterminiaturen beperkt tot 100%."
+    Thumbnail Size: "Schaalt videominiaturen in rasters en lijsten. Rasters met een vast aantal kolommen of de indeling Volledige breedte vullen in plaats daarvan elke rij, dus daar verandert dit alleen lijstminiaturen en Shorts. In vensters ter grootte van een telefoon zijn rasterminiaturen beperkt tot 100%."
+    Playlist Thumbnail Size: "Schaalt videominiaturen op afspeellijstpagina's. Rasters met een vast aantal kolommen of de indeling Volledige breedte vullen in plaats daarvan elke rij, dus daar verandert dit alleen lijstminiaturen en Shorts. In vensters ter grootte van een telefoon zijn rasterminiaturen beperkt tot 100%."
     UI Density: "Wijzigt de witruimte in lijsten, menu’s, de zijbalk en Instellingen."
     Show Progress as Notification: Toont een blijvende melding met actuele voortgang voor achtergrondbewerkingen, zoals het vernieuwen van abonnementen en downloaden van beheerde hulpprogramma's, in plaats van de algemene voortgangsbalk.
     Always Show Scrollbars: Houdt de schuifbalken altijd zichtbaar. Als dit is uitgeschakeld, verdwijnen ze kort nadat je stopt met het bewegen van de muis en verschijnen ze weer zodra je de muis beweegt.

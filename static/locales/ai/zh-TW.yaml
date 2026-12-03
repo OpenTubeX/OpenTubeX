@@ -525,7 +525,7 @@ Settings:
     Appearance Description: 主題、版面配置、導覽與影片清單
     Content appearance: 影片清單與縮圖
     Layout: 版面配置
-    Playback Description: 播放器預設值、字幕與各頻道設定
+    Playback Description: "畫質、緩衝、播放器控制項、字幕與各頻道設定"
     Subscriptions Description: 動態消息重新整理、新影片通知與 RSS 訂閱源
     Downloads Description: 下載資料夾、範本、自動下載與縮圖
     Focus: 專注
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "帳戶與同步"
     Accounts and Sync Description: "YouTube 帳戶、同步伺服器帳戶與裝置配對"
     Advanced: 進階
-    Advanced Description: 後端、緩衝、外部工具、Proxy 與診斷
+    Advanced Description: "後端、外部工具、代理伺服器與診斷"
     Alternative providers: 影片與中繼資料提供者
     Providers: 提供者
     System: 系統
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: 載入多個分頁
       Unloading Tabs: 卸載多個分頁
       Refreshing All Feeds: 重新整理大量訂閱
-    Remember Tab Navigation History: 記住分頁瀏覽記錄
+    Remember Tab Navigation History: "記住分頁的上一頁和下一頁紀錄"
     New Tab Position:
       New Tab Position: 新分頁開啟位置
       At the end: 最後
@@ -672,10 +672,10 @@ Settings:
       All Languages: 所有語言
       Readable Languages: 您看得懂的語言
     Playlist View Type:
-      Playlist View Type: 播放清單檢視類型
+      Playlist View Type: "播放清單版面配置"
     Show Thumbnail Previews: 顯示縮圖預覽
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: 縮圖額外操作按鈕
+      Extra Thumbnail Action Button: "縮圖上的額外按鈕"
       None: 無
       Mark as Watched: 標示為已觀看
       Copy YouTube Link: 複製 YouTube 連結
@@ -687,7 +687,7 @@ Settings:
       Tablet: '平板電腦'
     Video View Type:
       Full Width: 全寬
-      Per-Page View Types: 依頁面設定檢視類別
+      Per-Page View Types: "各頁面版面配置"
       Global Setting: 使用全域設定（{viewType}）
       For Page: "{page}的影片觀看類別"
     Grid Columns:
@@ -736,7 +736,7 @@ Settings:
       Content Language: 內容語言
       App Language: 應用程式語言
   Context Menu Search Settings:
-    Context Menu Search Settings: 內容選單搜尋
+    Context Menu Search Settings: "搜尋選取的文字"
     Description: 選擇在已選取文字上按一下滑鼠右鍵時顯示的搜尋引擎。搜尋結果會在預設瀏覽器中開啟。
     Icon Hint: 啟用搜尋引擎後，會連線至其網站以載入 favicon。
     Engine Name: 搜尋引擎名稱
@@ -773,7 +773,7 @@ Settings:
       Bar: 進度條
       Dot: 圓點（經典）
     UI Density:
-      UI Density: "介面密度"
+      UI Density: "間距"
       Compact: "緊湊"
       Default: "預設"
       Comfortable: "寬鬆"
@@ -799,7 +799,7 @@ Settings:
     Move Downloads to App Header: 將下載移至應用程式標頭
     Move Settings to App Header: 將設定移至應用程式標頭
     Hide Side Bar on Watch Pages: 在觀看頁面隱藏側邊欄
-    UI Roundness: 介面圓角程度
+    UI Roundness: "圓角程度"
     Scrollbar Width: 捲軸寬度
     Scroll Speed: 捲動速度
     Animation Speed: 動畫速度
@@ -820,13 +820,13 @@ Settings:
       Horizontal Bottom: 水平排列於底端
       Vertical Left: 垂直排列於左側
       Vertical Right: 垂直排列於右側
-    Show Toast Timeout Indicator: 顯示快顯通知逾時指示器
-    Use Grid Player Menu: 使用格狀播放器選單
+    Show Toast Timeout Indicator: "顯示快顯訊息的停留時間"
+    Use Grid Player Menu: "以格狀顯示播放器選單"
     Show Progress as Notification: 以通知顯示進度
     Operation in Progress: 作業進行中
     Toast Position:
-      Test Toast: 測試通知
-      Toast Position: 快顯通知位置
+      Test Toast: "顯示測試訊息"
+      Toast Position: "快顯訊息位置"
       Bottom Left: 左下
       Bottom Center: 中下
       Bottom Right: 右下
@@ -966,7 +966,7 @@ Settings:
     Minimum Pause Before Rewinding: "倒轉前的最短暫停時間"
     Mono Audio: '單聲道音訊'
     Normalize Loudness: '響度正規化'
-    Pause on Stream Recovery: "串流復原時暫停"
+    Pause on Stream Recovery: "播放錯誤後暫停"
     Pause When Muted: "靜音時暫停"
     Buffering:
       Buffering: 緩衝
@@ -1065,8 +1065,8 @@ Settings:
     Keep Playing After Leaving Video: 離開影片後繼續播放
     Keep Player Visible When Scrolling: 捲動時保持播放器可見
     Keep Player Visible When Scrolling Tooltip: 僅當播放器高度不超過視窗高度的一半時才會固定。否則（例如橫向手機或寬視窗），將改為顯示迷你播放器。
-    Multiply Seek Interval by Playback Rate: 依播放速度倍增跳轉間隔
-    Show Playback Rate Adjusted Timestamp: 顯示依播放速度調整後的時間戳記
+    Multiply Seek Interval by Playback Rate: "高倍速時跳得更遠"
+    Show Playback Rate Adjusted Timestamp: "顯示依播放速度調整後的時間"
     Use YouTube-style Shorts: 使用 YouTube 樣式的 Shorts
     Loop Shorts: 循環播放 Shorts
     Autoplay Next Short: 自動播放下一部 Shorts
@@ -1074,7 +1074,7 @@ Settings:
     Skip Silence: 跳過靜音片段
     Enable Skip Silence by Default: 預設啟用跳過靜音片段
     Enable Video Zoom: 啟用影片縮放
-    Enable Seek History: 啟用跳轉紀錄
+    Enable Seek History: "記住跳轉前的位置"
     Voice-over Translation:
       Title: 配音翻譯
       Attribution: （由 Yandex 提供技術支援）
@@ -1123,6 +1123,7 @@ Settings:
       Timestamp Notes: 時間戳記筆記
       Volume: 音量
       Seeking: 跳轉
+      Video and Audio: "影片和音訊"
     Enable FCast: "啟用 FCast"
     Screenshot:
       Legacy Formats: "傳統格式"
@@ -1159,6 +1160,13 @@ Settings:
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
+    Data Saver:
+      Data Saver: "數據節省模式"
+      Description: "降低影片畫質、使用較小的縮圖並減少緩衝，以節省數據用量。"
+      Off: "關閉"
+      Metered: "在計量付費網路上"
+      Always: "一律"
+      Custom: "自訂"
   Channel Settings:
     Channel Settings: 頻道設定
     Channel Settings Description: 為各頻道分別記住觀看時選擇的設定，下次觀看該頻道的影片時便會再次套用。
@@ -1328,7 +1336,7 @@ Settings:
     Week Starts On: 每週起始日
     Cache Video Metadata: 中繼資料歷程
     Cache Video Metadata Tooltip: 保留您瀏覽過之支援影片的每個中繼資料版本，包括標題、縮圖和說明。也會保留訂閱內容中顯示的標題。由於儲存中繼資料歷程會增加磁碟用量，因此預設停用。
-    Watched Percentage Threshold: 已觀看百分比門檻
+    Watched Percentage Threshold: "影片觀看到以下進度後視為已觀看"
     Watched Percentage Threshold Tooltip: 影片播放到所選百分比且剩餘時間不超過 2 分鐘時，會標示為已觀看。設為 0% 時，影片會在開始播放時標示；設為 100% 時，則會在播放結束時標示。
     Clear Video Metadata Cache: 清除影片中繼資料快取
     Are you sure you want to clear the video metadata cache?: 確定要清除快取的影片標題、縮圖和說明嗎？
@@ -1351,7 +1359,7 @@ Settings:
     Clear Download History Confirmation: 要清除所有已完成的下載記錄嗎？
     Download Files Stay On Disk: 下載的檔案會保留在磁碟上，但不再顯示於「下載」頁面。
     Clear Records: 清除記錄
-    Replaceable Caches: 可重新建立的快取
+    Replaceable Caches: "暫存資料"
     Application Caches: 應用程式快取
     Browser Caches: 瀏覽器快取
     Browser Caches Hint: Chromium 的 HTTP、GPU、程式碼、著色器、Service Worker 和字典快取。
@@ -1365,17 +1373,17 @@ Settings:
     Clear Subscription Feed Cache: 清除訂閱與動態快取
     Clear Subscription Feed Cache Confirmation: 要清除訂閱與動態快取嗎？
     Subscription Feed Cache Effect: 訂閱動態在重新整理前可能顯示為空白。您的訂閱和設定檔不會變更。
-    Session Search Cache: 工作階段搜尋快取
+    Session Search Cache: "最近的搜尋結果"
     In Memory: 記憶體中
     Session Search Cache Description: '記憶體中快取了 {count} 次搜尋，讓返回上一頁時更快。OpenTubeX 關閉時會清除此快取。'
     Clear Session Search Cache: 清除工作階段搜尋快取
     Clear Session Search Cache Confirmation: 要清除工作階段搜尋快取嗎？
     Session Search Cache Effect: 快取的結果頁面將遭捨棄。已儲存的搜尋記錄不會變更。
-    HTTP Cache: HTTP 快取
+    HTTP Cache: "網路快取"
     HTTP Cache Description: Electron 會將網路回應儲存在磁碟上，讓重複的要求不必再次下載相同資料即可載入。OpenTubeX 會視需要重建此快取。
     Managed By Electron: 由 Electron 管理
-    Clear HTTP Cache: 清除 HTTP 快取
-    Clear HTTP Cache Confirmation: 要清除 Electron 的 HTTP 快取嗎？
+    Clear HTTP Cache: "清除網路快取"
+    Clear HTTP Cache Confirmation: "要清除網路快取嗎？"
     HTTP Cache Effect: 快取重建期間，圖片和其他網路資源可能會有一次載入較慢的情況。
     Tab Image Cache: 分頁縮圖和頻道頭像
     Tab Image Cache Description: 儲存已開啟及還原之分頁的預覽圖片和頻道頭像。使用這些分頁時，OpenTubeX 會重新建立圖片。
@@ -1424,7 +1432,7 @@ Settings:
     Fetch Feed on Startup: 啟動時擷取動態
     Show New Content Feed: 顯示新內容動態
     RSS Feeds: RSS 摘要
-    Enable RSS Feeds: 為其他平台啟用 RSS 摘要
+    Enable RSS Feeds: "追蹤其他網站的 RSS 摘要"
     Manage RSS Feeds: 管理 RSS 摘要
     Show New Content Indicators: 顯示新內容指示標記
     Show Scheduled Live Streams / Premieres First: 優先顯示預定直播／首播
@@ -1495,7 +1503,7 @@ Settings:
       Hide: 隱藏
       Collapsed: 收合
       Expanded: 展開
-    Playing Interface Hide Delay: 播放時介面隱藏延遲
+    Playing Interface Hide Delay: "播放時在以下時間後隱藏控制項"
     Hide Startup Splash: 隱藏啟動畫面
     Hide Header Sync Indicator: 隱藏應用程式標題列中的同步指示器
     Hide Repeat Stats: 隱藏循環統計
@@ -1515,8 +1523,8 @@ Settings:
     Hide Paid Promotion Badge: 隱藏付費宣傳標章
     Show Player Controls: 顯示播放器控制項
     Show Video Title: 顯示影片標題
-    Show Bottom Right Actions Dock: 顯示右下角操作列
-    Paused Interface Hide Delay: 暫停介面的隱藏延遲
+    Show Bottom Right Actions Dock: "顯示右下角的操作按鈕"
+    Paused Interface Hide Delay: "暫停時在以下時間後隱藏控制項"
     Rows:
       Video Lists: 影片清單
       Video Lists Description: 動態消息、搜尋結果、頻道頁面與接下來播放
@@ -1536,7 +1544,7 @@ Settings:
       Watched in Subscriptions: 訂閱中已觀看的影片
       Watched in Search and Recommendations: 搜尋和推薦中已觀看的影片
       Startup Splash: 啟動畫面
-      Header Sync Indicator: 標題列同步指示器
+      Header Sync Indicator: "同步狀態"
       Featured Channels: 精選頻道
       Likes and Dislikes: 喜歡與不喜歡
       Comment Likes: 留言按讚數
@@ -1552,6 +1560,13 @@ Settings:
       Full Screen Video Title: 全視窗與全螢幕模式的影片標題
     Show Watch Dates: 顯示觀看日期
     Minimum Views in Search Results: 搜尋結果的最低觀看次數
+    Level:
+      Level: "隱藏干擾內容"
+      Description: "輕度會隱藏推薦內容。嚴格還會隱藏留言、直播聊天室、觀看次數、喜歡數、訂閱者數和短片。"
+      Off: "關閉"
+      Light: "輕度"
+      Strict: "嚴格"
+      Custom: "自訂"
   Data Settings:
     Backup separate profile data: "此備份還包含 {count} 個獨立設定檔的資料，這些資料會還原到對應的設定檔中。"
     Subscription cache file: "此檔案只快取了你訂閱中的影片，不包含頻道本身。請改為選擇 profiles.db 或訂閱匯出檔案。"
@@ -1823,10 +1838,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 一律顯示 DeArrow 標記
     Segment Categories: 片段類別
+    Enable SponsorBlock Description: "跳過 SponsorBlock 社群標記的贊助片段、片頭和影片中的其他部分。"
+    Enable SponsorBlock Submission Description: "讓你在播放器中標記片段，與其他觀眾分享。"
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: 啟用 Return YouTube Dislike
     Return YouTube Dislike Url: API URL
+    Enable Return YouTube Dislike Description: "顯示來自 Return YouTube Dislike 專案的估計倒讚數。"
   Password Dialog:
     Incorrect Password: 密碼不正確
     Unlock: 解鎖
@@ -1846,7 +1864,7 @@ Settings:
     Off: "關閉"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: 隱藏 AI 垃圾內容頻道
+    Hide AI Slop Channels: "隱藏發布粗製濫造 AI 影片的頻道"
     Hide AI Slop Channels Tooltip: 在搜尋結果、發燒影片和推薦內容中隱藏社群維護的 AiSList 封鎖清單（aisloplist.com）上的頻道，並為其警告清單上頻道的影片加上標籤。不會影響訂閱內容。清單每天從 GitHub 下載一次，且僅適用於透過本機 API 載入的結果。
     Downloading: 正在下載清單…
     Failed to Download: 無法下載清單
@@ -1872,6 +1890,69 @@ Settings:
     Earn Channel Points: "賺取頻道點數和觀看連續紀錄"
     Synced: 已與 Twitch 同步
     Sync Failed: 無法與 Twitch 同步：{error}
+  Advanced Options: "進階選項"
+  Related Settings: "相關設定"
+  Turn Off Elsewhere: "在{location}中關閉「{setting}」即可變更此項目。"
+  Turn On Elsewhere: "在{location}中開啟「{setting}」即可變更此項目。"
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "廣告, 贊助, 跳過贊助, 片頭, 片尾, 自我宣傳, 業配"
+      UseDeArrowTitles: "標題殺人法, 釣魚標題, 誤導標題, clickbait"
+      UseDeArrowThumbnails: "釣魚縮圖, 誤導縮圖, clickbait"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "倒讚, 不喜歡, 倒讚數, 評分"
+    Theme Settings:
+      Theme and Colors: "深色模式, 淺色模式, 夜間模式, 顏色, 主題"
+      Font Size: "文字大小, 字級, 放大文字, 縮小文字"
+      UI Scale: "縮放, 大小, 放大, 縮小"
+      TV Layout: "電視, 遙控器, 沙發"
+    Parental Control Settings:
+      Show Family Friendly Only: "兒童, 小孩, 家庭, 兒童安全, 家長監護"
+    General Settings:
+      Locale Preference: "語言, 顯示語言, 中文"
+      Reduced Motion:
+        Reduced Motion: "動畫, 動態效果, 動暈症"
+      Data Saver Thumbnails: "行動數據, 節省流量, 計量付費網路"
+      Check for Updates: "更新, 新版本"
+      Default Landing Page: "首頁, 起始頁面"
+    Player Settings:
+      Default Quality:
+        Default Quality: "解析度, 畫質, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "行動數據, 計量付費, 頻寬, 節省流量, 網路很慢"
+      Buffering:
+        Preset: "卡頓, 延遲, 順暢播放, 行動數據, 緩衝"
+      Turn on Subtitles by Default: "字幕, CC"
+      Play Next Video: "自動播放, 下一部影片, 接著播放"
+      Autoplay Videos: "自動播放, 開始播放"
+      Use YouTube-style Shorts: "reels, 短片, 短影音, 直式影片"
+      Default Playback Rate: "速度, 倍速, 加快, 放慢"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, 浮動視窗, 迷你播放器, 子母畫面"
+      Normalize Loudness: "音量, 太大聲, 太小聲"
+    Privacy Settings:
+      Remember History: "觀看紀錄, 追蹤, 隱私"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, 審查, 代理伺服器"
+    Download Settings:
+      Enable Downloads: "離線, 儲存影片, 下載"
+    Password Settings:
+      Set Password: "鎖定, PIN 碼, 保護設定, 密碼"
+    Distraction Free Settings:
+      Level:
+        Level: "專注模式, 極簡, 推薦, 留言"
+      Digital Wellbeing:
+        Grayscale: "黑白, 灰色"
+        Daily Watch Time Limit: "螢幕使用時間, 時間限制"
+        Take a Break Reminder: "螢幕使用時間, 休息, 暫停"
+        Bedtime Reminder: "睡覺, 夜間, 就寢"
+      Blocked Items:
+        Blocked Items: "封鎖, 封鎖清單"
+      Hide Channels: "封鎖頻道, 封鎖清單"
+    Sync Settings:
+      Enable Sync: "其他裝置, 手機, 電腦"
+    Data Settings:
+      Export backup: "移轉到新裝置, 換機, 儲存資料, 備份"
 Tutorial:
   Skip: 略過
   Next: 下一步
@@ -2700,7 +2781,6 @@ Tooltips:
     Voice-over Translation: 當您要求翻譯時，將影片 ID、長度與所選語言傳送至非官方 Yandex 語音翻譯服務。預設為停用。
     Hold to Speed Up: 在播放器上按住空白鍵或滑鼠左鍵，即可暫時將目前的播放速度乘以所選倍數。
     Ambient Mode: 將影片色彩融合至播放器周圍區域。
-    Default Volume: 啟用「記住音量」時無法使用。關閉「記住音量」，即可為每部影片設定固定的起始音量。
     Parallel Segment Loading: |
       播放前要同時預先載入的影片與音訊片段數量。
       較高的值可能有助於改善緩慢或不穩定的連線，但會使用更多頻寬與記憶體。
@@ -2772,8 +2852,8 @@ Tooltips:
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
     Visible Search Suggestions: "設定搜尋列在清單需要捲動之前顯示的搜尋紀錄和建議數量。清單絕不會超出視窗底部。"
     Tab Width: 水平分頁列中的每個分頁使用相同寬度。「自動」會依標題調整每個分頁的寬度。
-    Thumbnail Size: "縮放網格和清單中的影片縮圖。欄數固定的網格或「全寬」檢視會改為填滿每一列，因此在這些情況下只會改變清單縮圖和 Shorts。在手機大小的視窗中，網格縮圖最大為 100%。"
-    Playlist Thumbnail Size: "縮放播放清單頁面中的影片縮圖。欄數固定的網格或「全寬」檢視會改為填滿每一列，因此在這些情況下只會改變清單縮圖和 Shorts。在手機大小的視窗中，網格縮圖最大為 100%。"
+    Thumbnail Size: "縮放網格和清單中的影片縮圖。欄數固定的網格或「全寬」版面配置會改為填滿每一列，因此在這些情況下只會改變清單縮圖和短片。在手機大小的視窗中，網格縮圖最大為 100%。"
+    Playlist Thumbnail Size: "縮放播放清單頁面中的影片縮圖。欄數固定的網格或「全寬」版面配置會改為填滿每一列，因此在這些情況下只會改變清單縮圖和短片。在手機大小的視窗中，網格縮圖最大為 100%。"
     UI Density: "變更清單、選單、側邊欄和設定中的間距。"
     Show Progress as Notification: 以持續顯示的通知呈現背景作業的即時進度（例如重新整理訂閱與下載受管理工具），而不使用全域進度列。
     Always Show Scrollbars: 讓捲動軸隨時保持顯示。停用後，停止移動滑鼠不久便會淡出，再次移動滑鼠時則會立即顯示。

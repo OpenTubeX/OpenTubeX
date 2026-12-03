@@ -452,6 +452,15 @@ Settings:
       Full Window (Always On): Full Window (Always On)
       Full Screen (Always On): Full Screen (Always On)
       Tooltip: Most default viewing modes are only applied at the start of each watch session. Changes made during the session persist until it ends. Always-on viewing modes are applied whenever you switch to a new video, regardless of any viewing mode changes made when viewing the previous video.
+    Sections:
+      Video and Audio: "Video and audio"
+    Data Saver:
+      Data Saver: "Data saver"
+      Description: "Uses less data with lower video quality, smaller thumbnails and less buffering."
+      Off: "Off"
+      Metered: "On metered networks"
+      Always: "Always"
+      Custom: "Custom"
   External Player Settings:
     External Player Settings: External Player
     External Player: External Player
@@ -599,6 +608,13 @@ Settings:
     Show Bottom Right Actions Dock: Show Bottom Right Actions Dock
     Paused Interface Hide Delay: Paused Interface Hide Delay
     Hide Channel Courses: Hide Channel "Courses" Tab
+    Level:
+      Level: "Hide distractions"
+      Description: "Light hides recommendations. Strict also hides comments, live chat, view, like and subscriber counts, and Shorts."
+      Off: "Off"
+      Light: "Light"
+      Strict: "Strict"
+      Custom: "Custom"
   The app needs to restart for changes to take effect. Restart and apply change?: The app needs to restart for changes to take effect. Do you want to restart and apply the changes?
   Proxy Settings:
     Error getting network information. Is your proxy configured properly?: Error getting network information. Is your proxy configured properly?
@@ -633,6 +649,8 @@ Settings:
     UseDeArrowTitles: Use DeArrow video titles
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow Thumbnail Generator API URL (Default is https://dearrow-thumb.ajay.app)
     UseDeArrowThumbnails: Use DeArrow for thumbnails
+    Enable SponsorBlock Description: "Skips sponsor segments, intros and other parts of videos that the SponsorBlock community marked."
+    Enable SponsorBlock Submission Description: "Lets you mark segments in the player to share them with other viewers."
   Parental Control Settings:
     Hide Unsubscribe Button: Hide Unsubscribe button
     Parental Control Settings: Parental Control
@@ -658,6 +676,71 @@ Settings:
   Return to Settings Menu: Return to Settings Menu
   Search Settings: Search settings
   Settings found: 1 setting found | {count} settings found
+  Advanced Options: "Advanced options"
+  Related Settings: "Related settings"
+  Turn Off Elsewhere: "Turn off \"{setting}\" in {location} to change this."
+  Turn On Elsewhere: "Turn on \"{setting}\" in {location} to change this."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "ads, sponsors, skip sponsors, intros, outros, self-promotion"
+      UseDeArrowTitles: "clickbait, misleading titles"
+      UseDeArrowThumbnails: "clickbait, misleading thumbnails"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislikes, dislike count, ratings"
+    Theme Settings:
+      Theme and Colors: "dark mode, light mode, night mode, colours, colors"
+      Font Size: "text size, bigger text, smaller text"
+      UI Scale: "zoom, size, bigger, smaller"
+      TV Layout: "television, remote control, couch"
+    Parental Control Settings:
+      Show Family Friendly Only: "kids, children, family, child safety"
+    General Settings:
+      Locale Preference: "language, display language"
+      Reduced Motion:
+        Reduced Motion: "animations, motion sickness"
+      Data Saver Thumbnails: "mobile data, save data, metered"
+      Check for Updates: "update, new version"
+      Default Landing Page: "home page, start page"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resolution, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobile data, metered, bandwidth, save data, slow internet"
+      Buffering:
+        Preset: "stuttering, lag, smooth playback, mobile data"
+      Turn on Subtitles by Default: "captions, CC"
+      Play Next Video: "autoplay, next video, up next"
+      Autoplay Videos: "autoplay, start playing"
+      Use YouTube-style Shorts: "reels, short videos, vertical videos"
+      Default Playback Rate: "speed, faster, slower"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, floating window, mini player"
+      Normalize Loudness: "volume, loud, quiet"
+    Privacy Settings:
+      Remember History: "watch history, tracking, privacy"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, censorship"
+    Download Settings:
+      Enable Downloads: "offline, save videos"
+    Password Settings:
+      Set Password: "lock, PIN, protect settings"
+    Distraction Free Settings:
+      Level:
+        Level: "focus mode, minimal, recommendations, comments"
+      Digital Wellbeing:
+        Grayscale: "black and white"
+        Daily Watch Time Limit: "screen time, time limit"
+        Take a Break Reminder: "screen time, pause"
+        Bedtime Reminder: "sleep, night"
+      Blocked Items:
+        Blocked Items: "block, blocklist"
+      Hide Channels: "block channels, blocklist"
+    Sync Settings:
+      Enable Sync: "other devices, phone, computer"
+    Data Settings:
+      Export backup: "move to a new device, save data"
+  Return YouTube Dislike Settings:
+    Enable Return YouTube Dislike Description: "Shows estimated dislike counts from the Return YouTube Dislike project."
 About:
   #On About page
   About: About

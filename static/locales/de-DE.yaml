@@ -1202,6 +1202,7 @@ Settings:
       Shorts: Shorts
       Screenshots: Screenshots
       Timestamp Notes: Zeitstempel-Notizen
+      Video and Audio: "Video und Audio"
     Player Controls:
       Audio: Audio
       Video: Video
@@ -1461,6 +1462,13 @@ Settings:
     Double-Tap With Two Fingers to Skip Chapters: Mit zwei Fingern doppelt tippen, um Kapitel zu überspringen
     Enable Google Cast: "Google Cast aktivieren"
     Enable FCast: "FCast aktivieren"
+    Data Saver:
+      Data Saver: "Datensparmodus"
+      Description: "Verbraucht weniger Daten durch geringere Videoqualität, kleinere Vorschaubilder und weniger Pufferung."
+      Off: "Aus"
+      Metered: "In getakteten Netzwerken"
+      Always: "Immer"
+      Custom: "Benutzerdefiniert"
   Subscription Settings:
     Open Profile Manager: Profilverwaltung öffnen
     Subscription Settings: Abo
@@ -1896,6 +1904,13 @@ Settings:
     Add: Hinzufügen
     Remove: Entfernen
     Hide Channel Shows: Tab „Shows“ im Kanal ausblenden
+    Level:
+      Level: "Ablenkungen ausblenden"
+      Description: "Leicht blendet Empfehlungen aus. Streng blendet zusätzlich Kommentare, Live-Chat, Aufruf-, Like- und Abonnentenzahlen sowie Shorts aus."
+      Off: "Aus"
+      Light: "Leicht"
+      Strict: "Streng"
+      Custom: "Benutzerdefiniert"
   The app needs to restart for changes to take effect. Restart and apply change?: Die App muss neu gestartet werden, damit die Änderungen wirksam werden. Neu starten und Änderung übernehmen?
   Proxy Settings:
     Ip: IP-Adresse
@@ -1952,6 +1967,8 @@ Settings:
     UseDeArrowThumbnails: DeArrow für Miniaturansichten verwenden
     Always Show DeArrow Badge: DeArrow-Kennzeichnung immer anzeigen
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow-Vorschaubild-API-URL
+    Enable SponsorBlock Description: "Überspringt Sponsorenabschnitte, Intros und andere Teile von Videos, die die SponsorBlock-Community markiert hat."
+    Enable SponsorBlock Submission Description: "Damit kannst du im Player Abschnitte markieren und mit anderen Zuschauern teilen."
   External Player Settings:
     Ignore Unsupported Action Warnings: Warnungen vor nicht unterstützten Aktionen ignorieren
     External Player: Externer Video-Player
@@ -2155,6 +2172,7 @@ Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike aktivieren
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Zeigt geschätzte Dislike-Zahlen vom Projekt Return YouTube Dislike an."
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: KI-Slop-Kanäle ausblenden
@@ -2437,6 +2455,69 @@ Settings:
     Signed Out After Restore: Die Synchronisierung wurde abgemeldet, weil diese App-Daten aus einer Sicherung oder von einem anderen Gerät wiederhergestellt wurden. Melde dich erneut an, um dieses Gerät zu synchronisieren.
   Search Settings: Einstellungen durchsuchen
   No Settings Found: Keine Einstellungen gefunden
+  Advanced Options: "Erweiterte Optionen"
+  Related Settings: "Verwandte Einstellungen"
+  Turn Off Elsewhere: "Deaktiviere „{setting}“ unter {location}, um das zu ändern."
+  Turn On Elsewhere: "Aktiviere „{setting}“ unter {location}, um das zu ändern."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "werbung, sponsoren, sponsoren überspringen, intro, outro, eigenwerbung"
+      UseDeArrowTitles: "clickbait, reißerische titel, irreführende titel"
+      UseDeArrowThumbnails: "clickbait, irreführende vorschaubilder, thumbnails"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislikes, daumen runter, bewertungen"
+    Theme Settings:
+      Theme and Colors: "dunkelmodus, dark mode, heller modus, nachtmodus, farben"
+      Font Size: "textgröße, schrift größer, schrift kleiner"
+      UI Scale: "zoom, größe, größer, kleiner"
+      TV Layout: "fernseher, fernbedienung, sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "kinder, kindersicherung, familie, jugendschutz"
+    General Settings:
+      Locale Preference: "sprache, anzeigesprache"
+      Reduced Motion:
+        Reduced Motion: "animationen, bewegung, übelkeit"
+      Data Saver Thumbnails: "mobile daten, daten sparen, getaktet"
+      Check for Updates: "update, aktualisierung, neue version"
+      Default Landing Page: "startseite, startbildschirm"
+    Player Settings:
+      Default Quality:
+        Default Quality: "auflösung, HD, 1080p, 4K, bildqualität"
+      Data Saver:
+        Data Saver: "mobile daten, getaktet, bandbreite, daten sparen, langsames internet"
+      Buffering:
+        Preset: "ruckeln, stocken, laden, flüssige wiedergabe, mobile daten"
+      Turn on Subtitles by Default: "untertitel, CC"
+      Play Next Video: "autoplay, nächstes video, als nächstes"
+      Autoplay Videos: "autoplay, automatisch abspielen"
+      Use YouTube-style Shorts: "reels, kurzvideos, hochkantvideos"
+      Default Playback Rate: "geschwindigkeit, schneller, langsamer"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, bild im bild, schwebendes fenster, miniplayer"
+      Normalize Loudness: "lautstärke, laut, leise"
+    Privacy Settings:
+      Remember History: "wiedergabeverlauf, verlauf, tracking, datenschutz"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, zensur"
+    Download Settings:
+      Enable Downloads: "offline, videos speichern, herunterladen"
+    Password Settings:
+      Set Password: "sperre, PIN, einstellungen schützen"
+    Distraction Free Settings:
+      Level:
+        Level: "fokusmodus, minimal, empfehlungen, kommentare"
+      Digital Wellbeing:
+        Grayscale: "schwarz-weiß, graustufen"
+        Daily Watch Time Limit: "bildschirmzeit, zeitlimit"
+        Take a Break Reminder: "bildschirmzeit, pause"
+        Bedtime Reminder: "schlafen, nacht, schlafenszeit"
+      Blocked Items:
+        Blocked Items: "blockieren, sperrliste"
+      Hide Channels: "kanäle blockieren, sperrliste"
+    Sync Settings:
+      Enable Sync: "andere geräte, handy, smartphone, computer"
+    Data Settings:
+      Export backup: "auf neues gerät umziehen, sichern, daten sichern"
 About:
   #On About page
   About: Über

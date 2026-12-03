@@ -2689,7 +2689,6 @@ Tooltips:
     Voice-over Translation: Sends the video ID, duration, and selected language to the unofficial Yandex voice-over translation service when you request a translation. Disabled by default.
     Hold to Speed Up: Hold the Spacebar or left mouse button over the player to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colours into the area around the player.
-    Default Volume: Disabled while Remember Volume is enabled. Turn off Remember Volume to set a fixed startup volume for each video.
     Parallel Segment Loading: |
       How many video and audio segments to load at once ahead of playback.
       Higher values may help on slow or unstable connections, but use more bandwidth and memory.

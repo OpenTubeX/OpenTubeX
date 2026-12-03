@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Chủ đề, bố cục, điều hướng và danh sách video
     Content appearance: Danh sách video và hình thu nhỏ
     Layout: Bố cục
-    Playback Description: Mặc định của trình phát, phụ đề và cài đặt theo từng kênh
+    Playback Description: "Chất lượng, bộ đệm, điều khiển trình phát, phụ đề và cài đặt theo từng kênh"
     Subscriptions Description: Làm mới bảng tin, thông báo video mới và nguồn cấp RSS
     Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Tài khoản và đồng bộ"
     Accounts and Sync Description: "Tài khoản YouTube, tài khoản máy chủ đồng bộ và ghép nối thiết bị"
     Advanced: Nâng cao
-    Advanced Description: Phần phụ trợ, bộ đệm, công cụ bên ngoài, proxy và chẩn đoán
+    Advanced Description: "Phần phụ trợ, công cụ bên ngoài, proxy và chẩn đoán"
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
     Providers: Nhà cung cấp
     System: Hệ thống
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Tải nhiều thẻ
       Unloading Tabs: Dỡ nhiều thẻ
       Refreshing All Feeds: Làm mới nhiều kênh đăng ký
-    Remember Tab Navigation History: Ghi nhớ lịch sử điều hướng của thẻ
+    Remember Tab Navigation History: "Ghi nhớ lịch sử quay lại và tiến tới của thẻ"
     New Tab Position:
       New Tab Position: Mở thẻ mới
       At the end: Ở cuối
@@ -672,10 +672,10 @@ Settings:
       All Languages: Tất cả ngôn ngữ
       Readable Languages: Ngôn ngữ bạn đọc được
     Playlist View Type:
-      Playlist View Type: Kiểu hiển thị danh sách phát
+      Playlist View Type: "Bố cục danh sách phát"
     Show Thumbnail Previews: Hiện bản xem trước hình thu nhỏ
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Nút thao tác bổ sung trên hình thu nhỏ
+      Extra Thumbnail Action Button: "Nút bổ sung trên hình thu nhỏ"
       None: Không có
       Mark as Watched: Đánh dấu đã xem
       Copy YouTube Link: Sao chép liên kết YouTube
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Máy tính bảng'
     Video View Type:
       Full Width: Toàn chiều rộng
-      Per-Page View Types: Kiểu xem theo trang
+      Per-Page View Types: "Bố cục theo trang"
       Global Setting: Dùng cài đặt chung ({viewType})
       For Page: Kiểu xem video cho {page}
     Grid Columns:
@@ -736,7 +736,7 @@ Settings:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng
   Context Menu Search Settings:
-    Context Menu Search Settings: Tìm kiếm trong menu ngữ cảnh
+    Context Menu Search Settings: "Tìm kiếm văn bản đã chọn"
     Description: Chọn công cụ tìm kiếm xuất hiện khi bạn nhấp chuột phải vào văn bản đã chọn. Kết quả tìm kiếm sẽ mở trong trình duyệt mặc định.
     Icon Hint: Khi bật một công cụ, ứng dụng sẽ kết nối đến trang web đó để tải favicon.
     Engine Name: Tên công cụ
@@ -773,7 +773,7 @@ Settings:
       Bar: Thanh
       Dot: Chấm (cổ điển)
     UI Density:
-      UI Density: "Mật độ giao diện"
+      UI Density: "Khoảng cách"
       Compact: "Thu gọn"
       Default: "Mặc định"
       Comfortable: "Thoáng"
@@ -799,7 +799,7 @@ Settings:
     Move Downloads to App Header: Chuyển mục Tải xuống lên đầu ứng dụng
     Move Settings to App Header: Chuyển mục Cài đặt lên đầu ứng dụng
     Hide Side Bar on Watch Pages: Ẩn thanh bên trên trang xem
-    UI Roundness: Độ bo tròn giao diện
+    UI Roundness: "Độ bo góc"
     Scrollbar Width: Chiều rộng thanh cuộn
     Scroll Speed: Tốc độ cuộn
     Animation Speed: Tốc độ hiệu ứng
@@ -820,13 +820,13 @@ Settings:
       Horizontal Bottom: Nằm ngang ở dưới
       Vertical Left: Nằm dọc bên trái
       Vertical Right: Nằm dọc bên phải
-    Show Toast Timeout Indicator: Hiện thời gian còn lại của thông báo
-    Use Grid Player Menu: Dùng menu trình phát dạng lưới
+    Show Toast Timeout Indicator: "Hiện thời gian hiển thị của thông báo bật lên"
+    Use Grid Player Menu: "Hiện menu trình phát dạng lưới"
     Show Progress as Notification: Hiện tiến trình dưới dạng thông báo
     Operation in Progress: Đang thực hiện thao tác
     Toast Position:
-      Test Toast: Thông báo thử
-      Toast Position: Vị trí thông báo
+      Test Toast: "Hiện thông báo thử"
+      Toast Position: "Vị trí thông báo bật lên"
       Bottom Left: Dưới cùng bên trái
       Bottom Center: Dưới cùng ở giữa
       Bottom Right: Dưới cùng bên phải
@@ -966,7 +966,7 @@ Settings:
     Minimum Pause Before Rewinding: "Thời gian tạm dừng tối thiểu trước khi tua lại"
     Mono Audio: 'Âm thanh đơn kênh'
     Normalize Loudness: 'Chuẩn hóa âm lượng'
-    Pause on Stream Recovery: "Tạm dừng khi khôi phục luồng"
+    Pause on Stream Recovery: "Tạm dừng sau lỗi phát"
     Pause When Muted: "Tạm dừng khi tắt tiếng"
     Buffering:
       Buffering: Bộ đệm
@@ -1065,8 +1065,8 @@ Settings:
     Keep Playing After Leaving Video: Tiếp tục phát sau khi rời khỏi video
     Keep Player Visible When Scrolling: Giữ trình phát hiển thị khi cuộn
     Keep Player Visible When Scrolling Tooltip: Trình phát chỉ được ghim khi chiếm tối đa một nửa chiều cao cửa sổ. Nếu không, chẳng hạn trên điện thoại ở chế độ ngang hoặc trong cửa sổ rộng, trình phát mini sẽ hiển thị thay thế.
-    Multiply Seek Interval by Playback Rate: Nhân khoảng tua với tốc độ phát
-    Show Playback Rate Adjusted Timestamp: Hiện mốc thời gian đã điều chỉnh theo tốc độ phát
+    Multiply Seek Interval by Playback Rate: "Tua xa hơn khi phát nhanh hơn"
+    Show Playback Rate Adjusted Timestamp: "Hiện thời gian đã điều chỉnh theo tốc độ phát"
     Use YouTube-style Shorts: Dùng video ngắn kiểu YouTube
     Loop Shorts: Lặp lại video ngắn
     Autoplay Next Short: Tự động phát video ngắn tiếp theo
@@ -1074,7 +1074,7 @@ Settings:
     Skip Silence: Bỏ qua đoạn im lặng
     Enable Skip Silence by Default: Bật bỏ qua đoạn im lặng theo mặc định
     Enable Video Zoom: Bật thu phóng video
-    Enable Seek History: Bật lịch sử tua
+    Enable Seek History: "Ghi nhớ vị trí trước khi tua"
     Voice-over Translation:
       Title: Dịch lồng tiếng
       Attribution: (do Yandex cung cấp)
@@ -1123,6 +1123,7 @@ Settings:
       Timestamp Notes: Ghi chú theo mốc thời gian
       Volume: Âm lượng
       Seeking: Tua
+      Video and Audio: "Video và âm thanh"
     Enable FCast: "Bật FCast"
     Screenshot:
       Legacy Formats: "Định dạng cũ"
@@ -1159,6 +1160,13 @@ Settings:
       Cast To: Truyền đến
       Hide Video Description: Làm đen video trong khi video vẫn tiếp tục phát
     Auto Select Dubs: Phát bản lồng tiếng cho video bằng ngôn ngữ bạn không đọc được
+    Data Saver:
+      Data Saver: "Tiết kiệm dữ liệu"
+      Description: "Dùng ít dữ liệu hơn với chất lượng video thấp hơn, hình thu nhỏ nhỏ hơn và ít bộ đệm hơn."
+      Off: "Tắt"
+      Metered: "Trên mạng đo lưu lượng"
+      Always: "Luôn luôn"
+      Custom: "Tùy chỉnh"
   Channel Settings:
     Channel Settings: Cài đặt kênh
     Channel Settings Description: Ghi nhớ riêng các cài đặt bạn chọn khi xem từng kênh để áp dụng lại vào lần sau khi bạn xem video của kênh đó.
@@ -1328,7 +1336,7 @@ Settings:
     Week Starts On: Ngày đầu tuần
     Cache Video Metadata: Lịch sử siêu dữ liệu
     Cache Video Metadata Tooltip: Lưu mọi phiên bản siêu dữ liệu được hỗ trợ của video bạn truy cập, gồm tiêu đề, hình thu nhỏ và mô tả. Đồng thời lưu các tiêu đề hiển thị trong nguồn cấp dữ liệu kênh đăng ký của bạn. Tính năng này mặc định tắt vì việc lưu lịch sử siêu dữ liệu làm tăng dung lượng đĩa sử dụng.
-    Watched Percentage Threshold: Ngưỡng phần trăm đã xem
+    Watched Percentage Threshold: "Tính là đã xem sau khi xem được"
     Watched Percentage Threshold Tooltip: Video được đánh dấu đã xem sau khi đạt tỷ lệ đã chọn và còn không quá 2 phút. Ở mức 0%, video được đánh dấu khi bắt đầu phát. Ở mức 100%, video được đánh dấu khi phát xong.
     Clear Video Metadata Cache: Xóa bộ nhớ đệm siêu dữ liệu video
     Are you sure you want to clear the video metadata cache?: Bạn có chắc muốn xóa tiêu đề, hình thu nhỏ và mô tả video trong bộ nhớ đệm không?
@@ -1351,7 +1359,7 @@ Settings:
     Clear Download History Confirmation: Xóa tất cả bản ghi tải xuống đã hoàn tất?
     Download Files Stay On Disk: Tệp đã tải sẽ vẫn còn trên ổ đĩa nhưng không còn xuất hiện trên trang Tải xuống.
     Clear Records: Xóa bản ghi
-    Replaceable Caches: Bộ nhớ đệm có thể tạo lại
+    Replaceable Caches: "Dữ liệu tạm thời"
     Application Caches: Bộ nhớ đệm ứng dụng
     Browser Caches: Bộ nhớ đệm trình duyệt
     Browser Caches Hint: Bộ nhớ đệm HTTP, GPU, mã, shader, service worker và từ điển của Chromium.
@@ -1365,17 +1373,17 @@ Settings:
     Clear Subscription Feed Cache: Xóa bộ nhớ đệm đăng ký và bảng tin
     Clear Subscription Feed Cache Confirmation: Xóa bộ nhớ đệm đăng ký và bảng tin?
     Subscription Feed Cache Effect: Bảng tin đăng ký có thể trống cho đến khi được làm mới. Các kênh đăng ký và hồ sơ sẽ không thay đổi.
-    Session Search Cache: Bộ nhớ đệm tìm kiếm của phiên
+    Session Search Cache: "Kết quả tìm kiếm gần đây"
     In Memory: Trong bộ nhớ
     Session Search Cache Description: '{count} lượt tìm kiếm được lưu trong bộ nhớ để quay lại nhanh hơn. Bộ nhớ đệm này bị xóa khi đóng OpenTubeX.'
     Clear Session Search Cache: Xóa bộ nhớ đệm tìm kiếm của phiên
     Clear Session Search Cache Confirmation: Xóa bộ nhớ đệm tìm kiếm của phiên?
     Session Search Cache Effect: Các trang kết quả trong bộ nhớ đệm sẽ bị xóa. Lịch sử tìm kiếm đã lưu sẽ không thay đổi.
-    HTTP Cache: Bộ nhớ đệm HTTP
+    HTTP Cache: "Bộ nhớ đệm mạng"
     HTTP Cache Description: Electron lưu phản hồi mạng trên ổ đĩa để các yêu cầu lặp lại có thể tải mà không phải tải xuống cùng dữ liệu lần nữa. OpenTubeX sẽ tạo lại bộ nhớ đệm này khi cần.
     Managed By Electron: Do Electron quản lý
-    Clear HTTP Cache: Xóa bộ nhớ đệm HTTP
-    Clear HTTP Cache Confirmation: Xóa bộ nhớ đệm HTTP của Electron?
+    Clear HTTP Cache: "Xóa bộ nhớ đệm mạng"
+    Clear HTTP Cache Confirmation: "Xóa bộ nhớ đệm mạng?"
     HTTP Cache Effect: Ảnh và các tài nguyên mạng khác có thể tải chậm hơn một lần trong khi bộ nhớ đệm được tạo lại.
     Tab Image Cache: Hình thu nhỏ của thẻ và ảnh đại diện kênh
     Tab Image Cache Description: Lưu ảnh xem trước và ảnh đại diện kênh cho các thẻ đang mở và được khôi phục. OpenTubeX sẽ tạo lại chúng khi các thẻ được dùng.
@@ -1424,7 +1432,7 @@ Settings:
     Fetch Feed on Startup: Tải bảng tin khi khởi động
     Show New Content Feed: Hiện bảng tin nội dung mới
     RSS Feeds: Nguồn cấp RSS
-    Enable RSS Feeds: Bật nguồn cấp RSS cho các nền tảng khác
+    Enable RSS Feeds: "Theo dõi nguồn cấp RSS từ các trang web khác"
     Manage RSS Feeds: Quản lý nguồn cấp RSS
     Show New Content Indicators: Hiện chỉ báo nội dung mới
     Show Scheduled Live Streams / Premieres First: Hiện luồng trực tiếp / công chiếu đã lên lịch trước
@@ -1495,7 +1503,7 @@ Settings:
       Hide: Ẩn
       Collapsed: Thu gọn
       Expanded: Mở rộng
-    Playing Interface Hide Delay: Độ trễ ẩn giao diện khi phát
+    Playing Interface Hide Delay: "Ẩn điều khiển khi đang phát sau"
     Hide Startup Splash: Ẩn màn hình khởi động
     Hide Header Sync Indicator: Ẩn chỉ báo đồng bộ hóa trên thanh đầu ứng dụng
     Hide Repeat Stats: Ẩn thống kê lặp lại
@@ -1515,8 +1523,8 @@ Settings:
     Hide Paid Promotion Badge: Ẩn huy hiệu quảng cáo trả phí
     Show Player Controls: Hiện điều khiển trình phát
     Show Video Title: Hiện tiêu đề video
-    Show Bottom Right Actions Dock: Hiện thanh thao tác dưới bên phải
-    Paused Interface Hide Delay: Độ trễ ẩn giao diện khi tạm dừng
+    Show Bottom Right Actions Dock: "Hiện các thao tác ở góc dưới bên phải"
+    Paused Interface Hide Delay: "Ẩn điều khiển khi tạm dừng sau"
     Hide Channel Shows: Ẩn Tab "Chương trình" của Kênh
     Rows:
       Video Lists: Danh sách video
@@ -1537,7 +1545,7 @@ Settings:
       Watched in Subscriptions: Video đã xem trong mục đăng ký
       Watched in Search and Recommendations: Video đã xem trong tìm kiếm và đề xuất
       Startup Splash: Màn hình khởi động
-      Header Sync Indicator: Chỉ báo đồng bộ hóa trên thanh đầu
+      Header Sync Indicator: "Trạng thái đồng bộ"
       Featured Channels: Các kênh nổi bật
       Likes and Dislikes: Lượt thích và không thích
       Comment Likes: Lượt thích bình luận
@@ -1553,6 +1561,13 @@ Settings:
       Full Screen Video Title: Tiêu đề video ở chế độ toàn cửa sổ và toàn màn hình
     Show Watch Dates: Hiển thị ngày xem
     Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
+    Level:
+      Level: "Ẩn yếu tố gây xao nhãng"
+      Description: "Nhẹ ẩn các đề xuất. Nghiêm ngặt ẩn thêm bình luận, chat trực tiếp, số lượt xem, lượt thích, số người đăng ký và Shorts."
+      Off: "Tắt"
+      Light: "Nhẹ"
+      Strict: "Nghiêm ngặt"
+      Custom: "Tùy chỉnh"
   Data Settings:
     Backup separate profile data: "Bản sao lưu này cũng chứa dữ liệu của {count} hồ sơ riêng biệt, sẽ được khôi phục vào các hồ sơ đó."
     Subscription cache file: "Tệp này chỉ lưu bộ nhớ đệm video từ các kênh bạn đăng ký, không phải bản thân các kênh. Hãy chọn profiles.db hoặc tệp xuất danh sách đăng ký."
@@ -1828,10 +1843,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
     Segment Categories: Danh mục phân đoạn
+    Enable SponsorBlock Description: "Bỏ qua các đoạn tài trợ, đoạn mở đầu và những phần khác của video mà cộng đồng SponsorBlock đã đánh dấu."
+    Enable SponsorBlock Submission Description: "Cho phép bạn đánh dấu các đoạn trong trình phát để chia sẻ với người xem khác."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Bật Return YouTube Dislike
     Return YouTube Dislike Url: URL API
+    Enable Return YouTube Dislike Description: "Hiển thị số lượt không thích ước tính từ dự án Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: Mật khẩu không đúng
     Unlock: Mở khóa
@@ -1852,7 +1870,7 @@ Settings:
     Off: "Tắt"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Ẩn các kênh nội dung rác do AI tạo
+    Hide AI Slop Channels: "Ẩn các kênh đăng video AI kém chất lượng"
     Hide AI Slop Channels Tooltip: Ẩn các kênh trong danh sách chặn AiSList do cộng đồng duy trì (aisloplist.com) khỏi kết quả tìm kiếm, xu hướng và đề xuất, đồng thời gắn nhãn cho video từ các kênh trong danh sách cảnh báo của nó. Không ảnh hưởng đến các kênh đã đăng ký. Danh sách được tải xuống từ GitHub mỗi ngày một lần và chỉ áp dụng cho kết quả được tải bằng API địa phương.
     Downloading: Đang tải xuống danh sách…
     Failed to Download: Không thể tải xuống danh sách
@@ -1878,6 +1896,69 @@ Settings:
     Earn Channel Points: "Nhận điểm kênh và chuỗi xem"
     Synced: Đã đồng bộ với Twitch
     Sync Failed: "Không thể đồng bộ với Twitch: {error}"
+  Advanced Options: "Tùy chọn nâng cao"
+  Related Settings: "Cài đặt liên quan"
+  Turn Off Elsewhere: "Tắt “{setting}” trong {location} để thay đổi mục này."
+  Turn On Elsewhere: "Bật “{setting}” trong {location} để thay đổi mục này."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"
+      UseDeArrowTitles: "giật tít, câu view, tiêu đề gây hiểu lầm, clickbait"
+      UseDeArrowThumbnails: "giật tít, câu view, ảnh thu nhỏ gây hiểu lầm, clickbait"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "không thích, lượt không thích, dislike, đánh giá"
+    Theme Settings:
+      Theme and Colors: "chế độ tối, chế độ sáng, chế độ ban đêm, màu sắc, giao diện"
+      Font Size: "cỡ chữ, chữ to hơn, chữ nhỏ hơn"
+      UI Scale: "thu phóng, zoom, kích thước, to hơn, nhỏ hơn"
+      TV Layout: "tivi, TV, điều khiển từ xa, ghế sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "trẻ em, gia đình, an toàn cho trẻ, kiểm soát của phụ huynh"
+    General Settings:
+      Locale Preference: "ngôn ngữ, ngôn ngữ hiển thị, tiếng Việt"
+      Reduced Motion:
+        Reduced Motion: "hiệu ứng động, hoạt ảnh, say chuyển động"
+      Data Saver Thumbnails: "dữ liệu di động, tiết kiệm dữ liệu, 4G, mạng đo lưu lượng"
+      Check for Updates: "cập nhật, phiên bản mới"
+      Default Landing Page: "trang chủ, trang bắt đầu"
+    Player Settings:
+      Default Quality:
+        Default Quality: "độ phân giải, chất lượng, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "dữ liệu di động, mạng đo lưu lượng, băng thông, tiết kiệm dữ liệu, mạng chậm"
+      Buffering:
+        Preset: "giật, lag, phát mượt, dữ liệu di động, tải chậm"
+      Turn on Subtitles by Default: "phụ đề, CC"
+      Play Next Video: "tự động phát, video tiếp theo, phát tiếp"
+      Autoplay Videos: "tự động phát, bắt đầu phát"
+      Use YouTube-style Shorts: "reels, video ngắn, video dọc"
+      Default Playback Rate: "tốc độ, nhanh hơn, chậm hơn"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, cửa sổ nổi, trình phát mini, hình trong hình"
+      Normalize Loudness: "âm lượng, to, nhỏ"
+    Privacy Settings:
+      Remember History: "lịch sử xem, theo dõi, quyền riêng tư"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, kiểm duyệt, proxy"
+    Download Settings:
+      Enable Downloads: "ngoại tuyến, offline, lưu video, tải xuống"
+    Password Settings:
+      Set Password: "khóa, mã PIN, bảo vệ cài đặt, mật khẩu"
+    Distraction Free Settings:
+      Level:
+        Level: "chế độ tập trung, tối giản, đề xuất, bình luận"
+      Digital Wellbeing:
+        Grayscale: "đen trắng"
+        Daily Watch Time Limit: "thời gian sử dụng, giới hạn thời gian"
+        Take a Break Reminder: "thời gian sử dụng, nghỉ ngơi, tạm dừng"
+        Bedtime Reminder: "ngủ, ban đêm, giờ đi ngủ"
+      Blocked Items:
+        Blocked Items: "chặn, danh sách chặn"
+      Hide Channels: "chặn kênh, danh sách chặn"
+    Sync Settings:
+      Enable Sync: "thiết bị khác, điện thoại, máy tính"
+    Data Settings:
+      Export backup: "chuyển sang thiết bị mới, lưu dữ liệu, sao lưu"
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp
@@ -2714,7 +2795,6 @@ Tooltips:
     Voice-over Translation: Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch. Tính năng này mặc định tắt.
     Hold to Speed Up: Giữ phím cách hoặc nút chuột trái trên trình phát để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.
     Ambient Mode: Hòa màu của video vào khu vực quanh trình phát.
-    Default Volume: Không dùng được khi bật Ghi nhớ âm lượng. Tắt Ghi nhớ âm lượng để đặt mức âm lượng khởi đầu cố định cho mỗi video.
     Parallel Segment Loading: |
       Số phân đoạn video và âm thanh tải đồng thời trước vị trí phát.
       Giá trị cao hơn có thể hữu ích với kết nối chậm hoặc không ổn định nhưng dùng nhiều băng thông và bộ nhớ hơn.
@@ -2786,8 +2866,8 @@ Tooltips:
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.
     Visible Search Suggestions: "Đặt số mục lịch sử tìm kiếm và gợi ý mà thanh tìm kiếm hiển thị trước khi danh sách của nó phải cuộn. Danh sách không bao giờ vượt quá cạnh dưới của cửa sổ."
     Tab Width: Đặt cùng chiều rộng cho mọi thẻ trên thanh thẻ ngang. Tự động điều chỉnh mỗi thẻ theo tiêu đề của nó.
-    Thumbnail Size: "Thay đổi kích thước hình thu nhỏ video trong lưới và danh sách. Lưới có số cột cố định hoặc kiểu xem Toàn chiều rộng sẽ lấp đầy từng hàng, nên ở đó thanh trượt chỉ thay đổi hình thu nhỏ trong danh sách và Shorts. Trong cửa sổ cỡ điện thoại, hình thu nhỏ dạng lưới bị giới hạn ở 100%."
-    Playlist Thumbnail Size: "Thay đổi kích thước hình thu nhỏ video trên trang danh sách phát. Lưới có số cột cố định hoặc kiểu xem Toàn chiều rộng sẽ lấp đầy từng hàng, nên ở đó thanh trượt chỉ thay đổi hình thu nhỏ trong danh sách và Shorts. Trong cửa sổ cỡ điện thoại, hình thu nhỏ dạng lưới bị giới hạn ở 100%."
+    Thumbnail Size: "Thay đổi kích thước hình thu nhỏ video trong lưới và danh sách. Lưới có số cột cố định hoặc bố cục Toàn chiều rộng sẽ lấp đầy từng hàng, nên ở đó thanh trượt chỉ thay đổi hình thu nhỏ trong danh sách và Shorts. Trong cửa sổ cỡ điện thoại, hình thu nhỏ dạng lưới bị giới hạn ở 100%."
+    Playlist Thumbnail Size: "Thay đổi kích thước hình thu nhỏ video trên trang danh sách phát. Lưới có số cột cố định hoặc bố cục Toàn chiều rộng sẽ lấp đầy từng hàng, nên ở đó thanh trượt chỉ thay đổi hình thu nhỏ trong danh sách và Shorts. Trong cửa sổ cỡ điện thoại, hình thu nhỏ dạng lưới bị giới hạn ở 100%."
     UI Density: "Thay đổi khoảng cách trong danh sách, menu, thanh bên và Cài đặt."
     Show Progress as Notification: Hiện thông báo cố định với tiến trình trực tiếp cho các thao tác nền, chẳng hạn làm mới đăng ký và tải công cụ được quản lý, thay cho thanh tiến trình chung.
     Always Show Scrollbars: Luôn giữ thanh cuộn hiển thị. Khi tắt, thanh cuộn mờ dần ngay sau khi bạn ngừng di chuyển chuột và xuất hiện lại khi bạn di chuyển chuột.

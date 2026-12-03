@@ -549,7 +549,7 @@ Settings:
     Appearance Description: پوسته، چیدمان، پیمایش و فهرست‌های ویدیو
     Content appearance: فهرست ویدیوها و تصاویر بندانگشتی
     Layout: چیدمان
-    Playback Description: پیش‌فرض‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال
+    Playback Description: "کیفیت، بافر، کنترل‌های پخش‌کننده، زیرنویس‌ها و تنظیمات هر کانال"
     Subscriptions Description: تازه‌سازی خوراک‌ها، اعلان ویدیوهای جدید و خوراک‌های RSS
     Downloads Description: پوشه بارگیری، الگوها، بارگیری‌های خودکار و تصاویر بندانگشتی
     Focus: تمرکز
@@ -562,7 +562,7 @@ Settings:
     Accounts and Sync: "حساب‌ها و همگام‌سازی"
     Accounts and Sync Description: "حساب YouTube، حساب سرور همگام‌سازی و جفت‌سازی دستگاه‌ها"
     Advanced: پیشرفته
-    Advanced Description: پشتیبان‌های سمت سرور، بافر، ابزارهای خارجی، پراکسی و عیب‌یابی
+    Advanced Description: "پشتیبان‌های سمت سرور، ابزارهای خارجی، پراکسی و عیب‌یابی"
     Alternative providers: ارائه‌دهندگان ویدیو و فراداده
     Providers: ارائه‌دهندگان
     System: سیستم
@@ -652,7 +652,7 @@ Settings:
       Loading Tabs: بارگذاری چند زبانه
       Unloading Tabs: خارج کردن چند زبانه از حافظه
       Refreshing All Feeds: تازه‌سازی اشتراک‌های زیاد
-    Remember Tab Navigation History: به خاطر سپردن تاریخچه پیمایش زبانه‌ها
+    Remember Tab Navigation History: "به خاطر سپردن تاریخچه عقب و جلوی زبانه‌ها"
     New Tab Position:
       New Tab Position: باز کردن زبانه‌های جدید
       At the end: در انتها
@@ -696,10 +696,10 @@ Settings:
       All Languages: همهٔ زبان‌ها
       Readable Languages: زبان‌هایی که می‌خوانید
     Playlist View Type:
-      Playlist View Type: نوع نمایش فهرست پخش
+      Playlist View Type: "چیدمان فهرست پخش"
     Show Thumbnail Previews: نمایش پیش‌نمایش تصاویر بندانگشتی
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: دکمه کنش اضافی روی تصویر بندانگشتی
+      Extra Thumbnail Action Button: "دکمه اضافی روی تصاویر بندانگشتی"
       None: هیچ‌کدام
       Mark as Watched: علامت‌گذاری به‌عنوان تماشاشده
       Copy YouTube Link: کپی پیوند YouTube
@@ -711,7 +711,7 @@ Settings:
       Tablet: 'تبلت'
     Video View Type:
       Full Width: تمام‌عرض
-      Per-Page View Types: طرز نمایش برای هر صفحه
+      Per-Page View Types: "چیدمان برای هر صفحه"
       Global Setting: استفاده از تنظیم سراسری ({viewType})
       For Page: طرز نمایش ویدیو در {page}
     Grid Columns:
@@ -760,7 +760,7 @@ Settings:
       Content Language: زبان محتوا
       App Language: زبان برنامه
   Context Menu Search Settings:
-    Context Menu Search Settings: جست‌وجوی منوی زمینه
+    Context Menu Search Settings: "جست‌وجوی متن انتخاب‌شده"
     Description: موتورهای جست‌وجویی را انتخاب کنید که با کلیک راست روی متن انتخاب‌شده نمایش داده می‌شوند. جست‌وجوها در مرورگر پیش‌فرض شما باز می‌شوند.
     Icon Hint: با فعال‌کردن هر موتور، برای بارگیری نماد سایت به وب‌سایت آن متصل می‌شوید.
     Engine Name: نام موتور
@@ -797,7 +797,7 @@ Settings:
       Bar: نوار
       Dot: نقطه (کلاسیک)
     UI Density:
-      UI Density: "تراکم رابط کاربری"
+      UI Density: "فاصله‌گذاری"
       Compact: "فشرده"
       Default: "پیش‌فرض"
       Comfortable: "راحت"
@@ -808,7 +808,7 @@ Settings:
     Move Downloads to App Header: انتقال بارگیری‌ها به سربرگ برنامه
     Move Settings to App Header: انتقال تنظیمات به سربرگ برنامه
     Hide Side Bar on Watch Pages: پنهان‌کردن نوار کناری در صفحه‌های پخش
-    UI Roundness: گردی رابط کاربری
+    UI Roundness: "گردی گوشه‌ها"
     Scrollbar Width: پهنای نوار پیمایش
     Scroll Speed: سرعت پیمایش
     Animation Speed: سرعت پویانمایی
@@ -829,13 +829,13 @@ Settings:
       Horizontal Bottom: افقی در پایین
       Vertical Left: عمودی در چپ
       Vertical Right: عمودی در راست
-    Show Toast Timeout Indicator: نمایش نشانگر زمان اعلان موقت
-    Use Grid Player Menu: استفاده از منوی شبکه‌ای پخش‌کننده
+    Show Toast Timeout Indicator: "نمایش مدت ماندن پیام‌های بازشو"
+    Use Grid Player Menu: "نمایش منوی پخش‌کننده به‌صورت شبکه‌ای"
     Show Progress as Notification: نمایش پیشرفت به‌صورت اعلان
     Operation in Progress: عملیات در حال انجام است
     Toast Position:
-      Test Toast: اعلان آزمایشی
-      Toast Position: جایگاه اعلان موقت
+      Test Toast: "نمایش پیام آزمایشی"
+      Toast Position: "جایگاه پیام‌های بازشو"
       Bottom Left: پایین چپ
       Bottom Center: پایین وسط
       Bottom Right: پایین راست
@@ -995,7 +995,7 @@ Settings:
     Normalize Loudness: 'یکسان‌سازی بلندی صدا'
     Default Media Format:
       Default Media Format: 'فرمت رسانه پیشفرض'
-    Pause on Stream Recovery: "توقف هنگام بازیابی جریان"
+    Pause on Stream Recovery: "توقف پس از خطاهای پخش"
     Pause When Muted: "توقف هنگام بی‌صدا شدن"
     Buffering:
       Buffering: بافرینگ
@@ -1098,8 +1098,8 @@ Settings:
     Keep Playing After Leaving Video: ادامهٔ پخش پس از خروج از ویدیو
     Keep Player Visible When Scrolling: نمایان نگه داشتن پخش‌کننده هنگام پیمایش
     Keep Player Visible When Scrolling Tooltip: پخش‌کننده فقط تا زمانی سنجاق می‌شود که حداکثر نیمی از ارتفاع پنجره را بگیرد. در غیر این صورت، مثلاً در تلفن‌ها در حالت افقی یا در پنجره‌های عریض، به‌جای آن پخش‌کنندهٔ کوچک نمایش داده می‌شود.
-    Multiply Seek Interval by Playback Rate: ضرب فاصلهٔ پرش در سرعت پخش
-    Show Playback Rate Adjusted Timestamp: نمایش زمان هماهنگ‌شده با سرعت پخش
+    Multiply Seek Interval by Playback Rate: "پرش بیشتر در سرعت‌های بالاتر"
+    Show Playback Rate Adjusted Timestamp: "نمایش زمان‌های تنظیم‌شده با سرعت پخش"
     Use YouTube-style Shorts: استفاده از ویدیوهای کوتاه به سبک YouTube
     Loop Shorts: تکرار ویدیوهای کوتاه
     Autoplay Next Short: پخش خودکار ویدیوی کوتاه بعدی
@@ -1107,7 +1107,7 @@ Settings:
     Skip Silence: ردکردن سکوت
     Enable Skip Silence by Default: فعال‌کردن پیش‌فرض ردکردن سکوت
     Enable Video Zoom: فعال‌کردن بزرگ‌نمایی ویدیو
-    Enable Seek History: فعال‌کردن تاریخچهٔ پرش‌ها
+    Enable Seek History: "به خاطر سپردن جایی که از آن پرش کردید"
     Voice-over Translation:
       Title: ترجمهٔ صوتی
       Attribution: (با پشتیبانی Yandex)
@@ -1163,6 +1163,7 @@ Settings:
       Timestamp Notes: یادداشت‌های مهر زمانی
       Volume: بلندی صدا
       Seeking: جابه‌جایی
+      Video and Audio: "ویدیو و صدا"
     Enable FCast: "فعال کردن FCast"
     Ask Before Preloading Large Playlists: "پرسیدن پیش از پیش‌بارگیری فهرست‌های پخش بزرگ"
     Timestamp Notes:
@@ -1196,6 +1197,13 @@ Settings:
       Cast To: پخش روی
       Hide Video Description: ویدیو را سیاه می‌کند در حالی که پخش آن ادامه دارد
     Auto Select Dubs: پخش دوبلهٔ ویدیوهای زبان‌هایی که نمی‌خوانید
+    Data Saver:
+      Data Saver: "صرفه‌جویی در داده"
+      Description: "با کیفیت ویدیوی پایین‌تر، تصاویر بندانگشتی کوچک‌تر و بافر کمتر، داده کمتری مصرف می‌کند."
+      Off: "خاموش"
+      Metered: "در شبکه‌های با حجم محدود"
+      Always: "همیشه"
+      Custom: "سفارشی"
   Channel Settings:
     Channel Settings: تنظیمات کانال
     Channel Settings Description: تنظیمات انتخابی هنگام تماشای هر کانال را جداگانه به‌خاطر بسپار تا دفعهٔ بعد برای ویدیوهای آن دوباره اعمال شوند.
@@ -1365,7 +1373,7 @@ Settings:
     Week Starts On: آغاز هفته
     Cache Video Metadata: تاریخچهٔ فراداده
     Cache Video Metadata Tooltip: همهٔ نسخه‌های پشتیبانی‌شدهٔ فرادادهٔ ویدیوهای بازدیدشده، از جمله عنوان، تصویر بندانگشتی و توضیحات را نگه می‌دارد. عنوان‌هایی را که در فیدهای اشتراک‌های شما نمایش داده می‌شوند نیز نگه می‌دارد. چون نگهداری تاریخچهٔ فراداده فضای دیسک بیشتری می‌گیرد، به‌طور پیش‌فرض غیرفعال است.
-    Watched Percentage Threshold: آستانهٔ درصد تماشاشده
+    Watched Percentage Threshold: "تماشاشده حساب کردن ویدیوها پس از"
     Watched Percentage Threshold Tooltip: ویدیو پس از رسیدن به درصد انتخابی و باقی‌ماندن حداکثر 2 دقیقه، تماشاشده علامت می‌خورد. در 0% با آغاز پخش و در 100% با پایان پخش علامت می‌خورد.
     Clear Video Metadata Cache: پاک‌کردن حافظهٔ نهان فرادادهٔ ویدیو
     Are you sure you want to clear the video metadata cache?: مطمئنید می‌خواهید عنوان‌ها، تصاویر بندانگشتی و توضیحات ذخیره‌شده در حافظهٔ نهان را پاک کنید؟
@@ -1388,7 +1396,7 @@ Settings:
     Clear Download History Confirmation: همهٔ سوابق بارگیری تمام‌شده پاک شوند؟
     Download Files Stay On Disk: فایل‌های بارگیری‌شده روی دیسک می‌مانند، اما دیگر در صفحهٔ بارگیری‌ها نمایش داده نمی‌شوند.
     Clear Records: پاک‌کردن سوابق
-    Replaceable Caches: حافظه‌های نهان قابل جایگزینی
+    Replaceable Caches: "داده‌های موقت"
     Application Caches: حافظه‌های نهان برنامه
     Browser Caches: حافظه‌های نهان مرورگر
     Browser Caches Hint: حافظه‌های نهان HTTP، GPU، کد، سایه‌زن، سرویس‌ورکر و واژه‌نامهٔ Chromium.
@@ -1402,17 +1410,17 @@ Settings:
     Clear Subscription Feed Cache: پاک‌کردن حافظهٔ نهان اشتراک‌ها و خوراک
     Clear Subscription Feed Cache Confirmation: حافظهٔ نهان اشتراک‌ها و خوراک پاک شود؟
     Subscription Feed Cache Effect: تا زمان تازه‌سازی، خوراک اشتراک‌ها ممکن است خالی باشد. اشتراک‌ها و نمایه‌های شما تغییر نمی‌کنند.
-    Session Search Cache: حافظهٔ نهان جست‌وجوی نشست
+    Session Search Cache: "نتایج جست‌وجوی اخیر"
     In Memory: در حافظه
     Session Search Cache Description: '{count} جست‌وجو برای بازگشت سریع‌تر در حافظهٔ نهان است. با بسته‌شدن OpenTubeX این حافظه پاک می‌شود. | {count} جست‌وجو برای بازگشت سریع‌تر در حافظهٔ نهان هستند. با بسته‌شدن OpenTubeX این حافظه پاک می‌شود.'
     Clear Session Search Cache: پاک‌کردن حافظهٔ نهان جست‌وجوی نشست
     Clear Session Search Cache Confirmation: حافظهٔ نهان جست‌وجوی نشست پاک شود؟
     Session Search Cache Effect: صفحه‌های نتایج ذخیره‌شده در حافظهٔ نهان حذف می‌شوند. تاریخچهٔ جست‌وجوی ذخیره‌شده تغییر نمی‌کند.
-    HTTP Cache: حافظهٔ نهان HTTP
+    HTTP Cache: "حافظهٔ نهان شبکه"
     HTTP Cache Description: Electron پاسخ‌های شبکه را روی دیسک ذخیره می‌کند تا درخواست‌های تکراری بدون بارگیری دوبارهٔ همان داده باز شوند. OpenTubeX در صورت نیاز این حافظه را دوباره می‌سازد.
     Managed By Electron: تحت مدیریت Electron
-    Clear HTTP Cache: پاک‌کردن حافظهٔ نهان HTTP
-    Clear HTTP Cache Confirmation: حافظهٔ نهان HTTP در Electron پاک شود؟
+    Clear HTTP Cache: "پاک کردن حافظهٔ نهان شبکه"
+    Clear HTTP Cache Confirmation: "حافظهٔ نهان شبکه پاک شود؟"
     HTTP Cache Effect: هنگام بازسازی حافظهٔ نهان، تصاویر و دیگر منابع شبکه ممکن است یک بار کندتر بارگیری شوند.
     Tab Image Cache: تصاویر بندانگشتی زبانه‌ها و آواتار کانال‌ها
     Tab Image Cache Description: تصاویر پیش‌نمایش و آواتار کانال‌ها را برای زبانه‌های باز و بازیابی‌شده نگه می‌دارد. OpenTubeX هنگام استفاده از زبانه‌ها آن‌ها را دوباره می‌سازد.
@@ -1461,7 +1469,7 @@ Settings:
     Fetch Feed on Startup: دریافت خوراک هنگام راه‌اندازی
     Show New Content Feed: نمایش خوراک محتوای جدید
     RSS Feeds: خوراک‌های RSS
-    Enable RSS Feeds: فعال کردن خوراک‌های RSS برای پلتفرم‌های دیگر
+    Enable RSS Feeds: "دنبال کردن خوراک‌های RSS از وب‌سایت‌های دیگر"
     Manage RSS Feeds: مدیریت خوراک‌های RSS
     Show New Content Indicators: نمایش نشانگرهای محتوای جدید
     Show Scheduled Live Streams / Premieres First: نمایش پخش‌های زندهٔ زمان‌بندی‌شده / نخستین نمایش‌ها در ابتدا
@@ -1532,7 +1540,7 @@ Settings:
       Hide: پنهان
       Collapsed: جمع‌شده
       Expanded: بازشده
-    Playing Interface Hide Delay: تأخیر پنهان شدن رابط هنگام پخش
+    Playing Interface Hide Delay: "پنهان کردن کنترل‌ها هنگام پخش پس از"
     Hide Startup Splash: پنهان کردن صفحهٔ آغازین
     Hide Header Sync Indicator: پنهان کردن نشانگر همگام‌سازی در سربرگ برنامه
     Hide Repeat Stats: پنهان کردن آمار تکرار
@@ -1552,8 +1560,8 @@ Settings:
     Hide Paid Promotion Badge: پنهان‌کردن نشان تبلیغ پولی
     Show Player Controls: نمایش کنترل‌های پخش‌کننده
     Show Video Title: نمایش عنوان ویدیو
-    Show Bottom Right Actions Dock: نمایش نوار کنش‌های پایین سمت راست
-    Paused Interface Hide Delay: تأخیر پنهان‌شدن رابط هنگام توقف
+    Show Bottom Right Actions Dock: "نمایش کنش‌ها در پایین سمت راست"
+    Paused Interface Hide Delay: "پنهان کردن کنترل‌ها هنگام توقف پس از"
     Add: افزودن
     Remove: حذف
     Hide Channel Shows: پنهان کردن زبانه "برنامه‌ها" کانال
@@ -1576,7 +1584,7 @@ Settings:
       Watched in Subscriptions: ویدیوهای تماشاشده در اشتراک‌ها
       Watched in Search and Recommendations: ویدیوهای تماشاشده در جستجو و پیشنهادها
       Startup Splash: صفحهٔ آغازین
-      Header Sync Indicator: نشانگر همگام‌سازی در سربرگ
+      Header Sync Indicator: "وضعیت همگام‌سازی"
       Featured Channels: کانال‌های ویژه
       Likes and Dislikes: لایک‌ها و دیسلایک‌ها
       Comment Likes: لایک‌های نظرات
@@ -1592,6 +1600,13 @@ Settings:
       Full Screen Video Title: عنوان ویدیو در پنجرهٔ کامل و تمام‌صفحه
     Show Watch Dates: نمایش تاریخ تماشا
     Minimum Views in Search Results: حداقل بازدید در نتایج جستجو
+    Level:
+      Level: "پنهان کردن عوامل حواس‌پرتی"
+      Description: "«ملایم» پیشنهادها را پنهان می‌کند. «سخت‌گیرانه» همچنین نظرات، گفت‌وگوی زنده، تعداد بازدیدها، پسندها و مشترکان، و Shorts را پنهان می‌کند."
+      Off: "خاموش"
+      Light: "ملایم"
+      Strict: "سخت‌گیرانه"
+      Custom: "سفارشی"
   Data Settings:
     Backup separate profile data: "این پشتیبان شامل داده‌های {count} نمایهٔ جدا نیز هست که در همان نمایه بازیابی می‌شود. | این پشتیبان شامل داده‌های {count} نمایهٔ جدا نیز هست که در همان نمایه‌ها بازیابی می‌شوند."
     Subscription cache file: "این فایل فقط ویدیوهای اشتراک‌های شما را در حافظهٔ پنهان نگه می‌دارد، نه خود کانال‌ها را. به‌جای آن profiles.db یا یک خروجی اشتراک‌ها را انتخاب کنید."
@@ -1882,10 +1897,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: همیشه نمایش نشان DeArrow
     Segment Categories: دسته‌های بخش‌ها
+    Enable SponsorBlock Description: "بخش‌های اسپانسری، مقدمه‌ها و دیگر قسمت‌هایی از ویدیوها را که جامعه SponsorBlock علامت زده است، رد می‌کند."
+    Enable SponsorBlock Submission Description: "به شما امکان می‌دهد بخش‌هایی را در پخش‌کننده علامت بزنید تا با بینندگان دیگر به اشتراک بگذارید."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: فعال‌کردن Return YouTube Dislike
     Return YouTube Dislike Url: نشانی API
+    Enable Return YouTube Dislike Description: "تعداد تخمینی نپسندیدن‌ها را از پروژه Return YouTube Dislike نشان می‌دهد."
   Parental Control Settings:
     Disable Channel Links: غیرفعال‌کردن پیوندهای کانال
   Password Dialog:
@@ -1910,7 +1928,7 @@ Settings:
     Off: "خاموش"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: پنهان کردن کانال‌های محتوای بی‌کیفیت هوش مصنوعی
+    Hide AI Slop Channels: "پنهان کردن کانال‌هایی که ویدیوهای سرسری ساخته‌شده با هوش مصنوعی منتشر می‌کنند"
     Hide AI Slop Channels Tooltip: کانال‌های موجود در فهرست مسدودسازی AiSList که توسط جامعه نگهداری می‌شود (aisloplist.com) را از نتایج جست و جو، پربازدیدها و پیشنهادها پنهان می‌کند و ویدیوهای کانال‌های موجود در فهرست هشدار آن را برچسب‌گذاری می‌کند. دنبال کرده ها تحت تأثیر قرار نمی‌گیرند. فهرست‌ها روزی یک بار از GitHub دانلود می‌شوند و فقط برای نتایجی اعمال می‌شوند که با ای پی ای داخلی بارگذاری شده‌اند.
     Downloading: در حال دانلود فهرست‌ها…
     Failed to Download: دانلود فهرست‌ها ممکن نشد
@@ -1936,6 +1954,69 @@ Settings:
     Earn Channel Points: "کسب امتیاز کانال و رکورد تماشا"
     Synced: با Twitch همگام‌سازی شد
     Sync Failed: "همگام‌سازی با Twitch ممکن نشد: {error}"
+  Advanced Options: "گزینه‌های پیشرفته"
+  Related Settings: "تنظیمات مرتبط"
+  Turn Off Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} خاموش کنید."
+  Turn On Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} روشن کنید."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "تبلیغات، اسپانسر، رد کردن اسپانسر، تیتراژ آغازین، تیتراژ پایانی، تبلیغ شخصی"
+      UseDeArrowTitles: "کلیک‌بیت، طعمه کلیک، عنوان‌های گمراه‌کننده"
+      UseDeArrowThumbnails: "کلیک‌بیت، طعمه کلیک، تصاویر بندانگشتی گمراه‌کننده"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "دیسلایک، نپسندیدن، تعداد نپسندیدن‌ها، امتیاز"
+    Theme Settings:
+      Theme and Colors: "حالت تاریک، حالت روشن، حالت شب، رنگ‌ها، پوسته، تم"
+      Font Size: "اندازه متن، متن بزرگ‌تر، متن کوچک‌تر، فونت، قلم"
+      UI Scale: "زوم، بزرگ‌نمایی، اندازه، بزرگ‌تر، کوچک‌تر"
+      TV Layout: "تلویزیون، کنترل از راه دور، ریموت، مبل"
+    Parental Control Settings:
+      Show Family Friendly Only: "کودکان، بچه‌ها، خانواده، امنیت کودک، کنترل والدین"
+    General Settings:
+      Locale Preference: "زبان، زبان نمایش، فارسی"
+      Reduced Motion:
+        Reduced Motion: "انیمیشن، پویانمایی، حرکت، حالت تهوع"
+      Data Saver Thumbnails: "اینترنت همراه، داده موبایل، صرفه‌جویی در داده، حجم محدود"
+      Check for Updates: "به‌روزرسانی، آپدیت، نسخه جدید"
+      Default Landing Page: "صفحه اصلی، صفحه شروع"
+    Player Settings:
+      Default Quality:
+        Default Quality: "وضوح، کیفیت، HD، 1080p، 4K"
+      Data Saver:
+        Data Saver: "اینترنت همراه، حجم محدود، پهنای باند، صرفه‌جویی در داده، اینترنت کند"
+      Buffering:
+        Preset: "قطع و وصل، لگ، کندی، پخش روان، اینترنت همراه"
+      Turn on Subtitles by Default: "زیرنویس، کپشن، CC"
+      Play Next Video: "پخش خودکار، ویدیوی بعدی، بعدی"
+      Autoplay Videos: "پخش خودکار، شروع پخش"
+      Use YouTube-style Shorts: "ریلز، ویدیوهای کوتاه، ویدیوهای عمودی"
+      Default Playback Rate: "سرعت، سریع‌تر، آهسته‌تر"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP، پنجره شناور، تصویر در تصویر، پخش‌کننده کوچک"
+      Normalize Loudness: "صدا، بلندی صدا، بلند، آهسته"
+    Privacy Settings:
+      Remember History: "تاریخچه تماشا، ردیابی، حریم خصوصی"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN، فیلترشکن، Tor، تور، سانسور، پراکسی"
+    Download Settings:
+      Enable Downloads: "آفلاین، ذخیره ویدیو، دانلود، بارگیری"
+    Password Settings:
+      Set Password: "قفل، PIN، رمز، محافظت از تنظیمات"
+    Distraction Free Settings:
+      Level:
+        Level: "حالت تمرکز، مینیمال، پیشنهادها، نظرات"
+      Digital Wellbeing:
+        Grayscale: "سیاه و سفید، خاکستری"
+        Daily Watch Time Limit: "زمان استفاده از صفحه، محدودیت زمانی"
+        Take a Break Reminder: "زمان استفاده از صفحه، استراحت، توقف"
+        Bedtime Reminder: "خواب، شب، زمان خواب"
+      Blocked Items:
+        Blocked Items: "مسدود کردن، بلاک، فهرست مسدودها"
+      Hide Channels: "مسدود کردن کانال، بلاک کانال، فهرست مسدودها"
+    Sync Settings:
+      Enable Sync: "دستگاه‌های دیگر، گوشی، تلفن، کامپیوتر، رایانه"
+    Data Settings:
+      Export backup: "انتقال به دستگاه جدید، پشتیبان، بکاپ، ذخیره داده‌ها"
 Tutorial:
   Skip: ردکردن
   Next: بعدی
@@ -2799,7 +2880,6 @@ Tooltips:
     Voice-over Translation: هنگام درخواست ترجمه، شناسه ویدیو، مدت‌زمان و زبان انتخابی را به سرویس غیررسمی ترجمه صوتی Yandex می‌فرستد. به‌طور پیش‌فرض غیرفعال است.
     Hold to Speed Up: برای ضرب موقت سرعت پخش فعلی در مقدار انتخاب‌شده، کلید فاصله یا دکمه چپ ماوس را روی پخش‌کننده نگه دارید.
     Ambient Mode: رنگ‌های ویدیو را در فضای اطراف پخش‌کننده پخش می‌کند.
-    Default Volume: هنگام فعال بودن «به‌خاطرسپردن بلندی صدا» غیرفعال است. برای تعیین بلندی صدای ثابت هنگام شروع هر ویدیو، «به‌خاطرسپردن بلندی صدا» را خاموش کنید.
     Parallel Segment Loading: |
       تعداد قطعه‌های ویدیو و صدا که پیش از پخش هم‌زمان بارگیری می‌شوند.
       مقادیر بالاتر ممکن است به اتصال‌های کند یا ناپایدار کمک کنند، اما پهنای باند و حافظه بیشتری مصرف می‌کنند.
@@ -2871,8 +2951,8 @@ Tooltips:
     Only Show Important Notifications: اعلان‌های درون‌برنامه‌ای را که فقط یک کار را تأیید می‌کنند یا وضعیتی را گزارش می‌دهند، از جمله آن‌هایی که بازگردانی را ارائه می‌دهند، پنهان می‌کند. خطاها، هشدارها، یادآورهایی که تنظیم کرده‌اید و اعلان‌هایی که از شما تصمیمی می‌خواهند، مانند درخواست‌های به‌روزرسانی، همچنان نمایش داده می‌شوند. پیشرفت کارهای پس‌زمینه، مانند تازه‌سازی اشتراک‌ها، به‌جای اعلان در نوار پیشرفت سراسری نمایش داده می‌شود. اعلان‌های سیستم تحت تأثیر قرار نمی‌گیرند.
     Visible Search Suggestions: "تعیین می‌کند نوار جستجو پیش از پیمایش فهرستش چند مورد از تاریخچهٔ جستجو و پیشنهادها را نشان دهد. فهرست هرگز از پایین پنجره فراتر نمی‌رود."
     Tab Width: به همه زبانه‌های نوار افقی عرضی یکسان می‌دهد. خودکار اندازه هر زبانه را بر اساس عنوانش تنظیم می‌کند.
-    Thumbnail Size: "اندازهٔ تصاویر کوچک ویدیوها را در شبکه‌ها و فهرست‌ها تغییر می‌دهد. شبکه‌هایی با تعداد ستون ثابت یا نوع نمای «تمام‌عرض» در عوض هر ردیف را پر می‌کنند، پس در آنجا فقط تصاویر کوچک فهرست‌ها و Shorts را تغییر می‌دهد. در پنجره‌هایی به اندازهٔ تلفن، تصاویر کوچک شبکه به ۱۰۰٪ محدود می‌شوند."
-    Playlist Thumbnail Size: "اندازهٔ تصاویر کوچک ویدیوها را در صفحه‌های فهرست پخش تغییر می‌دهد. شبکه‌هایی با تعداد ستون ثابت یا نوع نمای «تمام‌عرض» در عوض هر ردیف را پر می‌کنند، پس در آنجا فقط تصاویر کوچک فهرست‌ها و Shorts را تغییر می‌دهد. در پنجره‌هایی به اندازهٔ تلفن، تصاویر کوچک شبکه به ۱۰۰٪ محدود می‌شوند."
+    Thumbnail Size: "اندازهٔ تصاویر کوچک ویدیوها را در شبکه‌ها و فهرست‌ها تغییر می‌دهد. شبکه‌هایی با تعداد ستون ثابت یا چیدمان «تمام‌عرض» در عوض هر ردیف را پر می‌کنند، پس در آنجا فقط تصاویر کوچک فهرست‌ها و Shorts را تغییر می‌دهد. در پنجره‌هایی به اندازهٔ تلفن، تصاویر کوچک شبکه به ۱۰۰٪ محدود می‌شوند."
+    Playlist Thumbnail Size: "اندازهٔ تصاویر کوچک ویدیوها را در صفحه‌های فهرست پخش تغییر می‌دهد. شبکه‌هایی با تعداد ستون ثابت یا چیدمان «تمام‌عرض» در عوض هر ردیف را پر می‌کنند، پس در آنجا فقط تصاویر کوچک فهرست‌ها و Shorts را تغییر می‌دهد. در پنجره‌هایی به اندازهٔ تلفن، تصاویر کوچک شبکه به ۱۰۰٪ محدود می‌شوند."
     UI Density: "فاصله‌گذاری را در فهرست‌ها، منوها، نوار کناری و تنظیمات تغییر می‌دهد."
     Show Progress as Notification: به‌جای نوار پیشرفت سراسری، اعلان پایداری با پیشرفت زنده عملیات پس‌زمینه مانند تازه‌سازی اشتراک‌ها و بارگیری ابزارهای مدیریت‌شده نشان می‌دهد.
     Always Show Scrollbars: نوارهای پیمایش را همیشه نمایان نگه می‌دارد. در صورت غیرفعال بودن، کمی پس از توقف حرکت ماوس محو می‌شوند و با حرکت دوباره آن فوراً ظاهر می‌شوند.

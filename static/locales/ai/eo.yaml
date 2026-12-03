@@ -567,7 +567,7 @@ Settings:
     Appearance Description: Etoso, aranĝo, navigado kaj videaĵlistoj
     Content appearance: Videaĵlistoj kaj bildetoj
     Layout: Aranĝo
-    Playback Description: Defaŭltaj agordoj de la ludilo, apudskribo kaj agordoj por ĉiu kanalo
+    Playback Description: "Kvalito, bufrado, ludilaj regiloj, apudskribo kaj agordoj por ĉiu kanalo"
     Subscriptions Description: Aktualigo de fluoj, sciigoj pri novaj videaĵoj kaj RSS-fluoj
     Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
@@ -580,7 +580,7 @@ Settings:
     Accounts and Sync: "Kontoj kaj sinkronigo"
     Accounts and Sync Description: "YouTube-konto, konto de sinkroniga servilo kaj parigo de aparatoj"
     Advanced: Altnivela
-    Advanced Description: Internaj API-oj, bufrado, eksteraj iloj, prokurilo kaj diagnozo
+    Advanced Description: "Internaj API-oj, eksteraj iloj, prokurilo kaj diagnozo"
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
     Providers: Provizantoj
     System: Sistemo
@@ -672,7 +672,7 @@ Settings:
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
     Switch to New Tabs: "Ŝalti al novaj langetoj"
     Close Window With Last Tab: Fermi la fenestron kiam la lasta langeto estas fermita
-    Remember Tab Navigation History: Memori navigan historion de langetoj
+    Remember Tab Navigation History: "Memori la historion de reen kaj antaŭen de langetoj"
     New Tab Position:
       New Tab Position: Malfermi novajn langetojn
       At the end: Ĉe la fino
@@ -724,18 +724,18 @@ Settings:
       Install Local API Extension: Instali la etendaĵon
     Video View Type:
       Full Width: Plena larĝo
-      Per-Page View Types: Vidspecoj laŭ paĝo
+      Per-Page View Types: "Aranĝoj laŭ paĝo"
       Global Setting: Uzi la ĝeneralan agordon ({viewType})
       For Page: Videa vidspeco por {page}
     Playlist View Type:
-      Playlist View Type: Aranĝo de ludlistoj
+      Playlist View Type: "Aranĝo de ludlistoj"
     Grid Columns:
       Grid Columns: Kradaj kolumnoj
       Playlist Grid Columns: Kradaj kolumnoj de ludlistoj
       Auto: Aŭtomata
     Show Thumbnail Previews: Montri antaŭrigardojn de bildetoj
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Aldona agobutono sur bildetoj
+      Extra Thumbnail Action Button: "Aldona butono sur bildetoj"
       None: Neniu
       Mark as Watched: Marki kiel spektita
       Copy YouTube Link: Kopii ligilon de YouTube
@@ -778,7 +778,7 @@ Settings:
       Content Language: Lingvo de enhavo
       App Language: Lingvo de la aplikaĵo
   Context Menu Search Settings:
-    Context Menu Search Settings: Serĉo per kunteksta menuo
+    Context Menu Search Settings: "Serĉi elektitan tekston"
     Description: Elektu, kiuj serĉiloj aperas kiam vi dekstre alklakas elektitan tekston. Serĉoj malfermiĝas en via defaŭlta retumilo.
     Icon Hint: Ŝalti serĉilon kontaktas ĝian retejon por ŝargi la retejan piktogramon.
     Engine Name: Nomo de serĉilo
@@ -818,7 +818,7 @@ Settings:
     Move Downloads to App Header: Movi elŝutojn al la kapo de la aplikaĵo
     Move Settings to App Header: Movi agordojn al la kapo de la aplikaĵo
     Hide Side Bar on Watch Pages: Kaŝi flankobreton sur spektopaĝoj
-    UI Roundness: Rondeco de la interfaco
+    UI Roundness: "Rondeco de anguloj"
     Scrollbar Width: Larĝo de rulumbreto
     Scroll Speed: Rulumrapido
     Visible Search Suggestions: Videblaj serĉproponoj
@@ -841,14 +841,14 @@ Settings:
       Horizontal Bottom: Horizontale malsupre
       Vertical Left: Vertikale maldekstre
       Vertical Right: Vertikale dekstre
-    Show Toast Timeout Indicator: Montri indikilon de daŭro de sciigoj
-    Use Grid Player Menu: Uzi kradan ludilan menuon
+    Show Toast Timeout Indicator: "Montri kiom longe ŝprucmesaĝoj restas"
+    Use Grid Player Menu: "Montri la ludilan menuon kiel kradon"
     Frosted Glass Player UI: Ludila interfaco kun frosta vitro
     Show Progress as Notification: Montri progreson kiel sciigon
     Operation in Progress: Operacio okazanta
     Toast Position:
-      Toast Position: Pozicio de sciigoj
-      Test Toast: Prova sciigo
+      Toast Position: "Pozicio de ŝprucmesaĝoj"
+      Test Toast: "Montri provan mesaĝon"
       Bottom Left: Malsupre maldekstre
       Bottom Center: Malsupre centre
       Bottom Right: Malsupre dekstre
@@ -867,7 +867,7 @@ Settings:
       System Fonts: Sistemaj tiparoj
     Always Show Scrollbars: Ĉiam montri rulumbretojn
     UI Density:
-      UI Density: "Denseco de la interfaco"
+      UI Density: "Interspacoj"
       Compact: "Kompakta"
       Default: "Defaŭlta"
       Comfortable: "Komforta"
@@ -1018,6 +1018,7 @@ Settings:
       Timestamp Notes: Tempomarkaj notoj
       Volume: Laŭteco
       Seeking: Saltado
+      Video and Audio: "Video kaj sono"
     Lights Off: Lumoj estingitaj
     Mirror Video: "Speguli videon"
     Swipe Gestures:
@@ -1089,10 +1090,10 @@ Settings:
     Keep Playing After Leaving Video: Daŭrigi ludadon post forlaso de videaĵo
     Keep Player Visible When Scrolling: Teni la ludilon videbla dum rulumado
     Keep Player Visible When Scrolling Tooltip: La ludilo estas fiksita nur dum ĝi okupas maksimume duonon de la alteco de la fenestro. Alie, ekzemple ĉe telefonoj en horizontala orientiĝo aŭ en larĝaj fenestroj, anstataŭe aperas la miniludilo.
-    Multiply Seek Interval by Playback Rate: Multobligi saltintervalon per ludrapido
+    Multiply Seek Interval by Playback Rate: "Salti pli malproksimen je pli altaj rapidoj"
     Rotate Wide Videos to Landscape in Fullscreen: Turni larĝajn videaĵojn al horizontala orientiĝo en plenekrana reĝimo
     Swipe Up or Down to Enter or Exit Fullscreen: Ŝovi supren aŭ malsupren por eniri aŭ eliri el plenekrana reĝimo
-    Show Playback Rate Adjusted Timestamp: Montri tempindikon alĝustigitan laŭ ludrapido
+    Show Playback Rate Adjusted Timestamp: "Montri tempojn alĝustigitajn laŭ la ludrapido"
     Use YouTube-style Shorts: Uzi videaĵetojn laŭ stilo de YouTube
     Loop Shorts: Ripeti videaĵetojn
     Autoplay Next Short: Aŭtomate ludi la sekvan videaĵeton
@@ -1105,8 +1106,8 @@ Settings:
     Enable DLNA Casting: Ŝalti elsendadon per DLNA
     Enable Skip Silence by Default: Defaŭlte ŝalti silento-saltadon
     Enable Video Zoom: Ŝalti videaĵan zomon
-    Enable Seek History: Ŝalti historion de saltoj
-    Pause on Stream Recovery: Paŭzigi je restariĝo de fluo
+    Enable Seek History: "Memori, de kie vi saltis"
+    Pause on Stream Recovery: "Paŭzigi post ludaj eraroj"
     Pause When Muted: "Paŭzigi dum silentigo"
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
@@ -1201,6 +1202,13 @@ Settings:
       Cast To: Elsendi al
       Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
     Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
+    Data Saver:
+      Data Saver: "Datumŝparo"
+      Description: "Uzas malpli da datumoj per pli malalta videokvalito, pli malgrandaj bildetoj kaj malpli da bufrado."
+      Off: "Malŝaltita"
+      Metered: "Ĉe pagataj laŭdatumaj retoj"
+      Always: "Ĉiam"
+      Custom: "Laŭmenda"
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -1370,7 +1378,7 @@ Settings:
     Week Starts On: Semajno komenciĝas je
     Cache Video Metadata: Historio de metadatumoj
     Cache Video Metadata Tooltip: Konservas ĉiun version de subtenataj metadatumoj de videaĵoj, kiujn vi vizitas, inkluzive de titoloj, bildetoj kaj priskriboj. Ĝi ankaŭ konservas la titolojn montratajn en viaj abonfluoj. Defaŭlte malŝaltita, ĉar konservi historion de metadatumoj pliigas la diskuzon.
-    Watched Percentage Threshold: Procenta sojlo de spektado
+    Watched Percentage Threshold: "Konsideri videaĵojn spektitaj post"
     Watched Percentage Threshold Tooltip: Videaĵoj estas markitaj kiel spektitaj post atingo de la elektita procento kaj kiam restas ne pli ol 2 minutoj. Je 0%, ili estas markitaj kiam la ludado komenciĝas. Je 100%, ili estas markitaj kiam la ludado finiĝas.
     Clear Video Metadata Cache: Viŝi kaŝmemoron de videaĵaj metadatumoj
     Are you sure you want to clear the video metadata cache?: Ĉu vi certas, ke vi volas viŝi la kaŝmemoritajn titolojn, bildetojn kaj priskribojn de videaĵoj?
@@ -1393,7 +1401,7 @@ Settings:
     Clear Download History Confirmation: Ĉu viŝi ĉiujn finitajn elŝutajn registrojn?
     Download Files Stay On Disk: Elŝutitaj dosieroj restos sur la disko, sed ili ne plu aperos sur la paĝo de elŝutoj.
     Clear Records: Viŝi registrojn
-    Replaceable Caches: Anstataŭigeblaj kaŝmemoroj
+    Replaceable Caches: "Provizoraj datumoj"
     Application Caches: Kaŝmemoroj de la aplikaĵo
     Browser Caches: Retumilaj kaŝmemoroj
     Browser Caches Hint: Kaŝmemoroj de Chromium por HTTP, GPU, kodo, ombrigiloj, service workers kaj vortaroj.
@@ -1407,17 +1415,17 @@ Settings:
     Clear Subscription Feed Cache: Viŝi kaŝmemoron de abonoj kaj fluoj
     Clear Subscription Feed Cache Confirmation: Ĉu viŝi la kaŝmemoron de abonoj kaj fluoj?
     Subscription Feed Cache Effect: Abonfluoj eble aperos malplenaj ĝis ili aktualiĝos. Viaj abonoj kaj profiloj ne estos ŝanĝitaj.
-    Session Search Cache: Seanca serĉa kaŝmemoro
+    Session Search Cache: "Lastatempaj serĉrezultoj"
     In Memory: En memoro
     Session Search Cache Description: '{count} serĉo estas kaŝmemorita por pli rapida reena navigado. Ĉi tiu kaŝmemoro estas forĵetita kiam OpenTubeX fermiĝas. | {count} serĉoj estas kaŝmemoritaj por pli rapida reena navigado. Ĉi tiu kaŝmemoro estas forĵetita kiam OpenTubeX fermiĝas.'
     Clear Session Search Cache: Viŝi seancan serĉan kaŝmemoron
     Clear Session Search Cache Confirmation: Ĉu viŝi la seancan serĉan kaŝmemoron?
     Session Search Cache Effect: Kaŝmemoritaj rezultpaĝoj estos forĵetitaj. La konservita serĉa historio ne estos ŝanĝita.
-    HTTP Cache: HTTP-kaŝmemoro
+    HTTP Cache: "Reta kaŝmemoro"
     HTTP Cache Description: Electron konservas retajn respondojn sur la disko, por ke ripetaj petoj povu ŝargiĝi sen reelŝuti la samajn datumojn. OpenTubeX rekreas ĉi tiun kaŝmemoron laŭbezone.
     Managed By Electron: Administrata de Electron
-    Clear HTTP Cache: Viŝi HTTP-kaŝmemoron
-    Clear HTTP Cache Confirmation: Ĉu viŝi la HTTP-kaŝmemoron de Electron?
+    Clear HTTP Cache: "Viŝi retan kaŝmemoron"
+    Clear HTTP Cache Confirmation: "Ĉu viŝi la retan kaŝmemoron?"
     HTTP Cache Effect: Bildoj kaj aliaj retaj rimedoj eble ŝargiĝos pli malrapide unufoje dum la kaŝmemoro rekonstruiĝas.
     Tab Image Cache: Langetaj bildetoj kaj kanalaj avataroj
     Tab Image Cache Description: Konservas antaŭrigardajn bildojn kaj kanalajn avatarojn por malfermitaj kaj restarigitaj langetoj. OpenTubeX rekreas ilin dum langetoj estas uzataj.
@@ -1466,7 +1474,7 @@ Settings:
     Fetch Feed on Startup: Venigi fluon je startigo
     Show New Content Feed: Montri fluon de nova enhavo
     RSS Feeds: RSS-fluoj
-    Enable RSS Feeds: Ŝalti RSS-fluojn por aliaj platformoj
+    Enable RSS Feeds: "Sekvi RSS-fluojn de aliaj retejoj"
     Manage RSS Feeds: Administri RSS-fluojn
     Show New Content Indicators: Montri indikilojn de nova enhavo
     Show Scheduled Live Streams / Premieres First: Montri planitajn tujelsendojn / premierojn unue
@@ -1536,7 +1544,7 @@ Settings:
       Hide: Kaŝi
       Collapsed: Falditaj
       Expanded: Malfalditaj
-    Playing Interface Hide Delay: Prokrasto de kaŝo de la interfaco dum ludado
+    Playing Interface Hide Delay: "Kaŝi regilojn dum ludado post"
     Hide Startup Splash: Kaŝi startan ekranon
     Hide Header Sync Indicator: Kaŝi sinkronigan indikilon en la kapo
     Hide Repeat Stats: Kaŝi ripetajn statistikojn
@@ -1557,8 +1565,8 @@ Settings:
     Hide Paid Promotion Badge: Kaŝi insignon de pagita reklamo
     Show Player Controls: Montri ludilajn regilojn
     Show Video Title: Montri titolon de videaĵo
-    Show Bottom Right Actions Dock: Montri agobreton malsupre dekstre
-    Paused Interface Hide Delay: Prokrasto de kaŝo de la interfaco dum paŭzo
+    Show Bottom Right Actions Dock: "Montri la agojn malsupre dekstre"
+    Paused Interface Hide Delay: "Kaŝi regilojn dum paŭzo post"
     Rows:
       Video Lists: Videaĵlistoj
       Video Lists Description: Fluoj, serĉrezultoj, kanalopaĝoj kaj Sekve
@@ -1578,7 +1586,7 @@ Settings:
       Watched in Subscriptions: Spektitaj videaĵoj en abonoj
       Watched in Search and Recommendations: Spektitaj videaĵoj en serĉo kaj rekomendoj
       Startup Splash: Starta ekrano
-      Header Sync Indicator: Sinkroniga indikilo en la kapo
+      Header Sync Indicator: "Stato de sinkronigo"
       Featured Channels: Rekomenditaj kanaloj
       Likes and Dislikes: Ŝatoj kaj malŝatoj
       Comment Likes: Ŝatoj de komentoj
@@ -1594,6 +1602,13 @@ Settings:
       Full Screen Video Title: Titolo de videaĵo en plena fenestro kaj plena ekrano
     Show Watch Dates: Montri datojn de spektado
     Minimum Views in Search Results: Minimuma nombro de spektoj en serĉrezultoj
+    Level:
+      Level: "Kaŝi distraĵojn"
+      Description: "Malpeza kaŝas rekomendojn. Strikta ankaŭ kaŝas komentojn, tujelsendan babilejon, nombrojn de spektoj, ŝatoj kaj abonantoj, kaj videaĵetojn."
+      Off: "Malŝaltita"
+      Light: "Malpeza"
+      Strict: "Strikta"
+      Custom: "Laŭmenda"
   Data Settings:
     Backup separate profile data: "Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} aparta profilo, kiuj restariĝos en tiu profilo. | Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} apartaj profiloj, kiuj restariĝos en tiuj profiloj."
     Subscription cache file: "Ĉi tiu dosiero nur kaŝmemoras la videojn de viaj abonoj, ne la kanalojn. Elektu anstataŭe profiles.db aŭ eksporton de abonoj."
@@ -1865,13 +1880,16 @@ Settings:
     Custom Color: Laŭmenda koloro
     Always Show DeArrow Badge: Ĉiam montri insignon de DeArrow
     Segment Categories: Segmentaj kategorioj
+    Enable SponsorBlock Description: "Preterlasas sponsorajn segmentojn, enkondukojn kaj aliajn partojn de videaĵoj, kiujn la komunumo de SponsorBlock markis."
+    Enable SponsorBlock Submission Description: "Ebligas al vi marki segmentojn en la ludilo por kunhavigi ilin kun aliaj spektantoj."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ŝalti Return YouTube Dislike
     Return YouTube Dislike Url: URL de API
+    Enable Return YouTube Dislike Description: "Montras taksitajn nombrojn de malŝatoj el la projekto Return YouTube Dislike."
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Kaŝi kanalojn de AI-rubaĵo
+    Hide AI Slop Channels: "Kaŝi kanalojn, kiuj afiŝas fuŝfaritajn AI-videaĵojn"
     Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage kaj validas nur por rezultoj ŝargitaj per la loka API.
     Downloading: Elŝutado de la listoj…
     Failed to Download: Ne eblis elŝuti la listojn
@@ -1918,6 +1936,69 @@ Settings:
     Earn Channel Points: "Gajni kanalpoentojn kaj spektoseriojn"
     Synced: Sinkronigita kun Twitch
     Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
+  Advanced Options: "Altnivelaj opcioj"
+  Related Settings: "Rilataj agordoj"
+  Turn Off Elsewhere: "Malŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
+  Turn On Elsewhere: "Ŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklamoj, sponsoroj, preterlasi sponsorojn, enkondukoj, finaĵoj, memreklamo"
+      UseDeArrowTitles: "klakallogaĵo, clickbait, misgvidaj titoloj"
+      UseDeArrowThumbnails: "klakallogaĵo, clickbait, misgvidaj bildetoj"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "malŝatoj, nombro de malŝatoj, taksoj"
+    Theme Settings:
+      Theme and Colors: "malhela reĝimo, hela reĝimo, nokta reĝimo, koloroj, etoso"
+      Font Size: "tekstograndeco, pli granda teksto, pli malgranda teksto, tiparo"
+      UI Scale: "zomo, grandeco, pligrandigi, malpligrandigi"
+      TV Layout: "televido, televidilo, telekomandilo, sofo"
+    Parental Control Settings:
+      Show Family Friendly Only: "infanoj, familio, sekureco de infanoj, gepatra kontrolo"
+    General Settings:
+      Locale Preference: "lingvo, lingvo de la interfaco"
+      Reduced Motion:
+        Reduced Motion: "animacioj, movoj, movmalsano"
+      Data Saver Thumbnails: "poŝtelefonaj datumoj, ŝpari datumojn, limigita konekto"
+      Check for Updates: "ĝisdatigo, nova versio"
+      Default Landing Page: "hejmpaĝo, startpaĝo"
+    Player Settings:
+      Default Quality:
+        Default Quality: "distingivo, kvalito, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "poŝtelefonaj datumoj, limigita konekto, bendolarĝo, ŝpari datumojn, malrapida interreto"
+      Buffering:
+        Preset: "haltetado, malrapido, glata ludado, poŝtelefonaj datumoj"
+      Turn on Subtitles by Default: "subtekstoj, apudskribo, CC"
+      Play Next Video: "aŭtomata ludado, sekva videaĵo, venonta"
+      Autoplay Videos: "aŭtomata ludado, ekludi"
+      Use YouTube-style Shorts: "reels, mallongaj videaĵoj, vertikalaj videaĵoj, videaĵetoj"
+      Default Playback Rate: "rapido, pli rapide, pli malrapide"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, ŝveba fenestro, bildo en bildo, eta ludilo"
+      Normalize Loudness: "laŭteco, laŭta, mallaŭta, sono"
+    Privacy Settings:
+      Remember History: "spekthistorio, spurado, privateco"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, cenzuro, prokurilo"
+    Download Settings:
+      Enable Downloads: "senkonekte, konservi videaĵojn, elŝuti"
+    Password Settings:
+      Set Password: "ŝlosi, PIN, pasvorto, protekti agordojn"
+    Distraction Free Settings:
+      Level:
+        Level: "fokusa reĝimo, minimuma, rekomendoj, komentoj"
+      Digital Wellbeing:
+        Grayscale: "nigra-blanka, grizaj tonoj"
+        Daily Watch Time Limit: "ekrantempo, tempolimo"
+        Take a Break Reminder: "ekrantempo, paŭzo, ripozo"
+        Bedtime Reminder: "dormo, nokto, enlitiĝo"
+      Blocked Items:
+        Blocked Items: "bloki, blokolisto"
+      Hide Channels: "bloki kanalojn, blokolisto"
+    Sync Settings:
+      Enable Sync: "aliaj aparatoj, telefono, komputilo"
+    Data Settings:
+      Export backup: "translokiĝi al nova aparato, savkopio, konservi datumojn"
 Tutorial:
   Skip: Preterlasi
   Next: Sekva
@@ -2753,7 +2834,6 @@ Tooltips:
     Hold to Speed Up: Tenu premita la spacoklavon aŭ la maldekstran musbutonon super la ludilo por provizore multobligi la aktualan ludrapidon per la elektita valoro.
     Ambient Mode: Miksas la kolorojn de la videaĵo en la areon ĉirkaŭ la ludilo.
     Normalize Loudness: 'Mallaŭtigas videojn, kiuj estas pli laŭtaj ol la plimulto, por ke la laŭteco ne saltu inter videoj. Mallaŭtaj videoj konservas sian laŭtecon. Funkcias nur por videoj ŝargitaj per la Loka API.'
-    Default Volume: Malŝaltita dum "Memori laŭtecon" estas ŝaltita. Malŝaltu "Memori laŭtecon" por difini fiksan startan laŭtecon por ĉiu videaĵo.
     Parallel Segment Loading: |
       Kiom da video- kaj sonsegmentoj ŝargi samtempe antaŭ la ludado.
       Pli altaj valoroj povas helpi ĉe malrapidaj aŭ nestabilaj konektoj, sed uzas pli da kapacito kaj memoro.
@@ -2823,8 +2903,8 @@ Tooltips:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
-    Thumbnail Size: Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo "Plena larĝo" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%.
-    Playlist Thumbnail Size: Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo "Plena larĝo" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%.
+    Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
+    Playlist Thumbnail Size: "Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Show Progress as Notification: Montras daŭran sciigon kun tuja progreso por fonaj operacioj, ekzemple aktualigoj de abonoj kaj elŝutoj de administrataj iloj, anstataŭ uzi la ĝeneralan progresbreton.
     Always Show Scrollbars: Tenas la rulumbretojn ĉiam videblaj. Kiam malŝaltita, ili forvelkas baldaŭ post kiam vi ĉesas movi la muson kaj reaperas tuj kiam vi movas ĝin denove.
     Scroll Speed: Ŝanĝas kiom malproksimen rulumas gestoj de musrado kaj tuŝplato.
