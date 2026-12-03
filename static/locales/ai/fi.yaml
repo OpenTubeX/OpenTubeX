@@ -1637,6 +1637,7 @@ Settings:
     Export: "Vie"
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Synkronointitiedot on tallentanut uudempi OpenTubeX-versio. Päivitä OpenTubeX tällä laitteella synkronoidaksesi.'
     Signed Out After Restore: 'Synkronoinnista kirjauduttiin ulos, koska nämä sovelluksen tiedot palautettiin varmuuskopiosta tai toisesta laitteesta. Kirjaudu uudelleen sisään synkronoidaksesi tämän laitteen.'
     Revoke Session Tabs Warning: "Myös tämän laitteen synkronoidut välilehtijoukot poistetaan."
     Revoke Session Partial Failure: "Synkronoidut välilehtijoukot poistettiin, mutta käyttöoikeuden peruuttamista ei voitu vahvistaa. Yritä peruuttaa käyttöoikeus uudelleen."

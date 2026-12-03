@@ -1663,6 +1663,7 @@ Settings:
     Export: "ייצוא"
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'נתוני הסנכרון נשמרו בגרסה חדשה יותר של OpenTubeX. יש לעדכן את OpenTubeX במכשיר זה כדי לסנכרן.'
     Signed Out After Restore: 'הסנכרון נותק כי נתוני האפליקציה האלה שוחזרו מגיבוי או ממכשיר אחר. יש להתחבר שוב כדי לסנכרן את המכשיר הזה.'
     Revoke Session Tabs Warning: "גם קבוצות הכרטיסיות המסונכרנות של המכשיר הזה יימחקו."
     Revoke Session Partial Failure: "קבוצות הכרטיסיות המסונכרנות נמחקו, אך לא ניתן היה לאשר את ביטול הגישה. יש לנסות שוב לבטל את הגישה."

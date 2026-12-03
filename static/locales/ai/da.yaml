@@ -1679,6 +1679,7 @@ Settings:
     Export: "Eksportér"
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Synkroniseringsdata blev gemt af en nyere version af OpenTubeX. Opdater OpenTubeX på denne enhed for at synkronisere.'
     Signed Out After Restore: 'Synkroniseringen blev logget ud, fordi disse appdata blev gendannet fra en sikkerhedskopi eller en anden enhed. Log ind igen for at synkronisere denne enhed.'
     Revoke Session Tabs Warning: "Denne enheds synkroniserede fanesæt vil også blive slettet."
     Revoke Session Partial Failure: "De synkroniserede fanesæt blev slettet, men tilbagekaldelsen kunne ikke bekræftes. Prøv at tilbagekalde adgangen igen."

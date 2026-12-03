@@ -1133,6 +1133,7 @@ Settings:
     Export: "Eksportuj"
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Dane synchronizacji zostały zapisane przez nowszą wersję OpenTubeX. Zaktualizuj OpenTubeX na tym urządzeniu, aby synchronizować.'
     Automatic Sync Paused: 'Automatyczna synchronizacja jest wstrzymana, ponieważ synchronizacja usunęłaby wcześniej zsynchronizowane elementy. Przejrzyj usunięcia, aby ją wznowić.'
     Review Deletions: 'Przejrzyj usunięcia'
     Signed Out After Restore: 'Synchronizacja została wylogowana, ponieważ te dane aplikacji przywrócono z kopii zapasowej lub z innego urządzenia. Zaloguj się ponownie, aby synchronizować to urządzenie.'

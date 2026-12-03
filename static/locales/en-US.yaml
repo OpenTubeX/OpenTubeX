@@ -2589,6 +2589,7 @@ Settings:
     Confirm Data Loss: Delete and continue
     Automatic Sync Paused: Automatic sync is paused because a sync would have deleted items that were synced before. Review the deletions to resume it.
     Review Deletions: Review deletions
+    Newer Sync Data: Sync data was saved by a newer OpenTubeX version. Update OpenTubeX on this device to sync.
     Server Update Required: "Update this server to support encrypted live sync."
     Signed Out After Restore: Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.
   Proxy Settings:

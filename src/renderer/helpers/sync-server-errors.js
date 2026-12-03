@@ -53,6 +53,25 @@ export const SYNC_SERVER_RESTORED_DEVICE_MESSAGE =
 export const SYNC_SERVER_UPDATE_REQUIRED_MESSAGE =
   'This server must be updated to support encrypted live sync.'
 
+export const SYNC_DATA_NEWER_VERSION_MESSAGE =
+  'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.'
+
+/** @type {Map<string, (t: (key: string) => string) => string>} */
+const LOCALIZED_MESSAGES = new Map([
+  [SYNC_SERVER_UPDATE_REQUIRED_MESSAGE, t => t('Settings.Sync Settings.Server Update Required')],
+  [SYNC_SERVER_RESTORED_DEVICE_MESSAGE, t => t('Settings.Sync Settings.Signed Out After Restore')],
+  [SYNC_DATA_NEWER_VERSION_MESSAGE, t => t('Settings.Sync Settings.Newer Sync Data')],
+])
+
+/**
+ * Translates the sync errors that have a locale string and returns other messages unchanged.
+ * @param {string} message
+ * @param {(key: string) => string} t
+ */
+export function localizeSyncErrorMessage(message, t) {
+  return LOCALIZED_MESSAGES.get(message)?.(t) ?? message
+}
+
 export class SyncServerUnsupportedError extends Error {
   constructor() {
     super(SYNC_SERVER_UPDATE_REQUIRED_MESSAGE)

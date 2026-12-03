@@ -3,6 +3,7 @@ import * as privacy from './sync-server-privacy-crypto.js'
 import { runBackgroundJob } from './background-jobs.js'
 import { applyRemoteHistoryChanges } from './sync-history-merge.js'
 import { SYNC_DELETION_MARKS_COLLECTION } from './sync-deletions.js'
+import { SYNC_DATA_NEWER_VERSION_MESSAGE } from './sync-server-errors.js'
 
 export const PRIVACY_KEY_FORMAT = privacy.PRIVACY_KEY_FORMAT
 export const SYNC_EVENT_CONTEXT = privacy.SYNC_EVENT_CONTEXT
@@ -72,7 +73,7 @@ export function encryptSyncChange(change, exportedKey, salt, collection) {
 function assertKnownSyncChange(collection, change) {
   if (!SYNC_CHANGE_COLLECTIONS.has(collection) || !change || typeof change !== 'object' ||
       !Array.isArray(change.upserts) || !Array.isArray(change.deletions)) {
-    throw new Error('Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.')
+    throw new Error(SYNC_DATA_NEWER_VERSION_MESSAGE)
   }
 }
 

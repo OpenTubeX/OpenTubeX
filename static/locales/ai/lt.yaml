@@ -1889,6 +1889,7 @@ Settings:
     Export: "Eksportuoti"
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Sinchronizavimo duomenis išsaugojo naujesnė OpenTubeX versija. Norėdami sinchronizuoti, atnaujinkite OpenTubeX šiame įrenginyje.'
     Signed Out After Restore: 'Sinchronizavimas atjungtas, nes šios programėlės duomenys buvo atkurti iš atsarginės kopijos arba kito įrenginio. Prisijunkite iš naujo, kad sinchronizuotumėte šį įrenginį.'
     Revoke Session Tabs Warning: "Taip pat bus ištrinti šio įrenginio sinchronizuoti skirtukų rinkiniai."
     Revoke Session Partial Failure: "Sinchronizuoti skirtukų rinkiniai buvo ištrinti, tačiau prieigos atšaukimo patvirtinti nepavyko. Bandykite dar kartą atšaukti prieigą."

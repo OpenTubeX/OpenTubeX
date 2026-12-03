@@ -1639,6 +1639,7 @@ Settings:
     Export: "Flytja út"
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Samstillingargögn voru vistuð af nýrri útgáfu af OpenTubeX. Uppfærðu OpenTubeX á þessu tæki til að samstilla.'
     Signed Out After Restore: 'Samstillingu var skráð út vegna þess að þessi forritsgögn voru endurheimt úr öryggisafriti eða af öðru tæki. Skráðu þig inn aftur til að samstilla þetta tæki.'
     Revoke Session Tabs Warning: "Samstilltum flipasöfnum þessa tækis verður einnig eytt."
     Revoke Session Partial Failure: "Samstilltum flipasöfnum var eytt, en ekki var hægt að staðfesta afturköllun aðgangs. Reyndu aftur að afturkalla aðgang."

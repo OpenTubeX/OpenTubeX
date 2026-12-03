@@ -1677,6 +1677,7 @@ Settings:
     Export: "Eksporti"
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Sinkronigaj datumoj estis konservitaj de pli nova versio de OpenTubeX. Ĝisdatigu OpenTubeX en ĉi tiu aparato por sinkronigi.'
     Signed Out After Restore: 'Sinkronigo estis elsalutita ĉar ĉi tiuj aplikaĵaj datumoj estis restaŭritaj el sekurkopio aŭ el alia aparato. Ensalutu denove por sinkronigi ĉi tiun aparaton.'
     Revoke Session Tabs Warning: La sinkronigitaj langetaroj de ĉi tiu aparato ankaŭ estos forigitaj.
     Revoke Session Partial Failure: Sinkronigitaj langetaroj estis forigitaj, sed la revoko ne povis esti konfirmita. Reprovu por revoki la aliron.

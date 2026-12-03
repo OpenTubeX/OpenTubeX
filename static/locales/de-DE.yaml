@@ -2452,6 +2452,7 @@ Settings:
       Die automatische Synchronisierung ist pausiert, weil eine Synchronisierung zuvor synchronisierte Elemente gelöscht
       hätte. Prüfe die Löschungen, um sie fortzusetzen.
     Review Deletions: Löschungen prüfen
+    Newer Sync Data: Die Synchronisierungsdaten wurden von einer neueren OpenTubeX-Version gespeichert. Aktualisiere OpenTubeX auf diesem Gerät, um zu synchronisieren.
     Server Update Required: "Aktualisiere diesen Server, um verschlüsselte Live-Synchronisierung zu unterstützen."
     Signed Out After Restore: Die Synchronisierung wurde abgemeldet, weil diese App-Daten aus einer Sicherung oder von einem anderen Gerät wiederhergestellt wurden. Melde dich erneut an, um dieses Gerät zu synchronisieren.
   Search Settings: Einstellungen durchsuchen

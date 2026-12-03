@@ -15,10 +15,10 @@ import {
   SyncServerCancelledError,
   SyncServerTabRevocationPendingError,
   SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   SyncServerDataLossError,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  localizeSyncErrorMessage,
   forgetSyncDeviceId,
   getSavedOtherDeviceSessions,
   isExpiredSessionReauthentication,
@@ -280,11 +280,7 @@ const getters = {
     .map(([id, device]) => ({ id, ...device })),
   getSyncServerStatus: state => state.syncServerStatus,
   getSyncServerProgress: state => state.syncServerProgress,
-  getSyncServerError: state => state.syncServerError === SYNC_SERVER_UPDATE_REQUIRED_MESSAGE
-    ? i18n.global.t('Settings.Sync Settings.Server Update Required')
-    : state.syncServerError === SYNC_SERVER_RESTORED_DEVICE_MESSAGE
-      ? i18n.global.t('Settings.Sync Settings.Signed Out After Restore')
-      : state.syncServerError,
+  getSyncServerError: state => localizeSyncErrorMessage(state.syncServerError, i18n.global.t),
   getSyncServerErrorQuiet: state => state.syncServerErrorQuiet,
   getSyncServerLastResult: state => state.syncServerLastResult,
   getSyncServerPendingDeletion: state => state.syncServerPendingDeletion,

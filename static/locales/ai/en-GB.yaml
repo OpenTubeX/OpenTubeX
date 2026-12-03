@@ -1573,6 +1573,7 @@ Settings:
     Export: "Export"
     Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX on this device to sync.'
     Signed Out After Restore: 'Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.'
     Revoke Session Tabs Warning: "This device's synced tab sets will also be deleted."
     Revoke Session Partial Failure: "Synced tab sets were deleted, but revocation could not be confirmed. Retry to revoke access."

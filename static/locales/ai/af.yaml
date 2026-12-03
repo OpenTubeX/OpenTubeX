@@ -1845,6 +1845,7 @@ Settings:
     Export: "Voer uit"
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Sinkroniseringsdata is deur ’n nuwer OpenTubeX-weergawe gestoor. Dateer OpenTubeX op hierdie toestel op om te sinkroniseer.'
     Signed Out After Restore: 'Sinkronisering is afgemeld omdat hierdie toepassingsdata vanaf ''n rugsteun of ''n ander toestel herstel is. Meld weer aan om hierdie toestel te sinkroniseer.'
     Revoke Session Tabs Warning: Hierdie toestel se gesinkroniseerde oortjiestelle sal ook geskrap word.
     Revoke Session Partial Failure: Gesinkroniseerde oortjiestelle is geskrap, maar die herroeping kon nie bevestig word nie. Probeer weer om toegang te herroep.

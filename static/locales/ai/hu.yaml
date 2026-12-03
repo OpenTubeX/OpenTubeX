@@ -1635,6 +1635,7 @@ Settings:
     Export: "Exportálás"
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
   Sync Settings:
+    Newer Sync Data: 'A szinkronizálási adatokat az OpenTubeX egy újabb verziója mentette. A szinkronizáláshoz frissítse az OpenTubeX-et ezen az eszközön.'
     Signed Out After Restore: 'A szinkronizálás kijelentkezett, mert ezeket az alkalmazásadatokat biztonsági mentésből vagy másik eszközről állították vissza. Jelentkezz be újra az eszköz szinkronizálásához.'
     Revoke Session Tabs Warning: "Az eszköz szinkronizált lapkészletei is törlődnek."
     Revoke Session Partial Failure: "A szinkronizált lapkészletek törlődtek, de a hozzáférés visszavonását nem sikerült megerősíteni. Próbáld újra visszavonni a hozzáférést."

@@ -752,6 +752,7 @@ import {
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   isSessionExpiredError,
+  localizeSyncErrorMessage,
   normalizeSyncServerUrl,
 } from '../../../helpers/sync-server'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
@@ -864,9 +865,7 @@ const syncProgress = computed(() => store.getters.getSyncServerProgress)
 const syncProgressLabel = computed(() => getSyncProgressLabel(t, syncProgress.value?.stage))
 const errorMessage = computed(() => {
   const message = localError.value || serverCheckError.value || store.getters.getSyncServerError
-  return message === SYNC_SERVER_UPDATE_REQUIRED_MESSAGE
-    ? t('Settings.Sync Settings.Server Update Required')
-    : message
+  return localizeSyncErrorMessage(message, t)
 })
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
 // A sync that would delete many items paused automatic sync until they are reviewed.

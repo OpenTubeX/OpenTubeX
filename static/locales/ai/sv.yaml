@@ -1635,6 +1635,7 @@ Settings:
     Export: "Exportera"
     Import backup formats: "Format som stöds: OpenTubeX (.zip), NewPipe-säkerhetskopia (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Synkroniseringsdata sparades av en nyare version av OpenTubeX. Uppdatera OpenTubeX på den här enheten för att synkronisera.'
     Signed Out After Restore: 'Synkroniseringen loggades ut eftersom dessa appdata återställdes från en säkerhetskopia eller en annan enhet. Logga in igen för att synkronisera den här enheten.'
     Revoke Session Tabs Warning: "Den här enhetens synkroniserade flikuppsättningar kommer också att raderas."
     Revoke Session Partial Failure: "Synkroniserade flikuppsättningar raderades, men återkallelsen kunde inte bekräftas. Försök återkalla åtkomsten igen."

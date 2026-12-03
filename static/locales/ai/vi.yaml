@@ -1640,6 +1640,7 @@ Settings:
     Export: "Xuất"
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Dữ liệu đồng bộ được lưu bởi phiên bản OpenTubeX mới hơn. Hãy cập nhật OpenTubeX trên thiết bị này để đồng bộ.'
     Signed Out After Restore: 'Đồng bộ đã bị đăng xuất vì dữ liệu ứng dụng này được khôi phục từ bản sao lưu hoặc từ thiết bị khác. Hãy đăng nhập lại để đồng bộ thiết bị này.'
     Revoke Session Tabs Warning: "Các bộ thẻ đã đồng bộ của thiết bị này cũng sẽ bị xóa."
     Revoke Session Partial Failure: "Các bộ thẻ đã đồng bộ đã bị xóa, nhưng không thể xác nhận việc thu hồi. Hãy thử thu hồi quyền truy cập lần nữa."

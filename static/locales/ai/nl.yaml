@@ -1663,6 +1663,7 @@ Settings:
     Export: "Exporteren"
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
   Sync Settings:
+    Newer Sync Data: 'De synchronisatiegegevens zijn opgeslagen door een nieuwere versie van OpenTubeX. Werk OpenTubeX op dit apparaat bij om te synchroniseren.'
     Signed Out After Restore: 'Synchronisatie is afgemeld omdat deze app-gegevens zijn hersteld vanuit een back-up of vanaf een ander apparaat. Meld je opnieuw aan om dit apparaat te synchroniseren.'
     Revoke Session Tabs Warning: "De gesynchroniseerde tabbladsets van dit apparaat worden ook verwijderd."
     Revoke Session Partial Failure: "Gesynchroniseerde tabbladsets zijn verwijderd, maar het intrekken kon niet worden bevestigd. Probeer de toegang opnieuw in te trekken."

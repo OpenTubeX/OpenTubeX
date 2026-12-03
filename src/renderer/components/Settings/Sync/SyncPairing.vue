@@ -496,7 +496,7 @@ import {
   decryptSyncDocument,
   syncCollectionContext,
 } from '../../../helpers/sync-server-privacy'
-import { SyncServerClient, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { SyncServerClient, localizeSyncErrorMessage, normalizeSyncServerUrl } from '../../../helpers/sync-server'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import {
   encryptSyncServerDeviceInfo,
@@ -724,7 +724,7 @@ async function startReceiving(invite = null) {
     client.cancel()
     receiver = null
     if (sequence !== receiveSequence || !receivePromptOpen.value) return
-    receiveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
   }
 }
@@ -792,7 +792,7 @@ async function pollReceiver() {
     receiveVerificationCode.value = privacy.verificationCode
     receiveStage.value = 'confirm'
   } catch (error) {
-    receiveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
   }
@@ -826,7 +826,7 @@ async function completeReceiver(active) {
       // already succeeded because the transferred key was verified and saved.
     })
   } catch (error) {
-    receiveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
   }

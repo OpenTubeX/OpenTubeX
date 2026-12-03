@@ -1635,6 +1635,7 @@ Settings:
     Export: "Exporter"
     Import backup formats: "Formats pris en charge : OpenTubeX (.zip), sauvegarde NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Les données de synchronisation ont été enregistrées par une version plus récente d’OpenTubeX. Mettez à jour OpenTubeX sur cet appareil pour synchroniser.'
     Signed Out After Restore: 'La synchronisation a été déconnectée, car les données de cette application ont été restaurées depuis une sauvegarde ou un autre appareil. Reconnectez-vous pour synchroniser cet appareil.'
     Revoke Session Tabs Warning: "Les ensembles d’onglets synchronisés de cet appareil seront également supprimés."
     Revoke Session Partial Failure: "Les ensembles d’onglets synchronisés ont été supprimés, mais la révocation n’a pas pu être confirmée. Réessayez de révoquer l’accès."

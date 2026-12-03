@@ -1635,6 +1635,7 @@ Settings:
     Export: "Esportatu"
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Sinkronizazio-datuak OpenTubeX-en bertsio berriago batek gorde ditu. Eguneratu OpenTubeX gailu honetan sinkronizatzeko.'
     Signed Out After Restore: 'Sinkronizazioaren saioa itxi da, aplikazioaren datu hauek babeskopia batetik edo beste gailu batetik leheneratu direlako. Hasi saioa berriro gailu hau sinkronizatzeko.'
     Revoke Session Tabs Warning: "Gailu honen sinkronizatutako fitxa multzoak ere ezabatuko dira."
     Revoke Session Partial Failure: "Sinkronizatutako fitxa multzoak ezabatu dira, baina ezin izan da sarbidea kentzea berretsi. Saiatu berriro sarbidea kentzen."

@@ -1588,6 +1588,7 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
   Sync Settings:
+    Newer Sync Data: 'Os dados de sincronização foram salvos por uma versão mais recente do OpenTubeX. Atualize o OpenTubeX neste dispositivo para sincronizar.'
     Signed Out After Restore: 'A sincronização foi desconectada porque estes dados do app foram restaurados de um backup ou de outro dispositivo. Entre novamente para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Os conjuntos de abas sincronizados deste dispositivo também serão excluídos."
     Revoke Session Partial Failure: "Os conjuntos de abas sincronizadas foram excluídos, mas não foi possível confirmar a revogação. Tente revogar o acesso novamente."
