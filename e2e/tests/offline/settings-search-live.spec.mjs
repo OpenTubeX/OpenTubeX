@@ -11,15 +11,15 @@ for (const width of [460]) {
       const search = page.getByRole('searchbox', { name: 'Search settings' })
       const matches = page.locator('.settingsSearchResultMatch')
       await search.focus()
-      for (const text of ['u', 'i', ' scale']) {
+      for (const text of ['inter', 'face', ' scale']) {
         await search.pressSequentially(text)
-        await expect(matches.filter({ hasText: /^UI Scale$/ })).toBeVisible()
+        await expect(matches.filter({ hasText: /^Interface scale$/ })).toBeVisible()
         await expect(search).toBeFocused()
       }
       await expect(matches).toHaveCount(1)
 
       await search.press('Backspace')
-      await expect(matches).toHaveText(['UI Scale'])
+      await expect(matches).toHaveText(['Interface scale'])
       await search.fill('no-such-setting')
       await expect(page.locator('.settingsNoResults')).toBeVisible()
       await search.fill('')
@@ -35,7 +35,7 @@ for (const width of [460]) {
 
       // Android keyboards keep the current word uncommitted until a space,
       // suggestion or editor action. Input events must still update search.
-      for (const text of ['ui', 'ui scale', 'ui scal', 'no-such-setting', '']) {
+      for (const text of ['inter', 'interface scale', 'interface scal', 'no-such-setting', '']) {
         await search.evaluate((element, value) => {
           element.value = value
           element.dispatchEvent(new InputEvent('input', {
@@ -47,19 +47,19 @@ for (const width of [460]) {
           await expect(page.locator('.settingsMenu [data-section="appearance"]')).toBeVisible()
         } else if (text === 'no-such-setting') {
           await expect(page.locator('.settingsNoResults')).toBeVisible()
-        } else if (text === 'ui') {
-          await expect(matches.filter({ hasText: /^UI Scale$/ })).toBeVisible()
-          await expect(matches.filter({ hasText: /^UI Roundness$/ })).toBeVisible()
+        } else if (text === 'inter') {
+          await expect(matches.filter({ hasText: /^Interface scale$/ })).toBeVisible()
+          await expect(matches.filter({ hasText: /^Autoplay interruption timer$/ })).toBeVisible()
         } else {
-          await expect(matches).toHaveText(['UI Scale'])
+          await expect(matches).toHaveText(['Interface scale'])
         }
         await expect(search).toHaveValue(text)
         await expect(search).toBeFocused()
       }
 
       await search.dispatchEvent('compositionend')
-      await search.pressSequentially('ui scale')
-      await expect(matches).toHaveText(['UI Scale'])
+      await search.pressSequentially('interface scale')
+      await expect(matches).toHaveText(['Interface scale'])
     })
   })
 }

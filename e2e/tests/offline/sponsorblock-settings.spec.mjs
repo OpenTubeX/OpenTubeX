@@ -67,7 +67,7 @@ test.describe('SponsorBlock settings', () => {
   test('widens narrow dropdowns around their select and keeps complete options inside viewport edges', { tag: '@scale' }, async ({ app, page, uiScale }, testInfo) => {
     await openCategories(page)
     const category = page.locator('.sponsorBlockCategory').first()
-    const select = category.getByRole('combobox', { name: 'Skip Option' })
+    const select = category.getByRole('combobox', { name: 'Skip option' })
     await select.evaluate(button => { button.style.inlineSize = '130px' })
     await select.click()
     const menu = page.locator('.selectDropdown:not(.phonePicker)')

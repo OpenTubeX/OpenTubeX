@@ -118,7 +118,7 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="appearance"]').click()
     await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
-    const slider = page.getByRole('slider', { name: /Vertical Tab Height/ })
+    const slider = page.getByRole('slider', { name: /Vertical tab height/ })
     await expect(slider).toBeDisabled()
 
     await page.evaluate(() => window.$store.dispatch('updateTabBarPosition', 'right'))
@@ -143,7 +143,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
     await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
-    const slider = page.getByRole('slider', { name: /Animation Speed/ })
+    const slider = page.getByRole('slider', { name: /Animation speed/ })
     await slider.scrollIntoViewIfNeeded()
     const content = page.locator('.settingsContent')
     const measure = () => content.evaluate(element => {
@@ -201,8 +201,8 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="privacy"]').click()
 
     const rememberHistoryLabel = page.locator('label.switch-label')
-      .filter({ hasText: 'Remember Watch History' })
-    const rememberHistory = page.getByRole('checkbox', { name: 'Remember Watch History' })
+      .filter({ hasText: 'Remember watch history' })
+    const rememberHistory = page.getByRole('checkbox', { name: 'Remember watch history' })
     const watchedProgressMode = page.locator('.select')
       .filter({ hasText: 'Save Watched Progress' })
       .locator('select')
@@ -222,7 +222,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
 
-    const iconPackSetting = page.locator('.select').filter({ hasText: 'Icon Pack' })
+    const iconPackSetting = page.locator('.select').filter({ hasText: 'Icon pack' })
     const select = iconPackSetting.locator('select')
     await expect(select).toHaveValue('material')
     await expect(page.locator(
@@ -266,7 +266,7 @@ test.describe('settings', () => {
       }
     })
 
-    const select = page.locator('.select').filter({ hasText: 'Icon Pack' }).locator('select')
+    const select = page.locator('.select').filter({ hasText: 'Icon pack' }).locator('select')
     const loadFailure = page.waitForEvent('console', message => (
       message.type() === 'error' && message.text().includes('[icon-pack] failed to load remix')
     ))
@@ -285,10 +285,10 @@ test.describe('settings', () => {
     let page = app.page
     await goTo(page, 'settings')
 
-    const toggle = page.getByRole('checkbox', { name: 'Check for Updates' })
+    const toggle = page.getByRole('checkbox', { name: 'Check for updates' })
     await expect(toggle).not.toBeChecked()
     // The styled label covers the checkbox input, so click that instead.
-    await page.locator('label.switch-label').filter({ hasText: 'Check for Updates' }).click()
+    await page.locator('label.switch-label').filter({ hasText: 'Check for updates' }).click()
     await expect(toggle).toBeChecked()
     await expect.poll(async () => latestSettings(
       readDatastore(app.userDataDir, 'settings')
@@ -296,7 +296,7 @@ test.describe('settings', () => {
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'settings')
-    await expect(page.getByRole('checkbox', { name: 'Check for Updates' })).toBeChecked()
+    await expect(page.getByRole('checkbox', { name: 'Check for updates' })).toBeChecked()
   })
 })
 
@@ -308,7 +308,7 @@ test.describe('invalid icon pack', () => {
     await page.locator('.settingsMenu [data-section="appearance"]').click()
 
     const iconPack = page.locator('[data-section="appearance"] .select')
-      .filter({ hasText: 'Icon Pack' })
+      .filter({ hasText: 'Icon pack' })
       .locator('select')
     await expect(iconPack).toHaveValue('material')
     await expect(page.locator('[data-icon-pack="material"]').first()).toBeVisible()

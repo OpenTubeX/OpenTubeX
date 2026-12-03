@@ -170,7 +170,7 @@ test('finds and highlights an individual setting', async ({ page }) => {
   const input = page.getByRole('combobox', { name: 'Search commands' })
   await input.fill('thumbnail preference')
 
-  const setting = page.getByRole('option', { name: /Thumbnail Preference/ })
+  const setting = page.getByRole('option', { name: /Thumbnail preference/ })
   await expect(setting).toContainText('Appearance')
   // The highlight only lasts 2.2s, and rendering the Settings window for the
   // first time can keep the renderer too busy for polling to see it. Record it.
@@ -190,7 +190,7 @@ test('finds and highlights an individual setting', async ({ page }) => {
   await expect(settings).toBeVisible()
   await expect(settings.locator('.settingsMenu .active')).toContainText('Appearance')
   await expect.poll(() => page.evaluate(() => window.__settingsSearchTargets))
-    .toContainEqual(expect.stringContaining('Thumbnail Preference'))
+    .toContainEqual(expect.stringContaining('Thumbnail preference'))
 })
 
 test('transfers focus to Find in Page', async ({ page }) => {

@@ -156,8 +156,8 @@ test.describe('thumbnail size slider', () => {
       await page.locator('.mobileSheetHeader').getByRole('button', { name: 'Close', exact: true }).click()
 
       await goToSettingsSection(page, 'content-appearance')
-      await expect(page.getByRole('slider', { name: /^Thumbnail Size:/ })).toHaveAttribute('max', '100')
-      await expect(page.getByRole('slider', { name: /^Thumbnail Size:/ })).toHaveValue('100')
+      await expect(page.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveAttribute('max', '100')
+      await expect(page.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveValue('100')
     }
   })
 
@@ -269,7 +269,7 @@ test.describe('thumbnail size slider', () => {
 
   test('shows the chosen number of grid columns', { tag: '@scale' }, async ({ page, attachScreenshot }) => {
     const appearance = await goToSettingsSection(page, 'content-appearance')
-    const columns = appearance.getByRole('combobox', { name: 'Grid Columns', exact: true })
+    const columns = appearance.getByRole('combobox', { name: 'Grid columns', exact: true })
     await expect(columns).toHaveText('Auto')
     await columns.click()
     await page.getByRole('option', { name: '5', exact: true }).click()

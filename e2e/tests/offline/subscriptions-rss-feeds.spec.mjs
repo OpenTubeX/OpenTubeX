@@ -184,7 +184,7 @@ async function mockFeeds(page) {
  */
 async function openFeedManager(page) {
   const section = await goToSettingsSection(page, 'subscriptions')
-  await section.getByRole('button', { name: 'Manage RSS Feeds' }).click()
+  await section.getByRole('button', { name: 'Manage RSS feeds' }).click()
   return page.locator('.settingsSubpageContent')
 }
 
@@ -235,7 +235,7 @@ test.describe('with followed feeds', () => {
 
     const section = await goToSettingsSection(page, 'subscriptions')
     await expect(section.getByRole('heading', { name: 'Subscription', exact: true })).toBeVisible()
-    await expect(section.getByRole('heading', { name: 'RSS Feeds' })).toBeVisible()
+    await expect(section.getByRole('heading', { name: 'RSS feeds' })).toBeVisible()
 
     const manager = await openFeedManager(page)
     await expect(manager.getByRole('link', { name: 'RSSHub', exact: true }))
@@ -376,7 +376,7 @@ test.describe('with followed feeds', () => {
     await expect(panel.getByText('1 feed could not be refreshed.')).toBeVisible()
 
     // The edit button beside the refresh button opens the feed manager directly
-    await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Manage RSS Feeds' }).click()
+    await page.locator('.subscriptionsHeader').getByRole('button', { name: 'Manage RSS feeds' }).click()
     const manager = page.locator('.settingsSubpageContent')
     const brokenRow = manager.locator('.feedRow').filter({ hasText: 'Broken feed' })
     const retry = brokenRow.getByRole('button', { name: 'Retry Broken feed' })
@@ -472,7 +472,7 @@ test.describe('with followed feeds', () => {
     await page.locator('[data-rss-feeds-tab]').click()
     const header = page.locator('.subscriptionsHeader')
     for (let attempt = 0; attempt < 2; attempt++) {
-      await header.getByRole('button', { name: 'Manage RSS Feeds' }).click()
+      await header.getByRole('button', { name: 'Manage RSS feeds' }).click()
       await expect(manager.getByRole('textbox', { name: 'Add Feed' })).toBeVisible()
       // Focus stays in the window, so Escape closes it
       await page.keyboard.press('Escape')
@@ -483,7 +483,7 @@ test.describe('with followed feeds', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsWindow').getByRole('banner').getByRole('button', { name: 'Subscriptions' }).click()
     await expect(manager).toHaveCount(0)
-    await section.getByRole('button', { name: 'Manage RSS Feeds' }).click()
+    await section.getByRole('button', { name: 'Manage RSS feeds' }).click()
     await expect(manager.getByRole('textbox', { name: 'Add Feed' })).toBeVisible()
   })
 
@@ -507,7 +507,7 @@ test.describe('with followed feeds', () => {
     await header.getByRole('button', { name: /^Refresh RSS/ }).click()
     await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toBeVisible()
 
-    await header.getByRole('button', { name: 'Manage RSS Feeds' }).click()
+    await header.getByRole('button', { name: 'Manage RSS feeds' }).click()
     const manager = page.locator('.settingsSubpageContent')
     const input = manager.getByRole('textbox', { name: 'Add Feed' })
     await input.fill(ATOM_URL)
@@ -547,7 +547,7 @@ test.describe('with followed feeds', () => {
     await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toBeVisible()
 
     mock.brokenFeedWorks = true
-    await header.getByRole('button', { name: 'Manage RSS Feeds' }).click()
+    await header.getByRole('button', { name: 'Manage RSS feeds' }).click()
     const brokenRow = page.locator('.settingsSubpageContent .feedRow').filter({ hasText: 'Broken feed' })
     await brokenRow.getByRole('button', { name: 'Retry Broken feed' }).click()
     await expect(brokenRow).not.toHaveClass(/hasError/)
@@ -1468,7 +1468,7 @@ test.describe('when RSS feeds are the only enabled feeds', () => {
     await expect(panel.getByText('There is no new content.')).toBeVisible()
     await expect(panel.getByText(/Your Subscription list is currently empty/)).toHaveCount(0)
     const header = page.locator('.subscriptionsHeader')
-    await expect(header.getByRole('button', { name: 'Manage RSS Feeds' })).toBeVisible()
+    await expect(header.getByRole('button', { name: 'Manage RSS feeds' })).toBeVisible()
     await expect(page.locator('[data-rss-feeds-tab] .tabLoadingIndicator')).toHaveCount(0)
     expect(requests).toBe(1)
 
@@ -1921,9 +1921,9 @@ test.describe('when RSS feeds are disabled', () => {
     await expect(page.locator('[data-rss-feeds-tab]')).toHaveCount(0)
 
     const section = await goToSettingsSection(page, 'subscriptions')
-    await expect(section.getByRole('button', { name: 'Manage RSS Feeds' })).toHaveCount(0)
-    await section.locator('label.switch-label').filter({ hasText: 'Enable RSS Feeds for Other Platforms' }).click()
-    await expect(section.getByRole('button', { name: 'Manage RSS Feeds' })).toBeVisible()
+    await expect(section.getByRole('button', { name: 'Manage RSS feeds' })).toHaveCount(0)
+    await section.locator('label.switch-label').filter({ hasText: 'Follow RSS feeds from other websites' }).click()
+    await expect(section.getByRole('button', { name: 'Manage RSS feeds' })).toBeVisible()
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('[data-rss-feeds-tab]')).toBeVisible()
   })

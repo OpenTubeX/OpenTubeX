@@ -2,12 +2,12 @@ import { test, expect, goToSettingsSection, latestSettings, readDatastore } from
 
 async function openYtDlpStreamingSettings(page) {
   const section = await goToSettingsSection(page, 'advanced')
-  const heading = section.getByRole('heading', { name: 'yt-dlp Streaming', exact: true })
+  const heading = section.getByRole('heading', { name: 'yt-dlp streaming', exact: true })
   const ytDlpSection = heading.locator('xpath=../..')
   return {
-    segmentSlider: ytDlpSection.getByRole('slider', { name: /Parallel Segment Loading/ }),
-    countSlider: ytDlpSection.getByRole('slider', { name: /Upcoming Videos to Preload/ }),
-    concurrencySlider: ytDlpSection.getByRole('slider', { name: /Concurrent Preloads/ })
+    segmentSlider: ytDlpSection.getByRole('slider', { name: /Parallel segment loading/ }),
+    countSlider: ytDlpSection.getByRole('slider', { name: /Upcoming videos to preload/ }),
+    concurrencySlider: ytDlpSection.getByRole('slider', { name: /Concurrent preloads/ })
   }
 }
 

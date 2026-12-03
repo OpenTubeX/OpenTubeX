@@ -44,7 +44,7 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="sync"]').click()
 
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable Sync' }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
 
     const privacyPolicy = syncSection.getByRole('link', {
       name: 'Privacy policy for this server'
@@ -69,7 +69,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable Sync' }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await expect(syncSection.locator('.error')).toHaveText('Update this server to support encrypted live sync.')
     await expect(syncSection.getByLabel(/Privacy passphrase/)).toBeHidden()
     await expect(syncSection.locator('.privacyHint')).toBeHidden()
@@ -112,7 +112,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable Sync' }).click()
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await syncSection.getByLabel('Sync server URL').fill(serverUrl)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     await syncSection.getByLabel('Username').fill('phrase-user')
@@ -229,7 +229,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable Sync', { exact: true }).click()
+    await syncSection.getByText('Enable sync', { exact: true }).click()
     await syncSection.getByLabel('Sync server URL').fill(serverUrl)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     const pairButton = syncSection.getByRole('button', { name: 'Pair with an existing device' })
@@ -343,7 +343,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="sync"]').click()
     const syncSection = page.locator('[data-section="sync"]')
-    await syncSection.getByText('Enable Sync', { exact: true }).click()
+    await syncSection.getByText('Enable sync', { exact: true }).click()
     await syncSection.getByLabel('Sync server URL').fill(PAIRING_SERVER_URL)
     await syncSection.getByLabel('Sync server URL').press('Tab')
     await disableCamera(page)
@@ -384,7 +384,7 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="sync"]').click()
 
     const syncSection = page.locator('[data-section="sync"]')
-    await expect(syncSection.getByLabel('Enable Sync')).not.toBeChecked()
+    await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect(syncSection.getByLabel('Sync server URL')).toHaveCount(0)
     // Give an unwanted server check time to start.
     await page.waitForTimeout(500)
@@ -811,10 +811,10 @@ test.describe('sync settings', () => {
     const syncSection = page.locator('[data-section="sync"]')
     await syncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await syncSection.getByText('Enable Sync', { exact: true }).click()
+    await syncSection.getByText('Enable sync', { exact: true }).click()
     finishSyncRequest()
 
-    await expect(syncSection.getByLabel('Enable Sync')).not.toBeChecked()
+    await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect(syncSection.locator('.syncProgress')).toBeHidden()
     await expect(syncSection.locator('.error')).toHaveCount(0)
     await expect(page.locator('.toast', { hasText: 'Sync completed' })).toHaveCount(0)
@@ -862,11 +862,11 @@ test.describe('sync settings', () => {
 
     await otherSyncSection.getByRole('button', { name: 'Sync now' }).click()
     await syncRequestRequested
-    await firstSyncSection.getByText('Enable Sync', { exact: true }).click()
+    await firstSyncSection.getByText('Enable sync', { exact: true }).click()
     finishSyncRequest()
 
-    await expect(firstSyncSection.getByLabel('Enable Sync')).not.toBeChecked()
-    await expect(otherSyncSection.getByLabel('Enable Sync')).not.toBeChecked()
+    await expect(firstSyncSection.getByLabel('Enable sync')).not.toBeChecked()
+    await expect(otherSyncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect(otherSyncSection.locator('.syncProgress')).toBeHidden()
     // Give a stray follow-up sync time to start.
     await otherWindow.waitForTimeout(500)
@@ -902,10 +902,10 @@ test.describe('sync settings', () => {
     await syncSection.getByLabel('Password', { exact: true }).fill('sync-password')
     await syncSection.getByRole('button', { name: 'Log in' }).click()
     await authenticationRequested
-    await syncSection.getByText('Enable Sync', { exact: true }).click()
+    await syncSection.getByText('Enable sync', { exact: true }).click()
     finishAuthentication()
 
-    await expect(syncSection.getByLabel('Enable Sync')).not.toBeChecked()
+    await expect(syncSection.getByLabel('Enable sync')).not.toBeChecked()
     await expect.poll(async () => {
       const settings = latestSettings(
         readDatastore(app.userDataDir, 'settings')

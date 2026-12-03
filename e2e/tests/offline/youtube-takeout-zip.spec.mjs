@@ -85,7 +85,7 @@ test('imports picked Takeout playlist CSVs through Import Playlists', async ({ p
     })
   })
 
-  await dataSection.getByRole('button', { name: 'Import Playlists' }).click()
+  await dataSection.getByRole('button', { name: 'Import playlists' }).click()
   await expect.poll(() => page.evaluate(() => {
     return window.$store.getters.getAllPlaylists
       .filter(playlist => ['Takeout favorites', 'Rock/Pop'].includes(playlist.playlistName))

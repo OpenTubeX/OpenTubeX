@@ -169,7 +169,7 @@ test.describe('loading missing tab icons', () => {
     expect(metadataRequests).toBe(1)
 
     const themeSection = await goToSettingsSection(page, 'layout')
-    await themeSection.getByRole('button', { name: 'Load Missing Tab Icons' }).click()
+    await themeSection.getByRole('button', { name: 'Load missing tab icons' }).click()
 
     const toast = page.locator('.toast', { hasText: 'Loaded 0 tab icons; 1 could not be loaded' })
     await expect(toast).toBeVisible()

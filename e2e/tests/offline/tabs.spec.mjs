@@ -643,7 +643,7 @@ test.describe('tab bar', () => {
 
   test('restores the loading dot from Appearance settings and remembers the choice', { tag: '@scale' }, async ({ app, page }) => {
     await goToSettingsSection(page, 'layout')
-    const indicator = page.getByRole('combobox', { name: 'Tab Loading Style', exact: true })
+    const indicator = page.getByRole('combobox', { name: 'Tab loading style', exact: true })
     await expect(indicator).toHaveText('Bar')
     await indicator.click()
     await page.locator(`#${await indicator.getAttribute('aria-controls')}`)
@@ -652,7 +652,7 @@ test.describe('tab bar', () => {
     const next = await app.relaunch()
     page = next.page
     await goToSettingsSection(page, 'layout')
-    const savedIndicator = page.getByRole('combobox', { name: 'Tab Loading Style', exact: true })
+    const savedIndicator = page.getByRole('combobox', { name: 'Tab loading style', exact: true })
     await expect(savedIndicator).toHaveText('Dot (classic)')
     for (const width of [1600, 732, 520]) {
       await app.electronApp.evaluate(({ BrowserWindow }, width) => {
@@ -2474,9 +2474,9 @@ test.describe('closed tabs', () => {
 
       const privacy = await goToSettingsSection(page, 'privacy')
       await expect(page.locator('.settingsWindow')).not.toHaveClass(/settings-window-enter-active/)
-      const rememberHistory = privacy.getByRole('checkbox', { name: 'Remember Tab Navigation History' })
+      const rememberHistory = privacy.getByRole('checkbox', { name: 'Remember the back and forward history of tabs' })
       await expect(rememberHistory).toBeChecked()
-      await privacy.locator('label.switch-label').filter({ hasText: 'Remember Tab Navigation History' }).click()
+      await privacy.locator('label.switch-label').filter({ hasText: 'Remember the back and forward history of tabs' }).click()
       await expect(rememberHistory).not.toBeChecked()
 
       await page.keyboard.press('Control+Shift+t')

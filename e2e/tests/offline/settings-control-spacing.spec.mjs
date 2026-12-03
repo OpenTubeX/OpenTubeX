@@ -106,7 +106,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     })
     for (const [category, name, selector] of [
       ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component'],
-      ['channel', /Manage Saved Channels/, '.settingsSubpageContent .channelSearch']
+      ['channel', /Manage saved channels/, '.settingsSubpageContent .channelSearch']
     ]) {
       await resize(app, page, 1600, uiScale)
       const section = await openCategory(page, category)
