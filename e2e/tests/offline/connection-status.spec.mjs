@@ -40,12 +40,15 @@ test.describe('full-window connection banner', () => {
       // Moving the tab bar resizes the player over several frames. A click that
       // lands in between scrolls the page, which turns the player into the
       // mini player and hides the button.
-      await expect.poll(() => fullWindowButton.evaluate(button => {
+      await expect.poll(() => fullWindowButton.evaluate(async button => {
+        const before = button.getBoundingClientRect()
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
         const bounds = button.getBoundingClientRect()
         const hit = document.elementFromPoint((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2)
-        return bounds.top >= 0 && bounds.bottom <= innerHeight && button.contains(hit)
+        const settled = ['left', 'top', 'right', 'bottom'].every(side => before[side] === bounds[side])
+        return settled && bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight && button.contains(hit)
           ? 'reachable'
-          : `top ${bounds.top}, bottom ${bounds.bottom}, window ${innerHeight}, scrolled ${document.documentElement.scrollTop}`
+          : `${settled ? '' : 'moving, '}left ${bounds.left}, right ${bounds.right}, top ${bounds.top}, bottom ${bounds.bottom}, window ${innerWidth}x${innerHeight}, scrolled ${document.documentElement.scrollLeft},${document.documentElement.scrollTop}`
       }), { message: 'The Full Window button must settle inside the window, uncovered' }).toBe('reachable')
       await fullWindowButton.click()
     }
@@ -83,6 +86,10 @@ test.describe('full-window connection banner', () => {
         await expect(tabBar).toHaveClass(new RegExp(`position-${position}`))
         const bottom = position === 'bottom' ? (await tabBar.boundingBox()).height : 0
         await expectBounds(left, right, bottom)
+        // The page kept behind Watch keeps its width, which must not outgrow
+        // the narrower tab and let the window scroll sideways.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+          'The window must not scroll sideways').toBeLessThanOrEqual(0)
         await toggleFullWindow()
         await expect(player).toHaveClass(/fullWindow/)
         await expectBounds(0, 0, 0)
