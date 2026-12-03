@@ -142,7 +142,7 @@ test('only executes the recovery script configured in saved settings', async () 
   assert.equal(calls[0].command, '/saved/recovery.sh')
 })
 
-function loadRunStarter(execute, { closeAllConnections = async () => {} } = {}) {
+function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYtDlpPlaybackCache = async () => {} } = {}) {
   const runStart = source.indexOf('\nconst ipBlockRecoveryScriptCooldownMs')
   const runEnd = source.indexOf('\n/**', source.indexOf('\nfunction startIpBlockRecoveryScript('))
   assert.ok(runStart > 0 && runEnd > runStart)
@@ -154,7 +154,7 @@ function loadRunStarter(execute, { closeAllConnections = async () => {} } = {}) 
     executeIpBlockRecoveryScript: execute,
     session: { defaultSession: { closeAllConnections: async () => { await closeAllConnections(); resets.push('connections') } } },
     discardPoTokenAttestation: record('attestation'),
-    clearYtDlpPlaybackCache: record('yt-dlp cache'),
+    clearYtDlpPlaybackCacheOfEarlierExtractions: async () => { await clearYtDlpPlaybackCache(); resets.push('yt-dlp cache') },
     broadcastToRenderers: channel => resets.push(channel),
     IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
     console: { error() {} },
@@ -170,13 +170,20 @@ for (const [outcome, execute] of [
 ]) {
   test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
     // The script may have switched the server behind an unchanged proxy URL
-    const { start, getRun, resets } = loadRunStarter(execute)
+    let finishClear
+    const { start, getRun, resets } = loadRunStarter(execute, {
+      clearYtDlpPlaybackCache: () => new Promise(resolve => { finishClear = resolve })
+    })
     assert.equal(start('/scripts/recover.sh'), true)
     assert.equal(start('/scripts/recover.sh'), false, 'Only one run at a time')
-    await getRun().catch(() => {})
-    assert.deepEqual(resets.toSorted(), ['attestation', 'connections', 'finished', 'yt-dlp cache'])
-    // Windows hear of it once the main process has reset its state, right after
-    // the stored sources are gone, which their earlier extractions could refill
+    let settled = false
+    const run = getRun().catch(() => {}).finally(() => { settled = true })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(resets.toSorted(), ['attestation', 'connections'])
+    assert.equal(settled, false, 'The run waits for the stored sources to be cleared')
+    finishClear()
+    await run
+    // Windows hear of it once the main process has reset its state
     assert.deepEqual(resets.slice(-2), ['yt-dlp cache', 'finished'])
   })
 }

@@ -9,7 +9,7 @@ import { choosePathSetting } from './pathSettingPicker'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from './processTree'
 import { isTrustedSender } from './ipc'
 import { discardPoTokenAttestation } from './poTokenGenerator'
-import { clearYtDlpPlaybackCache } from './ytDlpPlaybackCache'
+import { clearYtDlpPlaybackCacheOfEarlierExtractions } from './ytDlpPlaybackCache'
 import { broadcastToRenderers } from './ytDlpBinaries'
 
 /** @type {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }> | null} */
@@ -136,12 +136,9 @@ const ipBlockRecoveryScriptCooldownMs = 10_000
 async function forgetPreviousIpAddress() {
   const results = await Promise.allSettled([
     session.defaultSession.closeAllConnections(),
-    // Can wait for a BotGuard run in progress
-    discardPoTokenAttestation()
+    discardPoTokenAttestation(),
+    clearYtDlpPlaybackCacheOfEarlierExtractions()
   ])
-  // Last, as windows keep storing the sources of extractions that started
-  // before until they hear of the reset
-  results.push(...await Promise.allSettled([clearYtDlpPlaybackCache()]))
   for (const result of results) {
     if (result.status === 'rejected') {
       console.error('Could not reset the network state after the IP block recovery script', result.reason)

@@ -985,8 +985,15 @@ export default {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_GET, videoId, cacheKey)
   },
 
-  ytDlpPlaybackCacheSet: (videoId, cacheKey, expiryTime, source) => {
-    return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, videoId, cacheKey, expiryTime, source)
+  /**
+   * @param {string} videoId
+   * @param {string} cacheKey
+   * @param {number} expiryTime
+   * @param {object} source
+   * @param {number} extractionStartedAt
+   */
+  ytDlpPlaybackCacheSet: (videoId, cacheKey, expiryTime, source, extractionStartedAt) => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_PLAYBACK_CACHE_SET, videoId, cacheKey, expiryTime, source, extractionStartedAt)
   },
 
   /**

@@ -60,6 +60,8 @@ const enqueueWrite = createSerialQueue()
 const pendingEntryWrites = new Map()
 let pendingIndexWrite = null
 let cacheEnabled = true
+// Sources of extractions that started before this time are refused
+let earliestExtractionStart = -Infinity
 let maxEntryLength = DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB * BYTES_PER_MEGABYTE
 
 function cacheDirectory() {
@@ -312,7 +314,7 @@ export async function handleYtDlpPlaybackCacheGet(event, videoId, cacheKey) {
   return { expiryTime: entry.expiryTime, source: entry.source }
 }
 
-export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expiryTime, source) {
+export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expiryTime, source, extractionStartedAt) {
   if (
     !isTrustedSender(event) ||
     !VIDEO_ID_REGEX.test(videoId) ||
@@ -355,7 +357,7 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
   if (Date.now() >= entry.expiryTime - EXPIRY_MARGIN_MS) return false
 
   await loadEntries()
-  if (!cacheEnabled || !isValidEntry(entry, size)) return false
+  if (!cacheEnabled || !isValidEntry(entry, size) || extractionStartedAt < earliestExtractionStart) return false
   records.delete(videoId)
   // Expired entries are otherwise only dropped when read, so they would stay
   // on disk until newer entries push them out.
@@ -464,6 +466,15 @@ export async function handleYtDlpPlaybackCacheClear(event) {
 
   await clearYtDlpPlaybackCache()
   return true
+}
+
+/**
+ * Clears the cache, and refuses the sources of extractions that started
+ * before, such as ones from an IP address that a recovery script replaced.
+ */
+export function clearYtDlpPlaybackCacheOfEarlierExtractions() {
+  earliestExtractionStart = Date.now()
+  return clearYtDlpPlaybackCache()
 }
 
 export async function clearYtDlpPlaybackCache() {
