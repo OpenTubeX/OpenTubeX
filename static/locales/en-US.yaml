@@ -2589,6 +2589,20 @@ Settings:
     Confirm Data Loss: Delete and continue
     Automatic Sync Paused: Automatic sync is paused because a sync would have deleted items that were synced before. Review the deletions to resume it.
     Review Deletions: Review deletions
+    Unsupported Sync Data: Unsupported or invalid encrypted sync data
+    Incorrect Privacy Passphrase: Incorrect privacy passphrase or corrupted sync data
+    Session Expired: Sync server session expired. Sign in again to resume syncing.
+    Privacy Passphrase Too Short: The privacy passphrase must be at least 12 characters
+    Privacy Passphrase Matches Password: The privacy passphrase must be different from the account password
+    Recovery Phrase Typo: This looks like a recovery phrase with a typo. Check each word and its order.
+    Server Temporarily Unavailable: Sync server is temporarily unavailable (HTTP {status}). Sync will try again later.
+    Server Timed Out: Sync server request timed out
+    Changed During Sync:
+      Subscriptions: Subscriptions changed during sync. Try again.
+      Subscription Settings: Subscription settings changed during sync. Try again.
+      Profiles: Profiles changed during sync. Try again.
+      Playlist: Playlist changed during sync. Try again.
+      Watch History: Watch history changed during sync. Try again.
     Newer Sync Data: Sync data was saved by a newer OpenTubeX version. Update OpenTubeX on this device to sync.
     Server Update Required: "Update this server to support encrypted live sync."
     Signed Out After Restore: Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.

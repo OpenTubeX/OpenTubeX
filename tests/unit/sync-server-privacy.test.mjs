@@ -21,8 +21,8 @@ import { encryptSyncDocument as encryptSyncDocumentInline } from '../../src/rend
 import {
   generateRecoveryPhrase,
   preparePrivacyKeyFromPassphrase,
-  RECOVERY_PHRASE_TYPO_MESSAGE,
 } from '../../src/renderer/helpers/sync-server-recovery-phrase.js'
+import { SYNC_RECOVERY_PHRASE_TYPO_MESSAGE } from '../../src/renderer/helpers/sync-server-errors.js'
 
 import { encryptLegacyDocument } from '../helpers/encrypt-legacy-sync-document.mjs'
 import * as released from '../helpers/released-sync-privacy-crypto.mjs'
@@ -86,7 +86,7 @@ test('names a typo in a recovery phrase that fails to unlock data, but accepts i
   const mistyped = words.with(3, `${words[3]}x`).join(' ')
 
   await assert.rejects(() => preparePrivacyKeyFromPassphrase(payload, mistyped, SUBSCRIPTIONS), {
-    message: RECOVERY_PHRASE_TYPO_MESSAGE,
+    message: SYNC_RECOVERY_PHRASE_TYPO_MESSAGE,
   })
   // Without data it may be a custom passphrase that only resembles a phrase.
   assert.ok((await preparePrivacyKeyFromPassphrase(null, mistyped)).key)

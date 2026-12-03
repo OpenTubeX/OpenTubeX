@@ -1,6 +1,7 @@
 import { isValidSubscriptionSettingsTimestamp, normalizeSubscriptionChannelSettings } from './subscription-channels.js'
 import { areJsonValuesEqual } from './jsonValues.js'
 import { syncScopeKey } from './sync-data-scope.js'
+import { SYNC_SUBSCRIPTION_SETTINGS_CHANGED_MESSAGE } from './sync-server-errors.js'
 
 // Stored in the existing encrypted settings collection; channel records remain
 // the local source of truth.
@@ -66,7 +67,7 @@ export async function applySubscriptionSettingsSync(store, value, profile, merge
         areJsonValuesEqual(normalizeSubscriptionChannelSettings(channel), settings)) continue
     // An edit made after the merge read the settings would be overwritten.
     if (!areJsonValuesEqual(getChannelSettingsEntry(channel), merged[channel.id])) {
-      throw new Error('Subscription settings changed during sync. Try again.')
+      throw new Error(SYNC_SUBSCRIPTION_SETTINGS_CHANGED_MESSAGE)
     }
     const saved = await store.dispatch('updateChannelSettings', {
       channelId: channel.id, settings, fromSync: true, updatedAt, profileId: profile._id

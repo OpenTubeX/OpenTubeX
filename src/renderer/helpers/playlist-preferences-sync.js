@@ -1,4 +1,5 @@
 import { areJsonValuesEqual } from './jsonValues.js'
+import { SYNC_PLAYLIST_CHANGED_MESSAGE } from './sync-server-errors.js'
 
 // Stored in the existing encrypted settings collection; playlist records remain
 // the local source of truth. Entries use the server's playlist IDs: the device
@@ -118,7 +119,7 @@ export async function applyPlaylistPreferencesSync(store, value, playlistSnapsho
         areJsonValuesEqual(normalizePlaylistPreferences(playlist, syncKey), preferences)) continue
     // An edit made after the merge read the preferences would be overwritten.
     if (!areJsonValuesEqual(getPlaylistPreferencesEntry(playlist, syncKey), merged[remoteId])) {
-      throw new Error('Playlist changed during sync. Try again.')
+      throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
     }
     const saved = await store.dispatch('updatePlaylistFromSync', {
       previous: JSON.parse(JSON.stringify(playlist)),
@@ -126,6 +127,6 @@ export async function applyPlaylistPreferencesSync(store, value, playlistSnapsho
       keepLastUpdatedAt: true,
       playlist: { _id: localId, ...preferences, [timestampKey]: updatedAt },
     })
-    if (!saved) throw new Error('Playlist changed during sync. Try again.')
+    if (!saved) throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
   }
 }

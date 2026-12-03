@@ -1663,6 +1663,20 @@ Settings:
     Export: "Exporteren"
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
+    Incorrect Privacy Passphrase: 'Onjuiste privacywachtwoordzin of beschadigde synchronisatiegegevens'
+    Session Expired: 'De sessie bij de synchronisatieserver is verlopen. Log opnieuw in om verder te synchroniseren.'
+    Privacy Passphrase Too Short: 'De privacywachtwoordzin moet minstens 12 tekens lang zijn'
+    Privacy Passphrase Matches Password: 'De privacywachtwoordzin moet verschillen van het accountwachtwoord'
+    Recovery Phrase Typo: 'Dit lijkt op een herstelzin met een typefout. Controleer elk woord en de volgorde.'
+    Server Temporarily Unavailable: 'De synchronisatieserver is tijdelijk niet beschikbaar (HTTP {status}). Synchronisatie wordt later opnieuw geprobeerd.'
+    Server Timed Out: 'Het verzoek aan de synchronisatieserver is verlopen'
+    Changed During Sync:
+      Subscriptions: 'Abonnementen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Subscription Settings: 'Abonnementsinstellingen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Profiles: 'Profielen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Playlist: 'De afspeellijst is tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Watch History: 'De kijkgeschiedenis is tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
     Newer Sync Data: 'De synchronisatiegegevens zijn opgeslagen door een nieuwere versie van OpenTubeX. Werk OpenTubeX op dit apparaat bij om te synchroniseren.'
     Signed Out After Restore: 'Synchronisatie is afgemeld omdat deze app-gegevens zijn hersteld vanuit een back-up of vanaf een ander apparaat. Meld je opnieuw aan om dit apparaat te synchroniseren.'
     Revoke Session Tabs Warning: "De gesynchroniseerde tabbladsets van dit apparaat worden ook verwijderd."

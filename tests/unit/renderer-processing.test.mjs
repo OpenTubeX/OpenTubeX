@@ -13,6 +13,7 @@ import { parseInRequestLanguage } from '../../src/renderer/helpers/youtube-text.
 import { executeBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
 import { BackgroundJobClient } from '../../src/renderer/helpers/background-job-client.js'
 import { SyncServerDataLossError, SyncServerCancelledError } from '../../src/renderer/helpers/sync-server-errors.js'
+import * as syncServerErrors from '../../src/renderer/helpers/sync-server-errors.js'
 import { parseSubscriptionRss } from '../../src/renderer/helpers/api/feed-rss.js'
 import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
 
@@ -34,7 +35,7 @@ function createJobs(onMessage = () => {}) {
 }
 
 function syncContext(runBackgroundJob) {
-  const context = vm.createContext({ runBackgroundJob, toRaw, historyChanges })
+  const context = vm.createContext({ ...syncServerErrors, runBackgroundJob, toRaw, historyChanges })
   vm.runInContext(source
     .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
     .replace(/^export \{[\s\S]*?\}\n/gm, '')

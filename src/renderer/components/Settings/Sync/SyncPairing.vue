@@ -949,7 +949,7 @@ function handleScan(code) {
     pairingRequest.value = request
     approveStage.value = 'confirm'
   } catch (error) {
-    approveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    approveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     approveStage.value = 'error'
   }
 }
@@ -983,7 +983,7 @@ async function showInvite() {
     scheduleInvitePoll()
   } catch (error) {
     if (sequence !== approveSequence || !approvePromptOpen.value) return
-    approveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    approveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     approveStage.value = 'error'
   }
 }
@@ -1029,7 +1029,7 @@ async function pollInvite() {
   } catch (error) {
     if (activeInvite !== active) return
     releaseInvite()
-    approveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    approveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     approveStage.value = 'error'
   }
 }
@@ -1119,7 +1119,7 @@ async function approvePairing() {
   } catch (error) {
     pairingClient = null
     if (sequence !== approveSequence || !approvePromptOpen.value) return
-    approveError.value = error?.message || t('Settings.Sync Settings.Pairing Failed')
+    approveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     approveStage.value = 'error'
   }
 }

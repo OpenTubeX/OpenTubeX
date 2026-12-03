@@ -1635,6 +1635,20 @@ Settings:
     Export: "Esportatu"
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Onartzen ez diren edo baliogabeak diren sinkronizazio-datu enkriptatuak'
+    Incorrect Privacy Passphrase: 'Pribatutasun-pasaesaldi okerra edo sinkronizazio-datu hondatuak'
+    Session Expired: 'Sinkronizazio-zerbitzariko saioa iraungi da. Hasi saioa berriro sinkronizatzen jarraitzeko.'
+    Privacy Passphrase Too Short: 'Pribatutasun-pasaesaldiak gutxienez 12 karaktere izan behar ditu'
+    Privacy Passphrase Matches Password: 'Pribatutasun-pasaesaldiak kontuaren pasahitzaren desberdina izan behar du'
+    Recovery Phrase Typo: 'Akats tipografiko bat duen berreskuratze-esaldia dirudi. Egiaztatu hitz bakoitza eta haien ordena.'
+    Server Temporarily Unavailable: 'Sinkronizazio-zerbitzaria aldi baterako ez dago erabilgarri (HTTP {status}). Sinkronizazioa geroago saiatuko da berriro.'
+    Server Timed Out: 'Sinkronizazio-zerbitzariari egindako eskaeraren denbora-muga gainditu da'
+    Changed During Sync:
+      Subscriptions: 'Harpidetzak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Subscription Settings: 'Harpidetzen ezarpenak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Profiles: 'Profilak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Playlist: 'Erreprodukzio-zerrenda aldatu da sinkronizazioan zehar. Saiatu berriro.'
+      Watch History: 'Ikustaldien historia aldatu da sinkronizazioan zehar. Saiatu berriro.'
     Newer Sync Data: 'Sinkronizazio-datuak OpenTubeX-en bertsio berriago batek gorde ditu. Eguneratu OpenTubeX gailu honetan sinkronizatzeko.'
     Signed Out After Restore: 'Sinkronizazioaren saioa itxi da, aplikazioaren datu hauek babeskopia batetik edo beste gailu batetik leheneratu direlako. Hasi saioa berriro gailu hau sinkronizatzeko.'
     Revoke Session Tabs Warning: "Gailu honen sinkronizatutako fitxa multzoak ere ezabatuko dira."

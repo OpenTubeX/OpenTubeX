@@ -3,9 +3,11 @@ import { generateMnemonic, validateMnemonic } from '@scure/bip39'
 import { wordlist } from '@scure/bip39/wordlists/english.js'
 
 import { preparePrivacyKey } from './sync-server-privacy-crypto.js'
-
-export const RECOVERY_PHRASE_TYPO_MESSAGE =
-  'This looks like a recovery phrase with a typo. Check each word and its order.'
+import {
+  SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE,
+  SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE,
+  SYNC_RECOVERY_PHRASE_TYPO_MESSAGE,
+} from './sync-server-errors.js'
 
 const WORDS = new Set(wordlist)
 const PHRASE_LENGTHS = new Set([12, 15, 18, 21, 24])
@@ -40,13 +42,13 @@ export function normalizeRecoveryPhrase(passphrase) {
  */
 export function assertValidPrivacyPassphrase(passphrase, password) {
   if (passphrase.length < 12) {
-    throw new Error('The privacy passphrase must be at least 12 characters')
+    throw new Error(SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE)
   }
   // A recovery phrase derives the key in its canonical form, which anyone who
   // knows the password could also compute from it.
   const canonical = (/** @type {string} */ value) => normalizeRecoveryPhrase(value) ?? value
   if (canonical(passphrase) === canonical(password ?? '')) {
-    throw new Error('The privacy passphrase must be different from the account password')
+    throw new Error(SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE)
   }
 }
 
@@ -85,5 +87,5 @@ export async function preparePrivacyKeyFromPassphrase(payload, passphrase, conte
       lastError = error
     }
   }
-  throw isMistypedRecoveryPhrase(passphrase) ? new Error(RECOVERY_PHRASE_TYPO_MESSAGE) : lastError
+  throw isMistypedRecoveryPhrase(passphrase) ? new Error(SYNC_RECOVERY_PHRASE_TYPO_MESSAGE) : lastError
 }

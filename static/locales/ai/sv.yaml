@@ -1635,6 +1635,20 @@ Settings:
     Export: "Exportera"
     Import backup formats: "Format som stöds: OpenTubeX (.zip), NewPipe-säkerhetskopia (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Krypterade synkroniseringsdata som inte stöds eller är ogiltiga'
+    Incorrect Privacy Passphrase: 'Fel integritetslösenfras eller skadade synkroniseringsdata'
+    Session Expired: 'Sessionen hos synkroniseringsservern har gått ut. Logga in igen för att fortsätta synkronisera.'
+    Privacy Passphrase Too Short: 'Integritetslösenfrasen måste vara minst 12 tecken'
+    Privacy Passphrase Matches Password: 'Integritetslösenfrasen måste skilja sig från kontots lösenord'
+    Recovery Phrase Typo: 'Det här ser ut som en återställningsfras med ett stavfel. Kontrollera varje ord och deras ordning.'
+    Server Temporarily Unavailable: 'Synkroniseringsservern är tillfälligt otillgänglig (HTTP {status}). Synkroniseringen försöker igen senare.'
+    Server Timed Out: 'Begäran till synkroniseringsservern tog för lång tid'
+    Changed During Sync:
+      Subscriptions: 'Prenumerationerna ändrades under synkroniseringen. Försök igen.'
+      Subscription Settings: 'Prenumerationsinställningarna ändrades under synkroniseringen. Försök igen.'
+      Profiles: 'Profilerna ändrades under synkroniseringen. Försök igen.'
+      Playlist: 'Spellistan ändrades under synkroniseringen. Försök igen.'
+      Watch History: 'Visningshistoriken ändrades under synkroniseringen. Försök igen.'
     Newer Sync Data: 'Synkroniseringsdata sparades av en nyare version av OpenTubeX. Uppdatera OpenTubeX på den här enheten för att synkronisera.'
     Signed Out After Restore: 'Synkroniseringen loggades ut eftersom dessa appdata återställdes från en säkerhetskopia eller en annan enhet. Logga in igen för att synkronisera den här enheten.'
     Revoke Session Tabs Warning: "Den här enhetens synkroniserade flikuppsättningar kommer också att raderas."

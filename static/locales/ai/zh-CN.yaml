@@ -1635,6 +1635,20 @@ Settings:
     Export: "导出"
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
   Sync Settings:
+    Unsupported Sync Data: '不支持或无效的加密同步数据'
+    Incorrect Privacy Passphrase: '隐私密码短语不正确或同步数据已损坏'
+    Session Expired: '同步服务器会话已过期。请重新登录以继续同步。'
+    Privacy Passphrase Too Short: '隐私密码短语必须至少包含 12 个字符'
+    Privacy Passphrase Matches Password: '隐私密码短语必须与账户密码不同'
+    Recovery Phrase Typo: '这看起来像是有拼写错误的恢复短语。请检查每个单词及其顺序。'
+    Server Temporarily Unavailable: '同步服务器暂时不可用（HTTP {status}）。稍后将重试同步。'
+    Server Timed Out: '同步服务器请求超时'
+    Changed During Sync:
+      Subscriptions: '同步期间订阅已更改。请重试。'
+      Subscription Settings: '同步期间订阅设置已更改。请重试。'
+      Profiles: '同步期间配置文件已更改。请重试。'
+      Playlist: '同步期间播放列表已更改。请重试。'
+      Watch History: '同步期间观看历史已更改。请重试。'
     Newer Sync Data: '同步数据由较新版本的 OpenTubeX 保存。请在此设备上更新 OpenTubeX 以进行同步。'
     Signed Out After Restore: '由于此应用数据是从备份或其他设备恢复的，同步已退出登录。请重新登录以同步此设备。'
     Revoke Session Tabs Warning: "此设备已同步的标签页集合也将被删除。"

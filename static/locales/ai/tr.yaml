@@ -1635,6 +1635,20 @@ Settings:
     Export: "Dışa aktar"
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
+    Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası ifadesi veya bozuk eşitleme verileri'
+    Session Expired: 'Eşitleme sunucusu oturumunun süresi doldu. Eşitlemeye devam etmek için yeniden oturum açın.'
+    Privacy Passphrase Too Short: 'Gizlilik parolası ifadesi en az 12 karakter olmalıdır'
+    Privacy Passphrase Matches Password: 'Gizlilik parolası ifadesi hesap parolasından farklı olmalıdır'
+    Recovery Phrase Typo: 'Bu, yazım hatası olan bir kurtarma ifadesine benziyor. Her sözcüğü ve sırasını kontrol edin.'
+    Server Temporarily Unavailable: 'Eşitleme sunucusu geçici olarak kullanılamıyor (HTTP {status}). Eşitleme daha sonra yeniden denenecek.'
+    Server Timed Out: 'Eşitleme sunucusu isteği zaman aşımına uğradı'
+    Changed During Sync:
+      Subscriptions: 'Abonelikler eşitleme sırasında değişti. Yeniden deneyin.'
+      Subscription Settings: 'Abonelik ayarları eşitleme sırasında değişti. Yeniden deneyin.'
+      Profiles: 'Profiller eşitleme sırasında değişti. Yeniden deneyin.'
+      Playlist: 'Oynatma listesi eşitleme sırasında değişti. Yeniden deneyin.'
+      Watch History: 'İzleme geçmişi eşitleme sırasında değişti. Yeniden deneyin.'
     Newer Sync Data: 'Eşitleme verileri daha yeni bir OpenTubeX sürümü tarafından kaydedildi. Eşitlemek için bu cihazdaki OpenTubeX’i güncelleyin.'
     Signed Out After Restore: 'Bu uygulama verileri bir yedekten veya başka bir cihazdan geri yüklendiği için eşitleme oturumu kapatıldı. Bu cihazı eşitlemek için yeniden oturum açın.'
     Revoke Session Tabs Warning: "Bu cihazın eşitlenmiş sekme kümeleri de silinecek."

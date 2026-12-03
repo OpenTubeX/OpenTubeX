@@ -53,22 +53,56 @@ export const SYNC_SERVER_RESTORED_DEVICE_MESSAGE =
 export const SYNC_SERVER_UPDATE_REQUIRED_MESSAGE =
   'This server must be updated to support encrypted live sync.'
 
+export const SYNC_SERVER_SESSION_EXPIRED_MESSAGE =
+  'Sync server session expired. Sign in again to resume syncing.'
+
 export const SYNC_DATA_NEWER_VERSION_MESSAGE =
   'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.'
+export const SYNC_DATA_UNSUPPORTED_MESSAGE = 'Unsupported or invalid encrypted sync data'
+export const SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE = 'Incorrect privacy passphrase or corrupted sync data'
+export const SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE = 'The privacy passphrase must be at least 12 characters'
+export const SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE =
+  'The privacy passphrase must be different from the account password'
+export const SYNC_RECOVERY_PHRASE_TYPO_MESSAGE =
+  'This looks like a recovery phrase with a typo. Check each word and its order.'
+export const SYNC_SERVER_TIMEOUT_MESSAGE = 'Sync server request timed out'
+export const SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE = 'Subscriptions changed during sync. Try again.'
+export const SYNC_SUBSCRIPTION_SETTINGS_CHANGED_MESSAGE = 'Subscription settings changed during sync. Try again.'
+export const SYNC_PROFILES_CHANGED_MESSAGE = 'Profiles changed during sync. Try again.'
+export const SYNC_PLAYLIST_CHANGED_MESSAGE = 'Playlist changed during sync. Try again.'
+export const SYNC_HISTORY_CHANGED_MESSAGE = 'Watch history changed during sync. Try again.'
 
-/** @type {Map<string, (t: (key: string) => string) => string>} */
+/** @typedef {(key: string, named?: Record<string, unknown>) => string} Translate */
+
+/** @type {Map<string, (t: Translate) => string>} */
 const LOCALIZED_MESSAGES = new Map([
   [SYNC_SERVER_UPDATE_REQUIRED_MESSAGE, t => t('Settings.Sync Settings.Server Update Required')],
   [SYNC_SERVER_RESTORED_DEVICE_MESSAGE, t => t('Settings.Sync Settings.Signed Out After Restore')],
+  [SYNC_SERVER_SESSION_EXPIRED_MESSAGE, t => t('Settings.Sync Settings.Session Expired')],
   [SYNC_DATA_NEWER_VERSION_MESSAGE, t => t('Settings.Sync Settings.Newer Sync Data')],
+  [SYNC_DATA_UNSUPPORTED_MESSAGE, t => t('Settings.Sync Settings.Unsupported Sync Data')],
+  [SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE, t => t('Settings.Sync Settings.Incorrect Privacy Passphrase')],
+  [SYNC_PRIVACY_PASSPHRASE_TOO_SHORT_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Too Short')],
+  [SYNC_PRIVACY_PASSPHRASE_MATCHES_PASSWORD_MESSAGE, t => t('Settings.Sync Settings.Privacy Passphrase Matches Password')],
+  [SYNC_RECOVERY_PHRASE_TYPO_MESSAGE, t => t('Settings.Sync Settings.Recovery Phrase Typo')],
+  [SYNC_SERVER_TIMEOUT_MESSAGE, t => t('Settings.Sync Settings.Server Timed Out')],
+  [SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE, t => t('Settings.Sync Settings.Changed During Sync.Subscriptions')],
+  [SYNC_SUBSCRIPTION_SETTINGS_CHANGED_MESSAGE, t => t('Settings.Sync Settings.Changed During Sync.Subscription Settings')],
+  [SYNC_PROFILES_CHANGED_MESSAGE, t => t('Settings.Sync Settings.Changed During Sync.Profiles')],
+  [SYNC_PLAYLIST_CHANGED_MESSAGE, t => t('Settings.Sync Settings.Changed During Sync.Playlist')],
+  [SYNC_HISTORY_CHANGED_MESSAGE, t => t('Settings.Sync Settings.Changed During Sync.Watch History')],
 ])
+
+const SERVER_TEMPORARILY_UNAVAILABLE = /^Sync server is temporarily unavailable \(HTTP (\d+)\)\. Sync will try again later\.$/
 
 /**
  * Translates the sync errors that have a locale string and returns other messages unchanged.
  * @param {string} message
- * @param {(key: string) => string} t
+ * @param {Translate} t
  */
 export function localizeSyncErrorMessage(message, t) {
+  const status = SERVER_TEMPORARILY_UNAVAILABLE.exec(message)?.[1]
+  if (status) return t('Settings.Sync Settings.Server Temporarily Unavailable', { status })
   return LOCALIZED_MESSAGES.get(message)?.(t) ?? message
 }
 
@@ -132,9 +166,6 @@ export function syncServerResponseErrorMessage(status, body) {
     ? `Sync server is temporarily unavailable (HTTP ${status}). Sync will try again later.`
     : `Sync server returned HTTP ${status}`
 }
-
-export const SYNC_SERVER_SESSION_EXPIRED_MESSAGE =
-  'Sync server session expired. Sign in again to resume syncing.'
 
 /**
  * Whether the server answered that the token's account no longer exists.

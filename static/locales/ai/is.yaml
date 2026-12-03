@@ -1639,6 +1639,20 @@ Settings:
     Export: "Flytja út"
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
+    Incorrect Privacy Passphrase: 'Rangur persónuverndarlykilfrasi eða skemmd samstillingargögn'
+    Session Expired: 'Lota samstillingarþjónsins er útrunnin. Skráðu þig inn aftur til að halda samstillingu áfram.'
+    Privacy Passphrase Too Short: 'Persónuverndarlykilfrasinn verður að vera að minnsta kosti 12 stafir'
+    Privacy Passphrase Matches Password: 'Persónuverndarlykilfrasinn verður að vera frábrugðinn lykilorði aðgangsins'
+    Recovery Phrase Typo: 'Þetta lítur út eins og endurheimtarfrasi með innsláttarvillu. Athugaðu hvert orð og röð þeirra.'
+    Server Temporarily Unavailable: 'Samstillingarþjónninn er tímabundið ekki tiltækur (HTTP {status}). Reynt verður að samstilla aftur síðar.'
+    Server Timed Out: 'Tímamörk beiðni til samstillingarþjóns runnu út'
+    Changed During Sync:
+      Subscriptions: 'Áskriftir breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Subscription Settings: 'Áskriftarstillingar breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Profiles: 'Snið breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Playlist: 'Spilunarlistinn breyttist meðan á samstillingu stóð. Reyndu aftur.'
+      Watch History: 'Áhorfsferillinn breyttist meðan á samstillingu stóð. Reyndu aftur.'
     Newer Sync Data: 'Samstillingargögn voru vistuð af nýrri útgáfu af OpenTubeX. Uppfærðu OpenTubeX á þessu tæki til að samstilla.'
     Signed Out After Restore: 'Samstillingu var skráð út vegna þess að þessi forritsgögn voru endurheimt úr öryggisafriti eða af öðru tæki. Skráðu þig inn aftur til að samstilla þetta tæki.'
     Revoke Session Tabs Warning: "Samstilltum flipasöfnum þessa tækis verður einnig eytt."

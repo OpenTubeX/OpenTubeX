@@ -1876,6 +1876,20 @@ Settings:
     Export: "내보내기"
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
   Sync Settings:
+    Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
+    Incorrect Privacy Passphrase: '개인 정보 암호 문구가 올바르지 않거나 동기화 데이터가 손상되었습니다'
+    Session Expired: '동기화 서버 세션이 만료되었습니다. 동기화를 계속하려면 다시 로그인하세요.'
+    Privacy Passphrase Too Short: '개인 정보 암호 문구는 12자 이상이어야 합니다'
+    Privacy Passphrase Matches Password: '개인 정보 암호 문구는 계정 비밀번호와 달라야 합니다'
+    Recovery Phrase Typo: '오타가 있는 복구 문구로 보입니다. 각 단어와 순서를 확인하세요.'
+    Server Temporarily Unavailable: '동기화 서버를 일시적으로 사용할 수 없습니다(HTTP {status}). 나중에 다시 동기화를 시도합니다.'
+    Server Timed Out: '동기화 서버 요청 시간이 초과되었습니다'
+    Changed During Sync:
+      Subscriptions: '동기화 중에 구독이 변경되었습니다. 다시 시도하세요.'
+      Subscription Settings: '동기화 중에 구독 설정이 변경되었습니다. 다시 시도하세요.'
+      Profiles: '동기화 중에 프로필이 변경되었습니다. 다시 시도하세요.'
+      Playlist: '동기화 중에 재생목록이 변경되었습니다. 다시 시도하세요.'
+      Watch History: '동기화 중에 시청 기록이 변경되었습니다. 다시 시도하세요.'
     Newer Sync Data: '동기화 데이터가 더 새로운 버전의 OpenTubeX에서 저장되었습니다. 동기화하려면 이 기기의 OpenTubeX를 업데이트하세요.'
     Signed Out After Restore: '이 앱 데이터가 백업이나 다른 기기에서 복원되어 동기화에서 로그아웃되었습니다. 이 기기를 동기화하려면 다시 로그인하세요.'
     Revoke Session Tabs Warning: "이 기기의 동기화된 탭 모음도 삭제됩니다."

@@ -1585,6 +1585,20 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguridad de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Datos de sincronización cifrados no compatibles o no válidos'
+    Incorrect Privacy Passphrase: 'Frase de contraseña de privacidad incorrecta o datos de sincronización dañados'
+    Session Expired: 'La sesión del servidor de sincronización ha caducado. Vuelve a iniciar sesión para reanudar la sincronización.'
+    Privacy Passphrase Too Short: 'La frase de contraseña de privacidad debe tener al menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'La frase de contraseña de privacidad debe ser distinta de la contraseña de la cuenta'
+    Recovery Phrase Typo: 'Parece una frase de recuperación con una errata. Revisa cada palabra y su orden.'
+    Server Temporarily Unavailable: 'El servidor de sincronización no está disponible temporalmente (HTTP {status}). La sincronización se volverá a intentar más tarde.'
+    Server Timed Out: 'Se agotó el tiempo de espera de la solicitud al servidor de sincronización'
+    Changed During Sync:
+      Subscriptions: 'Las suscripciones cambiaron durante la sincronización. Inténtalo de nuevo.'
+      Subscription Settings: 'La configuración de las suscripciones cambió durante la sincronización. Inténtalo de nuevo.'
+      Profiles: 'Los perfiles cambiaron durante la sincronización. Inténtalo de nuevo.'
+      Playlist: 'La lista de reproducción cambió durante la sincronización. Inténtalo de nuevo.'
+      Watch History: 'El historial de reproducciones cambió durante la sincronización. Inténtalo de nuevo.'
     Newer Sync Data: 'Los datos de sincronización los guardó una versión más reciente de OpenTubeX. Actualiza OpenTubeX en este dispositivo para sincronizar.'
     Signed Out After Restore: 'Se ha cerrado la sesión de sincronización porque estos datos de la aplicación se restauraron desde una copia de seguridad o desde otro dispositivo. Vuelve a iniciar sesión para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "También se eliminarán los conjuntos de pestañas sincronizados de este dispositivo."

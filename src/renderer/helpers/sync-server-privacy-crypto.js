@@ -1,6 +1,10 @@
 // @ts-check
 import { base64ToBytes, bytesToBase64 } from './sync-server-protocol.js'
-import { SYNC_DATA_NEWER_VERSION_MESSAGE } from './sync-server-errors.js'
+import {
+  SYNC_DATA_NEWER_VERSION_MESSAGE,
+  SYNC_DATA_UNSUPPORTED_MESSAGE,
+  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
+} from './sync-server-errors.js'
 
 /** The payload format this version writes. */
 export const PRIVACY_VERSION = 2
@@ -122,7 +126,7 @@ function parseEnvelope(payload) {
     }
     return envelope
   } catch {
-    throw new Error('Unsupported or invalid encrypted sync data')
+    throw new Error(SYNC_DATA_UNSUPPORTED_MESSAGE)
   }
 }
 
@@ -164,7 +168,7 @@ async function decryptWithKey(payload, key, context, { allowLegacyDocument = fal
     }
     throw new Error()
   } catch {
-    throw new Error('Incorrect privacy passphrase or corrupted sync data')
+    throw new Error(SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE)
   }
 }
 

@@ -1663,6 +1663,20 @@ Settings:
     Export: "ייצוא"
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'נתוני סנכרון מוצפנים לא נתמכים או לא תקינים'
+    Incorrect Privacy Passphrase: 'משפט סיסמה לפרטיות שגוי או נתוני סנכרון פגומים'
+    Session Expired: 'תוקף ההפעלה בשרת הסנכרון פג. יש להתחבר מחדש כדי להמשיך לסנכרן.'
+    Privacy Passphrase Too Short: 'משפט הסיסמה לפרטיות חייב להכיל לפחות 12 תווים'
+    Privacy Passphrase Matches Password: 'משפט הסיסמה לפרטיות חייב להיות שונה מסיסמת החשבון'
+    Recovery Phrase Typo: 'נראה שזה משפט שחזור עם שגיאת הקלדה. יש לבדוק כל מילה ואת הסדר שלהן.'
+    Server Temporarily Unavailable: 'שרת הסנכרון אינו זמין זמנית (HTTP {status}). הסנכרון ינסה שוב מאוחר יותר.'
+    Server Timed Out: 'הבקשה לשרת הסנכרון חרגה מהזמן המוקצב'
+    Changed During Sync:
+      Subscriptions: 'המינויים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Subscription Settings: 'הגדרות המינויים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Profiles: 'הפרופילים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Playlist: 'הפלייליסט השתנה במהלך הסנכרון. יש לנסות שוב.'
+      Watch History: 'היסטוריית הצפייה השתנתה במהלך הסנכרון. יש לנסות שוב.'
     Newer Sync Data: 'נתוני הסנכרון נשמרו בגרסה חדשה יותר של OpenTubeX. יש לעדכן את OpenTubeX במכשיר זה כדי לסנכרן.'
     Signed Out After Restore: 'הסנכרון נותק כי נתוני האפליקציה האלה שוחזרו מגיבוי או ממכשיר אחר. יש להתחבר שוב כדי לסנכרן את המכשיר הזה.'
     Revoke Session Tabs Warning: "גם קבוצות הכרטיסיות המסונכרנות של המכשיר הזה יימחקו."

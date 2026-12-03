@@ -1635,6 +1635,20 @@ Settings:
     Export: "Esporta"
     Import backup formats: "Formati supportati: OpenTubeX (.zip), backup di NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dati di sincronizzazione crittografati non supportati o non validi'
+    Incorrect Privacy Passphrase: 'Passphrase per la privacy errata o dati di sincronizzazione danneggiati'
+    Session Expired: 'La sessione del server di sincronizzazione è scaduta. Accedi di nuovo per riprendere la sincronizzazione.'
+    Privacy Passphrase Too Short: 'La passphrase per la privacy deve contenere almeno 12 caratteri'
+    Privacy Passphrase Matches Password: 'La passphrase per la privacy deve essere diversa dalla password dell’account'
+    Recovery Phrase Typo: 'Sembra una frase di recupero con un errore di battitura. Controlla ogni parola e il loro ordine.'
+    Server Temporarily Unavailable: 'Il server di sincronizzazione è temporaneamente non disponibile (HTTP {status}). La sincronizzazione verrà ritentata più tardi.'
+    Server Timed Out: 'La richiesta al server di sincronizzazione è scaduta'
+    Changed During Sync:
+      Subscriptions: 'Le iscrizioni sono cambiate durante la sincronizzazione. Riprova.'
+      Subscription Settings: 'Le impostazioni delle iscrizioni sono cambiate durante la sincronizzazione. Riprova.'
+      Profiles: 'I profili sono cambiati durante la sincronizzazione. Riprova.'
+      Playlist: 'La playlist è cambiata durante la sincronizzazione. Riprova.'
+      Watch History: 'La cronologia delle visualizzazioni è cambiata durante la sincronizzazione. Riprova.'
     Newer Sync Data: 'I dati di sincronizzazione sono stati salvati da una versione più recente di OpenTubeX. Aggiorna OpenTubeX su questo dispositivo per sincronizzare.'
     Signed Out After Restore: 'La sincronizzazione è stata disconnessa perché questi dati dell''app sono stati ripristinati da un backup o da un altro dispositivo. Accedi di nuovo per sincronizzare questo dispositivo.'
     Revoke Session Tabs Warning: "Verranno eliminati anche i gruppi di schede sincronizzati di questo dispositivo."

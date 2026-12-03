@@ -1076,7 +1076,7 @@ function useCustomPassphrase() {
   try {
     assertValidPrivacyPassphrase(prompt.customPassphrase, password.value)
   } catch (error) {
-    prompt.customPassphraseError = error.message
+    prompt.customPassphraseError = localizeSyncErrorMessage(error.message, t)
     return
   }
   recoveryPhrasePrompt.value = null
@@ -1282,7 +1282,7 @@ async function deleteAccount() {
     await store.dispatch('deleteSyncServerAccount', deleteAccountPassword.value)
     deleted = true
   } catch (error) {
-    deleteAccountError.value = error.message
+    deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
   } finally {
     accountActionBusy.value = false
   }
@@ -1302,7 +1302,7 @@ async function deleteOidcAccount() {
     if (isSessionExpiredError(error)) {
       await store.dispatch('expireSyncServerSession')
     } else if (!(error instanceof SyncServerCancelledError)) {
-      deleteAccountError.value = error.message
+      deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
     }
   } finally {
     accountActionBusy.value = false
@@ -1364,7 +1364,7 @@ async function changePassword() {
       await store.dispatch('expireSyncServerSession')
       return
     }
-    passwordPromptError.value = error?.message || t('Settings.Sync Settings.Account Management Failed')
+    passwordPromptError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Account Management Failed'), t)
   } finally {
     client.cancel()
     accountActionBusy.value = false

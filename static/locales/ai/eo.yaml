@@ -1677,6 +1677,20 @@ Settings:
     Export: "Eksporti"
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nesubtenataj aŭ nevalidaj ĉifritaj sinkronigaj datumoj'
+    Incorrect Privacy Passphrase: 'Malĝusta privateca pasfrazo aŭ difektitaj sinkronigaj datumoj'
+    Session Expired: 'La seanco ĉe la sinkroniga servilo eksvalidiĝis. Ensalutu denove por daŭrigi la sinkronigon.'
+    Privacy Passphrase Too Short: 'La privateca pasfrazo devas havi almenaŭ 12 signojn'
+    Privacy Passphrase Matches Password: 'La privateca pasfrazo devas malsami ol la pasvorto de la konto'
+    Recovery Phrase Typo: 'Ĉi tio aspektas kiel restaŭra frazo kun tajperaro. Kontrolu ĉiun vorton kaj ilian ordon.'
+    Server Temporarily Unavailable: 'La sinkroniga servilo estas portempe neatingebla (HTTP {status}). La sinkronigo reprovos poste.'
+    Server Timed Out: 'La peto al la sinkroniga servilo eltempiĝis'
+    Changed During Sync:
+      Subscriptions: 'Abonoj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Subscription Settings: 'Abonaj agordoj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Profiles: 'Profiloj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Playlist: 'La ludlisto ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Watch History: 'La spekta historio ŝanĝiĝis dum la sinkronigo. Reprovu.'
     Newer Sync Data: 'Sinkronigaj datumoj estis konservitaj de pli nova versio de OpenTubeX. Ĝisdatigu OpenTubeX en ĉi tiu aparato por sinkronigi.'
     Signed Out After Restore: 'Sinkronigo estis elsalutita ĉar ĉi tiuj aplikaĵaj datumoj estis restaŭritaj el sekurkopio aŭ el alia aparato. Ensalutu denove por sinkronigi ĉi tiun aparaton.'
     Revoke Session Tabs Warning: La sinkronigitaj langetaroj de ĉi tiu aparato ankaŭ estos forigitaj.

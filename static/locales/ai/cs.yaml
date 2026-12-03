@@ -1635,6 +1635,20 @@ Settings:
     Export: "Exportovat"
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nepodporovaná nebo neplatná šifrovaná synchronizační data'
+    Incorrect Privacy Passphrase: 'Nesprávná soukromá přístupová fráze nebo poškozená synchronizační data'
+    Session Expired: 'Relace synchronizačního serveru vypršela. Pro pokračování v synchronizaci se znovu přihlaste.'
+    Privacy Passphrase Too Short: 'Soukromá přístupová fráze musí mít alespoň 12 znaků'
+    Privacy Passphrase Matches Password: 'Soukromá přístupová fráze se musí lišit od hesla účtu'
+    Recovery Phrase Typo: 'Vypadá to jako fráze pro obnovení s překlepem. Zkontrolujte každé slovo a jejich pořadí.'
+    Server Temporarily Unavailable: 'Synchronizační server je dočasně nedostupný (HTTP {status}). Synchronizace se zopakuje později.'
+    Server Timed Out: 'Požadavek na synchronizační server vypršel'
+    Changed During Sync:
+      Subscriptions: 'Odběry se během synchronizace změnily. Zkuste to znovu.'
+      Subscription Settings: 'Nastavení odběrů se během synchronizace změnilo. Zkuste to znovu.'
+      Profiles: 'Profily se během synchronizace změnily. Zkuste to znovu.'
+      Playlist: 'Playlist se během synchronizace změnil. Zkuste to znovu.'
+      Watch History: 'Historie sledování se během synchronizace změnila. Zkuste to znovu.'
     Newer Sync Data: 'Synchronizační data uložila novější verze OpenTubeX. Pro synchronizaci aktualizujte OpenTubeX na tomto zařízení.'
     Signed Out After Restore: 'Synchronizace byla odhlášena, protože tato data aplikace byla obnovena ze zálohy nebo z jiného zařízení. Přihlaste se znovu, abyste toto zařízení synchronizovali.'
     Revoke Session Tabs Warning: "Synchronizované sady karet tohoto zařízení budou také odstraněny."

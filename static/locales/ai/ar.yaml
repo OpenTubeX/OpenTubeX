@@ -1659,6 +1659,20 @@ Settings:
     Export: "تصدير"
     Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'بيانات مزامنة مشفرة غير مدعومة أو غير صالحة'
+    Incorrect Privacy Passphrase: 'عبارة مرور الخصوصية غير صحيحة أو بيانات المزامنة تالفة'
+    Session Expired: 'انتهت جلسة خادم المزامنة. سجّل الدخول مجددًا لاستئناف المزامنة.'
+    Privacy Passphrase Too Short: 'يجب أن تتكون عبارة مرور الخصوصية من 12 حرفًا على الأقل'
+    Privacy Passphrase Matches Password: 'يجب أن تختلف عبارة مرور الخصوصية عن كلمة مرور الحساب'
+    Recovery Phrase Typo: 'يبدو أن هذه عبارة استرداد بها خطأ إملائي. تحقق من كل كلمة ومن ترتيبها.'
+    Server Temporarily Unavailable: 'خادم المزامنة غير متاح مؤقتًا (HTTP {status}). ستُعاد محاولة المزامنة لاحقًا.'
+    Server Timed Out: 'انتهت مهلة طلب خادم المزامنة'
+    Changed During Sync:
+      Subscriptions: 'تغيّرت الاشتراكات أثناء المزامنة. حاول مرة أخرى.'
+      Subscription Settings: 'تغيّرت إعدادات الاشتراكات أثناء المزامنة. حاول مرة أخرى.'
+      Profiles: 'تغيّرت الملفات الشخصية أثناء المزامنة. حاول مرة أخرى.'
+      Playlist: 'تغيّرت قائمة التشغيل أثناء المزامنة. حاول مرة أخرى.'
+      Watch History: 'تغيّر سجل المشاهدة أثناء المزامنة. حاول مرة أخرى.'
     Newer Sync Data: 'حُفظت بيانات المزامنة بإصدار أحدث من OpenTubeX. حدّث OpenTubeX على هذا الجهاز للمزامنة.'
     Signed Out After Restore: 'تم تسجيل الخروج من المزامنة لأن بيانات التطبيق هذه استُعيدت من نسخة احتياطية أو من جهاز آخر. سجّل الدخول مجددًا لمزامنة هذا الجهاز.'
     Revoke Session Tabs Warning: "ستُحذف أيضًا مجموعات علامات التبويب المتزامنة لهذا الجهاز."
