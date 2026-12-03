@@ -65,6 +65,9 @@ export async function openVideoOrSkip(test, page, video) {
     .toBe('done')
     .then(() => true, () => false)
 
+  // Skipping would hide a test video that its uploader made private for good.
+  expect(state, `test video ${video.id} is private now; replace it with a public one`)
+    .not.toContain('Private videos cannot be watched')
   test.skip(!settled || state !== 'loaded', `watch page unavailable from the live API: ${state}`)
 }
 
