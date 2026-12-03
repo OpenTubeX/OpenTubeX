@@ -575,7 +575,11 @@ for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button']
     })
     const remote = `/sdcard/opentubex-pip-regression-${scale}-${label}.mp4`
     adb('shell', 'rm', '-f', remote)
-    const recorder = spawn('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'screenrecord', '--time-limit', '180', remote], { stdio: 'ignore' })
+    // The analysis scales frames down to 270x480. Encoding the full screen at
+    // the default 20 Mbps kept a 4-core emulator about 88% busy, which starved
+    // the video the test measures; this size keeps it about 72% busy.
+    const recorder = spawn('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', 'screenrecord', '--size', '360x800',
+      '--bit-rate', '4000000', '--time-limit', '180', remote], { stdio: 'ignore' })
     const recording = new Promise(resolve => recorder.once('exit', resolve))
     const stopRecording = async () => {
       if (recorder.exitCode === null) {
