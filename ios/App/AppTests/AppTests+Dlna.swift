@@ -613,15 +613,24 @@ extension AppTests {
             try await wait("!!document.querySelector('.dlnaCastControl button')")
             // Begin waiting only once the player is ready; CI startup can exceed the UDP timeout.
             DispatchQueue.global().async {
-                var buffer = [UInt8](repeating: 0, count: 8192)
-                var remote = sockaddr_in()
-                var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-                let count = withUnsafeMutablePointer(to: &remote) { pointer in
-                    pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(fd, &buffer, buffer.count, 0, $0, &length) }
-                }
-                if count > 0 {
+                // Answer only searches for renderers, as a TV does. Other programs
+                // on the Mac search too, such as Tailscale for a router to map ports.
+                while true {
+                    var buffer = [UInt8](repeating: 0, count: 8192)
+                    var remote = sockaddr_in()
+                    var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+                    let count = withUnsafeMutablePointer(to: &remote) { pointer in
+                        pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { recvfrom(fd, &buffer, buffer.count, 0, $0, &length) }
+                    }
+                    guard count > 0 else { record("No SSDP search, errno \(errno)"); break }
                     var ip = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
                     inet_ntop(AF_INET, &remote.sin_addr, &ip, socklen_t(ip.count))
+                    let search = String(decoding: buffer.prefix(count), as: UTF8.self)
+                    let target = search.components(separatedBy: "\r\n").first { $0.uppercased().hasPrefix("ST:") } ?? "no ST"
+                    guard target.contains("urn:schemas-upnp-org:device:MediaRenderer:1") else {
+                        record("Ignored SSDP search from \(String(cString: ip)) for \(target)")
+                        continue
+                    }
                     record("SSDP search from \(String(cString: ip))")
                     let remotePort = UInt16(bigEndian: remote.sin_port)
                     let response = Data("HTTP/1.1 200 OK\r\nLOCATION: http://\(String(cString: ip)):\(port)/otx-ios-dlna-test.xml\r\n\r\n".utf8)
@@ -633,7 +642,8 @@ extension AppTests {
                             }
                         }
                     }
-                } else { record("No SSDP search, errno \(errno)") }
+                    break
+                }
                 responded.fulfill()
             }
             record("Opening the cast menu")
