@@ -1557,6 +1557,7 @@ let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
 let removeCapacitorIntegrationListeners = null
 let removeAndroidIncomingShare = null
+let removeShareActions = null
 let capacitorPullToRefreshSetup = null
 let removeCapacitorTabPreviews = null
 let removeCapacitorTabAvatars = null
@@ -2336,6 +2337,12 @@ onMounted(async () => {
     // Startup prompts teleport into .app, which only exists after dataReady renders.
     if (isCapacitor) {
       removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleAndroidSharedText)
+      // Loaded later, as it includes the link parsers and the playlist and download code.
+      const removeActions = appUnmounted
+        ? null
+        : await import('./helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions())
+      if (appUnmounted) removeActions?.()
+      else removeShareActions = removeActions
     }
     if (showAutoSyncNotice) {
       showAutoSyncNoticeOnce(release => {
@@ -2497,6 +2504,7 @@ onBeforeUnmount(() => {
   removeFocusClearance?.()
   removeCapacitorIntegrationListeners?.()
   removeAndroidIncomingShare?.()
+  removeShareActions?.()
   capacitorPullToRefreshSetup?.then(remove => remove?.())
   removeYtDlpBinaryUpdatedListener?.()
   removeAndroidYtDlpSettingsListener?.()

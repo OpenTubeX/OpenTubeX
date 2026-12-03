@@ -732,6 +732,7 @@ Settings:
       Tooltip: حمّل التعليقات عند فتح الصفحة وحمّل المزيد منها أثناء التمرير.
     Haptic Feedback: الاهتزاز اللمسي
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
+    Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
       Startup and Tabs: بدء التشغيل وعلامات التبويب
       Language and Region: اللغة والمنطقة
@@ -2545,6 +2546,8 @@ Share:
   No YouTube Link: "لا يحتوي النص المشترك على رابط YouTube مدعوم."
   Loading Video Information: "جارٍ تحميل معلومات الفيديو…"
   Video Information Failed: "تعذّر تحميل معلومات الفيديو. حاول مجددًا أو افتح الرابط."
+  No YouTube Video: لا يحتوي النص المشترك على رابط فيديو YouTube.
+  Playlist Not Found: أنشئ قائمة تشغيل لحفظ الفيديوهات المشتركة فيها.
   Share Link: "مشاركة الرابط"
   Share failed: "تعذرت مشاركة الرابط"
   Timestamp Link Copied: تم نسخ رابط الطابع الزمني إلى الحافظة
@@ -2811,6 +2814,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: يمرّر تدفقات الفيديو والصوت عبر الخادم. أبقِ هذا الخيار مفعّلًا ما لم يكن الخادم يستخدم اتصالك بالإنترنت نفسه، لأن YouTube لا يقدّم التدفقات إلا للعنوان الذي طلبها. تُحمَّل الصور المصغّرة دائمًا مباشرةً من YouTube.
     Notifications: "اختر كيف يُعلمك OpenTubeX بالبث المباشر والفيديوهات الجديدة والتنزيلات التلقائية. مع خيار النظام وداخل التطبيق، تظهر الإشعارات داخل OpenTubeX أثناء استخدامه وكإشعارات نظام في غير ذلك، ويحتفظ بها الجرس. يُخفي خيار الإيقاف أيضًا خيارات الإشعارات."
     Ignore System Haptics Setting: الاهتزاز عند الضغط المطوّل والإيماءات حتى عند إيقاف ملاحظات اللمس في إعدادات Android.
+    Share Menu Playlist: يحفظ عنصر قائمة التشغيل في قائمة المشاركة بالنظام الفيديوهات في قائمة التشغيل هذه.
     Content Language: اللغة التي يترجم YouTube إليها عناوين الفيديوهات وأوصافها، إن توفرت ترجمة، ويستخدمها للتواريخ والأعداد. تنطبق على واجهة API المحلية فقط.
     Untranslated Languages: يُبقي خيار «اللغات التي تقرؤها» على ترجمات YouTube لعناوين الفيديوهات وأوصافها وفصولها، ولأوصاف القنوات، في اللغات الأخرى. تُعدّ لغة التطبيق ولغة المحتوى واللغات المضافة ضمن «الترجمة» لغاتٍ تقرؤها. تُؤخذ لغة الفيديو من صوته عندما يحددها YouTube، وإلا فتُكتشف من النص. تحتفظ أسماء القنوات دائمًا بنصها الأصلي.
   Proxy Settings:
@@ -3249,6 +3253,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "تم رفض إذن الوصول إلى الأجهزة القريبة."
   Local Network: "اكتشاف الأجهزة على شبكتك المحلية وبث الفيديوهات إليها، ومزامنة الإعدادات والبيانات بين الأجهزة."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: حفظ في المفضلة
+  Save to Watch Later: حفظ في المشاهدة لاحقًا
+  Save to Playlist: حفظ في قائمة تشغيل
+  Add to Queue: إضافة إلى قائمة الانتظار
+  Download: تحميل
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

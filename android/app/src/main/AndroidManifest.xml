@@ -417,6 +417,83 @@
 
         </activity-alias>
 
+        <!-- The share menu's entries that run without opening the app. Each
+             alias queues its action, see ShareActions. -->
+        <activity
+            android:name=".ShareActionActivity"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:exported="false" />
+
+        <activity-alias
+            android:name=".ShareToFavoritesActivity"
+            android:targetActivity=".ShareActionActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/share_save_to_favorites">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- The app switches to the next alias while another playlist than Watch Later is chosen. -->
+        <activity-alias
+            android:name=".ShareToWatchLaterActivity"
+            android:targetActivity=".ShareActionActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/share_save_to_watch_later">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ShareToPlaylistActivity"
+            android:targetActivity=".ShareActionActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/share_save_to_playlist">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ShareToQueueActivity"
+            android:targetActivity=".ShareActionActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/share_add_to_queue">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Lite builds omit yt-dlp and cannot download. The app also turns it off with downloads. -->
+        <activity-alias
+            android:name=".ShareDownloadActivity"
+            android:targetActivity=".ShareActionActivity"
+            android:enabled="${bundlesYtDlp}"
+            android:exported="true"
+            android:label="@string/share_download">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".LauncherActivity"
             android:theme="@android:style/Theme.NoDisplay"

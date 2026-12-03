@@ -590,6 +590,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // This makes the `favorites` playlist uses as quick bookmark target
     // If the playlist is removed quick bookmark is disabled
     quickBookmarkTargetPlaylistId: 'favorites',
+    // The playlist that the system share menu's "Save to playlist" entry saves to
+    sharePlaylistId: 'watchLater',
     // User playlists shown in the side navigation
     pinnedPlaylistIds: [],
     pinnedChannels: [],

@@ -727,6 +727,7 @@ Settings:
       Tooltip: Načítat komentáře při otevření stránky a při posouvání načítat další.
     Haptic Feedback: Haptická odezva
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
+    Share Menu Playlist: Playlist pro sdílená videa
     Sections:
       Startup and Tabs: Spuštění a karty
       Language and Region: Jazyk a oblast
@@ -2493,6 +2494,8 @@ Share:
   No YouTube Link: "Sdílený text neobsahuje podporovaný odkaz na YouTube."
   Loading Video Information: "Načítání informací o videu…"
   Video Information Failed: "Informace o videu se nepodařilo načíst. Zkuste to znovu nebo otevřete odkaz."
+  No YouTube Video: Sdílený text neobsahuje odkaz na video na YouTube.
+  Playlist Not Found: Vytvořte playlist, do kterého se budou ukládat sdílená videa.
   Share Link: "Sdílet odkaz"
   Share failed: "Odkaz se nepodařilo sdílet"
   Timestamp Link Copied: Odkaz s časovým údajem byl zkopírován do schránky
@@ -2753,6 +2756,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Přenáší video a zvukové streamy přes server. Nechte tuto možnost zapnutou, pokud server nesdílí vaše internetové připojení, protože YouTube poskytuje streamy jen na adresu, která si je vyžádala. Náhledy se vždy načítají přímo z YouTube.
     Notifications: Vyberte, jak vás OpenTubeX upozorňuje na živé přenosy, nová videa a automatická stahování. S volbou Systém a v aplikaci se oznámení zobrazují v OpenTubeX, když ho používáte, jinak jako systémová oznámení, a zvonek je uchovává. Vypnuto skryje i možnosti oznámení.
     Ignore System Haptics Setting: Vibrovat při dlouhém stisknutí a gestech, i když je v nastavení Androidu vypnutá odezva při dotyku.
+    Share Menu Playlist: Položka playlistu v systémové nabídce sdílení ukládá videa do tohoto playlistu.
     Content Language: Jazyk, do kterého YouTube překládá názvy a popisy videí, pokud mají překlad, a který používá pro data a počty. Platí jen pro místní API.
     Untranslated Languages: Možnost „Jazyky, které čtete“ ponechá překlady názvů, popisů a kapitol videí a popisů kanálů od YouTube v ostatních jazycích. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. Jazyk videa se určuje podle jeho zvuku, pokud ho YouTube uvádí, jinak se rozpozná z textu. Názvy kanálů vždy zůstávají v původním znění.
   Proxy Settings:
@@ -3186,6 +3190,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Oprávnění k zařízením v okolí bylo zamítnuto."
   Local Network: "Vyhledávat zařízení v místní síti a přenášet do nich videa a synchronizovat nastavení a data mezi zařízeními."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Uložit do Oblíbených
+  Save to Watch Later: Uložit do „Zhlédnout později“
+  Save to Playlist: Uložit do playlistu
+  Add to Queue: Přidat do fronty
+  Download: Stáhnout
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -732,6 +732,7 @@ Settings:
       Tooltip: Opmerkingen laden wanneer de pagina opent en meer opmerkingen laden terwijl je scrolt.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
+    Share Menu Playlist: Afspeellijst voor gedeelde video’s
     Sections:
       Startup and Tabs: Opstarten en tabbladen
       Language and Region: Taal en regio
@@ -2560,6 +2561,8 @@ Share:
   No YouTube Link: "De gedeelde tekst bevat geen ondersteunde YouTube-link."
   Loading Video Information: "Videogegevens laden…"
   Video Information Failed: "Kan de videogegevens niet laden. Probeer opnieuw of open de link."
+  No YouTube Video: De gedeelde tekst bevat geen link naar een YouTube-video.
+  Playlist Not Found: Maak een afspeellijst om gedeelde video’s in op te slaan.
   Share Link: "Link delen"
   Share failed: "Kan de link niet delen"
   Timestamp Link Copied: Link met tijdsaanduiding naar klembord gekopieerd
@@ -2821,6 +2824,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Stuurt video- en audiostreams door via de server. Laat dit aan, tenzij de server je internetverbinding deelt, want YouTube levert streams alleen aan het adres dat ze heeft opgevraagd. Miniaturen worden altijd rechtstreeks van YouTube geladen.
     Notifications: Kies hoe OpenTubeX je op de hoogte brengt van livestreams, nieuwe uploads en automatische downloads. Met Systeem en in de app verschijnen meldingen in OpenTubeX terwijl je het gebruikt en anders als systeemmeldingen, en de bel bewaart ze. Uit verbergt ook de meldingsopties.
     Ignore System Haptics Setting: Trillen bij lang indrukken en gebaren, ook als aanraakfeedback is uitgeschakeld in de instellingen van Android.
+    Share Menu Playlist: Het afspeellijstitem in het deelmenu van het systeem slaat video’s op in deze afspeellijst.
     Content Language: De taal waarin YouTube videotitels en -beschrijvingen vertaalt, als er een vertaling is, en die het gebruikt voor datums en aantallen. Geldt alleen voor de lokale API.
     Untranslated Languages: "'Talen die je kunt lezen' behoudt de vertalingen van YouTube voor titels, beschrijvingen en hoofdstukken van video's, en voor kanaalbeschrijvingen, in andere talen. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. De taal van een video komt uit de audio als YouTube die noemt, anders wordt die uit de tekst herkend. Kanaalnamen behouden altijd hun oorspronkelijke tekst."
   Proxy Settings:
@@ -3259,6 +3263,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Toestemming voor apparaten in de buurt is geweigerd."
   Local Network: "Apparaten op je lokale netwerk vinden en er video's naartoe casten, en instellingen en gegevens tussen apparaten synchroniseren."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Opslaan in Favorieten
+  Save to Watch Later: Opslaan in Later bekijken
+  Save to Playlist: Opslaan in afspeellijst
+  Add to Queue: Aan wachtrij toevoegen
+  Download: Downloaden
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

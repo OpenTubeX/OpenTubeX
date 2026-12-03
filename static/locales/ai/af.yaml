@@ -896,6 +896,7 @@ Settings:
       Tooltip: Laai kommentaar wanneer die blad oopmaak en laai meer kommentaar soos jy blaai.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
+    Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
       Startup and Tabs: Opstart en oortjies
       Language and Region: Taal en streek
@@ -2757,6 +2758,8 @@ Share:
   No YouTube Link: Die gedeelde teks bevat nie ’n ondersteunde YouTube-skakel nie.
   Loading Video Information: Laai video-inligting…
   Video Information Failed: Kon nie video-inligting laai nie. Probeer weer of maak die skakel oop.
+  No YouTube Video: Die gedeelde teks bevat nie ’n YouTube-videoskakel nie.
+  Playlist Not Found: Skep ’n afspeellys om gedeelde video’s in te stoor.
   Share Link: Deel skakel
   Share failed: Kon nie die skakel deel nie
   Timestamp Link Copied: Tydstempelskakel na knipbord gekopieer
@@ -3017,6 +3020,7 @@ Tooltips:
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
     Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
+    Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
     Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke, en van kanaalbeskrywings, in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. ’n Video se taal kom uit sy oudio wanneer YouTube dit noem, anders word dit uit die teks bespeur. Kanaalname behou altyd hul oorspronklike teks.
   Proxy Settings:
@@ -3466,6 +3470,14 @@ Home Widgets:
   Recent Downloads: Onlangse aflaaie
   Recent Downloads Description: Speel video’s wat u afgelaai het
   Recent Downloads Empty: Video’s wat u aflaai, verskyn hier
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Stoor in Gunstelinge
+  Save to Watch Later: Stoor in Kyk later
+  Save to Playlist: Stoor in afspeellys
+  Add to Queue: Voeg by tou
+  Download: Laai af
+
 Mobile Navigation:
   home: Tuis
   subscriptions: Intekeninge

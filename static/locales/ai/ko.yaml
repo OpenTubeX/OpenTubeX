@@ -826,6 +826,7 @@ Settings:
       Tooltip: 페이지를 열 때 댓글을 불러오고 스크롤하면 더 많은 댓글을 불러옵니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
+    Share Menu Playlist: 공유한 동영상을 저장할 재생목록
     Sections:
       Startup and Tabs: 시작 및 탭
       Language and Region: 언어 및 지역
@@ -2869,6 +2870,8 @@ Share:
   No YouTube Link: "공유된 텍스트에 지원되는 YouTube 링크가 없습니다."
   Loading Video Information: "동영상 정보 불러오는 중…"
   Video Information Failed: "동영상 정보를 불러올 수 없습니다. 다시 시도하거나 링크를 여세요."
+  No YouTube Video: 공유된 텍스트에 YouTube 동영상 링크가 없습니다.
+  Playlist Not Found: 공유한 동영상을 저장할 재생목록을 만드세요.
   Share Link: "링크 공유"
   Share failed: "링크를 공유할 수 없습니다"
   Share Post: 게시물 공유
@@ -3140,6 +3143,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: 동영상 및 오디오 스트림을 서버를 통해 중계합니다. YouTube는 스트림을 요청한 주소에만 제공하므로, 서버가 사용자의 인터넷 연결을 공유하는 경우가 아니면 켜 두세요. 썸네일은 항상 YouTube에서 직접 불러옵니다.
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
+    Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
     Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
     Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
   Proxy Settings:
@@ -3642,6 +3646,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "근처 기기 권한이 거부되었습니다."
   Local Network: "로컬 네트워크에서 기기를 검색하고 동영상을 전송하며, 기기 간 설정과 데이터를 동기화합니다."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: 즐겨찾기에 저장
+  Save to Watch Later: 나중에 볼 동영상에 저장
+  Save to Playlist: 재생목록에 저장
+  Add to Queue: 대기열에 추가
+  Download: 다운로드
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

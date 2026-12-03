@@ -727,6 +727,7 @@ Settings:
       Tooltip: ページを開いたときにコメントを読み込み、スクロールに合わせてさらに読み込みます。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
+    Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
       Startup and Tabs: 起動とタブ
       Language and Region: 言語と地域
@@ -2493,6 +2494,8 @@ Share:
   No YouTube Link: "共有されたテキストに対応する YouTube リンクが含まれていません。"
   Loading Video Information: "動画情報を読み込み中…"
   Video Information Failed: "動画情報を読み込めませんでした。再試行するか、リンクを開いてください。"
+  No YouTube Video: 共有されたテキストに YouTube 動画のリンクが含まれていません。
+  Playlist Not Found: 共有された動画を保存する再生リストを作成してください。
   Share Link: "リンクを共有"
   Share failed: "リンクを共有できませんでした"
   Timestamp Link Copied: 再生時刻付きリンクをクリップボードにコピーしました
@@ -2753,6 +2756,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: 動画と音声のストリームをサーバー経由で中継します。YouTube はリクエスト元のアドレスにのみストリームを提供するため、サーバーとインターネット接続を共有している場合を除き、オンのままにしてください。サムネイルは常に YouTube から直接読み込まれます。
     Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
+    Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
     Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
     Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターとチャンネルの説明はYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。動画の言語は、YouTubeが示している場合は音声から判断し、それ以外の場合はテキストから検出します。チャンネル名は常に元のテキストのままです。
   Proxy Settings:
@@ -3186,6 +3190,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"
   Local Network: "ローカルネットワーク上のデバイスを検出して動画をキャストし、デバイス間で設定とデータを同期します。"
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: お気に入りに保存
+  Save to Watch Later: 後で見るに保存
+  Save to Playlist: 再生リストに保存
+  Add to Queue: キューに追加
+  Download: ダウンロード
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

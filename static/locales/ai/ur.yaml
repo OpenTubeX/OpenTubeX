@@ -783,6 +783,7 @@ Settings:
       Tooltip: صفحہ کھلنے پر تبصرے لوڈ کریں اور اسکرول کرتے ہوئے مزید تبصرے لوڈ کریں۔
     Haptic Feedback: ہیپٹک فیڈبیک
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
+    Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
       Startup and Tabs: آغاز اور ٹیبز
       Language and Region: زبان اور خطہ
@@ -2616,6 +2617,8 @@ Share:
   No YouTube Link: شیئر کیے گئے متن میں کوئی معاون YouTube لنک نہیں ہے۔
   Loading Video Information: ویڈیو کی معلومات لوڈ ہو رہی ہیں…
   Video Information Failed: ویڈیو کی معلومات لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں یا لنک کھولیں۔
+  No YouTube Video: شیئر کیے گئے متن میں YouTube ویڈیو کا لنک نہیں ہے۔
+  Playlist Not Found: شیئر کی گئی ویڈیوز محفوظ کرنے کے لیے ایک پلے لسٹ بنائیں۔
   Share Link: لنک شیئر کریں
   Share failed: لنک شیئر نہیں ہو سکا
   Timestamp Link Copied: ٹائم اسٹیمپ لنک کلپ بورڈ پر کاپی ہو گیا
@@ -2877,6 +2880,7 @@ Tooltips:
     Remember Tab Navigation History: ہر ٹیب کی پیچھے اور آگے کی نیویگیشن ہسٹری محفوظ ہوتی ہے اور OpenTubeX دوبارہ شروع ہونے پر بحال ہو جاتی ہے۔
     Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور خودکار ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
     Ignore System Haptics Setting: Android کی ترتیبات میں ٹچ فیڈبیک بند ہونے پر بھی لمبے دباؤ اور اشاروں پر وائبریٹ کریں۔
+    Share Menu Playlist: سسٹم کے شیئر مینو میں پلے لسٹ کا اندراج ویڈیوز کو اس پلے لسٹ میں محفوظ کرتا ہے۔
     Content Language: وہ زبان جس میں YouTube ویڈیو کے عنوانات اور تفصیلات کا ترجمہ کرتا ہے، اگر ترجمہ موجود ہو، اور جسے تاریخوں اور گنتیوں کے لیے استعمال کرتا ہے۔ صرف مقامی API پر لاگو ہوتا ہے۔
     Untranslated Languages: '"وہ زبانیں جو آپ پڑھتے ہیں" دوسری زبانوں میں ویڈیو عنوانات، تفصیلات اور چیپٹرز، اور چینل کی تفصیلات کے YouTube کے ترجمے برقرار رکھتا ہے۔ آپ ایپ کی زبان، مواد کی زبان اور "ترجمہ" کے تحت شامل کی گئی زبانیں پڑھتے ہیں۔ جب YouTube ویڈیو کی زبان بتاتا ہے تو وہ اس کی آڈیو سے لی جاتی ہے، ورنہ اسے متن سے پہچانا جاتا ہے۔ چینل کے نام ہمیشہ اپنا اصل متن برقرار رکھتے ہیں۔'
   Proxy Settings:
@@ -3326,6 +3330,14 @@ Home Widgets:
   Recent Downloads: حالیہ ڈاؤن لوڈز
   Recent Downloads Description: اپنی ڈاؤن لوڈ کردہ ویڈیوز چلائیں
   Recent Downloads Empty: جو ویڈیوز آپ ڈاؤن لوڈ کریں گے وہ یہاں ظاہر ہوں گی
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: پسندیدہ میں محفوظ کریں
+  Save to Watch Later: بعد میں دیکھیں میں محفوظ کریں
+  Save to Playlist: پلے لسٹ میں محفوظ کریں
+  Add to Queue: قطار میں شامل کریں
+  Download: ڈاؤن لوڈ
+
 Mobile Navigation:
   home: ہوم
   subscriptions: اشتراکات

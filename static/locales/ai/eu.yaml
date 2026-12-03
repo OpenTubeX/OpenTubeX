@@ -727,6 +727,7 @@ Settings:
       Tooltip: Kargatu iruzkinak orria irekitzean eta kargatu gehiago korritu ahala.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
+    Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
       Startup and Tabs: Abioa eta fitxak
       Language and Region: Hizkuntza eta eskualdea
@@ -2503,6 +2504,8 @@ Share:
   No YouTube Link: "Partekatutako testuak ez du onartutako YouTube estekarik."
   Loading Video Information: "Bideoaren informazioa kargatzen…"
   Video Information Failed: "Ezin izan da bideoaren informazioa kargatu. Saiatu berriro edo ireki esteka."
+  No YouTube Video: Partekatutako testuak ez du YouTube bideo baten estekarik.
+  Playlist Not Found: Sortu erreprodukzio-zerrenda bat partekatutako bideoak bertan gordetzeko.
   Share Link: "Partekatu esteka"
   Share failed: "Ezin izan da esteka partekatu"
   Timestamp Link Copied: Denbora-markaren esteka arbelean kopiatu da
@@ -2763,6 +2766,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
+    Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
     Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
   Proxy Settings:
@@ -3196,6 +3200,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."
   Local Network: "Sare lokaleko gailuak aurkitu eta bideoak haietara igorri, eta ezarpenak eta datuak gailuen artean sinkronizatu."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Gorde Gogokoetan
+  Save to Watch Later: Gorde Ikusi geroago zerrendan
+  Save to Playlist: Gorde erreprodukzio-zerrendan
+  Add to Queue: Gehitu ilarara
+  Download: Deskargatu
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

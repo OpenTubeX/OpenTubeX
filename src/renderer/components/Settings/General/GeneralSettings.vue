@@ -366,6 +366,22 @@
             @change="store.dispatch('updateEnablePullToRefresh', $event)"
           />
         </FtSettingsRow>
+        <FtSettingsRow
+          v-if="!IS_IOS"
+          :description="t('Tooltips.General Settings.Share Menu Playlist')"
+          :title="t('Settings.General Settings.Share Menu Playlist')"
+          :icon="['fas', 'share-nodes']"
+        >
+          <FtSelect
+            hide-label
+            :placeholder="t('Settings.General Settings.Share Menu Playlist')"
+            :value="sharePlaylistId"
+            setting-key="sharePlaylistId"
+            :select-names="sharePlaylists.map(playlist => playlist.playlistName)"
+            :select-values="sharePlaylists.map(playlist => playlist._id)"
+            @change="store.dispatch('updateSharePlaylistId', $event)"
+          />
+        </FtSettingsRow>
       </template>
     </div>
     <FtRelatedSettings topic="notifications" />
@@ -462,6 +478,7 @@ import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGE
 import allLocales from '../../../../../static/locales/activeLocales.json'
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
+import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
 import {
   DATE_FORMAT_OPTIONS,
@@ -497,6 +514,12 @@ initializePlatformInfo()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const checkForUpdates = computed(() => store.getters.getCheckForUpdates)
+
+// Favorites has its own entry in the share menu.
+const sharePlaylists = computed(() => store.getters.getAllPlaylists
+  .filter(playlist => playlist._id !== 'favorites')
+  .toSorted((a, b) => a.playlistName.localeCompare(b.playlistName, locale.value)))
+const sharePlaylistId = computed(() => getSharePlaylistId() ?? '')
 
 /**
  * @param {boolean} value

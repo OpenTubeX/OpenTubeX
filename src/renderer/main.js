@@ -23,7 +23,7 @@ import { initializeAndroidDynamicColors } from './helpers/dynamicColors'
 import { observeAndroidNetworkMetered } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import { networkMetered } from './helpers/player/meteredNetworkQuality'
-import { isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
+import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
 // Only the positioning and stacking rules are used, FtToast supplies the design
@@ -63,7 +63,7 @@ const tabNavigation = initializeTabNavigationService(router, store, { preloadRou
 if (isAndroidBackgroundRenderer) {
   // Loaded only here, as its datastore import would load NeDB at startup,
   // which throws in the desktop app.
-  import('./startup/androidBackgroundTasks').then(({ runAndroidBackgroundTasks }) => runAndroidBackgroundTasks(store))
+  import('./startup/androidBackgroundTasks').then(({ runAndroidBackgroundTasks }) => runAndroidBackgroundTasks(store, androidBackgroundRendererReason()))
 } else {
   startApp()
 }

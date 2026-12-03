@@ -745,6 +745,7 @@ Settings:
       Tooltip: Last inn kommentarar når sida opnar seg, og last inn fleire medan du blar.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
+    Share Menu Playlist: Speleliste for delte videoar
     Sections:
       Startup and Tabs: Oppstart og faner
       Language and Region: Språk og region
@@ -2793,6 +2794,8 @@ Share:
   No YouTube Link: "Den delte teksten inneheld inga støtta YouTube-lenkje."
   Loading Video Information: "Lastar videoinformasjon…"
   Video Information Failed: "Klarte ikkje å laste videoinformasjon. Prøv igjen eller opne lenkja."
+  No YouTube Video: Den delte teksten inneheld inga lenkje til ein YouTube-video.
+  Playlist Not Found: Lag ei speleliste som delte videoar kan lagrast i.
   Share Link: "Del lenkje"
   Share failed: "Klarte ikkje å dele lenkja"
   Share Post: Del innlegget
@@ -3064,6 +3067,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Sender video- og lydstraumar vidare gjennom tenaren. La dette vere på med mindre tenaren deler internettilkoplinga di, fordi YouTube berre leverer straumar til adressa som bad om dei. Miniatyrbilete blir alltid lasta direkte frå YouTube.
     Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Av gøymer òg varselvala.
     Ignore System Haptics Setting: Vibrer ved lange trykk og rørsler sjølv når berøringstilbakemelding er slått av i Android-innstillingane.
+    Share Menu Playlist: Spelelisteoppføringa i delingsmenyen til systemet lagrar videoar i denne spelelista.
     Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
     Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
   Proxy Settings:
@@ -3581,6 +3585,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Løyve til einingar i nærleiken vart avvist."
   Local Network: "Finn einingar på det lokale nettverket og cast videoar til dei, og synkroniser innstillingar og data mellom einingar."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Lagre i Favorittar
+  Save to Watch Later: Lagre i Sjå seinare
+  Save to Playlist: Lagre i speleliste
+  Add to Queue: Legg til i køen
+  Download: Last ned
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -258,6 +258,7 @@ export const SYNC_SETTING_LABELS = {
   playlistGridColumns: 'Settings.General Settings.Grid Columns.Playlist Grid Columns',
   preferredCaptionLocale: 'Settings.Player Settings.Caption Appearance.Preferred Language',
   quickBookmarkTargetPlaylistId: 'User Playlists.Quick Bookmark Icon',
+  sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
   subscriptionTabs: 'Settings.Subscription Tabs.Title',

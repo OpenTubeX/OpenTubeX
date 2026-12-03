@@ -727,6 +727,7 @@ Settings:
       Tooltip: A hozzászólások betöltése az oldal megnyitásakor, görgetéskor pedig további hozzászólások betöltése.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
+    Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
       Startup and Tabs: Indítás és lapok
       Language and Region: Nyelv és régió
@@ -2493,6 +2494,8 @@ Share:
   No YouTube Link: "A megosztott szöveg nem tartalmaz támogatott YouTube-hivatkozást."
   Loading Video Information: "Videóadatok betöltése…"
   Video Information Failed: "Nem sikerült betölteni a videó adatait. Próbáld újra, vagy nyisd meg a hivatkozást."
+  No YouTube Video: A megosztott szöveg nem tartalmaz YouTube-videóra mutató hivatkozást.
+  Playlist Not Found: Hozz létre egy lejátszási listát a megosztott videók mentéséhez.
   Share Link: "Hivatkozás megosztása"
   Share failed: "Nem sikerült megosztani a hivatkozást"
   Timestamp Link Copied: Időbélyeges hivatkozás a vágólapra másolva
@@ -2754,6 +2757,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: A videó- és hangadatfolyamokat a kiszolgálón keresztül továbbítja. Hagyja bekapcsolva, kivéve ha a kiszolgáló ugyanazt az internetkapcsolatot használja, mint Ön, mert a YouTube csak annak a címnek küldi az adatfolyamokat, amely kérte őket. A bélyegképek mindig közvetlenül a YouTube-ról töltődnek be.
     Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
+    Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
     Content Language: Az a nyelv, amelyre a YouTube lefordítja a videók címét és leírását, ha van fordításuk, és amelyet a dátumokhoz és számokhoz használ. Csak a helyi API-ra vonatkozik.
     Untranslated Languages: A „Nyelvek, amelyeken olvas” beállítás megtartja a más nyelvű videók címeinek, leírásainak és fejezeteinek, valamint a csatornák leírásainak YouTube-os fordítását. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A videó nyelve a hangjából származik, ha a YouTube megadja, egyébként a szövegből ismeri fel az alkalmazás. A csatornanevek mindig megtartják eredeti szövegüket.
   Proxy Settings:
@@ -3187,6 +3191,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "A közeli eszközök engedélye megtagadva."
   Local Network: "Eszközök keresése a helyi hálózaton és videók átküldése rájuk, valamint a beállítások és adatok szinkronizálása az eszközök között."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Mentés a Kedvencekbe
+  Save to Watch Later: 'Mentés: Megnézendő'
+  Save to Playlist: Mentés lejátszási listába
+  Add to Queue: Hozzáadás a lejátszási sorhoz
+  Download: Letöltés
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

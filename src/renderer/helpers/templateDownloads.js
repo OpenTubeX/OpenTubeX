@@ -53,6 +53,19 @@ function targetKey(target) {
   return target.playlistKey ? `playlist:${target.playlistKey}` : null
 }
 
+/**
+ * Marks the target's download as starting, unless it already is.
+ * @param {DownloadTarget} target
+ * @returns {(() => void) | null} ends the mark, or null when it was starting
+ */
+export function claimDownloadStart(target) {
+  const key = targetKey(target)
+  if (key === null) return () => {}
+  if (startingTargets.has(key)) return null
+  startingTargets.add(key)
+  return () => startingTargets.delete(key)
+}
+
 function openDownloadsButton(t) {
   return {
     label: t('Downloads.Open Downloads'),
@@ -68,8 +81,8 @@ function openDownloadsButton(t) {
  * @param {{ t: Function, locale: string }} i18n
  */
 export async function startTemplateDownload(templateValue, target, { t, locale }) {
-  const key = targetKey(target)
-  if ((key !== null && startingTargets.has(key)) || findActiveDownload(store.getters.getYtDlpDownloads, target)) {
+  const release = findActiveDownload(store.getters.getYtDlpDownloads, target) ? null : claimDownloadStart(target)
+  if (release === null) {
     showToast({
       message: t('Downloads.Already Downloading', { title: target.title }),
       icon: ['fas', 'download'],
@@ -78,11 +91,10 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
     return
   }
 
-  if (key !== null) startingTargets.add(key)
   try {
     await requestTemplateDownload(templateValue, target, { t, locale })
   } finally {
-    if (key !== null) startingTargets.delete(key)
+    release()
   }
 }
 
@@ -104,11 +116,37 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
     if (!folder) return
   }
 
+  const started = await downloadWithTemplate(templateValue, target, locale)
+  if (started === null) return
+  const { result, options } = started
+
+  if (result != null && 'id' in result) {
+    showToast({
+      message: t('Downloads.Download Started', { title: target.title }),
+      icon: ['fas', 'download'],
+      buttons: [openDownloadsButton(t)]
+    })
+  } else {
+    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
+  }
+}
+
+/**
+ * Starts a download with a template's options, without asking or reporting anything.
+ * @param {string} templateValue
+ * @param {DownloadTarget} target
+ * @param {string} locale
+ * @param {{ remember?: boolean, askNotificationPermission?: boolean }} [options]
+ *   `remember` marks the template as the last used one, as picking it from a menu does.
+ * @returns {Promise<{ result: { id: number } | { error: string } | null, options: object } | null>}
+ *   null when the template no longer exists
+ */
+export async function downloadWithTemplate(templateValue, target, locale, { remember = true, askNotificationPermission = true } = {}) {
   const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
-  if (templateOptions === null) return
+  if (templateOptions === null) return null
   // The menus mark the last used template, and the download prompt starts from it. Stored before
   // the download starts, so renaming or deleting the template in the meantime still updates it.
-  store.dispatch('updateYtDlpSelectedTemplate', templateValue)
+  if (remember) store.dispatch('updateYtDlpSelectedTemplate', templateValue)
 
   const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
   let result
@@ -125,20 +163,11 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
       title: target.title,
       thumbnail: target.thumbnail ?? '',
       template: templateValue
-    })
+    }, undefined, { askNotificationPermission })
   } catch {
     result = null
   }
-
-  if (result != null && 'id' in result) {
-    showToast({
-      message: t('Downloads.Download Started', { title: target.title }),
-      icon: ['fas', 'download'],
-      buttons: [openDownloadsButton(t)]
-    })
-  } else {
-    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
-  }
+  return { result, options }
 }
 
 function templateIcon(mode) {

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { appLockStrings, homeWidgetStrings, loadTranslator, locales, root } from './nativeTranslations.mjs'
+import { appLockStrings, homeWidgetStrings, loadTranslator, locales, root, shareMenuStrings } from './nativeTranslations.mjs'
 
 // Android still resolves Hebrew and Indonesian through their legacy language codes.
 const legacyLanguages = { he: 'iw', id: 'in' }
@@ -30,7 +30,8 @@ export function escapeAndroidString(value) {
 
 const resourceFiles = [
   ['widget_strings.xml', 'Home Widgets', homeWidgetStrings],
-  ['app_lock_strings.xml', 'App Lock', appLockStrings]
+  ['app_lock_strings.xml', 'App Lock', appLockStrings],
+  ['share_strings.xml', 'Share Menu', shareMenuStrings]
 ]
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

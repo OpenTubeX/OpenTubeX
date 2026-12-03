@@ -706,6 +706,7 @@ Settings:
       Tooltip: Load comments when the page opens and load more comments as you scroll.
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
+    Share Menu Playlist: Playlist for shared videos
     Sections:
       Startup and Tabs: Startup and tabs
       Language and Region: Language and region
@@ -2377,6 +2378,8 @@ Share:
   No YouTube Link: "The shared text does not contain a supported YouTube link."
   Loading Video Information: "Loading video information…"
   Video Information Failed: "Could not load video information. Try again or open the link."
+  No YouTube Video: The shared text does not contain a YouTube video link.
+  Playlist Not Found: Create a playlist to save shared videos to.
   Share Link: "Share Link"
   Share failed: "Could not share the link"
   Timestamp Link Copied: Timestamp link copied to clipboard
@@ -2634,6 +2637,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube.
     Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
+    Share Menu Playlist: The playlist entry of the system share menu saves videos to this playlist.
     Untranslated Languages: "Languages you read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text."
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
@@ -3062,6 +3066,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Nearby devices permission was denied."
   Local Network: "Discover and cast videos to devices on your local network, and sync settings and data across devices."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Save to Favourites
+  Save to Watch Later: Save to Watch Later
+  Save to Playlist: Save to playlist
+  Add to Queue: Add to queue
+  Download: Download
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

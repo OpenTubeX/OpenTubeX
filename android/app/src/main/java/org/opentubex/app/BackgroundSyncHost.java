@@ -11,7 +11,7 @@ import com.getcapacitor.CapacitorWebView;
 
 /**
  * Stands in for the activity that a Capacitor bridge requires, so the renderer
- * can sync while the app is closed. A worker cannot start an activity, so
+ * can sync or run the share menu's actions while the app is closed. A worker cannot start an activity, so
  * Android never creates or shows this one: it has no window, and the
  * application context serves as its base context.
  */
@@ -25,14 +25,14 @@ final class BackgroundSyncHost extends AppCompatActivity {
 
     private final CapacitorWebView webView;
 
-    BackgroundSyncHost(Context context) {
+    BackgroundSyncHost(Context context, String reason) {
         Context application = context.getApplicationContext();
         attachBaseContext(application);
         setIntent(new Intent(Intent.ACTION_MAIN));
         webView = new HiddenWebView(application);
         // Added before the bridge loads the page, which an interface added
         // later would only reach after a reload.
-        webView.addJavascriptInterface(new Marker(), MARKER_INTERFACE);
+        webView.addJavascriptInterface(new Marker(reason), MARKER_INTERFACE);
     }
 
     /** Capacitor's bridge builder looks up the WebView in the activity's layout. */
@@ -43,6 +43,18 @@ final class BackgroundSyncHost extends AppCompatActivity {
     }
 
     private static final class Marker {
+        private final String reason;
+
+        Marker(String reason) {
+            this.reason = reason;
+        }
+
+        /** Why the renderer was loaded, see BackgroundSyncRenderer's reasons. */
+        @JavascriptInterface
+        public String reason() {
+            return reason;
+        }
+
         @JavascriptInterface
         public boolean bundlesYtDlp() {
             return BuildConfig.BUNDLES_YT_DLP;

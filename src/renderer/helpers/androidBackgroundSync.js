@@ -19,6 +19,15 @@ const periodicTasks = []
  */
 export const isAndroidBackgroundRenderer = Boolean(BackgroundSync) && 'OpenTubeXBackgroundSync' in window
 
+/**
+ * Why the hidden renderer was loaded: by the periodic job, or by the system
+ * share menu to run only the actions it queued.
+ * @returns {'periodic' | 'share'}
+ */
+export function androidBackgroundRendererReason() {
+  return window.OpenTubeXBackgroundSync.reason() === 'share' ? 'share' : 'periodic'
+}
+
 /** Tells the periodic job that the hidden renderer's tasks ended. */
 export function finishAndroidBackgroundTasks() {
   return BackgroundSync.finishHiddenSync()

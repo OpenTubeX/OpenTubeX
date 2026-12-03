@@ -769,6 +769,7 @@ Settings:
       Tooltip: Ŝargi komentojn kiam la paĝo malfermiĝas kaj ŝargi pliajn dum vi rulumas.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
+    Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
       Startup and Tabs: Startigo kaj langetoj
       Language and Region: Lingvo kaj regiono
@@ -2549,6 +2550,8 @@ Share:
   No YouTube Link: La kunhavigita teksto ne enhavas subtenatan ligilon de YouTube.
   Loading Video Information: Ŝargado de informoj pri videaĵo…
   Video Information Failed: Ne eblis ŝargi informojn pri videaĵo. Provu denove aŭ malfermu la ligilon.
+  No YouTube Video: La kunhavigita teksto ne enhavas ligilon al YouTube-videaĵo.
+  Playlist Not Found: Kreu ludliston por konservi kunhavigitajn videaĵojn.
   Share Link: Kunhavigi ligilon
   Share failed: Ne eblis kunhavigi la ligilon
   Timestamp Link Copied: Ligilo kun tempindiko kopiita al la tondujo
@@ -2809,6 +2812,7 @@ Tooltips:
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
+    Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
     Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
   Proxy Settings:
@@ -3254,6 +3258,14 @@ Home Widgets:
   Recent Downloads: Lastatempaj elŝutoj
   Recent Downloads Description: Ludi videaĵojn, kiujn vi elŝutis
   Recent Downloads Empty: Videaĵoj, kiujn vi elŝutas, aperas ĉi tie
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Konservi al Plej ŝatataj
+  Save to Watch Later: Konservi al Spekti poste
+  Save to Playlist: Konservi al ludlisto
+  Add to Queue: Aldoni al vico
+  Download: Elŝuti
+
 Mobile Navigation:
   home: Hejmo
   subscriptions: Abonoj

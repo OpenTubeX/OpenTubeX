@@ -844,6 +844,7 @@ Settings:
       Tooltip: Naloži komentarje ob odprtju strani in med pomikanjem naloži več komentarjev.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
+    Share Menu Playlist: Seznam predvajanja za deljene videoposnetke
     Sections:
       Startup and Tabs: Zagon in zavihki
       Language and Region: Jezik in regija
@@ -2964,6 +2965,8 @@ Share:
   No YouTube Link: "Deljeno besedilo ne vsebuje podprte povezave YouTube."
   Loading Video Information: "Nalaganje informacij o videoposnetku…"
   Video Information Failed: "Informacij o videoposnetku ni bilo mogoče naložiti. Poskusite znova ali odprite povezavo."
+  No YouTube Video: Deljeno besedilo ne vsebuje povezave do videoposnetka YouTube.
+  Playlist Not Found: Ustvarite seznam predvajanja, na katerega se bodo shranjevali deljeni videoposnetki.
   Share Link: "Deli povezavo"
   Share failed: "Povezave ni bilo mogoče deliti"
   Share Post: Deli objavo
@@ -3248,6 +3251,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Video in zvočne tokove posreduje prek strežnika. To možnost pustite vklopljeno, razen če strežnik uporablja isto internetno povezavo kot vi, saj YouTube tokove pošilja samo naslovu, ki jih je zahteval. Sličice se vedno naložijo neposredno z YouTuba.
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
+    Share Menu Playlist: Vnos seznama predvajanja v sistemskem meniju za deljenje shrani videoposnetke na ta seznam predvajanja.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
     Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
   Proxy Settings:
@@ -3771,6 +3775,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Dovoljenje za naprave v bližini je bilo zavrnjeno."
   Local Network: "Poiščite naprave v lokalnem omrežju in vanje predvajajte videoposnetke ter sinhronizirajte nastavitve in podatke med napravami."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Shrani med priljubljene
+  Save to Watch Later: Shrani v Za poznejši ogled
+  Save to Playlist: Shrani na seznam predvajanja
+  Add to Queue: Dodaj v čakalno vrsto
+  Download: Prenesi
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

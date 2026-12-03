@@ -288,6 +288,21 @@ test('subscription activity resolves to its control even with a partially transl
   })
 })
 
+test('settings search finds the share menu playlist only in the Android app', () => {
+  const label = getAtPath(locale, 'Settings.General Settings.Share Menu Playlist')
+  for (const [isCapacitor, isIos, found] of [[true, false, true], [true, true, false], [false, false, false]]) {
+    const entries = createSettingsSearchIndex({
+      sections: [{ type: 'general', title: 'General', description: '' }],
+      tm: path => getAtPath(locale, path),
+      store: { getters: {} },
+      usingElectron: !isCapacitor,
+      isCapacitor,
+      isIos,
+    }).get('general')
+    assert.equal(entries.some(entry => entry.label === label), found)
+  }
+})
+
 test('related settings links each open one setting on desktop', async () => {
   const { RELATED_SETTINGS } = await import('../../src/renderer/helpers/relatedSettings.js')
   const store = {

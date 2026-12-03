@@ -98,6 +98,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'playlistBookmarks',
   'playlistReverseStates',
   'quickBookmarkTargetPlaylistId',
+  'sharePlaylistId',
   'userPlaylistsCustomOrder',
   'userPlaylistsPinnedIds',
   'channelPlaybackSpeeds',

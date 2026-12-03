@@ -728,6 +728,7 @@ Settings:
       Tooltip: Muat komentar saat halaman dibuka dan muat lebih banyak komentar saat Anda menggulir.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
+    Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
       Startup and Tabs: Mulai aplikasi dan tab
       Language and Region: Bahasa dan wilayah
@@ -2520,6 +2521,8 @@ Share:
   No YouTube Link: "Teks yang dibagikan tidak berisi tautan YouTube yang didukung."
   Loading Video Information: "Memuat informasi video…"
   Video Information Failed: "Tidak dapat memuat informasi video. Coba lagi atau buka tautan."
+  No YouTube Video: Teks yang dibagikan tidak berisi tautan video YouTube.
+  Playlist Not Found: Buat daftar putar untuk menyimpan video yang dibagikan.
   Share Link: "Bagikan tautan"
   Share failed: "Tidak dapat membagikan tautan"
   Timestamp Link Copied: Tautan stempel waktu disalin ke papan klip
@@ -2780,6 +2783,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Meneruskan stream video dan audio melalui server. Biarkan tetap aktif kecuali server menggunakan koneksi internet yang sama dengan Anda, karena YouTube hanya mengirim stream ke alamat yang memintanya. Thumbnail selalu dimuat langsung dari YouTube.
     Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
+    Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
     Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
     Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
   Proxy Settings:
@@ -3213,6 +3217,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."
   Local Network: "Temukan perangkat di jaringan lokal Anda dan transmisikan video ke perangkat tersebut, serta sinkronkan pengaturan dan data antarperangkat."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Simpan ke Favorit
+  Save to Watch Later: Simpan ke Tonton Nanti
+  Save to Playlist: Simpan ke daftar putar
+  Add to Queue: Tambahkan ke antrean
+  Download: Unduh
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

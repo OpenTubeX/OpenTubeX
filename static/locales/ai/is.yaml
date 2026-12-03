@@ -727,6 +727,7 @@ Settings:
       Tooltip: Hlaða athugasemdum þegar síðan opnast og hlaða fleirum þegar þú flettir.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
+    Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
       Startup and Tabs: Ræsing og flipar
       Language and Region: Tungumál og svæði
@@ -2509,6 +2510,8 @@ Share:
   No YouTube Link: "Samnýtti textinn inniheldur ekki studdan YouTube-tengil."
   Loading Video Information: "Hleð upplýsingum um myndskeið…"
   Video Information Failed: "Ekki tókst að hlaða upplýsingum um myndskeið. Reyndu aftur eða opnaðu tengilinn."
+  No YouTube Video: Samnýtti textinn inniheldur ekki tengil á YouTube-myndskeið.
+  Playlist Not Found: Búðu til spilunarlista til að vista samnýtt myndskeið á.
   Share Link: "Deila tengli"
   Share failed: "Ekki tókst að deila tenglinum"
   Timestamp Link Copied: Tengill með tímamerki afritaður á klippispjald
@@ -2769,6 +2772,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Beinir mynd- og hljóðstreymum í gegnum netþjóninn. Hafðu kveikt á þessu nema netþjónninn deili nettengingunni þinni, því YouTube afhendir streymi aðeins því vistfangi sem bað um þau. Smámyndir hlaðast alltaf beint frá YouTube.
     Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
+    Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
     Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda, og á lýsingum rása, á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Tungumál myndbands er fengið úr hljóði þess þegar YouTube tilgreinir það, annars er það greint út frá textanum. Heiti rása halda alltaf upprunalegum texta sínum.
   Proxy Settings:
@@ -3202,6 +3206,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."
   Local Network: "Finna tæki á staðarnetinu og senda myndskeið í þau, og samstilla stillingar og gögn milli tækja."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Vista í Eftirlæti
+  Save to Watch Later: Vista í Horfa síðar
+  Save to Playlist: Vista á spilunarlista
+  Add to Queue: Bæta í biðröð
+  Download: Sækja
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -659,6 +659,7 @@ Settings:
       Tooltip: Laadi kommentaarid lehe avamisel ja laadi kerimisel rohkem kommentaare.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
+    Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
       Startup and Tabs: Käivitamine ja vahekaardid
       Language and Region: Keel ja piirkond
@@ -2426,6 +2427,8 @@ Share:
   No YouTube Link: "Jagatud tekst ei sisalda toetatud YouTube’i linki."
   Loading Video Information: "Video teabe laadimine…"
   Video Information Failed: "Video teavet ei saanud laadida. Proovi uuesti või ava link."
+  No YouTube Video: Jagatud tekst ei sisalda YouTube’i video linki.
+  Playlist Not Found: Loo esitusloend, kuhu jagatud videod salvestada.
   Share Link: "Jaga linki"
   Share failed: "Linki ei õnnestunud jagada"
   Timestamp Link Copied: Ajatempliga link kopeeriti lõikelauale
@@ -2687,6 +2690,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
     Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
+    Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
     Untranslated Languages: Valik „Keeled, mida loete“ säilitab YouTube'i tõlked muukeelsete videote pealkirjadele, kirjeldustele ja peatükkidele ning muukeelsete kanalite kirjeldustele. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Video keel võetakse selle helist, kui YouTube selle nimetab, muidu tuvastatakse see tekstist. Kanalite nimed säilitavad alati oma algse teksti.
   Proxy Settings:
@@ -3115,6 +3119,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Läheduses olevate seadmete luba keelati."
   Local Network: "Leia seadmeid kohalikust võrgust ja edasta neisse videoid ning sünkrooni seadeid ja andmeid seadmete vahel."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Salvesta lemmikutesse
+  Save to Watch Later: Salvesta loendisse Vaata hiljem
+  Save to Playlist: Salvesta esitusloendisse
+  Add to Queue: Lisa järjekorda
+  Download: Laadi alla
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

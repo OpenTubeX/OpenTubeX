@@ -728,6 +728,7 @@ Settings:
       Tooltip: Llwytho sylwadau pan fydd y dudalen yn agor a llwytho rhagor o sylwadau wrth i chi sgrolio.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
+    Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
       Startup and Tabs: Cychwyn a thabiau
       Language and Region: Iaith a rhanbarth
@@ -2530,6 +2531,8 @@ Share:
   No YouTube Link: "Nid yw’r testun a rannwyd yn cynnwys dolen YouTube a gefnogir."
   Loading Video Information: "Yn llwytho gwybodaeth y fideo…"
   Video Information Failed: "Methu llwytho gwybodaeth y fideo. Rhowch gynnig arall arni neu agorwch y ddolen."
+  No YouTube Video: Nid yw’r testun a rannwyd yn cynnwys dolen i fideo YouTube.
+  Playlist Not Found: Crëwch restr chwarae i gadw fideos a rannwyd iddi.
   Share Link: "Rhannu dolen"
   Share failed: "Methu rhannu’r ddolen"
   Timestamp Link Copied: Wedi copïo dolen y stamp amser i'r clipfwrdd
@@ -2791,6 +2794,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
     Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
+    Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
     Content Language: Yr iaith y mae YouTube yn cyfieithu teitlau a disgrifiadau fideos iddi, os oes cyfieithiad, ac yn ei defnyddio ar gyfer dyddiadau a rhifau. Yn berthnasol i'r API lleol yn unig.
     Untranslated Languages: Mae "Ieithoedd rydych yn eu darllen" yn cadw cyfieithiadau YouTube o deitlau, disgrifiadau a phenodau fideos, ac o ddisgrifiadau sianeli, mewn ieithoedd eraill. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Daw iaith fideo o'i sain pan fydd YouTube yn ei henwi, fel arall caiff ei chanfod o'r testun. Mae enwau sianeli bob amser yn cadw eu testun gwreiddiol.
   Proxy Settings:
@@ -3225,6 +3229,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Gwrthodwyd caniatâd dyfeisiau cyfagos."
   Local Network: "Canfod dyfeisiau ar eich rhwydwaith lleol a chastio fideos iddynt, a chysoni gosodiadau a data rhwng dyfeisiau."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Cadw i Ffefrynnau
+  Save to Watch Later: Cadw i Gwylio Nes Ymlaen
+  Save to Playlist: Cadw i restr chwarae
+  Add to Queue: Ychwanegu at y ciw
+  Download: Lawrlwytho
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

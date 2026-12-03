@@ -727,6 +727,7 @@ Settings:
       Tooltip: Kargañ an evezhiadennoù pa vez digoret ar bajenn ha kargañ muioc'h a evezhiadennoù en ur zibunañ.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
+    Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
     Sections:
       Startup and Tabs: Loc'hañ hag ivinelloù
       Language and Region: Yezh ha rannvro
@@ -2504,6 +2505,8 @@ Share:
   No YouTube Link: "N’eus liamm YouTube skoret ebet en destenn rannet."
   Loading Video Information: "O kargañ titouroù ar video…"
   Video Information Failed: "N’haller ket kargañ titouroù ar video. Klaskit en-dro pe digorit al liamm."
+  No YouTube Video: N’eus liamm video YouTube ebet en destenn rannet.
+  Playlist Not Found: Krouit ur roll-videoioù evit enrollañ ar videoioù rannet.
   Share Link: "Rannañ al liamm"
   Share failed: "N’eus ket bet gallet rannañ al liamm"
   Timestamp Link Copied: "Eilet eo bet al liamm gant ar mare er golver"
@@ -2764,6 +2767,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Treuzkas a ra ar gwazhioù video ha son dre ar servijer. Lezit an dra-se gweredekaet nemet ma implij ar servijer an hevelep kennask internet ha c'hwi, rak YouTube ne gas ar gwazhioù nemet d'ar chomlec'h en deus o goulennet. Ar skeudennoùigoù a vez karget war-eeun diouzh YouTube bepred.
     Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
+    Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
     Content Language: Ar yezh ma tro YouTube titloù ha deskrivadurioù ar videoioù enni, mard eus un droidigezh, hag a implij evit an deiziadoù hag an niveroù. Evit an API lec'hel hepken.
     Untranslated Languages: "\"Yezhoù a lennit\" a vir troidigezhioù YouTube evit titloù, deskrivadurioù ha chabistroù ar videoioù, hag evit deskrivadurioù ar chadennoù, e yezhoù all. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan \"Troidigezh\". Yezh ur video a zeu eus e son pa vez meneget gant YouTube, a-hend-all e vez dinoet diouzh an destenn. Anvioù ar chadennoù a vir atav o zestenn orin."
   Proxy Settings:
@@ -3197,6 +3201,14 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Nac’het eo bet an aotre evit an trevnadoù tost."
   Local Network: "Kavout trevnadoù war ho rouedad lec'hel ha skignañ videoioù warno, ha goubredañ an arventennoù hag ar roadennoù etre trevnadoù."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: Enrollañ e Ma re well
+  Save to Watch Later: Enrollañ e Da sellet diwezhatoc’h
+  Save to Playlist: Enrollañ en ur roll-videoioù
+  Add to Queue: Ouzhpennañ d’al lost
+  Download: Pellgargañ
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

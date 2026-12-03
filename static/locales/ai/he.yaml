@@ -732,6 +732,7 @@ Settings:
       Tooltip: טעינת תגובות בעת פתיחת הדף וטעינת תגובות נוספות בזמן הגלילה.
     Haptic Feedback: משוב רטט
     Ignore System Haptics Setting: התעלמות מהגדרת המשוב הרטט של המערכת
+    Share Menu Playlist: רשימת נגינה לסרטונים ששותפו
     Sections:
       Startup and Tabs: הפעלה וכרטיסיות
       Language and Region: שפה ואזור
@@ -2551,6 +2552,8 @@ Share:
   No YouTube Link: "הטקסט ששותף אינו מכיל קישור YouTube נתמך."
   Loading Video Information: "טוען מידע על הסרטון…"
   Video Information Failed: "לא ניתן לטעון מידע על הסרטון. נסו שוב או פתחו את הקישור."
+  No YouTube Video: הטקסט ששותף אינו מכיל קישור לסרטון YouTube.
+  Playlist Not Found: צרו רשימת נגינה לשמירת סרטונים ששותפו.
   Share Link: "שיתוף קישור"
   Share failed: "לא ניתן לשתף את הקישור"
   Timestamp Link Copied: הקישור לנקודת הזמן הועתק ללוח
@@ -2812,6 +2815,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: מעביר את סטרימי הווידאו והשמע דרך השרת. מומלץ להשאיר אפשרות זו פעילה, אלא אם השרת חולק את חיבור האינטרנט שלך, כי YouTube מגיש סטרימים רק לכתובת שביקשה אותם. תמונות ממוזערות נטענות תמיד ישירות מ־YouTube.
     Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. כבויות מסתיר גם את אפשרויות ההתראות.
     Ignore System Haptics Setting: רטט בלחיצה ארוכה ובמחוות גם כאשר משוב המגע כבוי בהגדרות Android.
+    Share Menu Playlist: הפריט של רשימת הנגינה בתפריט השיתוף של המערכת שומר סרטונים ברשימת נגינה זו.
     Content Language: השפה שאליה YouTube מתרגם כותרות ותיאורים של סרטונים, אם יש להם תרגום, ושבה הוא מציג תאריכים ומספרים. חל רק על ה-API המקומי.
     Untranslated Languages: „שפות שביכולתך לקרוא” שומרת על התרגומים של YouTube לכותרות, לתיאורים ולפרקים של סרטונים ולתיאורים של ערוצים בשפות אחרות. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. שפת הסרטון נלקחת מהשמע שלו כש־YouTube מציין אותה, ואחרת היא מזוהה מהטקסט. שמות ערוצים תמיד נשארים בטקסט המקורי.
   Proxy Settings:
@@ -3250,6 +3254,14 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "ההרשאה למכשירים בקרבת מקום נדחתה."
   Local Network: "איתור מכשירים ברשת המקומית והעברת סרטונים אליהם, וסנכרון הגדרות ונתונים בין מכשירים."
+
+# Entries of the Android share menu; they follow the system language.
+Share Menu:
+  Save to Favorites: שמירה במועדפים
+  Save to Watch Later: שמירה ב״לצפייה בהמשך״
+  Save to Playlist: שמירה ברשימת נגינה
+  Add to Queue: הוספה לתור
+  Download: הורדה
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:
