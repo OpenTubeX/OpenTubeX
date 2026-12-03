@@ -86,7 +86,9 @@ async function sync(store) {
  * @param {import('vuex').Store<any>} store
  */
 async function runShareActions(store) {
-  const actions = await pendingShareActions()
+  // The app runs those that hidden renderers failed at too often.
+  const runsHere = entry => entry.runsHidden !== false
+  const actions = (await pendingShareActions()).filter(runsHere)
   if (actions.length === 0) return
   if (await store.dispatch('grabAllProfiles', i18n.global.t('Profile.All Channels')) === null) {
     throw new Error('Unable to load the profiles')
@@ -100,7 +102,7 @@ async function runShareActions(store) {
       if (!store.state.playlists.playlistsReady) throw new Error('Unable to load the playlists')
       await drainShareActions(
         async ({ action, text }) => (await runShareAction(action, text, signal)).message,
-        entry => shareActionScope(entry.scope) === scope
+        entry => runsHere(entry) && shareActionScope(entry.scope) === scope
       )
     } finally {
       setDataScope(null)

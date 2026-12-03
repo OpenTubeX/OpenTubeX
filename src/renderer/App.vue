@@ -2338,8 +2338,11 @@ onMounted(async () => {
     if (isCapacitor) {
       removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
       // Loaded later, as it includes the link parsers and the playlist and download code.
-      removeShareActions = await import('./helpers/appShareActions')
-        .then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
+      const removeActions = appUnmounted
+        ? null
+        : await import('./helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
+      if (appUnmounted) removeActions?.()
+      else removeShareActions = removeActions
     }
     if (showAutoSyncNotice) {
       showAutoSyncNoticeOnce(release => {

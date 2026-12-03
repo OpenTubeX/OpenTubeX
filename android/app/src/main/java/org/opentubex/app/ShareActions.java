@@ -67,11 +67,13 @@ final class ShareActions {
         } catch (JSONException error) {
             return false;
         }
-        write(context, actions);
-        return true;
+        return write(context, actions);
     }
 
-    /** The queued actions, without their bookkeeping. */
+    /**
+     * The queued actions, without their bookkeeping. A hidden renderer runs
+     * only those with `runsHidden`; the app runs the others once it opens.
+     */
     static synchronized JSONArray list(Context context) {
         JSONArray actions = read(context);
         JSONArray result = new JSONArray();
@@ -83,7 +85,8 @@ final class ShareActions {
                     .put("id", action.optString("id"))
                     .put("action", action.optString("action"))
                     .put("text", action.optString("text"))
-                    .put("scope", action.isNull("scope") ? JSONObject.NULL : action.optString("scope")));
+                    .put("scope", action.isNull("scope") ? JSONObject.NULL : action.optString("scope"))
+                    .put("runsHidden", action.optInt("hiddenAttempts") <= MAXIMUM_HIDDEN_ATTEMPTS));
             } catch (JSONException ignored) { }
         }
         return result;
@@ -106,7 +109,8 @@ final class ShareActions {
     }
 
     /**
-     * Counts a hidden renderer's attempt at every queued action.
+     * Counts a hidden renderer's attempt at every queued action. Those that
+     * used up their attempts go past the limit, so the renderer skips them.
      * @return whether any of them is worth an attempt
      */
     static synchronized boolean beginHiddenAttempt(Context context) {
@@ -116,10 +120,9 @@ final class ShareActions {
             JSONObject action = actions.optJSONObject(i);
             if (action == null) continue;
             int attempts = action.optInt("hiddenAttempts");
-            if (attempts >= MAXIMUM_HIDDEN_ATTEMPTS) continue;
-            worthIt = true;
+            if (attempts < MAXIMUM_HIDDEN_ATTEMPTS) worthIt = true;
             try {
-                action.put("hiddenAttempts", attempts + 1);
+                action.put("hiddenAttempts", Math.min(attempts, MAXIMUM_HIDDEN_ATTEMPTS) + 1);
             } catch (JSONException ignored) { }
         }
         if (worthIt) write(context, actions);
@@ -204,9 +207,10 @@ final class ShareActions {
         }
     }
 
-    private static void write(Context context, JSONArray actions) {
+    /** @return whether it was saved */
+    private static boolean write(Context context, JSONArray actions) {
         // Committed before the share menu's activity finishes, as Android can
         // end the process right after.
-        preferences(context).edit().putString(ACTIONS_KEY, actions.toString()).commit();
+        return preferences(context).edit().putString(ACTIONS_KEY, actions.toString()).commit();
     }
 }

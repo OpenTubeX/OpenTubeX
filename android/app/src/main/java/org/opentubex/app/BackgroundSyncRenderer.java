@@ -119,6 +119,8 @@ final class BackgroundSyncRenderer {
             Log.e(LOG_TAG, "Unable to load the renderer for background sync", error);
             bridge = null;
             run.done.countDown();
+            // Tries again while the share menu's actions have attempts left.
+            if (ShareActions.needsHiddenAttempt(run.context)) ShareActionWorker.enqueue(run.context);
             return;
         }
         // As in MainActivity: keep native requests stateless, and keep plugins

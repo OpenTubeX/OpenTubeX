@@ -99,8 +99,9 @@ public class AndroidSharePluginTest {
         assertNull(ShareActions.actionOf(context, new ComponentName(context, MainActivity.class.getName())));
         assertNull(ShareActions.actionOf(context, new ComponentName("org.example", prefix + ".ShareToFavoritesActivity")));
 
-        for (int i = 0; i < ShareActions.list(context).length(); i++) {
-            ShareActions.remove(context, ShareActions.list(context).getJSONObject(i).getString("id"));
+        JSONArray leftover = ShareActions.list(context);
+        for (int i = 0; i < leftover.length(); i++) {
+            ShareActions.remove(context, leftover.getJSONObject(i).getString("id"));
         }
         assertFalse(ShareActions.add(context, "delete", "https://youtu.be/abcdefghijk"));
         assertFalse(ShareActions.add(context, ShareActions.QUEUE, ""));
@@ -124,9 +125,18 @@ public class AndroidSharePluginTest {
             assertTrue(ShareActions.needsHiddenAttempt(context));
             assertTrue(ShareActions.beginHiddenAttempt(context));
         }
+        assertTrue(actions.getJSONObject(0).getBoolean("runsHidden"));
+        assertTrue(ShareActions.list(context).getJSONObject(0).getBoolean("runsHidden"));
         assertFalse(ShareActions.needsHiddenAttempt(context));
         assertFalse(ShareActions.beginHiddenAttempt(context));
-        assertEquals(1, ShareActions.list(context).length());
+        // A hidden renderer that a later share starts skips it.
+        assertTrue(ShareActions.add(context, ShareActions.FAVORITES, "https://youtu.be/abcdefghijk"));
+        assertTrue(ShareActions.beginHiddenAttempt(context));
+        JSONArray queued = ShareActions.list(context);
+        assertEquals(2, queued.length());
+        assertFalse(queued.getJSONObject(0).getBoolean("runsHidden"));
+        assertTrue(queued.getJSONObject(1).getBoolean("runsHidden"));
+        ShareActions.remove(context, queued.getJSONObject(1).getString("id"));
         ShareActions.remove(context, actions.getJSONObject(0).getString("id"));
         assertTrue(ShareActions.isEmpty(context));
         assertTrue(ShareActions.awaitEmpty(context, false, 0, () -> false));

@@ -50,6 +50,7 @@ const [{ runShareAction, shareActionScope }] = await importWithStubs([sourceUrl(
     },
     findActiveDownload: (downloads, target) => Object.values(downloads)
       .find(entry => entry.videoId === target.videoId && entry.status === 'downloading'),
+    claimDownloadStart: () => () => {},
   },
   [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
   // As in the hidden renderer, whose store has no downloads
@@ -187,4 +188,8 @@ test('the share queue completes every action, also failed ones, and runs actions
   }
   assert.deepEqual(completed, [['a', 'saved'], ['b', undefined], ['c', 'downloaded']])
   assert.deepEqual(queue.map(entry => entry.id), ['other'])
+  // An action the closing app interrupted stays queued for the next renderer.
+  await queueModule.drainShareActions(async () => { throw new DOMException('Closing', 'AbortError') })
+  assert.deepEqual(queue.map(entry => entry.id), ['other'])
+  assert.equal(completed.length, 3)
 })
