@@ -3216,6 +3216,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Otsi Twitchist"
   Search Placeholder: "Kategooriad ja kanalid"
+  Following: "Jälgitavad"
+  Offline: "Võrguühenduseta"
+  No Followed Channels: "Sa ei jälgi veel ühtegi Twitchi kanalit."
+  No Followed Channels Live: "Ükski sinu jälgitavatest kanalitest pole praegu otse-eetris."
 Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus

@@ -3290,6 +3290,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch を検索"
   Search Placeholder: "カテゴリーとチャンネル"
+  Following: "フォロー中"
+  Offline: "オフライン"
+  No Followed Channels: "まだ Twitch チャンネルをフォローしていません。"
+  No Followed Channels Live: "フォロー中のチャンネルで現在ライブ配信中のものはありません。"
 New Incognito Tab: 新しいシークレット タブ
 Incognito Tab: シークレット タブ
 Text Translation:

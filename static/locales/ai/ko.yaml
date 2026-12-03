@@ -3746,6 +3746,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch 검색"
   Search Placeholder: "카테고리 및 채널"
+  Following: "팔로잉"
+  Offline: "오프라인"
+  No Followed Channels: "아직 팔로우한 Twitch 채널이 없습니다."
+  No Followed Channels Live: "팔로우한 채널 중 지금 생방송 중인 채널이 없습니다."
 New Incognito Tab: 새 시크릿 탭
 Incognito Tab: 시크릿 탭
 Text Translation:

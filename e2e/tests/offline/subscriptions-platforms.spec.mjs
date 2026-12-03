@@ -686,6 +686,34 @@ test.describe('Channels on other platforms', () => {
     await expect(results).toHaveText(['Chess'])
   })
 
+  test.describe('with followed Twitch channels', () => {
+    const GONE_CHANNEL = { id: '1003', login: 'gone', name: 'Gone', avatar: AVATAR }
+    test.use({ seed: { settings: { ...SETTINGS, followedChannels: [followed(OTHER_CHANNEL), followed(CHANNEL), followed(GONE_CHANNEL)] } } })
+
+    test('lists the followed channels on the Twitch page, the live ones first', async ({ page }) => {
+      const liveStream = { id: 'stream-1', title: 'Live right now', createdAt: new Date(now - 600000).toISOString(), viewersCount: 42, previewImageURL: 'https://twitch.example.test/live.jpg' }
+      // Twitch no longer knows the third channel
+      const requests = await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL, { stream: liveStream }), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) })
+      await goTo(page, 'twitch')
+      await page.getByRole('tab', { name: 'Following' }).click()
+      await expect(page.locator(`${activeTab} [data-twitch-following="live"] .h3Title`)).toHaveText(['Live right now'])
+      await expect(page.locator(`${activeTab} [data-twitch-following="offline"] .h3Title`)).toHaveText(['Gone', 'Other'])
+      expect(requests.some(variables => variables.ids?.length === 3)).toBe(true)
+
+      // A search covers all of Twitch, so it moves on to the channels
+      const search = page.getByRole('searchbox', { name: 'Search Twitch' })
+      await search.fill('Other')
+      await search.press('Enter')
+      await expect(page.getByRole('tab', { name: 'Channels' })).toHaveAttribute('aria-selected', 'true')
+      await expect(page.locator(`${activeTab} .platformSearch .ft-list-item .h3Title`)).toHaveText(['Other'])
+
+      // Going back to the followed channels clears it
+      await page.getByRole('tab', { name: 'Following' }).click()
+      await expect(search).toHaveValue('')
+      await expect(page.locator(`${activeTab} [data-twitch-following="live"] .h3Title`)).toHaveText(['Live right now'])
+    })
+  })
+
   test.describe('with a followed channel and every YouTube feed hidden', () => {
     test.use({
       seed: {

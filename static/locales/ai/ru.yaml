@@ -3274,6 +3274,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Поиск в Twitch"
   Search Placeholder: "Категории и каналы"
+  Following: "Отслеживаемые"
+  Offline: "Не в сети"
+  No Followed Channels: "Вы пока не отслеживаете ни одного канала на Twitch."
+  No Followed Channels Live: "Ни один из отслеживаемых каналов сейчас не ведёт трансляцию."
 New Incognito Tab: Новая вкладка инкогнито
 Incognito Tab: Вкладка инкогнито
 Text Translation:

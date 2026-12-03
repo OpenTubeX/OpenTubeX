@@ -3280,6 +3280,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"
   Search Placeholder: "Categories and channels"
+  Following: "Following"
+  Offline: "Offline"
+  No Followed Channels: "You don't follow any Twitch channels yet."
+  No Followed Channels Live: "None of the channels you follow are live right now."
 New Incognito Tab: New Incognito Tab
 Incognito Tab: Incognito tab
 Text Translation:
