@@ -99,6 +99,38 @@ test('Hide Comments controls post comments without hiding the post', async ({ pa
   await expect(page.getByText('Post with optional comments', { exact: true })).toBeVisible()
 })
 
+test('shows deleted posts as unavailable instead of an API error', async ({ page }) => {
+  // YouTube cannot resolve the links of deleted posts
+  await page.route('**/youtubei/v1/navigation/resolve_url?**', route => route.fulfill({
+    status: 404, json: { error: { code: 404, status: 'NOT_FOUND' } }
+  }))
+  // and shows no post on their pages
+  await page.route('**/youtubei/v1/browse?**', route => route.fulfill({ json: { contents: {} } }))
+  // and Invidious passes YouTube's answer on
+  await page.route('**/api/v1/resolveurl/?**', route => route.fulfill({
+    status: 500, json: { error: 'Error: non 200 status code. Youtube API returned status code 404. See <a href="https://docs.invidious.io/youtube-errors-explained/">' }
+  }))
+  let invidiousPostRequests = 0
+  await page.route('**/api/v1/post/**', route => {
+    invidiousPostRequests++
+    return route.fulfill({ status: 500, contentType: 'text/html', body: '<html></html>' })
+  })
+
+  const message = page.getByText('This post was deleted or does not exist', { exact: true })
+  for (const [backendPreference, query] of [['local', {}], ['local', { authorId: 'UC-test-channel-id' }], ['invidious', {}]]) {
+    await page.evaluate(async backend => {
+      await window.$store.dispatch('updateBackendPreference', backend)
+      await window.$store.dispatch('updateBackendFallback', true)
+    }, backendPreference)
+    const tab = await page.evaluate(query => window.ftElectron.tabs.create({ route: '/post/e2e-deleted-post', query }), query)
+    await expect(message).toBeVisible()
+    await page.evaluate(tabId => window.ftElectron.tabs.close(tabId), tab.id)
+    await expect(message).toBeHidden()
+  }
+  await expect(page.locator('.toast')).toHaveCount(0)
+  expect(invidiousPostRequests).toBe(0)
+})
+
 test.describe('with a YouTube account', () => {
   const ACCOUNT_POST_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
   const POST_ID = 'UgkxExamplePostIdentifier0123456789'

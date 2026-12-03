@@ -199,6 +199,14 @@ export function createPostPageParams(postId, channelId) {
 }
 
 /**
+ * The channel of a post, from the parameters of its page's link.
+ * @param {string} params like `createPostPageParams` makes them
+ */
+export function getPostPageChannelId(params) {
+  return atob(params).match(/UC[\w-]{22}/)?.[0] ?? null
+}
+
+/**
  * @typedef {{ count: number, ratio: number }} PollChoiceShare
  * @typedef {{ selected: PollChoiceShare, unselected: PollChoiceShare }} PollChoiceResult
  *   `selected` counts the viewer's vote for the choice, and `unselected` leaves it out

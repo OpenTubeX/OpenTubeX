@@ -2082,6 +2082,7 @@ Channel:
   All Results: Allt
   Posts:
     Original post unavailable: "Upprunalega færslan er ekki tiltæk"
+    Post unavailable: "Þessari færslu hefur verið eytt eða hún er ekki til"
     Members-only video hidden by OpenTubeX: "OpenTubeX faldi myndskeið eingöngu fyrir meðlimi"
     Video hidden by OpenTubeX because of its title: "OpenTubeX faldi myndskeiðið því titill þess inniheldur falinn texta"
     Correct: "Rétt"

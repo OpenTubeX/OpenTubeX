@@ -2149,6 +2149,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "На гэтым канале ёсць відэа, але ніводнае не ўдалося паказаць. Паспрабуйце загрузіць больш"
   Posts:
     Original post unavailable: "Арыгінальны допіс недаступны"
+    Post unavailable: "Гэты допіс выдалены або не існуе"
     Members-only video hidden by OpenTubeX: "OpenTubeX схаваў відэа толькі для ўдзельнікаў"
     Video hidden by OpenTubeX because of its title: "OpenTubeX схаваў відэа, бо яго назва змяшчае схаваны тэкст"
     Correct: "Правільна"

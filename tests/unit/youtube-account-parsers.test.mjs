@@ -6,6 +6,7 @@ import {
   createCommentParams,
   createPostCommentsContinuation,
   createPostPageParams,
+  getPostPageChannelId,
   createReplyParams,
   isCommentActionSuccessful,
   parseAccountProfiles,
@@ -486,6 +487,8 @@ test('encodes poll votes, quiz answers and post ratings like the website', () =>
   assert.deepEqual([...Buffer.from(createPostPageParams('Ugkxpost', 'UCchannel'), 'base64')], [
     0xc2, 0x03, 32, 0x12, 9, ...bytes('UCchannel'), 0x1a, 8, ...bytes('Ugkxpost'), 0x5a, 9, ...bytes('UCchannel')
   ])
+  // Channel IDs can contain underscores and hyphens.
+  assert.equal(getPostPageChannelId(createPostPageParams('Ugkx-post_id', 'UCaaaaaaaaaaaaaaaaa-_bbb')), 'UCaaaaaaaaaaaaaaaaa-_bbb')
 })
 
 test('reads the share of each poll choice with and without the viewer\'s vote', () => {

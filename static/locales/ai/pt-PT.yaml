@@ -2063,6 +2063,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Este canal tem vídeos, mas nenhum pôde ser apresentado. Tente carregar mais"
   Posts:
     Original post unavailable: "Publicação original indisponível"
+    Post unavailable: "Esta publicação foi eliminada ou não existe"
     Members-only video hidden by OpenTubeX: "Vídeo só para membros ocultado pelo OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Vídeo ocultado pelo OpenTubeX porque o título contém texto oculto"
     Correct: "Correto"

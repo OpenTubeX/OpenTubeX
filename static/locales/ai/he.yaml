@@ -2118,6 +2118,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "בערוץ הזה יש סרטונים, אך לא ניתן היה להציג אף אחד מהם. נסו לטעון עוד"
   Posts:
     Original post unavailable: "הפוסט המקורי אינו זמין"
+    Post unavailable: "הפוסט הזה נמחק או שאינו קיים"
     Members-only video hidden by OpenTubeX: "OpenTubeX הסתיר סרטון לחברי ערוץ בלבד"
     Video hidden by OpenTubeX because of its title: "OpenTubeX הסתיר את הסרטון כי הכותרת שלו מכילה טקסט מוסתר"
     Correct: "נכון"

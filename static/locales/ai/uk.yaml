@@ -2114,6 +2114,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "На цьому каналі є відео, але жодне не вдалося показати. Спробуйте завантажити ще"
   Posts:
     Original post unavailable: "Оригінальний допис недоступний"
+    Post unavailable: "Цей допис видалено або він не існує"
     Members-only video hidden by OpenTubeX: "OpenTubeX приховав відео лише для спонсорів"
     Video hidden by OpenTubeX because of its title: "OpenTubeX приховав відео, бо його назва містить прихований текст"
     Correct: "Правильно"

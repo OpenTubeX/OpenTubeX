@@ -2378,6 +2378,7 @@ Channel:
     Reveal Answers: 답변 표시
     Hide Answers: 답변 숨기기
     Original post unavailable: "원본 게시물을 사용할 수 없음"
+    Post unavailable: "이 게시물은 삭제되었거나 존재하지 않습니다"
     Members-only video hidden by OpenTubeX: "OpenTubeX에서 숨긴 회원 전용 동영상"
     Video hidden by OpenTubeX because of its title: "제목에 숨긴 텍스트가 포함되어 OpenTubeX에서 숨긴 동영상"
     Correct: "정답"

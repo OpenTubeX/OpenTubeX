@@ -2089,6 +2089,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Kanal ini memiliki video, tetapi tidak ada yang dapat ditampilkan. Coba muat lebih banyak"
   Posts:
     Original post unavailable: "Postingan asli tidak tersedia"
+    Post unavailable: "Postingan ini telah dihapus atau tidak ada"
     Members-only video hidden by OpenTubeX: "Video khusus anggota disembunyikan oleh OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video disembunyikan oleh OpenTubeX karena judulnya berisi teks yang disembunyikan"
     Correct: "Benar"
