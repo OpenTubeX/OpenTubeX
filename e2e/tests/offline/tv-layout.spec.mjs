@@ -1,5 +1,5 @@
-import { expect, goTo, setWindowSize, test } from '../../helpers/app.mjs'
-import { activeTab, findWatchComponent, waitForPlayback } from '../../helpers/player.mjs'
+import { expect, getViewport, goTo, setWindowSize, test } from '../../helpers/app.mjs'
+import { activeTab, expectDockedToBottomRight, findWatchComponent, waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry } from '../../helpers/watch.mjs'
 
@@ -165,4 +165,23 @@ test('a video plays on the whole screen, where Back shows what plays next and th
   await expect(page).toHaveURL(/#\/home/)
   await expect(page.locator('.ftVideoPlayer')).toHaveCount(0)
   await expect(card).toBeFocused()
+})
+
+test('the mini player docks in the corner after the video leaves the whole screen', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'home')
+  // The rail opened under the pointer covers the row, so the remote opens the video.
+  await page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`).first().focus()
+  await page.keyboard.press('Enter')
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  await waitForPlayback(page)
+
+  await player.focus()
+  await page.keyboard.press('s')
+  await expect(player).not.toHaveClass(/\bfullWindow\b/)
+  await page.mouse.move(480, 400)
+  await page.mouse.wheel(0, 1500)
+  await expect(player).toHaveClass(/\bscrollMiniPlayer\b/)
+  await expectDockedToBottomRight(player, await getViewport(page))
 })
