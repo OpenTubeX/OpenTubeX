@@ -104,7 +104,11 @@
     content: '';
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-start: 50%;
+
+    /* Physical, like the translation, since names and titles can take the
+       other direction from their content (`dir="auto"`). */
+    /* stylelint-disable-next-line liberty/use-logical-spec */
+    left: 50%;
     inline-size: max(48px, 100%);
     block-size: 48px;
     transform: translate(-50%, -50%);

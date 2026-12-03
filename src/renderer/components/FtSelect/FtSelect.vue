@@ -262,7 +262,6 @@
                 :aria-selected="isSelectedValue(selectValues[index])"
                 :aria-disabled="disabledValues.includes(selectValues[index]) || null"
                 :aria-describedby="optionGroupLabels[optionGroups[index]] ? `${id}-group-${optionGroups[index]}` : null"
-                :dir="isLocaleSelector ? 'auto' : null"
                 :lang="isLocaleSelector && selectValues[index] !== 'system' && selectValues[index] !== '' ? selectValues[index] : null"
                 @mousedown.prevent
                 @pointermove="activeIndex = index"
@@ -289,7 +288,11 @@
                   :style="optionColors[index] == null ? null : { '--option-color': optionColors[index] }"
                   aria-hidden="true"
                 />
-                <span class="optionName">
+                <!-- Only the name takes its direction from its content, so the radio and icon stay on the UI's side. -->
+                <span
+                  class="optionName"
+                  :dir="isLocaleSelector ? 'auto' : null"
+                >
                   <slot
                     name="option"
                     :label="name"

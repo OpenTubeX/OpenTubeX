@@ -31,6 +31,14 @@ for (const baseTheme of ['openTubeXDark']) {
           for (const { label, missingSpace } of clipping) {
             expect(missingSpace, `${direction}: ${label} fits inside its option`).toBeLessThanOrEqual(0.01)
           }
+          // In the other direction, the locale's name keeps its own (`dir="auto"`), but stays clear of the arrow.
+          expect(await select.evaluate(button => {
+            const range = document.createRange()
+            range.selectNodeContents(button.querySelector('.selectedValue'))
+            const text = range.getBoundingClientRect()
+            const arrow = button.parentElement.querySelector('.iconSelect').getBoundingClientRect()
+            return text.right > arrow.left && text.left < arrow.right
+          }), `${direction}: the selected value overlaps the arrow`).toBe(false)
         }
         await select.press('Escape')
       }

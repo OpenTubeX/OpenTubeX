@@ -222,9 +222,19 @@
 .channelName {
   color: var(--tertiary-text-color);
   font-weight: bold;
-  padding-inline-end: 5px;
+  /* stylelint-disable-next-line liberty/use-logical-spec */
+  padding-right: 5px;
   text-decoration: none;
 }
+
+/* Names take their direction from their content (`dir="auto"`), so physical
+   spacing keeps the gap before the message on the UI's side when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
+:dir(rtl) > .channelName {
+  padding-right: 0;
+  padding-left: 5px;
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 .liveChatTimestamp {
   color: var(--tertiary-text-color);
@@ -492,10 +502,20 @@
   color: #2196f3;
 }
 
+/* stylelint-disable liberty/use-logical-spec */
+.channelName.owner {
+  margin-right: 2px;
+  padding-inline: 5px;
+}
+
+:dir(rtl) > .channelName.owner {
+  margin-right: 0;
+  margin-left: 2px;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
 .owner {
-  margin-inline-end: 2px;
   padding-block: 1px;
-  padding-inline-start: 5px;
   background-color: var(--primary-color);
   border-radius: var(--shape-corner-extra-small);
   color: var(--text-with-main-color);

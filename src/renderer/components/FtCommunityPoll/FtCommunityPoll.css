@@ -28,9 +28,18 @@
   inline-size: 6px;
 }
 
+/* Choices take their direction from their content (`dir="auto"`), so physical
+   margins keep the gap beside the circle on the UI's side when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
 .option-text {
-  margin-inline-start: 10px;
+  margin-left: 10px;
 }
+
+.option:dir(rtl) > .option-text {
+  margin-right: 10px;
+  margin-left: 0;
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 /* Choices are neutral filled bars. The transparent border keeps the box size
    of the former outline, and the correct answer recolors it. */
