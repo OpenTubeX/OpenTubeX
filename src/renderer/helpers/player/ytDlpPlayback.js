@@ -1068,7 +1068,8 @@ async function loadYtDlpPlaybackSource(
   if (cachedSource === null) {
     try {
       const entry = await ytDlp.ytDlpPlaybackCacheGet(videoId, effectiveCacheKey)
-      if (entry !== null) {
+      // An IP block recovery may have removed the stored source meanwhile
+      if (entry !== null && generation === playbackSourceCache.generation) {
         const source = {
           ...entry.source,
           captions: entry.source.captions ?? [],
