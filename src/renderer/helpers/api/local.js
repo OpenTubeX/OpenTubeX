@@ -1,5 +1,5 @@
 import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
-import { createPostCommentsContinuation, createPostPageParams, parsePollResults } from './youtube-account-parsers.js'
+import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
@@ -2443,8 +2443,7 @@ export async function getLocalChannelId(url, doLogError = false) {
         // handle redirects like https://www.youtube.com/@wanderbots, which resolves to https://www.youtube.com/Wanderbots, which we need to resolve again
         url = navigationEndpoint.payload.url
       } else if (navigationEndpoint.payload.browseId === 'FEpost_detail') {
-        // convert base64 params to string and get the channelid
-        return atob(navigationEndpoint.payload.params).replaceAll(/[^\d\sA-Za-z-]/g, ' ').trim().split(' ').at(-1)
+        return getPostPageChannelId(navigationEndpoint.payload.params)
       }
     }
   } catch (e) {
@@ -3312,14 +3311,28 @@ export async function getHashtagShortsLocal(hashtagFeed) {
   return new Mixins.Feed(hashtagFeed.actions, response)
 }
 
+/**
+ * @param {string} postId
+ * @param {string} [channelId] resolved from the post when missing
+ * @returns the post, or `null` when it was deleted or never existed
+ */
 export async function getLocalCommunityPost(postId, channelId) {
   const innertube = await createInnertube()
   if (channelId == null) {
-    channelId = await getLocalChannelId('https://www.youtube.com/post/' + postId, true)
+    let postEndpoint
+    try {
+      postEndpoint = await innertube.resolveURL('https://www.youtube.com/post/' + postId)
+    } catch (error) {
+      // YouTube cannot resolve the links of deleted and nonexistent posts
+      if (error instanceof Utils.InnertubeError && error.message.endsWith('status code 404')) return null
+      throw error
+    }
+    channelId = getPostPageChannelId(postEndpoint.payload.params)
   }
 
   const postPage = await innertube.getPost(postId, channelId)
-  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0])
+  // Pages of deleted posts have no post
+  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0] ?? null)
 }
 
 /**

@@ -2096,6 +2096,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Ovaj kanal ima videozapise, ali nijedan se nije mogao prikazati. Pokušajte učitati još"
   Posts:
     Original post unavailable: "Izvorna objava nije dostupna"
+    Post unavailable: "Ova je objava izbrisana ili ne postoji"
     Members-only video hidden by OpenTubeX: "OpenTubeX je sakrio videozapis samo za članove"
     Video hidden by OpenTubeX because of its title: "OpenTubeX je sakrio videozapis jer njegov naslov sadrži skriveni tekst"
     Correct: "Točno"

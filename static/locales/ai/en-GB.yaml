@@ -1956,6 +1956,7 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "This channel has videos but none could be displayed, try fetching more"
   Posts:
     Original post unavailable: "Original post unavailable"
+    Post unavailable: "This post was deleted or does not exist"
     Members-only video hidden by OpenTubeX: "Members-only video hidden by OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video hidden by OpenTubeX because its title contains hidden text"
     Correct: "Correct"

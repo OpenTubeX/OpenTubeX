@@ -2076,6 +2076,7 @@ Channel:
   All Results: 全部
   Posts:
     Original post unavailable: "原始貼文無法使用"
+    Post unavailable: "此貼文已遭刪除或不存在"
     Members-only video hidden by OpenTubeX: "OpenTubeX 已隱藏會員專屬影片"
     Video hidden by OpenTubeX because of its title: "OpenTubeX 已隱藏此影片，因為其標題包含隱藏文字"
     Correct: "正確"

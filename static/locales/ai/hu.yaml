@@ -2076,6 +2076,7 @@ Channel:
   All Results: Összes
   Posts:
     Original post unavailable: "Az eredeti bejegyzés nem érhető el"
+    Post unavailable: "Ezt a bejegyzést törölték, vagy nem létezik"
     Members-only video hidden by OpenTubeX: "Az OpenTubeX elrejtett egy csak tagoknak szóló videót"
     Video hidden by OpenTubeX because of its title: "Az OpenTubeX elrejtette a videót, mert a címe rejtett szöveget tartalmaz"
     Correct: "Helyes"

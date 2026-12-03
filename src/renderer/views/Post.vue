@@ -1,13 +1,24 @@
 <template>
   <div>
     <FtLoader v-if="isLoading" />
-    <FtCard v-else-if="unsupported">
+    <FtCard
+      v-else-if="unsupported"
+      class="messageCard"
+    >
       <p class="message">
         {{ $t('Yattee Server.Unsupported page', { fallbackSetting: $t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') }) }}
       </p>
     </FtCard>
+    <FtCard
+      v-else-if="notFound"
+      class="messageCard"
+    >
+      <p class="message">
+        {{ $t('Channel.Posts.Post unavailable') }}
+      </p>
+    </FtCard>
     <template
-      v-else
+      v-else-if="post"
     >
       <FtCard class="postCard">
         <FtCommunityPost
@@ -66,6 +77,7 @@ const authorId = ref('')
 const post = shallowRef(null)
 const isLoading = ref(true)
 const unsupported = ref(false)
+const notFound = ref(false)
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => {
@@ -98,6 +110,7 @@ async function loadPost() {
   post.value = null
   isLoading.value = true
   unsupported.value = false
+  notFound.value = false
 
   if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
     await loadDataInvidiousAsync(generation)
@@ -106,8 +119,17 @@ async function loadPost() {
   }
 }
 
-function updateTitleAndRoute() {
-  setTabTitle(getPostTabTitle(post.value.author))
+function showLoadedPost(loadedPost) {
+  if (loadedPost === null) {
+    notFound.value = true
+    setTabTitle(getPostTabTitle())
+    isLoading.value = false
+    return
+  }
+
+  post.value = loadedPost
+  authorId.value = loadedPost.authorId
+  setTabTitle(getPostTabTitle(loadedPost.author))
   isLoading.value = false
 
   // If the authorId is missing from the URL we should add it,
@@ -129,9 +151,7 @@ async function loadDataLocalAsync(generation) {
   try {
     const loadedPost = await getLocalCommunityPost(id.value, authorId.value)
     if (generation !== postLoadGeneration) return
-    post.value = loadedPost
-    authorId.value = post.value.authorId
-    updateTitleAndRoute()
+    showLoadedPost(loadedPost)
   } catch (error) {
     if (generation !== postLoadGeneration) return
     console.error(error)
@@ -150,9 +170,7 @@ async function loadDataInvidiousAsync(generation) {
   try {
     const loadedPost = await getInvidiousCommunityPost(id.value, authorId.value)
     if (generation !== postLoadGeneration) return
-    post.value = loadedPost
-    authorId.value = post.value.authorId
-    updateTitleAndRoute()
+    showLoadedPost(loadedPost)
   } catch (error) {
     if (generation !== postLoadGeneration) return
     console.error(error)
@@ -198,9 +216,15 @@ watch([() => route.params.id, subscriptionCacheReady], ([postId, cacheReady]) =>
 </script>
 
 <style scoped>
-/* The card's 3px top padding suits headings with their own margin; the post
-   starts at the card's edge, so pad it like the bottom. */
-.ft-card.postCard {
+/* The card's 3px top padding suits headings with their own margin; posts
+   and messages start at the card's edge, so pad them like the bottom. */
+.ft-card.postCard,
+.ft-card.messageCard {
   padding-block-start: calc(16px * var(--ui-density));
+}
+
+.message {
+  margin: 0;
+  text-align: center;
 }
 </style>

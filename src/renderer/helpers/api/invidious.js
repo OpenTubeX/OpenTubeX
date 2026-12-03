@@ -976,25 +976,32 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
   return { posts: response.comments, continuation: response.continuation ?? null }
 }
 
+/**
+ * @param {string} postId
+ * @param {string} [authorId] resolved from the post when missing
+ * @returns the post, or `null` when it was deleted or never existed
+ */
 export async function getInvidiousCommunityPost(postId, authorId = null) {
   assertSupportedByYattee('posts')
-  const payload = {
+  if (authorId == null) {
+    try {
+      authorId = (await resolveUrl('https://www.youtube.com/post/' + postId)).ucid
+    } catch (error) {
+      // YouTube cannot resolve the links of deleted and nonexistent posts
+      if (error?.message?.includes('returned status code 404')) return null
+      throw error
+    }
+  }
+
+  const response = await invidiousAPICall({
     resource: 'post',
     id: postId,
-  }
-
-  if (authorId == null) {
-    authorId = await invidiousGetChannelId('https://www.youtube.com/post/' + postId)
-  }
-
-  payload.params = {
-    ucid: authorId
-  }
-
-  const response = await invidiousAPICall(payload)
+    // Instances that can't read the author from the post's link resolve it themselves
+    params: authorId == null ? {} : { ucid: authorId }
+  })
 
   const post = parseInvidiousCommunityData(response.comments[0])
-  post.authorId = authorId
+  post.authorId = authorId ?? response.authorId
 
   return post
 }
