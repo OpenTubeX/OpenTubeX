@@ -495,7 +495,8 @@
 }
 
 .comment {
-  padding: 15px;
+  padding-block: 15px;
+  padding-inline: var(--comment-inline-padding, 15px);
 }
 
 .comment.highlightedComment {
@@ -580,8 +581,8 @@
 
 .commentThumbnail {
   float: inline-start;
-  inline-size: 60px;
-  block-size: 60px;
+  inline-size: var(--comment-avatar-size, 60px);
+  block-size: var(--comment-avatar-size, 60px);
   border-radius: 50%;
 }
 
@@ -590,9 +591,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  inline-size: 60px;
-  block-size: 60px;
-  font-size: 20px;
+  inline-size: var(--comment-avatar-size, 60px);
+  block-size: var(--comment-avatar-size, 60px);
+  font-size: calc(var(--comment-avatar-size, 60px) / 3);
   line-height: 1em;
   color: rgb(0 0 0);
   background-color: rgb(235 160 172);
@@ -608,7 +609,7 @@
   row-gap: 6px;
   font-weight: bold;
   font-size: 14px;
-  margin-inline-start: 68px;
+  margin-inline-start: calc(var(--comment-avatar-size, 60px) + 8px);
   margin-block-start: 0;
   overflow-wrap: break-word;
 }
@@ -639,17 +640,17 @@
   font-size: 14px;
   /* stylelint-disable-next-line liberty/use-logical-spec */
   margin-left: -10px;
-  margin-inline-start: 70px;
+  margin-inline-start: calc(var(--comment-avatar-size, 60px) + 10px);
   overflow-wrap: anywhere;
 }
 
 .commentTranslation {
   margin-block: 2px;
-  margin-inline-start: 60px;
+  margin-inline-start: var(--comment-avatar-size, 60px);
 }
 
 .commentTranslation .commentTranslationButton {
-  max-inline-size: calc(100% - 60px);
+  max-inline-size: calc(100% - var(--comment-avatar-size, 60px));
 }
 
 /* stylelint-disable liberty/use-logical-spec */
@@ -663,7 +664,7 @@
   font-weight: normal;
   font-size: 12px;
   margin-block: 0 5px;
-  margin-inline-start: 68px;
+  margin-inline-start: calc(var(--comment-avatar-size, 60px) + 8px);
 }
 
 .commentDate {
@@ -686,14 +687,14 @@
 
 .commentLikeCount {
   font-size: 11px;
-  margin-inline-start: 70px;
+  margin-inline-start: calc(var(--comment-avatar-size, 60px) + 10px);
   margin-block-start: 0;
 }
 
 /* Lines up with the comment text. */
 .replyComposer,
 .editComposer {
-  margin-inline-start: 60px;
+  margin-inline-start: var(--comment-avatar-size, 60px);
 }
 
 .commentCopyLink,

@@ -83,9 +83,9 @@ watch([width, height], drawPoster, { flush: 'post' })
 <style scoped>
 .commentImageAttachment {
   inline-size: fit-content;
-  max-inline-size: calc(100% - 60px);
+  max-inline-size: calc(100% - var(--comment-avatar-size, 60px));
   margin-block: 8px;
-  margin-inline-start: 60px;
+  margin-inline-start: var(--comment-avatar-size, 60px);
 }
 
 .commentAttachmentImage {

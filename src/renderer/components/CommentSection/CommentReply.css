@@ -1,4 +1,9 @@
 .commentReplyBranch {
+  /* Where the connector meets the reply's avatar, and where its stem runs. */
+  --comment-reply-connector-start: calc(var(--comment-avatar-size, 60px) / 2);
+  --comment-reply-stem-inline-start: calc(var(--comment-inline-padding, 15px) + var(--comment-avatar-size, 60px) / 2);
+  --comment-reply-stem-block-start: calc(15px + var(--comment-avatar-size, 60px));
+
   position: relative;
 }
 
@@ -13,11 +18,11 @@
 
 .commentReplyBranch:not(.commentReplyBranchRoot):last-child::before {
   inset-block-end: auto;
-  block-size: 30px;
+  block-size: var(--comment-reply-connector-start);
 }
 
 .commentReplyBranch:not(.commentReplyBranchRoot).highlightedCommentBranch:last-child::before {
-  block-size: calc(30px + var(--highlighted-comment-offset));
+  block-size: calc(var(--comment-reply-connector-start) + var(--highlighted-comment-offset));
 }
 
 .commentReplyBranchRoot.highlightedCommentBranch::before {
@@ -25,7 +30,7 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  block-size: calc(30px + var(--highlighted-comment-offset));
+  block-size: calc(var(--comment-reply-connector-start) + var(--highlighted-comment-offset));
   border-inline-start: 1px solid var(--comment-parent-thread-line-color, var(--comment-thread-line-color));
   pointer-events: none;
 }
@@ -33,9 +38,9 @@
 .commentReplyConnector {
   position: absolute;
   z-index: 0;
-  inset-block-start: 30px;
+  inset-block-start: var(--comment-reply-connector-start);
   inset-inline-start: 0;
-  inline-size: 15px;
+  inline-size: var(--comment-inline-padding, 15px);
   block-size: 15px;
   border-block-end: 1px solid var(--comment-parent-thread-line-color, var(--comment-thread-line-color));
   border-inline-start: 1px solid var(--comment-parent-thread-line-color, var(--comment-thread-line-color));
@@ -67,15 +72,16 @@
 }
 
 .commentReplyLineToggle {
-  inset-block-end: 30px;
+  inset-block: var(--comment-reply-stem-block-start) 30px;
+  inset-inline-start: calc(var(--comment-reply-stem-inline-start) - 10px);
 }
 
 .highlightedCommentBranch > .commentReplyLineToggle {
-  inset-block-start: calc(75px + var(--highlighted-comment-offset));
+  inset-block-start: calc(var(--comment-reply-stem-block-start) + var(--highlighted-comment-offset));
 }
 
 .highlightedCommentBranch > .commentReplyConnector {
-  inset-block-start: calc(30px + var(--highlighted-comment-offset));
+  inset-block-start: calc(var(--comment-reply-connector-start) + var(--highlighted-comment-offset));
 }
 
 .commentReplyContent {
@@ -90,20 +96,20 @@
 
 .commentReplyChildStem {
   position: absolute;
-  inset-block: 75px 0;
-  inset-inline-start: 45px;
+  inset-block: var(--comment-reply-stem-block-start) 0;
+  inset-inline-start: var(--comment-reply-stem-inline-start);
   border-inline-start: 1px solid var(--comment-thread-line-color);
   pointer-events: none;
 }
 
 .highlightedComment > .commentReplyChildStem {
-  inset-block-start: calc(75px + var(--highlighted-comment-offset));
+  inset-block-start: calc(var(--comment-reply-stem-block-start) + var(--highlighted-comment-offset));
 }
 
 .commentReplyChildren {
   --comment-parent-thread-line-color: var(--comment-thread-line-color);
 
-  margin-inline-start: 45px;
+  margin-inline-start: var(--comment-reply-stem-inline-start);
 }
 
 .commentReplyLineToggle:is(:hover, :focus-visible) ~ .commentReplyContent > .commentReplyChildStem,
@@ -116,4 +122,41 @@
 .commentReplyLineToggle:is(:hover, :focus-visible) ~ .commentReplyChildren,
 .commentReplyChildren:has(> .commentReplyBranch > .commentReplyConnectorToggle:is(:hover, :focus-visible)) {
   --comment-parent-thread-line-color: currentcolor;
+}
+
+/* Narrow comment sections, such as the phone panel, would leave deep replies
+   only a few words per line. Shrink the replies' avatars and indentation, and
+   line replies past the deepest indented level up with their parent. */
+@container comments (inline-size <= 520px) {
+  .commentReplyBranch {
+    --comment-avatar-size: 32px;
+    --comment-inline-padding: 10px;
+  }
+
+  .commentReplyContent .commentThumbnailHidden {
+    font-size: 14px;
+  }
+
+  .commentReplyBranchCapped > .commentReplyChildren {
+    margin-inline-start: 0;
+  }
+
+  /* The line continues straight past the reply's connector to its replies' connectors. */
+  .commentReplyBranchCapped > .commentReplyContent > .commentReplyChildStem {
+    inset-block-start: var(--comment-reply-connector-start);
+    inset-inline-start: 0;
+  }
+
+  .commentReplyBranchCapped > .commentReplyContent.highlightedComment > .commentReplyChildStem {
+    inset-block-start: calc(var(--comment-reply-connector-start) + var(--highlighted-comment-offset));
+  }
+
+  .commentReplyBranchCapped > .commentReplyLineToggle {
+    inset-block-start: calc(var(--comment-reply-connector-start) + 15px);
+    inset-inline-start: -13px;
+  }
+
+  .commentReplyBranchCapped.highlightedCommentBranch > .commentReplyLineToggle {
+    inset-block-start: calc(var(--comment-reply-connector-start) + 15px + var(--highlighted-comment-offset));
+  }
 }
