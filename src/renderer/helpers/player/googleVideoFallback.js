@@ -71,6 +71,11 @@ export function markGoogleVideoHostUnreachable(url) {
   console.warn(`Switching to the backup server because ${hostname} did not respond`)
 }
 
+/** Gives every node another chance, as they may respond to another IP address */
+export function forgetUnreachableGoogleVideoHosts() {
+  unreachableHosts.clear()
+}
+
 /**
  * @param {string} url
  * @returns {string} the URL on the backup server if its node didn't respond before or the user always wants it

@@ -142,6 +142,52 @@ test('only executes the recovery script configured in saved settings', async () 
   assert.equal(calls[0].command, '/saved/recovery.sh')
 })
 
+function loadRunStarter(execute, { closeAllConnections = async () => {} } = {}) {
+  const runStart = source.indexOf('\nconst ipBlockRecoveryScriptCooldownMs')
+  const runEnd = source.indexOf('\n/**', source.indexOf('\nfunction startIpBlockRecoveryScript('))
+  assert.ok(runStart > 0 && runEnd > runStart)
+  const resets = []
+  const record = name => async () => { resets.push(name) }
+  const { start, getRun } = runInNewContext(`let ipBlockRecoveryScriptPromise = null
+    ${source.slice(runStart, runEnd)}
+    ({ start: startIpBlockRecoveryScript, getRun: () => ipBlockRecoveryScriptPromise })`, {
+    executeIpBlockRecoveryScript: execute,
+    session: { defaultSession: { closeAllConnections: async () => { await closeAllConnections(); resets.push('connections') } } },
+    discardPoTokenAttestation: record('attestation'),
+    clearYtDlpPlaybackCache: record('yt-dlp cache'),
+    broadcastToRenderers: channel => resets.push(channel),
+    IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
+    console: { error() {} },
+    // The cooldown must not keep the test process alive
+    setTimeout: (callback, delay) => setTimeout(callback, delay).unref(),
+  })
+  return { start, getRun, resets }
+}
+
+for (const [outcome, execute] of [
+  ['an exit code', async () => ({ exitCode: 1 })],
+  ['an error', async () => { throw new Error('VPN client failed') }],
+]) {
+  test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
+    // The script may have switched the server behind an unchanged proxy URL
+    const { start, getRun, resets } = loadRunStarter(execute)
+    assert.equal(start('/scripts/recover.sh'), true)
+    assert.equal(start('/scripts/recover.sh'), false, 'Only one run at a time')
+    await getRun().catch(() => {})
+    assert.deepEqual(resets.toSorted(), ['attestation', 'connections', 'finished', 'yt-dlp cache'])
+    assert.equal(resets.at(-1), 'finished', 'Windows hear of it once the main process has reset its state')
+  })
+}
+
+test('a failed reset neither fails the run nor skips the other resets', async () => {
+  const { start, getRun, resets } = loadRunStarter(async () => ({ exitCode: 0 }), {
+    closeAllConnections: async () => { throw new Error('closing failed') }
+  })
+  start('/scripts/recover.sh')
+  assert.deepEqual(await getRun(), { exitCode: 0 })
+  assert.deepEqual(resets.toSorted(), ['attestation', 'finished', 'yt-dlp cache'])
+})
+
 test('imported, backed up and synced settings cannot choose programs to execute or yt-dlp arguments', () => {
   for (const key of ['videoIpBlockScriptPath', 'ytDlpPath', 'ytDlpFfmpegPath', 'externalPlayerExecutable', 'ytDlpDownloadCustomArgs', 'ytDlpDownloadTemplates']) {
     assert.ok(NON_TRANSFERABLE_SETTINGS.has(key), key)

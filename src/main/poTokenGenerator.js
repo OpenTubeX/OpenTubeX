@@ -95,6 +95,16 @@ export function mintPoTokenFromAttestation(videoId, proxyUrl) {
   })
 }
 
+/**
+ * Discards the current attestation, as BotGuard made it from an IP address
+ * that a recovery script may just have replaced. Queued, so an attestation
+ * still in progress is discarded too.
+ * @returns {Promise<void>}
+ */
+export function discardPoTokenAttestation() {
+  return enqueueAsyncFunction(discardAttestation)
+}
+
 /** @type {import('electron').Session} */
 let theSession
 /** @type {string} */

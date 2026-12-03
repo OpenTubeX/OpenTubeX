@@ -226,6 +226,14 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
   const result = await page.evaluate(async (recoveryScriptPath) => {
     const store = window.$store
     const tabId = store.getters.getActiveTabId
+    // Windows forget the state of the previous IP address once it finished
+    let finishedNotices = 0
+    const finished = new Promise(resolve => {
+      window.ftElectron.onIpBlockRecoveryScriptFinished(() => {
+        finishedNotices++
+        resolve()
+      })
+    })
     const started = await window.ftElectron.startIpBlockRecoveryScript(recoveryScriptPath)
     const startedAt = performance.now()
     const [acquired] = await Promise.all([
@@ -237,11 +245,13 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
     if (acquired) {
       await window.ftElectron.subscriptionAutoRefresh.release(tabId)
     }
+    await finished
 
-    return { acquired, elapsed, started }
+    return { acquired, elapsed, started, finishedNotices }
   }, scriptPath)
 
   expect(result.started).toBe(true)
   expect(result.acquired).toBe(true)
   expect(result.elapsed).toBeGreaterThanOrEqual(350)
+  expect(result.finishedNotices).toBe(1)
 })

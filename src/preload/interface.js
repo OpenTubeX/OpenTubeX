@@ -207,6 +207,7 @@ ipcRenderer.on(IpcChannels.YT_DLP_BINARY_UPDATED, () => {
 /** @type {Set<{ handler: (videoId: string, scheduled: boolean) => void }>} */
 const liveReminderUpdatedListeners = new Set()
 const videoMetadataCacheClearedListeners = new Set()
+const ipBlockRecoveryScriptFinishedListeners = new Set()
 /** @type {Set<{ handler: (minimized: boolean) => void }>} */
 const windowMinimizedStateListeners = new Set()
 /** @type {Set<{ handler: (focused: boolean) => void }>} */
@@ -217,6 +218,12 @@ const windowFocusedStateListeners = new Set()
 ipcRenderer.on(IpcChannels.LIVE_REMINDER_UPDATED, (_, videoId, scheduled) => {
   for (const { handler } of liveReminderUpdatedListeners) {
     handler(videoId, scheduled)
+  }
+})
+
+ipcRenderer.on(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED, () => {
+  for (const listener of ipBlockRecoveryScriptFinishedListeners) {
+    listener()
   }
 })
 
@@ -729,6 +736,16 @@ export default {
    */
   waitForIpBlockRecoveryScript: async () => {
     await ipcRenderer.invoke(IpcChannels.WAIT_FOR_IP_BLOCK_RECOVERY_SCRIPT)
+  },
+
+  /**
+   * Runs after every IP block recovery run, which may have changed the IP address.
+   * @param {() => void} handler
+   * @returns {() => void}
+   */
+  onIpBlockRecoveryScriptFinished: (handler) => {
+    ipBlockRecoveryScriptFinishedListeners.add(handler)
+    return () => ipBlockRecoveryScriptFinishedListeners.delete(handler)
   },
 
   relaunch: () => {

@@ -208,10 +208,15 @@ export function invalidateYtDlpPlaybackSource(videoId) {
     })
 }
 
-export function invalidateAllYtDlpPlaybackSources() {
+/** Forgets the sources in memory, for example after the main process removed the stored ones. */
+export function forgetYtDlpPlaybackSourcesInMemory() {
   if (playbackSourceCache.clear()) {
     notifyPlaybackSourceCacheChanged()
   }
+}
+
+export function invalidateAllYtDlpPlaybackSources() {
+  forgetYtDlpPlaybackSourcesInMemory()
   return ytDlp.ytDlpPlaybackCacheClear()
     .catch(error => {
       console.warn('Could not clear the persistent yt-dlp playback cache', error)

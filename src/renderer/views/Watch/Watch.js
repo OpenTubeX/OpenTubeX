@@ -153,6 +153,7 @@ import {
   selectYtDlpPreloadVideoIds,
 } from '../../helpers/player/ytDlpPlaybackPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
+import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -5257,6 +5258,10 @@ export default defineComponent({
           showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode: 'unknown' }), longToastDurationMs, ['fas', 'circle-exclamation'])
         }
       }
+
+      // The main process tells every window to do this too, but that message
+      // can arrive after the result, and the reload must not use the old state.
+      forgetPreviousIpAddress()
 
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return false
 

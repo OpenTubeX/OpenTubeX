@@ -1074,6 +1074,20 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true } = {
 }
 
 /**
+ * Forgets what YouTube answered the previous IP address, after the IP block
+ * recovery script may have replaced it: the captcha and /next refusals, the
+ * visionOS streams and visitor data issued to it, and the watch page's client,
+ * whose country follows the address.
+ */
+export function forgetLocalApiIpAddressState() {
+  sessionStorage.removeItem('playerHtmlHomepageFallback')
+  sessionStorage.removeItem(WATCH_NEXT_REFUSED_KEY)
+  visionOsStreamsCache.clear()
+  spareVisitorData = null
+  lastWatchPageClient = null
+}
+
+/**
  * YouTube refuses many /next requests from IPs it throttles, such as Tor exits,
  * while /player still answers, but often answers a later attempt.
  * @template T

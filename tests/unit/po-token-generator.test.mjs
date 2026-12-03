@@ -127,7 +127,7 @@ function load({ attest, mint = () => attested, validForSecs = 600, clearData = a
       await clearData()
     },
   }
-  const { generatePoToken, mintPoTokenFromAttestation } = vm.runInNewContext(`${source}\n({ generatePoToken, mintPoTokenFromAttestation })`, {
+  const { generatePoToken, mintPoTokenFromAttestation, discardPoTokenAttestation } = vm.runInNewContext(`${source}\n({ generatePoToken, mintPoTokenFromAttestation, discardPoTokenAttestation })`, {
     session: { fromPartition: () => theSession, defaultSession: { getUserAgent: () => 'agent' } },
     app,
     BaseWindow,
@@ -153,7 +153,7 @@ function load({ attest, mint = () => attested, validForSecs = 600, clearData = a
   })
   const generate = proxyUrl => generatePoToken('videoId', '{}', '{}', '{}', proxyUrl)
   const mintOnly = proxyUrl => mintPoTokenFromAttestation('videoId', proxyUrl)
-  return { generate, mintOnly, views, hosts, windows: BrowserWindow.all, proxies, cleanups: () => cleanups }
+  return { generate, mintOnly, discard: discardPoTokenAttestation, views, hosts, windows: BrowserWindow.all, proxies, cleanups: () => cleanups }
 }
 
 test('later tokens reuse the attestation', async () => {
@@ -315,6 +315,27 @@ test('disabling the proxy restores the default route for the next attestation', 
   await generate(undefined)
   assert.equal(views.length, 2, 'a proxy change replaces the attestation')
   assert.deepEqual(JSON.parse(JSON.stringify(proxies)), [{ proxyRules: 'socks5://127.0.0.1:9050' }, { mode: 'system' }])
+})
+
+test('a discarded attestation is not reused on the same proxy URL, even one still being made', async () => {
+  // A recovery script can change the IP address behind an unchanged proxy URL
+  const proxy = 'socks5://127.0.0.1:25344'
+  let finishAttestation
+  const { generate, mintOnly, discard, views } = load({
+    attest: () => views.length === 1 ? new Promise(resolve => { finishAttestation = resolve }) : attested,
+  })
+  const attesting = generate(proxy)
+  await new Promise(resolve => setImmediate(resolve))
+  const discarding = discard()
+  finishAttestation(attested)
+  assert.equal(await attesting, attested)
+  await discarding
+  assert.equal(views[0].closed, true)
+  assert.equal(await mintOnly(proxy), null)
+  assert.equal(await generate(proxy), attested)
+  assert.equal(views.length, 2)
+  await discard()
+  assert.equal(views[1].closed, true)
 })
 
 test('the bundled BotGuard script calls its default export with the parameters', async t => {

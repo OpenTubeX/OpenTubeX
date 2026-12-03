@@ -1,4 +1,4 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, session } from 'electron'
 import path from 'path'
 import cp from 'child_process'
 import asyncFs from 'fs/promises'
@@ -8,6 +8,9 @@ import * as baseHandlers from '../datastores/handlers/base'
 import { choosePathSetting } from './pathSettingPicker'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from './processTree'
 import { isTrustedSender } from './ipc'
+import { discardPoTokenAttestation } from './poTokenGenerator'
+import { clearYtDlpPlaybackCache } from './ytDlpPlaybackCache'
+import { broadcastToRenderers } from './ytDlpBinaries'
 
 /** @type {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }> | null} */
 let ipBlockRecoveryScriptPromise = null
@@ -124,6 +127,29 @@ async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000) 
 const ipBlockRecoveryScriptCooldownMs = 10_000
 
 /**
+ * A recovery script, such as one that switches a VPN or proxy server, may have
+ * changed the IP address even when it failed, while the proxy URL stays the
+ * same. Pooled connections would keep the previous route, and the PO token
+ * attestation and the stored yt-dlp stream URLs were issued to the previous
+ * address, so none of them may outlive the run.
+ */
+async function forgetPreviousIpAddress() {
+  const results = await Promise.allSettled([
+    session.defaultSession.closeAllConnections(),
+    discardPoTokenAttestation(),
+    clearYtDlpPlaybackCache()
+  ])
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      console.error('Could not reset the network state after the IP block recovery script', result.reason)
+    }
+  }
+  // The window that ran the script resets its own state before it reloads,
+  // as this message can arrive after the run's result.
+  broadcastToRenderers(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
+}
+
+/**
  * @param {string} scriptPath
  * @returns {boolean} whether a new run was started
  */
@@ -133,6 +159,7 @@ function startIpBlockRecoveryScript(scriptPath) {
   }
 
   ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath)
+    .finally(forgetPreviousIpAddress)
     .finally(() => {
       setTimeout(() => {
         ipBlockRecoveryScriptPromise = null
