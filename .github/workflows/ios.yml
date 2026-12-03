@@ -96,6 +96,15 @@ jobs:
         with open(os.environ['GITHUB_ENV'], 'a') as output:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY
+    # The Tailscale action points the Mac's DNS at MagicDNS, which forwards to
+    # the tailnet's resolvers, and CI may not reach the first of them, a node in
+    # the tailnet. Keep the runner's own resolvers for everything else.
+    - name: Save the DNS settings
+      if: ${{ inputs.playback && github.ref == 'refs/heads/development' }}
+      run: |
+        for setting in dnsservers searchdomains; do
+          networksetup -get$setting Ethernet | { grep -v ' any ' || true; } > "$RUNNER_TEMP/$setting"
+        done
     # YouTube bot-checks runner IPs, so the live playback tests reach it through
     # the E2E tests' proxy on a residential connection when they can (see
     # e2e/README.md). Without the proxy, they talk to YouTube directly.
@@ -108,7 +117,16 @@ jobs:
         oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
         audience: ${{ vars.TS_AUDIENCE }}
         tags: tag:ci
+        args: --accept-dns=false
         ping: ${{ vars.YOUTUBE_PROXY_HOST }}
+    - name: Restore the DNS settings
+      if: ${{ inputs.playback && github.ref == 'refs/heads/development' }}
+      run: |
+        for setting in dnsservers searchdomains; do
+          values=$(cat "$RUNNER_TEMP/$setting")
+          # shellcheck disable=SC2086 # One value per line
+          sudo networksetup -set$setting Ethernet ${values:-empty}
+        done
     # The simulator's WebKit and URLSession requests follow the Mac's proxy
     # settings, and yt-dlp's Python the app's proxy variables, which xcodebuild
     # passes on from TEST_RUNNER_ ones. The router in between sends only the
@@ -122,6 +140,15 @@ jobs:
         if ! curl -fsS --max-time 20 -o /dev/null -x "http://$PROXY" https://www.youtube.com/generate_204; then
           echo "::warning::The YouTube proxy does not answer, so the playback tests talk to YouTube directly."
           exit 0
+        fi
+        # Whether playback starts in time depends on how fast the runner gets
+        # YouTube's files through the proxy, so the run shows it.
+        player=$(curl -fsS --max-time 20 -x "http://$PROXY" https://www.youtube.com/iframe_api | grep -oE 'player\\?/[0-9a-f]{8}' | head -n 1 | grep -oE '[0-9a-f]{8}$' || true)
+        if [ -n "$player" ]; then
+          speed=$(curl -fsS --max-time 60 -o /dev/null -x "http://$PROXY" \
+            -w '%{time_starttransfer} s to the first byte, %{speed_download} bytes/s' \
+            "https://www.youtube.com/s/player/$player/player_ias.vflset/en_US/base.js" || echo 'failed')
+          echo "::notice::YouTube's player script through the proxy: $speed"
         fi
         port_file="$RUNNER_TEMP/youtube-proxy-port"
         # Runs until the job ends.

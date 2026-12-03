@@ -264,6 +264,9 @@ jobs:
         oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
         audience: ${{ vars.TS_AUDIENCE }}
         tags: tag:ci
+        # CI may not reach the tailnet's first resolver, a node in the tailnet,
+        # so the runner keeps its own.
+        args: --accept-dns=false
         ping: ${{ vars.YOUTUBE_PROXY_HOST }}
 
     # The ping only reaches the proxy's node, not the proxy itself.
