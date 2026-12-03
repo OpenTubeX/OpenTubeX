@@ -52,7 +52,8 @@ const GENERAL_SYSTEM_TAB_KEYS = new Set([
   'Ignore System Haptics Setting',
   'Notifications',
   'Swipe to refresh',
-  'System Tray'
+  'System Tray',
+  'Taskbar Media Buttons'
 ])
 const GENERAL_UNPLACED_KEYS = new Set(['Sections', 'General Settings', 'System Default'])
 
