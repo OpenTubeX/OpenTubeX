@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Sýna tákn"
       Close to Tray: "Loka í kerfisbakka"
       Minimize to Tray: "Lágmarka í kerfisbakka"
+    Taskbar Media Buttons: Miðlunarhnappar á smámynd verkstikunnar
     Tray required for background refresh: "Tákn í kerfisbakka er nauðsynlegt meðan uppfærsla áskrifta í bakgrunni er virk."
     Show Video Menu Button: "Sýna valmyndarhnappa á myndskeiðum og spilunarlistum"
     Show Queue Menu Buttons: "Sýna valmyndarhnappa í biðröðinni"

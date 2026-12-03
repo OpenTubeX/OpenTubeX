@@ -57,6 +57,7 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'enableDownloads',
   'showSkipSilenceButton',
   'enableSkipSilenceByDefault',
+  'showTaskbarMediaButtons',
   // Notifications, background refreshes and downloads run for every profile.
   'notificationMode',
   'enableUploadNotifications',

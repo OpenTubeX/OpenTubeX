@@ -596,6 +596,7 @@ Settings:
       Show Icon: "显示图标"
       Close to Tray: "关闭时最小化到托盘"
       Minimize to Tray: "最小化到托盘"
+    Taskbar Media Buttons: 任务栏缩略图上的媒体按钮
     Tray required for background refresh: "启用后台刷新订阅时，必须显示托盘图标。"
     Show Video Menu Button: "在视频和播放列表上显示菜单按钮"
     Show Queue Menu Buttons: "在队列中显示菜单按钮"

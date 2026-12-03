@@ -596,6 +596,7 @@ Settings:
       Show Icon: "アイコンを表示"
       Close to Tray: "閉じるときにトレイに格納"
       Minimize to Tray: "最小化時にトレイに格納"
+    Taskbar Media Buttons: タスクバーのサムネイルにメディアボタンを表示
     Tray required for background refresh: "バックグラウンドでの登録チャンネルの更新が有効な間は、トレイアイコンが必要です。"
     Show Video Menu Button: "動画と再生リストにメニューボタンを表示"
     Show Queue Menu Buttons: "キューにメニューボタンを表示"

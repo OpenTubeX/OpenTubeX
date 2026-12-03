@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Afficher l’icône"
       Close to Tray: "Fermer dans la zone de notification"
       Minimize to Tray: "Réduire dans la zone de notification"
+    Taskbar Media Buttons: Boutons multimédias sur la miniature de la barre des tâches
     Tray required for background refresh: "L’icône de notification est nécessaire lorsque l’actualisation des abonnements en arrière-plan est activée."
     Show Video Menu Button: "Afficher les boutons de menu sur les vidéos et les playlists"
     Show Queue Menu Buttons: "Afficher les boutons de menu dans la file d’attente"

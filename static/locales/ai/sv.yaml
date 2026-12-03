@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Visa ikon"
       Close to Tray: "Stäng till systemfältet"
       Minimize to Tray: "Minimera till systemfältet"
+    Taskbar Media Buttons: Medieknappar på aktivitetsfältets miniatyr
     Tray required for background refresh: "Ikonen i systemfältet krävs medan uppdatering av prenumerationer i bakgrunden är aktiverad."
     Show Video Menu Button: "Visa menyknappar på videor och spellistor"
     Show Queue Menu Buttons: "Visa menyknappar i kön"

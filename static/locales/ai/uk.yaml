@@ -601,6 +601,7 @@ Settings:
       Show Icon: "Показувати значок"
       Close to Tray: "Згортати в трей при закритті"
       Minimize to Tray: "Згортати в трей"
+    Taskbar Media Buttons: Кнопки мультимедіа на мініатюрі панелі завдань
     Tray required for background refresh: "Значок у треї потрібний, поки ввімкнено фонове оновлення підписок."
     Show Video Menu Button: "Показувати кнопки меню на відео та плейлистах"
     Show Queue Menu Buttons: "Показувати кнопки меню в черзі"

@@ -599,6 +599,7 @@ Settings:
       Show Icon: "Prikaži ikonu"
       Close to Tray: "Zatvori u sistemsku traku"
       Minimize to Tray: "Smanji u sistemsku traku"
+    Taskbar Media Buttons: Medijski gumbi na minijaturi programske trake
     Tray required for background refresh: "Ikona u sistemskoj traci potrebna je dok je omogućeno osvježavanje pretplata u pozadini."
     Show Video Menu Button: "Prikaži gumbe izbornika na videozapisima i popisima za reprodukciju"
     Show Queue Menu Buttons: "Prikaži gumbe izbornika u redu čekanja"

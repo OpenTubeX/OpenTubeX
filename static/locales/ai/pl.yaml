@@ -378,6 +378,7 @@ Settings:
       Show Icon: "Pokazuj ikonę"
       Close to Tray: "Zamykaj do zasobnika"
       Minimize to Tray: "Minimalizuj do zasobnika"
+    Taskbar Media Buttons: Przyciski multimediów na miniaturze paska zadań
     Tray required for background refresh: "Ikona w zasobniku jest wymagana, gdy odświeżanie subskrypcji w tle jest włączone."
     Show Video Menu Button: "Pokaż przyciski menu przy filmach i playlistach"
     Show Queue Menu Buttons: "Pokaż przyciski menu w kolejce"

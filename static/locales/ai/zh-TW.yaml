@@ -596,6 +596,7 @@ Settings:
       Show Icon: "顯示圖示"
       Close to Tray: "關閉時縮小至系統匣"
       Minimize to Tray: "最小化至系統匣"
+    Taskbar Media Buttons: 工作列縮圖上的媒體按鈕
     Tray required for background refresh: "啟用背景重新整理訂閱時，必須顯示系統匣圖示。"
     Show Video Menu Button: "在影片和播放清單上顯示選單按鈕"
     Show Queue Menu Buttons: "在佇列中顯示選單按鈕"

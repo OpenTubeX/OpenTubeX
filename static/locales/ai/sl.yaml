@@ -708,6 +708,7 @@ Settings:
       Show Icon: "Prikaži ikono"
       Close to Tray: "Zapri v sistemsko vrstico"
       Minimize to Tray: "Pomanjšaj v sistemsko vrstico"
+    Taskbar Media Buttons: Predstavnostni gumbi na sličici v opravilni vrstici
     Tray required for background refresh: "Ikona v sistemski vrstici je potrebna, dokler je omogočeno osveževanje naročnin v ozadju."
     Show Video Menu Button: "Prikaži gumbe menija pri videoposnetkih in seznamih predvajanja"
     Show Queue Menu Buttons: "Prikaži gumbe menija v čakalni vrsti"

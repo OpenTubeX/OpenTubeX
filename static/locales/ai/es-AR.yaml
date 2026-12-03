@@ -619,6 +619,7 @@ Settings:
       Show Icon: "Mostrar icono"
       Close to Tray: "Cerrar a la bandeja"
       Minimize to Tray: "Minimizar a la bandeja"
+    Taskbar Media Buttons: Botones multimedia en la miniatura de la barra de tareas
     Tray required for background refresh: "El icono de la bandeja es necesario mientras la actualización de suscripciones en segundo plano esté activada."
     Show Video Menu Button: "Mostrar botones de menú en videos y listas de reproducción"
     Show Queue Menu Buttons: "Mostrar botones de menú en la cola"

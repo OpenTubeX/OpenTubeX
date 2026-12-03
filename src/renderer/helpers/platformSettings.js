@@ -39,6 +39,7 @@ export const DEVICE_LOCAL_SETTING_KEYS = new Set([
   'showMobileSeekPreview',
   'showProgressBarToast',
   'showTabPreviews',
+  'showTaskbarMediaButtons',
   'switchToAudioInBackground',
   'tabBarPosition',
   'tabLoadingIndicator',

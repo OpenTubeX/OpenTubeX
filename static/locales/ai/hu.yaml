@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Ikon megjelenítése"
       Close to Tray: "Bezárás a rendszertálcára"
       Minimize to Tray: "Kicsinyítés a rendszertálcára"
+    Taskbar Media Buttons: Médiagombok a tálca miniatűrjén
     Tray required for background refresh: "A rendszertálcaikon szükséges, amíg a feliratkozások háttérben történő frissítése engedélyezve van."
     Show Video Menu Button: "Menügombok megjelenítése a videókon és lejátszási listákon"
     Show Queue Menu Buttons: "Menügombok megjelenítése a lejátszási sorban"

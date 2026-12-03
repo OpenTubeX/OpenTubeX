@@ -601,6 +601,7 @@ Settings:
       Show Icon: "Pictogram tonen"
       Close to Tray: "Sluiten naar systeemvak"
       Minimize to Tray: "Minimaliseren naar systeemvak"
+    Taskbar Media Buttons: Mediaknoppen op de miniatuur in de taakbalk
     Tray required for background refresh: "Het systeemvakpictogram is vereist zolang het vernieuwen van abonnementen op de achtergrond is ingeschakeld."
     Show Video Menu Button: "Menuknoppen bij video’s en afspeellijsten tonen"
     Show Queue Menu Buttons: "Menuknoppen in de wachtrij tonen"

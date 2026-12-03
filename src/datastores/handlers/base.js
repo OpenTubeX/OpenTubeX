@@ -239,6 +239,7 @@ class Settings {
           'hideToTrayOnClose',
           'hideToTrayOnMinimize',
           'iconPack',
+          'showTaskbarMediaButtons',
           'notificationMode',
           'thumbnailPreference',
           'blurThumbnails'

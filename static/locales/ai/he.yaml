@@ -601,6 +601,7 @@ Settings:
       Show Icon: "הצגת סמל"
       Close to Tray: "סגירה למגש המערכת"
       Minimize to Tray: "מזעור למגש המערכת"
+    Taskbar Media Buttons: לחצני מדיה בתמונה הממוזערת בשורת המשימות
     Tray required for background refresh: "סמל מגש המערכת נדרש כל עוד רענון המינויים ברקע מופעל."
     Show Video Menu Button: "הצגת כפתורי תפריט בסרטונים וברשימות השמעה"
     Show Queue Menu Buttons: "הצגת כפתורי תפריט בתור"

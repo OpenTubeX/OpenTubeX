@@ -938,6 +938,7 @@ Settings:
       Show Icon: Show icon
       Close to Tray: Close to tray
       Minimize to Tray: Minimize to tray
+    Taskbar Media Buttons: Media buttons on the taskbar thumbnail
     Tray required for background refresh: "The tray icon is required while background subscription refresh is enabled."
     Show Video Menu Button: Show menu buttons on videos and playlists
     Show Queue Menu Buttons: Show menu buttons in the queue

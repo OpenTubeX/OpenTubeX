@@ -598,6 +598,7 @@ Settings:
       Show Icon: "Nişanı göstər"
       Close to Tray: "Sistem sahəsinə bağla"
       Minimize to Tray: "Sistem sahəsinə kiçilt"
+    Taskbar Media Buttons: Tapşırıqlar panelinin miniatüründə media düymələri
     Tray required for background refresh: "Abunəliklərin arxa planda yenilənməsi aktiv olduqda sistem sahəsi nişanı tələb olunur."
     Show Video Menu Button: "Videolarda və pleylistlərdə menyu düymələrini göstər"
     Show Queue Menu Buttons: "Növbədə menyu düymələrini göstər"

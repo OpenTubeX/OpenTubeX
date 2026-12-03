@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Vis ikon"
       Close to Tray: "Lukk til systemstatusfeltet"
       Minimize to Tray: "Minimer til systemstatusfeltet"
+    Taskbar Media Buttons: Medieknapper på oppgavelinjens miniatyrbilde
     Tray required for background refresh: "Ikonet i systemstatusfeltet kreves mens oppdatering av abonnementer i bakgrunnen er aktivert."
     Show Video Menu Button: "Vis menyknapper på videoer og spillelister"
     Show Queue Menu Buttons: "Vis menyknapper i køen"

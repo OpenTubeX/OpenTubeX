@@ -731,6 +731,7 @@ Settings:
       Show Icon: "Mostra la icona"
       Close to Tray: "Tanca a la safata"
       Minimize to Tray: "Minimitza a la safata"
+    Taskbar Media Buttons: Botons multimèdia a la miniatura de la barra de tasques
     Tray required for background refresh: "La icona de la safata és necessària mentre l’actualització de subscripcions en segon pla està activada."
     Show Video Menu Button: "Mostra els botons de menú als vídeos i les llistes de reproducció"
     Show Queue Menu Buttons: "Mostra els botons de menú a la cua"
