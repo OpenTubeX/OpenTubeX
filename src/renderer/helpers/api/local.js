@@ -552,6 +552,12 @@ export async function getLocalSearchContinuation(continuationData) {
   return parseInRequestLanguage(response, () => handleSearchResponse(response))
 }
 
+// How long the home page replaces a watch page that YouTube redirected to its captcha.
+// The home page lacks the watch page's /next response, which then takes a request
+// that throttled IPs often have refused, so the watch page gets another try later,
+// such as once Tor uses another exit.
+const WATCH_PAGE_RETRY_DELAY_MS = 10 * 60_000
+
 /**
  * @param {string} url
  * @param {string} kind
@@ -648,7 +654,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   let playerId
   const language = getLocalContentLanguage()
 
-  if (sessionStorage.getItem('playerHtmlHomepageFallback') === '1') {
+  if (Date.now() - Number(sessionStorage.getItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) {
     ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
   } else {
     try {
@@ -680,11 +686,10 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
         console.warn('Could not find /next response in the HTML page')
       }
     } catch (watchError) {
-      console.warn('Falling back to the YT home page for the rest of the session because of:', watchError)
+      console.warn('Falling back to the YT home page for a while because of:', watchError)
 
-      // Fall back to the home page for the rest of the session/until OpenTubeX is restarted
-      // assuming that getting the watch page captcha once is a sign that it will continue happening
-      sessionStorage.setItem('playerHtmlHomepageFallback', '1')
+      // Assume that the captcha keeps coming for a while once the watch page got it
+      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
 
       ;({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
     }
@@ -1069,6 +1074,21 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true } = {
 }
 
 /**
+ * YouTube refuses many /next requests from IPs it throttles, such as Tor exits,
+ * while /player still answers, but usually answers one of the next attempts.
+ * @template T
+ * @param {() => Promise<T>} request
+ * @param {number} [retries]
+ * @returns {Promise<T>}
+ */
+function retryRefusedWatchNext(request, retries = 2) {
+  return request().catch(error => {
+    if (retries === 0 || classifyRequestFailure(error) !== 'http') throw error
+    return retryRefusedWatchNext(request, retries - 1)
+  })
+}
+
+/**
  * Requests /player and /next directly with a locally generated session. The
  * watch page takes about a second longer, as YouTube only sends its end, with
  * the embedded responses, once /next is ready. Only BotGuard needs the page's
@@ -1093,7 +1113,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
       if (client?.[field] !== undefined) session.context.client[field] = client[field]
     }
 
-    const nextRequest = session.actions.execute('/next', { videoId, racyCheckOk: true, contentCheckOk: true })
+    const nextRequest = retryRefusedWatchNext(() => session.actions.execute('/next', { videoId, racyCheckOk: true, contentCheckOk: true }))
     // A late failure is handled by the watch view, and a fallback discards it
     nextRequest.catch(() => {})
 
@@ -1344,12 +1364,17 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
   const { clientName, clientVersion, osName, osVersion } = streams.session.context.client
 
   const watchNextPromise = fullInfo.then(async full => {
-    const late = full.watchNextPromise ? await full.watchNextPromise.catch(() => null) : null
+    let watchNextFailed = false
+    const late = full.watchNextPromise
+      ? await full.watchNextPromise.catch(() => { watchNextFailed = true; return null })
+      : null
     const lateInfo = late?.info ?? full.info
     adoptPlaybackData(lateInfo, info)
     return {
       ...full,
       ...late,
+      // The WEB metadata arrived, but not the /next data
+      watchNextFailed,
       info: lateInfo,
       // Playback already uses these streams. It does not depend on the watch page.
       watchPageIpBlocked: false,
@@ -1672,6 +1697,14 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     return { playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient: null, triedYouTubeAccount }
   }
 
+  const requestNext = () => htmlExtracts.session.actions.execute('/next', {
+    videoId: id,
+    racyCheckOk: true,
+    contentCheckOk: true
+  })
+  /** @type {Promise<{ data: any }> | null} */
+  let lateNextRequest = null
+
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
   const [{ playerResponse, contentPoToken, requestWebStreamsToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
@@ -1680,10 +1713,14 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       ? null
       : htmlExtracts.nextResponse
         ? Promise.resolve({ data: htmlExtracts.nextResponse })
-        : htmlExtracts.session.actions.execute('/next', {
-            videoId: id,
-            racyCheckOk: true,
-            contentCheckOk: true
+        : requestNext().catch(error => {
+            if (!lateWatchNext) throw error
+            // Play the video, and add the /next data if YouTube answers it later
+            console.warn(`Could not load the /next data of ${id}, retrying once playback starts`, error)
+            lateNextRequest = afterPlaybackStarts().catch(() => {})
+              .then(() => retryRefusedWatchNext(requestNext, 1))
+            lateNextRequest.catch(() => {})
+            return null
           })
   ])
 
@@ -1708,8 +1745,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   }
   // Call it once the playback data below is final, as the merge keeps it
   const getWatchNextPromise = () => {
-    if (!direct) return undefined
-    const promise = direct.nextRequest.then(next => mergeLateWatchNext(info, playerResponse, next, htmlExtracts.session.actions))
+    const lateNext = direct?.nextRequest ?? lateNextRequest
+    if (!lateNext) return undefined
+    const promise = lateNext.then(next => mergeLateWatchNext(info, playerResponse, next, htmlExtracts.session.actions))
     promise.catch(() => {})
     return promise
   }
@@ -2186,7 +2224,7 @@ export async function getLocalComments(id, sortBy = undefined, commentId = undef
  * @returns {Promise<LocalTimedComment[]>}
  */
 export async function getLocalTimedComments(videoId) {
-  const innertube = await createInnertube({ generateSessionLocally: false })
+  const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments })
   const { data } = await innertube.actions.execute('/next', {
     continuation: getTimedCommentsContinuation(videoId),
     client: 'ANDROID',
@@ -2201,6 +2239,26 @@ export async function getLocalTimedComments(videoId) {
   }))
 }
 
+// YouTube refuses many comment requests from IPs it throttles, such as Tor
+// exits, with HTTP 403, but usually answers one of the next few attempts.
+const REFUSED_COMMENT_REQUEST_RETRIES = 4
+
+/**
+ * Fetches comments, retrying the requests that YouTube refused.
+ * @param {RequestInfo | URL} input
+ * @param {RequestInit} [init]
+ * @returns {Promise<Response>}
+ */
+async function fetchRetryingRefusedComments(input, init) {
+  const url = input instanceof Request ? input.url : String(input)
+  for (let retry = 0; ; retry++) {
+    const response = await localApiFetch(input, init)
+    if (response.status !== 403 || retry === REFUSED_COMMENT_REQUEST_RETRIES ||
+      !url.startsWith('https://www.youtube.com/youtubei/v1/next')) return response
+    await response.body?.cancel()
+  }
+}
+
 /**
  * A session for loading comments, which several requests can share.
  * @param {(data: object) => void} [onResponse] receives each JSON response, for what youtubei.js leaves out
@@ -2208,7 +2266,7 @@ export async function getLocalTimedComments(videoId) {
 export function createLocalCommentsClient(onResponse = undefined) {
   return createInnertube({
     generateSessionLocally: false,
-    fetchFunc: async (input, init) => normalizeCommentFetchResponse(await localApiFetch(input, init), onResponse)
+    fetchFunc: async (input, init) => normalizeCommentFetchResponse(await fetchRetryingRefusedComments(input, init), onResponse)
   })
 }
 

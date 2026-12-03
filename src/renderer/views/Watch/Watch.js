@@ -4817,6 +4817,9 @@ export default defineComponent({
         if (this.isCurrentVideoLoad(loadGeneration, videoInfo.info.basic_info.id)) this.videoMetadataIncomplete = true
         return null
       })
+      if (late?.watchNextFailed && this.isCurrentVideoLoad(loadGeneration, videoInfo.info.basic_info.id)) {
+        this.videoMetadataIncomplete = true
+      }
       // Rendering the rest of the page must not delay the first frames
       await afterPlaybackStarts()
       await this.getVideoInformationLocal(
