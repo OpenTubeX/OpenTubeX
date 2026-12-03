@@ -39,18 +39,24 @@ export async function initializeAppShareActions() {
   }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
 
   const removeListener = await onShareActionsQueued(run)
+  // Until the playlists load, the entries keep their labels, but later shares
+  // already go to the profile the app shows.
+  let configuration = { watchLater: store.getters.getSharePlaylistId === 'watchLater' }
   const stopWatching = store.watch(() => {
-    if (!store.getters.getPlaylistsReady) return null
+    const ready = store.getters.getPlaylistsReady
     return JSON.stringify({
-      watchLater: getSharePlaylistId() === 'watchLater',
+      ready,
       scope: store.getters.getActiveDataScope,
       downloads: supportsYtDlp && store.getters.getEnableDownloads,
+      ...(ready ? { watchLater: getSharePlaylistId() === 'watchLater' } : {}),
     })
   }, (value, previous) => {
-    if (value === null) return
-    configureShareActions(JSON.parse(value))
+    const { ready, ...changes } = JSON.parse(value)
+    configuration = { ...configuration, ...changes }
+    configureShareActions(configuration)
+    const last = previous ? JSON.parse(previous) : null
     // Runs the actions that waited for the playlists or for this profile.
-    if (previous == null || JSON.parse(previous).scope !== JSON.parse(value).scope) run()
+    if (!last || (ready && !last.ready) || last.scope !== changes.scope) run()
   }, { immediate: true })
   run()
   return () => {
