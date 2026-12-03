@@ -3,6 +3,7 @@ package org.opentubex.app;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -17,6 +18,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,8 @@ public final class SubscriptionRefreshWorker extends Worker {
     static final String FEED_TYPE_INPUT = "feedType";
     private static final long MAXIMUM_BATCH_MILLIS = 5 * 60 * 1000;
     private static final int FETCH_CONCURRENCY = 4;
+    private static final String SHORTS_PREFERENCES = "subscription-refresh-shorts";
+    private static final String CHANNELS_WITHOUT_SHORTS = "channelsWithoutShorts";
     private static final SubscriptionRefreshState STATE = new SubscriptionRefreshState();
     // Scheduled workers have no renderer state, but still need their last
     // progress and notification labels when the app returns to the background.
@@ -209,6 +213,13 @@ public final class SubscriptionRefreshWorker extends Worker {
         SubscriptionRefreshNotificationProgress notificationProgress =
             new SubscriptionRefreshNotificationProgress();
         ExecutorService fetches = Executors.newFixedThreadPool(FETCH_CONCURRENCY);
+        // Channels whose last Shorts refresh found none, so their Shorts tab is
+        // asked before the RSS feed and playlist, which are missing for them
+        SharedPreferences shortsPreferences = context.getSharedPreferences(SHORTS_PREFERENCES, Context.MODE_PRIVATE);
+        Set<String> channelsWithoutShorts = feedType.equals("shorts")
+            ? new HashSet<>(shortsPreferences.getStringSet(CHANNELS_WITHOUT_SHORTS, Collections.emptySet()))
+            : null;
+        if (channelsWithoutShorts != null) channelsWithoutShorts.retainAll(channelIds);
         try {
             List<String> orderedChannelIds = new ArrayList<>(channelIds);
             int firstPassCount = orderedChannelIds.size();
@@ -253,7 +264,8 @@ public final class SubscriptionRefreshWorker extends Worker {
                     (nextFetch < firstPassCount || index >= firstPassCount)
                 ) {
                     String nextChannelId = orderedChannelIds.get(nextFetch++);
-                    fetching.add(fetches.submit(() -> SubscriptionRefreshHttpClient.fetch(feed, nextChannelId)));
+                    boolean withoutShorts = channelsWithoutShorts != null && channelsWithoutShorts.contains(nextChannelId);
+                    fetching.add(fetches.submit(() -> SubscriptionRefreshHttpClient.fetch(feed, nextChannelId, withoutShorts)));
                 }
                 if (fetching.isEmpty()) return Result.retry();
                 Future<JSONObject> fetch = fetching.remove();
@@ -284,6 +296,11 @@ public final class SubscriptionRefreshWorker extends Worker {
                 if (index >= firstPassCount) pendingRetryFailures.remove(channelId);
                 try {
                     if (fetchError != null) throw fetchError;
+                    if (channelsWithoutShorts != null && (SubscriptionRefreshHttpClient.hasNoEntries(payload)
+                        ? channelsWithoutShorts.add(channelId)
+                        : channelsWithoutShorts.remove(channelId))) {
+                        shortsPreferences.edit().putStringSet(CHANNELS_WITHOUT_SHORTS, new HashSet<>(channelsWithoutShorts)).apply();
+                    }
                     // Profiles share the subscribed channel's response.
                     SubscriptionRefreshResultStore.ChannelPayload result =
                         new SubscriptionRefreshResultStore.ChannelPayload(channelId, payload);

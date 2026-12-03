@@ -1540,6 +1540,10 @@ const OEMBED_CACHE_LIMIT = 500
 const oembedCache = new Map()
 /** @type {Map<string, Promise<{ title: string, author: string | null, fetchedAt: number } | null>>} */
 const oembedRequests = new Map()
+// Videos that can't be embedded, private and missing ones answer the same way
+// every time, so they are asked once per session, up to the same limit.
+/** @type {Set<string>} */
+const oembedUnavailable = new Set()
 
 /**
  * @param {string} videoId
@@ -1583,6 +1587,10 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
     return cachedInfo
   }
 
+  if (oembedUnavailable.has(videoId)) {
+    return null
+  }
+
   if (oembedRequests.has(videoId)) {
     return oembedRequests.get(videoId)
   }
@@ -1592,7 +1600,19 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
     // counts from when it started.
     const fetchedAt = Date.now()
     try {
-      const oembedInfo = await (await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`)).json()
+      const response = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`)
+      // 401, 403 and 404, as fetchOriginalTitle in the main process knows too
+      if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) {
+        if (oembedUnavailable.size >= OEMBED_CACHE_LIMIT) {
+          oembedUnavailable.delete(oembedUnavailable.values().next().value)
+        }
+        oembedUnavailable.add(videoId)
+        return null
+      }
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+      const oembedInfo = await response.json()
       if (typeof oembedInfo.title === 'string' && oembedInfo.title.length > 0) {
         const info = {
           title: oembedInfo.title,
