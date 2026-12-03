@@ -1121,32 +1121,41 @@ extension AppTests {
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Concurrent fixture'}})",
             arguments: ["url": url]) as? [String: Any]
         let id = try XCTUnwrap(started?["id"] as? Int)
-        try await wait("!!document.querySelector('#app')")
-        let mediaURL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-        _ = try await webView.callPageScript(
-            "await testRouter.push({path: '/external-media', query: {url}})",
-            arguments: ["url": mediaURL])
-        try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
-        _ = try await evaluate("iosVisibleVideo().play(); true")
-        try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
-        let listed = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
-        let record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id })
-        XCTAssertEqual(record?["status"] as? String, "downloading", String(describing: record))
-        XCTAssertGreaterThan(record?["percent"] as? Double ?? 0, 0)
-        _ = try await webView.callPageScript(
-            "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
-            arguments: ["id": id])
-        // Clearing removes the download only once it has stopped, so it no longer
-        // holds the only download slot when later tests start theirs.
-        var removed = false
-        for _ in 0..<120 {
-            removed = try await webView.callPageScript(
-                "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
-                arguments: ["id": id]) as? Bool == true
-            if removed { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
+        // Cancelling and clearing removes the download only once it has stopped,
+        // so it no longer holds the only download slot when later tests start
+        // theirs, also when this test fails first.
+        func stopDownload() async throws -> Bool {
+            _ = try await webView.callPageScript(
+                "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
+                arguments: ["id": id])
+            for _ in 0..<120 {
+                let removed = try await webView.callPageScript(
+                    "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
+                    arguments: ["id": id]) as? Bool == true
+                if removed { return true }
+                try await Task.sleep(nanoseconds: 250_000_000)
+            }
+            return false
         }
+        do {
+            try await wait("!!document.querySelector('#app')")
+            let mediaURL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+            _ = try await webView.callPageScript(
+                "await testRouter.push({path: '/external-media', query: {url}})",
+                arguments: ["url": mediaURL])
+            try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
+            _ = try await evaluate("iosVisibleVideo().play(); true")
+            try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
+            let listed = try await webView.callPageScript(
+                "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
+            let record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id })
+            XCTAssertEqual(record?["status"] as? String, "downloading", String(describing: record))
+            XCTAssertGreaterThan(record?["percent"] as? Double ?? 0, 0)
+        } catch {
+            _ = try? await stopDownload()
+            throw error
+        }
+        let removed = try await stopDownload()
         XCTAssertTrue(removed, "The cancelled download must stop")
     }
 
