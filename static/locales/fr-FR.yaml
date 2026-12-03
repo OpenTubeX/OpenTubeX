@@ -1183,3 +1183,5 @@ Screenshot Clipboard Error: Échec de la copie de l'écran vers le presse-papier
 Screenshot Clipboard Success: Copie d'écran enregistrée dans le presse-papier
 SponsorBlock Disabled on Channel: SponsorBlock est désactivé sur {channel}
 SponsorBlock Enabled on Channel: SponsorBlock est activé sur {channel}
+Color Picker:
+  Opacity: Oppacité
