@@ -126,7 +126,7 @@ extension AppTests {
         _ = try await evaluate("(() => { const input=document.querySelector('.commandPalette input'); input.value='palette native fixture'; input.dispatchEvent(new Event('input',{bubbles:true})); return true })()")
         try await wait("document.querySelectorAll('.commandPalette [role=option]').length > 0 && Array.from(document.querySelectorAll('.commandPalette [role=option]')).some(option=>option.querySelector('small')?.textContent.includes('Downloads'))")
         _ = try await evaluate("Array.from(document.querySelectorAll('.commandPalette [role=option]')).find(option=>option.querySelector('small')?.textContent.includes('Downloads')).click(); true")
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         var nativePlayer: AVPlayerViewController?
         for _ in 0..<60 {
             nativePlayer = controller.presentedViewController as? AVPlayerViewController
@@ -798,7 +798,7 @@ extension AppTests {
             "return (await Capacitor.Plugins.YtDlp.share({id})).ok",
             arguments: ["id": id]) as? Bool
         XCTAssertEqual(shared, true)
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController is UIActivityViewController }
         if let activity = controller.presentedViewController { try await dismiss(activity) }
         let played = try await webView.callPageScript(
@@ -814,6 +814,10 @@ extension AppTests {
         XCTAssertGreaterThan(player.player?.currentTime().seconds ?? 0, 0.1)
         try await dismiss(player)
         _ = try await webView.callPageScript("await testStore.dispatch('showSettingsWindow', 'downloads')")
+        // On an iPad, the window would cover the pages of the following tests.
+        addTeardownBlock { @MainActor [weak self] in
+            _ = try? await self?.webView.callPageScript("await testStore.dispatch('hideSettingsWindow')")
+        }
         let playButton = "Array.from(document.querySelectorAll('.downloadRow')).find(row => row.querySelector('h3')?.textContent.trim() === 'Fixture')?.querySelector('button[title=\"Play download\"], button[title=\"Download wiedergeben\"]')"
         try await wait("(() => { const button = \(playButton); if (!button) return false; const rect = button.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 && rect.left < innerWidth && rect.right > 0 && rect.top < innerHeight && rect.bottom > 0 && getComputedStyle(button).visibility === 'visible' && Number(getComputedStyle(button.closest('.settingsWindow')).opacity) > 0.9; })()")
         let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
@@ -1229,7 +1233,7 @@ extension AppTests {
             "return (await Capacitor.Plugins.YtDlp.play({id})).ok",
             arguments: ["id": audioId]) as? Bool
         XCTAssertEqual(played, true)
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController is AVPlayerViewController }
         let audioPlayer = try XCTUnwrap(controller.presentedViewController as? AVPlayerViewController)
         for _ in 0..<40 {
@@ -1288,7 +1292,7 @@ extension AppTests {
             "return (await Capacitor.Plugins.YtDlp.play({id})).ok",
             arguments: ["id": id]) as? Bool
         XCTAssertEqual(played, true)
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController is AVPlayerViewController }
         let player = try XCTUnwrap(controller.presentedViewController as? AVPlayerViewController)
         for _ in 0..<40 {
@@ -1321,7 +1325,7 @@ extension AppTests {
         try await wait("!!document.querySelector('.section[data-section=download] .ftPathPicker input')")
 
         // Tapping the read-only Download Folder field itself must open the native picker.
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         _ = try await evaluate("document.querySelector('.section[data-section=download] .ftPathPicker input').click(); true")
         try await waitForNative { controller.presentedViewController != nil }
         let firstPicker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)

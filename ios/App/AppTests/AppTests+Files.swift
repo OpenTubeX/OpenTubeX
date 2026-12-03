@@ -149,7 +149,7 @@ extension AppTests {
 
     func testFilePickerRejectsOtherPresentedDialog() async throws {
         try await openApplication()
-        let controller = try XCTUnwrap(webView.window?.rootViewController as? OpenTubeXViewController)
+        let controller = try XCTUnwrap(rootController as? OpenTubeXViewController)
         let dialog = UIAlertController(title: "Native modal fixture", message: "Another dialog owns presentation", preferredStyle: .alert)
         try await waitForNative { controller.presentedViewController == nil }
         controller.present(dialog, animated: false)
@@ -179,7 +179,7 @@ extension AppTests {
     func testFileExportCancellation() async throws {
         try await openApplication()
         _ = try await evaluate("window.iosFileResult = null; Capacitor.Plugins.IOSStorage.saveFile({fileName: 'opentubex-test.json', data: btoa('{}')}).then(result => window.iosFileResult = result); true")
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController != nil }
         let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
         let files = try XCTUnwrap(FileManager.default.enumerator(at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: nil))
@@ -282,7 +282,7 @@ extension AppTests {
             let exportSelected = settingsButton(named: "Export selected data", in: ".settingsSubpageContent")
             try await wait("\(exportSelected)?.disabled === false")
             _ = try await evaluate("\(exportSelected).click(); true")
-            let controller = try XCTUnwrap(webView.window?.rootViewController)
+            let controller = try rootController
             try await waitForNative { controller.presentedViewController != nil }
             let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
             let files = try XCTUnwrap(FileManager.default.enumerator(at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: nil))
@@ -345,7 +345,7 @@ extension AppTests {
         window.iosLargeFile = 'pending';
         Capacitor.Plugins.IOSStorage.saveFile({fileName: 'ios-large-export.txt', data}).then(result => iosLargeFile = result.saved).catch(error => iosLargeFile = error.message);
         """)
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController != nil }
         let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
         let files = try XCTUnwrap(FileManager.default.enumerator(at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: nil))
@@ -377,7 +377,7 @@ extension AppTests {
         """) as? [Bool]
         XCTAssertEqual(errors, [true, true, true, true])
         _ = try await evaluate("window.iosDirectoryResult = 'pending'; Capacitor.Plugins.IOSStorage.chooseDirectory().then(result => iosDirectoryResult = result.path); true")
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController != nil }
         let picker = try XCTUnwrap(controller.presentedViewController as? UIDocumentPickerViewController)
         let busy = try await webView.callPageScript("try { await Capacitor.Plugins.IOSStorage.saveFile({fileName: 'busy.json', data: btoa('{}')}); return false; } catch (error) { return error.message.includes('already open'); }") as? Bool
@@ -391,7 +391,7 @@ extension AppTests {
     func testSharePresentationAndCancellation() async throws {
         try await openApplication()
         _ = try await evaluate("window.iosShareResult = 'pending'; Capacitor.Plugins.Share.share({title: 'OpenTubeX test', text: 'Native share test', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw'}).then(() => iosShareResult = 'shared').catch(error => iosShareResult = error.message); true")
-        let controller = try XCTUnwrap(webView.window?.rootViewController)
+        let controller = try rootController
         try await waitForNative { controller.presentedViewController != nil }
         let share = try XCTUnwrap(controller.presentedViewController as? UIActivityViewController)
         if UIDevice.current.userInterfaceIdiom == .pad {

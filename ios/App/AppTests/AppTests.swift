@@ -174,6 +174,16 @@ final class AppTests: XCTestCase {
         }
     }
 
+    /// The app window's root controller. A full-screen presentation, such as the
+    /// native player's, takes the web view out of its window, so `webView.window`
+    /// cannot find it meanwhile.
+    var rootController: UIViewController {
+        get throws {
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            return try XCTUnwrap(windows.first { $0.rootViewController is OpenTubeXViewController }?.rootViewController)
+        }
+    }
+
     func evaluate(_ script: String) async throws -> Any? {
         try await webView.evaluatePageScript(script)
     }
@@ -219,8 +229,13 @@ final class AppTests: XCTestCase {
     }
 
     override func tearDown() async throws {
-        if let controller = try? webView.window?.rootViewController,
+        // A presentation left behind would block the next tests' presentations.
+        if let controller = try? rootController,
            let presented = controller.presentedViewController {
+            let attachment = XCTAttachment(string: "\(type(of: presented))")
+            attachment.name = "Dismissed presentation"
+            attachment.lifetime = .keepAlways
+            add(attachment)
             if let picker = presented as? UIDocumentPickerViewController {
                 picker.delegate?.documentPickerWasCancelled?(picker)
             }

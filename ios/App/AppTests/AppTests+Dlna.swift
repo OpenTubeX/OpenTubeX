@@ -648,7 +648,7 @@ extension AppTests {
             let paused = try await evaluate("document.querySelector('video').paused") as? Bool
             XCTAssertEqual(paused, true)
             try await waitForNative { UIApplication.shared.isIdleTimerDisabled }
-            let controller = try XCTUnwrap(webView.window?.rootViewController as? OpenTubeXViewController)
+            let controller = try XCTUnwrap(rootController as? OpenTubeXViewController)
             let nativeCast = try XCTUnwrap(controller.bridge?.plugin(withName: "Dlna") as? DlnaPlugin)
             XCTAssertNotEqual(nativeCast.castLifetime.task, .invalid, "A paused local video must leave a native cast background assertion")
             IOSNetwork.shared.expireExternal(audioId)
