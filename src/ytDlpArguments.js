@@ -19,6 +19,13 @@ export function isYtDlpMediaUrl(value) {
   }
 }
 /**
+ * yt-dlp writes to pipes in the system's code page, which on Windows is usually
+ * not UTF-8, and drops the characters that code page lacks. Forcing UTF-8 keeps
+ * non-English file paths and messages intact when they are read back.
+ */
+export const YT_DLP_UTF8_OUTPUT_ARGUMENTS = Object.freeze(['--encoding', 'utf-8'])
+
+/**
  * What yt-dlp extracts for a validated web media URL: the URL itself, or a
  * form that its extractor for the site takes on more hosts.
  * @param {string} url

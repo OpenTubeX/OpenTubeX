@@ -2,7 +2,7 @@ import {
   buildYtDlpDownloadArguments, ID_REGEX, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
-  expectedDownloadDuration,
+  expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS,
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -622,6 +622,7 @@ async function startYtDlpDownload(
   // anything that saves there can write, and run its `--exec` commands.
   const args = [
     '--ignore-config',
+    ...YT_DLP_UTF8_OUTPUT_ARGUMENTS,
     '--newline',
     '--progress',
     '--print',
