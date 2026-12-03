@@ -1,6 +1,6 @@
 Highlights
-• Android: OpenTubeX now appears on Android TV and Google TV, with a layout made for the remote: a navigation rail, large rows of videos, and videos on the whole screen with what plays next. Holding the center button opens menus.
+• Settings are easier to find your way around: General has tabs, related settings link to each other, technical options fold away under Advanced options, labels say what they change, and search also finds settings by what they do or by words like "ads" and "dark mode".
 
 New features
-• iOS: A new setting plays audio only while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video, and the video returns when you open the app again.
+• Twitch chat can show badges next to names, such as those of moderators, VIPs, and subscribers. Turn them on in the chat settings.
 …and more
