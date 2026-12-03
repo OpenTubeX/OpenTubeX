@@ -25,6 +25,8 @@ const [{ initializeAppShareActions }] = await importWithStubs([sourceUrl('src/re
   [sourceUrl('src/datastores/handlers/index.js')]: { getDataScope: () => dataScope },
   [sourceUrl('src/renderer/helpers/sync-data-scope.js')]: { dataScopeLoading: () => loading },
   [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
+  // iOS shows the results as in-app toasts.
+  [sourceUrl('src/renderer/helpers/utils.js')]: { showToast: () => {} },
   [sourceUrl('src/renderer/helpers/sharePlaylist.js')]: { getSharePlaylistId: () => 'watchLater' },
   [sourceUrl('src/renderer/helpers/shareActions.js')]: {
     SHARE_ACTIONS: new Set(['favorites', 'playlist', 'queue', 'download']),
