@@ -2392,6 +2392,8 @@ Video:
   IP block account hint: OpenTubeX juga dapat memutar video ini dengan akun YouTube Anda. Masuk di Pengaturan > Akun & Sinkronisasi.
   Retry With YouTube Account: Coba lagi dengan akun YouTube
   Watched On: Ditonton pada {date}
+  Expires: Kedaluwarsa {time}
+  Muted Duration: 'Dibisukan: {duration}'
 Playlist:
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"

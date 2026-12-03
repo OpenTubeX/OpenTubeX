@@ -3388,6 +3388,8 @@ Video:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden
   How this was made: How this was made
   Info panel source: 'Source: {source}'
+  Expires: Expires {time}
+  Muted Duration: '{duration} muted'
 #& Playlists
 Playlist:
   #& About

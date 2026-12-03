@@ -49,7 +49,31 @@ test('lists live streams, videos and clips without the archive of the running st
             videos: {
               edges: [
                 { node: { id: '30', title: 'Running archive', publishedAt: '2026-01-02T10:00:00Z' } },
-                { node: { id: '20', title: 'Older VOD', publishedAt: '2026-01-01T10:00:00Z', lengthSeconds: 3600, viewCount: 7, previewThumbnailURL: 'javascript:alert(1)' } }
+                {
+                  node: {
+                    id: '20',
+                    title: 'Older VOD',
+                    publishedAt: '2026-01-01T10:00:00Z',
+                    lengthSeconds: 3600,
+                    viewCount: 7,
+                    previewThumbnailURL: 'javascript:alert(1)',
+                    deletedAt: '2026-01-08T10:00:00Z',
+                    animatedPreviewURL: 'https://cdn.example.test/strip-0.jpg',
+                    // Overlapping parts count once, and parts past the end only up to it
+                    muteInfo: { mutedSegmentConnection: { nodes: [{ offset: 0, duration: 180 }, { offset: 120, duration: 180 }, { offset: 3500, duration: 360 }, { offset: 10, duration: null }] } },
+                    moments: {
+                      edges: [
+                        { node: { description: 'Chatting', positionMilliseconds: 0, details: { game: { displayName: 'Chatting', boxArtURL: 'https://cdn.example.test/chatting.jpg' } } } },
+                        { node: { description: 'Chess', positionMilliseconds: 1_200_500, details: { game: { displayName: ' Chess ', boxArtURL: 'http://cdn.example.test/chess.jpg' } } } },
+                        // Without a game, the description names the chapter
+                        { node: { description: 'Music', positionMilliseconds: 2_400_000, details: {} } },
+                        // Markers out of order or past the end would end chapters before they start
+                        { node: { description: 'Earlier', positionMilliseconds: 600_000, details: {} } },
+                        { node: { description: 'After the end', positionMilliseconds: 3_600_000, details: {} } }
+                      ]
+                    }
+                  }
+                }
               ]
             },
             clips: { edges: [{ node: { slug: 'Funny-Clip_1', title: 'Clip', createdAt: '2026-01-01T12:00:00Z', durationSeconds: 30 } }] }
@@ -60,7 +84,8 @@ test('lists live streams, videos and clips without the archive of the running st
             login: 'other',
             displayName: '',
             stream: { id: 'stream-2', title: '', viewersCount: 500 },
-            videos: { edges: [{ node: { id: '40', title: 'Newest VOD', publishedAt: '2026-01-03T10:00:00Z' } }] },
+            // A single chapter is the whole video
+            videos: { edges: [{ node: { id: '40', title: 'Newest VOD', publishedAt: '2026-01-03T10:00:00Z', deletedAt: null, animatedPreviewURL: 'http://cdn.example.test/strip-0.jpg', muteInfo: { mutedSegmentConnection: { nodes: [] } }, moments: { edges: [{ node: { description: 'Chess', positionMilliseconds: 0 } }] } } }] },
             clips: null
           }),
           // Deleted channels have no user
@@ -97,6 +122,15 @@ test('lists live streams, videos and clips without the archive of the running st
   ])
   assert.equal(feed.videos[1].thumbnail, '')
   assert.equal(feed.videos[1].duration, 3600)
+  assert.deepEqual(feed.videos[1].chapters, [
+    { title: 'Chatting', startSeconds: 0, image: 'https://cdn.example.test/chatting.jpg' },
+    { title: 'Chess', startSeconds: 1200 },
+    { title: 'Music', startSeconds: 2400 }
+  ])
+  assert.equal(feed.videos[1].mutedSeconds, 400)
+  assert.equal(feed.videos[1].expires, Date.parse('2026-01-08T10:00:00Z'))
+  assert.equal(feed.videos[1].previewStrip, 'https://cdn.example.test/strip-0.jpg')
+  for (const field of ['chapters', 'mutedSeconds', 'expires', 'previewStrip']) assert.equal(feed.videos[0][field], undefined)
   assert.deepEqual(feed.clips.map(item => item.url), ['https://www.twitch.tv/streamer/clip/Funny-Clip_1'])
 })
 

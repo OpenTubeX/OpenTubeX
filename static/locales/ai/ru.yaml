@@ -2333,6 +2333,8 @@ Video:
   IP block account hint: OpenTubeX также может воспроизводить такие видео с вашим аккаунтом YouTube. Войдите в разделе Настройки > Аккаунты и синхронизация.
   Retry With YouTube Account: Повторить с аккаунтом YouTube
   Watched On: Просмотрено {date}
+  Expires: Будет удалено {time}
+  Muted Duration: 'Без звука: {duration}'
 Playlist:
   Playlist Already Preloaded: "Все видео из плейлиста уже предварительно загружены"
   Playlist Preload Progress: "Предварительная загрузка видео: {completed} из {requested}"

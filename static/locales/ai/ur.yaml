@@ -2487,6 +2487,8 @@ Video:
   IP block account hint: OpenTubeX یہ ویڈیوز آپ کے YouTube اکاؤنٹ کے ساتھ بھی چلا سکتا ہے۔ سیٹنگز > اکاؤنٹس اور سنک میں سائن ان کریں۔
   Retry With YouTube Account: YouTube اکاؤنٹ کے ساتھ دوبارہ کوشش کریں
   Watched On: '{date} کو دیکھا'
+  Expires: '{time} ختم ہو جائے گا'
+  Muted Duration: 'خاموش: {duration}'
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں

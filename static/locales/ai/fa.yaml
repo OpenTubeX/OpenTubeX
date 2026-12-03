@@ -2461,6 +2461,8 @@ Video:
   IP block account hint: OpenTubeX می‌تواند این ویدیوها را با حساب YouTube شما نیز پخش کند. در تنظیمات > حساب‌ها و همگام‌سازی وارد شوید.
   Retry With YouTube Account: تلاش دوباره با حساب YouTube
   Watched On: دیده شده در {date}
+  Expires: '{time} منقضی می‌شود'
+  Muted Duration: 'بی‌صدا: {duration}'
 Playlist:
   Playlist Already Preloaded: "همه ویدیوهای فهرست پخش از قبل پیش‌بارگذاری شده‌اند"
   Playlist Preload Progress: "در حال پیش‌بارگذاری ویدیوها: {completed} از {requested}"

@@ -2443,6 +2443,8 @@ Video:
   IP block account hint: OpenTubeX може да пушта ове видео снимке и вашим YouTube налогом. Пријавите се у одељку Подешавања > Налози и синхронизација.
   Retry With YouTube Account: Покушај поново помоћу YouTube налога
   Watched On: Одгледано {date}
+  Expires: Истиче {time}
+  Muted Duration: 'Без звука: {duration}'
 Playlist:
   Playlist Already Preloaded: "Сви видео снимци са плејлисте су већ претходно учитани"
   Playlist Preload Progress: "Претходно учитавање видео снимака: {completed} од {requested}"

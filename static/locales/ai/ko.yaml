@@ -2728,6 +2728,8 @@ Video:
   IP block account hint: OpenTubeX는 이러한 동영상을 YouTube 계정으로 재생할 수도 있습니다. 설정 > 계정 및 동기화에서 로그인하세요.
   Retry With YouTube Account: YouTube 계정으로 다시 시도
   Watched On: '{date}에 시청함'
+  Expires: '{time} 만료'
+  Muted Duration: '음소거: {duration}'
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"

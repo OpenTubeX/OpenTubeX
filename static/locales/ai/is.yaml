@@ -2381,6 +2381,8 @@ Video:
   IP block account hint: OpenTubeX getur líka spilað þessi myndskeið með YouTube-reikningnum þínum. Skráðu þig inn undir Stillingar > Reikningar og samstilling.
   Retry With YouTube Account: Reyna aftur með YouTube-reikningi
   Watched On: Horft á {date}
+  Expires: Rennur út {time}
+  Muted Duration: 'Þaggað: {duration}'
 Playlist:
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"

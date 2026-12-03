@@ -2380,6 +2380,8 @@ Video:
   IP block account hint: OpenTubeX cũng có thể phát những video này bằng tài khoản YouTube của bạn. Hãy đăng nhập trong Cài đặt > Tài khoản và đồng bộ.
   Retry With YouTube Account: Thử lại bằng tài khoản YouTube
   Watched On: Đã xem vào {date}
+  Expires: Hết hạn {time}
+  Muted Duration: 'Bị tắt tiếng: {duration}'
 Playlist:
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"

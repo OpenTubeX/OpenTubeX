@@ -2401,6 +2401,8 @@ Video:
   IP block account hint: OpenTubeX može reproducirati te videozapise i tvojim YouTube računom. Prijavi se u Postavke > Računi i sinkronizacija.
   Retry With YouTube Account: Pokušaj ponovno s YouTube računom
   Watched On: Pogledano {date}
+  Expires: Istječe {time}
+  Muted Duration: 'Utišano: {duration}'
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"

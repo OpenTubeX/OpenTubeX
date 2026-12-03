@@ -2367,6 +2367,8 @@ Video:
   IP block account hint: OpenTubeX saab neid videoid esitada ka sinu YouTube'i kontoga. Logi sisse jaotises Seadistused > Kontod ja sünkroonimine.
   Retry With YouTube Account: Proovi uuesti YouTube'i kontoga
   Watched On: Vaadatud {date}
+  Expires: Aegub {time}
+  Muted Duration: 'Vaigistatud: {duration}'
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"

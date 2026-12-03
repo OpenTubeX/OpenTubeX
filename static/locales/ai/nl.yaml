@@ -2431,6 +2431,8 @@ Video:
   IP block account hint: OpenTubeX kan deze video's ook met uw YouTube-account afspelen. Log in via Instellingen > Accounts en synchronisatie.
   Retry With YouTube Account: Opnieuw proberen met YouTube-account
   Watched On: Bekeken op {date}
+  Expires: Verloopt {time}
+  Muted Duration: 'Gedempt: {duration}'
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"

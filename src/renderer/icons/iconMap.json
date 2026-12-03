@@ -1182,5 +1182,9 @@
   "creative-commons": {
     "ri": "creative-commons-line",
     "material": "creative-commons-outline"
+  },
+  "hourglass-end": {
+    "ri": "hourglass-2-line",
+    "material": "hourglass-bottom-rounded"
   }
 }

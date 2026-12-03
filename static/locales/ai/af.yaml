@@ -2628,6 +2628,8 @@ Video:
   IP block account hint: OpenTubeX kan hierdie video’s ook met u YouTube-rekening speel. Meld aan onder Instellings > Rekeninge en sinkronisering.
   Retry With YouTube Account: Probeer weer met YouTube-rekening
   Watched On: Gekyk op {date}
+  Expires: Verval {time}
+  Muted Duration: 'Gedemp: {duration}'
 Playlist:
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou

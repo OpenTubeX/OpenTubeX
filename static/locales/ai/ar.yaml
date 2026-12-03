@@ -2416,6 +2416,8 @@ Video:
   IP block account hint: يمكن لـ OpenTubeX أيضًا تشغيل هذه الفيديوهات باستخدام حسابك على YouTube. سجّل الدخول من الإعدادات > الحسابات والمزامنة.
   Retry With YouTube Account: أعد المحاولة باستخدام حساب YouTube
   Watched On: شوهد في {date}
+  Expires: تنتهي صلاحيته {time}
+  Muted Duration: 'مكتوم: {duration}'
 Playlist:
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"

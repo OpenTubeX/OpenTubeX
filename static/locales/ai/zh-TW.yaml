@@ -2368,6 +2368,8 @@ Video:
   IP block account hint: OpenTubeX 也可以使用您的 YouTube 帳戶播放這些影片。請在 設定 > 帳戶與同步 中登入。
   Retry With YouTube Account: 使用 YouTube 帳戶重試
   Watched On: 觀看於 {date}
+  Expires: '{time}過期'
+  Muted Duration: 靜音：{duration}
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"

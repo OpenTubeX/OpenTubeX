@@ -2366,6 +2366,8 @@ Video:
   IP block account hint: OpenTubeX kan också spela upp de här videorna med ditt YouTube-konto. Logga in under Inställningar > Konton och synkronisering.
   Retry With YouTube Account: Försök igen med YouTube-konto
   Watched On: Sedd {date}
+  Expires: Upphör {time}
+  Muted Duration: 'Ljudlöst: {duration}'
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
