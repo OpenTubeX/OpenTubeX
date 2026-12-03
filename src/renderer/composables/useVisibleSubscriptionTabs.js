@@ -16,5 +16,6 @@ export function useVisibleSubscriptionTabs() {
     // Items from other platforms open through yt-dlp
     enableRssFeeds: supportsYtDlp && store.getters.getEnableRssFeeds,
     hasFollowedChannels: getFollowedChannels().length > 0,
+    newFeedExcludedTypes: store.getters.getNewSubscriptionFeedExcludedTypes,
   }))
 }

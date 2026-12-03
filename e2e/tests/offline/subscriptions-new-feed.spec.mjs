@@ -1509,6 +1509,52 @@ test.describe('independent new feed setting', () => {
   })
 })
 
+test.describe('new feed content types', () => {
+  test.use({
+    seed: {
+      settings: {
+        ...commonSettings,
+        newSubscriptionFeedExcludedTypes: ['shorts', 'posts']
+      },
+      profiles: [profile()],
+      history: watchedHistory,
+      subscriptionCache: populatedCache
+    }
+  })
+
+  test('leaves out excluded types, their tabs and their seen marks', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-subscription-feed-tab="all"]').click()
+
+    await expect(page.getByText('New video', { exact: true })).toBeVisible()
+    await expect(page.getByText('New live stream', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Shorts', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Posts', exact: true })).toHaveCount(0)
+    await expect(page.getByText('New short', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('New community post', { exact: true })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Show tabbed view' }).click()
+    const newContentTabs = page.getByRole('tablist', { name: 'New content tabs' })
+    await expect(newContentTabs.locator('[data-new-feed-tab]')).toHaveCount(2)
+    await expect(newContentTabs.locator('[data-new-feed-tab="videos"]')).toBeVisible()
+    await expect(newContentTabs.locator('[data-new-feed-tab="live"]')).toBeVisible()
+
+    // Marking the combined feed as seen leaves the excluded types new
+    await page.getByRole('button', { name: 'Show combined view' }).click()
+    await expect(newContentTabs).toHaveCount(0)
+    await page.getByRole('button', { name: 'Mark all as seen' }).click()
+    await expect(page.getByText('There is no new content.')).toBeVisible()
+    await expect.poll(() => page.evaluate((channelId) => {
+      const getters = window.$store.getters
+      return {
+        video: getters.getVideoCache[channelId].videos.find(entry => entry.videoId === 'new-video-1').isNewInSubscriptionFeed,
+        short: getters.getShortsCache[channelId].videos[0].isNewInSubscriptionFeed,
+        post: getters.getPostsCache[channelId].posts[0].isNewInSubscriptionFeed
+      }
+    }, CHANNEL_ID)).toEqual({ video: false, short: true, post: true })
+  })
+})
+
 test.describe('large new feed refresh', () => {
   const subscriptions = Array.from({ length: 126 }, (_, index) => ({
     id: `UC${String(index).padStart(22, '0')}`,

@@ -1421,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Opna umsýslu notkunarsniða
     Refresh These Feeds Together: "Uppfæra þessar veitur saman"
+    Show in New Content Feed: "Sýna í straumi nýs efnis"
     Fetch Feed on Startup: Sækja efnisstraum við ræsingu
     Show New Content Feed: Sýna straum með nýju efni
     RSS Feeds: RSS-straumar
@@ -2758,6 +2759,7 @@ Tooltips:
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
   Subscription Settings:
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
+    Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.
     Show New Content Feed: Sýnir flipann Nýtt með færslum í áskriftarstreymi sem voru ekki til staðar þegar það var síðast sótt.
     Enable RSS Feeds: Sýnir RSS-flipa á áskriftasíðunni með atriðum úr RSS- eða Atom-straumum, svo þú getir fylgst með höfundum á öðrum kerfum. Atriði hans eru opnuð með yt-dlp.

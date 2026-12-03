@@ -220,6 +220,7 @@ export const SYNC_SETTING_LABELS = {
   moveSettingsToAppHeader: 'Settings.Theme Settings.Move Settings to App Header',
   musicVisualizer: 'Settings.Player Settings.Music Visualizer',
   navigationItems: 'Settings.General Settings.Navigation.Navigation',
+  newSubscriptionFeedExcludedTypes: 'Settings.Subscription Settings.Show in New Content Feed',
   newSubscriptionFeedSortBy: [
     'Subscriptions.New Content',
     'Global.Sort By'

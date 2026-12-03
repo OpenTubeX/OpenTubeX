@@ -1424,6 +1424,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Otvori upravljač profila
     Refresh These Feeds Together: "Osvježi ove sažetke zajedno"
+    Show in New Content Feed: "Prikaži u feedu novog sadržaja"
     Fetch Feed on Startup: Dohvati sažetak sadržaja pri pokretanju
     Show New Content Feed: Prikaži sažetak novog sadržaja
     RSS Feeds: RSS izvori
@@ -2780,6 +2781,7 @@ Tooltips:
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
   Subscription Settings:
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
+    Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.
     Show New Content Feed: Prikazuje karticu Novo sa stavkama sažetka pretplata kojih nije bilo pri prethodnom dohvaćanju.
     Enable RSS Feeds: Prikazuje karticu RSS na stranici Pretplate sa stavkama RSS ili Atom izvora kako biste mogli pratiti autore na drugim platformama. Njezine stavke otvaraju se pomoću yt-dlp-a.

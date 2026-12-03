@@ -3,8 +3,8 @@ import { computed, shallowRef, toRaw } from 'vue'
 import store from '../store/index'
 import {
   buildNewSubscriptionFeed,
-  getEnabledSubscriptionFeedSources,
   getNewSubscriptionEntryTimestamp,
+  getNewSubscriptionFeedSources,
 } from './newSubscriptionFeed'
 import { hasConfiguredRestrictedPlaybackAuthentication } from './restricted-playback'
 import { keepComputedLinked } from './keepComputedLinked'
@@ -20,7 +20,7 @@ const clock = shallowRef(0)
 let stableUntil = Infinity
 
 /**
- * The settings that decide the New feed, apart from the enabled feeds.
+ * The settings that decide the New feed, apart from its feeds.
  * @param {unknown} activeSubscriptions
  */
 export function getNewSubscriptionFeedOptions(activeSubscriptions) {
@@ -46,7 +46,7 @@ function createFeed(getSubscriptions) {
     // eslint-disable-next-line no-unused-expressions
     clock.value
     const result = buildNewSubscriptionFeed({
-      feeds: getEnabledSubscriptionFeedSources(store.getters),
+      feeds: getNewSubscriptionFeedSources(store.getters),
       ...getNewSubscriptionFeedOptions(getSubscriptions()),
     })
     feedStableUntil = result.stableUntil

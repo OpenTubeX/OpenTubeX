@@ -38,4 +38,25 @@ test('shows the enabled tabs in the saved order', () => {
     getVisibleSubscriptionTabs(['feeds', 'new'], { ...options, hideVideos: true, hideLive: true, hideCommunity: true, enableRssFeeds: true }),
     ['feeds', 'new']
   )
+  // It also needs a type that the user includes in it.
+  assert.deepEqual(
+    getVisibleSubscriptionTabs(['new', 'videos', 'feeds'], {
+      ...options,
+      hideLive: true,
+      hideCommunity: true,
+      enableRssFeeds: true,
+      newFeedExcludedTypes: ['videos', 'feeds'],
+    }),
+    ['videos', 'feeds']
+  )
+  assert.deepEqual(
+    getVisibleSubscriptionTabs(['new', 'videos', 'feeds'], {
+      ...options,
+      hideLive: true,
+      hideCommunity: true,
+      enableRssFeeds: true,
+      newFeedExcludedTypes: ['videos'],
+    }),
+    ['new', 'videos', 'feeds']
+  )
 })

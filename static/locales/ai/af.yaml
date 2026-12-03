@@ -1607,6 +1607,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Maak profielbestuurder oop
     Refresh These Feeds Together: "Verfris hierdie voere saam"
+    Show in New Content Feed: "Wys in nuwe-inhoud-voer"
     Fetch Feed on Startup: Haal voer by opstart op
     Show New Content Feed: Wys voer vir nuwe inhoud
     RSS Feeds: RSS-voere
@@ -3006,6 +3007,7 @@ Tooltips:
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
   Subscription Settings:
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
+    Show in New Content Feed: "Die Nuut-oortjie en die afdeling Nuut sedert laaste besoek op die tuisblad wys slegs die gemerkte soorte inhoud."
     Fetch Feed on Startup: Wanneer geaktiveer, sal OpenTubeX u intekeningvoer outomaties by opstart ophaal en wanneer ’n nuwe venster oopgemaak word.
     Show New Content Feed: Wys ’n Nuut-oortjie met intekeningvoeritems wat nie tydens die vorige ophaal teenwoordig was nie.
     Enable RSS Feeds: Wys ’n RSS-oortjie op die Intekeninge-blad met die items van RSS- of Atom-voere, sodat u skeppers op ander platforms kan volg. Die items daarvan word met yt-dlp oopgemaak.

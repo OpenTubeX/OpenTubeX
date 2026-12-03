@@ -1637,6 +1637,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Odpri upravitelja profilov
     Refresh These Feeds Together: "Osveži te vire skupaj"
+    Show in New Content Feed: "Prikaži v viru nove vsebine"
     Fetch Feed on Startup: Pridobi vir ob zagonu
     Show New Content Feed: Prikaži vir novih vsebin
     RSS Feeds: Viri RSS
@@ -3251,6 +3252,7 @@ Tooltips:
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
   Subscription Settings:
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
+    Show in New Content Feed: "Zavihek Novo in razdelek Novo od zadnjega obiska na domači strani prikazujeta samo označene vrste vsebine."
     Fetch Feed on Startup: Ko je možnost omogočena, OpenTubeX samodejno pridobi vir naročnin ob zagonu in odprtju novega okna.
     Show New Content Feed: Prikaže zavihek Novo z elementi vira naročnin, ki ob prejšnjem pridobivanju še niso bili prisotni.
     Enable RSS Feeds: Prikaže zavihek RSS na strani Naročnine z elementi virov RSS ali Atom, da lahko spremljate ustvarjalce na drugih platformah. Njegovi elementi se odprejo z yt-dlp.

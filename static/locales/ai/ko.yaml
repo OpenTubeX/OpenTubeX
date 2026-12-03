@@ -1613,6 +1613,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: 프로필 관리자 열기
     Refresh These Feeds Together: "이 피드를 함께 새로고침"
+    Show in New Content Feed: "새 콘텐츠 피드에 표시"
     Fetch Feed on Startup: 시작할 때 피드 가져오기
     Show New Content Feed: 새 콘텐츠 피드 표시
     RSS Feeds: RSS 피드
@@ -3134,6 +3135,7 @@ Tooltips:
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
   Subscription Settings:
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
+    Show in New Content Feed: "새 항목 탭과 홈의 지난 방문 이후 새 항목 섹션에는 선택한 콘텐츠 유형만 표시됩니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.
     Show New Content Feed: 이전에 가져올 때 없었던 구독 피드 항목이 포함된 신규 탭을 표시합니다.
     Enable RSS Feeds: 구독 페이지에 RSS 또는 Atom 피드의 항목을 보여 주는 RSS 탭을 표시하여 다른 플랫폼의 크리에이터를 팔로우할 수 있게 합니다. 항목은 yt-dlp로 열립니다.

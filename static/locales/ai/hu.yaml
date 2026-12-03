@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Profilkezelő megnyitása
     Refresh These Feeds Together: "Ezek a hírfolyamok együtt frissüljenek"
+    Show in New Content Feed: "Megjelenítés az új tartalmak hírfolyamában"
     Fetch Feed on Startup: Hírfolyam lekérése indításkor
     Show New Content Feed: Új tartalmak hírfolyamának megjelenítése
     RSS Feeds: RSS-hírcsatornák
@@ -2743,6 +2744,7 @@ Tooltips:
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
   Subscription Settings:
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
+    Show in New Content Feed: "Az Új lap és a kezdőlap Új az utolsó látogatás óta szakasza csak a bejelölt tartalomtípusokat mutatja."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.
     Show New Content Feed: Egy Új lap megjelenítése azokkal a feliratkozási hírfolyamelemekkel, amelyek az előző lekéréskor még nem szerepeltek.
     Enable RSS Feeds: Egy RSS lapot jelenít meg a Feliratkozások oldalon RSS- vagy Atom-hírcsatornák elemeivel, így más platformok alkotóit is követheti. Elemei a yt-dlp segítségével nyílnak meg.

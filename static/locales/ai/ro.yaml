@@ -1421,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Deschide managerul de profiluri
     Refresh These Feeds Together: "Reîmprospătează aceste fluxuri împreună"
+    Show in New Content Feed: "Afișează în fluxul de conținut nou"
     Fetch Feed on Startup: Preia fluxul la pornire
     Show New Content Feed: Afișează fluxul de conținut nou
     RSS Feeds: Fluxuri RSS
@@ -2797,6 +2798,7 @@ Tooltips:
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
   Subscription Settings:
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
+    Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.
     Show New Content Feed: Afișează o filă Nou cu elementele din fluxul de abonamente care nu existau la preluarea anterioară.
     Enable RSS Feeds: Afișează o filă RSS pe pagina Abonamente cu elementele fluxurilor RSS sau Atom, ca să poți urmări creatori de pe alte platforme. Elementele sale se deschid cu yt-dlp.

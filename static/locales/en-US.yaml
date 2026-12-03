@@ -2048,6 +2048,7 @@ Settings:
     Check Older Videos: Check Older Videos
     Show Removed Videos: Show Removed Videos
     Refresh These Feeds Together: Refresh These Feeds Together
+    Show in New Content Feed: Show in New Content Feed
     Faster Subscription Refresh: Faster Subscription Refresh
     Show Collaborations From Other Channels: Show Collaborations From Other Channels
     'Limit the number of videos displayed for each channel': 'Limit the number of videos displayed for each channel'
@@ -3929,6 +3930,7 @@ Tooltips:
     Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
     Check Older Videos: "How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed."
     Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
+    Show in New Content Feed: The New tab and the New since last visit section on Home only show the checked types of content.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
     Show Collaborations From Other Channels: Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API.
   Theme Settings:

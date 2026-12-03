@@ -41,19 +41,28 @@ export function normalizeSubscriptionTabs(value) {
  *   showNewFeed: boolean,
  *   enableRssFeeds: boolean,
  *   hasFollowedChannels: boolean,
+ *   newFeedExcludedTypes?: readonly string[],
  * }} options
  * @returns {SubscriptionTabId[]}
  */
 export function getVisibleSubscriptionTabs(order, options) {
-  const hasSubscriptionTabs = !options.hideVideos || !options.hideShorts || !options.hideLive || !options.hideCommunity
+  const excluded = new Set(Array.isArray(options.newFeedExcludedTypes) ? options.newFeedExcludedTypes : [])
+  // The New feed lists the new RSS and platform items too, and only the types the user includes
+  const newFeedTypes = {
+    videos: !options.hideVideos,
+    shorts: !options.hideShorts,
+    live: !options.hideLive,
+    posts: !options.hideCommunity,
+    platforms: options.hasFollowedChannels,
+    feeds: options.enableRssFeeds,
+  }
   /** @type {Record<SubscriptionTabId, boolean>} */
   const visible = {
     videos: !options.hideVideos,
     shorts: !options.hideShorts,
     live: !options.hideLive,
     community: !options.hideCommunity,
-    // The New feed lists the new RSS and platform items too
-    new: options.showNewFeed && (hasSubscriptionTabs || options.enableRssFeeds || options.hasFollowedChannels),
+    new: options.showNewFeed && Object.entries(newFeedTypes).some(([type, available]) => available && !excluded.has(type)),
     platforms: options.hasFollowedChannels,
     feeds: options.enableRssFeeds,
   }

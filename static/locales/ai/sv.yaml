@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Öppna profilhanteraren
     Refresh These Feeds Together: "Uppdatera dessa flöden samtidigt"
+    Show in New Content Feed: "Visa i flödet med nytt innehåll"
     Fetch Feed on Startup: Hämta flöde vid start
     Show New Content Feed: Visa flöde med nytt innehåll
     RSS Feeds: RSS-flöden
@@ -2743,6 +2744,7 @@ Tooltips:
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
   Subscription Settings:
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
+    Show in New Content Feed: "Fliken Nytt och avsnittet Nytt sedan senaste besöket på startsidan visar bara de markerade innehållstyperna."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.
     Show New Content Feed: Visar en flik med namnet Nytt som innehåller poster i prenumerationsflödet som inte fanns vid föregående hämtning.
     Enable RSS Feeds: Visar en RSS-flik på sidan Prenumerationer med objekten från RSS- eller Atom-flöden, så att du kan följa kreatörer på andra plattformar. Dess objekt öppnas med yt-dlp.
