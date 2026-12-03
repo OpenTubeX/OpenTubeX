@@ -1128,6 +1128,15 @@ test.describe('watch page', () => {
     await expect.poll(async () => Math.abs((await metadataDock.boundingBox()).height - expandedMetadataHeight))
       .toBeLessThan(2)
 
+    // The docks glide into their new slots. A header measured mid-glide lies
+    // below where it stops, and a press there can land on the panel's content,
+    // whose buttons don't start a drag.
+    const settleDocks = () => fullscreenPlayer.evaluate(player => Promise.all(player.getAnimations({ subtree: true })
+      // Scroll-driven animations, like the scrollbars', never finish.
+      .filter(animation => animation.timeline === document.timeline &&
+        Number.isFinite(animation.effect?.getComputedTiming().endTime))
+      .map(animation => animation.finished.catch(() => {}))))
+    await settleDocks()
     const [metadataHeaderBounds, transcriptHeaderBounds] = await Promise.all([
       metadataHeader.boundingBox(),
       transcriptHeader.boundingBox()
@@ -1151,6 +1160,7 @@ test.describe('watch page', () => {
       return transcriptBox.y < metadataBox.y
     }).toBe(true)
 
+    await settleDocks()
     const [reorderedMetadataBounds, reorderedTranscriptHeaderBounds] = await Promise.all([
       metadataDock.boundingBox(),
       transcriptHeader.boundingBox()
