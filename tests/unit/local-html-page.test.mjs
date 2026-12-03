@@ -128,3 +128,15 @@ test('a watch page without the video\'s metadata does not replace a refused /nex
   assert.deepEqual(result.data, { retried: true })
   assert.deepEqual(requests.map(request => request.url), ['/next', WATCH_URL, '/next'])
 })
+
+test('while later videos skip /next, a captcha leaves /next three attempts, and each refusal restarts the wait', async () => {
+  const { loadDirectWatchNext, requests, storage } = loader({ [WATCH_URL]: true })
+  const firstRefusal = Date.now() - 9 * 60_000
+  storage.set('watchNextRefused', String(firstRefusal))
+  let attempts = 0
+
+  const result = await loadDirectWatchNext('testVideo01', () => ++attempts < 3 ? refused() : Promise.resolve({ data: { retried: true } }))
+  assert.deepEqual(result.data, { retried: true })
+  assert.deepEqual(requests.map(request => request.url), [WATCH_URL, '/next', '/next', '/next'])
+  assert.ok(Number(storage.get('watchNextRefused')) > firstRefusal)
+})

@@ -1078,12 +1078,13 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true } = {
  * while /player still answers, but often answers a later attempt.
  * @template T
  * @param {() => Promise<T>} request
+ * @param {number} [retries]
  * @returns {Promise<T>}
  */
-function retryRefusedWatchNext(request) {
+function retryRefusedWatchNext(request, retries = 1) {
   return request().catch(error => {
-    if (classifyRequestFailure(error) !== 'http') throw error
-    return request()
+    if (retries === 0 || classifyRequestFailure(error) !== 'http') throw error
+    return retryRefusedWatchNext(request, retries - 1)
   })
 }
 
@@ -1126,16 +1127,22 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
  * @returns {Promise<{ data: any }>}
  */
 async function loadDirectWatchNext(videoId, requestNext, fetchFunc, language) {
-  if (Date.now() - Number(sessionStorage.getItem(WATCH_NEXT_REFUSED_KEY)) >= WATCH_NEXT_REFUSAL_MEMORY_MS) {
+  // Every refusal restarts the time that later videos skip /next for
+  const request = () => requestNext().catch(error => {
+    if (classifyRequestFailure(error) === 'http') sessionStorage.setItem(WATCH_NEXT_REFUSED_KEY, String(Date.now()))
+    throw error
+  })
+  const requestedFirst = Date.now() - Number(sessionStorage.getItem(WATCH_NEXT_REFUSED_KEY)) >= WATCH_NEXT_REFUSAL_MEMORY_MS
+  if (requestedFirst) {
     try {
-      return await requestNext()
+      return await request()
     } catch (error) {
       if (classifyRequestFailure(error) !== 'http') throw error
-      sessionStorage.setItem(WATCH_NEXT_REFUSED_KEY, String(Date.now()))
     }
   }
   const data = await getWatchPageNextResponse(videoId, fetchFunc, language)
-  return data ? { data } : await retryRefusedWatchNext(requestNext)
+  // Without the watch page, /next gets three attempts in all
+  return data ? { data } : await retryRefusedWatchNext(request, requestedFirst ? 1 : 2)
 }
 
 /**
