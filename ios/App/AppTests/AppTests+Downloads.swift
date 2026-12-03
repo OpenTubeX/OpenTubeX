@@ -999,14 +999,15 @@ extension AppTests {
 
     func testYtDlpLiveExternalPlayback() async throws {
         try await openApplication()
+        try await closeEarlierPlayers()
         let mediaURL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
         _ = try await webView.callPageScript(
             "await testRouter.push({path: '/external-media', query: {url}})",
             arguments: ["url": mediaURL])
-        try await wait("!!document.querySelector('video')", timeout: 90)
-        try await wait("document.querySelector('video')?.readyState >= 2", timeout: 90)
-        _ = try await evaluate("document.querySelector('video').play(); true")
-        try await wait("document.querySelector('video').currentTime > 1", timeout: 30)
+        try await wait("!!iosVisibleVideo()", timeout: 90)
+        try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
+        _ = try await evaluate("iosVisibleVideo().play(); true")
+        try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
         let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
         attachment.name = "iOS external yt-dlp playback"
         attachment.lifetime = .keepAlways
@@ -1015,6 +1016,7 @@ extension AppTests {
 
     func testYtDlpLiveYouTubePlayback() async throws {
         try await openApplication()
+        try await closeEarlierPlayers()
         let original = try await webView.callPageScript(
             "return testStore.getters.getVideoPlaybackEngine") as? String
         _ = try await webView.callPageScript("""
@@ -1037,12 +1039,12 @@ extension AppTests {
             "await testRouter.push('/subscriptions'); await testStore.dispatch('updateVideoPlaybackEngine', 'yt-dlp'); await testRouter.push('/watch/jNQXAC9IVRw')",
             arguments: [:])
         do {
-            try await wait("(() => { const url = document.querySelector('video')?.currentSrc; return url?.startsWith('capacitor://localhost/_opentubex_media/') || url?.startsWith('blob:capacitor://localhost/'); })()", timeout: 90)
-            try await wait("document.querySelector('video')?.readyState >= 2", timeout: 90)
-            _ = try await evaluate("document.querySelector('video').play(); true")
-            try await wait("document.querySelector('video').currentTime > 1", timeout: 30)
+            try await wait("(() => { const url = iosVisibleVideo()?.currentSrc; return url?.startsWith('capacitor://localhost/_opentubex_media/') || url?.startsWith('blob:capacitor://localhost/'); })()", timeout: 90)
+            try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
+            _ = try await evaluate("iosVisibleVideo().play(); true")
+            try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
             let source = try await webView.callPageScript(
-                "return document.querySelector('video').currentSrc") as? String
+                "return iosVisibleVideo().currentSrc") as? String
             XCTAssertTrue(source?.hasPrefix("capacitor://localhost/_opentubex_media/") == true ||
                           source?.hasPrefix("blob:capacitor://localhost/") == true,
                           "Expected yt-dlp's native media stream, got \(source ?? "none")")
@@ -1068,7 +1070,12 @@ extension AppTests {
 
     func testYtDlpConcurrentPlaybackAndDownload() async throws {
         try await openApplication()
-        let body = Data(repeating: 42, count: 4 * 1024 * 1024)
+        try await closeEarlierPlayers()
+        // At a steady 400 KB/s for minutes, the download still runs however long
+        // the external video takes to start. A steady rate also keeps yt-dlp's
+        // reads short, and with them how long cancelling takes.
+        let chunk = Data(repeating: 42, count: 16 * 1024)
+        let chunks = 8192
         let listener = try makeLoopbackListener()
         listener.newConnectionHandler = { connection in
             connection.start(queue: .global())
@@ -1076,17 +1083,16 @@ extension AppTests {
                 guard let request = data.flatMap({ String(data: $0, encoding: .utf8) }) else {
                     connection.cancel(); return
                 }
-                let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+                let headers = "HTTP/1.1 200 OK\r\nContent-Type: video/mp4\r\nContent-Length: \(chunks * chunk.count)\r\nConnection: close\r\n\r\n"
                 if request.hasPrefix("HEAD ") {
                     connection.send(content: Data(headers.utf8), completion: .contentProcessed { _ in connection.cancel() })
                     return
                 }
-                func send(_ offset: Int) {
-                    guard offset < body.count else { connection.cancel(); return }
-                    let end = min(offset + 16 * 1024, body.count)
-                    connection.send(content: body.subdata(in: offset..<end), completion: .contentProcessed { error in
+                func send(_ index: Int) {
+                    guard index < chunks else { connection.cancel(); return }
+                    connection.send(content: chunk, completion: .contentProcessed { error in
                         if error != nil { connection.cancel(); return }
-                        DispatchQueue.global().asyncAfter(deadline: .now() + 0.04) { send(end) }
+                        DispatchQueue.global().asyncAfter(deadline: .now() + 0.04) { send(index + 1) }
                     })
                 }
                 connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
@@ -1116,9 +1122,9 @@ extension AppTests {
         _ = try await webView.callPageScript(
             "await testRouter.push({path: '/external-media', query: {url}})",
             arguments: ["url": mediaURL])
-        try await wait("document.querySelector('video')?.readyState >= 2", timeout: 90)
-        _ = try await evaluate("document.querySelector('video').play(); true")
-        try await wait("document.querySelector('video').currentTime > 1", timeout: 30)
+        try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 90)
+        _ = try await evaluate("iosVisibleVideo().play(); true")
+        try await wait("iosVisibleVideo().currentTime > 1", timeout: 30)
         let listed = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.list()") as? [String: Any]
         let record = (listed?["downloads"] as? [[String: Any]])?.first(where: { $0["id"] as? Int == id })
@@ -1127,6 +1133,17 @@ extension AppTests {
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
             arguments: ["id": id])
+        // Clearing removes the download only once it has stopped, so it no longer
+        // holds the only download slot when later tests start theirs.
+        var removed = false
+        for _ in 0..<120 {
+            removed = try await webView.callPageScript(
+                "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
+                arguments: ["id": id]) as? Bool == true
+            if removed { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertTrue(removed, "The cancelled download must stop")
     }
 
     func testYtDlpLiveYouTubeDownload() async throws {

@@ -308,7 +308,8 @@ final class AppTests: XCTestCase {
     func openApplication() async throws {
         try await waitForApplication(in: webView)
         _ = try await evaluate("window.testStore = document.querySelector('#app').__vue_app__.config.globalProperties.$store; window.testRouter = document.querySelector('#app').__vue_app__.config.globalProperties.$router; true")
-        _ = try await evaluate("if (!window.iosTestMessages) { window.iosTestMessages = []; for (const level of ['warn', 'error']) { const original = console[level]; console[level] = (...args) => { iosTestMessages.push(args.map(value => { try { return value instanceof Error ? String(value.stack || value) : typeof value === 'string' ? value : JSON.stringify(value) } catch { return String(value) } }).join(' ')); original(...args); }; } } true")
+        // The page outlives each test, so failures report only this test's console messages.
+        _ = try await evaluate("window.iosTestMessages = []; if (!window.iosTestConsoleCaptured) { window.iosTestConsoleCaptured = true; for (const level of ['warn', 'error']) { const original = console[level]; console[level] = (...args) => { iosTestMessages.push(args.map(value => { try { return value instanceof Error ? String(value.stack || value) : typeof value === 'string' ? value : JSON.stringify(value) } catch { return String(value) } }).join(' ')); original(...args); }; } } true")
         try await wait("!!document.querySelector('#app .app')")
         let platform = try await evaluate("Capacitor.getPlatform()") as? String
         XCTAssertEqual(platform, "ios")
@@ -637,17 +638,18 @@ final class AppTests: XCTestCase {
 
     func testApplicationAndDirectPlayback() async throws {
         try await openApplication()
+        try await closeEarlierPlayers()
         _ = try await evaluate("testRouter.push('/search/cats'); true")
         try await wait("document.querySelectorAll('.ft-list-video, .ftListVideo, .videoThumbnail').length > 0", timeout: 90)
         _ = try await evaluate("testRouter.push('/watch/jNQXAC9IVRw'); true")
-        try await wait("!!document.querySelector('video')", timeout: 90)
-        try await wait("document.querySelector('video')?.readyState >= 2", timeout: 120)
-        _ = try await evaluate("document.querySelector('video').play(); true")
-        try await wait("document.querySelector('video').currentTime > 2", timeout: 30)
-        _ = try await evaluate("document.querySelector('video').currentTime = 8; true")
-        try await wait("document.querySelector('video').currentTime >= 8 && !document.querySelector('video').seeking", timeout: 30)
-        _ = try await evaluate("document.querySelector('video').pause(); true")
-        let paused = try await evaluate("document.querySelector('video').paused") as? Bool
+        try await waitForPlayback("!!iosVisibleVideo()", timeout: 90)
+        try await waitForPlayback("iosVisibleVideo()?.readyState >= 2")
+        _ = try await evaluate("iosVisibleVideo().play(); true")
+        try await wait("iosVisibleVideo().currentTime > 2", timeout: 30)
+        _ = try await evaluate("iosVisibleVideo().currentTime = 8; true")
+        try await wait("iosVisibleVideo().currentTime >= 8 && !iosVisibleVideo().seeking", timeout: 30)
+        _ = try await evaluate("iosVisibleVideo().pause(); true")
+        let paused = try await evaluate("iosVisibleVideo().paused") as? Bool
         XCTAssertEqual(paused, true)
         let attachment = XCTAttachment(image: try await webView.takeSnapshot(configuration: nil))
         attachment.name = "iOS direct playback"
@@ -655,10 +657,22 @@ final class AppTests: XCTestCase {
         add(attachment)
     }
 
-    private func waitForLifecyclePlayback(timeout: TimeInterval = 120) async throws {
-        try await wait("iosVisiblePlayer()?.readyState >= 2 || !!document.querySelector('.tabContent[aria-hidden=false] .errorMessage')", timeout: timeout)
-        if let message = try await evaluate("document.querySelector('.tabContent[aria-hidden=false] .errorMessage')?.textContent") as? String {
-            XCTFail("Playback startup failed before lifecycle assertions: \(message)")
+    /// Closes the players that earlier tests leave playing on in the mini player
+    /// behind other pages, also one that docks only after the first check.
+    /// Cached pages keep their hidden players, so tests then find their own
+    /// player with `iosVisibleVideo()`.
+    func closeEarlierPlayers() async throws {
+        _ = try await webView.callPageScript("await testRouter.push('/subscriptions'); window.iosVisibleVideo = () => Array.from(document.querySelectorAll('video')).find(video => video.getBoundingClientRect().width > 0)")
+        try await wait("(document.querySelector('.mobileMiniBarDismiss:not(:disabled), .scrollMiniDismiss')?.click(), !iosVisibleVideo())")
+    }
+
+    /// Waits for `ready`, but fails as soon as the visible tab shows a playback
+    /// error, such as YouTube's IP block, instead of timing out without it.
+    private func waitForPlayback(_ ready: String, timeout: TimeInterval = 120) async throws {
+        let error = "document.querySelector('.tabContent[aria-hidden=false] .errorMessage')"
+        try await wait("(\(ready)) || !!\(error)", timeout: timeout)
+        if let message = try await evaluate("\(error)?.textContent") as? String {
+            XCTFail("Playback startup failed: \(message)")
             throw NSError(domain: "PlaybackStartup", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
         }
     }
@@ -670,14 +684,14 @@ final class AppTests: XCTestCase {
             _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
             try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
             _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0'); true")
-            try await waitForLifecyclePlayback()
+            try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
             _ = try await webView.callPageScript("window.iosFirstTabPlayer = iosVisiblePlayer(); await iosFirstTabPlayer.play()")
             try await wait("iosFirstTabPlayer.currentTime > 1 && !iosFirstTabPlayer.paused", timeout: 30)
             _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
             try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
             _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/jNQXAC9IVRw?oneTimeTimestamp=0'); true")
             try await wait("iosVisiblePlayer() !== iosFirstTabPlayer", timeout: 30)
-            try await waitForLifecyclePlayback()
+            try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
             _ = try await webView.callPageScript("window.iosSecondTabPlayer = iosVisiblePlayer(); await iosSecondTabPlayer.play()")
             try await wait("iosSecondTabPlayer.currentTime > 2 && !iosSecondTabPlayer.paused && iosFirstTabPlayer.paused && !iosFirstTabPlayer.ended", timeout: 30)
             let playing = try await evaluate("Array.from(document.querySelectorAll('video')).filter(video => !video.paused).length") as? Int
@@ -700,11 +714,10 @@ final class AppTests: XCTestCase {
         try await openApplication()
         let quality = try await evaluate("testStore.getters.getDefaultQuality") as? String ?? "720"
         do {
-            _ = try await webView.callPageScript("await testRouter.push('/subscriptions'); window.iosVisibleVideo = () => Array.from(document.querySelectorAll('video')).find(video => video.getBoundingClientRect().width > 0)")
-            try await wait("!iosVisibleVideo()")
+            try await closeEarlierPlayers()
             _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', '480')")
             _ = try await webView.callPageScript("await testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0')")
-            try await wait("iosVisibleVideo()?.readyState >= 2", timeout: 120)
+            try await waitForPlayback("iosVisibleVideo()?.readyState >= 2")
             _ = try await webView.callPageScript("window.iosSustainedPlayer = iosVisibleVideo(); await iosSustainedPlayer.play()")
             try await wait("iosSustainedPlayer.currentTime > 2 && iosSustainedPlayer.currentTime < 10", timeout: 30)
             // Leave the real player running without driving its JavaScript timers.
@@ -794,10 +807,13 @@ private func withPageScriptTimeout(_ timeout: TimeInterval, _ script: String,
     let race = PageScriptRace()
     return try await withCheckedThrowingContinuation { continuation in
         race.continuation = continuation
-        race.timer = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
-            if !Task.isCancelled { race.finish(.failure(PageScriptTimeout(script: script))) }
+        // Not a sleeping Task: cancelling one throws a CancellationError, which
+        // XCTest can report instead of the error the test actually threw.
+        let timer = DispatchWorkItem {
+            MainActor.assumeIsolated { race.finish(.failure(PageScriptTimeout(script: script))) }
         }
+        race.timer = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout, execute: timer)
         Task { @MainActor in
             do { race.finish(.success(try await operation())) } catch { race.finish(.failure(error)) }
         }
@@ -808,7 +824,7 @@ private func withPageScriptTimeout(_ timeout: TimeInterval, _ script: String,
 @MainActor
 private final class PageScriptRace {
     var continuation: CheckedContinuation<Any?, Error>?
-    var timer: Task<Void, Never>?
+    var timer: DispatchWorkItem?
 
     func finish(_ result: Result<Any?, Error>) {
         guard let continuation else { return }
