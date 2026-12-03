@@ -8,7 +8,7 @@ import { isCollaborativeVideoAuthor } from '../../src/renderer/helpers/video-col
 import { getResultAuthorThumbnailUrl } from '../../src/renderer/helpers/result-channel-avatar.js'
 
 const composable = (await readFile(new URL('../../src/renderer/composables/useResultChannelAvatar.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '').replace('export function', 'function')
+  .replace(/^import .*\n/gm, '').replaceAll('export function', 'function')
 
 function resolve(data, lookup = async () => [{ thumbnail: '//images.test/creator.jpg' }], fetchChannel = async () => null, backend = 'local') {
   let pending

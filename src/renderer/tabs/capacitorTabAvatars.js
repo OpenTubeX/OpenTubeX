@@ -5,6 +5,7 @@ import {
   removeStoredTabImage,
   writeStoredTabImage
 } from './capacitorTabImageStorage.js'
+import { getOpenedTabAvatar } from './openedTabAvatars.js'
 
 const AVATAR_PREFIX = 'avatar-'
 // Large enough for the avatar in a phone tab card on a high-density screen.
@@ -30,7 +31,9 @@ function getAvatarKey(path) {
 function getRemoteAvatarUrl(getters, key) {
   const separator = key.indexOf('-')
   const id = key.slice(separator + 1)
-  const url = key.slice(0, separator) === 'channel' ? getters.getChannelThumbnail(id) : getters.getVideoAvatar(id)
+  const url = key.slice(0, separator) === 'channel'
+    ? getters.getChannelThumbnail(id)
+    : getters.getVideoAvatar(id) ?? getOpenedTabAvatar({ route: { path: `/watch/${id}` } })
   return url?.startsWith('//') ? `https:${url}` : url
 }
 

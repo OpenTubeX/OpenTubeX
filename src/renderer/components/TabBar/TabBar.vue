@@ -355,9 +355,12 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 async function migrateTabAvatar(tab, avatarUrl) {
   try {
     const avatarBytes = await fetchTabAvatarBytes(avatarUrl)
-    if (avatarBytes == null) return
+    // The page may have saved its own avatar in the meantime, which takes precedence.
+    if (avatarBytes == null || store.getters.getTabById(tab.id)?.avatarUrl) return
 
-    const migrated = await window.ftElectron.tabs.updateAvatar(avatarBytes, tab.id, tab.route.path)
+    // Media pages share one path, so only the same media may take the avatar.
+    const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
+    const migrated = await window.ftElectron.tabs.updateAvatar(avatarBytes, tab.id, routeKey)
     if (migrated) {
       removeLegacyTabAvatar(tab.route)
     }

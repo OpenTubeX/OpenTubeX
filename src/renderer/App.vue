@@ -4644,6 +4644,7 @@ function handleInternalLinkShortcut(event, link) {
     path: destination.path,
     query: destination.query,
     title: link.dataset.tabTitle || undefined,
+    avatar: link.dataset.tabAvatar || null,
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: isCtrlOrCmdClick,
@@ -4815,6 +4816,7 @@ async function openMobileContextLink(newTab) {
       path: destination.path,
       query: destination.query,
       title: link.dataset.tabTitle || undefined,
+      avatar: link.dataset.tabAvatar || null,
       doCreateNewTab: newTab,
       makeActive: true
     })

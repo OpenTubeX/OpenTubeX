@@ -48,6 +48,7 @@
           tabindex="-1"
           :to="to"
           :data-tab-title="data.title"
+          :data-tab-avatar="channelAvatar || null"
           :aria-label="data.title"
           @click.capture="handleLinkClick"
           @auxclick.middle="handleLinkClick"
@@ -121,6 +122,7 @@
           class="title"
           :to="to"
           :data-tab-title="data.title"
+          :data-tab-avatar="channelAvatar || null"
           :title="store.getters.getTitleLineLimit > 0 ? data.title : null"
           @click.capture="handleLinkClick"
           @auxclick.middle="handleLinkClick"
@@ -637,6 +639,7 @@ function openElsewhere({ newWindow = false, background = false, incognito = fals
   openInternalPath({
     ...to.value,
     title: props.data.title,
+    avatar: channelAvatar.value,
     doCreateNewTab: !newWindow,
     doCreateNewWindow: newWindow,
     makeActive: !background,

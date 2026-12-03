@@ -2,6 +2,7 @@ import store from '../store/index'
 import { getSyncTabRoute } from '../helpers/sync-sessions'
 import { getExternalMediaPlatformIcon, getExternalMediaUrl } from './tabPageIcon'
 import { getCapacitorTabAvatar } from './capacitorTabAvatars.js'
+import { getOpenedTabAvatar } from './openedTabAvatars.js'
 import { getVideoThumbnailUrl } from '../helpers/utils'
 
 export { getTabPageIcon } from './tabPageIcon'
@@ -47,7 +48,10 @@ export function getTabAvatarUrl(tab) {
   if (channelId) return store.getters.getChannelThumbnail(channelId)
 
   const videoId = path.match(/^\/watch\/([^/]+)/)?.[1]
-  if (videoId) return store.getters.getVideoAvatar(videoId)
+  if (videoId) return store.getters.getVideoAvatar(videoId) ?? getOpenedTabAvatar(tab)
+
+  const openedAvatar = getOpenedTabAvatar(tab)
+  if (openedAvatar) return openedAvatar
 
   if (/^\/external-media(?:\/|$)/.test(path) && !getExternalMediaPlatformIcon(tab)) {
     const mediaUrl = getExternalMediaUrl(tab)

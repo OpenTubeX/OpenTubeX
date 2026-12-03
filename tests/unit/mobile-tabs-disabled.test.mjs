@@ -6,7 +6,7 @@ import { getRevokedSyncSessionLogins } from '../../src/renderer/helpers/sync-ses
 
 const utils = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
 const start = utils.indexOf('export function openInternalPath(')
-const navigationSource = utils.slice(start, utils.indexOf('\n}\n', start) + 2).replace('export ', '')
+const navigationSource = `function rememberOpenedTabAvatar() {}\n${utils.slice(start, utils.indexOf('\n}\n', start) + 2).replace('export ', '')}`
 
 test('Android background tab confirmation waits for successful creation', async () => {
   let finishCreation
