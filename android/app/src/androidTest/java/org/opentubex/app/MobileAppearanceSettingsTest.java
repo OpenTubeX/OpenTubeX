@@ -237,6 +237,7 @@ public class MobileAppearanceSettingsTest {
             WebView view = webView(scenario);
             // The first-run tutorial locks the page, which hides its native scrollbar.
             TutorialTestHelper.dismissIfPending(view);
+            awaitPageScrollbarEnabled(scenario, view);
             String store = "document.querySelector('#app').__vue_app__.config.globalProperties.$store";
             String saved = evaluate(view, store + ".getters.getAlwaysShowScrollbars");
             try {
@@ -297,6 +298,30 @@ public class MobileAppearanceSettingsTest {
             Thread.sleep(100);
         }
         assertEquals("Native scrollbar fading follows Always Show Scrollbars", Boolean.valueOf(expected), fading.get());
+    }
+
+    /**
+     * Waits until the page shows the native scrollbar again after the tutorial's
+     * scroll lock. The renderer releases the lock synchronously, but hides and
+     * shows the native scrollbar through AndroidUi calls that a busy emulator
+     * can apply after the test's next evaluations. AndroidUi handles calls in
+     * order, so once a later call resolves, the earlier ones have applied.
+     */
+    private static void awaitPageScrollbarEnabled(ActivityScenario<MainActivity> scenario, WebView view)
+        throws Exception {
+        awaitCondition(view, "!document.documentElement.classList.contains('appScrollLocked') && " +
+            "!document.documentElement.classList.contains('appSettingsMaximized') && " +
+            "!document.body.classList.contains('playerFullWindow') && document.fullscreenElement === null");
+        evaluate(view, "window.__pageScrollbarCallsApplied = false; " +
+            "Capacitor.nativePromise('AndroidUi', 'getDeviceArchitecture', {})" +
+            ".then(() => window.__pageScrollbarCallsApplied = true)");
+        awaitCondition(view, "window.__pageScrollbarCallsApplied === true");
+        evaluate(view, "delete window.__pageScrollbarCallsApplied");
+        AtomicReference<Boolean> enabled = new AtomicReference<>();
+        scenario.onActivity(activity -> enabled.set(view.isVerticalScrollBarEnabled()));
+        assertTrue("The native page scrollbar is enabled once the page can scroll: " + evaluate(view,
+            "JSON.stringify({ html: document.documentElement.className, body: document.body.className })"),
+            enabled.get());
     }
 
     private static void assertIdlePageScrollbar(ActivityScenario<MainActivity> scenario, WebView view,
