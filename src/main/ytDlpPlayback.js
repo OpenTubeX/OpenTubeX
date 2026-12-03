@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -299,6 +299,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   const args = [
     '--ignore-config',
+    ...YT_DLP_UTF8_OUTPUT_ARGUMENTS,
     '--no-playlist',
     '--no-progress',
     '--socket-timeout',
@@ -545,6 +546,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
   const args = [
     '--ignore-config',
+    ...YT_DLP_UTF8_OUTPUT_ARGUMENTS,
     '--dump-single-json',
     '--flat-playlist',
     '--playlist-end',
