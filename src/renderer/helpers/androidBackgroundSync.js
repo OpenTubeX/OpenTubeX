@@ -120,15 +120,18 @@ export function syncBeforeAndroidNotifications() {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
   const run = notificationSync
-  notificationSyncRun = Promise.race([
-    Promise.resolve().then(run).then(() => {}, error => {
+  const synced = Promise.race([
+    Promise.resolve().then(run).then(() => true, error => {
       console.error('Failed to sync before showing notifications', error)
+      return false
     }),
-    new Promise(resolve => { timer = setTimeout(resolve, NOTIFICATION_SYNC_TIMEOUT_MS) }),
-  ]).finally(() => {
+    new Promise(resolve => { timer = setTimeout(() => resolve(false), NOTIFICATION_SYNC_TIMEOUT_MS) }),
+  ])
+  notificationSyncRun = synced.then(done => {
     clearTimeout(timer)
     notificationSyncRun = null
-    notificationSyncedAt = Date.now()
+    // A sync that failed or took too long leaves the next check to try again.
+    if (done) notificationSyncedAt = Date.now()
   })
   return notificationSyncRun
 }

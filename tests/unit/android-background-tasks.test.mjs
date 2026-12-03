@@ -57,7 +57,7 @@ const loaded = {
 }
 
 function createStore(settings, results = loaded) {
-  return {
+  const store = {
     state: {
       playlists: { playlistsReady: true },
       settings: {
@@ -65,6 +65,7 @@ function createStore(settings, results = loaded) {
         syncServerToken: 'token',
         syncServerAutoSync: true,
         syncServerSyncPlaylists: true,
+        syncServerLastSyncAt: 0,
         ...settings,
       },
     },
@@ -72,9 +73,12 @@ function createStore(settings, results = loaded) {
     commit: (mutation, value) => calls.push(`${mutation} ${JSON.stringify(value)}`),
     dispatch: async (action, value) => {
       calls.push(value === undefined ? action : `${action} ${JSON.stringify(value)}`)
+      // A sync that ran records when.
+      if (action === 'initializeSyncServer') store.state.settings.syncServerLastSyncAt++
       return results[action]
     },
   }
+  return store
 }
 
 test('the hidden renderer loads everything the sync compares before syncing', async () => {
@@ -351,13 +355,19 @@ test('a hidden app shows notifications once it synced what other devices dismiss
     t.mock.timers.tick(2 * 60_000)
     await late
     assert.deepEqual(delivered, ['a/1', 'b/2', 'c/3'])
+    // The next one tries again.
+    const retried = helpers.deliverAndroidNotification(notification('e/5'))
+    await settle()
+    assert.equal(syncs, 3)
+    finishSync()
+    await retried
 
     // A sync that ran without the helper serves notifications found soon after.
     t.mock.timers.tick(60_000)
     helpers.markAndroidNotificationsSynced()
     t.mock.timers.tick(59_000)
     await helpers.deliverAndroidNotification(notification('d/4'))
-    assert.equal(syncs, 2)
+    assert.equal(syncs, 3)
 
     // Android asks for the sync alone before showing what its own checks found.
     t.mock.timers.tick(60_000)
@@ -365,7 +375,7 @@ test('a hidden app shows notifications once it synced what other devices dismiss
     helpers.onPeriodicBackgroundTask(async () => { periodicRuns++ })
     wake({ id: 'before notifications', beforeNotifications: true })
     await settle()
-    assert.equal(syncs, 3)
+    assert.equal(syncs, 4)
     assert.equal(ended.includes('before notifications'), false)
     finishSync()
     await settle()

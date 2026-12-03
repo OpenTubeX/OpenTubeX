@@ -73,7 +73,7 @@ export async function runAndroidBackgroundTasks(store, reason) {
 /**
  * @param {import('vuex').Store<any>} store
  * @param {() => void} onLibraryLoaded
- * @returns {Promise<boolean>} whether it synced the loaded library
+ * @returns {Promise<boolean>} whether it synced, rather than skipping or failing quietly, as while offline
  */
 async function sync(store, onLibraryLoaded) {
   const settings = store.state.settings
@@ -100,6 +100,7 @@ async function sync(store, onLibraryLoaded) {
   store.commit('setActiveProfile', MAIN_PROFILE_ID)
   // Open tabs and live reminders belong to the app's renderer, so they sync
   // when the app opens.
+  const lastSyncAt = settings.syncServerLastSyncAt
   try {
     // Notifications wait for this sync, so it does not skip a recent one.
     await store.dispatch('initializeSyncServer', { skipIfRecent: false })
@@ -108,7 +109,7 @@ async function sync(store, onLibraryLoaded) {
     // when a later stage failed after the history synced.
     await suppressWatchedAndroidNotifications()
   }
-  return true
+  return settings.syncServerLastSyncAt !== lastSyncAt
 }
 
 /**

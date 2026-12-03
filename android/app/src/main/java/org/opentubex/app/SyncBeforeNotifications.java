@@ -41,8 +41,9 @@ final class SyncBeforeNotifications {
             }
             latch = running;
         }
+        boolean synced = false;
         try {
-            if (owner) sync(context, stopped);
+            if (owner) synced = sync(context, stopped);
             else {
                 long deadline = SystemClock.elapsedRealtime() + TIMEOUT_MILLIS;
                 // Wake up periodically to notice that WorkManager stopped the worker.
@@ -56,17 +57,20 @@ final class SyncBeforeNotifications {
             if (owner) {
                 synchronized (SyncBeforeNotifications.class) {
                     running = null;
-                    finished = true;
-                    finishedAt = SystemClock.elapsedRealtime();
+                    // Only a sync that ended serves the checks that follow.
+                    if (synced) {
+                        finished = true;
+                        finishedAt = SystemClock.elapsedRealtime();
+                    }
                 }
                 latch.countDown();
             }
         }
     }
 
-    private static void sync(Context context, BooleanSupplier stopped) throws InterruptedException {
+    /** @return whether a renderer reported the end of its sync */
+    private static boolean sync(Context context, BooleanSupplier stopped) throws InterruptedException {
         long deadline = SystemClock.elapsedRealtime() + TIMEOUT_MILLIS;
-        boolean reloaded = false;
         while (true) {
             int clears = BackgroundSync.clears();
             String hold = BackgroundSyncPlugin.requestSync(context, true);
@@ -78,20 +82,16 @@ final class SyncBeforeNotifications {
                     // A renderer that reloaded while the request went out never answers it.
                     BackgroundSync.end(context, hold);
                 }
-                if (answered) return;
-                reloaded = true;
+                if (answered) return true;
             }
             long remaining = deadline - SystemClock.elapsedRealtime();
-            if (remaining <= 0 || stopped.getAsBoolean()) return;
+            if (remaining <= 0 || stopped.getAsBoolean()) return false;
             // After the app was closed, or a hidden renderer closed once its other
             // tasks ended, a hidden renderer syncs in its place.
             if (!BackgroundSyncPlugin.hasRenderer()) {
-                BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, remaining, stopped);
-                return;
+                return BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, remaining, stopped);
             }
-            // The app's renderer does not sync in the background.
-            if (!reloaded) return;
-            // Asks its page again once it reloaded and listens.
+            // The app's page is starting or reloaded, and listens once it set up its sync.
             Thread.sleep(Math.min(remaining, 1000));
         }
     }

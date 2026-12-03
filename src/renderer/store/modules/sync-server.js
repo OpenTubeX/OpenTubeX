@@ -2356,9 +2356,12 @@ const actions = {
     // with network access. A regained connection publishes 'restored', whose
     // full sync uploads the edits made offline; the job waits for it.
     if (isSyncServerOffline() && (!await checkConnection() || isSyncServerOffline())) return
-    if (reconnectSync) return reconnectSync
+    if (reconnectSync && !beforeNotifications) return reconnectSync
     // A running sync may skip as recent, or have read the server before the change.
-    if (beforeNotifications) await scheduler?.waitForActiveSync()
+    if (beforeNotifications) {
+      await reconnectSync?.catch(() => {})
+      await scheduler?.waitForActiveSync()
+    }
     // A recent success does not cover a sync that failed since, which may
     // have left offline edits unsent.
     return dispatch('syncWithSyncServer', {

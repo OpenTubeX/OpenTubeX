@@ -1504,12 +1504,13 @@ test('a failed reconnect makes the next background sync merge the offline edits'
 test('a hidden app syncs before showing notifications, also right after another sync', async () => {
   const f = fixture({}, { encrypted: true, browser: true, deferLock: true })
   await f.actions.initializeSyncServer(f.context)
-  f.dispatched.length = 0
+  const manifestReads = () => f.requests.filter(({ url, method }) => method === 'GET' && new URL(url).pathname === '/v1/encrypted_sync').length
+  const before = manifestReads()
   // The periodic job skips a sync this recent; another device may have read the news since.
   await f.periodicTasks[0]()
+  assert.equal(manifestReads(), before)
   await f.actions.syncSyncServerInBackground(f.context, true)
-  const syncs = f.dispatched.filter(([action]) => action === 'syncWithSyncServer').map(([, options]) => options.skipIfRecent)
-  assert.deepEqual(syncs, [true, false])
+  assert.equal(manifestReads(), before + 1, 'it reads what changed on the server')
 })
 
 test('disconnect cancels an active sync and reconnect waits for it to settle', async () => {
