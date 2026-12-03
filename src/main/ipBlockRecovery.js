@@ -136,9 +136,12 @@ const ipBlockRecoveryScriptCooldownMs = 10_000
 async function forgetPreviousIpAddress() {
   const results = await Promise.allSettled([
     session.defaultSession.closeAllConnections(),
-    discardPoTokenAttestation(),
-    clearYtDlpPlaybackCache()
+    // Can wait for a BotGuard run in progress
+    discardPoTokenAttestation()
   ])
+  // Last, as windows keep storing the sources of extractions that started
+  // before until they hear of the reset
+  results.push(...await Promise.allSettled([clearYtDlpPlaybackCache()]))
   for (const result of results) {
     if (result.status === 'rejected') {
       console.error('Could not reset the network state after the IP block recovery script', result.reason)

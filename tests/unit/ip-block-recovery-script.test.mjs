@@ -175,7 +175,9 @@ for (const [outcome, execute] of [
     assert.equal(start('/scripts/recover.sh'), false, 'Only one run at a time')
     await getRun().catch(() => {})
     assert.deepEqual(resets.toSorted(), ['attestation', 'connections', 'finished', 'yt-dlp cache'])
-    assert.equal(resets.at(-1), 'finished', 'Windows hear of it once the main process has reset its state')
+    // Windows hear of it once the main process has reset its state, right after
+    // the stored sources are gone, which their earlier extractions could refill
+    assert.deepEqual(resets.slice(-2), ['yt-dlp cache', 'finished'])
   })
 }
 
