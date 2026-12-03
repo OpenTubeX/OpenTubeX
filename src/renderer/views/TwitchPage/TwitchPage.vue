@@ -91,8 +91,10 @@
           </FtFlexBox>
         </template>
         <template v-else-if="currentTab === 'following'">
+          <!-- The lists have every channel followed when the tab loaded, so
+               unfollowing the last one keeps its card to follow it again -->
           <p
-            v-if="followedIds.length === 0"
+            v-if="following.live.length === 0 && following.offline.length === 0"
             class="message"
           >
             {{ t('Twitch Page.No Followed Channels') }}
