@@ -12,18 +12,21 @@ index d8d87913d56c98796428b9d08c98da260af6473e..0323653196d632a9d1a46a2184436308
  // Generated from /home/runner/work/shaka-player/shaka-player/ui/externs/ui.js
  declare namespace shaka.extern {
 diff --git a/dist/shaka-player.ui-es2021.js b/dist/shaka-player.ui-es2021.js
-index 154b08d85917a5bc702ca7155938ad42deb1ff4c..b079192c2c6c9897eb85db7e2b8f70a240eed883 100644
+index 154b08d85917a5bc702ca7155938ad42deb1ff4c..741ae6011b6a7806fc52a4c6b910b36181ec5936 100644
 --- a/dist/shaka-player.ui-es2021.js
 +++ b/dist/shaka-player.ui-es2021.js
-@@ -521,7 +521,7 @@ function Do(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
+@@ -521,9 +521,9 @@ function Do(a,b=!1){var c=f=>{if(f.fullMimeTypes&&f.fullMimeTypes.size>1&&a.i.ha
  async function Wo(a,b,c){if(c.code==3024)b.Sa=!1,so(b),yo(a,b,0);else{await a.$.attempt();Ig(a.m);if(c.code==3015||c.code==3014||c.category===1&&c.code!=1003){if(b.dd){Mo(a,!1);return}var d=!1;if(c.code==3015||c.code==3014){d=await Xo(a,!0);for(var e of a.i.values())so(e);Ig(a.m)}e=a.h.disableStream(b.stream,Yo(a,c));c.handled=e||d;e&&(c.severity=1)}if(!c.handled&&c.code==1011){d=a.h.jc();e=mm(a.h.ha,b.type);let f=Vo(a,b,d,e);for(;f?.mc()===2;)b.Xa=f,f=Vo(a,b,d,e);if(f){await Pm(a.h.ha,b.type,f.startTime);
  b.Sa=!1;b.Md=!1;so(b);yo(a,b,0);return}}if(!c.handled||c.code!=1011)a.h.onError(c);c.handled||a.l.failureCallback(c)}}
  function Zo(a,b){if(oo(b))return Bm(a.h.ha,b.stream.originalId||""),null;b.type==L&&Cm(a.h.ha);if(b.stream.isAudioMuxedInVideo&&b.type=="audio")return null;if(b.type!=L&&cm(a.h.ha))return Xo(a,!0),null;var c=a.l.updateIntervalSeconds/Math.max(1,Math.abs(a.h.Ma()));if(!im(a.h.ha)&&b.type!=L)return c/2;var d=a.h.jc(),e=a.h.Ma()<0;if(b.type==="audio")for(var f of a.o.keys()){var g=a.o.get(f);g.eb(d,!0);Wn(g,d)}f=To(a,b,d);var h=e?pm(a.h.ha,b.type,d):om(a.h.ha,b.type,d);b.type=="video"&&!a.i.has("audio")&&
 -a.h.ha.l.has("audio")&&(g=e?pm(a.h.ha,"audio",d):om(a.h.ha,"audio",d),h=Math.min(h,g));g=Math.max(1,Math.max(a.l.rebufferingGoal,a.l.bufferingGoal)*a.D);var k=a.j.presentationTimeline.ua()?Infinity:a.j.presentationTimeline.getDuration()-f,l=mm(a.h.ha,b.type);if(!e&&k<1E-6&&l)return b.endOfStream=!0,b.type=="video"&&((c=a.i.get(L))&&oo(c)&&(c.endOfStream=!0),(c=a.i.get("audio"))&&c.stream.isAudioMuxedInVideo&&(c.endOfStream=!0)),null;b.endOfStream=!1;if(e){var m=a.j.presentationTimeline.Rb();if(l!=
 +a.h.ha.l.has("audio")&&(g=e?pm(a.h.ha,"audio",d):om(a.h.ha,"audio",d),h=Math.min(h,g));g=Math.max(1,a.l.rebufferingGoal,Math.max(a.l.rebufferingGoal,a.l.bufferingGoal)*a.D);var k=a.j.presentationTimeline.ua()?Infinity:a.j.presentationTimeline.getDuration()-f,l=mm(a.h.ha,b.type);if(!e&&k<1E-6&&l)return b.endOfStream=!0,b.type=="video"&&((c=a.i.get(L))&&oo(c)&&(c.endOfStream=!0),(c=a.i.get("audio"))&&c.stream.isAudioMuxedInVideo&&(c.endOfStream=!0)),null;b.endOfStream=!1;if(e){var m=a.j.presentationTimeline.Rb();if(l!=
  null&&f<=m+1E-6)return null}if(h>0&&a.l.stopFetchingOnPause&&a.h.video.paused||h>=g)return c/2;m=!b.Ca;h=Vo(a,b,d,l);if(!h){if(!a.j.presentationTimeline.ua()&&k<1E-6)return b.endOfStream=!0,b.type=="video"&&(c=a.i.get(L))&&oo(c)&&(c.endOfStream=!0),null;a=Infinity;(b=b.Xa)&&(a=b.endTime-b.startTime);return Math.min(a/2,c)}k=b.zb;l=h.initSegmentReference;k&&l&&Vj(l,k)&&(k.h=l.h);k=!1;m&&b.pg&&(k=!0,b.pg=!1);m=Infinity;l=-Infinity;for(let n of a.i.values()){if(oo(n)||n.stream.isAudioMuxedInVideo)continue;
- if(n.Ca&&!n.Ca.current())continue;let p=To(a,n,d);m=Math.min(m,p);l=Math.max(l,p)}if((e?l-f:f-m)>=Math.max(a.j.presentationTimeline.i,.5))return c;b.va&&b.Ca&&!a.o.has(b.stream)&&(b.va.eb(h.startTime+.001),Wn(b.va,h.startTime).catch(()=>{}));if(Ro(a)&&$o(a,b,h))return null;ap(a,b,d,h,k).catch(()=>{});b.Tc&&bp(a,b.Tc,d,g);return null}
+-if(n.Ca&&!n.Ca.current())continue;let p=To(a,n,d);m=Math.min(m,p);l=Math.max(l,p)}if((e?l-f:f-m)>=Math.max(a.j.presentationTimeline.i,.5))return c;b.va&&b.Ca&&!a.o.has(b.stream)&&(b.va.eb(h.startTime+.001),Wn(b.va,h.startTime).catch(()=>{}));if(Ro(a)&&$o(a,b,h))return null;ap(a,b,d,h,k).catch(()=>{});b.Tc&&bp(a,b.Tc,d,g);return null}
++if(n.Ca&&!n.Ca.current())continue;let p=To(a,n,d);m=Math.min(m,p);l=Math.max(l,p)}if((e?l-f:f-m)>=Math.max(a.j.presentationTimeline.i,.5))return c;b.va&&b.Ca&&!a.o.has(b.stream)&&(b.va.eb(h.startTime+.001),(a.l.segmentPrefetchLimit<=1||xl(a.h.video.buffered,d)>0)&&Wn(b.va,h.startTime).catch(()=>{}));if(Ro(a)&&$o(a,b,h))return null;ap(a,b,d,h,k).catch(()=>{});b.Tc&&bp(a,b.Tc,d,g);return null}
  async function zo(a,b){Ig(a.m);if(!b.Sa&&b.kb!=null&&!b.Ub)if(b.kb=null,b.Sb)await Lo(a,b,b.fe,b.Fd);else{Qo(a,b);if(!b.stream.segmentIndex){var c=b.stream,d=b.stream.codecs;let e=b.stream.mimeType;try{await b.stream.createSegmentIndex()}catch(f){await Wo(a,b,f);return}b.type!==L||d==b.stream.codecs&&e==b.stream.mimeType||(d=me(b.stream.mimeType,b.stream.codecs),em(a.h.ha,d,b.stream.external));if(c!=b.stream){c.closeSegmentIndex&&c.closeSegmentIndex();b.Sa||b.kb||yo(a,b,0);return}}if(b.Tc&&!b.Tc.stream.segmentIndex)try{await b.Tc.stream.createSegmentIndex()}catch(e){}try{let e=
+ Zo(a,b);e!=null&&(yo(a,b,e),b.Md=!1)}catch(e){await Wo(a,b,e);return}b.type!==L&&(c=[],b.stream&&!b.stream.isAudioMuxedInVideo&&c.push(b),(b=a.i.get(b.type==="audio"?"video":"audio"))&&b.stream&&!b.stream.isAudioMuxedInVideo&&c.push(b),a.J&&c.every(e=>e.endOfStream)&&(await a.h.ha.endOfStream(),Ig(a.m),b=a.h.ha.getDuration(),b!=0&&b<a.j.presentationTimeline.getDuration()&&a.j.presentationTimeline.bc(b)))}}
+ async function Xo(a,b=!1){var c=Date.now()/1E3,d=a.l.minTimeBetweenRecoveries;if(!b&&(!a.l.allowMediaSourceRecoveries||c-a.T<d))return!1;a.T=c;if(b=a.i.get("audio"))so(b),b.operation&&(b.operation.abort(),b.operation=null),b.zb=null,b.Hc=null,b.Gc=null,b.Sa=!1,b.Sb=!1,b.Fd=0,b.fe=!1,b.Ub=!1,b.Ca&&b.Ca.Wh();if(c=a.i.get("video"))so(c),c.operation&&(c.operation.abort(),c.operation=null),c.zb=null,c.Hc=null,c.Gc=null,c.Sa=!1,c.Sb=!1,c.Fd=0,c.fe=!1,c.Ub=!1,c.Ca&&c.Ca.Wh();d=a.h.video.paused;await Mm(a.h.ha,
 @@ -534,7 +534,7 @@ function $o(a,b,c){if(b.type===L)return!1;var d=b.zb;if(!d)return!1;var e=c.init
  {var h=(new Map).set("oldEncrypted",d.encrypted).set("newEncrypted",e.encrypted);a.h.onEvent(new D("boundarycrossed",h))});return c}
  async function ap(a,b,c,d,e){var f=b.stream,g=b.Ca;b.Sa=!0;try{if(d.mc()==2)throw new K(1,1,1011);await cp(a,b,d,e);Ig(a.m);if(!a.G){var h={sd:null};if(po(a.j,a.l.lowLatencyMode,f,d)){let l=new Uint8Array(0),m=!1,n=!1,p,r=await dp(a,b,d,async q=>{if(!m&&(n=!0,Ig(a.m),!a.G))try{l=Ib(l,q);let u=!1,t=0;(new Zg).box("mdat",v=>{t=v.size+v.start;u=!0}).parse(l,!1,!0);if(u){let v=l.subarray(0,t);l=l.subarray(t);let w=await ep(a,b,c,f,d,v,!0,e);h.sd==null&&(h=w);b.va&&b.Ca&&Wn(b.va,d.startTime,!0)}}catch(u){p=
@@ -179,10 +182,18 @@ index 154b08d85917a5bc702ca7155938ad42deb1ff4c..b079192c2c6c9897eb85db7e2b8f70a2
  function cT(a){var b=a.player.getConfiguration().abr.enabled;if(a.player.qc()){a.j.textContent="";a.j.style.display="none";a.h&&(a.h.textContent="",a.h.style.display="none");var c=a.player.Xb()||[],d=c.find(e=>e.active);d&&(b?(a.i.textContent=d.bandwidth?dT(a,d,c):"Unknown",a.i.style.display=""):a.i.style.display="none")}else c=a.player.getVideoTracks()||[],(d=c.find(e=>e.active))?(b?(a.i.textContent=d.height&&d.width?eT(a,d,c):d.bandwidth?fT(d.bandwidth):"Unknown",a.i.style.display=""):a.i.style.display=
  "none",b=gT(a,d.width,d.height,d.pixelAspectRatio),a.j.textContent=b,a.j.style.display=b!==""?"":"none",a.h&&(a.h.textContent=b,a.h.style.display=b!==""?"":"none")):a.h&&(b=a.player.getStats(),b=gT(a,b.width,b.height),a.h.textContent=b,a.h.style.display=b!==""?"":"none")}function dT(a,b,c){var d=fT(b.bandwidth);if(a.controls.h.showAudioCodec){let e=f=>{var g="";f&&(g=re(f).toUpperCase());return g?" "+g:g};c.some(f=>e(f.codecs)!=e(b.codecs))&&(d+=e(b.codecs))}return d}
 diff --git a/lib/media/streaming_engine.js b/lib/media/streaming_engine.js
-index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce77531e250336 100644
+index c077e421d5ce9c405b7e5167ec47f98c5d972b92..e72ce222caf7db14ae14fa0e9274430ee7b21fbc 100644
 --- a/lib/media/streaming_engine.js
 +++ b/lib/media/streaming_engine.js
-@@ -1388,6 +1388,7 @@ shaka.media.StreamingEngine = class {
+@@ -24,6 +24,7 @@ goog.require('shaka.media.SegmentPrefetch');
+ goog.require('shaka.media.SegmentReference');
+ goog.require('shaka.media.SegmentUtils');
+ goog.require('shaka.media.SkipRangeController');
++goog.require('shaka.media.TimeRangesUtils');
+ goog.require('shaka.net.Backoff');
+ goog.require('shaka.net.NetworkingEngine');
+ goog.require('shaka.net.NetworkingUtils');
+@@ -1388,6 +1389,7 @@ shaka.media.StreamingEngine = class {
        seeked: true,
        adaptation: false,
        recovering: false,
@@ -190,7 +201,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
        hasError: false,
        operation: null,
        dependencyMediaState: null,
-@@ -1843,7 +1844,9 @@ shaka.media.StreamingEngine = class {
+@@ -1843,7 +1845,9 @@ shaka.media.StreamingEngine = class {
      const unscaledBufferingGoal = Math.max(
          this.config_.rebufferingGoal, this.config_.bufferingGoal);
  
@@ -201,7 +212,30 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
          unscaledBufferingGoal * this.bufferingScale_);
  
      // Check if we've buffered to the end of the presentation.
-@@ -2500,7 +2503,7 @@ shaka.media.StreamingEngine = class {
+@@ -2034,10 +2038,18 @@ shaka.media.StreamingEngine = class {
+       // are close to the live edge.
+       const fudgeTime = 0.001;
+       mediaState.segmentPrefetch.evict(reference.startTime + fudgeTime);
+-      mediaState.segmentPrefetch.prefetchSegmentsByTime(reference.startTime)
+-          // We're treating this call as sync here, so ignore async errors
+-          // to not propagate them further.
+-          .catch(() => {});
++      // With nothing playable at the playhead (after a seek, at startup or in
++      // a stall), playback waits for the segments it needs. Parallel
++      // prefetches would share the bandwidth with them and delay playback, so
++      // they start once those have been appended.
++      if (this.config_.segmentPrefetchLimit <= 1 ||
++          shaka.media.TimeRangesUtils.bufferedAheadOf(
++              this.playerInterface_.video.buffered, presentationTime) > 0) {
++        mediaState.segmentPrefetch.prefetchSegmentsByTime(reference.startTime)
++            // We're treating this call as sync here, so ignore async errors
++            // to not propagate them further.
++            .catch(() => {});
++      }
+     }
+ 
+     if (this.shouldUseCrossBoundaryLogic_() &&
+@@ -2500,7 +2512,7 @@ shaka.media.StreamingEngine = class {
          }
          this.mediaStates_.delete(ContentType.TEXT);
        } else if (error.code == shaka.util.Error.Code.QUOTA_EXCEEDED_ERROR) {
@@ -210,7 +244,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
        } else {
          shaka.log.error(logPrefix, 'failed fetch and append: code=' +
              error.code);
-@@ -2649,10 +2652,12 @@ shaka.media.StreamingEngine = class {
+@@ -2649,10 +2661,12 @@ shaka.media.StreamingEngine = class {
     *
     * @param {shaka.media.StreamingEngine.MediaState_} mediaState
     * @param {!shaka.util.Error} error
@@ -224,7 +258,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
      const logPrefix = shaka.media.StreamingEngine.logPrefix_(mediaState);
  
      // The segment cannot fit into the SourceBuffer. Ideally, MediaSource would
-@@ -2694,6 +2699,15 @@ shaka.media.StreamingEngine = class {
+@@ -2694,6 +2708,15 @@ shaka.media.StreamingEngine = class {
          this.scheduleUpdate_(mediaState, 4);
          return;
        }
@@ -240,7 +274,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
        // Reduction schedule: 80%, 60%, 40%, 20%, 16%, 12%, 8%, 4%, fail.
        // Note: percentages are used for comparisons to avoid rounding errors.
        const percentBefore = Math.round(100 * this.bufferingScale_);
-@@ -2746,6 +2760,67 @@ shaka.media.StreamingEngine = class {
+@@ -2746,6 +2769,67 @@ shaka.media.StreamingEngine = class {
      this.scheduleUpdate_(mediaState, 4);
    }
  
@@ -308,7 +342,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
  
    /**
     * Sets the given MediaState's associated SourceBuffer's timestamp offset,
-@@ -4188,6 +4263,7 @@ shaka.media.StreamingEngine.PlayerInterface;
+@@ -4188,6 +4272,7 @@ shaka.media.StreamingEngine.PlayerInterface;
   *   seeked: boolean,
   *   adaptation: boolean,
   *   recovering: boolean,
@@ -316,7 +350,7 @@ index c077e421d5ce9c405b7e5167ec47f98c5d972b92..3a6fdc7a6f8ba6eba0581a9bf2ce7753
   *   hasError: boolean,
   *   operation: shaka.net.NetworkingEngine.PendingRequest,
   *   segmentPrefetch: shaka.media.SegmentPrefetch,
-@@ -4244,6 +4320,8 @@ shaka.media.StreamingEngine.PlayerInterface;
+@@ -4244,6 +4329,8 @@ shaka.media.StreamingEngine.PlayerInterface;
   * @property {boolean} recovering
   *   True indicates that the last segment was not appended because it could not
   *   fit in the buffer.
