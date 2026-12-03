@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
@@ -37,6 +38,7 @@ final class ShareActions {
     static final int MAXIMUM_HIDDEN_ATTEMPTS = 2;
     private static final String PREFERENCES = "share-actions";
     private static final String ACTIONS_KEY = "actions";
+    private static final String SCOPE_KEY = "scope";
     // Shared text longer than this is no link someone shared on purpose.
     private static final int MAXIMUM_TEXT_LENGTH = 16 * 1024;
 
@@ -54,10 +56,13 @@ final class ShareActions {
         if (!ALIASES.containsValue(action) || text == null || text.isEmpty() || text.length() > MAXIMUM_TEXT_LENGTH) return false;
         JSONArray actions = read(context);
         try {
+            // The profile the app showed last; the app starts with the default one.
+            String scope = preferences(context).getString(SCOPE_KEY, null);
             actions.put(new JSONObject()
                 .put("id", UUID.randomUUID().toString())
                 .put("action", action)
                 .put("text", text)
+                .put("scope", scope == null ? JSONObject.NULL : scope)
                 .put("hiddenAttempts", 0));
         } catch (JSONException error) {
             return false;
@@ -77,7 +82,8 @@ final class ShareActions {
                 result.put(new JSONObject()
                     .put("id", action.optString("id"))
                     .put("action", action.optString("action"))
-                    .put("text", action.optString("text")));
+                    .put("text", action.optString("text"))
+                    .put("scope", action.isNull("scope") ? JSONObject.NULL : action.optString("scope")));
             } catch (JSONException ignored) { }
         }
         return result;
@@ -132,17 +138,39 @@ final class ShareActions {
 
     /**
      * Waits until the queue is empty, the time ran out, or the worker was stopped.
-     * @return whether the queue is empty
+     * @param shownScopeOnly Waits only for the actions of the profile the app
+     *     shows, as the app's renderer leaves the others for that profile.
+     * @return whether the actions it waited for are done
      */
-    static synchronized boolean awaitEmpty(Context context, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
+    static synchronized boolean awaitEmpty(Context context, boolean shownScopeOnly, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
         long deadline = SystemClock.elapsedRealtime() + timeoutMillis;
-        while (!isEmpty(context) && !stopped.getAsBoolean()) {
+        while (hasPending(context, shownScopeOnly) && !stopped.getAsBoolean()) {
             long remaining = deadline - SystemClock.elapsedRealtime();
             if (remaining <= 0) return false;
             // Wake up periodically to notice that WorkManager stopped the worker.
             ShareActions.class.wait(Math.min(remaining, 1000));
         }
-        return isEmpty(context);
+        return !hasPending(context, shownScopeOnly);
+    }
+
+    private static boolean hasPending(Context context, boolean shownScopeOnly) {
+        JSONArray actions = read(context);
+        if (!shownScopeOnly) return actions.length() > 0;
+        String scope = preferences(context).getString(SCOPE_KEY, null);
+        for (int i = 0; i < actions.length(); i++) {
+            JSONObject action = actions.optJSONObject(i);
+            if (action != null && Objects.equals(scope, action.isNull("scope") ? null : action.optString("scope"))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Remembers the data scope of the profile the app shows, which later
+     * actions run in, or null for the shared data.
+     */
+    static synchronized void setScope(Context context, String scope) {
+        SharedPreferences.Editor editor = preferences(context).edit();
+        (scope == null || scope.isEmpty() ? editor.remove(SCOPE_KEY) : editor.putString(SCOPE_KEY, scope)).commit();
     }
 
     /**

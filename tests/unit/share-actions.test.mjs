@@ -10,6 +10,7 @@ let settings = {}
 let loadMetadata = async () => video
 let download = async () => ({ result: { id: 1 }, options: {} })
 let nativeDownloads = []
+let profiles = []
 
 const store = {
   get getters() {
@@ -17,6 +18,7 @@ const store = {
       getSharePlaylistId: settings.sharePlaylistId ?? 'watchLater',
       getPlaylist: playlistId => playlists.find(playlist => playlist._id === playlistId),
       getAllPlaylists: playlists,
+      getProfileList: profiles,
       getEnableDownloads: true,
       getYtDlpDownloads: {},
       getYtDlpSelectedTemplate: settings.template ?? 'video:best',
@@ -35,7 +37,7 @@ const store = {
   },
 }
 
-const [{ runShareAction }] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActions.js')], {
+const [{ runShareAction, shareActionScope }] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActions.js')], {
   [sourceUrl('src/renderer/store/index.js')]: { default: store },
   [sourceUrl('src/renderer/i18n/index.js')]: {
     default: { global: { t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: { value: 'en-US' } } },
@@ -131,8 +133,19 @@ test('shared videos are queued and downloaded with the last used template withou
   nativeDownloads = []
 })
 
+test('queued actions run in the data of the profile they were shared to, or in the shared data once it is gone', () => {
+  profiles = [{ _id: 'allChannels' }, { _id: 'separate', separate: true }, { _id: 'joined', separate: false }]
+  assert.equal(shareActionScope('separate'), 'separate')
+  for (const scope of ['joined', 'deleted', null, undefined]) assert.equal(shareActionScope(scope), null)
+})
+
 test('the share queue completes every action, also failed ones, and runs actions queued meanwhile', async () => {
-  const queue = [{ id: 'a', action: 'favorites', text: shared }, { id: 'b', action: 'queue', text: shared }]
+  const queue = [
+    { id: 'a', action: 'favorites', text: shared },
+    // Waits until the app shows the profile it was shared to.
+    { id: 'other', action: 'favorites', text: shared, scope: 'other' },
+    { id: 'b', action: 'queue', text: shared },
+  ]
   const completed = []
   const plugin = {
     pendingActions: async () => ({ actions: queue.slice() }),
@@ -167,10 +180,11 @@ test('the share queue completes every action, also failed ones, and runs actions
       }
       if (entry.id === 'b') throw new Error('Offline')
       return 'downloaded'
-    })
+    }, entry => entry.scope !== 'other')
     await second
   } finally {
     console.error = error
   }
   assert.deepEqual(completed, [['a', 'saved'], ['b', undefined], ['c', 'downloaded']])
+  assert.deepEqual(queue.map(entry => entry.id), ['other'])
 })

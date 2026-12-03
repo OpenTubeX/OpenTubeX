@@ -104,10 +104,20 @@ public class AndroidSharePluginTest {
         }
         assertFalse(ShareActions.add(context, "delete", "https://youtu.be/abcdefghijk"));
         assertFalse(ShareActions.add(context, ShareActions.QUEUE, ""));
-        assertTrue(ShareActions.add(context, ShareActions.QUEUE, "https://youtu.be/abcdefghijk"));
+        // Actions run in the data of the profile the app showed when they were queued.
+        ShareActions.setScope(context, "separate-profile");
+        try {
+            assertTrue(ShareActions.add(context, ShareActions.QUEUE, "https://youtu.be/abcdefghijk"));
+        } finally {
+            ShareActions.setScope(context, null);
+        }
         JSONArray actions = ShareActions.list(context);
         assertEquals(1, actions.length());
         assertEquals(ShareActions.QUEUE, actions.getJSONObject(0).getString("action"));
+        assertEquals("separate-profile", actions.getJSONObject(0).getString("scope"));
+        // The app's renderer, which now shows the shared data, leaves it for that profile.
+        assertTrue(ShareActions.awaitEmpty(context, true, 0, () -> false));
+        assertFalse(ShareActions.awaitEmpty(context, false, 0, () -> false));
         // Hidden renderers stop retrying an action they could not finish, which
         // then waits for the app.
         for (int attempt = 0; attempt < ShareActions.MAXIMUM_HIDDEN_ATTEMPTS; attempt++) {
@@ -119,6 +129,6 @@ public class AndroidSharePluginTest {
         assertEquals(1, ShareActions.list(context).length());
         ShareActions.remove(context, actions.getJSONObject(0).getString("id"));
         assertTrue(ShareActions.isEmpty(context));
-        assertTrue(ShareActions.awaitEmpty(context, 0, () -> false));
+        assertTrue(ShareActions.awaitEmpty(context, false, 0, () -> false));
     }
 }

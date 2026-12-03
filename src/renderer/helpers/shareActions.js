@@ -20,6 +20,19 @@ import { ytDlp } from './ytDlp'
 export const SHARE_ACTIONS = new Set(['favorites', 'playlist', 'queue', 'download'])
 
 /**
+ * The data scope that a queued action runs in: the one of the profile the app
+ * showed when it was queued, or the shared data when that profile is gone or
+ * shares its data now. The app starts with the default profile, so it can
+ * differ from the active one.
+ * @param {string | null | undefined} scope
+ * @returns {string | null}
+ */
+export function shareActionScope(scope) {
+  if (!scope) return null
+  return store.getters.getProfileList.some(profile => profile._id === scope && profile.separate === true) ? scope : null
+}
+
+/**
  * Runs an action of the system share menu on the shared text, without asking
  * anything, as the app may not be visible.
  * @param {ShareAction} action

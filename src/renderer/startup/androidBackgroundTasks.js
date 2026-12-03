@@ -9,8 +9,8 @@ import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifica
 import { loadCustomThemes } from '../helpers/customTheme.js'
 import { checkTwitchLiveInBackground } from '../helpers/platformFeed.js'
 import { isSyncReasonEnabled } from '../helpers/sync-server-scheduling.js'
-import { drainShareActions, hasShareActions } from '../helpers/shareActionQueue.js'
-import { runShareAction } from '../helpers/shareActions.js'
+import { drainShareActions, pendingShareActions } from '../helpers/shareActionQueue.js'
+import { runShareAction, shareActionScope } from '../helpers/shareActions.js'
 
 /**
  * Runs the background tasks once in the hidden renderer that the periodic job
@@ -81,27 +81,32 @@ async function sync(store) {
 }
 
 /**
- * Runs the actions of the system share menu in the active profile's data, as
- * the app would, and returns to the shared data afterwards.
+ * Runs the actions of the system share menu in the data of the profile the
+ * app showed when they were queued, and returns to the shared data afterwards.
  * @param {import('vuex').Store<any>} store
  */
 async function runShareActions(store) {
-  if (!await hasShareActions()) return
+  const actions = await pendingShareActions()
+  if (actions.length === 0) return
   if (await store.dispatch('grabAllProfiles', i18n.global.t('Profile.All Channels')) === null) {
     throw new Error('Unable to load the profiles')
   }
-  const scope = store.getters.getActiveDataScope
-  try {
-    setDataScope(scope)
-    await store.dispatch('loadWatchQueueScope', scope)
-    await store.dispatch('grabAllPlaylists')
-    if (!store.state.playlists.playlistsReady) throw new Error('Unable to load the playlists')
-    const signal = new AbortController().signal
-    await drainShareActions(async ({ action, text }) => (await runShareAction(action, text, signal)).message)
-  } finally {
-    setDataScope(null)
-    await store.dispatch('loadWatchQueueScope', null)
-    store.commit('setAllPlaylists', [])
-    store.commit('setPlaylistsReady', false)
+  const signal = new AbortController().signal
+  for (const scope of new Set(actions.map(entry => shareActionScope(entry.scope)))) {
+    try {
+      setDataScope(scope)
+      await store.dispatch('loadWatchQueueScope', scope)
+      await store.dispatch('grabAllPlaylists')
+      if (!store.state.playlists.playlistsReady) throw new Error('Unable to load the playlists')
+      await drainShareActions(
+        async ({ action, text }) => (await runShareAction(action, text, signal)).message,
+        entry => shareActionScope(entry.scope) === scope
+      )
+    } finally {
+      setDataScope(null)
+      await store.dispatch('loadWatchQueueScope', null)
+      store.commit('setAllPlaylists', [])
+      store.commit('setPlaylistsReady', false)
+    }
   }
 }

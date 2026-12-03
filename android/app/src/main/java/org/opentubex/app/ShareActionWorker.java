@@ -48,8 +48,10 @@ public final class ShareActionWorker extends Worker {
         try {
             // A renderer that is loaded, also a hidden one, runs them, or reads
             // them once it finished loading.
-            if (AndroidSharePlugin.notifyQueued() || BackgroundSyncPlugin.hasRenderer()) {
-                ShareActions.awaitEmpty(context, MAXIMUM_WAIT_MILLIS, this::isStopped);
+            if (AndroidSharePlugin.notifyQueued()) {
+                ShareActions.awaitEmpty(context, true, MAXIMUM_WAIT_MILLIS, this::isStopped);
+            } else if (BackgroundSyncPlugin.hasRenderer()) {
+                ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, this::isStopped);
             } else if (ShareActions.beginHiddenAttempt(context)) {
                 // Reschedules itself for actions queued while it ran.
                 BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, MAXIMUM_WAIT_MILLIS, this::isStopped);

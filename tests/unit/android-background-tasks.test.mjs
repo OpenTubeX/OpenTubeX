@@ -5,7 +5,7 @@ import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 const calls = []
 let loadThemes = async () => []
 let checkReplies = async () => calls.push('replies')
-/** @type {{ action: string, text: string }[]} */
+/** @type {{ action: string, text: string, scope?: string | null }[]} */
 let sharedActions = []
 
 const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/renderer/startup/androidBackgroundTasks.js')], {
@@ -24,9 +24,12 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
   [sourceUrl('src/renderer/helpers/customTheme.js')]: { loadCustomThemes: () => loadThemes() },
   [sourceUrl('src/datastores/handlers/index.js')]: { setDataScope: scope => calls.push(`scope ${scope}`) },
   [sourceUrl('src/renderer/helpers/shareActionQueue.js')]: {
-    hasShareActions: async () => sharedActions.length > 0,
-    drainShareActions: async run => {
-      for (const entry of sharedActions.splice(0)) calls.push(`toast ${await run(entry)}`)
+    pendingShareActions: async () => sharedActions.slice(),
+    drainShareActions: async (run, accepts) => {
+      for (const entry of sharedActions.filter(accepts)) {
+        sharedActions.splice(sharedActions.indexOf(entry), 1)
+        calls.push(`toast ${await run(entry)}`)
+      }
     },
   },
   [sourceUrl('src/renderer/helpers/shareActions.js')]: {
@@ -34,6 +37,8 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
       calls.push(`share ${action}`)
       return { ok: true, message: `${action} done` }
     },
+    // A profile that no longer exists shares its actions with the shared data.
+    shareActionScope: scope => scope === 'deleted-profile' ? null : scope ?? null,
   },
 })
 
@@ -189,20 +194,28 @@ test('a hidden app stays awake until every periodic task ended', async () => {
   }
 })
 
-test('the share menu\'s actions run in the active profile\'s data, and the sync in the shared data', async () => {
+test('the share menu\'s actions run in the data of the profile they were shared to, and the sync in the shared data', async () => {
   calls.length = 0
   loadThemes = async () => []
-  sharedActions = [{ id: '1', action: 'favorites', text: 'https://youtu.be/abcdefghijk' }]
+  sharedActions = [
+    { id: '1', action: 'favorites', text: 'https://youtu.be/abcdefghijk', scope: 'separate-profile' },
+    { id: '2', action: 'queue', text: 'https://youtu.be/abcdefghijk', scope: 'deleted-profile' },
+  ]
   await runAndroidBackgroundTasks(createStore(), 'periodic')
-  const share = calls.indexOf('share favorites')
-  assert.ok(share > calls.indexOf('grabAllPlaylists'), 'playlists load before the action')
-  assert.ok(calls.indexOf('scope separate-profile') < share)
+  const favorites = calls.indexOf('share favorites')
+  const queue = calls.indexOf('share queue')
+  const separate = calls.indexOf('scope separate-profile')
+  assert.ok(separate < favorites && calls.indexOf('grabAllPlaylists') < favorites, 'its playlists load before the action')
   assert.ok(calls.includes('toast favorites done'))
+  // The other action runs in the shared data, with its playlists.
+  const playlists = calls.indexOf('grabAllPlaylists', favorites)
+  assert.ok(calls.indexOf('scope null', favorites) < playlists && playlists < queue)
+  assert.equal(calls.slice(favorites, queue).includes('scope separate-profile'), false)
   // A separate profile's data that the sync compared with the shared data
   // would look like changes to every device.
-  const reset = calls.indexOf('scope null')
-  assert.ok(reset > share && reset < calls.indexOf('initializeSyncServer'))
-  assert.ok(calls.indexOf('setAllPlaylists []') > share)
+  const reset = calls.lastIndexOf('scope null')
+  assert.ok(reset > queue && reset < calls.indexOf('initializeSyncServer'))
+  assert.ok(calls.lastIndexOf('setAllPlaylists []') > queue)
   assert.equal(calls.at(-1), 'finish')
 })
 
