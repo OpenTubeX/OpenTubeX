@@ -28,7 +28,7 @@ function deferred () {
   return { promise, resolve, reject }
 }
 
-function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null } = {}) {
+function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null, searchError = null } = {}) {
   const previous = deferred()
   const current = deferred()
   const requests = []
@@ -84,7 +84,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
     searchPlatform: { value: 'youtube' },
     backendPreference: { value: backend },
-    backendFallback: { value: true },
+    backendFallback: { value: !searchError },
     rememberSearchHistory: { value: false },
     isIncognitoTab: { value: incognito },
     showFamilyFriendlyOnly: { value: false },
@@ -103,6 +103,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     cookiesConfigured: { value: true },
     getLocalSearchResults: async (query, _settings, _safetyMode, _signal, spellCorrection) => {
       localSearches.push({ query, spellCorrection })
+      if (searchError) throw searchError
       return {
         results: searchResults,
         continuationData: searchContinuation,
@@ -339,4 +340,21 @@ test('the minimum views hide only videos with a known lower count', () => {
   assert.deepEqual(withoutLowViewSearchResults(results, 1000).map(result => result.videoId ?? result.id ?? result.playlistId),
     ['enough', 'unknown', 'unparsed', 'invidious-unknown', 'live', 'premiere', 'channel', 'playlist'])
   assert.equal(withoutLowViewSearchResults(results, 0), results)
+})
+
+test('a failed search does not load more pages of the previous one', async () => {
+  const search = createSearch('local', {
+    minimumViews: 1000,
+    searchError: new Error('Search failed'),
+    continuationPages: [{ results: [], continuationData: null }]
+  })
+  search.select('previous search')
+  await new Promise(setImmediate)
+  search.state.nextPageRef.value = 'previous search continuation'
+  const requestCount = search.requests.length
+
+  search.select('failing search')
+  await new Promise(setImmediate)
+  assert.equal(search.state.shownResults.value.map(result => result.id).join(','), 'previous search')
+  assert.equal(search.requests.length, requestCount)
 })

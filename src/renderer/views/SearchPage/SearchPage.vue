@@ -490,8 +490,9 @@ function checkSearchCache(payload) {
     const search = backendPreference.value === 'local'
       ? performSearchLocal(payload)
       : performSearchInvidious(payload, { resetSearchPage: true })
-    search.then(() => {
-      if (requestId === searchRequestId) loadMoreIfFewVisible()
+    // A failed search keeps the previous results and their continuation.
+    search.then(found => {
+      if (found && requestId === searchRequestId) loadMoreIfFewVisible()
     })
   }
 
@@ -516,6 +517,7 @@ function abortSearchRequest() {
   searchAbortController = null
 }
 
+/** @returns {Promise<boolean | undefined>} whether results were found */
 async function performSearchLocal(payload) {
   isLoading.value = true
   const requestId = searchRequestId
@@ -561,6 +563,7 @@ async function performSearchLocal(payload) {
 
     updateSubscriptionDetails(results)
     fillMissingMetadata(payload.query, results)
+    return true
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)
@@ -570,7 +573,7 @@ async function performSearchLocal(payload) {
 
     if (backendPreference.value === 'local' && backendFallback.value) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      await performSearchInvidious(payload)
+      return await performSearchInvidious(payload)
     } else {
       isLoading.value = false
     }
@@ -585,6 +588,8 @@ async function fillMissingMetadata(query, results) {
   if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
   shownResults.value = applyVideoMetadata(shownResults.value, metadata)
+  // Counts that arrive late can hide results the page counted as shown.
+  loadMoreIfFewVisible()
   // Account-derived results stay out of the shared cache.
   if (resultsApi !== 'local') return
   cacheSearch({
@@ -673,6 +678,7 @@ async function getNextpageLocal(payload) {
   }
 }
 
+/** @returns {Promise<boolean | undefined>} whether results were found */
 async function performSearchInvidious(payload, options = { resetSearchPage: false }) {
   const requestId = searchRequestId
   if (options.resetSearchPage) {
@@ -722,6 +728,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
     cacheSearch(historyPayload)
 
     updateSubscriptionDetails(results)
+    return true
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)
@@ -734,7 +741,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
       nextPageFailed.value = true
     } else if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
-      await performSearchLocal(payload)
+      return await performSearchLocal(payload)
     } else {
       isLoading.value = false
     }
