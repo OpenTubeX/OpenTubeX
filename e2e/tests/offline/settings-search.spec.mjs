@@ -128,7 +128,8 @@ test.describe('settings', () => {
     const search = page.getByRole('searchbox', { name: 'Search settings' })
     await expect(search).toBeVisible()
 
-    await search.fill('update')
+    // Descriptions match too, so a whole label keeps the results to one category.
+    await search.fill('check for updates')
     await expect(page.locator('.settingsMenu .title.active')).toHaveCount(0)
     await expect(page.locator('.settingsContent > .section')).toHaveCount(0)
     await expect(page.locator('.settingsSearchResult')).toHaveCount(1)
@@ -216,15 +217,18 @@ test.describe('settings', () => {
     expect((await executableHighlight.boundingBox()).height).toBeLessThanOrEqual(56.01)
     await expect(page.locator('.ft-input-component.settingsSearchTarget')).toHaveCount(0)
 
+    // Proxying through Invidious only shows while Invidious is in use, so search leaves it out.
     await search.fill('Proxy videos through Invidious')
+    await expect(page.getByRole('button', { name: 'Proxy videos through Invidious', exact: true })).toHaveCount(0)
+    await search.fill('Always use backup media server')
     await expect(page.locator('.settingsMenu [data-section="advanced"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Proxy videos through Invidious', exact: true }).click()
+    await page.getByRole('button', { name: 'Always use backup media server', exact: true }).click()
     await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
     const providerSection = page.locator('.settingsSection').filter({
       has: page.getByRole('heading', { name: 'Video and metadata providers', exact: true })
     })
     await expect(providerSection.locator('.switch-ctn.settingsSearchTarget'))
-      .toContainText('Proxy videos through Invidious')
+      .toContainText('Always use backup media server')
 
     // Tabbed categories hide their headings, so a tab's label highlights its panel.
     await search.fill('YouTube account')
@@ -237,12 +241,12 @@ test.describe('settings', () => {
     await expect(page.getByRole('button', { name: 'Test proxy', exact: true })).toHaveCount(0)
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
-    const proxyInfo = 'Clicking on Test Proxy will send a request to ' +
+    const proxyInfo = 'Clicking on Test proxy will send a request to ' +
       'https://ipwho.is/?output=json&fields=ip,country,city,region&lang=en'
     await search.fill(proxyInfo)
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
-    await search.fill('Manage Saved Channels')
+    await search.fill('Manage saved channels')
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
     await search.fill('How do I import my subscriptions?')

@@ -21,6 +21,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getGrayscaleMode !== 'off'"
         :tooltip="t('Tooltips.Distraction Free Settings.Apply Grayscale To')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To')"
         :icon="['fas', 'images']"
@@ -32,7 +33,6 @@
           setting-key="grayscaleScope"
           :select-names="grayscaleScopeNames"
           :select-values="GRAYSCALE_SCOPES"
-          :disabled="store.getters.getGrayscaleMode === 'off'"
           @change="store.dispatch('updateGrayscaleScope', $event)"
         />
       </FtSettingsRow>
@@ -52,6 +52,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getDailyWatchTimeLimit !== 0"
         :description="t('Tooltips.Distraction Free Settings.Count Watch Time From')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From')"
         :icon="['fas', 'devices']"
@@ -63,7 +64,6 @@
           setting-key="dailyWatchTimeLimitDevices"
           :select-names="[t('Stats.All devices'), t('Settings.Sync Settings.This Device')]"
           :select-values="LIMIT_DEVICES"
-          :disabled="store.getters.getDailyWatchTimeLimit === 0"
           @change="store.dispatch('updateDailyWatchTimeLimitDevices', $event)"
         />
       </FtSettingsRow>
@@ -83,6 +83,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getDailyWatchTimeLimit !== 0 || store.getters.getDailyShortsLimit !== 0"
         :tooltip="t('Tooltips.Distraction Free Settings.When a Limit Is Reached')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached')"
         :icon="['fas', 'pause']"
@@ -95,7 +96,6 @@
           :select-names="dailyLimitActionNames"
           :select-values="DAILY_LIMIT_ACTIONS"
           :option-icons="DAILY_LIMIT_ACTION_ICONS"
-          :disabled="store.getters.getDailyWatchTimeLimit === 0 && store.getters.getDailyShortsLimit === 0"
           @change="store.dispatch('updateDailyLimitAction', $event)"
         />
       </FtSettingsRow>
@@ -115,6 +115,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getBreakReminderInterval !== 0"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action')"
         :icon="['fas', 'pause']"
       >
@@ -126,7 +127,6 @@
           :select-names="dailyLimitActionNames"
           :select-values="DAILY_LIMIT_ACTIONS"
           :option-icons="DAILY_LIMIT_ACTION_ICONS"
-          :disabled="store.getters.getBreakReminderInterval === 0"
           @change="store.dispatch('updateBreakReminderAction', $event)"
         />
       </FtSettingsRow>
@@ -143,7 +143,9 @@
           @change="store.dispatch('updateBedtimeReminder', $event)"
         />
       </FtSettingsRow>
+      <!-- Grayscale during bedtime uses the bedtime hours too -->
       <FtSettingsRow
+        v-if="bedtimeReminder || store.getters.getGrayscaleMode === 'bedtime'"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start')"
         :icon="['fas', 'clock']"
       >
@@ -157,7 +159,9 @@
           @change="store.dispatch('updateBedtimeStart', $event)"
         />
       </FtSettingsRow>
+      <!-- Grayscale during bedtime uses the bedtime hours too -->
       <FtSettingsRow
+        v-if="bedtimeReminder || store.getters.getGrayscaleMode === 'bedtime'"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End')"
         :icon="['fas', 'sun']"
       >
@@ -172,13 +176,13 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="bedtimeReminder"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends')"
         :icon="['fas', 'circle-play']"
       >
         <FtToggleSwitch
           :label="t('Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends')"
           hide-label
-          :disabled="!bedtimeReminder"
           :default-value="store.getters.getBedtimeWaitForVideoEnd"
           setting-key="bedtimeWaitForVideoEnd"
           @change="store.dispatch('updateBedtimeWaitForVideoEnd', $event)"

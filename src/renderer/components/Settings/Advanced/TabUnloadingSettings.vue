@@ -18,6 +18,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getAutoUnloadTabs"
         :description="t('Settings.Tab Unloading.Memory threshold help')"
         :title="t('Settings.Tab Unloading.Memory threshold')"
         :icon="['fas', 'gauge']"
@@ -28,12 +29,12 @@
           :value="store.getters.getAutoUnloadMemoryThreshold"
           :select-values="[10, 20, 30, 40, 50, 60, 70, 80, 90]"
           :select-names="['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%']"
-          :disabled="!store.getters.getAutoUnloadTabs"
           setting-key="autoUnloadMemoryThreshold"
           @change="store.dispatch('updateAutoUnloadMemoryThreshold', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="store.getters.getAutoUnloadTabs"
         :title="t('Settings.Tab Unloading.Tabs to unload')"
         :icon="['fas', 'horizontal-tabs']"
       >
@@ -43,7 +44,6 @@
           :value="store.getters.getAutoUnloadTabPercentage"
           :select-values="[10, 25, 50, 75, 100]"
           :select-names="['10%', '25%', '50%', '75%', '100%']"
-          :disabled="!store.getters.getAutoUnloadTabs"
           setting-key="autoUnloadTabPercentage"
           @change="store.dispatch('updateAutoUnloadTabPercentage', $event)"
         />

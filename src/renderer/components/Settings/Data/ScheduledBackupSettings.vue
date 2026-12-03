@@ -22,7 +22,9 @@
         :default-value="enabled"
         controlled
         :disabled="!directory"
+        :is-changed="enabled"
         @change="update('scheduledBackupEnabled', $event)"
+        @reset="update('scheduledBackupEnabled', DEFAULT_SETTINGS.scheduledBackupEnabled)"
       />
       <FtSelect
         :placeholder="t('Settings.Data Settings.Backup frequency')"
@@ -30,7 +32,9 @@
         :value="String(interval)"
         :select-names="[t('Settings.Data Settings.Daily'), t('Settings.Data Settings.Weekly'), t('Settings.Data Settings.Every 30 days')]"
         :select-values="['1', '7', '30']"
+        :is-changed="interval !== DEFAULT_SETTINGS.scheduledBackupInterval"
         @change="update('scheduledBackupInterval', Number($event))"
+        @reset="update('scheduledBackupInterval', DEFAULT_SETTINGS.scheduledBackupInterval)"
       />
       <FtSelect
         :placeholder="t('Settings.Data Settings.Backups to keep')"
@@ -38,7 +42,9 @@
         :value="String(keepCount)"
         :select-names="['1', '3', '5', '10', '20']"
         :select-values="['1', '3', '5', '10', '20']"
+        :is-changed="keepCount !== DEFAULT_SETTINGS.scheduledBackupKeepCount"
         @change="update('scheduledBackupKeepCount', Number($event))"
+        @reset="update('scheduledBackupKeepCount', DEFAULT_SETTINGS.scheduledBackupKeepCount)"
       />
     </div>
     <div role="status">
@@ -54,6 +60,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import store from '../../../store/index'
+import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { formatShortDateTime } from '../../../helpers/dateFormat'
 import { showToast } from '../../../helpers/utils'
 import FtButton from '../../FtButton/FtButton.vue'

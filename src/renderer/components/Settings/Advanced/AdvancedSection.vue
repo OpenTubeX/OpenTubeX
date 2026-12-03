@@ -4,7 +4,6 @@
       <template v-if="activeTab === 'providers'">
         <AlternativeProvidersSettings />
         <ProxySettings v-if="USING_ELECTRON || IS_CAPACITOR" />
-        <BufferSettings />
         <YtDlpStreamingSettings v-if="supportsYtDlp" />
       </template>
       <template v-else-if="activeTab === 'external'">
@@ -28,7 +27,6 @@ import ExternalPlayerSettings from './ExternalPlayerSettings.vue'
 import ExternalSoftwareSettings from './ExternalSoftwareSettings.vue'
 import AlternativeProvidersSettings from './AlternativeProvidersSettings.vue'
 import ProxySettings from './ProxySettings.vue'
-import BufferSettings from './BufferSettings.vue'
 import YtDlpStreamingSettings from './YtDlpStreamingSettings.vue'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 

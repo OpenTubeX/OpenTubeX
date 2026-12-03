@@ -6,6 +6,7 @@
     <div class="settingsRows">
       <FtSettingsRow
         :title="$t('Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike')"
+        :description="$t('Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike Description')"
         :icon="['fas', 'thumbs-down']"
       >
         <FtToggleSwitch
@@ -17,22 +18,24 @@
         />
       </FtSettingsRow>
     </div>
-    <FtFlexBox
+    <FtAdvancedSettings
       v-if="useReturnYoutubeDislikes"
     >
-      <FtInput
-        :icon="['fas', 'link']"
-        :label="$t('Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url')"
-        placeholder="https://ryd-proxy.kavin.rocks"
-        :supporting-text="$t('Form Inputs.Default Value', { value: 'https://ryd-proxy.kavin.rocks' })"
-        :show-action-button="false"
-        :show-label="true"
-        :data-list="returnYoutubeDislikesInstances"
-        :value="returnYoutubeDislikesUrl"
-        setting-key="returnYouTubeDislikesUrl"
-        @input="handleUpdateReturnYouTubeDislikesUrl"
-      />
-    </FtFlexBox>
+      <FtFlexBox>
+        <FtInput
+          :icon="['fas', 'link']"
+          :label="$t('Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url')"
+          placeholder="https://ryd-proxy.kavin.rocks"
+          :supporting-text="$t('Form Inputs.Default Value', { value: 'https://ryd-proxy.kavin.rocks' })"
+          :show-action-button="false"
+          :show-label="true"
+          :data-list="returnYoutubeDislikesInstances"
+          :value="returnYoutubeDislikesUrl"
+          setting-key="returnYouTubeDislikesUrl"
+          @input="handleUpdateReturnYouTubeDislikesUrl"
+        />
+      </FtFlexBox>
+    </FtAdvancedSettings>
   </FtSettingsSection>
 </template>
 
@@ -44,6 +47,7 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 
 import store from '../../../store/index'
 import { getRYDInstances } from '../../../helpers/returnyoutubedislike'

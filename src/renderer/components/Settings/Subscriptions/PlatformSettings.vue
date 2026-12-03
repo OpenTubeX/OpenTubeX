@@ -19,7 +19,9 @@
           @change="value => store.dispatch('updateEnableTwitchPage', value)"
         />
       </FtSettingsRow>
+      <!-- Like the other upload notifications, hidden while notifications are off -->
       <FtSettingsRow
+        v-if="store.getters.getNotificationMode !== 'off'"
         :description="t('Tooltips.Subscription Settings.Twitch Notify When Live')"
         :title="t('Settings.Subscription Settings.Platforms.Notify When Live')"
         :icon="['fas', 'bell']"

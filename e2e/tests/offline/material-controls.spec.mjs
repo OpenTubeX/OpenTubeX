@@ -6,7 +6,7 @@ for (const baseTheme of ['openTubeXDark']) {
 
     test('select menus fit their full option labels without a selection gutter', { tag: '@scale' }, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const [category, name] of [['layout', 'Tab layout'], ['general', /App language/]]) {
+      for (const [category, name] of [['layout', 'Tab layout'], ['general-language', /App language/]]) {
         const section = await goToSettingsSection(page, category)
         const select = section.getByRole('combobox', { name, exact: true })
         await select.click()
@@ -308,7 +308,8 @@ for (const { name, theme, width, height, scale, rtl } of [
       const label = control.locator('.switch-label')
       const dependent = section.locator('[data-setting-key="saveVideoHistoryWithLastViewedPlaylist"] input')
       await expect(input).not.toBeChecked()
-      await expect(dependent).toBeDisabled()
+      // Settings that depend on watch history only show while it is on.
+      await expect(dependent).toBeHidden()
       const touch = await page.evaluate(() => matchMedia('(any-pointer: coarse), (width <= 680px)').matches)
       await expect(label).toHaveCSS('min-height', touch ? '48px' : '36px')
       const geometry = await label.evaluate(element => {
@@ -356,9 +357,7 @@ for (const { name, theme, width, height, scale, rtl } of [
       expect(pressed.end).toBeGreaterThanOrEqual(0)
       await page.mouse.up()
       await expect(input).not.toBeChecked()
-      await expect(dependent).toBeDisabled()
-      await dependent.locator('..').locator('.switch-label').click({ force: true })
-      await expect(dependent).not.toBeChecked()
+      await expect(dependent).toBeHidden()
 
       // Fractional Electron zoom offsets Playwright's element screenshot crop.
       // Keep the interaction checks above at the configured scale.

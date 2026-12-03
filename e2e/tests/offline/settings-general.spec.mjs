@@ -113,13 +113,13 @@ test.describe('Invidious instance credentials', () => {
 })
 
 test.describe('settings', () => {
-  test('the vertical tab height slider only becomes usable with vertical tabs', { tag: '@scale' }, async ({ app, page }) => {
+  test('the vertical tab height slider only shows with vertical tabs', { tag: '@scale' }, async ({ app, page }) => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
     await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const slider = page.getByRole('slider', { name: /Vertical tab height/ })
-    await expect(slider).toBeDisabled()
+    await expect(slider).toBeHidden()
 
     await page.evaluate(() => window.$store.dispatch('updateTabBarPosition', 'right'))
     await expect(slider).toBeEnabled()
@@ -204,14 +204,14 @@ test.describe('settings', () => {
       .filter({ hasText: 'Remember watch history' })
     const rememberHistory = page.getByRole('checkbox', { name: 'Remember watch history' })
     const watchedProgressMode = page.locator('.select')
-      .filter({ hasText: 'Save Watched Progress' })
+      .filter({ hasText: 'Save watched progress' })
       .locator('select')
 
     await expect(rememberHistory).toBeChecked()
     await chooseSelectOption(watchedProgressMode, 'semi-auto')
     await rememberHistoryLabel.click()
     await expect(rememberHistory).not.toBeChecked()
-    await expect(watchedProgressMode).toHaveValue('semi-auto')
+    await expect(watchedProgressMode).toBeHidden()
 
     await rememberHistoryLabel.click()
     await expect(rememberHistory).toBeChecked()
@@ -284,6 +284,7 @@ test.describe('settings', () => {
   test('a toggled setting persists across restarts', async ({ app }) => {
     let page = app.page
     await goTo(page, 'settings')
+    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
 
     const toggle = page.getByRole('checkbox', { name: 'Check for updates' })
     await expect(toggle).not.toBeChecked()
@@ -296,6 +297,7 @@ test.describe('settings', () => {
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'settings')
+    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
     await expect(page.getByRole('checkbox', { name: 'Check for updates' })).toBeChecked()
   })
 })

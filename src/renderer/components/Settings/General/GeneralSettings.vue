@@ -1,5 +1,6 @@
 <template>
   <FtSettingsSection
+    v-if="tab === 'browsing'"
     :title="t('Settings.General Settings.Sections.Startup and Tabs')"
     :icon="['fas', 'clone']"
   >
@@ -50,6 +51,7 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="store.getters.getTabsEnabled"
           :title="t('Settings.General Settings.New Tab Position.New Tab Position')"
           :icon="['fas', 'plus']"
         >
@@ -58,13 +60,13 @@
             :placeholder="t('Settings.General Settings.New Tab Position.New Tab Position')"
             :value="newTabPosition"
             setting-key="newTabPosition"
-            :disabled="!store.getters.getTabsEnabled"
             :select-names="newTabPositionNames"
             :select-values="NEW_TAB_POSITION_VALUES"
             @change="updateNewTabPosition"
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="store.getters.getTabsEnabled"
           :title="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
           :icon="['fas', 'xmark']"
         >
@@ -73,7 +75,6 @@
             :placeholder="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
             :value="tabCloseFocus"
             setting-key="tabCloseFocus"
-            :disabled="!store.getters.getTabsEnabled"
             :select-names="tabCloseFocusNames"
             :select-values="TAB_CLOSE_FOCUS_VALUES"
             @change="updateTabCloseFocus"
@@ -82,6 +83,7 @@
       </template>
       <template v-if="USING_ELECTRON">
         <FtSettingsRow
+          v-if="store.getters.getTabsEnabled"
           :description="t('Tooltips.General Settings.Switch to New Tabs')"
           :title="t('Settings.General Settings.Switch to New Tabs')"
           :icon="['fas', 'arrow-up-right-from-square']"
@@ -91,7 +93,6 @@
             hide-label
             :default-value="store.getters.getSwitchToNewTabs"
             setting-key="switchToNewTabs"
-            :disabled="!store.getters.getTabsEnabled"
             @change="store.dispatch('updateSwitchToNewTabs', $event)"
           />
         </FtSettingsRow>
@@ -123,8 +124,10 @@
         </FtSettingsRow>
       </template>
     </div>
+    <FtRelatedSettings topic="tabBehavior" />
   </FtSettingsSection>
   <FtSettingsSection
+    v-if="tab === 'language'"
     :title="t('Settings.General Settings.Sections.Language and Region')"
     :icon="['fas', 'language']"
   >
@@ -253,7 +256,7 @@
     </div>
   </FtSettingsSection>
   <FtSettingsSection
-    v-if="USING_ELECTRON || IS_CAPACITOR || !IS_SELF_HOSTED"
+    v-if="tab === 'system' && (USING_ELECTRON || IS_CAPACITOR || !IS_SELF_HOSTED)"
     :title="t('Settings.General Settings.Sections.System')"
     :icon="['fas', 'display']"
   >
@@ -337,7 +340,7 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
-          v-if="!IS_IOS"
+          v-if="!IS_IOS && store.getters.getHapticFeedback"
           :description="t('Tooltips.General Settings.Ignore System Haptics Setting')"
           :title="t('Settings.General Settings.Ignore System Haptics Setting')"
           :icon="['fas', 'smartphone']"
@@ -345,7 +348,6 @@
           <FtToggleSwitch
             :label="t('Settings.General Settings.Ignore System Haptics Setting')"
             hide-label
-            :disabled="!store.getters.getHapticFeedback"
             :default-value="store.getters.getHapticFeedbackIgnoresSystemSetting"
             setting-key="hapticFeedbackIgnoresSystemSetting"
             @change="store.dispatch('updateHapticFeedbackIgnoresSystemSetting', $event)"
@@ -381,8 +383,10 @@
         </FtSettingsRow>
       </template>
     </div>
+    <FtRelatedSettings topic="notifications" />
   </FtSettingsSection>
   <FtSettingsSection
+    v-if="tab === 'browsing'"
     :title="t('Settings.General Settings.Sections.Browsing')"
     :icon="['fas', 'list']"
   >
@@ -457,6 +461,7 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
@@ -491,6 +496,14 @@ const IS_WINDOWS = process.platform === 'win32'
 const phoneLayout = usePhoneLayout()
 const enablePullToRefresh = computed(() => store.getters.getEnablePullToRefresh)
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
+
+defineProps({
+  tab: {
+    type: String,
+    default: 'browsing',
+    validator: value => ['browsing', 'language', 'system'].includes(value)
+  }
+})
 
 const { locale, t } = useI18n()
 

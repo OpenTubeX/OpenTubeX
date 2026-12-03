@@ -13,6 +13,7 @@
           hide-label
           :placeholder="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
           :value="backendPreference"
+          setting-key="backendPreference"
           :select-names="backendNames"
           :select-values="BACKEND_VALUES"
           @change="updateBackendPreference"
@@ -110,6 +111,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="!showProxyVideosAsDisabled"
         :title="t('Settings.Player Settings.Proxy Videos Through Invidious')"
         :description="t('Tooltips.Player Settings.Proxy Videos Through Invidious')"
         :icon="['fas', 'shield-halved']"
@@ -119,7 +121,6 @@
           hide-label
           :default-value="showProxyVideosAsDisabled ? false : proxyVideos"
           setting-key="proxyVideos"
-          :disabled="showProxyVideosAsDisabled"
           @change="updateProxyVideos"
         />
       </FtSettingsRow>

@@ -516,6 +516,7 @@ import {
   findSettingsSearchTab,
   normalizeSettingsSearchText,
   removeRedundantSettingsSearchMatches,
+  settingsSearchDetailsMatch,
   settingsSearchNavigationKey,
   findSettingsSearchTarget,
 } from '../../helpers/settingsSearch'
@@ -958,7 +959,24 @@ const settingsSectionComponents = computed(() => [{
   icon: ['fas', 'border-all'],
   hue: 250,
   group: 1,
-  component: GeneralSection
+  component: GeneralSection,
+  tabs: [
+    {
+      id: 'browsing',
+      label: t('Settings.General Settings.Sections.Browsing'),
+      icon: ['fas', 'list']
+    },
+    {
+      id: 'language',
+      label: t('Settings.General Settings.Sections.Language and Region'),
+      icon: ['fas', 'language']
+    },
+    {
+      id: 'system',
+      label: t('Settings.Categories.System'),
+      icon: ['fas', 'gear']
+    }
+  ]
 }, ...settingsComponentsData.value])
 const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
@@ -977,6 +995,13 @@ provide(settingsSearchNavigationKey, {
   find(labels, settingKey) {
     return findSettingsSearchTarget(settingsSearchableValues.value, labels, settingKey)
   },
+  /** Names the category, and tab, that a target from `find` opens */
+  locationLabel({ section, match }) {
+    const category = settingsSectionComponents.value.find(({ type }) => type === section)
+    if (!category) return ''
+    const tab = match.tab ? category.tabs?.find(({ id }) => id === match.tab) : undefined
+    return tab && tab.label !== category.title ? `${category.title} › ${tab.label}` : category.title
+  },
   async open({ section, match }) {
     const target = await openSearchResult(section, match)
     const focusable = 'button, input, select, textarea, [tabindex]'
@@ -993,14 +1018,29 @@ const settingsSearchResults = computed(() => {
   const query = normalizeSearchText(settingsSearchQuery.value)
   if (query === '') return []
 
-  return settingsSectionComponents.value.flatMap((section) => {
+  const results = settingsSectionComponents.value.flatMap((section) => {
     const values = settingsSearchableValues.value.get(section.type) ?? []
-    const matches = removeRedundantSettingsSearchMatches(
+    const labelMatches = removeRedundantSettingsSearchMatches(
       values.filter(match => normalizeSearchText(match.label).includes(query)),
       locale.value
     )
-    return matches.length === 0 ? [] : [{ section, matches: matches.slice(0, 6) }]
+    // Labels that start a word with the query come first, then settings
+    // whose description, tooltip or keywords do, then labels that only
+    // contain it, like "ads" in "downloads".
+    const wordMatches = labelMatches.filter(match => settingsSearchDetailsMatch(normalizeSearchText(match.label), query))
+    const partialMatches = labelMatches.filter(match => !wordMatches.includes(match))
+    const detailMatches = values.filter(match => (
+      match.details !== undefined &&
+      !labelMatches.some(({ label }) => label === match.label) &&
+      settingsSearchDetailsMatch(normalizeSearchText(match.details), query)
+    ))
+    const matches = [...wordMatches, ...detailMatches, ...partialMatches]
+    if (matches.length === 0) return []
+    const rank = wordMatches.length > 0 ? 0 : detailMatches.length > 0 ? 1 : 2
+    return [{ section, rank, matches: matches.slice(0, 6) }]
   })
+  // Categories keep their order among equally good matches.
+  return results.toSorted((a, b) => a.rank - b.rank)
 })
 const filteredSettingsSectionComponents = computed(() => {
   if (settingsSearchQuery.value === '') return settingsSectionComponents.value
@@ -1628,7 +1668,20 @@ async function openSearchResult(sectionType, match) {
     }
     return target
   }
-  let target = findTarget()
+  // Technical settings sit in closed Advanced options disclosures. Opens the
+  // one with the result, and leaves the others closed.
+  const findTargetInDisclosures = () => {
+    const target = findTarget()
+    if (target) return target
+    const closed = [...content.querySelectorAll('details[data-settings-advanced]:not([open])')]
+    closed.forEach((details) => { details.open = true })
+    const disclosedTarget = findTarget()
+    closed.forEach((details) => {
+      if (!disclosedTarget || !details.contains(disclosedTarget)) details.open = false
+    })
+    return disclosedTarget
+  }
+  let target = findTargetInDisclosures()
   // A control the search sources don't place on a tab can sit on another tab
   // of the category.
   const tabs = settingsSectionComponents.value.find(({ type }) => type === sectionType)?.tabs
@@ -1638,7 +1691,7 @@ async function openSearchResult(sectionType, match) {
       if (id === searchedTab) continue
       await activateSectionTab(id)
       await nextTick()
-      target = findTarget()
+      target = findTargetInDisclosures()
       if (target) break
     }
     if (!target) await activateSectionTab(searchedTab)
@@ -1650,7 +1703,7 @@ async function openSearchResult(sectionType, match) {
     for (const tab of content.querySelectorAll('[data-settings-subpage-tab]:not([aria-selected="true"])')) {
       tab.click()
       await nextTick()
-      target = findTarget()
+      target = findTargetInDisclosures()
       if (target) break
     }
     // Keep the tab the user was on when no tab has the result.

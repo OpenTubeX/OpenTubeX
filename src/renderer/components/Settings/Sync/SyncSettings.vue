@@ -12,7 +12,9 @@
         :label="t('Settings.Sync Settings.Enable Sync')"
         :default-value="syncEnabled"
         compact
+        :is-changed="syncEnabled"
         @change="setSyncEnabled"
+        @reset="setSyncEnabled(false)"
       />
     </FtFlexBox>
     <template v-if="syncEnabled">
@@ -182,35 +184,45 @@
             :default-value="autoSync"
             compact
             performance-impact-key="syncServerAutoSync"
+            :is-changed="!autoSync"
             @change="setAutoSync"
+            @reset="setAutoSync(true)"
           />
           <FtToggleSwitch
             :label="t('Subscriptions.Subscriptions')"
             :default-value="syncSubscriptionsEnabled"
             :disabled="busy"
             compact
+            :is-changed="!syncSubscriptionsEnabled"
             @change="setCollectionSync('Subscriptions', 'subscriptions', $event)"
+            @reset="setCollectionSync('Subscriptions', 'subscriptions', true)"
           />
           <FtToggleSwitch
             :label="t('Playlists')"
             :default-value="syncPlaylistsEnabled"
             :disabled="busy"
             compact
+            :is-changed="!syncPlaylistsEnabled"
             @change="setCollectionSync('Playlists', 'playlists', $event)"
+            @reset="setCollectionSync('Playlists', 'playlists', true)"
           />
           <FtToggleSwitch
             :label="t('History.History')"
             :default-value="syncHistoryEnabled"
             :disabled="busy || historySupported === false"
             compact
+            :is-changed="!syncHistoryEnabled"
             @change="setCollectionSync('History', 'history', $event)"
+            @reset="setCollectionSync('History', 'history', true)"
           />
           <FtToggleSwitch
             :label="t('Settings.Sync Settings.Watch stats')"
             :default-value="syncWatchStatsEnabled"
             :disabled="busy || watchStatsSupported !== true"
             compact
+            :is-changed="!syncWatchStatsEnabled"
             @change="setCollectionSync('WatchStats', 'watchStats', $event)"
+            @reset="setCollectionSync('WatchStats', 'watchStats', true)"
           />
           <FtToggleSwitch
             v-if="sessionsSupported"
@@ -218,7 +230,9 @@
             :default-value="syncLiveRemindersEnabled"
             :disabled="busy || !liveRemindersSupported"
             compact
+            :is-changed="!syncLiveRemindersEnabled"
             @change="setCollectionSync('LiveReminders', 'liveReminders', $event)"
+            @reset="setCollectionSync('LiveReminders', 'liveReminders', true)"
           />
           <FtToggleSwitch
             v-if="sessionsSupported"
@@ -226,14 +240,18 @@
             :default-value="syncNotificationsEnabled"
             :disabled="busy || !notificationDismissalsSupported"
             compact
+            :is-changed="!syncNotificationsEnabled"
             @change="setCollectionSync('Notifications', 'notificationDismissals', $event)"
+            @reset="setCollectionSync('Notifications', 'notificationDismissals', true)"
           />
           <FtToggleSwitch
             :label="t('Settings.Sync Settings.Profiles')"
             :default-value="syncProfilesEnabled"
             :disabled="busy"
             compact
+            :is-changed="!syncProfilesEnabled"
             @change="setCollectionSync('Profiles', 'profiles', $event)"
+            @reset="setCollectionSync('Profiles', 'profiles', true)"
           />
           <FtToggleSwitch
             v-if="sessionsSupported"
@@ -241,7 +259,9 @@
             :default-value="syncSessionsEnabled"
             :disabled="busy"
             compact
+            :is-changed="!syncSessionsEnabled"
             @change="setCollectionSync('Sessions', 'sessions', $event)"
+            @reset="setCollectionSync('Sessions', 'sessions', true)"
           />
           <FtToggleSwitch
             v-if="sessionsSupported && syncSessionsEnabled"
@@ -249,14 +269,18 @@
             :default-value="sharedTabsEnabled || showSharedTabsPrompt"
             :disabled="busy"
             compact
+            :is-changed="sharedTabsEnabled"
             @change="setSharedTabs"
+            @reset="setSharedTabs(false)"
           />
           <FtToggleSwitch
             :label="t('Settings.Settings')"
             :default-value="syncSettingsEnabled"
             :disabled="busy || settingsSupported === false"
             compact
+            :is-changed="!syncSettingsEnabled"
             @change="setCollectionSync('Settings', 'settings', $event)"
+            @reset="setCollectionSync('Settings', 'settings', true)"
           />
         </FtFlexBox>
         <p

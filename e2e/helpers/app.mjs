@@ -1340,6 +1340,8 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   'tab-unloading': 'advanced',
   diagnostics: 'advanced',
   'context-menu-search': 'general',
+  'general-language': 'general',
+  'general-system': 'general',
   storage: 'data',
   experimental: 'advanced',
   wellbeing: 'focus',
@@ -1350,6 +1352,10 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
 // Sections shown as tabs of their category. A tabbed category opens on its
 // first tab.
 const SETTINGS_TAB_BY_SECTION = {
+  general: 'browsing',
+  'general-language': 'language',
+  'general-system': 'system',
+  'context-menu-search': 'system',
   appearance: 'theme',
   theme: 'theme',
   layout: 'layout',
@@ -1394,6 +1400,17 @@ export async function goToSettingsSection(page, section) {
     await expect(tabButton).toHaveAttribute('aria-selected', 'true')
   }
   return content
+}
+
+/**
+ * Opens the closed Advanced options disclosures in a part of Settings.
+ * @param {import('@playwright/test').Locator} scope
+ */
+export async function openAdvancedSettings(scope) {
+  const closed = scope.locator('details[data-settings-advanced]:not([open]) > summary')
+  while (await closed.count() > 0) {
+    await closed.first().click()
+  }
 }
 
 /**
