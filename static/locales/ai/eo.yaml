@@ -3178,13 +3178,18 @@ Home Widgets:
   Recent Downloads: Lastatempaj elŝutoj
   Recent Downloads Description: Ludi videaĵojn, kiujn vi elŝutis
   Recent Downloads Empty: Videaĵoj, kiujn vi elŝutas, aperas ĉi tie
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Konservi al Plej ŝatataj
   Save to Watch Later: Konservi al Spekti poste
   Save to Playlist: Konservi al ludlisto
+  Save to Named Playlist: Konservi al {playlistName}
   Add to Queue: Aldoni al vico
   Download: Elŝuti
+  Open: Malfermi en OpenTubeX
+  Cancel: Nuligi
+  No Link: Ĉi tiu kunhavigo ne enhavas ligilon.
+  Queued: OpenTubeX finos tion, kiam vi venontfoje malfermos ĝin.
 
 Mobile Navigation:
   home: Hejmo

@@ -3138,13 +3138,18 @@ Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."
   Local Network: "Temukan perangkat di jaringan lokal Anda dan transmisikan video ke perangkat tersebut, serta sinkronkan pengaturan dan data antarperangkat."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Simpan ke Favorit
   Save to Watch Later: Simpan ke Tonton Nanti
   Save to Playlist: Simpan ke daftar putar
+  Save to Named Playlist: Simpan ke {playlistName}
   Add to Queue: Tambahkan ke antrean
   Download: Unduh
+  Open: Buka di OpenTubeX
+  Cancel: Batal
+  No Link: Konten yang dibagikan ini tidak berisi tautan.
+  Queued: OpenTubeX akan menyelesaikannya saat Anda membukanya lagi.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

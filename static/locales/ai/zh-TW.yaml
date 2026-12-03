@@ -3114,13 +3114,18 @@ Native Permissions:
   Local Network Denied: "附近裝置權限已遭拒絕。"
   Local Network: "尋找區域網路中的裝置並向其投放影片，同時在裝置之間同步設定和資料。"
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: 儲存至收藏
   Save to Watch Later: 儲存至稍後觀看
   Save to Playlist: 儲存至播放清單
+  Save to Named Playlist: 儲存至 {playlistName}
   Add to Queue: 加入佇列
   Download: 下載
+  Open: 在 OpenTubeX 中開啟
+  Cancel: 取消
+  No Link: 此分享內容不包含連結。
+  Queued: OpenTubeX 會在你下次開啟時完成此操作。
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -8,7 +8,7 @@ import { parseHistoryRepairPlayer } from '../../src/historyRepair.js'
 
 const app = readFileSync('src/renderer/App.vue', 'utf8')
 const component = readFileSync('src/renderer/components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue', 'utf8')
-const handler = app.slice(app.indexOf('async function handleAndroidSharedText('), app.indexOf('async function enableCapacitorIntegrations()'))
+const handler = app.slice(app.indexOf('async function handleSharedText('), app.indexOf('async function enableCapacitorIntegrations()'))
 const metadataSource = readFileSync('src/renderer/helpers/videoMetadata.js', 'utf8')
 const loadVideoMetadata = metadataSource.slice(metadataSource.indexOf('export async')).replace('export async', 'async')
 const actions = `${loadVideoMetadata}\n${component.slice(component.indexOf('async function addVideo('), component.indexOf('</script>'))}`
@@ -85,7 +85,7 @@ function shareHandler(dispatch, { ytDlp = true } = {}) {
   const toasts = []
   const errors = []
   const store = { dispatch: async (action, ...args) => action === 'hideSettingsWindow' ? undefined : dispatch(action, ...args), getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' } }
-  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleAndroidSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console'])(
+  const { share, open } = compileFunction(`let sharedYoutubeLinkId = 0\n${handler}\nreturn { share: handleSharedText, open: openSharedYoutubeLink }`, ['sharedYoutubeLink', 'store', 'loadSharedLinkParsers', 'supportsYtDlp', 'openExternalMedia', 'showToast', 't', 'handleYoutubeLink', 'console'])(
     state, store, async () => ({ extractSharedYoutubeLink, extractSharedMediaLink }), ytDlp, url => externalMedia.push(url), toast => toasts.push(toast), key => key, url => opened.push(url), { error: (...args) => errors.push(args) }
   )
   return { state, opened, externalMedia, toasts, errors, share, open }

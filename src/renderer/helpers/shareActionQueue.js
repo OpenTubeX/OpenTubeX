@@ -1,18 +1,19 @@
 import { registerPlugin } from '@capacitor/core'
 
 /**
- * The native queue of the Android share menu's entries that run without
+ * The native queue of the system share menu's entries that run without
  * opening the app. Android hands them to the app's renderer, or to a hidden
- * one while the app is closed.
+ * one while the app is closed. The iOS share extension cannot run the app's
+ * code, so the app runs them once it opens.
  */
-const ShareQueue = process.env.IS_CAPACITOR && !process.env.IS_IOS
-  ? registerPlugin('AndroidShare')
+const ShareQueue = process.env.IS_CAPACITOR
+  ? registerPlugin(process.env.IS_IOS ? 'IOSShare' : 'AndroidShare')
   : null
 
 /**
  * @typedef QueuedShareAction
  * @property {string} id
- * @property {import('./shareActions').ShareAction} action
+ * @property {import('./shareActions').ShareAction | 'open'} action `open` comes only from iOS.
  * @property {string} text
  */
 
@@ -24,7 +25,7 @@ let drainAgain = false
  * Runs the queued actions one at a time until none is left. A call while
  * they run checks the queue again afterwards.
  * @param {(entry: QueuedShareAction) => Promise<string | null>} run Returns
- *   the message the native side shows as a system toast.
+ *   the message the native side shows, as Android shows them as system toasts.
  * @returns {Promise<void>}
  */
 export function drainShareActions(run) {
@@ -79,8 +80,9 @@ export async function onShareActionsQueued(callback) {
 
 /**
  * Tells the native side which entries the share menu offers: the playlist
- * entry's label follows the chosen playlist, and downloads can be off.
- * @param {{ watchLater: boolean, downloads: boolean }} configuration
+ * entry's label follows the chosen playlist, and downloads can be off. The
+ * iOS share extension shows the playlist's name.
+ * @param {{ playlistName: string, watchLater: boolean, downloads: boolean }} configuration
  */
 export function configureShareActions(configuration) {
   ShareQueue?.configureActions(configuration).catch(error => {

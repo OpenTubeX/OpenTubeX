@@ -3176,13 +3176,18 @@ Native Permissions:
   Local Network Denied: "Denegouse o permiso para dispositivos próximos."
   Local Network: "Descubrir dispositivos na túa rede local e enviarlles vídeos, e sincronizar a configuración e os datos entre dispositivos."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Gardar en Favoritos
   Save to Watch Later: Gardar en Ver máis tarde
   Save to Playlist: Gardar nunha lista
+  Save to Named Playlist: Gardar en {playlistName}
   Add to Queue: Engadir á cola
   Download: Descargar
+  Open: Abrir en OpenTubeX
+  Cancel: Cancelar
+  No Link: Este contido compartido non contén ningunha ligazón.
+  Queued: OpenTubeX completará isto a próxima vez que o abras.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

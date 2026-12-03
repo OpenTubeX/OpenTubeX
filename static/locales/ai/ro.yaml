@@ -3169,13 +3169,18 @@ Native Permissions:
   Local Network Denied: "Permisiunea pentru dispozitivele din apropiere a fost refuzată."
   Local Network: "Descoperă dispozitive din rețeaua locală și transmite videoclipuri către ele, și sincronizează setările și datele între dispozitive."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Salvează în Favorite
   Save to Watch Later: Salvează în Vizionează mai târziu
   Save to Playlist: Salvează în listă de redare
+  Save to Named Playlist: Salvează în {playlistName}
   Add to Queue: Adaugă în coadă
   Download: Descarcă
+  Open: Deschide în OpenTubeX
+  Cancel: Anulează
+  No Link: Acest conținut distribuit nu conține un link.
+  Queued: OpenTubeX va finaliza acest lucru data viitoare când îl deschizi.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -3040,13 +3040,18 @@ Native Permissions:
   Local Network Denied: "Läheduses olevate seadmete luba keelati."
   Local Network: "Leia seadmeid kohalikust võrgust ja edasta neisse videoid ning sünkrooni seadeid ja andmeid seadmete vahel."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Salvesta lemmikutesse
   Save to Watch Later: Salvesta loendisse Vaata hiljem
   Save to Playlist: Salvesta esitusloendisse
+  Save to Named Playlist: Salvesta loendisse {playlistName}
   Add to Queue: Lisa järjekorda
   Download: Laadi alla
+  Open: Ava rakenduses OpenTubeX
+  Cancel: Katkesta
+  No Link: See jagamine ei sisalda linki.
+  Queued: OpenTubeX lõpetab selle, kui sa rakenduse järgmine kord avad.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

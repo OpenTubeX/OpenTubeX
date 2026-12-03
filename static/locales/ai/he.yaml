@@ -3175,13 +3175,18 @@ Native Permissions:
   Local Network Denied: "ההרשאה למכשירים בקרבת מקום נדחתה."
   Local Network: "איתור מכשירים ברשת המקומית והעברת סרטונים אליהם, וסנכרון הגדרות ונתונים בין מכשירים."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: שמירה במועדפים
   Save to Watch Later: שמירה ב״לצפייה בהמשך״
   Save to Playlist: שמירה ברשימת נגינה
+  Save to Named Playlist: שמירה ב־{playlistName}
   Add to Queue: הוספה לתור
   Download: הורדה
+  Open: פתיחה ב־OpenTubeX
+  Cancel: ביטול
+  No Link: השיתוף הזה אינו מכיל קישור.
+  Queued: OpenTubeX ישלים את הפעולה בפעם הבאה שתפתחו אותו.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

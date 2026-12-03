@@ -3567,13 +3567,18 @@ Native Permissions:
   Local Network Denied: "근처 기기 권한이 거부되었습니다."
   Local Network: "로컬 네트워크에서 기기를 검색하고 동영상을 전송하며, 기기 간 설정과 데이터를 동기화합니다."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: 즐겨찾기에 저장
   Save to Watch Later: 나중에 볼 동영상에 저장
   Save to Playlist: 재생목록에 저장
+  Save to Named Playlist: '{playlistName}에 저장'
   Add to Queue: 대기열에 추가
   Download: 다운로드
+  Open: OpenTubeX에서 열기
+  Cancel: 취소
+  No Link: 이 공유 항목에는 링크가 없습니다.
+  Queued: 다음에 OpenTubeX를 열 때 완료됩니다.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

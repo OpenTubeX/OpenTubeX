@@ -3200,13 +3200,18 @@ Native Permissions:
   Local Network Denied: "Дозвола за оближње уређаје је одбијена."
   Local Network: "Пронађите уређаје на локалној мрежи и емитујте видео-снимке на њих, и синхронизујте подешавања и податке између уређаја."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Сачувај у Омиљено
   Save to Watch Later: Сачувај у Погледај касније
   Save to Playlist: Сачувај у плејлисту
+  Save to Named Playlist: Сачувај у {playlistName}
   Add to Queue: Додај у ред
   Download: Преузми
+  Open: Отвори у OpenTubeX-у
+  Cancel: Откажи
+  No Link: Ово дељење не садржи везу.
+  Queued: OpenTubeX ће ово довршити када га следећи пут отворите.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:
