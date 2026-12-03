@@ -1,90 +1,22 @@
 # Optional AI-generated translations for keys missing from ../et.yaml.
 Color Picker:
-  Hue: Toon
-  Opacity: Läbipaistmatus
-  Backdrop Blur: Tausta hägustamine
   Hex Color: HEX-värv
-  Apply Color: Rakenda
-  Reset Color: Lähtesta
-  Copy Color: Kopeeri
-  Copy From Another Color: Kopeeri teiselt värvilt
-  Color Copied: Värv on kopeeritud
-  Invalid Color: Sisestage sobiv HEX-värv
-  Clipboard Unavailable: Lõikelaud pole saadaval
-  Saturation and Brightness: Küllastus ja heledus
-New Tab: Uus vahekaart
 Maximize: Maksimeeri
-Restore: Taasta
-Close Tab: Sulge vahekaart
 App Menu:
-  About App: '{appName} teave'
-  Services: Teenused
-  Hide App: Peida {appName}
-  Hide Others: Peida teised
-  Show All: Näita kõiki
-  Quit App: Sulge {appName}
-  Reopen Closed Window: Ava suletud aken uuesti
-  Paste and Match Style: Kleebi ja sobita stiil
-  View: Vaade
   Enter Inspect Element Mode: Elemendi uurimise režiim
-  GPU Internals: GPU siseteave (chrome://gpu)
   Navigate: Navigeeri
-  Next Tab: Järgmine kaart
-  Previous Tab: Eelmine kaart
-  Help: Abi
-Close Confirmation:
-  Background Sync Warning: Väljumisel peatub tellimuste taustal värskendamine.
-  Hide Window: Peida aken
-  Title: Kas väljuda OpenTubeXist?
-  Message: Kas soovite kindlasti OpenTubeXist väljuda?
-  Quit: Välju
-  Never Ask Again: Ära enam küsi
-Close Window Confirmation:
-  Title: Kas sulgeda aken?
-  Message: Selles aknas on {count} vahekaarti. Kas soovite selle kindlasti sulgeda?
-  Close Window: Sulge aken
 Confirmations:
   Never Ask Again: Ära enam küsi
   Settings Hint: Selle kinnituse saab uuesti sisse lülitada jaotises Seaded → Üldine → Küsi kinnitust enne…
-Close Multiple Tabs Confirmation:
-  Title: Kas sulgeda mitu vahekaarti?
-  Message: See sulgeb {count} vahekaarti.
-  Close Tabs: Sulge {count} vahekaarti
-Load Multiple Tabs Confirmation:
-  Title: Kas laadida mitu vahekaarti?
-  Message: See laadib {count} vahekaarti.
-  Load Tabs: Laadi {count} vahekaarti
-Unload Multiple Tabs Confirmation:
-  Title: Kas laadida mitu vahekaarti mälust välja?
-  Message: See laadib {count} vahekaarti mälust välja.
-  Unload Tabs: Laadi {count} vahekaarti mälust välja
 Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaart, mida te pole hiljuti kasutanud | Mälu vabastamiseks laaditi välja {count} vahekaarti, mida te pole hiljuti kasutanud
 Resize Tab Bar: Muuda vahekaardiriba suurust
-Find in page: Otsi lehelt
-Previous match: Eelmine vaste
-Next match: Järgmine vaste
-Close find bar: Sulge otsinguriba
-No matches: Vasteid pole
-Version {versionNumber} is now available.: Versioon {versionNumber} on nüüd saadaval.
-See changes and update: Vaata muudatusi ja värskenda
-Dismiss: Peida
-Update to {version}: Värskenda versioonile {version}
 Global:
   Ambient Mode: Ümbrusrežiim
   Loading More: Laaditakse juurde
-  New: Uus
   Show Blocked Item: Näita blokeeritud üksust
-  Auto: Automaatne
-  'Off': Väljas
-  None: Puudub
-Search Listing:
-  Label:
-    Members Only: Ainult liikmetele
-    Possibly AI-generated: Võib olla tehisintellekti loodud
 Stats:
   Left of daily limit: "Sinu päevalimiidist ({limit}) on jäänud {duration}"
   Daily limit reached: "Päevalimiit ({limit}) on täis"
-  Replace old device: "Asenda vana seade"
   Replacement explanation: "Ühenda {device} selle seadmega ainult siis, kui mõlemad kirjed kuuluvad samale füüsilisele seadmele."
   Overlapping days: "Päevad mõlemas ajaloos: {count}"
   Overlapping watch time: "Kattuv vaatamisaeg"
@@ -1104,7 +1036,6 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Pööra laiad videod täisekraanil rõhtpaigutusse'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Täisekraanile minemiseks või sealt väljumiseks nipsa üles või alla'
     Upcoming Videos to Preload: "Eellaaditavate videote arv"
-    Concurrent Preloads: "Samaaegsed eellaadimised"
     Ignore System Rotation Lock for Fullscreen: Eira täisekraani jaoks süsteemi pööramislukku
     Keep Status Bar Hidden in Fullscreen: "Hoia olekuriba täisekraanil peidus"
     Swipe Left or Right to Seek in Fullscreen: Täisekraanil kerimiseks pühkige vasakule või paremale
@@ -3079,7 +3010,6 @@ Form Inputs:
   Default Value: "Vaikimisi: {value}"
 
 Search Filters:
-  Possible Age Restriction Hint: "YouTube võib olla sellele otsingupäringule vanusepiirangu kehtestanud."
   Cookie Search Failed: "Otsing seadistatud küpsistega ebaõnnestus."
   Showing results for: "Kuvatakse tulemused päringule {query}"
   Search instead for: "Otsi hoopis {query}"
@@ -3096,10 +3026,6 @@ Storage Startup Error:
   In Use Title: "OpenTubeX on avatud teisel vahekaardil"
   In Use Message: "OpenTubeXi saab korraga kasutada ainult ühel vahekaardil. Kui kasutad seda siin, suletakse see teisel vahekaardil."
   Use Here: "Kasuta siin"
-Search Bar:
-  Use Suggestion: Kasuta soovitust
-  Video Link: "Video: {title}"
-  Channel Link: "Kanal: {title}"
 
 Native Permissions:
   Local Network Denied: "Läheduses olevate seadmete luba keelati."
@@ -3121,12 +3047,10 @@ Mobile Navigation:
 Installer:
   Create Desktop Shortcut: Loo töölauale otsetee
 Older Version Changes:
-  Title: "Muudatused vanemast versioonist"
   Message: "OpenTubeXi vanemas versioonis tehtud muudatused rakendati sinu kogule."
   Detail: "Kui üksust muudeti mõlemas versioonis, säilitati vanema versiooni muudatus. Sinu varasema kogu varukoopia on sinu profiilikaustas."
 Library Format Changed:
   Title: "Kogu viidi uude vormingusse"
-  Message: "Sinu kogu kasutab nüüd uut salvestusvormingut."
   Detail: "OpenTubeXi vanemad versioonid saavad sinu kogu endiselt avada, kuid näitavad seda sellisena, nagu see oli enne seda uuendust. Vanemas versioonis tehtud muudatused lisatakse, kui naased selle versiooni juurde."
 Invidious Fallback Warning: "See päring läheb sinu seadistatud Invidiousi serverist mööda ja ühendub otse YouTube’iga, avaldades sinu IP-aadressi."
 Automatically unloaded to free memory: "Mälu vabastamiseks automaatselt maha laaditud"
@@ -3186,7 +3110,6 @@ Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist m�
 Update With Package Manager: 'Uuenda {packageManager} abil:'
 Update Command Copied: 'Uuenduskäsk kopeeriti'
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
-Download for Apple Silicon: 'Laadi alla Apple siliconi jaoks'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Download for Arm64: 'Laadi alla Arm64 jaoks'
 Digital Wellbeing:
@@ -3288,8 +3211,6 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Otsi Twitchist"
   Search Placeholder: "Kategooriad ja kanalid"
-New Incognito Tab: Uus inkognito vahekaart
-Incognito Tab: Inkognito vahekaart
 Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
