@@ -181,7 +181,7 @@ export function validateDecision(decision, candidates = []) {
 export function cleanQuestion(question) {
   const text = question.trim()
   if (!text) return ''
-  if (text.length > 200 || !text.includes('?') || /^[>\-+]|[\n\r[\]<`*_|@#]|https?:|www\./i.test(text) ||
+  if (text.length > 200 || text.split('?').length !== 2 || /^[>\-+]|[\n\r[\]<`*_|@#]|https?:|www\./i.test(text) ||
     (text.match(/[.!?](\s|$)/g) || []).length > 2) {
     warn(`Triage question failed validation: ${JSON.stringify(text.slice(0, 300))}`)
     return ''

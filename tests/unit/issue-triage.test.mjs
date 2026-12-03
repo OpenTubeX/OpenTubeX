@@ -26,6 +26,7 @@ test('model decisions cannot publish arbitrary labels, links, or replies', () =>
   assert.equal(cleanQuestion('Which exact version shows this, for example v0.38.2 or a nightly?'), 'Which exact version shows this, for example v0.38.2 or a nightly?')
   assert.equal(cleanQuestion('Which version are you using? The report lists both Android and an AppImage.'), 'Which version are you using? The report lists both Android and an AppImage.')
   assert.equal(cleanQuestion('Please close this issue.'), '')
+  assert.equal(cleanQuestion('Which version? Which operating system?'), '')
   assert.equal(cleanQuestion('> Which version?'), '')
   assert.equal(cleanQuestion('See https://example.com for details?'), '')
   assert.equal(cleanQuestion('Can @someone look at this?'), '')
