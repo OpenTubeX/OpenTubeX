@@ -66,23 +66,33 @@ final class SyncBeforeNotifications {
 
     private static void sync(Context context, BooleanSupplier stopped) throws InterruptedException {
         long deadline = SystemClock.elapsedRealtime() + TIMEOUT_MILLIS;
-        int clears = BackgroundSync.clears();
-        String hold = BackgroundSyncPlugin.requestSync(context, true);
-        if (hold != null) {
-            boolean answered;
-            try {
-                answered = BackgroundSync.awaitRelease(hold, clears, TIMEOUT_MILLIS, stopped);
-            } finally {
-                // A renderer that reloaded while the request went out never answers it.
-                BackgroundSync.end(context, hold);
+        boolean reloaded = false;
+        while (true) {
+            int clears = BackgroundSync.clears();
+            String hold = BackgroundSyncPlugin.requestSync(context, true);
+            if (hold != null) {
+                boolean answered;
+                try {
+                    answered = BackgroundSync.awaitRelease(hold, clears, deadline - SystemClock.elapsedRealtime(), stopped);
+                } finally {
+                    // A renderer that reloaded while the request went out never answers it.
+                    BackgroundSync.end(context, hold);
+                }
+                if (answered) return;
+                reloaded = true;
             }
-            if (answered) return;
-        }
-        // After the app was closed, or a hidden renderer closed once its other
-        // tasks ended, a hidden renderer syncs in its place.
-        long remaining = deadline - SystemClock.elapsedRealtime();
-        if (!BackgroundSyncPlugin.hasRenderer() && remaining > 0 && !stopped.getAsBoolean()) {
-            BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, remaining, stopped);
+            long remaining = deadline - SystemClock.elapsedRealtime();
+            if (remaining <= 0 || stopped.getAsBoolean()) return;
+            // After the app was closed, or a hidden renderer closed once its other
+            // tasks ended, a hidden renderer syncs in its place.
+            if (!BackgroundSyncPlugin.hasRenderer()) {
+                BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, remaining, stopped);
+                return;
+            }
+            // The app's renderer does not sync in the background.
+            if (!reloaded) return;
+            // Asks its page again once it reloaded and listens.
+            Thread.sleep(Math.min(remaining, 1000));
         }
     }
 }

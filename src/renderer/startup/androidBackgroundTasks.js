@@ -42,17 +42,17 @@ export async function runAndroidBackgroundTasks(store, reason) {
       await runShareActions(store).catch(error => console.error('Android share actions failed', error))
     }
     if (reason === 'share') return
-    const synced = sync(store)
-    // A library that failed to load must not sync again.
-    let syncedLibrary = false
-    synced.then(done => {
-      syncedLibrary = done
-      if (done) markAndroidNotificationsSynced()
-    }, () => {})
+    // A library that failed to load must not sync, as its data would look deleted.
+    let libraryLoaded = false
+    const synced = sync(store, () => { libraryLoaded = true })
+    let initialSyncEnded = false
+    synced.then(done => { if (done) markAndroidNotificationsSynced() }, () => {})
+      .finally(() => { initialSyncEnded = true })
     // The checks show what they find once a sync brought what other devices
-    // read, removed or watched, also when a long check finds something later.
+    // read, removed or watched, also when a long check finds something later,
+    // or after the first sync failed, for example while offline.
     setAndroidNotificationSync(async () => {
-      if (!syncedLibrary) return synced
+      if (!initialSyncEnded || !libraryLoaded) return synced
       try {
         await store.dispatch('syncSyncServerInBackground', true)
       } finally {
@@ -72,9 +72,10 @@ export async function runAndroidBackgroundTasks(store, reason) {
 
 /**
  * @param {import('vuex').Store<any>} store
+ * @param {() => void} onLibraryLoaded
  * @returns {Promise<boolean>} whether it synced the loaded library
  */
-async function sync(store) {
+async function sync(store, onLibraryLoaded) {
   const settings = store.state.settings
   if (!settings.syncServerEnabled || !settings.syncServerToken || !settings.syncServerAutoSync ||
       !isSyncReasonEnabled(settings, 'automatic')) {
@@ -93,6 +94,7 @@ async function sync(store) {
   if (profilesLoaded === null || !historyLoaded || !store.state.playlists.playlistsReady) {
     throw new Error('Unable to load the library')
   }
+  onLibraryLoaded()
   // These are the shared libraries. A separate default profile syncs its own
   // while it is active in the app.
   store.commit('setActiveProfile', MAIN_PROFILE_ID)

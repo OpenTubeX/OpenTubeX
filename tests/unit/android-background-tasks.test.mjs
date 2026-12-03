@@ -125,6 +125,28 @@ test('the hidden renderer does not sync when it cannot load the data', async () 
   }
 })
 
+test('a later notification syncs again after the first sync failed on a loaded library', async () => {
+  const error = console.error
+  console.error = () => {}
+  try {
+    calls.length = 0
+    loadThemes = async () => []
+    const store = createStore()
+    const dispatch = store.dispatch
+    store.dispatch = async (action, value) => {
+      const result = await dispatch(action, value)
+      if (action === 'initializeSyncServer') throw new Error('Offline')
+      return result
+    }
+    await runAndroidBackgroundTasks(store)
+    calls.length = 0
+    await notificationSync()
+    assert.deepEqual(calls, ['syncSyncServerInBackground true', 'suppress watched'])
+  } finally {
+    console.error = error
+  }
+})
+
 test('the hidden renderer turns the sync task off once automatic sync is off', async () => {
   calls.length = 0
   loadThemes = async () => []
