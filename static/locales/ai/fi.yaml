@@ -2750,7 +2750,7 @@ Tooltips:
     Shorten View Counts: Näyttää katselu-, kommentti- ja kommenttien tykkäysmäärät YouTuben valmiiksi pyöristämässä lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään aina kokonaisina.
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
-    Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot ilman katselukertoja, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
+    Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot, joiden katselukertoja ei tiedetä, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
   Subscription Settings:
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.

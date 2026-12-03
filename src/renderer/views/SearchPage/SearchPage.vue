@@ -133,7 +133,7 @@
         />
         <!-- Recheck visibility when results are appended or replaced. -->
         <FtAutoLoadNextPageWrapper
-          v-if="hasMoreResults"
+          v-if="hasMoreResults && searchSucceeded"
           :key="autoLoadMore ? paginationRevision : 0"
           :loading="isLoadingMore"
           :paused="nextPageFailed"
@@ -150,7 +150,7 @@
           </div>
         </FtAutoLoadNextPageWrapper>
         <p
-          v-else-if="!searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
+          v-else-if="searchSucceeded && !searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
           class="searchStatus"
           role="status"
         >
@@ -266,6 +266,9 @@ const isLoading = ref(false)
 const isLoadingMore = ref(false)
 // A failed continuation waits for the user to retry, so auto-loading cannot loop.
 const nextPageFailed = ref(false)
+// A failed search keeps showing the previous one's results, which must not
+// continue as the new query.
+const searchSucceeded = ref(true)
 const autoLoadMore = computed(() => store.getters.getGeneralAutoLoadMorePaginatedItemsEnabled)
 const hasMoreResults = ref(true)
 const apiUsed = ref('local')
@@ -462,6 +465,7 @@ function checkSearchCache(payload) {
     shownResults.value = []
     nextPageRef.value = null
     hasMoreResults.value = false
+    searchSucceeded.value = true
     console.warn(`Search character limit is: ${SEARCH_CHAR_LIMIT}`)
     showToast({
       message: t('Search character limit', { searchCharacterLimit: SEARCH_CHAR_LIMIT }),
@@ -485,6 +489,7 @@ function checkSearchCache(payload) {
     isLoading.value = true
     hasMoreResults.value = true
     searchSettings.value = payload.searchSettings
+    searchSucceeded.value = false
 
     const requestId = searchRequestId
     const search = backendPreference.value === 'local'
@@ -541,6 +546,7 @@ async function performSearchLocal(payload) {
     localSearchCompleted.value = true
 
     shownResults.value = results
+    searchSucceeded.value = true
     nextPageRef.value = continuationData
     hasMoreResults.value = results.length > 0 && continuationData != null
 
@@ -623,6 +629,7 @@ async function performSearchWithCookies() {
     }
     searchNotice.value = null
     shownResults.value = page === 1 ? response.results : shownResults.value.concat(response.results)
+    searchSucceeded.value = true
     apiUsed.value = 'yt-dlp'
     hasMoreResults.value = response.hasMoreResults
     nextPageRef.value = null
@@ -707,6 +714,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
     } else {
       shownResults.value = results
     }
+    searchSucceeded.value = true
 
     isLoading.value = false
 
@@ -757,7 +765,7 @@ const MAX_PAGES_PER_LOAD = 5
  * @param {number} visibleBefore the number of results shown before the load
  */
 function needsMoreVisibleResults(visibleBefore) {
-  return minimumViews.value > 0 && !platform.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
+  return minimumViews.value > 0 && !platform.value && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
     visibleResults.value.length - visibleBefore < MINIMUM_NEW_VISIBLE_RESULTS
 }
 
@@ -815,6 +823,7 @@ async function loadNextPage() {
 function replaceShownResults(history) {
   query.value = history.query
   shownResults.value = history.data
+  searchSucceeded.value = true
   searchSettings.value = history.searchSettings
   apiUsed.value = history.apiUsed
   localSearchCompleted.value = history.apiUsed === 'local'

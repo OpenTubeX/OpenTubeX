@@ -51,6 +51,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     isLoading: { value: false },
     isLoadingMore: { value: false },
     nextPageFailed: { value: false },
+    searchSucceeded: { value: true },
     hasMoreResults: { value: true },
     apiUsed: { value: backend },
     localSearchCompleted: { value: false },
@@ -71,10 +72,10 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     assert.ok(requests.length <= 2, 'a superseded request must not trigger a fallback')
     return requests.length === 1 ? previous.promise : current.promise
   }
-  const { checkSearchCache, nextPage, retrySearchWithCookies } = vm.runInNewContext(`
+  const { checkSearchCache, nextPage, retrySearchWithCookies, loadMoreIfFewVisible } = vm.runInNewContext(`
     let searchRequestId = 0
     ${handlers}
-    ;({ checkSearchCache, nextPage, retrySearchWithCookies })
+    ;({ checkSearchCache, nextPage, retrySearchWithCookies, loadMoreIfFewVisible })
   `, {
     ...state,
     processedQuery: { get value () { return state.query.value.trim() } },
@@ -129,7 +130,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
   const result = id => backend === 'local'
     ? { results: [{ id }], continuationData: `${id} continuation` }
     : { results: [{ id }], validResultsCount: 1, rawResultsCount: 1 }
-  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, retrySearchWithCookies, result }
+  return { state, history, previous, current, requests, errors, notices, updatedChannels, localSearches, select, nextPage, retrySearchWithCookies, loadMoreIfFewVisible, result }
 }
 
 for (const backend of ['local', 'invidious']) {
@@ -356,5 +357,10 @@ test('a failed search does not load more pages of the previous one', async () =>
   search.select('failing search')
   await new Promise(setImmediate)
   assert.equal(search.state.shownResults.value.map(result => result.id).join(','), 'previous search')
+  assert.equal(search.requests.length, requestCount)
+  assert.equal(search.state.searchSucceeded.value, false, 'the page offers no continuation of the failed query')
+  // Raising the minimum afterwards fills nothing either.
+  search.loadMoreIfFewVisible()
+  await new Promise(setImmediate)
   assert.equal(search.requests.length, requestCount)
 })

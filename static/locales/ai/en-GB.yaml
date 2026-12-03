@@ -2733,7 +2733,7 @@ Tooltips:
     Shorten View Counts: Shows view, comment and comment like counts that YouTube has already rounded in a shortened form, e.g. 14K instead of 14,000. Exact counts are always shown in full.
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
-    Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos without a view count, live streams, upcoming premieres, channels and playlists stay visible.
+    Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos with an unknown view count, live streams, upcoming premieres, channels and playlists stay visible.
   Subscription Settings:
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.

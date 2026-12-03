@@ -3556,7 +3556,7 @@ Tooltips:
       Zeigt von YouTube bereits gerundete Aufrufzahlen, Kommentarzahlen und Like-Zahlen von Kommentaren in abgekürzter Form an,
       z. B. 14 Tsd. statt 14.000. Exakte Zahlen werden immer vollständig angezeigt.
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
-    Minimum Views in Search Results: Blendet Videos mit weniger Aufrufen in den Suchergebnissen aus und lädt dafür weitere Ergebnisse nach. Videos ohne Aufrufzahl, Livestreams, bevorstehende Premieren, Kanäle und Playlists bleiben sichtbar.
+    Minimum Views in Search Results: Blendet Videos mit weniger Aufrufen in den Suchergebnissen aus und lädt dafür weitere Ergebnisse nach. Videos mit unbekannter Aufrufzahl, Livestreams, bevorstehende Premieren, Kanäle und Playlists bleiben sichtbar.
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.
