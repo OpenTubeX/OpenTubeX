@@ -100,7 +100,7 @@ final class ShareModel: ObservableObject {
             }
         }
         if !texts.isEmpty { return texts.joined(separator: "\n") }
-        return items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty } ?? ""
+        return items.compactMap { $0.attributedContentText?.string }.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     func run(_ action: String, label: LocalizedStringKey) {
