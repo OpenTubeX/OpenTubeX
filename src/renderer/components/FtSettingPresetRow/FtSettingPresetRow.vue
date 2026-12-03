@@ -87,14 +87,11 @@ function applyPreset(name) {
 
   requestedPreset.value = name
   const request = ++latestRequest
-  // A choice still queued when the profile changes would edit the new profile.
-  const profileId = store.getters.getActiveProfile?._id
   const apply = queueSettingPresetApply(async () => {
-    if (store.getters.getActiveProfile?._id !== profileId) return
     await Promise.all(getSettingPresetChanges(values, read).map(([key, value]) => (
       store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
     )))
-  })
+  }, () => store.getters.getActiveProfile?._id)
   apply.finally(() => {
     if (request === latestRequest) requestedPreset.value = null
   })

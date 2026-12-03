@@ -104,12 +104,17 @@ let pendingPresetApply = Promise.resolve()
 /**
  * Runs preset choices one after another across every row, even ones that
  * were closed and opened again, so each choice compares against the values
- * the previous one saved.
+ * the previous one saved. A choice still queued when the settings scope,
+ * such as the active profile, changes is dropped, as it would edit the new one.
  * @param {() => Promise<void>} apply
+ * @param {() => unknown} readScope
  * @returns {Promise<void>}
  */
-export function queueSettingPresetApply(apply) {
-  pendingPresetApply = pendingPresetApply.then(apply).catch(error => console.error(error))
+export function queueSettingPresetApply(apply, readScope) {
+  const scope = readScope()
+  pendingPresetApply = pendingPresetApply
+    .then(() => readScope() === scope ? apply() : undefined)
+    .catch(error => console.error(error))
   return pendingPresetApply
 }
 

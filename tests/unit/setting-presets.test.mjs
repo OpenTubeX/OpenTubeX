@@ -7,6 +7,7 @@ import {
   getDataSaverPresets,
   getFocusPresets,
   getSettingPresetChanges,
+  queueSettingPresetApply,
 } from '../../src/renderer/helpers/settingPresets.js'
 import { BUFFER_PRESETS } from '../../src/renderer/helpers/player/buffering.js'
 
@@ -95,4 +96,23 @@ test('focus levels hide more with each level and show everything again when off'
   assert.equal(settings.read('hideRecommendedVideos'), false)
   // Switches outside the levels keep their own values.
   assert.equal(settings.read('hidePlaylists'), true)
+})
+
+test('a preset choice still queued when the profile changes is dropped', async () => {
+  let profile = 'A'
+  const writes = []
+  let finishFirst
+  const first = queueSettingPresetApply(() => new Promise((resolve) => {
+    finishFirst = () => { writes.push(`strict in ${profile}`); resolve() }
+  }), () => profile)
+  const second = queueSettingPresetApply(async () => { writes.push(`light in ${profile}`) }, () => profile)
+  await Promise.resolve()
+  profile = 'B'
+  finishFirst()
+  await first
+  await second
+  assert.deepEqual(writes, ['strict in B'])
+
+  await queueSettingPresetApply(async () => { writes.push(`off in ${profile}`) }, () => profile)
+  assert.deepEqual(writes, ['strict in B', 'off in B'])
 })
