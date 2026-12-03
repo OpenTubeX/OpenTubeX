@@ -142,7 +142,10 @@ test.describe('original names for existing subscriptions', () => {
   const savedName = 'Saved Channel Name'
   test.use({
     seed: {
-      settings: { avoidTranslation: 'entire_app' },
+      // The startup page would refresh the seeded subscription. Once the test
+      // mocks YouTube, an aborted refresh puts its origin, and the search,
+      // behind network recovery's backoff.
+      settings: { avoidTranslation: 'entire_app', fetchSubscriptionsAutomatically: false },
       profiles: [{
         _id: 'allChannels',
         name: 'All Channels',
