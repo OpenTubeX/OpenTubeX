@@ -58,8 +58,12 @@ function connectDirectly(socket, host, port, head) {
   direct.on('error', () => socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n'))
 }
 
-/** @param {string} upstream host:port */
-function startRouter(upstream) {
+/**
+ * Starts the router on a free loopback port.
+ * @param {string} upstream host:port
+ * @returns {Promise<import('node:http').Server>}
+ */
+export function startYoutubeProxyRouter(upstream) {
   const upstreamProxy = splitHostPort(upstream)
 
   // Plain HTTP requests carry the absolute URL. YouTube serves none of its
@@ -116,16 +120,18 @@ function startRouter(upstream) {
   })
   server.on('clientError', (_error, socket) => socket.destroy())
   server.listen(0, '127.0.0.1')
-  // Keeps no worker alive after its last test.
-  server.unref()
-  return once(server, 'listening').then(() => `http://127.0.0.1:${server.address().port}`)
+  return once(server, 'listening').then(() => server)
 }
 
 /** @returns {Promise<Record<string, string>>} */
 export async function youtubeProxyEnv() {
   const upstream = process.env.E2E_YOUTUBE_PROXY
   if (!upstream) return {}
-  routerUrl ??= startRouter(upstream)
+  routerUrl ??= startYoutubeProxyRouter(upstream).then(server => {
+    // Keeps no worker alive after its last test.
+    server.unref()
+    return `http://127.0.0.1:${server.address().port}`
+  })
   const url = await routerUrl
   // Chromium also bypasses loopback hosts implicitly. Child processes do not.
   const noProxy = 'localhost,.localhost,127.0.0.1,::1'

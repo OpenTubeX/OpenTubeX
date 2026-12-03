@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       playback:
-        description: Test live YouTube search and playback (requires network access)
+        description: Test live YouTube search and playback (through the YouTube proxy on development)
         type: boolean
         default: false
 
@@ -40,8 +40,15 @@ jobs:
     timeout-minutes: ${{ inputs.playback && 80 || 60 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    # Only playback runs from development may join the tailnet with the
+    # YouTube proxy; the environment and the federated identity both require it.
+    environment:
+      name: ${{ inputs.playback && github.ref == 'refs/heads/development' && 'youtube-proxy' || '' }}
+      deployment: false
     permissions:
       contents: read
+      # Exchanged for a Tailscale auth key, see "Connect to the YouTube proxy".
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -86,6 +93,49 @@ jobs:
         with open(os.environ['GITHUB_ENV'], 'a') as output:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY
+    # YouTube bot-checks runner IPs, so the live playback tests reach it through
+    # the E2E tests' proxy on a residential connection when they can (see
+    # e2e/README.md). Without the proxy, they talk to YouTube directly.
+    - name: Connect to the YouTube proxy
+      id: youtube_proxy
+      if: ${{ inputs.playback && github.ref == 'refs/heads/development' }}
+      continue-on-error: true
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      with:
+        oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+        audience: ${{ vars.TS_AUDIENCE }}
+        tags: tag:ci
+        ping: ${{ vars.YOUTUBE_PROXY_HOST }}
+    # The simulator's WebKit and URLSession requests follow the Mac's proxy
+    # settings, and yt-dlp's Python the app's proxy variables, which xcodebuild
+    # passes on from TEST_RUNNER_ ones. The router in between sends only the
+    # bot-checked YouTube hosts through the proxy, and loopback fixtures bypass it.
+    - name: Route YouTube through the proxy
+      if: ${{ steps.youtube_proxy.outcome == 'success' }}
+      env:
+        PROXY: ${{ vars.YOUTUBE_PROXY_HOST }}:3128
+      run: |
+        # The ping only reaches the proxy's node, not the proxy itself.
+        if ! curl -fsS --max-time 20 -o /dev/null -x "http://$PROXY" https://www.youtube.com/generate_204; then
+          echo "::warning::The YouTube proxy does not answer, so the playback tests talk to YouTube directly."
+          exit 0
+        fi
+        port_file="$RUNNER_TEMP/youtube-proxy-port"
+        # Runs until the job ends.
+        nohup node _scripts/iosYoutubeProxy.mjs "$PROXY" > "$port_file" 2>&1 &
+        for _ in $(seq 100); do [ -s "$port_file" ] && break; sleep 0.1; done
+        port=$(cat "$port_file")
+        [[ "$port" =~ ^[0-9]+$ ]] || { echo "::error::The proxy router did not start: $port"; exit 1; }
+        networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while IFS= read -r service; do
+          sudo networksetup -setwebproxy "$service" 127.0.0.1 "$port"
+          sudo networksetup -setsecurewebproxy "$service" 127.0.0.1 "$port"
+          sudo networksetup -setproxybypassdomains "$service" localhost 127.0.0.1 ::1 '*.local' 169.254/16
+        done
+        {
+          echo "TEST_RUNNER_http_proxy=http://127.0.0.1:$port"
+          echo "TEST_RUNNER_https_proxy=http://127.0.0.1:$port"
+          echo "TEST_RUNNER_no_proxy=localhost,127.0.0.1,::1"
+        } >> "$GITHUB_ENV"
     - name: Build and test without Apple credentials
       # xcodebuild can stall after XCTest kills a hung test. Stop it in time to
       # upload the results that show which test hung. The live playback tests

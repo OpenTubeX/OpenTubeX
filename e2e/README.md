@@ -207,7 +207,8 @@ else directly. The `youtube-proxy` environment holds the Tailscale federated
 identity, which only accepts that environment on `development`, and the
 tailnet policy lets `tag:ci` reach nothing but the proxy port. When the proxy
 is unreachable, the tests talk to YouTube directly. Set `E2E_YOUTUBE_PROXY`
-(host:port) locally to use another proxy.
+(host:port) locally to use another proxy. Manual iOS runs with `playback` on
+`development` reach YouTube through the same proxy.
 
 The browser job also runs `tests/android/mobile-performance.test.mjs`
 (`pnpm run test:mobile-performance`) on every PR and push to `development`. These source-level storage and list checks use `node:test` with
