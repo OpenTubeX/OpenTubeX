@@ -23,6 +23,16 @@ public class ShareActionActivity extends Activity {
         String action = ShareActions.actionOf(this, intent.getComponent());
         CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
         if (action == null || text == null) return;
-        if (ShareActions.add(this, action, text.toString())) ShareActionWorker.enqueue(this);
+        if (ShareActions.add(this, action, text.toString())) {
+            ShareActionWorker.enqueue(this);
+            return;
+        }
+        // The app's own entry opens text the queue rejects, such as a long
+        // one, and tells what it found in it.
+        startActivity(new Intent(Intent.ACTION_SEND)
+            .setClass(this, MainActivity.class)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, text)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 }

@@ -2,7 +2,7 @@ import store from '../store/index'
 import i18n from '../i18n/index'
 import { extractSharedYoutubeLink } from './sharedYoutubeLink'
 import { loadVideoMetadata } from './videoMetadata'
-import { downloadWithTemplate, findActiveDownload } from './templateDownloads'
+import { claimDownloadStart, downloadWithTemplate, findActiveDownload } from './templateDownloads'
 import { downloadStartFailedMessage } from './downloadErrors'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -121,9 +121,25 @@ async function startShareDownload(video, t, locale) {
     title: video.title,
     thumbnail: `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`,
   }
-  if (findActiveDownload(await currentDownloads(), target)) {
+  // Also a download that the download menu is starting
+  const release = findActiveDownload(await currentDownloads(), target) ? null : claimDownloadStart(target)
+  if (release === null) {
     return { ok: false, message: t('Downloads.Already Downloading', { title: video.title }) }
   }
+  try {
+    return await requestShareDownload(target, video, t, locale)
+  } finally {
+    release()
+  }
+}
+
+/**
+ * @param {import('./templateDownloads').DownloadTarget} target
+ * @param {{ title: string }} video
+ * @param {Function} t
+ * @param {string} locale
+ */
+async function requestShareDownload(target, video, t, locale) {
   const lastUsed = store.getters.getYtDlpSelectedTemplate
   const template = getDownloadTemplateOptions(lastUsed, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)) === null
     ? 'video:best'

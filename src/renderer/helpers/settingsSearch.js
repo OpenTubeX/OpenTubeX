@@ -199,7 +199,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout
     if (group === 'Extra Thumbnail Action Button') return !isCapacitor && !phoneLayout
     if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
-    if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
+    if (group === 'Share Menu Playlist') return isCapacitor && !isIos
+    if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting'].includes(group)) {
       return isCapacitor
     }
     if (group === 'Taskbar Media Buttons') return usingElectron && process.platform === 'win32'

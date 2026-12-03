@@ -53,6 +53,19 @@ function targetKey(target) {
   return target.playlistKey ? `playlist:${target.playlistKey}` : null
 }
 
+/**
+ * Marks the target's download as starting, unless it already is.
+ * @param {DownloadTarget} target
+ * @returns {(() => void) | null} ends the mark, or null when it was starting
+ */
+export function claimDownloadStart(target) {
+  const key = targetKey(target)
+  if (key === null) return () => {}
+  if (startingTargets.has(key)) return null
+  startingTargets.add(key)
+  return () => startingTargets.delete(key)
+}
+
 function openDownloadsButton(t) {
   return {
     label: t('Downloads.Open Downloads'),
@@ -68,8 +81,8 @@ function openDownloadsButton(t) {
  * @param {{ t: Function, locale: string }} i18n
  */
 export async function startTemplateDownload(templateValue, target, { t, locale }) {
-  const key = targetKey(target)
-  if ((key !== null && startingTargets.has(key)) || findActiveDownload(store.getters.getYtDlpDownloads, target)) {
+  const release = findActiveDownload(store.getters.getYtDlpDownloads, target) ? null : claimDownloadStart(target)
+  if (release === null) {
     showToast({
       message: t('Downloads.Already Downloading', { title: target.title }),
       icon: ['fas', 'download'],
@@ -78,11 +91,10 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
     return
   }
 
-  if (key !== null) startingTargets.add(key)
   try {
     await requestTemplateDownload(templateValue, target, { t, locale })
   } finally {
-    if (key !== null) startingTargets.delete(key)
+    release()
   }
 }
 

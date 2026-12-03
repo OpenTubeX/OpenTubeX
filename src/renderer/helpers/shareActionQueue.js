@@ -16,6 +16,8 @@ const ShareQueue = process.env.IS_CAPACITOR && !process.env.IS_IOS
  * @property {string} text
  * @property {string | null} [scope] The data scope of the profile the app
  *   showed when the action was queued, see `shareActionScope`.
+ * @property {boolean} [runsHidden] false on Android once hidden renderers used
+ *   up their attempts at it, which leaves it to the app.
  */
 
 /** @type {Promise<void> | null} */
@@ -46,10 +48,11 @@ export function drainShareActions(run, accepts = () => true) {
         try {
           message = await run(entry)
         } catch (error) {
+          // The renderer is going away; the next one runs it.
+          if (error?.name === 'AbortError') return
           console.error('Unable to run a shared action', error)
-        } finally {
-          await ShareQueue.completeAction({ id: entry.id, ...(message ? { message } : {}) })
         }
+        await ShareQueue.completeAction({ id: entry.id, ...(message ? { message } : {}) })
       }
       if (actions.length > 0) drainAgain = true
     } while (drainAgain)
