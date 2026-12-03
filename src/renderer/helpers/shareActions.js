@@ -38,9 +38,14 @@ export function shareActionScope(scope) {
  * @param {ShareAction} action
  * @param {string} text
  * @param {AbortSignal} signal
+ * @param {() => boolean} [canWrite] Whether the app still shows the action's
+ *   profile. Checked right before it writes, as the user can switch profiles
+ *   while the video loads.
  * @returns {Promise<{ ok: boolean, message: string }>} what to tell the user
+ * @throws {DOMException} an `AbortError` when aborted or the profile changed,
+ *   which leaves the action queued
  */
-export async function runShareAction(action, text, signal) {
+export async function runShareAction(action, text, signal, canWrite = () => true) {
   const { t, locale } = i18n.global
   const url = extractSharedYoutubeLink(text)
   let info = null
@@ -65,6 +70,8 @@ export async function runShareAction(action, text, signal) {
     console.error('Unable to load the shared video', error)
     return { ok: false, message: t('Share.Video Information Failed') }
   }
+
+  if (action !== 'download' && !canWrite()) throw new DOMException('The profile changed', 'AbortError')
 
   if (action === 'queue') {
     store.commit('addVideoToWatchQueue', { video })

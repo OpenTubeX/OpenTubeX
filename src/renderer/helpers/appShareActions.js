@@ -27,18 +27,19 @@ const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
 export async function initializeAppShareActions(openSharedText) {
   if (!process.env.IS_CAPACITOR) return () => {}
   const controller = new AbortController()
+  // Profile actions wait for the playlists, which a failed load leaves unready.
   const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
-    shareActionScope(scope) === store.getters.getActiveDataScope
-  const run = () => drainShareActions(async ({ action, text }) => {
-    if (action === 'open') {
-      await openSharedText(text)
+    (store.getters.getPlaylistsReady && shareActionScope(scope) === store.getters.getActiveDataScope)
+  const run = () => drainShareActions(async entry => {
+    if (entry.action === 'open') {
+      await openSharedText(entry.text)
       return null
     }
-    if (!SHARE_ACTIONS.has(action)) return null
-    const { ok, message } = await runShareAction(action, text, controller.signal)
+    if (!SHARE_ACTIONS.has(entry.action)) return null
+    const { ok, message } = await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry))
     // Android shows the message as a system toast, also over other apps.
     if (!process.env.IS_IOS) return message
-    showToast({ message, icon: ok ? ACTION_ICONS[action] : ['fas', 'circle-exclamation'] })
+    showToast({ message, icon: ok ? ACTION_ICONS[entry.action] : ['fas', 'circle-exclamation'] })
     return null
   }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
 
@@ -55,8 +56,8 @@ export async function initializeAppShareActions(openSharedText) {
   }, (value, previous) => {
     if (value === null) return
     configureShareActions(JSON.parse(value))
-    // Runs the actions that waited for this profile.
-    if (previous != null && JSON.parse(previous).scope !== JSON.parse(value).scope) run()
+    // Runs the actions that waited for the playlists or for this profile.
+    if (previous == null || JSON.parse(previous).scope !== JSON.parse(value).scope) run()
   }, { immediate: true })
   run()
   return () => {

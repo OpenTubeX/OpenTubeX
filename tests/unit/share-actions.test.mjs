@@ -116,6 +116,12 @@ test('shared videos are queued and downloaded with the last used template withou
   calls.length = 0
   assert.deepEqual(await runShareAction('queue', shared, signal), { ok: true, message: 'Video.Added to Queue' })
   assert.deepEqual(calls[0], ['addVideoToWatchQueue', { video }])
+  // The user switched profiles while the video loaded, so it stays queued for theirs.
+  calls.length = 0
+  for (const action of ['queue', 'favorites', 'playlist']) {
+    await assert.rejects(runShareAction(action, shared, signal, () => false), { name: 'AbortError' })
+  }
+  assert.deepEqual(calls, [])
   calls.length = 0
   assert.equal((await runShareAction('download', shared, signal)).ok, true)
   const [, template, target, , options] = calls[0]
@@ -200,4 +206,16 @@ test('the share queue completes every action, also failed ones, and runs actions
     return 'saved'
   }, entry => entry.scope === active)
   assert.deepEqual(queue.map(entry => entry.id), ['second'])
+  // An action the switch interrupted stays queued, and the drain the switch
+  // started runs the new profile's actions.
+  queue.splice(0, queue.length, { id: 'old', action: 'queue', text: shared, scope: 'p2' }, { id: 'new', action: 'queue', text: shared, scope: 'p3' })
+  completed.length = 0
+  await queueModule.drainShareActions(async entry => {
+    if (entry.id === 'new') return 'queued'
+    active = 'p3'
+    queueModule.drainShareActions(async () => 'unused')
+    throw new DOMException('The profile changed', 'AbortError')
+  }, entry => entry.scope === active)
+  assert.deepEqual(completed, [['new', 'queued']])
+  assert.deepEqual(queue.map(entry => entry.id), ['old'])
 })

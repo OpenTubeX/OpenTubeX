@@ -54,6 +54,15 @@ public class AndroidSharePlugin extends Plugin {
         return true;
     }
 
+    /** Whether a loaded renderer still listens for queued actions. */
+    static boolean isListening() {
+        AndroidSharePlugin plugin;
+        synchronized (AndroidSharePlugin.class) {
+            plugin = active.get();
+        }
+        return plugin != null && plugin.hasListeners(QUEUED_EVENT);
+    }
+
     @Override
     protected void handleOnNewIntent(Intent intent) {
         if (!Intent.ACTION_SEND.equals(intent.getAction()) || !"text/plain".equals(intent.getType())) {
