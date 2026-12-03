@@ -1,4 +1,4 @@
-import { getUploadTarget } from '../../notificationHistory'
+import { getUploadTarget, isNotificationAboutRoute } from '../../notificationHistory'
 import { parseTwitchChannelLogin } from '../../twitchFollows'
 import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
 import { takeAndroidUploadNotifications } from './androidSubscriptionRefresh'
@@ -123,23 +123,30 @@ function markSeenNotificationsRead(isSeen) {
   return updateNotifications(entry => !entry.read && isSeen(entry), id => notificationHistory.markRead(id))
 }
 
-// News about something to watch, which the user has seen once it plays.
-const WATCH_KINDS = ['video', 'short', 'live', 'live-reminder']
-
 /** @param {string} videoId */
 export function markVideoNotificationsRead(videoId) {
-  return markSeenNotificationsRead(entry => WATCH_KINDS.includes(entry.kind) && entry.path === `/watch/${videoId}`)
+  return markSeenNotificationsRead(entry => isNotificationAboutRoute(entry, `/watch/${videoId}`))
 }
 
 /** @param {string} postId */
 export function markPostNotificationsRead(postId) {
-  return markSeenNotificationsRead(entry => entry.kind === 'post' && entry.path === `/post/${postId}`)
+  return markSeenNotificationsRead(entry => isNotificationAboutRoute(entry, `/post/${postId}`))
 }
 
 /** @param {string} login the Twitch channel whose live stream opened */
 export function markTwitchLiveNotificationsRead(login) {
   return markSeenNotificationsRead(entry => entry.kind === 'live' && entry.path === '/external-media' &&
     parseTwitchChannelLogin(entry.query?.url) === login)
+}
+
+/**
+ * Opening a page in a background tab sees its news, though the page waits for
+ * the tab to be selected, or loaded in the first place.
+ * @param {string} path
+ * @param {Record<string, unknown>} [query]
+ */
+export function markBackgroundTabNotificationsRead(path, query) {
+  return markSeenNotificationsRead(entry => isNotificationAboutRoute(entry, path, query))
 }
 
 /**

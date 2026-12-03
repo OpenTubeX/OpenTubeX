@@ -33,15 +33,25 @@
     root.style.setProperty('--startup-foreground', appearance.dark ? '#eeeeee' : '#212121')
   }
   if (cached?.primary) root.style.setProperty('--startup-primary', cached.primary)
-  if (appearance?.hideSplash === true) {
-    // The splash is parsed after this script. Keep it from painting until
-    // parsing ends, then remove it before the renderer bundle runs.
-    root.setAttribute('data-hide-startup-splash', '')
-    document.addEventListener('readystatechange', () => {
-      document.getElementById('startup-splash')?.remove()
+  // The splash is parsed after this script. Keep a hidden one from painting
+  // until parsing ends, then remove it before the renderer bundle runs.
+  const hideSplash = appearance?.hideSplash === true
+  if (hideSplash) root.setAttribute('data-hide-startup-splash', '')
+  document.addEventListener('readystatechange', () => {
+    const splash = document.getElementById('startup-splash')
+    if (hideSplash) {
+      splash?.remove()
       document.getElementById('app')?.removeAttribute('inert')
-    }, { once: true })
-  }
+      return
+    }
+    // Chromium resolves the start time of the splash's compositor animations
+    // on the main thread, which the deferred bundle then keeps busy. Their late
+    // start time moved every animation back once, so give them the current time.
+    const now = document.timeline.currentTime
+    for (const animation of splash?.getAnimations({ subtree: true }) ?? []) {
+      animation.startTime ??= now
+    }
+  }, { once: true })
   // Electron's ready-to-show can wait for deferred scripts. Announce the
   // splash's own frame so the native window need not wait for the main bundle.
   requestAnimationFrame(() => window.ftElectron?.startupSplashReady())

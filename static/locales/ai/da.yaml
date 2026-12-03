@@ -536,7 +536,7 @@ Settings:
     Appearance Description: Tema, layout, navigation og videolister
     Content appearance: Videolister og miniaturebilleder
     Layout: Layout
-    Playback Description: Standardindstillinger for afspiller, undertekster og indstillinger pr. kanal
+    Playback Description: "Kvalitet, buffering, afspillerkontroller, undertekster og indstillinger pr. kanal"
     Subscriptions Description: Opdatering af feeds, notifikationer om nye videoer og RSS-feeds
     Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
@@ -549,7 +549,7 @@ Settings:
     Accounts and Sync: "Konti og synkronisering"
     Accounts and Sync Description: "YouTube-konto, synkroniseringsserverkonto og parring af enheder"
     Advanced: Avanceret
-    Advanced Description: Backends, buffering, eksterne værktøjer, proxy og diagnosticering
+    Advanced Description: "Backends, eksterne værktøjer, proxy og diagnosticering"
     Alternative providers: Udbydere af video og metadata
     Providers: Udbydere
     System: System
@@ -639,7 +639,7 @@ Settings:
       Loading Tabs: Flere faner indlæses
       Unloading Tabs: Flere faner frigøres
       Refreshing All Feeds: Mange abonnementer opdateres
-    Remember Tab Navigation History: Husk navigationshistorik for faner
+    Remember Tab Navigation History: "Husk fanernes tilbage- og frem-historik"
     New Tab Position:
       New Tab Position: Åbn nye faner
       At the end: Til sidst
@@ -683,10 +683,10 @@ Settings:
       All Languages: Alle sprog
       Readable Languages: Sprog, du læser
     Playlist View Type:
-      Playlist View Type: Visningstype for playlister
+      Playlist View Type: "Layout for playlister"
     Show Thumbnail Previews: Vis forhåndsvisninger af miniaturebilleder
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Ekstra handlingsknap på miniaturebilleder
+      Extra Thumbnail Action Button: "Ekstra knap på miniaturebilleder"
       None: Ingen
       Mark as Watched: Markér som set
       Copy YouTube Link: Kopiér YouTube-link
@@ -698,7 +698,7 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Fuld bredde
-      Per-Page View Types: Visningstyper pr. side
+      Per-Page View Types: "Layout pr. side"
       Global Setting: Brug den globale indstilling ({viewType})
       For Page: Type af videovisning for {page}
     Grid Columns:
@@ -748,7 +748,7 @@ Settings:
       Content Language: Indholdssprog
       App Language: Appsprog
   Context Menu Search Settings:
-    Context Menu Search Settings: Søgning i genvejsmenuen
+    Context Menu Search Settings: "Søg efter markeret tekst"
     Description: Vælg, hvilke søgemaskiner der vises, når du højreklikker på markeret tekst. Søgninger åbnes i din standardbrowser.
     Icon Hint: Når du slår en søgemaskine til, kontaktes dens websted for at indlæse faviconet.
     Engine Name: Navn på søgemaskine
@@ -785,7 +785,7 @@ Settings:
       Bar: Bjælke
       Dot: Prik (klassisk)
     UI Density:
-      UI Density: "Brugerfladens tæthed"
+      UI Density: "Afstand"
       Compact: "Kompakt"
       Default: "Standard"
       Comfortable: "Luftig"
@@ -796,7 +796,7 @@ Settings:
     Move Downloads to App Header: Flyt Downloads til appens toplinje
     Move Settings to App Header: Flyt Indstillinger til appens toplinje
     Hide Side Bar on Watch Pages: Skjul sidepanelet på visningssider
-    UI Roundness: Afrunding af brugerfladen
+    UI Roundness: "Afrunding af hjørner"
     Scrollbar Width: Rullebjælkens bredde
     Scroll Speed: Rullehastighed
     Animation Speed: Animationshastighed
@@ -817,13 +817,13 @@ Settings:
       Horizontal Bottom: Vandret nederst
       Vertical Left: Lodret til venstre
       Vertical Right: Lodret til højre
-    Show Toast Timeout Indicator: Vis tidsindikator på pop op-meddelelser
-    Use Grid Player Menu: Brug gittermenu i afspilleren
+    Show Toast Timeout Indicator: "Vis, hvor længe pop op-meddelelser bliver vist"
+    Use Grid Player Menu: "Vis afspillermenuen som et gitter"
     Show Progress as Notification: Vis status som meddelelse
     Operation in Progress: Handlingen er i gang
     Toast Position:
-      Test Toast: Testmeddelelse
-      Toast Position: Placering af pop op-meddelelser
+      Test Toast: "Vis en testmeddelelse"
+      Toast Position: "Placering af pop op-meddelelser"
       Bottom Left: Nederst til venstre
       Bottom Center: Nederst i midten
       Bottom Right: Nederst til højre
@@ -983,7 +983,7 @@ Settings:
     Normalize Loudness: 'Normaliser lydstyrke'
     Default Media Format:
       Default Media Format: 'Standardmedieformat'
-    Pause on Stream Recovery: "Sæt på pause ved genopretning af stream"
+    Pause on Stream Recovery: "Sæt på pause efter afspilningsfejl"
     Pause When Muted: "Sæt på pause ved lydløs"
     Buffering:
       Buffering: Buffering
@@ -1086,8 +1086,8 @@ Settings:
     Keep Playing After Leaving Video: Fortsæt afspilning, når en video forlades
     Keep Player Visible When Scrolling: Hold afspilleren synlig ved rulning
     Keep Player Visible When Scrolling Tooltip: Afspilleren fastgøres kun, så længe den fylder højst halvdelen af vinduets højde. Ellers, f.eks. på telefoner i liggende format eller i brede vinduer, vises miniafspilleren i stedet.
-    Multiply Seek Interval by Playback Rate: Gang spoleintervallet med afspilningshastigheden
-    Show Playback Rate Adjusted Timestamp: Vis tidsangivelse justeret efter afspilningshastighed
+    Multiply Seek Interval by Playback Rate: "Spring længere ved højere hastigheder"
+    Show Playback Rate Adjusted Timestamp: "Vis tider tilpasset afspilningshastigheden"
     Use YouTube-style Shorts: Brug Shorts i YouTube-stil
     Loop Shorts: Afspil Shorts i løkke
     Autoplay Next Short: Afspil næste Short automatisk
@@ -1095,7 +1095,7 @@ Settings:
     Skip Silence: Spring stilhed over
     Enable Skip Silence by Default: Slå Spring stilhed over til som standard
     Enable Video Zoom: Slå videozoom til
-    Enable Seek History: Slå spolehistorik til
+    Enable Seek History: "Husk, hvorfra du sprang"
     Voice-over Translation:
       Title: Voiceoveroversættelse
       Attribution: (leveret af Yandex)
@@ -1151,6 +1151,7 @@ Settings:
       Timestamp Notes: Tidsstempelnoter
       Volume: Lydstyrke
       Seeking: Spoling
+      Video and Audio: "Video og lyd"
     Enable FCast: "Aktivér FCast"
     Ask Before Preloading Large Playlists: "Spørg før forudindlæsning af store playlister"
     Timestamp Notes:
@@ -1184,6 +1185,13 @@ Settings:
       Cast To: Cast til
       Hide Video Description: Gør videoen sort, mens den fortsætter med at spille
     Auto Select Dubs: Afspil videoer på sprog, du ikke læser, eftersynkroniseret
+    Data Saver:
+      Data Saver: "Datasparer"
+      Description: "Bruger mindre data med lavere videokvalitet, mindre miniaturebilleder og mindre buffering."
+      Off: "Fra"
+      Metered: "På forbrugsafregnede netværk"
+      Always: "Altid"
+      Custom: "Brugerdefineret"
   Channel Settings:
     Channel Settings: Kanalindstillinger
     Channel Settings Description: Husk de indstillinger, du vælger under afspilning, for hver kanal, så de anvendes igen, næste gang du ser en af kanalens videoer.
@@ -1353,7 +1361,7 @@ Settings:
     Week Starts On: Ugen starter på
     Cache Video Metadata: Metadatahistorik
     Cache Video Metadata Tooltip: Gemmer alle versioner af understøttede videometadata for de videoer, du besøger, herunder titler, miniaturebilleder og beskrivelser. Gemmer også de titler, der vises i dine abonnementsfeeds. Funktionen er som standard slået fra, fordi lagring af metadatahistorik øger diskforbruget.
-    Watched Percentage Threshold: Procentgrænse for set
+    Watched Percentage Threshold: "Markér videoer som set efter"
     Watched Percentage Threshold Tooltip: Videoer markeres som set, når den valgte procentdel er nået, og der højst er 2 minutter tilbage. Ved 0 % markeres de, når afspilningen begynder. Ved 100 % markeres de, når afspilningen slutter.
     Clear Video Metadata Cache: Ryd cache med videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på, at du vil rydde de cachelagrede videotitler, miniaturebilleder og beskrivelser?
@@ -1376,7 +1384,7 @@ Settings:
     Clear Download History Confirmation: Ryd alle afsluttede downloadposter?
     Download Files Stay On Disk: Downloadede filer forbliver på disken, men de vises ikke længere på siden Downloads.
     Clear Records: Ryd poster
-    Replaceable Caches: Cacher, der kan gendannes
+    Replaceable Caches: "Midlertidige data"
     Application Caches: Appcacher
     Browser Caches: Browsercacher
     Browser Caches Hint: Chromiums cacher til HTTP, GPU, kode, shaders, service workers og ordbøger.
@@ -1390,17 +1398,17 @@ Settings:
     Clear Subscription Feed Cache: Ryd cache til abonnementer og feeds
     Clear Subscription Feed Cache Confirmation: Ryd cachen til abonnementer og feeds?
     Subscription Feed Cache Effect: Abonnementsfeeds kan se tomme ud, indtil de opdateres. Dine abonnementer og profiler ændres ikke.
-    Session Search Cache: Søgecache for sessionen
+    Session Search Cache: "Seneste søgeresultater"
     In Memory: I hukommelsen
     Session Search Cache Description: '{count} søgning er cachelagret i hukommelsen for hurtigere tilbagenavigation. Cachen kasseres, når OpenTubeX lukkes. | {count} søgninger er cachelagret i hukommelsen for hurtigere tilbagenavigation. Cachen kasseres, når OpenTubeX lukkes.'
     Clear Session Search Cache: Ryd sessionens søgecache
     Clear Session Search Cache Confirmation: Ryd sessionens søgecache?
     Session Search Cache Effect: Cachelagrede resultatsider kasseres. Den gemte søgehistorik ændres ikke.
-    HTTP Cache: HTTP-cache
+    HTTP Cache: "Netværkscache"
     HTTP Cache Description: Electron gemmer netværkssvar på disken, så gentagne anmodninger kan indlæses uden at downloade de samme data igen. OpenTubeX gendanner cachen efter behov.
     Managed By Electron: Administreret af Electron
-    Clear HTTP Cache: Ryd HTTP-cache
-    Clear HTTP Cache Confirmation: Ryd Electrons HTTP-cache?
+    Clear HTTP Cache: "Ryd netværkscache"
+    Clear HTTP Cache Confirmation: "Vil du rydde netværkscachen?"
     HTTP Cache Effect: Billeder og andre netværksressourcer kan indlæses langsommere én gang, mens cachen gendannes.
     Tab Image Cache: Miniaturebilleder for faner og kanalavatarer
     Tab Image Cache Description: Gemmer forhåndsvisninger og kanalavatarer for åbne og gendannede faner. OpenTubeX gendanner dem, når fanerne bruges.
@@ -1449,7 +1457,7 @@ Settings:
     Fetch Feed on Startup: Hent feed ved opstart
     Show New Content Feed: Vis feed med nyt indhold
     RSS Feeds: RSS-feeds
-    Enable RSS Feeds: Aktivér RSS-feeds for andre platforme
+    Enable RSS Feeds: "Følg RSS-feeds fra andre websteder"
     Manage RSS Feeds: Administrer RSS-feeds
     Show New Content Indicators: Vis indikatorer for nyt indhold
     Show Scheduled Live Streams / Premieres First: Vis planlagte livestreams og premierer først
@@ -1521,7 +1529,7 @@ Settings:
       Hide: Skjul
       Collapsed: Sammenfoldet
       Expanded: Udfoldet
-    Playing Interface Hide Delay: Forsinkelse før grænsefladen skjules under afspilning
+    Playing Interface Hide Delay: "Skjul kontroller under afspilning efter"
     Hide Startup Splash: Skjul opstartsskærm
     Hide Header Sync Indicator: Skjul synkroniseringsindikatoren i appens topbjælke
     Hide Repeat Stats: Skjul gentagelsesstatistik
@@ -1541,8 +1549,8 @@ Settings:
     Hide Paid Promotion Badge: Skjul mærkat for betalt promovering
     Show Player Controls: Vis afspillerknapper
     Show Video Title: Vis videotitel
-    Show Bottom Right Actions Dock: Vis handlingspanelet nederst til højre
-    Paused Interface Hide Delay: Forsinkelse før brugerfladen skjules under pause
+    Show Bottom Right Actions Dock: "Vis handlingerne nederst til højre"
+    Paused Interface Hide Delay: "Skjul kontroller under pause efter"
     Add: Tilføj
     Remove: Fjern
     Hide Channel Shows: Skjul "Serier"-fanen på kanaler
@@ -1565,7 +1573,7 @@ Settings:
       Watched in Subscriptions: Sete videoer i abonnementer
       Watched in Search and Recommendations: Sete videoer i søgning og anbefalinger
       Startup Splash: Opstartsskærm
-      Header Sync Indicator: Synkroniseringsindikator i topbjælken
+      Header Sync Indicator: "Synkroniseringsstatus"
       Featured Channels: Fremhævede kanaler
       Likes and Dislikes: Likes og dislikes
       Comment Likes: Likes på kommentarer
@@ -1581,6 +1589,13 @@ Settings:
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
     Show Watch Dates: Vis visningsdatoer
     Minimum Views in Search Results: Mindste antal visninger i søgeresultater
+    Level:
+      Level: "Skjul distraktioner"
+      Description: "Let skjuler anbefalinger. Streng skjuler også kommentarer, livechat, antal visninger, likes og abonnenter samt Shorts."
+      Off: "Fra"
+      Light: "Let"
+      Strict: "Streng"
+      Custom: "Brugerdefineret"
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -1873,10 +1888,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis altid DeArrow-mærke
     Segment Categories: Segmentkategorier
+    Enable SponsorBlock Description: "Springer sponsorsegmenter, introer og andre dele af videoer over, som SponsorBlock-fællesskabet har markeret."
+    Enable SponsorBlock Submission Description: "Lader dig markere segmenter i afspilleren for at dele dem med andre seere."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Slå Return YouTube Dislike til
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Viser det anslåede antal dislikes fra Return YouTube Dislike-projektet."
   Parental Control Settings:
     Hide Uploader on Watch page: Skjul uploader på visningssiden
     Disable Channel Links: Deaktivér kanallinks
@@ -1902,7 +1920,7 @@ Settings:
     Off: "Fra"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Skjul kanaler med AI-skrald
+    Hide AI Slop Channels: "Skjul kanaler, der lægger AI-videoer af lav kvalitet op"
     Hide AI Slop Channels Tooltip: Skjuler kanaler på den fællesskabsvedligeholdte AiSList-blokeringsliste (aisloplist.com) i søgeresultater, Hot lige nu og anbefalinger og markerer videoer fra kanaler på dens advarselsliste. Abonnementer påvirkes ikke. Listerne downloades fra GitHub én gang om dagen og gælder kun for resultater, der er indlæst med den lokale API.
     Downloading: Downloader listerne…
     Failed to Download: Listerne kunne ikke downloades
@@ -1928,6 +1946,69 @@ Settings:
     Earn Channel Points: "Optjen kanalpoint og seerstreaks"
     Synced: Synkroniseret med Twitch
     Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
+  Advanced Options: "Avancerede indstillinger"
+  Related Settings: "Relaterede indstillinger"
+  Turn Off Elsewhere: "Slå »{setting}« fra under {location} for at ændre dette."
+  Turn On Elsewhere: "Slå »{setting}« til under {location} for at ændre dette."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklamer, sponsorer, spring sponsorer over, intro, outro, selvpromovering"
+      UseDeArrowTitles: "clickbait, vildledende titler"
+      UseDeArrowThumbnails: "clickbait, vildledende miniaturebilleder, thumbnails"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislikes, antal dislikes, bedømmelser, synes ikke om"
+    Theme Settings:
+      Theme and Colors: "mørk tilstand, lys tilstand, nattilstand, farver, dark mode"
+      Font Size: "tekststørrelse, større tekst, mindre tekst, skrift"
+      UI Scale: "zoom, størrelse, større, mindre, forstør"
+      TV Layout: "fjernsyn, tv, fjernbetjening, sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "børn, familie, børnesikkerhed, forældrekontrol"
+    General Settings:
+      Locale Preference: "sprog, visningssprog, appsprog"
+      Reduced Motion:
+        Reduced Motion: "animationer, bevægelse, bevægelsessyge, køresyge"
+      Data Saver Thumbnails: "mobildata, spar data, begrænset data"
+      Check for Updates: "opdatering, ny version"
+      Default Landing Page: "startside, forside"
+    Player Settings:
+      Default Quality:
+        Default Quality: "opløsning, HD, 1080p, 4K, kvalitet"
+      Data Saver:
+        Data Saver: "mobildata, begrænset data, båndbredde, spar data, langsomt internet"
+      Buffering:
+        Preset: "hakken, lag, forsinkelse, jævn afspilning, mobildata"
+      Turn on Subtitles by Default: "undertekster, tekstning, CC"
+      Play Next Video: "autoafspilning, næste video, næste"
+      Autoplay Videos: "autoafspilning, start afspilning"
+      Use YouTube-style Shorts: "reels, korte videoer, lodrette videoer"
+      Default Playback Rate: "hastighed, hurtigere, langsommere"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, billede i billede, flydende vindue, miniafspiller"
+      Normalize Loudness: "lydstyrke, volumen, høj, lav"
+    Privacy Settings:
+      Remember History: "visningshistorik, sporing, privatliv"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, proxy, censur"
+    Download Settings:
+      Enable Downloads: "offline, download, gem videoer"
+    Password Settings:
+      Set Password: "lås, PIN, adgangskode, beskyt indstillinger"
+    Distraction Free Settings:
+      Level:
+        Level: "fokustilstand, minimal, anbefalinger, kommentarer"
+      Digital Wellbeing:
+        Grayscale: "sort-hvid, gråtoner"
+        Daily Watch Time Limit: "skærmtid, tidsgrænse"
+        Take a Break Reminder: "skærmtid, pause"
+        Bedtime Reminder: "søvn, sengetid, nat"
+      Blocked Items:
+        Blocked Items: "bloker, blokeringsliste"
+      Hide Channels: "bloker kanaler, blokeringsliste"
+    Sync Settings:
+      Enable Sync: "andre enheder, telefon, mobil, computer"
+    Data Settings:
+      Export backup: "flyt til ny enhed, gem data, sikkerhedskopi, backup"
 Tutorial:
   Skip: Spring over
   Next: Næste
@@ -2790,7 +2871,6 @@ Tooltips:
     Voice-over Translation: Sender videoens id, varighed og valgte sprog til Yandex' uofficielle tjeneste til voiceoveroversættelse, når du anmoder om en oversættelse. Funktionen er som standard slået fra.
     Hold to Speed Up: Hold mellemrumstasten eller venstre museknap nede over afspilleren for midlertidigt at gange den aktuelle afspilningshastighed med den valgte værdi.
     Ambient Mode: Blander videoens farver ind i området omkring afspilleren.
-    Default Volume: Deaktiveret, mens Husk lydstyrke er slået til. Slå Husk lydstyrke fra for at angive en fast startlydstyrke for hver video.
     Parallel Segment Loading: |
       Hvor mange video- og lydsegmenter der skal indlæses på én gang før afspilningen.
       Højere værdier kan hjælpe på langsomme eller ustabile forbindelser, men bruger mere båndbredde og hukommelse.
@@ -2863,8 +2943,8 @@ Tooltips:
     Only Show Important Notifications: Skjuler notifikationer i appen, der kun bekræfter en handling eller oplyser en status, herunder dem, der tilbyder Fortryd. Fejl, advarsler, påmindelser, du har oprettet, og notifikationer, der beder dig træffe et valg, såsom opdateringsforespørgsler, vises stadig. Fremskridt for baggrundshandlinger, såsom opdatering af abonnementer, vises i den globale statuslinje i stedet for som en notifikation. Systemnotifikationer påvirkes ikke.
     Visible Search Suggestions: "Angiver, hvor mange poster fra søgehistorikken og forslag søgefeltet viser, før dets liste skal rulles. Listen går aldrig ud over vinduets nederste kant."
     Tab Width: Giver alle faner i den vandrette fanelinje samme bredde. Automatisk tilpasser hver fane efter dens titel.
-    Thumbnail Size: "Skalerer videominiaturer i gitre og lister. Gitre med et fast antal kolonner eller visningstypen Fuld bredde udfylder i stedet hver række, så dér ændrer den kun listeminiaturer og Shorts. I vinduer på størrelse med en telefon er gitterminiaturer begrænset til 100 %."
-    Playlist Thumbnail Size: "Skalerer videominiaturer på playlistesider. Gitre med et fast antal kolonner eller visningstypen Fuld bredde udfylder i stedet hver række, så dér ændrer den kun listeminiaturer og Shorts. I vinduer på størrelse med en telefon er gitterminiaturer begrænset til 100 %."
+    Thumbnail Size: "Skalerer videominiaturer i gitre og lister. Gitre med et fast antal kolonner eller layoutet Fuld bredde udfylder i stedet hver række, så der ændrer det kun listeminiaturer og Shorts. Vinduer i telefonstørrelse begrænser gitterminiaturer til 100 %."
+    Playlist Thumbnail Size: "Skalerer videominiaturer på playlistesider. Gitre med et fast antal kolonner eller layoutet Fuld bredde udfylder i stedet hver række, så der ændrer det kun listeminiaturer og Shorts. Vinduer i telefonstørrelse begrænser gitterminiaturer til 100 %."
     UI Density: "Ændrer afstanden i lister, menuer, sidebjælken og Indstillinger."
     Show Progress as Notification: Viser en vedvarende meddelelse med aktuel status for baggrundshandlinger, f.eks. opdatering af abonnementer og download af administrerede værktøjer, i stedet for den globale statuslinje.
     Always Show Scrollbars: Holder rullebjælkerne synlige hele tiden. Når funktionen er slået fra, toner de ud, kort efter at du holder op med at bevæge musen, og vises igen, så snart du bevæger den.

@@ -107,7 +107,7 @@ test.describe('automatic sync efficiency', () => {
     try {
       await page.clock.install()
       const sync = await goToSettingsSection(page, 'sync')
-      await sync.getByRole('checkbox', { name: 'Enable Sync', exact: true }).press('Space')
+      await sync.getByRole('checkbox', { name: 'Enable sync', exact: true }).press('Space')
       await sync.getByRole('button', { name: 'Sync now', exact: true }).click()
       await expect.poll(() => collections.size).toBe(2)
       await sync.getByRole('checkbox', { name: 'Sync automatically', exact: true }).press('Space')
@@ -326,7 +326,7 @@ test.describe('live sync', () => {
     await page.context().route('https://sync.example/**', routeSync)
     await page.route('https://sync.example/**', routeSync)
     const sync = await goToSettingsSection(page, 'sync')
-    await sync.getByRole('checkbox', { name: 'Enable Sync', exact: true }).press('Space')
+    await sync.getByRole('checkbox', { name: 'Enable sync', exact: true }).press('Space')
     await expect(sync.locator('.syncActivity')).toBeVisible()
     await sync.getByRole('button', { name: 'Sync now', exact: true }).click()
     await expect.poll(() => collections.has('settings')).toBe(true)
@@ -495,8 +495,8 @@ test('two independent devices settle after live sync and propagate a real edit o
         return route.fulfill({ json: collections.get(collection) ?? { revision: 0, payload: null } })
       })
       const sync = await goToSettingsSection(page, 'sync')
-      await sync.getByRole('checkbox', { name: 'Enable Sync', exact: true }).press('Space')
-      await expect(sync.getByRole('checkbox', { name: 'Enable Sync', exact: true })).toBeChecked()
+      await sync.getByRole('checkbox', { name: 'Enable sync', exact: true }).press('Space')
+      await expect(sync.getByRole('checkbox', { name: 'Enable sync', exact: true })).toBeChecked()
       await expect.poll(() => waiting.has(name)).toBe(true)
     }
     await expect.poll(() => waiting.size).toBe(2)

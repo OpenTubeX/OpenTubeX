@@ -175,7 +175,7 @@ test.describe('watch history', () => {
     await expect(historyVideo).toHaveClass(/\bgrid\b/)
 
     await goToSettingsSection(page, 'content-appearance')
-    await page.locator('.settingsContent').getByRole('button', { name: 'Per-Page View Types' }).click()
+    await page.locator('.settingsContent').getByRole('button', { name: 'Layouts per page' }).click()
     await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] select'), 'list')
     await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(page.locator('.settingsWindow')).toBeHidden()

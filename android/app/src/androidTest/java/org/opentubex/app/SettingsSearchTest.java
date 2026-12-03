@@ -107,7 +107,7 @@ public class SettingsSearchTest {
                     compose(view, connection.get(), text);
                     awaitCondition(view, "document.querySelector('.settingsSearch input').value === '" + text + "'");
                     awaitCondition(view, "[...document.querySelectorAll('.settingsSearchResultMatch')].some(" +
-                        "match => match.textContent.trim() === 'UI Roundness')");
+                        "match => match.textContent.trim() === 'Corner roundness')");
                     awaitCondition(view, "document.querySelectorAll('.settingsSearchResultMatch').length === 1");
                     assertEquals("The word is still composing", "true", evaluate(view, "window.__settingsSearchComposing"));
                     assertEquals("Filtering keeps keyboard focus", "true", evaluate(view,
@@ -120,9 +120,9 @@ public class SettingsSearchTest {
                     "document.querySelector('.settingsMenu').getBoundingClientRect().height > 0");
                 onMain(() -> {
                     assertTrue(connection.get().finishComposingText());
-                    assertTrue(connection.get().commitText("ui scale", 1));
+                    assertTrue(connection.get().commitText("interface scale", 1));
                 });
-                awaitCondition(view, "document.querySelector('.settingsSearchResultMatch')?.textContent.trim() === 'UI Scale'");
+                awaitCondition(view, "document.querySelector('.settingsSearchResultMatch')?.textContent.trim() === 'Interface scale'");
             } finally {
                 evaluate(view, """
                     (async () => {

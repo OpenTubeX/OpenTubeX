@@ -617,7 +617,7 @@ Settings:
     Appearance Description: 테마, 레이아웃, 탐색 및 동영상 목록
     Content appearance: 동영상 목록 및 썸네일
     Layout: 레이아웃
-    Playback Description: 플레이어 기본값, 자막 및 채널별 설정
+    Playback Description: "화질, 버퍼링, 플레이어 컨트롤, 자막 및 채널별 설정"
     Subscriptions Description: 피드 새로 고침, 새 동영상 알림 및 RSS 피드
     Downloads Description: 다운로드 폴더, 템플릿, 자동 다운로드 및 썸네일
     Focus: 집중
@@ -630,7 +630,7 @@ Settings:
     Accounts and Sync: "계정 및 동기화"
     Accounts and Sync Description: "YouTube 계정, 동기화 서버 계정 및 기기 페어링"
     Advanced: 고급
-    Advanced Description: 백엔드, 버퍼링, 외부 도구, 프록시 및 진단
+    Advanced Description: "백엔드, 외부 도구, 프록시 및 진단"
     Alternative providers: 동영상 및 메타데이터 제공자
     Providers: 제공자
     System: 시스템
@@ -723,7 +723,7 @@ Settings:
       Unloading Tabs: 여러 탭 언로드
       Refreshing All Feeds: 많은 구독 새로 고침
     Open Deep Links In New Window: OpenTubeX로 전달된 URL을 새 창에서 열기
-    Remember Tab Navigation History: 탭 탐색 기록 저장
+    Remember Tab Navigation History: "탭의 뒤로 및 앞으로 기록 저장"
     Auto Load Next Page:
       Label: 다음 페이지 자동 불러오기
       Lists Tooltip: 피드, 검색 결과 및 기타 목록의 추가 페이지를 자동으로 불러옵니다.
@@ -770,13 +770,13 @@ Settings:
       All Languages: 모든 언어
       Readable Languages: 읽을 수 있는 언어
     Playlist View Type:
-      Playlist View Type: 재생목록 보기 형식
+      Playlist View Type: "재생목록 레이아웃"
     Thumbnail Preference:
       Hidden: 숨김
       Blur: 흐리게
     Show Thumbnail Previews: 썸네일 미리보기 표시
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: 추가 썸네일 작업 버튼
+      Extra Thumbnail Action Button: "썸네일의 추가 버튼"
       None: 없음
       Mark as Watched: 시청함으로 표시
       Copy YouTube Link: YouTube 링크 복사
@@ -788,7 +788,7 @@ Settings:
       Tablet: '태블릿'
     Video View Type:
       Full Width: 전체 너비
-      Per-Page View Types: 페이지별 보기 유형
+      Per-Page View Types: "페이지별 레이아웃"
       Global Setting: 전역 설정 사용 ({viewType})
       For Page: "{page} 동영상 보기 유형"
     Grid Columns:
@@ -836,7 +836,7 @@ Settings:
       Content Language: 콘텐츠 언어
       App Language: 앱 언어
   Context Menu Search Settings:
-    Context Menu Search Settings: 상황에 맞는 메뉴 검색
+    Context Menu Search Settings: "선택한 텍스트 검색"
     Description: 선택한 텍스트를 마우스 오른쪽 버튼으로 클릭할 때 표시할 검색 엔진을 선택하세요. 검색 결과는 기본 브라우저에서 열립니다.
     Icon Hint: 검색 엔진을 활성화하면 파비콘을 불러오기 위해 해당 웹사이트에 연결합니다.
     Engine Name: 검색 엔진 이름
@@ -873,7 +873,7 @@ Settings:
       Bar: 막대
       Dot: 점 (클래식)
     UI Density:
-      UI Density: "UI 밀도"
+      UI Density: "간격"
       Compact: "좁게"
       Default: "기본"
       Comfortable: "넓게"
@@ -884,7 +884,7 @@ Settings:
     Move Downloads to App Header: 다운로드를 앱 헤더로 이동
     Move Settings to App Header: 설정을 앱 헤더로 이동
     Hide Side Bar on Watch Pages: 시청 페이지에서 사이드바 숨기기
-    UI Roundness: UI 둥근 정도
+    UI Roundness: "모서리 둥글기"
     Scrollbar Width: 스크롤바 너비
     Scroll Speed: 스크롤 속도
     Animation Speed: 애니메이션 속도
@@ -905,13 +905,13 @@ Settings:
       Horizontal Bottom: 아래쪽에 가로로
       Vertical Left: 왼쪽에 세로로
       Vertical Right: 오른쪽에 세로로
-    Show Toast Timeout Indicator: 알림 메시지 표시 시간 표시
-    Use Grid Player Menu: 격자형 플레이어 메뉴 사용
+    Show Toast Timeout Indicator: "팝업 메시지가 표시되는 시간 보여 주기"
+    Use Grid Player Menu: "플레이어 메뉴를 그리드로 표시"
     Show Progress as Notification: 진행률을 알림으로 표시
     Operation in Progress: 작업 진행 중
     Toast Position:
-      Test Toast: 테스트 알림
-      Toast Position: 알림 메시지 위치
+      Test Toast: "테스트 메시지 표시"
+      Toast Position: "팝업 메시지 위치"
       Bottom Left: 왼쪽 아래
       Bottom Center: 가운데 아래
       Bottom Right: 오른쪽 아래
@@ -1131,7 +1131,7 @@ Settings:
     Normalize Loudness: '음량 평준화'
     Default Media Format:
       Default Media Format: '기본 미디어 포맷'
-    Pause on Stream Recovery: "스트림 복구 시 일시 정지"
+    Pause on Stream Recovery: "재생 오류 후 일시 정지"
     Pause When Muted: "음소거 시 일시정지"
     Buffering:
       Buffering: 버퍼링
@@ -1239,8 +1239,8 @@ Settings:
     Keep Playing After Leaving Video: 동영상을 벗어난 후에도 계속 재생
     Keep Player Visible When Scrolling: 스크롤할 때 플레이어 계속 표시
     Keep Player Visible When Scrolling Tooltip: 플레이어는 창 높이의 절반 이하를 차지할 때만 고정됩니다. 그렇지 않으면, 예를 들어 가로 모드의 휴대폰이나 넓은 창에서는 대신 미니 플레이어가 표시됩니다.
-    Multiply Seek Interval by Playback Rate: 탐색 간격에 재생 속도 곱하기
-    Show Playback Rate Adjusted Timestamp: 재생 속도가 반영된 시간 표시
+    Multiply Seek Interval by Playback Rate: "빠른 속도에서 더 멀리 건너뛰기"
+    Show Playback Rate Adjusted Timestamp: "재생 속도에 맞춘 시간 표시"
     Use YouTube-style Shorts: YouTube 스타일 Shorts 사용
     Loop Shorts: Shorts 반복 재생
     Autoplay Next Short: 다음 Shorts 자동 재생
@@ -1249,7 +1249,7 @@ Settings:
     Skip Silence: 무음 구간 건너뛰기
     Enable Skip Silence by Default: 무음 구간 건너뛰기를 기본으로 활성화
     Enable Video Zoom: 동영상 확대/축소 활성화
-    Enable Seek History: 탐색 기록 활성화
+    Enable Seek History: "건너뛰기 전 위치 기억"
     Voice-over Translation:
       Title: 음성 번역
       Attribution: Yandex 제공
@@ -1305,6 +1305,7 @@ Settings:
       Timestamp Notes: 타임스탬프 메모
       Volume: 음량
       Seeking: 탐색
+      Video and Audio: "동영상 및 오디오"
     Enable FCast: "FCast 활성화"
     Ask Before Preloading Large Playlists: "큰 재생목록을 미리 불러오기 전에 묻기"
     Timestamp Notes:
@@ -1338,6 +1339,13 @@ Settings:
       Cast To: 전송 대상
       Hide Video Description: 재생을 계속하면서 동영상을 검게 가립니다
     Auto Select Dubs: 읽을 수 없는 언어의 동영상을 더빙으로 재생
+    Data Saver:
+      Data Saver: "데이터 절약"
+      Description: "낮은 화질, 작은 썸네일, 적은 버퍼링으로 데이터를 덜 사용합니다."
+      Off: "사용 안 함"
+      Metered: "종량제 네트워크에서"
+      Always: "항상"
+      Custom: "사용자 지정"
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -1510,7 +1518,7 @@ Settings:
     Remember Search History: 검색 기록 저장
     Cache Video Metadata: 메타데이터 기록
     Cache Video Metadata Tooltip: 방문한 동영상에서 지원되는 메타데이터의 모든 버전을 제목, 썸네일, 설명과 함께 보관합니다. 구독 피드에 표시된 제목도 보관합니다. 메타데이터 기록을 저장하면 디스크 사용량이 늘어나므로 기본적으로 비활성화되어 있습니다.
-    Watched Percentage Threshold: 시청함 처리 기준 비율
+    Watched Percentage Threshold: "시청한 동영상으로 처리하는 시점"
     Watched Percentage Threshold Tooltip: 선택한 비율에 도달하고 남은 시간이 2분 이하이면 동영상을 시청함으로 표시합니다. 0%에서는 재생을 시작할 때, 100%에서는 재생이 끝날 때 표시합니다.
     Watched Progress Saving Mode:
       Modes:
@@ -1518,7 +1526,7 @@ Settings:
         Semi-auto: 반자동
         Never: 저장 안 함
       Tooltip: 자동 = 동영상 재생 중 2초마다, 동영상 페이지를 나갈 때마다, 동영상을 일시 정지하거나 재생이 끝났을 때, 오류가 발생했을 때 저장합니다. 예를 들어 요청 한도 초과나 시청 세션 만료가 해당됩니다. 반자동 = 자동과 같지만 2초마다 또는 동영상 페이지를 나갈 때 저장하지 않습니다. 동영상 플레이어 아래의 시청 진행률 저장 버튼으로 진행률을 직접 저장할 수도 있습니다.
-    Save Watched Videos With Last Viewed Playlist: 시청한 동영상에 마지막으로 본 재생목록 저장
+    Save Watched Videos With Last Viewed Playlist: "동영상을 시청한 재생목록 기억"
     Clear Search History and Cache: 검색 기록 및 캐시 지우기
     Clear Video Metadata Cache: 동영상 메타데이터 캐시 지우기
     Are you sure you want to clear the video metadata cache?: 캐시된 동영상 제목, 썸네일 및 설명을 지우시겠습니까?
@@ -1546,7 +1554,7 @@ Settings:
     Clear Download History Confirmation: 완료된 다운로드 기록을 모두 지우시겠습니까?
     Download Files Stay On Disk: 다운로드한 파일은 디스크에 남지만 다운로드 페이지에는 더 이상 표시되지 않습니다.
     Clear Records: 기록 지우기
-    Replaceable Caches: 다시 만들 수 있는 캐시
+    Replaceable Caches: "임시 데이터"
     Application Caches: 앱 캐시
     Browser Caches: 브라우저 캐시
     Browser Caches Hint: Chromium의 HTTP, GPU, 코드, 셰이더, 서비스 워커 및 사전 캐시입니다.
@@ -1560,17 +1568,17 @@ Settings:
     Clear Subscription Feed Cache: 구독 및 피드 캐시 지우기
     Clear Subscription Feed Cache Confirmation: 구독 및 피드 캐시를 지우시겠습니까?
     Subscription Feed Cache Effect: 새로 고칠 때까지 구독 피드가 비어 보일 수 있습니다. 구독과 프로필은 변경되지 않습니다.
-    Session Search Cache: 세션 검색 캐시
+    Session Search Cache: "최근 검색 결과"
     In Memory: 메모리 내
     Session Search Cache Description: '뒤로 이동할 때 더 빠르게 표시하도록 검색 {count}개를 메모리에 캐시했습니다. OpenTubeX를 닫으면 이 캐시는 삭제됩니다.'
     Clear Session Search Cache: 세션 검색 캐시 지우기
     Clear Session Search Cache Confirmation: 세션 검색 캐시를 지우시겠습니까?
     Session Search Cache Effect: 캐시된 결과 페이지를 삭제합니다. 저장된 검색 기록은 변경되지 않습니다.
-    HTTP Cache: HTTP 캐시
+    HTTP Cache: "네트워크 캐시"
     HTTP Cache Description: Electron은 같은 데이터를 다시 다운로드하지 않고 반복 요청을 불러올 수 있도록 네트워크 응답을 디스크에 저장합니다. OpenTubeX는 필요할 때 이 캐시를 다시 만듭니다.
     Managed By Electron: Electron에서 관리
-    Clear HTTP Cache: HTTP 캐시 지우기
-    Clear HTTP Cache Confirmation: Electron의 HTTP 캐시를 지우시겠습니까?
+    Clear HTTP Cache: "네트워크 캐시 지우기"
+    Clear HTTP Cache Confirmation: "네트워크 캐시를 지우시겠습니까?"
     HTTP Cache Effect: 캐시를 다시 만드는 동안 이미지와 기타 네트워크 리소스를 한 번 느리게 불러올 수 있습니다.
     Tab Image Cache: 탭 썸네일 및 채널 아바타
     Tab Image Cache Description: 열려 있거나 복원된 탭의 미리보기 이미지와 채널 아바타를 저장합니다. 탭을 사용하면 OpenTubeX가 다시 만듭니다.
@@ -1619,7 +1627,7 @@ Settings:
     Fetch Feed on Startup: 시작할 때 피드 가져오기
     Show New Content Feed: 새 콘텐츠 피드 표시
     RSS Feeds: RSS 피드
-    Enable RSS Feeds: 다른 플랫폼용 RSS 피드 사용
+    Enable RSS Feeds: "다른 웹사이트의 RSS 피드 구독"
     Manage RSS Feeds: RSS 피드 관리
     Show New Content Indicators: 새 콘텐츠 표시기 표시
     Show Scheduled Live Streams / Premieres First: 예정된 실시간 스트림 / 최초 공개 먼저 표시
@@ -1693,7 +1701,7 @@ Settings:
       Hide: 숨기기
       Collapsed: 접힘
       Expanded: 펼침
-    Playing Interface Hide Delay: 재생 중 인터페이스 숨김 지연
+    Playing Interface Hide Delay: "재생 중 컨트롤 숨기기까지의 시간"
     Hide Startup Splash: 시작 화면 숨기기
     Hide Header Sync Indicator: 앱 헤더의 동기화 표시기 숨기기
     Hide Repeat Stats: 반복 통계 숨기기
@@ -1739,8 +1747,8 @@ Settings:
     Show Added Items: 추가된 항목 표시
     Show Player Controls: 플레이어 컨트롤 표시
     Show Video Title: 동영상 제목 표시
-    Show Bottom Right Actions Dock: 오른쪽 아래 작업 독 표시
-    Paused Interface Hide Delay: 일시 정지된 인터페이스 숨김 지연 시간
+    Show Bottom Right Actions Dock: "오른쪽 아래에 작업 표시"
+    Paused Interface Hide Delay: "일시 정지 중 컨트롤 숨기기까지의 시간"
     Add: 추가
     Remove: 제거
     Rows:
@@ -1762,7 +1770,7 @@ Settings:
       Watched in Subscriptions: 구독 피드의 시청한 동영상
       Watched in Search and Recommendations: 검색 및 추천의 시청한 동영상
       Startup Splash: 시작 화면
-      Header Sync Indicator: 헤더의 동기화 표시기
+      Header Sync Indicator: "동기화 상태"
       Featured Channels: 추천 채널
       Likes and Dislikes: 좋아요 및 싫어요
       Comment Likes: 댓글 좋아요
@@ -1778,6 +1786,13 @@ Settings:
       Full Screen Video Title: 전체 창 및 전체 화면의 동영상 제목
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
+    Level:
+      Level: "방해 요소 숨기기"
+      Description: "약함은 추천을 숨깁니다. 엄격함은 댓글, 실시간 채팅, 조회수·좋아요 수·구독자 수, 쇼츠도 숨깁니다."
+      Off: "사용 안 함"
+      Light: "약함"
+      Strict: "엄격함"
+      Custom: "사용자 지정"
   Data Settings:
     Backup separate profile data: "이 백업에는 독립 프로필 {count}개의 데이터도 포함되어 있으며, 해당 프로필로 복원됩니다."
     Subscription cache file: "이 파일에는 구독한 채널의 동영상 캐시만 있고 채널 자체는 없습니다. 대신 profiles.db 또는 구독 내보내기 파일을 선택하세요."
@@ -2074,10 +2089,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow 배지 항상 표시
     Segment Categories: 구간 카테고리
+    Enable SponsorBlock Description: "SponsorBlock 커뮤니티가 표시한 스폰서 구간, 인트로 및 기타 동영상 부분을 건너뜁니다."
+    Enable SponsorBlock Submission Description: "플레이어에서 구간을 표시해 다른 시청자와 공유할 수 있습니다."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike 활성화
     Return YouTube Dislike Url: API URL
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike 프로젝트의 예상 싫어요 수를 표시합니다."
   Parental Control Settings:
     Hide Uploader on Watch page: 시청 페이지에서 업로더 숨기기
     Disable Channel Links: 채널 링크 비활성화
@@ -2103,7 +2121,7 @@ Settings:
     Off: "끄기"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: AI 저품질 콘텐츠 채널 숨기기
+    Hide AI Slop Channels: "성의 없는 AI 동영상을 올리는 채널 숨기기"
     Hide AI Slop Channels Tooltip: 커뮤니티에서 관리하는 AiSList 차단 목록(aisloplist.com)에 있는 채널을 검색 결과, 트렌딩, 추천에서 숨기고, 경고 목록에 있는 채널의 동영상에 라벨을 표시합니다. 구독에는 영향을 주지 않습니다. 목록은 하루에 한 번 GitHub에서 다운로드되며 로컬 API로 불러온 결과에만 적용됩니다.
     Downloading: 목록 다운로드 중…
     Failed to Download: 목록을 다운로드할 수 없습니다
@@ -2129,6 +2147,69 @@ Settings:
     Earn Channel Points: "채널 포인트와 시청 연속 기록 얻기"
     Synced: Twitch와 동기화했습니다
     Sync Failed: "Twitch와 동기화할 수 없습니다: {error}"
+  Advanced Options: "고급 옵션"
+  Related Settings: "관련 설정"
+  Turn Off Elsewhere: "이 설정을 변경하려면 {location}에서 ‘{setting}’ 설정을 끄세요."
+  Turn On Elsewhere: "이 설정을 변경하려면 {location}에서 ‘{setting}’ 설정을 켜세요."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "광고, 스폰서, 스폰서 건너뛰기, 인트로, 아웃트로, 자기 홍보, 뒷광고"
+      UseDeArrowTitles: "낚시, 낚시 제목, 어그로, 클릭베이트, 오해의 소지가 있는 제목"
+      UseDeArrowThumbnails: "낚시, 낚시 썸네일, 어그로, 클릭베이트, 오해의 소지가 있는 썸네일"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "싫어요, 싫어요 수, 평가"
+    Theme Settings:
+      Theme and Colors: "다크 모드, 라이트 모드, 야간 모드, 색상, 테마"
+      Font Size: "글자 크기, 글씨 크게, 글씨 작게, 폰트"
+      UI Scale: "확대, 축소, 크기, 배율, 줌"
+      TV Layout: "TV, 텔레비전, 리모컨, 소파"
+    Parental Control Settings:
+      Show Family Friendly Only: "어린이, 아이, 가족, 자녀 보호, 유해 콘텐츠 차단"
+    General Settings:
+      Locale Preference: "언어, 표시 언어, 한국어"
+      Reduced Motion:
+        Reduced Motion: "애니메이션, 움직임, 멀미"
+      Data Saver Thumbnails: "모바일 데이터, 데이터 절약, 데이터 요금"
+      Check for Updates: "업데이트, 새 버전, 최신 버전"
+      Default Landing Page: "홈 화면, 시작 페이지, 첫 화면"
+    Player Settings:
+      Default Quality:
+        Default Quality: "해상도, 화질, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "모바일 데이터, 데이터 요금, 대역폭, 데이터 절약, 느린 인터넷"
+      Buffering:
+        Preset: "끊김, 버벅임, 렉, 부드러운 재생, 모바일 데이터"
+      Turn on Subtitles by Default: "자막, CC, 캡션"
+      Play Next Video: "자동 재생, 다음 동영상, 다음 영상"
+      Autoplay Videos: "자동 재생, 재생 시작"
+      Use YouTube-style Shorts: "릴스, 짧은 동영상, 세로 영상, 숏폼"
+      Default Playback Rate: "속도, 배속, 빠르게, 느리게"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, 화면 속 화면, 플로팅 창, 미니 플레이어"
+      Normalize Loudness: "볼륨, 음량, 크게, 작게"
+    Privacy Settings:
+      Remember History: "시청 기록, 추적, 개인정보"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, 검열, 프록시"
+    Download Settings:
+      Enable Downloads: "오프라인, 동영상 저장, 다운로드"
+    Password Settings:
+      Set Password: "잠금, PIN, 설정 보호, 비밀번호"
+    Distraction Free Settings:
+      Level:
+        Level: "집중 모드, 미니멀, 추천, 댓글"
+      Digital Wellbeing:
+        Grayscale: "흑백, 회색조"
+        Daily Watch Time Limit: "스크린 타임, 사용 시간, 시간 제한"
+        Take a Break Reminder: "스크린 타임, 휴식, 일시 정지"
+        Bedtime Reminder: "수면, 밤, 취침"
+      Blocked Items:
+        Blocked Items: "차단, 차단 목록"
+      Hide Channels: "채널 차단, 차단 목록"
+    Sync Settings:
+      Enable Sync: "다른 기기, 휴대폰, 컴퓨터"
+    Data Settings:
+      Export backup: "새 기기로 이전, 기기 변경, 데이터 저장, 백업"
 Tutorial:
   Skip: 건너뛰기
   Next: 다음
@@ -3088,7 +3169,6 @@ Tooltips:
     Voice-over Translation: 번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다. 기본적으로 비활성화되어 있습니다.
     Hold to Speed Up: 플레이어 위에서 스페이스바 또는 마우스 왼쪽 버튼을 길게 누르면 현재 재생 속도에 선택한 배수가 일시적으로 곱해집니다.
     Ambient Mode: 동영상 색상을 플레이어 주변 영역에 혼합합니다.
-    Default Volume: 음량 기억이 활성화된 동안에는 사용할 수 없습니다. 각 동영상의 시작 음량을 고정하려면 음량 기억을 끄세요.
     Parallel Segment Loading: |
       재생할 동영상 및 오디오 구간을 한 번에 미리 불러올 개수입니다.
       값이 높으면 느리거나 불안정한 연결에서 도움이 될 수 있지만 대역폭과 메모리를 더 많이 사용합니다.
@@ -3165,8 +3245,8 @@ Tooltips:
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
     Visible Search Suggestions: "검색창 목록이 스크롤되기 전에 표시할 검색 기록 항목과 추천 검색어의 수를 설정합니다. 목록은 창 아래쪽 가장자리를 넘어가지 않습니다."
     Tab Width: 가로 탭 표시줄의 모든 탭을 같은 너비로 설정합니다. 자동은 각 탭의 너비를 제목에 맞춥니다.
-    Thumbnail Size: "그리드와 목록에서 동영상 썸네일 크기를 조정합니다. 열 수가 고정된 그리드나 전체 너비 보기 유형은 대신 각 행을 채우므로, 여기서는 목록 썸네일과 Shorts만 변경됩니다. 휴대전화 크기의 창에서는 그리드 썸네일이 100%로 제한됩니다."
-    Playlist Thumbnail Size: "재생목록 페이지에서 동영상 썸네일 크기를 조정합니다. 열 수가 고정된 그리드나 전체 너비 보기 유형은 대신 각 행을 채우므로, 여기서는 목록 썸네일과 Shorts만 변경됩니다. 휴대전화 크기의 창에서는 그리드 썸네일이 100%로 제한됩니다."
+    Thumbnail Size: "그리드와 목록의 동영상 썸네일 크기를 조절합니다. 열 수가 고정된 그리드나 전체 너비 레이아웃은 대신 각 행을 채우므로, 이 경우 목록 썸네일과 쇼츠만 바뀝니다. 휴대폰 크기의 창에서는 그리드 썸네일이 100%로 제한됩니다."
+    Playlist Thumbnail Size: "재생목록 페이지의 동영상 썸네일 크기를 조절합니다. 열 수가 고정된 그리드나 전체 너비 레이아웃은 대신 각 행을 채우므로, 이 경우 목록 썸네일과 쇼츠만 바뀝니다. 휴대폰 크기의 창에서는 그리드 썸네일이 100%로 제한됩니다."
     UI Density: "목록, 메뉴, 사이드바, 설정의 간격을 변경합니다."
     Show Progress as Notification: 전체 진행률 표시줄 대신 구독 새로 고침 및 관리되는 도구 다운로드 같은 백그라운드 작업의 실시간 진행률을 지속 알림으로 표시합니다.
     Always Show Scrollbars: 스크롤바를 항상 표시합니다. 비활성화하면 마우스 움직임을 멈춘 직후 서서히 사라지고 다시 움직이면 즉시 나타납니다.
@@ -3270,8 +3350,8 @@ KeyboardShortcutPrompt:
   Play: 재생/일시 정지 전환
   Large Fast Forward: 10초 빨리 감기 / 현재 동영상 재생 속도에 따라 빨리 감기
   Mute: 음소거 전환
-  Decrease Video Speed: 동영상 재생 속도 간격만큼 재생 속도 낮추기
-  Increase Video Speed: 동영상 재생 속도 간격만큼 재생 속도 높이기
+  Decrease Video Speed: "비디오 재생 속도 간격만큼 동영상 속도 낮추기"
+  Increase Video Speed: "비디오 재생 속도 간격만큼 동영상 속도 높이기"
   Toggle Normal Playback Speed: 1배속과 이전 재생 속도 간 전환
   Toggle Skip Silence: 무음 구간 건너뛰기 전환
   Set A-B Repeat Point A: A-B 반복 지점 A 설정

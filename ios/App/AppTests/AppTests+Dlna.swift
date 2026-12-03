@@ -402,8 +402,16 @@ extension AppTests {
         var castUri: URL?
         var receivedVideo: Data?
         var seekTarget: String?
+        // What reached the fixtures, reported when the test fails.
+        let started = Date()
+        var events: [String] = []
+        func record(_ event: String) {
+            lock.lock(); defer { lock.unlock() }
+            events.append(String(format: "%.1f s: ", Date().timeIntervalSince(started)) + event)
+        }
         let transferred = expectation(description: "Local renderer receives MP4 from the iOS relay")
         let fixture = try await loopbackServer { header, connection in
+            record("HTTP " + (header.components(separatedBy: "\r\n").first ?? ""))
             let description = "<root><device><deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType><friendlyName>iOS test TV</friendlyName><serviceList><service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/control</controlURL></service></serviceList></device></root>"
             func reply(_ body: Data, status: String = "200 OK", extra: String = "") {
                 let response = "HTTP/1.1 \(status)\r\nContent-Length: \(body.count)\r\nAccess-Control-Allow-Origin: *\r\n\(extra)Connection: close\r\n\r\n"
@@ -605,6 +613,7 @@ extension AppTests {
                 if count > 0 {
                     var ip = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
                     inet_ntop(AF_INET, &remote.sin_addr, &ip, socklen_t(ip.count))
+                    record("SSDP search from \(String(cString: ip))")
                     let response = Data("HTTP/1.1 200 OK\r\nLOCATION: http://\(String(cString: ip)):\(port)/otx-ios-dlna-test.xml\r\n\r\n".utf8)
                     response.withUnsafeBytes { bytes in
                         withUnsafePointer(to: &remote) { pointer in
@@ -613,9 +622,10 @@ extension AppTests {
                             }
                         }
                     }
-                }
+                } else { record("No SSDP search, errno \(errno)") }
                 responded.fulfill()
             }
+            record("Opening the cast menu")
             _ = try await webView.callPageScript("document.querySelector('video').loop=true; await document.querySelector('video').play(); window.dlnaMenuOpened=true; window.dlnaMenuTracksRegistered=false; document.querySelector('.dlnaCastControl button').click()")
             try await wait("!!document.querySelector('.mobileLinkActions button[aria-label=\"iOS test TV\"]:not(:disabled)')")
             // The menu offers the TV before it has loaded yt-dlp's separate
@@ -679,6 +689,10 @@ extension AppTests {
             try await waitForNative { !UIApplication.shared.isIdleTimerDisabled }
             print("DLNA UI \(merged ? "streaming merge" : "complete MP4"): discovered renderer, Play/Stop, decoded frame, resumed local playback, closed relay")
         } catch {
+            let attachment = XCTAttachment(string: lock.withLock { events.joined(separator: "\n") })
+            attachment.name = "DLNA fixture events"
+            attachment.lifetime = .keepAlways
+            add(attachment)
             // Show which sources and credentials each relay start received.
             let state = try? await evaluate("JSON.stringify({instance: testStore.getters.getCurrentInvidiousInstanceUrl, authorized: !!testStore.getters.getCurrentInvidiousInstanceAuthorization, starts: dlnaStartAttempts.map(({authorization, ...options}) => ({...options, authorization: authorization?.url ?? null}))})")
             print("DLNA cast state: \(state.map { String(describing: $0) } ?? "unavailable")")

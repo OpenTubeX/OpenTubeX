@@ -581,7 +581,7 @@ Settings:
     Appearance Description: تھیم، لے آؤٹ، نیویگیشن اور ویڈیو فہرستیں
     Content appearance: ویڈیو فہرستیں اور تھمب نیلز
     Layout: لے آؤٹ
-    Playback Description: پلیئر کی ڈیفالٹ سیٹنگز، کیپشنز اور ہر چینل کی سیٹنگز
+    Playback Description: "کوالٹی، بفرنگ، پلیئر کنٹرولز، کیپشنز اور ہر چینل کی سیٹنگز"
     Subscriptions Description: فیڈ ریفریش، نئی ویڈیوز کی اطلاعات اور RSS فیڈز
     Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
@@ -594,7 +594,7 @@ Settings:
     Accounts and Sync: "اکاؤنٹس اور سنک"
     Accounts and Sync Description: "YouTube اکاؤنٹ، سنک سرور اکاؤنٹ اور ڈیوائس پیئرنگ"
     Advanced: ایڈوانسڈ
-    Advanced Description: بیک اینڈز، بفرنگ، بیرونی ٹولز، پراکسی اور تشخیص
+    Advanced Description: "بیک اینڈز، بیرونی ٹولز، پراکسی اور تشخیص"
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
     Providers: فراہم کنندگان
     System: سسٹم
@@ -686,7 +686,7 @@ Settings:
     Always Use Backup Media Server: ہمیشہ بیک اپ میڈیا سرور استعمال کریں
     Switch to New Tabs: "نئے ٹیبز پر جائیں"
     Close Window With Last Tab: آخری ٹیب بند کرنے پر ونڈو بند کریں
-    Remember Tab Navigation History: ٹیب کی نیویگیشن ہسٹری یاد رکھیں
+    Remember Tab Navigation History: "ٹیبز کی پیچھے اور آگے کی ہسٹری یاد رکھیں"
     New Tab Position:
       New Tab Position: نئے ٹیب کھولیں
       At the end: آخر میں
@@ -738,18 +738,18 @@ Settings:
       Install Local API Extension: ایکسٹینشن انسٹال کریں
     Video View Type:
       Full Width: پوری چوڑائی
-      Per-Page View Types: ہر صفحے کے لیے دیکھنے کی اقسام
+      Per-Page View Types: "ہر صفحے کے لیے لے آؤٹس"
       Global Setting: عمومی ترتیب استعمال کریں ({viewType})
       For Page: "{page} کے لیے ویڈیو دیکھنے کی قسم"
     Playlist View Type:
-      Playlist View Type: پلے لسٹ دیکھنے کی قسم
+      Playlist View Type: "پلے لسٹ لے آؤٹ"
     Grid Columns:
       Grid Columns: گرڈ کالمز
       Playlist Grid Columns: پلے لسٹ گرڈ کالمز
       Auto: خودکار
     Show Thumbnail Previews: تھمب نیل پیش نظارے دکھائیں
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: تھمب نیل کا اضافی ایکشن بٹن
+      Extra Thumbnail Action Button: "تھمب نیلز پر اضافی بٹن"
       None: کوئی نہیں
       Mark as Watched: دیکھی گئی نشان زد کریں
       Copy YouTube Link: YouTube لنک کاپی کریں
@@ -793,7 +793,7 @@ Settings:
       Content Language: مواد کی زبان
       App Language: ایپ کی زبان
   Context Menu Search Settings:
-    Context Menu Search Settings: کانٹیکسٹ مینو تلاش
+    Context Menu Search Settings: "منتخب ٹیکسٹ تلاش کریں"
     Description: منتخب کریں کہ منتخب متن پر رائٹ کلک کرنے پر کون سے سرچ انجن ظاہر ہوں۔ تلاشیں آپ کے ڈیفالٹ براؤزر میں کھلتی ہیں۔
     Icon Hint: کسی انجن کو فعال کرنے سے فیو آئیکن لوڈ کرنے کے لیے اس کی ویب سائٹ سے رابطہ کیا جاتا ہے۔
     Engine Name: انجن کا نام
@@ -833,7 +833,7 @@ Settings:
     Move Downloads to App Header: ڈاؤن لوڈز کو ایپ ہیڈر میں منتقل کریں
     Move Settings to App Header: سیٹنگز کو ایپ ہیڈر میں منتقل کریں
     Hide Side Bar on Watch Pages: دیکھنے والے صفحات پر سائیڈ بار چھپائیں
-    UI Roundness: UI کی گولائی
+    UI Roundness: "کونوں کی گولائی"
     Scrollbar Width: اسکرول بار کی چوڑائی
     Scroll Speed: اسکرول کی رفتار
     Visible Search Suggestions: نظر آنے والی تلاش کی تجاویز
@@ -856,14 +856,14 @@ Settings:
       Horizontal Bottom: نیچے افقی
       Vertical Left: بائیں جانب عمودی
       Vertical Right: دائیں جانب عمودی
-    Show Toast Timeout Indicator: ٹوسٹ کے ختم ہونے کا اشارہ دکھائیں
-    Use Grid Player Menu: گرڈ پلیئر مینو استعمال کریں
+    Show Toast Timeout Indicator: "دکھائیں کہ پاپ اپ پیغامات کتنی دیر رہتے ہیں"
+    Use Grid Player Menu: "پلیئر مینو کو گرڈ کی صورت میں دکھائیں"
     Frosted Glass Player UI: فراسٹڈ گلاس پلیئر UI
     Show Progress as Notification: پیش رفت کو نوٹیفکیشن کے طور پر دکھائیں
     Operation in Progress: کارروائی جاری ہے
     Toast Position:
-      Toast Position: ٹوسٹ کی جگہ
-      Test Toast: آزمائشی ٹوسٹ
+      Toast Position: "پاپ اپ پیغامات کی جگہ"
+      Test Toast: "آزمائشی پیغام دکھائیں"
       Bottom Left: نیچے بائیں
       Bottom Center: نیچے درمیان
       Bottom Right: نیچے دائیں
@@ -882,7 +882,7 @@ Settings:
       System Fonts: سسٹم فونٹس
     Always Show Scrollbars: اسکرول بارز ہمیشہ دکھائیں
     UI Density:
-      UI Density: "انٹرفیس کی کثافت"
+      UI Density: "فاصلہ"
       Compact: "گنجان"
       Default: "طے شدہ"
       Comfortable: "کشادہ"
@@ -1033,6 +1033,7 @@ Settings:
       Timestamp Notes: ٹائم اسٹیمپ نوٹس
       Volume: والیوم
       Seeking: آگے پیچھے کرنا
+      Video and Audio: "ویڈیو اور آڈیو"
     Lights Off: لائٹس بند
     Mirror Video: "ویڈیو کو آئینہ کریں"
     Swipe Gestures:
@@ -1108,10 +1109,10 @@ Settings:
     Keep Playing After Leaving Video: ویڈیو چھوڑنے کے بعد چلانا جاری رکھیں
     Keep Player Visible When Scrolling: اسکرول کرتے وقت پلیئر کو نظر آتا رکھیں
     Keep Player Visible When Scrolling Tooltip: پلیئر صرف اس وقت تک پن رہتا ہے جب تک وہ ونڈو کی اونچائی کا زیادہ سے زیادہ آدھا حصہ لے۔ ورنہ، جیسے لینڈ اسکیپ میں فونز یا چوڑی ونڈوز میں، اس کے بجائے منی پلیئر دکھایا جاتا ہے۔
-    Multiply Seek Interval by Playback Rate: سیک کے وقفے کو پلے بیک ریٹ سے ضرب دیں
+    Multiply Seek Interval by Playback Rate: "زیادہ رفتار پر زیادہ دور تک اسکپ کریں"
     Rotate Wide Videos to Landscape in Fullscreen: فل اسکرین میں چوڑی ویڈیوز کو لینڈ اسکیپ میں گھمائیں
     Swipe Up or Down to Enter or Exit Fullscreen: فل اسکرین میں جانے یا باہر نکلنے کے لیے اوپر یا نیچے سوائپ کریں
-    Show Playback Rate Adjusted Timestamp: پلے بیک ریٹ کے مطابق ٹائم اسٹیمپ دکھائیں
+    Show Playback Rate Adjusted Timestamp: "پلے بیک کی رفتار کے مطابق اوقات دکھائیں"
     Use YouTube-style Shorts: YouTube طرز کے شارٹس استعمال کریں
     Loop Shorts: شارٹس لوپ کریں
     Autoplay Next Short: اگلا شارٹ خودکار چلائیں
@@ -1124,8 +1125,8 @@ Settings:
     Enable DLNA Casting: DLNA کاسٹنگ فعال کریں
     Enable Skip Silence by Default: ڈیفالٹ کے طور پر خاموشی چھوڑنا فعال کریں
     Enable Video Zoom: ویڈیو زوم فعال کریں
-    Enable Seek History: سیک ہسٹری فعال کریں
-    Pause on Stream Recovery: اسٹریم بحال ہونے پر روکیں
+    Enable Seek History: "یاد رکھیں کہ آپ نے کہاں سے اسکپ کیا تھا"
+    Pause on Stream Recovery: "پلے بیک کی خرابیوں کے بعد روکیں"
     Pause When Muted: "خاموش ہونے پر روکیں"
     Continue Playback When Screen Is Locked: اسکرین لاک ہونے پر بھی پلے بیک جاری رکھیں
     Switch to Audio in Background: 'پس منظر میں آڈیو فارمیٹس پر سوئچ کریں'
@@ -1226,6 +1227,13 @@ Settings:
       Cast To: اس پر کاسٹ کریں
       Hide Video Description: ویڈیو چلتی رہنے کے دوران اسے سیاہ کر دیتا ہے
     Auto Select Dubs: جو زبانیں آپ نہیں پڑھتے ان کی ویڈیوز ڈب کے ساتھ چلائیں
+    Data Saver:
+      Data Saver: "ڈیٹا سیور"
+      Description: "کم ویڈیو کوالٹی، چھوٹے تھمب نیلز اور کم بفرنگ کے ذریعے کم ڈیٹا استعمال کرتا ہے۔"
+      Off: "بند"
+      Metered: "محدود ڈیٹا والے نیٹ ورکس پر"
+      Always: "ہمیشہ"
+      Custom: "حسب ضرورت"
   Channel Settings:
     Channel Settings: چینل سیٹنگز
     Channel Settings Description: دیکھتے وقت منتخب کردہ سیٹنگز کو ہر چینل کے لیے الگ الگ یاد رکھیں، تاکہ اگلی بار اس کی کوئی ویڈیو دیکھنے پر وہ دوبارہ لاگو ہو جائیں۔
@@ -1395,7 +1403,7 @@ Settings:
     Week Starts On: ہفتہ اس دن سے شروع ہوتا ہے
     Cache Video Metadata: میٹا ڈیٹا ہسٹری
     Cache Video Metadata Tooltip: آپ کی دیکھی گئی ویڈیوز کے معاون میٹا ڈیٹا کا ہر ورژن رکھتا ہے، بشمول عنوانات، تھمب نیلز اور تفصیلات۔ آپ کی سبسکرپشن فیڈز میں دکھائے گئے عنوانات بھی رکھتا ہے۔ ڈیفالٹ کے طور پر غیر فعال ہے کیونکہ میٹا ڈیٹا ہسٹری محفوظ کرنے سے ڈسک کا استعمال بڑھتا ہے۔
-    Watched Percentage Threshold: دیکھی گئی فیصد کی حد
+    Watched Percentage Threshold: "ویڈیوز کو اتنا دیکھنے کے بعد دیکھی ہوئی شمار کریں"
     Watched Percentage Threshold Tooltip: ویڈیوز منتخب فیصد تک پہنچنے اور 2 منٹ سے زیادہ باقی نہ رہنے کے بعد دیکھی گئی نشان زد ہوتی ہیں۔ 0% پر وہ پلے بیک شروع ہوتے ہی نشان زد ہو جاتی ہیں۔ 100% پر وہ پلے بیک ختم ہونے پر نشان زد ہوتی ہیں۔
     Clear Video Metadata Cache: ویڈیو میٹا ڈیٹا کیش صاف کریں
     Are you sure you want to clear the video metadata cache?: کیا آپ واقعی کیش شدہ ویڈیو عنوانات، تھمب نیلز اور تفصیلات صاف کرنا چاہتے ہیں؟
@@ -1418,7 +1426,7 @@ Settings:
     Clear Download History Confirmation: تمام مکمل ڈاؤن لوڈ ریکارڈز صاف کریں؟
     Download Files Stay On Disk: ڈاؤن لوڈ کی گئی فائلیں ڈسک پر رہیں گی، لیکن وہ ڈاؤن لوڈز کے صفحے پر مزید ظاہر نہیں ہوں گی۔
     Clear Records: ریکارڈز صاف کریں
-    Replaceable Caches: قابل تبدیل کیشز
+    Replaceable Caches: "عارضی ڈیٹا"
     Application Caches: ایپلیکیشن کیشز
     Browser Caches: براؤزر کیشز
     Browser Caches Hint: Chromium کے HTTP، GPU، کوڈ، شیڈر، سروس ورکر اور لغت کے کیشز۔
@@ -1432,17 +1440,17 @@ Settings:
     Clear Subscription Feed Cache: سبسکرپشن اور فیڈ کیش صاف کریں
     Clear Subscription Feed Cache Confirmation: سبسکرپشن اور فیڈ کیش صاف کریں؟
     Subscription Feed Cache Effect: سبسکرپشن فیڈز ریفریش ہونے تک خالی نظر آ سکتی ہیں۔ آپ کی سبسکرپشنز اور پروفائلز تبدیل نہیں ہوں گے۔
-    Session Search Cache: سیشن تلاش کیش
+    Session Search Cache: "حالیہ تلاش کے نتائج"
     In Memory: میموری میں
     Session Search Cache Description: '{count} تلاش تیزی سے واپس جانے کے لیے میموری میں کیش ہے۔ OpenTubeX بند ہونے پر یہ کیش ختم ہو جاتا ہے۔ | {count} تلاشیں تیزی سے واپس جانے کے لیے میموری میں کیش ہیں۔ OpenTubeX بند ہونے پر یہ کیش ختم ہو جاتا ہے۔'
     Clear Session Search Cache: سیشن تلاش کیش صاف کریں
     Clear Session Search Cache Confirmation: سیشن تلاش کیش صاف کریں؟
     Session Search Cache Effect: کیش شدہ نتائج کے صفحات ختم کر دیے جائیں گے۔ محفوظ شدہ سرچ ہسٹری تبدیل نہیں ہوگی۔
-    HTTP Cache: HTTP کیش
+    HTTP Cache: "نیٹ ورک کیش"
     HTTP Cache Description: Electron نیٹ ورک جوابات ڈسک پر محفوظ کرتا ہے تاکہ بار بار کی درخواستیں وہی ڈیٹا دوبارہ ڈاؤن لوڈ کیے بغیر لوڈ ہو سکیں۔ OpenTubeX ضرورت کے مطابق یہ کیش دوبارہ بناتا ہے۔
     Managed By Electron: Electron کے زیر انتظام
-    Clear HTTP Cache: HTTP کیش صاف کریں
-    Clear HTTP Cache Confirmation: Electron کا HTTP کیش صاف کریں؟
+    Clear HTTP Cache: "نیٹ ورک کیش صاف کریں"
+    Clear HTTP Cache Confirmation: "نیٹ ورک کیش صاف کریں؟"
     HTTP Cache Effect: کیش دوبارہ بننے کے دوران تصاویر اور دیگر نیٹ ورک وسائل ایک بار آہستہ لوڈ ہو سکتے ہیں۔
     Tab Image Cache: ٹیب تھمب نیلز اور چینل اوتار
     Tab Image Cache Description: کھلے اور بحال شدہ ٹیبز کے لیے پیش نظارہ تصاویر اور چینل اوتار محفوظ کرتا ہے۔ OpenTubeX ٹیبز کے استعمال کے دوران انہیں دوبارہ بناتا ہے۔
@@ -1491,7 +1499,7 @@ Settings:
     Fetch Feed on Startup: آغاز پر فیڈ حاصل کریں
     Show New Content Feed: نئے مواد کی فیڈ دکھائیں
     RSS Feeds: RSS فیڈز
-    Enable RSS Feeds: دیگر پلیٹ فارمز کے لیے RSS فیڈز فعال کریں
+    Enable RSS Feeds: "دوسری ویب سائٹس کی RSS فیڈز فالو کریں"
     Manage RSS Feeds: RSS فیڈز کا انتظام کریں
     Show New Content Indicators: نئے مواد کے اشارے دکھائیں
     Show Scheduled Live Streams / Premieres First: شیڈول شدہ لائیو اسٹریمز / پریمیئرز پہلے دکھائیں
@@ -1561,7 +1569,7 @@ Settings:
       Hide: چھپائیں
       Collapsed: سمٹی ہوئی
       Expanded: پھیلی ہوئی
-    Playing Interface Hide Delay: چلتے وقت انٹرفیس چھپنے میں تاخیر
+    Playing Interface Hide Delay: "پلے بیک کے دوران کنٹرولز اتنی دیر بعد چھپائیں"
     Hide Startup Splash: آغاز کی اسپلیش اسکرین چھپائیں
     Hide Header Sync Indicator: ہیڈر کا سنک اشارہ چھپائیں
     Hide Repeat Stats: دہرانے کے اعداد و شمار چھپائیں
@@ -1582,8 +1590,8 @@ Settings:
     Hide Paid Promotion Badge: معاوضہ شدہ تشہیر کا بیج چھپائیں
     Show Player Controls: پلیئر کنٹرولز دکھائیں
     Show Video Title: ویڈیو کا عنوان دکھائیں
-    Show Bottom Right Actions Dock: نیچے دائیں ایکشنز ڈاک دکھائیں
-    Paused Interface Hide Delay: رکنے پر انٹرفیس چھپنے میں تاخیر
+    Show Bottom Right Actions Dock: "نیچے دائیں جانب ایکشنز دکھائیں"
+    Paused Interface Hide Delay: "رکنے پر کنٹرولز اتنی دیر بعد چھپائیں"
     Add: شامل کریں
     Remove: ہٹائیں
     Hide Channel Shows: چینل کا ”شوز“ ٹیب چھپائیں
@@ -1606,7 +1614,7 @@ Settings:
       Watched in Subscriptions: سبسکرپشنز میں دیکھی گئی ویڈیوز
       Watched in Search and Recommendations: تلاش اور تجاویز میں دیکھی گئی ویڈیوز
       Startup Splash: آغاز کی اسپلیش اسکرین
-      Header Sync Indicator: ہیڈر کا سنک اشارہ
+      Header Sync Indicator: "سنک کی حالت"
       Featured Channels: فیچرڈ چینلز
       Likes and Dislikes: لائکس اور ڈسلائکس
       Comment Likes: کمنٹس کے لائکس
@@ -1622,6 +1630,13 @@ Settings:
       Full Screen Video Title: پوری ونڈو اور فل اسکرین میں ویڈیو کا عنوان
     Show Watch Dates: دیکھنے کی تاریخیں دکھائیں
     Minimum Views in Search Results: تلاش کے نتائج میں کم از کم ویوز
+    Level:
+      Level: "توجہ ہٹانے والی چیزیں چھپائیں"
+      Description: "ہلکا تجاویز چھپاتا ہے۔ سخت کمنٹس، لائیو چیٹ، ویوز، لائکس اور سبسکرائبرز کی تعداد، اور شارٹس بھی چھپاتا ہے۔"
+      Off: "بند"
+      Light: "ہلکا"
+      Strict: "سخت"
+      Custom: "حسب ضرورت"
   Data Settings:
     Backup separate profile data: "اس بیک اپ میں {count} الگ پروفائل کا ڈیٹا بھی شامل ہے، جو اسی پروفائل میں بحال کیا جائے گا۔ | اس بیک اپ میں {count} الگ پروفائلز کا ڈیٹا بھی شامل ہے، جو انہی پروفائلز میں بحال کیا جائے گا۔"
     Subscription cache file: "یہ فائل صرف آپ کی سبسکرپشنز کی ویڈیوز کو کیش کرتی ہے، چینلز کو نہیں۔ اس کے بجائے profiles.db یا سبسکرپشنز کی ایکسپورٹ منتخب کریں۔"
@@ -1906,13 +1921,16 @@ Settings:
       Tooltip: کسی چینل کی ویڈیوز میں SponsorBlock سیگمنٹس کو اسکیپ ہونے سے روکنے کے لیے اس چینل کی ID درج کریں۔ ID بالکل مماثل ہونی چاہیے اور اس میں بڑے اور چھوٹے حروف کا فرق ہوتا ہے۔
     Always Show DeArrow Badge: DeArrow بیج ہمیشہ دکھائیں
     Segment Categories: حصوں کے زمرے
+    Enable SponsorBlock Description: "ویڈیوز کے سپانسر حصے، انٹرو اور دوسرے حصے چھوڑ دیتا ہے جنہیں SponsorBlock کمیونٹی نے نشان زد کیا ہے۔"
+    Enable SponsorBlock Submission Description: "آپ کو پلیئر میں حصے نشان زد کرنے دیتا ہے تاکہ آپ انہیں دوسرے ناظرین کے ساتھ شیئر کر سکیں۔"
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike فعال کریں
     Return YouTube Dislike Url: API کا URL
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike پروجیکٹ سے ڈسلائکس کی اندازاً تعداد دکھاتا ہے۔"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: AI سلوپ چینلز چھپائیں
+    Hide AI Slop Channels: "کم محنت سے بنی AI ویڈیوز پوسٹ کرنے والے چینلز چھپائیں"
     Hide AI Slop Channels Tooltip: کمیونٹی کے زیر انتظام AiSList بلاک لسٹ (aisloplist.com) کے چینلز کو تلاش کے نتائج، ٹرینڈنگ اور تجاویز سے چھپاتا ہے، اور اس کی وارننگ لسٹ کے چینلز کی ویڈیوز پر لیبل لگاتا ہے۔ سبسکرپشنز متاثر نہیں ہوتیں۔ فہرستیں دن میں ایک بار GitHub سے ڈاؤن لوڈ ہوتی ہیں اور صرف لوکل API سے لوڈ کیے گئے نتائج پر لاگو ہوتی ہیں۔
     Downloading: فہرستیں ڈاؤن لوڈ ہو رہی ہیں…
     Failed to Download: فہرستیں ڈاؤن لوڈ نہیں ہو سکیں
@@ -1964,6 +1982,69 @@ Settings:
     Earn Channel Points: "چینل پوائنٹس اور دیکھنے کے سلسلے حاصل کریں"
     Synced: Twitch کے ساتھ سنک ہو گیا
     Sync Failed: "Twitch کے ساتھ سنک نہیں ہو سکا: {error}"
+  Advanced Options: "ایڈوانسڈ آپشنز"
+  Related Settings: "متعلقہ سیٹنگز"
+  Turn Off Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” بند کریں۔"
+  Turn On Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” آن کریں۔"
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "اشتہارات, سپانسرز, سپانسر چھوڑیں, انٹرو, آؤٹرو, خود تشہیر"
+      UseDeArrowTitles: "کلک بیٹ, گمراہ کن عنوانات, clickbait"
+      UseDeArrowThumbnails: "کلک بیٹ, گمراہ کن تھمب نیلز, clickbait"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "ڈسلائکس, ڈسلائک کی تعداد, ریٹنگز, ناپسند"
+    Theme Settings:
+      Theme and Colors: "ڈارک موڈ, لائٹ موڈ, نائٹ موڈ, رنگ, تھیم"
+      Font Size: "ٹیکسٹ سائز, بڑا ٹیکسٹ, چھوٹا ٹیکسٹ, فونٹ"
+      UI Scale: "زوم, سائز, بڑا, چھوٹا"
+      TV Layout: "ٹی وی, ٹیلی ویژن, ریموٹ کنٹرول, صوفہ"
+    Parental Control Settings:
+      Show Family Friendly Only: "بچے, فیملی, خاندان, بچوں کی حفاظت"
+    General Settings:
+      Locale Preference: "زبان, ڈسپلے زبان, اردو"
+      Reduced Motion:
+        Reduced Motion: "اینیمیشنز, حرکت سے متلی, موشن"
+      Data Saver Thumbnails: "موبائل ڈیٹا, ڈیٹا بچائیں, محدود ڈیٹا"
+      Check for Updates: "اپ ڈیٹ, نیا ورژن"
+      Default Landing Page: "ہوم پیج, اسٹارٹ پیج, ابتدائی صفحہ"
+    Player Settings:
+      Default Quality:
+        Default Quality: "ریزولوشن, کوالٹی, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "موبائل ڈیٹا, محدود ڈیٹا, بینڈوڈتھ, ڈیٹا بچائیں, سست انٹرنیٹ"
+      Buffering:
+        Preset: "اٹکنا, لیگ, ہموار پلے بیک, موبائل ڈیٹا, بفرنگ"
+      Turn on Subtitles by Default: "سب ٹائٹلز, کیپشنز, CC"
+      Play Next Video: "آٹو پلے, اگلی ویڈیو, اگلا"
+      Autoplay Videos: "آٹو پلے, چلانا شروع کریں"
+      Use YouTube-style Shorts: "ریلز, مختصر ویڈیوز, عمودی ویڈیوز"
+      Default Playback Rate: "رفتار, تیز, آہستہ"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, تیرتی ونڈو, منی پلیئر, پکچر ان پکچر"
+      Normalize Loudness: "والیوم, آواز, اونچی آواز, دھیمی آواز"
+    Privacy Settings:
+      Remember History: "واچ ہسٹری, ٹریکنگ, پرائیویسی, رازداری"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, سنسرشپ, پراکسی"
+    Download Settings:
+      Enable Downloads: "آف لائن, ویڈیوز محفوظ کریں, ڈاؤن لوڈ"
+    Password Settings:
+      Set Password: "لاک, PIN, سیٹنگز محفوظ کریں, پاس ورڈ"
+    Distraction Free Settings:
+      Level:
+        Level: "فوکس موڈ, سادہ, تجاویز, کمنٹس"
+      Digital Wellbeing:
+        Grayscale: "بلیک اینڈ وائٹ, سیاہ و سفید"
+        Daily Watch Time Limit: "اسکرین ٹائم, وقت کی حد"
+        Take a Break Reminder: "اسکرین ٹائم, وقفہ, بریک"
+        Bedtime Reminder: "نیند, رات, سونے کا وقت"
+      Blocked Items:
+        Blocked Items: "بلاک, بلاک لسٹ"
+      Hide Channels: "چینلز بلاک کریں, بلاک لسٹ"
+    Sync Settings:
+      Enable Sync: "دوسرے آلات, فون, کمپیوٹر"
+    Data Settings:
+      Export backup: "نئے آلے پر منتقل کریں, ڈیٹا محفوظ کریں, بیک اپ"
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا
@@ -2825,7 +2906,6 @@ Tooltips:
     Hold to Speed Up: موجودہ پلے بیک اسپیڈ کو عارضی طور پر منتخب قدر سے ضرب دینے کے لیے پلیئر پر اسپیس بار یا ماؤس کا بایاں بٹن دبا کر رکھیں۔
     Ambient Mode: ویڈیو کے رنگوں کو پلیئر کے ارد گرد کے حصے میں ملا دیتا ہے۔
     Normalize Loudness: 'ان ویڈیوز کی آواز کم کرتا ہے جو زیادہ تر ویڈیوز سے اونچی ہوں، تاکہ ویڈیوز کے درمیان آواز اچانک نہ بدلے۔ دھیمی ویڈیوز کی آواز ویسی ہی رہتی ہے۔ صرف لوکل API سے لوڈ کی گئی ویڈیوز کے لیے کام کرتا ہے۔'
-    Default Volume: والیوم یاد رکھیں فعال ہونے کے دوران غیر فعال ہے۔ ہر ویڈیو کے لیے مقررہ ابتدائی والیوم سیٹ کرنے کے لیے والیوم یاد رکھیں بند کریں۔
     Parallel Segment Loading: |
       پلے بیک سے پہلے ایک ساتھ کتنے ویڈیو اور آڈیو سیگمنٹس لوڈ کیے جائیں۔
       زیادہ قدریں سست یا غیر مستحکم کنکشنز پر مدد کر سکتی ہیں، لیکن زیادہ بینڈوڈتھ اور میموری استعمال کرتی ہیں۔
@@ -2895,8 +2975,8 @@ Tooltips:
     TV Layout: ویڈیوز کی بڑی قطاریں دکھاتا ہے جن میں آپ ریموٹ سے حرکت کرتے ہیں، صفحات کو کنارے پر موجود پٹی سے کھولتا ہے، اور ویڈیوز پوری اسکرین پر چلاتا ہے۔ Android TV اور Google TV اسے آن رکھ کر شروع ہوتے ہیں۔
     Toggle Playback With Tab Icon: چلتی یا رکی ہوئی ویڈیو والے ٹیب کے آئیکن پر کلک کرنے سے وہ اس ٹیب پر جائے بغیر رک جاتی ہے یا دوبارہ چلنے لگتی ہے۔
     Only Show Important Notifications: ایپ کے اندر وہ اطلاعات چھپاتا ہے جو صرف کسی کارروائی کی تصدیق کرتی ہیں یا کسی حالت کی اطلاع دیتی ہیں، بشمول وہ جو پہلے جیسا کریں پیش کرتی ہیں۔ غلطیاں، انتباہات، آپ کی ترتیب دی ہوئی یاد دہانیاں، اور ایسی اطلاعات جو آپ سے فیصلہ مانگتی ہیں، جیسے اپ ڈیٹ کی درخواستیں، بدستور ظاہر ہوتی ہیں۔ پس منظر کے کاموں کی پیش رفت، جیسے سبسکرپشنز کو تازہ کرنا، اطلاع کے بجائے عمومی پیش رفت بار میں دکھائی جاتی ہے۔ سسٹم کی اطلاعات متاثر نہیں ہوتیں۔
-    Thumbnail Size: گرڈز اور فہرستوں میں ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا منظر ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔
-    Playlist Thumbnail Size: پلے لسٹ صفحات پر ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا منظر ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔
+    Thumbnail Size: "گرڈز اور فہرستوں میں ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا لے آؤٹ ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔"
+    Playlist Thumbnail Size: "پلے لسٹ صفحات پر ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا لے آؤٹ ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔"
     Show Progress as Notification: عمومی پروگریس بار استعمال کرنے کے بجائے پس منظر کی کارروائیوں، جیسے سبسکرپشن ریفریش اور منظم ٹولز کے ڈاؤن لوڈز، کی براہ راست پیش رفت کے ساتھ مستقل نوٹیفکیشن دکھاتا ہے۔
     Always Show Scrollbars: اسکرول بارز کو ہر وقت نظر آنے والا رکھتا ہے۔ غیر فعال ہونے پر وہ ماؤس روکنے کے کچھ دیر بعد غائب ہو جاتے ہیں اور ماؤس دوبارہ حرکت کرتے ہی ظاہر ہو جاتے ہیں۔
     Scroll Speed: تبدیل کرتا ہے کہ ماؤس وہیل اور ٹچ پیڈ وہیل اشارے کتنا اسکرول کریں۔

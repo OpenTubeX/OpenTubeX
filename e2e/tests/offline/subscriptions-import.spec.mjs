@@ -20,7 +20,7 @@ test('imports subscriptions from an OPML file, including one that is not well-fo
     })
   }, [channelA, channelB])
 
-  await dataSection.getByRole('button', { name: 'Import Subscriptions' }).click()
+  await dataSection.getByRole('button', { name: 'Import subscriptions' }).click()
   await expect.poll(() => page.evaluate(([a, b]) => {
     const subscriptions = window.$store.getters.getProfileList[0].subscriptions
     return [a, b].map(id => subscriptions.find(channel => channel.id === id)?.name)
@@ -45,7 +45,7 @@ test.describe('importing subscription groups', () => {
       })
     }, [channelA, channelB])
 
-    await dataSection.getByRole('button', { name: 'Import Subscriptions' }).click()
+    await dataSection.getByRole('button', { name: 'Import subscriptions' }).click()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscriptionGroupList
       .map(({ name, channelIds, icon }) => ({ name, channelIds, icon }))))
       .toEqual([

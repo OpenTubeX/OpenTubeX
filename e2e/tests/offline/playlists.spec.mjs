@@ -1018,7 +1018,7 @@ test.describe('playlist view type', () => {
 
     const appearance = await goToSettingsSection(page, 'content-appearance')
     const playlistViewSetting = appearance.locator('.select').filter({
-      has: page.getByRole('combobox', { name: 'Playlist View Type' })
+      has: page.getByRole('combobox', { name: 'Playlist layout' })
     })
     const playlistViewSelect = playlistViewSetting.locator('select')
     await expect(playlistViewSelect).toHaveValue('grid')

@@ -275,7 +275,7 @@ test('keeps the newest overlapping context menu session executable', async ({ pa
 test('adds a custom search engine from settings', async ({ page }) => {
   const general = await goToSettingsSection(page, 'general')
   const section = general.locator('.settingsSection').filter({
-    has: page.getByRole('heading', { name: 'Context Menu Search', exact: true })
+    has: page.getByRole('heading', { name: 'Search selected text', exact: true })
   })
   await section.getByLabel('Engine name').fill('Example Search')
   await section.getByLabel('Search URL').fill('https://example.com/search?q=%s')

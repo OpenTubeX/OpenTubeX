@@ -16,6 +16,8 @@ test('Android background tab confirmation waits for successful creation', async 
     process: { env: { IS_CAPACITOR: true, IS_IOS: false } },
     getCapacitorTabService: () => ({
       tabsEnabled: true,
+      // An incognito tab leaves the news of what it shows unread.
+      store: { getters: { getTabIncognito: () => true } },
       createTab: (route, title, active) => {
         assert.deepEqual(structuredClone(route), { path: '/history', query: undefined })
         assert.equal(title, 'History')

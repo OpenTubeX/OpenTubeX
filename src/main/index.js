@@ -92,7 +92,7 @@ import { createUploadNotifier } from './uploadNotifications'
 import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from './notificationHistory'
 import { loadNotificationImage, setNotificationImagesAllowed } from './notificationImage'
 import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
-import { getDownloadTarget, getLiveReminderTarget, parseRecordedNotification } from '../notificationHistory'
+import { getDownloadTarget, getLiveReminderTarget, isNotificationAboutRoute, parseRecordedNotification } from '../notificationHistory'
 import { getCommentNotificationTarget, getCommentWebUrl } from '../commentReplyTracking'
 import { supportsNativeNotifications } from './nativeNotifications'
 import { getTrayMenuIcon } from './trayMenuIcons'
@@ -519,7 +519,11 @@ function runApp() {
                 preloadInBackground: !makeActive && parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
               },
               openerTabId
-            ).catch(error => {
+            ).then(tab => {
+              // As in the app: opening a page in a background tab sees its news, except in incognito tabs, which leave no trace.
+              if (tab && !makeActive && !tab.isIncognito) markBackgroundTabNotificationsRead(tab.route)
+              return tab
+            }).catch(error => {
               console.error('Failed to open link in a new tab:', error)
             })
           }
@@ -792,6 +796,20 @@ function runApp() {
     onDismissalsChange: () => sendToAppWindows(IpcChannels.NOTIFICATION_DISMISSALS_UPDATED),
     onStale: entries => systemNotificationLinks.close(entries)
   })
+  /**
+   * Marks the news about what a new background tab shows read, which its page
+   * leaves for when the tab is selected.
+   * @param {{ path: string, query?: Record<string, unknown> }} route
+   */
+  async function markBackgroundTabNotificationsRead({ path, query }) {
+    try {
+      const entries = await notificationHistory.list()
+      await Promise.all(entries.filter(entry => !entry.read && isNotificationAboutRoute(entry, path, query))
+        .map(entry => notificationHistory.markRead(entry.id)))
+    } catch (error) {
+      console.error('Failed to mark the news of a background tab read', error)
+    }
+  }
   /** @type {import('./notificationHistory').NotificationMode} */
   let notificationMode = 'both'
   let thumbnailPreference = ''

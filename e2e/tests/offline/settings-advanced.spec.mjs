@@ -36,7 +36,7 @@ test.describe('settings', () => {
 
     const advanced = await goToSettingsSection(page, 'external-software')
     const externalSoftware = advanced.locator('.settingsSection').filter({
-      has: page.getByRole('heading', { name: 'External Software', exact: true })
+      has: page.getByRole('heading', { name: 'External software', exact: true })
     })
     const tools = externalSoftware.locator('.externalSoftwareTool')
     const ytDlpTool = tools.nth(0)
@@ -46,26 +46,26 @@ test.describe('settings', () => {
       'yt-dlp',
       'FFmpeg / FFprobe'
     ])
-    await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp Source' })).toBeVisible()
+    await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp source' })).toBeVisible()
     await expect(ytDlpTool.getByLabel('yt-dlp executable')).toBeVisible()
-    await expect(ffmpegTool.getByRole('combobox', { name: 'FFmpeg Source' })).toBeVisible()
+    await expect(ffmpegTool.getByRole('combobox', { name: 'FFmpeg source' })).toBeVisible()
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toBeVisible()
     await expect(ffmpegTool.locator('.externalSoftwareToolStatus')).toHaveText(
       'Detected FFmpeg/FFprobe version: 8.0'
     )
 
-    const ytDlpSource = ytDlpTool.locator('.select').filter({ hasText: 'yt-dlp Source' })
-    const ffmpegSource = ffmpegTool.locator('.select').filter({ hasText: 'FFmpeg Source' })
+    const ytDlpSource = ytDlpTool.locator('.select').filter({ hasText: 'yt-dlp source' })
+    const ffmpegSource = ffmpegTool.locator('.select').filter({ hasText: 'FFmpeg source' })
     await expect(ytDlpSource.locator('.select-icon')).toHaveCount(0)
     await expect(ffmpegSource.locator('.select-icon')).toHaveCount(0)
     await expectExternalSoftwarePathAlignment(
       ytDlpTool,
-      'yt-dlp Source',
+      'yt-dlp source',
       'yt-dlp executable'
     )
     await expectExternalSoftwarePathAlignment(
       ffmpegTool,
-      'FFmpeg Source',
+      'FFmpeg source',
       'FFmpeg executable'
     )
     const positionWithinTool = source => source.evaluate(element => {
@@ -82,7 +82,7 @@ test.describe('settings', () => {
     ])
 
     await chooseSelectOption(ytDlpSource.locator('select'), 'managed')
-    await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp Channel' })).toBeVisible()
+    await expect(ytDlpTool.getByRole('combobox', { name: 'yt-dlp channel' })).toBeVisible()
     await expect(ytDlpTool.getByLabel('yt-dlp executable')).toHaveCount(0)
     await expect(ytDlpTool.getByRole('button', { name: 'Update yt-dlp' })).toBeVisible()
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toBeVisible()
@@ -99,7 +99,7 @@ test.describe('settings', () => {
     await chooseSelectOption(ffmpegSource.locator('select'), 'managed')
     await expect(ffmpegTool.getByLabel('FFmpeg executable')).toHaveCount(0)
     await expect(ffmpegTool.getByRole('button', { name: 'Update FFmpeg and FFprobe' })).toBeVisible()
-    await expect(externalSoftware.getByRole('combobox', { name: 'Managed Tool Updates' })).toBeVisible()
+    await expect(externalSoftware.getByRole('combobox', { name: 'Managed tool updates' })).toBeVisible()
   })
 
   test('sets executable paths only through the native picker', async ({ app, page, attachScreenshot }) => {
@@ -151,10 +151,10 @@ test.describe('settings', () => {
 
     const advanced = await goToSettingsSection(page, 'external-software')
     const authentication = advanced.locator('.settingsSection').filter({
-      has: page.getByRole('heading', { name: 'yt-dlp Cookies', exact: true })
+      has: page.getByRole('heading', { name: 'yt-dlp cookies', exact: true })
     })
     const cookieSource = authentication.locator('.restrictedPlaybackAuthSource select')
-    const cookieUses = authentication.getByRole('combobox', { name: 'Use Cookies For' })
+    const cookieUses = authentication.getByRole('combobox', { name: 'Use cookies for' })
     const authenticationHint = authentication.locator('.restrictedPlaybackAuthHint')
     const accountRestrictionWarning = authentication.locator(
       '.restrictedPlaybackAuthHint strong'

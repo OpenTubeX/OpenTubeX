@@ -22,6 +22,7 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS legacy_base (id PRIMARY KEY NOT NULL, hash TEXT NOT NULL) WITHOUT ROWID',
 ]
 
+// LibraryDatabasePlugin.java prefetches the history with this statement.
 const SELECT_DOCS = 'SELECT id, data, has_children FROM docs'
 // Long enough for startup to reach the read, short enough not to keep an
 // unused copy of a large datastore in memory.
@@ -201,9 +202,10 @@ export async function parseLegacyDatafile(raw) {
  *   `transaction`, either every statement commits or none does.
  * @property {() => Promise<void>} drop Deletes the database.
  * @property {() => Promise<string>} [backup] Copies the database, returning the copy's name.
- * @property {(sql: string, params?: unknown[], documentColumn?: number) => Promise<unknown[][]>} [read]
+ * @property {(sql: string, params?: unknown[], documentColumn?: number, deferParse?: boolean) => Promise<unknown[][] | (() => unknown[][])>} [read]
  *   Runs a large read-only query. Values in `documentColumn` hold a document's
- *   JSON and may come back as the parsed document.
+ *   JSON and may come back as the parsed document. With `deferParse`, it
+ *   resolves with a function that parses the rows when called.
  * @property {() => void | Promise<void>} [close] Closes the connection; the next statement reopens it.
  * @property {(statements: Statement[]) => Promise<void>} [cleanBackups] Runs statements in every backup.
  *
@@ -272,16 +274,19 @@ export class SqliteDatastore {
    */
   prefetchAll() {
     if (this.prefetched) return
-    const prefetched = { writes: this.writes, started: false, rows: null }
+    const prefetched = { writes: this.writes, started: false, rows: null, expiry: null }
     prefetched.rows = this._exclusive(async () => {
       prefetched.started = true
-      return this.dropped ? [] : this._query(SQL.all, [], true, 1)
+      // Parsing waits for the read that uses it, so it does not hold up the
+      // startup work that comes before that read.
+      return this.dropped ? [] : this._query(SQL.all, [], true, 1, true)
     }, 'read')
     prefetched.rows.catch(() => {})
     this.prefetched = prefetched
-    setTimeout(() => {
+    prefetched.expiry = setTimeout(() => {
       if (this.prefetched === prefetched) this.prefetched = null
-    }, PREFETCH_LIFETIME_MS).unref?.()
+    }, PREFETCH_LIFETIME_MS)
+    prefetched.expiry.unref?.()
   }
 
   get autoloadPromise() {
@@ -320,9 +325,11 @@ export class SqliteDatastore {
    * @param {unknown[]} [params]
    * @param {boolean} [large] whether the result can be large
    * @param {number} [documentColumn] the column that holds documents, for `deserialize`
+   * @param {boolean} [deferParse] whether a large read resolves with a function
+   *   that parses its rows, see `read` in {@link SqliteDriver}
    */
-  async _query(sql, params = [], large = false, documentColumn = undefined) {
-    if (large && this.driver.read) return this.driver.read(sql, params, documentColumn)
+  async _query(sql, params = [], large = false, documentColumn = undefined, deferParse = false) {
+    if (large && this.driver.read) return this.driver.read(sql, params, documentColumn, deferParse)
     return (await this.driver.execute([[sql, params]]))[0]
   }
 
@@ -567,7 +574,9 @@ export class SqliteDatastore {
     const prefetched = this.prefetched
     if (prefetched?.started) {
       this.prefetched = null
-      if (prefetched.writes === this.writes) return prefetched.rows
+      // The timer would keep the rows in memory until it fires.
+      clearTimeout(prefetched.expiry)
+      if (prefetched.writes === this.writes) return prefetched.rows.then(rows => typeof rows === 'function' ? rows() : rows)
     }
     return this._query(SQL.all, [], true, 1)
   }

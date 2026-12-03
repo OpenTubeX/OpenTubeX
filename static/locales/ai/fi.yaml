@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Teema, asettelu, navigointi ja videoluettelot
     Content appearance: Videoluettelot ja pikkukuvat
     Layout: Asettelu
-    Playback Description: Soittimen oletukset, tekstitykset ja kanavakohtaiset asetukset
+    Playback Description: "Laatu, puskurointi, soittimen säätimet, tekstitykset ja kanavakohtaiset asetukset"
     Subscriptions Description: Syötteiden päivitys, ilmoitukset uusista videoista ja RSS-syötteet
     Downloads Description: Latauskansio, mallit, automaattiset lataukset ja pikkukuvat
     Focus: Keskittyminen
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Tilit ja synkronointi"
     Accounts and Sync Description: "YouTube-tili, synkronointipalvelimen tili ja laitteiden yhdistäminen"
     Advanced: Lisäasetukset
-    Advanced Description: Taustapalvelut, puskurointi, ulkoiset työkalut, välityspalvelin ja vianmääritys
+    Advanced Description: "Taustapalvelut, ulkoiset työkalut, välityspalvelin ja vianmääritys"
     Alternative providers: Video- ja metatietojen palveluntarjoajat
     Providers: Palveluntarjoajat
     System: Järjestelmä
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Useiden välilehtien lataamista
       Unloading Tabs: Useiden välilehtien poistamista muistista
       Refreshing All Feeds: Monien tilausten päivittämistä
-    Remember Tab Navigation History: Muista välilehtien selaushistoria
+    Remember Tab Navigation History: "Muista välilehtien edellinen ja seuraava -historia"
     New Tab Position:
       New Tab Position: Avaa uudet välilehdet
       At the end: Lopussa
@@ -672,10 +672,10 @@ Settings:
       All Languages: Kaikki kielet
       Readable Languages: Kielet, joita osaat lukea
     Playlist View Type:
-      Playlist View Type: Soittolistan näkymätyyppi
+      Playlist View Type: "Soittolistan asettelu"
     Show Thumbnail Previews: Näytä pikkukuvien esikatselut
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Pikkukuvan lisätoimintopainike
+      Extra Thumbnail Action Button: "Lisäpainike pikkukuvissa"
       None: Ei mitään
       Mark as Watched: Merkitse katsotuksi
       Copy YouTube Link: Kopioi YouTube-linkki
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tabletti'
     Video View Type:
       Full Width: Koko leveys
-      Per-Page View Types: Sivukohtaiset asettelut
+      Per-Page View Types: "Sivukohtaiset asettelut"
       Global Setting: Käytä yleistä asetusta ({viewType})
       For Page: "Videonäkymän asettelu: {page}"
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Sisällön kieli
       App Language: Sovelluksen kieli
   Context Menu Search Settings:
-    Context Menu Search Settings: Pikavalikon haku
+    Context Menu Search Settings: "Hae valitulla tekstillä"
     Description: Valitse hakukoneet, jotka näkyvät, kun napsautat valittua tekstiä hiiren kakkospainikkeella. Haut avautuvat oletusselaimessasi.
     Icon Hint: Hakukoneen käyttöönotto muodostaa yhteyden sen verkkosivustoon faviconin lataamista varten.
     Engine Name: Hakukoneen nimi
@@ -774,7 +774,7 @@ Settings:
       Bar: Palkki
       Dot: Piste (perinteinen)
     UI Density:
-      UI Density: "Käyttöliittymän tiheys"
+      UI Density: "Välistys"
       Compact: "Tiivis"
       Default: "Oletus"
       Comfortable: "Väljä"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Siirrä lataukset sovelluksen yläpalkkiin
     Move Settings to App Header: Siirrä asetukset sovelluksen yläpalkkiin
     Hide Side Bar on Watch Pages: Piilota sivupalkki katselusivuilla
-    UI Roundness: Käyttöliittymän pyöristys
+    UI Roundness: "Kulmien pyöristys"
     Scrollbar Width: Vierityspalkin leveys
     Scroll Speed: Vieritysnopeus
     Animation Speed: Animaatioiden nopeus
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Vaakasuuntaisesti alhaalla
       Vertical Left: Pystysuuntaisesti vasemmalla
       Vertical Right: Pystysuuntaisesti oikealla
-    Show Toast Timeout Indicator: Näytä ponnahdusilmoituksen jäljellä oleva aika
-    Use Grid Player Menu: Käytä soittimen ruudukkovalikkoa
+    Show Toast Timeout Indicator: "Näytä, kuinka kauan ponnahdusviestit pysyvät näkyvissä"
+    Use Grid Player Menu: "Näytä soittimen valikko ruudukkona"
     Show Progress as Notification: Näytä edistyminen ilmoituksena
     Operation in Progress: Toiminto on käynnissä
     Toast Position:
-      Test Toast: Testi-ilmoitus
-      Toast Position: Ponnahdusilmoituksen sijainti
+      Test Toast: "Näytä testiviesti"
+      Toast Position: "Ponnahdusviestien sijainti"
       Bottom Left: Alhaalla vasemmalla
       Bottom Center: Alhaalla keskellä
       Bottom Right: Alhaalla oikealla
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Vähimmäistauko ennen kelausta"
     Mono Audio: 'Monoääni'
     Normalize Loudness: 'Normalisoi äänenvoimakkuus'
-    Pause on Stream Recovery: "Keskeytä striimin palautuksessa"
+    Pause on Stream Recovery: "Keskeytä toistovirheiden jälkeen"
     Pause When Muted: "Keskeytä mykistettäessä"
     Buffering:
       Buffering: Puskurointi
@@ -1066,8 +1066,8 @@ Settings:
     Keep Playing After Leaving Video: Jatka toistoa videosta poistumisen jälkeen
     Keep Player Visible When Scrolling: Pidä soitin näkyvissä vieritettäessä
     Keep Player Visible When Scrolling Tooltip: Soitin kiinnitetään vain, kun se vie enintään puolet ikkunan korkeudesta. Muuten, esimerkiksi puhelimissa vaakasuunnassa tai leveissä ikkunoissa, näytetään sen sijaan minisoitin.
-    Multiply Seek Interval by Playback Rate: Kerro siirtymisväli toistonopeudella
-    Show Playback Rate Adjusted Timestamp: Näytä toistonopeuteen mukautettu aikaleima
+    Multiply Seek Interval by Playback Rate: "Hyppää pidemmälle suuremmilla nopeuksilla"
+    Show Playback Rate Adjusted Timestamp: "Näytä toistonopeuden mukaan muutetut ajat"
     Use YouTube-style Shorts: Käytä YouTube-tyylisiä Shortseja
     Loop Shorts: Toista Shorts-videot jatkuvasti
     Autoplay Next Short: Toista seuraava Shorts-video automaattisesti
@@ -1075,7 +1075,7 @@ Settings:
     Skip Silence: Ohita hiljaisuus
     Enable Skip Silence by Default: Ota hiljaisuuden ohitus oletuksena käyttöön
     Enable Video Zoom: Ota videon zoomaus käyttöön
-    Enable Seek History: Ota siirtymähistoria käyttöön
+    Enable Seek History: "Muista, mistä kohdasta hyppäsit"
     Voice-over Translation:
       Title: Päällepuhuttu käännös
       Attribution: (Yandexin tarjoama)
@@ -1127,6 +1127,7 @@ Settings:
       Timestamp Notes: Aikaleimamuistiinpanot
       Volume: Äänenvoimakkuus
       Seeking: Kelaus
+      Video and Audio: "Video ja ääni"
     Enable FCast: "Ota FCast käyttöön"
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
     Timestamp Notes:
@@ -1160,6 +1161,13 @@ Settings:
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
+    Data Saver:
+      Data Saver: "Datansäästö"
+      Description: "Käyttää vähemmän dataa heikomman videolaadun, pienempien pikkukuvien ja vähäisemmän puskuroinnin avulla."
+      Off: "Pois"
+      Metered: "Käytön mukaan laskutettavissa verkoissa"
+      Always: "Aina"
+      Custom: "Mukautettu"
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -1329,7 +1337,7 @@ Settings:
     Week Starts On: Viikon ensimmäinen päivä
     Cache Video Metadata: Metatietohistoria
     Cache Video Metadata Tooltip: Säilyttää tuettujen videoiden metatietojen kaikki versiot, kuten nimet, pikkukuvat ja kuvaukset. Säilyttää myös tilausten syötteissä näkyvät nimet. Tämä on oletuksena poissa käytöstä, koska metatietohistoria vie enemmän levytilaa.
-    Watched Percentage Threshold: Katsotuksi merkitsemisen raja
+    Watched Percentage Threshold: "Merkitse video katsotuksi, kun katsottu"
     Watched Percentage Threshold Tooltip: Video merkitään katsotuksi, kun valittu prosenttiosuus on saavutettu ja videota on jäljellä enintään 2 minuuttia. Jos rajaksi valitaan 0 %, video merkitään katsotuksi toiston alkaessa. Jos rajaksi valitaan 100 %, video merkitään katsotuksi toiston päättyessä.
     Clear Video Metadata Cache: Tyhjennä videon metatietovälimuisti
     Are you sure you want to clear the video metadata cache?: Haluatko varmasti poistaa välimuistissa olevat videoiden nimet, pikkukuvat ja kuvaukset?
@@ -1352,7 +1360,7 @@ Settings:
     Clear Download History Confirmation: Tyhjennetäänkö kaikki valmistuneiden latausten tietueet?
     Download Files Stay On Disk: Ladatut tiedostot säilyvät levyllä, mutta ne eivät enää näy Lataukset-sivulla.
     Clear Records: Tyhjennä tietueet
-    Replaceable Caches: Korvattavat välimuistit
+    Replaceable Caches: "Väliaikaiset tiedot"
     Application Caches: Sovelluksen välimuistit
     Browser Caches: Selaimen välimuistit
     Browser Caches Hint: Chromiumin HTTP-, GPU-, koodi-, varjostin-, service worker- ja sanastovälimuistit.
@@ -1366,17 +1374,17 @@ Settings:
     Clear Subscription Feed Cache: Tyhjennä tilausten ja syötteiden välimuisti
     Clear Subscription Feed Cache Confirmation: Tyhjennetäänkö tilausten ja syötteiden välimuisti?
     Subscription Feed Cache Effect: Tilaussyötteet saattavat näyttää tyhjiltä seuraavaan päivitykseen asti. Tilaukset ja profiilit eivät muutu.
-    Session Search Cache: Istunnon hakuvälimuisti
+    Session Search Cache: "Viimeaikaiset hakutulokset"
     In Memory: Muistissa
     Session Search Cache Description: '{count} haku on tallennettu muistiin, jotta takaisin siirtyminen olisi nopeampaa. Välimuisti tyhjennetään, kun OpenTubeX suljetaan. | {count} hakua on tallennettu muistiin, jotta takaisin siirtyminen olisi nopeampaa. Välimuisti tyhjennetään, kun OpenTubeX suljetaan.'
     Clear Session Search Cache: Tyhjennä istunnon hakuvälimuisti
     Clear Session Search Cache Confirmation: Tyhjennetäänkö istunnon hakuvälimuisti?
     Session Search Cache Effect: Välimuistissa olevat tulossivut poistetaan. Tallennettu hakuhistoria säilyy ennallaan.
-    HTTP Cache: HTTP-välimuisti
+    HTTP Cache: "Verkon välimuisti"
     HTTP Cache Description: Electron tallentaa verkkovastaukset levylle, jotta toistuvat pyynnöt voidaan ladata lataamatta samoja tietoja uudelleen. OpenTubeX luo välimuistin tarvittaessa uudelleen.
     Managed By Electron: Electronin hallinnoima
-    Clear HTTP Cache: Tyhjennä HTTP-välimuisti
-    Clear HTTP Cache Confirmation: Tyhjennetäänkö Electronin HTTP-välimuisti?
+    Clear HTTP Cache: "Tyhjennä verkon välimuisti"
+    Clear HTTP Cache Confirmation: "Tyhjennetäänkö verkon välimuisti?"
     HTTP Cache Effect: Kuvat ja muut verkkoresurssit saattavat latautua kerran tavallista hitaammin, kun välimuisti luodaan uudelleen.
     Tab Image Cache: Välilehtien pikkukuvat ja kanavien profiilikuvat
     Tab Image Cache Description: Tallentaa avointen ja palautettujen välilehtien esikatselukuvat ja kanavien profiilikuvat. OpenTubeX luo ne uudelleen välilehtiä käytettäessä.
@@ -1425,7 +1433,7 @@ Settings:
     Fetch Feed on Startup: Hae syöte käynnistettäessä
     Show New Content Feed: Näytä uuden sisällön syöte
     RSS Feeds: RSS-syötteet
-    Enable RSS Feeds: Ota RSS-syötteet käyttöön muille alustoille
+    Enable RSS Feeds: "Seuraa muiden verkkosivustojen RSS-syötteitä"
     Manage RSS Feeds: Hallitse RSS-syötteitä
     Show New Content Indicators: Näytä uuden sisällön ilmaisimet
     Show Scheduled Live Streams / Premieres First: Näytä ajastetut suorat lähetykset ja ensi-illat ensin
@@ -1496,7 +1504,7 @@ Settings:
       Hide: Piilota
       Collapsed: Supistettu
       Expanded: Laajennettu
-    Playing Interface Hide Delay: Käyttöliittymän piilotusviive toiston aikana
+    Playing Interface Hide Delay: "Piilota säätimet toiston aikana viiveellä"
     Hide Startup Splash: Piilota käynnistysruutu
     Hide Header Sync Indicator: Piilota sovelluksen otsakepalkin synkronoinnin ilmaisin
     Hide Repeat Stats: Piilota toistotilastot
@@ -1516,8 +1524,8 @@ Settings:
     Hide Paid Promotion Badge: Piilota maksetun mainonnan tunnus
     Show Player Controls: Näytä soittimen säätimet
     Show Video Title: Näytä videon nimi
-    Show Bottom Right Actions Dock: Näytä toimintopalkki oikeassa alakulmassa
-    Paused Interface Hide Delay: Keskeytetyn käyttöliittymän piilotusviive
+    Show Bottom Right Actions Dock: "Näytä toiminnot oikeassa alakulmassa"
+    Paused Interface Hide Delay: "Piilota säätimet tauon aikana viiveellä"
     Hide Channel Shows: Piilota kanavan Ohjelmat-välilehti
     Rows:
       Video Lists: Videoluettelot
@@ -1538,7 +1546,7 @@ Settings:
       Watched in Subscriptions: Katsotut videot tilauksissa
       Watched in Search and Recommendations: Katsotut videot haussa ja suosituksissa
       Startup Splash: Käynnistysruutu
-      Header Sync Indicator: Otsakepalkin synkronoinnin ilmaisin
+      Header Sync Indicator: "Synkronoinnin tila"
       Featured Channels: Esillä olevat kanavat
       Likes and Dislikes: Tykkäykset ja eitykkäykset
       Comment Likes: Kommenttien tykkäykset
@@ -1554,6 +1562,13 @@ Settings:
       Full Screen Video Title: Videon nimi koko ikkunan ja koko näytön tilassa
     Show Watch Dates: Näytä katselupäivät
     Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
+    Level:
+      Level: "Piilota häiriötekijät"
+      Description: "Kevyt piilottaa suositukset. Tiukka piilottaa lisäksi kommentit, live-keskustelun, katselu-, tykkäys- ja tilaajamäärät sekä Shortsit."
+      Off: "Pois"
+      Light: "Kevyt"
+      Strict: "Tiukka"
+      Custom: "Mukautettu"
   Data Settings:
     Backup separate profile data: "Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseiseen profiiliin. | Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseisiin profiileihin."
     Subscription cache file: "Tämä tiedosto tallentaa välimuistiin vain tilaustesi videot, ei kanavia. Valitse sen sijaan profiles.db tai tilausten vienti."
@@ -1826,10 +1841,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
     Segment Categories: Segmenttiluokat
+    Enable SponsorBlock Description: "Ohittaa sponsoroidut osiot, introt ja muut videoiden osat, jotka SponsorBlock-yhteisö on merkinnyt."
+    Enable SponsorBlock Submission Description: "Voit merkitä soittimessa osioita ja jakaa ne muiden katsojien kanssa."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Ota Return YouTube Dislike käyttöön
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Näyttää arvioidut ei-tykkäysmäärät Return YouTube Dislike -projektista."
   Password Dialog:
     Incorrect Password: Virheellinen salasana
     Unlock: Avaa lukitus
@@ -1850,7 +1868,7 @@ Settings:
     Off: "Pois"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Piilota tekoälyroskaa julkaisevat kanavat
+    Hide AI Slop Channels: "Piilota kanavat, jotka julkaisevat hätäisesti tehtyjä tekoälyvideoita"
     Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä, ja ne koskevat vain paikallisella API:lla ladattuja tuloksia.
     Downloading: Ladataan listoja…
     Failed to Download: Listojen lataaminen epäonnistui
@@ -1876,6 +1894,69 @@ Settings:
     Earn Channel Points: "Ansaitse kanavapisteitä ja katseluputkia"
     Synced: Synkronoitu Twitchin kanssa
     Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
+  Advanced Options: "Lisäasetukset"
+  Related Settings: "Aiheeseen liittyvät asetukset"
+  Turn Off Elsewhere: "Voit muuttaa tätä, kun poistat asetuksen ”{setting}” käytöstä kohdassa {location}."
+  Turn On Elsewhere: "Voit muuttaa tätä, kun otat asetuksen ”{setting}” käyttöön kohdassa {location}."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "mainokset, sponsorit, ohita sponsorit, introt, outrot, itsensä mainostaminen"
+      UseDeArrowTitles: "klikkiotsikot, clickbait, harhaanjohtavat otsikot"
+      UseDeArrowThumbnails: "klikkien kalastelu, clickbait, harhaanjohtavat pikkukuvat"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "ei-tykkäykset, dislike, peukut alas, arviot"
+    Theme Settings:
+      Theme and Colors: "tumma tila, vaalea tila, yötila, värit, teema"
+      Font Size: "tekstin koko, isompi teksti, pienempi teksti, fontti"
+      UI Scale: "zoomaus, koko, suurenna, pienennä"
+      TV Layout: "televisio, telkkari, kaukosäädin, sohva"
+    Parental Control Settings:
+      Show Family Friendly Only: "lapset, perhe, lasten turvallisuus, lapsilukko"
+    General Settings:
+      Locale Preference: "kieli, näyttökieli, käyttöliittymän kieli"
+      Reduced Motion:
+        Reduced Motion: "animaatiot, liike, matkapahoinvointi"
+      Data Saver Thumbnails: "mobiilidata, datan säästö, käytön mukaan laskutettava"
+      Check for Updates: "päivitys, uusi versio"
+      Default Landing Page: "etusivu, aloitussivu, kotisivu"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resoluutio, tarkkuus, laatu, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobiilidata, käytön mukaan laskutettava, kaistanleveys, datan säästö, hidas netti"
+      Buffering:
+        Preset: "pätkiminen, nykiminen, viive, sujuva toisto, mobiilidata"
+      Turn on Subtitles by Default: "tekstitys, tekstit, CC"
+      Play Next Video: "automaattinen toisto, autoplay, seuraava video"
+      Autoplay Videos: "automaattinen toisto, autoplay, toiston aloitus"
+      Use YouTube-style Shorts: "reels, lyhyet videot, pystyvideot"
+      Default Playback Rate: "nopeus, nopeammin, hitaammin"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, kelluva ikkuna, kuva kuvassa, minisoitin"
+      Normalize Loudness: "äänenvoimakkuus, kova, hiljainen, ääni"
+    Privacy Settings:
+      Remember History: "katseluhistoria, seuranta, yksityisyys"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, sensuuri, välityspalvelin"
+    Download Settings:
+      Enable Downloads: "offline, ilman yhteyttä, tallenna videot, lataa"
+    Password Settings:
+      Set Password: "lukitus, PIN, salasana, suojaa asetukset"
+    Distraction Free Settings:
+      Level:
+        Level: "keskittymistila, minimalistinen, suositukset, kommentit"
+      Digital Wellbeing:
+        Grayscale: "mustavalkoinen, harmaasävy"
+        Daily Watch Time Limit: "ruutuaika, aikaraja"
+        Take a Break Reminder: "ruutuaika, tauko"
+        Bedtime Reminder: "uni, yö, nukkumaanmeno"
+      Blocked Items:
+        Blocked Items: "estä, estolista"
+      Hide Channels: "estä kanavat, estolista"
+    Sync Settings:
+      Enable Sync: "muut laitteet, puhelin, tietokone"
+    Data Settings:
+      Export backup: "siirto uuteen laitteeseen, varmuuskopio, tallenna tiedot"
 Tutorial:
   Skip: Ohita
   Next: Seuraava
@@ -2710,7 +2791,6 @@ Tooltips:
     Voice-over Translation: Lähettää videon tunnuksen, keston ja valitun kielen epäviralliseen Yandexin selostuskäännöspalveluun, kun pyydät käännöstä. Oletusarvoisesti pois käytöstä.
     Hold to Speed Up: Voit kertoa nykyisen toistonopeuden tilapäisesti valitulla arvolla pitämällä välilyöntiä tai hiiren ykköspainiketta painettuna soittimen päällä.
     Ambient Mode: Sulauttaa videon värit soitinta ympäröivään alueeseen.
-    Default Volume: Ei käytettävissä, kun äänenvoimakkuuden muistaminen on käytössä. Poista äänenvoimakkuuden muistaminen käytöstä, jos haluat määrittää videoille kiinteän aloitusäänenvoimakkuuden.
     Parallel Segment Loading: |
       Samanaikaisesti ennen toistoa ladattavien video- ja äänisegmenttien määrä.
       Suuremmat arvot voivat auttaa hitailla tai epävakailla yhteyksillä, mutta ne käyttävät enemmän kaistanleveyttä ja muistia.
@@ -2782,8 +2862,8 @@ Tooltips:
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
     Visible Search Suggestions: "Määrittää, montako hakuhistorian merkintää ja ehdotusta hakupalkki näyttää ennen kuin sen luetteloa täytyy vierittää. Luettelo ei koskaan ulotu ikkunan alareunan yli."
     Tab Width: Tekee vaakasuuntaisen välilehtipalkin kaikista välilehdistä yhtä leveitä. Automaattinen sovittaa kunkin välilehden leveyden sen nimeen.
-    Thumbnail Size: "Muuttaa videoiden pikkukuvien kokoa ruudukoissa ja luetteloissa. Ruudukot, joissa on kiinteä sarakemäärä tai Koko leveys -näkymä, täyttävät sen sijaan jokaisen rivin, joten siellä se muuttaa vain luetteloiden pikkukuvia ja Shortseja. Puhelimen kokoisissa ikkunoissa ruudukon pikkukuvat rajoitetaan 100 %:iin."
-    Playlist Thumbnail Size: "Muuttaa videoiden pikkukuvien kokoa soittolistasivuilla. Ruudukot, joissa on kiinteä sarakemäärä tai Koko leveys -näkymä, täyttävät sen sijaan jokaisen rivin, joten siellä se muuttaa vain luetteloiden pikkukuvia ja Shortseja. Puhelimen kokoisissa ikkunoissa ruudukon pikkukuvat rajoitetaan 100 %:iin."
+    Thumbnail Size: "Muuttaa videoiden pikkukuvien kokoa ruudukoissa ja luetteloissa. Ruudukot, joissa on kiinteä sarakemäärä tai Koko leveys -asettelu, täyttävät sen sijaan jokaisen rivin, joten siellä se muuttaa vain luetteloiden pikkukuvia ja Shortseja. Puhelimen kokoisissa ikkunoissa ruudukon pikkukuvat rajoitetaan 100 %:iin."
+    Playlist Thumbnail Size: "Muuttaa videoiden pikkukuvien kokoa soittolistasivuilla. Ruudukot, joissa on kiinteä sarakemäärä tai Koko leveys -asettelu, täyttävät sen sijaan jokaisen rivin, joten siellä se muuttaa vain luetteloiden pikkukuvia ja Shortseja. Puhelimen kokoisissa ikkunoissa ruudukon pikkukuvat rajoitetaan 100 %:iin."
     UI Density: "Muuttaa välistystä luetteloissa, valikoissa, sivupalkissa ja asetuksissa."
     Show Progress as Notification: Näyttää taustatoimintojen, kuten tilausten päivityksen ja ylläpidettyjen työkalujen latausten, etenemisen jatkuvassa ilmoituksessa yleisen edistymispalkin sijaan.
     Always Show Scrollbars: Pitää vierityspalkit aina näkyvissä. Kun asetus on poistettu käytöstä, ne häipyvät pian hiiren liikkeen pysähdyttyä ja tulevat uudelleen näkyviin heti, kun hiirtä liikutetaan.

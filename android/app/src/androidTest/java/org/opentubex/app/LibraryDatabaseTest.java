@@ -109,6 +109,33 @@ public class LibraryDatabaseTest {
         }
     }
 
+    @Test
+    public void changeStampChangesOnlyWhenAWriteCommits() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File directory = new File(context.getCacheDir(), "library-test");
+        try (LibraryDatabase database = new LibraryDatabase(directory, "stamp");
+             LibraryDatabase other = new LibraryDatabase(directory, "stamp")) {
+            database.drop();
+            JSONArray schema = list(statement("CREATE TABLE IF NOT EXISTS docs (id PRIMARY KEY NOT NULL, data TEXT NOT NULL) WITHOUT ROWID"));
+            database.execute(schema, false);
+            String stamp = database.changeStamp();
+
+            // Opening a datastore runs statements like these before its first read.
+            database.execute(schema, false);
+            database.execute(list(statement("SELECT count(*) FROM docs")), false);
+            assertEquals(stamp, database.changeStamp());
+
+            database.execute(list(statement("INSERT INTO docs VALUES (?, ?)", "own", "{}")), true);
+            assertNotEquals(stamp, database.changeStamp());
+
+            // Another connection, like the renderer that syncs in the background.
+            stamp = database.changeStamp();
+            other.execute(list(statement("INSERT INTO docs VALUES (?, ?)", "other", "{}")), true);
+            assertNotEquals(stamp, database.changeStamp());
+            database.drop();
+        }
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsNamesOutsideTheLibraryDirectory() {
         new LibraryDatabase(new File("/tmp"), "../settings");

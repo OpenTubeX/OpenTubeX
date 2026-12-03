@@ -31,7 +31,7 @@ test('Distraction Free hides playlist stats and saves the preference', async ({ 
   await expect(stats).toContainText('Total time: 1:05')
 
   const focus = await goToSettingsSection(page, 'focus')
-  const toggle = focus.getByRole('checkbox', { name: 'Hide Playlist Stats' })
+  const toggle = focus.getByRole('checkbox', { name: 'Hide playlist stats' })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
   await expect(toggle).toBeChecked()
@@ -44,5 +44,5 @@ test('Distraction Free hides playlist stats and saves the preference', async ({ 
 
   const { page: relaunched } = await app.relaunch()
   const restored = await goToSettingsSection(relaunched, 'focus')
-  await expect(restored.getByRole('checkbox', { name: 'Hide Playlist Stats' })).toBeChecked()
+  await expect(restored.getByRole('checkbox', { name: 'Hide playlist stats' })).toBeChecked()
 })

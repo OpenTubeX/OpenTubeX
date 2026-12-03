@@ -5,9 +5,9 @@ test.describe('standard form controls', () => {
 
   test('edits playback speed numbers and names with shared fields at wide and narrow widths', { tag: '@scale' }, async ({ app, page }) => {
     await goToSettingsSection(page, 'playback')
-    await page.getByRole('button', { name: 'Customize Quick Playback Speed Bar' }).click()
+    await page.getByRole('button', { name: 'Customize quick playback speed bar' }).click()
     const row = page.locator('.quickPlaybackSpeedEntry').first()
-    const speed = row.getByRole('spinbutton', { name: 'Playback Speed', exact: true })
+    const speed = row.getByRole('spinbutton', { name: 'Playback speed', exact: true })
     await expect(row.locator('[data-icon="gauge-high"]')).toBeVisible()
     await speed.fill('1.25')
     await speed.press('Tab')
@@ -61,9 +61,9 @@ test.describe('standard form controls', () => {
       })
     })
     await goToSettingsSection(page, 'playback')
-    await page.getByRole('button', { name: 'Customize Quick Playback Speed Bar' }).click()
+    await page.getByRole('button', { name: 'Customize quick playback speed bar' }).click()
     const row = page.locator('.quickPlaybackSpeedEntry').first()
-    const speed = row.getByRole('spinbutton', { name: 'Playback Speed', exact: true })
+    const speed = row.getByRole('spinbutton', { name: 'Playback speed', exact: true })
     await speed.fill('1.25')
     await speed.press('Tab')
     await expect.poll(() => app.electronApp.evaluate(() => typeof globalThis.releaseQuickPlaybackSpeedWrite)).toBe('function')
@@ -83,7 +83,7 @@ test.describe('standard form controls', () => {
     await setWindowSize(app, page, { width: 900, height: 560 })
     await page.evaluate(value => window.$store.dispatch('updateQuickPlaybackSpeedBarOptions', value), options)
     await goToSettingsSection(page, 'playback')
-    await page.getByRole('button', { name: 'Customize Quick Playback Speed Bar' }).click()
+    await page.getByRole('button', { name: 'Customize quick playback speed bar' }).click()
     const scroller = page.locator('.quickPlaybackSpeedScroll')
     const entries = scroller.locator('.quickPlaybackSpeedEntry')
     await expect(entries).toHaveCount(12)
@@ -95,7 +95,7 @@ test.describe('standard form controls', () => {
     await expectOverlayScrollRange(scroller)
 
     await scrollToEnd()
-    await page.getByRole('button', { name: 'Reset to Defaults' }).click()
+    await page.getByRole('button', { name: 'Reset to defaults' }).click()
     await expect.poll(() => entries.count()).toBeLessThan(11)
     await expectOverlayScrollRange(scroller)
 

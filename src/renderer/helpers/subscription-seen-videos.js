@@ -1,4 +1,4 @@
-import { computed, isReactive, shallowRef } from 'vue'
+import { computed, isReactive, shallowRef, toRaw } from 'vue'
 import { mergeSubscriptionSeenVideos } from '../../subscriptionSeenVideos.js'
 import { isHistoryEntryWatched } from '../../history.js'
 import { mergeSubscriptionSeenPosts } from '../../subscriptionSeenPosts.js'
@@ -66,14 +66,25 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
           let channel = selectors.channels.get(cached)
           if (!channel) {
             // Retain each channel's ID list and effective marks across edits to
-            // the shared seen list. Opening one video must not reprocess every
-            // cached video or recreate unchanged channel objects.
-            const ids = computed(() => cached[entriesKey].map(entry => entry[idKey]))
+            // the shared seen list. Opening one video must not reapply marks to
+            // every cached video or recreate unchanged channel objects.
+            // Entries keep their IDs, so only the list is tracked. Reading each
+            // entry through its proxy would make every cached entry reactive at
+            // startup, while `includes` tracks any change to the list as a whole.
+            const ids = computed(() => {
+              const list = cached[entriesKey]
+              list.includes(undefined)
+              return toRaw(list).map(entry => entry[idKey])
+            })
             const marks = computed(previous => {
               const index = selectors.index.value
+              // Depend on any change to the marks rather than on each ID, which
+              // would add a dependency per cached entry. The comparison below
+              // keeps the channel unchanged unless its own marks changed.
+              const lookup = index.size === 0 ? index : toRaw(index)
               const relevant = new Map()
               for (const id of ids.value) {
-                const seen = index.get(id)
+                const seen = lookup.get(id)
                 if (seen) relevant.set(id, seen)
               }
               if (previous?.size === relevant.size && [...relevant].every(([id, seen]) => {
@@ -101,21 +112,24 @@ function applySubscriptionSeenEntriesToCache(cache, seenEntries, entriesKey, idK
 
 function applySeenEntriesToChannel(cached, byId, entriesKey, idKey, ids, scope = null) {
   if (byId.size === 0 && scope === null) return cached
+  let changed = false
   const entries = cached[entriesKey].map((cachedVideo, index) => {
-    const video = feedEntryInScope(cachedVideo, scope)
-    const seen = byId.get(ids ? ids[index] : video[idKey])
-    if (!seen) return video
-    if (seen.unseenAt >= seen.seenAt) {
-      return video.isNewInSubscriptionFeed ? video : { ...video, isNewInSubscriptionFeed: true }
-    }
-    // A members-only upload becoming public is new content again.
-    if (!video.isNewInSubscriptionFeed ||
-        (seen.isMembersOnly && video.isMembersOnly === false)) return video
-    return { ...video, isNewInSubscriptionFeed: false }
+    const video = applySeenMark(feedEntryInScope(cachedVideo, scope), byId.get(ids ? ids[index] : cachedVideo[idKey]))
+    if (video !== cachedVideo) changed = true
+    return video
   })
-  return entries.every((video, index) => video === cached[entriesKey][index])
-    ? cached
-    : { ...cached, [entriesKey]: entries }
+  return changed ? { ...cached, [entriesKey]: entries } : cached
+}
+
+function applySeenMark(video, seen) {
+  if (!seen) return video
+  if (seen.unseenAt >= seen.seenAt) {
+    return video.isNewInSubscriptionFeed ? video : { ...video, isNewInSubscriptionFeed: true }
+  }
+  // A members-only upload becoming public is new content again.
+  if (!video.isNewInSubscriptionFeed ||
+      (seen.isMembersOnly && video.isMembersOnly === false)) return video
+  return { ...video, isNewInSubscriptionFeed: false }
 }
 
 // Merges the marks of the data scope the store shows, whose history the

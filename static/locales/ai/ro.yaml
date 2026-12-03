@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Temă, aspect, navigare și liste de videoclipuri
     Content appearance: Liste de videoclipuri și miniaturi
     Layout: Aranjament
-    Playback Description: Setări implicite ale playerului, subtitrări și setări pentru fiecare canal
+    Playback Description: "Calitate, memorie tampon, comenzile playerului, subtitrări și setări pentru fiecare canal"
     Subscriptions Description: Reîmprospătarea fluxurilor, notificări despre videoclipuri noi și fluxuri RSS
     Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Conturi și sincronizare"
     Accounts and Sync Description: "Cont YouTube, cont pe serverul de sincronizare și asocierea dispozitivelor"
     Advanced: Avansat
-    Advanced Description: Backenduri, memorie tampon, instrumente externe, proxy și diagnosticare
+    Advanced Description: "Backenduri, instrumente externe, proxy și diagnosticare"
     Alternative providers: Furnizori de videoclipuri și metadate
     Providers: Furnizori
     System: Sistem
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Încărcarea mai multor file
       Unloading Tabs: Descărcarea din memorie a mai multor file
       Refreshing All Feeds: Reîmprospătarea multor abonamente
-    Remember Tab Navigation History: Reține istoricul de navigare al filelor
+    Remember Tab Navigation History: "Reține istoricul Înapoi și Înainte al filelor"
     New Tab Position:
       New Tab Position: Deschide filele noi
       At the end: La sfârșit
@@ -672,10 +672,10 @@ Settings:
       All Languages: Toate limbile
       Readable Languages: Limbi pe care le citiți
     Playlist View Type:
-      Playlist View Type: Tipul vizualizării playlistului
+      Playlist View Type: "Aspectul playlisturilor"
     Show Thumbnail Previews: Afișează previzualizările miniaturilor
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Buton suplimentar de acțiune pe miniatură
+      Extra Thumbnail Action Button: "Buton suplimentar pe miniaturi"
       None: Niciunul
       Mark as Watched: Marchează ca vizionat
       Copy YouTube Link: Copiază linkul YouTube
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tabletă'
     Video View Type:
       Full Width: Lățime completă
-      Per-Page View Types: Tipuri de vizualizare pe pagină
+      Per-Page View Types: "Aspect pe pagină"
       Global Setting: Folosește setarea globală ({viewType})
       For Page: Tip de vizualizare video pentru {page}
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Limba conținutului
       App Language: Limba aplicației
   Context Menu Search Settings:
-    Context Menu Search Settings: Căutare din meniul contextual
+    Context Menu Search Settings: "Caută textul selectat"
     Description: Alegeți motoarele de căutare care apar când faceți clic dreapta pe textul selectat. Căutările se deschid în browserul implicit.
     Icon Hint: Activarea unui motor contactează site-ul acestuia pentru a încărca faviconul.
     Engine Name: Numele motorului
@@ -774,7 +774,7 @@ Settings:
       Bar: Bară
       Dot: Punct (clasic)
     UI Density:
-      UI Density: "Densitatea interfeței"
+      UI Density: "Spațiere"
       Compact: "Compactă"
       Default: "Implicită"
       Comfortable: "Confortabilă"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Mută Descărcări în antetul aplicației
     Move Settings to App Header: Mută Setări în antetul aplicației
     Hide Side Bar on Watch Pages: Ascunde bara laterală pe paginile de vizionare
-    UI Roundness: Rotunjirea interfeței
+    UI Roundness: "Rotunjirea colțurilor"
     Scrollbar Width: Lățimea barei de derulare
     Scroll Speed: Viteza de derulare
     Animation Speed: Viteza animațiilor
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Orizontal, jos
       Vertical Left: Vertical, în stânga
       Vertical Right: Vertical, în dreapta
-    Show Toast Timeout Indicator: Afișează indicatorul duratei notificărilor temporare
-    Use Grid Player Menu: Folosește meniul playerului sub formă de grilă
+    Show Toast Timeout Indicator: "Afișează cât timp rămân vizibile mesajele pop-up"
+    Use Grid Player Menu: "Afișează meniul playerului sub formă de grilă"
     Show Progress as Notification: Afișează progresul ca notificare
     Operation in Progress: Operațiune în curs
     Toast Position:
-      Test Toast: Notificare de test
-      Toast Position: Poziția notificărilor temporare
+      Test Toast: "Afișează un mesaj de test"
+      Toast Position: "Poziția mesajelor pop-up"
       Bottom Left: Jos, în stânga
       Bottom Center: Jos, în centru
       Bottom Right: Jos, în dreapta
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Pauză minimă înainte de derulare"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizează volumul'
-    Pause on Stream Recovery: "Pauză la recuperarea fluxului"
+    Pause on Stream Recovery: "Pune pauză după erori de redare"
     Pause When Muted: "Întrerupe la dezactivarea sunetului"
     Buffering:
       Buffering: Memorie tampon
@@ -1068,8 +1068,8 @@ Settings:
     Keep Playing After Leaving Video: Continuă redarea după părăsirea unui videoclip
     Keep Player Visible When Scrolling: Păstrează playerul vizibil la derulare
     Keep Player Visible When Scrolling Tooltip: Playerul este fixat doar cât timp ocupă cel mult jumătate din înălțimea ferestrei. Altfel, de exemplu pe telefoane în modul peisaj sau în ferestre late, se afișează în schimb mini playerul.
-    Multiply Seek Interval by Playback Rate: Înmulțește intervalul de salt cu viteza de redare
-    Show Playback Rate Adjusted Timestamp: Afișează marcajul temporal ajustat la viteza de redare
+    Multiply Seek Interval by Playback Rate: "Sări mai departe la viteze mai mari"
+    Show Playback Rate Adjusted Timestamp: "Afișează timpii ajustați la viteza de redare"
     Use YouTube-style Shorts: Folosește videoclipuri Shorts în stil YouTube
     Loop Shorts: Redă videoclipurile Shorts în buclă
     Autoplay Next Short: Redă automat următorul videoclip Shorts
@@ -1077,7 +1077,7 @@ Settings:
     Skip Silence: Omite liniștea
     Enable Skip Silence by Default: Activează implicit omiterea liniștii
     Enable Video Zoom: Activează mărirea videoclipului
-    Enable Seek History: Activează istoricul salturilor
+    Enable Seek History: "Reține de unde ai sărit"
     Voice-over Translation:
       Title: Traducere vocală
       Attribution: (oferită de Yandex)
@@ -1126,6 +1126,7 @@ Settings:
       Timestamp Notes: Note cu marcaj temporal
       Volume: Volum
       Seeking: Derulare
+      Video and Audio: "Video și audio"
     Enable FCast: "Activează FCast"
     Screenshot:
       Legacy Formats: "Formate mai vechi"
@@ -1162,6 +1163,13 @@ Settings:
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
+    Data Saver:
+      Data Saver: "Economizor de date"
+      Description: "Folosește mai puține date prin calitate video mai mică, miniaturi mai mici și mai puțină memorie tampon."
+      Off: "Dezactivat"
+      Metered: "În rețelele contorizate"
+      Always: "Întotdeauna"
+      Custom: "Personalizat"
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -1331,7 +1339,7 @@ Settings:
     Week Starts On: Săptămâna începe
     Cache Video Metadata: Istoricul metadatelor
     Cache Video Metadata Tooltip: Păstrează toate versiunile metadatelor acceptate pentru videoclipurile vizitate, inclusiv titlurile, miniaturile și descrierile. Păstrează și titlurile afișate în fluxurile de abonamente. Este dezactivată implicit deoarece stocarea istoricului metadatelor ocupă mai mult spațiu pe disc.
-    Watched Percentage Threshold: Pragul procentual pentru vizionare
+    Watched Percentage Threshold: "Consideră videoclipurile vizionate după"
     Watched Percentage Threshold Tooltip: Videoclipurile sunt marcate ca vizionate după atingerea procentului selectat și când au rămas cel mult 2 minute. La 0%, sunt marcate când începe redarea. La 100%, sunt marcate la încheierea redării.
     Clear Video Metadata Cache: Golește memoria cache a metadatelor video
     Are you sure you want to clear the video metadata cache?: Sigur doriți să ștergeți din memoria cache titlurile, miniaturile și descrierile videoclipurilor?
@@ -1354,7 +1362,7 @@ Settings:
     Clear Download History Confirmation: Ștergeți toate înregistrările descărcărilor încheiate?
     Download Files Stay On Disk: Fișierele descărcate vor rămâne pe disc, dar nu vor mai apărea pe pagina Descărcări.
     Clear Records: Șterge înregistrările
-    Replaceable Caches: Memorii cache care pot fi înlocuite
+    Replaceable Caches: "Date temporare"
     Application Caches: Memorii cache ale aplicației
     Browser Caches: Memorii cache ale browserului
     Browser Caches Hint: Memoriile cache Chromium pentru HTTP, GPU, cod, shadere, service worker și dicționare.
@@ -1368,17 +1376,17 @@ Settings:
     Clear Subscription Feed Cache: Golește memoria cache pentru abonamente și fluxuri
     Clear Subscription Feed Cache Confirmation: Goliți memoria cache pentru abonamente și fluxuri?
     Subscription Feed Cache Effect: Fluxurile de abonamente pot apărea goale până când sunt reîmprospătate. Abonamentele și profilurile nu vor fi modificate.
-    Session Search Cache: Memoria cache a căutărilor din sesiune
+    Session Search Cache: "Rezultate recente ale căutărilor"
     In Memory: În memorie
     Session Search Cache Description: '{count} căutare este păstrată în memorie pentru o navigare înapoi mai rapidă. Această memorie cache este eliminată la închiderea OpenTubeX. | {count} căutări sunt păstrate în memorie pentru o navigare înapoi mai rapidă. Această memorie cache este eliminată la închiderea OpenTubeX. | {count} de căutări sunt păstrate în memorie pentru o navigare înapoi mai rapidă. Această memorie cache este eliminată la închiderea OpenTubeX.'
     Clear Session Search Cache: Golește memoria cache a căutărilor din sesiune
     Clear Session Search Cache Confirmation: Goliți memoria cache a căutărilor din sesiune?
     Session Search Cache Effect: Paginile cu rezultate din memoria cache vor fi eliminate. Istoricul căutărilor salvat nu va fi modificat.
-    HTTP Cache: Memorie cache HTTP
+    HTTP Cache: "Memorie cache de rețea"
     HTTP Cache Description: Electron stochează răspunsurile de rețea pe disc, astfel încât solicitările repetate să se poată încărca fără a descărca din nou aceleași date. OpenTubeX recreează această memorie cache când este necesar.
     Managed By Electron: Gestionată de Electron
-    Clear HTTP Cache: Golește memoria cache HTTP
-    Clear HTTP Cache Confirmation: Goliți memoria cache HTTP a Electron?
+    Clear HTTP Cache: "Golește memoria cache de rețea"
+    Clear HTTP Cache Confirmation: "Golești memoria cache de rețea?"
     HTTP Cache Effect: Imaginile și alte resurse de rețea se pot încărca mai lent o dată, în timp ce memoria cache este refăcută.
     Tab Image Cache: Miniaturile filelor și avatarurile canalelor
     Tab Image Cache Description: Stochează imagini de previzualizare și avataruri de canal pentru filele deschise și restaurate. OpenTubeX le recreează pe măsură ce filele sunt folosite.
@@ -1427,7 +1435,7 @@ Settings:
     Fetch Feed on Startup: Preia fluxul la pornire
     Show New Content Feed: Afișează fluxul de conținut nou
     RSS Feeds: Fluxuri RSS
-    Enable RSS Feeds: Activați fluxurile RSS pentru alte platforme
+    Enable RSS Feeds: "Urmărește fluxuri RSS de pe alte site-uri"
     Manage RSS Feeds: Gestionare fluxuri RSS
     Show New Content Indicators: Afișează indicatoarele de conținut nou
     Show Scheduled Live Streams / Premieres First: Afișează primele transmisiunile în direct și premierele programate
@@ -1498,7 +1506,7 @@ Settings:
       Hide: Ascunde
       Collapsed: Restrânse
       Expanded: Extinse
-    Playing Interface Hide Delay: Întârziere la ascunderea interfeței în timpul redării
+    Playing Interface Hide Delay: "Ascunde comenzile în timpul redării după"
     Hide Startup Splash: Ascunde ecranul de pornire
     Hide Header Sync Indicator: Ascunde indicatorul de sincronizare din antetul aplicației
     Hide Repeat Stats: Ascunde statisticile de repetare
@@ -1518,8 +1526,8 @@ Settings:
     Hide Paid Promotion Badge: Ascunde insigna de promovare plătită
     Show Player Controls: Afișează comenzile playerului
     Show Video Title: Afișează titlul videoclipului
-    Show Bottom Right Actions Dock: Afișează panoul de acțiuni din dreapta jos
-    Paused Interface Hide Delay: Întârzierea ascunderii interfeței în pauză
+    Show Bottom Right Actions Dock: "Afișează acțiunile din dreapta jos"
+    Paused Interface Hide Delay: "Ascunde comenzile în pauză după"
     Add: Adaugă
     Remove: Elimină
     Hide Channel Shows: Ascunde fila „Emisiuni” a canalului
@@ -1542,7 +1550,7 @@ Settings:
       Watched in Subscriptions: Videoclipuri vizionate în abonamente
       Watched in Search and Recommendations: Videoclipuri vizionate în căutare și recomandări
       Startup Splash: Ecran de pornire
-      Header Sync Indicator: Indicator de sincronizare din antet
+      Header Sync Indicator: "Starea sincronizării"
       Featured Channels: Canale recomandate
       Likes and Dislikes: Like-uri și dislike-uri
       Comment Likes: Aprecierile comentariilor
@@ -1558,6 +1566,13 @@ Settings:
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
+    Level:
+      Level: "Ascunde distragerile"
+      Description: "Ușor ascunde recomandările. Strict ascunde și comentariile, chatul live, numărul de vizionări, aprecieri și abonați, precum și Shorturile."
+      Off: "Dezactivat"
+      Light: "Ușor"
+      Strict: "Strict"
+      Custom: "Personalizat"
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -1842,10 +1857,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Afișează întotdeauna insigna DeArrow
     Segment Categories: Categorii de segmente
+    Enable SponsorBlock Description: "Sare peste segmentele sponsorizate, introduceri și alte părți ale videoclipurilor marcate de comunitatea SponsorBlock."
+    Enable SponsorBlock Submission Description: "Îți permite să marchezi segmente în player pentru a le împărtăși cu alți spectatori."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activează Return YouTube Dislike
     Return YouTube Dislike Url: URL API
+    Enable Return YouTube Dislike Description: "Afișează numărul estimat de dislike-uri din proiectul Return YouTube Dislike."
   Parental Control Settings:
     Disable Channel Links: Dezactivează linkurile canalelor
   Password Dialog:
@@ -1870,7 +1888,7 @@ Settings:
     Off: "Dezactivat"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Ascunde canalele cu conținut IA de proastă calitate
+    Hide AI Slop Channels: "Ascunde canalele care publică videoclipuri IA făcute fără efort"
     Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi și se aplică doar rezultatelor încărcate cu API-ul local.
     Downloading: Se descarcă listele…
     Failed to Download: Listele nu au putut fi descărcate
@@ -1896,6 +1914,69 @@ Settings:
     Earn Channel Points: "Câștigă puncte de canal și serii de vizionare"
     Synced: Sincronizat cu Twitch
     Sync Failed: "Sincronizarea cu Twitch nu a reușit: {error}"
+  Advanced Options: "Opțiuni avansate"
+  Related Settings: "Setări asociate"
+  Turn Off Elsewhere: "Dezactivează „{setting}” în {location} pentru a modifica această opțiune."
+  Turn On Elsewhere: "Activează „{setting}” în {location} pentru a modifica această opțiune."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reclame, sponsori, sări peste sponsori, intro, outro, autopromovare"
+      UseDeArrowTitles: "clickbait, momeală, titluri înșelătoare"
+      UseDeArrowThumbnails: "clickbait, momeală, miniaturi înșelătoare"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislike, nu-mi place, număr de dislike-uri, evaluări"
+    Theme Settings:
+      Theme and Colors: "mod întunecat, mod luminos, mod de noapte, temă întunecată, culori"
+      Font Size: "dimensiunea textului, text mai mare, text mai mic, font"
+      UI Scale: "zoom, mărime, mai mare, mai mic"
+      TV Layout: "televizor, TV, telecomandă, canapea"
+    Parental Control Settings:
+      Show Family Friendly Only: "copii, familie, control parental, siguranța copiilor"
+    General Settings:
+      Locale Preference: "limbă, limba aplicației, limba interfeței"
+      Reduced Motion:
+        Reduced Motion: "animații, mișcare, rău de mișcare, amețeală"
+      Data Saver Thumbnails: "date mobile, economisire date, rețea contorizată, trafic"
+      Check for Updates: "actualizare, update, versiune nouă"
+      Default Landing Page: "pagină principală, pagină de start, acasă"
+    Player Settings:
+      Default Quality:
+        Default Quality: "rezoluție, calitate, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "date mobile, rețea contorizată, lățime de bandă, economisire date, internet lent"
+      Buffering:
+        Preset: "sacadat, întreruperi, lag, redare fluidă, date mobile, încărcare"
+      Turn on Subtitles by Default: "subtitrări, subtitrare, CC"
+      Play Next Video: "redare automată, autoplay, următorul videoclip"
+      Autoplay Videos: "redare automată, autoplay, pornire automată"
+      Use YouTube-style Shorts: "reels, videoclipuri scurte, videoclipuri verticale"
+      Default Playback Rate: "viteză, mai repede, mai încet"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, imagine în imagine, fereastră plutitoare, mini player"
+      Normalize Loudness: "volum, tare, încet, nivel sonor"
+    Privacy Settings:
+      Remember History: "istoric de vizionare, urmărire, confidențialitate"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, cenzură, proxy"
+    Download Settings:
+      Enable Downloads: "offline, salvare videoclipuri, descărcare"
+    Password Settings:
+      Set Password: "blocare, PIN, protejare setări, parolă"
+    Distraction Free Settings:
+      Level:
+        Level: "mod concentrare, minimalist, distrageri, recomandări, comentarii"
+      Digital Wellbeing:
+        Grayscale: "alb-negru, nuanțe de gri"
+        Daily Watch Time Limit: "timp petrecut pe ecran, limită de timp, timp de vizionare"
+        Take a Break Reminder: "timp petrecut pe ecran, pauză"
+        Bedtime Reminder: "somn, noapte, ora de culcare"
+      Blocked Items:
+        Blocked Items: "blocare, listă de blocare, listă neagră"
+      Hide Channels: "blocare canale, listă de blocare, listă neagră"
+    Sync Settings:
+      Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
+    Data Settings:
+      Export backup: "mutare pe un dispozitiv nou, salvare date, copie de rezervă"
 Tutorial:
   Skip: Omite
   Next: Înainte
@@ -2756,7 +2837,6 @@ Tooltips:
     Voice-over Translation: Trimite ID-ul videoclipului, durata și limba selectată serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere. Opțiunea este dezactivată implicit.
     Hold to Speed Up: Țineți apăsată bara de spațiu sau butonul stâng al mouse-ului deasupra playerului pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
     Ambient Mode: Îmbină culorile videoclipului cu zona din jurul playerului.
-    Default Volume: Opțiune dezactivată cât timp „Reține volumul” este activată. Dezactivați „Reține volumul” pentru a seta un volum inițial fix pentru fiecare videoclip.
     Parallel Segment Loading: |
       Numărul de segmente video și audio care se încarcă simultan înaintea redării.
       Valorile mai mari pot fi utile în cazul conexiunilor lente sau instabile, dar folosesc mai multă lățime de bandă și memorie.
@@ -2828,8 +2908,8 @@ Tooltips:
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
     Tab Width: Atribuie aceeași lățime fiecărei file din bara de file orizontală. Automat dimensionează fiecare filă după titlul ei.
-    Thumbnail Size: "Scalează miniaturile videoclipurilor în grile și liste. Grilele cu un număr fix de coloane sau tipul de vizualizare Lățime completă umplu în schimb fiecare rând, așa că acolo modifică doar miniaturile din liste și Shorts. În ferestrele de mărimea unui telefon, miniaturile din grilă sunt limitate la 100%."
-    Playlist Thumbnail Size: "Scalează miniaturile videoclipurilor pe paginile playlisturilor. Grilele cu un număr fix de coloane sau tipul de vizualizare Lățime completă umplu în schimb fiecare rând, așa că acolo modifică doar miniaturile din liste și Shorts. În ferestrele de mărimea unui telefon, miniaturile din grilă sunt limitate la 100%."
+    Thumbnail Size: "Scalează miniaturile videoclipurilor în grile și liste. Grilele cu un număr fix de coloane sau aspectul Lățime completă umplu în schimb fiecare rând, așa că acolo modifică doar miniaturile din liste și Shorturile. În ferestrele de mărimea unui telefon, miniaturile din grilă sunt limitate la 100%."
+    Playlist Thumbnail Size: "Scalează miniaturile videoclipurilor pe paginile playlisturilor. Grilele cu un număr fix de coloane sau aspectul Lățime completă umplu în schimb fiecare rând, așa că acolo modifică doar miniaturile din liste și Shorturile. În ferestrele de mărimea unui telefon, miniaturile din grilă sunt limitate la 100%."
     UI Density: "Schimbă spațierea din liste, meniuri, bara laterală și Setări."
     Show Progress as Notification: Afișează o notificare persistentă cu progresul în timp real pentru operațiunile din fundal, cum ar fi reîmprospătarea abonamentelor și descărcarea instrumentelor gestionate, în locul barei globale de progres.
     Always Show Scrollbars: Păstrează barele de derulare vizibile permanent. Când opțiunea este dezactivată, acestea dispar treptat la scurt timp după ce opriți mișcarea mouse-ului și reapar imediat ce îl mișcați din nou.

@@ -638,7 +638,7 @@ Settings:
     Appearance Description: Tema, išdėstymas, naršymas ir vaizdo įrašų sąrašai
     Content appearance: Vaizdo įrašų sąrašai ir miniatiūros
     Layout: Išdėstymas
-    Playback Description: Leistuvo numatytosios nuostatos, subtitrai ir kiekvieno kanalo nustatymai
+    Playback Description: "Kokybė, buferizavimas, grotuvo valdikliai, subtitrai ir kiekvieno kanalo nustatymai"
     Subscriptions Description: Kanalų atnaujinimas, pranešimai apie naujus vaizdo įrašus ir RSS kanalai
     Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
@@ -651,7 +651,7 @@ Settings:
     Accounts and Sync: "Paskyros ir sinchronizavimas"
     Accounts and Sync Description: "YouTube paskyra, sinchronizavimo serverio paskyra ir įrenginių susiejimas"
     Advanced: Išplėstiniai
-    Advanced Description: Vidinės sistemos, buferizavimas, išoriniai įrankiai, tarpinis serveris ir diagnostika
+    Advanced Description: "Vidinės sistemos, išoriniai įrankiai, tarpinis serveris ir diagnostika"
     Alternative providers: Vaizdo įrašų ir metaduomenų teikėjai
     Providers: Teikėjai
     System: Sistema
@@ -744,7 +744,7 @@ Settings:
       Unloading Tabs: Iškeliant kelis skirtukus
       Refreshing All Feeds: Atnaujinant daug prenumeratų
     Open Deep Links In New Window: „OpenTubeX“ perduotus URL atverti naujame lange
-    Remember Tab Navigation History: Įsiminti naršymo skirtukuose istoriją
+    Remember Tab Navigation History: "Įsiminti skirtukų naršymo atgal ir pirmyn istoriją"
     Auto Load Next Page:
       Label: Automatiškai įkelti kitą puslapį
       Lists Tooltip: Automatiškai įkelti papildomus srautų, paieškos rezultatų ir kitų sąrašų puslapius.
@@ -791,13 +791,13 @@ Settings:
       All Languages: Visos kalbos
       Readable Languages: Kalbos, kurias suprantate
     Playlist View Type:
-      Playlist View Type: Grojaraščio rodinys
+      Playlist View Type: "Grojaraščio išdėstymas"
     Thumbnail Preference:
       Hidden: Paslėpti
       Blur: Sulieti
     Show Thumbnail Previews: Rodyti miniatiūrų peržiūras
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Papildomas miniatiūros veiksmo mygtukas
+      Extra Thumbnail Action Button: "Papildomas mygtukas ant miniatiūrų"
       None: Nėra
       Mark as Watched: Pažymėti kaip peržiūrėtą
       Copy YouTube Link: Kopijuoti „YouTube“ nuorodą
@@ -809,7 +809,7 @@ Settings:
       Tablet: 'Planšetinis kompiuteris'
     Video View Type:
       Full Width: Visas plotis
-      Per-Page View Types: Atvaizdavimo tipai pagal puslapį
+      Per-Page View Types: "Išdėstymas pagal puslapį"
       Global Setting: Naudoti bendrąjį nustatymą ({viewType})
       For Page: "Vaizdo įrašų atvaizdavimo tipas: {page}"
     Grid Columns:
@@ -857,7 +857,7 @@ Settings:
       Content Language: Turinio kalba
       App Language: Programos kalba
   Context Menu Search Settings:
-    Context Menu Search Settings: Paieška kontekstiniame meniu
+    Context Menu Search Settings: "Ieškoti pažymėto teksto"
     Description: Pasirinkite paieškos sistemas, rodomas spustelėjus pažymėtą tekstą dešiniuoju pelės mygtuku. Paieškos rezultatai atveriami numatytojoje naršyklėje.
     Icon Hint: Įjungus paieškos sistemą, susisiekiama su jos svetaine ir įkeliama svetainės piktograma.
     Engine Name: Paieškos sistemos pavadinimas
@@ -894,7 +894,7 @@ Settings:
       Bar: Juosta
       Dot: Taškas (klasikinis)
     UI Density:
-      UI Density: "Sąsajos tankis"
+      UI Density: "Tarpai"
       Compact: "Kompaktiškas"
       Default: "Numatytasis"
       Comfortable: "Erdvus"
@@ -905,7 +905,7 @@ Settings:
     Move Downloads to App Header: Atsisiuntimus perkelti į programos antraštę
     Move Settings to App Header: Nustatymus perkelti į programos antraštę
     Hide Side Bar on Watch Pages: Vaizdo įrašų puslapiuose slėpti šoninę juostą
-    UI Roundness: Sąsajos kampų apvalumas
+    UI Roundness: "Kampų apvalumas"
     Scrollbar Width: Slankjuostės plotis
     Scroll Speed: Slinkimo greitis
     Animation Speed: Animacijos greitis
@@ -926,13 +926,13 @@ Settings:
       Horizontal Bottom: Horizontaliai apačioje
       Vertical Left: Vertikaliai kairėje
       Vertical Right: Vertikaliai dešinėje
-    Show Toast Timeout Indicator: Rodyti iškylančiojo pranešimo trukmės indikatorių
-    Use Grid Player Menu: Leistuvo meniu rodyti kaip tinklelį
+    Show Toast Timeout Indicator: "Rodyti, kiek laiko matomi iškylantieji pranešimai"
+    Use Grid Player Menu: "Rodyti grotuvo meniu kaip tinklelį"
     Show Progress as Notification: Eigą rodyti pranešime
     Operation in Progress: Vykdoma operacija
     Toast Position:
-      Test Toast: Bandomasis pranešimas
-      Toast Position: Iškylančiojo pranešimo vieta
+      Test Toast: "Rodyti bandomąjį pranešimą"
+      Toast Position: "Iškylančiųjų pranešimų vieta"
       Bottom Left: Apačioje kairėje
       Bottom Center: Apačioje per vidurį
       Bottom Right: Apačioje dešinėje
@@ -1152,7 +1152,7 @@ Settings:
     Normalize Loudness: 'Normalizuoti garsumą'
     Default Media Format:
       Default Media Format: 'Numatytasis medijos formatas'
-    Pause on Stream Recovery: "Pristabdyti atkuriant srautą"
+    Pause on Stream Recovery: "Pristabdyti po atkūrimo klaidų"
     Pause When Muted: "Pristabdyti nutildžius"
     Buffering:
       Buffering: Buferizavimas
@@ -1260,8 +1260,8 @@ Settings:
     Keep Playing After Leaving Video: Tęsti atkūrimą išėjus iš vaizdo įrašo
     Keep Player Visible When Scrolling: Slenkant palikti grotuvą matomą
     Keep Player Visible When Scrolling Tooltip: Grotuvas prisegamas tik tol, kol užima ne daugiau kaip pusę lango aukščio. Kitu atveju, pavyzdžiui, telefonuose gulsčiu režimu arba plačiuose languose, vietoj jo rodomas mini grotuvas.
-    Multiply Seek Interval by Playback Rate: Dauginti persukimo intervalą iš atkūrimo greičio
-    Show Playback Rate Adjusted Timestamp: Rodyti pagal atkūrimo greitį pakoreguotą laiko žymą
+    Multiply Seek Interval by Playback Rate: "Esant didesniam greičiui, peršokti toliau"
+    Show Playback Rate Adjusted Timestamp: "Rodyti laiką, pritaikytą atkūrimo greičiui"
     Use YouTube-style Shorts: Naudoti „YouTube“ stiliaus „Shorts“
     Loop Shorts: Kartoti „Shorts“
     Autoplay Next Short: Automatiškai leisti kitą „Shorts“
@@ -1270,7 +1270,7 @@ Settings:
     Skip Silence: Praleisti tylą
     Enable Skip Silence by Default: Įjungti tylos praleidimą pagal numatytuosius nustatymus
     Enable Video Zoom: Leisti didinti vaizdo įrašą
-    Enable Seek History: Įjungti peršokimų istoriją
+    Enable Seek History: "Įsiminti, iš kur peršokote"
     Voice-over Translation:
       Title: Vertimas balsu
       Attribution: (teikia Yandex)
@@ -1326,6 +1326,7 @@ Settings:
       Timestamp Notes: Laiko žymų pastabos
       Volume: Garsumas
       Seeking: Persukimas
+      Video and Audio: "Vaizdas ir garsas"
     Enable FCast: "Įjungti FCast"
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
@@ -1359,6 +1360,13 @@ Settings:
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
+    Data Saver:
+      Data Saver: "Duomenų taupymas"
+      Description: "Naudoja mažiau duomenų: prastesnė vaizdo kokybė, mažesnės miniatiūros ir mažesnis buferizavimas."
+      Off: "Išjungta"
+      Metered: "Ribotuose tinkluose"
+      Always: "Visada"
+      Custom: "Pasirinktinai"
   Channel Settings:
     Channel Settings: Kanalo nustatymai
     Channel Settings Description: Atskirai įsiminti kiekvienam kanalui žiūrint pasirinktus nustatymus, kad jie vėl būtų pritaikyti kitą kartą žiūrint vieną iš jo vaizdo įrašų.
@@ -1531,7 +1539,7 @@ Settings:
     Remember Search History: Įsiminti paieškos istoriją
     Cache Video Metadata: Metaduomenų istorija
     Cache Video Metadata Tooltip: Išsaugoma kiekviena aplankytų palaikomų vaizdo įrašų metaduomenų versija, įskaitant pavadinimus, miniatiūras ir aprašus. Taip pat išsaugomi prenumeratų sklaidos kanaluose rodomi pavadinimai. Pagal numatytuosius nustatymus ši funkcija išjungta, nes metaduomenų istorija užima daugiau vietos diske.
-    Watched Percentage Threshold: Peržiūrėjimo procento slenkstis
+    Watched Percentage Threshold: "Laikyti vaizdo įrašus peržiūrėtais po"
     Watched Percentage Threshold Tooltip: Vaizdo įrašai pažymimi kaip peržiūrėti pasiekus pasirinktą procentą ir likus ne daugiau kaip 2 minutėms. Pasirinkus 0 %, jie pažymimi pradėjus atkūrimą. Pasirinkus 100 %, jie pažymimi atkūrimui pasibaigus.
     Watched Progress Saving Mode:
       Modes:
@@ -1566,7 +1574,7 @@ Settings:
     Clear Download History Confirmation: Išvalyti visus užbaigtų atsisiuntimų įrašus?
     Download Files Stay On Disk: Atsisiųsti failai liks diske, bet nebebus rodomi atsisiuntimų puslapyje.
     Clear Records: Išvalyti įrašus
-    Replaceable Caches: Atkuriami podėliai
+    Replaceable Caches: "Laikinieji duomenys"
     Application Caches: Programos podėliai
     Browser Caches: Naršyklės podėliai
     Browser Caches Hint: Chromium HTTP, GPU, kodo, šešėliavimo programų, paslaugų modulio ir žodynų podėliai.
@@ -1580,17 +1588,17 @@ Settings:
     Clear Subscription Feed Cache: Išvalyti prenumeratų ir sklaidos kanalų podėlį
     Clear Subscription Feed Cache Confirmation: Išvalyti prenumeratų ir sklaidos kanalų podėlį?
     Subscription Feed Cache Effect: Kol kanalai nebus atnaujinti, prenumeratų sklaidos kanalai gali būti tušti. Prenumeratos ir profiliai nebus pakeisti.
-    Session Search Cache: Seanso paieškos podėlis
+    Session Search Cache: "Naujausi paieškos rezultatai"
     In Memory: Atmintyje
     Session Search Cache Description: '{count} paieška laikoma atmintyje, kad grįžimas atgal būtų spartesnis. Šis podėlis pašalinamas užvėrus OpenTubeX. | {count} paieškos laikomos atmintyje, kad grįžimas atgal būtų spartesnis. Šis podėlis pašalinamas užvėrus OpenTubeX. | {count} paieškų laikoma atmintyje, kad grįžimas atgal būtų spartesnis. Šis podėlis pašalinamas užvėrus OpenTubeX.'
     Clear Session Search Cache: Išvalyti seanso paieškos podėlį
     Clear Session Search Cache Confirmation: Išvalyti seanso paieškos podėlį?
     Session Search Cache Effect: Podėlyje saugomi rezultatų puslapiai bus pašalinti. Išsaugota paieškos istorija nebus pakeista.
-    HTTP Cache: HTTP podėlis
+    HTTP Cache: "Tinklo podėlis"
     HTTP Cache Description: Electron saugo tinklo atsakymus diske, kad kartojamas užklausas būtų galima įkelti iš naujo neatsisiunčiant tų pačių duomenų. OpenTubeX prireikus atkuria šį podėlį.
     Managed By Electron: Valdo Electron
-    Clear HTTP Cache: Išvalyti HTTP podėlį
-    Clear HTTP Cache Confirmation: Išvalyti Electron HTTP podėlį?
+    Clear HTTP Cache: "Išvalyti tinklo podėlį"
+    Clear HTTP Cache Confirmation: "Išvalyti tinklo podėlį?"
     HTTP Cache Effect: Kol podėlis bus atkurtas, vaizdai ir kiti tinklo ištekliai vieną kartą gali būti įkeliami lėčiau.
     Tab Image Cache: Skirtukų miniatiūros ir kanalų pseudoportretai
     Tab Image Cache Description: Jame saugomi atidarytų ir atkurtų skirtukų peržiūros vaizdai bei kanalų pseudoportretai. OpenTubeX juos atkuria naudojant skirtukus.
@@ -1639,7 +1647,7 @@ Settings:
     Fetch Feed on Startup: Paleidžiant gauti sklaidos kanalo duomenis
     Show New Content Feed: Rodyti naujo turinio sklaidos kanalą
     RSS Feeds: RSS sklaidos kanalai
-    Enable RSS Feeds: Įjungti RSS sklaidos kanalus kitoms platformoms
+    Enable RSS Feeds: "Sekti kitų svetainių RSS sklaidos kanalus"
     Manage RSS Feeds: Tvarkyti RSS sklaidos kanalus
     Show New Content Indicators: Rodyti naujo turinio indikatorius
     Show Scheduled Live Streams / Premieres First: Pirmiausia rodyti suplanuotas tiesiogines transliacijas ir premjeras
@@ -1713,7 +1721,7 @@ Settings:
       Hide: Slėpti
       Collapsed: Suskleisti
       Expanded: Išskleisti
-    Playing Interface Hide Delay: Sąsajos slėpimo delsa atkuriant
+    Playing Interface Hide Delay: "Slėpti valdiklius atkuriant po"
     Hide Startup Splash: Slėpti paleidimo ekraną
     Hide Header Sync Indicator: Slėpti sinchronizavimo indikatorių programos antraštėje
     Hide Repeat Stats: Slėpti kartojimo statistiką
@@ -1752,8 +1760,8 @@ Settings:
     Show Added Items: Rodyti pridėtus elementus
     Show Player Controls: Rodyti leistuvo valdiklius
     Show Video Title: Rodyti vaizdo įrašo pavadinimą
-    Show Bottom Right Actions Dock: Rodyti veiksmų juostą apačioje dešinėje
-    Paused Interface Hide Delay: Pristabdytos sąsajos slėpimo delsa
+    Show Bottom Right Actions Dock: "Rodyti veiksmus apačioje dešinėje"
+    Paused Interface Hide Delay: "Slėpti valdiklius pristabdžius po"
     Add: Pridėti
     Remove: Pašalinti
     Rows:
@@ -1775,7 +1783,7 @@ Settings:
       Watched in Subscriptions: Peržiūrėti vaizdo įrašai prenumeratose
       Watched in Search and Recommendations: Peržiūrėti vaizdo įrašai paieškoje ir rekomendacijose
       Startup Splash: Paleidimo ekranas
-      Header Sync Indicator: Sinchronizavimo indikatorius antraštėje
+      Header Sync Indicator: "Sinchronizavimo būsena"
       Featured Channels: Teminiai kanalai
       Likes and Dislikes: Patinka ir nepatinka
       Comment Likes: Komentarų įvertinimai
@@ -1791,6 +1799,13 @@ Settings:
       Full Screen Video Title: Vaizdo įrašo pavadinimas viso lango ir viso ekrano režimu
     Show Watch Dates: Rodyti žiūrėjimo datas
     Minimum Views in Search Results: Mažiausias peržiūrų skaičius paieškos rezultatuose
+    Level:
+      Level: "Slėpti blaškančius elementus"
+      Description: "Lengvas slepia rekomendacijas. Griežtas taip pat slepia komentarus, tiesioginę diskusiją, peržiūrų, patiktukų ir prenumeratorių skaičius bei šortus."
+      Off: "Išjungta"
+      Light: "Lengvas"
+      Strict: "Griežtas"
+      Custom: "Pasirinktinai"
   Data Settings:
     Backup separate profile data: "Šioje atsarginėje kopijoje taip pat yra {count} atskiro profilio duomenys, kurie atkuriami į tą profilį. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius."
     Subscription cache file: "Šiame faile talpinami tik jūsų prenumeratų vaizdo įrašai, o ne kanalai. Vietoj jo pasirinkite profiles.db arba prenumeratų eksportą."
@@ -2087,10 +2102,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
     Segment Categories: Segmentų kategorijos
+    Enable SponsorBlock Description: "Praleidžia rėmėjų segmentus, įžangas ir kitas vaizdo įrašų dalis, kurias pažymėjo SponsorBlock bendruomenė."
+    Enable SponsorBlock Submission Description: "Leidžia grotuve pažymėti segmentus ir pasidalyti jais su kitais žiūrovais."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Įjungti „Return YouTube Dislike“
     Return YouTube Dislike Url: API URL
+    Enable Return YouTube Dislike Description: "Rodo apytikslį nepatiktukų skaičių iš Return YouTube Dislike projekto."
   Parental Control Settings:
     Hide Uploader on Watch page: Slėpti įkėlėją žiūrėjimo puslapyje
     Disable Channel Links: Išjungti kanalų nuorodas
@@ -2124,7 +2142,7 @@ Settings:
     Off: "Išjungta"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Slėpti nekokybiško DI turinio kanalus
+    Hide AI Slop Channels: "Slėpti kanalus, skelbiančius prastos kokybės DI vaizdo įrašus"
     Hide AI Slop Channels Tooltip: Paslepia bendruomenės prižiūrimame AiSList blokavimo sąraše (aisloplist.com) esančius kanalus paieškos rezultatuose, populiariuose vaizdo įrašuose ir rekomendacijose bei pažymi vaizdo įrašus iš kanalų, esančių jo įspėjimų sąraše. Prenumeratoms tai neturi įtakos. Sąrašai atsisiunčiami iš GitHub kartą per dieną ir taikomi tik rezultatams, įkeltiems naudojant vietinį API.
     Downloading: Atsisiunčiami sąrašai…
     Failed to Download: Nepavyko atsisiųsti sąrašų
@@ -2150,6 +2168,69 @@ Settings:
     Earn Channel Points: "Rinkti kanalo taškus ir žiūrėjimo serijas"
     Synced: Sinchronizuota su Twitch
     Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
+  Advanced Options: "Išplėstinės parinktys"
+  Related Settings: "Susiję nustatymai"
+  Turn Off Elsewhere: "Kad tai pakeistumėte, išjunkite „{setting}“ skiltyje {location}."
+  Turn On Elsewhere: "Kad tai pakeistumėte, įjunkite „{setting}“ skiltyje {location}."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklamos, rėmėjai, praleisti rėmėjus, įžangos, pabaigos, savireklama"
+      UseDeArrowTitles: "clickbait, masalas paspaudimams, klaidinantys pavadinimai"
+      UseDeArrowThumbnails: "clickbait, masalas paspaudimams, klaidinančios miniatiūros"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "nepatinka, dislike, nepatiktukų skaičius, įvertinimai"
+    Theme Settings:
+      Theme and Colors: "tamsus režimas, šviesus režimas, naktinis režimas, spalvos, tema"
+      Font Size: "teksto dydis, didesnis tekstas, mažesnis tekstas, šriftas"
+      UI Scale: "mastelis, priartinti, dydis, didesnis, mažesnis"
+      TV Layout: "televizorius, televizija, pultas, sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "vaikai, šeima, tėvų kontrolė, vaikų saugumas"
+    General Settings:
+      Locale Preference: "kalba, rodymo kalba, sąsajos kalba"
+      Reduced Motion:
+        Reduced Motion: "animacijos, judesys, judesio liga, pykinimas"
+      Data Saver Thumbnails: "mobilieji duomenys, duomenų taupymas, ribotas ryšys"
+      Check for Updates: "atnaujinimas, nauja versija, atnaujinti"
+      Default Landing Page: "pradžios puslapis, pagrindinis puslapis, pradinis puslapis"
+    Player Settings:
+      Default Quality:
+        Default Quality: "raiška, kokybė, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobilieji duomenys, ribotas ryšys, pralaidumas, duomenų taupymas, lėtas internetas"
+      Buffering:
+        Preset: "strigimas, trūkčiojimas, lagas, sklandus atkūrimas, mobilieji duomenys"
+      Turn on Subtitles by Default: "subtitrai, titrai, CC"
+      Play Next Video: "automatinis paleidimas, kitas vaizdo įrašas, toliau"
+      Autoplay Videos: "automatinis paleidimas, pradėti groti"
+      Use YouTube-style Shorts: "reels, trumpi vaizdo įrašai, vertikalūs vaizdo įrašai"
+      Default Playback Rate: "greitis, greičiau, lėčiau"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, vaizdas vaizde, plaukiojantis langas, mini grotuvas"
+      Normalize Loudness: "garsumas, garsiai, tyliai"
+    Privacy Settings:
+      Remember History: "žiūrėjimo istorija, sekimas, privatumas"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, cenzūra, tarpinis serveris"
+    Download Settings:
+      Enable Downloads: "neprisijungus, išsaugoti vaizdo įrašus, atsisiųsti"
+    Password Settings:
+      Set Password: "užrakinti, PIN, apsaugoti nustatymus, slaptažodis"
+    Distraction Free Settings:
+      Level:
+        Level: "susikaupimo režimas, minimalus, rekomendacijos, komentarai"
+      Digital Wellbeing:
+        Grayscale: "nespalvotas, juoda balta, pilkumo tonai"
+        Daily Watch Time Limit: "ekrano laikas, laiko riba"
+        Take a Break Reminder: "ekrano laikas, pertrauka, poilsis"
+        Bedtime Reminder: "miegas, naktis, miego laikas"
+      Blocked Items:
+        Blocked Items: "blokuoti, blokavimo sąrašas"
+      Hide Channels: "blokuoti kanalus, blokavimo sąrašas"
+    Sync Settings:
+      Enable Sync: "kiti įrenginiai, telefonas, kompiuteris"
+    Data Settings:
+      Export backup: "perkelti į naują įrenginį, išsaugoti duomenis, atsarginė kopija"
 Tutorial:
   Skip: Praleisti
   Next: Toliau
@@ -3125,7 +3206,6 @@ Tooltips:
     Voice-over Translation: Paprašius vertimo siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai. Pagal numatymą išjungta.
     Hold to Speed Up: Laikykite tarpo klavišą arba kairįjį pelės mygtuką virš leistuvo, kad laikinai padaugintumėte dabartinį atkūrimo greitį iš pasirinktos vertės.
     Ambient Mode: Sulieja vaizdo įrašo spalvas su sritimi aplink leistuvą.
-    Default Volume: Nepasiekiama, kol įjungtas garsumo įsiminimas. Išjunkite garsumo įsiminimą, kad nustatytumėte vienodą pradinį kiekvieno vaizdo įrašo garsumą.
     Parallel Segment Loading: |
       Kiek vaizdo ir garso segmentų vienu metu iš anksto įkelti prieš atkūrimą.
       Didesnės reikšmės gali padėti esant lėtam ar nestabiliam ryšiui, bet naudoja daugiau pralaidumo ir atminties.
@@ -3203,8 +3283,8 @@ Tooltips:
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
     Visible Search Suggestions: "Nustato, kiek paieškos istorijos įrašų ir pasiūlymų paieškos juosta rodo, kol jos sąrašą reikia slinkti. Sąrašas niekada nesiekia toliau už lango apačią."
     Tab Width: Visoms horizontaliosios kortelių juostos kortelėms nustato vienodą plotį. Automatiškai pritaiko kiekvienos kortelės plotį prie jos pavadinimo.
-    Thumbnail Size: "Keičia vaizdo įrašų miniatiūrų dydį tinkleliuose ir sąrašuose. Tinkleliai su fiksuotu stulpelių skaičiumi arba Viso pločio rodiniu vietoj to užpildo kiekvieną eilutę, todėl ten keičiamos tik sąrašų miniatiūros ir Shorts. Telefono dydžio languose tinklelio miniatiūros ribojamos iki 100 %."
-    Playlist Thumbnail Size: "Keičia vaizdo įrašų miniatiūrų dydį grojaraščių puslapiuose. Tinkleliai su fiksuotu stulpelių skaičiumi arba Viso pločio rodiniu vietoj to užpildo kiekvieną eilutę, todėl ten keičiamos tik sąrašų miniatiūros ir Shorts. Telefono dydžio languose tinklelio miniatiūros ribojamos iki 100 %."
+    Thumbnail Size: "Keičia vaizdo įrašų miniatiūrų dydį tinkleliuose ir sąrašuose. Tinkleliai su fiksuotu stulpelių skaičiumi arba išdėstymas „Visas plotis“ vietoj to užpildo kiekvieną eilutę, todėl ten keičiamos tik sąrašų miniatiūros ir šortai. Telefono dydžio languose tinklelio miniatiūros apribojamos iki 100 %."
+    Playlist Thumbnail Size: "Keičia vaizdo įrašų miniatiūrų dydį grojaraščių puslapiuose. Tinkleliai su fiksuotu stulpelių skaičiumi arba išdėstymas „Visas plotis“ vietoj to užpildo kiekvieną eilutę, todėl ten keičiamos tik sąrašų miniatiūros ir šortai. Telefono dydžio languose tinklelio miniatiūros apribojamos iki 100 %."
     UI Density: "Keičia tarpus sąrašuose, meniu, šoninėje juostoje ir nustatymuose."
     Show Progress as Notification: Vietoje bendros eigos juostos rodo nuolatinį pranešimą su tikralaike foninių operacijų, pvz., prenumeratų atnaujinimo ir tvarkomų įrankių atsisiuntimo, eiga.
     Always Show Scrollbars: Slinkties juostos visada lieka matomos. Išjungus jos netrukus išblėsta nustojus judinti pelę ir vėl pasirodo vos ją pajudinus.
@@ -3307,8 +3387,8 @@ KeyboardShortcutPrompt:
   Play: Paleisti arba pristabdyti
   Large Fast Forward: Persukti pirmyn 10 sekundžių / persukti vaizdo įrašą pirmyn pagal dabartinį atkūrimo greitį
   Mute: Nutildyti arba įjungti garsą
-  Decrease Video Speed: Sumažinti vaizdo įrašo greitį nustatytu atkūrimo greičio intervalu
-  Increase Video Speed: Padidinti vaizdo įrašo greitį nustatytu atkūrimo greičio intervalu
+  Decrease Video Speed: "Sumažinti vaizdo įrašo greitį pagal vaizdo įrašų atkūrimo dažnio intervalą"
+  Increase Video Speed: "Padidinti vaizdo įrašo greitį pagal vaizdo įrašų atkūrimo dažnio intervalą"
   Toggle Normal Playback Speed: Perjungti tarp 1x ir ankstesnio atkūrimo greičio
   Toggle Skip Silence: Įjungti arba išjungti tylos praleidimą
   Set A-B Repeat Point A: Nustatyti A–B kartojimo tašką A

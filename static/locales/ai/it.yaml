@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Tema, layout, navigazione ed elenchi di video
     Content appearance: Elenchi di video e miniature
     Layout: Disposizione
-    Playback Description: Impostazioni predefinite del lettore, sottotitoli e impostazioni per canale
+    Playback Description: "Qualità, buffering, controlli del lettore, sottotitoli e impostazioni per canale"
     Subscriptions Description: Aggiornamento dei feed, notifiche dei nuovi video e feed RSS
     Downloads Description: Cartella dei download, modelli, download automatici e miniature
     Focus: Concentrazione
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Account e sincronizzazione"
     Accounts and Sync Description: "Account YouTube, account del server di sincronizzazione e associazione dei dispositivi"
     Advanced: Avanzate
-    Advanced Description: Backend, buffering, strumenti esterni, proxy e diagnostica
+    Advanced Description: "Backend, strumenti esterni, proxy e diagnostica"
     Alternative providers: Fornitori di video e metadati
     Providers: Fornitori
     System: Sistema
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Caricare più schede
       Unloading Tabs: Scaricare più schede dalla memoria
       Refreshing All Feeds: Aggiornare molte iscrizioni
-    Remember Tab Navigation History: Ricorda la cronologia di navigazione delle schede
+    Remember Tab Navigation History: "Ricorda la cronologia avanti e indietro delle schede"
     New Tab Position:
       New Tab Position: Apri le nuove schede
       At the end: Alla fine
@@ -672,10 +672,10 @@ Settings:
       All Languages: Tutte le lingue
       Readable Languages: Lingue che sai leggere
     Playlist View Type:
-      Playlist View Type: Tipo di vista delle playlist
+      Playlist View Type: "Layout delle playlist"
     Show Thumbnail Previews: Mostra anteprime delle miniature
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Pulsante azione aggiuntivo sulle miniature
+      Extra Thumbnail Action Button: "Pulsante aggiuntivo sulle miniature"
       None: Nessuno
       Mark as Watched: Segna come guardato
       Copy YouTube Link: Copia link YouTube
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Larghezza piena
-      Per-Page View Types: Modalità di visualizzazione per pagina
+      Per-Page View Types: "Layout per pagina"
       Global Setting: Usa l'impostazione globale ({viewType})
       For Page: Modalità di visualizzazione video per {page}
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Lingua dei contenuti
       App Language: Lingua dell'app
   Context Menu Search Settings:
-    Context Menu Search Settings: Ricerca dal menu contestuale
+    Context Menu Search Settings: "Cerca il testo selezionato"
     Description: Scegli quali motori di ricerca mostrare quando fai clic destro sul testo selezionato. Le ricerche si aprono nel browser predefinito.
     Icon Hint: L'attivazione di un motore contatta il relativo sito per caricarne la favicon.
     Engine Name: Nome del motore
@@ -774,7 +774,7 @@ Settings:
       Bar: Barra
       Dot: Punto (classico)
     UI Density:
-      UI Density: "Densità dell’interfaccia"
+      UI Density: "Spaziatura"
       Compact: "Compatta"
       Default: "Predefinita"
       Comfortable: "Comoda"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Sposta Download nell'intestazione dell'app
     Move Settings to App Header: Sposta Impostazioni nell'intestazione dell'app
     Hide Side Bar on Watch Pages: Nascondi barra laterale nelle pagine di visione
-    UI Roundness: Arrotondamento dell'interfaccia
+    UI Roundness: "Arrotondamento degli angoli"
     Scrollbar Width: Larghezza della barra di scorrimento
     Scroll Speed: Velocità di scorrimento
     Animation Speed: Velocità delle animazioni
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Orizzontali in basso
       Vertical Left: Verticali a sinistra
       Vertical Right: Verticali a destra
-    Show Toast Timeout Indicator: Mostra indicatore della durata delle notifiche a comparsa
-    Use Grid Player Menu: Usa menu del lettore a griglia
+    Show Toast Timeout Indicator: "Mostra per quanto restano visibili i messaggi a comparsa"
+    Use Grid Player Menu: "Mostra il menu del lettore come griglia"
     Show Progress as Notification: Mostra avanzamento come notifica
     Operation in Progress: Operazione in corso
     Toast Position:
-      Test Toast: Notifica di prova
-      Toast Position: Posizione delle notifiche a comparsa
+      Test Toast: "Mostra un messaggio di prova"
+      Toast Position: "Posizione dei messaggi a comparsa"
       Bottom Left: In basso a sinistra
       Bottom Center: In basso al centro
       Bottom Right: In basso a destra
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Pausa minima prima di riavvolgere"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalizza il volume'
-    Pause on Stream Recovery: "Metti in pausa al ripristino dello stream"
+    Pause on Stream Recovery: "Metti in pausa dopo errori di riproduzione"
     Pause When Muted: "Metti in pausa quando è disattivato l'audio"
     Buffering:
       Buffering: Buffering
@@ -1066,8 +1066,8 @@ Settings:
     Keep Playing After Leaving Video: Continua la riproduzione dopo aver lasciato un video
     Keep Player Visible When Scrolling: Mantieni visibile il lettore durante lo scorrimento
     Keep Player Visible When Scrolling Tooltip: "Il lettore viene fissato solo finché occupa al massimo metà dell'altezza della finestra. Altrimenti, ad esempio sui telefoni in orizzontale o nelle finestre larghe, viene mostrato il mini lettore."
-    Multiply Seek Interval by Playback Rate: Moltiplica l'intervallo di avanzamento per la velocità di riproduzione
-    Show Playback Rate Adjusted Timestamp: Mostra il tempo adattato alla velocità di riproduzione
+    Multiply Seek Interval by Playback Rate: "Salta più avanti a velocità più alte"
+    Show Playback Rate Adjusted Timestamp: "Mostra i tempi adattati alla velocità di riproduzione"
     Use YouTube-style Shorts: Usa Shorts in stile YouTube
     Loop Shorts: Ripeti gli Shorts
     Autoplay Next Short: Riproduci automaticamente lo Short successivo
@@ -1075,7 +1075,7 @@ Settings:
     Skip Silence: Salta silenzi
     Enable Skip Silence by Default: Abilita Salta silenzi per impostazione predefinita
     Enable Video Zoom: Abilita zoom del video
-    Enable Seek History: Abilita cronologia dei salti
+    Enable Seek History: "Ricorda da dove hai saltato"
     Voice-over Translation:
       Title: Traduzione vocale
       Attribution: (fornita da Yandex)
@@ -1124,6 +1124,7 @@ Settings:
       Timestamp Notes: Note con indicazione temporale
       Volume: Volume
       Seeking: Avanti e indietro
+      Video and Audio: "Video e audio"
     Enable FCast: "Abilita FCast"
     Screenshot:
       Legacy Formats: "Formati tradizionali"
@@ -1160,6 +1161,13 @@ Settings:
       Cast To: Trasmetti a
       Hide Video Description: Rende nero il video mentre continua la riproduzione
     Auto Select Dubs: Riproduci doppiati i video in lingue che non sai leggere
+    Data Saver:
+      Data Saver: "Risparmio dati"
+      Description: "Usa meno dati con una qualità video inferiore, miniature più piccole e meno buffering."
+      Off: "Disattivato"
+      Metered: "Su reti a consumo"
+      Always: "Sempre"
+      Custom: "Personalizzato"
   Channel Settings:
     Channel Settings: Impostazioni dei canali
     Channel Settings Description: Ricorda separatamente per ogni canale le impostazioni scelte durante la visione e le riapplica quando guardi un altro video dello stesso canale.
@@ -1329,7 +1337,7 @@ Settings:
     Week Starts On: La settimana inizia di
     Cache Video Metadata: Cronologia dei metadati
     Cache Video Metadata Tooltip: Conserva tutte le versioni supportate dei metadati dei video visitati, inclusi titoli, miniature e descrizioni. Conserva anche i titoli mostrati nei feed delle iscrizioni. L'opzione è disabilitata per impostazione predefinita perché la cronologia dei metadati occupa spazio su disco.
-    Watched Percentage Threshold: Soglia percentuale di visione
+    Watched Percentage Threshold: "Considera i video come guardati dopo"
     Watched Percentage Threshold Tooltip: I video vengono segnati come guardati dopo aver raggiunto la percentuale selezionata e quando non mancano più di 2 minuti. Con 0%, vengono segnati all'inizio della riproduzione. Con 100%, vengono segnati al termine.
     Clear Video Metadata Cache: Cancella cache dei metadati video
     Are you sure you want to clear the video metadata cache?: Vuoi davvero cancellare dalla cache titoli, miniature e descrizioni dei video?
@@ -1352,7 +1360,7 @@ Settings:
     Clear Download History Confirmation: Cancellare tutte le voci dei download completati?
     Download Files Stay On Disk: I file scaricati resteranno sul disco, ma non appariranno più nella pagina Download.
     Clear Records: Cancella voci
-    Replaceable Caches: Cache ricreabili
+    Replaceable Caches: "Dati temporanei"
     Application Caches: Cache dell'applicazione
     Browser Caches: Cache del browser
     Browser Caches Hint: Cache HTTP, GPU, del codice, degli shader, dei service worker e dei dizionari di Chromium.
@@ -1366,17 +1374,17 @@ Settings:
     Clear Subscription Feed Cache: Cancella cache delle iscrizioni e dei feed
     Clear Subscription Feed Cache Confirmation: Cancellare la cache delle iscrizioni e dei feed?
     Subscription Feed Cache Effect: I feed delle iscrizioni potrebbero apparire vuoti finché non vengono aggiornati. Le iscrizioni e i profili non verranno modificati.
-    Session Search Cache: Cache delle ricerche della sessione
+    Session Search Cache: "Risultati di ricerca recenti"
     In Memory: In memoria
     Session Search Cache Description: '{count} ricerca è memorizzata nella cache per tornare indietro più rapidamente. La cache viene eliminata alla chiusura di OpenTubeX. | {count} ricerche sono memorizzate nella cache per tornare indietro più rapidamente. La cache viene eliminata alla chiusura di OpenTubeX. | {count} ricerche sono memorizzate nella cache per tornare indietro più rapidamente. La cache viene eliminata alla chiusura di OpenTubeX.'
     Clear Session Search Cache: Cancella cache delle ricerche della sessione
     Clear Session Search Cache Confirmation: Cancellare la cache delle ricerche della sessione?
     Session Search Cache Effect: Le pagine dei risultati nella cache verranno eliminate. La cronologia delle ricerche salvata non verrà modificata.
-    HTTP Cache: Cache HTTP
+    HTTP Cache: "Cache di rete"
     HTTP Cache Description: Electron salva le risposte di rete sul disco, così le richieste ripetute possono essere caricate senza scaricare di nuovo gli stessi dati. OpenTubeX ricrea la cache quando serve.
     Managed By Electron: Gestita da Electron
-    Clear HTTP Cache: Cancella cache HTTP
-    Clear HTTP Cache Confirmation: Cancellare la cache HTTP di Electron?
+    Clear HTTP Cache: "Svuota la cache di rete"
+    Clear HTTP Cache Confirmation: "Svuotare la cache di rete?"
     HTTP Cache Effect: Immagini e altre risorse di rete potrebbero caricarsi più lentamente una volta, durante la ricostruzione della cache.
     Tab Image Cache: Miniature delle schede e avatar dei canali
     Tab Image Cache Description: Memorizza le immagini di anteprima e gli avatar dei canali per le schede aperte e ripristinate. OpenTubeX li ricrea durante l'uso delle schede.
@@ -1425,7 +1433,7 @@ Settings:
     Fetch Feed on Startup: Recupera feed all'avvio
     Show New Content Feed: Mostra feed dei nuovi contenuti
     RSS Feeds: Feed RSS
-    Enable RSS Feeds: Abilita i feed RSS per altre piattaforme
+    Enable RSS Feeds: "Segui i feed RSS di altri siti web"
     Manage RSS Feeds: Gestisci i feed RSS
     Show New Content Indicators: Mostra indicatori dei nuovi contenuti
     Show Scheduled Live Streams / Premieres First: Mostra prima dirette programmate e première
@@ -1496,7 +1504,7 @@ Settings:
       Hide: Nascondi
       Collapsed: Compresse
       Expanded: Espanse
-    Playing Interface Hide Delay: Ritardo per nascondere l’interfaccia durante la riproduzione
+    Playing Interface Hide Delay: "Nascondi i controlli durante la riproduzione dopo"
     Hide Startup Splash: Nascondi la schermata di avvio
     Hide Header Sync Indicator: "Nascondi l'indicatore di sincronizzazione nell'intestazione dell'app"
     Hide Repeat Stats: Nascondi statistiche di ripetizione
@@ -1516,8 +1524,8 @@ Settings:
     Hide Paid Promotion Badge: Nascondi badge delle promozioni a pagamento
     Show Player Controls: Mostra controlli del lettore
     Show Video Title: Mostra titolo del video
-    Show Bottom Right Actions Dock: Mostra barra delle azioni in basso a destra
-    Paused Interface Hide Delay: Ritardo prima di nascondere l'interfaccia in pausa
+    Show Bottom Right Actions Dock: "Mostra le azioni in basso a destra"
+    Paused Interface Hide Delay: "Nascondi i controlli in pausa dopo"
     Rows:
       Video Lists: Elenchi di video
       Video Lists Description: Feed, risultati di ricerca, pagine dei canali e Prossimi video
@@ -1537,7 +1545,7 @@ Settings:
       Watched in Subscriptions: Video visualizzati nelle iscrizioni
       Watched in Search and Recommendations: Video visualizzati nella ricerca e nei consigli
       Startup Splash: Schermata di avvio
-      Header Sync Indicator: Indicatore di sincronizzazione nell'intestazione
+      Header Sync Indicator: "Stato della sincronizzazione"
       Featured Channels: Canali in evidenza
       Likes and Dislikes: Mi piace e Non mi piace
       Comment Likes: Mi piace dei commenti
@@ -1553,6 +1561,13 @@ Settings:
       Full Screen Video Title: Titolo del video in finestra intera e a schermo intero
     Show Watch Dates: Mostra le date di visione
     Minimum Views in Search Results: Visualizzazioni minime nei risultati di ricerca
+    Level:
+      Level: "Nascondi distrazioni"
+      Description: "Leggero nasconde i consigliati. Rigoroso nasconde anche i commenti, la chat dal vivo, il numero di visualizzazioni, di Mi piace e di iscritti, e i video brevi."
+      Off: "Disattivato"
+      Light: "Leggero"
+      Strict: "Rigoroso"
+      Custom: "Personalizzato"
   Data Settings:
     Backup separate profile data: "Questo backup contiene anche i dati di {count} profilo separato, che vengono ripristinati in quel profilo. | Questo backup contiene anche i dati di {count} di profili separati, che vengono ripristinati in quei profili. | Questo backup contiene anche i dati di {count} profili separati, che vengono ripristinati in quei profili."
     Subscription cache file: "Questo file memorizza nella cache solo i video delle tue iscrizioni, non i canali. Scegli invece profiles.db o un'esportazione delle iscrizioni."
@@ -1824,10 +1839,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre il badge DeArrow
     Segment Categories: Categorie dei segmenti
+    Enable SponsorBlock Description: "Salta i segmenti sponsorizzati, le intro e altre parti dei video segnalate dalla community di SponsorBlock."
+    Enable SponsorBlock Submission Description: "Ti permette di segnalare segmenti nel lettore per condividerli con altri spettatori."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Abilita Return YouTube Dislike
     Return YouTube Dislike Url: URL dell’API
+    Enable Return YouTube Dislike Description: "Mostra il numero stimato di Non mi piace dal progetto Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: Password errata
     Unlock: Sblocca
@@ -1847,7 +1865,7 @@ Settings:
     Off: "Disattivato"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Nascondi i canali di contenuti spazzatura generati dall'IA
+    Hide AI Slop Channels: "Nascondi i canali che pubblicano video IA di bassa qualità"
     Hide AI Slop Channels Tooltip: Nasconde i canali presenti nella lista di blocco AiSList gestita dalla comunità (aisloplist.com) dai risultati di ricerca, dalle tendenze e dai consigli, ed etichetta i video dei canali presenti nella sua lista di avviso. Le iscrizioni non sono interessate. Le liste vengono scaricate da GitHub una volta al giorno e si applicano solo ai risultati caricati con le API locali.
     Downloading: Download delle liste in corso…
     Failed to Download: Impossibile scaricare le liste
@@ -1873,6 +1891,69 @@ Settings:
     Earn Channel Points: "Guadagna punti canale e serie di visione"
     Synced: Sincronizzato con Twitch
     Sync Failed: "Impossibile sincronizzare con Twitch: {error}"
+  Advanced Options: "Opzioni avanzate"
+  Related Settings: "Impostazioni correlate"
+  Turn Off Elsewhere: "Per modificarla, disattiva «{setting}» in {location}."
+  Turn On Elsewhere: "Per modificarla, attiva «{setting}» in {location}."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "pubblicità, sponsor, salta sponsor, intro, sigla finale, autopromozione"
+      UseDeArrowTitles: "clickbait, acchiappaclic, titoli fuorvianti"
+      UseDeArrowThumbnails: "clickbait, acchiappaclic, miniature fuorvianti, copertine ingannevoli"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "non mi piace, dislike, numero di dislike, valutazioni"
+    Theme Settings:
+      Theme and Colors: "tema scuro, tema chiaro, modalità notte, colori, tema"
+      Font Size: "dimensione del testo, testo più grande, testo più piccolo, carattere"
+      UI Scale: "zoom, dimensione, ingrandire, rimpicciolire, scala"
+      TV Layout: "televisione, TV, telecomando, divano"
+    Parental Control Settings:
+      Show Family Friendly Only: "bambini, figli, famiglia, controllo parentale, sicurezza dei bambini"
+    General Settings:
+      Locale Preference: "lingua, lingua dell'interfaccia, lingua di visualizzazione"
+      Reduced Motion:
+        Reduced Motion: "animazioni, movimento, chinetosi, nausea"
+      Data Saver Thumbnails: "dati mobili, risparmio dati, giga, connessione a consumo"
+      Check for Updates: "aggiornamento, aggiornare, nuova versione"
+      Default Landing Page: "pagina iniziale, home, pagina di avvio"
+    Player Settings:
+      Default Quality:
+        Default Quality: "risoluzione, qualità, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "dati mobili, giga, larghezza di banda, risparmio dati, internet lento"
+      Buffering:
+        Preset: "scatti, lag, blocchi, riproduzione fluida, dati mobili"
+      Turn on Subtitles by Default: "sottotitoli, didascalie, CC"
+      Play Next Video: "riproduzione automatica, autoplay, video successivo, prossimo video"
+      Autoplay Videos: "riproduzione automatica, autoplay, avvio automatico"
+      Use YouTube-style Shorts: "reels, video brevi, video verticali, shorts"
+      Default Playback Rate: "velocità, più veloce, più lento"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, picture in picture, finestra mobile, mini player"
+      Normalize Loudness: "volume, alto, basso, audio"
+    Privacy Settings:
+      Remember History: "cronologia visualizzazioni, tracciamento, privacy"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, censura, proxy"
+    Download Settings:
+      Enable Downloads: "offline, salvare video, scaricare"
+    Password Settings:
+      Set Password: "blocco, PIN, proteggere impostazioni, password"
+    Distraction Free Settings:
+      Level:
+        Level: "modalità concentrazione, minimal, consigliati, commenti"
+      Digital Wellbeing:
+        Grayscale: "bianco e nero, scala di grigi"
+        Daily Watch Time Limit: "tempo di utilizzo, tempo davanti allo schermo, limite di tempo"
+        Take a Break Reminder: "tempo di utilizzo, pausa, riposo"
+        Bedtime Reminder: "sonno, notte, ora di dormire"
+      Blocked Items:
+        Blocked Items: "bloccare, blocco, lista nera"
+      Hide Channels: "bloccare canali, lista nera"
+    Sync Settings:
+      Enable Sync: "altri dispositivi, telefono, computer"
+    Data Settings:
+      Export backup: "passare a un nuovo dispositivo, salvare dati, backup"
 Tutorial:
   Skip: Salta
   Next: Avanti
@@ -2701,7 +2782,6 @@ Tooltips:
     Voice-over Translation: Quando richiedi una traduzione, invia l'ID e la durata del video e la lingua selezionata al servizio non ufficiale di traduzione vocale Yandex. Disabilitato per impostazione predefinita.
     Hold to Speed Up: Tieni premuta la barra spaziatrice o il pulsante sinistro del mouse sul lettore per moltiplicare temporaneamente la velocità di riproduzione corrente per il valore selezionato.
     Ambient Mode: Sfuma i colori del video nell'area circostante il lettore.
-    Default Volume: Non disponibile quando Ricorda il volume è abilitato. Disattiva Ricorda il volume per impostare un volume iniziale fisso per ogni video.
     Parallel Segment Loading: |
       Numero di segmenti video e audio da caricare contemporaneamente prima della riproduzione.
       Valori più alti possono essere utili con connessioni lente o instabili, ma usano più banda e memoria.
@@ -2773,8 +2853,8 @@ Tooltips:
     Only Show Important Notifications: Nasconde le notifiche nell'app che si limitano a confermare un'azione o a segnalare uno stato, comprese quelle che offrono Annulla. Errori, avvisi, promemoria che hai impostato e notifiche che richiedono una decisione, come le richieste di aggiornamento, continuano a essere mostrati. L'avanzamento delle operazioni in background, come l'aggiornamento delle iscrizioni, viene mostrato nella barra di avanzamento globale anziché in una notifica. Le notifiche di sistema non sono interessate.
     Visible Search Suggestions: "Imposta quante voci della cronologia di ricerca e quanti suggerimenti mostra la barra di ricerca prima che il suo elenco scorra. L’elenco non si estende mai oltre il bordo inferiore della finestra."
     Tab Width: Assegna la stessa larghezza a tutte le schede nella barra orizzontale. Automatico adatta ogni scheda al suo titolo.
-    Thumbnail Size: "Ridimensiona le miniature dei video in griglie ed elenchi. Le griglie con un numero fisso di colonne o il tipo di vista Larghezza piena riempiono invece ogni riga, quindi lì cambia solo le miniature degli elenchi e gli Shorts. Nelle finestre delle dimensioni di un telefono, le miniature della griglia sono limitate al 100%."
-    Playlist Thumbnail Size: "Ridimensiona le miniature dei video nelle pagine delle playlist. Le griglie con un numero fisso di colonne o il tipo di vista Larghezza piena riempiono invece ogni riga, quindi lì cambia solo le miniature degli elenchi e gli Shorts. Nelle finestre delle dimensioni di un telefono, le miniature della griglia sono limitate al 100%."
+    Thumbnail Size: "Ridimensiona le miniature dei video in griglie ed elenchi. Le griglie con un numero fisso di colonne o il layout Larghezza piena riempiono invece ogni riga, quindi lì cambia solo le miniature degli elenchi e i video brevi. Nelle finestre delle dimensioni di un telefono, le miniature in griglia sono limitate al 100%."
+    Playlist Thumbnail Size: "Ridimensiona le miniature dei video nelle pagine delle playlist. Le griglie con un numero fisso di colonne o il layout Larghezza piena riempiono invece ogni riga, quindi lì cambia solo le miniature degli elenchi e i video brevi. Nelle finestre delle dimensioni di un telefono, le miniature in griglia sono limitate al 100%."
     UI Density: "Modifica la spaziatura di elenchi, menu, barra laterale e Impostazioni."
     Show Progress as Notification: Mostra una notifica persistente con l'avanzamento in tempo reale delle operazioni in background, come l'aggiornamento delle iscrizioni e il download degli strumenti gestiti, al posto della barra di avanzamento globale.
     Always Show Scrollbars: Mantiene le barre di scorrimento sempre visibili. Se disabilitato, scompaiono poco dopo che smetti di muovere il mouse e riappaiono non appena lo muovi di nuovo.

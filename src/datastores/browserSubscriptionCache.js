@@ -1,5 +1,8 @@
 import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../subscriptionFeedState'
 
+// An unused prefetch holds the whole cache, so drop it after a while.
+const PREFETCH_LIFETIME_MS = 30_000
+
 /**
  * Browser NeDB rewrites its entire append log for every channel update. Keep
  * channels in separate IndexedDB records instead, with atomic read/write
@@ -10,6 +13,10 @@ import { isOlderCollaborationCheck, keepStoredSubscriptionCollaborations, preser
  */
 export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentubex-subscription-cache', removeLegacyRecords = async () => {}) {
   let ready = null
+  // Counts started writes, so a prefetched read is only used while none came after it.
+  let writes = 0
+  /** @type {{ writes: number, records: Promise<() => object[]>, expiry: ReturnType<typeof setTimeout> } | null} */
+  let prefetched = null
 
   function transaction(database, stores, mode, operation) {
     return new Promise((resolve, reject) => {
@@ -98,7 +105,20 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     return ready
   }
 
+  /**
+   * @param {boolean} [deferred] Return a function that returns the records.
+   * Reading the result decodes every record on the main thread, so a prefetch
+   * leaves that to the read that uses it.
+   */
+  async function readAll(deferred = false) {
+    return transaction(await database(), ['channels'], 'readonly', (tx, done) => {
+      const request = tx.objectStore('channels').getAll()
+      request.onsuccess = () => done(deferred ? () => request.result : request.result)
+    })
+  }
+
   async function updateChannel(channelId, change) {
+    writes++
     return transaction(await database(), ['channels'], 'readwrite', (tx, done, fail) => {
       const channels = tx.objectStore('channels')
       const request = channels.get(channelId)
@@ -151,6 +171,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       // One transaction for the whole feed. Marks are grouped by channel so
       // that each record is read and written once.
       const marksByChannel = new Map()
+      writes++
       for (const { channelId, tab, entries } of JSON.parse(JSON.stringify(marks))) {
         if (!marksByChannel.has(channelId)) marksByChannel.set(channelId, [])
         marksByChannel.get(channelId).push({ tab, entries })
@@ -175,11 +196,32 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         }
       })
     },
-    async find() {
-      return transaction(await database(), ['channels'], 'readonly', (tx, done) => {
-        const request = tx.objectStore('channels').getAll()
-        request.onsuccess = () => done(request.result)
-      })
+    /**
+     * Starts reading every channel, for the next `find` to use instead of
+     * waiting for its own read. A write started meanwhile discards it.
+     */
+    prefetchAll() {
+      if (prefetched) return
+      const records = readAll(true)
+      records.catch(() => {})
+      const current = {
+        writes,
+        records,
+        expiry: setTimeout(() => {
+          if (prefetched === current) prefetched = null
+        }, PREFETCH_LIFETIME_MS),
+      }
+      prefetched = current
+    },
+    find() {
+      const current = prefetched
+      prefetched = null
+      // The timer would keep the records in memory until it fires.
+      if (current) clearTimeout(current.expiry)
+      // Transactions run in the order they are created, so a write started
+      // after the prefetch is missing from it, and one before it is included.
+      if (current?.writes !== writes) return readAll()
+      return current.records.then(records => records(), () => readAll())
     },
     updateVideosByChannelId: (id, entries, timestamp, collaborationsCheckedAt) => updateFeed(id, entries, timestamp, 'videos', collaborationsCheckedAt),
     updateShortsByChannelId: (id, entries, timestamp) => updateFeed(id, entries, timestamp, 'shorts'),
@@ -201,11 +243,13 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       })
     },
     async deleteMultipleChannels(channelIds) {
+      writes++
       return transaction(await database(), ['channels'], 'readwrite', tx => {
         for (const channelId of channelIds) tx.objectStore('channels').delete(channelId)
       })
     },
     async deleteAll() {
+      writes++
       return transaction(await database(), ['channels'], 'readwrite', tx => {
         tx.objectStore('channels').clear()
       })

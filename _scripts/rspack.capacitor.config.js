@@ -42,6 +42,16 @@ if (process.env.CAPACITOR_PLATFORM === 'ios') {
     patterns: [{ from: path.join(__dirname, '../src/renderer/startup/android-television.js'), to: 'android-television.js' }]
   }))
 }
+// The apps load and run this entry before they show anything, so code that
+// only some actions need belongs in chunks loaded when it is used, such as with
+// `import()`. Fail the build when the entry outgrows this budget rather than
+// only warning, and raise it only for code that startup needs.
+config.performance = {
+  hints: 'error',
+  maxEntrypointSize: 2.5 * 1024 * 1024,
+  // Lazily loaded chunks, WebAssembly and locales are not part of startup.
+  maxAssetSize: Number.MAX_SAFE_INTEGER,
+}
 botGuardConfig.name = 'capacitorBotGuardScript'
 botGuardConfig.output.path = path.join(__dirname, '../dist/capacitor')
 

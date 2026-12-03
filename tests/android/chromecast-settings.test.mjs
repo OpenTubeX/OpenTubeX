@@ -46,7 +46,7 @@ test('Android enables Google Cast from settings and opens the native device menu
     await goToSettingsSection(page, 'player')
     const toggle = page.locator('[data-setting-key="castProtocols"]')
     await expect(toggle).toBeVisible()
-    await toggle.getByRole('combobox', { name: 'Cast To' }).click()
+    await toggle.getByRole('combobox', { name: 'Cast to' }).click()
     const googleCast = page.getByRole('option', { name: 'Google Cast', exact: true })
     await expect(googleCast).toHaveAttribute('aria-selected', 'false')
     await googleCast.click()

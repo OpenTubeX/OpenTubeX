@@ -689,6 +689,23 @@ test('a prefetched full read is used once, and never after a write', async (t) =
   assert.equal(reads.length, 6, 'the prefetch is left for the read after it')
 })
 
+test('a prefetched large read is parsed only by the read that uses it', async (t) => {
+  const store = memory(t)
+  await store.insertAsync([{ _id: 'a', n: 1 }])
+  let parsed = 0
+  store.driver.read = async (sql, params, documentColumn, deferParse) => {
+    const [rows] = await store.driver.execute([[sql, params]])
+    const parse = () => { parsed++; return rows }
+    return deferParse ? parse : parse()
+  }
+
+  store.prefetchAll()
+  await new Promise(resolve => setTimeout(resolve))
+  assert.equal(parsed, 0, 'the prefetch leaves parsing to the read')
+  assert.deepEqual(await store.findAsync({}), [{ _id: 'a', n: 1 }])
+  assert.equal(parsed, 1)
+})
+
 test('updateManyAsync applies updates in order in one transaction', async (t) => {
   const driver = createNodeSqliteDriver(':memory:')
   t.after(() => driver.close())

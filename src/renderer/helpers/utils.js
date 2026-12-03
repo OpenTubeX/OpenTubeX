@@ -512,6 +512,17 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })
       const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
+      if (!makeActive) {
+        // Opening it is seeing its news, though its page waits for the tab to be
+        // selected. Incognito tabs leave no trace.
+        creation
+          .then(async tab => {
+            if (!tab || tab.isIncognito) return
+            const { markBackgroundTabNotificationsRead } = await import('./notificationHistory')
+            await markBackgroundTabNotificationsRead(path, query)
+          })
+          .catch(error => console.error('Failed to mark the news of a background tab read', error))
+      }
       const videoId = /^\/watch\/([^/]+)/.exec(path)?.[1]
       if (lazyLoad && !makeActive && videoId) {
         // Its Watch page, which marks the video as seen, loads only once the
@@ -547,9 +558,18 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
     }
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
-      return getCapacitorTabService().createTab({ path, query }, title, makeActive, { incognito, fromLink: true }).then(tabId => {
-        if (tabId && !makeActive && !process.env.IS_IOS) {
-          showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
+      const service = getCapacitorTabService()
+      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true }).then(tabId => {
+        if (tabId && !makeActive) {
+          if (!process.env.IS_IOS) {
+            showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
+          }
+          // As in Electron. Incognito tabs, also those opened from one, leave no trace.
+          if (!service.store.getters.getTabIncognito(tabId)) {
+            import('./notificationHistory')
+              .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
+              .catch(error => console.error('Failed to mark the news of a background tab read', error))
+          }
         }
         return tabId
       })

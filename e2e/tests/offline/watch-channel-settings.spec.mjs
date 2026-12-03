@@ -100,7 +100,7 @@ test('phones save and forget channel settings from the context menu sheet', asyn
   await expect(sheet).toBeVisible()
   await expect(page.locator('.iconDropdown')).toHaveCount(0)
   await expect(sheet.locator('.mobileLinkActionsHeader')).toHaveText('Save channel setting…')
-  await sheet.getByRole('menuitem', { name: 'Forget this setting: Video Quality', exact: true }).click()
+  await sheet.getByRole('menuitem', { name: 'Forget this setting: Video quality', exact: true }).click()
   await expect(sheet).toHaveCount(0)
   await expect.poll(async () => Object.keys((await savedValues(page))[1])).toEqual(['other'])
 

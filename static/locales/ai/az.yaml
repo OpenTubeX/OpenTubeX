@@ -527,7 +527,7 @@ Settings:
     Appearance Description: Tema, tərtibat, naviqasiya və video siyahıları
     Content appearance: Video siyahıları və miniatürlər
     Layout: Düzülüş
-    Playback Description: Oynadıcının defolt ayarları, titrlər və kanal üzrə ayarlar
+    Playback Description: "Keyfiyyət, buferləmə, oynadıcı idarəetmələri, titrlər və kanal üzrə ayarlar"
     Subscriptions Description: Lent yeniləməsi, yeni video bildirişləri və RSS lentləri
     Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
@@ -540,7 +540,7 @@ Settings:
     Accounts and Sync: "Hesablar və sinxronizasiya"
     Accounts and Sync Description: "YouTube hesabı, sinxronizasiya serveri hesabı və cihaz cütləşdirməsi"
     Advanced: Qabaqcıl
-    Advanced Description: Backend-lər, buferləmə, xarici alətlər, proksi və diaqnostika
+    Advanced Description: "Backend-lər, xarici alətlər, proksi və diaqnostika"
     Alternative providers: Video və metaməlumat təminatçıları
     Providers: Provayderlər
     System: Sistem
@@ -632,7 +632,7 @@ Settings:
       Loading Tabs: Bir neçə vərəq yüklənərkən
       Unloading Tabs: Bir neçə vərəq yaddaşdan çıxarılarkən
       Refreshing All Feeds: Çoxlu abunəlik yenilənərkən
-    Remember Tab Navigation History: Vərəqlərin naviqasiya tarixçəsini yadda saxla
+    Remember Tab Navigation History: "Vərəqlərin geri və irəli tarixçəsini yadda saxla"
     New Tab Position:
       New Tab Position: Yeni vərəqlərin açılması
       At the end: Sonda
@@ -679,17 +679,17 @@ Settings:
       All Languages: Bütün dillər
       Readable Languages: Oxuduğunuz dillər
     Playlist View Type:
-      Playlist View Type: Pleylist görünüş növü
+      Playlist View Type: "Pleylist düzümü"
     Show Thumbnail Previews: Miniatür önizləmələrini göstər
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Əlavə miniatür əməliyyat düyməsi
+      Extra Thumbnail Action Button: "Miniatürlərdə əlavə düymə"
       None: Heç biri
       Mark as Watched: Baxılmış kimi işarələ
       Copy YouTube Link: YouTube linkini köçür
       Open in YouTube: YouTube-da aç
     Video View Type:
       Full Width: Tam en
-      Per-Page View Types: Hər Səhifə Üçün Görünüş Növləri
+      Per-Page View Types: "Səhifələr üzrə düzüm"
       Global Setting: Ümumi ayarı istifadə et ({viewType})
       For Page: "{page} üçün Video Görünüş Növü"
     Grid Columns:
@@ -739,7 +739,7 @@ Settings:
       Content Language: Məzmun dili
       App Language: Tətbiq dili
   Context Menu Search Settings:
-    Context Menu Search Settings: Kontekst menyusunda axtarış
+    Context Menu Search Settings: "Seçilmiş mətni axtar"
     Description: Seçilmiş mətnə sağ kliklədikdə görünəcək axtarış sistemlərini seçin. Axtarışlar ilkin brauzerinizdə açılır.
     Icon Hint: Axtarış sistemi aktivləşdiriləndə nişanını yükləmək üçün onun veb saytına müraciət edilir.
     Engine Name: Axtarış sisteminin adı
@@ -776,7 +776,7 @@ Settings:
       Bar: Zolaq
       Dot: Nöqtə (klassik)
     UI Density:
-      UI Density: "İnterfeys sıxlığı"
+      UI Density: "Aralıqlar"
       Compact: "Yığcam"
       Default: "Standart"
       Comfortable: "Rahat"
@@ -787,7 +787,7 @@ Settings:
     Move Downloads to App Header: Yükləmələri tətbiqin başlığına köçür
     Move Settings to App Header: Tənzimləmələri tətbiqin başlığına köçür
     Hide Side Bar on Watch Pages: Baxış səhifələrində yan paneli gizlət
-    UI Roundness: İnterfeysin künc yuvarlaqlığı
+    UI Roundness: "Künclərin yuvarlaqlığı"
     Scrollbar Width: Sürüşdürmə çubuğunun eni
     Scroll Speed: Sürüşdürmə sürəti
     Animation Speed: Animasiya sürəti
@@ -808,13 +808,13 @@ Settings:
       Horizontal Bottom: Aşağıda üfüqi
       Vertical Left: Solda şaquli
       Vertical Right: Sağda şaquli
-    Show Toast Timeout Indicator: Bildirişin qalan vaxt göstəricisini göstər
-    Use Grid Player Menu: Tor düzülüşlü oynadıcı menyusundan istifadə et
+    Show Toast Timeout Indicator: "Açılan mesajların nə qədər qaldığını göstər"
+    Use Grid Player Menu: "Oynadıcı menyusunu tor şəklində göstər"
     Show Progress as Notification: İrəliləyişi bildiriş kimi göstər
     Operation in Progress: Əməliyyat davam edir
     Toast Position:
-      Toast Position: Bildirişin mövqeyi
-      Test Toast: Sınaq bildirişi
+      Toast Position: "Açılan mesajların mövqeyi"
+      Test Toast: "Sınaq mesajı göstər"
       Bottom Left: Aşağı sol
       Bottom Center: Aşağı orta
       Bottom Right: Aşağı sağ
@@ -969,7 +969,7 @@ Settings:
     Minimum Pause Before Rewinding: "Geri çəkməzdən əvvəl minimum fasilə"
     Mono Audio: 'Mono səs'
     Normalize Loudness: 'Səs səviyyəsini normallaşdır'
-    Pause on Stream Recovery: "Yayım bərpasında fasilə ver"
+    Pause on Stream Recovery: "Oynatma xətalarından sonra fasilə ver"
     Pause When Muted: "Səs söndürüləndə fasilə ver"
     Buffering:
       Buffering: Buferləmə
@@ -1065,10 +1065,10 @@ Settings:
     Keep Playing After Leaving Video: Videodan çıxdıqdan sonra oxutmağa davam et
     Keep Player Visible When Scrolling: Sürüşdürərkən oynadıcını görünən saxla
     Keep Player Visible When Scrolling Tooltip: Pleyer yalnız pəncərə hündürlüyünün ən çox yarısını tutduqda sabitlənir. Əks halda, məsələn, telefonlarda üfüqi rejimdə və ya geniş pəncərələrdə, əvəzinə mini pleyer göstərilir.
-    Multiply Seek Interval by Playback Rate: Keçid intervalını oynatma sürətinə vur
+    Multiply Seek Interval by Playback Rate: "Yüksək sürətlərdə daha uzağa keç"
     Rotate Wide Videos to Landscape in Fullscreen: Tam ekranda enli videoları üfüqi istiqamətə çevir
     Swipe Up or Down to Enter or Exit Fullscreen: Tam ekrana keçmək və ya ondan çıxmaq üçün yuxarı və ya aşağı sürüşdür
-    Show Playback Rate Adjusted Timestamp: Oynatma sürətinə uyğunlaşdırılmış vaxt göstəricisini göstər
+    Show Playback Rate Adjusted Timestamp: "Vaxtları oynatma sürətinə uyğun göstər"
     Use YouTube-style Shorts: YouTube üslubunda qısa videolardan istifadə et
     Loop Shorts: Qısa videoları təkrarla
     Autoplay Next Short: Növbəti qısa videonu avtomatik oynat
@@ -1078,7 +1078,7 @@ Settings:
     Skip Silence: Səssiz hissələri keç
     Enable Skip Silence by Default: Səssiz hissələri keçməni ilkin olaraq aktivləşdir
     Enable Video Zoom: Videonun yaxınlaşdırılmasını aktivləşdir
-    Enable Seek History: Keçid tarixçəsini aktivləşdir
+    Enable Seek History: "Haradan keçdiyinizi yadda saxla"
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
@@ -1126,6 +1126,7 @@ Settings:
       Timestamp Notes: Zaman nişanlı qeydlər
       Volume: Səs səviyyəsi
       Seeking: Sarıma
+      Video and Audio: "Video və səs"
     Enable FCast: "FCast aktivləşdir"
     Screenshot:
       Legacy Formats: "Köhnə formatlar"
@@ -1162,6 +1163,13 @@ Settings:
       Cast To: Yayım hədəfi
       Hide Video Description: Video oynamağa davam edərkən onu qara edir
     Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
+    Data Saver:
+      Data Saver: "Verilənlərə qənaət"
+      Description: "Daha aşağı video keyfiyyəti, daha kiçik miniatürlər və daha az buferləmə ilə daha az verilən sərf edir."
+      Off: "Söndürülüb"
+      Metered: "Limitli şəbəkələrdə"
+      Always: "Həmişə"
+      Custom: "Fərdi"
   Channel Settings:
     Channel Settings: Kanal tənzimləmələri
     Channel Settings Description: Baxış zamanı seçdiyiniz tənzimləmələri hər kanal üçün ayrıca yadda saxlayın ki, həmin kanalın növbəti videosuna baxanda yenidən tətbiq edilsin.
@@ -1331,7 +1339,7 @@ Settings:
     Week Starts On: Həftənin ilk günü
     Cache Video Metadata: Metaməlumat tarixçəsi
     Cache Video Metadata Tooltip: Baxdığınız videoların dəstəklənən metaməlumatlarının bütün versiyalarını, o cümlədən başlıqları, miniatürləri və təsvirləri saxlayır. Abunəlik lentlərinizdə göstərilən başlıqları da saxlayır. Metaməlumat tarixçəsinin saxlanması disk istifadəsini artırdığı üçün varsayılan olaraq söndürülüb.
-    Watched Percentage Threshold: Baxılmış sayılma faizi
+    Watched Percentage Threshold: "Videoları bu həddən sonra baxılmış say"
     Watched Percentage Threshold Tooltip: Seçilmiş faizə çatdıqda və sonuna ən çox 2 dəqiqə qaldıqda videolar baxılmış kimi işarələnir. 0% seçildikdə oxutma başlayanda, 100% seçildikdə isə oxutma bitəndə işarələnir.
     Clear Video Metadata Cache: Video metaməlumat keşini təmizlə
     Are you sure you want to clear the video metadata cache?: Keşdəki video başlıqlarını, miniatürlərini və təsvirlərini təmizləmək istədiyinizə əminsiniz?
@@ -1354,7 +1362,7 @@ Settings:
     Clear Download History Confirmation: Bütün tamamlanmış endirmə qeydləri təmizlənsin?
     Download Files Stay On Disk: Endirilmiş fayllar diskdə qalacaq, lakin artıq Endirmələr səhifəsində görünməyəcək.
     Clear Records: Qeydləri təmizlə
-    Replaceable Caches: Yenidən yaradıla bilən keşlər
+    Replaceable Caches: "Müvəqqəti məlumatlar"
     Application Caches: Tətbiq keşləri
     Browser Caches: Brauzer keşləri
     Browser Caches Hint: Chromium HTTP, GPU, kod, şeyder, xidmət işçisi və lüğət keşləri.
@@ -1368,17 +1376,17 @@ Settings:
     Clear Subscription Feed Cache: Abunəlik və lent keşini təmizlə
     Clear Subscription Feed Cache Confirmation: Abunəlik və lent keşi təmizlənsin?
     Subscription Feed Cache Effect: Abunəlik lentləri yenilənənədək boş görünə bilər. Abunəlikləriniz və profilləriniz dəyişməyəcək.
-    Session Search Cache: Sessiya axtarış keşi
+    Session Search Cache: "Son axtarış nəticələri"
     In Memory: Əməli yaddaşda
     Session Search Cache Description: 'Geri qayıtmağı sürətləndirmək üçün {count} axtarış əməli yaddaşda keşlənib. OpenTubeX bağlandıqda bu keş silinir. | Geri qayıtmağı sürətləndirmək üçün {count} axtarış əməli yaddaşda keşlənib. OpenTubeX bağlandıqda bu keş silinir.'
     Clear Session Search Cache: Sessiya axtarış keşini təmizlə
     Clear Session Search Cache Confirmation: Sessiya axtarış keşi təmizlənsin?
     Session Search Cache Effect: Keşlənmiş nəticə səhifələri silinəcək. Saxlanmış axtarış tarixçəsi dəyişməyəcək.
-    HTTP Cache: HTTP keşi
+    HTTP Cache: "Şəbəkə keşi"
     HTTP Cache Description: Electron şəbəkə cavablarını diskdə saxlayır ki, təkrar sorğular eyni məlumatı yenidən endirmədən yüklənə bilsin. OpenTubeX bu keşi lazım olduqda yenidən yaradır.
     Managed By Electron: Electron tərəfindən idarə olunur
-    Clear HTTP Cache: HTTP keşini təmizlə
-    Clear HTTP Cache Confirmation: Electron HTTP keşi təmizlənsin?
+    Clear HTTP Cache: "Şəbəkə keşini təmizlə"
+    Clear HTTP Cache Confirmation: "Şəbəkə keşi təmizlənsin?"
     HTTP Cache Effect: Keş yenidən yaradılarkən şəkillər və digər şəbəkə resursları ilk dəfə daha yavaş yüklənə bilər.
     Tab Image Cache: Vərəq miniatürləri və kanal avatarları
     Tab Image Cache Description: Açıq və bərpa edilmiş vərəqlərin önbaxış şəkillərini və kanal avatarlarını saxlayır. Vərəqlər istifadə olunduqca OpenTubeX onları yenidən yaradır.
@@ -1427,7 +1435,7 @@ Settings:
     Fetch Feed on Startup: Başladıqda lenti al
     Show New Content Feed: Yeni məzmun lentini göstər
     RSS Feeds: RSS Axınları
-    Enable RSS Feeds: Digər Platformalar üçün RSS Axınlarını Aktivləşdir
+    Enable RSS Feeds: "Digər saytların RSS axınlarını izlə"
     Manage RSS Feeds: RSS Axınlarını İdarə Et
     Show New Content Indicators: Yeni məzmun göstəricilərini göstər
     Show Scheduled Live Streams / Premieres First: Planlaşdırılmış canlı yayımları / premyeraları əvvəl göstər
@@ -1498,7 +1506,7 @@ Settings:
       Hide: Gizlət
       Collapsed: Yığılmış
       Expanded: Genişləndirilmiş
-    Playing Interface Hide Delay: Oxutma zamanı interfeysin gizlədilmə gecikməsi
+    Playing Interface Hide Delay: "Oynatma zamanı idarəetmələri bu müddətdən sonra gizlət"
     Hide Startup Splash: Başlanğıc ekranını gizlət
     Hide Header Sync Indicator: Tətbiq başlığındakı sinxronizasiya göstəricisini gizlət
     Sections:
@@ -1518,8 +1526,8 @@ Settings:
     Hide Paid Promotion Badge: Ödənişli tanıtım nişanını gizlət
     Show Player Controls: Pleyer idarəetmələrini göstər
     Show Video Title: Video başlığını göstər
-    Show Bottom Right Actions Dock: Aşağı sağdakı əməliyyat panelini göstər
-    Paused Interface Hide Delay: Fasilə interfeysinin gizlənmə gecikməsi
+    Show Bottom Right Actions Dock: "Aşağı sağdakı əməliyyatları göstər"
+    Paused Interface Hide Delay: "Fasilə zamanı idarəetmələri bu müddətdən sonra gizlət"
     Rows:
       Video Lists: Video siyahıları
       Video Lists Description: Lentlər, axtarış nəticələri, kanal səhifələri və Növbəti
@@ -1539,7 +1547,7 @@ Settings:
       Watched in Subscriptions: Abunəliklərdə baxılmış videolar
       Watched in Search and Recommendations: Axtarışda və tövsiyələrdə baxılmış videolar
       Startup Splash: Başlanğıc ekranı
-      Header Sync Indicator: Başlıqdakı sinxronizasiya göstəricisi
+      Header Sync Indicator: "Sinxronizasiya vəziyyəti"
       Featured Channels: Seçilmiş kanallar
       Likes and Dislikes: Bəyənmələr və bəyənməmələr
       Comment Likes: Şərh bəyənmələri
@@ -1555,6 +1563,13 @@ Settings:
       Full Screen Video Title: Tam pəncərədə və tam ekranda video başlığı
     Show Watch Dates: İzləmə tarixlərini göstər
     Minimum Views in Search Results: Axtarış nəticələrində minimum baxış sayı
+    Level:
+      Level: "Diqqəti yayındıranları gizlət"
+      Description: "Yüngül tövsiyələri gizlədir. Sərt həmçinin şərhləri, canlı söhbəti, baxış, bəyənmə və abunəçi saylarını, eləcə də Shorts videolarını gizlədir."
+      Off: "Söndürülüb"
+      Light: "Yüngül"
+      Strict: "Sərt"
+      Custom: "Fərdi"
   Data Settings:
     Backup separate profile data: "Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profilə bərpa olunur. | Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profillərə bərpa olunur."
     Subscription cache file: "Bu fayl yalnız abunəliklərinizin videolarını keşləyir, kanalları yox. Bunun əvəzinə profiles.db və ya abunəlik ixracını seçin."
@@ -1827,10 +1842,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
     Segment Categories: Seqment kateqoriyaları
+    Enable SponsorBlock Description: "SponsorBlock icmasının işarələdiyi sponsor seqmentlərini, girişləri və videoların digər hissələrini keçir."
+    Enable SponsorBlock Submission Description: "Seqmentləri digər izləyicilərlə paylaşmaq üçün onları oynadıcıda işarələməyə imkan verir."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike aktivləşdir
     Return YouTube Dislike Url: API URL-si
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike layihəsindən təxmini bəyənməmə saylarını göstərir."
   Password Dialog:
     Incorrect Password: Yanlış parol
     Unlock: Kilidi aç
@@ -1850,7 +1868,7 @@ Settings:
     Off: "Söndürülüb"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Süni intellektlə yaradılmış keyfiyyətsiz kanalları gizlət
+    Hide AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlət"
     Hide AI Slop Channels Tooltip: İcma tərəfindən idarə olunan AiSList blok siyahısındakı (aisloplist.com) kanalları axtarış nəticələrindən, trendlərdən və tövsiyələrdən gizlədir, xəbərdarlıq siyahısındakı kanalların videolarını isə etiketləyir. Abunəliklərə təsir etmir. Siyahılar gündə bir dəfə GitHub-dan endirilir və yalnız Yerli API ilə yüklənən nəticələrə tətbiq olunur.
     Downloading: Siyahılar endirilir…
     Failed to Download: Siyahılar endirilə bilmədi
@@ -1876,6 +1894,69 @@ Settings:
     Earn Channel Points: "Kanal xalları və izləmə seriyaları qazan"
     Synced: Twitch ilə sinxronlaşdırıldı
     Sync Failed: "Twitch ilə sinxronlaşdırmaq mümkün olmadı: {error}"
+  Advanced Options: "Qabaqcıl seçimlər"
+  Related Settings: "Əlaqəli tənzimləmələr"
+  Turn Off Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını söndürün."
+  Turn On Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını aktivləşdirin."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"
+      UseDeArrowTitles: "klikbeyt, aldadıcı başlıqlar"
+      UseDeArrowThumbnails: "klikbeyt, aldadıcı miniatürlər"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "bəyənməmələr, dislayk, bəyənməmə sayı, reytinq"
+    Theme Settings:
+      Theme and Colors: "qaranlıq rejim, işıqlı rejim, gecə rejimi, rənglər"
+      Font Size: "mətn ölçüsü, böyük mətn, kiçik mətn, şrift"
+      UI Scale: "zoom, böyütmə, ölçü, böyük, kiçik"
+      TV Layout: "televizor, pult, divan"
+    Parental Control Settings:
+      Show Family Friendly Only: "uşaqlar, ailə, uşaq təhlükəsizliyi, valideyn nəzarəti"
+    General Settings:
+      Locale Preference: "dil, interfeys dili, tətbiq dili"
+      Reduced Motion:
+        Reduced Motion: "animasiyalar, hərəkət, başgicəllənmə"
+      Data Saver Thumbnails: "mobil internet, trafikə qənaət, limitli internet"
+      Check for Updates: "yeniləmə, yeni versiya"
+      Default Landing Page: "ana səhifə, başlanğıc səhifə"
+    Player Settings:
+      Default Quality:
+        Default Quality: "həlletmə, HD, 1080p, 4K, keyfiyyət"
+      Data Saver:
+        Data Saver: "mobil internet, limitli internet, trafik, trafikə qənaət, zəif internet"
+      Buffering:
+        Preset: "donma, ilişmə, gecikmə, rəvan oynatma, mobil internet"
+      Turn on Subtitles by Default: "altyazılar, titrlər, CC"
+      Play Next Video: "avtomatik oynatma, növbəti video, sonrakı"
+      Autoplay Videos: "avtomatik oynatma, oynatmağa başla"
+      Use YouTube-style Shorts: "reels, qısa videolar, şaquli videolar"
+      Default Playback Rate: "sürət, sürətli, yavaş"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, şəkil içində şəkil, üzən pəncərə, mini oynadıcı"
+      Normalize Loudness: "səs, səs səviyyəsi, yüksək səs, alçaq səs"
+    Privacy Settings:
+      Remember History: "baxış tarixçəsi, izləmə, məxfilik"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, proksi, senzura, bloklama"
+    Download Settings:
+      Enable Downloads: "oflayn, yüklə, videoları saxla"
+    Password Settings:
+      Set Password: "kilid, PIN, parol, ayarları qoru"
+    Distraction Free Settings:
+      Level:
+        Level: "fokus rejimi, minimal, tövsiyələr, şərhlər"
+      Digital Wellbeing:
+        Grayscale: "ağ-qara, boz tonlar"
+        Daily Watch Time Limit: "ekran vaxtı, vaxt limiti"
+        Take a Break Reminder: "ekran vaxtı, fasilə, istirahət"
+        Bedtime Reminder: "yuxu, gecə"
+      Blocked Items:
+        Blocked Items: "blokla, blok siyahısı, qara siyahı"
+      Hide Channels: "kanalları blokla, blok siyahısı"
+    Sync Settings:
+      Enable Sync: "digər cihazlar, telefon, kompüter"
+    Data Settings:
+      Export backup: "yeni cihaza köçür, məlumatları saxla, ehtiyat nüsxə"
 Tutorial:
   Skip: Ötür
   Next: Növbəti
@@ -2714,7 +2795,6 @@ Tooltips:
     Voice-over Translation: Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir. İlkin olaraq bağlıdır.
     Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcı üzərində Boşluq düyməsini və ya siçanın sol düyməsini basıb saxlayın.
     Ambient Mode: Videonun rənglərini oynadıcının ətrafındakı sahəyə yayır.
-    Default Volume: Səsi yadda saxla aktiv olduqda bağlıdır. Hər video üçün sabit başlanğıc səs səviyyəsi təyin etmək üçün Səsi yadda saxla seçimini bağlayın.
     Parallel Segment Loading: |
       Oynatmadan əvvəl eyni anda yüklənəcək video və səs seqmentlərinin sayı.
       Yüksək dəyərlər zəif və ya qeyri-sabit bağlantılarda kömək edə bilər, lakin daha çox trafik və yaddaş istifadə edir.
@@ -2786,8 +2866,8 @@ Tooltips:
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
     Tab Width: Üfüqi vərəq zolağındakı bütün vərəqlərə eyni en verir. Avtomatik hər vərəqin enini başlığına uyğunlaşdırır.
-    Thumbnail Size: "Şəbəkələrdə və siyahılarda video miniatürlərinin ölçüsünü dəyişir. Sabit sütun sayı və ya Tam en görünüşü olan şəbəkələr əvəzində hər sətri doldurur, ona görə orada yalnız siyahı miniatürlərini və Shorts-u dəyişir. Telefon ölçülü pəncərələrdə şəbəkə miniatürləri 100% ilə məhdudlaşır."
-    Playlist Thumbnail Size: "Pleylist səhifələrində video miniatürlərinin ölçüsünü dəyişir. Sabit sütun sayı və ya Tam en görünüşü olan şəbəkələr əvəzində hər sətri doldurur, ona görə orada yalnız siyahı miniatürlərini və Shorts-u dəyişir. Telefon ölçülü pəncərələrdə şəbəkə miniatürləri 100% ilə məhdudlaşır."
+    Thumbnail Size: "Tor və siyahılarda video miniatürlərini miqyaslayır. Sabit sütun sayı olan torlar və ya Tam en düzümü bunun əvəzinə hər sıranı doldurur, ona görə orada yalnız siyahı miniatürlərini və Shorts-u dəyişir. Telefon ölçülü pəncərələr tor miniatürlərini 100% ilə məhdudlaşdırır."
+    Playlist Thumbnail Size: "Pleylist səhifələrində video miniatürlərini miqyaslayır. Sabit sütun sayı olan torlar və ya Tam en düzümü bunun əvəzinə hər sıranı doldurur, ona görə orada yalnız siyahı miniatürlərini və Shorts-u dəyişir. Telefon ölçülü pəncərələr tor miniatürlərini 100% ilə məhdudlaşdırır."
     UI Density: "Siyahılarda, menyularda, yan paneldə və Parametrlərdə boşluqları dəyişir."
     Show Progress as Notification: Ümumi gedişat zolağı əvəzinə abunəlik yeniləmələri və idarə olunan vasitələrin endirilməsi kimi arxa plan əməliyyatlarının cari gedişatını daimi bildirişdə göstərir.
     Always Show Scrollbars: Sürüşdürmə zolaqlarını həmişə görünən saxlayır. Bağlandıqda, siçanı hərəkət etdirməyi dayandırdıqdan az sonra solub yox olur və onu yenidən hərəkət etdirən kimi görünürlər.

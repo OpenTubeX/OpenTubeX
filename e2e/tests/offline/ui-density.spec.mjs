@@ -21,7 +21,7 @@ async function expectValidCategoryScrollbars(menu) {
 /** @param {import('@playwright/test').Locator} appearance */
 function densitySelect(appearance) {
   return appearance.locator('.select').filter({
-    has: appearance.page().getByRole('combobox', { name: 'UI Density' })
+    has: appearance.page().getByRole('combobox', { name: 'Spacing' })
   }).locator('select')
 }
 
