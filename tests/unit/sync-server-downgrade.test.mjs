@@ -303,6 +303,7 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'replaceSyncServerToken') settings.syncServerToken = value
       if (action === 'initializeSyncServer') return store.exports.actions.initializeSyncServer(context, value)
       if (action === 'syncWithSyncServer') return store.exports.actions.syncWithSyncServer(context, value)
+      if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
     },
   }
   return { network, connectionEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient }
@@ -1498,6 +1499,17 @@ test('a failed reconnect makes the next background sync merge the offline edits'
   const saved = await privacy.decryptSyncDocument(collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings'))
   assert.deepEqual(JSON.parse(saved.find(entry => entry.key === 'channelPlaybackSpeeds').value), { channel: 1.5 },
     'the offline edit is uploaded')
+})
+
+test('a hidden app syncs before showing notifications, also right after another sync', async () => {
+  const f = fixture({}, { encrypted: true, browser: true, deferLock: true })
+  await f.actions.initializeSyncServer(f.context)
+  f.dispatched.length = 0
+  // The periodic job skips a sync this recent; another device may have read the news since.
+  await f.periodicTasks[0]()
+  await f.actions.syncSyncServerInBackground(f.context, true)
+  const syncs = f.dispatched.filter(([action]) => action === 'syncWithSyncServer').map(([, options]) => options.skipIfRecent)
+  assert.deepEqual(syncs, [true, false])
 })
 
 test('disconnect cancels an active sync and reconnect waits for it to settle', async () => {

@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -112,17 +113,20 @@ final class UploadNotifications {
     }
 
     /** Checks a raw response saved by the scheduled refresh worker. */
-    static void observePayload(Context context, String channelId, String feedType, JSONObject payload) {
+    static void observePayload(Context context, String channelId, String feedType, JSONObject payload,
+        BooleanSupplier stopped) {
         try {
             // Skip extracting entries from feeds without notifications.
             if (configuredChannel(configuration(context), channelId, feedType) == null) return;
-            observe(context, channelId, feedType, entries(feedType, payload, System.currentTimeMillis()));
+            observe(context, channelId, feedType, entries(feedType, payload, System.currentTimeMillis()), stopped);
         } catch (Exception error) {
             android.util.Log.w("OpenTubeXUploads", "Unable to check for new uploads", error);
         }
     }
 
-    static void observe(Context context, String channelId, String feedType, JSONArray entries) throws Exception {
+    /** @param stopped whether the worker that checks was stopped, which ends the wait for a sync */
+    static void observe(Context context, String channelId, String feedType, JSONArray entries,
+        BooleanSupplier stopped) throws Exception {
         List<JSONObject> available = new ArrayList<>();
         for (int i = 0; i < entries.length(); i++) {
             JSONObject entry = entries.optJSONObject(i);
@@ -131,6 +135,13 @@ final class UploadNotifications {
 
         List<JSONObject> uploads = takeAndSave(context, channelId, feedType, available);
         if (uploads.isEmpty()) return;
+        // Another device may have read, removed or watched them since the last sync.
+        for (JSONObject upload : uploads) {
+            if (!isSuppressed(context, feedType, upload.getString("id"))) {
+                SyncBeforeNotifications.await(context, stopped);
+                break;
+            }
+        }
 
         boolean originalTitles = configuration(context).optBoolean("originalTitles") && !feedType.equals("posts");
         for (JSONObject upload : uploads) {

@@ -63,8 +63,8 @@ public class UploadNotificationQuietHoursTest {
             .put("channels", new JSONObject().put("UC1", channel))
             .put("quietHours", quietHours));
         long now = System.currentTimeMillis();
-        UploadNotifications.observe(context, "UC1", "videos", new JSONArray().put(entry("a", now)));
-        UploadNotifications.observe(context, "UC1", "videos", new JSONArray().put(entry("b", now)).put(entry("a", now)));
+        UploadNotifications.observe(context, "UC1", "videos", new JSONArray().put(entry("a", now)), () -> false);
+        UploadNotifications.observe(context, "UC1", "videos", new JSONArray().put(entry("b", now)).put(entry("a", now)), () -> false);
 
         // NotificationManager posts asynchronously.
         long deadline = SystemClock.uptimeMillis() + 5000;

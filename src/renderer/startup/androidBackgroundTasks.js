@@ -2,7 +2,12 @@ import { MAIN_PROFILE_ID } from '../../constants'
 import { setDataScope } from '../../datastores/handlers/index'
 import { waitForDatastores } from '../../datastores/index'
 import i18n from '../i18n/index'
-import { finishAndroidBackgroundTasks, setPeriodicBackgroundTask } from '../helpers/androidBackgroundSync.js'
+import {
+  finishAndroidBackgroundTasks,
+  markAndroidNotificationsSynced,
+  setAndroidNotificationSync,
+  setPeriodicBackgroundTask,
+} from '../helpers/androidBackgroundSync.js'
 import { suppressWatchedAndroidNotifications } from '../helpers/androidNotificationSuppressions.js'
 import { handleRestoredAndroidAppData } from '../helpers/androidStorage.js'
 import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifications.js'
@@ -16,9 +21,10 @@ import { runShareAction, shareActionScope } from '../helpers/shareActions.js'
  * Runs the background tasks once in the hidden renderer that the periodic job
  * loads while the Android app is closed, without mounting the app. Each task
  * turns itself off when its settings are off. The system share menu loads it
- * to run only the actions it queued.
+ * to run only the actions it queued, and Android to sync only before it shows
+ * new notifications.
  * @param {import('vuex').Store<any>} store
- * @param {'periodic' | 'share'} reason
+ * @param {'periodic' | 'share' | 'notifications'} reason
  */
 export async function runAndroidBackgroundTasks(store, reason) {
   try {
@@ -32,12 +38,30 @@ export async function runAndroidBackgroundTasks(store, reason) {
     await store.dispatch('loadAndroidProxySettings')
     // Before the other tasks, as it can switch to a separate profile's data,
     // which the sync must not see. Actions queued later run in another renderer.
-    await runShareActions(store).catch(error => console.error('Android share actions failed', error))
+    if (reason !== 'notifications') {
+      await runShareActions(store).catch(error => console.error('Android share actions failed', error))
+    }
     if (reason === 'share') return
+    const synced = sync(store)
+    // A library that failed to load must not sync again.
+    let syncedLibrary = false
+    synced.then(done => {
+      syncedLibrary = done
+      if (done) markAndroidNotificationsSynced()
+    }, () => {})
+    // The checks show what they find once a sync brought what other devices
+    // read, removed or watched, also when a long check finds something later.
+    setAndroidNotificationSync(async () => {
+      if (!syncedLibrary) return synced
+      try {
+        await store.dispatch('syncSyncServerInBackground', true)
+      } finally {
+        await suppressWatchedAndroidNotifications()
+      }
+    })
     await Promise.all([
-      sync(store),
-      checkCommentRepliesInBackground(),
-      checkTwitchLiveInBackground(),
+      synced,
+      ...reason === 'notifications' ? [] : [checkCommentRepliesInBackground(), checkTwitchLiveInBackground()],
     ].map(task => task.catch(error => console.error('Android background task failed', error))))
   } catch (error) {
     console.error('Android background tasks failed', error)
@@ -46,14 +70,17 @@ export async function runAndroidBackgroundTasks(store, reason) {
   }
 }
 
-/** @param {import('vuex').Store<any>} store */
+/**
+ * @param {import('vuex').Store<any>} store
+ * @returns {Promise<boolean>} whether it synced the loaded library
+ */
 async function sync(store) {
   const settings = store.state.settings
   if (!settings.syncServerEnabled || !settings.syncServerToken || !settings.syncServerAutoSync ||
       !isSyncReasonEnabled(settings, 'automatic')) {
     // Automatic sync was turned off without cancelling the task.
     setPeriodicBackgroundTask('sync', false)
-    return
+    return false
   }
   // The sync compares everything it syncs with the last synced state, so
   // anything left unloaded here would look deleted. Load it as App.vue does.
@@ -72,12 +99,14 @@ async function sync(store) {
   // Open tabs and live reminders belong to the app's renderer, so they sync
   // when the app opens.
   try {
-    await store.dispatch('initializeSyncServer')
+    // Notifications wait for this sync, so it does not skip a recent one.
+    await store.dispatch('initializeSyncServer', { skipIfRecent: false })
   } finally {
     // Uploads watched on another device need no notification here, also
     // when a later stage failed after the history synced.
     await suppressWatchedAndroidNotifications()
   }
+  return true
 }
 
 /**

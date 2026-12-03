@@ -64,6 +64,12 @@ public final class BackgroundSyncWorker extends Worker {
         workManager.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP, request);
     }
 
+    /** Whether a task of the periodic job is on. */
+    static synchronized boolean isEnabled(Context context, String task) {
+        return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            .getStringSet(TASKS_KEY, Collections.emptySet()).contains(task);
+    }
+
     static void keepAlive(Context context) {
         OneTimeWorkRequest.Builder request = new OneTimeWorkRequest.Builder(BackgroundSyncWorker.class);
         // Older versions run expedited work as a foreground service with a
@@ -97,7 +103,7 @@ public final class BackgroundSyncWorker extends Worker {
                 return Result.success();
             }
             keeper = BackgroundSync.claimKeeper();
-            hold = BackgroundSyncPlugin.requestSync(context);
+            hold = BackgroundSyncPlugin.requestSync(context, false);
         }
         try {
             if (keeper) BackgroundSync.awaitIdle(MAXIMUM_WAIT_MILLIS, this::isStopped);

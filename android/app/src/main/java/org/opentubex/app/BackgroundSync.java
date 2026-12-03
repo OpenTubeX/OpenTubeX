@@ -20,6 +20,8 @@ final class BackgroundSync {
     private static final Set<String> holds = new HashSet<>();
     // Whether a worker keeps the process alive until every hold is released.
     private static boolean keeperScheduled;
+    // How often a renderer released every hold, without answering them.
+    private static int clears;
 
     private BackgroundSync() {}
 
@@ -38,6 +40,7 @@ final class BackgroundSync {
     static synchronized void clear(Context context) {
         if (holds.isEmpty()) return;
         holds.clear();
+        clears++;
         changed(context);
     }
 
@@ -56,6 +59,29 @@ final class BackgroundSync {
         if (keeperScheduled) return false;
         keeperScheduled = true;
         return true;
+    }
+
+    /** Counts how often a renderer released every hold, for {@link #awaitRelease}. */
+    static synchronized int clears() {
+        return clears;
+    }
+
+    /**
+     * Waits for a hold to be released.
+     * @param clearsBefore {@link #clears()} from before the hold was requested
+     * @return whether its renderer released it, rather than closing or running out of time
+     */
+    static synchronized boolean awaitRelease(String id, int clearsBefore, long timeoutMillis, BooleanSupplier stopped)
+        throws InterruptedException {
+        long deadline = SystemClock.elapsedRealtime() + timeoutMillis;
+        // A renderer that closed released every hold, or never got this one.
+        while (holds.contains(id) && clears == clearsBefore && !stopped.getAsBoolean()) {
+            long remaining = deadline - SystemClock.elapsedRealtime();
+            if (remaining <= 0) return false;
+            // Wake up periodically to notice that WorkManager stopped the worker.
+            BackgroundSync.class.wait(Math.min(remaining, 1000));
+        }
+        return !holds.contains(id) && clears == clearsBefore;
     }
 
     /** Waits for every hold to be released, then gives up the keeper role. */
