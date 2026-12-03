@@ -16,12 +16,13 @@ const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
 export async function initializeAppShareActions() {
   if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return () => {}
   const controller = new AbortController()
+  // Profile actions wait for the playlists, which a failed load leaves unready.
   const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
-    shareActionScope(scope) === store.getters.getActiveDataScope
+    (store.getters.getPlaylistsReady && shareActionScope(scope) === store.getters.getActiveDataScope)
   // Android shows the message as a system toast, also over other apps.
-  const run = () => drainShareActions(async ({ action, text }) => {
-    if (!SHARE_ACTIONS.has(action)) return null
-    return (await runShareAction(action, text, controller.signal)).message
+  const run = () => drainShareActions(async entry => {
+    if (!SHARE_ACTIONS.has(entry.action)) return null
+    return (await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry))).message
   }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
 
   const removeListener = await onShareActionsQueued(run)
@@ -35,8 +36,8 @@ export async function initializeAppShareActions() {
   }, (value, previous) => {
     if (value === null) return
     configureShareActions(JSON.parse(value))
-    // Runs the actions that waited for this profile.
-    if (previous != null && JSON.parse(previous).scope !== JSON.parse(value).scope) run()
+    // Runs the actions that waited for the playlists or for this profile.
+    if (previous == null || JSON.parse(previous).scope !== JSON.parse(value).scope) run()
   }, { immediate: true })
   run()
   return () => {

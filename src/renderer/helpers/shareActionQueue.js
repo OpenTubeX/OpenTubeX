@@ -43,6 +43,7 @@ export function drainShareActions(run, accepts = () => true) {
     do {
       drainAgain = false
       const actions = (await pendingShareActions()).filter(accepts)
+      let interrupted = false
       for (const entry of actions) {
         // The app may have switched profiles while an earlier one ran.
         if (!accepts(entry)) continue
@@ -50,13 +51,17 @@ export function drainShareActions(run, accepts = () => true) {
         try {
           message = await run(entry)
         } catch (error) {
-          // The renderer is going away; the next one runs it.
-          if (error?.name === 'AbortError') return
+          // The renderer is going away, or the profile changed, which runs
+          // the drain again; the action stays queued for then.
+          if (error?.name === 'AbortError') {
+            interrupted = true
+            break
+          }
           console.error('Unable to run a shared action', error)
         }
         await ShareQueue.completeAction({ id: entry.id, ...(message ? { message } : {}) })
       }
-      if (actions.length > 0) drainAgain = true
+      if (actions.length > 0 && !interrupted) drainAgain = true
     } while (drainAgain)
   })().finally(() => { draining = null })
   return draining

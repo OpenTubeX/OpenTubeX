@@ -2,6 +2,7 @@ package org.opentubex.app;
 
 import android.content.Context;
 import android.os.Build;
+import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.work.ExistingWorkPolicy;
@@ -45,11 +46,19 @@ public final class ShareActionWorker extends Worker {
     public Result doWork() {
         Context context = getApplicationContext();
         if (ShareActions.isEmpty(context)) return Result.success();
+        long deadline = SystemClock.elapsedRealtime() + MAXIMUM_WAIT_MILLIS;
         try {
             // A renderer that is loaded, also a hidden one, runs them, or reads
             // them once it finished loading.
             if (AndroidSharePlugin.notifyQueued()) {
-                ShareActions.awaitEmpty(context, true, MAXIMUM_WAIT_MILLIS, this::isStopped);
+                ShareActions.awaitEmpty(context, true, MAXIMUM_WAIT_MILLIS, () -> isStopped() || !AndroidSharePlugin.isListening());
+                // The app's renderer went away before it ran them, such as when
+                // the user swiped the app away, so a hidden one takes over.
+                if (!isStopped() && !AndroidSharePlugin.isListening() && !BackgroundSyncPlugin.hasRenderer() &&
+                    ShareActions.needsHiddenAttempt(context) && ShareActions.beginHiddenAttempt(context)) {
+                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE,
+                        Math.max(0, deadline - SystemClock.elapsedRealtime()), this::isStopped);
+                }
             } else if (BackgroundSyncPlugin.hasRenderer()) {
                 ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, this::isStopped);
             } else if (ShareActions.beginHiddenAttempt(context)) {
