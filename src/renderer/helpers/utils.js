@@ -7,6 +7,7 @@ import i18n from '../i18n/index'
 import router from '../router/index'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
 import { getTabNavigationService } from '../tabs/TabNavigationService'
+import { rememberOpenedTabAvatar } from '../tabs/openedTabAvatars'
 import { UnsupportedPlayerActions } from '../../constants'
 import { getSearchHistoryEntryKey } from '../../search-history'
 import { getPreferredShortThumbnailUrl } from './player/shorts'
@@ -483,11 +484,15 @@ export function isUnloadedBackgroundTabClick(event) {
  * @param {boolean} [params.incognito=false] set to true to open the new tab as an incognito tab
  * @param {string} [params.title] initial title for the destination
  * @param {string | null} [params.thumbnail] image for the Android background-tab confirmation
+ * @param {string | null} [params.avatar] creator avatar a video or media tab shows until its page loads
  * @param {object} [params.query] the query params to use (optional)
  * @param {string} [params.searchQueryText] the text to show in the search bar in the new window (optional)
  * @param {EventTarget | null} [params.morphFrom] the clicked element, which morphs into the new tab
  */
-export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, searchQueryText = null, morphFrom = null }) {
+export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null }) {
+  // A new window has its own renderer, which loads the avatar with the page.
+  if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
+
   if (process.env.IS_ELECTRON) {
     if (doCreateNewTab) {
       // Open in new tab

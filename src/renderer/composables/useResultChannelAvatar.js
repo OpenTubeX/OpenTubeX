@@ -8,6 +8,31 @@ import { fetchChannelInfo, getCachedChannelInfo, runChannelRequest } from '../he
 import { getResultAuthorThumbnailUrl } from '../helpers/result-channel-avatar'
 import { isCollaborativeVideoAuthor } from '../helpers/video-collaborators'
 
+function normalizeThumbnail(url) {
+  if (typeof url !== 'string' || url === '') {
+    return null
+  }
+
+  const normalizedUrl = url.startsWith('//') ? `https:${url}` : url
+  return store.getters.getBackendPreference === 'invidious'
+    ? youtubeImageUrlToInvidious(normalizedUrl, store.getters.getCurrentInvidiousInstanceUrl)
+    : normalizedUrl
+}
+
+/**
+ * The channel avatar of a result that is known without a request: included
+ * with the result, or of a subscribed or already loaded channel.
+ * @param {object} result
+ * @param {string | null} channelId
+ * @returns {string | null}
+ */
+export function getKnownResultChannelThumbnail(result, channelId) {
+  return normalizeThumbnail(
+    getResultAuthorThumbnailUrl(result) ??
+    getCachedChannelInfo(channelId, store.getters.getSubscribedChannelsById)?.thumbnail
+  ) ?? (channelId ? store.getters.getChannelThumbnail(channelId) : null)
+}
+
 /**
  * Resolves the channel avatar for a video or playlist result.
  * @param {import('vue').Ref<object>} result
@@ -18,17 +43,6 @@ export function useResultChannelAvatar(result, channelId, enabled) {
   const channelThumbnail = ref(null)
   const channelThumbnails = ref([null])
   let loadGeneration = 0
-
-  function normalizeThumbnail(url) {
-    if (typeof url !== 'string' || url === '') {
-      return null
-    }
-
-    const normalizedUrl = url.startsWith('//') ? `https:${url}` : url
-    return store.getters.getBackendPreference === 'invidious'
-      ? youtubeImageUrlToInvidious(normalizedUrl, store.getters.getCurrentInvidiousInstanceUrl)
-      : normalizedUrl
-  }
 
   async function resolveThumbnail() {
     const generation = ++loadGeneration

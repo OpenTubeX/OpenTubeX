@@ -678,7 +678,7 @@ import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
 import { useHideSubscriptionFeedType } from '../../composables/useHideSubscriptionFeedType'
-import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
+import { getKnownResultChannelThumbnail, useResultChannelAvatar } from '../../composables/useResultChannelAvatar.js'
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
@@ -1103,6 +1103,11 @@ const { channelThumbnails } = useResultChannelAvatar(
   channelId,
   showChannelAvatar
 )
+
+/** The avatar the video's tab shows until its Watch page loads it */
+function getTabAvatar() {
+  return channelThumbnails.value[0] ?? getKnownResultChannelThumbnail(props.data, channelId.value)
+}
 
 const showPlaylists = computed(() => !store.getters.getHidePlaylists)
 // One-tap removal takes the place of Add to Playlist, which moves to the row menu,
@@ -1971,6 +1976,7 @@ function handleOptionsClick(option) {
         query: watchPageLinkQuery.value,
         title: title.value,
         thumbnail: toastThumbnail.value,
+        avatar: getTabAvatar(),
         doCreateNewTab: option !== 'openNewWindow',
         doCreateNewWindow: option === 'openNewWindow',
         makeActive: option === 'openNewTab' && !store.getters.getOpenNewTabsInBackground,
@@ -1982,6 +1988,7 @@ function handleOptionsClick(option) {
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
         title: title.value,
+        avatar: getTabAvatar(),
         doCreateNewTab: true,
         incognito: true,
         morphFrom: card.value
@@ -2428,6 +2435,7 @@ async function handleWatchPageLinkClick(event) {
       path: `/watch/${id.value}`,
       query: watchPageLinkQuery.value,
       title: title.value,
+      avatar: getTabAvatar(),
       doCreateNewTab: true
     })
     return
@@ -2441,6 +2449,7 @@ async function handleWatchPageLinkClick(event) {
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
         title: title.value,
+        avatar: getTabAvatar(),
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
         makeActive: false,
