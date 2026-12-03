@@ -98,6 +98,21 @@ test.describe('watch page', () => {
     await description.locator('.descriptionCopyButton button').click()
     await expect(page.locator('.toast', { hasText: 'Description copied to clipboard' })).toBeVisible()
     await expect.poll(() => app.electronApp.evaluate(({ clipboard }) => clipboard.readText())).toBe(videoDescription)
+
+    // Right-to-left text in a left-to-right UI takes its own direction (`dir="auto"`), but stays clear of the buttons.
+    const rightToLeftDescription = Array(30).fill('نص وصف تجريبي').join(' ')
+    await watchComponent.evaluate(async (component, description) => {
+      component.proxy.videoDescription = description
+      await component.proxy.$nextTick()
+    }, rightToLeftDescription)
+    await expect(descriptionText).toHaveText(rightToLeftDescription)
+    expect(await description.evaluate(element => {
+      const actions = element.querySelector('.descriptionActions').getBoundingClientRect()
+      const range = document.createRange()
+      range.selectNodeContents(element.querySelector('.description'))
+      return [...range.getClientRects()].some(line => line.width > 0 && line.right > actions.left && line.left < actions.right &&
+        line.bottom > actions.top && line.top < actions.bottom)
+    })).toBe(false)
     await watchComponent.dispose()
   })
 

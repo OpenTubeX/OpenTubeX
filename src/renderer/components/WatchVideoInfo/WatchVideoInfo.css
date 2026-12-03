@@ -142,15 +142,28 @@
   cursor: pointer;
   display: block;
   font-weight: 500;
-  margin-inline-start: 6px;
   margin-block-end: 3px;
   position: relative;
   text-decoration: inherit;
   inset-block-start: -2px;
 }
 
+/* The name takes its direction from its content (`dir="auto"`), so physical
+   margins and alignment keep it beside the avatar when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
+.channelName:not(.collaboratorSummaryName) {
+  margin-left: 6px;
+  text-align: left;
+}
+
+:dir(rtl) > .channelName:not(.collaboratorSummaryName) {
+  margin-right: 6px;
+  margin-left: 0;
+  text-align: right;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
 .collaboratorSummaryName {
-  margin-inline-start: 0;
   margin-block-end: 0;
   overflow-wrap: anywhere;
   inset-block-start: 0;

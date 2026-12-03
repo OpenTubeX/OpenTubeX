@@ -56,7 +56,8 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
       })
       store.commit('addToSessionSearchHistory', {
         query: 'touch',
-        data: [{ type: 'video', videoId: 'touch-video', title: 'Short title', author: 'Channel', authorId: 'UCtouch', lengthSeconds: 60, viewCount: 1, publishedText: 'Today', videoThumbnails: [] }],
+        // A right-to-left author name takes the other direction from its content (`dir="auto"`).
+        data: [{ type: 'video', videoId: 'touch-video', title: 'Short title', author: 'قناة تجريبية', authorId: 'UCtouch', lengthSeconds: 60, viewCount: 1, publishedText: 'Today', videoThumbnails: [] }],
         searchSettings: { prioritize: 'relevance', time: '', type: 'all', duration: '', features: [] },
         nextPageRef: null,
         hasMoreResults: false,
@@ -99,7 +100,10 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
       }))).toBe(true)
       expect(await page.locator('.ft-list-item .title, .ft-list-item a.channelName').evaluateAll(elements => elements.every(element => {
         const target = getComputedStyle(element, '::before')
-        return parseFloat(target.width) >= 47.99 && parseFloat(target.height) >= 47.99
+        // The target is translated by half its width, so its center is at its `left` offset.
+        const bounds = element.getBoundingClientRect()
+        const centered = Math.abs(parseFloat(target.left) - bounds.width / 2) <= 1
+        return parseFloat(target.width) >= 47.99 && parseFloat(target.height) >= 47.99 && centered
       }))).toBe(true)
     }
     await expect(page.locator('.playlistIcons')).toBeHidden()

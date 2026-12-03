@@ -110,10 +110,21 @@
 }
 
 .phoneCommentAuthor {
-  margin-inline-end: 4px;
   font-weight: 600;
   color: var(--primary-text-color);
 }
+
+/* The author's name (`<bdi>`) can have another direction than the comment, so
+   physical margins keep the gap on the comment's side of the name. */
+/* stylelint-disable liberty/use-logical-spec */
+.phoneCommentExcerpt:dir(ltr) > .phoneCommentAuthor {
+  margin-right: 4px;
+}
+
+.phoneCommentExcerpt:dir(rtl) > .phoneCommentAuthor {
+  margin-left: 4px;
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 .commentPreview-enter-active,
 .commentPreview-leave-active {
