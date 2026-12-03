@@ -108,6 +108,13 @@
   overflow: clip;
 }
 
+/* Chromium cannot run transform animations of an <svg> element on the
+   compositor, so the wave moves with this wrapper. */
+.startupWaveMotion {
+  display: block;
+  animation: startup-wave 0.5s linear infinite;
+}
+
 /* Wide enough for the indicator plus one wavelength of travel. */
 .startupWave {
   display: block;
@@ -115,7 +122,6 @@
   stroke: var(--splash-primary);
   stroke-linecap: round;
   stroke-width: 4px;
-  animation: startup-wave 0.5s linear infinite;
 }
 
 @keyframes startup-turn {
