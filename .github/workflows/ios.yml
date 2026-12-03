@@ -39,8 +39,10 @@ jobs:
     # Intel, which has the same Xcode.
     runs-on: macos-15-intel
     # The Tailscale action builds Tailscale from source on macOS, which takes up
-    # to 20 minutes on Intel.
+    # to 20 minutes on Intel, and caches it for the next playback run. Nothing
+    # else in this job uses the cache.
     timeout-minutes: ${{ inputs.playback && 100 || 60 }}
+    cache-mode: write
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     # Only playback runs from development may join the tailnet with the
