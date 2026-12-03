@@ -18,7 +18,9 @@ const COMPONENT = 'application'
 const LOCALES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../static/locales')
 const HUMAN_ONLY_LOCALES = new Set(['en-US', 'de-DE'])
 const FINGERPRINT_LENGTH = 16
-const MAX_RATE_LIMIT_WAIT_SECONDS = 15 * 60
+const RETRY_STATUSES = new Set([429, 502, 503, 504])
+// Per request. A longer outage fails the run; the next run resumes from the ledger.
+const MAX_RETRY_WAIT_SECONDS = 15 * 60
 
 const { values: options } = parseArgs({
   options: {
@@ -58,7 +60,8 @@ async function api(pathOrUrl, { method = 'GET', body } = {}) {
   const url = new URL(pathOrUrl, WEBLATE_URL)
   if (url.origin !== WEBLATE_URL.origin) throw new Error(`Refusing to send the token to ${url.origin}`)
 
-  for (;;) {
+  let waited = 0
+  for (let attempt = 0; ; attempt++) {
     const response = await fetch(url, {
       method,
       headers: {
@@ -72,12 +75,18 @@ async function api(pathOrUrl, { method = 'GET', body } = {}) {
       redirect: 'error',
       signal: AbortSignal.timeout(60_000)
     })
-    if (response.status === 429) {
-      const seconds = Number(response.headers.get('retry-after')) || 60
-      if (seconds > MAX_RATE_LIMIT_WAIT_SECONDS) throw new Error(`Rate limited for ${seconds} seconds`)
-      console.warn(`Rate limited; retrying in ${seconds} seconds`)
-      await new Promise(resolve => setTimeout(resolve, seconds * 1000))
-      continue
+    // Hosted Weblate's proxy answers rate limits and maintenance with an HTML
+    // 503 or 502 page instead of a 429. A retried suggestion that Weblate stored
+    // anyway fails as a duplicate, which isDuplicateSuggestion handles.
+    if (RETRY_STATUSES.has(response.status)) {
+      const seconds = Number(response.headers.get('retry-after')) || Math.min(30 * 2 ** attempt, 300)
+      if (waited + seconds <= MAX_RETRY_WAIT_SECONDS) {
+        await response.body?.cancel()
+        console.warn(`${method} ${url.pathname}: ${response.status}; retrying in ${seconds} seconds`)
+        await new Promise(resolve => setTimeout(resolve, seconds * 1000))
+        waited += seconds
+        continue
+      }
     }
     if (!response.ok) {
       const text = await response.text()
