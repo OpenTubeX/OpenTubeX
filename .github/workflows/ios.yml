@@ -95,6 +95,14 @@ jobs:
         with open(os.environ['GITHUB_ENV'], 'a') as output:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY
+    # The Tailscale action points the Mac's DNS at MagicDNS, which userspace
+    # networking leaves unreachable, so keep the runner's own settings.
+    - name: Save the DNS settings
+      if: ${{ inputs.playback && github.ref == 'refs/heads/development' }}
+      run: |
+        for setting in dnsservers searchdomains; do
+          networksetup -get$setting Ethernet | { grep -v ' any ' || true; } > "$RUNNER_TEMP/$setting"
+        done
     # YouTube bot-checks runner IPs, so the live playback tests reach it through
     # the E2E tests' proxy on a residential connection when they can (see
     # e2e/README.md). Without the proxy, they talk to YouTube directly.
@@ -111,6 +119,14 @@ jobs:
         # A tunnel interface would change how the Mac routes the DLNA tests'
         # discovery, so reach the tailnet through tailscaled's local proxies.
         tailscaled-args: --tun=userspace-networking --outbound-http-proxy-listen=127.0.0.1:1055 --socks5-server=127.0.0.1:1056
+    - name: Restore the DNS settings
+      if: ${{ inputs.playback && github.ref == 'refs/heads/development' }}
+      run: |
+        for setting in dnsservers searchdomains; do
+          values=$(cat "$RUNNER_TEMP/$setting")
+          # shellcheck disable=SC2086 # One value per line
+          networksetup -set$setting Ethernet ${values:-empty}
+        done
     # The simulator's WebKit and URLSession requests follow the Mac's proxy
     # settings, and yt-dlp's Python the app's proxy variables, which xcodebuild
     # passes on from TEST_RUNNER_ ones. The router in between sends only the
