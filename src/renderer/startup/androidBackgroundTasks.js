@@ -109,7 +109,8 @@ async function sync(store, onLibraryLoaded) {
     // when a later stage failed after the history synced.
     await suppressWatchedAndroidNotifications()
   }
-  return settings.syncServerLastSyncAt !== lastSyncAt
+  // Pairing or disconnecting resets it instead.
+  return settings.syncServerLastSyncAt > lastSyncAt
 }
 
 /**
