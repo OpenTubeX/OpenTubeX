@@ -1,4 +1,6 @@
 import store from '../store/index'
+import { getDataScope } from '../../datastores/handlers/index'
+import { dataScopeLoading } from './sync-data-scope'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { configureShareActions, drainShareActions, onShareActionsQueued } from './shareActionQueue'
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
@@ -16,11 +18,22 @@ const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
 export async function initializeAppShareActions() {
   if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return () => {}
   const controller = new AbortController()
-  // Profile actions wait for the playlists, which a failed load leaves unready.
-  const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
-    (store.getters.getPlaylistsReady && shareActionScope(scope) === store.getters.getActiveDataScope)
+  // Profile actions wait until the store shows their profile's data: a switch
+  // changes the active profile before it loads its data, and a failed load
+  // leaves the playlists unready.
+  const runsHere = ({ action, scope }) => {
+    if (!PROFILE_ACTIONS.has(action)) return true
+    const target = shareActionScope(scope)
+    return target === store.getters.getActiveDataScope && target === getDataScope() &&
+      dataScopeLoading() === null && store.getters.getPlaylistsReady
+  }
   // Android shows the message as a system toast, also over other apps.
-  const run = () => drainShareActions(async entry => {
+  const run = () => {
+    // Runs the actions that wait for the switch once it loaded.
+    dataScopeLoading()?.finally(() => { if (!controller.signal.aborted) run() }).catch(() => {})
+    return drain()
+  }
+  const drain = () => drainShareActions(async entry => {
     if (!SHARE_ACTIONS.has(entry.action)) return null
     return (await runShareAction(entry.action, entry.text, controller.signal, () => runsHere(entry))).message
   }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
