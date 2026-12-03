@@ -6,6 +6,7 @@
     <div class="settingsRows">
       <FtSettingsRow
         :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock')"
+        :description="t('Settings.SponsorBlock Settings.Enable SponsorBlock Description')"
         :icon="['fac', 'sponsorblock']"
       >
         <FtToggleSwitch
@@ -30,6 +31,7 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="sponsorBlockShowSkippedToast"
           :title="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
           :icon="['fas', 'clock']"
         >
@@ -42,20 +44,7 @@
             :max-value="15"
             :step="1"
             value-extension="s"
-            :disabled="!sponsorBlockShowSkippedToast"
             @change="handleUpdateSponsorBlockSkippedToastDuration"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
-          :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
-          :icon="['fas', 'pen-to-square']"
-        >
-          <FtToggleSwitch
-            :label="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
-            hide-label
-            :default-value="sponsorBlockEnableSubmission"
-            setting-key="sponsorBlockEnableSubmission"
-            @change="handleUpdateSponsorBlockEnableSubmission"
           />
         </FtSettingsRow>
       </template>
@@ -63,20 +52,6 @@
     <template
       v-if="showSponsorBlockUrl"
     >
-      <FtFlexBox>
-        <FtInput
-          ref="sponsorBlockUrlInput"
-          :icon="['fas', 'link']"
-          :label="$t('Settings.SponsorBlock Settings[\'SponsorBlock API Url (Default is https://sponsor.ajay.app)\']')"
-          placeholder="https://sponsor.ajay.app"
-          :supporting-text="$t('Form Inputs.Default Value', { value: 'https://sponsor.ajay.app' })"
-          :show-action-button="false"
-          :show-label="true"
-          :value="sponsorBlockUrl"
-          setting-key="sponsorBlockUrl"
-          @blur="handleUpdateSponsorBlockUrl"
-        />
-      </FtFlexBox>
       <FtFlexBox
         v-if="useSponsorBlock"
         class="sponsorBlockExcludedChannels"
@@ -98,65 +73,6 @@
           @toggle-show-tags="showSponsorBlockChannels = !showSponsorBlockChannels"
         />
       </FtFlexBox>
-      <FtFlexBox
-        v-if="useSponsorBlock && sponsorBlockEnableSubmission"
-      >
-        <div class="sponsorBlockUserIdSection">
-          <FtInput
-            class="centeredSettingsInput"
-            :icon="['fas', 'circle-user']"
-            :label="$t('Settings.SponsorBlock Settings.SponsorBlock Private User ID (optional)')"
-            input-type="password"
-            :placeholder="t('Form Inputs.Generated ID Hint')"
-            :show-action-button="false"
-            :show-label="true"
-            :tooltip="$t('Settings.SponsorBlock Settings.SponsorBlock Private User ID Tooltip')"
-            :value="sponsorBlockUserId"
-            setting-key="sponsorBlockUserId"
-            @input="handleUpdateSponsorBlockUserId"
-          />
-          <div
-            v-if="sponsorBlockGeneratedUserId !== ''"
-            class="generatedUserIdContainer"
-          >
-            <FtButton
-              v-if="!showGeneratedSponsorBlockUserId"
-              :label="t('Settings.SponsorBlock Settings.Reveal Generated User ID')"
-              :icon="['fas', 'eye']"
-              @click="handleShowGeneratedSponsorBlockUserId"
-            />
-            <div
-              v-else
-              class="generatedUserIdActionRow"
-            >
-              <div class="generatedUserIdInfo">
-                <div class="generatedUserIdLabelRow">
-                  <span class="generatedUserIdLabel">
-                    {{ t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID') }}
-                  </span>
-                  <FtTooltip
-                    position="bottom"
-                    :tooltip="t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID Tooltip')"
-                  />
-                </div>
-                <div class="generatedUserIdValueRow">
-                  <div class="generatedUserIdValue">
-                    {{ sponsorBlockGeneratedUserId }}
-                  </div>
-                  <FtIconButton
-                    :title="t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID Copy Button')"
-                    :icon="['fas', 'copy']"
-                    theme="secondary"
-                    :size="14"
-                    :padding="5"
-                    @click="handleCopyGeneratedSponsorBlockUserId"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </FtFlexBox>
       <FtFlexBox v-if="useSponsorBlock">
         <FtButton
           data-settings-subpage="sponsorblock-categories"
@@ -165,6 +81,99 @@
           @click="showCategories = true"
         />
       </FtFlexBox>
+      <FtAdvancedSettings>
+        <div
+          v-if="useSponsorBlock"
+          class="settingsRows"
+        >
+          <FtSettingsRow
+            :title="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
+            :description="t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission Description')"
+            :icon="['fas', 'pen-to-square']"
+          >
+            <FtToggleSwitch
+              :label="$t('Settings.SponsorBlock Settings.Enable SponsorBlock Submission')"
+              hide-label
+              :default-value="sponsorBlockEnableSubmission"
+              setting-key="sponsorBlockEnableSubmission"
+              @change="handleUpdateSponsorBlockEnableSubmission"
+            />
+          </FtSettingsRow>
+        </div>
+        <FtFlexBox>
+          <FtInput
+            ref="sponsorBlockUrlInput"
+            :icon="['fas', 'link']"
+            :label="$t('Settings.SponsorBlock Settings[\'SponsorBlock API Url (Default is https://sponsor.ajay.app)\']')"
+            placeholder="https://sponsor.ajay.app"
+            :supporting-text="$t('Form Inputs.Default Value', { value: 'https://sponsor.ajay.app' })"
+            :show-action-button="false"
+            :show-label="true"
+            :value="sponsorBlockUrl"
+            setting-key="sponsorBlockUrl"
+            @blur="handleUpdateSponsorBlockUrl"
+          />
+        </FtFlexBox>
+        <FtFlexBox
+          v-if="useSponsorBlock && sponsorBlockEnableSubmission"
+        >
+          <div class="sponsorBlockUserIdSection">
+            <FtInput
+              class="centeredSettingsInput"
+              :icon="['fas', 'circle-user']"
+              :label="$t('Settings.SponsorBlock Settings.SponsorBlock Private User ID (optional)')"
+              input-type="password"
+              :placeholder="t('Form Inputs.Generated ID Hint')"
+              :show-action-button="false"
+              :show-label="true"
+              :tooltip="$t('Settings.SponsorBlock Settings.SponsorBlock Private User ID Tooltip')"
+              :value="sponsorBlockUserId"
+              setting-key="sponsorBlockUserId"
+              @input="handleUpdateSponsorBlockUserId"
+            />
+            <div
+              v-if="sponsorBlockGeneratedUserId !== ''"
+              class="generatedUserIdContainer"
+            >
+              <FtButton
+                v-if="!showGeneratedSponsorBlockUserId"
+                :label="t('Settings.SponsorBlock Settings.Reveal Generated User ID')"
+                :icon="['fas', 'eye']"
+                @click="handleShowGeneratedSponsorBlockUserId"
+              />
+              <div
+                v-else
+                class="generatedUserIdActionRow"
+              >
+                <div class="generatedUserIdInfo">
+                  <div class="generatedUserIdLabelRow">
+                    <span class="generatedUserIdLabel">
+                      {{ t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID') }}
+                    </span>
+                    <FtTooltip
+                      position="bottom"
+                      :tooltip="t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID Tooltip')"
+                    />
+                  </div>
+                  <div class="generatedUserIdValueRow">
+                    <div class="generatedUserIdValue">
+                      {{ sponsorBlockGeneratedUserId }}
+                    </div>
+                    <FtIconButton
+                      :title="t('Settings.SponsorBlock Settings.Generated SponsorBlock User ID Copy Button')"
+                      :icon="['fas', 'copy']"
+                      theme="secondary"
+                      :size="14"
+                      :padding="5"
+                      @click="handleCopyGeneratedSponsorBlockUserId"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </FtFlexBox>
+      </FtAdvancedSettings>
     </template>
     <FtSettingsSubpage
       :open="showCategories && useSponsorBlock"
@@ -192,6 +201,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'

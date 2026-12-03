@@ -35,15 +35,14 @@ async function mockImportFile(page, values) {
 }
 
 /**
- * The import sits in the Advanced section at the bottom of the data settings.
+ * The import sits below the saved channels in the Channel Settings tab of Playback.
  * @param {import('@playwright/test').Page} page
  */
 async function importButton(page) {
-  const advancedSection = (await goToSettingsSection(page, 'data')).locator('.settingsSection').last()
-  await expect(advancedSection.locator('.sectionTitle')).toHaveText('Advanced')
-  await expect(advancedSection.getByRole('link', { name: 'Youtube Speed By Channel', exact: true }))
+  const channelSettings = await goToSettingsSection(page, 'channel')
+  await expect(channelSettings.getByRole('link', { name: 'Youtube Speed By Channel', exact: true }))
     .toHaveAttribute('href', 'https://greasyfork.org/scripts/397614-youtube-speed-by-channel')
-  return advancedSection.getByRole('button', { name: 'Import channel playback speeds', exact: true })
+  return channelSettings.getByRole('button', { name: 'Import channel playback speeds', exact: true })
 }
 
 function readChannelSpeeds(page) {

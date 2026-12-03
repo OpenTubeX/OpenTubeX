@@ -403,7 +403,7 @@ test('phone layouts show the list in a sheet', { tag: '@scale' }, async ({ app, 
 
 test('the notification setting turns the bell and the notification options off and on', async ({ app, page }) => {
   await expect(page.locator('.notificationCenter')).toBeVisible()
-  const general = await goToSettingsSection(page, 'general')
+  const general = await goToSettingsSection(page, 'general-system')
   const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('select')
   await expect(mode).toHaveValue('both')
   await expect(mode.locator('option')).toHaveText(['System and in-app', 'System only', 'Off'])
@@ -414,7 +414,7 @@ test('the notification setting turns the bell and the notification options off a
   const subscriptions = await goToSettingsSection(page, 'subscription')
   await expect(subscriptions.getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(0)
 
-  await chooseSelectOption((await goToSettingsSection(page, 'general')).locator('.select').filter({ hasText: 'Notifications' }).locator('select'), 'system')
+  await chooseSelectOption((await goToSettingsSection(page, 'general-system')).locator('.select').filter({ hasText: 'Notifications' }).locator('select'), 'system')
   await expect(page.locator('.notificationCenter')).toHaveCount(0)
   await expect((await goToSettingsSection(page, 'subscription')).getByRole('checkbox', { name: 'Notify about new uploads', exact: true })).toHaveCount(1)
 })
@@ -491,7 +491,8 @@ test.describe('with notification sync turned off', () => {
     expect(downloads).toStrictEqual([])
 
     const section = await goToSettingsSection(page, 'sync')
-    const toggle = section.getByRole('checkbox', { name: 'Notifications', exact: true })
+    // Its name also holds the reset button while it differs from the default.
+    const toggle = section.getByRole('checkbox', { name: /^Notifications/ })
     await expect(toggle).toBeEnabled()
     await toggle.locator('..').getByText('Notifications', { exact: true }).click()
     await expect(toggle).toBeChecked()

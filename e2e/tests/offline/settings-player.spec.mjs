@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, openAdvancedSettings, readDatastore } from '../../helpers/app.mjs'
 
 test('DLNA, Google Cast and FCast casting are opt in from Player Settings', async ({ app, page }) => {
   const playback = await goToSettingsSection(page, 'player')
@@ -17,7 +17,7 @@ test('DLNA, Google Cast and FCast casting are opt in from Player Settings', asyn
 })
 
 test.describe('settings', () => {
-  test('forces end-screen recommendation hiding while all recommendations are hidden', async ({ page }) => {
+  test('hides the end-screen recommendation switch while all recommendations are hidden', async ({ page }) => {
     const focus = await goToSettingsSection(page, 'focus')
     const allRecommendations = focus.getByRole('checkbox', { name: 'Hide recommended videos' })
     const endScreen = focus.getByRole('checkbox', { name: 'Hide end-screen recommendations' })
@@ -27,16 +27,14 @@ test.describe('settings', () => {
     await endScreen.click()
     await expect(endScreen).toBeChecked()
     await allRecommendations.click()
-    await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeDisabled()
+    await expect(endScreen).toBeHidden()
     await allRecommendations.click()
+    // Its own choice returns with it.
     await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeEnabled()
     await endScreen.click()
     await expect(endScreen).not.toBeChecked()
     await allRecommendations.click()
-    await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeDisabled()
+    await expect(endScreen).toBeHidden()
     await allRecommendations.click()
     await expect(endScreen).not.toBeChecked()
   })
@@ -105,6 +103,7 @@ test.describe('settings', () => {
       await store.dispatch('updateUseDeArrowTitles', true)
       await store.dispatch('updateUseDeArrowThumbnails', true)
     })
+    await openAdvancedSettings(addOns)
     await expect(addOns.getByRole('textbox', { name: /^SponsorBlock API URL/i })).toBeVisible()
     await expect(channels).toHaveCount(0)
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))

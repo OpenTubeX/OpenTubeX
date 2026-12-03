@@ -545,6 +545,7 @@ test('player shortcuts do not run while typing in focused inputs or selects', as
   expect(await video.evaluate(element => element.paused)).toBe(false)
   expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
   await goTo(page, 'settings')
+  await page.locator('.settingsWindow [data-settings-tab="language"]').click()
 
   const region = page.getByRole('combobox', { name: 'Region for trending' })
   await region.focus()

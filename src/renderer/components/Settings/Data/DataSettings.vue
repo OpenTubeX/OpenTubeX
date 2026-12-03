@@ -230,46 +230,15 @@
     />
   </FtSettingsSection>
   <ScheduledBackupSettings v-if="USING_ELECTRON && !importOnly" />
-  <FtSettingsSection
-    v-if="!importOnly"
-    class="advancedDataSettings"
-    :title="t('Settings.Categories.Advanced')"
-    :icon="['fas', 'sliders']"
-  >
-    <h4 class="groupTitle">
-      {{ t('Settings.Data Settings.Channel playback speeds') }}
-    </h4>
-    <FtFlexBox class="box">
-      <FtButton
-        :label="t('Settings.Data Settings.Import channel playback speeds')"
-        :icon="['fas', 'import']"
-        :disabled="channelPlaybackSpeedsBusy"
-        @click="importChannelPlaybackSpeeds"
-      />
-    </FtFlexBox>
-    <Translation
-      keypath="Settings.Data Settings.Import channel playback speeds formats"
-      tag="p"
-      class="importFormatsHint"
-    >
-      <template #script>
-        <a
-          class="importHelpLink"
-          :href="SPEED_BY_CHANNEL_URL"
-        >{{ SPEED_BY_CHANNEL_NAME }}</a>
-      </template>
-    </Translation>
-  </FtSettingsSection>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { Translation, useI18n } from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtButton from '../../FtButton/FtButton.vue'
 import FtCheckboxList from '../../FtCheckboxList/FtCheckboxList.vue'
-import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import ExportTypePrompt from '../../ExportTypePrompt/ExportTypePrompt.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
@@ -312,9 +281,7 @@ import {
 import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
 import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
-import { updateChannelPreferences } from '../../../helpers/channel-preferences'
-import { checkYoutubeChannelId, resolveChannelId } from '../../../helpers/channels'
-import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
+import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport, parseTakeoutSubscriptions, parseTakeoutWatchHistory, parseTakeoutSearchHistory } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
@@ -2521,83 +2488,6 @@ async function exportYouTubeSearchHistory() {
 }
 
 // #endregion search history
-
-// #region channel playback speeds
-
-const SPEED_BY_CHANNEL_NAME = 'Youtube Speed By Channel'
-const SPEED_BY_CHANNEL_URL = 'https://greasyfork.org/scripts/397614-youtube-speed-by-channel'
-const channelPlaybackSpeedsBusy = ref(false)
-
-async function importChannelPlaybackSpeeds() {
-  let response
-  try {
-    response = await readFileWithPicker(
-      t('Settings.Data Settings.Channel playback speeds file'),
-      { 'application/json': '.json' },
-      IMPORT_DIRECTORY_ID,
-      START_IN_DIRECTORY
-    )
-  } catch (err) {
-    const message = t('Settings.Data Settings.Unable to read file')
-    showToast({ message: `${message}: ${err}`, icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
-  if (response === null) {
-    return
-  }
-
-  const invalidMessage = t('Settings.Data Settings.Invalid channel playback speeds file')
-  const json = parseImportedJson(response.content, invalidMessage)
-  if (json === null) {
-    return
-  }
-
-  const entries = parseSpeedByChannelValues(json)
-  if (entries.length === 0) {
-    showToast({ message: invalidMessage, icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-
-  channelPlaybackSpeedsBusy.value = true
-  try {
-    await runWithDataImportProgress(async progressOperation => {
-      const { speeds, notFound } = await resolveSpeedByChannelValues(entries, {
-        subscriptions: primaryProfile.value.subscriptions,
-        resolveHandle: handle => resolveChannelId(`https://www.youtube.com/${handle}`, store.getters.getBackendPreference),
-        onProgress: (resolved, total) => progressOperation.update({ percentage: (resolved / total) * 100 })
-      })
-
-      const count = Object.keys(speeds).length
-      if (count > 0) {
-        const saved = await updateChannelPreferences(store, 'playbackSpeed', (values) => {
-          Object.assign(values, speeds)
-          return true
-        })
-        if (saved) {
-          showToast({
-            message: t('Settings.Data Settings.Channel playback speeds imported', { count }, count),
-            icon: ['fas', 'gauge'],
-          })
-        } else {
-          showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
-        }
-      }
-
-      if (notFound.length > 0) {
-        console.warn('Channels not found while importing playback speeds:', notFound)
-        showToast({
-          message: t('Settings.Data Settings.Channels not found', { count: notFound.length }, notFound.length),
-          icon: ['fas', 'circle-exclamation'],
-        })
-      }
-    })
-  } finally {
-    channelPlaybackSpeedsBusy.value = false
-  }
-}
-
-// #endregion channel playback speeds
 
 // #region settings
 

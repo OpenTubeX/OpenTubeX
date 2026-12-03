@@ -220,10 +220,10 @@
         />
         <template #details>
           <FtSlider
+            v-if="onlyShowLatestFromChannel"
             :label="$t('Settings.Subscription Settings.To')"
             :default-value="onlyShowLatestFromChannelNumber"
             setting-key="onlyShowLatestFromChannelNumber"
-            :disabled="!onlyShowLatestFromChannel"
             :min-value="1"
             :max-value="useRssFeeds ? 15 : 30"
             :step="1"
@@ -324,6 +324,7 @@
         setting-key="subscriptionFeedsRefreshedTogether"
       />
     </FtFlexBox>
+    <FtRelatedSettings topic="subscriptionFeed" />
   </FtSettingsSection>
 </template>
 
@@ -331,6 +332,7 @@
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'

@@ -3,6 +3,7 @@
     <FtButton
       :label="t('Settings.Download Settings.Manage Automatic Downloads', { channelCount: enabledRuleCount })"
       :icon="['fas', 'download']"
+      data-settings-subpage="automatic-downloads"
       @click="showManager = true"
     />
     <FtSyncedSettingIndicator :setting-keys="['ytDlpAutomaticDownloadRules']" />

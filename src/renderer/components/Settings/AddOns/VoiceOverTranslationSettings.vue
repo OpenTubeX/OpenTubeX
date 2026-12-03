@@ -18,6 +18,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="useVoiceOverTranslation"
         :description="t('Settings.Player Settings.Voice-over Translation.Background Preparation Tooltip')"
         :title="t('Settings.Player Settings.Voice-over Translation.Prepare in Background')"
         :icon="['fas', 'downloading']"
@@ -25,13 +26,13 @@
         <FtToggleSwitch
           :label="t('Settings.Player Settings.Voice-over Translation.Prepare in Background')"
           hide-label
-          :disabled="!useVoiceOverTranslation"
           :default-value="voiceOverTranslationPrepareInBackground"
           setting-key="voiceOverTranslationPrepareInBackground"
           @change="updateVoiceOverTranslationPrepareInBackground"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="useVoiceOverTranslation"
         :title="t('Settings.Player Settings.Voice-over Translation.Language')"
         :icon="['fas', 'language']"
       >
@@ -42,11 +43,11 @@
           setting-key="voiceOverTranslationLanguage"
           :select-names="voiceOverTranslationLanguageNames"
           :select-values="VOICE_OVER_TRANSLATION_LANGUAGE_VALUES"
-          :disabled="!useVoiceOverTranslation"
           @change="updateVoiceOverTranslationLanguage"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="useVoiceOverTranslation"
         :title="t('Settings.Player Settings.Voice-over Translation.Voice Volume')"
         :icon="['fas', 'volume-high']"
       >
@@ -59,11 +60,11 @@
           :max-value="100"
           :step="1"
           value-extension="%"
-          :disabled="!useVoiceOverTranslation"
           @change="updateVoiceOverTranslationVolume"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="useVoiceOverTranslation"
         :title="t('Settings.Player Settings.Voice-over Translation.Original Volume')"
         :icon="['fas', 'volume-low']"
       >
@@ -76,7 +77,6 @@
           :max-value="100"
           :step="1"
           value-extension="%"
-          :disabled="!useVoiceOverTranslation"
           @change="updateVoiceOverTranslationOriginalVolume"
         />
       </FtSettingsRow>

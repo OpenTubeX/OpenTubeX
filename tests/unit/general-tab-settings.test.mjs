@@ -20,6 +20,7 @@ for (const [platform, USING_ELECTRON, IS_CAPACITOR] of [
     const bindings = {
       USING_ELECTRON,
       IS_CAPACITOR,
+      tab: 'browsing',
       t: key => key,
       store: { getters: { getTabsEnabled: true }, dispatch: () => {} },
       defaultPageNames: [],

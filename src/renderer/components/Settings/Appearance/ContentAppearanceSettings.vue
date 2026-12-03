@@ -116,6 +116,44 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :title="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
+        :icon="['fas', 'font']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
+          hide-label
+          :default-value="store.getters.getShowDistractionFreeTitles"
+          setting-key="showDistractionFreeTitles"
+          @change="store.dispatch('updateShowDistractionFreeTitles', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :description="t('Tooltips.Distraction Free Settings.Shorten View Counts')"
+        :title="t('Settings.Distraction Free Settings.Shorten View Counts')"
+        :icon="['fas', 'hashtag']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Distraction Free Settings.Shorten View Counts')"
+          hide-label
+          :default-value="store.getters.getShortenViewCounts"
+          setting-key="shortenViewCounts"
+          @change="store.dispatch('updateShortenViewCounts', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
+        :description="t('Tooltips.Distraction Free Settings.Show Watch Dates')"
+        :title="t('Settings.Distraction Free Settings.Show Watch Dates')"
+        :icon="['fas', 'clock-rotate-left']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.Distraction Free Settings.Show Watch Dates')"
+          hide-label
+          :default-value="store.getters.getShowWatchDates"
+          setting-key="showWatchDates"
+          @change="store.dispatch('updateShowWatchDates', $event)"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         :title="t('Settings.General Settings.Show Video Menu Button')"
         :icon="['fas', 'ellipsis-vertical']"
       >
@@ -253,6 +291,7 @@
         />
       </FtSettingsRow>
     </div>
+    <FtRelatedSettings topic="playerAppearance" />
   </FtSettingsSection>
 </template>
 
@@ -260,6 +299,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'

@@ -880,7 +880,7 @@ test.describe('settings subpage reopening', () => {
 
   for (const { narrow, section, label, tab, title, content } of [
     { narrow: false, section: 'layout', label: 'Customize interface', tab: 'fullscreenActions', content: '.selectedAction' },
-    { narrow: true, section: 'channel', label: 'Manage Saved Channels', title: 'Saved channel settings', content: '.channelListContainer' },
+    { narrow: true, section: 'channel', label: 'Manage saved channels', title: 'Saved channel settings', content: '.channelListContainer' },
   ]) {
     test(`keeps ${label}${tab ? ` ${tab} tab` : ''} when settings is closed and reopened${narrow ? ' in a narrow window' : ''}`, async ({ app, page }) => {
       if (narrow) await setWindowSize(app, page, { width: 500, height: 700 })

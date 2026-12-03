@@ -13,6 +13,8 @@ import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
   findSettingsSearchTarget,
+  normalizeSettingsSearchText,
+  settingsSearchDetailsMatch,
 } from '../../src/renderer/helpers/settingsSearch.js'
 
 const locale = loadYaml(await readFile(
@@ -194,7 +196,7 @@ for (const [platform, usingElectron, isCapacitor] of [
     const entries = createSettingsSearchIndex({
       sections: [{ type: 'general', title: 'General', description: '' }],
       tm: path => getAtPath(locale, path),
-      store: { getters: {} },
+      store: { getters: { getTabsEnabled: true } },
       usingElectron,
       isCapacitor,
     }).get('general')
@@ -299,4 +301,100 @@ test('settings search finds the share menu playlist only in the Android app', ()
     }).get('general')
     assert.equal(entries.some(entry => entry.label === label), found)
   }
+})
+
+test('related settings links each open one setting on desktop', async () => {
+  const { RELATED_SETTINGS } = await import('../../src/renderer/helpers/relatedSettings.js')
+  const store = {
+    getters: new Proxy({
+      getBaseTheme: 'dark',
+      getDefaultCaptionSettings: '{}',
+      getNotificationMode: 'systemAndInApp',
+      getEnableDownloads: true,
+      getTabsEnabled: true,
+      getChannelsHiddenParsed: [],
+      getForbiddenTitlesParsed: [],
+      getCustomThemes: [],
+    }, {
+      get(target, key) {
+        return target[key] ?? false
+      }
+    })
+  }
+  const index = createSettingsSearchIndex({
+    sections: Object.keys(SETTINGS_SEARCH_SOURCES).map(type => ({ type, title: type, description: type })),
+    tm: path => getAtPath(locale, path),
+    store,
+    usingElectron: true,
+    supportsLocalApi: true,
+    isMac: false,
+    isLinuxWayland: false,
+    systemUsesDarkTheme: true,
+  })
+
+  for (const [topic, links] of Object.entries(RELATED_SETTINGS)) {
+    for (const { key, settingKey } of links) {
+      // The YouTube account settings only show once signed in.
+      if (key.startsWith('Settings.YouTube Account Settings.')) continue
+      const label = getAtPath(locale, key)
+      assert.equal(typeof label, 'string', `${key} must exist`)
+      assert.notEqual(findSettingsSearchTarget(index, [label], settingKey), null, `${topic}: ${label}`)
+    }
+  }
+})
+
+test('settings search finds settings by the start of words in their descriptions and keywords', () => {
+  const store = { getters: new Proxy({}, { get: () => false }) }
+  const values = createSettingsSearchIndex({
+    sections: [{ type: 'add-ons', title: 'Add-ons', description: '' }],
+    tm: path => getAtPath(locale, path),
+    store,
+    usingElectron: true,
+    supportsLocalApi: true,
+    isMac: false,
+    isLinuxWayland: false,
+  }).get('add-ons')
+  const matching = query => values
+    .filter(({ details }) => details !== undefined &&
+      settingsSearchDetailsMatch(normalizeSettingsSearchText(details, 'en-US'), normalizeSettingsSearchText(query, 'en-US')))
+    .map(({ label }) => label)
+
+  const sponsorBlock = locale.Settings['SponsorBlock Settings']['Enable SponsorBlock']
+  // A keyword, and a word from a description
+  assert.ok(matching('Ads').includes(sponsorBlock))
+  assert.ok(matching('clickbait').includes(locale.Settings['SponsorBlock Settings'].UseDeArrowTitles))
+  // The middle of a word, such as in "downloads", finds nothing.
+  assert.ok(!matching('oads').includes(sponsorBlock))
+  assert.equal(settingsSearchDetailsMatch('saves downloads', 'ads'), false)
+  assert.equal(settingsSearchDetailsMatch('dark mode, light mode', 'light mo'), true)
+  // A select's description in its group, and a slider's sibling tooltip
+  const playback = createSettingsSearchIndex({
+    sections: [{ type: 'playback', title: 'Playback', description: '' }],
+    tm: path => getAtPath(locale, path),
+    store,
+    usingElectron: true,
+    supportsLocalApi: true,
+  }).get('playback')
+  const playbackMatching = query => playback
+    .filter(({ details }) => details !== undefined && settingsSearchDetailsMatch(normalizeSettingsSearchText(details, 'en-US'), query))
+    .map(({ label }) => label)
+  assert.ok(playbackMatching('lower video quality').includes(locale.Settings['Player Settings']['Data Saver']['Data Saver']))
+  assert.ok(playbackMatching('past the current position').includes(locale.Settings['Player Settings'].Buffering['Buffer Ahead']))
+  // Scripts without spaces between words match anywhere, even after keywords
+  assert.equal(settingsSearchDetailsMatch('深色模式 夜间模式', '间模'), true)
+})
+
+test('settings search leaves out settings their switch in the same section hides', () => {
+  const index = getters => createSettingsSearchIndex({
+    sections: [{ type: 'playback', title: 'Playback', description: '' }],
+    tm: path => getAtPath(locale, path),
+    store: { getters },
+    usingElectron: true,
+    supportsLocalApi: true,
+    isMac: false,
+    isLinuxWayland: false,
+  }).get('playback').map(({ label }) => label)
+  const defaultVolume = locale.Settings['Player Settings']['Default Volume']
+  assert.ok(!index({ getRememberVolume: true }).includes(defaultVolume))
+  assert.ok(index({ getRememberVolume: false }).includes(defaultVolume))
 })

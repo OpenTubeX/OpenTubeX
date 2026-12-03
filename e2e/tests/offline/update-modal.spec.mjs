@@ -43,6 +43,7 @@ async function showUpdateNotification(page, releases) {
   // The first update check runs at startup, so enable it and reload. The route
   // above stays installed across the reload, so no request ever leaves.
   await goTo(page, 'settings')
+  await page.locator('.settingsWindow [data-settings-tab="system"]').click()
   const updateToggle = page.locator('.switch-ctn', { hasText: 'Check for updates' })
   await updateToggle.locator('.switch-label').click()
   await expect(updateToggle.locator('input')).toBeChecked()

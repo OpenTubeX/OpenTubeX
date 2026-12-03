@@ -313,6 +313,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         :title="$t('Settings.Theme Settings.Show Tab Icons')"
+        :description="tabsOffHint"
         :icon="['fas', 'images']"
       >
         <FtToggleSwitch
@@ -340,6 +341,7 @@
       </FtSettingsRow>
       <FtSettingsRow
         :title="$t('Settings.Theme Settings.Show Tab Previews')"
+        :description="tabsOffHint"
         :icon="['fas', 'eye']"
       >
         <FtToggleSwitch
@@ -400,7 +402,7 @@
       </template>
       <FtSettingsRow
         :title="$t('Settings.Theme Settings.Tab Width')"
-        :description="$t('Tooltips.Theme Settings.Tab Width')"
+        :description="tabsOffHint || $t('Tooltips.Theme Settings.Tab Width')"
         :icon="['fas', 'right-left']"
       >
         <FtSlider
@@ -419,7 +421,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        v-if="usingElectron"
+        v-if="usingElectron && isVerticalTabBarPosition(tabBarPosition)"
         :title="$t('Settings.Theme Settings.Vertical Tab Height')"
         :icon="['fas', 'grip-lines']"
       >
@@ -431,13 +433,13 @@
           :min-value="MIN_VERTICAL_TAB_HEIGHT"
           :max-value="MAX_VERTICAL_TAB_HEIGHT"
           :step="VERTICAL_TAB_HEIGHT_STEP"
-          :disabled="!isVerticalTabBarPosition(tabBarPosition)"
           value-extension="px"
           @input="previewVerticalTabHeight"
           @change="updateVerticalTabHeight"
         />
       </FtSettingsRow>
     </div>
+    <FtRelatedSettings topic="tabAppearance" />
   </FtSettingsSection>
   <FtSettingsSection
     :title="t('Settings.Theme Settings.Sections.Scrolling')"
@@ -573,7 +575,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
-        v-if="!IS_CAPACITOR"
+        v-if="!IS_CAPACITOR && !onlyShowImportantToasts"
         :title="$t('Settings.Theme Settings.Show Progress as Notification')"
         :tooltip="$t('Tooltips.Theme Settings.Show Progress as Notification')"
         :icon="['fas', 'bars-progress']"
@@ -583,7 +585,6 @@
           hide-label
           :default-value="store.getters.getEffectiveShowProgressBarToast"
           setting-key="showProgressBarToast"
-          :disabled="onlyShowImportantToasts"
           @change="updateShowProgressBarToast"
         />
       </FtSettingsRow>
@@ -598,6 +599,7 @@
       :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark']]"
       @click="handleRestartPrompt"
     />
+    <FtRelatedSettings topic="appNotifications" />
   </FtSettingsSection>
 </template>
 
@@ -605,6 +607,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
@@ -653,6 +656,14 @@ import { UI_SCALE } from '../../../../constants.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from '../../../helpers/appFont'
 
 const { t } = useI18n()
+
+// Tabs can only be turned off in General in the mobile apps.
+const tabsOffHint = computed(() => store.getters.getTabsEnabled
+  ? ''
+  : t('Settings.Turn On Elsewhere', {
+      setting: t('Settings.General Settings.Enable Tabs'),
+      location: t('Settings.General Settings.General Settings')
+    }))
 
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 /** @type {boolean} */

@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openAdvancedSettings } from '../../helpers/app.mjs'
 
 async function openCategories(page) {
   const addOns = await goToSettingsSection(page, 'sponsor-block')
@@ -11,7 +11,7 @@ test.describe('SponsorBlock settings', () => {
   test.use({ seed: { settings: { baseTheme: 'dark', currentLocale: 'en-US', useSponsorBlock: true, sponsorBlockEnableSubmission: true, sponsorBlockUserId: 'test-private-id', alwaysShowScrollbars: true, quickSettings: ['mainColor'] } } })
 
   test('masks the private user ID while preserving edits', async ({ page }) => {
-    await goToSettingsSection(page, 'sponsor-block')
+    await openAdvancedSettings(await goToSettingsSection(page, 'sponsor-block'))
     const input = page.getByLabel('Private user ID (optional)', { exact: true })
     await expect(input).toHaveAttribute('type', 'password')
     await expect(input).toHaveValue('test-private-id')
