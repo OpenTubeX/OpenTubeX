@@ -5,6 +5,8 @@ import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 const calls = []
 let loadThemes = async () => []
 let checkReplies = async () => calls.push('replies')
+/** @type {{ action: string, text: string }[]} */
+let sharedActions = []
 
 const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/renderer/startup/androidBackgroundTasks.js')], {
   [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { t: key => key } } },
@@ -20,6 +22,19 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
     suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),
   },
   [sourceUrl('src/renderer/helpers/customTheme.js')]: { loadCustomThemes: () => loadThemes() },
+  [sourceUrl('src/datastores/handlers/index.js')]: { setDataScope: scope => calls.push(`scope ${scope}`) },
+  [sourceUrl('src/renderer/helpers/shareActionQueue.js')]: {
+    hasShareActions: async () => sharedActions.length > 0,
+    drainShareActions: async run => {
+      for (const entry of sharedActions.splice(0)) calls.push(`toast ${await run(entry)}`)
+    },
+  },
+  [sourceUrl('src/renderer/helpers/shareActions.js')]: {
+    runShareAction: async action => {
+      calls.push(`share ${action}`)
+      return { ok: true, message: `${action} done` }
+    },
+  },
 })
 
 // What each loader resolves to after a successful read
@@ -41,6 +56,7 @@ function createStore(settings, results = loaded) {
         ...settings,
       },
     },
+    getters: { getActiveDataScope: 'separate-profile' },
     commit: (mutation, value) => calls.push(`${mutation} ${JSON.stringify(value)}`),
     dispatch: async (action, value) => {
       calls.push(value === undefined ? action : `${action} ${JSON.stringify(value)}`)
@@ -171,4 +187,39 @@ test('a hidden app stays awake until every periodic task ended', async () => {
   } finally {
     console.error = error
   }
+})
+
+test('the share menu\'s actions run in the active profile\'s data, and the sync in the shared data', async () => {
+  calls.length = 0
+  loadThemes = async () => []
+  sharedActions = [{ id: '1', action: 'favorites', text: 'https://youtu.be/abcdefghijk' }]
+  await runAndroidBackgroundTasks(createStore(), 'periodic')
+  const share = calls.indexOf('share favorites')
+  assert.ok(share > calls.indexOf('grabAllPlaylists'), 'playlists load before the action')
+  assert.ok(calls.indexOf('scope separate-profile') < share)
+  assert.ok(calls.includes('toast favorites done'))
+  // A separate profile's data that the sync compared with the shared data
+  // would look like changes to every device.
+  const reset = calls.indexOf('scope null')
+  assert.ok(reset > share && reset < calls.indexOf('initializeSyncServer'))
+  assert.ok(calls.indexOf('setAllPlaylists []') > share)
+  assert.equal(calls.at(-1), 'finish')
+})
+
+test('a renderer loaded for the share menu runs only its actions', async () => {
+  calls.length = 0
+  loadThemes = async () => []
+  sharedActions = [{ id: '1', action: 'queue', text: 'https://youtu.be/abcdefghijk' }]
+  await runAndroidBackgroundTasks(createStore(), 'share')
+  assert.ok(calls.includes('share queue'))
+  for (const task of ['initializeSyncServer', 'replies', 'twitch']) assert.equal(calls.includes(task), false, task)
+  assert.equal(calls.at(-1), 'finish')
+})
+
+test('the hidden renderer loads no profile data without shared actions', async () => {
+  calls.length = 0
+  loadThemes = async () => []
+  sharedActions = []
+  await runAndroidBackgroundTasks(createStore({ syncServerAutoSync: false }), 'periodic')
+  assert.equal(calls.some(call => call.startsWith('scope ')), false)
 })

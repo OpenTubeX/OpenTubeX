@@ -726,6 +726,7 @@ Settings:
       Tooltip: 開啟頁面時載入留言，並在捲動時載入更多留言。
     Haptic Feedback: 觸覺回饋
     Ignore System Haptics Setting: 忽略系統觸覺設定
+    Share Menu Playlist: 用於分享影片的播放清單
     Sections:
       Startup and Tabs: 啟動與分頁
       Language and Region: 語言與地區
@@ -2412,6 +2413,8 @@ Share:
   No YouTube Link: "分享的文字中沒有支援的 YouTube 連結。"
   Loading Video Information: "正在載入影片資訊…"
   Video Information Failed: "無法載入影片資訊。請重試或開啟連結。"
+  No YouTube Video: 分享的文字中沒有 YouTube 影片連結。
+  Playlist Not Found: 請建立一個播放清單來儲存分享的影片。
   Share Link: "分享連結"
   Share failed: "無法分享連結"
   Timestamp Link Copied: 已將時間戳記連結複製到剪貼簿
@@ -2672,6 +2675,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: 透過伺服器轉送影片和音訊串流。除非伺服器與您使用同一個網際網路連線，否則請保持開啟，因為 YouTube 只會將串流提供給提出要求的位址。縮圖一律直接從 YouTube 載入。
     Notifications: 選擇 OpenTubeX 如何通知你直播、新上傳內容和自動下載。選擇「系統和應用程式內」時，使用 OpenTubeX 期間通知會顯示在應用程式內，其他時候則顯示為系統通知，並保存在鈴鐺中。「關閉」也會隱藏通知選項。
     Ignore System Haptics Setting: 即使在 Android 設定中關閉了觸控回饋，長按和手勢時仍會震動。
+    Share Menu Playlist: 系統分享選單中的播放清單項目會將影片儲存至此播放清單。
     Content Language: YouTube 將影片標題和說明翻譯成的語言（若有翻譯），也用於日期和數量。僅適用於本機 API。
     Untranslated Languages: 「您看得懂的語言」會對其他語言的影片標題、說明與章節，以及頻道說明保留 YouTube 的翻譯。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。YouTube 標明音訊語言時，影片語言取自音訊，否則依文字偵測。頻道名稱一律保留原文。
   Proxy Settings:
@@ -3104,6 +3108,19 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "附近裝置權限已遭拒絕。"
   Local Network: "尋找區域網路中的裝置並向其投放影片，同時在裝置之間同步設定和資料。"
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: 儲存至收藏
+  Save to Watch Later: 儲存至稍後觀看
+  Save to Playlist: 儲存至播放清單
+  Save to Named Playlist: 儲存至 {playlistName}
+  Add to Queue: 加入佇列
+  Download: 下載
+  Open: 在 OpenTubeX 中開啟
+  Cancel: 取消
+  No Link: 此分享內容不包含連結。
+  Queued: OpenTubeX 會在你下次開啟時完成此操作。
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

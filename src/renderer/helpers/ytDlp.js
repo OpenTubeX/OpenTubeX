@@ -83,10 +83,16 @@ const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
   ytDlpRegisterTwitchVod: urls => native.registerTwitchVod({ urls }),
   ytDlpUnregisterTwitchVod: id => native.unregisterTwitchVod({ id }),
-  async ytDlpDownload(payload, retryDownloadId) {
+  /**
+   * @param {object} payload
+   * @param {number} [retryDownloadId]
+   * @param {{ askNotificationPermission?: boolean }} [options] Downloads started out of
+   *   view, such as from the system share menu, cannot ask for the permission.
+   */
+  async ytDlpDownload(payload, retryDownloadId, { askNotificationPermission = true } = {}) {
     try {
       if (!store.getters.getEnableDownloads) return { error: 'downloads-disabled' }
-      if (!payload.automatic && !process.env.IS_IOS) {
+      if (!payload.automatic && !process.env.IS_IOS && askNotificationPermission) {
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
       }

@@ -681,6 +681,7 @@ Settings:
     Swipe to refresh: Zum Aktualisieren wischen
     Haptic Feedback: Haptisches Feedback
     Ignore System Haptics Setting: Systemeinstellung für haptisches Feedback ignorieren
+    Share Menu Playlist: Playlist für geteilte Videos
     Blur Thumbnails: Vorschaubilder weichzeichnen
     General Settings: Allgemein
     Navigation:
@@ -3154,6 +3155,8 @@ Share:
   No YouTube Link: "Der geteilte Text enthält keinen unterstützten YouTube-Link."
   Loading Video Information: "Videoinformationen werden geladen…"
   Video Information Failed: "Videoinformationen konnten nicht geladen werden. Versuche es erneut oder öffne den Link."
+  No YouTube Video: "Der geteilte Text enthält keinen Link zu einem YouTube-Video."
+  Playlist Not Found: "Erstelle eine Playlist, in der geteilte Videos gespeichert werden."
   Share Link: "Link teilen"
   Share failed: "Link konnte nicht geteilt werden"
   Share Video: Video teilen
@@ -3392,6 +3395,7 @@ Tooltips:
     Data Saver Thumbnails: "Verwendet Vorschaubilder mit geringerer Auflösung, um den Datenverbrauch zu reduzieren."
     Title Lines: Kürzt Video- und Playlist-Titel in Listen und Rastern mit Auslassungspunkten auf die gewählte Anzahl an Zeilen, damit Karten einheitlicher aussehen. Fahre mit dem Mauszeiger über einen Titel, um ihn vollständig zu sehen.
     Ignore System Haptics Setting: Bei langem Drücken und Gesten vibrieren, auch wenn das haptische Feedback in den Android-Einstellungen ausgeschaltet ist.
+    Share Menu Playlist: Der Playlist-Eintrag im Teilen-Menü des Systems speichert Videos in dieser Playlist.
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
     Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
@@ -4423,6 +4427,19 @@ Home Widgets:
   Recent Downloads: Neueste Downloads
   Recent Downloads Description: Heruntergeladene Videos abspielen
   Recent Downloads Empty: Heruntergeladene Videos erscheinen hier
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: In Favoriten speichern
+  Save to Watch Later: In „Später ansehen“ speichern
+  Save to Playlist: In Playlist speichern
+  Save to Named Playlist: In {playlistName} speichern
+  Add to Queue: Zur Warteschlange hinzufügen
+  Download: Herunterladen
+  Open: In OpenTubeX öffnen
+  Cancel: Abbrechen
+  No Link: Der geteilte Inhalt enthält keinen Link.
+  Queued: OpenTubeX schließt das ab, wenn du die App das nächste Mal öffnest.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

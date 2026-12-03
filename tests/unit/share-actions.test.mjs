@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+
+const id = 'abcdefghijk'
+const video = { videoId: id, title: 'Shared video', author: 'Channel', authorId: 'UC-channel', lengthSeconds: 120, published: 100, type: 'video' }
+const calls = []
+let playlists = []
+let settings = {}
+let loadMetadata = async () => video
+let download = async () => ({ result: { id: 1 }, options: {} })
+
+const store = {
+  get getters() {
+    return {
+      getSharePlaylistId: settings.sharePlaylistId ?? 'watchLater',
+      getPlaylist: playlistId => playlists.find(playlist => playlist._id === playlistId),
+      getAllPlaylists: playlists,
+      getEnableDownloads: true,
+      getYtDlpDownloads: {},
+      getYtDlpSelectedTemplate: settings.template ?? 'video:best',
+      getYtDlpDownloadTemplates: '[]',
+      getYtDlpDownloadCustomArgs: '',
+    }
+  },
+  commit: (mutation, payload) => calls.push([mutation, payload]),
+  dispatch: async (action, payload) => {
+    if (action === 'getYoutubeUrlInfo') {
+      const match = /youtu\.be\/([\w-]{11})/.exec(payload)
+      return match ? { urlType: 'video', videoId: match[1] } : { urlType: 'channel' }
+    }
+    calls.push([action, payload])
+    return true
+  },
+}
+
+const [{ runShareAction }] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActions.js')], {
+  [sourceUrl('src/renderer/store/index.js')]: { default: store },
+  [sourceUrl('src/renderer/i18n/index.js')]: {
+    default: { global: { t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: { value: 'en-US' } } },
+  },
+  [sourceUrl('src/renderer/helpers/videoMetadata.js')]: { loadVideoMetadata: (...args) => loadMetadata(...args) },
+  [sourceUrl('src/renderer/helpers/templateDownloads.js')]: {
+    downloadWithTemplate: (...args) => {
+      calls.push(['download', ...args])
+      return download()
+    },
+    findActiveDownload: () => undefined,
+  },
+  [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
+})
+
+const signal = new AbortController().signal
+const shared = `Shared video\nhttps://youtu.be/${id}?si=tracking`
+const favorites = { _id: 'favorites', playlistName: 'Favorites', videos: [] }
+const watchLater = { _id: 'watchLater', playlistName: 'Watch Later', videos: [] }
+const custom = { _id: 'custom', playlistName: 'Custom', videos: [] }
+
+test('shared videos are saved to Favorites and to the chosen playlist', async () => {
+  playlists = [favorites, watchLater, custom]
+  settings = { sharePlaylistId: 'custom' }
+  calls.length = 0
+  assert.equal((await runShareAction('favorites', shared, signal)).ok, true)
+  const result = await runShareAction('playlist', shared, signal)
+  assert.deepEqual(calls.map(([action, payload]) => [action, payload._id, payload.videoData.videoId]), [
+    ['addVideo', 'favorites', id],
+    ['addVideo', 'custom', id],
+  ])
+  assert.equal(calls[1][1].videoData.title, 'Shared video')
+  assert.equal(result.message, 'Video.Video has been saved to {playlistName} {"playlistName":"Custom"}')
+})
+
+test('the playlist entry falls back to Watch Later, or another playlist, when its playlist is gone', async () => {
+  settings = { sharePlaylistId: 'deleted' }
+  playlists = [favorites, watchLater, custom]
+  calls.length = 0
+  await runShareAction('playlist', shared, signal)
+  playlists = [favorites, custom]
+  await runShareAction('playlist', shared, signal)
+  assert.deepEqual(calls.map(([, payload]) => payload._id), ['watchLater', 'custom'])
+  // Favorites has its own entry.
+  playlists = [favorites]
+  calls.length = 0
+  assert.deepEqual(await runShareAction('playlist', shared, signal), { ok: false, message: 'Share.Playlist Not Found' })
+  assert.deepEqual(calls, [])
+})
+
+test('shared links without a video and unavailable videos save nothing', async () => {
+  playlists = [favorites, watchLater]
+  calls.length = 0
+  for (const text of ['Just a title', 'https://www.youtube.com/@channel', 'https://youtu.be/short']) {
+    assert.deepEqual(await runShareAction('favorites', text, signal), { ok: false, message: 'Share.No YouTube Video' })
+  }
+  const error = console.error
+  console.error = () => {}
+  loadMetadata = async () => { throw new Error('Unavailable') }
+  try {
+    assert.deepEqual(await runShareAction('queue', shared, signal), { ok: false, message: 'Share.Video Information Failed' })
+  } finally {
+    console.error = error
+    loadMetadata = async () => video
+  }
+  assert.deepEqual(calls, [])
+})
+
+test('shared videos are queued and downloaded with the last used template without asking', async () => {
+  settings = { template: 'audio:best' }
+  calls.length = 0
+  assert.deepEqual(await runShareAction('queue', shared, signal), { ok: true, message: 'Video.Added to Queue' })
+  assert.deepEqual(calls[0], ['addVideoToWatchQueue', { video }])
+  calls.length = 0
+  assert.equal((await runShareAction('download', shared, signal)).ok, true)
+  const [, template, target, , options] = calls[0]
+  assert.equal(template, 'audio:best')
+  assert.equal(target.videoId, id)
+  assert.deepEqual(options, { remember: false, askNotificationPermission: false })
+  // The share menu cannot show the folder picker.
+  download = async () => ({ result: { error: 'download-folder-required' }, options: {} })
+  assert.deepEqual(await runShareAction('download', shared, signal), { ok: false, message: 'Downloads.Folder Required' })
+  download = async () => ({ result: { id: 1 }, options: {} })
+})
+
+test('the share queue completes every action, also failed ones, and runs actions queued meanwhile', async () => {
+  const queue = [{ id: 'a', action: 'favorites', text: shared }, { id: 'b', action: 'queue', text: shared }]
+  const completed = []
+  const plugin = {
+    pendingActions: async () => ({ actions: queue.slice() }),
+    completeAction: async ({ id, message }) => {
+      completed.push([id, message])
+      queue.splice(queue.findIndex(entry => entry.id === id), 1)
+    },
+  }
+  const { IS_CAPACITOR, IS_IOS } = process.env
+  process.env.IS_CAPACITOR = 'true'
+  delete process.env.IS_IOS
+  let queueModule
+  try {
+    [queueModule] = await importWithStubs([sourceUrl('src/renderer/helpers/shareActionQueue.js')], {
+      '@capacitor/core': { registerPlugin: () => plugin },
+    })
+  } finally {
+    if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR
+    else process.env.IS_CAPACITOR = IS_CAPACITOR
+    if (IS_IOS !== undefined) process.env.IS_IOS = IS_IOS
+  }
+  const error = console.error
+  console.error = () => {}
+  try {
+    let second
+    await queueModule.drainShareActions(async entry => {
+      if (entry.id === 'a') {
+        // The share menu queues another action while the first one runs.
+        queue.push({ id: 'c', action: 'download', text: shared })
+        second = queueModule.drainShareActions(async () => 'unused')
+        return 'saved'
+      }
+      if (entry.id === 'b') throw new Error('Offline')
+      return 'downloaded'
+    })
+    await second
+  } finally {
+    console.error = error
+  }
+  assert.deepEqual(completed, [['a', 'saved'], ['b', undefined], ['c', 'downloaded']])
+})

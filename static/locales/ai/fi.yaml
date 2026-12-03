@@ -726,6 +726,7 @@ Settings:
       Tooltip: Lataa kommentit sivun avautuessa ja lataa lisää vierittäessäsi.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
+    Share Menu Playlist: Soittolista jaetuille videoille
     Sections:
       Startup and Tabs: Käynnistys ja välilehdet
       Language and Region: Kieli ja alue
@@ -2418,6 +2419,8 @@ Share:
   No YouTube Link: "Jaettu teksti ei sisällä tuettua YouTube-linkkiä."
   Loading Video Information: "Ladataan videon tietoja…"
   Video Information Failed: "Videon tietoja ei voitu ladata. Yritä uudelleen tai avaa linkki."
+  No YouTube Video: Jaettu teksti ei sisällä YouTube-videon linkkiä.
+  Playlist Not Found: Luo soittolista, johon jaetut videot tallennetaan.
   Share Link: "Jaa linkki"
   Share failed: "Linkin jakaminen epäonnistui"
   Timestamp Link Copied: Aikaleiman sisältävä linkki kopioitiin leikepöydälle
@@ -2678,6 +2681,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Välittää video- ja äänivirrat palvelimen kautta. Pidä tämä päällä, ellei palvelin käytä samaa internetyhteyttä kuin sinä, sillä YouTube toimittaa mediavirrat vain osoitteeseen, joka pyysi niitä. Pikkukuvat ladataan aina suoraan YouTubesta.
     Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
+    Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
     Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
   Proxy Settings:
@@ -3110,6 +3114,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Lähellä olevien laitteiden käyttöoikeus evättiin."
   Local Network: "Etsi lähiverkon laitteita ja suoratoista niihin videoita sekä synkronoi asetukset ja tiedot laitteiden välillä."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Tallenna suosikkeihin
+  Save to Watch Later: Tallenna Katso myöhemmin -listaan
+  Save to Playlist: Tallenna soittolistaan
+  Save to Named Playlist: Tallenna listaan {playlistName}
+  Add to Queue: Lisää jonoon
+  Download: Lataa
+  Open: Avaa OpenTubeX:ssä
+  Cancel: Peruuta
+  No Link: Tämä jako ei sisällä linkkiä.
+  Queued: OpenTubeX viimeistelee tämän, kun avaat sen seuraavan kerran.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

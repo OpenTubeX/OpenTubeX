@@ -1,4 +1,5 @@
 import { MAIN_PROFILE_ID } from '../../constants'
+import { setDataScope } from '../../datastores/handlers/index'
 import { waitForDatastores } from '../../datastores/index'
 import i18n from '../i18n/index'
 import { finishAndroidBackgroundTasks, setPeriodicBackgroundTask } from '../helpers/androidBackgroundSync.js'
@@ -8,14 +9,18 @@ import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifica
 import { loadCustomThemes } from '../helpers/customTheme.js'
 import { checkTwitchLiveInBackground } from '../helpers/platformFeed.js'
 import { isSyncReasonEnabled } from '../helpers/sync-server-scheduling.js'
+import { drainShareActions, hasShareActions } from '../helpers/shareActionQueue.js'
+import { runShareAction } from '../helpers/shareActions.js'
 
 /**
  * Runs the background tasks once in the hidden renderer that the periodic job
  * loads while the Android app is closed, without mounting the app. Each task
- * turns itself off when its settings are off.
+ * turns itself off when its settings are off. The system share menu loads it
+ * to run only the actions it queued.
  * @param {import('vuex').Store<any>} store
+ * @param {'periodic' | 'share'} reason
  */
-export async function runAndroidBackgroundTasks(store) {
+export async function runAndroidBackgroundTasks(store, reason) {
   try {
     await waitForDatastores()
     const { hasExistingSettings } = await store.dispatch('grabUserSettings')
@@ -25,6 +30,10 @@ export async function runAndroidBackgroundTasks(store) {
     // Restored app data must not sync as the installation it came from.
     await handleRestoredAndroidAppData(store)
     await store.dispatch('loadAndroidProxySettings')
+    // Before the other tasks, as it can switch to a separate profile's data,
+    // which the sync must not see. Actions queued later run in another renderer.
+    await runShareActions(store).catch(error => console.error('Android share actions failed', error))
+    if (reason === 'share') return
     await Promise.all([
       sync(store),
       checkCommentRepliesInBackground(),
@@ -68,5 +77,31 @@ async function sync(store) {
     // Uploads watched on another device need no notification here, also
     // when a later stage failed after the history synced.
     await suppressWatchedAndroidNotifications()
+  }
+}
+
+/**
+ * Runs the actions of the system share menu in the active profile's data, as
+ * the app would, and returns to the shared data afterwards.
+ * @param {import('vuex').Store<any>} store
+ */
+async function runShareActions(store) {
+  if (!await hasShareActions()) return
+  if (await store.dispatch('grabAllProfiles', i18n.global.t('Profile.All Channels')) === null) {
+    throw new Error('Unable to load the profiles')
+  }
+  const scope = store.getters.getActiveDataScope
+  try {
+    setDataScope(scope)
+    await store.dispatch('loadWatchQueueScope', scope)
+    await store.dispatch('grabAllPlaylists')
+    if (!store.state.playlists.playlistsReady) throw new Error('Unable to load the playlists')
+    const signal = new AbortController().signal
+    await drainShareActions(async ({ action, text }) => (await runShareAction(action, text, signal)).message)
+  } finally {
+    setDataScope(null)
+    await store.dispatch('loadWatchQueueScope', null)
+    store.commit('setAllPlaylists', [])
+    store.commit('setPlaylistsReady', false)
   }
 }

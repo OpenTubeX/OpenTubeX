@@ -846,6 +846,7 @@ Settings:
       Tooltip: Įkelti komentarus atidarius puslapį ir slenkant įkelti daugiau.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
+    Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
     Sections:
       Startup and Tabs: Paleidimas ir kortelės
       Language and Region: Kalba ir regionas
@@ -2819,6 +2820,8 @@ Share:
   No YouTube Link: "Bendrintame tekste nėra palaikomos YouTube nuorodos."
   Loading Video Information: "Įkeliama vaizdo įrašo informacija…"
   Video Information Failed: "Nepavyko įkelti vaizdo įrašo informacijos. Bandykite dar kartą arba atverkite nuorodą."
+  No YouTube Video: Bendrintame tekste nėra YouTube vaizdo įrašo nuorodos.
+  Playlist Not Found: Sukurkite grojaraštį, į kurį bus išsaugomi bendrinami vaizdo įrašai.
   Share Link: "Bendrinti nuorodą"
   Share failed: "Nepavyko bendrinti nuorodos"
   Share Post: Bendrinti įrašą
@@ -3092,6 +3095,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Perduoda vaizdo ir garso srautus per serverį. Palikite įjungtą, nebent serveris naudoja tą patį interneto ryšį kaip jūs, nes YouTube srautus teikia tik tam adresui, iš kurio jų buvo užklausta. Miniatiūros visada įkeliamos tiesiai iš YouTube.
     Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
+    Share Menu Playlist: Sistemos bendrinimo meniu grojaraščio įrašas išsaugo vaizdo įrašus į šį grojaraštį.
     Content Language: Kalba, į kurią „YouTube“ verčia vaizdo įrašų pavadinimus ir aprašus, jei yra vertimas, ir kurią naudoja datoms bei skaičiams. Taikoma tik vietinei API.
     Untranslated Languages: „Kalbos, kurias suprantate“ palieka YouTube vertimus kitomis kalbomis esančių vaizdo įrašų pavadinimams, aprašams ir skyriams bei kanalų aprašams. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Vaizdo įrašo kalba imama iš garso, kai YouTube ją nurodo, kitaip ji nustatoma iš teksto. Kanalų pavadinimai visada rodomi originaliu tekstu.
   Proxy Settings:
@@ -3603,6 +3607,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Leidimas pasiekti netoliese esančius įrenginius atmestas."
   Local Network: "Aptikti įrenginius vietiniame tinkle ir perduoti į juos vaizdo įrašus bei sinchronizuoti nustatymus ir duomenis tarp įrenginių."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Išsaugoti į Mėgstamiausius
+  Save to Watch Later: Išsaugoti į „Žiūrėti vėliau“
+  Save to Playlist: Išsaugoti į grojaraštį
+  Save to Named Playlist: Išsaugoti į {playlistName}
+  Add to Queue: Pridėti į eilę
+  Download: Atsisiųsti
+  Open: Atverti OpenTubeX
+  Cancel: Atšaukti
+  No Link: Šiame bendrinime nėra nuorodos.
+  Queued: OpenTubeX tai užbaigs kitą kartą, kai jį atversite.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

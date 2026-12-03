@@ -62,11 +62,15 @@ enum HomeWidgetStore {
     static let watchTimeDays = 7
 
     static var directory: URL? {
+        groupContainer?.appendingPathComponent("HomeWidgets", isDirectory: true)
+    }
+
+    /// The App Group's container, which the app shares with its extensions.
+    static var groupContainer: URL? {
         guard let configured = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXAppGroup") as? String else { return nil }
         let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision").flatMap { try? Data(contentsOf: $0) }
         let group = appGroup(configured, provisioned: provisionedAppGroups(profile))
-        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return nil }
-        return container.appendingPathComponent("HomeWidgets", isDirectory: true)
+        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     }
 
     /// SideStore re-signs with the App Group renamed to `<group>.<team ID>`,

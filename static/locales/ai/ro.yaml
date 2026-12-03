@@ -726,6 +726,7 @@ Settings:
       Tooltip: Încarcă comentariile la deschiderea paginii și încarcă mai multe pe măsură ce derulezi.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
+    Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
     Sections:
       Startup and Tabs: Pornire și file
       Language and Region: Limbă și regiune
@@ -2459,6 +2460,8 @@ Share:
   No YouTube Link: "Textul distribuit nu conține un link YouTube acceptat."
   Loading Video Information: "Se încarcă informațiile videoclipului…"
   Video Information Failed: "Nu s-au putut încărca informațiile videoclipului. Încearcă din nou sau deschide linkul."
+  No YouTube Video: Textul distribuit nu conține un link către un videoclip YouTube.
+  Playlist Not Found: Creează o listă de redare în care să salvezi videoclipurile distribuite.
   Share Link: "Distribuie linkul"
   Share failed: "Linkul nu a putut fi distribuit"
   Share Post: Distribuie postarea
@@ -2724,6 +2727,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Transmite fluxurile video și audio prin server. Lăsați opțiunea activată, cu excepția cazului în care serverul folosește aceeași conexiune la internet ca dvs., deoarece YouTube livrează fluxurile doar adresei care le-a solicitat. Miniaturile se încarcă întotdeauna direct de pe YouTube.
     Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
+    Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
     Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
   Proxy Settings:
@@ -3159,6 +3163,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Permisiunea pentru dispozitivele din apropiere a fost refuzată."
   Local Network: "Descoperă dispozitive din rețeaua locală și transmite videoclipuri către ele, și sincronizează setările și datele între dispozitive."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Salvează în Favorite
+  Save to Watch Later: Salvează în Vizionează mai târziu
+  Save to Playlist: Salvează în listă de redare
+  Save to Named Playlist: Salvează în {playlistName}
+  Add to Queue: Adaugă în coadă
+  Download: Descarcă
+  Open: Deschide în OpenTubeX
+  Cancel: Anulează
+  No Link: Acest conținut distribuit nu conține un link.
+  Queued: OpenTubeX va finaliza acest lucru data viitoare când îl deschizi.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

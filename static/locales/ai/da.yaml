@@ -737,6 +737,7 @@ Settings:
       Tooltip: Indlæs kommentarer, når siden åbnes, og indlæs flere, mens du ruller.
     Haptic Feedback: Haptisk feedback
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
+    Share Menu Playlist: Playliste til delte videoer
     Sections:
       Startup and Tabs: Opstart og faner
       Language and Region: Sprog og område
@@ -2493,6 +2494,8 @@ Share:
   No YouTube Link: "Den delte tekst indeholder ikke et understøttet YouTube-link."
   Loading Video Information: "Indlæser videooplysninger…"
   Video Information Failed: "Kunne ikke indlæse videooplysninger. Prøv igen, eller åbn linket."
+  No YouTube Video: Den delte tekst indeholder ikke et link til en YouTube-video.
+  Playlist Not Found: Opret en playliste, som delte videoer kan gemmes på.
   Share Link: "Del link"
   Share failed: "Linket kunne ikke deles"
   Share Post: Del opslag
@@ -2758,6 +2761,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Videresender video- og lydstreams gennem serveren. Lad den være slået til, medmindre serveren deler din internetforbindelse, da YouTube kun leverer streams til den adresse, der anmodede om dem. Miniaturebilleder indlæses altid direkte fra YouTube.
     Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Fra skjuler også notifikationsindstillingerne.
     Ignore System Haptics Setting: Vibrer ved lange tryk og bevægelser, selv når berøringsfeedback er slået fra i Androids indstillinger.
+    Share Menu Playlist: Playliste-punktet i systemets delingsmenu gemmer videoer på denne playliste.
     Content Language: Det sprog, YouTube oversætter videotitler og -beskrivelser til, hvis de har en oversættelse, og bruger til datoer og antal. Gælder kun den lokale API.
     Untranslated Languages: '"Sprog, du læser" beholder YouTubes oversættelser af videotitler, -beskrivelser og -kapitler samt af kanalbeskrivelser på andre sprog. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". En videos sprog kommer fra dens lyd, når YouTube angiver det, ellers registreres det ud fra teksten. Kanalnavne beholder altid deres originale tekst.'
   Proxy Settings:
@@ -3198,6 +3202,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Tilladelse til enheder i nærheden blev afvist."
   Local Network: "Find enheder på dit lokale netværk, cast videoer til dem, og synkroniser indstillinger og data mellem enheder."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Gem i Favoritter
+  Save to Watch Later: Gem i Se senere
+  Save to Playlist: Gem på playliste
+  Save to Named Playlist: Gem på {playlistName}
+  Add to Queue: Føj til kø
+  Download: Download
+  Open: Åbn i OpenTubeX
+  Cancel: Annuller
+  No Link: Denne deling indeholder ikke et link.
+  Queued: OpenTubeX gør det færdigt, næste gang du åbner appen.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

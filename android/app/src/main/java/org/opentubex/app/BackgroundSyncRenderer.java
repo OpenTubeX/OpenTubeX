@@ -10,6 +10,7 @@ import com.getcapacitor.Bridge;
 import com.getcapacitor.Plugin;
 
 import java.net.CookieHandler;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -17,23 +18,20 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Loads the renderer out of view so the periodic job can sync after the app
- * was closed. The page syncs once and reports back, and the app's own
- * renderer replaces it when the app opens.
+ * was closed, and the share menu can save videos without opening it. The page
+ * runs its tasks once and reports back, and the app's own renderer replaces it
+ * when the app opens.
  */
 final class BackgroundSyncRenderer {
+    /** Loaded by the periodic job, to run the background tasks such as the sync. */
+    static final String REASON_PERIODIC = "periodic";
+    /** Loaded to run only the actions the share menu queued. */
+    static final String REASON_SHARE = "share";
     private static final String LOG_TAG = "OpenTubeXSync";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    // Only what the sync needs. Other plugins hold the app's own state, such as
+    // Only what its tasks need. Other plugins hold the app's own state, such as
     // its media session, notifications or widgets.
-    private static final List<Class<? extends Plugin>> PLUGINS = List.of(
-        AndroidProxyPlugin.class,
-        AndroidLocalNetworkPlugin.class,
-        SecretStoragePlugin.class,
-        AndroidStoragePlugin.class,
-        LibraryDatabasePlugin.class,
-        BackgroundSyncPlugin.class,
-        AndroidHttpPlugin.class
-    );
+    private static final List<Class<? extends Plugin>> PLUGINS = plugins();
 
     // Accessed on the main thread only.
     private static Bridge bridge;
@@ -41,9 +39,34 @@ final class BackgroundSyncRenderer {
 
     private BackgroundSyncRenderer() {}
 
+    private static List<Class<? extends Plugin>> plugins() {
+        List<Class<? extends Plugin>> plugins = new ArrayList<>(List.of(
+            AndroidProxyPlugin.class,
+            AndroidLocalNetworkPlugin.class,
+            SecretStoragePlugin.class,
+            AndroidStoragePlugin.class,
+            LibraryDatabasePlugin.class,
+            BackgroundSyncPlugin.class,
+            AndroidHttpPlugin.class,
+            // The share menu's queue, and its downloads.
+            AndroidSharePlugin.class
+        ));
+        if (BuildConfig.BUNDLES_YT_DLP) plugins.add(YtDlpPlugin.class);
+        return List.copyOf(plugins);
+    }
+
     private static final class Run {
         final CountDownLatch done = new CountDownLatch(1);
+        final Context context;
+        final String reason;
         volatile boolean synced;
+        // Another hidden renderer was running, whose end this one waits for.
+        volatile Run busyWith;
+
+        Run(Context context, String reason) {
+            this.context = context.getApplicationContext();
+            this.reason = reason;
+        }
     }
 
     /**
@@ -52,29 +75,45 @@ final class BackgroundSyncRenderer {
      * @return whether the renderer reported the end of its sync
      */
     static boolean sync(Context context, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
-        Run run = new Run();
-        MAIN.post(() -> start(context, run));
+        return run(context, REASON_PERIODIC, timeoutMillis, stopped);
+    }
+
+    /**
+     * Runs the tasks of the reason in a hidden renderer, like {@link #sync}.
+     * The share menu's run waits for another hidden renderer to end first, as
+     * that one may have read the queue before the user shared.
+     */
+    static boolean run(Context context, String reason, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
         long deadline = SystemClock.elapsedRealtime() + timeoutMillis;
-        try {
-            // Wake up periodically to notice that WorkManager stopped the worker.
-            while (!run.done.await(1, TimeUnit.SECONDS)) {
-                if (stopped.getAsBoolean() || SystemClock.elapsedRealtime() >= deadline) break;
+        while (true) {
+            Run run = new Run(context, reason);
+            MAIN.post(() -> start(run));
+            try {
+                // Wake up periodically to notice that WorkManager stopped the worker.
+                while (!run.done.await(1, TimeUnit.SECONDS)) {
+                    if (stopped.getAsBoolean() || SystemClock.elapsedRealtime() >= deadline) return run.synced;
+                }
+            } finally {
+                MAIN.post(() -> stop(run));
             }
-            return run.synced;
-        } finally {
-            MAIN.post(() -> stop(run));
+            Run other = run.busyWith;
+            if (other == null || !REASON_SHARE.equals(reason)) return run.synced;
+            while (!other.done.await(1, TimeUnit.SECONDS)) {
+                if (stopped.getAsBoolean() || SystemClock.elapsedRealtime() >= deadline) return false;
+            }
         }
     }
 
-    private static void start(Context context, Run run) {
-        // The app's renderer syncs by itself, and a second one would write the
-        // same databases.
+    private static void start(Run run) {
+        // The app's renderer runs its tasks by itself, and a second one would
+        // write the same databases.
         if (bridge != null || BackgroundSyncPlugin.hasRenderer()) {
+            if (bridge != null) run.busyWith = current;
             run.done.countDown();
             return;
         }
         try {
-            bridge = new Bridge.Builder(new BackgroundSyncHost(context)).setPlugins(PLUGINS).create();
+            bridge = new Bridge.Builder(new BackgroundSyncHost(run.context, run.reason)).setPlugins(PLUGINS).create();
             current = run;
         } catch (RuntimeException error) {
             Log.e(LOG_TAG, "Unable to load the renderer for background sync", error);
@@ -121,5 +160,10 @@ final class BackgroundSyncRenderer {
         ended.onDestroy();
         ended.onDetachedFromWindow();
         run.done.countDown();
+        // The share menu queued actions after this renderer read the queue.
+        // Not when the app is opening, whose renderer runs them.
+        if (!BackgroundSyncPlugin.hasRenderer() && ShareActions.needsHiddenAttempt(run.context)) {
+            ShareActionWorker.enqueue(run.context);
+        }
     }
 }

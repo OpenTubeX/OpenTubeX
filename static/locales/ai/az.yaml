@@ -728,6 +728,7 @@ Settings:
       Tooltip: Səhifə açılanda şərhləri yüklə və sürüşdürdükcə daha çox şərh yüklə.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
+    Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
       Startup and Tabs: Başlanğıc və vərəqlər
       Language and Region: Dil və bölgə
@@ -2421,6 +2422,8 @@ Share:
   No YouTube Link: "Paylaşılan mətndə dəstəklənən YouTube keçidi yoxdur."
   Loading Video Information: "Video məlumatları yüklənir…"
   Video Information Failed: "Video məlumatlarını yükləmək olmadı. Yenidən cəhd edin və ya keçidi açın."
+  No YouTube Video: Paylaşılan mətndə YouTube video keçidi yoxdur.
+  Playlist Not Found: Paylaşılan videoları saxlamaq üçün pleylist yaradın.
   Share Link: Linki paylaş
   Share failed: Link paylaşıla bilmədi
   Timestamp Link Copied: Vaxt göstəricili link buferə köçürüldü
@@ -2682,6 +2685,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Video və audio axınlarını server vasitəsilə ötürür. Server sizinlə eyni internet bağlantısından istifadə etmirsə, bunu aktiv saxlayın, çünki YouTube axınları yalnız onları sorğulayan ünvana təqdim edir. Miniatürlər həmişə birbaşa YouTube-dan yüklənir.
     Notifications: OpenTubeX-in sizi canlı yayımlar, yeni yükləmələr və avtomatik endirmələr barədə necə xəbərdar edəcəyini seçin. Sistem və tətbiqdaxili seçimində bildirişlər OpenTubeX-dən istifadə edərkən tətbiqin içində, əks halda sistem bildirişi kimi görünür və zəng onları saxlayır. Söndürülüb seçimi bildiriş seçimlərini də gizlədir.
     Ignore System Haptics Setting: Android ayarlarında toxunma rəyi söndürülsə belə, uzun basma və jestlərdə titrə.
+    Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
     Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
   Proxy Settings:
@@ -3111,6 +3115,19 @@ Search Bar:
 Native Permissions:
   Local Network Denied: "Yaxınlıqdakı cihazlara giriş icazəsi rədd edildi."
   Local Network: "Yerli şəbəkənizdə cihazları tapın və videoları onlara yayımlayın, cihazlar arasında parametrləri və məlumatları sinxronlaşdırın."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Sevimlilərə saxla
+  Save to Watch Later: Sonra bax siyahısına saxla
+  Save to Playlist: Pleylistə saxla
+  Save to Named Playlist: '{playlistName} pleylistinə saxla'
+  Add to Queue: Növbəyə əlavə et
+  Download: Endir
+  Open: OpenTubeX-də aç
+  Cancel: Ləğv et
+  No Link: Bu paylaşımda keçid yoxdur.
+  Queued: OpenTubeX bunu növbəti dəfə açdığınızda tamamlayacaq.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

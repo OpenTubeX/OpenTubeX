@@ -726,6 +726,7 @@ Settings:
       Tooltip: Tải bình luận khi mở trang và tải thêm khi bạn cuộn.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
+    Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
       Startup and Tabs: Khởi động và thẻ
       Language and Region: Ngôn ngữ và khu vực
@@ -2425,6 +2426,8 @@ Share:
   No YouTube Link: "Văn bản được chia sẻ không chứa liên kết YouTube được hỗ trợ."
   Loading Video Information: "Đang tải thông tin video…"
   Video Information Failed: "Không thể tải thông tin video. Hãy thử lại hoặc mở liên kết."
+  No YouTube Video: Văn bản được chia sẻ không chứa liên kết video YouTube.
+  Playlist Not Found: Hãy tạo một danh sách phát để lưu các video được chia sẻ.
   Share Link: "Chia sẻ liên kết"
   Share failed: "Không thể chia sẻ liên kết"
   Timestamp Link Copied: Đã sao chép liên kết có mốc thời gian vào bảng nhớ tạm
@@ -2686,6 +2689,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Chuyển tiếp luồng video và âm thanh qua máy chủ. Hãy giữ tùy chọn này bật, trừ khi máy chủ dùng chung kết nối Internet với bạn, vì YouTube chỉ cung cấp luồng cho địa chỉ đã yêu cầu chúng. Ảnh xem trước luôn được tải trực tiếp từ YouTube.
     Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
+    Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
     Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
   Proxy Settings:
@@ -3119,6 +3123,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Quyền truy cập thiết bị ở gần đã bị từ chối."
   Local Network: "Tìm thiết bị trên mạng cục bộ và truyền video đến chúng, đồng bộ hóa cài đặt và dữ liệu giữa các thiết bị."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Lưu vào Yêu thích
+  Save to Watch Later: Lưu vào Xem sau
+  Save to Playlist: Lưu vào danh sách phát
+  Save to Named Playlist: Lưu vào {playlistName}
+  Add to Queue: Thêm vào hàng đợi
+  Download: Tải xuống
+  Open: Mở trong OpenTubeX
+  Cancel: Hủy
+  No Link: Nội dung chia sẻ này không chứa liên kết.
+  Queued: OpenTubeX sẽ hoàn tất việc này vào lần tới bạn mở ứng dụng.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

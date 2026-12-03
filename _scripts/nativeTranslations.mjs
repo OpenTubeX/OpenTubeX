@@ -43,6 +43,30 @@ export const homeWidgetStrings = {
   widget_recent_downloads_empty: 'Recent Downloads Empty'
 }
 
+// Android resource names mapped to their keys under "Share Menu". The iOS
+// share extension uses all of them.
+export const shareMenuStrings = {
+  share_save_to_favorites: 'Save to Favorites',
+  share_save_to_watch_later: 'Save to Watch Later',
+  share_save_to_playlist: 'Save to Playlist',
+  share_add_to_queue: 'Add to Queue',
+  share_download: 'Download'
+}
+
+// Keys under "Share Menu" that the iOS share extension shows. It uses the en-US
+// messages as its keys, like the widgets.
+export const shareExtensionStrings = [
+  'Save to Favorites',
+  'Save to Playlist',
+  'Save to Named Playlist',
+  'Add to Queue',
+  'Download',
+  'Open',
+  'Cancel',
+  'No Link',
+  'Queued'
+]
+
 // Android resource names mapped to their keys under "App Lock".
 export const appLockStrings = {
   app_lock_locked: 'Locked',

@@ -736,6 +736,7 @@ Settings:
       Tooltip: Учитај коментаре при отварању странице и учитавај још док се помераш.
     Haptic Feedback: Хаптичка повратна информација
     Ignore System Haptics Setting: Занемари системско подешавање хаптике
+    Share Menu Playlist: Плејлиста за дељене видео снимке
     Sections:
       Startup and Tabs: Покретање и картице
       Language and Region: Језик и регион
@@ -2488,6 +2489,8 @@ Share:
   No YouTube Link: "Дељени текст не садржи подржану YouTube везу."
   Loading Video Information: "Учитавање података о видеу…"
   Video Information Failed: "Није могуће учитати податке о видеу. Покушајте поново или отворите везу."
+  No YouTube Video: Дељени текст не садржи везу ка YouTube видео снимку.
+  Playlist Not Found: Направите плејлисту у коју ће се чувати дељени видео снимци.
   Share Link: "Подели везу"
   Share failed: "Није могуће поделити везу"
   Share Post: Подели објаву
@@ -2753,6 +2756,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Преусмерава видео и аудио стримове преко сервера. Оставите ово укључено осим ако сервер не користи исту интернет везу као ви, јер YouTube испоручује стримове само адреси која их је затражила. Сличице се увек учитавају директно са YouTube-а.
     Notifications: Изаберите како вас OpenTubeX обавештава о преносима уживо, новим отпремањима и аутоматским преузимањима. Уз Систем и у апликацији обавештења се приказују у OpenTubeX-у док га користите, а иначе као системска обавештења, и звонце их чува. Искључено скрива и опције обавештења.
     Ignore System Haptics Setting: Вибрирај при дугом притиску и покретима чак и када је повратна информација на додир искључена у подешавањима Android-а.
+    Share Menu Playlist: Ставка плејлисте у системском менију за дељење чува видео снимке у ову плејлисту.
     Content Language: Језик на који YouTube преводи наслове и описе видео снимака, ако имају превод, и који користи за датуме и бројеве. Важи само за локални API.
     Untranslated Languages: „Језици које разумете” задржава YouTube преводе наслова, описа и поглавља видео-снимака, као и описа канала, на другим језицима. Разумете језик апликације, језик садржаја и језике додате у одељку „Превод”. Језик видео-снимка се узима из звука када га YouTube наводи, а иначе се открива из текста. Називи канала увек задржавају оригинални текст.
   Proxy Settings:
@@ -3190,6 +3194,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "Дозвола за оближње уређаје је одбијена."
   Local Network: "Пронађите уређаје на локалној мрежи и емитујте видео-снимке на њих, и синхронизујте подешавања и податке између уређаја."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Сачувај у Омиљено
+  Save to Watch Later: Сачувај у Погледај касније
+  Save to Playlist: Сачувај у плејлисту
+  Save to Named Playlist: Сачувај у {playlistName}
+  Add to Queue: Додај у ред
+  Download: Преузми
+  Open: Отвори у OpenTubeX-у
+  Cancel: Откажи
+  No Link: Ово дељење не садржи везу.
+  Queued: OpenTubeX ће ово довршити када га следећи пут отворите.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -866,6 +866,7 @@ Settings:
       Tooltip: Carrega els comentaris en obrir la pàgina i carrega’n més mentre et desplaces.
     Haptic Feedback: Resposta hàptica
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
+    Share Menu Playlist: Llista de reproducció per als vídeos compartits
     Sections:
       Startup and Tabs: Inici i pestanyes
       Language and Region: Llengua i regió
@@ -2918,6 +2919,8 @@ Share:
   No YouTube Link: "El text compartit no conté cap enllaç de YouTube compatible."
   Loading Video Information: "S’està carregant la informació del vídeo…"
   Video Information Failed: "No s’ha pogut carregar la informació del vídeo. Torna-ho a provar o obre l’enllaç."
+  No YouTube Video: El text compartit no conté cap enllaç a un vídeo de YouTube.
+  Playlist Not Found: Crea una llista de reproducció per desar-hi els vídeos compartits.
   Share Link: "Comparteix l’enllaç"
   Share failed: "No s’ha pogut compartir l’enllaç"
   Share Post: Comparteix la publicació
@@ -3218,6 +3221,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Retransmet els fluxos de vídeo i àudio a través del servidor. Deixeu-ho activat tret que el servidor comparteixi la vostra connexió a Internet, perquè YouTube només serveix els fluxos a l'adreça que els ha sol·licitat. Les miniatures sempre es carreguen directament de YouTube.
     Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
+    Share Menu Playlist: L’entrada de llista de reproducció del menú de compartir del sistema desa els vídeos en aquesta llista.
     Content Language: L'idioma al qual YouTube tradueix els títols i les descripcions dels vídeos, si en tenen traducció, i que fa servir per a les dates i els recomptes. Només s'aplica a l'API local.
     Untranslated Languages: «Llengües que llegiu» manté les traduccions de YouTube dels títols, les descripcions i els capítols dels vídeos, i de les descripcions dels canals, en altres llengües. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». La llengua d'un vídeo s'obté del seu àudio quan YouTube la indica; si no, es detecta a partir del text. Els noms dels canals sempre mantenen el text original.
   Proxy Settings:
@@ -3751,6 +3755,19 @@ Storage Startup Error:
 Native Permissions:
   Local Network Denied: "S’ha denegat el permís per als dispositius propers."
   Local Network: "Descobrir dispositius a la xarxa local i enviar-hi vídeos, i sincronitzar la configuració i les dades entre dispositius."
+
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
+Share Menu:
+  Save to Favorites: Desa a Preferits
+  Save to Watch Later: Desa a Per a més tard
+  Save to Playlist: Desa a una llista
+  Save to Named Playlist: Desa a {playlistName}
+  Add to Queue: Afegeix a la cua
+  Download: Baixa
+  Open: Obre a OpenTubeX
+  Cancel: Cancel·la
+  No Link: Aquest contingut compartit no conté cap enllaç.
+  Queued: OpenTubeX ho completarà la propera vegada que l’obris.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

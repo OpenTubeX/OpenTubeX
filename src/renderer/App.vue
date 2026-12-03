@@ -1557,6 +1557,7 @@ let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
 let removeCapacitorIntegrationListeners = null
 let removeAndroidIncomingShare = null
+let removeShareActions = null
 let capacitorPullToRefreshSetup = null
 let removeCapacitorTabPreviews = null
 let removeCapacitorTabAvatars = null
@@ -2335,7 +2336,10 @@ onMounted(async () => {
     await nextTick()
     // Startup prompts teleport into .app, which only exists after dataReady renders.
     if (isCapacitor) {
-      removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleAndroidSharedText)
+      removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
+      // Loaded later, as it includes the link parsers and the playlist and download code.
+      removeShareActions = await import('./helpers/appShareActions')
+        .then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
     }
     if (showAutoSyncNotice) {
       showAutoSyncNoticeOnce(release => {
@@ -2497,6 +2501,7 @@ onBeforeUnmount(() => {
   removeFocusClearance?.()
   removeCapacitorIntegrationListeners?.()
   removeAndroidIncomingShare?.()
+  removeShareActions?.()
   capacitorPullToRefreshSetup?.then(remove => remove?.())
   removeYtDlpBinaryUpdatedListener?.()
   removeAndroidYtDlpSettingsListener?.()
@@ -5138,7 +5143,7 @@ function openExternalMedia(url, doCreateNewTab = false) {
 // Autolinker, which finds the links, would otherwise load with the app's startup bundle.
 const loadSharedLinkParsers = () => import('./helpers/sharedYoutubeLink')
 
-async function handleAndroidSharedText(text) {
+async function handleSharedText(text) {
   const id = ++sharedYoutubeLinkId
   const { extractSharedMediaLink, extractSharedYoutubeLink } = await loadSharedLinkParsers()
   const url = extractSharedYoutubeLink(text)
@@ -5183,6 +5188,9 @@ async function enableCapacitorIntegrations() {
       store.dispatch('receiveSyncServerOidcCallback', url)
       return
     }
+    // The iOS share extension opens the app to run the actions it queued,
+    // which the app reads when it becomes active, see appShareActions.
+    if (/^opentubex(?:-nightly)?:\/\/share\/?$/.test(url)) return
     const widgetPage = getHomeWidgetPage(url)
     if (widgetPage) {
       if (widgetPage.route?.settings) {
