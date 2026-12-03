@@ -112,6 +112,9 @@ final class BackgroundSyncRenderer {
             run.done.countDown();
             return;
         }
+        // The periodic renderer runs the share menu's actions as well, which
+        // counts as an attempt, so the share worker's limit holds for it too.
+        if (REASON_PERIODIC.equals(run.reason)) ShareActions.beginHiddenAttempt(run.context);
         try {
             bridge = new Bridge.Builder(new BackgroundSyncHost(run.context, run.reason)).setPlugins(PLUGINS).create();
             current = run;

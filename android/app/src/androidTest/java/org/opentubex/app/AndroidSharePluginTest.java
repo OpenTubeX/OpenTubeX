@@ -128,8 +128,10 @@ public class AndroidSharePluginTest {
         assertTrue(actions.getJSONObject(0).getBoolean("runsHidden"));
         assertTrue(ShareActions.list(context).getJSONObject(0).getBoolean("runsHidden"));
         assertFalse(ShareActions.needsHiddenAttempt(context));
+        // A periodic renderer, which counts an attempt too, skips it.
         assertFalse(ShareActions.beginHiddenAttempt(context));
-        // A hidden renderer that a later share starts skips it.
+        assertFalse(ShareActions.list(context).getJSONObject(0).getBoolean("runsHidden"));
+        // So does one that a later share starts.
         assertTrue(ShareActions.add(context, ShareActions.FAVORITES, "https://youtu.be/abcdefghijk"));
         assertTrue(ShareActions.beginHiddenAttempt(context));
         JSONArray queued = ShareActions.list(context);
