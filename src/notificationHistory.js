@@ -1,6 +1,6 @@
 // @ts-check
 import { getCommentNotificationTarget } from './commentReplyTracking.js'
-import { parseTwitchNotificationId } from './twitchFollows.js'
+import { parseTwitchChannelLogin, parseTwitchNotificationId } from './twitchFollows.js'
 
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
@@ -153,6 +153,37 @@ export function markNotificationHistoryRead(entries, id) {
  */
 export function removeNotificationHistoryEntry(entries, id) {
   return entries.some(entry => entry.id === id) ? entries.filter(entry => entry.id !== id) : entries
+}
+
+// News about something to watch, which the user has seen once it opens.
+const WATCH_KINDS = ['video', 'short', 'live', 'live-reminder']
+
+/**
+ * The Twitch channel whose live stream a URL shows: only the channel's own
+ * address does, unlike its clips and videos.
+ * @param {unknown} url
+ */
+function getTwitchLiveLogin(url) {
+  const login = parseTwitchChannelLogin(url)
+  try {
+    return login && new URL(String(url)).pathname.replace(/\/$/, '').toLowerCase() === `/${login}` ? login : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Whether an entry is news about what the page at a route shows, which opening the page sees.
+ * @param {NotificationHistoryEntry} entry
+ * @param {string} path
+ * @param {Record<string, unknown>} [query]
+ */
+export function isNotificationAboutRoute(entry, path, query) {
+  if (path.startsWith('/watch/')) return WATCH_KINDS.includes(entry.kind) && entry.path === path
+  if (path.startsWith('/post/')) return entry.kind === 'post' && entry.path === path
+  const login = path === '/external-media' ? getTwitchLiveLogin(query?.url) : null
+  return login !== null && entry.kind === 'live' && entry.path === '/external-media' &&
+    parseTwitchChannelLogin(entry.query?.url) === login
 }
 
 /**
