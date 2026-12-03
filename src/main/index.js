@@ -505,12 +505,15 @@ function runApp() {
           click: async () => {
             const manager = TabManager.getFromWebContents(webContents)
             const openerTabId = manager?.contextMenuTabId ?? manager?.presentedTabId ?? manager?.activeTabId
+            // Read before waiting, so the link stays incognito even if its tab closes in the meantime
+            const isIncognito = isContextMenuTabIncognito(webContents)
             // Like in browsers, the current tab stays in front unless the user chose to switch to new tabs
             const makeActive = await getStoredSwitchToNewTabs()
             return manager?.createTabWithPreferenceFromOpener(
               {
                 url: parameters.linkURL,
                 makeActive,
+                isIncognito,
                 preloadInBackground: !makeActive && parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
               },
               openerTabId
