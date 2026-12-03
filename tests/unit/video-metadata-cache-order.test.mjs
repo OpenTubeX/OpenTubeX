@@ -351,6 +351,6 @@ test('feed cards date original titles from when their lookup started', async () 
   const lookup = getOembedInfo('video000013')
   // RSS shows a rename while YouTube still answers with the old title.
   now = 2000
-  respond({ json: async () => ({ title: 'Old original title' }) })
+  respond({ ok: true, status: 200, json: async () => ({ title: 'Old original title' }) })
   assert.equal((await lookup).fetchedAt, 1000)
 })

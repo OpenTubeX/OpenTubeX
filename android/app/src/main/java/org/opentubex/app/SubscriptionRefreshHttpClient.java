@@ -12,6 +12,8 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 final class SubscriptionRefreshHttpClient {
     private static final int TIMEOUT_MILLIS = 20_000;
@@ -33,7 +35,13 @@ final class SubscriptionRefreshHttpClient {
 
     static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId)
         throws IOException, JSONException {
-        return fetch(feed, channelId, resendingBrokenConnections(SubscriptionRefreshHttpClient::fetchRequest));
+        return fetch(feed, channelId, false);
+    }
+
+    /** @param withoutShorts the channel had no Shorts last time */
+    static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId, boolean withoutShorts)
+        throws IOException, JSONException {
+        return fetch(feed, channelId, resendingBrokenConnections(SubscriptionRefreshHttpClient::fetchRequest), withoutShorts);
     }
 
     /**
@@ -70,15 +78,23 @@ final class SubscriptionRefreshHttpClient {
 
     static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId, RequestFetcher fetcher)
         throws IOException, JSONException {
+        return fetch(feed, channelId, fetcher, false);
+    }
+
+    static JSONObject fetch(
+        SubscriptionRefreshConfiguration.Feed feed,
+        String channelId,
+        RequestFetcher fetcher,
+        boolean withoutShorts
+    ) throws IOException, JSONException {
         // Older installed configurations used Invidious only. They are replaced
         // by the settings snapshot when the updated app first opens.
         if (feed.requests == null) throw new IOException("Open the app to update background refresh settings");
         Exception lastError = null;
         // A Topic channel without a Videos tab has uploads only if its uploads playlist exists.
         boolean topicChannelWithoutVideosTab = false;
-        for (int index = 0; index < feed.requests.length(); index++) {
+        for (JSONObject request : orderedRequests(feed, withoutShorts)) {
             checkInterrupted();
-            JSONObject request = feed.requests.getJSONObject(index);
             try {
                 String format = request.getString("format");
                 String responseText = fetcher.fetch(request, feed.type, channelId);
@@ -167,6 +183,41 @@ final class SubscriptionRefreshHttpClient {
             }
         }
         throw new IOException("Background subscription requests failed", lastError);
+    }
+
+    /**
+     * The RSS feed and playlist of a channel without Shorts are missing, so for a
+     * channel that had none last time, its Shorts tab is asked first. They stay as
+     * fallbacks, for example when the tab request fails during an outage. Each
+     * backend's requests are reordered on their own, so the preferred backend is
+     * still asked first. subscriptionBackgroundRequests.js orders them the same way.
+     */
+    private static List<JSONObject> orderedRequests(SubscriptionRefreshConfiguration.Feed feed, boolean withoutShorts)
+        throws JSONException {
+        java.util.Map<Boolean, List<JSONObject>> backends = new java.util.LinkedHashMap<>();
+        java.util.Map<Boolean, List<JSONObject>> missingWithoutShorts = new java.util.HashMap<>();
+        for (int index = 0; index < feed.requests.length(); index++) {
+            JSONObject request = feed.requests.getJSONObject(index);
+            String format = request.optString("format");
+            boolean youTube = request.optString("url").startsWith("https://www.youtube.com/");
+            boolean missing = withoutShorts && feed.type.equals("shorts") &&
+                (format.equals("rss") || format.equals("localPlaylist"));
+            backends.computeIfAbsent(youTube, key -> new ArrayList<>());
+            (missing ? missingWithoutShorts.computeIfAbsent(youTube, key -> new ArrayList<>()) : backends.get(youTube)).add(request);
+        }
+        List<JSONObject> requests = new ArrayList<>();
+        for (java.util.Map.Entry<Boolean, List<JSONObject>> backend : backends.entrySet()) {
+            requests.addAll(backend.getValue());
+            requests.addAll(missingWithoutShorts.getOrDefault(backend.getKey(), List.of()));
+        }
+        return requests;
+    }
+
+    /** Whether a fetched feed has no entries, as for a channel without the feed's tab. */
+    static boolean hasNoEntries(JSONObject payload) {
+        if (payload.has("backgroundFormat")) return false;
+        org.json.JSONArray videos = payload.optJSONArray("videos");
+        return videos != null && videos.length() == 0;
     }
 
     /** YouTube explains with an error alert why a channel is gone. */

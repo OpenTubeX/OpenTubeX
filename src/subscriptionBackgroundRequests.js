@@ -96,11 +96,32 @@ export function parseBackgroundSubscriptionResponse(format, text, feedType, chan
   return data
 }
 
-export async function fetchBackgroundSubscriptionChannel(configuration, feedType, channelId, signal, fetchText, normalize = payload => payload) {
+/**
+ * The RSS feed and playlist of a channel without Shorts are missing, so for a
+ * channel that had none last time, its Shorts tab is asked first. They stay as
+ * fallbacks, for example when the tab request fails during an outage. Each
+ * backend's requests are reordered on their own, so the preferred backend is
+ * still asked first. Android's SubscriptionRefreshHttpClient orders them the same way.
+ * @param {any[]} plans
+ * @param {string} feedType
+ * @param {boolean} withoutShorts
+ */
+function orderBackgroundSubscriptionRequests(plans, feedType, withoutShorts) {
+  if (feedType !== 'shorts' || !withoutShorts) return plans
+  const isYouTube = plan => plan.url.startsWith('https://www.youtube.com/')
+  const missingWithoutShorts = plan => plan.format === 'rss' || plan.format === 'localPlaylist'
+  return [...new Set(plans.map(isYouTube))].flatMap(youTube => {
+    const backend = plans.filter(plan => isYouTube(plan) === youTube)
+    return [...backend.filter(plan => !missingWithoutShorts(plan)), ...backend.filter(missingWithoutShorts)]
+  })
+}
+
+// withoutShorts: the channel had no Shorts last time
+export async function fetchBackgroundSubscriptionChannel(configuration, feedType, channelId, signal, fetchText, normalize = payload => payload, { withoutShorts = false } = {}) {
   let lastError
   // A Topic channel without a Videos tab has uploads only if its uploads playlist exists.
   let topicChannelWithoutVideosTab = false
-  for (const plan of configuration.requests[feedType]) {
+  for (const plan of orderBackgroundSubscriptionRequests(configuration.requests[feedType], feedType, withoutShorts)) {
     signal.throwIfAborted()
     try {
       const request = resolveBackgroundSubscriptionRequest(plan, feedType, channelId)

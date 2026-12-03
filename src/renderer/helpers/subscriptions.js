@@ -1886,10 +1886,13 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
   let backend = 'YouTube RSS'
 
   try {
-    const response = await fetchYouTubeFeed(`playlist_id=${playlistId}`)
-
     // The feed is missing for channels without Shorts, and also unavailable
-    // during YouTube outages and rate limits.
+    // during YouTube outages and rate limits, so its 404 alone can't clear the
+    // cache. The channel page tells them apart. For channels known to have no
+    // Shorts, the channel page is all that's needed.
+    const knownWithoutShorts = store.getters.getShortsCache[channel.id]?.videos?.length === 0
+    const response = knownWithoutShorts ? null : await fetchYouTubeFeed(`playlist_id=${playlistId}`)
+
     if (!response?.ok) {
       backend = 'local API'
       const channelPage = await getLocalChannel(channel.id, activeRefresh?.controller.signal)

@@ -670,6 +670,27 @@ test('Shorts refresh loads the channel tab when its automatic playlist does not 
   assert.equal(sorted.map(video => video.videoId).join(','), 'C9wafAQcub0,middle,cached-short')
 })
 
+test('Shorts refresh skips the missing feed of a channel without Shorts and still finds its first Short', async () => {
+  const app = createRefresh({
+    playlistError: new Error('The playlist does not exist.'),
+    channelInfo: {
+      has_shorts: true,
+      getShorts: async () => ({
+        videos: [new YTNodes.ReelItem({ videoId: 'first-short', headline: { simpleText: 'First Short' }, thumbnail: { thumbnails: [] } })]
+      })
+    }
+  })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC-test', name: 'Channel' }]
+  app.getters.getBackendFallback = false
+  app.getters.getShortsCache['UC-test'] = { timestamp: new Date('2026-09-05T12:00:00Z'), videos: [] }
+  app.reconnect()
+  await app.refresh({ t: key => key })
+  assert.equal(app.requests.filter(url => url.includes('/feeds/')).length, 0)
+  assert.equal(app.errors.size, 0)
+  const update = app.writes.find(write => write.key === 'updateSubscriptionShortsCacheByChannel')
+  assert.deepEqual(update?.value.videos.map(video => video.videoId), ['first-short'])
+})
+
 test('Shorts fallback overlaps date requests with bounded concurrency and preserves tab order', async () => {
   let active = 0
   let peak = 0
