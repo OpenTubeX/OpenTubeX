@@ -34,7 +34,9 @@ public class IOSSharePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func pendingActions(_ call: CAPPluginCall) {
         queue.async {
-            let actions = ShareActionStore.pending().map { ["id": $0.id, "action": $0.action, "text": $0.text] }
+            let actions = ShareActionStore.pending().map { entry -> [String: Any] in
+                ["id": entry.id, "action": entry.action, "text": entry.text, "scope": entry.scope ?? NSNull()]
+            }
             call.resolve(["actions": actions])
         }
     }
@@ -52,7 +54,8 @@ public class IOSSharePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func configureActions(_ call: CAPPluginCall) {
         let configuration = ShareMenuConfiguration(playlistName: call.getString("playlistName") ?? "",
-                                                   downloads: call.getBool("downloads") ?? false)
+                                                   downloads: call.getBool("downloads") ?? false,
+                                                   scope: call.getString("scope"))
         queue.async {
             do {
                 try ShareActionStore.save(configuration)

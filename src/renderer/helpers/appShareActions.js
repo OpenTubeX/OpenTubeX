@@ -2,7 +2,7 @@ import store from '../store/index'
 import { showToast } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { configureShareActions, drainShareActions, onShareActionsQueued } from './shareActionQueue'
-import { runShareAction, SHARE_ACTIONS } from './shareActions'
+import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
 import { getSharePlaylistId } from './sharePlaylist'
 
 const ACTION_ICONS = {
@@ -12,9 +12,14 @@ const ACTION_ICONS = {
   download: ['fas', 'download'],
 }
 
+// The actions that change a profile's data; downloads and opening a link run
+// in any profile.
+const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
+
 /**
  * Runs the actions that the system share menu queued, now and whenever it
- * queues more, and keeps the menu's entries in line with the settings.
+ * queues more, and keeps the menu's entries in line with the settings. Actions
+ * for another profile's data wait until the app shows that profile.
  * @param {(text: string) => Promise<void>} openSharedText Opens the shared
  *   link like the "OpenTubeX" entry, for the iOS share extension's Open action.
  * @returns {Promise<() => void>} stops it
@@ -22,6 +27,8 @@ const ACTION_ICONS = {
 export async function initializeAppShareActions(openSharedText) {
   if (!process.env.IS_CAPACITOR) return () => {}
   const controller = new AbortController()
+  const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
+    shareActionScope(scope) === store.getters.getActiveDataScope
   const run = () => drainShareActions(async ({ action, text }) => {
     if (action === 'open') {
       await openSharedText(text)
@@ -33,7 +40,7 @@ export async function initializeAppShareActions(openSharedText) {
     if (!process.env.IS_IOS) return message
     showToast({ message, icon: ok ? ACTION_ICONS[action] : ['fas', 'circle-exclamation'] })
     return null
-  }).catch(error => console.error('Unable to run the shared actions', error))
+  }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
 
   const removeListener = await onShareActionsQueued(run)
   const stopWatching = store.watch(() => {
@@ -42,10 +49,14 @@ export async function initializeAppShareActions(openSharedText) {
     return JSON.stringify({
       playlistName: store.getters.getPlaylist(playlistId)?.playlistName ?? '',
       watchLater: playlistId === 'watchLater',
+      scope: store.getters.getActiveDataScope,
       downloads: supportsYtDlp && store.getters.getEnableDownloads,
     })
-  }, value => {
-    if (value !== null) configureShareActions(JSON.parse(value))
+  }, (value, previous) => {
+    if (value === null) return
+    configureShareActions(JSON.parse(value))
+    // Runs the actions that waited for this profile.
+    if (previous != null && JSON.parse(previous).scope !== JSON.parse(value).scope) run()
   }, { immediate: true })
   run()
   return () => {

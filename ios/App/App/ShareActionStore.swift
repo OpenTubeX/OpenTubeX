@@ -5,6 +5,8 @@ struct QueuedShareAction: Codable, Equatable {
     let id: String
     let action: String
     let text: String
+    /// The data scope of the profile the app showed, which the action runs in.
+    let scope: String?
 }
 
 /// What the app tells the share extension to offer.
@@ -12,6 +14,9 @@ struct ShareMenuConfiguration: Codable, Equatable {
     /// The name of the playlist that the playlist entry saves to; empty without one.
     let playlistName: String
     let downloads: Bool
+    /// The data scope of the profile the app shows, or nil for the shared data.
+    /// The app starts with the default profile, so the actions remember it.
+    let scope: String?
 }
 
 /// Shares the share extension's queue through the App Group. The extension
@@ -31,16 +36,23 @@ enum ShareActionStore {
         HomeWidgetStore.groupContainer?.appendingPathComponent("share-menu.json")
     }
 
-    static func append(action: String, text: String, in directory: URL? = directory) throws {
+    static func append(action: String, text: String, scope: String?, in directory: URL? = directory,
+                       time: UInt64 = clock_gettime_nsec_np(CLOCK_REALTIME)) throws {
         guard actions.contains(action), !text.isEmpty, text.count <= maximumTextLength, let directory else {
             throw CocoaError(.fileWriteUnknown)
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let id = UUID().uuidString
-        let data = try JSONEncoder().encode(QueuedShareAction(id: id, action: action, text: text))
-        // The time sorts the actions in the order they were shared.
-        let time = String(format: "%016llu", UInt64(Date().timeIntervalSince1970 * 1000))
-        try data.write(to: directory.appendingPathComponent("\(time)-\(id).json"), options: .atomic)
+        let data = try JSONEncoder().encode(QueuedShareAction(id: id, action: action, text: text, scope: scope))
+        // The key sorts the actions in the order they were shared. It follows the
+        // last queued one, so actions shared at the same time keep their order.
+        let key = max(time, (queuedKeys(in: directory).max() ?? 0) + 1)
+        try data.write(to: directory.appendingPathComponent("\(String(format: "%020llu", key))-\(id).json"), options: .atomic)
+    }
+
+    private static func queuedKeys(in directory: URL) -> [UInt64] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        return files.compactMap { name in name.split(separator: "-", maxSplits: 1).first.flatMap { UInt64($0) } }
     }
 
     static func pending(in directory: URL? = directory) -> [QueuedShareAction] {

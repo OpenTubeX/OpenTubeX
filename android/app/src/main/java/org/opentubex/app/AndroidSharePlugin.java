@@ -96,8 +96,12 @@ public class AndroidSharePlugin extends Plugin {
     public void configureActions(PluginCall call) {
         boolean watchLater = Boolean.TRUE.equals(call.getBoolean("watchLater", true));
         boolean downloads = Boolean.TRUE.equals(call.getBoolean("downloads", true));
+        String scope = call.getString("scope");
         Context context = getContext();
-        CONFIGURATION.execute(() -> ShareActions.configure(context, watchLater, downloads));
+        CONFIGURATION.execute(() -> {
+            ShareActions.setScope(context, scope);
+            ShareActions.configure(context, watchLater, downloads);
+        });
         call.resolve();
     }
 

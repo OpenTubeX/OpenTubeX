@@ -15,6 +15,8 @@ const ShareQueue = process.env.IS_CAPACITOR
  * @property {string} id
  * @property {import('./shareActions').ShareAction | 'open'} action `open` comes only from iOS.
  * @property {string} text
+ * @property {string | null} [scope] The data scope of the profile the app
+ *   showed when the action was queued, see `shareActionScope`.
  */
 
 /** @type {Promise<void> | null} */
@@ -22,13 +24,15 @@ let draining = null
 let drainAgain = false
 
 /**
- * Runs the queued actions one at a time until none is left. A call while
- * they run checks the queue again afterwards.
+ * Runs the queued actions one at a time until none that `accepts` is left;
+ * the others stay queued. A call while they run checks the queue again
+ * afterwards, with the first call's functions.
  * @param {(entry: QueuedShareAction) => Promise<string | null>} run Returns
  *   the message the native side shows, as Android shows them as system toasts.
+ * @param {(entry: QueuedShareAction) => boolean} [accepts]
  * @returns {Promise<void>}
  */
-export function drainShareActions(run) {
+export function drainShareActions(run, accepts = () => true) {
   if (!ShareQueue) return Promise.resolve()
   if (draining) {
     drainAgain = true
@@ -37,8 +41,7 @@ export function drainShareActions(run) {
   draining = (async () => {
     do {
       drainAgain = false
-      /** @type {{ actions: QueuedShareAction[] }} */
-      const { actions } = await ShareQueue.pendingActions()
+      const actions = (await pendingShareActions()).filter(accepts)
       for (const entry of actions) {
         let message = null
         try {
@@ -56,14 +59,14 @@ export function drainShareActions(run) {
 }
 
 /**
- * Whether the share menu queued actions, which a hidden renderer checks
- * before it loads the library to run them.
- * @returns {Promise<boolean>}
+ * The actions the share menu queued, which a hidden renderer checks before it
+ * loads the library to run them.
+ * @returns {Promise<QueuedShareAction[]>}
  */
-export async function hasShareActions() {
-  if (!ShareQueue) return false
+export async function pendingShareActions() {
+  if (!ShareQueue) return []
   const { actions } = await ShareQueue.pendingActions()
-  return actions.length > 0
+  return actions
 }
 
 /**
@@ -81,8 +84,9 @@ export async function onShareActionsQueued(callback) {
 /**
  * Tells the native side which entries the share menu offers: the playlist
  * entry's label follows the chosen playlist, and downloads can be off. The
- * iOS share extension shows the playlist's name.
- * @param {{ playlistName: string, watchLater: boolean, downloads: boolean }} configuration
+ * iOS share extension shows the playlist's name. Actions queued afterwards
+ * run in `scope`, the active profile's data scope.
+ * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null }} configuration
  */
 export function configureShareActions(configuration) {
   ShareQueue?.configureActions(configuration).catch(error => {

@@ -93,7 +93,8 @@ final class ShareModel: ObservableObject {
     func run(_ action: String, label: LocalizedStringKey = "") {
         guard case .ready(let text) = state else { return }
         do {
-            try ShareActionStore.append(action: action, text: String(text.prefix(ShareActionStore.maximumTextLength)))
+            try ShareActionStore.append(action: action, text: String(text.prefix(ShareActionStore.maximumTextLength)),
+                                        scope: configuration?.scope)
         } catch {
             state = .noLink
             return
