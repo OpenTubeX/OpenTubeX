@@ -185,8 +185,8 @@ extension AppTests {
         _ = try await evaluate("testStore.dispatch('updateEnableDownloads', true); testStore.dispatch('showSettingsWindow'); true")
         try await wait("!!document.querySelector('.settingsMenu button[data-section=download]')")
         _ = try await evaluate("document.querySelector('.settingsMenu button[data-section=download]').click(); true")
-        try await wait("Array.from(document.querySelectorAll('.section[data-section=download] button')).some(button=>button.textContent.includes('Manage Download Templates'))")
-        _ = try await evaluate("Array.from(document.querySelectorAll('.section[data-section=download] button')).find(button=>button.textContent.includes('Manage Download Templates')).click(); true")
+        try await wait("Array.from(document.querySelectorAll('.section[data-section=download] button')).some(button=>button.textContent.includes('Manage download templates'))")
+        _ = try await evaluate("Array.from(document.querySelectorAll('.section[data-section=download] button')).find(button=>button.textContent.includes('Manage download templates')).click(); true")
         try await wait("!!document.querySelector('.templateManagerHeader select')")
         let options = try await evaluate("Array.from(document.querySelector('.templateManagerHeader select').options).map(option=>option.textContent).join(' ')") as? String
         XCTAssertTrue(options?.contains("MP3") == true)
