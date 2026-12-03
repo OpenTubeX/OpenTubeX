@@ -38,9 +38,10 @@ jobs:
       github.event.issue.user.type != 'Bot' &&
       !endsWith(github.event.issue.user.login, '[bot]') &&
       github.event.sender.type != 'Bot' &&
-      github.event.sender.login != 'D3SOX'
+      github.event.sender.login != 'D3SOX' &&
+      (github.event_name != 'issue_comment' || github.event.comment.user.login == github.event.issue.user.login)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: write
@@ -58,7 +59,7 @@ jobs:
         run: node _scripts/issueTriage.mjs
         env:
           GH_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
   sweep:
     if: github.event_name == 'schedule' && github.repository == 'OpenTubeX/OpenTubeX'
@@ -79,7 +80,7 @@ jobs:
         run: node _scripts/issueTriage.mjs --sweep
         env:
           GH_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
   backfill:
     if: github.event_name == 'workflow_dispatch' && github.repository == 'OpenTubeX/OpenTubeX'
@@ -95,5 +96,5 @@ jobs:
       - run: node _scripts/issueTriage.mjs --backfill ${{ inputs.reassess && '--reassess' || '' }} ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TRIAGE_NUMBER: ${{ inputs.number }}
