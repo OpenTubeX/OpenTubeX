@@ -24,6 +24,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'Switch to New Tabs',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
+  'Share Menu Playlist',
   'Thumbnail Swipe Gestures',
   'System Default',
   'Tab Close Focus',

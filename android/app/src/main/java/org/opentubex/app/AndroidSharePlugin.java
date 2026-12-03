@@ -13,11 +13,16 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.lang.ref.WeakReference;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @CapacitorPlugin(name = "AndroidShare")
 public class AndroidSharePlugin extends Plugin {
     static final String QUEUED_EVENT = "shareActionsQueued";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    // The package manager writes its state to disk. One queue applies the
+    // settings in order, so the latest ones win.
+    private static final ExecutorService CONFIGURATION = Executors.newSingleThreadExecutor();
     private static WeakReference<AndroidSharePlugin> active = new WeakReference<>(null);
 
     @Override
@@ -92,8 +97,7 @@ public class AndroidSharePlugin extends Plugin {
         boolean watchLater = Boolean.TRUE.equals(call.getBoolean("watchLater", true));
         boolean downloads = Boolean.TRUE.equals(call.getBoolean("downloads", true));
         Context context = getContext();
-        // The package manager writes its state to disk.
-        new Thread(() -> ShareActions.configure(context, watchLater, downloads), "ShareActionsConfiguration").start();
+        CONFIGURATION.execute(() -> ShareActions.configure(context, watchLater, downloads));
         call.resolve();
     }
 

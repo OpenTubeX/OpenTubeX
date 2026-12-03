@@ -9,6 +9,7 @@ let playlists = []
 let settings = {}
 let loadMetadata = async () => video
 let download = async () => ({ result: { id: 1 }, options: {} })
+let nativeDownloads = []
 
 const store = {
   get getters() {
@@ -45,9 +46,13 @@ const [{ runShareAction }] = await importWithStubs([sourceUrl('src/renderer/help
       calls.push(['download', ...args])
       return download()
     },
-    findActiveDownload: () => undefined,
+    findActiveDownload: (downloads, target) => Object.values(downloads)
+      .find(entry => entry.videoId === target.videoId && entry.status === 'downloading'),
   },
   [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
+  // As in the hidden renderer, whose store has no downloads
+  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: true },
+  [sourceUrl('src/renderer/helpers/ytDlp.js')]: { ytDlp: { ytDlpListDownloads: async () => nativeDownloads } },
 })
 
 const signal = new AbortController().signal
@@ -118,6 +123,12 @@ test('shared videos are queued and downloaded with the last used template withou
   download = async () => ({ result: { error: 'download-folder-required' }, options: {} })
   assert.deepEqual(await runShareAction('download', shared, signal), { ok: false, message: 'Downloads.Folder Required' })
   download = async () => ({ result: { id: 1 }, options: {} })
+  // A download an earlier share started, which only the native queue knows
+  nativeDownloads = [{ id: 7, videoId: id, status: 'downloading' }]
+  calls.length = 0
+  assert.equal((await runShareAction('download', shared, signal)).message, 'Downloads.Already Downloading {"title":"Shared video"}')
+  assert.deepEqual(calls, [])
+  nativeDownloads = []
 })
 
 test('the share queue completes every action, also failed ones, and runs actions queued meanwhile', async () => {

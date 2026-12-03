@@ -7,6 +7,8 @@ import { downloadStartFailedMessage } from './downloadErrors'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { getSharePlaylistId } from './sharePlaylist'
+import { isAndroidBackgroundRenderer } from './androidBackgroundSync'
+import { ytDlp } from './ytDlp'
 
 /**
  * What the entries of the system share menu do with a shared video, besides
@@ -83,6 +85,17 @@ export async function runShareAction(action, text, signal) {
 }
 
 /**
+ * The downloads by ID. The hidden Android renderer neither loads nor follows
+ * them, so it reads them from the native queue, which also has the ones that
+ * earlier shares started.
+ * @returns {Promise<Record<string, object>>}
+ */
+async function currentDownloads() {
+  if (!isAndroidBackgroundRenderer) return store.getters.getYtDlpDownloads
+  return Object.fromEntries((await ytDlp.ytDlpListDownloads()).map(download => [download.id, download]))
+}
+
+/**
  * Downloads the video with the last used template, as the download prompt
  * would start with it.
  * @param {{ videoId: string, title: string }} video
@@ -95,7 +108,7 @@ async function startShareDownload(video, t, locale) {
     title: video.title,
     thumbnail: `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`,
   }
-  if (findActiveDownload(store.getters.getYtDlpDownloads, target)) {
+  if (findActiveDownload(await currentDownloads(), target)) {
     return { ok: false, message: t('Downloads.Already Downloading', { title: video.title }) }
   }
   const lastUsed = store.getters.getYtDlpSelectedTemplate

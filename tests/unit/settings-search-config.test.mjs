@@ -285,3 +285,16 @@ test('subscription activity resolves to its control even with a partially transl
     section: 'subscriptions', match: { label: 'Subscription settings', settingKey: 'subscriptionChannelSettings' },
   })
 })
+
+test('settings search finds the share menu playlist only in the mobile apps', () => {
+  for (const isCapacitor of [true, false]) {
+    const entries = createSettingsSearchIndex({
+      sections: [{ type: 'general', title: 'General', description: '' }],
+      tm: path => getAtPath(locale, path),
+      store: { getters: {} },
+      usingElectron: !isCapacitor,
+      isCapacitor,
+    }).get('general')
+    assert.equal(entries.some(entry => entry.label === 'Playlist for shared videos'), isCapacitor)
+  }
+})
