@@ -58,12 +58,17 @@ final class ShareModel: ObservableObject {
         case queued(LocalizedStringKey)
         /// The system's description of why it could not queue the action.
         case failed(String)
+        /// Switching to the app, which runs the action.
+        case opening
     }
 
     @Published var state = State.loading
+    /// Whether the action is queued, which leaves nothing to cancel.
     var isQueued: Bool {
-        if case .queued = state { return true }
-        return false
+        switch state {
+        case .queued, .opening: return true
+        default: return false
+        }
     }
     let configuration = ShareActionStore.configuration()
     var complete: () -> Void = {}
@@ -87,11 +92,14 @@ final class ShareModel: ObservableObject {
                 return url.absoluteString
             }
         }
+        // Apps can share the title and the link as separate texts.
+        var texts: [String] = []
         for provider in attachments where provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
             if let text = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String, !text.isEmpty {
-                return text
+                texts.append(text)
             }
         }
+        if !texts.isEmpty { return texts.joined(separator: "\n") }
         return items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty } ?? ""
     }
 
@@ -104,6 +112,8 @@ final class ShareModel: ObservableObject {
             return
         }
         guard action == "open" || action == "download" else { return confirm(label) }
+        // Ignores further taps, which would queue the action again.
+        state = .opening
         openApp { [weak self] opened in
             // The app runs it once the user opens it.
             if opened { self?.complete() } else { self?.confirm(label) }
@@ -154,7 +164,7 @@ struct ShareView: View {
 
     @ViewBuilder private var content: some View {
         switch model.state {
-        case .loading:
+        case .loading, .opening:
             ProgressView()
         case .noLink:
             ContentUnavailableView("This share does not contain a link.", systemImage: "link")
