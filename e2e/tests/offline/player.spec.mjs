@@ -2715,6 +2715,7 @@ test.describe('playback when navigating away', () => {
       }
       sample()
     })
+    await revealScrollMiniControls(page, player)
     await player.locator('.scrollMiniScrollTop').click()
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await expect(player).not.toHaveClass(/scrollMiniPlayer/)
@@ -2916,6 +2917,9 @@ test.describe('retained navigation player across tabs', () => {
     await page.getByRole('link', { name: 'Go to Subscriptions', exact: true }).click()
     await page.locator('.tabBar .newTabButton').click()
     await expect(page.locator('.ftVideoPlayer')).toHaveClass(/scrollMiniPlayer/)
+    // The mini player docked during playback, so its controls stay hidden
+    // until the pointer moves over it; click() alone waits for the video to end.
+    await revealScrollMiniControls(page, page.locator('.ftVideoPlayer'))
     await page.locator('.scrollMiniScrollTop').click()
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await expect(page.locator('.ftVideoPlayer')).not.toHaveClass(/scrollMiniPlayer/)
