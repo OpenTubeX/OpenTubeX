@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: A-B tekrarı
       Full Screen Video Title: Tam pencerede ve tam ekranda video başlığı
     Show Watch Dates: İzlenme Tarihlerini Göster
+    Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
   Data Settings:
     Backup separate profile data: "Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profile geri yüklenir. | Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profillere geri yüklenir."
     Subscription cache file: "Bu dosya yalnızca aboneliklerinizdeki videoları önbelleğe alır, kanalları değil. Bunun yerine profiles.db dosyasını veya bir abonelik dışa aktarımını seçin."
@@ -2741,6 +2742,7 @@ Tooltips:
     Shorten View Counts: YouTube'un zaten yuvarlayarak kısalttığı izlenme, yorum ve yorum beğeni sayılarını gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar her zaman tam gösterilir.
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
+    Minimum Views in Search Results: Daha az görüntülemesi olan videoları arama sonuçlarından gizler ve bunları telafi etmek için daha fazla sonuç yükler. Görüntüleme sayısı olmayan videolar, canlı yayınlar, yaklaşan prömiyerler, kanallar ve oynatma listeleri görünür kalır.
   Subscription Settings:
     Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
     Show in New Content Feed: "Yeni sekmesi ve Ana sayfadaki Son ziyaretten beri yeni bölümü yalnızca işaretli içerik türlerini gösterir."

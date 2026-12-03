@@ -1516,6 +1516,7 @@ Settings:
       A-B Repeat: Repetição A-B
       Full Screen Video Title: Título do vídeo em janela inteira e ecrã inteiro
     Show Watch Dates: Mostrar datas de visualização
+    Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
   Data Settings:
     Backup separate profile data: "Esta cópia de segurança também contém os dados de {count} perfil separado, que são restaurados nesse perfil. | Esta cópia de segurança também contém os dados de {count} de perfis separados, que são restaurados nesses perfis. | Esta cópia de segurança também contém os dados de {count} perfis separados, que são restaurados nesses perfis."
     Subscription cache file: "Este ficheiro só guarda em cache os vídeos das suas subscrições, não os canais. Escolha antes profiles.db ou uma exportação de subscrições."
@@ -2742,6 +2743,7 @@ Tooltips:
     Shorten View Counts: Mostra as contagens de visualizações, comentários e gostos nos comentários que o YouTube já arredondou num formato abreviado, por exemplo 14K em vez de 14,000. As contagens exatas são sempre mostradas por extenso.
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
+    Minimum Views in Search Results: Oculta dos resultados de pesquisa os vídeos com menos visualizações e carrega mais resultados para compensar. Os vídeos sem contagem de visualizações, as transmissões em direto, as estreias futuras, os canais e as listas de reprodução continuam visíveis.
   Subscription Settings:
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
     Show in New Content Feed: "O separador Novo e a secção Novo desde a última visita no Início mostram apenas os tipos de conteúdo assinalados."

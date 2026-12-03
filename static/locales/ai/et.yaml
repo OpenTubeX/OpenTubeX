@@ -1481,6 +1481,7 @@ Settings:
       A-B Repeat: A-B-kordus
       Full Screen Video Title: Video pealkiri täisaknas ja täisekraanil
     Show Watch Dates: Näita vaatamise kuupäevi
+    Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
   Data Settings:
     Backup separate profile data: "See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse sellesse profiili. | See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse neisse profiilidesse."
     Subscription cache file: "See fail puhverdab ainult sinu tellimuste videoid, mitte kanaleid. Vali selle asemel profiles.db või tellimuste eksport."
@@ -2675,6 +2676,7 @@ Tooltips:
     Shorten View Counts: Kuvab YouTube'i juba ümardatud vaatamiste arvu, kommentaaride arvu ja kommentaaride meeldimiste arvu lühendatud kujul, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse alati täielikult.
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
+    Minimum Views in Search Results: Peidab otsingutulemustest vähemate vaatamistega videod ja laadib nende asemele rohkem tulemusi. Vaatamiste arvuta videod, otseülekanded, eelseisvad esilinastused, kanalid ja esitusloendid jäävad nähtavaks.
   Subscription Settings:
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
     Show in New Content Feed: "Vahekaart Uus ja avalehe jaotis Uus pärast viimast külastust näitavad ainult märgitud sisutüüpe."

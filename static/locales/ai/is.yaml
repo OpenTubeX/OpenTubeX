@@ -1552,6 +1552,7 @@ Settings:
       A-B Repeat: A-B-endurtekning
       Full Screen Video Title: Heiti myndskeiðs í heilum glugga og á öllum skjánum
     Show Watch Dates: Sýna áhorfsdagsetningar
+    Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
   Data Settings:
     Backup separate profile data: "Þetta afrit inniheldur einnig gögn {count} aðskilins notandasniðs, sem eru endurheimt í það notandasnið. | Þetta afrit inniheldur einnig gögn {count} aðskilinna notandasniða, sem eru endurheimt í þau notandasnið."
     Subscription cache file: "Þessi skrá geymir aðeins myndskeið úr áskriftunum þínum í skyndiminni, ekki rásirnar. Veldu frekar profiles.db eða útflutning áskrifta."
@@ -2757,6 +2758,7 @@ Tooltips:
     Shorten View Counts: Sýnir fjölda áhorfa, athugasemda og fjölda þeirra sem líka við athugasemdir á styttu formi ef YouTube hefur þegar námundað tölurnar, t.d. 14 þ. í stað 14.000. Nákvæmur fjöldi er alltaf sýndur fullskrifaður.
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
+    Minimum Views in Search Results: Felur myndskeið með færri áhorfum úr leitarniðurstöðum og hleður inn fleiri niðurstöðum í staðinn. Myndskeið án áhorfsfjölda, beinar útsendingar, væntanlegar frumsýningar, rásir og spilunarlistar eru áfram sýnileg.
   Subscription Settings:
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
     Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."

@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: A-B errepikapena
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
     Show Watch Dates: Erakutsi ikusteko datak
+    Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -2751,6 +2752,7 @@ Tooltips:
     Shorten View Counts: YouTube-k dagoeneko biribildu dituen ikustaldi-, iruzkin- eta iruzkinetako atsegite-kopuruak modu laburtuan erakusten ditu; adibidez, 14K, 14.000 ordez. Kopuru zehatzak osorik erakusten dira beti.
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
+    Minimum Views in Search Results: Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik eta emaitza gehiago kargatzen ditu haiek ordezkatzeko. Ikustaldi-kopururik gabeko bideoak, zuzeneko emanaldiak, hurrengo estreinaldiak, kanalak eta erreprodukzio-zerrendak ikusgai geratzen dira.
   Subscription Settings:
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Show in New Content Feed: "Berria fitxak eta hasierako Azken bisitatik berria atalak markatutako eduki motak soilik erakusten dituzte."

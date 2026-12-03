@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: A-Bリピート
       Full Screen Video Title: 全ウィンドウ表示・全画面表示での動画タイトル
     Show Watch Dates: 視聴日を表示
+    Minimum Views in Search Results: 検索結果の最低視聴回数
   Data Settings:
     Backup separate profile data: "このバックアップには、独立した {count} 件のプロフィールのデータも含まれており、それぞれのプロフィールに復元されます。"
     Subscription cache file: "このファイルには登録チャンネルの動画のキャッシュだけが含まれ、チャンネル自体は含まれません。代わりに profiles.db または登録チャンネルのエクスポートを選択してください。"
@@ -2741,6 +2742,7 @@ Tooltips:
     Shorten View Counts: YouTubeですでに丸められた視聴回数、コメント数、コメントの高評価数を、14,000ではなく14Kのように省略表示します。正確な数値は常に省略せず表示します。
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
+    Minimum Views in Search Results: 視聴回数がこれより少ない動画を検索結果から非表示にし、その分の結果を追加で読み込みます。視聴回数が不明な動画、ライブ配信、今後のプレミア公開、チャンネル、再生リストは表示されたままです。
   Subscription Settings:
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
     Show in New Content Feed: "新着タブとホームの「前回の訪問以降の新着」セクションには、チェックした種類のコンテンツだけが表示されます。"

@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: A-B 循環
       Full Screen Video Title: 全視窗與全螢幕模式的影片標題
     Show Watch Dates: 顯示觀看日期
+    Minimum Views in Search Results: 搜尋結果的最低觀看次數
   Data Settings:
     Backup separate profile data: "此備份還包含 {count} 個獨立設定檔的資料，這些資料會還原到對應的設定檔中。"
     Subscription cache file: "此檔案只快取了你訂閱中的影片，不包含頻道本身。請改為選擇 profiles.db 或訂閱匯出檔案。"
@@ -2744,6 +2745,7 @@ Tooltips:
     Shorten View Counts: 將 YouTube 已四捨五入的觀看次數、留言數與留言按讚數以縮寫顯示，例如以 14K 取代 14,000。精確數字一律完整顯示。
     Blocked Items: 「隱藏」會移除符合下方清單的影片、播放清單和頻道。「模糊」會模糊顯示它們，直到你點開查看。「顯示」會忽略這些清單。
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
+    Minimum Views in Search Results: 從搜尋結果中隱藏觀看次數較少的影片，並載入更多結果補足。觀看次數未知的影片、直播、即將首播的影片、頻道和播放清單仍會顯示。
   Subscription Settings:
     Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Show in New Content Feed: "「新內容」分頁和首頁的「自上次造訪以來的新內容」區段只會顯示勾選的內容類型。"
