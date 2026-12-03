@@ -55,11 +55,12 @@ final class ShareActions {
     static synchronized boolean add(Context context, String action, String text) {
         if (!ALIASES.containsValue(action) || text == null || text.isEmpty() || text.length() > MAXIMUM_TEXT_LENGTH) return false;
         JSONArray actions = read(context);
+        String id = UUID.randomUUID().toString();
         try {
             // The profile the app showed last; the app starts with the default one.
             String scope = preferences(context).getString(SCOPE_KEY, null);
             actions.put(new JSONObject()
-                .put("id", UUID.randomUUID().toString())
+                .put("id", id)
                 .put("action", action)
                 .put("text", text)
                 .put("scope", scope == null ? JSONObject.NULL : scope)
@@ -67,7 +68,11 @@ final class ShareActions {
         } catch (JSONException error) {
             return false;
         }
-        return write(context, actions);
+        if (write(context, actions)) return true;
+        // A failed commit can still have reached memory or the disk. Take the
+        // action back, as the caller hands the share to the app instead.
+        remove(context, id);
+        return false;
     }
 
     /**
@@ -125,7 +130,8 @@ final class ShareActions {
                 action.put("hiddenAttempts", Math.min(attempts, MAXIMUM_HIDDEN_ATTEMPTS) + 1);
             } catch (JSONException ignored) { }
         }
-        if (worthIt) write(context, actions);
+        // Also without one worth it, so a periodic renderer skips exhausted ones.
+        if (actions.length() > 0) write(context, actions);
         return worthIt;
     }
 
