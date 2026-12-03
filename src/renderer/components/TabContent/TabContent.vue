@@ -724,6 +724,10 @@ function cancelLoaderSettle() {
   inset: 0;
   z-index: 0;
   inline-size: var(--browsing-page-width, 100%);
+
+  /* The kept width must not outgrow a tab that has narrowed since, such as
+     after the tab bar moved to the side, or the window would scroll sideways. */
+  max-inline-size: 100%;
 }
 
 /* Retained browsing content must not extend the Watch page's scroll range. */
