@@ -1421,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Profil İdarəedicisini aç
     Refresh These Feeds Together: "Bu axınları birlikdə yenilə"
+    Show in New Content Feed: "Yeni məzmun lentində göstər"
     Fetch Feed on Startup: Başladıqda lenti al
     Show New Content Feed: Yeni məzmun lentini göstər
     RSS Feeds: RSS Axınları
@@ -2755,6 +2756,7 @@ Tooltips:
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
   Subscription Settings:
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
+    Show in New Content Feed: "Yeni tabı və Ana səhifədəki Son ziyarətdən bəri yeni bölməsi yalnız işarələnmiş məzmun növlərini göstərir."
     Fetch Feed on Startup: Aktivləşdirildikdə OpenTubeX başlanğıcda və yeni pəncərə açıldıqda abunəlik axınınızı avtomatik alır.
     Show New Content Feed: Əvvəlki alınma zamanı olmayan abunəlik axını elementlərini ehtiva edən Yeni səhifəsini göstərir.
     Enable RSS Feeds: Abunəliklər səhifəsində RSS və ya Atom axınlarının elementlərini göstərən RSS panelini göstərir ki, digər platformalardakı müəllifləri izləyə biləsiniz. Onun elementləri yt-dlp ilə açılır.

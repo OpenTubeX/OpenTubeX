@@ -1434,6 +1434,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Profielbeheer openen
     Refresh These Feeds Together: "Deze feeds samen vernieuwen"
+    Show in New Content Feed: "Tonen in de feed met nieuwe inhoud"
     Fetch Feed on Startup: Feed ophalen bij opstarten
     Show New Content Feed: Feed met nieuwe content tonen
     RSS Feeds: RSS-feeds
@@ -2810,6 +2811,7 @@ Tooltips:
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
   Subscription Settings:
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
+    Show in New Content Feed: "Het tabblad Nieuw en het onderdeel Nieuw sinds je laatste bezoek op de startpagina tonen alleen de aangevinkte soorten inhoud."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.
     Show New Content Feed: Toont een tabblad Nieuw met items uit de abonnementsfeed die bij de vorige ophaalactie nog niet aanwezig waren.
     Enable RSS Feeds: Toont een RSS-tabblad op de pagina Abonnementen met de items van RSS- of Atom-feeds, zodat je makers op andere platforms kunt volgen. De items worden geopend met yt-dlp.

@@ -1422,6 +1422,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Buka Pengelola Profil
     Refresh These Feeds Together: "Segarkan umpan ini bersamaan"
+    Show in New Content Feed: "Tampilkan di feed konten baru"
     Fetch Feed on Startup: Ambil Umpan Saat Aplikasi Dimulai
     Show New Content Feed: Tampilkan Umpan Konten Baru
     RSS Feeds: Umpan RSS
@@ -2769,6 +2770,7 @@ Tooltips:
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
   Subscription Settings:
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
+    Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
     Show New Content Feed: Menampilkan tab Baru yang berisi item umpan langganan yang belum ada saat pengambilan sebelumnya.
     Enable RSS Feeds: Menampilkan tab RSS di halaman Langganan berisi item dari umpan RSS atau Atom, sehingga Anda dapat mengikuti kreator di platform lain. Itemnya dibuka dengan yt-dlp.

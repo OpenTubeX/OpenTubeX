@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Mở trình quản lý hồ sơ
     Refresh These Feeds Together: "Làm mới các bảng tin này cùng lúc"
+    Show in New Content Feed: "Hiển thị trong nguồn cấp nội dung mới"
     Fetch Feed on Startup: Tải bảng tin khi khởi động
     Show New Content Feed: Hiện bảng tin nội dung mới
     RSS Feeds: Nguồn cấp RSS
@@ -2759,6 +2760,7 @@ Tooltips:
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
   Subscription Settings:
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
+    Show in New Content Feed: "Thẻ Mới và mục Mới kể từ lần truy cập trước trên Trang chủ chỉ hiển thị các loại nội dung đã chọn."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.
     Show New Content Feed: Hiện thẻ Mới chứa các mục trong bảng tin đăng ký chưa có ở lần tải trước.
     Enable RSS Feeds: Hiện thẻ RSS trên trang Đăng ký với các mục từ nguồn cấp RSS hoặc Atom, để bạn có thể theo dõi nhà sáng tạo trên các nền tảng khác. Các mục của thẻ này được mở bằng yt-dlp.

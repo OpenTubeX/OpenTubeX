@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Apri Gestione dei profili
     Refresh These Feeds Together: "Aggiorna questi feed insieme"
+    Show in New Content Feed: "Mostra nel feed dei nuovi contenuti"
     Fetch Feed on Startup: Recupera feed all'avvio
     Show New Content Feed: Mostra feed dei nuovi contenuti
     RSS Feeds: Feed RSS
@@ -2742,6 +2743,7 @@ Tooltips:
     Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
   Subscription Settings:
     Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
+    Show in New Content Feed: "La scheda Nuovi e la sezione Novità dall'ultima visita nella Home mostrano solo i tipi di contenuto selezionati."
     Fetch Feed on Startup: Se abilitato, OpenTubeX recupera automaticamente il feed delle iscrizioni all'avvio e all'apertura di una nuova finestra.
     Show New Content Feed: Mostra una scheda Nuovi con gli elementi del feed delle iscrizioni assenti durante il recupero precedente.
     Enable RSS Feeds: Mostra una scheda RSS nella pagina Iscrizioni con gli elementi di feed RSS o Atom, così puoi seguire creatori di altre piattaforme. I suoi elementi si aprono con yt-dlp.

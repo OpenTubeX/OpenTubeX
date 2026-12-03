@@ -1350,6 +1350,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Ava profiilihaldur
     Refresh These Feeds Together: "Värskenda neid vooge koos"
+    Show in New Content Feed: "Näita uue sisu voos"
     Fetch Feed on Startup: Hangi voog käivitamisel
     Show New Content Feed: Kuva uue sisu voog
     RSS Feeds: RSS-vood
@@ -2676,6 +2677,7 @@ Tooltips:
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
   Subscription Settings:
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
+    Show in New Content Feed: "Vahekaart Uus ja avalehe jaotis Uus pärast viimast külastust näitavad ainult märgitud sisutüüpe."
     Fetch Feed on Startup: Kui see on lubatud, hangib OpenTubeX tellimuste voo automaatselt käivitumisel ja uue akna avamisel.
     Show New Content Feed: Kuvab vahelehe Uus, mis sisaldab tellimuste voo üksusi, mida eelmise hankimise ajal polnud.
     Enable RSS Feeds: Kuvab tellimuste lehel RSS-vahekaardi RSS- või Atom-voogude üksustega, et saaksid jälgida teiste platvormide sisuloojaid. Selle üksused avatakse yt-dlp abil.

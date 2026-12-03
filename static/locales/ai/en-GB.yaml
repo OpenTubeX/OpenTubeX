@@ -1401,6 +1401,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Open Profile Manager
     Refresh These Feeds Together: "Refresh These Feeds Together"
+    Show in New Content Feed: "Show in New Content Feed"
     Show New Content Feed: Show New Content Feed
     RSS Feeds: RSS feeds
     Enable RSS Feeds: Enable RSS feeds for other platforms
@@ -2734,6 +2735,7 @@ Tooltips:
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
   Subscription Settings:
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
+    Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
     Enable RSS Feeds: Shows an RSS tab on the Subscriptions page with the items of RSS or Atom feeds, so you can follow creators on other platforms. Its items open with yt-dlp.
     Show New Content Indicators: Shows a small dot beside subscription feed items that were not present during the previous fetch.

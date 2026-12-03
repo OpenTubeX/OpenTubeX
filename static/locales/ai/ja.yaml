@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: プロファイル管理を開く
     Refresh These Feeds Together: "これらのフィードをまとめて更新"
+    Show in New Content Feed: "新着コンテンツのフィードに表示"
     Fetch Feed on Startup: 起動時にフィードを取得
     Show New Content Feed: 新着コンテンツのフィードを表示
     RSS Feeds: RSS フィード
@@ -2742,6 +2743,7 @@ Tooltips:
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
   Subscription Settings:
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
+    Show in New Content Feed: "新着タブとホームの「前回の訪問以降の新着」セクションには、チェックした種類のコンテンツだけが表示されます。"
     Fetch Feed on Startup: 有効にすると、OpenTubeXの起動時と新しいウィンドウを開いたときに登録チャンネルのフィードを自動取得します。
     Show New Content Feed: 前回の取得時にはなかった登録チャンネルのフィード項目を「新着」タブに表示します。
     Enable RSS Feeds: 登録チャンネルページに RSS または Atom フィードの項目を含む RSS タブを表示し、他のプラットフォームのクリエイターをフォローできるようにします。項目は yt-dlp で開きます。

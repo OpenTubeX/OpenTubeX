@@ -192,6 +192,7 @@ import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { useRefreshAllSubscriptionFeeds } from '../composables/useRefreshAllSubscriptionFeeds'
+import { getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../helpers/newSubscriptionFeed'
 import { getNewSubscriptionFeedOptions, useSubscriptionsNewFeedContent } from '../helpers/sharedNewSubscriptionFeed'
 import { MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES } from '../helpers/subscription-channels'
 import { applyAnimationSpeed } from '../helpers/animationSpeed'
@@ -279,7 +280,11 @@ const {
   refresh,
   showRefreshWarning
 } = useRefreshAllSubscriptionFeeds()
-const errorFeeds = computed(() => enabledFeeds.value.map(feed => feed.category))
+/** The refresh covers every enabled feed, but the New feed shows only the types the user includes */
+const newFeedSources = computed(() => getNewSubscriptionFeedSources(store.getters))
+const errorFeeds = computed(() => newFeedSources.value.map(feed => feed.category))
+const includesRssFeeds = computed(() => isNewSubscriptionFeedContentType(store.getters, 'feeds'))
+const includesPlatforms = computed(() => isNewSubscriptionFeedContentType(store.getters, 'platforms'))
 
 const sortBy = computed(() => {
   return store.getters.getNewSubscriptionFeedSortBy === 'oldest' ? 'oldest' : 'newest'
@@ -333,7 +338,8 @@ watch([
     store.getters.getHideSubscriptionsShorts,
     store.getters.getHideSubscriptionsLive,
     store.getters.getHideSubscriptionsCommunity,
-    store.getters.getUseRssFeeds
+    store.getters.getUseRssFeeds,
+    store.getters.getNewSubscriptionFeedExcludedTypes
   ].join(',')
 ], () => {
   if (cachedContentDuringRefresh.value !== null) {
@@ -372,6 +378,7 @@ const displayedEntries = computed(() => {
 const enableRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
 const { feeds: rssFeeds, feedAvatars: rssFeedAvatars, items: rssItems } = useFollowedRssFeedItems(() => enableRssFeeds.value)
 const newRssItems = computed(() => {
+  if (!includesRssFeeds.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(store.getters.getHistoryCacheById)
   const items = rssItems.value.filter(item => item.isNew === true && !isExternalMediaWatched(item.url, historyCache))
@@ -383,6 +390,7 @@ const platformChannels = computed(() => getFollowedChannels())
 const platformAvatars = computed(() => new Map(platformChannels.value.map(channel => [getPlatformChannelKey(channel), channel.avatar ?? null])))
 // Clips come from viewers, so only live streams and uploads are new content
 const newPlatformItems = computed(() => {
+  if (!includesPlatforms.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(store.getters.getHistoryCacheById)
   const keys = new Set(platformChannels.value.map(getPlatformChannelKey))
@@ -420,10 +428,11 @@ const otherSections = computed(() => [
     seenMarks: null
   }
 ])
-// The tab of another platform, or the combined feed while every subscription feed is hidden
+// The tab of another platform, or the combined feed while it includes no subscription feed
 const showsOnlyOtherItems = computed(() => {
   return props.activeCategory === 'feeds' || props.activeCategory === 'platforms' ||
-    (showCombinedView.value && (enableRssFeeds.value || platformChannels.value.length > 0) && enabledFeeds.value.length === 0)
+    (showCombinedView.value && newFeedSources.value.length === 0 &&
+      ((enableRssFeeds.value && includesRssFeeds.value) || (platformChannels.value.length > 0 && includesPlatforms.value)))
 })
 const shownOtherSections = computed(() => otherSections.value.filter(section => (
   section.items.length > 0 && (showCombinedView.value || section.id === props.activeCategory)

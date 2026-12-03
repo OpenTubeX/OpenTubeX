@@ -411,7 +411,7 @@ import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptio
 import { requestSubscriptionRefreshCancellation } from '../../helpers/subscriptions'
 import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
-import { getEnabledSubscriptionFeedSources } from '../../helpers/newSubscriptionFeed'
+import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   cancelRssFeedsRefresh,
   getRssFeedsAutoRefreshInterval,
@@ -914,10 +914,12 @@ const newFeedTabDefinitions = computed(() => [
   { id: 'feeds', icon: ['fas', 'rss'], label: t('Subscriptions.RSS Feeds.Tab') }
 ])
 
-// The New feed's tabs follow the order of the page's tabs.
+// The New feed's tabs follow the order of the page's tabs, without the types it leaves out.
+// It has no posts with YouTube's RSS feeds.
 const visibleNewFeedTabs = computed(() => visibleTabs.value
   .map(tab => newFeedTabDefinitions.value.find(definition => definition.id === (TAB_FEEDS[tab] ?? tab)))
-  .filter(tab => tab != null))
+  .filter(tab => tab != null && isNewSubscriptionFeedContentType(store.getters, tab.id) &&
+    (tab.id !== 'posts' || !store.getters.getUseRssFeeds)))
 
 const storedNewFeedTab = localStorage.getItem(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */
@@ -953,6 +955,7 @@ const currentNewFeedRssTab = computed(() => {
   // The same check as the New feed, which leaves out posts with YouTube's RSS feeds
   return newFeedView.value === 'tabbed'
     ? currentNewFeedTab.value === 'feeds'
+    // The header still refreshes every feed when the user leaves the others out of the New feed
     : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
       followedChannels.value.length === 0
 })
@@ -1226,7 +1229,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value) {
     const feedTabs = tab === 'new'
       ? newFeedView.value === 'tabbed'
         ? [newFeedTab]
-        : visibleTabs.value.filter(visibleTab => visibleTab !== 'new')
+        : visibleNewFeedTabs.value.map(newFeedTabDefinition => newFeedTabDefinition.id)
       : [tab]
     const marksRssFeeds = feedTabs.includes('feeds')
     const marksPlatforms = feedTabs.includes('platforms')

@@ -1419,6 +1419,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
+    Show in New Content Feed: "在新内容订阅源中显示"
     Fetch Feed on Startup: 启动时获取动态
     Show New Content Feed: 显示新内容动态
     RSS Feeds: RSS 订阅源
@@ -2742,6 +2743,7 @@ Tooltips:
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
   Subscription Settings:
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
+    Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。
     Show New Content Feed: 显示“新内容”标签页，其中包含上次获取时尚未出现的订阅动态项目。
     Enable RSS Feeds: 在订阅页面显示一个包含 RSS 或 Atom 订阅源项目的 RSS 标签页，方便你关注其他平台的创作者。这些项目使用 yt-dlp 打开。

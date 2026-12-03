@@ -1430,6 +1430,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Abrir o xestor de perfís
     Refresh These Feeds Together: "Actualizar estas fontes xuntas"
+    Show in New Content Feed: "Mostrar no feed de contido novo"
     Fetch Feed on Startup: Obter a fonte ao iniciar
     Show New Content Feed: Amosar a fonte de contido novo
     RSS Feeds: Fontes RSS
@@ -2804,6 +2805,7 @@ Tooltips:
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
   Subscription Settings:
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
+    Show in New Content Feed: "A lapela Novo e a sección Novo desde a última visita do inicio só mostran os tipos de contido marcados."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.
     Show New Content Feed: Amosa unha lapela «Novo» cos elementos da fonte das subscricións que non estaban presentes na obtención anterior.
     Enable RSS Feeds: Amosa unha lapela RSS na páxina de Subscricións cos elementos de fontes RSS ou Atom, para que poidas seguir creadores doutras plataformas. Os seus elementos ábrense con yt-dlp.
