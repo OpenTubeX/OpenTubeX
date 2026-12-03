@@ -223,8 +223,8 @@ test('cancels folder selection without enabling backups and keeps controls usabl
   const section = await goToSettingsSection(app.page, 'data')
   const controls = section.locator('.scheduledBackups')
   await expect(section.locator('.dataStoragePanel > .scheduledBackups')).toBeVisible()
-  // Only the Advanced section follows the scheduled backups
-  await expect(section.locator('.dataStoragePanel > .scheduledBackups ~ *')).toHaveClass([/\badvancedDataSettings\b/])
+  // The scheduled backups are the last panel
+  await expect(section.locator('.dataStoragePanel > .scheduledBackups ~ *')).toHaveCount(0)
   await expect(controls.getByRole('heading', { name: 'Scheduled backups', level: 3 })).toBeVisible()
   await expect(controls.locator('.select-icon')).toHaveCount(2)
   await stubBackupFolder(app.electronApp)
