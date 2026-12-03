@@ -86,8 +86,11 @@ function playbackLoader({ audioSampleRate = 44_100, timeoutAttempts = Infinity, 
       throw probeError
     }
   }
-  const getSource = compileFunction(`${code}\nreturn getYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
-  return { getSource, extractions, saved, hlsProbes }
+  const { getYtDlpPlaybackSource: getSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress: forgetPreviousIpAddress } = compileFunction(
+    `${code}\nreturn { getYtDlpPlaybackSource, forgetYtDlpPlaybackSourcesOfPreviousIpAddress }`,
+    Object.keys(dependencies)
+  )(...Object.values(dependencies))
+  return { getSource, forgetPreviousIpAddress, extractions, saved, hlsProbes }
 }
 
 test('cached progressive formats use the current backup server setting', async t => {
@@ -107,6 +110,24 @@ test('cached progressive formats use the current backup server setting', async t
   assert.equal(cached, source)
   assert.deepEqual(extractions, ['video000001'])
   assert.equal(avoidUnreachableGoogleVideoHost(cached.legacyFormats[0].url), legacyUrl)
+})
+
+test('an extraction from before the IP block recovery is neither reused nor cached', async () => {
+  let finishProbe
+  const { getSource, forgetPreviousIpAddress, extractions, saved } = playbackLoader({
+    timeoutAttempts: 0,
+    legacyProbeGate: new Promise(resolve => { finishProbe = resolve }),
+  })
+  // Such as a playlist preload that is still running on the previous route
+  const preload = getSource('video000001')
+  await new Promise(resolve => setImmediate(resolve))
+  forgetPreviousIpAddress()
+  const reload = getSource('video000001')
+  assert.notEqual(reload, preload)
+  finishProbe()
+  await Promise.all([preload, reload])
+  assert.deepEqual(extractions, ['video000001', 'video000001'])
+  assert.equal(saved.length, 1, 'Only the extraction after the recovery is stored')
 })
 
 for (const [kind, timeoutFormatId] of [['adaptive', '137'], ['progressive', '18']]) {

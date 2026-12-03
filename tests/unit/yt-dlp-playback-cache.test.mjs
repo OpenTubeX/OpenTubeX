@@ -219,7 +219,7 @@ async function loadPersistentCache (directory, stringified, maxTotalBytes = null
     // Counts serialized entries; the index write passes an array.
     JSON: { parse: JSON.parse, stringify: value => { if (!Array.isArray(value)) stringified.push(value.videoId); return JSON.stringify(value) } },
   }
-  return compileFunction(`${source}\nreturn { handleYtDlpPlaybackCacheGet, handleYtDlpPlaybackCacheSet, handleYtDlpPlaybackCacheUsableUntil, handleYtDlpPlaybackCacheDelete, applyYtDlpPlaybackCacheSettings }`, Object.keys(dependencies))(...Object.values(dependencies))
+  return compileFunction(`${source}\nreturn { handleYtDlpPlaybackCacheGet, handleYtDlpPlaybackCacheSet, handleYtDlpPlaybackCacheUsableUntil, handleYtDlpPlaybackCacheDelete, applyYtDlpPlaybackCacheSettings, clearYtDlpPlaybackCacheOfEarlierExtractions }`, Object.keys(dependencies))(...Object.values(dependencies))
 }
 
 test('persistent cache entries are serialized once and stored in their own files', async t => {
@@ -253,6 +253,26 @@ test('persistent cache entries are serialized once and stored in their own files
   assert.deepEqual(await readdir(cacheDirectory), ['index.json'])
   assert.deepEqual(JSON.parse(await readFile(join(cacheDirectory, 'index.json'), 'utf8')), [])
   await assert.rejects(readFile(join(directory, 'yt-dlp-playback-cache.json')), { code: 'ENOENT' })
+})
+
+test('an IP block recovery refuses the sources of extractions that started before it', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'opentubex-ytdlp-cache-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const event = { senderFrame: { url: 'app://bundle/index.html' } }
+  const playbackSource = { manifestSrc: 'data:application/dash+xml;base64,PE1QRD4=', manifestMimeType: 'application/dash+xml', legacyFormats: [], title: null, isLive: false }
+  const expiryTime = Date.now() + 60 * 60 * 1000
+  const cache = await loadPersistentCache(directory, [])
+  await cache.applyYtDlpPlaybackCacheSettings()
+  const earlierExtraction = Date.now() - 1
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'aaaaaaaaaaa', 'key', expiryTime, playbackSource, earlierExtraction), true)
+
+  // An extraction from the previous route can finish while the stored sources are removed
+  const clearing = cache.clearYtDlpPlaybackCacheOfEarlierExtractions()
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'bbbbbbbbbbb', 'key', expiryTime, playbackSource, earlierExtraction), false)
+  await clearing
+  assert.equal(await cache.handleYtDlpPlaybackCacheGet(event, 'aaaaaaaaaaa', 'key'), null)
+  assert.equal(await cache.handleYtDlpPlaybackCacheGet(event, 'bbbbbbbbbbb', 'key'), null)
+  assert.equal(await cache.handleYtDlpPlaybackCacheSet(event, 'bbbbbbbbbbb', 'key', expiryTime, playbackSource, Date.now()), true)
 })
 
 test('persistent cache entries missing from the index or their file are dropped', async t => {
@@ -362,26 +382,28 @@ test('playback does not wait for the persistent cache write and still reports fa
   const warnings = []
   let rejectWrite
   const dependencies = {
-    playbackSourceCache: { set: () => false },
+    playbackSourceCache: { set: () => false, generation: 0 },
     notifyPlaybackSourceCacheChanged: () => {},
     ytDlp: { ytDlpPlaybackCacheSet: (...args) => { writes.push(args); return new Promise((resolve, reject) => { rejectWrite = reject }) } },
     console: { warn: (...args) => warnings.push(args) },
   }
   const cacheSource = compileFunction(`${functionSource}\nreturn cacheYtDlpPlaybackSource`, Object.keys(dependencies))(...Object.values(dependencies))
   const expiryDate = new Date(Date.now() + 60 * 60 * 1000)
+  const extraction = { generation: 0, startedAt: 1234 }
   const settled = await Promise.race([
-    cacheSource('aaaaaaaaaaa', 'key', { isLive: false, expiryDate }, true).then(() => true),
+    cacheSource('aaaaaaaaaaa', 'key', { isLive: false, expiryDate }, true, extraction).then(() => true),
     new Promise(resolve => setImmediate(() => resolve(false))),
   ])
   assert.equal(settled, true, 'the source is returned while the write is still pending')
   assert.equal(writes.length, 1)
   assert.deepEqual(writes[0].slice(0, 3), ['aaaaaaaaaaa', 'key', expiryDate.getTime()])
+  assert.equal(writes[0][4], extraction.startedAt, 'the main process refuses extractions from before an IP block recovery')
   rejectWrite(new Error('Disk full'))
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(warnings.length, 1)
   assert.equal(warnings[0][1].message, 'Disk full')
 
   // Incognito tabs keep their extractions off the disk
-  await cacheSource('bbbbbbbbbbb', 'key', { isLive: false, expiryDate }, false)
+  await cacheSource('bbbbbbbbbbb', 'key', { isLive: false, expiryDate }, false, extraction)
   assert.equal(writes.length, 1)
 })

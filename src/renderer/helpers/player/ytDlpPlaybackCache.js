@@ -53,6 +53,8 @@ export class YtDlpPlaybackSourceCache {
     // When the earliest cached source stops being usable. Removing entries
     // can leave it early, which only causes an extra sweep.
     this.nextExpiry = Infinity
+    // Counts the clears, so an extraction can tell whether one happened since it started
+    this.generation = 0
   }
 
   /**
@@ -169,9 +171,11 @@ export class YtDlpPlaybackSourceCache {
   /**
    * @returns {boolean} whether any sources were removed
    */
+  /** Also keeps extractions that started before from being cached, see {@link generation} */
   clear() {
     const changed = this.sources.size > 0
     this.sources.clear()
+    this.generation++
     return changed
   }
 }

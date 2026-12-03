@@ -1562,6 +1562,7 @@ let capacitorPullToRefreshSetup = null
 let removeCapacitorTabPreviews = null
 let removeCapacitorTabAvatars = null
 let removeYtDlpBinaryUpdatedListener = null
+let removeIpBlockRecoveryScriptFinishedListener = null
 let removeAndroidYtDlpSettingsListener = null
 let removeOpenTabOrganizerListener = null
 let removeGamepadNavigation = () => {}
@@ -2108,6 +2109,12 @@ onMounted(async () => {
   }
 
   if (isElectron) {
+    // Another window's recovery run may have changed the IP address too
+    removeIpBlockRecoveryScriptFinishedListener = window.ftElectron.onIpBlockRecoveryScriptFinished(() => {
+      import('./helpers/ipBlockRecovery')
+        .then(({ forgetPreviousIpAddress }) => forgetPreviousIpAddress())
+        .catch(error => console.error('Failed to forget the state of the previous IP address', error))
+    })
     window.addEventListener(MANAGED_TOOLS_UPDATE_PREVIEW_EVENT, previewManagedExternalSoftwareUpdatePrompt)
     tabsReady = store.dispatch('initializeTabs').then((removeListener) => {
       removeTabsStateListener = removeListener
@@ -2507,6 +2514,7 @@ onBeforeUnmount(() => {
   removeShareActions?.()
   capacitorPullToRefreshSetup?.then(remove => remove?.())
   removeYtDlpBinaryUpdatedListener?.()
+  removeIpBlockRecoveryScriptFinishedListener?.()
   removeAndroidYtDlpSettingsListener?.()
   removeOpenTabOrganizerListener?.()
 })

@@ -113,6 +113,7 @@ for (const backend of ['Local', 'Invidious']) {
 test('finishing an IP recovery script cannot reload a superseded offline download', async () => {
   let resolveScript
   let reloads = 0
+  let forgotten = 0
   const { runIpBlockRecoveryScriptAndReload } = runInNewContext(`({
     ${source.slice(source.indexOf('    async runIpBlockRecoveryScriptAndReload()'), source.indexOf('    extractExpiryDateFromStreamingUrl:'))}
   })`, {
@@ -124,6 +125,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
       }
     },
     showToastOnAllTabs() {},
+    forgetPreviousIpAddress() { forgotten++ },
   })
   const watch = {
     ipBlockDetectedInCurrentChain: true,
@@ -131,6 +133,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
     videoIpBlockScriptPath: '/recovery-script',
     videoLoadGeneration: 1,
     videoId: 'downloaded1',
+    shortsPlaybackCache: { clearEntries() {} },
     isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
     t: key => key,
     showTabToast() {},
@@ -142,4 +145,6 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
   resolveScript({ exitCode: 0 })
   assert.equal(await pending, false)
   assert.equal(reloads, 0)
+  // The script may still have changed the IP address
+  assert.equal(forgotten, 1)
 })
