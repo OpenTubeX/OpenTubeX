@@ -1557,6 +1557,7 @@ Settings:
       A-B Repeat: A-B ponavljanje
       Full Screen Video Title: Naslov videozapisa u punom prozoru i preko cijelog zaslona
     Show Watch Dates: Prikaži datume gledanja
+    Minimum Views in Search Results: Minimalni broj pregleda u rezultatima pretrage
   Data Settings:
     Backup separate profile data: "Ova sigurnosna kopija sadrži i podatke {count} odvojenog profila, koji se vraćaju u taj profil. | Ova sigurnosna kopija sadrži i podatke za {count} odvojena profila, koji se vraćaju u te profile. | Ova sigurnosna kopija sadrži i podatke za {count} odvojenih profila, koji se vraćaju u te profile."
     Subscription cache file: "Ova datoteka samo sprema u predmemoriju videozapise iz tvojih pretplata, ne kanale. Umjesto nje odaberi profiles.db ili izvoz pretplata."
@@ -2778,6 +2779,7 @@ Tooltips:
     Shorten View Counts: Prikazuje skraćene brojeve pregleda, komentara i oznaka sviđanja komentara koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi uvijek se prikazuju u cijelosti.
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
+    Minimum Views in Search Results: Skriva iz rezultata pretrage videozapise s manje pregleda i učitava više rezultata kao zamjenu. Videozapisi bez broja pregleda, prijenosi uživo, nadolazeće premijere, kanali i popisi za reprodukciju ostaju vidljivi.
   Subscription Settings:
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.

@@ -1563,6 +1563,7 @@ Settings:
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título do vídeo en xanela completa e pantalla completa
     Show Watch Dates: Amosar as datas de visualización
+    Minimum Views in Search Results: Visualizacións mínimas nos resultados de busca
   Data Settings:
     Backup separate profile data: "Esta copia de seguranza tamén contén os datos de {count} perfil separado, que se restaura nese perfil. | Esta copia de seguranza tamén contén os datos de {count} perfís separados, que se restauran eses perfís."
     Subscription cache file: "Este ficheiro só garda na caché os vídeos das túas subscricións, non as canles. Escolle profiles.db ou unha exportación de subscricións."
@@ -2802,6 +2803,7 @@ Tooltips:
     Shorten View Counts: Amosa de forma abreviada as cifras de visualizacións, de comentarios e de valoracións positivas dos comentarios que YouTube xa redondeou, por exemplo 14 mil en lugar de 14 000. As cifras exactas sempre se amosan completas.
     Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
+    Minimum Views in Search Results: Agocha dos resultados de busca os vídeos con menos visualizacións e carga máis resultados para compensalo. Os vídeos sen reconto de visualizacións, as emisións en directo, as estreas próximas, as canles e as listas de reprodución seguen visibles.
   Subscription Settings:
     Refresh These Feeds Together: "Cando actualizas unha das fontes marcadas, as outras fontes marcadas actualízanse xusto despois. As actualizacións automáticas seguen o intervalo propio de cada fonte."
     Fetch Feed on Startup: Cando está activado, OpenTubeX obtén automaticamente a fonte das subscricións ao iniciarse e ao abrir unha xanela nova.

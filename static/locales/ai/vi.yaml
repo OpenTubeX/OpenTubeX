@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: Lặp A-B
       Full Screen Video Title: Tiêu đề video ở chế độ toàn cửa sổ và toàn màn hình
     Show Watch Dates: Hiển thị ngày xem
+    Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
   Data Settings:
     Backup separate profile data: "Bản sao lưu này cũng chứa dữ liệu của {count} hồ sơ riêng biệt, sẽ được khôi phục vào các hồ sơ đó."
     Subscription cache file: "Tệp này chỉ lưu bộ nhớ đệm video từ các kênh bạn đăng ký, không phải bản thân các kênh. Hãy chọn profiles.db hoặc tệp xuất danh sách đăng ký."
@@ -2757,6 +2758,7 @@ Tooltips:
     Shorten View Counts: Hiện số lượt xem, bình luận và lượt thích bình luận theo dạng rút gọn mà YouTube đã làm tròn, ví dụ 14K thay vì 14.000. Số chính xác luôn được hiện đầy đủ.
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
+    Minimum Views in Search Results: Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm và tải thêm kết quả để bù lại. Video không có số lượt xem, sự kiện phát trực tiếp, buổi công chiếu sắp tới, kênh và danh sách phát vẫn hiển thị.
   Subscription Settings:
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.

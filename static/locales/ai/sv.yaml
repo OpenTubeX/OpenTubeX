@@ -1549,6 +1549,7 @@ Settings:
       A-B Repeat: A-B-upprepning
       Full Screen Video Title: Videotitel i helfönster och helskärm
     Show Watch Dates: Visa visningsdatum
+    Minimum Views in Search Results: Minsta antal visningar i sökresultat
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -2741,6 +2742,7 @@ Tooltips:
     Shorten View Counts: Visar antal visningar, kommentarer och gilla-markeringar på kommentarer i den förkortade form som YouTube redan har avrundat, exempelvis 14 tn i stället för 14 000. Exakta antal visas alltid i sin helhet.
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
+    Minimum Views in Search Results: Döljer videor med färre visningar från sökresultaten och läser in fler resultat för att ersätta dem. Videor utan visningsantal, livesändningar, kommande premiärer, kanaler och spellistor förblir synliga.
   Subscription Settings:
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.

@@ -1640,6 +1640,7 @@ Settings:
       A-B Repeat: Repetición A-B
       Full Screen Video Title: Título del video en ventana completa y pantalla completa
     Show Watch Dates: Mostrar fechas de visualización
+    Minimum Views in Search Results: Visualizaciones mínimas en los resultados de búsqueda
   Data Settings:
     Backup separate profile data: "Esta copia de seguridad también contiene los datos de {count} perfil separado, que se restaura en ese perfil. | Esta copia de seguridad también contiene los datos de {count} de perfiles separados, que se restauran en esos perfiles. | Esta copia de seguridad también contiene los datos de {count} perfiles separados, que se restauran en esos perfiles."
     Subscription cache file: "Este archivo solo guarda en caché los videos de tus suscripciones, no los canales. Elegí profiles.db o una exportación de suscripciones."
@@ -3212,6 +3213,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Ingresá una palabra, fragmento de palabra o frase (sin distinguir mayúsculas de minúsculas) para ocultar todos los videos y listas de reproducción cuyos títulos originales la contengan en todo OpenTubeX, excluyendo únicamente Historial, Tus listas de reproducción y los videos dentro de las listas de reproducción.
     Hide Videos on Watch: Oculta los videos vistos de las pestañas de Videos, Shorts y En directo en las páginas de Suscripciones y Canales. Esto no afecta a la pestaña de inicio en las páginas de Canales
     Show Watch Dates: Muestra debajo de los videos vistos en las listas de videos cuándo los viste por última vez.
+    Minimum Views in Search Results: Oculta de los resultados de búsqueda los videos con menos visualizaciones y carga más resultados para compensarlo. Los videos sin recuento de visualizaciones, las transmisiones en vivo, los próximos estrenos, los canales y las listas de reproducción siguen visibles.
   Subscription Settings:
     Refresh These Feeds Together: "Al actualizar una de las fuentes marcadas, las demás fuentes marcadas se actualizan justo después. Las actualizaciones automáticas siguen el intervalo propio de cada fuente."
     Fetch Feeds from RSS: Cuando se activa, OpenTubeX utiliza RSS en lugar de su método predeterminado para obtener la fuente de suscripciones. RSS es más rápido y evita el bloqueo de IP, pero no proporciona cierta información, como la duración del video, el estado en directo o los mensajes

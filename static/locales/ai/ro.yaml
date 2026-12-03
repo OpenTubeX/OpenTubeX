@@ -1554,6 +1554,7 @@ Settings:
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
     Show Watch Dates: Afișează datele vizionării
+    Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -2795,6 +2796,7 @@ Tooltips:
     Shorten View Counts: Afișează în formă abreviată numărul de vizionări, de comentarii și de aprecieri ale comentariilor pe care YouTube le-a rotunjit deja, de exemplu 14 K în loc de 14.000. Valorile exacte sunt afișate întotdeauna integral.
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
+    Minimum Views in Search Results: Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări și încarcă mai multe rezultate pentru a compensa. Videoclipurile fără număr de vizionări, transmisiunile live, premierele viitoare, canalele și playlisturile rămân vizibile.
   Subscription Settings:
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.

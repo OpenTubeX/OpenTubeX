@@ -1551,6 +1551,7 @@ Settings:
       A-B Repeat: A-B təkrarı
       Full Screen Video Title: Tam pəncərədə və tam ekranda video başlığı
     Show Watch Dates: İzləmə tarixlərini göstər
+    Minimum Views in Search Results: Axtarış nəticələrində minimum baxış sayı
   Data Settings:
     Backup separate profile data: "Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profilə bərpa olunur. | Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profillərə bərpa olunur."
     Subscription cache file: "Bu fayl yalnız abunəliklərinizin videolarını keşləyir, kanalları yox. Bunun əvəzinə profiles.db və ya abunəlik ixracını seçin."
@@ -2753,6 +2754,7 @@ Tooltips:
     Shorten View Counts: YouTube-un artıq yuvarlaqlaşdırdığı baxış, şərh və şərh bəyənmə saylarını qısaldılmış formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar həmişə tam göstərilir.
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
+    Minimum Views in Search Results: Daha az baxışı olan videoları axtarış nəticələrindən gizlədir və onların yerini doldurmaq üçün daha çox nəticə yükləyir. Baxış sayı olmayan videolar, canlı yayımlar, gələcək premyeralar, kanallar və pleylistlər görünən qalır.
   Subscription Settings:
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
     Fetch Feed on Startup: Aktivləşdirildikdə OpenTubeX başlanğıcda və yeni pəncərə açıldıqda abunəlik axınınızı avtomatik alır.

@@ -1577,6 +1577,7 @@ Settings:
       A-B Repeat: A-B-gentagelse
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
     Show Watch Dates: Vis visningsdatoer
+    Minimum Views in Search Results: Mindste antal visninger i søgeresultater
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -2830,6 +2831,7 @@ Tooltips:
     Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
+    Minimum Views in Search Results: Skjuler videoer med færre visninger fra søgeresultaterne og indlæser flere resultater for at erstatte dem. Videoer uden antal visninger, livestreams, kommende premierer, kanaler og playlister forbliver synlige.
   Subscription Settings:
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
     Fetch Feed on Startup: Når funktionen er slået til, henter OpenTubeX automatisk dit abonnementsfeed ved opstart, og når et nyt vindue åbnes.

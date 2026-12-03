@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { applyVideoMetadata } from '../../src/renderer/helpers/api/missing-video-metadata.js'
+import { withoutLowViewSearchResults } from '../../src/renderer/helpers/search-minimum-views.js'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
@@ -27,7 +28,7 @@ function deferred () {
   return { promise, resolve, reject }
 }
 
-function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false } = {}) {
+function createSearch (backend, { searchResults = [], missingMetadata = async () => new Map(), ytDlpSearch = null, incognito = false, minimumViews = 0, continuationPages = null, searchContinuation = null } = {}) {
   const previous = deferred()
   const current = deferred()
   const requests = []
@@ -66,6 +67,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
   }
   const continuation = (...args) => {
     requests.push(args)
+    if (continuationPages) return Promise.resolve(continuationPages[requests.length - 1])
     assert.ok(requests.length <= 2, 'a superseded request must not trigger a fallback')
     return requests.length === 1 ? previous.promise : current.promise
   }
@@ -77,6 +79,9 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     ...state,
     processedQuery: { get value () { return state.query.value.trim() } },
     sessionSearchHistory: { value: history },
+    minimumViews: { value: minimumViews },
+    platform: { value: undefined },
+    visibleResults: { get value () { return withoutLowViewSearchResults(state.shownResults.value, minimumViews) } },
     searchPlatform: { value: 'youtube' },
     backendPreference: { value: backend },
     backendFallback: { value: true },
@@ -100,7 +105,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
       localSearches.push({ query, spellCorrection })
       return {
         results: searchResults,
-        continuationData: null,
+        continuationData: searchContinuation,
         searchNotice: null,
         searchCorrection: spellCorrection ? { type: 'showingResultsFor', correctedQuery: `${query} corrected` } : null,
         searchParams: 'encoded filters'
@@ -286,4 +291,52 @@ test('fills metadata that cookie search results omit without caching them', asyn
   assert.equal(search.history.at(-1), cached)
   assert.equal(cached.data, cachedData)
   assert.equal(cached.apiUsed, cachedApi)
+})
+
+test('loads further pages when the minimum views hide most results, up to a limit', async () => {
+  const videos = (prefix, count, viewCount) => Array.from({ length: count }, (_, index) => ({ type: 'video', videoId: `${prefix}${index}`, viewCount }))
+  const page = (prefix, count, viewCount) => ({ results: videos(prefix, count, viewCount), continuationData: `${prefix} continuation` })
+
+  const filled = createSearch('local', {
+    minimumViews: 1000,
+    searchResults: videos('first', 20, 10),
+    searchContinuation: 'first continuation',
+    continuationPages: [page('low', 20, 999), page('high', 6, 1000), page('more', 6, 5000), page('unused', 20, 5000)]
+  })
+  filled.select('obscure search')
+  await new Promise(setImmediate)
+  assert.equal(filled.requests.length, 3, 'stops once enough results show')
+  assert.equal(filled.state.isLoadingMore.value, false)
+
+  // A load the user starts needs enough new results too.
+  const exhausted = createSearch('local', {
+    minimumViews: 1000,
+    searchResults: videos('first', 20, 5000),
+    searchContinuation: 'first continuation',
+    continuationPages: Array.from({ length: 10 }, (_, index) => page(`low${index}-`, 20, 10))
+  })
+  exhausted.select('obscure search')
+  await new Promise(setImmediate)
+  assert.equal(exhausted.requests.length, 0, 'a full first page needs no more')
+  await exhausted.nextPage()
+  assert.equal(exhausted.requests.length, 5, 'gives up after the page limit')
+  assert.equal(exhausted.state.isLoadingMore.value, false)
+  assert.equal(exhausted.state.hasMoreResults.value, true, 'the user can still load more')
+})
+
+test('the minimum views hide only videos with a known lower count', () => {
+  const results = [
+    { type: 'video', videoId: 'low', viewCount: 999 },
+    { type: 'video', videoId: 'enough', viewCount: 1000 },
+    { type: 'video', videoId: 'unknown', viewCount: null },
+    { type: 'video', videoId: 'unparsed', viewCount: NaN },
+    { type: 'video', videoId: 'invidious-unknown', viewCount: -1 },
+    { type: 'video', videoId: 'live', viewCount: 3, liveNow: true },
+    { type: 'video', videoId: 'premiere', viewCount: 0, isUpcoming: true },
+    { type: 'channel', id: 'channel' },
+    { type: 'playlist', playlistId: 'playlist', viewCount: 1 }
+  ]
+  assert.deepEqual(withoutLowViewSearchResults(results, 1000).map(result => result.videoId ?? result.id ?? result.playlistId),
+    ['enough', 'unknown', 'unparsed', 'invidious-unknown', 'live', 'premiere', 'channel', 'playlist'])
+  assert.equal(withoutLowViewSearchResults(results, 0), results)
 })

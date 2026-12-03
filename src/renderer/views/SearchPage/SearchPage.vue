@@ -211,6 +211,7 @@ import {
 } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { getSearchSettingsFromRouteQuery } from '../../../search-history'
@@ -295,7 +296,12 @@ onBeforeUnmount(() => {
 
 const query = ref('')
 const processedQuery = computed(() => query.value.trim())
-const visibleResults = computed(() => withoutWatchedDiscoveryVideos(shownResults.value, store.getters))
+/** @type {import('vue').ComputedRef<number>} */
+const minimumViews = computed(() => store.getters.getSearchMinimumViews)
+const visibleResults = computed(() => withoutLowViewSearchResults(
+  withoutWatchedDiscoveryVideos(shownResults.value, store.getters),
+  minimumViews.value
+))
 const exhaustedSearchMessage = computed(() => visibleResults.value.length === 0
   ? t('Channel.Your search results have returned 0 results')
   : t('Search Filters.There are no more results for this search'))
@@ -358,6 +364,8 @@ function getSearchRoute(searchQuery, useSpellCorrection) {
 watch(shownResults, () => {
   paginationRevision.value++
 })
+
+watch(minimumViews, () => loadMoreIfFewVisible())
 
 watch(route, () => {
   const query_ = route.params.query.trim()
@@ -470,21 +478,21 @@ function checkSearchCache(payload) {
   if (sameSearch.length > 0) {
     // No loading effect needed here, only rendered result update
     replaceShownResults(sameSearch[0])
+    // The minimum views can have changed since the results were cached.
+    loadMoreIfFewVisible()
   } else {
     // Show loading effect coz there will be network request(s)
     isLoading.value = true
     hasMoreResults.value = true
     searchSettings.value = payload.searchSettings
 
-    switch (backendPreference.value) {
-      case 'local':
-        performSearchLocal(payload)
-        break
-      case 'invidious':
-      case 'yattee':
-        performSearchInvidious(payload, { resetSearchPage: true })
-        break
-    }
+    const requestId = searchRequestId
+    const search = backendPreference.value === 'local'
+      ? performSearchLocal(payload)
+      : performSearchInvidious(payload, { resetSearchPage: true })
+    search.then(() => {
+      if (requestId === searchRequestId) loadMoreIfFewVisible()
+    })
   }
 
   if (rememberSearchHistory.value) {
@@ -590,8 +598,10 @@ async function fillMissingMetadata(query, results) {
 
 async function retrySearchWithCookies() {
   if (!cookiesConfigured.value || isRetryingWithCookies.value || showFamilyFriendlyOnly.value) return
+  const requestId = searchRequestId
   if (apiUsed.value !== 'yt-dlp') searchPage.value = 1
   await performSearchWithCookies()
+  if (requestId === searchRequestId) loadMoreIfFewVisible()
 }
 
 async function performSearchWithCookies() {
@@ -731,13 +741,49 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
   }
 }
 
-async function nextPage() {
+// The minimum views setting can hide most of a page, so a load continues with
+// further pages until it shows enough new results, up to a limit.
+const MINIMUM_NEW_VISIBLE_RESULTS = 10
+const MAX_PAGES_PER_LOAD = 5
+
+/**
+ * @param {number} visibleBefore the number of results shown before the load
+ */
+function needsMoreVisibleResults(visibleBefore) {
+  return minimumViews.value > 0 && !platform.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
+    visibleResults.value.length - visibleBefore < MINIMUM_NEW_VISIBLE_RESULTS
+}
+
+function loadMoreIfFewVisible() {
+  if (!isLoadingMore.value && needsMoreVisibleResults(0)) loadMoreResults(0)
+}
+
+function nextPage() {
+  return loadMoreResults(visibleResults.value.length)
+}
+
+/**
+ * @param {number} visibleBefore
+ */
+async function loadMoreResults(visibleBefore) {
   if (isLoadingMore.value) {
     return
   }
 
   const requestId = searchRequestId
-  nextPageFailed.value = false
+  isLoadingMore.value = true
+  try {
+    for (let pages = 1; pages <= MAX_PAGES_PER_LOAD; pages++) {
+      nextPageFailed.value = false
+      await loadNextPage()
+      if (requestId !== searchRequestId || !needsMoreVisibleResults(visibleBefore)) break
+    }
+  } finally {
+    if (requestId === searchRequestId) isLoadingMore.value = false
+  }
+}
+
+async function loadNextPage() {
   const payload = {
     query: processedQuery.value,
     searchSettings: searchSettings.value,
@@ -747,27 +793,15 @@ async function nextPage() {
   }
 
   if (apiUsed.value === 'yt-dlp') {
-    isLoadingMore.value = true
     await performSearchWithCookies()
-    if (requestId === searchRequestId) isLoadingMore.value = false
   } else if (apiUsed.value === 'local') {
     if (nextPageRef.value !== null) {
-      isLoadingMore.value = true
-      try {
-        await getNextpageLocal(payload)
-      } finally {
-        if (requestId === searchRequestId) isLoadingMore.value = false
-      }
+      await getNextpageLocal(payload)
     } else {
       showToast({ message: t('Search Filters.There are no more results for this search'), icon: ['fas', 'magnifying-glass'] })
     }
   } else {
-    isLoadingMore.value = true
-    try {
-      await performSearchInvidious(payload)
-    } finally {
-      if (requestId === searchRequestId) isLoadingMore.value = false
-    }
+    await performSearchInvidious(payload)
   }
 }
 

@@ -1855,6 +1855,7 @@ Settings:
       A-B Repeat: Repetició A-B
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
     Show Watch Dates: Mostra les dates de visualització
+    Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -3304,6 +3305,7 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Introduïu una paraula, un fragment de paraula o una frase, sense distinció entre majúscules i minúscules, per ocultar a tot l'OpenTubeX els vídeos, les llistes de reproducció i els canals que la continguin al títol original. Només s'exclouen Historial, Les vostres llistes de reproducció i els vídeos dins de llistes.
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
+    Minimum Views in Search Results: Amaga dels resultats de cerca els vídeos amb menys visualitzacions i carrega més resultats per compensar-ho. Els vídeos sense recompte de visualitzacions, les emissions en directe, les estrenes properes, els canals i les llistes de reproducció continuen visibles.
   Subscription Settings:
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions

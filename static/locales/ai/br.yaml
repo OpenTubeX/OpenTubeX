@@ -1549,6 +1549,7 @@ Settings:
       A-B Repeat: Adlenn A-B
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
     Show Watch Dates: Diskouez deiziadoù ar sellout
+    Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -2751,6 +2752,7 @@ Tooltips:
     Shorten View Counts: "Diskouez niver ar selladennoù, evezhiadennoù ha plijadennoù an evezhiadennoù er stumm berr rontaet dija gant YouTube, da skouer 14K e-lec'h 14 000. Diskouezet e vez an niver resis en e bezh bepred."
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
+    Minimum Views in Search Results: Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask ha kargañ a ra muioc'h a zisoc'hoù en o lec'h. Ar videoioù hep niver gweladennoù, ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont, ar chadennoù hag al listennoù lenn a chom gwelus.
   Subscription Settings:
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."

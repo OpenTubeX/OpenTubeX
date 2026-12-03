@@ -303,6 +303,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showWatchDates: false,
     hideWatchedSubs: false,
     hideWatchedInSearchAndRecommendations: false,
+    searchMinimumViews: 0,
     hideUploader: false,
     unsubscriptionPopupStatus: false,
     hideLabelsSideBar: false,

@@ -2145,6 +2145,7 @@ Settings:
     Hide Channel Avatars: Hide Channel Avatars
     Shorten View Counts: Shorten View, Comment and Comment Like Counts
     Show Watch Dates: Show Watch Dates
+    Minimum Views in Search Results: Minimum Views in Search Results
     Hide Video Likes And Dislikes: Hide Video Likes And Dislikes
     Hide Channel Subscribers: Hide Channel Subscribers
     Hide Comment Likes: Hide Comment Likes
@@ -3901,6 +3902,7 @@ Tooltips:
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
     Shorten View Counts: Shows view, comment and comment like counts that YouTube has already rounded in a shortened form, e.g. 14K instead of 14,000. Exact counts are always shown in full.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
+    Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos without a view count, live streams, upcoming premieres, channels and playlists stay visible.
     Blocked Items: "Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists."
     Hide Channels: Enter a channel ID to hide all videos, playlists and the channel itself from appearing in search, trending, most popular and recommended.
        The channel ID entered must be a complete match and is case sensitive.

@@ -1549,6 +1549,7 @@ Settings:
       A-B Repeat: A-B ismétlés
       Full Screen Video Title: Videó címe teljes ablakos és teljes képernyős módban
     Show Watch Dates: Megtekintési dátumok megjelenítése
+    Minimum Views in Search Results: Minimális megtekintésszám a keresési találatokban
   Data Settings:
     Backup separate profile data: "Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek abba a profilba állíthatók vissza. | Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek azokba a profilokba állíthatók vissza."
     Subscription cache file: "Ez a fájl csak a feliratkozásaid videóit tárolja gyorsítótárban, a csatornákat nem. Válaszd helyette a profiles.db fájlt vagy egy feliratkozás-exportot."
@@ -2741,6 +2742,7 @@ Tooltips:
     Shorten View Counts: A YouTube által már kerekített megtekintés-, hozzászólás- és hozzászóláskedvelési számok rövidített megjelenítése, például 14 E a 14 000 helyett. A pontos számok mindig teljesen jelennek meg.
     Blocked Items: Az Elrejtés eltávolítja az alábbi listáknak megfelelő videókat, lejátszási listákat és csatornákat. Az Elhomályosítás elhomályosítva jeleníti meg őket, amíg fel nem feded őket. A Megjelenítés figyelmen kívül hagyja a listákat.
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
+    Minimum Views in Search Results: Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat, és pótlásukra további találatokat tölt be. A megtekintésszám nélküli videók, az élő közvetítések, a közelgő premierek, a csatornák és a lejátszási listák láthatók maradnak.
   Subscription Settings:
     Refresh These Feeds Together: "Ha frissíted az egyik bejelölt hírfolyamot, a többi bejelölt hírfolyam közvetlenül utána frissül. Az automatikus frissítések továbbra is az egyes hírfolyamok saját időközét követik."
     Fetch Feed on Startup: Bekapcsolva az OpenTubeX automatikusan lekéri a feliratkozási hírfolyamot indításkor és új ablak megnyitásakor.

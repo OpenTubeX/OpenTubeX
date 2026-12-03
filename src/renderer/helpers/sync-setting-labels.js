@@ -293,6 +293,7 @@ export const SYNC_SETTING_LABELS = {
   scrollbarThumbWidth: 'Settings.Theme Settings.Scrollbar Width',
   scrollbarTrackClicks: 'Settings.Theme Settings.Click Scrollbar Track to Scroll',
   searchHistoryRetentionDays: ['Settings.Privacy Settings.Automatic History Deletion', 'Settings.Privacy Settings.Search History Retention'],
+  searchMinimumViews: 'Settings.Distraction Free Settings.Minimum Views in Search Results',
   secColor: 'Settings.Theme Settings.Secondary Color Theme',
   seekIntervalMultiplyByPlaybackRate: 'Settings.Player Settings.Multiply Seek Interval by Playback Rate',
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
@@ -595,6 +596,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   notificationMode: { both: `${general}Notifications.System and In-App`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
   reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
+  searchMinimumViews: { 0: 'Global.Off' },
   startupBehavior: {
     loadAllTabs: `${general}Startup Behavior.Load all tabs`,
     restoreTabLoadState: `${general}Startup Behavior.Load previously loaded tabs`,

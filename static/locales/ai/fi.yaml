@@ -1550,6 +1550,7 @@ Settings:
       A-B Repeat: A-B-toisto
       Full Screen Video Title: Videon nimi koko ikkunan ja koko näytön tilassa
     Show Watch Dates: Näytä katselupäivät
+    Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
   Data Settings:
     Backup separate profile data: "Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseiseen profiiliin. | Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseisiin profiileihin."
     Subscription cache file: "Tämä tiedosto tallentaa välimuistiin vain tilaustesi videot, ei kanavia. Valitse sen sijaan profiles.db tai tilausten vienti."
@@ -2749,6 +2750,7 @@ Tooltips:
     Shorten View Counts: Näyttää katselu-, kommentti- ja kommenttien tykkäysmäärät YouTuben valmiiksi pyöristämässä lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään aina kokonaisina.
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
+    Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot ilman katselukertoja, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
   Subscription Settings:
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.

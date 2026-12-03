@@ -1881,6 +1881,7 @@ Settings:
     Hide Subscriptions Posts: Beiträge aus Abos ausblenden
     Shorten View Counts: Aufrufzahlen, Kommentarzahlen und Kommentar-Likes abkürzen
     Show Watch Dates: Datum des Ansehens anzeigen
+    Minimum Views in Search Results: Mindestaufrufe in Suchergebnissen
     Hide Live Chat Replay: Livechat-Wiederholung ausblenden
     Hide End-Screen Annotations: Anmerkungen auf dem Abspann ausblenden
     Hide End-Screen Recommendations: Empfehlungen auf dem Abspann ausblenden
@@ -3555,6 +3556,7 @@ Tooltips:
       Zeigt von YouTube bereits gerundete Aufrufzahlen, Kommentarzahlen und Like-Zahlen von Kommentaren in abgekürzter Form an,
       z. B. 14 Tsd. statt 14.000. Exakte Zahlen werden immer vollständig angezeigt.
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
+    Minimum Views in Search Results: Blendet Videos mit weniger Aufrufen in den Suchergebnissen aus und lädt dafür weitere Ergebnisse nach. Videos ohne Aufrufzahl, Livestreams, bevorstehende Premieren, Kanäle und Playlists bleiben sichtbar.
   SponsorBlock Settings:
     UseDeArrowTitles: Videotitel durch von der Community eingereichte Titel von DeArrow ersetzen.
     UseDeArrowThumbnails: Video-Miniaturansichten durch Miniaturansichten von DeArrow ersetzen.

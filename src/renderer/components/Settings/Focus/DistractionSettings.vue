@@ -21,6 +21,21 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        :description="t('Tooltips.Distraction Free Settings.Minimum Views in Search Results')"
+        :title="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
+        :icon="['fas', 'filter']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
+          :value="store.getters.getSearchMinimumViews"
+          setting-key="searchMinimumViews"
+          :select-names="searchMinimumViewsNames"
+          :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
+          @change="store.dispatch('updateSearchMinimumViews', Number($event))"
+        />
+      </FtSettingsRow>
+      <FtSettingsRow
         v-slot="{ titleId }"
         :title="t('Settings.Distraction Free Settings.Rows.App Interface')"
         :icon="['fas', 'display']"
@@ -237,7 +252,8 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
 
-import { showToast } from '../../../helpers/utils'
+import { formatNumber, showToast } from '../../../helpers/utils'
+import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
 import { checkYoutubeChannelId, findChannelTagInfo } from '../../../helpers/channels'
 
@@ -382,6 +398,10 @@ function updateChip({ settingKey }, value) {
   }
   store.dispatch(`update${upperFirst(settingKey)}`, value)
 }
+
+const searchMinimumViewsNames = computed(() => SEARCH_MINIMUM_VIEWS_VALUES.map(value => value === 0
+  ? t('Global.Off')
+  : t('Global.Counts.View Count', { count: formatNumber(value) }, value)))
 
 const visibilityModeNames = computed(() => [
   t('Settings.Distraction Free Settings.Hide'),
