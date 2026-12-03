@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Afficher l’icône"
       Close to Tray: "Fermer dans la zone de notification"
       Minimize to Tray: "Réduire dans la zone de notification"
+    Taskbar Media Buttons: Boutons multimédias sur la miniature de la barre des tâches
     Tray required for background refresh: "L’icône de notification est nécessaire lorsque l’actualisation des abonnements en arrière-plan est activée."
     Show Video Menu Button: "Afficher les boutons de menu sur les vidéos et les playlists"
     Show Queue Menu Buttons: "Afficher les boutons de menu dans la file d’attente"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Ouvrir le gestionnaire de profils
     Refresh These Feeds Together: "Actualiser ces flux ensemble"
+    Show in New Content Feed: "Afficher dans le flux des nouveautés"
     Fetch Feed on Startup: Récupérer le flux au démarrage
     Show New Content Feed: Afficher le flux des nouveaux contenus
     RSS Feeds: Flux RSS
@@ -1550,6 +1552,7 @@ Settings:
       A-B Repeat: Répétition A-B
       Full Screen Video Title: Titre de la vidéo en pleine fenêtre et en plein écran
     Show Watch Dates: Afficher les dates de visionnage
+    Minimum Views in Search Results: Vues minimales dans les résultats de recherche
   Data Settings:
     Backup separate profile data: "Cette sauvegarde contient aussi les données de {count} profil séparé, qui sont restaurées dans ce profil. | Cette sauvegarde contient aussi les données de {count} de profils séparés, qui sont restaurées dans ces profils. | Cette sauvegarde contient aussi les données de {count} profils séparés, qui sont restaurées dans ces profils."
     Subscription cache file: "Ce fichier ne met en cache que les vidéos de vos abonnements, pas les chaînes. Choisissez plutôt profiles.db ou une exportation des abonnements."
@@ -2742,8 +2745,10 @@ Tooltips:
     Shorten View Counts: Affiche sous forme abrégée le nombre de vues, de commentaires et de mentions J’aime sur les commentaires que YouTube a déjà arrondi, par exemple 14 k au lieu de 14 000. Les nombres exacts sont toujours affichés en entier.
     Blocked Items: Masquer retire les vidéos, playlists et chaînes qui correspondent aux listes ci-dessous. Flouter les affiche floutées jusqu’à ce que vous les révéliez. Afficher ignore les listes.
     Show Watch Dates: Affiche sous les vidéos visionnées des listes de vidéos la date à laquelle vous les avez regardées pour la dernière fois.
+    Minimum Views in Search Results: Masque les vidéos ayant moins de vues dans les résultats de recherche et charge davantage de résultats pour compenser. Les vidéos sans nombre de vues, les diffusions en direct, les premières à venir, les chaînes et les playlists restent visibles.
   Subscription Settings:
     Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont actualisés juste après. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
+    Show in New Content Feed: "L'onglet Nouveau et la section Nouveau depuis votre dernière visite de l'accueil n'affichent que les types de contenu cochés."
     Fetch Feed on Startup: Lorsque cette option est activée, OpenTubeX récupère automatiquement votre flux d’abonnements au démarrage et à l’ouverture d’une nouvelle fenêtre.
     Show New Content Feed: Affiche un onglet Nouveau contenant les éléments du flux d’abonnements qui n’étaient pas présents lors de la récupération précédente.
     Enable RSS Feeds: Affiche un onglet RSS sur la page Abonnements avec les éléments de flux RSS ou Atom, pour vous permettre de suivre des créateurs d’autres plateformes. Ses éléments s’ouvrent avec yt-dlp.
@@ -3300,6 +3305,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Rechercher sur Twitch"
   Search Placeholder: "Catégories et chaînes"
+  Following: "Suivies"
+  Offline: "Hors ligne"
+  No Followed Channels: "Vous ne suivez encore aucune chaîne Twitch."
+  No Followed Channels Live: "Aucune des chaînes que vous suivez n'est en direct pour le moment."
 New Incognito Tab: Nouvel onglet de navigation privée
 Incognito Tab: Onglet de navigation privée
 Text Translation:

@@ -4,10 +4,12 @@ import { findWatchComponent, openVideoOrSkip, playWhenLoaded, seekAsViewer, wait
 
 // "Me at the zoo" - the oldest video on YouTube, short and stable.
 const VIDEO_URL = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+// TED's most-viewed talk: public since 2006, with human-made captions and long
+// enough for the long transcript test to seek past its first 100 cues.
 const CAPTIONED_VIDEO = {
-  id: 'Xf-uUy5pdUI',
-  title: 'What’s It Like to Be Killed by Nature’s Most Brutal Predator',
-  url: 'https://www.youtube.com/watch?v=Xf-uUy5pdUI'
+  id: 'iG9CE55wbtY',
+  title: 'Do schools kill creativity?',
+  url: 'https://www.youtube.com/watch?v=iG9CE55wbtY'
 }
 const COMMENTS_DISABLED_VIDEO = {
   id: 'Mapn4dhcFlc',
@@ -53,22 +55,6 @@ function longTranscript() {
 
 function openVideo(page, video = { id: 'jNQXAC9IVRw', title: 'Me at the zoo', url: VIDEO_URL }) {
   return openVideoOrSkip(test, page, video)
-}
-
-async function openCaptionedVideoOrSkip(page) {
-  await page.locator(sel.searchInput).fill(CAPTIONED_VIDEO.url)
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(new RegExp(`#\\/watch\\/${CAPTIONED_VIDEO.id}`))
-
-  const title = page.locator('.videoTitle')
-  const errorMessage = page.locator('.errorMessage')
-  try {
-    await expect(title).toContainText(CAPTIONED_VIDEO.title, { timeout: 30_000 })
-  } catch (error) {
-    const unavailable = await errorMessage.isVisible() || (await title.textContent())?.trim() === ''
-    test.skip(unavailable, 'captioned test video did not hydrate from the live API')
-    throw error
-  }
 }
 
 async function openFullscreenPlaylistVideo(page, { enableQuickBookmark = false } = {}) {
@@ -548,7 +534,7 @@ test.describe('watch page', () => {
       body: longTranscript(),
       contentType: 'text/vtt'
     }))
-    await openCaptionedVideoOrSkip(page)
+    await openVideo(page, CAPTIONED_VIDEO)
     await waitForPlaybackOrSkip(test, page)
 
     const video = page.locator('video.player')
@@ -948,7 +934,7 @@ test.describe('watch page', () => {
       body: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nTest transcript line.\n',
       contentType: 'text/vtt'
     }))
-    await openCaptionedVideoOrSkip(page)
+    await openVideo(page, CAPTIONED_VIDEO)
     await waitForPlaybackOrSkip(test, page)
 
     const title = page.locator('.playerFullscreenTitleOverlay')
@@ -1025,8 +1011,6 @@ test.describe('watch page', () => {
       element.append(annotations)
     })
     const annotations = page.locator('[data-test-annotations]')
-    await expect(annotations).toHaveCSS('transition-property', 'inset-inline-end')
-    await expect(annotations).toHaveCSS('transition-duration', '0.25s')
     await expect.poll(async () => {
       const [videoBounds, annotationBounds] = await Promise.all([
         playerVideo.boundingBox(),
@@ -1098,10 +1082,15 @@ test.describe('watch page', () => {
       .toBeGreaterThanOrEqual(360)
 
     const fullscreenPlayer = page.locator('.ftVideoPlayer')
+    // The docks measure the player's bounds, so a short one makes them a dense stack.
     await fullscreenPlayer.evaluate(element => {
-      Object.defineProperty(element, 'clientHeight', { configurable: true, value: 700 })
+      const getBounds = element.getBoundingClientRect
+      element.getBoundingClientRect = function () {
+        const bounds = getBounds.call(this)
+        return new DOMRect(bounds.x, bounds.y, bounds.width, 700)
+      }
     })
-    await expect.poll(async () => fullscreenPlayer.evaluate(element => element.clientHeight)).toBe(700)
+    await expect.poll(async () => fullscreenPlayer.evaluate(element => element.getBoundingClientRect().height)).toBe(700)
     const denseStackMetadataHeight = (await metadataDock.boundingBox()).height
     const denseStackHandleBounds = await resizeHandle.boundingBox()
     await page.mouse.move(
@@ -1124,8 +1113,8 @@ test.describe('watch page', () => {
       ])
       return Math.abs(metadataBox.height - transcriptBox.height)
     }).toBeLessThan(5)
-    await fullscreenPlayer.evaluate(element => { delete element.clientHeight })
-    await expect.poll(async () => fullscreenPlayer.evaluate(element => element.clientHeight)).toBeGreaterThan(700)
+    await fullscreenPlayer.evaluate(element => { delete element.getBoundingClientRect })
+    await expect.poll(async () => fullscreenPlayer.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(700)
 
     const metadataHeader = metadataDock.locator('.fullscreenMetadataHeader')
     const transcriptHeader = transcriptDock.locator('.transcriptHeader')

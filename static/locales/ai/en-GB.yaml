@@ -593,6 +593,7 @@ Settings:
       Show Icon: "Show icon"
       Close to Tray: "Close to tray"
       Minimize to Tray: "Minimise to tray"
+    Taskbar Media Buttons: Media buttons on the taskbar thumbnail
     Tray required for background refresh: "The tray icon is required while background subscription refresh is enabled."
     Show Video Menu Button: "Show menu buttons on videos and playlists"
     Show Queue Menu Buttons: "Show menu buttons in the queue"
@@ -1402,6 +1403,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Open Profile Manager
     Refresh These Feeds Together: "Refresh These Feeds Together"
+    Show in New Content Feed: "Show in New Content Feed"
     Show New Content Feed: Show New Content Feed
     RSS Feeds: RSS feeds
     Enable RSS Feeds: Enable RSS feeds for other platforms
@@ -1529,6 +1531,7 @@ Settings:
       A-B Repeat: A-B repeat
       Full Screen Video Title: Video title in full window and full screen
     Show Watch Dates: Show Watch Dates
+    Minimum Views in Search Results: Minimum Views in Search Results
   Data Settings:
     Backup separate profile data: "This backup also contains the data of {count} separate profile, which is restored into that profile. | This backup also contains the data of {count} separate profiles, which is restored into those profiles."
     Subscription cache file: "This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead."
@@ -2736,8 +2739,10 @@ Tooltips:
     Shorten View Counts: Shows view, comment and comment like counts that YouTube has already rounded in a shortened form, e.g. 14K instead of 14,000. Exact counts are always shown in full.
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
+    Minimum Views in Search Results: Hides videos with fewer views from search results and loads more results to make up for them. Videos with an unknown view count, live streams, upcoming premieres, channels and playlists stay visible.
   Subscription Settings:
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
+    Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
     Enable RSS Feeds: Shows an RSS tab on the Subscriptions page with the items of RSS or Atom feeds, so you can follow creators on other platforms. Its items open with yt-dlp.
     Show New Content Indicators: Shows a small dot beside subscription feed items that were not present during the previous fetch.
@@ -3292,6 +3297,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"
   Search Placeholder: "Categories and channels"
+  Following: "Following"
+  Offline: "Offline"
+  No Followed Channels: "You don't follow any Twitch channels yet."
+  No Followed Channels Live: "None of the channels you follow are live right now."
 New Incognito Tab: New Incognito Tab
 Incognito Tab: Incognito tab
 Text Translation:

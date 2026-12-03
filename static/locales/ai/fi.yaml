@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Näytä kuvake"
       Close to Tray: "Sulje ilmoitusalueelle"
       Minimize to Tray: "Pienennä ilmoitusalueelle"
+    Taskbar Media Buttons: Mediapainikkeet tehtäväpalkin pikkukuvassa
     Tray required for background refresh: "Ilmoitusalueen kuvake tarvitaan, kun tilausten päivitys taustalla on käytössä."
     Show Video Menu Button: "Näytä valikkopainikkeet videoissa ja soittolistoissa"
     Show Queue Menu Buttons: "Näytä valikkopainikkeet jonossa"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Avaa profiilin hallinta
     Refresh These Feeds Together: "Päivitä nämä syötteet yhdessä"
+    Show in New Content Feed: "Näytä uuden sisällön syötteessä"
     Fetch Feed on Startup: Hae syöte käynnistettäessä
     Show New Content Feed: Näytä uuden sisällön syöte
     RSS Feeds: RSS-syötteet
@@ -1551,6 +1553,7 @@ Settings:
       A-B Repeat: A-B-toisto
       Full Screen Video Title: Videon nimi koko ikkunan ja koko näytön tilassa
     Show Watch Dates: Näytä katselupäivät
+    Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
   Data Settings:
     Backup separate profile data: "Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseiseen profiiliin. | Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseisiin profiileihin."
     Subscription cache file: "Tämä tiedosto tallentaa välimuistiin vain tilaustesi videot, ei kanavia. Valitse sen sijaan profiles.db tai tilausten vienti."
@@ -2753,8 +2756,10 @@ Tooltips:
     Shorten View Counts: Näyttää katselu-, kommentti- ja kommenttien tykkäysmäärät YouTuben valmiiksi pyöristämässä lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään aina kokonaisina.
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
+    Minimum Views in Search Results: Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja, ja lataa lisää tuloksia niiden tilalle. Videot, joiden katselukertoja ei tiedetä, suorat lähetykset, tulevat ensiesitykset, kanavat ja soittolistat pysyvät näkyvissä.
   Subscription Settings:
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
+    Show in New Content Feed: "Uudet-välilehti ja aloitussivun Uutta edellisen käynnin jälkeen -osio näyttävät vain valitut sisältötyypit."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.
     Show New Content Feed: Näyttää Uudet-välilehden, joka sisältää tilausnäkymän kohteet, joita ei ollut edellisellä hakukerralla.
     Enable RSS Feeds: Näyttää Tilaukset-sivulla RSS-välilehden, jossa on RSS- tai Atom-syötteiden kohteet, jotta voit seurata sisällöntuottajia muilla alustoilla. Sen kohteet avataan yt-dlp:llä.
@@ -3311,6 +3316,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Hae Twitchistä"
   Search Placeholder: "Kategoriat ja kanavat"
+  Following: "Seuratut"
+  Offline: "Offline"
+  No Followed Channels: "Et seuraa vielä yhtään Twitch-kanavaa."
+  No Followed Channels Live: "Yksikään seuraamistasi kanavista ei ole juuri nyt livenä."
 New Incognito Tab: Uusi incognito-välilehti
 Incognito Tab: Incognito-välilehti
 Text Translation:

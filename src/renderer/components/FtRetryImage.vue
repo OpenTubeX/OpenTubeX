@@ -89,8 +89,13 @@ const props = defineProps({
 const emit = defineEmits(['error', 'load'])
 
 const preferredSource = computed(() => {
-  const src = typeof props.src === 'string' ? props.src.trim() : ''
-  return skipMissingThumbnails(getVideoThumbnailSource(src.startsWith('//') ? 'https:' + src : src, store.getters.getUseDataSaverThumbnails))
+  const trimmed = typeof props.src === 'string' ? props.src.trim() : ''
+  // YouTube serves the same images from both numbered CDN hosts, but DNS
+  // blocklists, such as those of VPN providers, sinkhole yt4 (used for live
+  // chat and comment avatars) while leaving yt3 reachable.
+  const src = (trimmed.startsWith('//') ? 'https:' + trimmed : trimmed)
+    .replace(/^https:\/\/yt4\.ggpht\.com(?=[/?#]|$)/, 'https://yt3.ggpht.com')
+  return skipMissingThumbnails(getVideoThumbnailSource(src, store.getters.getUseDataSaverThumbnails))
 })
 const imageUrl = ref(preferredSource.value)
 // Thumbnails of downloaded videos, such as those of playlists, keep their colors when grayscale spares downloads.

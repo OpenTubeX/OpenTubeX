@@ -267,11 +267,24 @@
   font-weight: 500;
   inset-block-start: -2px;
   margin-block-end: 3px;
-  margin-inline-start: 6px;
+  // The name takes its direction from its content (`dir="auto"`), so physical
+  // margins and alignment keep it beside the avatar when the two differ.
+  /* stylelint-disable liberty/use-logical-spec */
+  margin-left: 6px;
+  text-align: left;
+  /* stylelint-enable liberty/use-logical-spec */
   overflow-wrap: anywhere;
   position: relative;
   text-decoration: none;
 }
+
+/* stylelint-disable liberty/use-logical-spec */
+:dir(rtl) > .externalMediaCreatorProfile {
+  margin-right: 6px;
+  margin-left: 0;
+  text-align: right;
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 /* The offsets line the name up beside an avatar and above the Follow button. */
 .externalMediaCreatorProfile:only-child {
@@ -280,7 +293,7 @@
 }
 
 .externalMediaCreatorIdentity > div:first-child .externalMediaCreatorProfile {
-  margin-inline-start: 0;
+  margin-inline: 0;
 }
 
 .externalMediaSiteLink {

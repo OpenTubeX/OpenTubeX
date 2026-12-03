@@ -596,6 +596,7 @@ Settings:
       Show Icon: "显示图标"
       Close to Tray: "关闭时最小化到托盘"
       Minimize to Tray: "最小化到托盘"
+    Taskbar Media Buttons: 任务栏缩略图上的媒体按钮
     Tray required for background refresh: "启用后台刷新订阅时，必须显示托盘图标。"
     Show Video Menu Button: "在视频和播放列表上显示菜单按钮"
     Show Queue Menu Buttons: "在队列中显示菜单按钮"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
+    Show in New Content Feed: "在新内容订阅源中显示"
     Fetch Feed on Startup: 启动时获取动态
     Show New Content Feed: 显示新内容动态
     RSS Feeds: RSS 订阅源
@@ -1550,6 +1552,7 @@ Settings:
       A-B Repeat: A-B 循环
       Full Screen Video Title: 全窗口和全屏时的视频标题
     Show Watch Dates: 显示观看日期
+    Minimum Views in Search Results: 搜索结果的最低观看次数
   Data Settings:
     Backup separate profile data: "此备份还包含 {count} 个独立个人资料的数据，这些数据将恢复到对应的个人资料中。"
     Subscription cache file: "此文件只缓存了你订阅中的视频，不包含频道本身。请改为选择 profiles.db 或订阅导出文件。"
@@ -2744,8 +2747,10 @@ Tooltips:
     Shorten View Counts: 以缩写形式显示 YouTube 已取整的观看次数、评论数和评论点赞数，例如显示 14K 而不是 14,000。精确计数始终完整显示。
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
+    Minimum Views in Search Results: 从搜索结果中隐藏观看次数较少的视频，并加载更多结果予以补充。观看次数未知的视频、直播、即将首播的视频、频道和播放列表仍会显示。
   Subscription Settings:
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
+    Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。
     Show New Content Feed: 显示“新内容”标签页，其中包含上次获取时尚未出现的订阅动态项目。
     Enable RSS Feeds: 在订阅页面显示一个包含 RSS 或 Atom 订阅源项目的 RSS 标签页，方便你关注其他平台的创作者。这些项目使用 yt-dlp 打开。
@@ -3302,6 +3307,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "搜索 Twitch"
   Search Placeholder: "分类和频道"
+  Following: "已关注"
+  Offline: "离线"
+  No Followed Channels: "你还没有关注任何 Twitch 频道。"
+  No Followed Channels Live: "你关注的频道目前都没有在直播。"
 New Incognito Tab: 新建无痕标签页
 Incognito Tab: 无痕标签页
 Text Translation:

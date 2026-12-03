@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Zobrazit ikonu"
       Close to Tray: "Při zavření skrýt do oznamovací oblasti"
       Minimize to Tray: "Minimalizovat do oznamovací oblasti"
+    Taskbar Media Buttons: Tlačítka médií v náhledu na hlavním panelu
     Tray required for background refresh: "Ikona v oznamovací oblasti je nutná, pokud je zapnutá aktualizace odběrů na pozadí."
     Show Video Menu Button: "Zobrazit tlačítka nabídky u videí a playlistů"
     Show Queue Menu Buttons: "Zobrazit tlačítka nabídky ve frontě"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Otevřít správce profilů
     Refresh These Feeds Together: "Obnovovat tyto kanály společně"
+    Show in New Content Feed: "Zobrazit v kanálu nového obsahu"
     Fetch Feed on Startup: Načíst kanál při spuštění
     Show New Content Feed: Zobrazovat kanál s novým obsahem
     RSS Feeds: RSS kanály
@@ -1550,6 +1552,7 @@ Settings:
       A-B Repeat: Opakování A-B
       Full Screen Video Title: Název videa v režimu celého okna a celé obrazovky
     Show Watch Dates: Zobrazovat data zhlédnutí
+    Minimum Views in Search Results: Minimální počet zhlédnutí ve výsledcích hledání
   Data Settings:
     Backup separate profile data: "Tato záloha obsahuje také data {count} samostatného profilu, která se obnoví do tohoto profilu. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů. | Tato záloha obsahuje také data {count} samostatných profilů, která se obnoví do těchto profilů."
     Subscription cache file: "Tento soubor obsahuje jen mezipaměť videí z vašich odběrů, ne samotné kanály. Vyberte místo něj profiles.db nebo export odběrů."
@@ -2744,8 +2747,10 @@ Tooltips:
     Shorten View Counts: Zobrazí počty zhlédnutí, komentářů a hodnocení komentářů, které YouTube již zaokrouhlil do zkrácené podoby, například 14K místo 14,000. Přesné počty se vždy zobrazují celé.
     Blocked Items: Skrýt odstraní videa, playlisty a kanály, které odpovídají seznamům níže. Rozmazat je zobrazí rozmazané, dokud je neodkryjete. Zobrazit seznamy ignoruje.
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
+    Minimum Views in Search Results: Skryje z výsledků hledání videa s menším počtem zhlédnutí a načte další výsledky, aby je nahradila. Videa bez počtu zhlédnutí, živé přenosy, nadcházející premiéry, kanály a playlisty zůstanou viditelné.
   Subscription Settings:
     Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
+    Show in New Content Feed: "Karta Nové a sekce Nové od poslední návštěvy na domovské stránce zobrazují jen zaškrtnuté typy obsahu."
     Fetch Feed on Startup: Pokud je funkce zapnutá, OpenTubeX automaticky načte kanál odběrů při spuštění a při otevření nového okna.
     Show New Content Feed: Zobrazí kartu Nové s položkami kanálu odběrů, které při předchozím načtení nebyly dostupné.
     Enable RSS Feeds: Zobrazí na stránce Odběry kartu RSS s položkami kanálů RSS nebo Atom, abyste mohli sledovat tvůrce z jiných platforem. Její položky se otevírají pomocí yt-dlp.
@@ -3302,6 +3307,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Hledat na Twitchi"
   Search Placeholder: "Kategorie a kanály"
+  Following: "Sledované"
+  Offline: "Offline"
+  No Followed Channels: "Zatím nesledujete žádné kanály na Twitchi."
+  No Followed Channels Live: "Žádný ze sledovaných kanálů právě nevysílá živě."
 New Incognito Tab: Nová anonymní karta
 Incognito Tab: Anonymní karta
 Text Translation:

@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Diskouez an arlun"
       Close to Tray: "Serriñ er maez reizhiad"
       Minimize to Tray: "Bihanaat er maez reizhiad"
+    Taskbar Media Buttons: Afelloù media war velvenn ar varrenn-labourioù
     Tray required for background refresh: "Ret eo an arlun er maez reizhiad pa vez gweredekaet hizivaat ar c’houmanantoù en drekleur."
     Show Video Menu Button: "Diskouez afelloù lañser war ar videoioù hag ar rolloù-lenn"
     Show Queue Menu Buttons: "Diskouez afelloù lañser el lost"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Digeriñ merañ ar profiloù
     Refresh These Feeds Together: "Freskaat ar gwazhioù-mañ asambles"
+    Show in New Content Feed: "Diskouez er gwazh danvez nevez"
     Fetch Feed on Startup: "Adtapout ar gwazh el loc'hañ"
     Show New Content Feed: "Diskouez gwazh an endalc'had nevez"
     RSS Feeds: Gwazhioù RSS
@@ -1550,6 +1552,7 @@ Settings:
       A-B Repeat: Adlenn A-B
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
     Show Watch Dates: Diskouez deiziadoù ar sellout
+    Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -2755,8 +2758,10 @@ Tooltips:
     Shorten View Counts: "Diskouez niver ar selladennoù, evezhiadennoù ha plijadennoù an evezhiadennoù er stumm berr rontaet dija gant YouTube, da skouer 14K e-lec'h 14 000. Diskouezet e vez an niver resis en e bezh bepred."
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
+    Minimum Views in Search Results: Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask ha kargañ a ra muioc'h a zisoc'hoù en o lec'h. Ar videoioù hep niver gweladennoù, ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont, ar chadennoù hag al listennoù lenn a chom gwelus.
   Subscription Settings:
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
+    Show in New Content Feed: "An ivinell Nevez hag ar rann Nevez abaoe ar weladenn ziwezhañ war an degemer a ziskouez nemet ar seurtoù danvez merket."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."
     Show New Content Feed: "Diskouez un ivinell Nevez gant elfennoù eus gwazh ar c'houmanantoù na oant ket aze en adtapout kent."
     Enable RSS Feeds: Diskouez a ra un ivinell RSS war pajenn ar c'houmanantoù gant elfennoù gwazhioù RSS pe Atom, evit ma c'hallfec'h heuliañ krouerien war savennoù all. Digoret e vez e elfennoù gant yt-dlp.
@@ -3313,6 +3318,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Klask war Twitch"
   Search Placeholder: "Rummadoù ha chadennoù"
+  Following: "Heuliet"
+  Offline: "Ezlinenn"
+  No Followed Channels: "N'heuliit chadenn Twitch ebet c'hoazh."
+  No Followed Channels Live: "Chadenn ebet eus ar re a heuliit n'emañ war-eeun bremañ."
 New Incognito Tab: Ivinell kuzh nevez
 Incognito Tab: Ivinell kuzh
 Text Translation:

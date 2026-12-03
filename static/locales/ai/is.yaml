@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Sýna tákn"
       Close to Tray: "Loka í kerfisbakka"
       Minimize to Tray: "Lágmarka í kerfisbakka"
+    Taskbar Media Buttons: Miðlunarhnappar á smámynd verkstikunnar
     Tray required for background refresh: "Tákn í kerfisbakka er nauðsynlegt meðan uppfærsla áskrifta í bakgrunni er virk."
     Show Video Menu Button: "Sýna valmyndarhnappa á myndskeiðum og spilunarlistum"
     Show Queue Menu Buttons: "Sýna valmyndarhnappa í biðröðinni"
@@ -1422,6 +1423,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Opna umsýslu notkunarsniða
     Refresh These Feeds Together: "Uppfæra þessar veitur saman"
+    Show in New Content Feed: "Sýna í straumi nýs efnis"
     Fetch Feed on Startup: Sækja efnisstraum við ræsingu
     Show New Content Feed: Sýna straum með nýju efni
     RSS Feeds: RSS-straumar
@@ -1552,6 +1554,7 @@ Settings:
       A-B Repeat: A-B-endurtekning
       Full Screen Video Title: Heiti myndskeiðs í heilum glugga og á öllum skjánum
     Show Watch Dates: Sýna áhorfsdagsetningar
+    Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
   Data Settings:
     Backup separate profile data: "Þetta afrit inniheldur einnig gögn {count} aðskilins notandasniðs, sem eru endurheimt í það notandasnið. | Þetta afrit inniheldur einnig gögn {count} aðskilinna notandasniða, sem eru endurheimt í þau notandasnið."
     Subscription cache file: "Þessi skrá geymir aðeins myndskeið úr áskriftunum þínum í skyndiminni, ekki rásirnar. Veldu frekar profiles.db eða útflutning áskrifta."
@@ -2760,8 +2763,10 @@ Tooltips:
     Shorten View Counts: Sýnir fjölda áhorfa, athugasemda og fjölda þeirra sem líka við athugasemdir á styttu formi ef YouTube hefur þegar námundað tölurnar, t.d. 14 þ. í stað 14.000. Nákvæmur fjöldi er alltaf sýndur fullskrifaður.
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
+    Minimum Views in Search Results: Felur myndskeið með færri áhorfum úr leitarniðurstöðum og hleður inn fleiri niðurstöðum í staðinn. Myndskeið án áhorfsfjölda, beinar útsendingar, væntanlegar frumsýningar, rásir og spilunarlistar eru áfram sýnileg.
   Subscription Settings:
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
+    Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.
     Show New Content Feed: Sýnir flipann Nýtt með færslum í áskriftarstreymi sem voru ekki til staðar þegar það var síðast sótt.
     Enable RSS Feeds: Sýnir RSS-flipa á áskriftasíðunni með atriðum úr RSS- eða Atom-straumum, svo þú getir fylgst með höfundum á öðrum kerfum. Atriði hans eru opnuð með yt-dlp.
@@ -3318,6 +3323,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Leita á Twitch"
   Search Placeholder: "Flokkar og rásir"
+  Following: "Fylgst með"
+  Offline: "Ótengd"
+  No Followed Channels: "Þú fylgist ekki enn með neinum Twitch-rásum."
+  No Followed Channels Live: "Engin af rásunum sem þú fylgist með er í beinni núna."
 New Incognito Tab: Nýr huliðsflipi
 Incognito Tab: Huliðsflipi
 Text Translation:

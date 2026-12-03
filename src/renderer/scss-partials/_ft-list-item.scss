@@ -600,9 +600,18 @@ $grid-mode-grab-bar-padding: 1em;
       block-size: 100%;
     }
 
+    // Descriptions take their direction from their content (`dir="auto"`), so
+    // physical margins keep the gap on the UI's end side when the two differ.
+    /* stylelint-disable liberty/use-logical-spec */
     .info .description {
-      margin-inline-end: 10px;
+      margin-right: 10px;
     }
+
+    .info:dir(rtl) .description {
+      margin-right: 0;
+      margin-left: 10px;
+    }
+    /* stylelint-enable liberty/use-logical-spec */
   }
 
   &.grid {

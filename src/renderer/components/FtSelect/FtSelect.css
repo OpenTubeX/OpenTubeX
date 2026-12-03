@@ -128,6 +128,20 @@
   padding-inline-end: 2.5rem;
 }
 
+/* Locale names take their direction from their content (`dir="auto"`), so
+   physical padding keeps the room for the arrow on the UI's side. */
+/* stylelint-disable liberty/use-logical-spec */
+.select .select-text[dir='auto'] {
+  padding-right: 2.5rem;
+  padding-left: 1rem;
+}
+
+.select:dir(rtl) .select-text[dir='auto'] {
+  padding-right: 1rem;
+  padding-left: 2.5rem;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
 .contentSized .select-text {
   grid-area: 1 / 1;
   inline-size: 100%;
@@ -222,6 +236,17 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+
+/* Locale names take their direction from their content, but line up with the other options. */
+/* stylelint-disable liberty/use-logical-spec */
+.optionName[dir='auto'] {
+  text-align: left;
+}
+
+:dir(rtl) > .optionName[dir='auto'] {
+  text-align: right;
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 .selectDropdown {
   --dropdown-item-hover-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);

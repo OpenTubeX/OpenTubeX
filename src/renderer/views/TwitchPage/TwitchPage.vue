@@ -43,7 +43,7 @@
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
-          @keydown.left.right.prevent="focusOtherTab(tab)"
+          @keydown.left.right.prevent="focusNextTab(tab, $event)"
         >
           <FtIcon
             :icon="TAB_ICONS[tab]"
@@ -60,7 +60,7 @@
       :aria-labelledby="`${panelId}-${currentTab}`"
     >
       <PlatformSearchResults
-        v-if="query"
+        v-if="query && currentTab !== 'following'"
         :platform="twitch"
         :query="query"
         :type="currentTab"
@@ -89,6 +89,42 @@
               @click="loadBrowse"
             />
           </FtFlexBox>
+        </template>
+        <template v-else-if="currentTab === 'following'">
+          <!-- The lists have every channel followed when the tab loaded, so
+               unfollowing the last one keeps its card to follow it again -->
+          <p
+            v-if="following.live.length === 0 && following.offline.length === 0"
+            class="message"
+          >
+            {{ t('Twitch Page.No Followed Channels') }}
+          </p>
+          <template v-else>
+            <section data-twitch-following="live">
+              <h3>{{ t('Global.Live') }}</h3>
+              <p
+                v-if="following.live.length === 0"
+                class="message"
+              >
+                {{ t('Twitch Page.No Followed Channels Live') }}
+              </p>
+              <PlatformResultList
+                v-else
+                appear
+                :results="following.live"
+              />
+            </section>
+            <section
+              v-if="following.offline.length > 0"
+              data-twitch-following="offline"
+            >
+              <h3>{{ t('Twitch Page.Offline') }}</h3>
+              <PlatformResultList
+                appear
+                :results="following.offline"
+              />
+            </section>
+          </template>
         </template>
         <template v-else>
           <p
@@ -128,24 +164,31 @@ import PlatformSearchResults from '../../components/PlatformSearchResults/Platfo
 
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
+import { getFollowedChannels } from '../../helpers/platformFeed'
 import twitch from '../../../platforms/twitch'
+import { fetchTwitchChannels, getTwitchChannelUrl } from '../../../twitchFollows'
 import { PLATFORM_ICONS } from '../../../platforms/index'
 
-/** Without a search, these tabs list the most watched categories and live streams of every category */
-const TABS = /** @type {const} */ (['categories', 'channels'])
+/**
+ * Without a search, these tabs list the most watched categories, live streams
+ * of every category, and the followed channels, which a search doesn't cover
+ */
+const TABS = /** @type {const} */ (['categories', 'channels', 'following'])
 const TAB_ICONS = {
   categories: ['fas', 'gamepad'],
-  channels: ['fas', 'circle-user']
+  channels: ['fas', 'circle-user'],
+  following: ['fas', 'heart']
 }
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const route = useRoute()
 const headingId = useId()
 const panelId = useId()
 
 const tabLabels = computed(() => ({
   categories: t('Platforms.Categories'),
-  channels: t('Search Filters.Type.Channels')
+  channels: t('Search Filters.Type.Channels'),
+  following: t('Twitch Page.Following')
 }))
 
 // The search and tab stay in the address, so back and reload return to them
@@ -158,14 +201,15 @@ const { filters, filtersKey, updateQuery: updateRoute } = usePlatformFilters(com
  * @param {string} text
  */
 function search(text) {
-  updateRoute({ query: text.trim() || undefined })
+  // Searches cover all of Twitch, so one started from the followed channels shows matching channels
+  updateRoute({ query: text.trim() || undefined, ...(currentTab.value === 'following' && text.trim() ? { tab: 'channels' } : {}) })
 }
 
 /**
  * @param {string} tab
  */
 function changeTab(tab) {
-  if (tab !== currentTab.value) updateRoute({ tab })
+  if (tab !== currentTab.value) updateRoute({ tab, ...(tab === 'following' ? { query: undefined } : {}) })
 }
 
 /** @type {Map<string, HTMLElement>} */
@@ -182,11 +226,12 @@ function setTabRef(tab, element) {
 
 /**
  * @param {string} tab
+ * @param {KeyboardEvent} event
  */
-function focusOtherTab(tab) {
-  const other = TABS.find(value => value !== tab)
-  changeTab(other)
-  tabRefs.get(other)?.focus()
+function focusNextTab(tab, event) {
+  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (event.key === 'ArrowLeft' ? TABS.length - 1 : 1)) % TABS.length]
+  changeTab(next)
+  tabRefs.get(next)?.focus()
 }
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
@@ -197,13 +242,59 @@ let browseGeneration = 0
 /** @type {AbortController | null} */
 let browseController = null
 
+const followedChannels = computed(() => getFollowedChannels().filter(channel => channel.platform === 'twitch'))
+const followedIds = computed(() => followedChannels.value.map(channel => channel.id))
+/**
+ * The live streams of the followed channels, and the other channels
+ * @type {import('vue').ShallowRef<{ live: import('../../../platforms/types').PlatformResult[], offline: import('../../../platforms/types').PlatformResult[] }>}
+ */
+const following = shallowRef({ live: [], offline: [] })
+/** The followed channels that the tab loaded */
+let loadedFollowedIds = new Set()
+
+/**
+ * @param {AbortSignal} signal
+ */
+async function loadFollowing(signal) {
+  const channels = followedChannels.value
+  loadedFollowedIds = new Set(followedIds.value)
+  if (channels.length === 0) return { live: [], offline: [] }
+  const { channels: current, feed } = await fetchTwitchChannels(getPlatformFetch(twitch.id), followedIds.value, { liveOnly: true, signal })
+  const currentById = new Map(current.map(channel => [channel.id, channel]))
+  const liveIds = new Set(feed.live.map(item => item.channelId))
+  // Channels that Twitch doesn't know anymore stay listed, so they can be unfollowed
+  const latest = channels.map((channel) => {
+    const found = currentById.get(channel.id)
+    const avatar = found?.avatar ?? channel.avatar
+    return {
+      platform: 'twitch',
+      id: channel.id,
+      name: found?.name ?? channel.name,
+      url: found ? getTwitchChannelUrl(found.login) : channel.url,
+      ...(avatar ? { avatar } : {})
+    }
+  })
+  const avatars = new Map(latest.map(channel => [channel.id, channel.avatar]))
+  return {
+    live: feed.live.map((item) => {
+      const authorAvatar = avatars.get(item.channelId)
+      return { kind: /** @type {const} */ ('item'), item: authorAvatar ? { ...item, authorAvatar } : item }
+    }),
+    offline: latest
+      .filter(channel => !liveIds.has(channel.id))
+      .sort((a, b) => a.name.localeCompare(b.name, locale.value, { sensitivity: 'base' }))
+      .map(channel => ({ kind: /** @type {const} */ ('channel'), channel }))
+  }
+}
+
 /** Loads the list of the tab, unless a search shows another */
 async function loadBrowse() {
   const generation = ++browseGeneration
   browseController?.abort()
   browseResults.value = []
+  following.value = { live: [], offline: [] }
   browseError.value = false
-  if (query.value) {
+  if (query.value && currentTab.value !== 'following') {
     browseLoading.value = false
     return
   }
@@ -211,6 +302,11 @@ async function loadBrowse() {
   browseController = controller
   browseLoading.value = true
   try {
+    if (currentTab.value === 'following') {
+      const results = await loadFollowing(controller.signal)
+      if (generation === browseGeneration) following.value = results
+      return
+    }
     const fetch = getPlatformFetch(twitch.id)
     const results = currentTab.value === 'categories'
       ? (await twitch.getTopCategories(fetch, controller.signal)).map(category => ({ kind: /** @type {const} */ ('category'), category }))
@@ -227,7 +323,17 @@ async function loadBrowse() {
 
 onBeforeUnmount(() => browseController?.abort())
 
-watch([query, currentTab, () => currentTab.value === 'channels' ? filtersKey.value : ''], loadBrowse, { immediate: true })
+watch([
+  () => currentTab.value === 'following' ? '' : query.value,
+  currentTab,
+  () => currentTab.value === 'channels' ? filtersKey.value : ''
+], loadBrowse, { immediate: true })
+
+// Channels followed meanwhile, also through the sync with the Twitch account,
+// load in. Unfollowed ones stay, so that they can be followed again.
+watch(followedIds, (ids) => {
+  if (currentTab.value === 'following' && ids.some(id => !loadedFollowedIds.has(id))) loadBrowse()
+})
 </script>
 
 <style scoped src="../ExternalChannel/ExternalChannel.css" />

@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Afișează pictograma"
       Close to Tray: "Închide în zona de notificare"
       Minimize to Tray: "Minimizează în zona de notificare"
+    Taskbar Media Buttons: Butoane media în miniatura din bara de activități
     Tray required for background refresh: "Pictograma din zona de notificare este necesară cât timp actualizarea abonamentelor în fundal este activată."
     Show Video Menu Button: "Afișează butoanele de meniu pe videoclipuri și playlisturi"
     Show Queue Menu Buttons: "Afișează butoanele de meniu în coadă"
@@ -1422,6 +1423,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Deschide managerul de profiluri
     Refresh These Feeds Together: "Reîmprospătează aceste fluxuri împreună"
+    Show in New Content Feed: "Afișează în fluxul de conținut nou"
     Fetch Feed on Startup: Preia fluxul la pornire
     Show New Content Feed: Afișează fluxul de conținut nou
     RSS Feeds: Fluxuri RSS
@@ -1555,6 +1557,7 @@ Settings:
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
     Show Watch Dates: Afișează datele vizionării
+    Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -2799,8 +2802,10 @@ Tooltips:
     Shorten View Counts: Afișează în formă abreviată numărul de vizionări, de comentarii și de aprecieri ale comentariilor pe care YouTube le-a rotunjit deja, de exemplu 14 K în loc de 14.000. Valorile exacte sunt afișate întotdeauna integral.
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
+    Minimum Views in Search Results: Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări și încarcă mai multe rezultate pentru a compensa. Videoclipurile fără număr de vizionări, transmisiunile live, premierele viitoare, canalele și playlisturile rămân vizibile.
   Subscription Settings:
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
+    Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.
     Show New Content Feed: Afișează o filă Nou cu elementele din fluxul de abonamente care nu existau la preluarea anterioară.
     Enable RSS Feeds: Afișează o filă RSS pe pagina Abonamente cu elementele fluxurilor RSS sau Atom, ca să poți urmări creatori de pe alte platforme. Elementele sale se deschid cu yt-dlp.
@@ -3360,6 +3365,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Caută pe Twitch"
   Search Placeholder: "Categorii și canale"
+  Following: "Urmăriți"
+  Offline: "Offline"
+  No Followed Channels: "Încă nu urmărești niciun canal Twitch."
+  No Followed Channels Live: "Niciunul dintre canalele pe care le urmărești nu este live acum."
 New Incognito Tab: Filă incognito nouă
 Incognito Tab: Filă incognito
 Text Translation:

@@ -378,6 +378,7 @@ Settings:
       Show Icon: "Pokazuj ikonę"
       Close to Tray: "Zamykaj do zasobnika"
       Minimize to Tray: "Minimalizuj do zasobnika"
+    Taskbar Media Buttons: Przyciski multimediów na miniaturze paska zadań
     Tray required for background refresh: "Ikona w zasobniku jest wymagana, gdy odświeżanie subskrypcji w tle jest włączone."
     Show Video Menu Button: "Pokaż przyciski menu przy filmach i playlistach"
     Show Queue Menu Buttons: "Pokaż przyciski menu w kolejce"
@@ -930,6 +931,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Otwórz menadżer profili
     Refresh These Feeds Together: "Odświeżaj te kanały razem"
+    Show in New Content Feed: "Pokazuj w kanale nowych treści"
     Show Scheduled Live Streams / Premieres First: Najpierw pokazuj zaplanowane transmisje na żywo i premiery
     Refresh Subscriptions While App Is Closed: "Odświeżaj subskrypcje, gdy aplikacja jest zamknięta"
     Notify About New Uploads: Powiadamiaj o nowościach
@@ -1051,6 +1053,7 @@ Settings:
       A-B Repeat: Powtarzanie A-B
       Full Screen Video Title: Tytuł filmu w trybie pełnego okna i pełnego ekranu
     Show Watch Dates: Pokazuj daty obejrzenia
+    Minimum Views in Search Results: Minimalna liczba wyświetleń w wynikach wyszukiwania
   Data Settings:
     Backup separate profile data: "Ta kopia zapasowa zawiera też dane {count} oddzielnego profilu, które zostaną przywrócone do tego profilu. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili. | Ta kopia zapasowa zawiera też dane {count} oddzielnych profili, które zostaną przywrócone do tych profili."
     Subscription cache file: "Ten plik przechowuje w pamięci podręcznej tylko filmy z Twoich subskrypcji, a nie kanały. Zamiast niego wybierz profiles.db lub eksport subskrypcji."
@@ -1947,8 +1950,10 @@ Tooltips:
     Shorten View Counts: Pokazuje liczbę wyświetleń, komentarzy i polubień komentarzy w skróconej postaci zaokrąglonej przez YouTube, na przykład 14 tys. zamiast 14 000. Dokładne wartości są zawsze wyświetlane w całości.
     Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. Pokazuj ignoruje listy.
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
+    Minimum Views in Search Results: Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń i wczytuje więcej wyników w ich miejsce. Filmy bez liczby wyświetleń, transmisje na żywo, nadchodzące premiery, kanały i playlisty pozostają widoczne.
   Subscription Settings:
     Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, pozostałe zaznaczone kanały odświeżą się zaraz po nim. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
+    Show in New Content Feed: "Karta Nowe i sekcja Nowe od ostatniej wizyty na stronie głównej pokazują tylko zaznaczone typy treści."
     Show Scheduled Live Streams / Premieres First: Umieszcza nadchodzące transmisje na żywo i premiery na górze kanału subskrypcji. Po wyłączeniu pozostają na pozycji zgodnej z datą ogłoszenia aż do rozpoczęcia. Po wyłączeniu odśwież kanał subskrypcji, aby pobrać daty ogłoszenia istniejących zaplanowanych pozycji.
     Refresh Subscriptions While App Is Closed: "Odświeża kanały zgodnie z wybranymi ustawieniami. Na komputerze OpenTubeX pozostaje w zasobniku systemowym do zamknięcia programu. Android określa czas odświeżania w tle."
     Notify About New Uploads: Wyświetla na tym urządzeniu powiadomienia systemowe dla kanałów, dla których włączono powiadomienia w ich ustawieniach subskrypcji. OpenTubeX sprawdza nowe treści podczas odświeżania subskrypcji, więc wybierz interwał odświeżania. Aby otrzymywać powiadomienia, gdy aplikacja jest zamknięta, włącz także odświeżanie, gdy aplikacja jest zamknięta.
@@ -2569,6 +2574,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Szukaj na Twitchu"
   Search Placeholder: "Kategorie i kanały"
+  Following: "Obserwowani"
+  Offline: "Offline"
+  No Followed Channels: "Nie obserwujesz jeszcze żadnych kanałów na Twitchu."
+  No Followed Channels Live: "Żaden z obserwowanych kanałów nie nadaje teraz na żywo."
 New Incognito Tab: Nowa karta incognito
 Incognito Tab: Karta incognito
 Text Translation:

@@ -634,6 +634,7 @@ Settings:
       Show Icon: "Montri piktogramon"
       Close to Tray: "Fermi al la taskopleto"
       Minimize to Tray: "Minimumigi al la taskopleto"
+    Taskbar Media Buttons: Aŭdvidaj butonoj sur la miniaturo en la taskostrio
     Tray required for background refresh: La taskopleta piktogramo necesas dum la fona aktualigo de abonoj estas ŝaltita.
     Show Video Menu Button: "Montri menuobutonojn ĉe videaĵoj kaj ludlistoj"
     Show Queue Menu Buttons: "Montri menuobutonojn en la vico"
@@ -1462,6 +1463,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Malfermi profiloadministrilon
     Refresh These Feeds Together: "Refreŝigi ĉi tiujn fluojn kune"
+    Show in New Content Feed: "Montri en la fluo de nova enhavo"
     Fetch Feed on Startup: Venigi fluon je startigo
     Show New Content Feed: Montri fluon de nova enhavo
     RSS Feeds: RSS-fluoj
@@ -1592,6 +1594,7 @@ Settings:
       A-B Repeat: A-B-ripeto
       Full Screen Video Title: Titolo de videaĵo en plena fenestro kaj plena ekrano
     Show Watch Dates: Montri datojn de spektado
+    Minimum Views in Search Results: Minimuma nombro de spektoj en serĉrezultoj
   Data Settings:
     Backup separate profile data: "Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} aparta profilo, kiuj restariĝos en tiu profilo. | Ĉi tiu savkopio enhavas ankaŭ la datumojn de {count} apartaj profiloj, kiuj restariĝos en tiuj profiloj."
     Subscription cache file: "Ĉi tiu dosiero nur kaŝmemoras la videojn de viaj abonoj, ne la kanalojn. Elektu anstataŭe profiles.db aŭ eksporton de abonoj."
@@ -2800,8 +2803,10 @@ Tooltips:
     Shorten View Counts: Montras nombrojn de rigardoj, komentoj kaj ŝatoj de komentoj, kiujn YouTube jam rondigis, en mallongigita formo, ekz. 14K anstataŭ 14 000. Ĝustaj nombroj ĉiam estas montrataj plene.
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
+    Minimum Views in Search Results: Kaŝas el la serĉrezultoj videojn kun malpli da spektoj kaj ŝargas pliajn rezultojn por kompensi. Videoj sen nombro de spektoj, rektaj elsendoj, venontaj premieroj, kanaloj kaj ludlistoj restas videblaj.
   Subscription Settings:
     Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
+    Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
     Show New Content Feed: Montras langeton "Nova" kun eroj de la abonfluo, kiuj ne ĉeestis dum la antaŭa venigo.
     Enable RSS Feeds: Montras RSS-langeton sur la paĝo de abonoj kun la eroj de RSS- aŭ Atom-fluoj, por ke vi povu sekvi kreantojn en aliaj platformoj. Ĝiaj eroj malfermiĝas per yt-dlp.
@@ -3301,6 +3306,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Serĉi en Twitch"
   Search Placeholder: "Kategorioj kaj kanaloj"
+  Following: "Sekvataj"
+  Offline: "Nekonektita"
+  No Followed Channels: "Vi ankoraŭ sekvas neniun Twitch-kanalon."
+  No Followed Channels Live: "Neniu el la kanaloj, kiujn vi sekvas, nun elsendas rekte."
 New Incognito Tab: Nova inkognita langeto
 Incognito Tab: Inkognita langeto
 Text Translation:

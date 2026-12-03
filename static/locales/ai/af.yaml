@@ -759,6 +759,7 @@ Settings:
       Show Icon: "Wys ikoon"
       Close to Tray: "Sluit na stelselbak"
       Minimize to Tray: "Minimaliseer na stelselbak"
+    Taskbar Media Buttons: Mediaknoppies op die taakbalk-kleinkiekie
     Tray required for background refresh: Die stelselbakikoon word benodig terwyl agtergrondverfrissing van intekeninge geaktiveer is.
     Show Video Menu Button: "Wys kieslysknoppies op video’s en snitlyste"
     Show Queue Menu Buttons: "Wys kieslysknoppies in die tou"
@@ -1608,6 +1609,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Maak profielbestuurder oop
     Refresh These Feeds Together: "Verfris hierdie voere saam"
+    Show in New Content Feed: "Wys in nuwe-inhoud-voer"
     Fetch Feed on Startup: Haal voer by opstart op
     Show New Content Feed: Wys voer vir nuwe inhoud
     RSS Feeds: RSS-voere
@@ -1744,6 +1746,7 @@ Settings:
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volle venster en volskerm
     Show Watch Dates: Wys kykdatums
+    Minimum Views in Search Results: Minimum kyke in soekresultate
   Data Settings:
     Backup separate profile data: "Hierdie rugsteun bevat ook die data van {count} afsonderlike profiel, wat in daardie profiel herstel word. | Hierdie rugsteun bevat ook die data van {count} afsonderlike profiele, wat in daardie profiele herstel word."
     Subscription cache file: "Hierdie lêer kas net die video's van jou intekeninge, nie die kanale nie. Kies eerder profiles.db of 'n uitvoer van intekeninge."
@@ -3008,8 +3011,10 @@ Tooltips:
     Shorten View Counts: Wys getalle van kyke, kommentaar en kommentaar-hou-van’s wat YouTube reeds afgerond het in ’n verkorte vorm, bv. 14K in plaas van 14 000. Presiese getalle word altyd volledig gewys.
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
+    Minimum Views in Search Results: Versteek video's met minder kyke uit soekresultate en laai meer resultate om daarvoor op te maak. Video's sonder 'n kykgetal, regstreekse uitsendings, komende premières, kanale en snitlyste bly sigbaar.
   Subscription Settings:
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
+    Show in New Content Feed: "Die Nuut-oortjie en die afdeling Nuut sedert laaste besoek op die tuisblad wys slegs die gemerkte soorte inhoud."
     Fetch Feed on Startup: Wanneer geaktiveer, sal OpenTubeX u intekeningvoer outomaties by opstart ophaal en wanneer ’n nuwe venster oopgemaak word.
     Show New Content Feed: Wys ’n Nuut-oortjie met intekeningvoeritems wat nie tydens die vorige ophaal teenwoordig was nie.
     Enable RSS Feeds: Wys ’n RSS-oortjie op die Intekeninge-blad met die items van RSS- of Atom-voere, sodat u skeppers op ander platforms kan volg. Die items daarvan word met yt-dlp oopgemaak.
@@ -3513,6 +3518,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Deursoek Twitch"
   Search Placeholder: "Kategorieë en kanale"
+  Following: "Volg"
+  Offline: "Vanlyn"
+  No Followed Channels: "Jy volg nog geen Twitch-kanale nie."
+  No Followed Channels Live: "Geen van die kanale wat jy volg is nou regstreeks nie."
 New Incognito Tab: Nuwe incognito-oortjie
 Incognito Tab: Incognito-oortjie
 Text Translation:

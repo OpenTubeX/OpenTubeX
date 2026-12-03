@@ -133,7 +133,7 @@
         />
         <!-- Recheck visibility when results are appended or replaced. -->
         <FtAutoLoadNextPageWrapper
-          v-if="hasMoreResults"
+          v-if="hasMoreResults && searchSucceeded"
           :key="autoLoadMore ? paginationRevision : 0"
           :loading="isLoadingMore"
           :paused="nextPageFailed"
@@ -150,7 +150,7 @@
           </div>
         </FtAutoLoadNextPageWrapper>
         <p
-          v-else-if="!searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
+          v-else-if="searchSucceeded && !searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
           class="searchStatus"
           role="status"
         >
@@ -211,6 +211,7 @@ import {
 } from '../../helpers/api/local'
 import { applyVideoMetadata } from '../../helpers/api/missing-video-metadata'
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
+import { withoutLowViewSearchResults } from '../../helpers/search-minimum-views'
 import { getInvidiousSearchResults } from '../../helpers/api/invidious'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { getSearchSettingsFromRouteQuery } from '../../../search-history'
@@ -265,6 +266,9 @@ const isLoading = ref(false)
 const isLoadingMore = ref(false)
 // A failed continuation waits for the user to retry, so auto-loading cannot loop.
 const nextPageFailed = ref(false)
+// A failed search keeps showing the previous one's results, which must not
+// continue as the new query.
+const searchSucceeded = ref(true)
 const autoLoadMore = computed(() => store.getters.getGeneralAutoLoadMorePaginatedItemsEnabled)
 const hasMoreResults = ref(true)
 const apiUsed = ref('local')
@@ -295,7 +299,12 @@ onBeforeUnmount(() => {
 
 const query = ref('')
 const processedQuery = computed(() => query.value.trim())
-const visibleResults = computed(() => withoutWatchedDiscoveryVideos(shownResults.value, store.getters))
+/** @type {import('vue').ComputedRef<number>} */
+const minimumViews = computed(() => store.getters.getSearchMinimumViews)
+const visibleResults = computed(() => withoutLowViewSearchResults(
+  withoutWatchedDiscoveryVideos(shownResults.value, store.getters),
+  minimumViews.value
+))
 const exhaustedSearchMessage = computed(() => visibleResults.value.length === 0
   ? t('Channel.Your search results have returned 0 results')
   : t('Search Filters.There are no more results for this search'))
@@ -358,6 +367,8 @@ function getSearchRoute(searchQuery, useSpellCorrection) {
 watch(shownResults, () => {
   paginationRevision.value++
 })
+
+watch(minimumViews, () => loadMoreIfFewVisible())
 
 watch(route, () => {
   const query_ = route.params.query.trim()
@@ -454,6 +465,7 @@ function checkSearchCache(payload) {
     shownResults.value = []
     nextPageRef.value = null
     hasMoreResults.value = false
+    searchSucceeded.value = true
     console.warn(`Search character limit is: ${SEARCH_CHAR_LIMIT}`)
     showToast({
       message: t('Search character limit', { searchCharacterLimit: SEARCH_CHAR_LIMIT }),
@@ -470,21 +482,23 @@ function checkSearchCache(payload) {
   if (sameSearch.length > 0) {
     // No loading effect needed here, only rendered result update
     replaceShownResults(sameSearch[0])
+    // The minimum views can have changed since the results were cached.
+    loadMoreIfFewVisible()
   } else {
     // Show loading effect coz there will be network request(s)
     isLoading.value = true
     hasMoreResults.value = true
     searchSettings.value = payload.searchSettings
+    searchSucceeded.value = false
 
-    switch (backendPreference.value) {
-      case 'local':
-        performSearchLocal(payload)
-        break
-      case 'invidious':
-      case 'yattee':
-        performSearchInvidious(payload, { resetSearchPage: true })
-        break
-    }
+    const requestId = searchRequestId
+    const search = backendPreference.value === 'local'
+      ? performSearchLocal(payload)
+      : performSearchInvidious(payload, { resetSearchPage: true })
+    // A failed search keeps the previous results and their continuation.
+    search.then(found => {
+      if (found && requestId === searchRequestId) loadMoreIfFewVisible()
+    })
   }
 
   if (rememberSearchHistory.value) {
@@ -508,6 +522,7 @@ function abortSearchRequest() {
   searchAbortController = null
 }
 
+/** @returns {Promise<boolean | undefined>} whether results were found */
 async function performSearchLocal(payload) {
   isLoading.value = true
   const requestId = searchRequestId
@@ -531,6 +546,7 @@ async function performSearchLocal(payload) {
     localSearchCompleted.value = true
 
     shownResults.value = results
+    searchSucceeded.value = true
     nextPageRef.value = continuationData
     hasMoreResults.value = results.length > 0 && continuationData != null
 
@@ -553,6 +569,7 @@ async function performSearchLocal(payload) {
 
     updateSubscriptionDetails(results)
     fillMissingMetadata(payload.query, results)
+    return true
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)
@@ -562,7 +579,7 @@ async function performSearchLocal(payload) {
 
     if (backendPreference.value === 'local' && backendFallback.value) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      await performSearchInvidious(payload)
+      return await performSearchInvidious(payload)
     } else {
       isLoading.value = false
     }
@@ -577,6 +594,8 @@ async function fillMissingMetadata(query, results) {
   if (metadata.size === 0 || requestId !== searchRequestId || apiUsed.value !== resultsApi) return
 
   shownResults.value = applyVideoMetadata(shownResults.value, metadata)
+  // Counts that arrive late can hide results the page counted as shown.
+  loadMoreIfFewVisible()
   // Account-derived results stay out of the shared cache.
   if (resultsApi !== 'local') return
   cacheSearch({
@@ -590,8 +609,10 @@ async function fillMissingMetadata(query, results) {
 
 async function retrySearchWithCookies() {
   if (!cookiesConfigured.value || isRetryingWithCookies.value || showFamilyFriendlyOnly.value) return
+  const requestId = searchRequestId
   if (apiUsed.value !== 'yt-dlp') searchPage.value = 1
   await performSearchWithCookies()
+  if (requestId === searchRequestId) loadMoreIfFewVisible()
 }
 
 async function performSearchWithCookies() {
@@ -608,6 +629,7 @@ async function performSearchWithCookies() {
     }
     searchNotice.value = null
     shownResults.value = page === 1 ? response.results : shownResults.value.concat(response.results)
+    searchSucceeded.value = true
     apiUsed.value = 'yt-dlp'
     hasMoreResults.value = response.hasMoreResults
     nextPageRef.value = null
@@ -663,6 +685,7 @@ async function getNextpageLocal(payload) {
   }
 }
 
+/** @returns {Promise<boolean | undefined>} whether results were found */
 async function performSearchInvidious(payload, options = { resetSearchPage: false }) {
   const requestId = searchRequestId
   if (options.resetSearchPage) {
@@ -691,6 +714,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
     } else {
       shownResults.value = results
     }
+    searchSucceeded.value = true
 
     isLoading.value = false
 
@@ -712,6 +736,7 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
     cacheSearch(historyPayload)
 
     updateSubscriptionDetails(results)
+    return true
   } catch (err) {
     if (requestId !== searchRequestId) return
     console.error(err)
@@ -724,20 +749,56 @@ async function performSearchInvidious(payload, options = { resetSearchPage: fals
       nextPageFailed.value = true
     } else if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
-      await performSearchLocal(payload)
+      return await performSearchLocal(payload)
     } else {
       isLoading.value = false
     }
   }
 }
 
-async function nextPage() {
+// The minimum views setting can hide most of a page, so a load continues with
+// further pages until it shows enough new results, up to a limit.
+const MINIMUM_NEW_VISIBLE_RESULTS = 10
+const MAX_PAGES_PER_LOAD = 5
+
+/**
+ * @param {number} visibleBefore the number of results shown before the load
+ */
+function needsMoreVisibleResults(visibleBefore) {
+  return minimumViews.value > 0 && !platform.value && searchSucceeded.value && hasMoreResults.value && !nextPageFailed.value && !isLoading.value &&
+    visibleResults.value.length - visibleBefore < MINIMUM_NEW_VISIBLE_RESULTS
+}
+
+function loadMoreIfFewVisible() {
+  if (!isLoadingMore.value && needsMoreVisibleResults(0)) loadMoreResults(0)
+}
+
+function nextPage() {
+  return loadMoreResults(visibleResults.value.length)
+}
+
+/**
+ * @param {number} visibleBefore
+ */
+async function loadMoreResults(visibleBefore) {
   if (isLoadingMore.value) {
     return
   }
 
   const requestId = searchRequestId
-  nextPageFailed.value = false
+  isLoadingMore.value = true
+  try {
+    for (let pages = 1; pages <= MAX_PAGES_PER_LOAD; pages++) {
+      nextPageFailed.value = false
+      await loadNextPage()
+      if (requestId !== searchRequestId || !needsMoreVisibleResults(visibleBefore)) break
+    }
+  } finally {
+    if (requestId === searchRequestId) isLoadingMore.value = false
+  }
+}
+
+async function loadNextPage() {
   const payload = {
     query: processedQuery.value,
     searchSettings: searchSettings.value,
@@ -747,33 +808,22 @@ async function nextPage() {
   }
 
   if (apiUsed.value === 'yt-dlp') {
-    isLoadingMore.value = true
     await performSearchWithCookies()
-    if (requestId === searchRequestId) isLoadingMore.value = false
   } else if (apiUsed.value === 'local') {
     if (nextPageRef.value !== null) {
-      isLoadingMore.value = true
-      try {
-        await getNextpageLocal(payload)
-      } finally {
-        if (requestId === searchRequestId) isLoadingMore.value = false
-      }
+      await getNextpageLocal(payload)
     } else {
       showToast({ message: t('Search Filters.There are no more results for this search'), icon: ['fas', 'magnifying-glass'] })
     }
   } else {
-    isLoadingMore.value = true
-    try {
-      await performSearchInvidious(payload)
-    } finally {
-      if (requestId === searchRequestId) isLoadingMore.value = false
-    }
+    await performSearchInvidious(payload)
   }
 }
 
 function replaceShownResults(history) {
   query.value = history.query
   shownResults.value = history.data
+  searchSucceeded.value = true
   searchSettings.value = history.searchSettings
   apiUsed.value = history.apiUsed
   localSearchCompleted.value = history.apiUsed === 'local'

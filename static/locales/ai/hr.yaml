@@ -599,6 +599,7 @@ Settings:
       Show Icon: "Prikaži ikonu"
       Close to Tray: "Zatvori u sistemsku traku"
       Minimize to Tray: "Smanji u sistemsku traku"
+    Taskbar Media Buttons: Medijski gumbi na minijaturi programske trake
     Tray required for background refresh: "Ikona u sistemskoj traci potrebna je dok je omogućeno osvježavanje pretplata u pozadini."
     Show Video Menu Button: "Prikaži gumbe izbornika na videozapisima i popisima za reprodukciju"
     Show Queue Menu Buttons: "Prikaži gumbe izbornika u redu čekanja"
@@ -1425,6 +1426,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Otvori upravljač profila
     Refresh These Feeds Together: "Osvježi ove sažetke zajedno"
+    Show in New Content Feed: "Prikaži u feedu novog sadržaja"
     Fetch Feed on Startup: Dohvati sažetak sadržaja pri pokretanju
     Show New Content Feed: Prikaži sažetak novog sadržaja
     RSS Feeds: RSS izvori
@@ -1558,6 +1560,7 @@ Settings:
       A-B Repeat: A-B ponavljanje
       Full Screen Video Title: Naslov videozapisa u punom prozoru i preko cijelog zaslona
     Show Watch Dates: Prikaži datume gledanja
+    Minimum Views in Search Results: Minimalni broj pregleda u rezultatima pretrage
   Data Settings:
     Backup separate profile data: "Ova sigurnosna kopija sadrži i podatke {count} odvojenog profila, koji se vraćaju u taj profil. | Ova sigurnosna kopija sadrži i podatke za {count} odvojena profila, koji se vraćaju u te profile. | Ova sigurnosna kopija sadrži i podatke za {count} odvojenih profila, koji se vraćaju u te profile."
     Subscription cache file: "Ova datoteka samo sprema u predmemoriju videozapise iz tvojih pretplata, ne kanale. Umjesto nje odaberi profiles.db ili izvoz pretplata."
@@ -2782,8 +2785,10 @@ Tooltips:
     Shorten View Counts: Prikazuje skraćene brojeve pregleda, komentara i oznaka sviđanja komentara koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi uvijek se prikazuju u cijelosti.
     Blocked Items: Sakrij uklanja videozapise, popise za reprodukciju i kanale koji odgovaraju popisima ispod. Zamuti ih prikazuje zamućene dok ih ne otkrijete. Prikaži zanemaruje popise.
     Show Watch Dates: Ispod pogledanih videozapisa na popisima videozapisa prikazuje kada ste ih posljednji put gledali.
+    Minimum Views in Search Results: Skriva iz rezultata pretrage videozapise s manje pregleda i učitava više rezultata kao zamjenu. Videozapisi bez broja pregleda, prijenosi uživo, nadolazeće premijere, kanali i popisi za reprodukciju ostaju vidljivi.
   Subscription Settings:
     Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
+    Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.
     Show New Content Feed: Prikazuje karticu Novo sa stavkama sažetka pretplata kojih nije bilo pri prethodnom dohvaćanju.
     Enable RSS Feeds: Prikazuje karticu RSS na stranici Pretplate sa stavkama RSS ili Atom izvora kako biste mogli pratiti autore na drugim platformama. Njezine stavke otvaraju se pomoću yt-dlp-a.
@@ -3343,6 +3348,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Pretraži Twitch"
   Search Placeholder: "Kategorije i kanali"
+  Following: "Praćeni"
+  Offline: "Izvan mreže"
+  No Followed Channels: "Još ne pratite nijedan Twitch kanal."
+  No Followed Channels Live: "Nijedan od kanala koje pratite trenutačno nije uživo."
 New Incognito Tab: Nova anonimna kartica
 Incognito Tab: Anonimna kartica
 Text Translation:

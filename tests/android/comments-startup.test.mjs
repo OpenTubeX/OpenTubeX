@@ -19,6 +19,8 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
   }
   let saved
   let watch
+  let failed = false
+  let cleanupError
   try {
     await page.locator('.profileTrigger').waitFor()
     const tutorial = page.locator('.tutorialOverlay')
@@ -141,7 +143,11 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       watch = await page.evaluateHandle(findWatchComponent)
       await recordFullscreenRequests(page)
       await page.locator('.ftVideoPlayer').evaluate(element => element.requestFullscreen())
-      await expect.poll(() => page.locator('.ftVideoPlayer').evaluate(element => document.fullscreenElement === element)).toBe(true)
+      // Entering fullscreen moves the WebView into a custom view on Android's
+      // main thread, which also relays DevTools messages. On a starved emulator
+      // that stalls each round trip for seconds, so check in a single one
+      // rather than through a locator, which takes several.
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement === document.querySelector('.ftVideoPlayer'))).toBe(true)
       await page.mouse.move(0, 0)
       const controls = page.locator('.shaka-controls-container')
       if (await controls.getAttribute('shown') !== 'true') {
@@ -159,6 +165,7 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       await initScript.detach()
     }
   } catch (error) {
+    failed = true
     await rethrowWithAndroidState(error, page, 'comments-startup', () => {
       const player = document.querySelector('.ftVideoPlayer')
       return {
@@ -174,18 +181,26 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
     })
   } finally {
     page.off('console', recordError)
-    if (saved) {
-      await page.evaluate(async ({ settings, route }) => {
-        if (document.fullscreenElement) await document.exitFullscreen()
-        document.querySelectorAll('video').forEach(video => video.pause())
-        const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
-        for (const [key, value] of Object.entries(settings)) await store.dispatch('update' + key, value)
-        location.hash = route
-      }, saved)
+    try {
+      if (saved) {
+        await page.evaluate(async ({ settings, route }) => {
+          if (document.fullscreenElement) await document.exitFullscreen()
+          document.querySelectorAll('video').forEach(video => video.pause())
+          const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+          for (const [key, value] of Object.entries(settings)) await store.dispatch('update' + key, value)
+          location.hash = route
+        }, saved)
+      }
+      await page.unrouteAll({ behavior: 'wait' })
+      await page.reload()
+      await watch?.dispose()
+    } catch (error) {
+      // Throwing here would replace the test's own failure, for example when
+      // that failure lost the page.
+      if (failed) console.error('Cleanup after the failure failed too:', error)
+      else cleanupError = error
     }
-    await page.unrouteAll({ behavior: 'wait' })
-    await page.reload()
-    await watch?.dispose()
     await browser.close()
   }
+  if (cleanupError) throw cleanupError
 })

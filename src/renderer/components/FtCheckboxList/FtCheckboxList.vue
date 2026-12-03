@@ -26,7 +26,7 @@
         :name="id"
         :value="values[index]"
         :checked="isChecked(values[index])"
-        :disabled="isDisabled(values[index])"
+        :disabled="isDisabled(values[index]) || lockedValues.includes(values[index])"
         :indeterminate="!isDisabled(values[index]) && indeterminateValues.includes(values[index])"
         class="checkbox"
         type="checkbox"
@@ -76,6 +76,11 @@ const props = defineProps({
     default: false
   },
   disabledValues: {
+    type: Array,
+    default: () => []
+  },
+  /** Options that keep their state but can't be changed, such as the last one a list needs */
+  lockedValues: {
     type: Array,
     default: () => []
   },

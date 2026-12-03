@@ -553,6 +553,7 @@ Settings:
       Show Icon: "Mostrar ícone"
       Close to Tray: "Fechar para a área de notificação"
       Minimize to Tray: "Minimizar para a área de notificação"
+    Taskbar Media Buttons: Botões multimédia na miniatura da barra de tarefas
     Tray required for background refresh: "O ícone na área de notificação é necessário enquanto a atualização de subscrições em segundo plano estiver ativada."
     Show Video Menu Button: "Mostrar botões de menu em vídeos e listas de reprodução"
     Show Queue Menu Buttons: "Mostrar botões de menu na fila"
@@ -1383,6 +1384,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Abrir gestor de perfis
     Refresh These Feeds Together: "Atualizar estes feeds em conjunto"
+    Show in New Content Feed: "Mostrar no feed de conteúdo novo"
     Fetch Feed on Startup: Obter o feed ao iniciar
     Show New Content Feed: Mostrar feed de conteúdo novo
     RSS Feeds: Feeds RSS
@@ -1516,6 +1518,7 @@ Settings:
       A-B Repeat: Repetição A-B
       Full Screen Video Title: Título do vídeo em janela inteira e ecrã inteiro
     Show Watch Dates: Mostrar datas de visualização
+    Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
   Data Settings:
     Backup separate profile data: "Esta cópia de segurança também contém os dados de {count} perfil separado, que são restaurados nesse perfil. | Esta cópia de segurança também contém os dados de {count} de perfis separados, que são restaurados nesses perfis. | Esta cópia de segurança também contém os dados de {count} perfis separados, que são restaurados nesses perfis."
     Subscription cache file: "Este ficheiro só guarda em cache os vídeos das suas subscrições, não os canais. Escolha antes profiles.db ou uma exportação de subscrições."
@@ -2745,8 +2748,10 @@ Tooltips:
     Shorten View Counts: Mostra as contagens de visualizações, comentários e gostos nos comentários que o YouTube já arredondou num formato abreviado, por exemplo 14K em vez de 14,000. As contagens exatas são sempre mostradas por extenso.
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
+    Minimum Views in Search Results: Oculta dos resultados de pesquisa os vídeos com menos visualizações e carrega mais resultados para compensar. Os vídeos sem contagem de visualizações, as transmissões em direto, as estreias futuras, os canais e as listas de reprodução continuam visíveis.
   Subscription Settings:
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
+    Show in New Content Feed: "O separador Novo e a secção Novo desde a última visita no Início mostram apenas os tipos de conteúdo assinalados."
     Fetch Feed on Startup: Quando esta opção está ativada, o OpenTubeX obtém automaticamente o feed de subscrições ao iniciar e ao abrir uma nova janela.
     Show New Content Feed: Mostra um separador Novos com os elementos do feed de subscrições que não estavam presentes na obtenção anterior.
     Enable RSS Feeds: Mostra um separador RSS na página Subscrições com os itens de feeds RSS ou Atom, para que possa seguir criadores de outras plataformas. Os respetivos itens são abertos com o yt-dlp.
@@ -3296,6 +3301,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Pesquisar no Twitch"
   Search Placeholder: "Categorias e canais"
+  Following: "A seguir"
+  Offline: "Offline"
+  No Followed Channels: "Ainda não segue nenhum canal do Twitch."
+  No Followed Channels Live: "Nenhum dos canais que segue está em direto neste momento."
 New Incognito Tab: Novo separador de navegação anónima
 Incognito Tab: Separador de navegação anónima
 Text Translation:

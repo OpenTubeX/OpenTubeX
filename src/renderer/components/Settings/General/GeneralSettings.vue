@@ -296,6 +296,19 @@
           @reset="resetSystemTray"
         />
       </FtSettingsRow>
+      <FtSettingsRow
+        v-if="USING_ELECTRON && IS_WINDOWS"
+        :title="t('Settings.General Settings.Taskbar Media Buttons')"
+        :icon="['fas', 'circle-play']"
+      >
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Taskbar Media Buttons')"
+          hide-label
+          :default-value="store.getters.getShowTaskbarMediaButtons"
+          setting-key="showTaskbarMediaButtons"
+          @change="store.dispatch('updateShowTaskbarMediaButtons', $event)"
+        />
+      </FtSettingsRow>
       <!-- Self-hosted servers are updated by their admin -->
       <FtSettingsRow
         v-if="!IS_SELF_HOSTED"
@@ -474,6 +487,7 @@ const USING_ELECTRON = !!process.env.IS_ELECTRON
 const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+const IS_WINDOWS = process.platform === 'win32'
 const phoneLayout = usePhoneLayout()
 const enablePullToRefresh = computed(() => store.getters.getEnablePullToRefresh)
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API

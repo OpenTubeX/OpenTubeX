@@ -639,10 +639,18 @@
   white-space: pre-wrap;
   font-size: 14px;
   /* stylelint-disable-next-line liberty/use-logical-spec */
-  margin-left: -10px;
-  margin-inline-start: calc(var(--comment-avatar-size, 60px) + 10px);
+  margin-left: calc(var(--comment-avatar-size, 60px) + 10px);
   overflow-wrap: anywhere;
 }
+
+/* The text takes its direction from its content (`dir="auto"`), so physical
+   margins keep the avatar gutter on the UI's side when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
+.comment:dir(rtl) > .commentText {
+  margin-left: 0;
+  margin-right: calc(var(--comment-avatar-size, 60px) + 10px);
+}
+/* stylelint-enable liberty/use-logical-spec */
 
 .commentTranslation {
   margin-block: 2px;
@@ -652,13 +660,6 @@
 .commentTranslation .commentTranslationButton {
   max-inline-size: calc(100% - var(--comment-avatar-size, 60px));
 }
-
-/* stylelint-disable liberty/use-logical-spec */
-:global(body[dir='rtl'] .commentText) {
-  margin-left: initial;
-  margin-right: -10px;
-}
-/* stylelint-enable liberty/use-logical-spec */
 
 .commentPinned {
   font-weight: normal;

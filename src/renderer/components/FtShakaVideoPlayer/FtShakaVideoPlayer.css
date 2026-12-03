@@ -458,7 +458,9 @@
   /* stylelint-enable plugin/no-low-performance-animation-properties */
 }
 
-:deep(.playerFullscreenTitleOverlay:dir(rtl)) {
+/* The title takes its direction from its content (`dir="auto"`), so the
+   corner follows its container, which has the UI's direction. */
+:deep(:dir(rtl) > .playerFullscreenTitleOverlay) {
   left: initial;
   right: 5px;
 }

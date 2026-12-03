@@ -731,6 +731,7 @@ Settings:
       Show Icon: "Mostra la icona"
       Close to Tray: "Tanca a la safata"
       Minimize to Tray: "Minimitza a la safata"
+    Taskbar Media Buttons: Botons multimèdia a la miniatura de la barra de tasques
     Tray required for background refresh: "La icona de la safata és necessària mentre l’actualització de subscripcions en segon pla està activada."
     Show Video Menu Button: "Mostra els botons de menú als vídeos i les llistes de reproducció"
     Show Queue Menu Buttons: "Mostra els botons de menú a la cua"
@@ -1687,6 +1688,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Obre el gestor de perfils
     Refresh These Feeds Together: "Actualitza aquests canals alhora"
+    Show in New Content Feed: "Mostra al canal de contingut nou"
     Fetch Feed on Startup: Obtén el canal en iniciar
     Show New Content Feed: Mostra el canal de contingut nou
     RSS Feeds: Canals RSS
@@ -1856,6 +1858,7 @@ Settings:
       A-B Repeat: Repetició A-B
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
     Show Watch Dates: Mostra les dates de visualització
+    Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -3308,8 +3311,10 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Introduïu una paraula, un fragment de paraula o una frase, sense distinció entre majúscules i minúscules, per ocultar a tot l'OpenTubeX els vídeos, les llistes de reproducció i els canals que la continguin al títol original. Només s'exclouen Historial, Les vostres llistes de reproducció i els vídeos dins de llistes.
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
+    Minimum Views in Search Results: Amaga dels resultats de cerca els vídeos amb menys visualitzacions i carrega més resultats per compensar-ho. Els vídeos sense recompte de visualitzacions, les emissions en directe, les estrenes properes, els canals i les llistes de reproducció continuen visibles.
   Subscription Settings:
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
+    Show in New Content Feed: "La pestanya Nou i la secció Nou des de l'última visita de l'inici només mostren els tipus de contingut marcats."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions
     Fetch Feed on Startup: Si s'activa, l'OpenTubeX obté automàticament el canal de subscripcions en iniciar-se i en obrir una finestra nova.
     Show New Content Feed: Mostra una pestanya Nou amb els elements del canal de subscripcions que no hi eren en l'obtenció anterior.
@@ -3952,6 +3957,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Cerca a Twitch"
   Search Placeholder: "Categories i canals"
+  Following: "Seguint"
+  Offline: "Fora de línia"
+  No Followed Channels: "Encara no segueixes cap canal de Twitch."
+  No Followed Channels Live: "Cap dels canals que segueixes està en directe ara mateix."
 New Incognito Tab: Pestanya d’incògnit nova
 Incognito Tab: Pestanya d’incògnit
 Text Translation:

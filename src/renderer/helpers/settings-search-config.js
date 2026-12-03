@@ -15,6 +15,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'Extra Thumbnail Action Button',
   'Locale Preference',
   'System Tray',
+  'Taskbar Media Buttons',
   'New Tab Position',
   'Open Deep Links In New Window',
   'Region for Trending',

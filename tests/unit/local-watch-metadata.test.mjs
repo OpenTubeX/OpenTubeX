@@ -481,7 +481,7 @@ for (const state of ['cached', 'in flight']) {
     })
     // The video list starts this lookup for the original-language preference.
     const listTitle = getOembedTitle('testVideo01')
-    const finish = () => respond({ json: async () => ({ title: 'Original title' }) })
+    const finish = () => respond({ ok: true, status: 200, json: async () => ({ title: 'Original title' }) })
     if (state === 'cached') { finish(); await listTitle }
     const watch = await loadMetadata({ playability_status: { status: 'OK' }, basic_info: {}, page: [] }, 'entire_app', { getOembedTitle })
     assert.equal(watch.isLoading, false)

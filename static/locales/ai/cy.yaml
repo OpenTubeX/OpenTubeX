@@ -597,6 +597,7 @@ Settings:
       Show Icon: "Dangos eicon"
       Close to Tray: "Cau i'r hambwrdd"
       Minimize to Tray: "Lleihau i'r hambwrdd"
+    Taskbar Media Buttons: Botymau cyfryngau ar fawdlun y bar tasgau
     Tray required for background refresh: "Mae angen yr eicon hambwrdd tra bo diweddaru tanysgrifiadau yn y cefndir wedi’i alluogi."
     Show Video Menu Button: "Dangos botymau dewislen ar fideos a rhestrau chwarae"
     Show Queue Menu Buttons: "Dangos botymau dewislen yn y ciw"
@@ -1423,6 +1424,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Agor Rheoli Proffiliau
     Refresh These Feeds Together: "Adnewyddu'r ffrydiau hyn gyda'i gilydd"
+    Show in New Content Feed: "Dangos yn y ffrwd cynnwys newydd"
     Fetch Feed on Startup: Cyrchu'r ffrwd wrth gychwyn
     Show New Content Feed: Dangos y ffrwd cynnwys newydd
     RSS Feeds: Ffrydiau RSS
@@ -1554,6 +1556,7 @@ Settings:
       A-B Repeat: Ailadrodd A-B
       Full Screen Video Title: Teitl y fideo mewn ffenestr lawn a sgrin lawn
     Show Watch Dates: Dangos dyddiadau gwylio
+    Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
   Data Settings:
     Backup separate profile data: "Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffil hwnnw. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} broffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} phroffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny."
     Subscription cache file: "Mae'r ffeil hon ond yn storio fideos o'ch tanysgrifiadau, nid y sianeli. Dewiswch profiles.db neu allforiad tanysgrifiadau yn lle."
@@ -2782,8 +2785,10 @@ Tooltips:
     Shorten View Counts: Mae'n dangos cyfrif gwylwyr, sylwadau a hoffiadau sylwadau y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Dangosir yr union gyfrifon yn llawn bob amser.
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
+    Minimum Views in Search Results: Yn cuddio fideos â llai o olygon o ganlyniadau chwilio ac yn llwytho rhagor o ganlyniadau i wneud iawn amdanynt. Mae fideos heb gyfrif golygon, ffrydiau byw, premières i ddod, sianeli a rhestrau chwarae yn aros yn weladwy.
   Subscription Settings:
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
+    Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.
     Show New Content Feed: Mae'n dangos tab Newydd sy'n cynnwys eitemau o'r ffrwd tanysgrifiadau nad oeddent yn bresennol yn ystod y cyrchiad blaenorol.
     Enable RSS Feeds: Mae'n dangos tab RSS ar y dudalen Tanysgrifiadau gydag eitemau ffrydiau RSS neu Atom, fel y gallwch ddilyn crewyr ar lwyfannau eraill. Mae ei eitemau'n agor gyda yt-dlp.
@@ -3341,6 +3346,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Chwilio Twitch"
   Search Placeholder: "Categorïau a sianeli"
+  Following: "Yn dilyn"
+  Offline: "All-lein"
+  No Followed Channels: "Dydych chi ddim yn dilyn unrhyw sianeli Twitch eto."
+  No Followed Channels Live: "Does dim un o'r sianeli rydych chi'n eu dilyn yn fyw ar hyn o bryd."
 New Incognito Tab: Tab incognito newydd
 Incognito Tab: Tab incognito
 Text Translation:

@@ -34,6 +34,30 @@ export function getEnabledSubscriptionFeedSources(getters) {
   return feeds
 }
 
+/** The content types the New feed can include, in the order of its tabs */
+export const NEW_SUBSCRIPTION_FEED_CONTENT_TYPES = Object.freeze(['videos', 'shorts', 'live', 'posts', 'platforms', 'feeds'])
+
+/**
+ * Whether the New feed includes a content type. It includes every type the
+ * user has not excluded, so new types show up by default.
+ *
+ * @param {Record<string, unknown>} getters
+ * @param {string} type
+ */
+export function isNewSubscriptionFeedContentType(getters, type) {
+  const excluded = getters.getNewSubscriptionFeedExcludedTypes
+  return !Array.isArray(excluded) || !excluded.includes(type)
+}
+
+/**
+ * The enabled subscription feeds whose content the New feed includes.
+ *
+ * @param {Record<string, unknown>} getters
+ */
+export function getNewSubscriptionFeedSources(getters) {
+  return getEnabledSubscriptionFeedSources(getters).filter(feed => isNewSubscriptionFeedContentType(getters, feed.category))
+}
+
 /**
  * Applies the New feed's seen, history, filtering, deduplication, per-channel,
  * and sorting rules to cached subscription entries.

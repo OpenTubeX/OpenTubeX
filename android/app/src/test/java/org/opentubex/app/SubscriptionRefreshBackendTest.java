@@ -130,6 +130,45 @@ public class SubscriptionRefreshBackendTest {
             return page;
         });
         assertEquals(0, result.getJSONArray("videos").length());
+        assertTrue(SubscriptionRefreshHttpClient.hasNoEntries(result));
+    }
+
+    @Test
+    public void channelWithoutShortsAsksItsTabFirstAndKeepsTheMissingFeedsAsFallbacks() throws Exception {
+        JSONArray requests = new JSONArray()
+            .put(new JSONObject().put("format", "rss"))
+            .put(new JSONObject().put("format", "localPlaylist"))
+            .put(new JSONObject().put("format", "local").put("body", "{\"browseId\":\"%CHANNEL%\",\"params\":\"shorts\"}"));
+        List<String> formats = new ArrayList<>();
+        // Its first Short is found on the tab, without asking the missing feed and playlist.
+        String shortsTab = channelPage("UCtest", "shorts").toString();
+        JSONObject result = SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+            formats.add(request.getString("format"));
+            return shortsTab;
+        }, true);
+        assertEquals("local", result.getString("backgroundFormat"));
+        assertFalse(SubscriptionRefreshHttpClient.hasNoEntries(result));
+        assertEquals(List.of("local"), formats);
+
+        formats.clear();
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", requests), "UCtest", (request, type, id) -> {
+            formats.add(request.getString("format"));
+            throw new IOException("HTTP 500");
+        }, true));
+        assertEquals(List.of("local", "rss", "localPlaylist"), formats);
+
+        // The preferred backend's feed is still asked before the fallback backend.
+        JSONArray fallbackRequests = new JSONArray()
+            .put(new JSONObject().put("format", "rss").put("url", "https://instance.example/feed/playlist/%PLAYLIST%"))
+            .put(new JSONObject().put("format", "invidious").put("url", "https://instance.example/api/v1/channels/%CHANNEL%/shorts"))
+            .put(new JSONObject().put("format", "rss").put("url", "https://www.youtube.com/feeds/videos.xml?playlist_id=%PLAYLIST%"))
+            .put(new JSONObject().put("format", "local").put("url", "https://www.youtube.com/youtubei/v1/browse"));
+        formats.clear();
+        assertThrows(IOException.class, () -> SubscriptionRefreshHttpClient.fetch(feed("shorts", fallbackRequests), "UCtest", (request, type, id) -> {
+            formats.add(new java.net.URL(request.getString("url")).getHost() + " " + request.getString("format"));
+            throw new IOException("HTTP 500");
+        }, true));
+        assertEquals(List.of("instance.example invidious", "instance.example rss", "www.youtube.com local", "www.youtube.com rss"), formats);
     }
 
     @Test

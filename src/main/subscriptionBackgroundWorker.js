@@ -43,14 +43,22 @@ let uploadChannels = null
  * @type {Map<string, { videoId: string, published: number }[]>}
  */
 const shortDates = new Map()
+/**
+ * Channels whose last Shorts refresh found none, so the next one asks their
+ * Shorts tab before the RSS feed and playlist, which are missing for them.
+ * @type {Set<string>}
+ */
+const channelsWithoutShorts = new Set()
 
 const scheduler = createSubscriptionBackgroundScheduler({
   fetchChannel: async (configuration, feed, channel, signal) => {
     const cachedShorts = feed === 'shorts' ? shortDates.get(channel) : undefined
     const payload = await fetchBackgroundSubscriptionChannel(configuration, feed, channel, signal, fetchText, async payload => ({
       backgroundFormat: 'entries', entries: await parseAndEnrichBackgroundFeed(payload, feed, channel, configuration.instanceUrl, fetchText, signal, cachedShorts, configuration.language)
-    }))
+    }), { withoutShorts: feed === 'shorts' && channelsWithoutShorts.has(channel) })
     if (feed === 'shorts' && payload?.backgroundFormat === 'entries') {
+      if (payload.entries.length === 0) channelsWithoutShorts.add(channel)
+      else channelsWithoutShorts.delete(channel)
       const dates = new Map((cachedShorts ?? []).map(({ videoId, published }) => [videoId, published]))
       for (const { videoId, published } of payload.entries) if (Number.isFinite(published)) dates.set(videoId, published)
       // The playlist, the longest Shorts source, lists the newest 100 Shorts

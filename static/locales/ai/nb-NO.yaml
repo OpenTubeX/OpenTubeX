@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Vis ikon"
       Close to Tray: "Lukk til systemstatusfeltet"
       Minimize to Tray: "Minimer til systemstatusfeltet"
+    Taskbar Media Buttons: Medieknapper på oppgavelinjens miniatyrbilde
     Tray required for background refresh: "Ikonet i systemstatusfeltet kreves mens oppdatering av abonnementer i bakgrunnen er aktivert."
     Show Video Menu Button: "Vis menyknapper på videoer og spillelister"
     Show Queue Menu Buttons: "Vis menyknapper i køen"
@@ -1420,6 +1421,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Åpne profilbehandler
     Refresh These Feeds Together: "Oppdater disse innholdsstrømmene samtidig"
+    Show in New Content Feed: "Vis i strømmen med nytt innhold"
     Fetch Feed on Startup: Hent informasjonsstrøm ved oppstart
     Show New Content Feed: Vis informasjonsstrøm med nytt innhold
     RSS Feeds: RSS-strømmer
@@ -1550,6 +1552,7 @@ Settings:
       A-B Repeat: A-B-gjentakelse
       Full Screen Video Title: Videotittel i fullt vindu og fullskjerm
     Show Watch Dates: Vis seerdatoer
+    Minimum Views in Search Results: Minste antall visninger i søkeresultater
   Data Settings:
     Backup separate profile data: "Denne sikkerhetskopien inneholder også dataene til {count} separat profil, som gjenopprettes i den profilen. | Denne sikkerhetskopien inneholder også dataene til {count} separate profiler, som gjenopprettes i disse profilene."
     Subscription cache file: "Denne filen mellomlagrer bare videoene fra abonnementene dine, ikke kanalene. Velg profiles.db eller en eksport av abonnementer i stedet."
@@ -2749,8 +2752,10 @@ Tooltips:
     Shorten View Counts: Viser antall visninger, kommentarer og likerklikk på kommentarer i den forkortede formen YouTube allerede har avrundet til, for eksempel 14k i stedet for 14 000. Nøyaktige tall vises alltid i sin helhet.
     Blocked Items: Skjul fjerner videoer, spillelister og kanaler som samsvarer med listene nedenfor. Gjør uskarp viser dem uskarpe til du avslører dem. Vis ignorerer listene.
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
+    Minimum Views in Search Results: Skjuler videoer med færre visninger fra søkeresultatene og laster inn flere resultater for å erstatte dem. Videoer uten visningstall, direktesendinger, kommende premierer, kanaler og spillelister forblir synlige.
   Subscription Settings:
     Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres de andre avkryssede rett etterpå. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
+    Show in New Content Feed: "Fanen Nytt og delen Nytt siden forrige besøk på startsiden viser bare de avkryssede innholdstypene."
     Fetch Feed on Startup: Når dette er slått på, henter OpenTubeX automatisk abonnementsstrømmen ved oppstart og når et nytt vindu åpnes.
     Show New Content Feed: Viser en Ny-fane med elementer i abonnementsstrømmen som ikke var med forrige gang den ble hentet.
     Enable RSS Feeds: Viser en RSS-fane på Abonnementer-siden med elementene fra RSS- eller Atom-strømmer, slik at du kan følge skapere på andre plattformer. Elementene åpnes med yt-dlp.
@@ -3306,6 +3311,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Søk på Twitch"
   Search Placeholder: "Kategorier og kanaler"
+  Following: "Følger"
+  Offline: "Frakoblet"
+  No Followed Channels: "Du følger ingen Twitch-kanaler ennå."
+  No Followed Channels Live: "Ingen av kanalene du følger, er direkte akkurat nå."
 New Incognito Tab: Ny inkognitofane
 Incognito Tab: Inkognitofane
 Text Translation:

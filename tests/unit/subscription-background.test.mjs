@@ -76,6 +76,34 @@ function channelPage(id, urls, layout = 'twoColumnBrowseResultsRenderer') {
   }
 }
 
+test('background Shorts refresh asks a channel without Shorts for its tab first, and keeps the missing feeds as fallbacks', async () => {
+  const requests = createBackgroundSubscriptionRequests({ useRss: true })
+  const formats = []
+  const fetchShorts = (tab) => fetchBackgroundSubscriptionChannel({ requests }, 'shorts', 'UCtest', new AbortController().signal, async request => {
+    formats.push(request.format)
+    if (request.format !== 'local') throw new Error('HTTP 404')
+    return tab()
+  }, undefined, { withoutShorts: true })
+
+  // Its first Short is found on the tab, without asking the missing feed and playlist.
+  const result = await fetchShorts(() => JSON.stringify(channelPage('UCtest', ['/@channel/shorts', '/@channel/videos'])))
+  assert.equal(result.backgroundFormat, 'local')
+  assert.deepEqual(formats, ['local'])
+
+  formats.length = 0
+  await assert.rejects(fetchShorts(() => { throw new Error('HTTP 500') }))
+  assert.deepEqual(formats, ['local', 'rss', 'localPlaylist'])
+
+  // The preferred backend's feed is still asked before the fallback backend.
+  const fallbackRequests = createBackgroundSubscriptionRequests({ backend: 'invidious', fallback: true, instanceUrl: 'https://instance.example' })
+  const asked = []
+  await assert.rejects(fetchBackgroundSubscriptionChannel({ requests: fallbackRequests }, 'shorts', 'UCtest', new AbortController().signal, async request => {
+    asked.push(`${new URL(request.url).hostname} ${request.format}`)
+    throw new Error('HTTP 500')
+  }, undefined, { withoutShorts: true }))
+  assert.deepEqual(asked, ['instance.example invidious', 'instance.example rss', 'www.youtube.com local', 'www.youtube.com rss', 'www.youtube.com localPlaylist'])
+})
+
 for (const [feed, path] of Object.entries({ shorts: 'shorts', live: 'streams', posts: 'posts' })) {
   for (const useRss of [true, false]) {
     test(`background ${feed} refresh accepts a confirmed missing tab, RSS=${useRss}`, async () => {

@@ -601,6 +601,7 @@ Settings:
       Show Icon: "Pictogram tonen"
       Close to Tray: "Sluiten naar systeemvak"
       Minimize to Tray: "Minimaliseren naar systeemvak"
+    Taskbar Media Buttons: Mediaknoppen op de miniatuur in de taakbalk
     Tray required for background refresh: "Het systeemvakpictogram is vereist zolang het vernieuwen van abonnementen op de achtergrond is ingeschakeld."
     Show Video Menu Button: "Menuknoppen bij video’s en afspeellijsten tonen"
     Show Queue Menu Buttons: "Menuknoppen in de wachtrij tonen"
@@ -1435,6 +1436,7 @@ Settings:
   Subscription Settings:
     Open Profile Manager: Profielbeheer openen
     Refresh These Feeds Together: "Deze feeds samen vernieuwen"
+    Show in New Content Feed: "Tonen in de feed met nieuwe inhoud"
     Fetch Feed on Startup: Feed ophalen bij opstarten
     Show New Content Feed: Feed met nieuwe content tonen
     RSS Feeds: RSS-feeds
@@ -1568,6 +1570,7 @@ Settings:
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
     Show Watch Dates: Kijkdatums weergeven
+    Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -2812,8 +2815,10 @@ Tooltips:
     Shorten View Counts: Toont aantallen weergaven, reacties en vind-ik-leuks bij reacties die YouTube al verkort heeft afgerond, bijvoorbeeld 14K in plaats van 14.000. Exacte aantallen worden altijd volledig weergegeven.
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
+    Minimum Views in Search Results: Verbergt video's met minder weergaven in de zoekresultaten en laadt meer resultaten om dit aan te vullen. Video's zonder aantal weergaven, livestreams, aankomende premières, kanalen en afspeellijsten blijven zichtbaar.
   Subscription Settings:
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
+    Show in New Content Feed: "Het tabblad Nieuw en het onderdeel Nieuw sinds je laatste bezoek op de startpagina tonen alleen de aangevinkte soorten inhoud."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.
     Show New Content Feed: Toont een tabblad Nieuw met items uit de abonnementsfeed die bij de vorige ophaalactie nog niet aanwezig waren.
     Enable RSS Feeds: Toont een RSS-tabblad op de pagina Abonnementen met de items van RSS- of Atom-feeds, zodat je makers op andere platforms kunt volgen. De items worden geopend met yt-dlp.
@@ -3375,6 +3380,10 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Zoeken op Twitch"
   Search Placeholder: "Categorieën en kanalen"
+  Following: "Gevolgd"
+  Offline: "Offline"
+  No Followed Channels: "Je volgt nog geen Twitch-kanalen."
+  No Followed Channels Live: "Geen van de kanalen die je volgt is nu live."
 New Incognito Tab: Nieuw incognitotabblad
 Incognito Tab: Incognitotabblad
 Text Translation:
