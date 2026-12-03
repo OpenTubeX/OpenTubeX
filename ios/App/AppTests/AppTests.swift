@@ -719,45 +719,60 @@ final class AppTests: XCTestCase {
         }
     }
 
+    /// Runs `body` with 360p as the default quality, which shows playback
+    /// working as well as a higher one. CI reaches YouTube through a proxy on a
+    /// home connection, and two simulators playing at 720p60 can exceed it.
+    private func withLowPlaybackQuality(_ body: () async throws -> Void) async throws {
+        let quality = try await evaluate("testStore.getters.getDefaultQuality") as? String ?? "720"
+        _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', '360')")
+        do {
+            try await body()
+        } catch {
+            _ = try? await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', quality)", arguments: ["quality": quality])
+            throw error
+        }
+        _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', quality)", arguments: ["quality": quality])
+    }
+
     func testPlaybackTabTeardown() async throws {
         try await openApplication()
         _ = try await evaluate("window.iosLifecycleTabs = []; window.iosVisiblePlayer = () => document.querySelector('.tabContent[aria-hidden=false] video'); true")
-        do {
-            _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
-            try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
-            _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0'); true")
-            try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
-            _ = try await webView.callPageScript("window.iosFirstTabPlayer = iosVisiblePlayer(); await iosFirstTabPlayer.play()")
-            try await wait("iosFirstTabPlayer.currentTime > 1 && !iosFirstTabPlayer.paused", timeout: 30)
-            _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
-            try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
-            _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/jNQXAC9IVRw?oneTimeTimestamp=0'); true")
-            try await wait("iosVisiblePlayer() !== iosFirstTabPlayer", timeout: 30)
-            try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
-            _ = try await webView.callPageScript("window.iosSecondTabPlayer = iosVisiblePlayer(); await iosSecondTabPlayer.play()")
-            try await wait("iosSecondTabPlayer.currentTime > 2 && !iosSecondTabPlayer.paused && iosFirstTabPlayer.paused && !iosFirstTabPlayer.ended", timeout: 30)
-            let playing = try await evaluate("Array.from(document.querySelectorAll('video')).filter(video => !video.paused).length") as? Int
-            XCTAssertEqual(playing, 1)
-            _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[1]).closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose').click(); true")
-            try await wait("!iosSecondTabPlayer.isConnected && iosSecondTabPlayer.paused", timeout: 15)
-            _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[0]).click(); true")
-            try await wait("iosVisiblePlayer() === iosFirstTabPlayer && iosFirstTabPlayer.readyState >= 2", timeout: 30)
-            _ = try await webView.callPageScript("await iosFirstTabPlayer.play()")
-            try await wait("!iosFirstTabPlayer.paused")
-            _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[0]).closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose').click(); true")
-            try await wait("!iosFirstTabPlayer.isConnected && iosFirstTabPlayer.paused && iosSecondTabPlayer.paused", timeout: 15)
-        } catch {
-            _ = try? await evaluate("for (const id of iosLifecycleTabs) { Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === id)?.closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose')?.click(); } true")
-            throw error
+        try await withLowPlaybackQuality {
+            do {
+                _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
+                try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
+                _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0'); true")
+                try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
+                _ = try await webView.callPageScript("window.iosFirstTabPlayer = iosVisiblePlayer(); await iosFirstTabPlayer.play()")
+                try await wait("iosFirstTabPlayer.currentTime > 1 && !iosFirstTabPlayer.paused", timeout: 30)
+                _ = try await evaluate("window.iosPreviousTabId = testStore.getters.getActiveTabId; document.querySelector('.capacitorTabletNewTab').click(); true")
+                try await wait("testStore.getters.getActiveTabId !== iosPreviousTabId")
+                _ = try await evaluate("iosLifecycleTabs.push(testStore.getters.getActiveTabId); testRouter.push('/watch/jNQXAC9IVRw?oneTimeTimestamp=0'); true")
+                try await wait("iosVisiblePlayer() !== iosFirstTabPlayer", timeout: 30)
+                try await waitForPlayback("iosVisiblePlayer()?.readyState >= 2")
+                _ = try await webView.callPageScript("window.iosSecondTabPlayer = iosVisiblePlayer(); await iosSecondTabPlayer.play()")
+                try await wait("iosSecondTabPlayer.currentTime > 2 && !iosSecondTabPlayer.paused && iosFirstTabPlayer.paused && !iosFirstTabPlayer.ended", timeout: 30)
+                let playing = try await evaluate("Array.from(document.querySelectorAll('video')).filter(video => !video.paused).length") as? Int
+                XCTAssertEqual(playing, 1)
+                _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[1]).closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose').click(); true")
+                try await wait("!iosSecondTabPlayer.isConnected && iosSecondTabPlayer.paused", timeout: 15)
+                _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[0]).click(); true")
+                try await wait("iosVisiblePlayer() === iosFirstTabPlayer && iosFirstTabPlayer.readyState >= 2", timeout: 30)
+                _ = try await webView.callPageScript("await iosFirstTabPlayer.play()")
+                try await wait("!iosFirstTabPlayer.paused")
+                _ = try await evaluate("Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === iosLifecycleTabs[0]).closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose').click(); true")
+                try await wait("!iosFirstTabPlayer.isConnected && iosFirstTabPlayer.paused && iosSecondTabPlayer.paused", timeout: 15)
+            } catch {
+                _ = try? await evaluate("for (const id of iosLifecycleTabs) { Array.from(document.querySelectorAll('.capacitorTabletTabTarget')).find(tab => tab.dataset.tabId === id)?.closest('.capacitorTabletTab').querySelector('.capacitorTabletTabClose')?.click(); } true")
+                throw error
+            }
         }
     }
 
     func testSustainedPlayback() async throws {
         try await openApplication()
-        let quality = try await evaluate("testStore.getters.getDefaultQuality") as? String ?? "720"
-        do {
+        try await withLowPlaybackQuality {
             try await closeEarlierPlayers()
-            _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', '480')")
             _ = try await webView.callPageScript("await testRouter.push('/watch/aqz-KE-bpKQ?oneTimeTimestamp=0')")
             try await waitForPlayback("iosVisibleVideo()?.readyState >= 2")
             _ = try await webView.callPageScript("window.iosSustainedPlayer = iosVisibleVideo(); await iosSustainedPlayer.play()")
@@ -765,11 +780,7 @@ final class AppTests: XCTestCase {
             // Leave the real player running without driving its JavaScript timers.
             try await Task.sleep(nanoseconds: 90_000_000_000)
             try await wait("iosVisibleVideo() === iosSustainedPlayer && iosSustainedPlayer.currentTime > 80 && !iosSustainedPlayer.paused", timeout: 1)
-        } catch {
-            _ = try? await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', quality)", arguments: ["quality": quality])
-            throw error
         }
-        _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultQuality', quality)", arguments: ["quality": quality])
     }
 }
 
