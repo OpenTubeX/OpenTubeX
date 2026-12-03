@@ -1640,7 +1640,7 @@ Settings:
     Session Expired: '同期サーバーのセッションの有効期限が切れました。同期を再開するには、もう一度サインインしてください。'
     Privacy Passphrase Too Short: 'プライバシーパスフレーズは 12 文字以上にする必要があります'
     Privacy Passphrase Matches Password: 'プライバシーパスフレーズはアカウントのパスワードと異なる必要があります'
-    Recovery Phrase Typo: '入力ミスのある復元フレーズのようです。各単語とその順序を確認してください。'
+    Recovery Phrase Typo: '入力ミスのあるリカバリーフレーズのようです。各単語とその順序を確認してください。'
     Server Temporarily Unavailable: '同期サーバーは一時的に利用できません (HTTP {status})。後で同期を再試行します。'
     Server Timed Out: '同期サーバーへのリクエストがタイムアウトしました'
     Changed During Sync:

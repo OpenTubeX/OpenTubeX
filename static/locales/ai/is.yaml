@@ -1640,11 +1640,11 @@ Settings:
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
-    Incorrect Privacy Passphrase: 'Rangur persónuverndarlykilfrasi eða skemmd samstillingargögn'
+    Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'
     Session Expired: 'Lota samstillingarþjónsins er útrunnin. Skráðu þig inn aftur til að halda samstillingu áfram.'
-    Privacy Passphrase Too Short: 'Persónuverndarlykilfrasinn verður að vera að minnsta kosti 12 stafir'
-    Privacy Passphrase Matches Password: 'Persónuverndarlykilfrasinn verður að vera frábrugðinn lykilorði aðgangsins'
-    Recovery Phrase Typo: 'Þetta lítur út eins og endurheimtarfrasi með innsláttarvillu. Athugaðu hvert orð og röð þeirra.'
+    Privacy Passphrase Too Short: 'Persónuverndarleyndasetningin verður að vera að minnsta kosti 12 stafir'
+    Privacy Passphrase Matches Password: 'Persónuverndarleyndasetningin verður að vera frábrugðinn lykilorði aðgangsins'
+    Recovery Phrase Typo: 'Þetta lítur út eins og endurheimtarsetning með innsláttarvillu. Athugaðu hvert orð og röð þeirra.'
     Server Temporarily Unavailable: 'Samstillingarþjónninn er tímabundið ekki tiltækur (HTTP {status}). Reynt verður að samstilla aftur síðar.'
     Server Timed Out: 'Tímamörk beiðni til samstillingarþjóns runnu út'
     Changed During Sync:

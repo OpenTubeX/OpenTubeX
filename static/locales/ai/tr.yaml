@@ -1636,10 +1636,10 @@ Settings:
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
-    Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası ifadesi veya bozuk eşitleme verileri'
+    Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'
     Session Expired: 'Eşitleme sunucusu oturumunun süresi doldu. Eşitlemeye devam etmek için yeniden oturum açın.'
-    Privacy Passphrase Too Short: 'Gizlilik parolası ifadesi en az 12 karakter olmalıdır'
-    Privacy Passphrase Matches Password: 'Gizlilik parolası ifadesi hesap parolasından farklı olmalıdır'
+    Privacy Passphrase Too Short: 'Gizlilik parolası en az 12 karakter olmalıdır'
+    Privacy Passphrase Matches Password: 'Gizlilik parolası hesap parolasından farklı olmalıdır'
     Recovery Phrase Typo: 'Bu, yazım hatası olan bir kurtarma ifadesine benziyor. Her sözcüğü ve sırasını kontrol edin.'
     Server Temporarily Unavailable: 'Eşitleme sunucusu geçici olarak kullanılamıyor (HTTP {status}). Eşitleme daha sonra yeniden denenecek.'
     Server Timed Out: 'Eşitleme sunucusu isteği zaman aşımına uğradı'

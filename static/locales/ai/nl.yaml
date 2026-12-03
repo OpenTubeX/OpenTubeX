@@ -1664,10 +1664,10 @@ Settings:
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
-    Incorrect Privacy Passphrase: 'Onjuiste privacywachtwoordzin of beschadigde synchronisatiegegevens'
+    Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'
     Session Expired: 'De sessie bij de synchronisatieserver is verlopen. Log opnieuw in om verder te synchroniseren.'
-    Privacy Passphrase Too Short: 'De privacywachtwoordzin moet minstens 12 tekens lang zijn'
-    Privacy Passphrase Matches Password: 'De privacywachtwoordzin moet verschillen van het accountwachtwoord'
+    Privacy Passphrase Too Short: 'De privacywachtzin moet minstens 12 tekens lang zijn'
+    Privacy Passphrase Matches Password: 'De privacywachtzin moet verschillen van het accountwachtwoord'
     Recovery Phrase Typo: 'Dit lijkt op een herstelzin met een typefout. Controleer elk woord en de volgorde.'
     Server Temporarily Unavailable: 'De synchronisatieserver is tijdelijk niet beschikbaar (HTTP {status}). Synchronisatie wordt later opnieuw geprobeerd.'
     Server Timed Out: 'Het verzoek aan de synchronisatieserver is verlopen'

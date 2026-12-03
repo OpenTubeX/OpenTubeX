@@ -1637,11 +1637,11 @@ Settings:
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
-    Incorrect Privacy Passphrase: 'Frazenn-dremen prevezded fall pe roadennoù goubredañ breinet'
+    Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'
     Session Expired: 'Echu eo an estez gant ar servijer goubredañ. Kevreit en-dro evit kenderc’hel da c’houbredañ.'
-    Privacy Passphrase Too Short: 'Ret eo d’ar frazenn-dremen prevezded bezañ 12 arouezenn d’an nebeutañ'
-    Privacy Passphrase Matches Password: 'Ret eo d’ar frazenn-dremen prevezded bezañ disheñvel diouzh ger-tremen ar gont'
-    Recovery Phrase Typo: 'Seblantout a ra bezañ ur frazenn adtapout gant ur fazi skrivañ. Gwiriit pep ger hag o urzh.'
+    Privacy Passphrase Too Short: 'Ret eo d’al lavarenn-dremen brevezded bezañ 12 arouezenn d’an nebeutañ'
+    Privacy Passphrase Matches Password: 'Ret eo d’al lavarenn-dremen brevezded bezañ disheñvel diouzh ger-tremen ar gont'
+    Recovery Phrase Typo: 'Seblantout a ra bezañ ul lavarenn-adtapout gant ur fazi skrivañ. Gwiriit pep ger hag o urzh.'
     Server Temporarily Unavailable: 'Dihegerz eo ar servijer goubredañ evit ar mare (HTTP {status}). Klasket e vo goubredañ en-dro diwezhatoc’h.'
     Server Timed Out: 'Re hir eo bet ar goulenn d’ar servijer goubredañ'
     Changed During Sync:

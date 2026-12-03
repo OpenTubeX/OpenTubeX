@@ -1680,10 +1680,10 @@ Settings:
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Ikke-understøttede eller ugyldige krypterede synkroniseringsdata'
-    Incorrect Privacy Passphrase: 'Forkert privatlivsadgangssætning eller beskadigede synkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Forkert adgangssætning til beskyttelse af personlige oplysninger eller beskadigede synkroniseringsdata'
     Session Expired: 'Sessionen hos synkroniseringsserveren er udløbet. Log ind igen for at fortsætte synkroniseringen.'
-    Privacy Passphrase Too Short: 'Privatlivsadgangssætningen skal være mindst 12 tegn'
-    Privacy Passphrase Matches Password: 'Privatlivsadgangssætningen skal være forskellig fra kontoens adgangskode'
+    Privacy Passphrase Too Short: 'Adgangssætningen til beskyttelse af personlige oplysninger skal være mindst 12 tegn'
+    Privacy Passphrase Matches Password: 'Adgangssætningen til beskyttelse af personlige oplysninger skal være forskellig fra kontoens adgangskode'
     Recovery Phrase Typo: 'Dette ligner en gendannelsessætning med en tastefejl. Tjek hvert ord og deres rækkefølge.'
     Server Temporarily Unavailable: 'Synkroniseringsserveren er midlertidigt utilgængelig (HTTP {status}). Synkroniseringen prøver igen senere.'
     Server Timed Out: 'Anmodningen til synkroniseringsserveren fik timeout'

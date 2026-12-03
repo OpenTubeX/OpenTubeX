@@ -1961,10 +1961,10 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
-    Incorrect Privacy Passphrase: 'Frase de pas de privadesa incorrecta o dades de sincronització malmeses'
+    Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'
     Session Expired: 'La sessió del servidor de sincronització ha caducat. Torneu a iniciar la sessió per reprendre la sincronització.'
-    Privacy Passphrase Too Short: 'La frase de pas de privadesa ha de tenir com a mínim 12 caràcters'
-    Privacy Passphrase Matches Password: 'La frase de pas de privadesa ha de ser diferent de la contrasenya del compte'
+    Privacy Passphrase Too Short: 'La frase de contrasenya de privadesa ha de tenir com a mínim 12 caràcters'
+    Privacy Passphrase Matches Password: 'La frase de contrasenya de privadesa ha de ser diferent de la contrasenya del compte'
     Recovery Phrase Typo: 'Sembla una frase de recuperació amb un error tipogràfic. Comproveu cada paraula i el seu ordre.'
     Server Temporarily Unavailable: 'El servidor de sincronització no està disponible temporalment (HTTP {status}). La sincronització es tornarà a intentar més tard.'
     Server Timed Out: 'La sol·licitud al servidor de sincronització ha esgotat el temps d’espera'

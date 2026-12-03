@@ -1567,10 +1567,10 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
-    Incorrect Privacy Passphrase: 'Vale privaatsusparoolifraas või rikutud sünkroonimisandmed'
+    Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'
     Session Expired: 'Sünkroonimisserveri seanss aegus. Sünkroonimise jätkamiseks logi uuesti sisse.'
-    Privacy Passphrase Too Short: 'Privaatsusparoolifraas peab olema vähemalt 12 märki pikk'
-    Privacy Passphrase Matches Password: 'Privaatsusparoolifraas peab erinema konto paroolist'
+    Privacy Passphrase Too Short: 'Privaatsuse salafraas peab olema vähemalt 12 märki pikk'
+    Privacy Passphrase Matches Password: 'Privaatsuse salafraas peab erinema konto paroolist'
     Recovery Phrase Typo: 'See näib olevat trükiveaga taastefraas. Kontrolli iga sõna ja nende järjekorda.'
     Server Temporarily Unavailable: 'Sünkroonimisserver pole ajutiselt saadaval (HTTP {status}). Sünkroonimist proovitakse hiljem uuesti.'
     Server Timed Out: 'Sünkroonimisserveri päring aegus'

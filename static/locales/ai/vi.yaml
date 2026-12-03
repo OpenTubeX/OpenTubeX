@@ -1641,10 +1641,10 @@ Settings:
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
-    Incorrect Privacy Passphrase: 'Cụm mật khẩu quyền riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
+    Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
     Session Expired: 'Phiên máy chủ đồng bộ đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ.'
-    Privacy Passphrase Too Short: 'Cụm mật khẩu quyền riêng tư phải có ít nhất 12 ký tự'
-    Privacy Passphrase Matches Password: 'Cụm mật khẩu quyền riêng tư phải khác mật khẩu tài khoản'
+    Privacy Passphrase Too Short: 'Cụm mật khẩu riêng tư phải có ít nhất 12 ký tự'
+    Privacy Passphrase Matches Password: 'Cụm mật khẩu riêng tư phải khác mật khẩu tài khoản'
     Recovery Phrase Typo: 'Đây có vẻ là cụm từ khôi phục bị gõ sai. Hãy kiểm tra từng từ và thứ tự của chúng.'
     Server Temporarily Unavailable: 'Máy chủ đồng bộ tạm thời không khả dụng (HTTP {status}). Việc đồng bộ sẽ được thử lại sau.'
     Server Timed Out: 'Yêu cầu tới máy chủ đồng bộ đã hết thời gian chờ'

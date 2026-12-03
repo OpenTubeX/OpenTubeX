@@ -1660,10 +1660,10 @@ Settings:
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguranza de NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Datos de sincronización cifrados non compatibles ou non válidos'
-    Incorrect Privacy Passphrase: 'Frase de contrasinal de privacidade incorrecta ou datos de sincronización danados'
+    Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorrecta ou datos de sincronización danados'
     Session Expired: 'A sesión do servidor de sincronización caducou. Inicia sesión de novo para retomar a sincronización.'
-    Privacy Passphrase Too Short: 'A frase de contrasinal de privacidade debe ter polo menos 12 caracteres'
-    Privacy Passphrase Matches Password: 'A frase de contrasinal de privacidade debe ser distinta do contrasinal da conta'
+    Privacy Passphrase Too Short: 'A frase secreta de privacidade debe ter polo menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'A frase secreta de privacidade debe ser distinta do contrasinal da conta'
     Recovery Phrase Typo: 'Parece unha frase de recuperación cun erro tipográfico. Revisa cada palabra e a súa orde.'
     Server Temporarily Unavailable: 'O servidor de sincronización non está dispoñible temporalmente (HTTP {status}). A sincronización volverá tentarse máis tarde.'
     Server Timed Out: 'Esgotouse o tempo de espera da solicitude ao servidor de sincronización'

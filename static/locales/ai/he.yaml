@@ -1664,11 +1664,11 @@ Settings:
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'נתוני סנכרון מוצפנים לא נתמכים או לא תקינים'
-    Incorrect Privacy Passphrase: 'משפט סיסמה לפרטיות שגוי או נתוני סנכרון פגומים'
+    Incorrect Privacy Passphrase: 'ביטוי סיסמה לפרטיות שגוי או נתוני סנכרון פגומים'
     Session Expired: 'תוקף ההפעלה בשרת הסנכרון פג. יש להתחבר מחדש כדי להמשיך לסנכרן.'
-    Privacy Passphrase Too Short: 'משפט הסיסמה לפרטיות חייב להכיל לפחות 12 תווים'
-    Privacy Passphrase Matches Password: 'משפט הסיסמה לפרטיות חייב להיות שונה מסיסמת החשבון'
-    Recovery Phrase Typo: 'נראה שזה משפט שחזור עם שגיאת הקלדה. יש לבדוק כל מילה ואת הסדר שלהן.'
+    Privacy Passphrase Too Short: 'ביטוי הסיסמה לפרטיות חייב להכיל לפחות 12 תווים'
+    Privacy Passphrase Matches Password: 'ביטוי הסיסמה לפרטיות חייב להיות שונה מסיסמת החשבון'
+    Recovery Phrase Typo: 'נראה שזה ביטוי שחזור עם שגיאת הקלדה. יש לבדוק כל מילה ואת הסדר שלהן.'
     Server Temporarily Unavailable: 'שרת הסנכרון אינו זמין זמנית (HTTP {status}). הסנכרון ינסה שוב מאוחר יותר.'
     Server Timed Out: 'הבקשה לשרת הסנכרון חרגה מהזמן המוקצב'
     Changed During Sync:

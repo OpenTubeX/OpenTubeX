@@ -1645,10 +1645,10 @@ Settings:
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
-    Incorrect Privacy Passphrase: 'Netočna zaporka privatnosti ili oštećeni podaci sinkronizacije'
+    Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'
     Session Expired: 'Sesija poslužitelja za sinkronizaciju je istekla. Ponovno se prijavite za nastavak sinkronizacije.'
-    Privacy Passphrase Too Short: 'Zaporka privatnosti mora imati najmanje 12 znakova'
-    Privacy Passphrase Matches Password: 'Zaporka privatnosti mora se razlikovati od lozinke računa'
+    Privacy Passphrase Too Short: 'Pristupna fraza za privatnost mora imati najmanje 12 znakova'
+    Privacy Passphrase Matches Password: 'Pristupna fraza za privatnost mora se razlikovati od lozinke računa'
     Recovery Phrase Typo: 'Ovo izgleda kao fraza za oporavak s tipfelerom. Provjerite svaku riječ i njihov redoslijed.'
     Server Temporarily Unavailable: 'Poslužitelj za sinkronizaciju privremeno je nedostupan (HTTP {status}). Sinkronizacija će se ponovno pokušati kasnije.'
     Server Timed Out: 'Zahtjev prema poslužitelju za sinkronizaciju je istekao'

@@ -1678,10 +1678,10 @@ Settings:
     Import backup formats: "Подржани формати: OpenTubeX (.zip), NewPipe резервна копија (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Неподржани или неважећи шифровани подаци синхронизације'
-    Incorrect Privacy Passphrase: 'Нетачна лозинка приватности или оштећени подаци синхронизације'
+    Incorrect Privacy Passphrase: 'Нетачна тајна фраза за приватност или оштећени подаци синхронизације'
     Session Expired: 'Сесија сервера за синхронизацију је истекла. Пријавите се поново да бисте наставили синхронизацију.'
-    Privacy Passphrase Too Short: 'Лозинка приватности мора имати најмање 12 знакова'
-    Privacy Passphrase Matches Password: 'Лозинка приватности мора се разликовати од лозинке налога'
+    Privacy Passphrase Too Short: 'Тајна фраза за приватност мора имати најмање 12 знакова'
+    Privacy Passphrase Matches Password: 'Тајна фраза за приватност мора се разликовати од лозинке налога'
     Recovery Phrase Typo: 'Ово изгледа као фраза за опоравак са грешком у куцању. Проверите сваку реч и њихов редослед.'
     Server Temporarily Unavailable: 'Сервер за синхронизацију је привремено недоступан (HTTP {status}). Синхронизација ће бити поново покушана касније.'
     Server Timed Out: 'Захтев серверу за синхронизацију је истекао'

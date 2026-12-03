@@ -1846,10 +1846,10 @@ Settings:
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
-    Incorrect Privacy Passphrase: 'Verkeerde privaatheidwagwoordfrase of beskadigde sinkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
     Session Expired: 'Die sinkroniseringsbedienersessie het verval. Meld weer aan om voort te gaan met sinkronisering.'
-    Privacy Passphrase Too Short: 'Die privaatheidwagwoordfrase moet minstens 12 karakters lank wees'
-    Privacy Passphrase Matches Password: 'Die privaatheidwagwoordfrase moet van die rekeningwagwoord verskil'
+    Privacy Passphrase Too Short: 'Die privaatheidswagfrase moet minstens 12 karakters lank wees'
+    Privacy Passphrase Matches Password: 'Die privaatheidswagfrase moet van die rekeningwagwoord verskil'
     Recovery Phrase Typo: 'Dit lyk soos ’n herstelfrase met ’n tikfout. Kontroleer elke woord en hul volgorde.'
     Server Temporarily Unavailable: 'Die sinkroniseringsbediener is tydelik onbeskikbaar (HTTP {status}). Sinkronisering sal later weer probeer.'
     Server Timed Out: 'Die versoek aan die sinkroniseringsbediener het uitgetel'

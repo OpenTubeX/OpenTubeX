@@ -1636,10 +1636,10 @@ Settings:
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
   Sync Settings:
     Unsupported Sync Data: '不支持或无效的加密同步数据'
-    Incorrect Privacy Passphrase: '隐私密码短语不正确或同步数据已损坏'
+    Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'
     Session Expired: '同步服务器会话已过期。请重新登录以继续同步。'
-    Privacy Passphrase Too Short: '隐私密码短语必须至少包含 12 个字符'
-    Privacy Passphrase Matches Password: '隐私密码短语必须与账户密码不同'
+    Privacy Passphrase Too Short: '隐私口令必须至少包含 12 个字符'
+    Privacy Passphrase Matches Password: '隐私口令必须与账户密码不同'
     Recovery Phrase Typo: '这看起来像是有拼写错误的恢复短语。请检查每个单词及其顺序。'
     Server Temporarily Unavailable: '同步服务器暂时不可用（HTTP {status}）。稍后将重试同步。'
     Server Timed Out: '同步服务器请求超时'

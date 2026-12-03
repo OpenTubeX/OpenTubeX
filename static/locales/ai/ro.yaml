@@ -1649,10 +1649,10 @@ Settings:
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
-    Incorrect Privacy Passphrase: 'Frază de acces pentru confidențialitate incorectă sau date de sincronizare deteriorate'
+    Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
     Session Expired: 'Sesiunea serverului de sincronizare a expirat. Conectați-vă din nou pentru a relua sincronizarea.'
-    Privacy Passphrase Too Short: 'Fraza de acces pentru confidențialitate trebuie să aibă cel puțin 12 caractere'
-    Privacy Passphrase Matches Password: 'Fraza de acces pentru confidențialitate trebuie să difere de parola contului'
+    Privacy Passphrase Too Short: 'Fraza secretă pentru confidențialitate trebuie să aibă cel puțin 12 caractere'
+    Privacy Passphrase Matches Password: 'Fraza secretă pentru confidențialitate trebuie să difere de parola contului'
     Recovery Phrase Typo: 'Pare o frază de recuperare cu o greșeală de tastare. Verificați fiecare cuvânt și ordinea lor.'
     Server Temporarily Unavailable: 'Serverul de sincronizare este temporar indisponibil (HTTP {status}). Sincronizarea va fi reîncercată mai târziu.'
     Server Timed Out: 'Solicitarea către serverul de sincronizare a expirat'

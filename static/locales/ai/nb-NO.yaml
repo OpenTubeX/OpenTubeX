@@ -1636,10 +1636,10 @@ Settings:
     Import backup formats: "Støttede formater: OpenTubeX (.zip), NewPipe-sikkerhetskopi (.zip)"
   Sync Settings:
     Unsupported Sync Data: 'Ikke-støttede eller ugyldige krypterte synkroniseringsdata'
-    Incorrect Privacy Passphrase: 'Feil personvernpassordfrase eller skadde synkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Feil passordfrase for personvern eller skadde synkroniseringsdata'
     Session Expired: 'Økten hos synkroniseringstjeneren er utløpt. Logg inn igjen for å fortsette synkroniseringen.'
-    Privacy Passphrase Too Short: 'Personvernpassordfrasen må være minst 12 tegn'
-    Privacy Passphrase Matches Password: 'Personvernpassordfrasen må være forskjellig fra kontopassordet'
+    Privacy Passphrase Too Short: 'Passordfrasen for personvern må være minst 12 tegn'
+    Privacy Passphrase Matches Password: 'Passordfrasen for personvern må være forskjellig fra kontopassordet'
     Recovery Phrase Typo: 'Dette ser ut som en gjenopprettingsfrase med en skrivefeil. Sjekk hvert ord og rekkefølgen.'
     Server Temporarily Unavailable: 'Synkroniseringstjeneren er midlertidig utilgjengelig (HTTP {status}). Synkroniseringen prøver igjen senere.'
     Server Timed Out: 'Forespørselen til synkroniseringstjeneren fikk tidsavbrudd'
