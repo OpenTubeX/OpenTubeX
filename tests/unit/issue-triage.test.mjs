@@ -20,6 +20,7 @@ test('model decisions cannot publish arbitrary labels, links, or replies', () =>
   assert.throws(() => validateDecision({ ...decision, duplicates: [13] }, [12]))
   assert.throws(() => validateDecision({ ...decision, reply: 'Close this issue' }, [12]))
   assert.deepEqual(validateDecision({ ...decision, labels: ['question', 'B: visual'] }, [12]).labels, ['question'])
+  assert.deepEqual(validateDecision({ ...decision, labels: ['question', 'documentation', 'bug', 'B: visual'] }, [12]).labels, ['question', 'documentation'])
   assert.equal(validateDecision({ ...decision, question: 'Which version?', source: 'playback' }, [12]).question, '')
 
   assert.equal(cleanQuestion('Which exact version shows this, for example v0.38.2 or a nightly?'), 'Which exact version shows this, for example v0.38.2 or a nightly?')
