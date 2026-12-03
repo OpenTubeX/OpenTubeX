@@ -2763,6 +2763,8 @@ Video:
   IP block account hint: OpenTubeX taip pat gali leisti šiuos vaizdo įrašus su jūsų YouTube paskyra. Prisijunkite skiltyje Nustatymai > Paskyros ir sinchronizavimas.
   Retry With YouTube Account: Bandyti dar kartą naudojant YouTube paskyrą
   Watched On: Žiūrėta {date}
+  Expires: Baigsis {time}
+  Muted Duration: 'Nutildyta: {duration}'
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"

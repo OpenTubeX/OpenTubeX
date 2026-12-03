@@ -2377,6 +2377,8 @@ Video:
   IP block account hint: Gallout a ra OpenTubeX lenn ar videoioù-se gant ho kont YouTube ivez. Kennaskit e Arventennoù > Kontoù ha goubredañ.
   Retry With YouTube Account: Klask en-dro gant ar gont YouTube
   Watched On: Sellet d'an {date}
+  Expires: Dilamet e vo {time}
+  Muted Duration: 'Mut: {duration}'
 Playlist:
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"

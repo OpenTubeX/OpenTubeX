@@ -2824,6 +2824,8 @@ Video:
   IP block account hint: OpenTubeX lahko te videoposnetke predvaja tudi z vašim računom YouTube. Prijavite se v razdelku Nastavitve > Računi in sinhronizacija.
   Retry With YouTube Account: Poskusi znova z računom YouTube
   Watched On: Ogledano {date}
+  Expires: Poteče {time}
+  Muted Duration: 'Utišano: {duration}'
 Playlist:
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"

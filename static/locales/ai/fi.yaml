@@ -2375,6 +2375,8 @@ Video:
   IP block account hint: OpenTubeX voi toistaa nämä videot myös YouTube-tililläsi. Kirjaudu sisään kohdassa Asetukset > Tilit ja synkronointi.
   Retry With YouTube Account: Yritä uudelleen YouTube-tilillä
   Watched On: Katsottu {date}
+  Expires: Vanhenee {time}
+  Muted Duration: 'Mykistetty: {duration}'
 Playlist:
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"

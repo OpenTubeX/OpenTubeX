@@ -2366,6 +2366,8 @@ Video:
   IP block account hint: Az OpenTubeX ezeket a videókat az Ön YouTube-fiókjával is le tudja játszani. Jelentkezzen be a Beállítások > Fiókok és szinkronizálás menüpontban.
   Retry With YouTube Account: Újrapróbálkozás YouTube-fiókkal
   Watched On: 'Megtekintve: {date}'
+  Expires: '{time} lejár'
+  Muted Duration: 'Némítva: {duration}'
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"

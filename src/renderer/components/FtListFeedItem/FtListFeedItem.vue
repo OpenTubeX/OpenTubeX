@@ -51,6 +51,8 @@
           :aria-label="data.title"
           @click.capture="handleLinkClick"
           @auxclick.middle="handleLinkClick"
+          @pointerenter="startPreview"
+          @pointerleave="stopPreview"
         >
           <FtRetryImage
             v-if="thumbnail"
@@ -67,6 +69,18 @@
               :icon="placeholderIcon ?? platformIcon ?? ['fas', 'rss']"
               aria-hidden="true"
             />
+          </span>
+          <span
+            v-if="previewFrames > 1"
+            class="thumbnailPreview"
+            :class="{ blur: blurThumbnails }"
+            :style="{ '--preview-frames': previewFrames }"
+            aria-hidden="true"
+          >
+            <img
+              :src="previewStrip"
+              alt=""
+            >
           </span>
           <FtEmbeddedProgress
             v-if="watchProgress"
@@ -99,7 +113,7 @@
           theme="base"
           :padding="7"
           :size="16"
-          @click="openInExternalPlayer"
+          @click="openInExternalPlayer()"
         />
       </div>
       <div class="info">
@@ -173,6 +187,58 @@
             />{{ watchDateText }}</span>
           </FtInlineMetadata>
         </div>
+        <div
+          v-if="chapterMenuItems.length > 0 || expiryText || mutedText"
+          class="videoTagLine"
+        >
+          <div class="videoTagContent">
+            <button
+              v-if="chapterMenuItems.length > 0"
+              ref="chaptersButton"
+              class="chaptersButton"
+              type="button"
+              aria-haspopup="menu"
+              @click="openChaptersMenu"
+            >
+              <FtIcon
+                :icon="['fas', 'list-ol']"
+                aria-hidden="true"
+              />
+              <span class="chaptersLabel">{{ t('Chapters.Chapters') }}</span>
+              <span class="chapterCount">{{ chapterMenuItems.length }}</span>
+            </button>
+            <span
+              v-if="expiryText"
+              class="videoTag"
+              role="img"
+              :aria-label="expiryText"
+              :title="expiryText"
+            >
+              <FtIcon
+                class="tagIcon"
+                :icon="['fas', 'hourglass-end']"
+                aria-hidden="true"
+              />
+              <span class="tagText">{{ expiryText }}</span>
+              <span class="shortTagText">{{ expiryTime }}</span>
+            </span>
+            <span
+              v-if="mutedText"
+              class="videoTag"
+              role="img"
+              :aria-label="mutedText"
+              :title="mutedText"
+            >
+              <FtIcon
+                class="tagIcon"
+                :icon="['fas', 'volume-xmark']"
+                aria-hidden="true"
+              />
+              <span class="tagText">{{ mutedText }}</span>
+              <span class="shortTagText">{{ mutedDuration }}</span>
+            </span>
+          </div>
+        </div>
         <div class="buttonStack">
           <FtIconButton
             v-if="store.getters.getShowVideoMenuButton"
@@ -198,7 +264,8 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -224,6 +291,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
+import { openButtonMenu } from '../../helpers/buttonMenu'
 import { queueSwipeAction } from '../../helpers/videoSwipeActions'
 import {
   copyToClipboard,
@@ -244,8 +312,9 @@ import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../p
 const props = defineProps({
   /**
    * Items from other platforms can also say how long they are, how often they
-   * were viewed, whether they are live, and what their channel's avatar is.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & { duration?: number, viewCount?: number, isLive?: boolean, authorAvatar?: string }>}
+   * were viewed, whether they are live, what their channel's avatar is, and
+   * details like chapters, see PlatformItem.
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip'>> & { isLive?: boolean }>}
    */
   data: {
     type: Object,
@@ -384,17 +453,18 @@ const externalPlayerIsDefaultViewingMode = computed(() => canOpenInExternalPlaye
 const externalPlayerItem = computed(() => ({
   label: t('Video.External Player.OpenInTemplate', { externalPlayer: externalPlayer.value }),
   icon: ['fas', 'external-player'],
-  run: openInExternalPlayer
+  run: () => openInExternalPlayer()
 }))
 
 /**
  * Like YouTube videos, the item counts as opened and watched once the player has started.
+ * @param {number} [startTime] where a chapter starts, instead of the saved position
  */
-async function openInExternalPlayer() {
+async function openInExternalPlayer(startTime) {
   const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const opened = await openExternalPlayer({
     url: props.data.url,
-    startTime: saveProgress && !props.data.isLive ? historyEntry.value?.watchProgress ?? 0 : 0,
+    startTime: typeof startTime === 'number' ? startTime : saveProgress && !props.data.isLive ? historyEntry.value?.watchProgress ?? 0 : 0,
     playbackRate: props.data.isLive ? null : store.getters.getDefaultPlayback,
   })
   if (!opened || isIncognitoTab.value) return
@@ -414,6 +484,102 @@ function handleLinkClick(event) {
   }
   markAsOpened()
 }
+
+/** Platforms delete some videos after a while, which matters once it is soon */
+const EXPIRY_NOTICE_MS = 7 * 24 * 60 * 60 * 1000
+const expiryTime = computed(() => {
+  const expires = props.data.expires
+  if (!Number.isFinite(expires) || props.data.isLive || expires <= now.value || expires - now.value > EXPIRY_NOTICE_MS) return ''
+  return getRelativeTimeFromDate(expires, false, true, now.value)
+})
+const expiryText = computed(() => expiryTime.value ? t('Video.Expires', { time: expiryTime.value }) : '')
+const mutedDuration = computed(() => {
+  const seconds = props.data.mutedSeconds
+  if (!(seconds > 0)) return ''
+  return seconds < 3600
+    ? new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(Math.ceil(seconds / 60))
+    : new Intl.NumberFormat(locale.value, { style: 'unit', unit: 'hour', unitDisplay: 'short', maximumFractionDigits: 1 }).format(seconds / 3600)
+})
+const mutedText = computed(() => mutedDuration.value ? t('Video.Muted Duration', { duration: mutedDuration.value }) : '')
+
+// Like Twitch, hovering a thumbnail plays its strip of frames from across the video.
+const PREVIEW_DELAY = 250
+const previewStrip = computed(() => store.getters.getShowThumbnailPreviews && thumbnail.value && !props.data.isLive
+  ? props.data.previewStrip ?? ''
+  : '')
+const previewFrames = ref(0)
+let previewTimer = null
+let previewLoader = null
+
+/** @param {PointerEvent} event */
+function startPreview(event) {
+  stopPreview()
+  const url = previewStrip.value
+  // Touches open the video right away, and the slideshow is motion
+  if (!url || event.pointerType === 'touch' || isReducedMotionEnabled()) return
+  previewTimer = setTimeout(() => {
+    previewTimer = null
+    const loader = new Image()
+    previewLoader = loader
+    loader.onload = () => {
+      if (previewLoader !== loader || previewStrip.value !== url) return
+      // The frames are 16:9 and stacked from top to bottom
+      const frames = Math.round(loader.naturalHeight / (loader.naturalWidth * 9 / 16))
+      previewFrames.value = Number.isFinite(frames) && frames > 1 ? frames : 0
+    }
+    loader.src = url
+  }, PREVIEW_DELAY)
+}
+
+function stopPreview() {
+  clearTimeout(previewTimer)
+  previewTimer = null
+  if (previewLoader) previewLoader.onload = null
+  previewLoader = null
+  previewFrames.value = 0
+}
+
+watch(previewStrip, stopPreview)
+onBeforeUnmount(stopPreview)
+
+const router = useRouter()
+const chaptersButton = useTemplateRef('chaptersButton')
+// Like on Twitch, chapters list what was played when, so viewers can pick a part.
+// They open the video where the chapter starts.
+const chapterMenuItems = computed(() => {
+  const chapters = store.getters.getHideChapters || props.data.isLive ? [] : props.data.chapters ?? []
+  return chapters.map((chapter, index) => {
+    const end = chapters[index + 1]?.startSeconds ?? props.data.duration
+    const start = formatDurationAsTimestamp(chapter.startSeconds)
+    return {
+      label: chapter.title,
+      detail: end > chapter.startSeconds ? `${start} – ${formatDurationAsTimestamp(end)}` : start,
+      // The Hidden thumbnail preference doesn't fetch box art either
+      icon: chapter.image && store.getters.getThumbnailPreference !== 'hidden' ? chapter.image : ['fas', 'gamepad'],
+      fallbackIcon: ['fas', 'gamepad'],
+      enabled: true,
+      run: () => openChapter(chapter.startSeconds)
+    }
+  })
+})
+
+/** @param {number} seconds */
+function openChapter(seconds) {
+  if (externalPlayerIsDefaultViewingMode.value) {
+    openInExternalPlayer(seconds)
+    return
+  }
+  markAsOpened()
+  router.push({ ...to.value, query: { ...to.value.query, timestamp: String(seconds) } })
+}
+
+function openChaptersMenu() {
+  openButtonMenu(chaptersButton.value, chapterMenuItems, t('Chapters.Chapters'))
+}
+
+onBeforeUnmount(() => {
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: chapterMenuItems }))
+})
 
 const showDownloadPrompt = ref(false)
 const canDownload = computed(() => supportsYtDlp && store.getters.getEnableDownloads)

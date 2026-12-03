@@ -1683,6 +1683,8 @@ Video:
   IP block account hint: OpenTubeX może też odtwarzać te filmy za pomocą Twojego konta YouTube. Zaloguj się w sekcji Ustawienia > Konta i synchronizacja.
   Retry With YouTube Account: Spróbuj ponownie za pomocą konta YouTube
   Watched On: Obejrzano {date}
+  Expires: Wygasa {time}
+  Muted Duration: 'Wyciszono: {duration}'
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu

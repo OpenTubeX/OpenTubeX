@@ -2433,6 +2433,8 @@ Video:
   IP block account hint: OpenTubeX இந்த வீடியோக்களை உங்கள் YouTube கணக்கைக் கொண்டும் இயக்க முடியும். அமைப்புகள் > கணக்குகளும் ஒத்திசைவும் என்பதில் உள்நுழையுங்கள்.
   Retry With YouTube Account: YouTube கணக்குடன் மீண்டும் முயல்
   Watched On: '{date} அன்று பார்த்தது'
+  Expires: '{time} காலாவதியாகும்'
+  Muted Duration: 'ஒலியடக்கம்: {duration}'
 Playlist:
   Playlist Already Preloaded: "பிளேலிஸ்ட்டின் அனைத்து காணொளிகளும் ஏற்கனவே முன்பே ஏற்றப்பட்டுள்ளன"
   Playlist Preload Progress: "காணொளிகளை முன்பே ஏற்றுகிறது: {requested} இல் {completed}"

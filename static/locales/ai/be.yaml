@@ -2463,6 +2463,8 @@ Video:
   IP block account hint: OpenTubeX таксама можа прайграваць такія відэа з вашым уліковым запісам YouTube. Увайдзіце ў раздзеле Налады > Уліковыя запісы і сінхранізацыя.
   Retry With YouTube Account: Паўтарыць з уліковым запісам YouTube
   Watched On: Прагледжана {date}
+  Expires: Тэрмін мінае {time}
+  Muted Duration: 'Без гуку: {duration}'
 Playlist:
   Playlist Already Preloaded: "Усе відэа плэйліста ўжо папярэдне загружаны"
   Playlist Preload Progress: "Папярэдняя загрузка відэа: {completed} з {requested}"

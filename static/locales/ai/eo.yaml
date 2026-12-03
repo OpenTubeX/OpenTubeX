@@ -2422,6 +2422,8 @@ Video:
   IP block account hint: OpenTubeX ankaŭ povas ludi tiujn videaĵojn per via YouTube-konto. Ensalutu en Agordoj > Kontoj kaj sinkronigo.
   Retry With YouTube Account: Reprovi per YouTube-konto
   Watched On: Spektita je {date}
+  Expires: Eksvalidiĝos {time}
+  Muted Duration: 'Silentigita: {duration}'
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico

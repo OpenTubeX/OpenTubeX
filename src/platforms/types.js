@@ -36,11 +36,22 @@
  *   isUpcoming?: true,
  *   isAudio?: true,
  *   archiveId?: string,
+ *   chapters?: PlatformChapter[],
+ *   mutedSeconds?: number,
+ *   expires?: number,
+ *   previewStrip?: string,
  *   isNew?: boolean
  * }} PlatformItem A video, track, clip or live stream. `url` is the page that
  * yt-dlp plays. `channelId` is the `id` of its PlatformChannel, or empty when
  * unknown. `authorAvatar` is the channel's avatar, where the response that
  * lists the item includes it. `published` is in milliseconds, `duration` in seconds.
+ * `chapters` are in order, and only listed when there are several.
+ * `mutedSeconds` is how much of it is muted, `expires` when the platform
+ * deletes it, in milliseconds. `previewStrip` is an image of 16:9 frames
+ * from across the video, stacked from top to bottom.
+ *
+ * @typedef {{ title: string, startSeconds: number, image?: string }} PlatformChapter
+ * A part of a video, like the game a stream played then. `image` is portrait box art.
  *
  * @typedef {{
  *   platform: string,

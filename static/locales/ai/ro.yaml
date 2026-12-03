@@ -2415,6 +2415,8 @@ Video:
   IP block account hint: OpenTubeX poate reda aceste videoclipuri și cu contul dvs. YouTube. Conectați-vă în Setări > Conturi și sincronizare.
   Retry With YouTube Account: Reîncearcă folosind contul YouTube
   Watched On: Vizionat pe {date}
+  Expires: Expiră {time}
+  Muted Duration: 'Fără sonor: {duration}'
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"

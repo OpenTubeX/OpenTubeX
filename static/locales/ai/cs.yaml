@@ -2366,6 +2366,8 @@ Video:
   IP block account hint: OpenTubeX může tato videa přehrávat také s vaším účtem YouTube. Přihlaste se v sekci Nastavení > Účty a synchronizace.
   Retry With YouTube Account: Zkusit znovu pomocí účtu YouTube
   Watched On: Zhlédnuto {date}
+  Expires: Vyprší {time}
+  Muted Duration: 'Ztlumeno: {duration}'
 Playlist:
   Playlist Already Preloaded: "Všechna videa v playlistu jsou již přednačtena"
   Playlist Preload Progress: "Přednačítání videí: {completed} z {requested}"

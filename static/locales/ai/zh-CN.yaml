@@ -2366,6 +2366,8 @@ Video:
   IP block account hint: OpenTubeX 也可以使用你的 YouTube 账号播放这些视频。请在 设置 > 账号和同步 中登录。
   Retry With YouTube Account: 使用 YouTube 账号重试
   Watched On: 观看于 {date}
+  Expires: '{time}过期'
+  Muted Duration: 静音：{duration}
 Playlist:
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"

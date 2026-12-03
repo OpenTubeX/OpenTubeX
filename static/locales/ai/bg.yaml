@@ -2398,6 +2398,8 @@ Video:
   IP block account hint: OpenTubeX може да възпроизвежда тези видеа и с вашия профил в YouTube. Влезте от Настройки > Профили и синхронизиране.
   Retry With YouTube Account: Нов опит с профил в YouTube
   Watched On: Гледано на {date}
+  Expires: Изтича {time}
+  Muted Duration: 'Без звук: {duration}'
 Playlist:
   Playlist Already Preloaded: "Всички видеоклипове в плейлиста вече са предварително заредени"
   Playlist Preload Progress: "Предварително зареждане на видеоклипове: {completed} от {requested}"

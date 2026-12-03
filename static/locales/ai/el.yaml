@@ -2382,6 +2382,8 @@ Video:
   IP block account hint: Το OpenTubeX μπορεί επίσης να αναπαράγει αυτά τα βίντεο με τον λογαριασμό σας στο YouTube. Συνδεθείτε στην ενότητα Ρυθμίσεις > Λογαριασμοί και συγχρονισμός.
   Retry With YouTube Account: Νέα προσπάθεια με λογαριασμό YouTube
   Watched On: Παρακολουθήθηκε στις {date}
+  Expires: Λήγει {time}
+  Muted Duration: 'Σε σίγαση: {duration}'
 Playlist:
   Playlist Already Preloaded: "Όλα τα βίντεο της λίστας αναπαραγωγής έχουν ήδη προφορτωθεί"
   Playlist Preload Progress: "Προφόρτωση βίντεο: {completed} από {requested}"

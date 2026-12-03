@@ -2357,6 +2357,8 @@ Video:
   IP block account hint: OpenTubeX can also play these videos with your YouTube account. Sign in under Settings > Accounts & Sync.
   Retry With YouTube Account: Retry with YouTube account
   Watched On: Watched on {date}
+  Expires: Expires {time}
+  Muted Duration: '{duration} muted'
 Playlist:
   Playlist Already Preloaded: "All playlist videos are already preloaded"
   Playlist Preload Progress: "Preloading videos: {completed} of {requested}"

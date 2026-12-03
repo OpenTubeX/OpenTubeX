@@ -2376,6 +2376,8 @@ Video:
   IP block account hint: OpenTubeX-ek bideo horiek zure YouTube kontuarekin ere erreproduzi ditzake. Hasi saioa Ezarpenak > Kontuak eta sinkronizazioa atalean.
   Retry With YouTube Account: Saiatu berriro YouTube kontuarekin
   Watched On: '{date} egunean ikusia'
+  Expires: '{time} iraungiko da'
+  Muted Duration: 'Isilarazita: {duration}'
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
