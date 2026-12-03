@@ -1888,41 +1888,50 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
   try {
     // The feed is missing for channels without Shorts, and also unavailable
     // during YouTube outages and rate limits, so its 404 alone can't clear the
-    // cache. The channel page tells them apart. For channels known to have no
-    // Shorts, the channel page is all that's needed.
+    // cache. The channel page tells them apart. Channels known to have no
+    // Shorts are looked up there first.
     const knownWithoutShorts = store.getters.getShortsCache[channel.id]?.videos?.length === 0
-    const response = knownWithoutShorts ? null : await fetchYouTubeFeed(`playlist_id=${playlistId}`)
+    let response = knownWithoutShorts ? null : await fetchYouTubeFeed(`playlist_id=${playlistId}`)
 
     if (!response?.ok) {
       backend = 'local API'
-      const channelPage = await getLocalChannel(channel.id, activeRefresh?.controller.signal)
-      if (channelPage.alert) {
-        handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), t('Local API Error (Click to copy)'), {
-          category: 'subscription Shorts',
-          backend: 'local API'
-        }, true)
-        return { videos: null }
-      }
-      if (!channelPage.has_shorts) return { videos: [] }
       try {
-        const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
-        const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
-        videos.forEach(video => {
-          video.isShort = true
-          // Shorts playlist entries can omit the channel byline.
-          if (video.author == null || video.author === 'N/A') {
-            video.author = channel.name
-          }
-          video.authorId ??= channel.id
-        })
-        // A playlist lists up to 100 Shorts, so only date those that can be new.
-        return { videos: await fillLocalShortDates(videos, channel.id, true) }
+        const channelPage = await getLocalChannel(channel.id, activeRefresh?.controller.signal)
+        if (channelPage.alert) {
+          handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), t('Local API Error (Click to copy)'), {
+            category: 'subscription Shorts',
+            backend: 'local API'
+          }, true)
+          return { videos: null }
+        }
+        if (!channelPage.has_shorts) return { videos: [] }
+        try {
+          const playlist = await getLocalPlaylist(playlistId, activeRefresh?.controller.signal)
+          const videos = parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items))
+          videos.forEach(video => {
+            video.isShort = true
+            // Shorts playlist entries can omit the channel byline.
+            if (video.author == null || video.author === 'N/A') {
+              video.author = channel.name
+            }
+            video.authorId ??= channel.id
+          })
+          // A playlist lists up to 100 Shorts, so only date those that can be new.
+          return { videos: await fillLocalShortDates(videos, channel.id, true) }
+        } catch (error) {
+          if (!isLocalPlaylistAlertError(error)) throw error
+          // Some channels have Shorts even though their automatic playlist is missing.
+          const shortsTab = await channelPage.getShorts()
+          const videos = parseInRequestLanguage(shortsTab, () => parseLocalChannelShorts(shortsTab.videos, channel.id, channel.name))
+          return { videos: await fillLocalShortDates(videos, channel.id) }
+        }
       } catch (error) {
-        if (!isLocalPlaylistAlertError(error)) throw error
-        // Some channels have Shorts even though their automatic playlist is missing.
-        const shortsTab = await channelPage.getShorts()
-        const videos = parseInRequestLanguage(shortsTab, () => parseLocalChannelShorts(shortsTab.videos, channel.id, channel.name))
-        return { videos: await fillLocalShortDates(videos, channel.id) }
+        // A channel without Shorts may have just posted its first one, which
+        // its feed can still load when the channel page fails.
+        if (!knownWithoutShorts) throw error
+        response = await fetchYouTubeFeed(`playlist_id=${playlistId}`)
+        if (!response?.ok) throw error
+        backend = 'YouTube RSS'
       }
     }
 

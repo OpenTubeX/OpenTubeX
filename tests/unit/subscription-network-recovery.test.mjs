@@ -691,6 +691,18 @@ test('Shorts refresh skips the missing feed of a channel without Shorts and stil
   assert.deepEqual(update?.value.videos.map(video => video.videoId), ['first-short'])
 })
 
+test('Shorts refresh of a channel without Shorts falls back to its feed when the channel page fails', async () => {
+  const app = createRefresh({ channelInfo: { get alert() { throw new Error('Channel page failed') } } })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC-test', name: 'Channel' }]
+  app.getters.getBackendFallback = false
+  app.getters.getShortsCache['UC-test'] = { timestamp: new Date('2026-09-05T12:00:00Z'), videos: [] }
+  app.reconnect()
+  await app.refresh({ t: key => key })
+  assert.equal(app.requests.filter(url => url.includes('/feeds/')).length, 1)
+  assert.equal(app.errors.size, 0)
+  assert.ok(app.writes.some(write => write.key === 'updateSubscriptionShortsCacheByChannel'))
+})
+
 test('Shorts fallback overlaps date requests with bounded concurrency and preserves tab order', async () => {
   let active = 0
   let peak = 0
