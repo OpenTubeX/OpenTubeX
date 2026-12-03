@@ -100,9 +100,10 @@ test.describe('mobile search and settings', { tag: '@scale' }, () => {
       }))).toBe(true)
       expect(await page.locator('.ft-list-item .title, .ft-list-item a.channelName').evaluateAll(elements => elements.every(element => {
         const target = getComputedStyle(element, '::before')
-        // The target is translated by half its width, so its center is at its `left` offset.
+        // Pseudo-elements have no bounding box, so add up the rendered offset, translation and half width.
         const bounds = element.getBoundingClientRect()
-        const centered = Math.abs(parseFloat(target.left) - bounds.width / 2) <= 1
+        const center = parseFloat(target.left) + new DOMMatrix(target.transform).m41 + parseFloat(target.width) / 2
+        const centered = Math.abs(center - bounds.width / 2) <= 1
         return parseFloat(target.width) >= 47.99 && parseFloat(target.height) >= 47.99 && centered
       }))).toBe(true)
     }
