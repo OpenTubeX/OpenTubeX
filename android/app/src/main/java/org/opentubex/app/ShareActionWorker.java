@@ -51,13 +51,19 @@ public final class ShareActionWorker extends Worker {
             // A renderer that is loaded, also a hidden one, runs them, or reads
             // them once it finished loading.
             if (AndroidSharePlugin.notifyQueued()) {
-                ShareActions.awaitEmpty(context, true, MAXIMUM_WAIT_MILLIS, () -> isStopped() || !AndroidSharePlugin.isListening());
+                while (!ShareActions.awaitEmpty(context, true, remaining(deadline), () -> isStopped() || !AndroidSharePlugin.isListening())) {
+                    // The app's renderer removes its listener before it unregisters.
+                    while (!isStopped() && !AndroidSharePlugin.isListening() && BackgroundSyncPlugin.hasRenderer() && remaining(deadline) > 0) {
+                        Thread.sleep(250);
+                    }
+                    // A renderer that listens again, such as a reloaded one, runs them.
+                    if (isStopped() || !AndroidSharePlugin.isListening() || remaining(deadline) == 0) break;
+                }
                 // The app's renderer went away before it ran them, such as when
                 // the user swiped the app away, so a hidden one takes over.
                 if (!isStopped() && !AndroidSharePlugin.isListening() && !BackgroundSyncPlugin.hasRenderer() &&
                     ShareActions.needsHiddenAttempt(context) && ShareActions.beginHiddenAttempt(context)) {
-                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE,
-                        Math.max(0, deadline - SystemClock.elapsedRealtime()), this::isStopped);
+                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
                 }
             } else if (BackgroundSyncPlugin.hasRenderer()) {
                 ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, this::isStopped);
@@ -69,5 +75,9 @@ public final class ShareActionWorker extends Worker {
             Thread.currentThread().interrupt();
         }
         return Result.success();
+    }
+
+    private static long remaining(long deadline) {
+        return Math.max(0, deadline - SystemClock.elapsedRealtime());
     }
 }
