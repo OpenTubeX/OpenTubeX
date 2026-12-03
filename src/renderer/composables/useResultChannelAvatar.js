@@ -30,7 +30,7 @@ export function getKnownResultChannelThumbnail(result, channelId) {
   return normalizeThumbnail(
     getResultAuthorThumbnailUrl(result) ??
     getCachedChannelInfo(channelId, store.getters.getSubscribedChannelsById)?.thumbnail
-  ) ?? (channelId ? store.getters.getChannelThumbnail(channelId) : null)
+  ) ?? normalizeThumbnail(channelId ? store.getters.getChannelThumbnail(channelId) : null)
 }
 
 /**
