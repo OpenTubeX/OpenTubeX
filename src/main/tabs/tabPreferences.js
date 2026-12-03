@@ -215,6 +215,18 @@ export async function getStoredCloseWindowWithLastTab() {
 }
 
 /**
+ * @returns {Promise<boolean>} whether "Open in a New Tab" switches to the new tab
+ */
+export async function getStoredSwitchToNewTabs() {
+  try {
+    return (await baseHandlers.settings._findOne('switchToNewTabs'))?.value === true
+  } catch (error) {
+    console.error('Failed to load new tab switch preference:', error)
+    return false
+  }
+}
+
+/**
  * @returns {Promise<boolean>}
  */
 export async function getStoredRememberTabNavigationHistory() {

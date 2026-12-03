@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Số dòng tiêu đề"
       Unlimited: "Không giới hạn"
+    Switch to New Tabs: "Chuyển sang thẻ mới"
     Close Window With Last Tab: 'Đóng cửa sổ khi đóng thẻ cuối cùng'
     Preferred Video Codec: Codec video ưu tiên
     Always Use Backup Media Server: "Luôn dùng máy chủ phương tiện dự phòng"
@@ -2650,6 +2651,7 @@ Tooltips:
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
     Title Lines: "Rút gọn tiêu đề video và danh sách phát trong danh sách và lưới theo số dòng đã chọn kèm dấu chấm lửng, để các thẻ đồng đều hơn. Di chuột lên tiêu đề để xem đầy đủ."
+    Switch to New Tabs: "\"Mở trong thẻ mới\" chuyển sang thẻ mới thay vì mở thẻ đó trong nền. Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền."
     Close Window With Last Tab: 'Khi tắt, việc đóng thẻ cuối cùng sẽ mở một thẻ mới thay vào đó, nên cửa sổ vẫn mở cho đến khi bạn đóng nó.'
     Preferred Video Codec: |
       Chế độ tự động ưu tiên các codec mà thiết bị của bạn có thể giải mã bằng phần cứng.

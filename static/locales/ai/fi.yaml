@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Otsikon rivit"
       Unlimited: "Rajoittamaton"
+    Switch to New Tabs: "Siirry uusiin välilehtiin"
     Close Window With Last Tab: 'Sulje ikkuna, kun viimeinen välilehti suljetaan'
     Preferred Video Codec: Ensisijainen videokoodekki
     Always Use Backup Media Server: "Käytä aina varamediapalvelinta"
@@ -2642,6 +2643,7 @@ Tooltips:
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
     Title Lines: "Lyhentää videoiden ja soittolistojen otsikot luetteloissa ja ruudukoissa valittuun rivimäärään kolmella pisteellä, jotta kortit ovat yhtenäisempiä. Näet koko otsikon viemällä osoittimen sen päälle."
+    Switch to New Tabs: "”Avaa uudessa välilehdessä” siirtyy uuteen välilehteen sen sijaan, että avaisi sen taustalle. Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle."
     Close Window With Last Tab: 'Kun tämä on pois päältä, viimeisen välilehden sulkeminen avaa sen sijaan uuden välilehden, joten ikkuna pysyy auki, kunnes suljet sen.'
     Preferred Video Codec: |
       Automaattinen tila suosii koodekkeja, joita laitteesi voi purkaa laitteistolla.

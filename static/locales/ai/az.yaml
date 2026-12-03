@@ -582,6 +582,7 @@ Settings:
     Title Lines:
       Title Lines: "Başlıq sətirləri"
       Unlimited: "Limitsiz"
+    Switch to New Tabs: "Yeni vərəqlərə keç"
     Close Window With Last Tab: 'Son tab bağlananda pəncərəni bağla'
     Preferred Video Codec: Üstünlük verilən video kodeki
     Always Use Backup Media Server: "Həmişə ehtiyat media serverindən istifadə et"
@@ -2646,6 +2647,7 @@ Tooltips:
       Avtomatik rejim əksər videoları YouTube-un visionOS müştərisi ilə oynadır; o, daha tez başlayır və avtomatik keyfiyyəti dəstəkləyir. Canlı yayımlar və onun oynada bilmədiyi videolar SABR istifadə edir.
       Yalnız SABR həmişə YouTube-un veb müştərisindən istifadə edir; o, daha gec başlayır və avtomatik keyfiyyət yoxdur.
     Title Lines: "Siyahı və şəbəkələrdəki video və pleylist başlıqlarını üç nöqtə ilə seçilmiş sətir sayına qədər qısaldır ki, kartlar daha vahid görünsün. Başlığın tam mətnini görmək üçün kursoru onun üzərinə gətirin."
+    Switch to New Tabs: "“Yeni vərəqdə aç” yeni vərəqi arxa planda açmaq əvəzinə ona keçir. Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır."
     Close Window With Last Tab: 'Söndürüldükdə son tabı bağlamaq əvəzinə yeni tab açır, beləliklə pəncərə siz onu bağlayana qədər açıq qalır.'
     Preferred Video Codec: |
       Avtomatik rejim cihazınızın aparat səviyyəsində deşifrə edə bildiyi kodekləri üstün tutur.

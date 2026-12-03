@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Řádky názvu"
       Unlimited: "Neomezeno"
+    Switch to New Tabs: "Přepnout na nové karty"
     Close Window With Last Tab: 'Zavřít okno při zavření poslední karty'
     Preferred Video Codec: Preferovaný videokodek
     Always Use Backup Media Server: "Vždy používat záložní mediální server"
@@ -2633,6 +2634,7 @@ Tooltips:
       Automatický režim přehrává většinu videí přes klienta visionOS od YouTube, který začíná rychleji a podporuje automatickou kvalitu. Živé přenosy a videa, která nedokáže přehrát, používají SABR.
       Pouze SABR vždy používá webového klienta YouTube, který začíná pomaleji a nemá automatickou kvalitu.
     Title Lines: "Zkracuje názvy videí a playlistů v seznamech a mřížkách na zvolený počet řádků s výpustkou, aby karty působily jednotněji. Celý název zobrazíte najetím kurzorem."
+    Switch to New Tabs: "„Otevřít na nové kartě“ přepne na novou kartu, místo aby ji otevřelo na pozadí. Kliknutí prostředním tlačítkem na odkaz jej stále otevře na pozadí."
     Close Window With Last Tab: 'Když je vypnuto, zavření poslední karty místo toho otevře novou kartu, takže okno zůstane otevřené, dokud ho nezavřete.'
     Preferred Video Codec: |
       Automatický režim upřednostňuje kodeky, které vaše zařízení umí dekódovat hardwarově.

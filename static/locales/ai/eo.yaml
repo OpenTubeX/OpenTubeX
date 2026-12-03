@@ -669,6 +669,7 @@ Settings:
       Unloading Tabs: Malŝargi plurajn langetojn
       Refreshing All Feeds: Aktualigi multajn abonojn
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
+    Switch to New Tabs: "Ŝalti al novaj langetoj"
     Close Window With Last Tab: Fermi la fenestron kiam la lasta langeto estas fermita
     Remember Tab Navigation History: Memori navigan historion de langetoj
     New Tab Position:
@@ -2717,6 +2718,7 @@ Tooltips:
       Ŝargi antaŭe ŝargitajn langetojn reŝargas la langetojn, kiuj estis ŝargitaj kiam OpenTubeX fermiĝis, kaj lasas la aliajn malŝargitaj.
       Ŝargi la lastan aktivan langeton restarigas la antaŭan seancon kun la aliaj langetoj malfermitaj sed malŝargitaj; ili ŝargiĝas kiam vi alklakas ilin.
       Komenci kun malplena seanco preterlasas la konservitajn langetojn kaj malfermas novan fenestron.
+    Switch to New Tabs: "“Malfermi en nova langeto” ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.

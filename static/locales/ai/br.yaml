@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "Linennoù an titl"
       Unlimited: "Divevenn"
+    Switch to New Tabs: "Mont d’an ivinelloù nevez"
     Close Window With Last Tab: 'Serriñ ar prenestr pa vez serret an ivinell ziwezhañ'
     Preferred Video Codec: Kodek video gwellañ karet
     Always Use Backup Media Server: "Implijout atav ar servijer media a-gein"
@@ -2644,6 +2645,7 @@ Tooltips:
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
     Title Lines: "Berraat a ra titloù ar videoioù hag al listennoù lenn er rolloù hag er c'hrilhoù d'an niver a linennoù dibabet gant poentoù kendalc'h, evit kartennoù unvanoc'h. Lakait al logodenn war un titl evit e welet en e bezh."
+    Switch to New Tabs: "“Digeriñ en un ivinell nevez” a ya d’an ivinell nevez e-lec’h he digeriñ en drekleur. Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh."
     Close Window With Last Tab: 'Pa vez lazhet, serriñ an ivinell ziwezhañ a zigor un ivinell nevez e-lec’h, ha chom a ra digor ar prenestr betek ma vo serret ganeoc’h.'
     Preferred Video Codec: |
       Ar mod emgefreek a ro lañs d'ar c'hodekoù a c'hall bezañ digodet gant periant ho trevnad.

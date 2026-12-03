@@ -583,6 +583,7 @@ Settings:
     Title Lines:
       Title Lines: "Retci naslova"
       Unlimited: "Neograničeno"
+    Switch to New Tabs: "Prebaci se na nove kartice"
     Close Window With Last Tab: 'Zatvori prozor pri zatvaranju posljednje kartice'
     Preferred Video Codec: Preferirani videokodek
     Always Use Backup Media Server: "Uvijek koristi pričuvni medijski poslužitelj"
@@ -2671,6 +2672,7 @@ Tooltips:
       Automatski način reproducira većinu videozapisa putem YouTubeova visionOS klijenta, koji se pokreće brže i podržava automatsku kvalitetu. Prijenosi uživo i videozapisi koje ne može reproducirati koriste SABR.
       Samo SABR uvijek koristi YouTubeov web-klijent, koji se pokreće sporije i nema automatsku kvalitetu.
     Title Lines: "Skraćuje naslove videozapisa i popisa za reprodukciju u popisima i rešetkama na odabrani broj redaka s trotočjem, za ujednačenije kartice. Zadržite pokazivač iznad naslova da biste ga vidjeli u cijelosti."
+    Switch to New Tabs: "„Otvori u novoj kartici” prebacuje se na novu karticu umjesto da je otvori u pozadini. Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini."
     Close Window With Last Tab: 'Kada je isključeno, zatvaranje posljednje kartice umjesto toga otvara novu karticu, pa prozor ostaje otvoren dok ga ne zatvorite.'
     Preferred Video Codec: |
       Automatski način daje prednost kodecima koje vaš uređaj može hardverski dekodirati.

@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "タイトルの行数"
       Unlimited: "無制限"
+    Switch to New Tabs: "新しいタブに切り替える"
     Close Window With Last Tab: '最後のタブを閉じたときにウィンドウを閉じる'
     Preferred Video Codec: 優先する動画コーデック
     Always Use Backup Media Server: "常にバックアップのメディアサーバーを使用"
@@ -2633,6 +2634,7 @@ Tooltips:
       自動では、ほとんどの動画を YouTube の visionOS クライアントで再生します。起動が速く、自動画質に対応しています。ライブ配信や再生できない動画には SABR を使用します。
       SABR のみでは、常に YouTube のウェブクライアントを使用します。起動が遅く、自動画質はありません。
     Title Lines: "リストやグリッドの動画と再生リストのタイトルを省略記号付きで選択した行数までに短縮し、カードの見た目をそろえます。タイトルにカーソルを合わせると全文が表示されます。"
+    Switch to New Tabs: "「新しいタブで開く」で、新しいタブをバックグラウンドで開く代わりにそのタブに切り替えます。リンクの中クリックでは引き続きバックグラウンドで開きます。"
     Close Window With Last Tab: 'オフにすると、最後のタブを閉じたときに代わりに新しいタブが開き、ウィンドウを閉じるまで開いたままになります。'
     Preferred Video Codec: |
       自動では、デバイスがハードウェアでデコードできるコーデックを優先します。

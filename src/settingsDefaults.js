@@ -334,6 +334,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     landingPage: DEFAULT_LANDING_PAGE,
     enableMobileTabs: true,
     newTabPosition: 'afterCurrentInOrder',
+    // Like in browsers, "Open in a New Tab" keeps the current tab in front on desktop.
+    switchToNewTabs: false,
     tabCloseFocus: 'lastActiveTab',
     closeWindowWithLastTab: true,
     startupBehavior: 'loadLastActiveTab',

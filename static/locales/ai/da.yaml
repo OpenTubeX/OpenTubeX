@@ -591,6 +591,7 @@ Settings:
     Title Lines:
       Title Lines: "Titellinjer"
       Unlimited: "Ubegrænset"
+    Switch to New Tabs: "Skift til nye faner"
     Close Window With Last Tab: 'Luk vinduet, når den sidste fane lukkes'
     Preferred Video Codec: Foretrukket videocodec
     Always Use Backup Media Server: "Brug altid backup-medieserveren"
@@ -2722,6 +2723,7 @@ Tooltips:
       Automatisk afspiller de fleste videoer via YouTubes visionOS-klient, som starter hurtigere og understøtter automatisk kvalitet. Livestreams og videoer, den ikke kan afspille, bruger SABR.
       Kun SABR bruger altid YouTubes webklient, som starter langsommere og ikke har automatisk kvalitet.
     Title Lines: "Forkorter video- og playlistetitler i lister og gitre til det valgte antal linjer med en ellipse, så kortene bliver mere ensartede. Hold markøren over en titel for at se den i sin helhed."
+    Switch to New Tabs: "“Åbn i en ny fane” skifter til den nye fane i stedet for at åbne den i baggrunden. Et klik med midterknappen på et link åbner det stadig i baggrunden."
     Close Window With Last Tab: 'Når det er slået fra, åbner lukning af den sidste fane i stedet en ny fane, så vinduet forbliver åbent, indtil du lukker det.'
     Preferred Video Codec: |
       Automatisk foretrækker codecs, som din enhed kan afkode med hardware.

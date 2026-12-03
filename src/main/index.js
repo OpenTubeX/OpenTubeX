@@ -64,6 +64,7 @@ import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
 import { tabPreviewStorage } from './tabs/TabPreviewStorage'
 import { setupTabsIPC } from './tabs/tabIpc'
+import { getStoredSwitchToNewTabs } from './tabs/tabPreferences.js'
 import { clearAllTabSessions, loadAllTabSessions } from './tabs/TabSessionStore'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from '../renderer/helpers/share'
 import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
@@ -501,16 +502,21 @@ function runApp() {
           // Only show the option for in-app URLs and not external ones
           visible: isInAppUrl,
           // Resolves with the tab, which the link morphs into
-          click: () => {
+          click: async () => {
             const manager = TabManager.getFromWebContents(webContents)
-            // Like in browsers, the current tab stays in front
+            const openerTabId = manager?.contextMenuTabId ?? manager?.presentedTabId ?? manager?.activeTabId
+            // Read before waiting, so the link stays incognito even if its tab closes in the meantime
+            const isIncognito = isContextMenuTabIncognito(webContents)
+            // Like in browsers, the current tab stays in front unless the user chose to switch to new tabs
+            const makeActive = await getStoredSwitchToNewTabs()
             return manager?.createTabWithPreferenceFromOpener(
               {
                 url: parameters.linkURL,
-                makeActive: false,
-                preloadInBackground: parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
+                makeActive,
+                isIncognito,
+                preloadInBackground: !makeActive && parameters.linkURL.split('#')[1]?.startsWith('/watch/') === true
               },
-              manager.contextMenuTabId ?? manager.presentedTabId ?? manager.activeTabId
+              openerTabId
             ).catch(error => {
               console.error('Failed to open link in a new tab:', error)
             })

@@ -580,6 +580,7 @@ Settings:
     Title Lines:
       Title Lines: "標題行數"
       Unlimited: "不限"
+    Switch to New Tabs: "切換到新分頁"
     Close Window With Last Tab: '關閉最後一個分頁時關閉視窗'
     Preferred Video Codec: 偏好的影片編解碼器
     Always Use Backup Media Server: "一律使用備用媒體伺服器"
@@ -2636,6 +2637,7 @@ Tooltips:
       自動模式透過 YouTube 的 visionOS 用戶端播放大多數影片，啟動更快並支援自動畫質。直播和它無法播放的影片會使用 SABR。
       僅 SABR 一律使用 YouTube 的網頁用戶端，啟動較慢且沒有自動畫質。
     Title Lines: "將清單和格狀檢視中的影片與播放清單標題縮短為所選行數並以省略號結尾，讓卡片更整齊。將游標停留在標題上即可查看完整標題。"
+    Switch to New Tabs: "「在新分頁開啟」會切換到新分頁，而不是在背景開啟。用滑鼠中鍵點擊連結仍會在背景開啟。"
     Close Window With Last Tab: '關閉後，關閉最後一個分頁時會改為開啟新分頁，視窗會保持開啟，直到你將其關閉。'
     Preferred Video Codec: |
       自動模式優先使用裝置可以硬體解碼的編解碼器。

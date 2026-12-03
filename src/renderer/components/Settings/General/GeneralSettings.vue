@@ -82,6 +82,20 @@
       </template>
       <template v-if="USING_ELECTRON">
         <FtSettingsRow
+          :description="t('Tooltips.General Settings.Switch to New Tabs')"
+          :title="t('Settings.General Settings.Switch to New Tabs')"
+          :icon="['fas', 'arrow-up-right-from-square']"
+        >
+          <FtToggleSwitch
+            :label="t('Settings.General Settings.Switch to New Tabs')"
+            hide-label
+            :default-value="store.getters.getSwitchToNewTabs"
+            setting-key="switchToNewTabs"
+            :disabled="!store.getters.getTabsEnabled"
+            @change="store.dispatch('updateSwitchToNewTabs', $event)"
+          />
+        </FtSettingsRow>
+        <FtSettingsRow
           :description="t('Tooltips.General Settings.Open Deep Links In New Window')"
           :title="t('Settings.General Settings.Open Deep Links In New Window')"
           :icon="['fas', 'up-right-from-square']"

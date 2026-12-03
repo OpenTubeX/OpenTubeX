@@ -217,6 +217,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if ([
       'Open Deep Links In New Window',
       'Close Window With Last Tab',
+      'Switch to New Tabs',
       'Stream Extraction Method'
     ].includes(group)) {
       return usingElectron

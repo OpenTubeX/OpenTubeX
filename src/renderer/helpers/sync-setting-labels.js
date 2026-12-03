@@ -438,6 +438,7 @@ export const SYNC_SETTING_LABELS = {
   subscriptionLiveAutoRefreshInterval: 'Settings.Subscription Settings.Live Auto Refresh Interval',
   subscriptionPostsAutoRefreshInterval: 'Settings.Subscription Settings.Posts Auto Refresh Interval',
   subscriptionShortsAutoRefreshInterval: 'Settings.Subscription Settings.Shorts Auto Refresh Interval',
+  switchToNewTabs: 'Settings.General Settings.Switch to New Tabs',
   systemDarkTheme: 'Settings.Theme Settings.Dark Theme',
   systemLightTheme: 'Settings.Theme Settings.Light Theme',
   tabBarPosition: 'Settings.Theme Settings.Tab Layout.Tab Layout',
