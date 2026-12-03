@@ -915,9 +915,11 @@ const newFeedTabDefinitions = computed(() => [
 ])
 
 // The New feed's tabs follow the order of the page's tabs, without the types it leaves out.
+// It has no posts with YouTube's RSS feeds.
 const visibleNewFeedTabs = computed(() => visibleTabs.value
   .map(tab => newFeedTabDefinitions.value.find(definition => definition.id === (TAB_FEEDS[tab] ?? tab)))
-  .filter(tab => tab != null && isNewSubscriptionFeedContentType(store.getters, tab.id)))
+  .filter(tab => tab != null && isNewSubscriptionFeedContentType(store.getters, tab.id) &&
+    (tab.id !== 'posts' || !store.getters.getUseRssFeeds)))
 
 const storedNewFeedTab = localStorage.getItem(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */

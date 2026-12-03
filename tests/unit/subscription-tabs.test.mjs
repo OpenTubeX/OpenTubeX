@@ -59,4 +59,13 @@ test('shows the enabled tabs in the saved order', () => {
     }),
     ['new', 'videos', 'feeds']
   )
+  // YouTube's RSS feeds have no posts for it.
+  assert.deepEqual(
+    getVisibleSubscriptionTabs(['new', 'community'], {
+      ...options,
+      useRssFeeds: true,
+      newFeedExcludedTypes: ['videos', 'live'],
+    }),
+    ['community', 'videos', 'live']
+  )
 })

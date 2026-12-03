@@ -41,6 +41,7 @@ export function normalizeSubscriptionTabs(value) {
  *   showNewFeed: boolean,
  *   enableRssFeeds: boolean,
  *   hasFollowedChannels: boolean,
+ *   useRssFeeds?: boolean,
  *   newFeedExcludedTypes?: readonly string[],
  * }} options
  * @returns {SubscriptionTabId[]}
@@ -52,7 +53,8 @@ export function getVisibleSubscriptionTabs(order, options) {
     videos: !options.hideVideos,
     shorts: !options.hideShorts,
     live: !options.hideLive,
-    posts: !options.hideCommunity,
+    // YouTube's RSS feeds have no posts
+    posts: !options.hideCommunity && !options.useRssFeeds,
     platforms: options.hasFollowedChannels,
     feeds: options.enableRssFeeds,
   }
