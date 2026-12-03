@@ -4,6 +4,9 @@ import { configureShareActions, drainShareActions, onShareActionsQueued } from '
 import { runShareAction, SHARE_ACTIONS, shareActionScope } from './shareActions'
 import { getSharePlaylistId } from './sharePlaylist'
 
+// The actions that change a profile's data; downloads run in any profile.
+const PROFILE_ACTIONS = new Set(['favorites', 'playlist', 'queue'])
+
 /**
  * Runs the actions that the Android share menu queued, now and whenever it
  * queues more, and keeps the menu's entries in line with the settings. Actions
@@ -13,11 +16,13 @@ import { getSharePlaylistId } from './sharePlaylist'
 export async function initializeAppShareActions() {
   if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return () => {}
   const controller = new AbortController()
+  const runsHere = ({ action, scope }) => !PROFILE_ACTIONS.has(action) ||
+    shareActionScope(scope) === store.getters.getActiveDataScope
   // Android shows the message as a system toast, also over other apps.
   const run = () => drainShareActions(async ({ action, text }) => {
     if (!SHARE_ACTIONS.has(action)) return null
     return (await runShareAction(action, text, controller.signal)).message
-  }, entry => shareActionScope(entry.scope) === store.getters.getActiveDataScope).catch(error => console.error('Unable to run the shared actions', error))
+  }, runsHere).catch(error => console.error('Unable to run the shared actions', error))
 
   const removeListener = await onShareActionsQueued(run)
   const stopWatching = store.watch(() => {
