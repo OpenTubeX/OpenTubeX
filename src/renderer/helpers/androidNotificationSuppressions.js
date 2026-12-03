@@ -59,7 +59,8 @@ export function startAndroidNotificationSuppressions() {
   let update = Promise.resolve()
   setAndroidNotificationSync(async () => {
     try {
-      await store.dispatch('syncSyncServerInBackground', true)
+      // Null or nothing when it skipped the sync, as while offline.
+      return await store.dispatch('syncSyncServerInBackground', true) != null
     } finally {
       // Queued behind the reads that the synced history started, also when a
       // later stage failed, so Android has the newest watched videos before it

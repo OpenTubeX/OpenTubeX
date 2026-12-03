@@ -27,6 +27,8 @@ import { runShareAction, shareActionScope } from '../helpers/shareActions.js'
  * @param {'periodic' | 'share' | 'notifications'} reason
  */
 export async function runAndroidBackgroundTasks(store, reason) {
+  // Android waits for a renderer loaded before notifications to sync.
+  let finishedSync = reason !== 'notifications'
   try {
     await waitForDatastores()
     const { hasExistingSettings } = await store.dispatch('grabUserSettings')
@@ -54,7 +56,8 @@ export async function runAndroidBackgroundTasks(store, reason) {
     setAndroidNotificationSync(async () => {
       if (!initialSyncEnded || !libraryLoaded) return synced
       try {
-        await store.dispatch('syncSyncServerInBackground', true)
+        // Null or nothing when it skipped the sync, as while offline.
+        return await store.dispatch('syncSyncServerInBackground', true) != null
       } finally {
         await suppressWatchedAndroidNotifications()
       }
@@ -63,10 +66,11 @@ export async function runAndroidBackgroundTasks(store, reason) {
       synced,
       ...reason === 'notifications' ? [] : [checkCommentRepliesInBackground(), checkTwitchLiveInBackground()],
     ].map(task => task.catch(error => console.error('Android background task failed', error))))
+    if (reason === 'notifications') finishedSync = await synced.catch(() => false)
   } catch (error) {
     console.error('Android background tasks failed', error)
   } finally {
-    await finishAndroidBackgroundTasks().catch(() => {})
+    await finishAndroidBackgroundTasks(finishedSync).catch(() => {})
   }
 }
 

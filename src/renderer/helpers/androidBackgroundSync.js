@@ -13,9 +13,9 @@ const BackgroundSync = process.env.IS_CAPACITOR && !process.env.IS_IOS
 const enabledTasks = new Map()
 /** @type {(() => Promise<unknown>)[]} */
 const periodicTasks = []
-/** @type {(() => Promise<unknown>) | null} */
+/** @type {(() => Promise<boolean>) | null} */
 let notificationSync = null
-/** @type {Promise<void> | null} */
+/** @type {Promise<boolean> | null} */
 let notificationSyncRun = null
 let notificationSyncedAt = Number.NEGATIVE_INFINITY
 // Checks that run together share one sync.
@@ -40,9 +40,12 @@ export function androidBackgroundRendererReason() {
   return reason === 'share' || reason === 'notifications' ? reason : 'periodic'
 }
 
-/** Tells the periodic job that the hidden renderer's tasks ended. */
-export function finishAndroidBackgroundTasks() {
-  return BackgroundSync.finishHiddenSync()
+/**
+ * Tells the periodic job that the hidden renderer's tasks ended.
+ * @param {boolean} [synced] false when it was loaded to sync before notifications and did not
+ */
+export function finishAndroidBackgroundTasks(synced = true) {
+  return BackgroundSync.finishHiddenSync({ synced })
 }
 
 /** @returns {() => void} Releases the hold. */
@@ -85,8 +88,11 @@ export function onPeriodicBackgroundTask(task) {
   if (periodicTasks.length === 0) {
     BackgroundSync.addListener('sync', ({ id, beforeNotifications }) => {
       // Android found notifications to show and waits for this sync alone.
-      const tasks = beforeNotifications ? [syncBeforeAndroidNotifications] : periodicTasks
-      Promise.allSettled(tasks.map(run => Promise.resolve().then(run).catch(error => {
+      if (beforeNotifications) {
+        syncBeforeAndroidNotifications().then(synced => BackgroundSync.end({ id, synced }).catch(() => {}))
+        return
+      }
+      Promise.allSettled(periodicTasks.map(run => Promise.resolve().then(run).catch(error => {
         console.error('Android background task failed', error)
       }))).finally(() => BackgroundSync.end({ id }).catch(() => {}))
     })
@@ -96,7 +102,7 @@ export function onPeriodicBackgroundTask(task) {
 
 /**
  * Sets how the app syncs before it shows notifications out of view.
- * @param {() => Promise<unknown>} sync
+ * @param {() => Promise<boolean>} sync resolves to whether it synced
  */
 export function setAndroidNotificationSync(sync) {
   notificationSync = sync
@@ -110,18 +116,18 @@ export function markAndroidNotificationsSynced() {
 /**
  * Brings what other devices read, removed or watched before a hidden app shows
  * notifications, which the live sync no longer delivers once the app is hidden.
- * Resolves once the sync ended, failed or took too long.
- * @returns {Promise<void>}
+ * Resolves once the sync ended, failed, was skipped or took too long.
+ * @returns {Promise<boolean>} whether it synced, now or within the last minute
  */
 export function syncBeforeAndroidNotifications() {
-  if (!notificationSync) return Promise.resolve()
+  if (!notificationSync) return Promise.resolve(false)
   if (notificationSyncRun) return notificationSyncRun
-  if (Date.now() - notificationSyncedAt < NOTIFICATION_SYNC_REUSE_MS) return Promise.resolve()
+  if (Date.now() - notificationSyncedAt < NOTIFICATION_SYNC_REUSE_MS) return Promise.resolve(true)
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer
   const run = notificationSync
   const synced = Promise.race([
-    Promise.resolve().then(run).then(() => true, error => {
+    Promise.resolve().then(run).then(synced => synced === true, error => {
       console.error('Failed to sync before showing notifications', error)
       return false
     }),
@@ -130,8 +136,9 @@ export function syncBeforeAndroidNotifications() {
   notificationSyncRun = synced.then(done => {
     clearTimeout(timer)
     notificationSyncRun = null
-    // A sync that failed or took too long leaves the next check to try again.
+    // A sync that failed, was skipped or took too long leaves the next check to try again.
     if (done) notificationSyncedAt = Date.now()
+    return done
   })
   return notificationSyncRun
 }

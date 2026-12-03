@@ -110,14 +110,14 @@ public class BackgroundSyncPlugin extends Plugin {
     @PluginMethod
     public void end(PluginCall call) {
         String id = call.getString("id");
-        if (id != null) BackgroundSync.end(getContext(), id);
+        if (id != null) BackgroundSync.end(getContext(), id, call.getBoolean("synced", true));
         call.resolve();
     }
 
     /** The hidden renderer reports that its tasks ended. */
     @PluginMethod
     public void finishHiddenSync(PluginCall call) {
-        BackgroundSyncRenderer.finish(getBridge());
+        BackgroundSyncRenderer.finish(getBridge(), call.getBoolean("synced", true));
         call.resolve();
     }
 

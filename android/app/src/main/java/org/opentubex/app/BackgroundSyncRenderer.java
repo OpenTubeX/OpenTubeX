@@ -74,7 +74,8 @@ final class BackgroundSyncRenderer {
     /**
      * Syncs in a hidden renderer, returning once the sync ended, the time ran
      * out, or the worker was stopped. Runs on the worker's thread.
-     * @return whether the renderer reported the end of its sync
+     * @return whether the renderer reported the end of its sync, and for a sync
+     *     before notifications, that it synced
      */
     static boolean sync(Context context, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
         return run(context, REASON_PERIODIC, timeoutMillis, stopped);
@@ -139,10 +140,11 @@ final class BackgroundSyncRenderer {
     }
 
     /** Called by the hidden renderer's plugin once its sync ended. */
-    static void finish(Bridge from) {
+    /** @param succeeded false when it was loaded to sync before notifications and did not */
+    static void finish(Bridge from, boolean succeeded) {
         MAIN.post(() -> {
             if (from != bridge || current == null) return;
-            current.synced = true;
+            current.synced = succeeded;
             current.done.countDown();
         });
     }

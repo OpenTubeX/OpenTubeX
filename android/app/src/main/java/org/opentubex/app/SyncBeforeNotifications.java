@@ -75,14 +75,15 @@ final class SyncBeforeNotifications {
             int clears = BackgroundSync.clears();
             String hold = BackgroundSyncPlugin.requestSync(context, true);
             if (hold != null) {
-                boolean answered;
+                BackgroundSync.Answer answer;
                 try {
-                    answered = BackgroundSync.awaitRelease(hold, clears, deadline - SystemClock.elapsedRealtime(), stopped);
+                    answer = BackgroundSync.awaitRelease(hold, clears, deadline - SystemClock.elapsedRealtime(), stopped);
                 } finally {
                     // A renderer that reloaded while the request went out never answers it.
                     BackgroundSync.end(context, hold);
                 }
-                if (answered) return true;
+                // One that could not sync, as while offline, would not on another try either.
+                if (answer != BackgroundSync.Answer.NONE) return answer == BackgroundSync.Answer.SYNCED;
             }
             long remaining = deadline - SystemClock.elapsedRealtime();
             if (remaining <= 0 || stopped.getAsBoolean()) return false;

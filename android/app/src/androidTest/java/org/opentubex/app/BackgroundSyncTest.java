@@ -48,10 +48,11 @@ public class BackgroundSyncTest {
             assertTrue("the periodic job's hidden renderer loads", loaded.get());
             // A second renderer would write the same databases, so this waits for
             // the running one, then syncs again, as that one's sync may have
-            // ended long before its other tasks.
-            assertTrue("the sync before notifications reports the end of its own sync",
+            // ended long before its other tasks. Without a sync server, its own
+            // renderer reports that it did not sync.
+            assertFalse("the sync before notifications reports the end of its own sync",
                 BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, TimeUnit.MINUTES.toMillis(2), () -> false));
-            assertTrue(periodic.isDone() && periodic.get());
+            assertTrue("the periodic renderer ended before it", periodic.isDone() && periodic.get());
         } finally {
             periodicJob.shutdownNow();
         }
