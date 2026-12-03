@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -117,7 +117,9 @@ test('class changes restyle only the changed element', async ({ page }) => {
 // A rule that matches content through a scrollbar's state, or state kept on
 // the scroller itself, would restyle all of the content on each update.
 test('scroller state changes restyle only the scroller', async ({ page }) => {
-  await openSettings(page)
+  // Playback is one of the longest Settings tabs, which makes a restyle of the
+  // scroller's content easy to tell apart from one of the scroller itself.
+  await goToSettingsSection(page, 'playback')
   const viewport = '.settingsContent[data-overlayscrollbars-viewport]'
   await expect(page.locator(`${viewport} > .os-scrollbar-vertical`)).toHaveClass(/os-scrollbar-visible/)
   await expectLocalRestyle(page, 'scrollbar state', viewport, { scrollbarState: true }, 30)
