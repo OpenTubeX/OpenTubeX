@@ -482,7 +482,7 @@ Settings:
     Appearance Description: Tema, esquema, navegação e listas de vídeos
     Content appearance: Listas de vídeos e miniaturas
     Layout: Disposição
-    Playback Description: "Qualidade, pré-carregamento, controlos do leitor, legendas e definições por canal"
+    Playback Description: "Qualidade, armazenamento em buffer, controlos do leitor, legendas e definições por canal"
     Subscriptions Description: Atualização dos feeds, notificações de novos vídeos e feeds RSS
     Downloads Description: Pasta de transferências, modelos, transferências automáticas e miniaturas
     Focus: Foco
@@ -1125,7 +1125,7 @@ Settings:
     Auto Select Dubs: Reproduzir dobrados os vídeos em idiomas que não consegue ler
     Data Saver:
       Data Saver: "Poupança de dados"
-      Description: "Usa menos dados com qualidade de vídeo inferior, miniaturas mais pequenas e menos pré-carregamento."
+      Description: "Usa menos dados com qualidade de vídeo inferior, miniaturas mais pequenas e menos armazenamento em buffer."
       Off: "Desativado"
       Metered: "Em redes limitadas"
       Always: "Sempre"
