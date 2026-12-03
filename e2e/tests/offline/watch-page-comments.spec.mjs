@@ -6,6 +6,48 @@ import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
+/**
+ * Replaces the replies of a loaded reply with `count` copies of it on each of
+ * `depth` levels, so tests do not rely on YouTube's changing reply structure.
+ * @param {import('@playwright/test').Locator} branch the reply's `.commentReplyBranch`
+ * @param {{ count?: number, depth?: number }} options
+ */
+async function setNestedReplies(branch, { count = 1, depth = 1 }) {
+  await branch.evaluate((element, { count, depth }) => {
+    const find = vnode => {
+      if (vnode?.component?.subTree?.el === element) return vnode.component
+      if (vnode?.component?.subTree) {
+        const match = find(vnode.component.subTree)
+        if (match) return match
+      }
+      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
+        const match = find(child)
+        if (match) return match
+      }
+      return null
+    }
+    const component = find(document.querySelector('#app').__vue_app__._container._vnode)
+    const reply = component.props.node.reply
+    const build = level => {
+      if (level > depth) return []
+      return Array.from({ length: count }, (_, index) => {
+        const replies = build(level + 1)
+        return {
+          ...reply,
+          id: `nested-reply-${level}-${index}`,
+          text: `Nested reply ${level}.${index}`,
+          replies,
+          numReplies: replies.length,
+          hasReplyToken: false,
+        }
+      })
+    }
+    reply.replies = build(1)
+    reply.numReplies = count
+    reply.hasReplyToken = false
+  }, { count, depth })
+}
+
 test('treats an empty comments response as no comments', { tag: '@scale' }, async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
 
@@ -285,6 +327,45 @@ async function expectCommentHeaderToolsAligned(page) {
   expect(searchInputTop - commentHeaderBottom).toBeGreaterThanOrEqual(7.5)
 }
 
+test('lines up deep replies with the deepest indented level in the phone layout', async ({ app, page, attachScreenshot }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  await expect(page.locator('.commentsTitle')).toBeVisible()
+  await setWindowSize(app, page, { width: 400, height: 850 })
+  await page.locator('.phoneCommentsButton').getByRole('button', { name: 'Comments', exact: true }).click()
+
+  const thread = page.locator('.phoneCommentCard .commentThread').first()
+  await thread.locator('.commentReplyRootToggle button').click()
+  const branch = thread.locator('.commentReplyBranchRoot').first()
+  await expect(branch).toBeVisible({ timeout: 30_000 })
+  await setNestedReplies(branch, { depth: 5 })
+  const replies = branch.locator('.commentReplyContent')
+  await expect(replies).toHaveCount(6)
+
+  const textBoxes = await replies.locator(':scope > .commentText').evaluateAll(elements => elements.map(element => {
+    const { left, right } = element.getBoundingClientRect()
+    return { left, right }
+  }))
+  // The first three levels indent; deeper replies keep the third level's width.
+  expect(textBoxes[1].left).toBeGreaterThan(textBoxes[0].left)
+  expect(textBoxes[2].left).toBeGreaterThan(textBoxes[1].left)
+  for (const box of textBoxes.slice(3)) {
+    expect(box.left).toBeCloseTo(textBoxes[2].left, 1)
+    expect(box.right).toBeCloseTo(textBoxes[2].right, 1)
+  }
+  await branch.locator('#comment-nested-reply-5-0').scrollIntoViewIfNeeded()
+  await attachScreenshot('deep replies in the phone layout')
+
+  // The lined-up replies stay collapsible with the mouse and the keyboard.
+  // Its connector covers its top, and deeper replies' lines continue below on the same column.
+  const line = branch.locator('#comment-nested-reply-2-0 > .commentReplyLineToggle')
+  await line.click({ position: { x: 13, y: 20 } })
+  await expect(replies).toHaveCount(3)
+  await line.focus()
+  await line.press('Enter')
+  await expect(replies).toHaveCount(6)
+})
+
 test.describe('manual comment loading', () => {
   // These drive the click-to-load path and the reply pagination on top of a
   // single loaded page, so they turn off the automatic pagination that would
@@ -503,32 +584,7 @@ test.describe('manual comment loading', () => {
     // Give one loaded reply children so the same controls are exercised at a
     // second depth without relying on YouTube's changing reply structure.
     const branch = thread.locator('.commentReplyBranchRoot').first()
-    await branch.evaluate(element => {
-      const find = vnode => {
-        if (vnode?.component?.subTree?.el === element) return vnode.component
-        if (vnode?.component?.subTree) {
-          const match = find(vnode.component.subTree)
-          if (match) return match
-        }
-        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-          const match = find(child)
-          if (match) return match
-        }
-        return null
-      }
-      const component = find(document.querySelector('#app').__vue_app__._container._vnode)
-      const reply = component.props.node.reply
-      reply.replies = Array.from({ length: 8 }, (_, index) => ({
-        ...reply,
-        id: `thread-line-child-${index}`,
-        text: `Nested reply ${index}`,
-        replies: [],
-        numReplies: 0,
-        hasReplyToken: false,
-      }))
-      reply.numReplies = 8
-      reply.hasReplyToken = false
-    })
+    await setNestedReplies(branch, { count: 8 })
     const nestedLine = branch.locator(':scope > .commentReplyLineToggle')
     const children = branch.locator('.commentReplyChildren .commentReplyContent')
     await expect(children).toHaveCount(8)

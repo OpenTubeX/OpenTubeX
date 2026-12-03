@@ -4,6 +4,7 @@
     class="commentReplyBranch"
     :class="{
       commentReplyBranchRoot: rootLevel,
+      commentReplyBranchCapped: depth >= MAX_INDENTED_REPLY_DEPTH,
       highlightedCommentBranch: reply.id === highlightedCommentId
     }"
   >
@@ -238,6 +239,7 @@
           v-for="child in node.children"
           :key="child.reply.id"
           :node="child"
+          :depth="depth + 1"
           :enable-channel-links="enableChannelLinks"
           :hide-comment-likes="hideCommentLikes"
           :hide-comment-photos="hideCommentPhotos"
@@ -334,6 +336,9 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatViewCount, getRelativeTimeFromDate } from '../../helpers/utils'
 import { getCommentReplyCount } from '../../helpers/comment-replies'
 
+// Narrow comment sections stop indenting replies below this depth.
+const MAX_INDENTED_REPLY_DEPTH = 3
+
 const { t } = useI18n()
 const { canWatchComments, isCommentWatched, watchLabel, toggleCommentWatch } = useCommentWatching()
 const youTubeComments = inject(youTubeCommentsKey, null)
@@ -346,6 +351,10 @@ const props = defineProps({
   rootLevel: {
     type: Boolean,
     default: false
+  },
+  depth: {
+    type: Number,
+    default: 1
   },
   parentToggleLabel: {
     type: String,
