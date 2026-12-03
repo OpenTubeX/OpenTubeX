@@ -1,6 +1,8 @@
+import { forgetDirectPlayerFallback } from './api/direct-player'
 import { forgetLocalApiIpAddressState } from './api/local'
+import { forgetVisionOsStreamsFallback } from './api/visionos-streams'
 import { forgetUnreachableGoogleVideoHosts } from './player/googleVideoFallback'
-import { forgetYtDlpPlaybackSourcesInMemory } from './player/ytDlpPlayback'
+import { forgetYtDlpPlaybackSourcesOfPreviousIpAddress } from './player/ytDlpPlayback'
 
 /**
  * Forgets this window's state tied to the IP address that the IP block
@@ -9,6 +11,8 @@ import { forgetYtDlpPlaybackSourcesInMemory } from './player/ytDlpPlayback'
  */
 export function forgetPreviousIpAddress() {
   forgetLocalApiIpAddressState()
+  forgetDirectPlayerFallback()
+  forgetVisionOsStreamsFallback()
   forgetUnreachableGoogleVideoHosts()
-  forgetYtDlpPlaybackSourcesInMemory()
+  forgetYtDlpPlaybackSourcesOfPreviousIpAddress()
 }

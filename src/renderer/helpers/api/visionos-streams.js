@@ -11,6 +11,11 @@ export function isVisionOsStreamsEnabled() {
   return globalThis.sessionStorage?.getItem(FALLBACK_KEY) !== '1'
 }
 
+/** Tries the visionOS streams again, as YouTube may serve them to another IP address */
+export function forgetVisionOsStreamsFallback() {
+  globalThis.sessionStorage?.removeItem(FALLBACK_KEY)
+}
+
 /**
  * @param {string} reason
  */

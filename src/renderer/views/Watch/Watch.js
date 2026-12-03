@@ -414,6 +414,7 @@ export default defineComponent({
       downloadedPlaybackFallbackTimer: null,
       removeLiveReminderUpdatedListener: null,
       removeVideoMetadataCacheClearedListener: null,
+      removeIpBlockRecoveryScriptFinishedListener: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
       /** @type {'dash' | 'legacy' | null} */
@@ -1962,6 +1963,10 @@ export default defineComponent({
     this.removeVideoMetadataCacheClearedListener = window.ftElectron?.videoMetadataCache?.onCleared?.(() => {
       this.videoMetadataHistory = null
     }) ?? null
+    // Cached Shorts have signed stream URLs that were issued to the previous IP address
+    this.removeIpBlockRecoveryScriptFinishedListener = window.ftElectron?.onIpBlockRecoveryScriptFinished?.(() => {
+      this.shortsPlaybackCache.clearEntries()
+    }) ?? null
     this.onMountedDependOnLocalStateLoading()
   },
   updated: function () {
@@ -1999,6 +2004,8 @@ export default defineComponent({
     this.removeLiveReminderUpdatedListener = null
     this.removeVideoMetadataCacheClearedListener?.()
     this.removeVideoMetadataCacheClearedListener = null
+    this.removeIpBlockRecoveryScriptFinishedListener?.()
+    this.removeIpBlockRecoveryScriptFinishedListener = null
     if ('mediaSession' in navigator) {
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }
@@ -5262,6 +5269,7 @@ export default defineComponent({
       // The main process tells every window to do this too, but that message
       // can arrive after the result, and the reload must not use the old state.
       forgetPreviousIpAddress()
+      this.shortsPlaybackCache.clearEntries()
 
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return false
 

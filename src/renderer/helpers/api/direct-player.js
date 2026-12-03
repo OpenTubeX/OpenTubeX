@@ -10,6 +10,11 @@ export function isDirectPlayerEnabled() {
   return globalThis.sessionStorage?.getItem(FALLBACK_KEY) !== '1'
 }
 
+/** Tries the direct requests again, as YouTube may serve them to another IP address */
+export function forgetDirectPlayerFallback() {
+  globalThis.sessionStorage?.removeItem(FALLBACK_KEY)
+}
+
 /**
  * @param {string} reason
  */

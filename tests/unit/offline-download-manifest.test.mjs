@@ -133,6 +133,7 @@ test('finishing an IP recovery script cannot reload a superseded offline downloa
     videoIpBlockScriptPath: '/recovery-script',
     videoLoadGeneration: 1,
     videoId: 'downloaded1',
+    shortsPlaybackCache: { clearEntries() {} },
     isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
     t: key => key,
     showTabToast() {},

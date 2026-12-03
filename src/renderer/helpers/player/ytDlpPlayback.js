@@ -171,8 +171,9 @@ export function reserveYtDlpPlaybackSourceCache(entries) {
   playbackSourceCache.ensureCapacity(entries)
 }
 
-async function cacheYtDlpPlaybackSource(videoId, cacheKey, source, persist) {
-  if (source.isLive) return
+async function cacheYtDlpPlaybackSource(videoId, cacheKey, source, persist, generation) {
+  // The cache was cleared since the extraction started
+  if (source.isLive || generation !== playbackSourceCache.generation) return
 
   if (playbackSourceCache.set(videoId, cacheKey, source)) {
     notifyPlaybackSourceCacheChanged()
@@ -208,15 +209,21 @@ export function invalidateYtDlpPlaybackSource(videoId) {
     })
 }
 
-/** Forgets the sources in memory, for example after the main process removed the stored ones. */
-export function forgetYtDlpPlaybackSourcesInMemory() {
-  if (playbackSourceCache.clear()) {
-    notifyPlaybackSourceCacheChanged()
-  }
+/**
+ * Forgets the sources in memory and the extractions still running, after the
+ * main process removed the stored sources of an IP address that changed.
+ */
+export function forgetYtDlpPlaybackSourcesOfPreviousIpAddress() {
+  pendingPlaybackSourceLoads.clear()
+  playbackSourceCache.clear()
+  // Listeners also check the stored sources
+  notifyPlaybackSourceCacheChanged()
 }
 
 export function invalidateAllYtDlpPlaybackSources() {
-  forgetYtDlpPlaybackSourcesInMemory()
+  if (playbackSourceCache.clear()) {
+    notifyPlaybackSourceCacheChanged()
+  }
   return ytDlp.ytDlpPlaybackCacheClear()
     .catch(error => {
       console.warn('Could not clear the persistent yt-dlp playback cache', error)
@@ -1054,6 +1061,7 @@ async function loadYtDlpPlaybackSource(
   persist
 ) {
   preferVrHls &&= !vr180
+  const generation = playbackSourceCache.generation
   const effectiveCacheKey = effectivePlaybackSourceCacheKey(cacheKey, useAuthentication, preferVrHls, vr180)
   let cachedSource = playbackSourceCache.get(videoId, effectiveCacheKey)
 
@@ -1228,7 +1236,7 @@ async function loadYtDlpPlaybackSource(
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
-        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
+        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist, generation)
         return source
       }
     }
@@ -1276,7 +1284,7 @@ async function loadYtDlpPlaybackSource(
         if (needsPanorama) {
           if (!source.incomplete) flatVrSource = source
         } else {
-          await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
+          await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist, generation)
           return source
         }
       }
@@ -1327,7 +1335,7 @@ async function loadYtDlpPlaybackSource(
         format.url === info.hlsManifestUrl || format.manifestUrl === info.hlsManifestUrl
       )
       if (deferIncompleteSource(source, [...manifestFormats, ...source.legacyFormats])) continue
-      await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
+      await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist, generation)
       return source
     }
 
@@ -1358,7 +1366,7 @@ async function loadYtDlpPlaybackSource(
           flatVrSource ??= source
           continue
         }
-        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist)
+        await cacheYtDlpPlaybackSource(videoId, effectiveCacheKey, source, persist, generation)
         return source
       }
     }
