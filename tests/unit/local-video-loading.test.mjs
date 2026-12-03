@@ -11,6 +11,7 @@ import { getLocalPremiereState } from '../../src/renderer/helpers/premiere.js'
 import { getVideoPopularity, normalizeVideoPopularityResponse } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../../src/renderer/helpers/player/liveManifest.js'
 import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/removedVideos.js'
+import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -19,7 +20,7 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+const loadingSource = ['retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
   'createVisionOsVideoInfo', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
 const mergeLateWatchNext = compileFunction(
@@ -52,7 +53,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
         requests.push(options.client ?? endpoint)
         if (options.client === 'ANDROID') return android
         if (endpoint === '/player') playerRequests.push(options)
-        return endpoint === '/player' ? Promise.resolve({ data: playerResponse }) : next
+        if (endpoint === '/player') return Promise.resolve({ data: playerResponse })
+        return typeof next === 'function' ? next() : next
       }
     }
   }
@@ -80,6 +82,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
     disableDirectPlayer: reason => directPlayerFallbacks.push(reason),
     isAgeRestrictedPlayability,
+    classifyRequestFailure,
     getPlayabilityReasonText,
     isRegionRestrictedReason,
     mergeLateWatchNext,
@@ -345,6 +348,27 @@ test('a warm load plays before /next arrives and merges it into the processed pl
   assert.equal(late.info.playability_status, result.info.playability_status)
 })
 
+test('a refused /next does not stop playback, and is retried once playback starts', async () => {
+  const started = deferred()
+  let nextRequests = 0
+  const { load } = loader({
+    next: () => nextRequests++ === 0
+      ? Promise.reject(new Error('Request to /next failed with status code 403'))
+      : Promise.resolve({ data: {} }),
+  })
+  const result = await load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => started.promise })
+  assert.equal(result.info.playability_status.status, 'OK')
+  assert.equal(result.info.page[1], undefined)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(nextRequests, 1, 'The retry must not compete with the first media requests')
+
+  started.resolve()
+  const late = await result.watchNextPromise
+  assert.equal(nextRequests, 2)
+  assert.notEqual(late.info.page[1], undefined)
+  assert.equal(late.info.streaming_data, result.info.streaming_data)
+})
+
 for (const [name, fallback, watchPagePlays, disables] of [
   ['YouTube refuses it and the watch page plays', { fallbackReason: 'playability status LOGIN_REQUIRED', sessionWide: true }, true, true],
   ['the video is unavailable either way', { fallbackReason: 'playability status UNPLAYABLE', sessionWide: true }, false, false],
@@ -430,6 +454,20 @@ test('a warm load keeps the minted token off the visionOS streams', async () => 
   const late = await result.watchNextPromise
   assert.equal(late.poToken, undefined)
   assert.equal(player.po_token, undefined)
+})
+
+test('visionOS playback reports a /next that YouTube kept refusing', async () => {
+  let nextRequests = 0
+  const { load } = loader({
+    visionOs: visionOsResponse,
+    next: () => { nextRequests++; return Promise.reject(new Error('Request to /next failed with status code 403')) },
+  })
+  const result = await load('testVideo01', { lateWatchNext: true })
+  const late = await result.watchNextPromise
+  assert.equal(nextRequests, 3)
+  // The cache must not keep the /player metadata as if it were complete
+  assert.equal(late.watchNextFailed, true)
+  assert.equal(late.info.page[1], undefined)
 })
 
 const BOT_CHECK = { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }

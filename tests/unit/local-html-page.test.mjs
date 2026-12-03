@@ -32,6 +32,7 @@ function loader(redirectedPages) {
     parseLooseJSON: JSON.parse,
     buildSessionFromYtConfig: () => ({}),
     getLocalContentLanguage: () => 'en',
+    WATCH_PAGE_RETRY_DELAY_MS: 10 * 60_000,
     console: { warn() {}, error() {} },
   }
   const load = compileFunction(
@@ -46,7 +47,7 @@ const HOME_URL = 'https://www.youtube.com/?hl=en'
 
 test('a redirected home page is reported as an IP block instead of a fetch error', async () => {
   const { load, requests, storage } = loader({ [HOME_URL]: true })
-  storage.set('playerHtmlHomepageFallback', '1')
+  storage.set('playerHtmlHomepageFallback', String(Date.now()))
 
   await assert.rejects(load('testVideo01'), error => error.isIpBlock === true)
   assert.deepEqual(requests, [{ url: HOME_URL, redirect: 'manual' }])
@@ -55,8 +56,9 @@ test('a redirected home page is reported as an IP block instead of a fetch error
 test('a redirected watch page falls back to the home page and reports its redirect as an IP block', async () => {
   const { load, requests, storage } = loader({ [WATCH_URL]: true, [HOME_URL]: true })
 
+  const before = Date.now()
   await assert.rejects(load('testVideo01'), error => error.isIpBlock === true)
-  assert.equal(storage.get('playerHtmlHomepageFallback'), '1')
+  assert.ok(Number(storage.get('playerHtmlHomepageFallback')) >= before)
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL, HOME_URL])
 })
 
@@ -65,4 +67,12 @@ test('the home page fallback loads the challenge when only the watch page is red
 
   const result = await load('testVideo01')
   assert.deepEqual(result.initialAttestationData, { challenge: 'c' })
+})
+
+test('the watch page gets another try once the home page fallback expires', async () => {
+  const { load, requests, storage } = loader({})
+  storage.set('playerHtmlHomepageFallback', String(Date.now() - 10 * 60_000))
+
+  await load('testVideo01')
+  assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
 })
