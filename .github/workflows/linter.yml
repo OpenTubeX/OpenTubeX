@@ -146,6 +146,10 @@ jobs:
     # verify that Rspack is able to package the project using the web config
     - run: pnpm run pack:web
       shell: bash
+    # The Android app's startup bundle must stay within its size budget, see
+    # _scripts/rspack.capacitor.config.js
+    - run: pnpm run pack:capacitor
+      shell: bash
 
   lint:
     needs: [code, unit-tests, native-tests, pack]
