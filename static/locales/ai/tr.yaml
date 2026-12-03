@@ -3111,18 +3111,13 @@ Native Permissions:
   Local Network Denied: "Yakındaki cihazlar izni reddedildi."
   Local Network: "Yerel ağınızdaki cihazları keşfedin ve onlara video yayınlayın, cihazlar arasında ayarları ve verileri eşitleyin."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Favorilere kaydet
   Save to Watch Later: Daha sonra izle listesine kaydet
   Save to Playlist: Oynatma listesine kaydet
-  Save to Named Playlist: '{playlistName} listesine kaydet'
   Add to Queue: Kuyruğa ekle
   Download: İndir
-  Open: OpenTubeX'da aç
-  Cancel: İptal
-  No Link: Bu paylaşım bir bağlantı içermiyor.
-  Queued: OpenTubeX bunu bir sonraki açılışta tamamlayacak.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

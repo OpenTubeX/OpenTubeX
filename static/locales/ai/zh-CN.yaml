@@ -3111,18 +3111,13 @@ Native Permissions:
   Local Network Denied: "附近设备权限已被拒绝。"
   Local Network: "发现本地网络中的设备并向其投放视频，同时在设备之间同步设置和数据。"
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: 保存到收藏
   Save to Watch Later: 保存到稍后观看
   Save to Playlist: 保存到播放列表
-  Save to Named Playlist: 保存到 {playlistName}
   Add to Queue: 添加到队列
   Download: 下载
-  Open: 在 OpenTubeX 中打开
-  Cancel: 取消
-  No Link: 此分享内容不包含链接。
-  Queued: OpenTubeX 将在你下次打开时完成此操作。
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

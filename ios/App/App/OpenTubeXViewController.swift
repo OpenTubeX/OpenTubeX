@@ -43,7 +43,6 @@ class OpenTubeXViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ScreenshotPlugin())
         bridge?.registerPluginInstance(IOSUiPlugin())
         bridge?.registerPluginInstance(HomeWidgetsPlugin())
-        bridge?.registerPluginInstance(IOSSharePlugin())
         do {
             // Playback supports AirPlay by default; explicit allowAirPlay requires playAndRecord.
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)

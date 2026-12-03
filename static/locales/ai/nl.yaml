@@ -3184,18 +3184,13 @@ Native Permissions:
   Local Network Denied: "Toestemming voor apparaten in de buurt is geweigerd."
   Local Network: "Apparaten op je lokale netwerk vinden en er video's naartoe casten, en instellingen en gegevens tussen apparaten synchroniseren."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Opslaan in Favorieten
   Save to Watch Later: Opslaan in Later bekijken
   Save to Playlist: Opslaan in afspeellijst
-  Save to Named Playlist: Opslaan in {playlistName}
   Add to Queue: Aan wachtrij toevoegen
   Download: Downloaden
-  Open: Openen in OpenTubeX
-  Cancel: Annuleren
-  No Link: Deze deelactie bevat geen link.
-  Queued: OpenTubeX rondt dit af wanneer je het de volgende keer opent.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

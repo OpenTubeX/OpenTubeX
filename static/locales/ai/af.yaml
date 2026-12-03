@@ -3390,18 +3390,13 @@ Home Widgets:
   Recent Downloads: Onlangse aflaaie
   Recent Downloads Description: Speel video’s wat u afgelaai het
   Recent Downloads Empty: Video’s wat u aflaai, verskyn hier
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Stoor in Gunstelinge
   Save to Watch Later: Stoor in Kyk later
   Save to Playlist: Stoor in afspeellys
-  Save to Named Playlist: Stoor in {playlistName}
   Add to Queue: Voeg by tou
   Download: Laai af
-  Open: Maak oop in OpenTubeX
-  Cancel: Kanselleer
-  No Link: Hierdie deling bevat nie ’n skakel nie.
-  Queued: OpenTubeX voltooi dit die volgende keer dat jy dit oopmaak.
 
 Mobile Navigation:
   home: Tuis

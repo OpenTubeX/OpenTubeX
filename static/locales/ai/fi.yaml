@@ -3120,18 +3120,13 @@ Native Permissions:
   Local Network Denied: "Lähellä olevien laitteiden käyttöoikeus evättiin."
   Local Network: "Etsi lähiverkon laitteita ja suoratoista niihin videoita sekä synkronoi asetukset ja tiedot laitteiden välillä."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Tallenna suosikkeihin
   Save to Watch Later: Tallenna Katso myöhemmin -listaan
   Save to Playlist: Tallenna soittolistaan
-  Save to Named Playlist: Tallenna listaan {playlistName}
   Add to Queue: Lisää jonoon
   Download: Lataa
-  Open: Avaa OpenTubeX:ssä
-  Cancel: Peruuta
-  No Link: Tämä jako ei sisällä linkkiä.
-  Queued: OpenTubeX viimeistelee tämän, kun avaat sen seuraavan kerran.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

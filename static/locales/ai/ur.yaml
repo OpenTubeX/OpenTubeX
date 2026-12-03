@@ -3250,18 +3250,13 @@ Home Widgets:
   Recent Downloads: حالیہ ڈاؤن لوڈز
   Recent Downloads Description: اپنی ڈاؤن لوڈ کردہ ویڈیوز چلائیں
   Recent Downloads Empty: جو ویڈیوز آپ ڈاؤن لوڈ کریں گے وہ یہاں ظاہر ہوں گی
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: پسندیدہ میں محفوظ کریں
   Save to Watch Later: بعد میں دیکھیں میں محفوظ کریں
   Save to Playlist: پلے لسٹ میں محفوظ کریں
-  Save to Named Playlist: '{playlistName} میں محفوظ کریں'
   Add to Queue: قطار میں شامل کریں
   Download: ڈاؤن لوڈ
-  Open: OpenTubeX میں کھولیں
-  Cancel: منسوخ کریں
-  No Link: اس شیئر میں کوئی لنک نہیں ہے۔
-  Queued: اگلی بار جب آپ OpenTubeX کھولیں گے تو یہ مکمل ہو جائے گا۔
 
 Mobile Navigation:
   home: ہوم

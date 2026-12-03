@@ -3613,18 +3613,13 @@ Native Permissions:
   Local Network Denied: "Leidimas pasiekti netoliese esančius įrenginius atmestas."
   Local Network: "Aptikti įrenginius vietiniame tinkle ir perduoti į juos vaizdo įrašus bei sinchronizuoti nustatymus ir duomenis tarp įrenginių."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Išsaugoti į Mėgstamiausius
   Save to Watch Later: Išsaugoti į „Žiūrėti vėliau“
   Save to Playlist: Išsaugoti į grojaraštį
-  Save to Named Playlist: Išsaugoti į {playlistName}
   Add to Queue: Pridėti į eilę
   Download: Atsisiųsti
-  Open: Atverti OpenTubeX
-  Cancel: Atšaukti
-  No Link: Šiame bendrinime nėra nuorodos.
-  Queued: OpenTubeX tai užbaigs kitą kartą, kai jį atversite.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

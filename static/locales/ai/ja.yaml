@@ -3111,18 +3111,13 @@ Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"
   Local Network: "ローカルネットワーク上のデバイスを検出して動画をキャストし、デバイス間で設定とデータを同期します。"
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: お気に入りに保存
   Save to Watch Later: 後で見るに保存
   Save to Playlist: 再生リストに保存
-  Save to Named Playlist: '{playlistName} に保存'
   Add to Queue: キューに追加
   Download: ダウンロード
-  Open: OpenTubeX で開く
-  Cancel: キャンセル
-  No Link: この共有にはリンクが含まれていません。
-  Queued: 次回 OpenTubeX を開いたときに完了します。
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

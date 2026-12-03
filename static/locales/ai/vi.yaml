@@ -3129,18 +3129,13 @@ Native Permissions:
   Local Network Denied: "Quyền truy cập thiết bị ở gần đã bị từ chối."
   Local Network: "Tìm thiết bị trên mạng cục bộ và truyền video đến chúng, đồng bộ hóa cài đặt và dữ liệu giữa các thiết bị."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Lưu vào Yêu thích
   Save to Watch Later: Lưu vào Xem sau
   Save to Playlist: Lưu vào danh sách phát
-  Save to Named Playlist: Lưu vào {playlistName}
   Add to Queue: Thêm vào hàng đợi
   Download: Tải xuống
-  Open: Mở trong OpenTubeX
-  Cancel: Hủy
-  No Link: Nội dung chia sẻ này không chứa liên kết.
-  Queued: OpenTubeX sẽ hoàn tất việc này vào lần tới bạn mở ứng dụng.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

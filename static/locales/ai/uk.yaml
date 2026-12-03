@@ -3167,18 +3167,13 @@ Native Permissions:
   Local Network Denied: "У дозволі на доступ до пристроїв поблизу відмовлено."
   Local Network: "Знаходити пристрої в локальній мережі та транслювати на них відео, а також синхронізувати налаштування й дані між пристроями."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Зберегти в Улюблене
   Save to Watch Later: Зберегти в «Переглянути пізніше»
   Save to Playlist: Зберегти в список відтворення
-  Save to Named Playlist: Зберегти в {playlistName}
   Add to Queue: Додати до черги
   Download: Завантажити
-  Open: Відкрити в OpenTubeX
-  Cancel: Скасувати
-  No Link: Цей вміст не містить посилання.
-  Queued: OpenTubeX завершить це, коли ви наступного разу його відкриєте.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

@@ -3208,18 +3208,13 @@ Native Permissions:
   Local Network Denied: "Tilladelse til enheder i nærheden blev afvist."
   Local Network: "Find enheder på dit lokale netværk, cast videoer til dem, og synkroniser indstillinger og data mellem enheder."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Gem i Favoritter
   Save to Watch Later: Gem i Se senere
   Save to Playlist: Gem på playliste
-  Save to Named Playlist: Gem på {playlistName}
   Add to Queue: Føj til kø
   Download: Download
-  Open: Åbn i OpenTubeX
-  Cancel: Annuller
-  No Link: Denne deling indeholder ikke et link.
-  Queued: OpenTubeX gør det færdigt, næste gang du åbner appen.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

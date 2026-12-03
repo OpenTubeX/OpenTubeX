@@ -3506,18 +3506,13 @@ Native Permissions:
   Local Network Denied: "Løyve til einingar i nærleiken vart avvist."
   Local Network: "Finn einingar på det lokale nettverket og cast videoar til dei, og synkroniser innstillingar og data mellom einingar."
 
-# Entries of the Android share menu and the iOS share extension; they follow the system language.
+# Entries of the Android share menu; they follow the system language.
 Share Menu:
   Save to Favorites: Lagre i Favorittar
   Save to Watch Later: Lagre i Sjå seinare
   Save to Playlist: Lagre i speleliste
-  Save to Named Playlist: Lagre i {playlistName}
   Add to Queue: Legg til i køen
   Download: Last ned
-  Open: Opne i OpenTubeX
-  Cancel: Avbryt
-  No Link: Denne delinga inneheld inga lenkje.
-  Queued: OpenTubeX fullfører dette neste gong du opnar appen.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:
