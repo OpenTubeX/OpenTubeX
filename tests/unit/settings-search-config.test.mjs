@@ -288,9 +288,9 @@ test('subscription activity resolves to its control even with a partially transl
   })
 })
 
-test('settings search finds the share menu playlist only in the Android app', () => {
+test('settings search finds the share menu playlist only in the mobile apps', () => {
   const label = getAtPath(locale, 'Settings.General Settings.Share Menu Playlist')
-  for (const [isCapacitor, isIos, found] of [[true, false, true], [true, true, false], [false, false, false]]) {
+  for (const [isCapacitor, isIos, found] of [[true, false, true], [true, true, true], [false, false, false]]) {
     const entries = createSettingsSearchIndex({
       sections: [{ type: 'general', title: 'General', description: '' }],
       tm: path => getAtPath(locale, path),

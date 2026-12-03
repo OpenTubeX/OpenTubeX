@@ -3192,13 +3192,18 @@ Native Permissions:
   Local Network Denied: "A közeli eszközök engedélye megtagadva."
   Local Network: "Eszközök keresése a helyi hálózaton és videók átküldése rájuk, valamint a beállítások és adatok szinkronizálása az eszközök között."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Mentés a Kedvencekbe
   Save to Watch Later: 'Mentés: Megnézendő'
   Save to Playlist: Mentés lejátszási listába
+  Save to Named Playlist: 'Mentés ide: {playlistName}'
   Add to Queue: Hozzáadás a lejátszási sorhoz
   Download: Letöltés
+  Open: Megnyitás az OpenTubeX-ben
+  Cancel: Mégse
+  No Link: Ez a megosztás nem tartalmaz hivatkozást.
+  Queued: Az OpenTubeX a következő megnyitáskor befejezi ezt.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

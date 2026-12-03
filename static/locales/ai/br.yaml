@@ -3202,13 +3202,18 @@ Native Permissions:
   Local Network Denied: "Nac’het eo bet an aotre evit an trevnadoù tost."
   Local Network: "Kavout trevnadoù war ho rouedad lec'hel ha skignañ videoioù warno, ha goubredañ an arventennoù hag ar roadennoù etre trevnadoù."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Enrollañ e Ma re well
   Save to Watch Later: Enrollañ e Da sellet diwezhatoc’h
   Save to Playlist: Enrollañ en ur roll-videoioù
+  Save to Named Playlist: Enrollañ e {playlistName}
   Add to Queue: Ouzhpennañ d’al lost
   Download: Pellgargañ
+  Open: Digeriñ en OpenTubeX
+  Cancel: Nullañ
+  No Link: N’eus liamm ebet en dra rannet-mañ.
+  Queued: OpenTubeX a echuo an dra-se ar wech all ma vo digoret ganeoc’h.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

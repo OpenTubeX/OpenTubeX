@@ -3201,13 +3201,18 @@ Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."
   Local Network: "Sare lokaleko gailuak aurkitu eta bideoak haietara igorri, eta ezarpenak eta datuak gailuen artean sinkronizatu."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Gorde Gogokoetan
   Save to Watch Later: Gorde Ikusi geroago zerrendan
   Save to Playlist: Gorde erreprodukzio-zerrendan
+  Save to Named Playlist: Gorde {playlistName} zerrendan
   Add to Queue: Gehitu ilarara
   Download: Deskargatu
+  Open: Ireki OpenTubeX-en
+  Cancel: Utzi
+  No Link: Partekatze honek ez du estekarik.
+  Queued: OpenTubeX-ek hurrengo aldiz irekitzen duzunean amaituko du hau.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

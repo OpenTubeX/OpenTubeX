@@ -3776,13 +3776,18 @@ Native Permissions:
   Local Network Denied: "Dovoljenje za naprave v bližini je bilo zavrnjeno."
   Local Network: "Poiščite naprave v lokalnem omrežju in vanje predvajajte videoposnetke ter sinhronizirajte nastavitve in podatke med napravami."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Shrani med priljubljene
   Save to Watch Later: Shrani v Za poznejši ogled
   Save to Playlist: Shrani na seznam predvajanja
+  Save to Named Playlist: Shrani v {playlistName}
   Add to Queue: Dodaj v čakalno vrsto
   Download: Prenesi
+  Open: Odpri v OpenTubeX
+  Cancel: Prekliči
+  No Link: Ta deljena vsebina ne vsebuje povezave.
+  Queued: OpenTubeX bo to dokončal, ko ga naslednjič odprete.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

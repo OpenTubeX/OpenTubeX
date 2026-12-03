@@ -3254,13 +3254,18 @@ Native Permissions:
   Local Network Denied: "تم رفض إذن الوصول إلى الأجهزة القريبة."
   Local Network: "اكتشاف الأجهزة على شبكتك المحلية وبث الفيديوهات إليها، ومزامنة الإعدادات والبيانات بين الأجهزة."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: حفظ في المفضلة
   Save to Watch Later: حفظ في المشاهدة لاحقًا
   Save to Playlist: حفظ في قائمة تشغيل
+  Save to Named Playlist: حفظ في {playlistName}
   Add to Queue: إضافة إلى قائمة الانتظار
   Download: تحميل
+  Open: فتح في OpenTubeX
+  Cancel: إلغاء
+  No Link: لا تحتوي هذه المشاركة على رابط.
+  Queued: سيُكمل OpenTubeX هذا في المرة القادمة التي تفتحه فيها.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

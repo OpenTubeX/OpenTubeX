@@ -3207,13 +3207,18 @@ Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."
   Local Network: "Finna tæki á staðarnetinu og senda myndskeið í þau, og samstilla stillingar og gögn milli tækja."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Vista í Eftirlæti
   Save to Watch Later: Vista í Horfa síðar
   Save to Playlist: Vista á spilunarlista
+  Save to Named Playlist: Vista í {playlistName}
   Add to Queue: Bæta í biðröð
   Download: Sækja
+  Open: Opna í OpenTubeX
+  Cancel: Hætta við
+  No Link: Þessi deiling inniheldur engan tengil.
+  Queued: OpenTubeX klárar þetta næst þegar þú opnar það.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

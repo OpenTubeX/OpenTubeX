@@ -14,6 +14,7 @@ const store = {
     getActiveDataScope: 'new-profile',
     getPlaylistsReady: true,
     getEnableDownloads: true,
+    getPlaylist: () => undefined,
   },
   watch: (getter, callback) => {
     callback(getter(), undefined)

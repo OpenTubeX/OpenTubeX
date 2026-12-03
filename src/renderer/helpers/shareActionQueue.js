@@ -1,18 +1,19 @@
 import { registerPlugin } from '@capacitor/core'
 
 /**
- * The native queue of the Android share menu's entries that run without
+ * The native queue of the system share menu's entries that run without
  * opening the app. Android hands them to the app's renderer, or to a hidden
- * one while the app is closed.
+ * one while the app is closed. The iOS share extension cannot run the app's
+ * code, so the app runs them once it opens.
  */
-const ShareQueue = process.env.IS_CAPACITOR && !process.env.IS_IOS
-  ? registerPlugin('AndroidShare')
+const ShareQueue = process.env.IS_CAPACITOR
+  ? registerPlugin(process.env.IS_IOS ? 'IOSShare' : 'AndroidShare')
   : null
 
 /**
  * @typedef QueuedShareAction
  * @property {string} id
- * @property {import('./shareActions').ShareAction} action
+ * @property {import('./shareActions').ShareAction | 'open'} action `open` comes only from iOS.
  * @property {string} text
  * @property {string | null} [scope] The data scope of the profile the app
  *   showed when the action was queued, see `shareActionScope`.
@@ -29,7 +30,7 @@ let drainAgain = false
  * the others stay queued. A call while they run checks the queue again
  * afterwards, with the first call's functions.
  * @param {(entry: QueuedShareAction) => Promise<string | null>} run Returns
- *   the message the native side shows as a system toast.
+ *   the message the native side shows, as Android shows them as system toasts.
  * @param {(entry: QueuedShareAction) => boolean} [accepts]
  * @returns {Promise<void>}
  */
@@ -92,9 +93,10 @@ export async function onShareActionsQueued(callback) {
 
 /**
  * Tells the native side which entries the share menu offers: the playlist
- * entry's label follows the chosen playlist, and downloads can be off. Actions
- * queued afterwards run in `scope`, the active profile's data scope.
- * @param {{ watchLater: boolean, downloads: boolean, scope: string | null }} configuration
+ * entry's label follows the chosen playlist, and downloads can be off. The
+ * iOS share extension shows the playlist's name. Actions queued afterwards
+ * run in `scope`, the active profile's data scope.
+ * @param {{ playlistName: string, watchLater: boolean, downloads: boolean, scope: string | null }} configuration
  */
 export function configureShareActions(configuration) {
   ShareQueue?.configureActions(configuration).catch(error => {

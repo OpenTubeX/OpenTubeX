@@ -3191,13 +3191,18 @@ Native Permissions:
   Local Network Denied: "Povolenie pre zariadenia v okolí bolo zamietnuté."
   Local Network: "Vyhľadávať zariadenia v miestnej sieti a prenášať do nich videá a synchronizovať nastavenia a údaje medzi zariadeniami."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Uložiť do Obľúbených
   Save to Watch Later: Uložiť do „Pozrieť neskôr“
   Save to Playlist: Uložiť do playlistu
+  Save to Named Playlist: Uložiť do {playlistName}
   Add to Queue: Pridať do poradia
   Download: Stiahnuť
+  Open: Otvoriť v OpenTubeX
+  Cancel: Zrušiť
+  No Link: Toto zdieľanie neobsahuje odkaz.
+  Queued: OpenTubeX to dokončí, keď ho nabudúce otvoríte.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

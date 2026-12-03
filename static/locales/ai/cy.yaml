@@ -3230,13 +3230,18 @@ Native Permissions:
   Local Network Denied: "Gwrthodwyd caniatâd dyfeisiau cyfagos."
   Local Network: "Canfod dyfeisiau ar eich rhwydwaith lleol a chastio fideos iddynt, a chysoni gosodiadau a data rhwng dyfeisiau."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Cadw i Ffefrynnau
   Save to Watch Later: Cadw i Gwylio Nes Ymlaen
   Save to Playlist: Cadw i restr chwarae
+  Save to Named Playlist: Cadw i {playlistName}
   Add to Queue: Ychwanegu at y ciw
   Download: Lawrlwytho
+  Open: Agor yn OpenTubeX
+  Cancel: Diddymu
+  No Link: Nid yw’r rhannu hwn yn cynnwys dolen.
+  Queued: Bydd OpenTubeX yn gorffen hyn y tro nesaf y byddwch yn ei agor.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

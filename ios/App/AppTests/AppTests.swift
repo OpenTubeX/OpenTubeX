@@ -395,6 +395,33 @@ final class AppTests: XCTestCase {
                        "group.org.opentubex.app")
     }
 
+    func testShareExtensionQueuesActionsInOrderUntilTheAppCompletesThem() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        XCTAssertEqual(ShareActionStore.pending(in: directory), [])
+        // Actions shared at the same time, or while the clock went back, keep their order.
+        for action in ["queue", "favorites", "playlist"] {
+            try ShareActionStore.append(action: action, text: "https://youtu.be/jNQXAC9IVRw", scope: "separate-profile", in: directory, time: 5)
+        }
+        try ShareActionStore.append(action: "open", text: "A title https://youtu.be/jNQXAC9IVRw", scope: nil, in: directory, time: 1)
+        XCTAssertThrowsError(try ShareActionStore.append(action: "delete", text: "https://youtu.be/jNQXAC9IVRw", scope: nil, in: directory))
+        XCTAssertThrowsError(try ShareActionStore.append(action: "queue", text: "", scope: nil, in: directory))
+        // An entry another version wrote, or a partial one, must not block the queue.
+        try Data("{".utf8).write(to: directory.appendingPathComponent("0-corrupt.json"))
+        var pending = ShareActionStore.pending(in: directory)
+        XCTAssertEqual(pending.map(\.action), ["queue", "favorites", "playlist", "open"])
+        // They run in the data of the profile the app showed when they were shared.
+        XCTAssertEqual(pending.map(\.scope), ["separate-profile", "separate-profile", "separate-profile", nil])
+        for entry in pending[1...2] { ShareActionStore.remove(id: entry.id, in: directory) }
+        pending = ShareActionStore.pending(in: directory)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("0-corrupt.json").path))
+        ShareActionStore.remove(id: pending[0].id, in: directory)
+        XCTAssertEqual(ShareActionStore.pending(in: directory), [pending[1]])
+        // IDs are UUIDs, so a renderer cannot remove other files.
+        ShareActionStore.remove(id: "*", in: directory)
+        XCTAssertEqual(ShareActionStore.pending(in: directory).count, 1)
+    }
+
     func testHomeWidgetsValidateDownloadsAndWatchTime() {
         XCTAssertNil(HomeWidgetDownload(json: ["id": -1, "title": "Invalid"]))
         let download = HomeWidgetDownload(json: ["id": 7, "title": "Download", "thumbnail": "http://i.ytimg.com/vi/jNQXAC9IVRw/mqdefault.jpg"])

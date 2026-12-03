@@ -367,7 +367,6 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
-          v-if="!IS_IOS"
           :description="t('Tooltips.General Settings.Share Menu Playlist')"
           :title="t('Settings.General Settings.Share Menu Playlist')"
           :icon="['fas', 'share-nodes']"

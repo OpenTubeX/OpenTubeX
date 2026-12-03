@@ -3206,13 +3206,18 @@ Native Permissions:
   Local Network Denied: "Η άδεια για κοντινές συσκευές απορρίφθηκε."
   Local Network: "Εντοπισμός συσκευών στο τοπικό σας δίκτυο και μετάδοση βίντεο σε αυτές, καθώς και συγχρονισμός ρυθμίσεων και δεδομένων μεταξύ συσκευών."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Αποθήκευση στα Αγαπημένα
   Save to Watch Later: Αποθήκευση στο «Παρακολούθηση αργότερα»
   Save to Playlist: Αποθήκευση σε λίστα
+  Save to Named Playlist: Αποθήκευση σε {playlistName}
   Add to Queue: Προσθήκη στην ουρά
   Download: Λήψη
+  Open: Άνοιγμα στο OpenTubeX
+  Cancel: Ακύρωση
+  No Link: Αυτή η κοινοποίηση δεν περιέχει σύνδεσμο.
+  Queued: Το OpenTubeX θα το ολοκληρώσει την επόμενη φορά που θα το ανοίξετε.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

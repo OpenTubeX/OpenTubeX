@@ -4514,13 +4514,18 @@ Home Widgets:
   Recent Downloads Description: Heruntergeladene Videos abspielen
   Recent Downloads Empty: Heruntergeladene Videos erscheinen hier
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: In Favoriten speichern
   Save to Watch Later: In „Später ansehen“ speichern
   Save to Playlist: In Playlist speichern
+  Save to Named Playlist: In {playlistName} speichern
   Add to Queue: Zur Warteschlange hinzufügen
   Download: Herunterladen
+  Open: In OpenTubeX öffnen
+  Cancel: Abbrechen
+  No Link: Der geteilte Inhalt enthält keinen Link.
+  Queued: OpenTubeX schließt das ab, wenn du die App das nächste Mal öffnest.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

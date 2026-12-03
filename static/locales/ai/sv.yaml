@@ -3191,13 +3191,18 @@ Native Permissions:
   Local Network Denied: "Behörighet för enheter i närheten nekades."
   Local Network: "Hitta enheter i ditt lokala nätverk och casta videor till dem, och synkronisera inställningar och data mellan enheter."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Spara i Favoriter
   Save to Watch Later: Spara i Titta senare
   Save to Playlist: Spara i spellista
+  Save to Named Playlist: Spara i {playlistName}
   Add to Queue: Lägg till i kön
   Download: Ladda ned
+  Open: Öppna i OpenTubeX
+  Cancel: Avbryt
+  No Link: Den här delningen innehåller ingen länk.
+  Queued: OpenTubeX slutför detta nästa gång du öppnar appen.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:

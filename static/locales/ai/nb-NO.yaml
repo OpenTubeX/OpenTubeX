@@ -3195,13 +3195,18 @@ Native Permissions:
   Local Network Denied: "Tillatelse til enheter i nærheten ble avslått."
   Local Network: "Finn enheter på det lokale nettverket og cast videoer til dem, og synkroniser innstillinger og data mellom enheter."
 
-# Entries of the Android share menu; they follow the system language.
+# Entries of the Android share menu and the iOS share extension; they follow the system language.
 Share Menu:
   Save to Favorites: Lagre i Favoritter
   Save to Watch Later: Lagre i Se senere
   Save to Playlist: Lagre i spilleliste
+  Save to Named Playlist: Lagre i {playlistName}
   Add to Queue: Legg i kø
   Download: Last ned
+  Open: Åpne i OpenTubeX
+  Cancel: Avbryt
+  No Link: Denne delingen inneholder ingen lenke.
+  Queued: OpenTubeX fullfører dette neste gang du åpner appen.
 
 # Short, single-line bottom-navigation labels; keep them readable in 64px slots.
 Mobile Navigation:
