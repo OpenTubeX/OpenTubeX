@@ -25,9 +25,12 @@ const MAX_RETRY_WAIT_SECONDS = 15 * 60
 const { values: options } = parseArgs({
   options: {
     apply: { type: 'boolean', default: false },
-    ledger: { type: 'string' }
+    ledger: { type: 'string' },
+    // Stops submitting after this many minutes; the next run continues.
+    'time-limit': { type: 'string' }
   }
 })
+const deadline = options['time-limit'] ? Date.now() + Number(options['time-limit']) * 60_000 : Infinity
 const token = process.env.WEBLATE_TOKEN
 if (!token) throw new Error('WEBLATE_TOKEN is required')
 if (options.apply && !options.ledger) throw new Error('--apply requires --ledger')
@@ -62,31 +65,39 @@ async function api(pathOrUrl, { method = 'GET', body } = {}) {
 
   let waited = 0
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url, {
-      method,
-      headers: {
-        Accept: 'application/json',
-        // Keeps error messages in English, which isDuplicateSuggestion matches.
-        'Accept-Language': 'en',
-        Authorization: `Token ${token}`,
-        ...(body && { 'Content-Type': 'application/json' })
-      },
-      body: body && JSON.stringify(body),
-      redirect: 'error',
-      signal: AbortSignal.timeout(60_000)
-    })
+    let response, failure
+    try {
+      response = await fetch(url, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          // Keeps error messages in English, which isDuplicateSuggestion matches.
+          'Accept-Language': 'en',
+          Authorization: `Token ${token}`,
+          ...(body && { 'Content-Type': 'application/json' })
+        },
+        body: body && JSON.stringify(body),
+        redirect: 'error',
+        signal: AbortSignal.timeout(60_000)
+      })
+    } catch (error) {
+      if (error.name !== 'TimeoutError') throw error
+      failure = error
+    }
     // Hosted Weblate's proxy answers rate limits and maintenance with an HTML
-    // 503 or 502 page instead of a 429. A retried suggestion that Weblate stored
-    // anyway fails as a duplicate, which isDuplicateSuggestion handles.
-    if (RETRY_STATUSES.has(response.status)) {
-      const seconds = Number(response.headers.get('retry-after')) || Math.min(30 * 2 ** attempt, 300)
+    // 503 or 502 page instead of a 429, and is sometimes too slow to answer.
+    // A retried suggestion that Weblate stored anyway fails as a duplicate,
+    // which isDuplicateSuggestion handles.
+    if (failure || RETRY_STATUSES.has(response.status)) {
+      const seconds = Number(response?.headers.get('retry-after')) || Math.min(30 * 2 ** attempt, 300)
       if (waited + seconds <= MAX_RETRY_WAIT_SECONDS) {
-        await response.body?.cancel()
-        console.warn(`${method} ${url.pathname}: ${response.status}; retrying in ${seconds} seconds`)
+        await response?.body?.cancel()
+        console.warn(`${method} ${url.pathname}: ${failure?.name ?? response.status}; retrying in ${seconds} seconds`)
         await new Promise(resolve => setTimeout(resolve, seconds * 1000))
         waited += seconds
         continue
       }
+      if (failure) throw failure
     }
     if (!response.ok) {
       const text = await response.text()
@@ -138,6 +149,10 @@ try {
     if (HUMAN_ONLY_LOCALES.has(locale)) continue
     const ai = readStrings(`ai/${locale}.yaml`)
     if (ai.size === 0) continue
+    if (Date.now() > deadline) {
+      totals['out-of-time-locales'] = (totals['out-of-time-locales'] ?? 0) + 1
+      continue
+    }
 
     const counts = {}
     const count = reason => {
@@ -169,6 +184,7 @@ try {
       else if (unit.source.length !== 1 || unit.source[0] !== source.get(context)) count('source-mismatch')
       else if (ledger.has(key)) count('previously-submitted')
       else if (!options.apply) count('would-submit')
+      else if (Date.now() > deadline) count('out-of-time')
       else {
         let result = 'submitted'
         try {
