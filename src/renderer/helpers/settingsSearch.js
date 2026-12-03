@@ -9,6 +9,8 @@ import {
 } from './settings-search-config.js'
 import { isLiteBuild } from './ytDlpCapabilities.js'
 import { isSignedInToYouTube } from './youtube-account-state.js'
+import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../constants/tabBarPosition.js'
+import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sync.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -16,6 +18,89 @@ const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
 export const settingsSearchNavigationKey = Symbol('settingsSearchNavigation')
 
 const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Failure|Invalid|Saved|Copied|Already Exists)$)/i
+
+const watchHistoryShown = getters => getters.getRememberHistory
+const tabsShown = getters => getters.getTabsEnabled
+const voiceOverShown = getters => getters.getUseVoiceOverTranslation
+const shortsPlayerShown = getters => getters.getUseCustomShortsPlayer
+const bedtimeHoursShown = getters => getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'
+const unloadingShown = getters => getters.getAutoUnloadTabs
+const externalPlayerShown = getters => getters.getExternalPlayer !== ''
+
+/**
+ * Settings that only show while the setting they depend on in the same
+ * section allows them, by message key. Search leaves them out until then.
+ * @type {Record<string, (getters: Record<string, any>) => boolean>}
+ */
+const DEPENDENT_SETTINGS = {
+  'Settings.SponsorBlock Settings.Skip notification timeout': getters => getters.getSponsorBlockShowSkippedToast,
+  'Settings.Player Settings.Voice-over Translation.Prepare in Background': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Language': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Voice Volume': voiceOverShown,
+  'Settings.Player Settings.Voice-over Translation.Original Volume': voiceOverShown,
+  'Settings.Player Settings.Proxy Videos Through Invidious': getters => usesInvidiousInstance(getters.getBackendPreference, getters.getBackendFallback),
+  'Settings.External Player Settings.Ignore Unsupported Action Warnings': externalPlayerShown,
+  'Settings.External Player Settings.Ignore Default Arguments': externalPlayerShown,
+  'Settings.Tab Unloading.Memory threshold': unloadingShown,
+  'Settings.Tab Unloading.Tabs to unload': unloadingShown,
+  'Settings.Theme Settings.Vertical Tab Height': getters => isVerticalTabBarPosition(normalizeTabBarPosition(getters.getTabBarPosition)),
+  'Settings.Theme Settings.Show Progress as Notification': getters => !getters.getOnlyShowImportantToasts,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To': getters => getters.getGrayscaleMode !== 'off',
+  'Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From': getters => getters.getDailyWatchTimeLimit !== 0,
+  'Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached': getters => (
+    getters.getDailyWatchTimeLimit !== 0 || getters.getDailyShortsLimit !== 0
+  ),
+  'Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action': getters => getters.getBreakReminderInterval !== 0,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start': bedtimeHoursShown,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End': bedtimeHoursShown,
+  'Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends': getters => getters.getBedtimeReminder,
+  'Settings.Distraction Free Settings.Paused Interface Hide Delay': getters => !(
+    getters.getShowPlayerControlsWhenPaused &&
+    (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
+    getters.getShowFullscreenActionsWhenPaused
+  ),
+  'Settings.General Settings.New Tab Position': tabsShown,
+  'Settings.General Settings.Tab Close Focus': tabsShown,
+  'Settings.General Settings.Switch to New Tabs': tabsShown,
+  'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
+  'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
+  'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
+  'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
+  'Settings.Player Settings.Loop Shorts': shortsPlayerShown,
+  'Settings.Player Settings.Autoplay Next Short': shortsPlayerShown,
+  'Settings.Player Settings.Enable Skip Silence by Default': getters => getters.getShowSkipSilenceButton,
+  'Settings.Player Settings.Show Swipe to Seek Preview': getters => getters.getEnableMobileFullscreenSeek,
+  'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen': getters => getters.getEnterFullscreenOnDisplayRotate,
+  'Settings.Privacy Settings.Save Watched Progress': watchHistoryShown,
+  'Settings.Privacy Settings.Watched Progress Saving Mode': watchHistoryShown,
+  'Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist': watchHistoryShown,
+  'Settings.Privacy Settings.Enable Watch Statistics': watchHistoryShown,
+  'Settings.Privacy Settings.Week Starts On': getters => getters.getRememberHistory && getters.getEnableWatchStats,
+  'Settings.Privacy Settings.Automatic History Deletion': getters => getters.getRememberHistory || getters.getRememberSearchHistory,
+  'Settings.Privacy Settings.Watch History Retention': watchHistoryShown,
+  'Settings.Privacy Settings.Search History Retention': getters => getters.getRememberSearchHistory,
+  'Settings.Privacy Settings.Watched Percentage Threshold': getters => getters.getRememberHistory ||
+    (Array.isArray(getters.getAllPlaylists) && getters.getAllPlaylists.some(playlist => (
+      playlist.removeWatchedVideos === true &&
+      normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
+    ))),
+  'Settings.Subscription Settings.To': getters => getters.getOnlyShowLatestFromChannel,
+  'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
+  'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
+  'Settings.Distraction Free Settings.Hide End-Screen Recommendations': getters => !getters.getHideRecommendedVideos,
+}
+
+/**
+ * @param {string} key
+ * @param {Record<string, any>} getters
+ */
+function isDependentSettingShown(key, getters) {
+  for (let end = key.length; end > 0; end = key.lastIndexOf('.', end - 1)) {
+    const isShown = DEPENDENT_SETTINGS[key.slice(0, end)]
+    if (isShown) return !!isShown(getters)
+  }
+  return true
+}
 
 /**
  * Builds the localized setting labels used by both Settings search and the
@@ -29,6 +114,8 @@ export function createSettingsSearchIndex(options) {
     sections,
     tm,
   } = options
+  /** @type {Map<string, ReturnType<typeof getSettingsSearchDetails>>} */
+  const extraDetails = new Map()
   const extraValues = {
     // Resolve this label individually so partially translated Channel groups
     // still use the same fallback as the subscription settings button.
@@ -37,7 +124,13 @@ export function createSettingsSearchIndex(options) {
       tm('Settings.Password Settings'),
       {},
       [],
-      (path, value) => isSearchableSettingsMessage('password', path, value, options)
+      (path, value) => {
+        const included = isSearchableSettingsMessage('password', path, value, options)
+        if (included) {
+          extraDetails.set(value, getSettingsSearchDetails(`Settings.Password Settings.${path.join('.')}`, tm))
+        }
+        return included
+      }
     ).concat(options.isCapacitor && !options.isIos
       ? flattenSettingsSearchMessageValues(tm('App Lock'), {}, [], path => APP_LOCK_SEARCH_KEYS.has(path[0]))
       : [])
@@ -50,15 +143,16 @@ export function createSettingsSearchIndex(options) {
       { label: section.description },
       ...sources.flatMap((source) => {
         const settingKeys = getSettingsSearchSettingKeys(source, tm)
-        return getSettingsSearchSourceValues(source, options).map(label => ({
+        return getSettingsSearchSourceValues(source, options).map(({ label, path }) => ({
           label,
+          ...getSettingsSearchDetails(`${source.key}.${path.join('.')}`, tm),
           ...(source.tab === undefined ? {} : { tab: source.tab }),
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),
-      ...(extraValues[section.type] ?? []).map(label => ({ label }))
+      ...(extraValues[section.type] ?? []).map(label => ({ label, ...extraDetails.get(label) }))
     ]
     return [section.type, matches.filter((match, index) => (
       matches.findIndex(candidate => candidate.label === match.label) === index
@@ -81,16 +175,79 @@ function getSettingsSearchSourceValues(source, options) {
   if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
-  return flattenSettingsSearchMessageValues(
+  /** @type {{ label: string, path: string[] }[]} */
+  const values = []
+  flattenSettingsSearchMessageValues(
     options.tm(source.key),
     SETTINGS_SEARCH_SELECT_GROUP_LABELS[source.type],
     [],
-    (path, value) => (
-      (source.include === undefined || source.include.has(path[0])) &&
-      (source.exclude === undefined || !source.exclude.has(path[0])) &&
-      isSearchableSettingsMessage(source.type, path, value, options)
-    )
+    (path, value) => {
+      const included = (source.include === undefined || source.include.has(path[0])) &&
+        (source.exclude === undefined || !source.exclude.has(path[0])) &&
+        isSearchableSettingsMessage(source.type, path, value, options) &&
+        isDependentSettingShown(`${source.key}.${path.join('.')}`, options.store.getters)
+      if (included) values.push({ label: value, path })
+      return included
+    }
   )
+  return values
+}
+
+/**
+ * The description, tooltip and search keywords of the setting a label names,
+ * which search matches too, so people find settings by what they do or by
+ * other words for them. A select's label sits in a group of the same name
+ * whose description and tooltip are named after the group.
+ * @param {string} key
+ * @param {(key: string) => unknown} tm
+ * @returns {{ details?: string, keywords?: string[] }}
+ */
+function getSettingsSearchDetails(key, tm) {
+  const segments = key.split('.')
+  const keys = segments.length > 2 && segments.at(-1) === segments.at(-2)
+    ? [key, segments.slice(0, -1).join('.')]
+    : [key]
+  const message = (messageKey) => {
+    const value = tm(messageKey)
+    return typeof value === 'string' && value !== messageKey ? value : ''
+  }
+  const settingPaths = keys.map(messageKey => messageKey.replace(/^Settings\./, ''))
+  const keywords = settingPaths
+    .flatMap(settingPath => message(`Settings.Search Keywords.${settingPath}`).split(','))
+    .map(keyword => keyword.trim())
+    .filter(keyword => keyword !== '')
+  // A label's hint or tooltip can sit under a sibling key, a field's tooltip
+  // beside its "Label" key, and the description of the controls in a group,
+  // such as a select's, in that group.
+  const parentKey = segments.slice(0, -1).join('.')
+  const details = [
+    ...keys.flatMap(messageKey => ['Description', 'Hint', 'Tooltip'].map(suffix => message(`${messageKey} ${suffix}`))),
+    ...(key.endsWith(' Label') ? [message(`${key.slice(0, -' Label'.length)} Tooltip`)] : []),
+    ...(segments.length > 3 ? ['Description', 'Hint', 'Tooltip'].map(name => message(`${parentKey}.${name}`)) : []),
+    ...settingPaths.map(settingPath => message(`Tooltips.${settingPath}`)),
+    ...keywords
+  ].filter(value => value !== '')
+  return {
+    ...(details.length > 0 ? { details: details.join(' ') } : {}),
+    ...(keywords.length > 0 ? { keywords } : {})
+  }
+}
+
+const UNSPACED_SCRIPT_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+
+/**
+ * Whether a query starts one of the words of a setting's description,
+ * tooltip or keywords. Unlike labels, these are long, so matching the middle
+ * of words would find unrelated settings. Queries in scripts written
+ * without spaces between words, such as Chinese or Japanese, match anywhere.
+ * @param {string} normalizedDetails
+ * @param {string} normalizedQuery
+ */
+export function settingsSearchDetailsMatch(normalizedDetails, normalizedQuery) {
+  if (UNSPACED_SCRIPT_PATTERN.test(normalizedQuery)) return normalizedDetails.includes(normalizedQuery)
+  const words = text => text.replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+  const query = words(normalizedQuery)
+  return query !== '' && ` ${words(normalizedDetails)}`.includes(` ${query}`)
 }
 
 function isSearchableSettingsMessage(sectionType, path, value, options) {
@@ -134,7 +291,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Refresh Subscriptions While App Is Closed',
     'Notify About New Uploads'
   ].includes(group)) {
-    return usingElectron || (isCapacitor && !isIos)
+    return (usingElectron || (isCapacitor && !isIos)) &&
+      (group !== 'Notify About New Uploads' || store.getters.getNotificationMode !== 'off')
   }
 
   // Uses the local API's channel pages
@@ -144,7 +302,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   // Items from other platforms open through yt-dlp
   if (sectionType === 'subscription' && group === 'Platforms') {
-    return (usingElectron || isCapacitor) && !isLiteBuild
+    return (usingElectron || isCapacitor) && !isLiteBuild &&
+      (item !== 'Notify When Live' || store.getters.getNotificationMode !== 'off')
   }
 
   // RSS feed items open through yt-dlp, and the manager needs the feature enabled
@@ -186,6 +345,18 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Clear Default Instance'
   ].includes(group)) {
     return usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
+  }
+
+  // Shown with media downloads, or with thumbnail saving when those are off
+  if (sectionType === 'automatic-downloads') {
+    return !isIos && (
+      (!isLiteBuild && store.getters.getEnableDownloads) || store.getters.getEnableThumbnailSaving
+    )
+  }
+
+  // The desktop and Android apps show system notifications
+  if (sectionType === 'general' && group === 'Notifications') {
+    return usingElectron || isCapacitor
   }
 
   if (sectionType === 'general' && group === 'Yattee Server') {
@@ -372,7 +543,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   if (sectionType === 'digital-wellbeing' && group === 'Silence Upload Notifications at Bedtime') {
-    return usingElectron || (isCapacitor && !isIos)
+    return (usingElectron || (isCapacitor && !isIos)) && store.getters.getNotificationMode !== 'off'
   }
 
   if (sectionType === 'distraction') {

@@ -8,7 +8,7 @@ import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
  * @param {import('@playwright/test').Page} page
  */
 async function openBufferSettings(page) {
-  await goToSettingsSection(page, 'advanced')
+  await goToSettingsSection(page, 'playback')
   const section = page.locator('.settingsSection').filter({
     has: page.getByRole('heading', { name: 'Buffering', exact: true })
   })

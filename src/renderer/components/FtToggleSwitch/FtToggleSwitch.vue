@@ -56,6 +56,9 @@
               <FtSyncedSettingIndicator
                 :setting-key="settingKey"
                 :setting-keys="syncSettingKeys"
+                :is-changed="isChanged"
+                :disabled="disabled"
+                @reset="emit('reset')"
               />
             </span>
           </span>
@@ -181,9 +184,15 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // For a switch whose changes need more than a store update, such as a
+  // restart prompt: shows the reset button, which emits `reset` instead.
+  isChanged: {
+    type: Boolean,
+    default: null
+  },
 })
 
-const emit = defineEmits(['change'])
+const emit = defineEmits(['change', 'reset'])
 
 const { t } = useI18n()
 

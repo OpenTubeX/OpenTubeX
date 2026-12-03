@@ -213,7 +213,8 @@ test('moves storage controls into one searchable category', async ({ app, attach
   await expect(privacy.getByRole('checkbox', { name: 'Metadata history' })).toHaveCount(0)
   const retentionGroup = privacy.getByRole('group', { name: 'Automatically delete history after (days)' })
   await expect(retentionGroup.getByRole('spinbutton', { name: 'Watch history', exact: true })).toHaveValue('30')
-  await expect(privacy.getByRole('button', { name: 'Remove watch history' })).toHaveCount(0)
+  // Privacy only links to the removal in Storage.
+  await expect(privacy.getByRole('button', { name: 'Remove watch history' })).toHaveClass(/relatedSettingsLink/)
 
   const search = page.getByRole('searchbox', { name: 'Search settings' })
   await search.fill('Watch history')
@@ -270,10 +271,7 @@ test('separates replaceable search results from saved search history', async ({ 
 
   // With search history off, its retention cannot be saved, since saving deletes entries.
   await privacy.locator('label.switch-label').filter({ hasText: 'Remember search history' }).click()
-  await expect(retention).toBeDisabled()
-  await expect(privacy.locator('.ft-input-component').filter({
-    has: page.getByRole('spinbutton', { name: 'Search history', exact: true })
-  }).locator('.inputAction')).toBeDisabled()
+  await expect(retention).toBeHidden()
 
   await goToSettingsSection(page, 'storage')
   const searchHistory = storage.locator('.storageItem').filter({

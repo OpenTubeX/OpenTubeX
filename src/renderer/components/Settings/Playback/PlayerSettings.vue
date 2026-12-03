@@ -1,10 +1,17 @@
 <template>
   <template v-if="tab === 'playback'">
     <FtSettingsSection
-      :title="t('Settings.Player Settings.Sections.Playback')"
+      :title="t('Settings.Player Settings.Sections.Video and Audio')"
       :icon="['fas', 'play']"
     >
       <div class="settingsRows">
+        <FtSettingPresetRow
+          :title="t('Settings.Player Settings.Data Saver.Data Saver')"
+          :description="t('Settings.Player Settings.Data Saver.Description')"
+          :icon="['fas', 'gauge']"
+          :presets="dataSaverPresets"
+          :names="dataSaverNames"
+        />
         <FtSettingsRow
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
           :icon="['fas', 'video']"
@@ -143,6 +150,7 @@
             />
           </FtSettingsRow>
           <FtSettingsRow
+            v-if="continuePlaybackWhenScreenIsLocked"
             :title="t('Settings.Player Settings.Switch to Audio in Background')"
             :tooltip="t('Tooltips.Player Settings.Switch to Audio in Background')"
             :icon="['fas', 'headphones']"
@@ -151,7 +159,6 @@
               :label="t('Settings.Player Settings.Switch to Audio in Background')"
               hide-label
               :default-value="store.getters.getSwitchToAudioInBackground"
-              :disabled="!continuePlaybackWhenScreenIsLocked"
               setting-key="switchToAudioInBackground"
               @change="store.dispatch('updateSwitchToAudioInBackground', $event)"
             />
@@ -290,6 +297,7 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="store.getters.getRewindOnResume !== 0"
           :title="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
           :description="t('Tooltips.Player Settings.Minimum Pause Before Rewinding')"
           :icon="['fas', 'clock']"
@@ -303,7 +311,6 @@
             :max-value="60"
             :step="1"
             value-extension="s"
-            :disabled="store.getters.getRewindOnResume === 0"
             @change="store.dispatch('updateRewindOnResumeMinimumPause', $event)"
           />
         </FtSettingsRow>
@@ -353,6 +360,12 @@
         </FtSettingsRow>
         <FtSettingsRow
           :title="t('Settings.Player Settings.Play Next Video')"
+          :description="hideRecommendedVideos
+            ? t('Settings.Turn Off Elsewhere', {
+              setting: t('Settings.Distraction Free Settings.Hide Recommended Videos'),
+              location: t('Settings.Categories.Focus')
+            })
+            : ''"
           :icon="['fas', 'play-next']"
         >
           <FtToggleSwitch
@@ -502,12 +515,14 @@
             @change="updateUseQuickPlaybackSpeedBar"
           />
           <template #details>
-            <div class="settingButtonWithSync">
+            <div
+              v-if="useQuickPlaybackSpeedBar"
+              class="settingButtonWithSync"
+            >
               <FtButton
                 data-settings-subpage="quick-playback-speed"
                 :label="t('Settings.Player Settings.Customize Quick Playback Speed Bar')"
                 :icon="['fas', 'sliders']"
-                :disabled="!useQuickPlaybackSpeedBar"
                 @click="showQuickPlaybackSpeedBarManager = true"
               />
               <FtSyncedSettingIndicator setting-key="quickPlaybackSpeedBarOptions" />
@@ -535,6 +550,7 @@
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="useCustomShortsPlayer"
           :title="t('Settings.Player Settings.Loop Shorts')"
           :description="t('Tooltips.Player Settings.Loop Shorts')"
           :icon="['fas', 'replay']"
@@ -542,13 +558,13 @@
           <FtToggleSwitch
             :label="t('Settings.Player Settings.Loop Shorts')"
             hide-label
-            :disabled="!useCustomShortsPlayer"
             :default-value="loopShorts"
             setting-key="loopShorts"
             @change="updateLoopShorts"
           />
         </FtSettingsRow>
         <FtSettingsRow
+          v-if="useCustomShortsPlayer"
           :title="t('Settings.Player Settings.Autoplay Next Short')"
           :tooltip="t('Tooltips.Player Settings.Autoplay Next Short')"
           :icon="['fas', 'play-next']"
@@ -556,7 +572,6 @@
           <FtToggleSwitch
             :label="t('Settings.Player Settings.Autoplay Next Short')"
             hide-label
-            :disabled="!useCustomShortsPlayer"
             :default-value="autoplayNextShort"
             setting-key="autoplayNextShort"
             @change="updateAutoplayNextShort"
@@ -752,11 +767,11 @@
           />
           <template #details>
             <FtToggleSwitch
+              v-if="showSkipSilenceButton"
               class="nestedSwitch"
               :label="t('Settings.Player Settings.Player Controls.On by Default')"
               :description="t('Settings.Player Settings.Player Controls.On by Default Description')"
               compact
-              :disabled="!showSkipSilenceButton"
               :default-value="enableSkipSilenceByDefault"
               setting-key="enableSkipSilenceByDefault"
               @change="updateEnableSkipSilenceByDefault"
@@ -871,6 +886,7 @@
           />
         </FtSettingsRow>
       </div>
+      <FtRelatedSettings topic="playerControls" />
     </FtSettingsSection>
     <FtSettingsSection
       :title="t('Settings.Player Settings.Sections.Gestures')"
@@ -957,6 +973,7 @@
             />
           </FtSettingsRow>
           <FtSettingsRow
+            v-if="store.getters.getEnableMobileFullscreenSeek"
             :title="t('Settings.Player Settings.Show Swipe to Seek Preview')"
             :icon="['fas', 'images']"
           >
@@ -964,7 +981,6 @@
               :label="t('Settings.Player Settings.Show Swipe to Seek Preview')"
               hide-label
               :default-value="store.getters.getShowMobileSeekPreview"
-              :disabled="!store.getters.getEnableMobileFullscreenSeek"
               setting-key="showMobileSeekPreview"
               @change="store.dispatch('updateShowMobileSeekPreview', $event)"
             />
@@ -1122,7 +1138,7 @@
         </FtSettingsRow>
         <template v-if="IS_CAPACITOR">
           <FtSettingsRow
-            v-if="!IS_IOS"
+            v-if="!IS_IOS && enterFullscreenOnDisplayRotate"
             :title="t('Settings.Player Settings.Ignore System Rotation Lock for Fullscreen')"
             :description="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
             :icon="['fas', 'lock']"
@@ -1130,7 +1146,6 @@
             <FtToggleSwitch
               :label="t('Settings.Player Settings.Ignore System Rotation Lock for Fullscreen')"
               hide-label
-              :disabled="!enterFullscreenOnDisplayRotate"
               :default-value="fullscreenRotationIgnoresSystemLock"
               setting-key="fullscreenRotationIgnoresSystemLock"
               @change="updateFullscreenRotationIgnoresSystemLock"
@@ -1332,6 +1347,7 @@
 </template>
 
 <script setup>
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import { displayAndroidPath, chooseAndroidDirectory } from '../../../helpers/androidStorage'
 import { FtIcon } from '@opentubex/icons'
@@ -1339,6 +1355,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -1351,6 +1368,8 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 
 import store from '../../../store/index'
+import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
+import { getDataSaverPresets } from '../../../helpers/settingPresets'
 import { showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
@@ -1382,6 +1401,16 @@ const QUICK_PLAYBACK_SPEED_LIMIT = 14
 const USING_ELECTRON = process.env.IS_ELECTRON
 const IS_CAPACITOR = process.env.IS_CAPACITOR
 const IS_IOS = process.env.IS_IOS
+
+const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {
+  supportsMeteredNetworks: !!IS_CAPACITOR && !IS_IOS
+})
+const dataSaverNames = computed(() => ({
+  off: t('Settings.Player Settings.Data Saver.Off'),
+  metered: t('Settings.Player Settings.Data Saver.Metered'),
+  always: t('Settings.Player Settings.Data Saver.Always'),
+  custom: t('Settings.Player Settings.Data Saver.Custom')
+}))
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {
   disabled: ['fas', 'xmark'],

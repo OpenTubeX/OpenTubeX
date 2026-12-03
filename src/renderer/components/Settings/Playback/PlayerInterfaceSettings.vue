@@ -17,6 +17,12 @@
     </FtSettingsRow>
     <FtSettingsRow
       :title="t('Settings.Distraction Free Settings.Show Video Title')"
+      :description="hideFullscreenVideoTitle
+        ? t('Settings.Turn Off Elsewhere', {
+          setting: t('Settings.Distraction Free Settings.Hide Full Screen Video Title'),
+          location: t('Settings.Categories.Focus')
+        })
+        : ''"
       :icon="['fas', 'font']"
     >
       <FtToggleSwitch
@@ -41,6 +47,7 @@
       />
     </FtSettingsRow>
     <FtSettingsRow
+      v-if="!pausedInterfaceVisibilityUnchanged"
       :title="t('Settings.Distraction Free Settings.Paused Interface Hide Delay')"
       :icon="['fas', 'eye-slash']"
     >
@@ -53,7 +60,6 @@
         :max-value="10"
         :step="0.5"
         value-extension="s"
-        :disabled="pausedInterfaceVisibilityUnchanged"
         @change="store.dispatch('updatePausedInterfaceHideDelay', $event)"
       />
     </FtSettingsRow>

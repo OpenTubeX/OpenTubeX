@@ -353,6 +353,7 @@ function addSettingsSearchCommands(commands, context) {
     settingValues.forEach((match, index) => {
       commands.push(command(`settings.search.${section.type}.${index}`, match.label, groups.settings, {
         detail: section.title,
+        aliases: match.keywords ?? [],
         icon: settingsSectionIcon(section.type),
         run: () => openSettingsSearchResult(section.type, match),
         searchOnly: true,

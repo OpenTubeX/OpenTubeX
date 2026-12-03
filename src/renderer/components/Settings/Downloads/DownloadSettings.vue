@@ -26,7 +26,7 @@
     </FtFlexBox>
     <div
       v-if="enableDownloads"
-      class="downloadFieldGrid"
+      class="downloadFieldGrid singleField"
     >
       <FtPathPicker
         :label="t('Settings.Download Settings.Download Folder')"
@@ -37,40 +37,44 @@
         @browse="chooseDownloadFolder"
         @clear="store.dispatch('updateYtDlpDownloadFolderPath', '')"
       />
-      <FtInput
-        :icon="['fas', 'terminal']"
-        :label="t('Settings.Download Settings.Global Additional yt-dlp Arguments')"
-        :placeholder="t('Form Inputs.Global Arguments Hint')"
-        :show-action-button="false"
-        :show-label="true"
-        :value="ytDlpDownloadCustomArgs"
-        :tooltip="t('Tooltips.Download Settings.Global Additional yt-dlp Arguments')"
-        @input="updateYtDlpDownloadCustomArgs"
-      />
-      <FtSelect
-        :icon="['fas', 'downloading']"
-        :placeholder="t('Settings.Download Settings.Concurrent Downloads')"
-        :value="ytDlpMaxConcurrentDownloads"
-        setting-key="ytDlpMaxConcurrentDownloads"
-        :select-names="['1', '2', '3', '4', '5', '6', '8', '10']"
-        :select-values="[1, 2, 3, 4, 5, 6, 8, 10]"
-        :tooltip="t('Tooltips.Download Settings.Concurrent Downloads')"
-        @change="updateYtDlpMaxConcurrentDownloads"
-      />
-      <FtInput
-        input-type="number"
-        min="0"
-        :icon="['fas', 'gauge-high']"
-        :label="t('Settings.Download Settings.Bandwidth Limit')"
-        :placeholder="t('Form Inputs.Unlimited Hint')"
-        :show-action-button="false"
-        :show-label="true"
-        :value="ytDlpDownloadBandwidthLimit"
-        setting-key="ytDlpDownloadBandwidthLimit"
-        :tooltip="t('Tooltips.Download Settings.Bandwidth Limit')"
-        @input="updateYtDlpDownloadBandwidthLimit"
-      />
     </div>
+    <FtAdvancedSettings v-if="enableDownloads">
+      <div class="downloadFieldGrid">
+        <FtInput
+          :icon="['fas', 'terminal']"
+          :label="t('Settings.Download Settings.Global Additional yt-dlp Arguments')"
+          :placeholder="t('Form Inputs.Global Arguments Hint')"
+          :show-action-button="false"
+          :show-label="true"
+          :value="ytDlpDownloadCustomArgs"
+          :tooltip="t('Tooltips.Download Settings.Global Additional yt-dlp Arguments')"
+          @input="updateYtDlpDownloadCustomArgs"
+        />
+        <FtSelect
+          :icon="['fas', 'downloading']"
+          :placeholder="t('Settings.Download Settings.Concurrent Downloads')"
+          :value="ytDlpMaxConcurrentDownloads"
+          setting-key="ytDlpMaxConcurrentDownloads"
+          :select-names="['1', '2', '3', '4', '5', '6', '8', '10']"
+          :select-values="[1, 2, 3, 4, 5, 6, 8, 10]"
+          :tooltip="t('Tooltips.Download Settings.Concurrent Downloads')"
+          @change="updateYtDlpMaxConcurrentDownloads"
+        />
+        <FtInput
+          input-type="number"
+          min="0"
+          :icon="['fas', 'gauge-high']"
+          :label="t('Settings.Download Settings.Bandwidth Limit')"
+          :placeholder="t('Form Inputs.Unlimited Hint')"
+          :show-action-button="false"
+          :show-label="true"
+          :value="ytDlpDownloadBandwidthLimit"
+          setting-key="ytDlpDownloadBandwidthLimit"
+          :tooltip="t('Tooltips.Download Settings.Bandwidth Limit')"
+          @input="updateYtDlpDownloadBandwidthLimit"
+        />
+      </div>
+    </FtAdvancedSettings>
   </FtSettingsSection>
 </template>
 
@@ -81,6 +85,7 @@ import { ytDlp } from '../../../helpers/ytDlp'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtPathPicker from '../../FtPathPicker/FtPathPicker.vue'
@@ -185,6 +190,19 @@ async function chooseDownloadFolder() {
   justify-content: center;
   align-items: start;
   gap: 16px 12px;
+}
+
+.downloadFieldGrid.singleField {
+  grid-template-columns: minmax(0, calc(340px + 2 * 84px));
+  justify-items: center;
+}
+
+/* A field on its own is centered like the stacked fields below. */
+.downloadFieldGrid.singleField > :deep(.ft-input-component) {
+  --download-field-balance: max(0px, var(--input-indicator-space, 0px) - var(--settings-marker-gutter, 0px));
+
+  margin-inline-start: var(--download-field-balance);
+  max-inline-size: calc(100% - var(--input-indicator-space, 0px) - var(--download-field-balance));
 }
 
 .downloadFieldGrid > :deep(.ft-input-component) {

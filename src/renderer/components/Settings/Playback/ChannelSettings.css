@@ -261,3 +261,16 @@
 .channelPlatformIcon {
   margin-inline-end: 0.35em;
 }
+
+.importFormatsHint {
+  color: var(--secondary-text-color);
+  font-size: 0.9em;
+  margin-block: 0.25em 1em;
+  padding-inline: 1.5em;
+  text-align: center;
+}
+
+.importHelpLink:any-link {
+  color: var(--primary-text-color);
+  text-decoration: underline;
+}

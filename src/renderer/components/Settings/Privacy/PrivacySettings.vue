@@ -17,6 +17,7 @@
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="rememberHistory"
         :tooltip="$t('Settings.Privacy Settings.Watched Progress Saving Mode.Tooltip')"
         :title="$t('Settings.Privacy Settings.Save Watched Progress')"
         :icon="['fas', 'bars-progress']"
@@ -28,37 +29,37 @@
           setting-key="watchedProgressSavingMode"
           :select-names="watchedProgressSavingModeNames"
           :select-values="WATCHED_PROGRESS_SAVING_MODE_VALUES"
-          :disabled="!rememberHistory"
           @change="updateWatchedProgressSavingMode"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="rememberHistory"
         :title="$t('Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist')"
         :icon="['fas', 'playlist-check']"
       >
         <FtToggleSwitch
           :label="$t('Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist')"
           hide-label
-          :disabled="!rememberHistory"
           :default-value="saveVideoHistoryWithLastViewedPlaylist"
           setting-key="saveVideoHistoryWithLastViewedPlaylist"
           @change="updateSaveVideoHistoryWithLastViewedPlaylist"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="rememberHistory"
         :title="$t('Settings.Privacy Settings.Enable Watch Statistics')"
         :icon="['fas', 'chart-line']"
       >
         <FtToggleSwitch
           :label="$t('Settings.Privacy Settings.Enable Watch Statistics')"
           hide-label
-          :disabled="!rememberHistory"
           :default-value="enableWatchStats"
           setting-key="enableWatchStats"
           @change="store.dispatch('updateEnableWatchStats', $event)"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="rememberHistory && enableWatchStats"
         :title="$t('Settings.Privacy Settings.Week Starts On')"
         :icon="['fas', 'calendar-days']"
       >
@@ -69,7 +70,6 @@
           setting-key="statsWeekStartsOn"
           :select-names="weekStartNames"
           :select-values="WEEK_START_VALUES"
-          :disabled="!rememberHistory || !enableWatchStats"
           @change="store.dispatch('updateStatsWeekStartsOn', $event)"
         />
       </FtSettingsRow>
@@ -142,6 +142,7 @@
       </FtSettingsRow>
     </div>
     <div
+      v-if="rememberHistory || rememberSearchHistory"
       class="privacyRetention"
       role="group"
       :aria-labelledby="retentionTitleId"
@@ -159,6 +160,7 @@
       </h4>
       <FtFlexBox>
         <FtInput
+          v-if="rememberHistory"
           :placeholder="$t('Settings.Privacy Settings.Keep Forever Placeholder')"
           :icon="['fas', 'clock-rotate-left']"
           :label="$t('Settings.Privacy Settings.Watch History Retention')"
@@ -169,11 +171,11 @@
           :show-label="true"
           :allow-action-button-when-empty="true"
           :force-action-button-icon-name="['fas', 'check']"
-          :disabled="!rememberHistory"
           @input="historyRetentionDaysInput = $event"
           @click="saveRetention('watch')"
         />
         <FtInput
+          v-if="rememberSearchHistory"
           :placeholder="$t('Settings.Privacy Settings.Keep Forever Placeholder')"
           :icon="['fas', 'magnifying-glass']"
           :label="$t('Settings.Privacy Settings.Search History Retention')"
@@ -184,13 +186,12 @@
           :show-label="true"
           :allow-action-button-when-empty="true"
           :force-action-button-icon-name="['fas', 'check']"
-          :disabled="!rememberSearchHistory"
           @input="searchHistoryRetentionDaysInput = $event"
           @click="saveRetention('search')"
         />
       </FtFlexBox>
     </div>
-    <FtFlexBox>
+    <FtFlexBox v-if="rememberHistory || playlistRemovesWatchedVideos">
       <FtSlider
         :label="$t('Settings.Privacy Settings.Watched Percentage Threshold')"
         :default-value="watchedPercentageThreshold"
@@ -199,11 +200,11 @@
         :max-value="100"
         :step="1"
         value-extension="%"
-        :disabled="!rememberHistory && !playlistRemovesWatchedVideos"
         :tooltip="$t('Settings.Privacy Settings.Watched Percentage Threshold Tooltip')"
         @change="updateWatchedPercentageThreshold"
       />
     </FtFlexBox>
+    <FtRelatedSettings topic="history" />
   </FtSettingsSection>
 </template>
 
@@ -212,6 +213,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'

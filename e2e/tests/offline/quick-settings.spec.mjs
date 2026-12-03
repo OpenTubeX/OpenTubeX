@@ -425,7 +425,7 @@ test.describe('additional quick settings', () => {
     await search.fill('Use DeArrow video titles')
     await page.evaluate(() => { window.releaseQuickSettingSave(); delete window.releaseQuickSettingSave })
     await expect(search).toHaveValue('Use DeArrow video titles')
-    await page.locator('.settingPicker .optionWrapper').getByText(/^Use DeArrow video titles$/i).click()
+    await page.locator('.settingPicker .optionWrapper').getByText(/^Use DeArrow Video Titles$/i).click()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getQuickSettings)).toEqual(['rememberHistory', 'useDeArrowTitles'])
   })
 
@@ -998,7 +998,7 @@ test.describe('customizable quick settings', () => {
     await expect.poll(settingIds).toEqual(hideCommentsMovedUp)
 
     await expect(page.getByRole('button', { name: 'Move Default Quality up' })).toBeDisabled()
-    await expect(page.getByRole('button', { name: 'Move Thumbnail Size down' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Move Thumbnail size down' })).toBeDisabled()
     await expect(selectedSettings.locator('h3')).toHaveText(['Appearance', 'Playback', 'Content', 'Language and region'])
     await page.getByRole('button', { name: 'Move Playback up', exact: true }).click()
     await expect.poll(settingIds).toEqual([

@@ -68,6 +68,7 @@
         </template>
       </FtSettingsRow>
     </div>
+    <FtRelatedSettings topic="translation" />
   </FtSettingsSection>
 </template>
 
@@ -76,6 +77,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'

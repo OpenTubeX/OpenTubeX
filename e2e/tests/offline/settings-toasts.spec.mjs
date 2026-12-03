@@ -230,9 +230,8 @@ test.describe('settings', () => {
 
     await importantLabel.click()
     await expect(importantToggle).toBeChecked()
-    // Progress moves to the progress bar, so the toggle shows the effective state
-    await expect(progressToggle).toBeDisabled()
-    await expect(progressToggle).not.toBeChecked()
+    // Progress moves to the progress bar, so its notification setting hides
+    await expect(progressToggle).toBeHidden()
 
     const holder = page.locator('.toast-holder')
     await page.evaluate(() => {

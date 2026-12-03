@@ -116,35 +116,37 @@
       </div>
     </div>
 
-    <h3>{{ t('Settings.Context Menu Search Settings.Add Custom Engine') }}</h3>
-    <div class="addEngine">
-      <FtInput
-        :label="t('Settings.Context Menu Search Settings.Engine Name')"
-        :icon="['fas', 'font']"
-        :placeholder="t('Form Inputs.Example', { example: 'DuckDuckGo' })"
-        :value="customName"
-        :show-action-button="false"
-        @input="customName = $event"
-      />
-      <FtInput
-        input-type="url"
-        :label="t('Settings.Context Menu Search Settings.Search URL')"
-        :icon="['fas', 'link']"
-        placeholder="https://example.com/search?q=%s"
-        :value="customUrl"
-        :show-action-button="false"
-        @input="customUrl = $event"
-        @keydown.enter="addCustomEngine"
-      />
-      <FtButton
-        :label="t('Settings.Context Menu Search Settings.Add Engine')"
-        :icon="['fas', 'plus']"
-        @click="addCustomEngine"
-      />
-    </div>
-    <p class="hint">
-      {{ t('Settings.Context Menu Search Settings.URL Hint') }}
-    </p>
+    <FtAdvancedSettings>
+      <h3>{{ t('Settings.Context Menu Search Settings.Add Custom Engine') }}</h3>
+      <div class="addEngine">
+        <FtInput
+          :label="t('Settings.Context Menu Search Settings.Engine Name')"
+          :icon="['fas', 'font']"
+          :placeholder="t('Form Inputs.Example', { example: 'DuckDuckGo' })"
+          :value="customName"
+          :show-action-button="false"
+          @input="customName = $event"
+        />
+        <FtInput
+          input-type="url"
+          :label="t('Settings.Context Menu Search Settings.Search URL')"
+          :icon="['fas', 'link']"
+          placeholder="https://example.com/search?q=%s"
+          :value="customUrl"
+          :show-action-button="false"
+          @input="customUrl = $event"
+          @keydown.enter="addCustomEngine"
+        />
+        <FtButton
+          :label="t('Settings.Context Menu Search Settings.Add Engine')"
+          :icon="['fas', 'plus']"
+          @click="addCustomEngine"
+        />
+      </div>
+      <p class="hint">
+        {{ t('Settings.Context Menu Search Settings.URL Hint') }}
+      </p>
+    </FtAdvancedSettings>
   </FtSettingsSection>
 </template>
 
@@ -153,6 +155,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtRetryImage from '../../FtRetryImage.vue'

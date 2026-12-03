@@ -13,12 +13,14 @@
           hide-label
           :placeholder="$t('Settings.External Player Settings.External Player')"
           :value="externalPlayer"
+          setting-key="externalPlayer"
           :select-names="externalPlayerNames"
           :select-values="externalPlayerValues"
           @change="updateExternalPlayer"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="externalPlayer !== ''"
         :description="$t('Tooltips.External Player Settings.Ignore Warnings')"
         :title="$t('Settings.External Player Settings.Ignore Unsupported Action Warnings')"
         :icon="['fas', 'triangle-exclamation']"
@@ -27,11 +29,12 @@
           :label="$t('Settings.External Player Settings.Ignore Unsupported Action Warnings')"
           hide-label
           :default-value="externalPlayerIgnoreWarnings"
-          :disabled="externalPlayer === ''"
+          setting-key="externalPlayerIgnoreWarnings"
           @change="updateExternalPlayerIgnoreWarnings"
         />
       </FtSettingsRow>
       <FtSettingsRow
+        v-if="externalPlayer !== ''"
         :description="$t('Tooltips.External Player Settings.Ignore Default Arguments')"
         :title="$t('Settings.External Player Settings.Ignore Default Arguments')"
         :icon="['fas', 'terminal']"
@@ -40,7 +43,7 @@
           :label="$t('Settings.External Player Settings.Ignore Default Arguments')"
           hide-label
           :default-value="externalPlayerIgnoreDefaultArgs"
-          :disabled="externalPlayer === ''"
+          setting-key="externalPlayerIgnoreDefaultArgs"
           @change="updateExternalPlayerIgnoreDefaultArgs"
         />
       </FtSettingsRow>
@@ -68,6 +71,7 @@
           :tag-list="externalPlayerCustomArgs"
           :tooltip="externalPlayerCustomArgsTooltip"
           :show-tags="showAddedExternalPlayerCustomArgs"
+          setting-key="externalPlayerCustomArgs"
           @change="handleExternalPlayerCustomArgs"
           @toggle-show-tags="handleAddedExternalPayerCustomArgs"
         />

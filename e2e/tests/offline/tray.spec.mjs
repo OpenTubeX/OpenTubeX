@@ -34,7 +34,7 @@ async function trayClick(app) {
 
 test('the system tray menu keeps hiding windows tied to its icon and background refresh forces the icon', async ({ app, page }) => {
   await captureTray(app, page)
-  const general = await goToSettingsSection(page, 'general')
+  const general = await goToSettingsSection(page, 'general-system')
   const tray = general.getByRole('combobox', { name: 'System tray' })
   const option = name => page.getByRole('option', { name, exact: true })
   const traySettings = () => page.evaluate(() => {

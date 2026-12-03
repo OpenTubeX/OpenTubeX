@@ -1,9 +1,13 @@
 <template>
   <div class="settingsCategory">
     <div class="playbackPanel">
+      <template v-if="activeTab === 'playback'">
+        <PlayerSettings tab="playback" />
+        <BufferSettings />
+      </template>
       <PlayerSettings
-        v-if="activeTab === 'playback' || activeTab === 'player'"
-        :tab="activeTab"
+        v-else-if="activeTab === 'player'"
+        tab="player"
       />
       <CaptionSettings v-else-if="activeTab === 'captions'" />
       <ChannelSettings v-else />
@@ -12,6 +16,7 @@
 </template>
 
 <script setup>
+import BufferSettings from './BufferSettings.vue'
 import CaptionSettings from './CaptionSettings.vue'
 import ChannelSettings from './ChannelSettings.vue'
 import PlayerSettings from './PlayerSettings.vue'

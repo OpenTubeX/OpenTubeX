@@ -18,7 +18,9 @@
           :default-value="replaceHttpCache"
           :disabled="replaceHttpCacheLoading"
           performance-impact-key="replaceHttpCache"
+          :is-changed="replaceHttpCache"
           @change="handleToggleReplaceHttpCache"
+          @reset="handleToggleReplaceHttpCache(false)"
         />
       </FtSettingsRow>
       <FtSettingsRow
@@ -32,7 +34,9 @@
           :default-value="disableHardwareAcceleration"
           :disabled="disableHardwareAccelerationLoading"
           performance-impact-key="disableHardwareAcceleration"
+          :is-changed="disableHardwareAcceleration"
           @change="handleToggleDisableHardwareAcceleration"
+          @reset="handleToggleDisableHardwareAcceleration(false)"
         />
       </FtSettingsRow>
     </div>
