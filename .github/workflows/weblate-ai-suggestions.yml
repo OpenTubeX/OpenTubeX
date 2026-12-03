@@ -25,7 +25,7 @@ jobs:
     if: github.repository == 'OpenTubeX/OpenTubeX'
     runs-on: ubuntu-latest
     # Leaves room for the script's time limit plus one request's retries.
-    timeout-minutes: 170
+    timeout-minutes: 60
     permissions:
       # Pushes the ledger branch.
       contents: write
@@ -53,9 +53,10 @@ jobs:
     - name: Submit suggestions
       env:
         WEBLATE_TOKEN: ${{ secrets.WEBLATE_TOKEN }}
-      # Big string additions take hours at Weblate's rate limit; the scheduled
-      # runs submit the rest.
-      run: node _scripts/weblateAiSuggestions.mjs --apply --ledger "$RUNNER_TEMP/ledger/submitted.txt" --time-limit 150
+      # Big string additions take hours at Weblate's rate limit. Short runs
+      # keep later pushes from queueing behind them; the scheduled runs
+      # submit the rest.
+      run: node _scripts/weblateAiSuggestions.mjs --apply --ledger "$RUNNER_TEMP/ledger/submitted.txt" --time-limit 40
 
     # Also saves the progress of a run that failed partway.
     - name: Save ledger
