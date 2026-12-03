@@ -370,7 +370,7 @@ test('stores and presents every previous metadata version', async ({ app, page }
     const metadata = storageSettings.locator('.storageItem').filter({ hasText: 'Metadata history' })
     await expect(metadata.getByRole('checkbox', { name: 'Metadata history' })).toBeChecked()
     await expect(metadata.locator('.storageSize')).not.toHaveText('0 B')
-    await metadata.getByRole('button', { name: 'Clear Video Metadata Cache' }).click()
+    await metadata.getByRole('button', { name: 'Clear video metadata cache' }).click()
     await page.getByRole('dialog', {
       name: 'Are you sure you want to clear the cached video titles, thumbnails, and descriptions?'
     }).getByRole('button', { name: 'Delete' }).click()

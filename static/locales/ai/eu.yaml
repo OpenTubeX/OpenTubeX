@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Gaia, diseinua, nabigazioa eta bideo-zerrendak
     Content appearance: Bideo-zerrendak eta koadro txikiak
     Layout: Diseinua
-    Playback Description: Erreproduzigailuaren balio lehenetsiak, azpitituluak eta kanal bakoitzeko ezarpenak
+    Playback Description: "Kalitatea, bufferra, erreproduzitzailearen kontrolak, azpitituluak eta kanal bakoitzeko ezarpenak"
     Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
     Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Kontuak eta sinkronizazioa"
     Accounts and Sync Description: "YouTube kontua, sinkronizazio-zerbitzariaren kontua eta gailuen parekatzea"
     Advanced: Aurreratua
-    Advanced Description: Backendak, bufferra, kanpoko tresnak, proxya eta diagnostikoa
+    Advanced Description: "Backendak, kanpoko tresnak, proxya eta diagnostikoa"
     Alternative providers: Bideoen eta metadatuen hornitzaileak
     Providers: Hornitzaileak
     System: Sistema
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Hainbat fitxa kargatzea
       Unloading Tabs: Hainbat fitxa memoriatik kentzea
       Refreshing All Feeds: Harpidetza asko freskatzea
-    Remember Tab Navigation History: Gogoratu fitxen nabigazio-historia
+    Remember Tab Navigation History: "Gogoratu fitxen atzera eta aurrera historia"
     New Tab Position:
       New Tab Position: Ireki fitxa berriak
       At the end: Amaieran
@@ -672,10 +672,10 @@ Settings:
       All Languages: Hizkuntza guztiak
       Readable Languages: Irakur ditzakezun hizkuntzak
     Playlist View Type:
-      Playlist View Type: Erreprodukzio-zerrendaren ikuspegi mota
+      Playlist View Type: "Erreprodukzio-zerrendaren diseinua"
     Show Thumbnail Previews: Erakutsi koadro txikien aurrebistak
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Koadro txikiaren ekintza-botoi gehigarria
+      Extra Thumbnail Action Button: "Botoi gehigarria miniaturetan"
       None: Bat ere ez
       Mark as Watched: Markatu ikusita
       Copy YouTube Link: Kopiatu YouTube esteka
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tableta'
     Video View Type:
       Full Width: Zabalera osoa
-      Per-Page View Types: Ikuspegi motak orriko
+      Per-Page View Types: "Diseinua orriz orri"
       Global Setting: Erabili ezarpen orokorra ({viewType})
       For Page: "Bideo-ikuspegi mota: {page}"
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza
   Context Menu Search Settings:
-    Context Menu Search Settings: Laster-menuko bilaketa
+    Context Menu Search Settings: "Bilatu hautatutako testua"
     Description: Aukeratu hautatutako testuan eskuineko klik egitean agertuko diren bilaketa-motorrak. Bilaketak arakatzaile lehenetsian irekiko dira.
     Icon Hint: Motor bat gaitzean, haren webgunearekin konektatuko da favicon-a kargatzeko.
     Engine Name: Motorraren izena
@@ -774,7 +774,7 @@ Settings:
       Bar: Barra
       Dot: Puntua (klasikoa)
     UI Density:
-      UI Density: "Interfazearen dentsitatea"
+      UI Density: "Tartea"
       Compact: "Trinkoa"
       Default: "Lehenetsia"
       Comfortable: "Erosoa"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Eraman Deskargak aplikazioaren goiburura
     Move Settings to App Header: Eraman Ezarpenak aplikazioaren goiburura
     Hide Side Bar on Watch Pages: Ezkutatu alboko barra bideoen orrietan
-    UI Roundness: Interfazearen biribiltasuna
+    UI Roundness: "Ertzen biribiltasuna"
     Scrollbar Width: Korritze-barraren zabalera
     Scroll Speed: Korritze-abiadura
     Animation Speed: Animazioen abiadura
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Horizontala behean
       Vertical Left: Bertikala ezkerrean
       Vertical Right: Bertikala eskuinean
-    Show Toast Timeout Indicator: Erakutsi jakinarazpen iragankorraren denbora-adierazlea
-    Use Grid Player Menu: Erabili sareta erreproduzigailuaren menuan
+    Show Toast Timeout Indicator: "Erakutsi zenbat denbora geratzen diren mezu gainerakorrak"
+    Use Grid Player Menu: "Erakutsi erreproduzitzailearen menua sareta gisa"
     Show Progress as Notification: Erakutsi aurrerapena jakinarazpen gisa
     Operation in Progress: Eragiketa abian
     Toast Position:
-      Test Toast: Probako jakinarazpena
-      Toast Position: Jakinarazpen iragankorraren kokapena
+      Test Toast: "Erakutsi probako mezu bat"
+      Toast Position: "Mezu gainerakorren kokapena"
       Bottom Left: Behean ezkerrean
       Bottom Center: Behean erdian
       Bottom Right: Behean eskuinean
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Atzera egin aurreko gutxieneko pausa"
     Mono Audio: 'Audio monoa'
     Normalize Loudness: 'Normalizatu bolumena'
-    Pause on Stream Recovery: "Pausatu jarioa berreskuratzean"
+    Pause on Stream Recovery: "Pausatu erreprodukzio-erroreen ondoren"
     Pause When Muted: "Pausatu isilarazten denean"
     Buffering:
       Buffering: Bufferra
@@ -1066,8 +1066,8 @@ Settings:
     Keep Playing After Leaving Video: Jarraitu erreproduzitzen bideo batetik irtetean
     Keep Player Visible When Scrolling: Mantendu erreproduzigailua ikusgai korritzean
     Keep Player Visible When Scrolling Tooltip: Erreproduzigailua leihoaren altueraren erdia gehienez hartzen duen bitartean bakarrik ainguratzen da. Bestela, adibidez telefonoetan horizontalean edo leiho zabaletan, mini erreproduzigailua erakusten da horren ordez.
-    Multiply Seek Interval by Playback Rate: Biderkatu bilaketa-tartea erreprodukzio-abiadurarekin
-    Show Playback Rate Adjusted Timestamp: Erakutsi erreprodukzio-abiadurara doitutako denbora-marka
+    Multiply Seek Interval by Playback Rate: "Jauzi luzeagoak abiadura handiagoetan"
+    Show Playback Rate Adjusted Timestamp: "Erakutsi erreprodukzio-abiadurara doitutako denborak"
     Use YouTube-style Shorts: Erabili YouTube estiloko Shorts bideoak
     Loop Shorts: Erreproduzitu Shorts bideoak begiztan
     Autoplay Next Short: Erreproduzitu automatikoki hurrengo Shorts bideoa
@@ -1075,7 +1075,7 @@ Settings:
     Skip Silence: Saltatu isiluneak
     Enable Skip Silence by Default: Gaitu isiluneak saltatzea modu lehenetsian
     Enable Video Zoom: Gaitu bideoaren zooma
-    Enable Seek History: Gaitu jauzien historia
+    Enable Seek History: "Gogoratu nondik egin duzun jauzi"
     Voice-over Translation:
       Title: Ahots bidezko itzulpena
       Attribution: (Yandexek eskainia)
@@ -1124,6 +1124,7 @@ Settings:
       Timestamp Notes: Denbora-zigiludun oharrak
       Volume: Bolumena
       Seeking: Aurreratu eta atzeratu
+      Video and Audio: "Bideoa eta audioa"
     Enable FCast: "Gaitu FCast"
     Screenshot:
       Legacy Formats: "Formatu zaharrak"
@@ -1160,6 +1161,13 @@ Settings:
       Cast To: Igorri hona
       Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
     Auto Select Dubs: Erreproduzitu bikoiztuta irakur ez ditzakezun hizkuntzetako bideoak
+    Data Saver:
+      Data Saver: "Datu-aurrezlea"
+      Description: "Datu gutxiago erabiltzen ditu bideo-kalitate baxuagoarekin, miniatura txikiagoekin eta buffer gutxiagorekin."
+      Off: "Desaktibatuta"
+      Metered: "Neurtutako sareetan"
+      Always: "Beti"
+      Custom: "Pertsonalizatua"
   Channel Settings:
     Channel Settings: Kanalen ezarpenak
     Channel Settings Description: Gogoratu kanal bakoitzerako bideoak ikustean aukeratutako ezarpenak, kanal horretako beste bideo bat ikusten duzunean berriro aplikatzeko.
@@ -1329,7 +1337,7 @@ Settings:
     Week Starts On: Astearen lehen eguna
     Cache Video Metadata: Metadatuen historia
     Cache Video Metadata Tooltip: Bisitatzen dituzun bideo bateragarrien metadatuen bertsio guztiak gordetzen ditu, izenburuak, koadro txikiak eta deskribapenak barne. Zure harpidetzen jarioetan agertzen diren izenburuak ere gordetzen ditu. Modu lehenetsian desgaituta dago, metadatuen historia gordetzeak disko-erabilera handitzen duelako.
-    Watched Percentage Threshold: Ikusitako ehunekoaren atalasea
+    Watched Percentage Threshold: "Hartu bideoak ikusitzat honen ondoren:"
     Watched Percentage Threshold Tooltip: Bideoak ikusita markatuko dira hautatutako ehunekora iritsi eta gehienez 2 minutu geratzen direnean. % 0 hautatuz gero, erreprodukzioa hastean markatuko dira; % 100 hautatuz gero, amaitzean.
     Clear Video Metadata Cache: Garbitu bideoen metadatuen cachea
     Are you sure you want to clear the video metadata cache?: Ziur cachean gordetako bideoen izenburuak, koadro txikiak eta deskribapenak garbitu nahi dituzula?
@@ -1352,7 +1360,7 @@ Settings:
     Clear Download History Confirmation: Amaitutako deskarga-erregistro guztiak garbitu?
     Download Files Stay On Disk: Deskargatutako fitxategiak diskoan geratuko dira, baina ez dira gehiago Deskargak orrian agertuko.
     Clear Records: Garbitu erregistroak
-    Replaceable Caches: Birsortu daitezkeen cacheak
+    Replaceable Caches: "Aldi baterako datuak"
     Application Caches: Aplikazioaren cacheak
     Browser Caches: Arakatzailearen cacheak
     Browser Caches Hint: Chromium-en HTTP, GPU, kode, itzaldura, service worker eta hiztegi cacheak.
@@ -1366,17 +1374,17 @@ Settings:
     Clear Subscription Feed Cache: Garbitu harpidetzen eta jarioen cachea
     Clear Subscription Feed Cache Confirmation: Harpidetzen eta jarioen cachea garbitu?
     Subscription Feed Cache Effect: Harpidetza-jarioak hutsik ager daitezke freskatu arte. Harpidetzak eta profilak ez dira aldatuko.
-    Session Search Cache: Saioko bilaketen cachea
+    Session Search Cache: "Azken bilaketa-emaitzak"
     In Memory: Memorian
     Session Search Cache Description: 'Bilaketa {count} memorian gorde da cachean, atzerako nabigazioa bizkortzeko. Cache hau OpenTubeX ixtean baztertuko da. | {count} bilaketa memorian gorde dira cachean, atzerako nabigazioa bizkortzeko. Cache hau OpenTubeX ixtean baztertuko da.'
     Clear Session Search Cache: Garbitu saioko bilaketen cachea
     Clear Session Search Cache Confirmation: Saioko bilaketen cachea garbitu?
     Session Search Cache Effect: Cacheko emaitza-orriak baztertuko dira. Gordetako bilaketa-historia ez da aldatuko.
-    HTTP Cache: HTTP cachea
+    HTTP Cache: "Sareko cachea"
     HTTP Cache Description: Electron-ek sareko erantzunak diskoan gordetzen ditu, eskaera errepikatuak datu berak berriro deskargatu gabe kargatzeko. OpenTubeX aplikazioak cache hau behar ahala birsortzen du.
     Managed By Electron: Electron-ek kudeatua
-    Clear HTTP Cache: Garbitu HTTP cachea
-    Clear HTTP Cache Confirmation: Electron-en HTTP cachea garbitu?
+    Clear HTTP Cache: "Garbitu sareko cachea"
+    Clear HTTP Cache Confirmation: "Sareko cachea garbitu?"
     HTTP Cache Effect: Irudiak eta sareko beste baliabideak motelago karga daitezke behin, cachea birsortzen den bitartean.
     Tab Image Cache: Fitxen koadro txikiak eta kanalen abatarrak
     Tab Image Cache Description: Irekitako eta leheneratutako fitxen aurrebista-irudiak eta kanalen abatarrak gordetzen ditu. OpenTubeX aplikazioak fitxak erabili ahala birsortzen ditu.
@@ -1425,7 +1433,7 @@ Settings:
     Fetch Feed on Startup: Eskuratu jarioa abioan
     Show New Content Feed: Erakutsi eduki berriaren jarioa
     RSS Feeds: RSS jarioak
-    Enable RSS Feeds: Gaitu beste plataformetarako RSS jarioak
+    Enable RSS Feeds: "Jarraitu beste webguneetako RSS jarioak"
     Manage RSS Feeds: Kudeatu RSS jarioak
     Show New Content Indicators: Erakutsi eduki berriaren adierazleak
     Show Scheduled Live Streams / Premieres First: Erakutsi programatutako zuzeneko emankizunak eta estreinaldiak lehenik
@@ -1496,7 +1504,7 @@ Settings:
       Hide: Ezkutatu
       Collapsed: Tolestuta
       Expanded: Zabalduta
-    Playing Interface Hide Delay: Erreprodukzioan interfazea ezkutatzeko atzerapena
+    Playing Interface Hide Delay: "Ezkutatu kontrolak erreprodukzioan honen ondoren:"
     Hide Startup Splash: Ezkutatu abio-pantaila
     Hide Header Sync Indicator: Ezkutatu aplikazioaren goiburuko sinkronizazio-adierazlea
     Hide Repeat Stats: Ezkutatu errepikapenen estatistikak
@@ -1516,8 +1524,8 @@ Settings:
     Hide Paid Promotion Badge: Ezkutatu ordainpeko sustapenaren bereizgarria
     Show Player Controls: Erakutsi erreproduzigailuaren kontrolak
     Show Video Title: Erakutsi bideoaren izenburua
-    Show Bottom Right Actions Dock: Erakutsi ekintzen panela behean eskuinean
-    Paused Interface Hide Delay: Pausatutako interfazea ezkutatzeko atzerapena
+    Show Bottom Right Actions Dock: "Erakutsi ekintzak behean eskuinean"
+    Paused Interface Hide Delay: "Ezkutatu kontrolak pausatuta dagoenean honen ondoren:"
     Rows:
       Video Lists: Bideo-zerrendak
       Video Lists Description: Jarioak, bilaketa-emaitzak, kanalen orriak eta Hurrengoa
@@ -1537,7 +1545,7 @@ Settings:
       Watched in Subscriptions: Ikusitako bideoak harpidetzetan
       Watched in Search and Recommendations: Ikusitako bideoak bilaketan eta gomendioetan
       Startup Splash: Abio-pantaila
-      Header Sync Indicator: Goiburuko sinkronizazio-adierazlea
+      Header Sync Indicator: "Sinkronizazioaren egoera"
       Featured Channels: Nabarmendutako kanalak
       Likes and Dislikes: Atsegiteak eta desatsegiteak
       Comment Likes: Iruzkinen atsegiteak
@@ -1553,6 +1561,13 @@ Settings:
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
+    Level:
+      Level: "Ezkutatu distrakzioak"
+      Description: "Arinak gomendioak ezkutatzen ditu. Zorrotzak, gainera, iruzkinak, zuzeneko txata, ikustaldi, atsegite eta harpidedun kopuruak eta Shorts-ak ezkutatzen ditu."
+      Off: "Desaktibatuta"
+      Light: "Arina"
+      Strict: "Zorrotza"
+      Custom: "Pertsonalizatua"
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -1824,10 +1839,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
     Segment Categories: Segmentu-kategoriak
+    Enable SponsorBlock Description: "SponsorBlock komunitateak markatutako babesle-segmentuak, sarrerak eta bideoetako beste zati batzuk saltatzen ditu."
+    Enable SponsorBlock Submission Description: "Erreproduzitzailean segmentuak markatzeko aukera ematen dizu, beste ikusle batzuekin partekatzeko."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Gaitu Return YouTube Dislike
     Return YouTube Dislike Url: APIaren URLa
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike proiektuaren atsegin ez kopuru estimatuak erakusten ditu."
   Password Dialog:
     Incorrect Password: Pasahitza ez da zuzena
     Unlock: Desblokeatu
@@ -1847,7 +1865,7 @@ Settings:
     Off: "Desaktibatuta"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Ezkutatu AA bidezko zabor-edukiko kanalak
+    Hide AI Slop Channels: "Ezkutatu esfortzu gutxiko AA bideoak argitaratzen dituzten kanalak"
     Hide AI Slop Channels Tooltip: Komunitateak mantentzen duen AiSList blokeo-zerrendako (aisloplist.com) kanalak ezkutatzen ditu bilaketa-emaitzetatik, joeretatik eta gomendioetatik, eta haren abisu-zerrendako kanalen bideoak etiketatzen ditu. Harpidetzei ez die eragiten. Zerrendak egunean behin deskargatzen dira GitHub-etik, eta tokiko APIarekin kargatutako emaitzei soilik aplikatzen zaizkie.
     Downloading: Zerrendak deskargatzen…
     Failed to Download: Ezin izan dira zerrendak deskargatu
@@ -1873,6 +1891,69 @@ Settings:
     Earn Channel Points: "Irabazi kanaleko puntuak eta ikusteko boladak"
     Synced: Twitch-ekin sinkronizatuta
     Sync Failed: "Ezin izan da Twitch-ekin sinkronizatu: {error}"
+  Advanced Options: "Aukera aurreratuak"
+  Related Settings: "Erlazionatutako ezarpenak"
+  Turn Off Elsewhere: "Hau aldatzeko, desaktibatu «{setting}» {location} atalean."
+  Turn On Elsewhere: "Hau aldatzeko, aktibatu «{setting}» {location} atalean."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"
+      UseDeArrowTitles: "clickbait, klik-amua, izenburu engainagarriak"
+      UseDeArrowThumbnails: "clickbait, klik-amua, miniatura engainagarriak"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "atsegin ezak, dislike, atsegin ez kopurua, balorazioak"
+    Theme Settings:
+      Theme and Colors: "modu iluna, modu argia, gau modua, koloreak, gaia"
+      Font Size: "testuaren tamaina, letra handiagoa, letra txikiagoa, letra-tipoa"
+      UI Scale: "zooma, tamaina, handiagoa, txikiagoa"
+      TV Layout: "telebista, urruneko agintea, sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "haurrak, umeak, familia, haurren segurtasuna, gurasoen kontrola"
+    General Settings:
+      Locale Preference: "hizkuntza, interfazearen hizkuntza, euskara"
+      Reduced Motion:
+        Reduced Motion: "animazioak, mugimendua, zorabioa"
+      Data Saver Thumbnails: "datu mugikorrak, datuak aurreztu, konexio mugatua"
+      Check for Updates: "eguneratzea, eguneratu, bertsio berria"
+      Default Landing Page: "hasiera-orria, abioko orria"
+    Player Settings:
+      Default Quality:
+        Default Quality: "bereizmena, kalitatea, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "datu mugikorrak, konexio mugatua, banda-zabalera, datuak aurreztu, internet motela"
+      Buffering:
+        Preset: "etenak, mozketak, lag, erreprodukzio arina, datu mugikorrak"
+      Turn on Subtitles by Default: "azpitituluak, CC"
+      Play Next Video: "erreprodukzio automatikoa, autoplay, hurrengo bideoa"
+      Autoplay Videos: "erreprodukzio automatikoa, autoplay, erreproduzitzen hasi"
+      Use YouTube-style Shorts: "reels, bideo laburrak, bideo bertikalak"
+      Default Playback Rate: "abiadura, azkarrago, motelago"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, leiho flotagarria, irudia irudian, mini erreproduzitzailea"
+      Normalize Loudness: "bolumena, ozen, isil, soinua"
+    Privacy Settings:
+      Remember History: "ikusitakoen historia, jarraipena, pribatutasuna"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, zentsura, proxya"
+    Download Settings:
+      Enable Downloads: "konexiorik gabe, offline, gorde bideoak, deskargatu"
+    Password Settings:
+      Set Password: "blokeoa, PIN, pasahitza, babestu ezarpenak"
+    Distraction Free Settings:
+      Level:
+        Level: "kontzentrazio modua, minimalista, gomendioak, iruzkinak"
+      Digital Wellbeing:
+        Grayscale: "zuri-beltza, gris-eskala"
+        Daily Watch Time Limit: "pantaila-denbora, denbora-muga"
+        Take a Break Reminder: "pantaila-denbora, atsedena, etenaldia"
+        Bedtime Reminder: "lo, gaua, oheratzeko ordua"
+      Blocked Items:
+        Blocked Items: "blokeatu, blokeo-zerrenda"
+      Hide Channels: "blokeatu kanalak, blokeo-zerrenda"
+    Sync Settings:
+      Enable Sync: "beste gailuak, telefonoa, mugikorra, ordenagailua"
+    Data Settings:
+      Export backup: "gailu berrira eraman, babeskopia, gorde datuak"
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa
@@ -2711,7 +2792,6 @@ Tooltips:
     Voice-over Translation: Itzulpena eskatzean bideoaren IDa, iraupena eta hautatutako hizkuntza bidaltzen dizkio Yandexen ahots bidezko itzulpen-zerbitzu ez-ofizialari. Modu lehenetsian desgaituta dago.
     Hold to Speed Up: Eduki sakatuta zuriune-barra edo saguaren ezkerreko botoia erreproduzigailuaren gainean uneko erreprodukzio-abiadura aldi baterako hautatutako balioarekin biderkatzeko.
     Ambient Mode: Bideoaren koloreak erreproduzigailuaren inguruan hedatzen ditu.
-    Default Volume: Desgaituta dago Gogoratu bolumena aukera gaituta dagoenean. Desgaitu aukera hori bideo bakoitzerako hasierako bolumen finko bat ezartzeko.
     Parallel Segment Loading: |
       Erreproduzitu aurretik zenbat bideo- eta audio-segmentu kargatuko diren aldi berean.
       Balio handiagoek konexio motel edo ezegonkorretan lagun dezakete, baina banda-zabalera eta memoria gehiago erabiltzen dituzte.
@@ -2783,8 +2863,8 @@ Tooltips:
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
     Visible Search Suggestions: "Bilaketa-barrak bere zerrenda korritu aurretik zenbat bilaketa-historiako sarrera eta iradokizun erakusten dituen zehazten du. Zerrenda ez da inoiz leihoaren behealdetik haratago hedatzen."
     Tab Width: Fitxa horizontalen barrako fitxa guztiei zabalera bera ematen die. Automatikoa aukerak fitxa bakoitza bere izenburuaren arabera tamainatzen du.
-    Thumbnail Size: "Bideoen miniaturen tamaina aldatzen du sareta eta zerrendetan. Zutabe kopuru finkoa edo Zabalera osoa ikuspegia duten saretek errenkada bakoitza betetzen dute horren ordez, beraz han zerrendetako miniaturak eta Shorts-ak soilik aldatzen ditu. Telefono-tamainako leihoetan saretako miniaturak % 100era mugatzen dira."
-    Playlist Thumbnail Size: "Bideoen miniaturen tamaina aldatzen du erreprodukzio-zerrenden orrietan. Zutabe kopuru finkoa edo Zabalera osoa ikuspegia duten saretek errenkada bakoitza betetzen dute horren ordez, beraz han zerrendetako miniaturak eta Shorts-ak soilik aldatzen ditu. Telefono-tamainako leihoetan saretako miniaturak % 100era mugatzen dira."
+    Thumbnail Size: "Bideoen miniaturen tamaina aldatzen du sareta eta zerrendetan. Zutabe kopuru finkoa edo Zabalera osoa diseinua duten saretek errenkada bakoitza betetzen dute horren ordez, beraz han zerrendetako miniaturak eta Shorts-ak soilik aldatzen ditu. Telefono-tamainako leihoetan saretako miniaturak % 100era mugatzen dira."
+    Playlist Thumbnail Size: "Bideoen miniaturen tamaina aldatzen du erreprodukzio-zerrenden orrietan. Zutabe kopuru finkoa edo Zabalera osoa diseinua duten saretek errenkada bakoitza betetzen dute horren ordez, beraz han zerrendetako miniaturak eta Shorts-ak soilik aldatzen ditu. Telefono-tamainako leihoetan saretako miniaturak % 100era mugatzen dira."
     UI Density: "Zerrendetako, menuetako, alboko barrako eta Ezarpenetako tartea aldatzen du."
     Show Progress as Notification: Jakinarazpen iraunkor batean erakusten du atzeko planoko eragiketen uneko aurrerapena, hala nola harpidetzen freskatzea eta kudeatutako tresnen deskargak, aurrerapen-barra globala erabili beharrean.
     Always Show Scrollbars: Korritze-barrak ikusgai mantentzen ditu beti. Desgaituta dagoenean, sagua mugitzeari utzi eta handik gutxira desagertzen dira, eta berriro mugitu bezain laster agertzen.

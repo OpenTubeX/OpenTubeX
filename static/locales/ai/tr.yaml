@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Tema, düzen, gezinme ve video listeleri
     Content appearance: Video listeleri ve küçük resimler
     Layout: Düzen
-    Playback Description: Oynatıcı varsayılanları, alt yazılar ve kanal bazında ayarlar
+    Playback Description: "Kalite, arabelleğe alma, oynatıcı denetimleri, altyazılar ve kanal bazında ayarlar"
     Subscriptions Description: Akış yenileme, yeni video bildirimleri ve RSS akışları
     Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Hesaplar ve Eşitleme"
     Accounts and Sync Description: "YouTube hesabı, eşitleme sunucusu hesabı ve cihaz eşleştirme"
     Advanced: Gelişmiş
-    Advanced Description: Arka uçlar, arabelleğe alma, harici araçlar, vekil sunucu ve tanılama
+    Advanced Description: "Arka uçlar, harici araçlar, vekil sunucu ve tanılama"
     Alternative providers: Video ve meta veri sağlayıcıları
     Providers: Sağlayıcılar
     System: Sistem
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Birden fazla sekmeyi yükleme
       Unloading Tabs: Birden fazla sekmeyi bellekten kaldırma
       Refreshing All Feeds: Çok sayıda aboneliği yenileme
-    Remember Tab Navigation History: Sekme Gezinme Geçmişini Hatırla
+    Remember Tab Navigation History: "Sekmelerin geri ve ileri geçmişini hatırla"
     New Tab Position:
       New Tab Position: Yeni Sekmeleri Aç
       At the end: Sonda
@@ -672,10 +672,10 @@ Settings:
       All Languages: Tüm Diller
       Readable Languages: Okuyabildiğiniz Diller
     Playlist View Type:
-      Playlist View Type: Oynatma Listesi Görünüm Türü
+      Playlist View Type: "Oynatma listesi düzeni"
     Show Thumbnail Previews: Küçük resim önizlemelerini göster
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Ek Küçük Resim İşlem Düğmesi
+      Extra Thumbnail Action Button: "Küçük resimlerde ek düğme"
       None: Yok
       Mark as Watched: İzlenmiş Olarak İşaretle
       Copy YouTube Link: YouTube Bağlantısını Kopyala
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Tam genişlik
-      Per-Page View Types: Sayfaya Göre Görüntüleme Düzenleri
+      Per-Page View Types: "Sayfaya göre düzenler"
       Global Setting: Genel ayarı kullan ({viewType})
       For Page: "{page} için Video Görüntüleme Düzeni"
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: İçerik dili
       App Language: Uygulama dili
   Context Menu Search Settings:
-    Context Menu Search Settings: Bağlam Menüsü Araması
+    Context Menu Search Settings: "Seçili metni ara"
     Description: Seçili metne sağ tıkladığınızda görünecek arama motorlarını seçin. Aramalar varsayılan tarayıcınızda açılır.
     Icon Hint: Bir motor etkinleştirildiğinde site simgesini yüklemek için web sitesine bağlanılır.
     Engine Name: Arama motoru adı
@@ -774,7 +774,7 @@ Settings:
       Bar: Çubuk
       Dot: Nokta (klasik)
     UI Density:
-      UI Density: "Arayüz yoğunluğu"
+      UI Density: "Aralık"
       Compact: "Sıkışık"
       Default: "Varsayılan"
       Comfortable: "Ferah"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: İndirilenleri Uygulama Başlığına Taşı
     Move Settings to App Header: Ayarları Uygulama Başlığına Taşı
     Hide Side Bar on Watch Pages: İzleme Sayfalarında Kenar Çubuğunu Gizle
-    UI Roundness: Arayüz Yuvarlaklığı
+    UI Roundness: "Köşe yuvarlaklığı"
     Scrollbar Width: Kaydırma Çubuğu Genişliği
     Scroll Speed: Kaydırma Hızı
     Animation Speed: Animasyon Hızı
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Altta yatay
       Vertical Left: Solda dikey
       Vertical Right: Sağda dikey
-    Show Toast Timeout Indicator: Bildirim süresi göstergesini göster
-    Use Grid Player Menu: Izgara Oynatıcı Menüsünü Kullan
+    Show Toast Timeout Indicator: "Açılır mesajların ne kadar süre kalacağını göster"
+    Use Grid Player Menu: "Oynatıcı menüsünü ızgara olarak göster"
     Show Progress as Notification: İlerlemeyi bildirim olarak göster
     Operation in Progress: İşlem sürüyor
     Toast Position:
-      Test Toast: Test bildirimi
-      Toast Position: Bildirim Konumu
+      Test Toast: "Test mesajı göster"
+      Toast Position: "Açılır mesaj konumu"
       Bottom Left: Sol alt
       Bottom Center: Alt orta
       Bottom Right: Sağ alt
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Geri sarmadan önce en kısa duraklatma"
     Mono Audio: 'Mono ses'
     Normalize Loudness: 'Ses yüksekliğini normalleştir'
-    Pause on Stream Recovery: "Akış kurtarmada duraklat"
+    Pause on Stream Recovery: "Oynatma hatalarından sonra duraklat"
     Pause When Muted: "Ses kapatılınca duraklat"
     Buffering:
       Buffering: Arabelleğe Alma
@@ -1066,8 +1066,8 @@ Settings:
     Keep Playing After Leaving Video: Bir videodan ayrıldıktan sonra oynatmaya devam et
     Keep Player Visible When Scrolling: Kaydırırken oynatıcıyı görünür tut
     Keep Player Visible When Scrolling Tooltip: Oynatıcı yalnızca pencere yüksekliğinin en fazla yarısını kapladığı sürece sabitlenir. Aksi takdirde, örneğin yatay moddaki telefonlarda veya geniş pencerelerde, bunun yerine mini oynatıcı gösterilir.
-    Multiply Seek Interval by Playback Rate: Sarma Aralığını Oynatma Hızıyla Çarp
-    Show Playback Rate Adjusted Timestamp: Oynatma Hızına Göre Ayarlanmış Zaman Damgasını Göster
+    Multiply Seek Interval by Playback Rate: "Yüksek hızlarda daha ileri atla"
+    Show Playback Rate Adjusted Timestamp: "Oynatma hızına göre ayarlanmış süreleri göster"
     Use YouTube-style Shorts: YouTube Tarzı Kısa Videoları Kullan
     Loop Shorts: Kısa Videoları Döngüye Al
     Autoplay Next Short: Sonraki Kısa Videoyu Otomatik Oynat
@@ -1075,7 +1075,7 @@ Settings:
     Skip Silence: Sessizliği Atla
     Enable Skip Silence by Default: Sessizliği Atlamayı Varsayılan Olarak Etkinleştir
     Enable Video Zoom: Video Yakınlaştırmayı Etkinleştir
-    Enable Seek History: Atlama Geçmişini Etkinleştir
+    Enable Seek History: "Nereden atladığınızı hatırla"
     Voice-over Translation:
       Title: Seslendirme çevirisi
       Attribution: (Yandex tarafından desteklenmektedir)
@@ -1124,6 +1124,7 @@ Settings:
       Timestamp Notes: Zaman Damgalı Notlar
       Volume: Ses düzeyi
       Seeking: Sarma
+      Video and Audio: "Video ve ses"
     Enable FCast: "FCast özelliğini etkinleştir"
     Screenshot:
       Legacy Formats: "Eski biçimler"
@@ -1160,6 +1161,13 @@ Settings:
       Cast To: Yayınlama hedefi
       Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
+    Data Saver:
+      Data Saver: "Veri tasarrufu"
+      Description: "Daha düşük video kalitesi, daha küçük küçük resimler ve daha az arabelleğe alma ile daha az veri kullanır."
+      Off: "Kapalı"
+      Metered: "Tarifeli bağlantılarda"
+      Always: "Her zaman"
+      Custom: "Özel"
   Channel Settings:
     Channel Settings: Kanal Ayarları
     Channel Settings Description: İzlerken seçtiğiniz ayarları her kanal için ayrı ayrı hatırlayarak kanalın bir sonraki videosunda yeniden uygular.
@@ -1329,7 +1337,7 @@ Settings:
     Week Starts On: Haftanın Başlangıç Günü
     Cache Video Metadata: Meta veri geçmişi
     Cache Video Metadata Tooltip: Ziyaret ettiğiniz desteklenen videoların başlık, küçük resim ve açıklama dâhil tüm meta veri sürümlerini saklar. Abonelik akışlarınızda gösterilen başlıkları da saklar. Meta veri geçmişini saklamak disk kullanımını artırdığı için varsayılan olarak devre dışıdır.
-    Watched Percentage Threshold: İzlenmiş Sayılma Yüzdesi Eşiği
+    Watched Percentage Threshold: "Videolar şu noktadan sonra izlenmiş sayılır"
     Watched Percentage Threshold Tooltip: Videolar seçilen yüzdeye ulaştığında ve en fazla 2 dakika kaldığında izlenmiş olarak işaretlenir. %0'da oynatma başladığında, %100'de ise oynatma bittiğinde işaretlenir.
     Clear Video Metadata Cache: Video Meta Verisi Önbelleğini Temizle
     Are you sure you want to clear the video metadata cache?: Önbelleğe alınmış video başlıklarını, küçük resimleri ve açıklamaları temizlemek istediğinizden emin misiniz?
@@ -1352,7 +1360,7 @@ Settings:
     Clear Download History Confirmation: Tüm tamamlanmış indirme kayıtları temizlensin mi?
     Download Files Stay On Disk: İndirilen dosyalar diskte kalacak ancak artık İndirilenler sayfasında görünmeyecek.
     Clear Records: Kayıtları temizle
-    Replaceable Caches: Yeniden oluşturulabilir önbellekler
+    Replaceable Caches: "Geçici veriler"
     Application Caches: Uygulama önbellekleri
     Browser Caches: Tarayıcı önbellekleri
     Browser Caches Hint: Chromium'un HTTP, GPU, kod, gölgelendirici, service worker ve sözlük önbellekleri.
@@ -1366,17 +1374,17 @@ Settings:
     Clear Subscription Feed Cache: Abonelik ve akış önbelleğini temizle
     Clear Subscription Feed Cache Confirmation: Abonelik ve akış önbelleği temizlensin mi?
     Subscription Feed Cache Effect: Abonelik akışları yenilenene kadar boş görünebilir. Abonelikleriniz ve profilleriniz değişmez.
-    Session Search Cache: Oturum arama önbelleği
+    Session Search Cache: "Son arama sonuçları"
     In Memory: Bellekte
     Session Search Cache Description: 'Geri gezinmeyi hızlandırmak için {count} arama bellekte önbelleğe alınır. OpenTubeX kapandığında bu önbellek silinir. | Geri gezinmeyi hızlandırmak için {count} arama bellekte önbelleğe alınır. OpenTubeX kapandığında bu önbellek silinir.'
     Clear Session Search Cache: Oturum arama önbelleğini temizle
     Clear Session Search Cache Confirmation: Oturum arama önbelleği temizlensin mi?
     Session Search Cache Effect: Önbelleğe alınmış sonuç sayfaları silinir. Kayıtlı arama geçmişi değişmez.
-    HTTP Cache: HTTP önbelleği
+    HTTP Cache: "Ağ önbelleği"
     HTTP Cache Description: Electron, yinelenen isteklerin aynı verileri yeniden indirmeden yüklenebilmesi için ağ yanıtlarını diskte saklar. OpenTubeX bu önbelleği gerektiğinde yeniden oluşturur.
     Managed By Electron: Electron tarafından yönetilir
-    Clear HTTP Cache: HTTP önbelleğini temizle
-    Clear HTTP Cache Confirmation: Electron'un HTTP önbelleği temizlensin mi?
+    Clear HTTP Cache: "Ağ önbelleğini temizle"
+    Clear HTTP Cache Confirmation: "Ağ önbelleği temizlensin mi?"
     HTTP Cache Effect: Önbellek yeniden oluşturulurken görseller ve diğer ağ kaynakları bir kez daha yavaş yüklenebilir.
     Tab Image Cache: Sekme küçük resimleri ve kanal avatarları
     Tab Image Cache Description: Açık ve geri yüklenen sekmelerin önizleme görsellerini ve kanal avatarlarını saklar. OpenTubeX bunları sekmeler kullanıldıkça yeniden oluşturur.
@@ -1425,7 +1433,7 @@ Settings:
     Fetch Feed on Startup: Başlangıçta Akışı Getir
     Show New Content Feed: Yeni İçerik Akışını Göster
     RSS Feeds: RSS Akışları
-    Enable RSS Feeds: Diğer Platformlar için RSS Akışlarını Etkinleştir
+    Enable RSS Feeds: "Diğer web sitelerinin RSS akışlarını takip et"
     Manage RSS Feeds: RSS Akışlarını Yönet
     Show New Content Indicators: Yeni İçerik Göstergelerini Göster
     Show Scheduled Live Streams / Premieres First: Planlanmış Canlı Yayınları / İlk Gösterimleri Önce Göster
@@ -1496,7 +1504,7 @@ Settings:
       Hide: Gizle
       Collapsed: Daraltılmış
       Expanded: Genişletilmiş
-    Playing Interface Hide Delay: Oynatma sırasında arayüzü gizleme gecikmesi
+    Playing Interface Hide Delay: "Oynatma sırasında denetimleri şu süreden sonra gizle"
     Hide Startup Splash: Başlangıç Ekranını Gizle
     Hide Header Sync Indicator: Uygulama başlığındaki eşitleme göstergesini gizle
     Hide Repeat Stats: Tekrar istatistiklerini gizle
@@ -1516,8 +1524,8 @@ Settings:
     Hide Paid Promotion Badge: Ücretli Tanıtım Rozetini Gizle
     Show Player Controls: Oynatıcı Denetimlerini Göster
     Show Video Title: Video Başlığını Göster
-    Show Bottom Right Actions Dock: Sağ Alt İşlem Panelini Göster
-    Paused Interface Hide Delay: Duraklatılmış Arayüzü Gizleme Gecikmesi
+    Show Bottom Right Actions Dock: "Sağ alttaki işlemleri göster"
+    Paused Interface Hide Delay: "Duraklatıldığında denetimleri şu süreden sonra gizle"
     Rows:
       Video Lists: Video listeleri
       Video Lists Description: Akışlar, arama sonuçları, kanal sayfaları ve Sonraki
@@ -1537,7 +1545,7 @@ Settings:
       Watched in Subscriptions: Aboneliklerde izlenmiş videolar
       Watched in Search and Recommendations: Aramada ve önerilerde izlenmiş videolar
       Startup Splash: Başlangıç ekranı
-      Header Sync Indicator: Başlıktaki eşitleme göstergesi
+      Header Sync Indicator: "Eşitleme durumu"
       Featured Channels: Öne çıkan kanallar
       Likes and Dislikes: Beğenmeler ve beğenmemeler
       Comment Likes: Yorum beğenmeleri
@@ -1553,6 +1561,13 @@ Settings:
       Full Screen Video Title: Tam pencerede ve tam ekranda video başlığı
     Show Watch Dates: İzlenme Tarihlerini Göster
     Minimum Views in Search Results: Arama sonuçlarında minimum görüntüleme
+    Level:
+      Level: "Dikkat dağıtıcıları gizle"
+      Description: "Hafif, önerileri gizler. Sıkı ayrıca yorumları, canlı sohbeti, izlenme, beğeni ve abone sayılarını ve Shorts'u da gizler."
+      Off: "Kapalı"
+      Light: "Hafif"
+      Strict: "Sıkı"
+      Custom: "Özel"
   Data Settings:
     Backup separate profile data: "Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profile geri yüklenir. | Bu yedek ayrıca {count} ayrı profilin verilerini de içerir ve bu veriler o profillere geri yüklenir."
     Subscription cache file: "Bu dosya yalnızca aboneliklerinizdeki videoları önbelleğe alır, kanalları değil. Bunun yerine profiles.db dosyasını veya bir abonelik dışa aktarımını seçin."
@@ -1824,10 +1839,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow rozetini her zaman göster
     Segment Categories: Bölüm kategorileri
+    Enable SponsorBlock Description: "SponsorBlock topluluğunun işaretlediği sponsor bölümlerini, girişleri ve videoların diğer kısımlarını atlar."
+    Enable SponsorBlock Submission Description: "Oynatıcıda bölümleri işaretleyip diğer izleyicilerle paylaşmanızı sağlar."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike'ı Etkinleştir
     Return YouTube Dislike Url: API URL'si
+    Enable Return YouTube Dislike Description: "Return YouTube Dislike projesinden tahmini beğenmeme sayılarını gösterir."
   Password Dialog:
     Incorrect Password: Parola yanlış
     Unlock: Kilidi aç
@@ -1847,7 +1865,7 @@ Settings:
     Off: "Kapalı"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Düşük kaliteli yapay zekâ içerikli kanalları gizle
+    Hide AI Slop Channels: "Özensiz yapay zekâ videoları yayınlayan kanalları gizle"
     Hide AI Slop Channels Tooltip: Topluluk tarafından sürdürülen AiSList engelleme listesindeki (aisloplist.com) kanalları arama sonuçlarından, Öne Çıkanlar'dan ve önerilerden gizler; uyarı listesindeki kanalların videolarını ise etiketler. Abonelikler etkilenmez. Listeler günde bir kez GitHub'dan indirilir ve yalnızca Yerel API ile yüklenen sonuçlara uygulanır.
     Downloading: Listeler indiriliyor…
     Failed to Download: Listeler indirilemedi
@@ -1873,6 +1891,69 @@ Settings:
     Earn Channel Points: "Kanal puanları ve izleme serileri kazan"
     Synced: Twitch ile eşitlendi
     Sync Failed: "Twitch ile eşitlenemedi: {error}"
+  Advanced Options: "Gelişmiş seçenekler"
+  Related Settings: "İlgili ayarlar"
+  Turn Off Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını kapatın."
+  Turn On Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını açın."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklamlar, sponsorlar, sponsoru atla, giriş, kapanış, kendi reklamı, tanıtım"
+      UseDeArrowTitles: "tık tuzağı, clickbait, yanıltıcı başlıklar"
+      UseDeArrowThumbnails: "tık tuzağı, clickbait, yanıltıcı küçük resimler"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "beğenmeme, beğenmeme sayısı, dislike, puanlar"
+    Theme Settings:
+      Theme and Colors: "karanlık mod, aydınlık mod, gece modu, renkler, tema"
+      Font Size: "yazı boyutu, metin boyutu, büyük yazı, küçük yazı"
+      UI Scale: "yakınlaştırma, zoom, boyut, büyüt, küçült"
+      TV Layout: "televizyon, TV, kumanda, koltuk"
+    Parental Control Settings:
+      Show Family Friendly Only: "çocuklar, aile, çocuk güvenliği, ebeveyn denetimi"
+    General Settings:
+      Locale Preference: "dil, görüntüleme dili, Türkçe"
+      Reduced Motion:
+        Reduced Motion: "animasyonlar, hareket hassasiyeti, baş dönmesi"
+      Data Saver Thumbnails: "mobil veri, veri tasarrufu, kotalı bağlantı"
+      Check for Updates: "güncelleme, yeni sürüm"
+      Default Landing Page: "ana sayfa, başlangıç sayfası"
+    Player Settings:
+      Default Quality:
+        Default Quality: "çözünürlük, kalite, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobil veri, kota, bant genişliği, veri tasarrufu, yavaş internet"
+      Buffering:
+        Preset: "takılma, donma, kasma, akıcı oynatma, mobil veri"
+      Turn on Subtitles by Default: "altyazı, CC"
+      Play Next Video: "otomatik oynatma, sonraki video, sıradaki"
+      Autoplay Videos: "otomatik oynatma, oynatmaya başla"
+      Use YouTube-style Shorts: "reels, kısa videolar, dikey videolar"
+      Default Playback Rate: "hız, hızlandır, yavaşlat"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, yüzen pencere, mini oynatıcı, resim içinde resim"
+      Normalize Loudness: "ses seviyesi, yüksek ses, kısık ses"
+    Privacy Settings:
+      Remember History: "izleme geçmişi, takip, gizlilik"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, sansür, proxy, vekil sunucu"
+    Download Settings:
+      Enable Downloads: "çevrimdışı, videoları kaydet, indir"
+    Password Settings:
+      Set Password: "kilit, PIN, ayarları koru, parola, şifre"
+    Distraction Free Settings:
+      Level:
+        Level: "odak modu, sade, öneriler, yorumlar"
+      Digital Wellbeing:
+        Grayscale: "siyah beyaz, gri"
+        Daily Watch Time Limit: "ekran süresi, süre sınırı"
+        Take a Break Reminder: "ekran süresi, mola, ara"
+        Bedtime Reminder: "uyku, gece"
+      Blocked Items:
+        Blocked Items: "engelle, engel listesi"
+      Hide Channels: "kanalları engelle, engel listesi"
+    Sync Settings:
+      Enable Sync: "diğer cihazlar, telefon, bilgisayar"
+    Data Settings:
+      Export backup: "yeni cihaza taşı, verileri kaydet, yedek"
 Tutorial:
   Skip: Atla
   Next: İleri
@@ -2701,7 +2782,6 @@ Tooltips:
     Voice-over Translation: Çeviri istediğinizde video kimliğini, süresini ve seçili dili resmî olmayan Yandex seslendirme çevirisi hizmetine gönderir. Varsayılan olarak devre dışıdır.
     Hold to Speed Up: Geçerli oynatma hızını geçici olarak seçilen değerle çarpmak için oynatıcının üzerindeyken Boşluk tuşunu veya sol fare düğmesini basılı tutun.
     Ambient Mode: Videonun renklerini oynatıcının çevresindeki alana yayar.
-    Default Volume: Ses Düzeyini Hatırla etkinken devre dışıdır. Her video için sabit bir başlangıç ses düzeyi ayarlamak üzere Ses Düzeyini Hatırla'yı kapatın.
     Parallel Segment Loading: |
       Oynatmadan önce aynı anda kaç video ve ses bölümünün yükleneceğini belirler.
       Yüksek değerler yavaş veya kararsız bağlantılarda yardımcı olabilir ancak daha fazla bant genişliği ve bellek kullanır.
@@ -2773,8 +2853,8 @@ Tooltips:
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
     Visible Search Suggestions: "Arama çubuğunun listesi kaydırılmadan önce kaç arama geçmişi girdisi ve öneri göstereceğini belirler. Liste hiçbir zaman pencerenin alt kenarını aşmaz."
     Tab Width: Yatay sekme çubuğundaki her sekmeye aynı genişliği verir. Otomatik, her sekmeyi başlığına göre boyutlandırır.
-    Thumbnail Size: "Izgaralarda ve listelerde video küçük resimlerini ölçeklendirir. Sabit sütun sayısına sahip ızgaralar veya Tam Genişlik görünüm türü bunun yerine her satırı doldurur, bu yüzden orada yalnızca liste küçük resimlerini ve Shorts'u değiştirir. Telefon boyutundaki pencerelerde ızgara küçük resimleri %100 ile sınırlıdır."
-    Playlist Thumbnail Size: "Oynatma listesi sayfalarında video küçük resimlerini ölçeklendirir. Sabit sütun sayısına sahip ızgaralar veya Tam Genişlik görünüm türü bunun yerine her satırı doldurur, bu yüzden orada yalnızca liste küçük resimlerini ve Shorts'u değiştirir. Telefon boyutundaki pencerelerde ızgara küçük resimleri %100 ile sınırlıdır."
+    Thumbnail Size: "Izgaralarda ve listelerde video küçük resimlerini ölçeklendirir. Sabit sütun sayısına sahip ızgaralar veya Tam genişlik düzeni bunun yerine her satırı doldurur, bu yüzden orada yalnızca liste küçük resimlerini ve Shorts'u değiştirir. Telefon boyutundaki pencerelerde ızgara küçük resimleri %100 ile sınırlıdır."
+    Playlist Thumbnail Size: "Oynatma listesi sayfalarında video küçük resimlerini ölçeklendirir. Sabit sütun sayısına sahip ızgaralar veya Tam genişlik düzeni bunun yerine her satırı doldurur, bu yüzden orada yalnızca liste küçük resimlerini ve Shorts'u değiştirir. Telefon boyutundaki pencerelerde ızgara küçük resimleri %100 ile sınırlıdır."
     UI Density: "Listelerdeki, menülerdeki, kenar çubuğundaki ve Ayarlar’daki boşlukları değiştirir."
     Show Progress as Notification: Abonelik yenilemeleri ve yönetilen araç indirmeleri gibi arka plan işlemlerinin anlık ilerlemesini genel ilerleme çubuğu yerine kalıcı bir bildirimde gösterir.
     Always Show Scrollbars: Kaydırma çubuklarını her zaman görünür tutar. Devre dışı bırakıldığında fareyi hareket ettirmeyi bıraktıktan kısa süre sonra kaybolur ve yeniden hareket ettirdiğinizde görünür.

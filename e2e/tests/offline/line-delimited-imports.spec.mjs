@@ -86,7 +86,7 @@ test('line-delimited settings keep valid rows around a malformed row', async ({ 
     { _id: 'uiScale', value: 125 },
     { _id: 'rememberHistory', value: false }
   ))
-  await dataSection.getByRole('button', { name: 'Import Settings', exact: true }).click()
+  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
   await expectRowError(page)
   await expect.poll(() => page.evaluate(() => {
     const store = window.$store
@@ -98,7 +98,7 @@ test('line-delimited settings keep valid rows around a malformed row', async ({ 
 test('a one-row settings database applies the saved setting', async ({ page }) => {
   const dataSection = await goToSettingsSection(page, 'data')
   await mockImportFile(page, 'settings.db', JSON.stringify({ _id: 'uiScale', value: 125 }))
-  await dataSection.getByRole('button', { name: 'Import Settings', exact: true }).click()
+  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (
     window.$store.getters.getUiScale
   ))).toBe(125)
@@ -110,7 +110,7 @@ test('invalid settings import reports the source row without announcing success'
   page.on('pageerror', error => pageErrors.push(error.message))
   const dataSection = await goToSettingsSection(page, 'data')
   await mockImportFile(page, 'settings.db', ' \t \r\n{"broken":')
-  await dataSection.getByRole('button', { name: 'Import Settings', exact: true }).click()
+  await dataSection.getByRole('button', { name: 'Import settings', exact: true }).click()
   await expect(page.locator('.toast', { hasText: 'Invalid JSON at row 2, skipping item' })).toBeVisible()
   await expect(page.locator('.toast', { hasText: 'All settings have been successfully imported' })).toHaveCount(0)
   expect(pageErrors).toEqual([])

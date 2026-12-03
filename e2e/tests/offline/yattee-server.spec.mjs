@@ -341,7 +341,7 @@ test('checks the connection and credentials from the settings', async ({ page })
 
   const section = await goToSettingsSection(page, 'advanced')
   await expect(section.getByRole('textbox', { name: 'Yattee server URL' })).toHaveValue(`${SERVER}/`)
-  const testButton = section.getByRole('button', { name: 'Test Connection' })
+  const testButton = section.getByRole('button', { name: 'Test connection' })
   await testButton.click()
   await expect(section.getByRole('status')).toHaveText('Connected to Yattee Server 1.0.9')
   expect(authorizations).toEqual([AUTHORIZATION])

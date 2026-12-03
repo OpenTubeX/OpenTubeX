@@ -526,7 +526,7 @@ Settings:
     Appearance Description: Thema, cynllun, llywio a rhestrau fideos
     Content appearance: Rhestrau fideos a mân-luniau
     Layout: Cynllun
-    Playback Description: Rhagosodiadau'r chwaraewr, capsiynau a gosodiadau fesul sianel
+    Playback Description: "Ansawdd, byffro, rheolyddion y chwaraewr, capsiynau a gosodiadau fesul sianel"
     Subscriptions Description: Adnewyddu ffrydiau, hysbysiadau fideos newydd a ffrydiau RSS
     Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
@@ -539,7 +539,7 @@ Settings:
     Accounts and Sync: "Cyfrifon a chysoni"
     Accounts and Sync Description: "Cyfrif YouTube, cyfrif gweinydd cysoni a pharu dyfeisiau"
     Advanced: Uwch
-    Advanced Description: Cefnlenni, byffro, offer allanol, dirprwy a diagnosteg
+    Advanced Description: "Cefnlenni, offer allanol, dirprwy a diagnosteg"
     Alternative providers: Darparwyr fideo a metadata
     Providers: Darparwyr
     System: System
@@ -629,7 +629,7 @@ Settings:
       Loading Tabs: Llwytho mwy nag un tab
       Unloading Tabs: Dadlwytho mwy nag un tab
       Refreshing All Feeds: Adnewyddu llawer o danysgrifiadau
-    Remember Tab Navigation History: Cofio hanes llywio tabiau
+    Remember Tab Navigation History: "Cofio hanes yn ôl ac ymlaen y tabiau"
     New Tab Position:
       New Tab Position: Agor tabiau newydd
       At the end: Ar y diwedd
@@ -673,10 +673,10 @@ Settings:
       All Languages: Pob iaith
       Readable Languages: Ieithoedd rydych yn eu darllen
     Playlist View Type:
-      Playlist View Type: Math o olwg rhestr chwarae
+      Playlist View Type: "Cynllun rhestr chwarae"
     Show Thumbnail Previews: Dangos rhagolygon mân-luniau
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Botwm gweithredu ychwanegol ar fân-lun
+      Extra Thumbnail Action Button: "Botwm ychwanegol ar fân-luniau"
       None: Dim
       Mark as Watched: Marcio fel wedi'i wylio
       Copy YouTube Link: Copïo dolen YouTube
@@ -688,7 +688,7 @@ Settings:
       Tablet: 'Tabled'
     Video View Type:
       Full Width: Lled llawn
-      Per-Page View Types: Mathau Gwedd fesul Tudalen
+      Per-Page View Types: "Cynlluniau fesul tudalen"
       Global Setting: Defnyddio'r gosodiad cyffredinol ({viewType})
       For Page: Math o wedd fideo ar gyfer {page}
     Grid Columns:
@@ -738,7 +738,7 @@ Settings:
       Content Language: Iaith y cynnwys
       App Language: Iaith yr ap
   Context Menu Search Settings:
-    Context Menu Search Settings: Chwilio o'r ddewislen cyd-destun
+    Context Menu Search Settings: "Chwilio’r testun a ddewiswyd"
     Description: Dewiswch pa beiriannau chwilio sy'n ymddangos pan fyddwch yn de-glicio testun a ddewiswyd. Mae chwiliadau'n agor yn eich porwr rhagosodedig.
     Icon Hint: Mae galluogi peiriant yn cysylltu â'i wefan i lwytho'r favicon.
     Engine Name: Enw'r peiriant
@@ -775,7 +775,7 @@ Settings:
       Bar: Bar
       Dot: Dot (clasurol)
     UI Density:
-      UI Density: "Dwysedd y rhyngwyneb"
+      UI Density: "Bylchau"
       Compact: "Cryno"
       Default: "Rhagosodedig"
       Comfortable: "Cyfforddus"
@@ -801,7 +801,7 @@ Settings:
     Move Downloads to App Header: Symud Lawrlwythiadau i bennyn yr ap
     Move Settings to App Header: Symud Gosodiadau i bennyn yr ap
     Hide Side Bar on Watch Pages: Cuddio'r bar ochr ar dudalennau gwylio
-    UI Roundness: Crynder y rhyngwyneb
+    UI Roundness: "Crynder corneli"
     Scrollbar Width: Lled y bar sgrolio
     Scroll Speed: Cyflymder sgrolio
     Animation Speed: Cyflymder animeiddio
@@ -822,13 +822,13 @@ Settings:
       Horizontal Bottom: Llorweddol ar y gwaelod
       Vertical Left: Fertigol ar y chwith
       Vertical Right: Fertigol ar y dde
-    Show Toast Timeout Indicator: Dangos dangosydd terfyn amser hysbysiadau
-    Use Grid Player Menu: Defnyddio dewislen chwaraewr ar ffurf grid
+    Show Toast Timeout Indicator: "Dangos pa mor hir mae negeseuon naid yn aros"
+    Use Grid Player Menu: "Dangos dewislen y chwaraewr fel grid"
     Show Progress as Notification: Dangos cynnydd fel hysbysiad
     Operation in Progress: Gweithred ar y gweill
     Toast Position:
-      Test Toast: Hysbysiad prawf
-      Toast Position: Safle hysbysiadau
+      Test Toast: "Dangos neges prawf"
+      Toast Position: "Safle negeseuon naid"
       Bottom Left: Gwaelod chwith
       Bottom Center: Canol y gwaelod
       Bottom Right: Gwaelod dde
@@ -970,7 +970,7 @@ Settings:
     Normalize Loudness: 'Normaleiddio cryfder sain'
     Default Media Format:
       Default Media Format: 'Fformat Cyfryngau Rhagosodedig'
-    Pause on Stream Recovery: "Seibio wrth adfer ffrwd"
+    Pause on Stream Recovery: "Seibio ar ôl gwallau chwarae"
     Pause When Muted: "Seibio pan fydd wedi'i dawelu"
     Buffering:
       Buffering: Byffro
@@ -1069,8 +1069,8 @@ Settings:
     Keep Playing After Leaving Video: Parhau i chwarae ar ôl gadael fideo
     Keep Player Visible When Scrolling: Cadw'r chwaraewr yn weladwy wrth sgrolio
     Keep Player Visible When Scrolling Tooltip: "Dim ond tra bo'n cymryd hanner uchder y ffenestr ar y mwyaf y caiff y chwaraewr ei binio. Fel arall, fel ar ffonau yn y modd tirlun neu mewn ffenestri llydan, dangosir y chwaraewr bach yn lle hynny."
-    Multiply Seek Interval by Playback Rate: Lluosi'r cyfwng neidio â'r gyfradd chwarae
-    Show Playback Rate Adjusted Timestamp: Dangos stamp amser wedi'i addasu yn ôl y gyfradd chwarae
+    Multiply Seek Interval by Playback Rate: "Neidio ymhellach ar gyflymder uwch"
+    Show Playback Rate Adjusted Timestamp: "Dangos amseroedd wedi’u haddasu i’r cyflymder chwarae"
     Use YouTube-style Shorts: Defnyddio Byrion yn arddull YouTube
     Loop Shorts: Ailadrodd Byrion
     Autoplay Next Short: Chwarae’r Byr nesaf yn awtomatig
@@ -1078,7 +1078,7 @@ Settings:
     Skip Silence: Hepgor distawrwydd
     Enable Skip Silence by Default: Galluogi hepgor distawrwydd yn ddiofyn
     Enable Video Zoom: Galluogi chwyddo fideo
-    Enable Seek History: Galluogi hanes neidio
+    Enable Seek History: "Cofio o ble neidioch chi"
     Voice-over Translation:
       Title: Cyfieithu troslais
       Attribution: (wedi'i bweru gan Yandex)
@@ -1127,6 +1127,7 @@ Settings:
       Timestamp Notes: Nodiadau Stamp Amser
       Volume: Lefel sain
       Seeking: Neidio
+      Video and Audio: "Fideo a sain"
     Enable FCast: "Galluogi FCast"
     Screenshot:
       Legacy Formats: "Fformatau hŷn"
@@ -1163,6 +1164,13 @@ Settings:
       Cast To: Castio i
       Hide Video Description: Yn duo'r fideo wrth iddo barhau i chwarae
     Auto Select Dubs: Chwarae fideos mewn ieithoedd nad ydych yn eu darllen wedi'u trosleisio
+    Data Saver:
+      Data Saver: "Arbed data"
+      Description: "Yn defnyddio llai o ddata gydag ansawdd fideo is, mân-luniau llai a llai o fyffro."
+      Off: "I ffwrdd"
+      Metered: "Ar rwydweithiau mesuredig"
+      Always: "Bob amser"
+      Custom: "Personol"
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
     Channel Settings Description: Cofiwch y gosodiadau a ddewiswch wrth wylio ar gyfer pob sianel ar wahân, fel eu bod yn cael eu gosod eto y tro nesaf y byddwch yn gwylio un o'i fideos.
@@ -1332,7 +1340,7 @@ Settings:
     Week Starts On: Mae'r wythnos yn dechrau ar
     Cache Video Metadata: Hanes metadata
     Cache Video Metadata Tooltip: Mae'n cadw pob fersiwn o fetadata fideo a gynhelir ar gyfer fideos rydych yn ymweld â nhw, gan gynnwys teitlau, mân-luniau a disgrifiadau. Mae hefyd yn cadw'r teitlau a ddangosir yn eich ffrydiau tanysgrifio. Mae wedi'i analluogi yn ddiofyn oherwydd bod cadw hanes metadata yn defnyddio rhagor o le ar y ddisg.
-    Watched Percentage Threshold: Trothwy canran gwylio
+    Watched Percentage Threshold: "Cyfrif fideos fel rhai wedi’u gwylio ar ôl"
     Watched Percentage Threshold Tooltip: Caiff fideos eu marcio fel wedi'u gwylio ar ôl cyrraedd y ganran a ddewiswyd a phan nad oes mwy na 2 funud ar ôl. Ar 0%, cânt eu marcio pan fydd chwarae'n dechrau. Ar 100%, cânt eu marcio pan fydd chwarae'n gorffen.
     Clear Video Metadata Cache: Clirio storfa metadata fideo
     Are you sure you want to clear the video metadata cache?: Ydych chi'n siŵr eich bod am glirio'r teitlau, y mân-luniau a'r disgrifiadau fideo sydd yn y storfa?
@@ -1355,7 +1363,7 @@ Settings:
     Clear Download History Confirmation: Clirio pob cofnod lawrlwytho gorffenedig?
     Download Files Stay On Disk: Bydd y ffeiliau a lawrlwythwyd yn aros ar y ddisg, ond ni fyddant yn ymddangos ar y dudalen Lawrlwythiadau mwyach.
     Clear Records: Clirio cofnodion
-    Replaceable Caches: Storfeydd y gellir eu hail-greu
+    Replaceable Caches: "Data dros dro"
     Application Caches: Storfeydd yr ap
     Browser Caches: Storfeydd y porwr
     Browser Caches Hint: Storfeydd HTTP, GPU, cod, arlliwiwr, gweithiwr gwasanaeth a geiriadur Chromium.
@@ -1369,17 +1377,17 @@ Settings:
     Clear Subscription Feed Cache: Clirio storfa tanysgrifiadau a ffrydiau
     Clear Subscription Feed Cache Confirmation: Clirio storfa tanysgrifiadau a ffrydiau?
     Subscription Feed Cache Effect: Gall ffrydiau tanysgrifiadau ymddangos yn wag nes iddynt adnewyddu. Ni fydd eich tanysgrifiadau na'ch proffiliau'n newid.
-    Session Search Cache: Storfa chwilio'r sesiwn
+    Session Search Cache: "Canlyniadau chwilio diweddar"
     In Memory: Yn y cof
     Session Search Cache Description: 'Mae {count} o chwiliadau wedi''u storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau. | Mae {count} chwiliad wedi''i storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau. | Mae {count} chwiliad wedi''u storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau. | Mae {count} chwiliad wedi''u storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau. | Mae {count} chwiliad wedi''u storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau. | Mae {count} o chwiliadau wedi''u storio yn y cof er mwyn llywio''n ôl yn gyflymach. Caiff y storfa hon ei gwaredu pan fydd OpenTubeX yn cau.'
     Clear Session Search Cache: Clirio storfa chwilio'r sesiwn
     Clear Session Search Cache Confirmation: Clirio storfa chwilio'r sesiwn?
     Session Search Cache Effect: Caiff tudalennau canlyniadau yn y storfa eu gwaredu. Ni fydd yr hanes chwilio sydd wedi'i gadw yn newid.
-    HTTP Cache: Storfa HTTP
+    HTTP Cache: "Storfa rhwydwaith"
     HTTP Cache Description: Mae Electron yn storio ymatebion rhwydwaith ar y ddisg fel y gall ceisiadau ailadroddus lwytho heb lawrlwytho'r un data eto. Bydd OpenTubeX yn ail-greu'r storfa hon yn ôl yr angen.
     Managed By Electron: Rheolir gan Electron
-    Clear HTTP Cache: Clirio storfa HTTP
-    Clear HTTP Cache Confirmation: Clirio storfa HTTP Electron?
+    Clear HTTP Cache: "Clirio storfa’r rhwydwaith"
+    Clear HTTP Cache Confirmation: "Clirio storfa’r rhwydwaith?"
     HTTP Cache Effect: Gall delweddau ac adnoddau rhwydwaith eraill lwytho'n arafach unwaith wrth i'r storfa gael ei hailadeiladu.
     Tab Image Cache: Mân-luniau tabiau ac afatarau sianeli
     Tab Image Cache Description: Mae'n storio delweddau rhagolwg ac afatarau sianeli ar gyfer tabiau sydd ar agor neu wedi'u hadfer. Bydd OpenTubeX yn eu hail-greu wrth i'r tabiau gael eu defnyddio.
@@ -1428,7 +1436,7 @@ Settings:
     Fetch Feed on Startup: Cyrchu'r ffrwd wrth gychwyn
     Show New Content Feed: Dangos y ffrwd cynnwys newydd
     RSS Feeds: Ffrydiau RSS
-    Enable RSS Feeds: Galluogi Ffrydiau RSS ar gyfer Llwyfannau Eraill
+    Enable RSS Feeds: "Dilyn ffrydiau RSS o wefannau eraill"
     Manage RSS Feeds: Rheoli Ffrydiau RSS
     Show New Content Indicators: Dangos dangosyddion cynnwys newydd
     Show Scheduled Live Streams / Premieres First: Dangos ffrydiau byw wedi'u hamserlennu / premières yn gyntaf
@@ -1499,7 +1507,7 @@ Settings:
       Hide: Cuddio
       Collapsed: Wedi'u crebachu
       Expanded: Wedi'u hehangu
-    Playing Interface Hide Delay: Oedi cyn cuddio’r rhyngwyneb wrth chwarae
+    Playing Interface Hide Delay: "Cuddio’r rheolyddion wrth chwarae ar ôl"
     Hide Startup Splash: Cuddio’r sgrin gychwyn
     Hide Header Sync Indicator: Cuddio’r dangosydd cysoni ym mhennyn yr ap
     Hide Repeat Stats: Cuddio ystadegau ailadrodd
@@ -1519,8 +1527,8 @@ Settings:
     Hide Paid Promotion Badge: Cuddio bathodyn hyrwyddiad taledig
     Show Player Controls: Dangos rheolyddion y chwaraewr
     Show Video Title: Dangos teitl y fideo
-    Show Bottom Right Actions Dock: Dangos doc gweithredoedd y gwaelod ar y dde
-    Paused Interface Hide Delay: Oedi cyn cuddio'r rhyngwyneb wrth oedi
+    Show Bottom Right Actions Dock: "Dangos y gweithredoedd ar y gwaelod ar y dde"
+    Paused Interface Hide Delay: "Cuddio’r rheolyddion wedi seibio ar ôl"
     Hide Channel Shows: Cuddio Tab "Sioeau" Sianel
     Rows:
       Video Lists: Rhestrau fideos
@@ -1541,7 +1549,7 @@ Settings:
       Watched in Subscriptions: Fideos a wyliwyd mewn tanysgrifiadau
       Watched in Search and Recommendations: Fideos a wyliwyd mewn chwiliadau ac argymhellion
       Startup Splash: Sgrin gychwyn
-      Header Sync Indicator: Dangosydd cysoni yn y pennyn
+      Header Sync Indicator: "Statws cysoni"
       Featured Channels: Sianeli nodwedd
       Likes and Dislikes: Hoffi a chasáu
       Comment Likes: Hoffi sylwadau
@@ -1557,6 +1565,13 @@ Settings:
       Full Screen Video Title: Teitl y fideo mewn ffenestr lawn a sgrin lawn
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
+    Level:
+      Level: "Cuddio pethau sy’n tynnu sylw"
+      Description: "Mae Ysgafn yn cuddio argymhellion. Mae Llym hefyd yn cuddio sylwadau, sgwrsio byw, niferoedd golygon, hoffi a thanysgrifwyr, a Byrion."
+      Off: "I ffwrdd"
+      Light: "Ysgafn"
+      Strict: "Llym"
+      Custom: "Personol"
   Data Settings:
     Backup separate profile data: "Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffil hwnnw. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} broffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} phroffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny."
     Subscription cache file: "Mae'r ffeil hon ond yn storio fideos o'ch tanysgrifiadau, nid y sianeli. Dewiswch profiles.db neu allforiad tanysgrifiadau yn lle."
@@ -1831,10 +1846,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Dangos bathodyn DeArrow bob amser
     Segment Categories: Categorïau segmentau
+    Enable SponsorBlock Description: "Yn hepgor rhannau noddedig, cyflwyniadau a rhannau eraill o fideos y mae cymuned SponsorBlock wedi’u marcio."
+    Enable SponsorBlock Submission Description: "Yn gadael i chi farcio rhannau yn y chwaraewr i’w rhannu â gwylwyr eraill."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Galluogi Return YouTube Dislike
     Return YouTube Dislike Url: URL yr API
+    Enable Return YouTube Dislike Description: "Yn dangos amcangyfrif o nifer y casáu o’r prosiect Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: Cyfrinair anghywir
     Unlock: Datgloi
@@ -1857,7 +1875,7 @@ Settings:
     Off: "I ffwrdd"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Cuddio sianeli sothach AI
+    Hide AI Slop Channels: "Cuddio sianeli sy’n postio fideos AI di-ymdrech"
     Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd a dim ond i ganlyniadau a lwythwyd gyda'r API Lleol y maent yn berthnasol.
     Downloading: Yn llwytho'r rhestrau i lawr…
     Failed to Download: Methu llwytho'r rhestrau i lawr
@@ -1883,6 +1901,69 @@ Settings:
     Earn Channel Points: "Ennill pwyntiau sianel a rhediadau gwylio"
     Synced: Wedi cysoni â Twitch
     Sync Failed: "Methu cysoni â Twitch: {error}"
+  Advanced Options: "Dewisiadau uwch"
+  Related Settings: "Gosodiadau cysylltiedig"
+  Turn Off Elsewhere: "Diffoddwch ‘{setting}’ yn {location} i newid hyn."
+  Turn On Elsewhere: "Trowch ‘{setting}’ ymlaen yn {location} i newid hyn."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"
+      UseDeArrowTitles: "clickbait, abwyd clicio, teitlau camarweiniol"
+      UseDeArrowThumbnails: "clickbait, abwyd clicio, mân-luniau camarweiniol"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "casáu, dislikes, nifer casáu, sgoriau"
+    Theme Settings:
+      Theme and Colors: "modd tywyll, modd golau, modd nos, lliwiau"
+      Font Size: "maint testun, testun mwy, testun llai"
+      UI Scale: "chwyddo, zoom, maint, mwy, llai"
+      TV Layout: "teledu, teclyn rheoli o bell, soffa"
+    Parental Control Settings:
+      Show Family Friendly Only: "plant, teulu, diogelwch plant, rheolaeth rhieni"
+    General Settings:
+      Locale Preference: "iaith, iaith yr ap, iaith dangos"
+      Reduced Motion:
+        Reduced Motion: "animeiddiadau, symudiad, salwch symud"
+      Data Saver Thumbnails: "data symudol, arbed data, data cyfyngedig"
+      Check for Updates: "diweddariad, fersiwn newydd"
+      Default Landing Page: "tudalen gartref, tudalen gychwyn"
+    Player Settings:
+      Default Quality:
+        Default Quality: "cydraniad, HD, 1080p, 4K, ansawdd"
+      Data Saver:
+        Data Saver: "data symudol, data cyfyngedig, lled band, arbed data, rhyngrwyd araf"
+      Buffering:
+        Preset: "atal, oedi, lag, chwarae llyfn, data symudol"
+      Turn on Subtitles by Default: "isdeitlau, capsiynau, CC"
+      Play Next Video: "awtochwarae, fideo nesaf, nesaf"
+      Autoplay Videos: "awtochwarae, dechrau chwarae"
+      Use YouTube-style Shorts: "reels, fideos byr, fideos fertigol, byrion"
+      Default Playback Rate: "cyflymder, cyflymach, arafach"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, llun-mewn-llun, ffenestr arnofiol, chwaraewr bach"
+      Normalize Loudness: "sain, uchel, tawel"
+    Privacy Settings:
+      Remember History: "hanes gwylio, tracio, preifatrwydd"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, dirprwy, proxy, sensoriaeth"
+    Download Settings:
+      Enable Downloads: "all-lein, llwytho i lawr, cadw fideos"
+    Password Settings:
+      Set Password: "cloi, PIN, cyfrinair, diogelu gosodiadau"
+    Distraction Free Settings:
+      Level:
+        Level: "modd ffocws, lleiafsymiol, argymhellion, sylwadau"
+      Digital Wellbeing:
+        Grayscale: "du a gwyn, graddlwyd"
+        Daily Watch Time Limit: "amser sgrin, terfyn amser"
+        Take a Break Reminder: "amser sgrin, saib, egwyl"
+        Bedtime Reminder: "cwsg, nos, amser gwely"
+      Blocked Items:
+        Blocked Items: "rhwystro, rhestr rwystro"
+      Hide Channels: "rhwystro sianeli, rhestr rwystro"
+    Sync Settings:
+      Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
+    Data Settings:
+      Export backup: "symud i ddyfais newydd, cadw data, copi wrth gefn"
 Tutorial:
   Skip: Hepgor
   Next: Nesaf
@@ -2739,7 +2820,6 @@ Tooltips:
     Voice-over Translation: Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth cyfieithu troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad. Mae wedi'i analluogi yn ddiofyn.
     Hold to Speed Up: Daliwch y bylchwr neu fotwm chwith y llygoden dros y chwaraewr i luosi'r cyflymder chwarae presennol â'r gwerth a ddewiswyd dros dro.
     Ambient Mode: Mae'n cyfuno lliwiau'r fideo â'r ardal o amgylch y chwaraewr.
-    Default Volume: Mae wedi'i analluogi tra bo Cofio lefel y sain wedi'i alluogi. Diffoddwch Cofio lefel y sain i osod lefel sain gychwyn sefydlog ar gyfer pob fideo.
     Parallel Segment Loading: |
       Sawl segment fideo a sain i'w llwytho ar unwaith cyn chwarae.
       Gall gwerthoedd uwch helpu ar gysylltiadau araf neu ansefydlog, ond maent yn defnyddio rhagor o led band a chof.
@@ -2811,8 +2891,8 @@ Tooltips:
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.
     Visible Search Suggestions: "Yn gosod faint o gofnodion hanes chwilio ac awgrymiadau y mae’r bar chwilio’n eu dangos cyn i’w restr sgrolio. Nid yw’r rhestr byth yn ymestyn heibio gwaelod y ffenestr."
     Tab Width: Mae'n rhoi'r un lled i bob tab yn y bar tabiau llorweddol. Mae Awtomatig yn meintio pob tab yn ôl ei deitl.
-    Thumbnail Size: "Yn newid maint mân-luniau fideos mewn gridiau a rhestrau. Mae gridiau gyda nifer sefydlog o golofnau neu'r math gwedd Lled Llawn yn llenwi pob rhes yn lle hynny, felly yno dim ond mân-luniau rhestrau a Shorts y mae'n eu newid. Mewn ffenestri maint ffôn, mae mân-luniau'r grid wedi'u cyfyngu i 100%."
-    Playlist Thumbnail Size: "Yn newid maint mân-luniau fideos ar dudalennau rhestri chwarae. Mae gridiau gyda nifer sefydlog o golofnau neu'r math gwedd Lled Llawn yn llenwi pob rhes yn lle hynny, felly yno dim ond mân-luniau rhestrau a Shorts y mae'n eu newid. Mewn ffenestri maint ffôn, mae mân-luniau'r grid wedi'u cyfyngu i 100%."
+    Thumbnail Size: "Yn newid maint mân-luniau fideo mewn gridiau a rhestrau. Mae gridiau â nifer sefydlog o golofnau neu’r cynllun Lled llawn yn llenwi pob rhes yn lle hynny, felly yno dim ond mân-luniau rhestrau a Byrion y mae’n eu newid. Mae ffenestri maint ffôn yn cyfyngu mân-luniau grid i 100%."
+    Playlist Thumbnail Size: "Yn newid maint mân-luniau fideo ar dudalennau rhestrau chwarae. Mae gridiau â nifer sefydlog o golofnau neu’r cynllun Lled llawn yn llenwi pob rhes yn lle hynny, felly yno dim ond mân-luniau rhestrau a Byrion y mae’n eu newid. Mae ffenestri maint ffôn yn cyfyngu mân-luniau grid i 100%."
     UI Density: "Yn newid y bylchau mewn rhestrau, dewislenni, y bar ochr a’r Gosodiadau."
     Show Progress as Notification: Mae'n dangos hysbysiad parhaol â chynnydd byw ar gyfer gweithredoedd cefndir, megis adnewyddu tanysgrifiadau a lawrlwytho offer a reolir, yn lle defnyddio'r bar cynnydd byd-eang.
     Always Show Scrollbars: Mae'n cadw'r bariau sgrolio'n weladwy bob amser. Pan fydd wedi'i analluogi, maent yn pylu ychydig ar ôl i chi roi'r gorau i symud y llygoden ac yn ailymddangos cyn gynted ag y byddwch yn ei symud eto.

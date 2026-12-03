@@ -457,7 +457,7 @@ Settings:
     Appearance Description: Teema, paigutus, navigeerimine ja videoloendid
     Content appearance: Videoloendid ja pisipildid
     Layout: Paigutus
-    Playback Description: Pleieri vaikeseaded, subtiitrid ja kanalipõhised seaded
+    Playback Description: "Kvaliteet, puhverdamine, pleieri juhtnupud, subtiitrid ja kanalipõhised seaded"
     Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
     Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
@@ -470,7 +470,7 @@ Settings:
     Accounts and Sync: "Kontod ja sünkroonimine"
     Accounts and Sync Description: "YouTube'i konto, sünkroonimisserveri konto ja seadmete sidumine"
     Advanced: Täpsemad seaded
-    Advanced Description: Taustateenused, puhverdamine, välised tööriistad, puhverserver ja diagnostika
+    Advanced Description: "Taustateenused, välised tööriistad, puhverserver ja diagnostika"
     Alternative providers: Video- ja metaandmete pakkujad
     Providers: Teenusepakkujad
     System: Süsteem
@@ -560,7 +560,7 @@ Settings:
       Loading Tabs: Mitme vahekaardi laadimist
       Unloading Tabs: Mitme vahekaardi mälust eemaldamist
       Refreshing All Feeds: Paljude tellimuste värskendamist
-    Remember Tab Navigation History: Jäta vahekaartidel liikumise ajalugu meelde
+    Remember Tab Navigation History: "Jäta vahekaartide edasi-tagasi liikumise ajalugu meelde"
     New Tab Position:
       New Tab Position: Ava uued vahekaardid
       At the end: Lõpus
@@ -604,10 +604,10 @@ Settings:
       All Languages: Kõik keeled
       Readable Languages: Keeled, mida loete
     Playlist View Type:
-      Playlist View Type: Esitusloendi vaate tüüp
+      Playlist View Type: "Esitusloendi paigutus"
     Show Thumbnail Previews: Kuva pisipiltide eelvaated
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Pisipildi lisatoimingunupp
+      Extra Thumbnail Action Button: "Lisanupp pisipiltidel"
       None: Puudub
       Mark as Watched: Märgi vaadatuks
       Copy YouTube Link: Kopeeri YouTube'i link
@@ -619,7 +619,7 @@ Settings:
       Tablet: 'Tahvelarvuti'
     Video View Type:
       Full Width: Täislaius
-      Per-Page View Types: Vaated lehtede kaupa
+      Per-Page View Types: "Paigutused lehtede kaupa"
       Global Setting: Kasuta üldist seadistust ({viewType})
       For Page: Videote vaade lehel {page}
     Grid Columns:
@@ -669,7 +669,7 @@ Settings:
       Content Language: Sisu keel
       App Language: Rakenduse keel
   Context Menu Search Settings:
-    Context Menu Search Settings: Kontekstimenüü otsing
+    Context Menu Search Settings: "Valitud teksti otsimine"
     Description: Valige otsingumootorid, mis kuvatakse valitud tekstil paremklõpsamisel. Otsingud avanevad vaikebrauseris.
     Icon Hint: Otsingumootori lubamisel võetakse faviconi laadimiseks ühendust selle veebisaidiga.
     Engine Name: Otsingumootori nimi
@@ -706,7 +706,7 @@ Settings:
       Bar: Riba
       Dot: Punkt (klassikaline)
     UI Density:
-      UI Density: "Liidese tihedus"
+      UI Density: "Vahed"
       Compact: "Kompaktne"
       Default: "Vaikimisi"
       Comfortable: "Avar"
@@ -732,7 +732,7 @@ Settings:
     Move Downloads to App Header: Teisalda allalaadimised rakenduse päisesse
     Move Settings to App Header: Teisalda seaded rakenduse päisesse
     Hide Side Bar on Watch Pages: Peida vaatamislehtedel külgriba
-    UI Roundness: Kasutajaliidese nurkade ümardus
+    UI Roundness: "Nurkade ümarus"
     Scrollbar Width: Kerimisriba laius
     Scroll Speed: Kerimiskiirus
     Animation Speed: Animatsiooni kiirus
@@ -753,13 +753,13 @@ Settings:
       Horizontal Bottom: Rõhtsalt all
       Vertical Left: Püstiselt vasakul
       Vertical Right: Püstiselt paremal
-    Show Toast Timeout Indicator: Kuva hüpikteate aegumise näidik
-    Use Grid Player Menu: Kuva pleieri menüü ruudustikuna
+    Show Toast Timeout Indicator: "Näita, kui kaua hüpikteated nähtavale jäävad"
+    Use Grid Player Menu: "Kuva pleieri menüü ruudustikuna"
     Show Progress as Notification: Kuva edenemine teavitusena
     Operation in Progress: Toiming on pooleli
     Toast Position:
-      Test Toast: Testteavitus
-      Toast Position: Hüpikteate asukoht
+      Test Toast: "Näita testteadet"
+      Toast Position: "Hüpikteadete asukoht"
       Bottom Left: All vasakul
       Bottom Center: All keskel
       Bottom Right: All paremal
@@ -899,7 +899,7 @@ Settings:
     Minimum Pause Before Rewinding: "Minimaalne paus enne tagasikerimist"
     Mono Audio: 'Monoheli'
     Normalize Loudness: 'Normaliseeri helitugevus'
-    Pause on Stream Recovery: "Peata voo taastamisel"
+    Pause on Stream Recovery: "Peata pärast esitusvigu"
     Pause When Muted: "Peata vaigistamisel"
     Buffering:
       Buffering: Puhverdamine
@@ -998,8 +998,8 @@ Settings:
     Keep Playing After Leaving Video: Jätka esitamist pärast videost lahkumist
     Keep Player Visible When Scrolling: Hoia mängija kerimisel nähtaval
     Keep Player Visible When Scrolling Tooltip: Mängija kinnitatakse ainult siis, kui see võtab enda alla kõige rohkem poole akna kõrgusest. Muul juhul, näiteks telefonides horisontaalpaigutuses või laiades akendes, kuvatakse selle asemel minimängija.
-    Multiply Seek Interval by Playback Rate: Korruta kerimissamm esituskiirusega
-    Show Playback Rate Adjusted Timestamp: Kuva esituskiiruse järgi kohandatud ajatähis
+    Multiply Seek Interval by Playback Rate: "Suurema kiiruse korral keri kaugemale"
+    Show Playback Rate Adjusted Timestamp: "Näita esituskiirusega kohandatud aegu"
     Use YouTube-style Shorts: Kasuta YouTube’i stiilis Shorts-videoid
     Loop Shorts: Korda Shorts-videoid
     Autoplay Next Short: Esita järgmine Shorts-video automaatselt
@@ -1007,7 +1007,7 @@ Settings:
     Skip Silence: Jäta vaikus vahele
     Enable Skip Silence by Default: Luba vaikuse vahelejätmine vaikimisi
     Enable Video Zoom: Luba video suurendamine
-    Enable Seek History: Luba kerimisajalugu
+    Enable Seek History: "Jäta meelde, kust sa edasi või tagasi kerisid"
     Voice-over Translation:
       Title: Pealelugemisega tõlge
       Attribution: (Yandexi toel)
@@ -1055,6 +1055,7 @@ Settings:
       Timestamp Notes: Ajatempliga märkmed
       Volume: Helitugevus
       Seeking: Kerimine
+      Video and Audio: "Video ja heli"
     Enable FCast: "Luba FCast"
     Screenshot:
       Legacy Formats: "Vanemad vormingud"
@@ -1091,6 +1092,13 @@ Settings:
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
+    Data Saver:
+      Data Saver: "Andmesääst"
+      Description: "Kasutab vähem andmeid madalama videokvaliteedi, väiksemate pisipiltide ja väiksema puhverdamise abil."
+      Off: "Väljas"
+      Metered: "Mahupiiranguga võrkudes"
+      Always: "Alati"
+      Custom: "Kohandatud"
   Channel Settings:
     Channel Settings: Kanali seaded
     Channel Settings Description: Jäta iga kanali jaoks eraldi meelde vaatamise ajal valitud seaded, et need rakenduksid uuesti, kui vaatad järgmisel korral selle kanali videot.
@@ -1260,7 +1268,7 @@ Settings:
     Week Starts On: Nädala alguspäev
     Cache Video Metadata: Metaandmete ajalugu
     Cache Video Metadata Tooltip: Säilitab külastatud videote toetatud metaandmete kõik versioonid, sealhulgas pealkirjad, pisipildid ja kirjeldused. Säilitab ka tellimuste voogudes kuvatud pealkirjad. See on vaikimisi keelatud, sest metaandmete ajaloo säilitamine võtab kettal rohkem ruumi.
-    Watched Percentage Threshold: Vaadatuks märkimise lävend
+    Watched Percentage Threshold: "Loe video vaadatuks pärast"
     Watched Percentage Threshold Tooltip: Video märgitakse vaadatuks, kui valitud protsent videost on vaadatud ja lõpuni on jäänud kuni 2 minutit. Väärtuse 0% korral märgitakse video vaadatuks esitamise alguses. Väärtuse 100% korral märgitakse see vaadatuks esitamise lõpus.
     Clear Video Metadata Cache: Tühjenda video metaandmete vahemälu
     Are you sure you want to clear the video metadata cache?: Kas soovid kindlasti vahemällu salvestatud videote pealkirjad, pisipildid ja kirjeldused kustutada?
@@ -1283,7 +1291,7 @@ Settings:
     Clear Download History Confirmation: Kas tühjendada kõik lõpetatud allalaadimiste kirjed?
     Download Files Stay On Disk: Allalaaditud failid jäävad kettale, kuid neid ei kuvata enam allalaadimiste lehel.
     Clear Records: Tühjenda kirjed
-    Replaceable Caches: Taasloodavad vahemälud
+    Replaceable Caches: "Ajutised andmed"
     Application Caches: Rakenduse vahemälud
     Browser Caches: Brauseri vahemälud
     Browser Caches Hint: Chromiumi HTTP-, GPU-, koodi-, varjutaja-, service worker’i ja sõnastikuvahemälud.
@@ -1297,17 +1305,17 @@ Settings:
     Clear Subscription Feed Cache: Tühjenda tellimuste ja voo vahemälu
     Clear Subscription Feed Cache Confirmation: Kas tühjendada tellimuste ja voo vahemälu?
     Subscription Feed Cache Effect: Tellimuste vood võivad olla kuni värskendamiseni tühjad. Teie tellimusi ja profiile ei muudeta.
-    Session Search Cache: Seansi otsinguvahemälu
+    Session Search Cache: "Hiljutised otsingutulemused"
     In Memory: Mälus
     Session Search Cache Description: '{count} otsing on kiirema tagasiliikumise jaoks mällu puhverdatud. OpenTubeXi sulgemisel see vahemälu kustutatakse. | {count} otsingut on kiirema tagasiliikumise jaoks mällu puhverdatud. OpenTubeXi sulgemisel see vahemälu kustutatakse.'
     Clear Session Search Cache: Tühjenda seansi otsinguvahemälu
     Clear Session Search Cache Confirmation: Kas tühjendada seansi otsinguvahemälu?
     Session Search Cache Effect: Vahemällu salvestatud tulemuste lehed eemaldatakse. Salvestatud otsinguajalugu ei muudeta.
-    HTTP Cache: HTTP-vahemälu
+    HTTP Cache: "Võrgu vahemälu"
     HTTP Cache Description: Electron salvestab võrguvastused kettale, et korduvad päringud saaks laadida samu andmeid uuesti alla laadimata. OpenTubeX loob selle vahemälu vajaduse korral uuesti.
     Managed By Electron: Electroni hallatav
-    Clear HTTP Cache: Tühjenda HTTP-vahemälu
-    Clear HTTP Cache Confirmation: Kas tühjendada Electroni HTTP-vahemälu?
+    Clear HTTP Cache: "Tühjenda võrgu vahemälu"
+    Clear HTTP Cache Confirmation: "Kas tühjendada võrgu vahemälu?"
     HTTP Cache Effect: Piltide ja muude võrguressursside laadimine võib vahemälu taasloomise ajal ühe korra kauem aega võtta.
     Tab Image Cache: Vahekaartide pisipildid ja kanalite avatarid
     Tab Image Cache Description: Salvestab avatud ja taastatud vahekaartide eelvaatepildid ning kanalite avatarid. OpenTubeX loob need vahekaartide kasutamisel uuesti.
@@ -1356,7 +1364,7 @@ Settings:
     Fetch Feed on Startup: Hangi voog käivitamisel
     Show New Content Feed: Kuva uue sisu voog
     RSS Feeds: RSS-vood
-    Enable RSS Feeds: Kasuta RSS-vooge teiste platvormide jaoks
+    Enable RSS Feeds: "Jälgi teiste veebisaitide RSS-vooge"
     Manage RSS Feeds: Halda RSS-vooge
     Show New Content Indicators: Kuva uue sisu tähised
     Show Scheduled Live Streams / Premieres First: Kuva ajastatud otseülekanded ja esilinastused esimesena
@@ -1427,7 +1435,7 @@ Settings:
       Hide: Peida
       Collapsed: Ahendatud
       Expanded: Laiendatud
-    Playing Interface Hide Delay: Liidese peitmise viivitus esitamise ajal
+    Playing Interface Hide Delay: "Peida juhtnupud esitamise ajal pärast"
     Hide Startup Splash: Peida käivituskuva
     Hide Header Sync Indicator: Peida rakenduse päise sünkroonimisnäidik
     Hide Repeat Stats: Peida korduste statistika
@@ -1447,8 +1455,8 @@ Settings:
     Hide Paid Promotion Badge: Peida tasulise reklaami märk
     Show Player Controls: Kuva mängija juhtnupud
     Show Video Title: Kuva video pealkiri
-    Show Bottom Right Actions Dock: Kuva all paremal toiminguriba
-    Paused Interface Hide Delay: Liidese peitmise viivitus pausi ajal
+    Show Bottom Right Actions Dock: "Kuva toimingud all paremal"
+    Paused Interface Hide Delay: "Peida juhtnupud pausi ajal pärast"
     Rows:
       Video Lists: Videoloendid
       Video Lists Description: Vood, otsingutulemused, kanalite vaated ja Järgmisena
@@ -1468,7 +1476,7 @@ Settings:
       Watched in Subscriptions: Vaadatud videod tellimustes
       Watched in Search and Recommendations: Vaadatud videod otsingus ja soovitustes
       Startup Splash: Käivituskuva
-      Header Sync Indicator: Päise sünkroonimisnäidik
+      Header Sync Indicator: "Sünkroonimise olek"
       Featured Channels: Soovitatud kanalid
       Likes and Dislikes: Meeldimised ja mittemeeldimised
       Comment Likes: Kommentaaride meeldimised
@@ -1484,6 +1492,13 @@ Settings:
       Full Screen Video Title: Video pealkiri täisaknas ja täisekraanil
     Show Watch Dates: Näita vaatamise kuupäevi
     Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
+    Level:
+      Level: "Peida segavad elemendid"
+      Description: "Kerge peidab soovitused. Range peidab lisaks kommentaarid, otsevestluse, vaatamiste, meeldimiste ja tellijate arvu ning Shortsid."
+      Off: "Väljas"
+      Light: "Kerge"
+      Strict: "Range"
+      Custom: "Kohandatud"
   Data Settings:
     Backup separate profile data: "See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse sellesse profiili. | See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse neisse profiilidesse."
     Subscription cache file: "See fail puhverdab ainult sinu tellimuste videoid, mitte kanaleid. Vali selle asemel profiles.db või tellimuste eksport."
@@ -1755,10 +1770,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
     Segment Categories: Segmendikategooriad
+    Enable SponsorBlock Description: "Jätab vahele sponsorlõigud, sissejuhatused ja muud videoosad, mille SponsorBlocki kogukond on märkinud."
+    Enable SponsorBlock Submission Description: "Võimaldab pleieris lõike märkida, et neid teiste vaatajatega jagada."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Luba Return YouTube Dislike
     Return YouTube Dislike Url: API URL
+    Enable Return YouTube Dislike Description: "Näitab projekti Return YouTube Dislike hinnangulist mittemeeldimiste arvu."
   Password Dialog:
     Incorrect Password: Vale parool
     Unlock: Ava
@@ -1778,7 +1796,7 @@ Settings:
     Off: "Väljas"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Peida tehisintellekti rämpssisuga kanalid
+    Hide AI Slop Channels: "Peida kanalid, mis postitavad vähese vaevaga tehtud tehisintellekti videoid"
     Hide AI Slop Channels Tooltip: Peidab kogukonna hallatavas AiSListi blokeerimisloendis (aisloplist.com) olevad kanalid otsingutulemustest, populaarsust koguvate videote hulgast ja soovitustest ning märgistab videod, mis pärinevad selle hoiatusloendis olevatelt kanalitelt. Tellimusi see ei mõjuta. Loendid laaditakse GitHubist alla kord päevas ja need kehtivad ainult kohaliku API kaudu laaditud tulemustele.
     Downloading: Loendite allalaadimine…
     Failed to Download: Loendeid ei õnnestunud alla laadida
@@ -1804,6 +1822,69 @@ Settings:
     Earn Channel Points: "Teeni kanalipunkte ja vaatamisseeriaid"
     Synced: Twitchiga sünkroonitud
     Sync Failed: "Twitchiga sünkroonimine nurjus: {error}"
+  Advanced Options: "Täpsemad valikud"
+  Related Settings: "Seotud seaded"
+  Turn Off Elsewhere: "Selle muutmiseks lülita jaotises {location} välja „{setting}“."
+  Turn On Elsewhere: "Selle muutmiseks lülita jaotises {location} sisse „{setting}“."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"
+      UseDeArrowTitles: "klikimagnet, clickbait, eksitavad pealkirjad"
+      UseDeArrowThumbnails: "klikimagnet, clickbait, eksitavad pisipildid"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "mittemeeldimised, dislike, pöidlad alla, hinnangud"
+    Theme Settings:
+      Theme and Colors: "tume režiim, hele režiim, öörežiim, värvid, teema"
+      Font Size: "teksti suurus, suurem tekst, väiksem tekst, font"
+      UI Scale: "suum, suurus, suurem, väiksem, suurendus"
+      TV Layout: "televiisor, teler, pult, kaugjuhtimispult, diivan"
+    Parental Control Settings:
+      Show Family Friendly Only: "lapsed, pere, laste turvalisus, vanemlik järelevalve"
+    General Settings:
+      Locale Preference: "keel, kuvakeel, liidese keel"
+      Reduced Motion:
+        Reduced Motion: "animatsioonid, liikumine, liikumishaigus"
+      Data Saver Thumbnails: "mobiilne andmeside, andmete säästmine, mahupiiranguga ühendus"
+      Check for Updates: "uuendus, värskendus, uus versioon"
+      Default Landing Page: "avaleht, kodulehekülg, alguslehekülg"
+    Player Settings:
+      Default Quality:
+        Default Quality: "eraldusvõime, kvaliteet, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobiilne andmeside, mahupiirang, ribalaius, andmete säästmine, aeglane internet"
+      Buffering:
+        Preset: "hakkimine, jõnksutamine, viivitus, sujuv esitus, mobiilne andmeside"
+      Turn on Subtitles by Default: "subtiitrid, tiitrid, CC"
+      Play Next Video: "automaatne esitus, järgmine video, järgmisena"
+      Autoplay Videos: "automaatne esitus, esitamise alustamine"
+      Use YouTube-style Shorts: "reels, lühivideod, püstvideod"
+      Default Playback Rate: "kiirus, kiiremini, aeglasemalt"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, hõljuv aken, pilt pildis, minipleier"
+      Normalize Loudness: "helitugevus, vali, vaikne, heli"
+    Privacy Settings:
+      Remember History: "vaatamisajalugu, jälgimine, privaatsus"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, tsensuur, puhverserver"
+    Download Settings:
+      Enable Downloads: "võrguühenduseta, videote salvestamine, allalaadimine"
+    Password Settings:
+      Set Password: "lukk, PIN, parool, seadete kaitsmine"
+    Distraction Free Settings:
+      Level:
+        Level: "keskendumisrežiim, minimaalne, soovitused, kommentaarid"
+      Digital Wellbeing:
+        Grayscale: "mustvalge, hallskaala"
+        Daily Watch Time Limit: "ekraaniaeg, ajapiirang"
+        Take a Break Reminder: "ekraaniaeg, paus, puhkus"
+        Bedtime Reminder: "uni, öö, magamaminek"
+      Blocked Items:
+        Blocked Items: "blokeerimine, blokeerimisloend"
+      Hide Channels: "kanalite blokeerimine, blokeerimisloend"
+    Sync Settings:
+      Enable Sync: "teised seadmed, telefon, arvuti"
+    Data Settings:
+      Export backup: "uude seadmesse kolimine, varukoopia, andmete salvestamine"
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi
@@ -2635,7 +2716,6 @@ Tooltips:
     Voice-over Translation: Tõlkepäringu tegemisel saadab video ID, kestuse ja valitud keele mitteametlikule Yandexi pealelugemise tõlketeenusele. Vaikimisi välja lülitatud.
     Hold to Speed Up: Praeguse esituskiiruse ajutiseks korrutamiseks valitud väärtusega hoia pleieri kohal all tühikuklahvi või hiire vasakut nuppu.
     Ambient Mode: Sulandab video värvid pleieri ümbrusega.
-    Default Volume: Pole kasutatav, kui helitugevuse meeldejätmine on lubatud. Iga video kindla algse helitugevuse määramiseks lülita helitugevuse meeldejätmine välja.
     Parallel Segment Loading: |
       Mitu video- ja helisegmenti enne esitamist korraga laadida.
       Suuremad väärtused võivad aidata aeglase või ebastabiilse ühenduse korral, kuid kasutavad rohkem ribalaiust ja mälu.
@@ -2707,8 +2787,8 @@ Tooltips:
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
     Visible Search Suggestions: "Määrab, mitu otsinguajaloo kirjet ja soovitust otsinguriba näitab, enne kui selle loendit tuleb kerida. Loend ei ulatu kunagi akna alumisest servast kaugemale."
     Tab Width: Annab horisontaalsel vaheleheribal igale vahelehele sama laiuse. Automaatne sobitab iga vahelehe laiuse selle pealkirjaga.
-    Thumbnail Size: "Muudab videote pisipiltide suurust ruudustikes ja loendites. Fikseeritud veergude arvuga või täislaiuse vaatega ruudustikud täidavad selle asemel iga rea, seega muudab see seal ainult loendite pisipilte ja Shortse. Telefonisuurustes akendes on ruudustiku pisipildid piiratud 100%-ga."
-    Playlist Thumbnail Size: "Muudab videote pisipiltide suurust esitusloendite lehtedel. Fikseeritud veergude arvuga või täislaiuse vaatega ruudustikud täidavad selle asemel iga rea, seega muudab see seal ainult loendite pisipilte ja Shortse. Telefonisuurustes akendes on ruudustiku pisipildid piiratud 100%-ga."
+    Thumbnail Size: "Muudab videote pisipiltide suurust ruudustikes ja loendites. Fikseeritud veergude arvuga või täislaiuse paigutusega ruudustikud täidavad selle asemel iga rea, seega muudab see seal ainult loendite pisipilte ja Shortse. Telefonisuurustes akendes on ruudustiku pisipildid piiratud 100%-ga."
+    Playlist Thumbnail Size: "Muudab videote pisipiltide suurust esitusloendite lehtedel. Fikseeritud veergude arvuga või täislaiuse paigutusega ruudustikud täidavad selle asemel iga rea, seega muudab see seal ainult loendite pisipilte ja Shortse. Telefonisuurustes akendes on ruudustiku pisipildid piiratud 100%-ga."
     UI Density: "Muudab vahesid loendites, menüüdes, külgribal ja seadetes."
     Show Progress as Notification: Kuvab üldise edenemisriba asemel taustatoimingute, näiteks tellimuste värskendamise ja hallatavate tööriistade allalaadimise, reaalajas edenemisega püsiva teavituse.
     Always Show Scrollbars: Hoiab kerimisribad alati nähtaval. Kui see on välja lülitatud, kaovad need veidi pärast hiire liigutamise lõpetamist ja ilmuvad uuesti kohe, kui hiirt taas liigutad.

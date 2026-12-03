@@ -658,7 +658,7 @@ Settings:
     Appearance Description: Tema, disposició, navegació i llistes de vídeos
     Content appearance: Llistes de vídeos i miniatures
     Layout: Disposició
-    Playback Description: Valors predeterminats del reproductor, subtítols i configuració per canal
+    Playback Description: "Qualitat, memòria intermèdia, controls del reproductor, subtítols i configuració per canal"
     Subscriptions Description: Actualització dels canals, notificacions de vídeos nous i canals RSS
     Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
@@ -671,7 +671,7 @@ Settings:
     Accounts and Sync: "Comptes i sincronització"
     Accounts and Sync Description: "Compte de YouTube, compte del servidor de sincronització i vinculació de dispositius"
     Advanced: Avançat
-    Advanced Description: Backends, memòria intermèdia, eines externes, servidor intermediari i diagnòstic
+    Advanced Description: "Backends, eines externes, servidor intermediari i diagnòstic"
     Alternative providers: Proveïdors de vídeo i metadades
     Providers: Proveïdors
     System: Sistema
@@ -764,7 +764,7 @@ Settings:
       Unloading Tabs: Descarregar diverses pestanyes
       Refreshing All Feeds: Actualitzar moltes subscripcions
     Open Deep Links In New Window: Obre en una finestra nova els URL passats a l'OpenTubeX
-    Remember Tab Navigation History: Recorda l'historial de navegació de les pestanyes
+    Remember Tab Navigation History: "Recorda l'historial d'enrere i endavant de les pestanyes"
     Auto Load Next Page:
       Label: Carrega automàticament la pàgina següent
       Lists Tooltip: Carrega automàticament més pàgines de subscripcions, resultats de cerca i altres llistes.
@@ -811,13 +811,13 @@ Settings:
       All Languages: Totes les llengües
       Readable Languages: Llengües que llegiu
     Playlist View Type:
-      Playlist View Type: Tipus de vista de la llista de reproducció
+      Playlist View Type: "Disposició de la llista de reproducció"
     Thumbnail Preference:
       Hidden: Oculta
       Blur: Difuminada
     Show Thumbnail Previews: Mostra les previsualitzacions de les miniatures
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Botó d'acció addicional a la miniatura
+      Extra Thumbnail Action Button: "Botó addicional a les miniatures"
       None: Cap
       Mark as Watched: Marca com a vist
       Copy YouTube Link: Copia l'enllaç de YouTube
@@ -829,7 +829,7 @@ Settings:
       Tablet: 'Tauleta'
     Video View Type:
       Full Width: Amplada completa
-      Per-Page View Types: Tipus de vista per pàgina
+      Per-Page View Types: "Disposició per pàgina"
       Global Setting: Utilitza la configuració global ({viewType})
       For Page: Tipus de vista de vídeo per a {page}
     Grid Columns:
@@ -877,7 +877,7 @@ Settings:
       Content Language: Idioma del contingut
       App Language: Idioma de l'aplicació
   Context Menu Search Settings:
-    Context Menu Search Settings: Cerca al menú contextual
+    Context Menu Search Settings: "Cerca el text seleccionat"
     Description: Trieu quins motors de cerca apareixen en fer clic dret al text seleccionat. Les cerques s'obren al navegador predeterminat.
     Icon Hint: En activar un motor, es contacta amb el seu lloc web per carregar-ne la icona de preferits.
     Engine Name: Nom del motor
@@ -914,7 +914,7 @@ Settings:
       Bar: Barra
       Dot: Punt (clàssic)
     UI Density:
-      UI Density: "Densitat de la interfície"
+      UI Density: "Espaiat"
       Compact: "Compacta"
       Default: "Predeterminada"
       Comfortable: "Còmoda"
@@ -925,7 +925,7 @@ Settings:
     Move Downloads to App Header: Mou les baixades a la capçalera de l'aplicació
     Move Settings to App Header: Mou la configuració a la capçalera de l'aplicació
     Hide Side Bar on Watch Pages: Oculta la barra lateral a les pàgines de reproducció
-    UI Roundness: Arrodoniment de la interfície
+    UI Roundness: "Arrodoniment de les cantonades"
     Scrollbar Width: Amplada de la barra de desplaçament
     Scroll Speed: Velocitat de desplaçament
     Animation Speed: Velocitat de les animacions
@@ -946,13 +946,13 @@ Settings:
       Horizontal Bottom: Horitzontals a baix
       Vertical Left: Verticals a l'esquerra
       Vertical Right: Verticals a la dreta
-    Show Toast Timeout Indicator: Mostra l'indicador de temps de les notificacions emergents
-    Use Grid Player Menu: Utilitza una quadrícula al menú del reproductor
+    Show Toast Timeout Indicator: "Mostra quant de temps es queden els missatges emergents"
+    Use Grid Player Menu: "Mostra el menú del reproductor en quadrícula"
     Show Progress as Notification: Mostra el progrés com a notificació
     Operation in Progress: Operació en curs
     Toast Position:
-      Test Toast: Notificació de prova
-      Toast Position: Posició de les notificacions emergents
+      Test Toast: "Mostra un missatge de prova"
+      Toast Position: "Posició dels missatges emergents"
       Bottom Left: A baix a l'esquerra
       Bottom Center: A baix al centre
       Bottom Right: A baix a la dreta
@@ -1188,7 +1188,7 @@ Settings:
     Normalize Loudness: 'Normalitza el volum'
     Default Media Format:
       Default Media Format: 'Format multimèdia predeterminat'
-    Pause on Stream Recovery: "Posa en pausa en recuperar el flux"
+    Pause on Stream Recovery: "Posa en pausa després d'errors de reproducció"
     Pause When Muted: "Posa en pausa en silenciar"
     Buffering:
       Buffering: Memòria intermèdia
@@ -1297,9 +1297,9 @@ Settings:
     Keep Player Visible When Scrolling: Mantén el reproductor visible en desplaçar-se
     Keep Player Visible When Scrolling Tooltip: "El reproductor només es fixa mentre ocupi com a màxim la meitat de l'alçada de la finestra. Si no, com ara en telèfons en horitzontal o en finestres amples, es mostra el minireproductor."
     Skip by Scrolling Over Video Player: Salta desplaçant la roda sobre el reproductor de vídeo
-    Multiply Seek Interval by Playback Rate: Multiplica l'interval de salt per la velocitat de reproducció
+    Multiply Seek Interval by Playback Rate: "Salta més lluny a velocitats més altes"
     Enter Fullscreen on Display Rotate: Entra a pantalla completa quan la pantalla giri a horitzontal
-    Show Playback Rate Adjusted Timestamp: Mostra la marca de temps ajustada a la velocitat de reproducció
+    Show Playback Rate Adjusted Timestamp: "Mostra els temps ajustats a la velocitat de reproducció"
     Use YouTube-style Shorts: Utilitza vídeos curts a l'estil de YouTube
     Loop Shorts: Reprodueix els vídeos curts en bucle
     Autoplay Next Short: Reprodueix automàticament el següent vídeo curt
@@ -1308,7 +1308,7 @@ Settings:
     Skip Silence: Omet els silencis
     Enable Skip Silence by Default: Omet els silencis de manera predeterminada
     Enable Video Zoom: Activa el zoom del vídeo
-    Enable Seek History: Activa l'historial de salts
+    Enable Seek History: "Recorda des d'on heu saltat"
     Voice-over Translation:
       Title: Traducció de veu en off
       Attribution: (amb tecnologia de Yandex)
@@ -1375,6 +1375,7 @@ Settings:
       Timestamp Notes: Notes amb marca de temps
       Volume: Volum
       Seeking: Desplaçament
+      Video and Audio: "Vídeo i àudio"
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
     Timestamp Notes:
@@ -1408,6 +1409,13 @@ Settings:
       Cast To: Transmet a
       Hide Video Description: Posa el vídeo en negre mentre continua reproduint-se
     Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
+    Data Saver:
+      Data Saver: "Estalvi de dades"
+      Description: "Fa servir menys dades amb una qualitat de vídeo més baixa, miniatures més petites i menys memòria intermèdia."
+      Off: "Desactivat"
+      Metered: "En xarxes amb dades limitades"
+      Always: "Sempre"
+      Custom: "Personalitzat"
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -1583,7 +1591,7 @@ Settings:
     Remember Search History: Recorda l'historial de cerques
     Cache Video Metadata: Historial de metadades
     Cache Video Metadata Tooltip: Conserva totes les versions admeses de les metadades dels vídeos que visiteu, inclosos els títols, les miniatures i les descripcions. També conserva els títols que es mostren als vostres fils de subscripcions. Està desactivat de manera predeterminada perquè desar l'historial de metadades augmenta l'ús del disc.
-    Watched Percentage Threshold: Llindar de percentatge vist
+    Watched Percentage Threshold: "Compta els vídeos com a vistos després de"
     Watched Percentage Threshold Tooltip: Els vídeos es marquen com a vistos després d'arribar al percentatge seleccionat i quan no els queden més de 2 minuts. Amb el 0%, es marquen en començar la reproducció. Amb el 100%, es marquen quan acaba.
     Watched Progress Saving Mode:
       Modes:
@@ -1591,7 +1599,7 @@ Settings:
         Semi-auto: Semiautomàtic
         Never: Mai
       Tooltip: Automàtic = desa cada 2 segons mentre es reprodueix un vídeo, en sortir de qualsevol pàgina de vídeo, quan el vídeo es posa en pausa o acaba i quan es produeix un error (p. ex., s'ha limitat la freqüència o ha caducat la sessió de reproducció). Semiautomàtic = igual que Automàtic, però no desa cada 2 segons ni en sortir de la pàgina del vídeo. També permet desar el progrés manualment amb el botó Desa el progrés de reproducció, situat sota el reproductor.
-    Save Watched Videos With Last Viewed Playlist: Desa els vídeos vistos amb la darrera llista de reproducció consultada
+    Save Watched Videos With Last Viewed Playlist: "Recorda en quina llista de reproducció heu vist un vídeo"
     Clear Search History and Cache: Neteja l'historial de cerques i la memòria cau
     Clear Video Metadata Cache: Neteja la memòria cau de metadades dels vídeos
     Are you sure you want to clear the video metadata cache?: Segur que voleu netejar de la memòria cau els títols, les miniatures i les descripcions dels vídeos?
@@ -1619,7 +1627,7 @@ Settings:
     Clear Download History Confirmation: Voleu netejar tots els registres de baixades acabades?
     Download Files Stay On Disk: Els fitxers baixats romandran al disc, però ja no apareixeran a la pàgina Baixades.
     Clear Records: Neteja els registres
-    Replaceable Caches: Memòries cau reemplaçables
+    Replaceable Caches: "Dades temporals"
     Application Caches: Memòries cau de l'aplicació
     Browser Caches: Memòries cau del navegador
     Browser Caches Hint: Memòries cau HTTP, de GPU, de codi, d'ombrejadors, de treballadors de servei i de diccionaris de Chromium.
@@ -1633,17 +1641,17 @@ Settings:
     Clear Subscription Feed Cache: Neteja la memòria cau de subscripcions i canals
     Clear Subscription Feed Cache Confirmation: Voleu netejar la memòria cau de subscripcions i canals?
     Subscription Feed Cache Effect: Els canals de subscripcions poden aparèixer buits fins que s'actualitzin. Les subscripcions i els perfils no canviaran.
-    Session Search Cache: Memòria cau de cerques de la sessió
+    Session Search Cache: "Resultats de cerca recents"
     In Memory: A la memòria
     Session Search Cache Description: '{count} cerca està desada a la memòria cau per tornar enrere més ràpidament. Aquesta memòria cau es descarta quan es tanca l''OpenTubeX. | {count} cerques estan desades a la memòria cau per tornar enrere més ràpidament. Aquesta memòria cau es descarta quan es tanca l''OpenTubeX. | {count} cerques estan desades a la memòria cau per tornar enrere més ràpidament. Aquesta memòria cau es descarta quan es tanca l''OpenTubeX.'
     Clear Session Search Cache: Neteja la memòria cau de cerques de la sessió
     Clear Session Search Cache Confirmation: Voleu netejar la memòria cau de cerques de la sessió?
     Session Search Cache Effect: Es descartaran les pàgines de resultats desades a la memòria cau. L'historial de cerques desat no canviarà.
-    HTTP Cache: Memòria cau HTTP
+    HTTP Cache: "Memòria cau de xarxa"
     HTTP Cache Description: Electron desa les respostes de xarxa al disc perquè les sol·licituds repetides es puguin carregar sense tornar a baixar les mateixes dades. L'OpenTubeX torna a crear aquesta memòria cau quan cal.
     Managed By Electron: Gestionada per Electron
-    Clear HTTP Cache: Neteja la memòria cau HTTP
-    Clear HTTP Cache Confirmation: Voleu netejar la memòria cau HTTP d'Electron?
+    Clear HTTP Cache: "Neteja la memòria cau de xarxa"
+    Clear HTTP Cache Confirmation: "Voleu netejar la memòria cau de xarxa?"
     HTTP Cache Effect: Les imatges i altres recursos de xarxa poden trigar més a carregar-se una vegada mentre es reconstrueix la memòria cau.
     Tab Image Cache: Miniatures de pestanya i avatars dels canals
     Tab Image Cache Description: Desa imatges de previsualització i avatars dels canals per a les pestanyes obertes i restaurades. L'OpenTubeX els torna a crear mentre s'utilitzen les pestanyes.
@@ -1692,7 +1700,7 @@ Settings:
     Fetch Feed on Startup: Obtén el canal en iniciar
     Show New Content Feed: Mostra el canal de contingut nou
     RSS Feeds: Canals RSS
-    Enable RSS Feeds: Activa els canals RSS per a altres plataformes
+    Enable RSS Feeds: "Segueix canals RSS d'altres llocs web"
     Manage RSS Feeds: Gestiona els canals RSS
     Show New Content Indicators: Mostra els indicadors de contingut nou
     Show Scheduled Live Streams / Premieres First: Mostra primer les emissions en directe i les estrenes programades
@@ -1766,7 +1774,7 @@ Settings:
       Hide: Amaga
       Collapsed: Replegades
       Expanded: Desplegades
-    Playing Interface Hide Delay: Retard per amagar la interfície durant la reproducció
+    Playing Interface Hide Delay: "Amaga els controls durant la reproducció després de"
     Hide Startup Splash: Amaga la pantalla d’inici
     Hide Header Sync Indicator: Amaga l’indicador de sincronització de la capçalera de l’aplicació
     Hide Repeat Stats: Amaga les estadístiques de repetició
@@ -1820,8 +1828,8 @@ Settings:
     Show Added Items: Mostra els elements afegits
     Show Player Controls: Mostra els controls del reproductor
     Show Video Title: Mostra el títol del vídeo
-    Show Bottom Right Actions Dock: Mostra el plafó d'accions inferior dret
-    Paused Interface Hide Delay: Retard per ocultar la interfície en pausa
+    Show Bottom Right Actions Dock: "Mostra les accions a la part inferior dreta"
+    Paused Interface Hide Delay: "Amaga els controls en pausa després de"
     Add: Afegeix
     Remove: Elimina
     Rows:
@@ -1843,7 +1851,7 @@ Settings:
       Watched in Subscriptions: Vídeos vistos a les subscripcions
       Watched in Search and Recommendations: Vídeos vistos a la cerca i les recomanacions
       Startup Splash: Pantalla d’inici
-      Header Sync Indicator: Indicador de sincronització de la capçalera
+      Header Sync Indicator: "Estat de la sincronització"
       Featured Channels: Canals destacats
       Likes and Dislikes: M'agrada i No m'agrada
       Comment Likes: M'agrada dels comentaris
@@ -1859,6 +1867,13 @@ Settings:
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
+    Level:
+      Level: "Amaga les distraccions"
+      Description: "Lleuger amaga les recomanacions. Estricte també amaga els comentaris, el xat en directe, els recomptes de visualitzacions, de m'agrada i de subscriptors, i els curts."
+      Off: "Desactivat"
+      Light: "Lleuger"
+      Strict: "Estricte"
+      Custom: "Personalitzat"
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -2165,10 +2180,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
     Segment Categories: Categories de segments
+    Enable SponsorBlock Description: "Salta els segments de patrocini, les introduccions i altres parts dels vídeos que la comunitat de SponsorBlock ha marcat."
+    Enable SponsorBlock Submission Description: "Us permet marcar segments al reproductor per compartir-los amb altres espectadors."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Activa Return YouTube Dislike
     Return YouTube Dislike Url: URL de l'API
+    Enable Return YouTube Dislike Description: "Mostra el recompte estimat de «No m'agrada» del projecte Return YouTube Dislike."
   Parental Control Settings:
     Parental Control Settings: Control parental
     Hide Unsubscribe Button: Oculta el botó de baixa
@@ -2211,7 +2229,7 @@ Settings:
     Off: "Desactivat"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Amaga els canals de contingut brossa generat per IA
+    Hide AI Slop Channels: "Amaga els canals que publiquen vídeos d'IA de poca qualitat"
     Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia i només s'apliquen als resultats carregats amb l'API local.
     Downloading: S'estan baixant les llistes…
     Failed to Download: No s'han pogut baixar les llistes
@@ -2237,6 +2255,69 @@ Settings:
     Earn Channel Points: "Guanya punts del canal i ratxes de visualització"
     Synced: S'ha sincronitzat amb Twitch
     Sync Failed: "No s'ha pogut sincronitzar amb Twitch: {error}"
+  Advanced Options: "Opcions avançades"
+  Related Settings: "Configuració relacionada"
+  Turn Off Elsewhere: "Desactiva «{setting}» a {location} per canviar-ho."
+  Turn On Elsewhere: "Activa «{setting}» a {location} per canviar-ho."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"
+      UseDeArrowTitles: "clickbait, esquer de clics, títols enganyosos"
+      UseDeArrowThumbnails: "clickbait, esquer de clics, miniatures enganyoses"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "no m'agrada, dislikes, recompte de no m'agrada, valoracions"
+    Theme Settings:
+      Theme and Colors: "mode fosc, mode clar, mode nocturn, colors"
+      Font Size: "mida del text, text més gran, text més petit, lletra"
+      UI Scale: "zoom, mida, més gran, més petit, ampliar"
+      TV Layout: "televisió, tele, comandament a distància, sofà"
+    Parental Control Settings:
+      Show Family Friendly Only: "nens, infants, família, seguretat infantil, control parental"
+    General Settings:
+      Locale Preference: "idioma, llengua, idioma de la interfície"
+      Reduced Motion:
+        Reduced Motion: "animacions, moviment, mareig"
+      Data Saver Thumbnails: "dades mòbils, estalviar dades, connexió limitada"
+      Check for Updates: "actualització, versió nova"
+      Default Landing Page: "pàgina d'inici, pàgina inicial"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resolució, HD, 1080p, 4K, qualitat"
+      Data Saver:
+        Data Saver: "dades mòbils, connexió limitada, amplada de banda, estalviar dades, internet lent"
+      Buffering:
+        Preset: "talls, encallaments, retard, reproducció fluida, dades mòbils"
+      Turn on Subtitles by Default: "subtítols, CC"
+      Play Next Video: "reproducció automàtica, vídeo següent, a continuació"
+      Autoplay Videos: "reproducció automàtica, començar a reproduir"
+      Use YouTube-style Shorts: "reels, vídeos curts, vídeos verticals"
+      Default Playback Rate: "velocitat, més ràpid, més lent"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, imatge sobre imatge, finestra flotant, minireproductor"
+      Normalize Loudness: "volum, fort, fluix, baix"
+    Privacy Settings:
+      Remember History: "historial, seguiment, privadesa"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, servidor intermediari, proxy, censura"
+    Download Settings:
+      Enable Downloads: "fora de línia, offline, baixar, desar vídeos"
+    Password Settings:
+      Set Password: "bloqueig, PIN, contrasenya, protegir la configuració"
+    Distraction Free Settings:
+      Level:
+        Level: "mode concentració, minimalista, recomanacions, comentaris"
+      Digital Wellbeing:
+        Grayscale: "blanc i negre, escala de grisos"
+        Daily Watch Time Limit: "temps de pantalla, límit de temps"
+        Take a Break Reminder: "temps de pantalla, pausa, descans"
+        Bedtime Reminder: "dormir, son, nit"
+      Blocked Items:
+        Blocked Items: "bloquejar, llista de bloqueig"
+      Hide Channels: "bloquejar canals, llista de bloqueig"
+    Sync Settings:
+      Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
+    Data Settings:
+      Export backup: "passar a un dispositiu nou, desar dades, còpia de seguretat"
 Tutorial:
   Skip: Omet
   Next: Següent
@@ -3254,7 +3335,6 @@ Tooltips:
     Voice-over Translation: Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de traducció de veu en off de Yandex quan sol·liciteu una traducció. Està desactivat de manera predeterminada.
     Hold to Speed Up: Manteniu premuda la barra espaiadora o el botó esquerre del ratolí sobre el reproductor per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.
     Ambient Mode: Barreja els colors del vídeo amb l'àrea que envolta el reproductor.
-    Default Volume: Està desactivat mentre Recorda el volum estigui activat. Desactiveu Recorda el volum per definir un volum inicial fix per a cada vídeo.
     Parallel Segment Loading: |
       Nombre de segments de vídeo i àudio que es carreguen alhora per avançat.
       Els valors més alts poden ajudar amb connexions lentes o inestables, però utilitzen més amplada de banda i memòria.
@@ -3338,8 +3418,8 @@ Tooltips:
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
     Visible Search Suggestions: "Defineix quantes entrades de l’historial de cerca i suggeriments mostra la barra de cerca abans que la seva llista es desplaci. La llista mai no s’estén més enllà de la part inferior de la finestra."
     Tab Width: Dóna la mateixa amplada a totes les pestanyes de la barra horitzontal. Automàtic ajusta cada pestanya al seu títol.
-    Thumbnail Size: "Canvia la mida de les miniatures dels vídeos a les quadrícules i llistes. Les quadrícules amb un nombre fix de columnes o el tipus de vista Amplada completa omplen cada fila, de manera que allà només canvia les miniatures de les llistes i els Shorts. A les finestres de mida de telèfon, les miniatures de la quadrícula es limiten al 100%."
-    Playlist Thumbnail Size: "Canvia la mida de les miniatures dels vídeos a les pàgines de llistes de reproducció. Les quadrícules amb un nombre fix de columnes o el tipus de vista Amplada completa omplen cada fila, de manera que allà només canvia les miniatures de les llistes i els Shorts. A les finestres de mida de telèfon, les miniatures de la quadrícula es limiten al 100%."
+    Thumbnail Size: "Escala les miniatures dels vídeos a les quadrícules i llistes. Les quadrícules amb un nombre fix de columnes o la disposició Amplada completa omplen cada fila, de manera que allà només canvia les miniatures de les llistes i els curts. Les finestres de mida de telèfon limiten les miniatures de quadrícula al 100%."
+    Playlist Thumbnail Size: "Escala les miniatures dels vídeos a les pàgines de llistes de reproducció. Les quadrícules amb un nombre fix de columnes o la disposició Amplada completa omplen cada fila, de manera que allà només canvia les miniatures de les llistes i els curts. Les finestres de mida de telèfon limiten les miniatures de quadrícula al 100%."
     UI Density: "Canvia l’espaiat a les llistes, els menús, la barra lateral i la configuració."
     Show Progress as Notification: Mostra una notificació persistent amb el progrés en directe de les operacions en segon pla, com ara actualitzar les subscripcions i baixar eines gestionades, en lloc d'utilitzar la barra de progrés general.
     Always Show Scrollbars: Manté les barres de desplaçament sempre visibles. Si es desactiva, s'esvaeixen poc després que deixeu de moure el ratolí i reapareixen quan el torneu a moure.
@@ -3463,8 +3543,8 @@ KeyboardShortcutPrompt:
   Play: Commuta entre reproducció i pausa
   Large Fast Forward: Avança 10 segons / Avança segons la velocitat de reproducció actual
   Mute: Commuta el silenci
-  Decrease Video Speed: Redueix la velocitat del vídeo segons l'interval de velocitat de reproducció
-  Increase Video Speed: Augmenta la velocitat del vídeo segons l'interval de velocitat de reproducció
+  Decrease Video Speed: "Redueix la velocitat del vídeo segons els passos de velocitat de reproducció"
+  Increase Video Speed: "Augmenta la velocitat del vídeo segons els passos de velocitat de reproducció"
   Toggle Normal Playback Speed: Commuta entre la velocitat 1x i la velocitat de reproducció anterior
   Toggle Skip Silence: Commuta l'omissió de silencis
   Set A-B Repeat Point A: Defineix el punt A de la repetició A-B

@@ -4,8 +4,8 @@ test.describe('settings', () => {
   test('highlights changed settings and resets them to defaults', async ({ page, attachScreenshot }) => {
     await goTo(page, 'settings')
 
-    const autoLoadToggle = page.getByRole('checkbox', { name: /Auto Load Next Page/i })
-    await page.locator('label.switch-label').filter({ hasText: 'Auto Load Next Page' }).click()
+    const autoLoadToggle = page.getByRole('checkbox', { name: /Auto load next page/i })
+    await page.locator('label.switch-label').filter({ hasText: 'Auto load next page' }).click()
     await expect(autoLoadToggle).not.toBeChecked()
 
     const autoLoadSetting = page.locator('.switch-ctn').filter({ has: autoLoadToggle })
@@ -22,7 +22,7 @@ test.describe('settings', () => {
   test('resets the composite thumbnail preference to its displayed default', async ({ page }) => {
     const appearance = await goToSettingsSection(page, 'content-appearance')
     const setting = appearance.locator('.select').filter({
-      has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
+      has: page.getByRole('combobox', { name: 'Thumbnail preference' })
     })
     const select = setting.locator('select')
 
@@ -85,7 +85,7 @@ test.describe('synced setting indicators', () => {
   test('allows account sync to be disabled per setting', async ({ page }) => {
     await goTo(page, 'settings')
 
-    const landingPage = page.locator('.select').filter({ hasText: 'Default Landing Page' })
+    const landingPage = page.locator('.select').filter({ hasText: 'Default landing page' })
     const syncButton = landingPage.getByRole('button', { name: 'Stop syncing this setting' })
     await expect(syncButton).toBeVisible()
     await syncButton.click()
@@ -103,7 +103,7 @@ test.describe('synced setting indicators', () => {
 
     // Neither settings that never sync nor settings each device keeps for itself offer a sync toggle.
     for (const localOnly of [
-      page.locator('label').filter({ hasText: 'Check for Updates' }),
+      page.locator('label').filter({ hasText: 'Check for updates' }),
       page.locator('.select').filter({ hasText: 'System tray' })
     ]) {
       await expect(localOnly).toBeVisible()
@@ -140,13 +140,13 @@ test.describe('synced setting indicators', () => {
   })
 
   for (const { section, label, settingKey } of [
-    { section: 'playback', label: 'Customize Quick Playback Speed Bar', settingKey: 'quickPlaybackSpeedBarOptions' }
+    { section: 'playback', label: 'Customize quick playback speed bar', settingKey: 'quickPlaybackSpeedBarOptions' }
   ]) {
     test(`shares the ${settingKey} sync toggle between its launcher and breadcrumb`, async ({ app, page }) => {
       const content = await goToSettingsSection(page, section)
       if (section === 'playback') {
         await content.locator('label.switch-label')
-          .filter({ hasText: 'Use Quick Playback Speed Bar' }).click()
+          .filter({ hasText: 'Use quick playback speed bar' }).click()
       }
       const launcher = content.locator('.settingButtonWithSync').filter({ hasText: label })
       await launcher.getByRole('button', { name: 'Stop syncing this setting' }).click()

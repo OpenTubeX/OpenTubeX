@@ -25,10 +25,10 @@ const ALL_QUICK_SETTINGS = [
 ]
 
 const ADDITIONAL_QUICK_SETTINGS = [
-  ['rememberHistory', 'Remember Watch History', 'Privacy'],
-  ['defaultPlayback', 'Default Playback Rate', 'Playback'],
-  ['defaultVideoFormat', 'Default Media Format', 'Playback'],
-  ['useDeArrowTitles', 'Use DeArrow Video Titles', 'Add-ons'],
+  ['rememberHistory', 'Remember watch history', 'Privacy'],
+  ['defaultPlayback', 'Default playback speed', 'Playback'],
+  ['defaultVideoFormat', 'Default media format', 'Playback'],
+  ['useDeArrowTitles', 'Use DeArrow video titles', 'Add-ons'],
 ]
 
 test.describe('desktop quick settings animation', () => {
@@ -104,7 +104,7 @@ test.describe('quick settings select interactions', () => {
   test('keeps the select and quick settings open while dragging the dropdown scrollbar', { tag: '@scale' }, async ({ page }) => {
     await page.locator('.profileTrigger').click()
     const menu = page.getByRole('dialog', { name: 'Quick settings' })
-    const select = menu.getByRole('combobox', { name: 'Language preference' })
+    const select = menu.getByRole('combobox', { name: 'App language' })
     await select.click()
     const dropdown = page.locator('.selectDropdown')
     const scrollbar = dropdown.locator('.os-scrollbar-vertical')
@@ -420,12 +420,12 @@ test.describe('additional quick settings', () => {
       }
     })
     const search = page.getByLabel('Search settings')
-    await search.fill('Remember Watch History')
-    await page.locator('.settingPicker .optionWrapper').getByText('Remember Watch History', { exact: true }).click()
-    await search.fill('Use DeArrow Video Titles')
+    await search.fill('Remember watch history')
+    await page.locator('.settingPicker .optionWrapper').getByText('Remember watch history', { exact: true }).click()
+    await search.fill('Use DeArrow video titles')
     await page.evaluate(() => { window.releaseQuickSettingSave(); delete window.releaseQuickSettingSave })
-    await expect(search).toHaveValue('Use DeArrow Video Titles')
-    await page.locator('.settingPicker .optionWrapper').getByText(/^Use DeArrow Video Titles$/i).click()
+    await expect(search).toHaveValue('Use DeArrow video titles')
+    await page.locator('.settingPicker .optionWrapper').getByText(/^Use DeArrow video titles$/i).click()
     await expect.poll(() => page.evaluate(() => window.$store.getters.getQuickSettings)).toEqual(['rememberHistory', 'useDeArrowTitles'])
   })
 
@@ -455,7 +455,7 @@ test.describe('additional quick settings', () => {
         await expect(slider).toHaveValue('1.25')
       } else if (id === 'defaultVideoFormat') {
         await control.getByRole('combobox', { name: new RegExp(`^${label}$`, 'i') }).click()
-        await page.getByRole('option', { name: /^Audio Formats$/i }).click()
+        await page.getByRole('option', { name: /^Audio only$/i }).click()
         expected[id] = 'audio'
       } else {
         const toggle = control.getByRole('checkbox')
@@ -487,7 +487,7 @@ test.describe('additional quick settings', () => {
       } else if (typeof value === 'number') {
         await expect(control.getByRole('slider')).toHaveValue(String(value))
       } else {
-        await expect(control.getByRole('combobox')).toContainText(/Audio Formats/i)
+        await expect(control.getByRole('combobox')).toContainText(/Audio only/i)
       }
     }
     const bounds = await reopened.boundingBox()
@@ -555,9 +555,9 @@ test.describe('expanded quick settings catalog', () => {
       await menu.locator(`[data-setting-id="${id}"]`).getByRole('combobox', { name: label }).click()
       await page.getByRole('option', { name: option, exact: true }).click()
     }
-    await choose('reducedMotion', 'Reduced Motion', 'Force on')
+    await choose('reducedMotion', 'Reduced motion', 'Force on')
     await expect(page.locator('html')).toHaveAttribute('data-reduced-motion', 'reduce')
-    await choose('toastPosition', 'Toast Position', 'Top right')
+    await choose('toastPosition', 'Pop-up message position', 'Top right')
     await choose('aiVideoSummaryMode', 'AI video summaries', 'Expanded')
     await choose('videoDescriptionMode', 'Video descriptions', 'Hide')
     await choose('secColor', 'Secondary Color Theme', 'Green')
@@ -607,7 +607,7 @@ test.describe('quick thumbnail blur', () => {
     for (const preference of ['blur', 'middle']) {
       const appearance = await goToSettingsSection(page, 'content-appearance')
       const select = appearance.locator('.select').filter({
-        has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
+        has: page.getByRole('combobox', { name: 'Thumbnail preference' })
       }).locator('select')
       await chooseSelectOption(select, preference)
       await expect(select).toHaveValue(preference)
@@ -631,7 +631,7 @@ test.describe('quick thumbnail blur', () => {
       await menu.getByRole('button', { name: 'All Settings' }).click()
       const reopened = await goToSettingsSection(page, 'content-appearance')
       const reopenedSelect = reopened.locator('.select').filter({
-        has: page.getByRole('combobox', { name: 'Thumbnail Preference' })
+        has: page.getByRole('combobox', { name: 'Thumbnail preference' })
       }).locator('select')
       await expect(reopenedSelect).toHaveValue(preference === 'blur' ? '' : preference)
     }
@@ -863,7 +863,7 @@ test.describe('customizable quick settings', () => {
     test('turns both lists off without removing their entries and persists the choice', async ({ app, page }) => {
       await page.locator('.profileTrigger').click()
       const menu = page.getByRole('dialog', { name: 'Quick settings' })
-      const select = menu.getByRole('combobox', { name: 'Blocked Items' })
+      const select = menu.getByRole('combobox', { name: 'Blocked items' })
       await expect(select).toHaveText('Hide')
       await select.click()
       await page.getByRole('option', { name: 'Show', exact: true }).click()
@@ -876,7 +876,7 @@ test.describe('customizable quick settings', () => {
 
       await menu.getByRole('button', { name: 'All Settings' }).click()
       const distraction = await goToSettingsSection(page, 'distraction')
-      await expect(distraction.getByRole('combobox', { name: 'Blocked Items' })).toHaveText('Show')
+      await expect(distraction.getByRole('combobox', { name: 'Blocked items' })).toHaveText('Show')
       await expect(distraction.getByText('Example channel')).toBeVisible()
       await expect(distraction.getByText('spoiler')).toBeVisible()
 
@@ -887,7 +887,7 @@ test.describe('customizable quick settings', () => {
 
       ;({ page } = await app.relaunch())
       await page.locator('.profileTrigger').click()
-      const reopened = page.getByRole('dialog', { name: 'Quick settings' }).getByRole('combobox', { name: 'Blocked Items' })
+      const reopened = page.getByRole('dialog', { name: 'Quick settings' }).getByRole('combobox', { name: 'Blocked items' })
       await expect(reopened).toHaveText('Show')
       await reopened.click()
       await page.getByRole('option', { name: 'Hide', exact: true }).click()
@@ -943,7 +943,7 @@ test.describe('customizable quick settings', () => {
     await expect(page.locator('.settingPicker .optionWrapper').first()).toHaveCSS('cursor', 'pointer')
     await expect(page.locator('.settingPicker .optionWrapper').first()).toHaveCSS('user-select', 'none')
     await expect(selectedSettings.locator('.selectedSetting').first()).toHaveCSS('user-select', 'none')
-    for (const setting of ['Icon Pack', 'UI Roundness', 'Enable Tor / Proxy']) {
+    for (const setting of ['Icon pack', 'Corner roundness', 'Enable Tor / proxy']) {
       await settingPicker.fill(setting)
       await page.locator('.settingPicker .optionWrapper').filter({ hasText: setting }).click()
     }
@@ -954,15 +954,15 @@ test.describe('customizable quick settings', () => {
 
     await page.locator('.profileTrigger').click()
     const menu = page.getByRole('dialog', { name: 'Quick settings' })
-    const iconPack = menu.getByRole('combobox', { name: 'Icon Pack' })
+    const iconPack = menu.getByRole('combobox', { name: 'Icon pack' })
     await expect(menu.locator('.menuSection').getByRole('heading', { name: 'Appearance', exact: true })).toHaveCount(1)
     await expect(iconPack).toBeVisible()
-    await expect(menu.getByRole('slider', { name: 'UI Roundness' })).toBeVisible()
+    await expect(menu.getByRole('slider', { name: 'Corner roundness' })).toBeVisible()
     await expect(menu.getByRole('checkbox', { name: 'Hide Comments' })).toHaveCount(0)
     await iconPack.click()
     await page.getByRole('option', { name: 'Remix Icon' }).click()
     await expect(iconPack).toContainText('Remix Icon')
-    await menu.locator('label.switch-label').filter({ hasText: 'Enable Tor / Proxy' }).click()
+    await menu.locator('label.switch-label').filter({ hasText: 'Enable Tor / proxy' }).click()
     await expect.poll(() => app.electronApp.evaluate(async ({ BrowserWindow }) => {
       return BrowserWindow.getAllWindows()[0].webContents.session.resolveProxy('https://example.com')
     })).toContain('127.0.0.1:9050')
@@ -972,7 +972,7 @@ test.describe('customizable quick settings', () => {
     await page.getByRole('button', { name: 'Reset to defaults' }).click()
     await expect(page.locator('.selectedSetting')).toHaveCount(DEFAULT_QUICK_SETTINGS.length)
     await expect(page.locator('.selectedSettings')).toContainText(/Base theme/i)
-    await expect(page.locator('.selectedSettings')).not.toContainText('Icon Pack')
+    await expect(page.locator('.selectedSettings')).not.toContainText('Icon pack')
   })
 
   test('rearranges categories together and controls within their category', async ({ page, attachScreenshot }) => {
@@ -1140,7 +1140,7 @@ test.describe('quick settings customization at fractional UI scale', () => {
       scrollbarTrackBounds.x + 1
     )
 
-    await settingPicker.fill('Icon Pack')
+    await settingPicker.fill('Icon pack')
     await expect(options.locator('li')).toHaveCount(1)
     await expect(options).toHaveJSProperty('scrollTop', 0)
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
@@ -1153,9 +1153,9 @@ test.describe('quick distraction settings', () => {
   test('turns off autoplay when recommended videos are hidden', async ({ page }) => {
     await page.locator('.profileTrigger').click()
 
-    const autoplay = page.getByRole('checkbox', { name: 'Autoplay Recommended Videos' })
+    const autoplay = page.getByRole('checkbox', { name: 'Autoplay recommended videos' })
     await expect(autoplay).toBeChecked()
-    await page.locator('label.switch-label').filter({ hasText: 'Hide Recommended Videos' }).click()
+    await page.locator('label.switch-label').filter({ hasText: 'Hide recommended videos' }).click()
 
     await expect(autoplay).not.toBeChecked()
     await expect(autoplay).toBeDisabled()

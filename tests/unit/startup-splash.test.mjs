@@ -18,7 +18,8 @@ test('the initial splash uses native appearance without the renderer', async () 
     },
     requestAnimationFrame: callback => { paint = callback },
     document: {
-      documentElement: { style: { setProperty: (name, value) => properties.set(name, value) } }
+      documentElement: { style: { setProperty: (name, value) => properties.set(name, value) } },
+      addEventListener: () => {}
     }
   }
   vm.runInNewContext(script, context)
@@ -46,9 +47,10 @@ for (const hideSplash of [true, false]) {
       },
       document: {
         documentElement: { setAttribute: name => rootAttributes.add(name) },
+        timeline: { currentTime: 0 },
         addEventListener: (type, listener) => { if (type === 'readystatechange') parsed = listener },
         getElementById: id => id === 'startup-splash'
-          ? { remove: () => { removed = true } }
+          ? { remove: () => { removed = true }, getAnimations: () => [] }
           : { removeAttribute: name => { if (name === 'inert') inert = false } }
       },
       requestAnimationFrame: callback => callback()
@@ -86,9 +88,10 @@ test('mobile startup uses cached appearance and can hide the splash before loadi
           style: { setProperty: (name, value) => properties.set(name, value) },
           setAttribute: () => {}
         },
+        timeline: { currentTime: 0 },
         addEventListener: (type, listener) => { if (type === 'readystatechange') parsed = listener },
         getElementById: id => id === 'startup-splash'
-          ? { remove: () => { removed = true } }
+          ? { remove: () => { removed = true }, getAnimations: () => [] }
           : { removeAttribute: () => { inert = false } }
       },
       requestAnimationFrame: callback => callback()
@@ -108,7 +111,7 @@ test('mobile startup survives unavailable or corrupt appearance storage', async 
     assert.doesNotThrow(() => vm.runInNewContext(script, {
       window: {},
       localStorage: { getItem },
-      document: { documentElement: { setAttribute: () => {} } },
+      document: { documentElement: { setAttribute: () => {} }, addEventListener: () => {} },
       requestAnimationFrame: callback => { painted = true; callback() }
     }))
     assert.ok(painted)

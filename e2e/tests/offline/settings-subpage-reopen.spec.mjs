@@ -102,7 +102,7 @@ test.describe('protected settings subpage reopening', () => {
     await page.keyboard.press('Control+k')
     const search = page.getByRole('combobox', { name: 'Search commands' })
     await search.fill('thumbnail preference')
-    await page.getByRole('option', { name: /Thumbnail Preference/ }).click()
+    await page.getByRole('option', { name: /Thumbnail preference/ }).click()
     const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
     await expect(passwordInput).toBeFocused()
     await passwordInput.fill('wrong-password')
@@ -111,7 +111,7 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.fill(password)
     await passwordInput.press('Enter')
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail Preference')
+    await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference')
   })
 
   test('shows sync errors while the retained Sync section is locked', async ({ page }) => {
@@ -190,7 +190,7 @@ test.describe('protected settings subpage reopening', () => {
           store.commit('setChannelPlaybackSpeeds', JSON.stringify({ UCaaaaaaaaaaaaaaaaaaaaaa: 1.5 }))
         })
         const playback = await goToSettingsSection(page, 'channel')
-        await playback.getByRole('button', { name: /^Manage Saved Channels/ }).click()
+        await playback.getByRole('button', { name: /^Manage saved channels/ }).click()
         trigger = page.locator('.channelEntry').getByRole('button', { name: 'Remember another setting for this channel', exact: true })
         popup = page.locator('.iconDropdown')
       } else {
@@ -268,8 +268,8 @@ test.describe('protected settings subpage reopening', () => {
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await page.keyboard.press('Control+k')
-    await page.getByRole('combobox', { name: 'Search commands' }).fill('ui scale')
-    await page.getByRole('option', { name: /UI Scale/ }).click()
+    await page.getByRole('combobox', { name: 'Search commands' }).fill('interface scale')
+    await page.getByRole('option', { name: /Interface scale/ }).click()
     await expect(passwordInput).toBeFocused()
     await page.locator('.settingsCloseButton').click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
@@ -299,7 +299,7 @@ test.describe('protected settings subpage reopening', () => {
       await expect(passwordInput).toBeFocused()
       await page.keyboard.press('Control+k')
       await page.getByRole('combobox', { name: 'Search commands' }).fill('thumbnail preference')
-      await page.getByRole('option', { name: /Thumbnail Preference/ }).click()
+      await page.getByRole('option', { name: /Thumbnail preference/ }).click()
       if (opener === 'palette') {
         await page.keyboard.press('Control+k')
         await page.getByRole('combobox', { name: 'Search commands' }).fill('keyboard shortcuts')
@@ -326,11 +326,11 @@ test.describe('protected settings subpage reopening', () => {
       await page.evaluate(() => window.$store.dispatch('showKeyboardShortcutPrompt'))
       await page.keyboard.press('Control+k')
       await page.getByRole('combobox', { name: 'Search commands' }).fill('thumbnail preference')
-      await page.getByRole('option', { name: /Thumbnail Preference/ }).click()
+      await page.getByRole('option', { name: /Thumbnail preference/ }).click()
       await passwordInput.fill(password)
       await passwordInput.press('Enter')
       await expect(page.locator('.settingsKeyboardShortcutPage')).toHaveCount(0)
-      await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail Preference')
+      await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference')
     })
 
     test(`defers shortcut navigation without discarding a locked draft (${opener})`, async ({ app, page }) => {
@@ -430,7 +430,7 @@ test.describe('protected settings subpage reopening', () => {
       await expect(page.locator('.settingsWindow')).toBeHidden()
       await goTo(page, 'settings')
       await expect(passwordInput).toBeFocused()
-      for (const [query, label] of [['thumbnail preference', /Thumbnail Preference/], ['ui scale', /UI Scale/]]) {
+      for (const [query, label] of [['thumbnail preference', /Thumbnail preference/], ['interface scale', /Interface scale/]]) {
         await page.keyboard.press('Control+k')
         const search = page.getByRole('combobox', { name: 'Search commands' })
         await search.fill(query)
@@ -454,7 +454,7 @@ test.describe('protected settings subpage reopening', () => {
       await passwordInput.press('Enter')
       await expect(page.locator('.settingsPassword')).toHaveCount(0)
       if (targetType === 'setting') {
-        await expect(page.locator('.settingsSearchTarget')).toContainText('UI Scale')
+        await expect(page.locator('.settingsSearchTarget')).toContainText('Interface scale')
       } else {
         await expect(themeName).toBeVisible()
         await expect(themeName).toHaveValue('Unfinished theme')
@@ -492,7 +492,7 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.press('Enter')
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
     const playback = await goToSettingsSection(page, 'channel')
-    await playback.getByRole('button', { name: 'Manage Saved Channels (0)', exact: true }).click()
+    await playback.getByRole('button', { name: 'Manage saved channels (0)', exact: true }).click()
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
     const prompt = page.getByRole('dialog', { name: 'Add subscribed channel', exact: true })
     await expect(prompt).toBeVisible()
@@ -507,7 +507,7 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.fill(password)
     await passwordInput.press('Enter')
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Saved Channel Settings')
+    await expect(page.locator('.settingsBreadcrumb')).toContainText('Saved channel settings')
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
     await expect(prompt).toBeVisible()
     await expect(prompt.getByRole('button', { name: 'Alpha Channel', exact: true })).toBeEnabled()
@@ -880,7 +880,7 @@ test.describe('settings subpage reopening', () => {
 
   for (const { narrow, section, label, tab, title, content } of [
     { narrow: false, section: 'layout', label: 'Customize interface', tab: 'fullscreenActions', content: '.selectedAction' },
-    { narrow: true, section: 'channel', label: 'Manage Saved Channels', title: 'Saved Channel Settings', content: '.channelListContainer' },
+    { narrow: true, section: 'channel', label: 'Manage Saved Channels', title: 'Saved channel settings', content: '.channelListContainer' },
   ]) {
     test(`keeps ${label}${tab ? ` ${tab} tab` : ''} when settings is closed and reopened${narrow ? ' in a narrow window' : ''}`, async ({ app, page }) => {
       if (narrow) await setWindowSize(app, page, { width: 500, height: 700 })

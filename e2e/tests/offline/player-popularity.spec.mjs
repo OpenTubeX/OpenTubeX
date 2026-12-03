@@ -135,7 +135,7 @@ test('Distraction Free hides popularity and saves the preference', async ({ app,
   await expect(tooltip).toContainText('Most replayed')
 
   const focus = await goToSettingsSection(page, 'focus')
-  const toggle = focus.getByRole('checkbox', { name: 'Hide Popularity Graph' })
+  const toggle = focus.getByRole('checkbox', { name: 'Hide popularity graph' })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
   await expect(toggle).toBeChecked()
@@ -153,9 +153,9 @@ test('Distraction Free hides popularity and saves the preference', async ({ app,
   await expect(graph).toBeVisible()
 
   const reopened = await goToSettingsSection(page, 'focus')
-  await reopened.getByRole('checkbox', { name: 'Hide Popularity Graph' }).click()
+  await reopened.getByRole('checkbox', { name: 'Hide popularity graph' }).click()
   await expect(graph).toHaveCount(0)
   const { page: relaunched } = await app.relaunch()
   const restored = await goToSettingsSection(relaunched, 'focus')
-  await expect(restored.getByRole('checkbox', { name: 'Hide Popularity Graph' })).toBeChecked()
+  await expect(restored.getByRole('checkbox', { name: 'Hide popularity graph' })).toBeChecked()
 })

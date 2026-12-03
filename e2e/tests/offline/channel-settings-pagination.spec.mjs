@@ -29,7 +29,7 @@ test.describe('large subscribed channel picker', { tag: '@scale' }, () => {
 
   test('mounts subscriptions in batches and starts over for each search and opening', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
     const openPicker = async () => {
       await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
       return page.getByRole('dialog', { name: 'Add subscribed channel', exact: true })
@@ -75,7 +75,7 @@ test.describe('channel settings scroll layout', { tag: '@scale' }, () => {
 
   test('keeps the subscribed channel search above scrolling results and clamps shorter lists', async ({ app, page, attachScreenshot }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (49)', exact: true }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (49)', exact: true }).click()
     await page.getByRole('button', { name: 'Add subscribed channel', exact: true }).click()
     const picker = page.getByRole('dialog', { name: 'Add subscribed channel', exact: true })
     const scroller = picker.locator('.promptContentScroller')
@@ -130,7 +130,7 @@ test.describe('saved channel incremental loading', { tag: '@scale' }, () => {
 
   test('preserves edits, reveals added channels, and clamps shorter results', async ({ app, page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (49)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (49)' }).click()
     const loadMore = page.getByRole('button', { name: 'Load more channels', exact: true })
     const scroller = page.locator('.channelListContainer')
     const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
@@ -156,11 +156,11 @@ test.describe('saved channel incremental loading', { tag: '@scale' }, () => {
     await expect(page.locator('.channelEntry')).toHaveCount(48)
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     const editedChannel = page.locator('.channelEntry', { hasText: 'Channel 024' })
-    await editedChannel.getByRole('slider', { name: /Playback Speed/ }).fill('1.5')
+    await editedChannel.getByRole('slider', { name: /Playback speed/ }).fill('1.5')
     await scrollToBottom()
     await loadMore.click()
     await expect(page.locator('.channelEntry')).toHaveCount(49)
-    await expect(editedChannel.getByRole('slider', { name: /Playback Speed/ })).toHaveValue('1.5')
+    await expect(editedChannel.getByRole('slider', { name: /Playback speed/ })).toHaveValue('1.5')
     await expect(loadMore).toHaveCount(0)
     await scrollToBottom()
     await search.fill('Channel 048')

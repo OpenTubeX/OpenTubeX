@@ -185,7 +185,7 @@ test.describe('slow initial route', () => {
 
 test('distraction-free switch disables the early splash in new windows and can restore it', async ({ page, app }, testInfo) => {
   const settings = await goToSettingsSection(page, 'focus')
-  const toggle = settings.getByRole('checkbox', { name: /^Hide Startup Splash/ })
+  const toggle = settings.getByRole('checkbox', { name: /^Hide startup splash/ })
   await expect(toggle).not.toBeChecked()
 
   for (const hidden of [true, false]) {
@@ -199,7 +199,7 @@ test('distraction-free switch disables the early splash in new windows and can r
         await page.emulateMedia({ colorScheme })
         await expect(page.locator('body')).toHaveClass(defaultThemeClass(colorScheme))
         await testInfo.attach(`hide-startup-splash-setting-${colorScheme}`, {
-          body: await settings.locator('.settingsRow').filter({ has: page.getByRole('checkbox', { name: /^Hide Startup Splash/ }) }).screenshot(), contentType: 'image/png'
+          body: await settings.locator('.settingsRow').filter({ has: page.getByRole('checkbox', { name: /^Hide startup splash/ }) }).screenshot(), contentType: 'image/png'
         })
       }
     }

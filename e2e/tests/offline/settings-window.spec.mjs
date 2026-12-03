@@ -14,12 +14,12 @@ async function expectAlwaysVisibleScrollbarsToPreserveSettingsScroll(page) {
   const content = page.locator('.settingsContent')
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-  const toggle = page.locator('label.switch-label').filter({ hasText: 'Always Show Scrollbars' })
+  const toggle = page.locator('label.switch-label').filter({ hasText: 'Always show scrollbars' })
   await toggle.scrollIntoViewIfNeeded()
   const scrollTop = await content.evaluate(element => element.scrollTop)
 
   await toggle.click()
-  await expect(page.getByRole('checkbox', { name: 'Always Show Scrollbars' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Always show scrollbars' })).toBeChecked()
   await expect.poll(async () => Math.abs(
     await content.evaluate(element => element.scrollTop) - scrollTop
   )).toBeLessThanOrEqual(1)
@@ -396,10 +396,10 @@ test.describe('settings', () => {
   test('moves Downloads and Settings from Quick Settings into the app header', async ({ page }) => {
     const themeSection = await goToSettingsSection(page, 'layout')
     const downloadsToggle = themeSection.getByRole('checkbox', {
-      name: 'Move Downloads to App Header'
+      name: 'Move downloads to app header'
     })
     const settingsToggle = themeSection.getByRole('checkbox', {
-      name: 'Move Settings to App Header'
+      name: 'Move settings to app header'
     })
 
     await expect(downloadsToggle).not.toBeChecked()
@@ -418,9 +418,9 @@ test.describe('settings', () => {
     await page.locator('.profileTrigger').click()
 
     await themeSection.locator('label.switch-label')
-      .filter({ hasText: 'Move Downloads to App Header' }).click()
+      .filter({ hasText: 'Move downloads to app header' }).click()
     await themeSection.locator('label.switch-label')
-      .filter({ hasText: 'Move Settings to App Header' }).click()
+      .filter({ hasText: 'Move settings to app header' }).click()
     await expect(downloadsToggle).toBeChecked()
     await expect(settingsToggle).toBeChecked()
     await page.locator('.settingsCloseButton').click()
@@ -743,16 +743,16 @@ test.describe('settings', () => {
       expect(gaps.left).toBeCloseTo(10, 0)
       expect(gaps.right).toBeCloseTo(10, 0)
     }).toPass()
-    await page.getByRole('searchbox', { name: 'Search settings' }).fill('FFmpeg Source')
+    await page.getByRole('searchbox', { name: 'Search settings' }).fill('FFmpeg source')
     await expect(page.locator('.settingsMenu')).toBeHidden()
-    await expect(page.getByRole('button', { name: 'FFmpeg Source', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'FFmpeg source', exact: true })).toBeVisible()
     await page.getByRole('searchbox', { name: 'Search settings' }).fill('')
     await expect(page.locator('.settingsMenu')).toBeVisible()
     await recordAnimations(page)
     await page.locator('.settingsMenu [data-section="playback"]').click()
     await page.locator('.settingsWindow [data-settings-tab="channels"]').click()
     await expectAnimation(page, 'settings-compact-slide-forward')
-    await page.getByRole('button', { name: /Manage Saved Channels/ }).click()
+    await page.getByRole('button', { name: /Manage saved channels/ }).click()
 
     const channelList = page.locator('.channelListContainer')
     expect(await page.locator('.channelPreferences').first().evaluate(element => {
@@ -791,7 +791,7 @@ test.describe('settings', () => {
   test('select dropdowns use overlay scrollbars', async ({ page }) => {
     await goTo(page, 'settings')
 
-    const combobox = page.getByRole('combobox', { name: /Language preference|Locale Preference/ })
+    const combobox = page.getByRole('combobox', { name: /App language/ })
     await combobox.click()
 
     const dropdown = page.locator('.selectDropdown')

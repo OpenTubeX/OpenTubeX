@@ -133,7 +133,7 @@ test.describe('download settings', () => {
   test('template controls keep desktop columns and helpers inside narrow windows', { tag: '@scale' }, async ({ app, page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await goToSettingsSection(page, 'download')
-    await page.getByRole('button', { name: 'Manage Download Templates (0)' }).click()
+    await page.getByRole('button', { name: 'Manage download templates (0)' }).click()
     const options = page.locator('.templateOptions')
     expect.soft(await options.locator('.optionGrid').first().evaluate(element => getComputedStyle(element).display)).toBe('grid')
     const grids = options.locator('.optionGrid')
@@ -180,15 +180,15 @@ test.describe('download settings', () => {
       'yt-dlp, FFmpeg, and FFprobe are configured in the External Software settings.',
       { exact: true }
     )).toHaveCount(0)
-    await page.getByRole('button', { name: 'Manage Download Templates (0)' }).click()
+    await page.getByRole('button', { name: 'Manage download templates (0)' }).click()
 
     const header = page.locator('.templateManagerHeader')
-    const source = header.getByRole('combobox', { name: 'Template to Edit or Use as a Base' })
+    const source = header.getByRole('combobox', { name: 'Template to edit or use as a base' })
     const name = header.getByRole('textbox', { name: 'Template Name' })
 
     await source.click()
     await page.locator(`#${await source.getAttribute('aria-controls')}`)
-      .getByRole('option', { name: 'Audio - MP3 (Built-in)', exact: true }).click()
+      .getByRole('option', { name: 'Audio - MP3 (built-in)', exact: true }).click()
     await expect(page.getByRole('combobox', { name: 'Media Type' })).toHaveText('Audio')
     await name.fill('Podcast')
     await page.getByRole('button', { name: 'Save Template' }).click()
@@ -209,14 +209,14 @@ test.describe('download settings', () => {
       await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 15_000 })
     }
     await waitForToasts()
-    await page.getByRole('button', { name: 'Create Copy' }).click()
-    await expect(name).toHaveValue('Podcast Copy')
+    await page.getByRole('button', { name: 'Create copy' }).click()
+    await expect(name).toHaveValue('Podcast copy')
     await page.getByRole('button', { name: 'Save Template' }).click()
 
     await expect.poll(() => page.evaluate(() => {
       const store = window.$store
       return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
-    })).toEqual(['Podcast', 'Podcast Copy'])
+    })).toEqual(['Podcast', 'Podcast copy'])
 
     await name.fill('Podcast')
     await waitForToasts()
@@ -225,12 +225,12 @@ test.describe('download settings', () => {
     await expect.poll(() => page.evaluate(() => {
       const store = window.$store
       return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
-    })).toEqual(['Podcast', 'Podcast Copy'])
+    })).toEqual(['Podcast', 'Podcast copy'])
   })
 
   test('automatic download types wrap translated labels across breakpoints', { tag: '@scale' }, async ({ page }) => {
     await goToSettingsSection(page, 'download')
-    await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+    await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
     const manager = page.locator('.settingsSubpageContent')
     const channel = manager.locator('.channelRule').first()
     await channel.locator('.channelToggle .switch-label').click()
@@ -255,7 +255,7 @@ test.describe('download settings', () => {
 
   test('clamps the automatic download manager after dynamic content changes', { tag: '@scale' }, async ({ app, page }) => {
     await goToSettingsSection(page, 'download')
-    await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+    await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
 
     const manager = page.locator('.settingsSubpageContent')
     const search = manager.getByRole('searchbox', { name: 'Search channels' })
@@ -316,7 +316,7 @@ test.describe('download settings', () => {
 
     const { page: relaunchedPage } = await app.relaunch()
     await goToSettingsSection(relaunchedPage, 'download')
-    await expect(relaunchedPage.getByRole('button', { name: 'Manage Automatic Downloads (1)' })).toBeVisible()
+    await expect(relaunchedPage.getByRole('button', { name: 'Manage automatic downloads (1)' })).toBeVisible()
   })
 })
 

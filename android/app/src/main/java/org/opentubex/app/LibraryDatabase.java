@@ -89,6 +89,21 @@ final class LibraryDatabase implements AutoCloseable {
         open();
     }
 
+    /**
+     * Changes whenever a write commits, through this connection or another
+     * one, such as the renderer that syncs in the background.
+     */
+    synchronized String changeStamp() {
+        open();
+        return queryLong("PRAGMA data_version") + ":" + queryLong("SELECT total_changes()");
+    }
+
+    private long queryLong(String sql) {
+        try (SQLiteStatement statement = connection.prepare(sql)) {
+            return statement.step() ? statement.getLong(0) : 0;
+        }
+    }
+
     /** Runs statements in order; with {@code transaction}, all of them commit or none does. */
     synchronized JSONArray execute(JSONArray list, boolean transaction) throws JSONException {
         open();

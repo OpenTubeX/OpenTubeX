@@ -38,7 +38,7 @@ test.use({
 
 test('shows channel options before saving and preserves rapid edits', async ({ app, page }) => {
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
   await delayNextRuleWrite(app)
 
   const alpha = page.locator('.channelRule', { has: page.getByRole('checkbox', { name: 'Alpha Channel', exact: true }) })
@@ -76,7 +76,7 @@ test('shows channel options before saving and preserves rapid edits', async ({ a
 
 test('persists queued edits after the user activation window expires', async ({ app, page }) => {
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
   await delayNextRuleWrite(app)
   const alpha = page.locator('.channelRule').filter({ hasText: 'Alpha Channel' })
   const beta = page.locator('.channelRule').filter({ hasText: 'Beta Channel' })
@@ -115,7 +115,7 @@ test('persists queued edits after the user activation window expires', async ({ 
 
 test('honors a newer rules update from another settings writer', async ({ app, page }) => {
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
   await delayNextRuleWrite(app)
   const alpha = page.locator('.channelRule').filter({ hasText: 'Alpha Channel' })
   const beta = page.locator('.channelRule').filter({ hasText: 'Beta Channel' })
@@ -149,7 +149,7 @@ test('preserves an intervening unsubscribe cleanup when the editor changes again
     }))
   }, { alphaId: ALPHA_CHANNEL_ID, betaId: BETA_CHANNEL_ID })
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (2)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (2)' }).click()
   await delayNextRuleWrite(app)
   const alpha = page.locator('.channelRule').filter({ hasText: 'Alpha Channel' })
   const beta = page.locator('.channelRule').filter({ hasText: 'Beta Channel' })
@@ -176,7 +176,7 @@ test('preserves an intervening unsubscribe cleanup when the editor changes again
 
 test('does not re-enable a removed rule through a later field edit', async ({ app, page }) => {
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
   await delayNextRuleWrite(app)
   const alpha = page.locator('.channelRule').filter({ hasText: 'Alpha Channel' })
   await alpha.getByText('Alpha Channel', { exact: true }).click()
@@ -200,7 +200,7 @@ test('does not re-enable a removed rule through a later field edit', async ({ ap
 
 test('restores the last saved channel rules when a later edit fails', async ({ app, page }) => {
   await goToSettingsSection(page, 'download')
-  await page.getByRole('button', { name: 'Manage Automatic Downloads (0)' }).click()
+  await page.getByRole('button', { name: 'Manage automatic downloads (0)' }).click()
   await app.electronApp.evaluate(({ ipcMain }) => {
     const original = ipcMain._invokeHandlers.get('db-settings')
     let writes = 0

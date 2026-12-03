@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Tema, layout, navigering och videolistor
     Content appearance: Videolistor och miniatyrbilder
     Layout: Layout
-    Playback Description: Standardinställningar för spelaren, undertexter och inställningar per kanal
+    Playback Description: "Kvalitet, buffring, spelarkontroller, undertexter och inställningar per kanal"
     Subscriptions Description: Uppdatering av flöden, aviseringar om nya videor och RSS-flöden
     Downloads Description: Nedladdningsmapp, mallar, automatiska nedladdningar och miniatyrbilder
     Focus: Fokus
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Konton och synkronisering"
     Accounts and Sync Description: "YouTube-konto, konto på synkroniseringsservern och parkoppling av enheter"
     Advanced: Avancerat
-    Advanced Description: Serverdelar, buffring, externa verktyg, proxy och diagnostik
+    Advanced Description: "Serverdelar, externa verktyg, proxy och diagnostik"
     Alternative providers: Leverantörer av video och metadata
     Providers: Leverantörer
     System: System
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Flera flikar läses in
       Unloading Tabs: Flera flikar frigörs
       Refreshing All Feeds: Många prenumerationer uppdateras
-    Remember Tab Navigation History: Kom ihåg navigeringshistoriken för flikar
+    Remember Tab Navigation History: "Kom ihåg flikarnas bakåt- och framåthistorik"
     New Tab Position:
       New Tab Position: Öppna nya flikar
       At the end: Sist
@@ -672,10 +672,10 @@ Settings:
       All Languages: Alla språk
       Readable Languages: Språk du kan läsa
     Playlist View Type:
-      Playlist View Type: Visningstyp för spellistor
+      Playlist View Type: "Layout för spellistor"
     Show Thumbnail Previews: Visa förhandsgranskning av miniatyrbilder
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Extra åtgärdsknapp på miniatyrbilder
+      Extra Thumbnail Action Button: "Extra knapp på miniatyrbilder"
       None: Ingen
       Mark as Watched: Markera som sedd
       Copy YouTube Link: Kopiera YouTube-länk
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Surfplatta'
     Video View Type:
       Full Width: Full bredd
-      Per-Page View Types: Visningslägen per sida
+      Per-Page View Types: "Layouter per sida"
       Global Setting: Använd den globala inställningen ({viewType})
       For Page: Visningsläge för videor i {page}
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Innehållsspråk
       App Language: Appspråk
   Context Menu Search Settings:
-    Context Menu Search Settings: Sökning från snabbmenyn
+    Context Menu Search Settings: "Sök efter markerad text"
     Description: Välj vilka sökmotorer som visas när du högerklickar på markerad text. Sökningar öppnas i din standardwebbläsare.
     Icon Hint: När du aktiverar en sökmotor kontaktas dess webbplats för att läsa in webbplatsikonen.
     Engine Name: Sökmotorns namn
@@ -774,7 +774,7 @@ Settings:
       Bar: Stapel
       Dot: Punkt (klassisk)
     UI Density:
-      UI Density: "Gränssnittets täthet"
+      UI Density: "Avstånd"
       Compact: "Kompakt"
       Default: "Standard"
       Comfortable: "Luftig"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Flytta Nedladdningar till apphuvudet
     Move Settings to App Header: Flytta Inställningar till apphuvudet
     Hide Side Bar on Watch Pages: Dölj sidofältet på visningssidor
-    UI Roundness: Gränssnittets rundning
+    UI Roundness: "Hörnrundning"
     Scrollbar Width: Rullningslistens bredd
     Scroll Speed: Rullningshastighet
     Animation Speed: Animeringshastighet
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Vågrätt nederst
       Vertical Left: Lodrätt till vänster
       Vertical Right: Lodrätt till höger
-    Show Toast Timeout Indicator: Visa tidsindikator i popupmeddelanden
-    Use Grid Player Menu: Använd rutnätsmeny i spelaren
+    Show Toast Timeout Indicator: "Visa hur länge popupmeddelanden visas"
+    Use Grid Player Menu: "Visa spelarmenyn som ett rutnät"
     Show Progress as Notification: Visa förlopp som avisering
     Operation in Progress: Åtgärd pågår
     Toast Position:
-      Test Toast: Testavisering
-      Toast Position: Placering av popupmeddelanden
+      Test Toast: "Visa ett testmeddelande"
+      Toast Position: "Placering av popupmeddelanden"
       Bottom Left: Nederst till vänster
       Bottom Center: Nederst i mitten
       Bottom Right: Nederst till höger
@@ -967,7 +967,7 @@ Settings:
     Minimum Pause Before Rewinding: "Minsta paus före tillbakaspolning"
     Mono Audio: 'Monoljud'
     Normalize Loudness: 'Normalisera ljudstyrka'
-    Pause on Stream Recovery: "Pausa vid återställning av ström"
+    Pause on Stream Recovery: "Pausa efter uppspelningsfel"
     Pause When Muted: "Pausa vid ljud av"
     Buffering:
       Buffering: Buffring
@@ -1066,8 +1066,8 @@ Settings:
     Keep Playing After Leaving Video: Fortsätt spela när du lämnar en video
     Keep Player Visible When Scrolling: Håll spelaren synlig när du rullar
     Keep Player Visible When Scrolling Tooltip: Spelaren fästs bara så länge den tar upp högst halva fönstrets höjd. Annars, till exempel på telefoner i liggande läge eller i breda fönster, visas minispelaren i stället.
-    Multiply Seek Interval by Playback Rate: Multiplicera hoppintervallet med uppspelningshastigheten
-    Show Playback Rate Adjusted Timestamp: Visa tidsangivelse justerad efter uppspelningshastigheten
+    Multiply Seek Interval by Playback Rate: "Hoppa längre vid högre hastigheter"
+    Show Playback Rate Adjusted Timestamp: "Visa tider justerade efter uppspelningshastigheten"
     Use YouTube-style Shorts: Använd Shorts i YouTube-stil
     Loop Shorts: Repetera Shorts
     Autoplay Next Short: Spela upp nästa Short automatiskt
@@ -1075,7 +1075,7 @@ Settings:
     Skip Silence: Hoppa över tystnad
     Enable Skip Silence by Default: Hoppa över tystnad som standard
     Enable Video Zoom: Aktivera videozoom
-    Enable Seek History: Aktivera hopphistorik
+    Enable Seek History: "Kom ihåg varifrån du hoppade"
     Voice-over Translation:
       Title: Dubbningsöversättning
       Attribution: (drivs av Yandex)
@@ -1124,6 +1124,7 @@ Settings:
       Timestamp Notes: Tidsstämpelanteckningar
       Volume: Volym
       Seeking: Spolning
+      Video and Audio: "Video och ljud"
     Enable FCast: "Aktivera FCast"
     Screenshot:
       Legacy Formats: "Äldre format"
@@ -1160,6 +1161,13 @@ Settings:
       Cast To: Casta till
       Hide Video Description: Gör videon svart medan den fortsätter spelas upp
     Auto Select Dubs: Spela upp videor på språk du inte kan läsa med dubbning
+    Data Saver:
+      Data Saver: "Datasparläge"
+      Description: "Använder mindre data genom lägre videokvalitet, mindre miniatyrbilder och mindre buffring."
+      Off: "Av"
+      Metered: "På nätverk med begränsad data"
+      Always: "Alltid"
+      Custom: "Anpassat"
   Channel Settings:
     Channel Settings: Kanalinställningar
     Channel Settings Description: Kom ihåg inställningarna du väljer när du tittar för varje enskild kanal och använd dem nästa gång du tittar på en av kanalens videor.
@@ -1329,7 +1337,7 @@ Settings:
     Week Starts On: Veckan börjar på
     Cache Video Metadata: Metadatahistorik
     Cache Video Metadata Tooltip: Sparar alla versioner av metadata som stöds för videor du besöker, inklusive titlar, miniatyrbilder och beskrivningar. Sparar även titlarna som visas i dina prenumerationsflöden. Funktionen är inaktiverad som standard eftersom metadatahistoriken använder mer diskutrymme.
-    Watched Percentage Threshold: Procentgräns för sedd video
+    Watched Percentage Threshold: "Räkna videor som sedda efter"
     Watched Percentage Threshold Tooltip: Videor markeras som sedda när den valda procentandelen har nåtts och högst 2 minuter återstår. Vid 0 % markeras de när uppspelningen börjar. Vid 100 % markeras de när uppspelningen slutar.
     Clear Video Metadata Cache: Rensa cacheminnet för videometadata
     Are you sure you want to clear the video metadata cache?: Vill du rensa cachade videotitlar, miniatyrbilder och beskrivningar?
@@ -1352,7 +1360,7 @@ Settings:
     Clear Download History Confirmation: Rensa alla slutförda nedladdningsposter?
     Download Files Stay On Disk: Nedladdade filer finns kvar på disken, men visas inte längre på sidan Nedladdningar.
     Clear Records: Rensa poster
-    Replaceable Caches: Återskapningsbara cacheminnen
+    Replaceable Caches: "Tillfälliga data"
     Application Caches: Appens cacheminnen
     Browser Caches: Webbläsarens cacheminnen
     Browser Caches Hint: Chromiums cacheminnen för HTTP, GPU, kod, shaders, service workers och ordlistor.
@@ -1366,17 +1374,17 @@ Settings:
     Clear Subscription Feed Cache: Rensa cacheminnet för prenumerationer och flöden
     Clear Subscription Feed Cache Confirmation: Rensa cacheminnet för prenumerationer och flöden?
     Subscription Feed Cache Effect: Prenumerationsflöden kan se tomma ut tills de uppdateras. Dina prenumerationer och profiler ändras inte.
-    Session Search Cache: Cacheminne för sessionssökningar
+    Session Search Cache: "Senaste sökresultat"
     In Memory: I minnet
     Session Search Cache Description: '{count} sökning lagras i minnet för snabbare bakåtnavigering. Cacheminnet tas bort när OpenTubeX stängs. | {count} sökningar lagras i minnet för snabbare bakåtnavigering. Cacheminnet tas bort när OpenTubeX stängs.'
     Clear Session Search Cache: Rensa cacheminnet för sessionssökningar
     Clear Session Search Cache Confirmation: Rensa cacheminnet för sessionssökningar?
     Session Search Cache Effect: Cachade resultatsidor tas bort. Den sparade sökhistoriken ändras inte.
-    HTTP Cache: HTTP-cache
+    HTTP Cache: "Nätverkscache"
     HTTP Cache Description: Electron lagrar nätverkssvar på disken så att upprepade förfrågningar kan läsas in utan att samma data hämtas igen. OpenTubeX återskapar cacheminnet vid behov.
     Managed By Electron: Hanteras av Electron
-    Clear HTTP Cache: Rensa HTTP-cache
-    Clear HTTP Cache Confirmation: Rensa Electrons HTTP-cache?
+    Clear HTTP Cache: "Rensa nätverkscache"
+    Clear HTTP Cache Confirmation: "Rensa nätverkscachen?"
     HTTP Cache Effect: Bilder och andra nätverksresurser kan läsas in långsammare en gång medan cacheminnet byggs upp igen.
     Tab Image Cache: Miniatyrbilder för flikar och kanalavatarer
     Tab Image Cache Description: Lagrar förhandsvisningsbilder och kanalavatarer för öppna och återställda flikar. OpenTubeX återskapar dem när flikarna används.
@@ -1425,7 +1433,7 @@ Settings:
     Fetch Feed on Startup: Hämta flöde vid start
     Show New Content Feed: Visa flöde med nytt innehåll
     RSS Feeds: RSS-flöden
-    Enable RSS Feeds: Aktivera RSS-flöden för andra plattformar
+    Enable RSS Feeds: "Följ RSS-flöden från andra webbplatser"
     Manage RSS Feeds: Hantera RSS-flöden
     Show New Content Indicators: Visa indikatorer för nytt innehåll
     Show Scheduled Live Streams / Premieres First: Visa schemalagda liveströmmar och premiärer först
@@ -1496,7 +1504,7 @@ Settings:
       Hide: Dölj
       Collapsed: Komprimerade
       Expanded: Expanderade
-    Playing Interface Hide Delay: Fördröjning innan gränssnittet döljs under uppspelning
+    Playing Interface Hide Delay: "Dölj kontroller under uppspelning efter"
     Hide Startup Splash: Dölj startskärm
     Hide Header Sync Indicator: Dölj synkroniseringsindikatorn i apphuvudet
     Hide Repeat Stats: Dölj upprepningsstatistik
@@ -1516,8 +1524,8 @@ Settings:
     Hide Paid Promotion Badge: Dölj märket för betald marknadsföring
     Show Player Controls: Visa spelarkontroller
     Show Video Title: Visa videotitel
-    Show Bottom Right Actions Dock: Visa åtgärdsfältet längst ned till höger
-    Paused Interface Hide Delay: Fördröjning innan pausgränssnittet döljs
+    Show Bottom Right Actions Dock: "Visa åtgärderna längst ned till höger"
+    Paused Interface Hide Delay: "Dölj kontroller vid paus efter"
     Rows:
       Video Lists: Videolistor
       Video Lists Description: Flöden, sökresultat, kanalsidor och Kommer härnäst
@@ -1537,7 +1545,7 @@ Settings:
       Watched in Subscriptions: Sedda videor i prenumerationer
       Watched in Search and Recommendations: Sedda videor i sökningar och rekommendationer
       Startup Splash: Startskärm
-      Header Sync Indicator: Synkroniseringsindikator i apphuvudet
+      Header Sync Indicator: "Synkroniseringsstatus"
       Featured Channels: Utvalda kanaler
       Likes and Dislikes: Gilla- och ogillamarkeringar
       Comment Likes: Gillamarkeringar på kommentarer
@@ -1553,6 +1561,13 @@ Settings:
       Full Screen Video Title: Videotitel i helfönster och helskärm
     Show Watch Dates: Visa visningsdatum
     Minimum Views in Search Results: Minsta antal visningar i sökresultat
+    Level:
+      Level: "Dölj distraktioner"
+      Description: "Lätt döljer rekommendationer. Strikt döljer även kommentarer, livechatt, antal visningar, gillamarkeringar och prenumeranter samt Shorts."
+      Off: "Av"
+      Light: "Lätt"
+      Strict: "Strikt"
+      Custom: "Anpassat"
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -1824,10 +1839,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visa alltid DeArrow-märke
     Segment Categories: Segmentkategorier
+    Enable SponsorBlock Description: "Hoppar över sponsrade segment, intron och andra delar av videor som SponsorBlock-gemenskapen har markerat."
+    Enable SponsorBlock Submission Description: "Låter dig markera segment i spelaren och dela dem med andra tittare."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktivera Return YouTube Dislike
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Visar uppskattat antal ogillamarkeringar från projektet Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: Felaktigt lösenord
     Unlock: Lås upp
@@ -1847,7 +1865,7 @@ Settings:
     Off: "Av"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Dölj kanaler med AI-skräp
+    Hide AI Slop Channels: "Dölj kanaler som publicerar lågkvalitativa AI-videor"
     Hide AI Slop Channels Tooltip: Döljer kanaler på den gemenskapsunderhållna AiSList-blockeringslistan (aisloplist.com) i sökresultat, Populärt just nu och rekommendationer, och märker videor från kanaler på dess varningslista. Prenumerationer påverkas inte. Listorna laddas ned från GitHub en gång om dagen och gäller bara resultat som läses in med det lokala API:et.
     Downloading: Laddar ned listorna…
     Failed to Download: Det gick inte att ladda ned listorna
@@ -1873,6 +1891,69 @@ Settings:
     Earn Channel Points: "Tjäna kanalpoäng och tittarsviter"
     Synced: Synkroniserat med Twitch
     Sync Failed: "Det gick inte att synkronisera med Twitch: {error}"
+  Advanced Options: "Avancerade alternativ"
+  Related Settings: "Relaterade inställningar"
+  Turn Off Elsewhere: "Stäng av ”{setting}” under {location} för att ändra detta."
+  Turn On Elsewhere: "Slå på ”{setting}” under {location} för att ändra detta."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "annonser, reklam, sponsorer, hoppa över sponsorer, intron, outron, egenreklam"
+      UseDeArrowTitles: "klickbete, clickbait, vilseledande titlar"
+      UseDeArrowThumbnails: "klickbete, clickbait, vilseledande miniatyrbilder"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "ogillamarkeringar, dislikes, antal ogilla, betyg"
+    Theme Settings:
+      Theme and Colors: "mörkt läge, ljust läge, nattläge, färger, tema"
+      Font Size: "textstorlek, större text, mindre text, typsnitt"
+      UI Scale: "zoom, storlek, större, mindre, skala"
+      TV Layout: "tv, television, fjärrkontroll, soffa"
+    Parental Control Settings:
+      Show Family Friendly Only: "barn, familj, barnsäkerhet, föräldrakontroll"
+    General Settings:
+      Locale Preference: "språk, visningsspråk, svenska"
+      Reduced Motion:
+        Reduced Motion: "animationer, åksjuka, rörelsekänslighet"
+      Data Saver Thumbnails: "mobildata, spara data, datapott"
+      Check for Updates: "uppdatering, ny version"
+      Default Landing Page: "startsida, hemsida"
+    Player Settings:
+      Default Quality:
+        Default Quality: "upplösning, kvalitet, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobildata, datapott, bandbredd, spara data, långsamt internet"
+      Buffering:
+        Preset: "hackar, laggar, jämn uppspelning, mobildata, buffring"
+      Turn on Subtitles by Default: "undertexter, textning, CC"
+      Play Next Video: "autouppspelning, nästa video, spela upp härnäst"
+      Autoplay Videos: "autouppspelning, börja spela"
+      Use YouTube-style Shorts: "reels, korta videor, vertikala videor"
+      Default Playback Rate: "hastighet, snabbare, långsammare"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, flytande fönster, minispelare, bild-i-bild"
+      Normalize Loudness: "volym, högt, tyst, ljudnivå"
+    Privacy Settings:
+      Remember History: "visningshistorik, spårning, integritet"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, censur, proxy"
+    Download Settings:
+      Enable Downloads: "offline, spara videor, ladda ner"
+    Password Settings:
+      Set Password: "lås, PIN-kod, skydda inställningar, lösenord"
+    Distraction Free Settings:
+      Level:
+        Level: "fokusläge, minimalt, rekommendationer, kommentarer"
+      Digital Wellbeing:
+        Grayscale: "svartvitt, gråton"
+        Daily Watch Time Limit: "skärmtid, tidsgräns"
+        Take a Break Reminder: "skärmtid, paus"
+        Bedtime Reminder: "sömn, natt, läggdags"
+      Blocked Items:
+        Blocked Items: "blockera, blocklista"
+      Hide Channels: "blockera kanaler, blocklista"
+    Sync Settings:
+      Enable Sync: "andra enheter, telefon, dator, mobil"
+    Data Settings:
+      Export backup: "flytta till ny enhet, spara data, säkerhetskopia"
 Tutorial:
   Skip: Hoppa över
   Next: Nästa
@@ -2702,7 +2783,6 @@ Tooltips:
     Voice-over Translation: Skickar videons ID, längd och valt språk till Yandex inofficiella tjänst för dubbningsöversättning när du begär en översättning. Funktionen är inaktiverad som standard.
     Hold to Speed Up: Håll ned mellanslagstangenten eller vänster musknapp över spelaren för att tillfälligt multiplicera den aktuella uppspelningshastigheten med det valda värdet.
     Ambient Mode: Tonar ut videons färger i området runt spelaren.
-    Default Volume: Inaktiverat medan Kom ihåg volymen är aktiverat. Stäng av Kom ihåg volymen för att ange en fast startvolym för varje video.
     Parallel Segment Loading: |
       Antal video- och ljudsegment som ska läsas in samtidigt före uppspelningen.
       Högre värden kan hjälpa vid långsamma eller instabila anslutningar men använder mer bandbredd och minne.
@@ -2774,8 +2854,8 @@ Tooltips:
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.
     Visible Search Suggestions: "Anger hur många poster från sökhistoriken och förslag sökfältet visar innan listan behöver rullas. Listan sträcker sig aldrig förbi fönstrets nederkant."
     Tab Width: Ger alla flikar i det vågräta flikfältet samma bredd. Automatiskt anpassar bredden på varje flik efter dess titel.
-    Thumbnail Size: "Skalar videominiatyrer i rutnät och listor. Rutnät med ett fast antal kolumner eller vytypen Full bredd fyller i stället varje rad, så där ändrar reglaget bara listminiatyrer och Shorts. I fönster i telefonstorlek är rutnätsminiatyrer begränsade till 100 %."
-    Playlist Thumbnail Size: "Skalar videominiatyrer på spellistesidor. Rutnät med ett fast antal kolumner eller vytypen Full bredd fyller i stället varje rad, så där ändrar reglaget bara listminiatyrer och Shorts. I fönster i telefonstorlek är rutnätsminiatyrer begränsade till 100 %."
+    Thumbnail Size: "Skalar videominiatyrer i rutnät och listor. Rutnät med ett fast antal kolumner eller layouten Full bredd fyller i stället varje rad, så där ändrar reglaget bara listminiatyrer och Shorts. I fönster i telefonstorlek är rutnätsminiatyrer begränsade till 100 %."
+    Playlist Thumbnail Size: "Skalar videominiatyrer på spellistesidor. Rutnät med ett fast antal kolumner eller layouten Full bredd fyller i stället varje rad, så där ändrar reglaget bara listminiatyrer och Shorts. I fönster i telefonstorlek är rutnätsminiatyrer begränsade till 100 %."
     UI Density: "Ändrar avstånden i listor, menyer, sidofältet och Inställningar."
     Show Progress as Notification: Visar en beständig avisering med aktuellt förlopp för bakgrundsåtgärder, exempelvis uppdatering av prenumerationer och nedladdning av hanterade verktyg, i stället för det globala förloppsfältet.
     Always Show Scrollbars: Håller rullningslisterna synliga hela tiden. När funktionen är inaktiverad tonas de bort en kort stund efter att du slutat röra musen och visas igen så snart du rör den.

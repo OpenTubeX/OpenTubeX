@@ -2087,7 +2087,7 @@ test('external media applies and saves the playback settings of its platform cha
 
   await video.evaluate(element => { element.playbackRate = 1.5 })
   await page.locator(`${activeTab} .externalMediaDetails`).getByRole('button', { name: 'Save channel setting…', exact: true }).click()
-  await page.locator('.channelSettingRow').filter({ hasText: 'Playback Speed' }).locator('.channelSettingSave').click()
+  await page.locator('.channelSettingRow').filter({ hasText: 'Playback speed' }).locator('.channelSettingSave').click()
   await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getChannelPlaybackSpeeds)))
     .toEqual({ 'twitch:testchannel': 1.5, other: 1.25 })
 })

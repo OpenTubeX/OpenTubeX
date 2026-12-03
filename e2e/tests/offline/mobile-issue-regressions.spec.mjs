@@ -5,7 +5,7 @@ test.use({ seed: { settings: { thumbnailSize: 100, fetchSubscriptionsAutomatical
 test('touch sliders allow scrolling without changing settings', { tag: '@scale' }, async ({ app, page }) => {
   await setWindowSize(app, page, { width: 480, height: 850 })
   await goToSettingsSection(page, 'content-appearance')
-  const slider = page.getByRole('slider', { name: /^Thumbnail Size:/ })
+  const slider = page.getByRole('slider', { name: /^Thumbnail size:/ })
   await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -106,7 +106,7 @@ test('header sync indicator follows active sync stages, opens sync settings, and
   await page.evaluate(() => window.$store.commit('setSyncServerProgress', { stage: 'history' }))
   await expect(indicator).toHaveAccessibleName('Sync: Syncing watch history…')
   const focusSettings = await goToSettingsSection(page, 'focus')
-  const hideIndicator = focusSettings.getByRole('checkbox', { name: 'Hide Header Sync Indicator' })
+  const hideIndicator = focusSettings.getByRole('checkbox', { name: 'Hide header sync indicator' })
   await expect(hideIndicator).not.toBeChecked()
   await hideIndicator.click()
   await expect(hideIndicator).toBeChecked()

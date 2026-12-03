@@ -64,7 +64,7 @@ test.describe('channel settings', () => {
   test('configures saved channel setting sync beside the manager and in its breadcrumb', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
 
-    const manageButton = page.getByRole('button', { name: 'Manage Saved Channels (1)' })
+    const manageButton = page.getByRole('button', { name: 'Manage saved channels (1)' })
     const manageControls = manageButton.locator('..')
     const disableSync = manageControls.getByRole('button', {
       name: 'Stop syncing saved channel settings'
@@ -106,7 +106,7 @@ test.describe('channel settings', () => {
 
   test('adds subscriptions without saved channel settings', async ({ attachScreenshot, page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
 
     const settingsWindow = page.locator('.settingsWindow')
     const addChannel = settingsWindow.getByRole('button', { name: 'Add subscribed channel' })
@@ -154,7 +154,7 @@ test.describe('channel settings', () => {
 
   test('keeps the subscribed-channel picker open when initialization fails', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
     await page.evaluate(() => {
@@ -191,7 +191,7 @@ test.describe('channel settings', () => {
 
   test('shows a partially saved channel when initialization cannot roll back', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
     await page.evaluate(channelId => {
@@ -217,12 +217,12 @@ test.describe('channel settings', () => {
     const newChannel = page.locator('.settingsWindow .channelEntry', { hasText: NEW_CHANNEL_NAME })
     await expect(newChannel).toBeVisible()
     await expect(newChannel.locator('.channelPreference')).toHaveCount(1)
-    await expect(newChannel.getByRole('slider', { name: /Playback Speed/ })).toBeVisible()
+    await expect(newChannel.getByRole('slider', { name: /Playback speed/ })).toBeVisible()
   })
 
   test('preserves newer edits when initialization rolls back', async ({ page }) => {
     await goToSettingsSection(page, 'channel')
-    await page.getByRole('button', { name: 'Manage Saved Channels (1)' }).click()
+    await page.getByRole('button', { name: 'Manage saved channels (1)' }).click()
     await page.getByRole('button', { name: 'Add subscribed channel' }).click()
 
     await page.evaluate(() => {
@@ -240,7 +240,7 @@ test.describe('channel settings', () => {
     await picker.getByRole('button', { name: 'Close' }).click()
 
     const newChannel = page.locator('.settingsWindow .channelEntry', { hasText: NEW_CHANNEL_NAME })
-    const playbackSpeed = newChannel.getByRole('slider', { name: /Playback Speed/ })
+    const playbackSpeed = newChannel.getByRole('slider', { name: /Playback speed/ })
     await playbackSpeed.fill('1.5')
     await expect.poll(() => page.evaluate(channelId => {
       const settings = window.$store.state.settings

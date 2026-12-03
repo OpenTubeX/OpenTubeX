@@ -546,7 +546,7 @@ test('player shortcuts do not run while typing in focused inputs or selects', as
   expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
   await goTo(page, 'settings')
 
-  const region = page.getByRole('combobox', { name: 'Region for Trending' })
+  const region = page.getByRole('combobox', { name: 'Region for trending' })
   await region.focus()
   await expect(region).toHaveAttribute('aria-expanded', 'false')
   await region.pressSequentially('kenya')
