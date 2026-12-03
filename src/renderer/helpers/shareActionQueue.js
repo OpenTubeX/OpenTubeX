@@ -44,6 +44,8 @@ export function drainShareActions(run, accepts = () => true) {
       drainAgain = false
       const actions = (await pendingShareActions()).filter(accepts)
       for (const entry of actions) {
+        // The app may have switched profiles while an earlier one ran.
+        if (!accepts(entry)) continue
         let message = null
         try {
           message = await run(entry)

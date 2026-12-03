@@ -192,4 +192,12 @@ test('the share queue completes every action, also failed ones, and runs actions
   await queueModule.drainShareActions(async () => { throw new DOMException('Closing', 'AbortError') })
   assert.deepEqual(queue.map(entry => entry.id), ['other'])
   assert.equal(completed.length, 3)
+  // Switching profiles while an action runs leaves the next one of the old profile queued.
+  queue.splice(0, queue.length, { id: 'first', action: 'favorites', text: shared, scope: 'p1' }, { id: 'second', action: 'queue', text: shared, scope: 'p1' })
+  let active = 'p1'
+  await queueModule.drainShareActions(async () => {
+    active = 'p2'
+    return 'saved'
+  }, entry => entry.scope === active)
+  assert.deepEqual(queue.map(entry => entry.id), ['second'])
 })
