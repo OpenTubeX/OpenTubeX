@@ -6,22 +6,18 @@ Color Picker:
   Hex Color: Цвят в шестнадесетичен формат
   Apply Color: Приложи
   Reset Color: Нулирай
-  Copy Color: Копирай
   Copy From Another Color: Копирай от друг цвят
   Color Copied: Цветът е копиран
   Invalid Color: Въведете валиден цвят в шестнадесетичен формат
   Clipboard Unavailable: Системният буфер не е достъпен
   Saturation and Brightness: Наситеност и яркост
-New Tab: Нов раздел
 Maximize: Максимизиране
-Restore: Възстановяване
 Close Tab: Затваряне на раздела
 App Menu:
   About App: Относно {appName}
   Services: Услуги
   Hide App: Скриване на {appName}
   Hide Others: Скриване на останалите
-  Show All: Показване на всички
   Quit App: Изход от {appName}
   Reopen Closed Window: Повторно отваряне на затворен прозорец
   Paste and Match Style: Поставяне със съвпадащ стил
@@ -99,23 +95,15 @@ Stats:
   All devices: Всички устройства
   Stats: Статистика
   Watch time summary: Обобщение на времето за гледане
-  Today: Днес
-  This week: Тази седмица
   Total watch time: Общо време за гледане
   Daily average: Средно на ден
   So far today: Досега днес
   Since: От {day}
   All recorded time: Цялото отчетено време
   Per calendar day: На календарен ден
-  Day by day: По дни
   Highest: 'Най-много: {duration}'
-  Week by week: По седмици
-  Last 14 days: Последните 14 дни
-  Last 8 weeks: Последните 8 седмици
   Weekly chart aria: Седмично време за гледане през последните 8 седмици
   Period: Период
-  Last 7 days: Последните 7 дни
-  Last 30 days: Последните 30 дни
   Last 90 days: Последните 90 дни
   Last 12 months: Последните 12 месеца
   All time: За цялото време
@@ -3320,8 +3308,6 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Търсене в Twitch"
   Search Placeholder: "Категории и канали"
-New Incognito Tab: Нов раздел „инкогнито“
-Incognito Tab: Раздел „инкогнито“
 Text Translation:
   Translating, please wait: Превежда се. Моля, изчакайте…
   Translation failed: Преводът е неуспешен
