@@ -322,12 +322,21 @@ jobs:
         " "$tests_json" "${{ matrix.shard }}" "${{ matrix.shardTotal }}" > "$test_list"
         test_args+=("--test-list=$test_list")
 
-        xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' pnpm exec playwright test -c e2e/playwright.config.mjs "${test_args[@]}"
+        # YouTube puts the address that made a request into its googlevideo
+        # URLs, which is the proxy's in network runs, so the public log hides it
+        # like the uploaded report (see redactProxyAddress.mjs).
+        xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' pnpm exec playwright test -c e2e/playwright.config.mjs "${test_args[@]}" 2>&1 |
+          sed -u -E 's/(([?&]|\\u0026|%26)ip=|\/ip\/|remoteHost\\?":\\?")[0-9A-Fa-f.:%]+/\1redacted/g'
       shell: bash
 
     - name: Stop sync server
       if: ${{ always() && matrix.project == 'network' }}
       run: docker compose -f e2e/sync-server/compose.yml down -v
+      shell: bash
+
+    - name: Hide the YouTube proxy's address in the report
+      if: ${{ !cancelled() && steps.youtube_proxy_check.outputs.proxy != '' }}
+      run: node _scripts/redactProxyAddress.mjs e2e/report e2e/results
       shell: bash
 
     # Upload on flaky-but-green runs too, so first-attempt failures
