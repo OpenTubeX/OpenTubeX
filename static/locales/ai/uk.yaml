@@ -530,7 +530,7 @@ Settings:
     Appearance Description: Тема, макет, навігація та списки відео
     Content appearance: Списки відео й мініатюри
     Layout: Компонування
-    Playback Description: Типові налаштування програвача, субтитри й налаштування для кожного каналу
+    Playback Description: "Якість, буферизація, елементи керування програвачем, субтитри й налаштування для кожного каналу"
     Subscriptions Description: Оновлення стрічок, сповіщення про нові відео та RSS-стрічки
     Downloads Description: Тека завантажень, шаблони, автоматичні завантаження й мініатюри
     Focus: Фокус
@@ -543,7 +543,7 @@ Settings:
     Accounts and Sync: "Облікові записи та синхронізація"
     Accounts and Sync Description: "Обліковий запис YouTube, обліковий запис сервера синхронізації та з’єднання пристроїв"
     Advanced: Додатково
-    Advanced Description: Бекенди, буферизація, зовнішні інструменти, проксі й діагностика
+    Advanced Description: "Бекенди, зовнішні інструменти, проксі й діагностика"
     Alternative providers: Постачальники відео й метаданих
     Providers: Постачальники
     System: Система
@@ -633,7 +633,7 @@ Settings:
       Loading Tabs: Завантаженням кількох вкладок
       Unloading Tabs: Вивантаженням кількох вкладок
       Refreshing All Feeds: Оновленням багатьох підписок
-    Remember Tab Navigation History: Запам’ятовувати історію переходів між вкладками
+    Remember Tab Navigation History: "Запам’ятовувати історію переходів назад і вперед у вкладках"
     New Tab Position:
       New Tab Position: Відкривати нові вкладки
       At the end: У кінці
@@ -677,10 +677,10 @@ Settings:
       All Languages: Усі мови
       Readable Languages: Мови, які ви розумієте
     Playlist View Type:
-      Playlist View Type: Вигляд списку відтворення
+      Playlist View Type: "Макет списку відтворення"
     Show Thumbnail Previews: Показувати попередній перегляд мініатюр
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Додаткова кнопка дії на мініатюрі
+      Extra Thumbnail Action Button: "Додаткова кнопка на мініатюрах"
       None: Немає
       Mark as Watched: Позначити як переглянуте
       Copy YouTube Link: Копіювати посилання на YouTube
@@ -692,7 +692,7 @@ Settings:
       Tablet: 'Планшет'
     Video View Type:
       Full Width: На всю ширину
-      Per-Page View Types: Типи перегляду для сторінок
+      Per-Page View Types: "Макети для сторінок"
       Global Setting: Використовувати загальне налаштування ({viewType})
       For Page: Тип перегляду відео для «{page}»
     Grid Columns:
@@ -741,7 +741,7 @@ Settings:
       Content Language: Мова вмісту
       App Language: Мова застосунку
   Context Menu Search Settings:
-    Context Menu Search Settings: Пошук із контекстного меню
+    Context Menu Search Settings: "Пошук виділеного тексту"
     Description: Виберіть пошукові системи, які з’являтимуться після клацання правою кнопкою миші виділеного тексту. Результати пошуку відкриються в типовому браузері.
     Icon Hint: Після ввімкнення пошукової системи програма звернеться до її сайту, щоб завантажити піктограму.
     Engine Name: Назва пошукової системи
@@ -778,7 +778,7 @@ Settings:
       Bar: Смуга
       Dot: Крапка (класична)
     UI Density:
-      UI Density: "Щільність інтерфейсу"
+      UI Density: "Відступи"
       Compact: "Компактна"
       Default: "Типова"
       Comfortable: "Простора"
@@ -804,7 +804,7 @@ Settings:
     Move Downloads to App Header: Перемістити завантаження до заголовка програми
     Move Settings to App Header: Перемістити налаштування до заголовка програми
     Hide Side Bar on Watch Pages: Приховувати бічну панель на сторінках перегляду
-    UI Roundness: Заокруглення інтерфейсу
+    UI Roundness: "Заокруглення кутів"
     Scrollbar Width: Ширина смуги прокручування
     Scroll Speed: Швидкість прокручування
     Animation Speed: Швидкість анімації
@@ -825,13 +825,13 @@ Settings:
       Horizontal Bottom: Горизонтально внизу
       Vertical Left: Вертикально ліворуч
       Vertical Right: Вертикально праворуч
-    Show Toast Timeout Indicator: Показувати індикатор часу до зникнення сповіщення
-    Use Grid Player Menu: Використовувати сітчасте меню програвача
+    Show Toast Timeout Indicator: "Показувати, скільки часу залишаються спливні повідомлення"
+    Use Grid Player Menu: "Показувати меню програвача сіткою"
     Show Progress as Notification: Показувати поступ у сповіщенні
     Operation in Progress: Виконується операція
     Toast Position:
-      Test Toast: Тестове сповіщення
-      Toast Position: Розташування сповіщення
+      Test Toast: "Показати тестове повідомлення"
+      Toast Position: "Розташування спливних повідомлень"
       Bottom Left: Унизу ліворуч
       Bottom Center: Унизу посередині
       Bottom Right: Унизу праворуч
@@ -973,7 +973,7 @@ Settings:
     Normalize Loudness: 'Нормалізувати гучність'
     Default Media Format:
       Default Media Format: 'Типовий формат медіа'
-    Pause on Stream Recovery: "Призупиняти під час відновлення потоку"
+    Pause on Stream Recovery: "Призупиняти після помилок відтворення"
     Pause When Muted: "Призупиняти в разі вимкнення звуку"
     Buffering:
       Buffering: Буферизація
@@ -1076,8 +1076,8 @@ Settings:
     Keep Playing After Leaving Video: Продовжувати відтворення після виходу з відео
     Keep Player Visible When Scrolling: Залишати програвач видимим під час прокручування
     Keep Player Visible When Scrolling Tooltip: Плеєр закріплюється, лише поки займає не більше половини висоти вікна. Інакше, наприклад на телефонах в альбомній орієнтації або в широких вікнах, натомість показується мініплеєр.
-    Multiply Seek Interval by Playback Rate: Множити крок перемотування на швидкість відтворення
-    Show Playback Rate Adjusted Timestamp: Показувати час з урахуванням швидкості відтворення
+    Multiply Seek Interval by Playback Rate: "Перемотувати далі на вищій швидкості"
+    Show Playback Rate Adjusted Timestamp: "Показувати час, скоригований на швидкість відтворення"
     Use YouTube-style Shorts: Використовувати Shorts у стилі YouTube
     Loop Shorts: Зациклювати Shorts
     Autoplay Next Short: Автовідтворення наступного Short
@@ -1085,7 +1085,7 @@ Settings:
     Skip Silence: Пропускати тишу
     Enable Skip Silence by Default: Типово пропускати тишу
     Enable Video Zoom: Увімкнути масштабування відео
-    Enable Seek History: Увімкнути історію перемотування
+    Enable Seek History: "Запам’ятовувати, звідки ви перемотали"
     Voice-over Translation:
       Title: Закадровий переклад
       Attribution: (на базі Yandex)
@@ -1134,6 +1134,7 @@ Settings:
       Timestamp Notes: Нотатки з позначками часу
       Volume: Гучність
       Seeking: Перемотування
+      Video and Audio: "Відео й аудіо"
     Enable FCast: "Увімкнути FCast"
     Screenshot:
       Legacy Formats: "Застарілі формати"
@@ -1170,6 +1171,13 @@ Settings:
       Cast To: Транслювати на
       Hide Video Description: Робить відео чорним, поки воно продовжує відтворюватися
     Auto Select Dubs: Вмикати дубляж для відео мовами, яких ви не розумієте
+    Data Saver:
+      Data Saver: "Економія даних"
+      Description: "Використовує менше даних завдяки нижчій якості відео, меншим мініатюрам і меншій буферизації."
+      Off: "Вимкнено"
+      Metered: "У лімітних мережах"
+      Always: "Завжди"
+      Custom: "Власні налаштування"
   Channel Settings:
     Channel Settings: Налаштування каналів
     Channel Settings Description: Запам’ятовувати вибрані під час перегляду налаштування окремо для кожного каналу й застосовувати їх під час наступного перегляду його відео.
@@ -1339,7 +1347,7 @@ Settings:
     Week Starts On: Перший день тижня
     Cache Video Metadata: Історія метаданих
     Cache Video Metadata Tooltip: Зберігає всі версії підтримуваних метаданих відвіданих відео, зокрема заголовки, мініатюри й описи. Також зберігає заголовки, показані у стрічках підписок. Типово вимкнено, оскільки зберігання історії метаданих потребує більше місця на диску.
-    Watched Percentage Threshold: Поріг перегляду у відсотках
+    Watched Percentage Threshold: "Вважати відео переглянутим після"
     Watched Percentage Threshold Tooltip: Відео позначається як переглянуте після досягнення вибраного відсотка, якщо до кінця лишається не більше 2 хвилин. За значення 0% позначка з’являється на початку відтворення, а за 100% — після його завершення.
     Clear Video Metadata Cache: Очистити кеш метаданих відео
     Are you sure you want to clear the video metadata cache?: Очистити кешовані назви, мініатюри й описи відео?
@@ -1362,7 +1370,7 @@ Settings:
     Clear Download History Confirmation: Очистити всі записи про завершені завантаження?
     Download Files Stay On Disk: Завантажені файли залишаться на диску, але більше не відображатимуться на сторінці «Завантаження».
     Clear Records: Очистити записи
-    Replaceable Caches: Відновлювані кеші
+    Replaceable Caches: "Тимчасові дані"
     Application Caches: Кеші застосунку
     Browser Caches: Кеші браузера
     Browser Caches Hint: Кеші HTTP, GPU, коду, шейдерів, службових процесів і словників Chromium.
@@ -1376,17 +1384,17 @@ Settings:
     Clear Subscription Feed Cache: Очистити кеш підписок і стрічки
     Clear Subscription Feed Cache Confirmation: Очистити кеш підписок і стрічки?
     Subscription Feed Cache Effect: Стрічки підписок можуть бути порожніми до оновлення. Ваші підписки й профілі не зміняться.
-    Session Search Cache: Сеансовий кеш пошуку
+    Session Search Cache: "Нещодавні результати пошуку"
     In Memory: У пам’яті
     Session Search Cache Description: '{count} пошук кешовано в пам’яті для швидшого переходу назад. Цей кеш буде видалено після закриття OpenTubeX. | {count} пошуки кешовано в пам’яті для швидшого переходу назад. Цей кеш буде видалено після закриття OpenTubeX. | {count} пошуків кешовано в пам’яті для швидшого переходу назад. Цей кеш буде видалено після закриття OpenTubeX.'
     Clear Session Search Cache: Очистити сеансовий кеш пошуку
     Clear Session Search Cache Confirmation: Очистити сеансовий кеш пошуку?
     Session Search Cache Effect: Кешовані сторінки результатів буде видалено. Збережена історія пошуку не зміниться.
-    HTTP Cache: Кеш HTTP
+    HTTP Cache: "Мережевий кеш"
     HTTP Cache Description: Electron зберігає мережеві відповіді на диску, щоб під час повторних запитів не завантажувати ті самі дані знову. OpenTubeX відтворює цей кеш за потреби.
     Managed By Electron: Керується Electron
-    Clear HTTP Cache: Очистити кеш HTTP
-    Clear HTTP Cache Confirmation: Очистити кеш HTTP Electron?
+    Clear HTTP Cache: "Очистити мережевий кеш"
+    Clear HTTP Cache Confirmation: "Очистити мережевий кеш?"
     HTTP Cache Effect: Під час відновлення кешу зображення та інші мережеві ресурси один раз можуть завантажуватися повільніше.
     Tab Image Cache: Мініатюри вкладок і аватари каналів
     Tab Image Cache Description: Зберігає зображення попереднього перегляду й аватари каналів для відкритих і відновлених вкладок. OpenTubeX відтворює їх під час використання вкладок.
@@ -1435,7 +1443,7 @@ Settings:
     Fetch Feed on Startup: Отримувати стрічку під час запуску
     Show New Content Feed: Показувати стрічку нового вмісту
     RSS Feeds: RSS-стрічки
-    Enable RSS Feeds: Увімкнути RSS-стрічки для інших платформ
+    Enable RSS Feeds: "Стежити за RSS-стрічками інших вебсайтів"
     Manage RSS Feeds: Керування RSS-стрічками
     Show New Content Indicators: Показувати індикатори нового вмісту
     Show Scheduled Live Streams / Premieres First: Спочатку показувати заплановані прямі трансляції та прем’єри
@@ -1506,7 +1514,7 @@ Settings:
       Hide: Приховувати
       Collapsed: Згорнуті
       Expanded: Розгорнуті
-    Playing Interface Hide Delay: Затримка приховування інтерфейсу під час відтворення
+    Playing Interface Hide Delay: "Приховувати елементи керування під час відтворення через"
     Hide Startup Splash: Приховати початковий екран
     Hide Header Sync Indicator: Приховати індикатор синхронізації в заголовку застосунку
     Hide Repeat Stats: Приховати статистику повторів
@@ -1526,8 +1534,8 @@ Settings:
     Hide Paid Promotion Badge: Приховувати позначку платної реклами
     Show Player Controls: Показувати елементи керування програвачем
     Show Video Title: Показувати назву відео
-    Show Bottom Right Actions Dock: Показувати панель дій унизу праворуч
-    Paused Interface Hide Delay: Затримка приховування інтерфейсу під час паузи
+    Show Bottom Right Actions Dock: "Показувати дії внизу праворуч"
+    Paused Interface Hide Delay: "Приховувати елементи керування на паузі через"
     Add: Додати
     Remove: Видалити
     Hide Channel Shows: Приховати вкладку «Шоу» каналу
@@ -1550,7 +1558,7 @@ Settings:
       Watched in Subscriptions: Переглянуті відео в підписках
       Watched in Search and Recommendations: Переглянуті відео в пошуку й рекомендаціях
       Startup Splash: Початковий екран
-      Header Sync Indicator: Індикатор синхронізації в заголовку
+      Header Sync Indicator: "Стан синхронізації"
       Featured Channels: Пропоновані канали
       Likes and Dislikes: Вподобайки й невподобайки
       Comment Likes: Вподобання коментарів
@@ -1566,6 +1574,13 @@ Settings:
       Full Screen Video Title: Назва відео в режимі на все вікно й на весь екран
     Show Watch Dates: Показувати дати перегляду
     Minimum Views in Search Results: Мінімум переглядів у результатах пошуку
+    Level:
+      Level: "Приховування відволікань"
+      Description: "Легкий рівень приховує рекомендації. Суворий також приховує коментарі, живий чат, кількість переглядів, вподобань і підписників, а також Shorts."
+      Off: "Вимкнено"
+      Light: "Легкий"
+      Strict: "Суворий"
+      Custom: "Власні налаштування"
   Data Settings:
     Backup separate profile data: "Ця резервна копія також містить дані {count} окремого профілю, які буде відновлено в цей профіль. | Ця резервна копія також містить дані {count} окремих профілів, які буде відновлено в ці профілі. | Ця резервна копія також містить дані {count} окремих профілів, які буде відновлено в ці профілі."
     Subscription cache file: "Цей файл лише кешує відео з ваших підписок, а не самі канали. Натомість виберіть profiles.db або експорт підписок."
@@ -1850,10 +1865,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Завжди показувати значок DeArrow
     Segment Categories: Категорії сегментів
+    Enable SponsorBlock Description: "Пропускає спонсорські сегменти, вступи та інші частини відео, позначені спільнотою SponsorBlock."
+    Enable SponsorBlock Submission Description: "Дає змогу позначати сегменти в програвачі, щоб ділитися ними з іншими глядачами."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Увімкнути Return YouTube Dislike
     Return YouTube Dislike Url: URL API
+    Enable Return YouTube Dislike Description: "Показує приблизну кількість дизлайків із проєкту Return YouTube Dislike."
   Parental Control Settings:
     Disable Channel Links: Вимкнути посилання на канали
   Password Dialog:
@@ -1878,7 +1896,7 @@ Settings:
     Off: "Вимк."
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Приховувати канали з низькоякісним ШІ-контентом
+    Hide AI Slop Channels: "Приховувати канали, що публікують неякісні ШІ-відео"
     Hide AI Slop Channels Tooltip: Приховує канали зі списку блокування AiSList, який підтримує спільнота (aisloplist.com), у результатах пошуку, популярному та рекомендаціях, а також позначає відео з каналів з його списку попереджень. Підписки не зачіпаються. Списки завантажуються з GitHub раз на день і застосовуються лише до результатів, завантажених через локальний API.
     Downloading: Завантаження списків…
     Failed to Download: Не вдалося завантажити списки
@@ -1904,6 +1922,69 @@ Settings:
     Earn Channel Points: "Отримувати бали каналу та серії переглядів"
     Synced: Синхронізовано з Twitch
     Sync Failed: "Не вдалося синхронізувати з Twitch: {error}"
+  Advanced Options: "Додаткові параметри"
+  Related Settings: "Пов’язані налаштування"
+  Turn Off Elsewhere: "Щоб змінити це, вимкніть «{setting}» у розділі {location}."
+  Turn On Elsewhere: "Щоб змінити це, увімкніть «{setting}» у розділі {location}."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "реклама, спонсори, пропустити спонсорів, вступ, кінцівка, самореклама"
+      UseDeArrowTitles: "клікбейт, оманливі назви, заголовки"
+      UseDeArrowThumbnails: "клікбейт, оманливі мініатюри, обкладинки"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "дизлайки, кількість дизлайків, оцінки"
+    Theme Settings:
+      Theme and Colors: "темна тема, світла тема, нічний режим, кольори"
+      Font Size: "розмір тексту, більший текст, менший текст, шрифт"
+      UI Scale: "масштаб, збільшення, розмір, більше, менше"
+      TV Layout: "телевізор, ТБ, пульт, диван"
+    Parental Control Settings:
+      Show Family Friendly Only: "діти, сім’я, безпека дітей, батьківський контроль"
+    General Settings:
+      Locale Preference: "мова, мова інтерфейсу, українська"
+      Reduced Motion:
+        Reduced Motion: "анімації, заколисування, рух"
+      Data Saver Thumbnails: "мобільний інтернет, економія даних, лімітне з’єднання"
+      Check for Updates: "оновлення, нова версія"
+      Default Landing Page: "головна сторінка, початкова сторінка"
+    Player Settings:
+      Default Quality:
+        Default Quality: "роздільна здатність, якість, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "мобільний інтернет, лімітне з’єднання, трафік, економія трафіку, повільний інтернет"
+      Buffering:
+        Preset: "підвисання, лаги, плавне відтворення, мобільний інтернет, буферизація"
+      Turn on Subtitles by Default: "субтитри, CC"
+      Play Next Video: "автовідтворення, наступне відео, далі"
+      Autoplay Videos: "автовідтворення, почати відтворення"
+      Use YouTube-style Shorts: "reels, короткі відео, вертикальні відео"
+      Default Playback Rate: "швидкість, швидше, повільніше"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, плаваюче вікно, міні-програвач, картинка в картинці"
+      Normalize Loudness: "гучність, голосно, тихо"
+    Privacy Settings:
+      Remember History: "історія переглядів, стеження, приватність"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, цензура, проксі"
+    Download Settings:
+      Enable Downloads: "офлайн, зберегти відео, завантаження"
+    Password Settings:
+      Set Password: "блокування, PIN, захист налаштувань, пароль"
+    Distraction Free Settings:
+      Level:
+        Level: "режим фокусування, мінімалізм, рекомендації, коментарі"
+      Digital Wellbeing:
+        Grayscale: "чорно-білий, сірий"
+        Daily Watch Time Limit: "екранний час, обмеження часу"
+        Take a Break Reminder: "екранний час, пауза, перерва"
+        Bedtime Reminder: "сон, ніч"
+      Blocked Items:
+        Blocked Items: "заблокувати, чорний список"
+      Hide Channels: "заблокувати канали, чорний список"
+    Sync Settings:
+      Enable Sync: "інші пристрої, телефон, комп’ютер"
+    Data Settings:
+      Export backup: "перенесення на новий пристрій, зберегти дані, резервна копія"
 Tutorial:
   Skip: Пропустити
   Next: Далі
@@ -2750,7 +2831,6 @@ Tooltips:
     Voice-over Translation: Під час запиту на переклад надсилає ідентифікатор і тривалість відео та вибрану мову до неофіційної служби закадрового перекладу Yandex. Типово вимкнено.
     Hold to Speed Up: Утримуйте пробіл або ліву кнопку миші над програвачем, щоб тимчасово помножити поточну швидкість відтворення на вибране значення.
     Ambient Mode: Поширює кольори відео на область навколо програвача.
-    Default Volume: Недоступно, доки ввімкнено «Запам'ятовувати гучність». Вимкніть «Запам'ятовувати гучність», щоб установити сталу початкову гучність для кожного відео.
     Parallel Segment Loading: |
       Кількість сегментів відео й аудіо, які завантажуються одночасно наперед.
       Вищі значення можуть допомогти за повільного або нестабільного з'єднання, але потребують більшої пропускної здатності та пам'яті.
@@ -2822,8 +2902,8 @@ Tooltips:
     Only Show Important Notifications: Приховує сповіщення в застосунку, які лише підтверджують дію або повідомляють про стан, зокрема ті, що пропонують «Повернути». Помилки, попередження, налаштовані вами нагадування та сповіщення, які потребують рішення, як-от пропозиції оновлення, і далі відображаються. Перебіг фонових операцій, як-от оновлення підписок, показується в загальній смузі прогресу замість сповіщення. Системні сповіщення не змінюються.
     Visible Search Suggestions: "Визначає, скільки записів історії пошуку та підказок показує рядок пошуку, перш ніж його список почне прокручуватися. Список ніколи не виходить за нижній край вікна."
     Tab Width: Установлює однакову ширину всіх вкладок на горизонтальній панелі. «Автоматично» припасовує ширину кожної вкладки до її назви.
-    Thumbnail Size: "Змінює розмір мініатюр відео в сітках і списках. Сітки з фіксованою кількістю стовпців або вигляд «На всю ширину» натомість заповнюють кожен рядок, тому там повзунок змінює лише мініатюри списків і Shorts. У вікнах розміром із телефон мініатюри сітки обмежено 100%."
-    Playlist Thumbnail Size: "Змінює розмір мініатюр відео на сторінках плейлистів. Сітки з фіксованою кількістю стовпців або вигляд «На всю ширину» натомість заповнюють кожен рядок, тому там повзунок змінює лише мініатюри списків і Shorts. У вікнах розміром із телефон мініатюри сітки обмежено 100%."
+    Thumbnail Size: "Змінює розмір мініатюр відео в сітках і списках. Сітки з фіксованою кількістю стовпців або макет «На всю ширину» натомість заповнюють кожен рядок, тому там повзунок змінює лише мініатюри списків і Shorts. У вікнах розміром із телефон мініатюри сітки обмежено 100%."
+    Playlist Thumbnail Size: "Змінює розмір мініатюр відео на сторінках плейлистів. Сітки з фіксованою кількістю стовпців або макет «На всю ширину» натомість заповнюють кожен рядок, тому там повзунок змінює лише мініатюри списків і Shorts. У вікнах розміром із телефон мініатюри сітки обмежено 100%."
     UI Density: "Змінює відступи у списках, меню, на бічній панелі та в Налаштуваннях."
     Show Progress as Notification: Замість загальної смуги поступу показує постійне сповіщення про поточний перебіг фонових операцій, як-от оновлення підписок і завантаження керованих засобів.
     Always Show Scrollbars: Завжди показує смуги прокручування. Якщо вимкнено, вони зникають невдовзі після припинення руху миші й знову з'являються, щойно ви її поворухнете.

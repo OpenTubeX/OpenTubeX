@@ -194,7 +194,7 @@ extension AppTests {
     private func openDataSettings() async throws {
         try await openApplication()
         _ = try await webView.callPageScript("for (const video of document.querySelectorAll('video')) video.pause(); await testRouter.push('/subscriptions'); testStore.commit('setSettingsWindowSection', 'data'); await testStore.dispatch('showSettingsWindow')")
-        try await wait("!!\(settingsButton(named: "Import Settings"))")
+        try await wait("!!\(settingsButton(named: "Import settings"))")
     }
 
     /// A JavaScript expression for the button a user finds by this accessible name.
@@ -234,12 +234,12 @@ extension AppTests {
         do {
             _ = try await webView.callPageScript("await testStore.dispatch('updateRememberHistory', true)")
             let mixed = "\n{broken\n{\"_id\":\"rememberHistory\",\"value\":false}\nnull\n"
-            try await importFixture(Data(mixed.utf8), name: "settings.db", action: "Import Settings")
+            try await importFixture(Data(mixed.utf8), name: "settings.db", action: "Import settings")
             try await wait("testStore.getters.getRememberHistory === false && Array.from(document.querySelectorAll('.toast')).some(toast => toast.textContent.includes('Invalid JSON at row 2'))")
-            try await importFixture(Data("\u{FEFF}{\"rememberHistory\":true}".utf8), name: "settings.json", action: "Import Settings")
+            try await importFixture(Data("\u{FEFF}{\"rememberHistory\":true}".utf8), name: "settings.json", action: "Import settings")
             try await wait("testStore.getters.getRememberHistory === true")
             try await wait("!Array.from(document.querySelectorAll('.toast')).some(toast => toast.textContent.includes('All settings have been successfully imported'))")
-            try await importFixture(Data("{\"_id\":\"rememberHistory\"}".utf8), name: "invalid.db", action: "Import Settings")
+            try await importFixture(Data("{\"_id\":\"rememberHistory\"}".utf8), name: "invalid.db", action: "Import settings")
             try await wait("Array.from(document.querySelectorAll('.toast')).some(toast => toast.textContent.includes('Unable to read file'))")
             let unchanged = try await evaluate("testStore.getters.getRememberHistory === true && !Array.from(document.querySelectorAll('.toast')).some(toast => toast.textContent.includes('All settings have been successfully imported'))") as? Bool
             XCTAssertEqual(unchanged, true)

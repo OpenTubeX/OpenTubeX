@@ -526,7 +526,7 @@ Settings:
     Appearance Description: Tema, tata letak, navigasi, dan daftar video
     Content appearance: Daftar video dan gambar mini
     Layout: Tata letak
-    Playback Description: Bawaan pemutar, takarir, dan pengaturan per saluran
+    Playback Description: "Kualitas, buffering, kontrol pemutar, takarir, dan pengaturan per kanal"
     Subscriptions Description: Pembaruan umpan, notifikasi video baru, dan umpan RSS
     Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
@@ -539,7 +539,7 @@ Settings:
     Accounts and Sync: "Akun & Sinkronisasi"
     Accounts and Sync Description: "Akun YouTube, akun server sinkronisasi, dan penyandingan perangkat"
     Advanced: Lanjutan
-    Advanced Description: Backend, buffering, alat eksternal, proksi, dan diagnostik
+    Advanced Description: "Backend, alat eksternal, proksi, dan diagnostik"
     Alternative providers: Penyedia video dan metadata
     Providers: Penyedia
     System: Sistem
@@ -629,7 +629,7 @@ Settings:
       Loading Tabs: Memuat beberapa tab
       Unloading Tabs: Membongkar beberapa tab dari memori
       Refreshing All Feeds: Memperbarui banyak langganan
-    Remember Tab Navigation History: Ingat Riwayat Navigasi Tab
+    Remember Tab Navigation History: "Ingat riwayat mundur dan maju pada tab"
     New Tab Position:
       New Tab Position: Buka Tab Baru
       At the end: Di akhir
@@ -673,10 +673,10 @@ Settings:
       All Languages: Semua Bahasa
       Readable Languages: Bahasa yang Anda Baca
     Playlist View Type:
-      Playlist View Type: Jenis Tampilan Daftar Putar
+      Playlist View Type: "Tata letak daftar putar"
     Show Thumbnail Previews: Tampilkan pratinjau gambar mini
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Tombol Tindakan Tambahan pada Gambar Mini
+      Extra Thumbnail Action Button: "Tombol tambahan pada gambar mini"
       None: Tidak ada
       Mark as Watched: Tandai Sudah Ditonton
       Copy YouTube Link: Salin Tautan YouTube
@@ -688,7 +688,7 @@ Settings:
       Tablet: 'Tablet'
     Video View Type:
       Full Width: Lebar penuh
-      Per-Page View Types: Tipe Tampilan per Halaman
+      Per-Page View Types: "Tata letak per halaman"
       Global Setting: Gunakan pengaturan global ({viewType})
       For Page: Tipe Tampilan Video untuk {page}
     Grid Columns:
@@ -737,7 +737,7 @@ Settings:
       Content Language: Bahasa Konten
       App Language: Bahasa Aplikasi
   Context Menu Search Settings:
-    Context Menu Search Settings: Pencarian Menu Konteks
+    Context Menu Search Settings: "Cari teks yang dipilih"
     Description: Pilih mesin pencari yang muncul saat Anda mengeklik kanan teks terpilih. Pencarian dibuka di peramban bawaan.
     Icon Hint: Mengaktifkan mesin pencari akan menghubungi situsnya untuk memuat favicon.
     Engine Name: Nama mesin pencari
@@ -774,7 +774,7 @@ Settings:
       Bar: Bilah
       Dot: Titik (klasik)
     UI Density:
-      UI Density: "Kepadatan antarmuka"
+      UI Density: "Jarak"
       Compact: "Ringkas"
       Default: "Bawaan"
       Comfortable: "Lega"
@@ -800,7 +800,7 @@ Settings:
     Move Downloads to App Header: Pindahkan Unduhan ke Header Aplikasi
     Move Settings to App Header: Pindahkan Pengaturan ke Header Aplikasi
     Hide Side Bar on Watch Pages: Sembunyikan Bilah Samping di Halaman Tonton
-    UI Roundness: Kebulatan Antarmuka
+    UI Roundness: "Kebulatan sudut"
     Scrollbar Width: Lebar Bilah Gulir
     Scroll Speed: Kecepatan Gulir
     Animation Speed: Kecepatan Animasi
@@ -821,13 +821,13 @@ Settings:
       Horizontal Bottom: Horizontal di bawah
       Vertical Left: Vertikal di kiri
       Vertical Right: Vertikal di kanan
-    Show Toast Timeout Indicator: Tampilkan indikator waktu notifikasi singkat
-    Use Grid Player Menu: Gunakan Menu Pemutar Berbentuk Kisi
+    Show Toast Timeout Indicator: "Tampilkan berapa lama pesan pop-up muncul"
+    Use Grid Player Menu: "Tampilkan menu pemutar sebagai kisi"
     Show Progress as Notification: Tampilkan progres sebagai notifikasi
     Operation in Progress: Operasi sedang berlangsung
     Toast Position:
-      Test Toast: Notifikasi uji coba
-      Toast Position: Posisi Notifikasi Singkat
+      Test Toast: "Tampilkan pesan uji coba"
+      Toast Position: "Posisi pesan pop-up"
       Bottom Left: Kiri bawah
       Bottom Center: Tengah bawah
       Bottom Right: Kanan bawah
@@ -969,7 +969,7 @@ Settings:
     Normalize Loudness: 'Normalkan kenyaringan'
     Default Media Format:
       Default Media Format: 'Format Media Bawaan'
-    Pause on Stream Recovery: "Jeda saat pemulihan streaming"
+    Pause on Stream Recovery: "Jeda setelah galat pemutaran"
     Pause When Muted: "Jeda saat dibisukan"
     Buffering:
       Buffering: Buffering
@@ -1068,8 +1068,8 @@ Settings:
     Keep Playing After Leaving Video: Terus putar setelah meninggalkan video
     Keep Player Visible When Scrolling: Tetap tampilkan pemutar saat menggulir
     Keep Player Visible When Scrolling Tooltip: Pemutar hanya disematkan selama tingginya paling banyak setengah tinggi jendela. Jika tidak, misalnya di ponsel dalam mode lanskap atau di jendela lebar, pemutar mini ditampilkan sebagai gantinya.
-    Multiply Seek Interval by Playback Rate: Kalikan Interval Pencarian dengan Kecepatan Pemutaran
-    Show Playback Rate Adjusted Timestamp: Tampilkan Stempel Waktu yang Disesuaikan dengan Kecepatan Pemutaran
+    Multiply Seek Interval by Playback Rate: "Lompat lebih jauh pada kecepatan tinggi"
+    Show Playback Rate Adjusted Timestamp: "Tampilkan waktu yang disesuaikan dengan kecepatan pemutaran"
     Use YouTube-style Shorts: Gunakan Shorts Bergaya YouTube
     Loop Shorts: Putar Ulang Shorts
     Autoplay Next Short: Putar Otomatis Shorts Berikutnya
@@ -1077,7 +1077,7 @@ Settings:
     Skip Silence: Lewati Bagian Hening
     Enable Skip Silence by Default: Aktifkan Lewati Bagian Hening Secara Bawaan
     Enable Video Zoom: Aktifkan Zoom Video
-    Enable Seek History: Aktifkan Riwayat Lompatan
+    Enable Seek History: "Ingat posisi sebelum Anda melompat"
     Voice-over Translation:
       Title: Terjemahan sulih suara
       Attribution: (didukung oleh Yandex)
@@ -1126,6 +1126,7 @@ Settings:
       Timestamp Notes: Catatan Stempel Waktu
       Volume: Volume
       Seeking: Maju dan mundur
+      Video and Audio: "Video dan audio"
     Enable FCast: "Aktifkan FCast"
     Screenshot:
       Legacy Formats: "Format lama"
@@ -1162,6 +1163,13 @@ Settings:
       Cast To: Transmisikan ke
       Hide Video Description: Menghitamkan video sementara video tetap diputar
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
+    Data Saver:
+      Data Saver: "Penghemat data"
+      Description: "Menggunakan lebih sedikit data dengan kualitas video lebih rendah, gambar mini lebih kecil, dan buffering lebih sedikit."
+      Off: "Mati"
+      Metered: "Di jaringan berkuota"
+      Always: "Selalu"
+      Custom: "Kustom"
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -1331,7 +1339,7 @@ Settings:
     Week Starts On: Awal Minggu
     Cache Video Metadata: Riwayat metadata
     Cache Video Metadata Tooltip: Menyimpan setiap versi metadata video yang didukung untuk video yang Anda kunjungi, termasuk judul, gambar mini, dan deskripsi. Juga menyimpan judul yang ditampilkan di feed langganan Anda. Fitur ini nonaktif secara bawaan karena menyimpan riwayat metadata akan menambah penggunaan disk.
-    Watched Percentage Threshold: Ambang Persentase Sudah Ditonton
+    Watched Percentage Threshold: "Anggap video sudah ditonton setelah"
     Watched Percentage Threshold Tooltip: Video ditandai sudah ditonton setelah mencapai persentase yang dipilih dan menyisakan waktu tidak lebih dari 2 menit. Pada 0%, video ditandai saat pemutaran dimulai. Pada 100%, video ditandai saat pemutaran berakhir.
     Clear Video Metadata Cache: Bersihkan Cache Metadata Video
     Are you sure you want to clear the video metadata cache?: Anda yakin ingin menghapus judul, gambar mini, dan deskripsi video yang tersimpan dalam cache?
@@ -1354,7 +1362,7 @@ Settings:
     Clear Download History Confirmation: Bersihkan semua catatan unduhan selesai?
     Download Files Stay On Disk: Berkas yang diunduh akan tetap berada di disk, tetapi tidak lagi muncul di halaman Unduhan.
     Clear Records: Bersihkan catatan
-    Replaceable Caches: Cache yang dapat dibuat ulang
+    Replaceable Caches: "Data sementara"
     Application Caches: Cache aplikasi
     Browser Caches: Cache peramban
     Browser Caches Hint: Cache HTTP, GPU, kode, shader, service worker, dan kamus Chromium.
@@ -1368,17 +1376,17 @@ Settings:
     Clear Subscription Feed Cache: Bersihkan cache langganan dan umpan
     Clear Subscription Feed Cache Confirmation: Bersihkan cache langganan dan umpan?
     Subscription Feed Cache Effect: Umpan langganan mungkin tampak kosong hingga diperbarui. Langganan dan profil Anda tidak akan diubah.
-    Session Search Cache: Cache pencarian sesi
+    Session Search Cache: "Hasil pencarian terbaru"
     In Memory: Dalam memori
     Session Search Cache Description: '{count} pencarian disimpan dalam cache memori untuk mempercepat navigasi kembali. Cache ini dibuang saat OpenTubeX ditutup.'
     Clear Session Search Cache: Bersihkan cache pencarian sesi
     Clear Session Search Cache Confirmation: Bersihkan cache pencarian sesi?
     Session Search Cache Effect: Halaman hasil dalam cache akan dibuang. Riwayat pencarian tersimpan tidak akan diubah.
-    HTTP Cache: Cache HTTP
+    HTTP Cache: "Cache jaringan"
     HTTP Cache Description: Electron menyimpan respons jaringan di disk agar permintaan berulang dapat dimuat tanpa mengunduh data yang sama lagi. OpenTubeX membuat ulang cache ini sesuai kebutuhan.
     Managed By Electron: Dikelola oleh Electron
-    Clear HTTP Cache: Bersihkan cache HTTP
-    Clear HTTP Cache Confirmation: Bersihkan cache HTTP Electron?
+    Clear HTTP Cache: "Bersihkan cache jaringan"
+    Clear HTTP Cache Confirmation: "Bersihkan cache jaringan?"
     HTTP Cache Effect: Gambar dan sumber daya jaringan lainnya mungkin satu kali dimuat lebih lambat saat cache dibuat ulang.
     Tab Image Cache: Gambar mini tab dan avatar saluran
     Tab Image Cache Description: Menyimpan gambar pratinjau dan avatar saluran untuk tab yang terbuka dan dipulihkan. OpenTubeX membuatnya ulang saat tab digunakan.
@@ -1427,7 +1435,7 @@ Settings:
     Fetch Feed on Startup: Ambil Umpan Saat Aplikasi Dimulai
     Show New Content Feed: Tampilkan Umpan Konten Baru
     RSS Feeds: Umpan RSS
-    Enable RSS Feeds: Aktifkan Umpan RSS untuk Platform Lain
+    Enable RSS Feeds: "Ikuti umpan RSS dari situs web lain"
     Manage RSS Feeds: Kelola Umpan RSS
     Show New Content Indicators: Tampilkan Indikator Konten Baru
     Show Scheduled Live Streams / Premieres First: Tampilkan Siaran Langsung / Premiere Terjadwal Terlebih Dahulu
@@ -1498,7 +1506,7 @@ Settings:
       Hide: Sembunyikan
       Collapsed: Diciutkan
       Expanded: Diperluas
-    Playing Interface Hide Delay: Jeda penyembunyian antarmuka saat pemutaran
+    Playing Interface Hide Delay: "Sembunyikan kontrol saat memutar setelah"
     Hide Startup Splash: Sembunyikan Layar Pembuka
     Hide Header Sync Indicator: Sembunyikan indikator sinkronisasi di header aplikasi
     Hide Repeat Stats: Sembunyikan statistik pengulangan
@@ -1518,8 +1526,8 @@ Settings:
     Hide Paid Promotion Badge: Sembunyikan Lencana Promosi Berbayar
     Show Player Controls: Tampilkan Kontrol Pemutar
     Show Video Title: Tampilkan Judul Video
-    Show Bottom Right Actions Dock: Tampilkan Dok Tindakan Kanan Bawah
-    Paused Interface Hide Delay: Jeda Sebelum Menyembunyikan Antarmuka yang Dijeda
+    Show Bottom Right Actions Dock: "Tampilkan tindakan di kanan bawah"
+    Paused Interface Hide Delay: "Sembunyikan kontrol saat dijeda setelah"
     Hide Channel Shows: Sembunyikan Tab "Acara" Saluran
     Rows:
       Video Lists: Daftar video
@@ -1540,7 +1548,7 @@ Settings:
       Watched in Subscriptions: Video yang sudah ditonton di langganan
       Watched in Search and Recommendations: Video yang sudah ditonton di pencarian dan rekomendasi
       Startup Splash: Layar pembuka
-      Header Sync Indicator: Indikator sinkronisasi di header
+      Header Sync Indicator: "Status sinkronisasi"
       Featured Channels: Kanal unggulan
       Likes and Dislikes: Suka dan tidak suka
       Comment Likes: Suka pada komentar
@@ -1556,6 +1564,13 @@ Settings:
       Full Screen Video Title: Judul video dalam jendela penuh dan layar penuh
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
+    Level:
+      Level: "Sembunyikan gangguan"
+      Description: "Ringan menyembunyikan rekomendasi. Ketat juga menyembunyikan komentar, obrolan langsung, jumlah tayangan, suka, dan pelanggan, serta Video Singkat."
+      Off: "Mati"
+      Light: "Ringan"
+      Strict: "Ketat"
+      Custom: "Kustom"
   Data Settings:
     Backup separate profile data: "Cadangan ini juga berisi data {count} profil terpisah, yang dipulihkan ke profil tersebut."
     Subscription cache file: "File ini hanya menyimpan cache video dari langganan Anda, bukan salurannya. Pilih profiles.db atau ekspor langganan sebagai gantinya."
@@ -1831,10 +1846,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Selalu tampilkan lencana DeArrow
     Segment Categories: Kategori segmen
+    Enable SponsorBlock Description: "Melewati segmen sponsor, intro, dan bagian video lain yang ditandai oleh komunitas SponsorBlock."
+    Enable SponsorBlock Submission Description: "Memungkinkan Anda menandai segmen di pemutar untuk dibagikan kepada penonton lain."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktifkan Return YouTube Dislike
     Return YouTube Dislike Url: URL API
+    Enable Return YouTube Dislike Description: "Menampilkan perkiraan jumlah tidak suka dari proyek Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: Kata sandi salah
     Unlock: Buka kunci
@@ -1855,7 +1873,7 @@ Settings:
     Off: "Mati"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Sembunyikan kanal konten sampah AI
+    Hide AI Slop Channels: "Sembunyikan kanal yang mengunggah video AI asal-asalan"
     Hide AI Slop Channels Tooltip: Menyembunyikan kanal yang ada di daftar blokir AiSList yang dikelola komunitas (aisloplist.com) dari hasil pencarian, video yang sedang tren, dan rekomendasi, serta memberi label pada video dari kanal yang ada di daftar peringatannya. Langganan tidak terpengaruh. Daftar diunduh dari GitHub sekali sehari dan hanya berlaku untuk hasil yang dimuat dengan API Lokal.
     Downloading: Mengunduh daftar…
     Failed to Download: Tidak dapat mengunduh daftar
@@ -1881,6 +1899,69 @@ Settings:
     Earn Channel Points: "Dapatkan poin kanal dan rentetan tontonan"
     Synced: Diselaraskan dengan Twitch
     Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
+  Advanced Options: "Opsi lanjutan"
+  Related Settings: "Pengaturan terkait"
+  Turn Off Elsewhere: "Matikan \"{setting}\" di {location} untuk mengubah ini."
+  Turn On Elsewhere: "Nyalakan \"{setting}\" di {location} untuk mengubah ini."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"
+      UseDeArrowTitles: "clickbait, umpan klik, judul menyesatkan"
+      UseDeArrowThumbnails: "clickbait, umpan klik, thumbnail menyesatkan, gambar mini menyesatkan"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "dislike, tidak suka, jumlah dislike, rating"
+    Theme Settings:
+      Theme and Colors: "mode gelap, mode terang, mode malam, warna, tema"
+      Font Size: "ukuran teks, teks lebih besar, teks lebih kecil, ukuran huruf"
+      UI Scale: "zoom, perbesar, perkecil, ukuran, skala"
+      TV Layout: "televisi, TV, remote, sofa"
+    Parental Control Settings:
+      Show Family Friendly Only: "anak, anak-anak, keluarga, kontrol orang tua, keamanan anak"
+    General Settings:
+      Locale Preference: "bahasa, bahasa tampilan, bahasa aplikasi"
+      Reduced Motion:
+        Reduced Motion: "animasi, gerakan, mabuk gerak, pusing"
+      Data Saver Thumbnails: "data seluler, kuota, hemat data, hemat kuota"
+      Check for Updates: "pembaruan, update, versi baru"
+      Default Landing Page: "beranda, halaman utama, halaman awal"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resolusi, kualitas, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "data seluler, kuota, bandwidth, hemat data, internet lambat"
+      Buffering:
+        Preset: "patah-patah, lag, tersendat, pemutaran lancar, data seluler"
+      Turn on Subtitles by Default: "subtitel, takarir, teks, CC"
+      Play Next Video: "putar otomatis, video berikutnya, berikutnya"
+      Autoplay Videos: "putar otomatis, mulai memutar"
+      Use YouTube-style Shorts: "reels, video pendek, video vertikal"
+      Default Playback Rate: "kecepatan, lebih cepat, lebih lambat"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, gambar dalam gambar, jendela mengambang, pemutar mini"
+      Normalize Loudness: "volume, suara, keras, pelan"
+    Privacy Settings:
+      Remember History: "riwayat tontonan, pelacakan, privasi"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, sensor, proksi"
+    Download Settings:
+      Enable Downloads: "offline, simpan video, unduh"
+    Password Settings:
+      Set Password: "kunci, PIN, lindungi pengaturan, kata sandi"
+    Distraction Free Settings:
+      Level:
+        Level: "mode fokus, minimalis, rekomendasi, komentar"
+      Digital Wellbeing:
+        Grayscale: "hitam putih, skala abu-abu"
+        Daily Watch Time Limit: "waktu layar, batas waktu"
+        Take a Break Reminder: "waktu layar, jeda, istirahat"
+        Bedtime Reminder: "tidur, malam, waktu tidur"
+      Blocked Items:
+        Blocked Items: "blokir, daftar blokir"
+      Hide Channels: "blokir kanal, blokir saluran, daftar blokir"
+    Sync Settings:
+      Enable Sync: "perangkat lain, ponsel, HP, komputer"
+    Data Settings:
+      Export backup: "pindah ke perangkat baru, simpan data, cadangan"
 Tutorial:
   Skip: Lewati
   Next: Berikutnya
@@ -2724,7 +2805,6 @@ Tooltips:
     Voice-over Translation: Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan. Nonaktif secara bawaan.
     Hold to Speed Up: Tahan tombol Spasi atau tombol kiri tetikus di atas pemutar untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
     Ambient Mode: Memadukan warna video dengan area di sekitar pemutar.
-    Default Volume: Dinonaktifkan selama Ingat Volume aktif. Nonaktifkan Ingat Volume untuk menetapkan volume awal yang tetap bagi setiap video.
     Parallel Segment Loading: |
       Jumlah segmen video dan audio yang dimuat sekaligus sebelum pemutaran.
       Nilai yang lebih tinggi dapat membantu pada koneksi lambat atau tidak stabil, tetapi menggunakan lebih banyak lebar pita dan memori.
@@ -2796,8 +2876,8 @@ Tooltips:
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
     Tab Width: Memberi setiap tab pada bilah tab horizontal lebar yang sama. Otomatis menyesuaikan lebar setiap tab dengan judulnya.
-    Thumbnail Size: "Mengubah ukuran gambar mini video di kisi dan daftar. Kisi dengan jumlah kolom tetap atau jenis tampilan Lebar Penuh akan mengisi setiap baris, jadi di sana penggeser hanya mengubah gambar mini daftar dan Shorts. Di jendela seukuran ponsel, gambar mini kisi dibatasi hingga 100%."
-    Playlist Thumbnail Size: "Mengubah ukuran gambar mini video di halaman daftar putar. Kisi dengan jumlah kolom tetap atau jenis tampilan Lebar Penuh akan mengisi setiap baris, jadi di sana penggeser hanya mengubah gambar mini daftar dan Shorts. Di jendela seukuran ponsel, gambar mini kisi dibatasi hingga 100%."
+    Thumbnail Size: "Mengubah ukuran gambar mini video di kisi dan daftar. Kisi dengan jumlah kolom tetap atau tata letak Lebar penuh justru mengisi setiap baris, jadi di sana pengaturan ini hanya mengubah gambar mini daftar dan Video Singkat. Jendela seukuran ponsel membatasi gambar mini kisi hingga 100%."
+    Playlist Thumbnail Size: "Mengubah ukuran gambar mini video di halaman daftar putar. Kisi dengan jumlah kolom tetap atau tata letak Lebar penuh justru mengisi setiap baris, jadi di sana pengaturan ini hanya mengubah gambar mini daftar dan Video Singkat. Jendela seukuran ponsel membatasi gambar mini kisi hingga 100%."
     UI Density: "Mengubah jarak di daftar, menu, bilah samping, dan Pengaturan."
     Show Progress as Notification: Menampilkan notifikasi tetap dengan progres langsung untuk operasi latar belakang, seperti pembaruan langganan dan unduhan alat terkelola, sebagai pengganti bilah progres global.
     Always Show Scrollbars: Mempertahankan bilah gulir agar selalu terlihat. Jika dinonaktifkan, bilah memudar sesaat setelah Anda berhenti menggerakkan tetikus dan muncul kembali begitu tetikus digerakkan.

@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Neuz, pajennaozañ, merdeiñ ha rolloù videoioù
     Content appearance: "Rolloù videoioù ha skeudennigoù"
     Layout: "Aozadur"
-    Playback Description: Arventennoù dre ziouer al lenner, istitloù hag arventennoù evit pep chadenn
+    Playback Description: "Kalite, memor c'hortoz, kontrolloù al lenner, istitloù hag arventennoù evit pep chadenn"
     Subscriptions Description: Adkargañ ar gwazhioù, kemennoù videoioù nevez ha gwazhioù RSS
     Downloads Description: Teuliad pellgargañ, patromoù, pellgargadurioù emgefreek ha skeudennoùigoù
     Focus: Fokus
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Kontoù ha goubredañ"
     Accounts and Sync Description: "Kont YouTube, kont ar servijer goubredañ ha parañ trobarzhelloù"
     Advanced: "Araokaet"
-    Advanced Description: Backendoù, skurzer, ostilhoù diavaez, proksi ha diagnostik
+    Advanced Description: "Backendoù, ostilhoù diavaez, proksi ha diagnostik"
     Alternative providers: "Pourvezerien videoioù ha metaroadennoù"
     Providers: Pourchaserien
     System: Reizhiad
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: "Kargañ meur a ivinell"
       Unloading Tabs: "Diskargañ meur a ivinell"
       Refreshing All Feeds: "Freskaat kalz a goumanantoù"
-    Remember Tab Navigation History: "Derc'hel soñj eus istor merdeiñ an ivinelloù"
+    Remember Tab Navigation History: "Derc'hel soñj eus istor a-dreñv hag a-raok an ivinelloù"
     New Tab Position:
       New Tab Position: "Digeriñ an ivinelloù nevez"
       At the end: "En dibenn"
@@ -672,10 +672,10 @@ Settings:
       All Languages: An holl yezhoù
       Readable Languages: Yezhoù a lennit
     Playlist View Type:
-      Playlist View Type: "Doare diskouez ar rolloù-videoioù"
+      Playlist View Type: "Aozadur ar roll-videoioù"
     Show Thumbnail Previews: "Diskouez rakwelioù ar skeudennigoù"
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: "Bouton ober ouzhpenn war ar skeudennigoù"
+      Extra Thumbnail Action Button: "Bouton ouzhpenn war ar skeudennigoù"
       None: "Hini ebet"
       Mark as Watched: "Merkañ evel sellet"
       Copy YouTube Link: "Eilañ al liamm YouTube"
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Tablezenn'
     Video View Type:
       Full Width: Led klok
-      Per-Page View Types: Doareoù diskouez dre bajenn
+      Per-Page View Types: "Aozadur dre bajenn"
       Global Setting: Implijout an arventenn hollek ({viewType})
       For Page: Doare da ziskouez ar videoioù evit {page}
     Grid Columns:
@@ -736,7 +736,7 @@ Settings:
       Content Language: Yezh an endalc'had
       App Language: Yezh an arload
   Context Menu Search Settings:
-    Context Menu Search Settings: "Klask diwar ar roll lañser"
+    Context Menu Search Settings: "Klask an destenn diuzet"
     Description: "Dibabit ar c'hefluskerioù enklask a vo diskouezet pa glikot a-zehou war destenn diuzet. Digoret e vo an enklaskoù en ho merdeer dre ziouer."
     Icon Hint: "Gweredekaat ur c'heflusker a ya e darempred gant e lec'hienn evit kargañ ar favicon."
     Engine Name: "Anv ar c'heflusker"
@@ -773,7 +773,7 @@ Settings:
       Bar: Barrenn
       Dot: Pik (klasel)
     UI Density:
-      UI Density: "Stankter an etrefas"
+      UI Density: "Esaouennoù"
       Compact: "Stank"
       Default: "Dre ziouer"
       Comfortable: "Aes"
@@ -799,7 +799,7 @@ Settings:
     Move Downloads to App Header: "Kas ar pellgargadennoù da dalbenn an arload"
     Move Settings to App Header: "Kas an arventennoù da dalbenn an arload"
     Hide Side Bar on Watch Pages: "Kuzhat ar varrenn gostez war ar pajennoù sellout"
-    UI Roundness: "Ronded an etrefas"
+    UI Roundness: "Ronded ar c'hornioù"
     Scrollbar Width: "Ledander ar varrenn dibunañ"
     Scroll Speed: "Tizh dibunañ"
     Animation Speed: "Tizh ar bliverezhioù"
@@ -820,12 +820,12 @@ Settings:
       Horizontal Bottom: "A-blaen en traoñ"
       Vertical Left: "A-serzh a-gleiz"
       Vertical Right: "A-serzh a-zehou"
-    Show Toast Timeout Indicator: "Diskouez merker padelezh ar c'hemennadennoù berr"
-    Use Grid Player Menu: "Implijout ur gael evit lañser al lenner"
+    Show Toast Timeout Indicator: "Diskouez pegeit e chom ar c'hemennadennoù berr"
+    Use Grid Player Menu: "Diskouez lañser al lenner evel ur gael"
     Show Progress as Notification: "Diskouez an araokadur evel ur rebuad"
     Operation in Progress: "Oberiadur war ober"
     Toast Position:
-      Test Toast: Kemennadenn amprouiñ
+      Test Toast: "Diskouez ur gemennadenn amprouiñ"
       Toast Position: "Lec'h ar c'hemennadennoù berr"
       Bottom Left: "En traoñ a-gleiz"
       Bottom Center: "En traoñ e-kreiz"
@@ -966,7 +966,7 @@ Settings:
     Minimum Pause Before Rewinding: "Ehan izek a-raok distreiñ"
     Mono Audio: 'Son mono'
     Normalize Loudness: 'Reizhañ an ampled'
-    Pause on Stream Recovery: "Ehan pa vez adtapet al lanv"
+    Pause on Stream Recovery: "Ehanañ goude fazioù lenn"
     Pause When Muted: "Ehanañ pa vez mudet"
     Buffering:
       Buffering: Memor c'hortoz
@@ -1065,8 +1065,8 @@ Settings:
     Keep Playing After Leaving Video: Kenderc'hel da lenn goude kuitaat ur video
     Keep Player Visible When Scrolling: Mirout al lenner war wel pa ziskenner
     Keep Player Visible When Scrolling Tooltip: "Ne vez spilhennet al lenner nemet e-pad ma ne bak ket muioc'h eget hanter uhelder ar prenestr. A-hend-all, evel war ar pellgomzerioù e mod gweledva pe er prenestroù ledan, e vez diskouezet ar mini-lenner en e lec'h."
-    Multiply Seek Interval by Playback Rate: "Lieskementiñ etrevez ar mont en-dro gant an tizh lenn"
-    Show Playback Rate Adjusted Timestamp: "Diskouez ar mare reizhet diouzh an tizh lenn"
+    Multiply Seek Interval by Playback Rate: "Lammat pelloc'h gant tizhoù uheloc'h"
+    Show Playback Rate Adjusted Timestamp: "Diskouez ar mareoù reizhet diouzh an tizh lenn"
     Use YouTube-style Shorts: "Implijout videoioù berr (Shorts) doare YouTube"
     Loop Shorts: "Lenn ar videoioù berr (Shorts) en ur voul"
     Autoplay Next Short: Lenn emgefreek ar video berr da-heul
@@ -1074,7 +1074,7 @@ Settings:
     Skip Silence: "Lammat dre ar sioulder"
     Enable Skip Silence by Default: "Gweredekaat al lamm dre ar sioulder dre ziouer"
     Enable Video Zoom: "Gweredekaat zoum ar video"
-    Enable Seek History: Gweredekaat roll istor al lammoù
+    Enable Seek History: "Derc'hel soñj eus lec'h loc'hañ al lammoù"
     Voice-over Translation:
       Title: "Treiñ ar vouezh"
       Attribution: "(kaset en-dro gant Yandex)"
@@ -1123,6 +1123,7 @@ Settings:
       Timestamp Notes: Notennoù gant merk-amzer
       Volume: Ampled
       Seeking: Lammat
+      Video and Audio: "Video ha son"
     Enable FCast: "Gweredekaat FCast"
     Screenshot:
       Legacy Formats: "Furmadoù kozh"
@@ -1159,6 +1160,13 @@ Settings:
       Cast To: Skignañ war-zu
       Hide Video Description: Lakaat a ra ar video e du e-pad ma kendalc'h da c'hoari
     Auto Select Dubs: Advouezhiañ ar videoioù e yezhoù na lennit ket
+    Data Saver:
+      Data Saver: "Espern roadennoù"
+      Description: "Implij a ra nebeutoc'h a roadennoù gant ur galite video izeloc'h, skeudennigoù bihanoc'h ha nebeutoc'h a vemor c'hortoz."
+      Off: "Lazhet"
+      Metered: "War ar rouedadoù bevennet"
+      Always: "Atav"
+      Custom: "Personelaet"
   Channel Settings:
     Channel Settings: "Arventennoù ar chadennoù"
     Channel Settings Description: "Derc'hel soñj, evit pep chadenn, eus an arventennoù a zibabit pa sellit. Arloet e vint en-dro ar wech da-heul ma sellot ouzh unan eus he videoioù."
@@ -1328,7 +1336,7 @@ Settings:
     Week Starts On: "Derou ar sizhun"
     Cache Video Metadata: "Istor ar metaroadennoù"
     Cache Video Metadata Tooltip: "Mirout a ra pep stumm eus metaroadennoù skoret ar videoioù a weladennit, en o zouez an titloù, ar skeudennigoù hag an deskrivadurioù. Mirout a ra ivez an titloù diskouezet en ho lanvoù koumanantoù. Diweredekaet eo dre ziouer rak mirout istor ar metaroadennoù a gresk implij ar bladenn."
-    Watched Percentage Threshold: "Gwehin evit dregantad sellet"
+    Watched Percentage Threshold: "Kontañ ar videoioù evel sellet goude"
     Watched Percentage Threshold Tooltip: "Merket e vez ar videoioù evel sellet goude tizhout an dregantad diuzet pa chom 2 vunutenn d'ar muiañ. Gant 0% e vezont merket pa grog al lenn. Gant 100% e vezont merket pa echu al lenn."
     Clear Video Metadata Cache: "Skarzhañ krubuilh metaroadennoù ar videoioù"
     Are you sure you want to clear the video metadata cache?: "Ha sur oc'h e faot deoc'h skarzhañ titloù, skeudennigoù ha deskrivadurioù ar videoioù er grubuilh?"
@@ -1351,7 +1359,7 @@ Settings:
     Clear Download History Confirmation: "Skarzhañ holl enrolladennoù ar pellgargadennoù echu?"
     Download Files Stay On Disk: "Chom a raio ar restroù pellgarget war ar bladenn, met ne vint ket diskouezet ken war pajenn ar Pellgargadennoù."
     Clear Records: "Skarzhañ an enrolladennoù"
-    Replaceable Caches: "Krubuilhoù adkrouadus"
+    Replaceable Caches: "Roadennoù berrbad"
     Application Caches: "Krubuilhoù an arload"
     Browser Caches: "Krubuilhoù ar merdeer"
     Browser Caches Hint: "Krubuilhoù HTTP, GPU, kod, skeuderaozer, worker gwazerezh ha geriadur Chromium."
@@ -1365,17 +1373,17 @@ Settings:
     Clear Subscription Feed Cache: "Skarzhañ krubuilh ar c'houmanantoù hag ar gwazhioù"
     Clear Subscription Feed Cache Confirmation: "Skarzhañ krubuilh ar c'houmanantoù hag ar gwazhioù?"
     Subscription Feed Cache Effect: "Gallout a ra gwazhioù ar c'houmanantoù bezañ goullo betek ma vint adkarget. Ne vo ket kemmet ho koumanantoù nag ho profiloù."
-    Session Search Cache: "Krubuilh enklask an estez"
+    Session Search Cache: "Disoc'hoù klask nevesañ"
     In Memory: "Er vemor"
     Session Search Cache Description: "{count} enklask zo er grubuilh er vemor evit distreiñ buanoc'h. Dilezet e vez ar grubuilh-mañ pa vez serret OpenTubeX. | {count} enklask zo er grubuilh er vemor evit distreiñ buanoc'h. Dilezet e vez ar grubuilh-mañ pa vez serret OpenTubeX. | {count} enklask zo er grubuilh er vemor evit distreiñ buanoc'h. Dilezet e vez ar grubuilh-mañ pa vez serret OpenTubeX. | {count} enklask zo er grubuilh er vemor evit distreiñ buanoc'h. Dilezet e vez ar grubuilh-mañ pa vez serret OpenTubeX. | {count} enklask zo er grubuilh er vemor evit distreiñ buanoc'h. Dilezet e vez ar grubuilh-mañ pa vez serret OpenTubeX."
     Clear Session Search Cache: "Skarzhañ krubuilh enklask an estez"
     Clear Session Search Cache Confirmation: "Skarzhañ krubuilh enklask an estez?"
     Session Search Cache Effect: "Dilezet e vo pajennoù disoc'hoù ar grubuilh. Ne vo ket kemmet istor an enklaskoù enrollet."
-    HTTP Cache: "Krubuilh HTTP"
+    HTTP Cache: "Krubuilh ar rouedad"
     HTTP Cache Description: "Kadaviñ a ra Electron respontoù ar rouedad war ar bladenn evit kargañ azgoulennoù zo hep pellgargañ ar memes roadennoù en-dro. Adkrouiñ a ra OpenTubeX ar grubuilh-mañ pa vez ezhomm."
     Managed By Electron: "Meret gant Electron"
-    Clear HTTP Cache: "Skarzhañ ar grubuilh HTTP"
-    Clear HTTP Cache Confirmation: "Skarzhañ krubuilh HTTP Electron?"
+    Clear HTTP Cache: "Skarzhañ krubuilh ar rouedad"
+    Clear HTTP Cache Confirmation: "Skarzhañ krubuilh ar rouedad?"
     HTTP Cache Effect: "Gallout a ra ar skeudennoù ha pourvezioù rouedad all kargañ gorrekoc'h ur wech e-pad ma vez adkrouet ar grubuilh."
     Tab Image Cache: "Skeudennigoù an ivinelloù ha skeudennoù ar chadennoù"
     Tab Image Cache Description: "Kadaviñ a ra rakwelioù ha skeudennoù ar chadennoù evit an ivinelloù digor hag assavet. Adkrouiñ a ra OpenTubeX anezho pa vez implijet an ivinelloù."
@@ -1424,7 +1432,7 @@ Settings:
     Fetch Feed on Startup: "Adtapout ar gwazh el loc'hañ"
     Show New Content Feed: "Diskouez gwazh an endalc'had nevez"
     RSS Feeds: Gwazhioù RSS
-    Enable RSS Feeds: Gweredekaat ar gwazhioù RSS evit savennoù all
+    Enable RSS Feeds: "Heuliañ gwazhioù RSS lec'hiennoù all"
     Manage RSS Feeds: Merañ ar gwazhioù RSS
     Show New Content Indicators: "Diskouez merkerioù an endalc'had nevez"
     Show Scheduled Live Streams / Premieres First: "Diskouez ar skignadoù war-eeun hag ar c'hentañ skignadennoù rakluniet da gentañ"
@@ -1495,7 +1503,7 @@ Settings:
       Hide: Kuzhat
       Collapsed: Serret
       Expanded: Digoret
-    Playing Interface Hide Delay: Dale kuzhat an etrefas e-pad al lenn
+    Playing Interface Hide Delay: "Kuzhat ar c'hontrolloù e-pad al lenn goude"
     Hide Startup Splash: Kuzhat ar skramm locʼhañ
     Hide Header Sync Indicator: Kuzhat meneger ar sinkronelaat e talbenn an arload
     Hide Repeat Stats: Kuzhat stadegoù an adlenn
@@ -1515,8 +1523,8 @@ Settings:
     Hide Paid Promotion Badge: "Kuzhat ar badj bruderezh paeet"
     Show Player Controls: "Diskouez reolerezhioù al lenner"
     Show Video Title: "Diskouez titl ar video"
-    Show Bottom Right Actions Dock: "Diskouez kael an oberoù en traoñ a-zehou"
-    Paused Interface Hide Delay: "Dale a-raok kuzhat an etrefas en ehan"
+    Show Bottom Right Actions Dock: "Diskouez an oberoù en traoñ a-zehou"
+    Paused Interface Hide Delay: "Kuzhat ar c'hontrolloù en ehan goude"
     Rows:
       Video Lists: Rolloù videoioù
       Video Lists Description: Gwazhioù, disoc'hoù klask, pajennoù chadennoù ha Da-heul
@@ -1536,7 +1544,7 @@ Settings:
       Watched in Subscriptions: Videoioù sellet outo er c'houmanantoù
       Watched in Search and Recommendations: Videoioù sellet outo er c'hlask hag en erbedadennoù
       Startup Splash: Skramm loc'hañ
-      Header Sync Indicator: Meneger sinkronelaat en talbenn
+      Header Sync Indicator: "Stad ar goubredañ"
       Featured Channels: Chadennoù lakaet war-wel
       Likes and Dislikes: Bizied-meud ha bizied-traoñ
       Comment Likes: Bizied-meud an evezhiadennoù
@@ -1552,6 +1560,13 @@ Settings:
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
+    Level:
+      Level: "Kuzhat an traoù a zisoursi"
+      Description: "Skañv a guzh an erbedadennoù. Strizh a guzh ivez an evezhiadennoù, ar flap war-eeun, an niver a selloù, a blijadurioù hag a goumananterien, hag ar videoioù berr."
+      Off: "Lazhet"
+      Light: "Skañv"
+      Strict: "Strizh"
+      Custom: "Personelaet"
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -1824,10 +1839,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
     Segment Categories: Rummadoù rannoù
+    Enable SponsorBlock Description: "Tremen a ra dreist ar rannoù sponsor, an digoroadurioù ha lodennoù all eus ar videoioù merket gant kumuniezh SponsorBlock."
+    Enable SponsorBlock Submission Description: "Gant se e c'hallit merkañ rannoù el lenner evit o rannañ gant ar sellerien all."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: "Gweredekaat Return YouTube Dislike"
     Return YouTube Dislike Url: URL an API
+    Enable Return YouTube Dislike Description: "Diskouez a ra an niver istimet a ne blij ket diouzh ar raktres Return YouTube Dislike."
   Password Dialog:
     Incorrect Password: "Ger-tremen direizh"
     Unlock: "Dibrennañ"
@@ -1848,7 +1866,7 @@ Settings:
     Off: "Lazhet"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Kuzhat ar chadennoù gant danvez izel krouet gant an IA
+    Hide AI Slop Channels: "Kuzhat ar chadennoù a embann videoioù IA dister"
     Hide AI Slop Channels Tooltip: Kuzhat a ra ar chadennoù zo war roll-stankañ AiSList meret gant ar gumuniezh (aisloplist.com) en disoc'hoù klask, an traoù diouzh ar c'hiz hag ar c'hinnigoù, hag ouzhpennañ a ra ur skritellig d'ar videoioù eus ar chadennoù zo war e roll-diwall. N'eo ket tizhet ar c'houmanantoù. Pellgarget e vez ar rolloù diwar GitHub ur wech bemdez ha ne dalvezont nemet evit an disoc'hoù karget gant an API lec'hel.
     Downloading: O pellgargañ ar rolloù…
     Failed to Download: N'eus ket bet gallet pellgargañ ar rolloù
@@ -1874,6 +1892,69 @@ Settings:
     Earn Channel Points: "Gounit poentoù chadenn ha heuliadoù sellout"
     Synced: Goubredet gant Twitch
     Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
+  Advanced Options: "Dibarzhioù araokaet"
+  Related Settings: "Arventennoù kar"
+  Turn Off Elsewhere: "Lazhit «{setting}» e {location} evit cheñch an dra-se."
+  Turn On Elsewhere: "Enaouit «{setting}» e {location} evit cheñch an dra-se."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "bruderezh, sponsor, tremen ar vruderezh, digoroadur, klozadur, emvruderezh"
+      UseDeArrowTitles: "pakadenn-klik, clickbait, titloù touellus"
+      UseDeArrowThumbnails: "pakadenn-klik, clickbait, skeudennigoù touellus"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "ne blij ket, dislike, niver a ne blij ket, notennoù"
+    Theme Settings:
+      Theme and Colors: "mod teñval, mod sklaer, mod noz, livioù"
+      Font Size: "ment an destenn, testenn brasoc'h, testenn bihanoc'h"
+      UI Scale: "zoum, ment, brasaat, bihanaat"
+      TV Layout: "skinwel, TV, pellurzhier, kanab"
+    Parental Control Settings:
+      Show Family Friendly Only: "bugale, familh, surentez ar vugale, kontroll ar gerent"
+    General Settings:
+      Locale Preference: "yezh, yezh an etrefas, yezh an arload"
+      Reduced Motion:
+        Reduced Motion: "bevaatoù, fiñvoù, droug-mor"
+      Data Saver Thumbnails: "roadennoù hezoug, espern roadennoù, roadennoù bevennet"
+      Check for Updates: "hizivadur, stumm nevez"
+      Default Landing Page: "pajenn degemer, pajenn loc'hañ"
+    Player Settings:
+      Default Quality:
+        Default Quality: "spisder, HD, 1080p, 4K, kalite"
+      Data Saver:
+        Data Saver: "roadennoù hezoug, roadennoù bevennet, tremenkas, espern roadennoù, kenrouedad gorrek"
+      Buffering:
+        Preset: "harzoù, dale, lenn flour, roadennoù hezoug"
+      Turn on Subtitles by Default: "istitloù, CC"
+      Play Next Video: "lenn emgefreek, video war-lerc'h, da heul"
+      Autoplay Videos: "lenn emgefreek, kregiñ da lenn"
+      Use YouTube-style Shorts: "reels, videoioù berr, videoioù a-serzh"
+      Default Playback Rate: "tizh, buanoc'h, goustadikoc'h"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, skeudenn e-barzh skeudenn, prenestr war neuñv, lenner bihan"
+      Normalize Loudness: "ampled, son, re greñv, re izel"
+    Privacy Settings:
+      Remember History: "roll istor, heuliañ, prevezded"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, proksi, sensuriñ"
+    Download Settings:
+      Enable Downloads: "ezlinenn, pellgargañ, enrollañ videoioù"
+    Password Settings:
+      Set Password: "prennañ, PIN, ger-tremen, gwareziñ an arventennoù"
+    Distraction Free Settings:
+      Level:
+        Level: "mod fokus, minimal, erbedadennoù, evezhiadennoù"
+      Digital Wellbeing:
+        Grayscale: "du ha gwenn, liveoù louedoù"
+        Daily Watch Time Limit: "amzer skramm, bevenn amzer"
+        Take a Break Reminder: "amzer skramm, ehan, diskuizh"
+        Bedtime Reminder: "kousket, noz"
+      Blocked Items:
+        Blocked Items: "stankañ, roll stankañ"
+      Hide Channels: "stankañ chadennoù, roll stankañ"
+    Sync Settings:
+      Enable Sync: "trobarzhelloù all, pellgomzer, urzhiataer"
+    Data Settings:
+      Export backup: "dilec'hiañ war ur benveg nevez, enrollañ ar roadennoù, gwarediñ"
 Tutorial:
   Skip: "Lammat"
   Next: "War-lerc'h"
@@ -2708,7 +2789,6 @@ Tooltips:
     Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh dieub Yandex pa c'houlennit un droidigezh. Diweredekaet eo dre ziouer."
     Hold to Speed Up: Dalc'hit ar varrenn esaouiñ pe bouton kleiz al logodenn war al lenner evit liesaat an tizh lenn bremanel gant an talvoud dibabet evit ur pennad.
     Ambient Mode: "Meskañ livioù ar video gant an takad tro-dro d'al lenner."
-    Default Volume: "Diweredekaet eo pa vez gweredekaet Derc'hel soñj eus live ar son. Diweredekait anezhañ evit termenañ ul live son loc'hañ digemm evit pep video."
     Parallel Segment Loading: |
       Niver a rannoù video ha son da gargañ war un dro a-raok al lenn.
       Gallout a ra gwerzhioù uheloc'h sikour gant kennaskoù gorrek pe distabil, met muioc'h a ledander-bann hag a vemor a vez implijet ganto.
@@ -2780,8 +2860,8 @@ Tooltips:
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
     Visible Search Suggestions: "Termeniñ a ra pet enmont eus ar roll-istor klask ha pet kinnig a ziskouez ar varrenn glask a-raok ma ranker dibunañ he roll. Ne ya morse ar roll en tu all da draoñ ar prenestr."
     Tab Width: Reiñ ar memes ledander da bep ivinell er varrenn ivinelloù a-blaen. Emgefreek a azasa pep ivinell diouzh he zitl.
-    Thumbnail Size: "Cheñch a ra ment ar skeudennigoù videoioù er gaelioù hag el listennoù. Ar gaelioù gant un niver a vannoù start pe gant ar gwel Led klok a leugn pep renk e-lec'h, neuze ne cheñch nemet skeudennigoù al listennoù hag ar Shorts eno. War ar prenestroù ment ur pellgomzer eo bevennet skeudennigoù ar gael da 100%."
-    Playlist Thumbnail Size: "Cheñch a ra ment ar skeudennigoù videoioù war pajennoù ar rolloù-lenn. Ar gaelioù gant un niver a vannoù start pe gant ar gwel Led klok a leugn pep renk e-lec'h, neuze ne cheñch nemet skeudennigoù al listennoù hag ar Shorts eno. War ar prenestroù ment ur pellgomzer eo bevennet skeudennigoù ar gael da 100%."
+    Thumbnail Size: "Cheñch a ra ment skeudennigoù ar videoioù er c'haelioù hag er rolloù. Ar c'haelioù gant un niver a bannoù start pe an aozadur Led klok a leugn pep linenn e-lec'h se, setu ne cheñch nemet skeudennigoù ar rolloù hag ar videoioù berr eno. Er prenestroù ment ur pellgomzer e vez bevennet skeudennigoù ar c'haelioù da 100%."
+    Playlist Thumbnail Size: "Cheñch a ra ment skeudennigoù ar videoioù war pajennoù ar rolloù-videoioù. Ar c'haelioù gant un niver a bannoù start pe an aozadur Led klok a leugn pep linenn e-lec'h se, setu ne cheñch nemet skeudennigoù ar rolloù hag ar videoioù berr eno. Er prenestroù ment ur pellgomzer e vez bevennet skeudennigoù ar c'haelioù da 100%."
     UI Density: "Kemmañ a ra an esaouennoù er rolloù, el lañserioù, er varrenn gostez hag en Arventennoù."
     Show Progress as Notification: "Diskouez ur rebuad padus gant araokadur diouzhtu evit an oberoù en drekleur, evel adkargañ ar c'houmanantoù ha pellgargañ ostilhoù meret, e-lec'h implijout ar varrenn araokadur hollek."
     Always Show Scrollbars: "Derc'hel ar barrennoù dibunañ gwelus bepred. Pa vez diweredekaet e steuziont nebeut goude ma paouezit da zilec'hiañ al logodenn hag e tistroont kerkent ha ma tilec'hiit anezhi en-dro."

@@ -58,7 +58,7 @@ test.describe('main color text contrast', () => {
     // Matching entries enable the primary Set Password button, which is tonal.
     await privacy.getByLabel('Password', { exact: true }).fill('contrast')
     await privacy.getByLabel('Confirm password', { exact: true }).fill('contrast')
-    const button = privacy.getByRole('button', { name: 'Set Password', exact: true })
+    const button = privacy.getByRole('button', { name: 'Set password', exact: true })
     await expect(button).toBeEnabled()
     await expect(button).toHaveClass(/\bvariant-tonal\b/)
     // Measure it pressed, its state with the strongest overlay.

@@ -46,13 +46,13 @@ for (const [thumbnailSize, playlistThumbnailSize] of [[150, undefined], [150, 80
     test('preserves saved thumbnail sizes across startup and global sizing changes', async ({ app, page }) => {
       const expectedSize = playlistThumbnailSize ?? thumbnailSize ?? 100
       let appearance = await goToSettingsSection(page, 'content-appearance')
-      await expect(appearance.getByRole('slider', { name: /^Playlist Thumbnail Size:/ })).toHaveValue(String(expectedSize))
+      await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
       await page.evaluate(() => window.$store.dispatch('updateThumbnailSize', 60))
       await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(expectedSize)
       const relaunched = await app.relaunch()
       appearance = await goToSettingsSection(relaunched.page, 'content-appearance')
-      await expect(appearance.getByRole('slider', { name: /^Thumbnail Size:/ })).toHaveValue('60')
-      await expect(appearance.getByRole('slider', { name: /^Playlist Thumbnail Size:/ })).toHaveValue(String(expectedSize))
+      await expect(appearance.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveValue('60')
+      await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
     })
   })
 }
@@ -131,7 +131,7 @@ test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
 
       await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).playlistThumbnailSize).toBe(180)
       const appearance = await goToSettingsSection(page, 'content-appearance')
-      const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist Thumbnail Size:/ }) })
+      const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
       await expect(setting.getByRole('slider')).toHaveValue('180')
       await setting.getByRole('button', { name: 'Reset this setting to its default' }).click()
       await expect(setting.getByRole('slider')).toHaveValue('100')

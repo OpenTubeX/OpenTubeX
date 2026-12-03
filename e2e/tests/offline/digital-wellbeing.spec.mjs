@@ -301,10 +301,10 @@ test.describe('grayscale videos and images only', () => {
     await page.evaluate(() => document.querySelector('.grayscaleProbe').remove())
 
     const wellbeingSettings = await goToSettingsSection(page, 'wellbeing')
-    const scope = wellbeingSettings.getByRole('combobox', { name: 'Apply Grayscale To' })
+    const scope = wellbeingSettings.getByRole('combobox', { name: 'Apply grayscale to' })
     await expect(scope).toBeEnabled()
     await scope.click()
-    await page.getByRole('option', { name: 'Whole App' }).click()
+    await page.getByRole('option', { name: 'Whole app' }).click()
     await expect(root).toHaveClass(/(^|\s)grayscale(\s|$)/)
     await expect(root).not.toHaveClass(/(^|\s)grayscaleContent(\s|$)/)
 
@@ -321,16 +321,16 @@ test.describe('distraction free tabs', () => {
     const focus = await goToSettingsSection(page, 'focus')
     const tab = id => page.locator(`.settingsWindow [data-settings-tab="${id}"]`)
     await expect(tab('distraction')).toHaveAttribute('aria-selected', 'true')
-    await expect(focus.getByRole('combobox', { name: 'Daily Watch Time Limit' })).toHaveCount(0)
+    await expect(focus.getByRole('combobox', { name: 'Daily watch time limit' })).toHaveCount(0)
 
-    await page.getByRole('searchbox', { name: 'Search settings' }).fill('Daily Watch Time Limit')
-    await page.getByRole('button', { name: 'Daily Watch Time Limit', exact: true }).click()
+    await page.getByRole('searchbox', { name: 'Search settings' }).fill('Daily watch time limit')
+    await page.getByRole('button', { name: 'Daily watch time limit', exact: true }).click()
     await expect(tab('wellbeing')).toHaveAttribute('aria-selected', 'true')
-    await expect(focus.getByRole('combobox', { name: 'Daily Watch Time Limit' })).toBeVisible()
+    await expect(focus.getByRole('combobox', { name: 'Daily watch time limit' })).toBeVisible()
 
     await page.evaluate(() => window.$store.commit('setSettingsWindowSection', 'parental-control'))
     await expect(tab('parental')).toHaveAttribute('aria-selected', 'true')
-    await expect(focus.getByRole('checkbox', { name: 'Hide Unsubscribe Button' })).toBeVisible()
+    await expect(focus.getByRole('checkbox', { name: 'Hide unsubscribe button' })).toBeVisible()
 
     await tab('parental').focus()
     await page.keyboard.press('ArrowRight')

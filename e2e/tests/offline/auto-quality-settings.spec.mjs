@@ -5,7 +5,7 @@ async function openDefaultQualitySelect(page) {
   await page.locator('.settingsMenu [data-section="playback"]').click()
 
   return page.locator('[data-section="playback"] .select')
-    .filter({ hasText: 'Default Quality' })
+    .filter({ hasText: 'Default quality' })
     .locator('select')
 }
 

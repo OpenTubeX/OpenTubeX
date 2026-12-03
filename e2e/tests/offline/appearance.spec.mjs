@@ -136,7 +136,7 @@ test.describe('default appearance', () => {
   test('centers short phone pickers and dismisses them from the backdrop', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 700 })
     await goToSettingsSection(page, 'theme')
-    const iconPack = page.getByRole('combobox', { name: 'Icon Pack' })
+    const iconPack = page.getByRole('combobox', { name: 'Icon pack' })
     await iconPack.click()
 
     const sheet = page.locator('.mobileSheet.compactSheet[open]')
@@ -793,7 +793,7 @@ test.describe('custom theme editor', () => {
     // Saving returns to the theme gallery the editor was opened from.
     await page.locator('.settingsBackButton').click()
     await goToSettingsSection(page, 'storage')
-    const removeHistoryButton = page.getByRole('button', { name: 'Remove Watch History' })
+    const removeHistoryButton = page.getByRole('button', { name: 'Remove watch history' })
     // Custom themes give destructive buttons their own state shades.
     await removeHistoryButton.hover()
     await expect(removeHistoryButton).toHaveCSS('color', 'rgb(254, 220, 186)')
@@ -989,7 +989,7 @@ test.describe('font size', { tag: '@scale' }, () => {
     await expect(sectionTitle).toHaveCSS('font-size', '22px')
     const spacing = await page.locator('.sectionBody > :not(h3, h4, p)').first().evaluate(element => getComputedStyle(element).padding)
 
-    await page.getByRole('slider', { name: /Font Size/ }).fill('150')
+    await page.getByRole('slider', { name: /Font size/ }).fill('150')
     await expect(page.locator('body')).toHaveCSS('--font-scale', '1.5')
     await expect(page.locator('body')).toHaveCSS('font-size', '24px')
     await expect(sectionTitle).toHaveCSS('font-size', '33px')

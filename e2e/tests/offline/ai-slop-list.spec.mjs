@@ -139,7 +139,7 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
 
   const addOns = await goToSettingsSection(page, 'add-ons')
-  await addOns.locator('label.switch-label').filter({ hasText: 'Hide AI slop channels' }).click()
+  await addOns.locator('label.switch-label').filter({ hasText: 'Hide channels that post low-effort AI videos' }).click()
   await expect(addOns.getByText('Blocked channels: 1 · Flagged channels: 1')).toBeVisible()
   expect(listRequests).toHaveLength(2)
   await attachScreenshot('AiSList settings')

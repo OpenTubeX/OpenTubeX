@@ -689,7 +689,7 @@ Settings:
     Appearance Description: Tema, uitleg, navigasie en videolyste
     Content appearance: Videolyste en duimnaels
     Layout: Uitleg
-    Playback Description: Speler-verstekke, onderskrifte en instellings per kanaal
+    Playback Description: "Kwaliteit, buffering, spelerkontroles, onderskrifte en instellings per kanaal"
     Subscriptions Description: Voerverfrissing, kennisgewings oor nuwe video’s en RSS-voere
     Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
@@ -702,7 +702,7 @@ Settings:
     Accounts and Sync: "Rekeninge en sinkronisering"
     Accounts and Sync Description: "YouTube-rekening, sinkroniseringsbedienerrekening en toestelkoppeling"
     Advanced: Gevorderd
-    Advanced Description: Agterente, buffering, eksterne gereedskap, instaanbediener en diagnostiek
+    Advanced Description: "Agterente, eksterne gereedskap, instaanbediener en diagnostiek"
     Alternative providers: Video- en metadataverskaffers
     Providers: Verskaffers
     System: Stelsel
@@ -799,7 +799,7 @@ Settings:
     Always Use Backup Media Server: Gebruik altyd rugsteunmediabediener
     Switch to New Tabs: "Skakel na nuwe oortjies"
     Close Window With Last Tab: Sluit venster wanneer die laaste oortjie gesluit word
-    Remember Tab Navigation History: Onthou navigasiegeskiedenis van oortjies
+    Remember Tab Navigation History: "Onthou die terug- en vorentoe-geskiedenis van oortjies"
     New Tab Position:
       New Tab Position: Maak nuwe oortjies oop
       At the end: Aan die einde
@@ -851,18 +851,18 @@ Settings:
       Install Local API Extension: Installeer die uitbreiding
     Video View Type:
       Full Width: Volle breedte
-      Per-Page View Types: Aansigtipes per bladsy
+      Per-Page View Types: "Uitleg per bladsy"
       Global Setting: Gebruik globale instelling ({viewType})
       For Page: Video-aansigtipe vir {page}
     Playlist View Type:
-      Playlist View Type: Afspeellys-aansigtipe
+      Playlist View Type: "Afspeellysuitleg"
     Grid Columns:
       Grid Columns: Roosterkolomme
       Playlist Grid Columns: Afspeellys-roosterkolomme
       Auto: Outomaties
     Show Thumbnail Previews: Wys duimnaelvoorskoue
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Ekstra duimnael-aksieknoppie
+      Extra Thumbnail Action Button: "Ekstra knoppie op duimnaels"
       None: Geen
       Mark as Watched: Merk as gekyk
       Copy YouTube Link: Kopieer YouTube-skakel
@@ -905,7 +905,7 @@ Settings:
       Content Language: Inhoudtaal
       App Language: Programtaal
   Context Menu Search Settings:
-    Context Menu Search Settings: Kontekskieslys-soektog
+    Context Menu Search Settings: "Soek geselekteerde teks"
     Description: Kies watter soekenjins verskyn wanneer u regs op geselekteerde teks klik. Soektogte word in u verstekblaaier oopgemaak.
     Icon Hint: As u ’n enjin aktiveer, word die webwerf daarvan gekontak om die favicon te laai.
     Engine Name: Enjinnaam
@@ -945,7 +945,7 @@ Settings:
     Move Downloads to App Header: Skuif aflaaie na die toepkopstuk
     Move Settings to App Header: Skuif instellings na die toepkopstuk
     Hide Side Bar on Watch Pages: Versteek systaaf op kykblaaie
-    UI Roundness: Rondheid van koppelvlak
+    UI Roundness: "Hoekrondheid"
     Scrollbar Width: Breedte van rolstaaf
     Scroll Speed: Rolspoed
     Visible Search Suggestions: Sigbare soekvoorstelle
@@ -968,14 +968,14 @@ Settings:
       Horizontal Bottom: Horisontaal onder
       Vertical Left: Vertikaal links
       Vertical Right: Vertikaal regs
-    Show Toast Timeout Indicator: Wys aanwyser vir verval van kennisgewing
-    Use Grid Player Menu: Gebruik roosterspelerkieslys
+    Show Toast Timeout Indicator: "Wys hoe lank opspringboodskappe bly"
+    Use Grid Player Menu: "Wys die spelerkieslys as ’n rooster"
     Frosted Glass Player UI: Mat-glas-spelerkoppelvlak
     Show Progress as Notification: Wys voortgang as kennisgewing
     Operation in Progress: Bewerking aan die gang
     Toast Position:
-      Toast Position: Posisie van kennisgewing
-      Test Toast: Toetskennisgewing
+      Toast Position: "Posisie van opspringboodskappe"
+      Test Toast: "Wys ’n toetsboodskap"
       Bottom Left: Links onder
       Bottom Center: Middel onder
       Bottom Right: Regs onder
@@ -994,7 +994,7 @@ Settings:
       System Fonts: Stelsellettertipes
     Always Show Scrollbars: Wys altyd rolstawe
     UI Density:
-      UI Density: "UI-digtheid"
+      UI Density: "Spasiëring"
       Compact: "Kompak"
       Default: "Verstek"
       Comfortable: "Ruim"
@@ -1148,6 +1148,7 @@ Settings:
       Timestamp Notes: Tydstempelnotas
       Volume: Volume
       Seeking: Spoel
+      Video and Audio: "Video en oudio"
     Lights Off: Ligte af
     Mirror Video: "Spieël video"
     Swipe Gestures:
@@ -1223,10 +1224,10 @@ Settings:
     Keep Playing After Leaving Video: Speel aan nadat u ’n video verlaat
     Keep Player Visible When Scrolling: Hou die speler sigbaar wanneer u rol
     Keep Player Visible When Scrolling Tooltip: Die speler word net vasgespeld solank dit hoogstens die helfte van die venster se hoogte beslaan. Andersins, soos op fone in landskap of in wye vensters, word eerder die minispeler gewys.
-    Multiply Seek Interval by Playback Rate: Vermenigvuldig spoelinterval met afspeelspoed
+    Multiply Seek Interval by Playback Rate: "Spring verder by hoër spoed"
     Rotate Wide Videos to Landscape in Fullscreen: Draai wye video’s na landskap in volskerm
     Swipe Up or Down to Enter or Exit Fullscreen: Swiep op of af om volskerm te betree of te verlaat
-    Show Playback Rate Adjusted Timestamp: Wys tydstempel aangepas vir afspeelspoed
+    Show Playback Rate Adjusted Timestamp: "Wys tye aangepas vir die afspeelspoed"
     Use YouTube-style Shorts: Gebruik kortvideo’s in YouTube-styl
     Loop Shorts: Herhaal kortvideo’s
     Autoplay Next Short: Speel volgende kortvideo outomaties
@@ -1239,8 +1240,8 @@ Settings:
     Enable DLNA Casting: Aktiveer DLNA-uitsaai
     Enable Skip Silence by Default: Aktiveer Slaan stilte oor by verstek
     Enable Video Zoom: Aktiveer videozoem
-    Enable Seek History: Aktiveer spoelgeskiedenis
-    Pause on Stream Recovery: Pouseer by stroomherstel
+    Enable Seek History: "Onthou waarvandaan jy gespring het"
+    Pause on Stream Recovery: "Pouseer ná afspeelfoute"
     Pause When Muted: "Pouseer wanneer gedemp"
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
@@ -1341,6 +1342,13 @@ Settings:
       Cast To: Saai uit na
       Hide Video Description: Maak die video swart terwyl dit aanhou speel
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
+    Data Saver:
+      Data Saver: "Databespaarder"
+      Description: "Gebruik minder data met laer videokwaliteit, kleiner duimnaels en minder buffering."
+      Off: "Af"
+      Metered: "Op gemeterde netwerke"
+      Always: "Altyd"
+      Custom: "Pasgemaak"
   Channel Settings:
     Channel Settings: Kanaalinstellings
     Channel Settings Description: Onthou die instellings wat u tydens kyk kies vir elke kanaal afsonderlik, sodat hulle weer toegepas word die volgende keer dat u een van sy video’s kyk.
@@ -1510,7 +1518,7 @@ Settings:
     Week Starts On: Week begin op
     Cache Video Metadata: Metadatageskiedenis
     Cache Video Metadata Tooltip: Hou elke weergawe van ondersteunde videometadata vir video’s wat u besoek, insluitend titels, duimnaels en beskrywings. Hou ook die titels wat in u intekeningvoere gewys word. By verstek gedeaktiveer omdat die stoor van metadatageskiedenis skyfgebruik verhoog.
-    Watched Percentage Threshold: Drempelpersentasie vir gekyk
+    Watched Percentage Threshold: "Tel video’s as gekyk ná"
     Watched Percentage Threshold Tooltip: Video’s word as gekyk gemerk nadat die gekose persentasie bereik is en daar nie meer as 2 minute oor is nie. By 0% word hulle gemerk wanneer afspeel begin. By 100% word hulle gemerk wanneer afspeel eindig.
     Watched Progress Saving Mode:
       Modes:
@@ -1539,7 +1547,7 @@ Settings:
     Clear Download History Confirmation: Wis alle voltooide aflaairekords?
     Download Files Stay On Disk: Afgelaaide lêers bly op die skyf, maar hulle sal nie meer op die Aflaaie-blad verskyn nie.
     Clear Records: Wis rekords
-    Replaceable Caches: Vervangbare kasse
+    Replaceable Caches: "Tydelike data"
     Application Caches: Toepkasse
     Browser Caches: Blaaierkasse
     Browser Caches Hint: Chromium se HTTP-, GPU-, kode-, skadu-, service-worker- en woordeboekkasse.
@@ -1553,17 +1561,17 @@ Settings:
     Clear Subscription Feed Cache: Wis intekening- en voerkas
     Clear Subscription Feed Cache Confirmation: Wis die intekening- en voerkas?
     Subscription Feed Cache Effect: Intekeningvoere kan leeg lyk totdat hulle verfris. U intekeninge en profiele sal nie verander word nie.
-    Session Search Cache: Sessie-soekkas
+    Session Search Cache: "Onlangse soekresultate"
     In Memory: In geheue
     Session Search Cache Description: '{count} soektog word in die geheue gekas vir vinniger terugnavigasie. Hierdie kas word weggegooi wanneer OpenTubeX sluit. | {count} soektogte word in die geheue gekas vir vinniger terugnavigasie. Hierdie kas word weggegooi wanneer OpenTubeX sluit.'
     Clear Session Search Cache: Wis sessie-soekkas
     Clear Session Search Cache Confirmation: Wis die sessie-soekkas?
     Session Search Cache Effect: Gekaste resultaatblaaie sal weggegooi word. Gestoorde soekgeskiedenis sal nie verander word nie.
-    HTTP Cache: HTTP-kas
+    HTTP Cache: "Netwerkkas"
     HTTP Cache Description: Electron stoor netwerkantwoorde op die skyf sodat herhaalde versoeke kan laai sonder om dieselfde data weer af te laai. OpenTubeX skep hierdie kas weer soos nodig.
     Managed By Electron: Bestuur deur Electron
-    Clear HTTP Cache: Wis HTTP-kas
-    Clear HTTP Cache Confirmation: Wis Electron se HTTP-kas?
+    Clear HTTP Cache: "Wis netwerkkas"
+    Clear HTTP Cache Confirmation: "Wis die netwerkkas?"
     HTTP Cache Effect: Prente en ander netwerkhulpbronne kan een keer stadiger laai terwyl die kas herbou word.
     Tab Image Cache: Oortjieduimnaels en kanaalavatars
     Tab Image Cache Description: Stoor voorskouprente en kanaalavatars vir oop en herstelde oortjies. OpenTubeX skep hulle weer terwyl oortjies gebruik word.
@@ -1612,7 +1620,7 @@ Settings:
     Fetch Feed on Startup: Haal voer by opstart op
     Show New Content Feed: Wys voer vir nuwe inhoud
     RSS Feeds: RSS-voere
-    Enable RSS Feeds: Aktiveer RSS-voere vir ander platforms
+    Enable RSS Feeds: "Volg RSS-voere van ander webwerwe"
     Manage RSS Feeds: Bestuur RSS-voere
     Show New Content Indicators: Wys aanwysers vir nuwe inhoud
     Show Scheduled Live Streams / Premieres First: Wys geskeduleerde regstreekse uitsendings / premières eerste
@@ -1682,7 +1690,7 @@ Settings:
       Hide: Versteek
       Collapsed: Ingevou
       Expanded: Uitgevou
-    Playing Interface Hide Delay: Versteekvertraging van koppelvlak tydens afspeel
+    Playing Interface Hide Delay: "Versteek kontroles tydens afspeel ná"
     Hide Startup Splash: Versteek opstartskerm
     Hide Header Sync Indicator: Versteek sinkroniseringsaanwyser in kopstuk
     Hide Repeat Stats: Versteek herhaalstatistieke
@@ -1707,8 +1715,8 @@ Settings:
     Hide Subscriptions Posts: Versteek intekeningplasings
     Show Player Controls: Wys spelerkontroles
     Show Video Title: Wys videotitel
-    Show Bottom Right Actions Dock: Wys aksiedok regs onder
-    Paused Interface Hide Delay: Versteekvertraging van koppelvlak tydens pouse
+    Show Bottom Right Actions Dock: "Wys die aksies regs onder"
+    Paused Interface Hide Delay: "Versteek kontroles tydens pouse ná"
     Add: Voeg by
     Remove: Verwyder
     Rows:
@@ -1730,7 +1738,7 @@ Settings:
       Watched in Subscriptions: Gekykte video’s in intekeninge
       Watched in Search and Recommendations: Gekykte video’s in soektogte en aanbevelings
       Startup Splash: Opstartskerm
-      Header Sync Indicator: Sinkroniseringsaanwyser in kopstuk
+      Header Sync Indicator: "Sinkroniseringstatus"
       Featured Channels: Uitgeligte kanale
       Likes and Dislikes: Hou van en Hou nie van
       Comment Likes: Hou van op kommentare
@@ -1746,6 +1754,13 @@ Settings:
       Full Screen Video Title: Videotitel in volle venster en volskerm
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
+    Level:
+      Level: "Versteek afleidings"
+      Description: "Lig versteek aanbevelings. Streng versteek ook kommentare, regstreekse klets, die aantal kyke, hou van’s en intekenaars, en kortvideo’s."
+      Off: "Af"
+      Light: "Lig"
+      Strict: "Streng"
+      Custom: "Pasgemaak"
   Data Settings:
     Backup separate profile data: "Hierdie rugsteun bevat ook die data van {count} afsonderlike profiel, wat in daardie profiel herstel word. | Hierdie rugsteun bevat ook die data van {count} afsonderlike profiele, wat in daardie profiele herstel word."
     Subscription cache file: "Hierdie lêer kas net die video's van jou intekeninge, nie die kanale nie. Kies eerder profiles.db of 'n uitvoer van intekeninge."
@@ -2038,13 +2053,16 @@ Settings:
       Tooltip: Voer ’n kanaal-ID in om te verhoed dat SponsorBlock-segmente in video’s van daardie kanaal oorgeslaan word. Die ID moet presies ooreenstem en is hooflettersensitief.
     Always Show DeArrow Badge: Wys DeArrow-kenteken altyd
     Segment Categories: Segmentkategorieë
+    Enable SponsorBlock Description: "Slaan borgsegmente, inleidings en ander dele van video’s oor wat die SponsorBlock-gemeenskap gemerk het."
+    Enable SponsorBlock Submission Description: "Laat jou toe om segmente in die speler te merk om dit met ander kykers te deel."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Aktiveer Return YouTube Dislike
     Return YouTube Dislike Url: API-URL
+    Enable Return YouTube Dislike Description: "Wys die geskatte aantal afkeure van die Return YouTube Dislike-projek."
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Versteek KI-gemorskanale
+    Hide AI Slop Channels: "Versteek kanale wat lae-moeite KI-video’s plaas"
     Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai en geld slegs vir resultate wat met die lokale API gelaai is.
     Downloading: Laai die lyste af…
     Failed to Download: Kon nie die lyste aflaai nie
@@ -2097,6 +2115,69 @@ Settings:
     Earn Channel Points: "Verdien kanaalpunte en kykreekse"
     Synced: Met Twitch gesinkroniseer
     Sync Failed: "Kon nie met Twitch sinkroniseer nie: {error}"
+  Advanced Options: "Gevorderde opsies"
+  Related Settings: "Verwante instellings"
+  Turn Off Elsewhere: "Skakel “{setting}” in {location} af om dit te verander."
+  Turn On Elsewhere: "Skakel “{setting}” in {location} aan om dit te verander."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"
+      UseDeArrowTitles: "klikaas, misleidende titels"
+      UseDeArrowThumbnails: "klikaas, misleidende duimnaels"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "hou nie van nie, dislikes, aantal afkeure, graderings"
+    Theme Settings:
+      Theme and Colors: "donker modus, ligte modus, nagmodus, kleure"
+      Font Size: "teksgrootte, groter teks, kleiner teks, lettertipe"
+      UI Scale: "zoem, grootte, groter, kleiner, vergroot"
+      TV Layout: "televisie, TV, afstandbeheer, rusbank"
+    Parental Control Settings:
+      Show Family Friendly Only: "kinders, kleuters, gesin, kinderveiligheid"
+    General Settings:
+      Locale Preference: "taal, vertoontaal, programtaal"
+      Reduced Motion:
+        Reduced Motion: "animasies, beweging, bewegingsiekte, naarheid"
+      Data Saver Thumbnails: "mobiele data, bespaar data, beperkte data"
+      Check for Updates: "opdatering, bywerking, nuwe weergawe"
+      Default Landing Page: "tuisblad, beginblad, beginskerm"
+    Player Settings:
+      Default Quality:
+        Default Quality: "resolusie, HD, 1080p, 4K, beeldkwaliteit"
+      Data Saver:
+        Data Saver: "mobiele data, beperkte data, bandwydte, bespaar data, stadige internet"
+      Buffering:
+        Preset: "hapering, stotter, vertraging, gladde afspeel, mobiele data"
+      Turn on Subtitles by Default: "onderskrifte, ondertitels, CC"
+      Play Next Video: "outospeel, volgende video, speel volgende"
+      Autoplay Videos: "outospeel, begin speel, speel outomaties"
+      Use YouTube-style Shorts: "reels, kortvideo’s, vertikale video’s"
+      Default Playback Rate: "spoed, snelheid, vinniger, stadiger"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, beeld-in-beeld, swewende venster, mini-speler"
+      Normalize Loudness: "volume, klankvlak, hard, sag"
+    Privacy Settings:
+      Remember History: "kykgeskiedenis, geskiedenis, naspoor, privaatheid"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, instaanbediener, proxy, sensuur"
+    Download Settings:
+      Enable Downloads: "aflyn, aflaai, stoor video’s"
+    Password Settings:
+      Set Password: "slot, PIN, wagwoord, beskerm instellings"
+    Distraction Free Settings:
+      Level:
+        Level: "fokusmodus, minimaal, aanbevelings, kommentare, afleidings"
+      Digital Wellbeing:
+        Grayscale: "swart en wit, grysskaal, kleurloos"
+        Daily Watch Time Limit: "skermtyd, tydsbeperking, kyktyd"
+        Take a Break Reminder: "skermtyd, pouse, blaaskans, rus"
+        Bedtime Reminder: "slaap, slaaptyd, nag"
+      Blocked Items:
+        Blocked Items: "blokkeer, bloklys, swartlys"
+      Hide Channels: "blokkeer kanale, bloklys, versteek kanale"
+    Sync Settings:
+      Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
+    Data Settings:
+      Export backup: "skuif na nuwe toestel, rugsteun, stoor data, oordra"
 Tutorial:
   Skip: Slaan oor
   Next: Volgende
@@ -2961,7 +3042,6 @@ Tooltips:
     Hold to Speed Up: Hou die spasiebalk of linkermuisknoppie oor die speler in om die huidige afspeelspoed tydelik met die gekose waarde te vermenigvuldig.
     Ambient Mode: Meng die video se kleure in die area rondom die speler in.
     Normalize Loudness: 'Maak video''s sagter wat harder as die meeste is, sodat die volume nie tussen video''s spring nie. Sagte video''s behou hul volume. Werk slegs vir video''s wat met die plaaslike API gelaai is.'
-    Default Volume: Gedeaktiveer terwyl Onthou volume geaktiveer is. Skakel Onthou volume af om ’n vaste beginvolume vir elke video te stel.
     Parallel Segment Loading: |
       Hoeveel video- en oudiosegmente gelyktydig voor afspeel gelaai word.
       Hoër waardes kan help op stadige of onstabiele verbindings, maar gebruik meer bandwydte en geheue.
@@ -3031,8 +3111,8 @@ Tooltips:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
-    Thumbnail Size: Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die aansigtipe Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%.
-    Playlist Thumbnail Size: Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die aansigtipe Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%.
+    Thumbnail Size: "Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
+    Playlist Thumbnail Size: "Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Show Progress as Notification: Wys ’n blywende kennisgewing met regstreekse voortgang vir agtergrondbewerkings, soos intekeningverfrissings en aflaaie van bestuurde gereedskap, in plaas van die globale vorderingsbalk.
     Always Show Scrollbars: Hou die rolstawe altyd sigbaar. Wanneer gedeaktiveer, verdof hulle kort nadat u ophou om die muis te beweeg en verskyn weer sodra u dit beweeg.
     Scroll Speed: Verander hoe ver muiswiel- en raakpaneelwielgebare rol.

@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Þema, framsetning, leiðsögn og myndskeiðalistar
     Content appearance: Myndbandalistar og smámyndir
     Layout: Framsetning
-    Playback Description: Sjálfgefnar stillingar spilara, skjátextar og stillingar fyrir hverja rás
+    Playback Description: "Gæði, biðminni, stýringar spilara, skjátextar og stillingar fyrir hverja rás"
     Subscriptions Description: Endurnýjun strauma, tilkynningar um ný myndskeið og RSS-straumar
     Downloads Description: Niðurhalsmappa, sniðmát, sjálfvirkt niðurhal og smámyndir
     Focus: Einbeiting
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Reikningar og samstilling"
     Accounts and Sync Description: "YouTube-reikningur, reikningur samstillingarþjóns og pörun tækja"
     Advanced: Ítarlegt
-    Advanced Description: Bakendar, biðminni, ytri verkfæri, milliþjónn og greining
+    Advanced Description: "Bakendar, ytri verkfæri, milliþjónn og greining"
     Alternative providers: Veitur myndbanda og lýsigagna
     Providers: Veitur
     System: Kerfi
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Hlaða inn mörgum flipum
       Unloading Tabs: Losa marga flipa úr minni
       Refreshing All Feeds: Endurnýja margar áskriftir
-    Remember Tab Navigation History: Muna leiðarferil flipa
+    Remember Tab Navigation History: "Muna feril fram og til baka í flipum"
     New Tab Position:
       New Tab Position: Opna nýja flipa
       At the end: Aftast
@@ -672,10 +672,10 @@ Settings:
       All Languages: Öll tungumál
       Readable Languages: Tungumál sem þú lest
     Playlist View Type:
-      Playlist View Type: Útlit spilunarlista
+      Playlist View Type: "Útlit spilunarlista"
     Show Thumbnail Previews: Sýna forskoðun smámynda
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: Aukahnappur á smámynd
+      Extra Thumbnail Action Button: "Aukahnappur á smámyndum"
       None: Enginn
       Mark as Watched: Merkja sem skoðað
       Copy YouTube Link: Afrita YouTube-tengil
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Spjaldtölva'
     Video View Type:
       Full Width: Full breidd
-      Per-Page View Types: Skoðunartegundir eftir síðu
+      Per-Page View Types: "Útlit eftir síðum"
       Global Setting: Nota almenna stillingu ({viewType})
       For Page: Tegund myndskeiðsskoðunar fyrir {page}
     Grid Columns:
@@ -736,7 +736,7 @@ Settings:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins
   Context Menu Search Settings:
-    Context Menu Search Settings: Leit í samhengisvalmynd
+    Context Menu Search Settings: "Leita að völdum texta"
     Description: Veldu hvaða leitarvélar birtast þegar þú hægrismellir á valinn texta. Leitin opnast í sjálfgefna vafranum þínum.
     Icon Hint: Þegar þú virkjar leitarvél tengist forritið vefsvæði hennar til að sækja vefsvæðistáknið.
     Engine Name: Heiti leitarvélar
@@ -773,7 +773,7 @@ Settings:
       Bar: Stika
       Dot: Punktur (hefðbundinn)
     UI Density:
-      UI Density: "Þéttleiki viðmóts"
+      UI Density: "Bil"
       Compact: "Þétt"
       Default: "Sjálfgefið"
       Comfortable: "Rúmgott"
@@ -799,7 +799,7 @@ Settings:
     Move Downloads to App Header: Færa niðurhal í haus forrits
     Move Settings to App Header: Færa stillingar í haus forrits
     Hide Side Bar on Watch Pages: Fela hliðarstiku á áhorfssíðum
-    UI Roundness: Rúnnun viðmóts
+    UI Roundness: "Rúnnun horna"
     Scrollbar Width: Breidd skrunstiku
     Scroll Speed: Skrunhraði
     Animation Speed: Hraði hreyfinga
@@ -820,13 +820,13 @@ Settings:
       Horizontal Bottom: Láréttir neðst
       Vertical Left: Lóðréttir vinstra megin
       Vertical Right: Lóðréttir hægra megin
-    Show Toast Timeout Indicator: Sýna tímamæli spretttilkynningar
-    Use Grid Player Menu: Nota reitavalmynd spilara
+    Show Toast Timeout Indicator: "Sýna hve lengi sprettskilaboð eru sýnileg"
+    Use Grid Player Menu: "Sýna valmynd spilara sem reitanet"
     Show Progress as Notification: Sýna framvindu sem tilkynningu
     Operation in Progress: Aðgerð í gangi
     Toast Position:
-      Test Toast: Prófunartilkynning
-      Toast Position: Staðsetning spretttilkynninga
+      Test Toast: "Sýna prófunarskilaboð"
+      Toast Position: "Staðsetning sprettskilaboða"
       Bottom Left: Neðst til vinstri
       Bottom Center: Neðst fyrir miðju
       Bottom Right: Neðst til hægri
@@ -966,7 +966,7 @@ Settings:
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
     Normalize Loudness: 'Jafna hljóðstyrk'
-    Pause on Stream Recovery: "Gera hlé við endurheimt streymis"
+    Pause on Stream Recovery: "Gera hlé eftir spilunarvillur"
     Pause When Muted: "Gera hlé þegar hljóð er tekið af"
     Buffering:
       Buffering: Biðminni
@@ -1067,8 +1067,8 @@ Settings:
     Keep Playing After Leaving Video: Halda spilun áfram eftir að farið er úr myndskeiði
     Keep Player Visible When Scrolling: Halda spilaranum sýnilegum þegar skrunað er
     Keep Player Visible When Scrolling Tooltip: Spilarinn er aðeins festur á meðan hann tekur að hámarki helming af hæð gluggans. Annars, t.d. í símum í láréttri stöðu eða í breiðum gluggum, birtist smáspilarinn í staðinn.
-    Multiply Seek Interval by Playback Rate: Margfalda spólunarskref með spilunarhraða
-    Show Playback Rate Adjusted Timestamp: Sýna tímamerki aðlagað að spilunarhraða
+    Multiply Seek Interval by Playback Rate: "Hoppa lengra á meiri hraða"
+    Show Playback Rate Adjusted Timestamp: "Sýna tíma aðlagaða að spilunarhraða"
     Use YouTube-style Shorts: Nota Shorts að hætti YouTube
     Loop Shorts: Endurtaka Shorts-myndbönd
     Autoplay Next Short: Spila næsta Shorts-myndband sjálfkrafa
@@ -1076,7 +1076,7 @@ Settings:
     Skip Silence: Sleppa þögn
     Enable Skip Silence by Default: Sleppa þögn sjálfgefið
     Enable Video Zoom: Virkja aðdrátt í myndbandi
-    Enable Seek History: Virkja stökkferil
+    Enable Seek History: "Muna hvaðan þú hoppaðir"
     Voice-over Translation:
       Title: Talsetningarþýðing
       Attribution: (með tækni frá Yandex)
@@ -1125,6 +1125,7 @@ Settings:
       Timestamp Notes: Tímamerktar glósur
       Volume: Hljóðstyrkur
       Seeking: Spólun
+      Video and Audio: "Mynd og hljóð"
     Enable FCast: "Virkja FCast"
     Screenshot:
       Legacy Formats: "Eldri snið"
@@ -1161,6 +1162,13 @@ Settings:
       Cast To: Streyma í
       Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
+    Data Saver:
+      Data Saver: "Gagnasparnaður"
+      Description: "Notar minni gögn með lægri myndgæðum, minni smámyndum og minna biðminni."
+      Off: "Slökkt"
+      Metered: "Á netum með takmarkað gagnamagn"
+      Always: "Alltaf"
+      Custom: "Sérsniðið"
   Channel Settings:
     Channel Settings: Rásarstillingar
     Channel Settings Description: Muna stillingarnar sem þú velur við áhorf fyrir hverja rás, svo þær verði notaðar aftur næst þegar þú horfir á myndband frá henni.
@@ -1330,7 +1338,7 @@ Settings:
     Week Starts On: Vikan hefst á
     Cache Video Metadata: Lýsigagnaferill
     Cache Video Metadata Tooltip: Geymir allar útgáfur af studdum lýsigögnum um myndbönd sem þú opnar, þar á meðal titla, smámyndir og lýsingar. Geymir einnig titlana sem birtast í áskriftastraumunum þínum. Þetta er sjálfgefið óvirkt þar sem geymsla ferils lýsigagna eykur disknotkun.
-    Watched Percentage Threshold: Prósentumörk fyrir áhorf
+    Watched Percentage Threshold: "Merkja myndskeið sem séð eftir"
     Watched Percentage Threshold Tooltip: Myndbönd eru merkt sem áhorfð þegar valinni prósentu er náð og ekki meira en 2 mínútur eru eftir. Við 0% eru þau merkt þegar spilun hefst. Við 100% eru þau merkt þegar spilun lýkur.
     Clear Video Metadata Cache: Hreinsa skyndiminni myndbandalýsigagna
     Are you sure you want to clear the video metadata cache?: Viltu örugglega hreinsa vistuð heiti, smámyndir og lýsingar myndbanda úr skyndiminni?
@@ -1353,7 +1361,7 @@ Settings:
     Clear Download History Confirmation: Hreinsa allar færslur um lokið niðurhal?
     Download Files Stay On Disk: Niðurhalaðar skrár verða áfram á diskinum en birtast ekki lengur á síðunni Niðurhal.
     Clear Records: Hreinsa færslur
-    Replaceable Caches: Endurnýjanleg skyndiminni
+    Replaceable Caches: "Tímabundin gögn"
     Application Caches: Skyndiminni forritsins
     Browser Caches: Skyndiminni vafrans
     Browser Caches Hint: HTTP-, GPU-, kóða-, skyggingar-, þjónustuvinnu- og orðabókarskyndiminni Chromium.
@@ -1367,17 +1375,17 @@ Settings:
     Clear Subscription Feed Cache: Hreinsa skyndiminni áskrifta og efnisstraums
     Clear Subscription Feed Cache Confirmation: Hreinsa skyndiminni áskrifta og efnisstraums?
     Subscription Feed Cache Effect: Efnisstraumar áskrifta kunna að virðast auðir þar til þeir eru uppfærðir. Áskriftum og notandasniðum verður ekki breytt.
-    Session Search Cache: Leitarskyndiminni setunnar
+    Session Search Cache: "Nýlegar leitarniðurstöður"
     In Memory: Í minni
     Session Search Cache Description: '{count} leit er geymd í minni svo fljótlegra sé að fara til baka. Skyndiminninu er eytt þegar OpenTubeX er lokað. | {count} leitir eru geymdar í minni svo fljótlegra sé að fara til baka. Skyndiminninu er eytt þegar OpenTubeX er lokað.'
     Clear Session Search Cache: Hreinsa leitarskyndiminni setunnar
     Clear Session Search Cache Confirmation: Hreinsa leitarskyndiminni setunnar?
     Session Search Cache Effect: Vistuðum niðurstöðusíðum verður eytt. Vistuðum leitarferli verður ekki breytt.
-    HTTP Cache: HTTP-skyndiminni
+    HTTP Cache: "Netskyndiminni"
     HTTP Cache Description: Electron geymir netsvör á diski svo hægt sé að afgreiða endurteknar beiðnir án þess að sækja sömu gögn aftur. OpenTubeX endurgerir skyndiminnið eftir þörfum.
     Managed By Electron: Umsjón Electron
-    Clear HTTP Cache: Hreinsa HTTP-skyndiminni
-    Clear HTTP Cache Confirmation: Hreinsa HTTP-skyndiminni Electron?
+    Clear HTTP Cache: "Hreinsa netskyndiminni"
+    Clear HTTP Cache Confirmation: "Hreinsa netskyndiminnið?"
     HTTP Cache Effect: Myndir og önnur tilföng af netinu kunna að hlaðast hægar í eitt skipti á meðan skyndiminnið er endurgert.
     Tab Image Cache: Smámyndir flipa og auðkennismyndir rása
     Tab Image Cache Description: Geymir forskoðunarmyndir og auðkennismyndir rása fyrir opna og endurheimta flipa. OpenTubeX endurgerir þær þegar fliparnir eru notaðir.
@@ -1426,7 +1434,7 @@ Settings:
     Fetch Feed on Startup: Sækja efnisstraum við ræsingu
     Show New Content Feed: Sýna straum með nýju efni
     RSS Feeds: RSS-straumar
-    Enable RSS Feeds: Virkja RSS-strauma fyrir önnur kerfi
+    Enable RSS Feeds: "Fylgjast með RSS-straumum frá öðrum vefsvæðum"
     Manage RSS Feeds: Sýsla með RSS-strauma
     Show New Content Indicators: Sýna merki um nýtt efni
     Show Scheduled Live Streams / Premieres First: Sýna tímasettar beinar útsendingar og frumsýningar fyrst
@@ -1497,7 +1505,7 @@ Settings:
       Hide: Fela
       Collapsed: Samanbrotnar
       Expanded: Útvíkkaðar
-    Playing Interface Hide Delay: Töf áður en viðmótið er falið við spilun
+    Playing Interface Hide Delay: "Fela stýringar við spilun eftir"
     Hide Startup Splash: Fela upphafsskjá
     Hide Header Sync Indicator: Fela samstillingarvísi í haus forritsins
     Hide Repeat Stats: Fela tölfræði endurtekninga
@@ -1517,8 +1525,8 @@ Settings:
     Hide Paid Promotion Badge: Fela merki um greidda kynningu
     Show Player Controls: Sýna stýringar spilarans
     Show Video Title: Sýna heiti myndbands
-    Show Bottom Right Actions Dock: Sýna aðgerðastiku neðst til hægri
-    Paused Interface Hide Delay: Töf áður en viðmót er falið í hléi
+    Show Bottom Right Actions Dock: "Sýna aðgerðirnar neðst til hægri"
+    Paused Interface Hide Delay: "Fela stýringar í hléi eftir"
     Rows:
       Video Lists: Myndskeiðalistar
       Video Lists Description: Straumar, leitarniðurstöður, rásasíður og Næst í spilun
@@ -1538,7 +1546,7 @@ Settings:
       Watched in Subscriptions: Skoðuð myndskeið í áskriftum
       Watched in Search and Recommendations: Skoðuð myndskeið í leit og meðmælum
       Startup Splash: Upphafsskjár
-      Header Sync Indicator: Samstillingarvísir í haus
+      Header Sync Indicator: "Staða samstillingar"
       Featured Channels: Rásir í deiglunni
       Likes and Dislikes: Líkar og mislíkar
       Comment Likes: Líkar við athugasemdir
@@ -1554,6 +1562,13 @@ Settings:
       Full Screen Video Title: Heiti myndskeiðs í heilum glugga og á öllum skjánum
     Show Watch Dates: Sýna áhorfsdagsetningar
     Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
+    Level:
+      Level: "Fela truflanir"
+      Description: "Vægt felur tillögur. Strangt felur líka athugasemdir, spjall í beinni, fjölda áhorfa, líkana og áskrifenda, og Símamyndir."
+      Off: "Slökkt"
+      Light: "Vægt"
+      Strict: "Strangt"
+      Custom: "Sérsniðið"
   Data Settings:
     Backup separate profile data: "Þetta afrit inniheldur einnig gögn {count} aðskilins notandasniðs, sem eru endurheimt í það notandasnið. | Þetta afrit inniheldur einnig gögn {count} aðskilinna notandasniða, sem eru endurheimt í þau notandasnið."
     Subscription cache file: "Þessi skrá geymir aðeins myndskeið úr áskriftunum þínum í skyndiminni, ekki rásirnar. Veldu frekar profiles.db eða útflutning áskrifta."
@@ -1829,10 +1844,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
     Segment Categories: Flokkar búta
+    Enable SponsorBlock Description: "Sleppir kostuðum hlutum, kynningum og öðrum hlutum myndskeiða sem SponsorBlock-samfélagið hefur merkt."
+    Enable SponsorBlock Submission Description: "Gerir þér kleift að merkja hluta í spilaranum til að deila þeim með öðrum áhorfendum."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Virkja Return YouTube Dislike
     Return YouTube Dislike Url: API-slóð
+    Enable Return YouTube Dislike Description: "Sýnir áætlaðan fjölda mislíkana frá Return YouTube Dislike-verkefninu."
   Password Dialog:
     Incorrect Password: Rangt aðgangsorð
     Unlock: Aflæsa
@@ -1852,7 +1870,7 @@ Settings:
     Off: "Slökkt"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Fela rásir með lélegu gervigreindarefni
+    Hide AI Slop Channels: "Fela rásir sem birta léleg gervigreindarmyndskeið"
     Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag og eiga aðeins við um niðurstöður sem hlaðið er inn með staðværa API-kerfisviðmótinu.
     Downloading: Sæki listana…
     Failed to Download: Ekki tókst að sækja listana
@@ -1878,6 +1896,69 @@ Settings:
     Earn Channel Points: "Vinna inn rásarstig og áhorfsraðir"
     Synced: Samstillt við Twitch
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
+  Advanced Options: "Ítarlegri valkostir"
+  Related Settings: "Tengdar stillingar"
+  Turn Off Elsewhere: "Slökktu á „{setting}“ í flokknum {location} til að breyta þessu."
+  Turn On Elsewhere: "Kveiktu á „{setting}“ í flokknum {location} til að breyta þessu."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"
+      UseDeArrowTitles: "smellbeita, villandi titlar, clickbait"
+      UseDeArrowThumbnails: "smellbeita, villandi smámyndir, clickbait"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "mislíkar, dislike, fjöldi mislíkana, einkunnir"
+    Theme Settings:
+      Theme and Colors: "dökkt þema, ljóst þema, næturstilling, litir, þema"
+      Font Size: "textastærð, stærri texti, minni texti, letur"
+      UI Scale: "aðdráttur, stærð, stærra, minna, kvarði"
+      TV Layout: "sjónvarp, fjarstýring, sófi"
+    Parental Control Settings:
+      Show Family Friendly Only: "börn, krakkar, fjölskylda, barnalæsing, barnavernd"
+    General Settings:
+      Locale Preference: "tungumál, birtingartungumál, mál"
+      Reduced Motion:
+        Reduced Motion: "hreyfimyndir, hreyfing, ferðaveiki, hreyfiveiki"
+      Data Saver Thumbnails: "farsímagögn, gagnasparnaður, gagnamagn"
+      Check for Updates: "uppfærsla, ný útgáfa, uppfæra"
+      Default Landing Page: "upphafssíða, forsíða, heimasíða"
+    Player Settings:
+      Default Quality:
+        Default Quality: "upplausn, gæði, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "farsímagögn, gagnamagn, bandbreidd, gagnasparnaður, hægt net"
+      Buffering:
+        Preset: "hökt, frýs, töf, hnökralaus spilun, farsímagögn"
+      Turn on Subtitles by Default: "skjátextar, textun, CC"
+      Play Next Video: "sjálfvirk spilun, næsta myndskeið, næst"
+      Autoplay Videos: "sjálfvirk spilun, byrja að spila"
+      Use YouTube-style Shorts: "reels, stutt myndskeið, lóðrétt myndskeið"
+      Default Playback Rate: "hraði, hraðar, hægar"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, mynd í mynd, fljótandi gluggi, smáspilari"
+      Normalize Loudness: "hljóðstyrkur, hátt, lágt"
+    Privacy Settings:
+      Remember History: "áhorfsferill, rakning, persónuvernd"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, ritskoðun, milliþjónn"
+    Download Settings:
+      Enable Downloads: "ónettengt, vista myndskeið, sækja"
+    Password Settings:
+      Set Password: "læsa, PIN, verja stillingar, lykilorð"
+    Distraction Free Settings:
+      Level:
+        Level: "einbeitingarhamur, lágmarks, tillögur, athugasemdir"
+      Digital Wellbeing:
+        Grayscale: "svarthvítt, grátóna"
+        Daily Watch Time Limit: "skjátími, tímamörk"
+        Take a Break Reminder: "skjátími, hlé, pása"
+        Bedtime Reminder: "svefn, nótt, háttatími"
+      Blocked Items:
+        Blocked Items: "loka á, bannlisti, útilokun"
+      Hide Channels: "loka á rásir, bannlisti"
+    Sync Settings:
+      Enable Sync: "önnur tæki, sími, tölva"
+    Data Settings:
+      Export backup: "flytja í nýtt tæki, vista gögn, öryggisafrit"
 Tutorial:
   Skip: Sleppa
   Next: Næsta
@@ -2713,7 +2794,6 @@ Tooltips:
     Voice-over Translation: Sendir auðkenni og lengd myndbandsins ásamt völdu tungumáli til óopinberrar talsetningarþjónustu Yandex þegar beðið er um þýðingu. Sjálfgefið er slökkt á þessu.
     Hold to Speed Up: Haltu bilstönginni eða vinstri músarhnappi niðri yfir spilaranum til að margfalda núverandi spilunarhraða tímabundið með völdu gildi.
     Ambient Mode: Blandar litum myndbandsins inn í svæðið umhverfis spilarann.
-    Default Volume: Óvirkt meðan Muna hljóðstyrk er virkt. Slökktu á Muna hljóðstyrk til að velja fastan upphafshljóðstyrk fyrir hvert myndband.
     Parallel Segment Loading: |
       Hversu marga mynd- og hljóðhluta á að hlaða samtímis á undan spilun.
       Hærri gildi geta hjálpað á hægum eða óstöðugum tengingum en nota meiri bandbreidd og minni.
@@ -2785,8 +2865,8 @@ Tooltips:
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
     Visible Search Suggestions: "Stillir hversu margar færslur úr leitarferli og tillögur leitarstikan sýnir áður en fletta þarf listanum. Listinn nær aldrei út fyrir neðri brún gluggans."
     Tab Width: Gefur öllum flipum á láréttu flipastikunni sömu breidd. Sjálfvirkt lagar breidd hvers flipa að titli hans.
-    Thumbnail Size: "Breytir stærð smámynda myndskeiða í hnitanetum og listum. Hnitanet með föstum dálkafjölda eða yfirlitsgerðinni Full breidd fylla þess í stað hverja röð, svo þar breytir það aðeins smámyndum í listum og Shorts. Í gluggum á stærð við síma takmarkast smámyndir hnitanets við 100%."
-    Playlist Thumbnail Size: "Breytir stærð smámynda myndskeiða á síðum spilunarlista. Hnitanet með föstum dálkafjölda eða yfirlitsgerðinni Full breidd fylla þess í stað hverja röð, svo þar breytir það aðeins smámyndum í listum og Shorts. Í gluggum á stærð við síma takmarkast smámyndir hnitanets við 100%."
+    Thumbnail Size: "Breytir stærð smámynda myndskeiða í reitanetum og listum. Reitanet með föstum fjölda dálka eða útlitið Full breidd fylla hverja röð í staðinn, svo þar breytir þetta aðeins smámyndum í listum og Símamyndum. Gluggar á stærð við síma takmarka smámyndir í reitaneti við 100%."
+    Playlist Thumbnail Size: "Breytir stærð smámynda myndskeiða á síðum spilunarlista. Reitanet með föstum fjölda dálka eða útlitið Full breidd fylla hverja röð í staðinn, svo þar breytir þetta aðeins smámyndum í listum og Símamyndum. Gluggar á stærð við síma takmarka smámyndir í reitaneti við 100%."
     UI Density: "Breytir bilum í listum, valmyndum, hliðarstiku og stillingum."
     Show Progress as Notification: Sýnir tilkynningu með framvindu bakgrunnsaðgerða í rauntíma sem hverfur ekki, svo sem við endurnýjun áskriftarstreymis og niðurhal tóla sem forritið sér um, í stað almennu framvindustikunnar.
     Always Show Scrollbars: Heldur skrunstikum alltaf sýnilegum. Ef slökkt er á þessu dofna þær stuttu eftir að músin hættir að hreyfast og birtast aftur um leið og hún er hreyfð.

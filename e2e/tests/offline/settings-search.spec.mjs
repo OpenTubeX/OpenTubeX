@@ -17,24 +17,24 @@ test.describe('settings search category headings', () => {
       test('keeps search results open when clicking a category heading', async ({ page }) => {
         await goTo(page, 'settings')
         const search = page.getByRole('searchbox', { name: 'Search settings' })
-        await search.fill('FFmpeg Source')
+        await search.fill('FFmpeg source')
         const heading = page.locator('.settingsSearchResultHeading')
         const matches = page.locator('.settingsSearchResultMatch')
         await expect(heading).toHaveText('Advanced')
-        await expect(matches).toHaveText(['FFmpeg Source'])
+        await expect(matches).toHaveText(['FFmpeg source'])
 
         await heading.click()
 
         await expect(page.locator('.settingsContent > .section')).toHaveCount(0)
-        await expect(search).toHaveValue('FFmpeg Source')
-        await expect(matches).toHaveText(['FFmpeg Source'])
+        await expect(search).toHaveValue('FFmpeg source')
+        await expect(matches).toHaveText(['FFmpeg source'])
         await expect(page.getByRole('heading', { name: 'Advanced', level: 2, exact: true })).toBeVisible()
         expect(await heading.evaluate(element => element.tabIndex)).toBe(-1)
         await expect(heading).not.toHaveCSS('cursor', 'pointer')
 
         await matches.click()
         await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
-        await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg Source')
+        await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
       })
     })
   }
@@ -48,11 +48,11 @@ test.describe('settings search in a partially translated locale', () => {
     await goTo(page, 'settings')
     const search = page.getByRole('searchbox', { name: 'Search settings' })
 
-    await search.fill('Title Lines')
+    await search.fill('Title lines')
     await expect(page.locator('.settingsSearchResultMatch'))
-      .toHaveText(['Title Lines'])
-    await page.getByRole('button', { name: 'Title Lines', exact: true }).click()
-    await expect(page.locator('.select.settingsSearchTarget')).toContainText('Title Lines')
+      .toHaveText(['Title lines'])
+    await page.getByRole('button', { name: 'Title lines', exact: true }).click()
+    await expect(page.locator('.select.settingsSearchTarget')).toContainText('Title lines')
   })
 })
 
@@ -62,7 +62,7 @@ test.describe('settings search highlights', () => {
   test.describe('subpage search', () => {
     test.use({ seed: { settings: { currentLocale: 'en-US', useQuickPlaybackSpeedBar: true } } })
 
-    for (const label of ['Show active subscriptions in sidebar', 'Playback Speed']) {
+    for (const label of ['Show active subscriptions in sidebar', 'Playback speed']) {
       test(`opens and highlights ${label} inside its subpage`, async ({ page }) => {
         await goTo(page, 'settings')
         await page.getByRole('searchbox', { name: 'Search settings' }).fill(label)
@@ -73,7 +73,7 @@ test.describe('settings search highlights', () => {
         await expect(subpage).toBeVisible()
         await expect(target).toBeVisible()
         await expect(target).toHaveCSS('animation-name', /settings-search-highlight/)
-        if (label === 'Playback Speed') {
+        if (label === 'Playback speed') {
           await expect(target).toHaveAccessibleName(label)
         } else {
           await expect(target).toContainText(label)
@@ -143,7 +143,7 @@ test.describe('settings', () => {
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await expect(searchScrollbar).not.toHaveClass(/os-scrollbar-unusable/)
 
-    await search.fill('FFmpeg Source')
+    await search.fill('FFmpeg source')
     await expect.poll(() => searchContent.evaluate(element => element.scrollTop)).toBe(0)
     await expect.poll(() => searchContent.evaluate(
       element => element.scrollHeight <= element.clientHeight + 1
@@ -151,14 +151,14 @@ test.describe('settings', () => {
     await expect(searchScrollbar).toHaveClass(/os-scrollbar-unusable/)
     await expect(page.locator('.settingsMenu .title')).toHaveCount(1)
     await expect(page.locator('.settingsMenu [data-section="advanced"]')).toBeVisible()
-    await expect(page.locator('.settingsSearchResult')).toContainText('FFmpeg Source')
-    await page.getByRole('button', { name: 'FFmpeg Source', exact: true }).click()
+    await expect(page.locator('.settingsSearchResult')).toContainText('FFmpeg source')
+    await page.getByRole('button', { name: 'FFmpeg source', exact: true }).click()
     await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
     await expect(page.locator('.settingsBreadcrumbCategoryIcon[data-icon="flask"]')).toBeVisible()
-    await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg Source')
+    await expect(page.locator('.select.settingsSearchTarget')).toContainText('FFmpeg source')
     await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
 
-    await search.fill('Check for Updates')
+    await search.fill('Check for updates')
     await page.getByRole('button', { name: /Check for updates/i, exact: true }).click()
     const switchHighlight = page.locator('.switch-ctn.settingsSearchTarget')
     await expect(switchHighlight).toContainText(/Check for updates/i)
@@ -174,38 +174,38 @@ test.describe('settings', () => {
 
     // Player Controls switches are found by the name of the control they add,
     // including names from the player's own strings.
-    await search.fill('Mirror Video')
-    await page.getByRole('button', { name: 'Mirror Video', exact: true }).click()
+    await search.fill('Mirror video')
+    await page.getByRole('button', { name: 'Mirror video', exact: true }).click()
     await expect(switchHighlight).toHaveAttribute('data-setting-key', 'showMirrorVideoToggle')
     await search.fill('Rotate Video')
     await page.getByRole('button', { name: 'Rotate Video', exact: true }).click()
     await expect(switchHighlight).toHaveAttribute('data-setting-key', 'showRotateVideoMenu')
 
     // No full label contains this short one, so search lists it directly.
-    await search.fill('Center Play Button')
-    await page.getByRole('button', { name: 'Center Play Button', exact: true }).click()
+    await search.fill('Center play button')
+    await page.getByRole('button', { name: 'Center play button', exact: true }).click()
     await expect(switchHighlight).toHaveAttribute('data-setting-key', 'displayVideoPlayButton')
 
     // Search opens the tab of a tabbed category that has the setting.
-    await search.fill('UI Scale')
-    await page.getByRole('button', { name: 'UI Scale', exact: true }).click()
+    await search.fill('Interface scale')
+    await page.getByRole('button', { name: 'Interface scale', exact: true }).click()
     await expect(page.locator('.settingsWindow [data-settings-tab="layout"]')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('UI Scale')
+    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('Interface scale')
     await expect(page.locator('.section.settingsSearchTarget')).toHaveCount(0)
 
-    await search.fill('Region for Trending')
+    await search.fill('Region for trending')
     await page.getByRole('button', { name: /Region for trending/i }).click()
     await expect(page.locator('.settingsSearchTarget')).toContainText(/Region for trending/i)
     await expect.poll(() => page.locator('.settingsContent').evaluate(element => element.scrollTop))
       .toBeGreaterThan(0)
 
-    await search.fill('External Player')
+    await search.fill('External player')
     await page.locator('.settingsSearchResultMatch')
-      .filter({ hasText: /^External Player$/ })
+      .filter({ hasText: /^External player$/ })
       .click()
     await expect(page.locator('.settingsSearchTarget.select')).toBeVisible()
 
-    await page.getByRole('combobox', { name: 'External Player', exact: true }).click()
+    await page.getByRole('combobox', { name: 'External player', exact: true }).click()
     await page.getByRole('option', { name: 'mpv', exact: true }).click()
     await search.fill('Executable path')
     await page.getByRole('button', { name: 'Executable path', exact: true }).click()
@@ -216,25 +216,25 @@ test.describe('settings', () => {
     expect((await executableHighlight.boundingBox()).height).toBeLessThanOrEqual(56.01)
     await expect(page.locator('.ft-input-component.settingsSearchTarget')).toHaveCount(0)
 
-    await search.fill('Proxy Videos Through Invidious')
+    await search.fill('Proxy videos through Invidious')
     await expect(page.locator('.settingsMenu [data-section="advanced"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Proxy Videos Through Invidious', exact: true }).click()
+    await page.getByRole('button', { name: 'Proxy videos through Invidious', exact: true }).click()
     await expect(page.locator('.settingsContent > [data-section="advanced"]')).toBeVisible()
     const providerSection = page.locator('.settingsSection').filter({
       has: page.getByRole('heading', { name: 'Video and metadata providers', exact: true })
     })
     await expect(providerSection.locator('.switch-ctn.settingsSearchTarget'))
-      .toContainText('Proxy Videos Through Invidious')
+      .toContainText('Proxy videos through Invidious')
 
     // Tabbed categories hide their headings, so a tab's label highlights its panel.
-    await search.fill('YouTube Account')
-    await page.getByRole('button', { name: 'YouTube Account', exact: true }).click()
+    await search.fill('YouTube account')
+    await page.getByRole('button', { name: 'YouTube account', exact: true }).click()
     await expect(page.locator('.settingsWindow [data-settings-tab="youtube-account"]'))
       .toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('.section.settingsSearchTarget[data-section="sync"]')).toBeVisible()
 
     await search.fill('test')
-    await expect(page.getByRole('button', { name: 'Test Proxy', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Test proxy', exact: true })).toHaveCount(0)
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
     const proxyInfo = 'Clicking on Test Proxy will send a request to ' +
@@ -263,19 +263,19 @@ test.describe('settings', () => {
     await search.fill('Catppuccin Latte')
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
-    await search.fill('Application Language')
+    await search.fill('Application language')
     await expect(page.locator('.settingsSearchResultMatch')).toHaveCount(0)
 
-    await search.fill('Preferred Caption Language')
+    await search.fill('Preferred caption language')
     await expect(page.locator('.settingsMenu [data-section="playback"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Preferred Caption Language', exact: true }).click()
+    await page.getByRole('button', { name: 'Preferred caption language', exact: true }).click()
     await expect(page.locator('.select.settingsSearchTarget'))
-      .toContainText('Preferred Caption Language')
+      .toContainText('Preferred caption language')
 
     await search.fill('Base Theme')
     await expect(page.getByRole('button', { name: /^Base theme$/i })).toBeVisible()
 
-    await search.fill('Default Landing Page')
+    await search.fill('Default landing page')
     await page.getByRole('button', { name: /^Default landing page$/i }).click()
     const landingPageSelect = page.getByRole('combobox', { name: /Default landing page/i })
     await landingPageSelect.click()

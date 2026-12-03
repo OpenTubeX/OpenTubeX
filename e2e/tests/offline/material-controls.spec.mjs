@@ -6,7 +6,7 @@ for (const baseTheme of ['openTubeXDark']) {
 
     test('select menus fit their full option labels without a selection gutter', { tag: '@scale' }, async ({ page }, testInfo) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const [category, name] of [['layout', 'Tab Layout'], ['general', /Language preference|Locale Preference/]]) {
+      for (const [category, name] of [['layout', 'Tab layout'], ['general', /App language/]]) {
         const section = await goToSettingsSection(page, category)
         const select = section.getByRole('combobox', { name, exact: true })
         await select.click()
@@ -70,7 +70,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
     for (const width of [1200, 400]) {
       // Keep the CSS viewport width independent of the UI scale.
       await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: width === 1200 ? 800 : 900 })
-      for (const [category, name] of [['general', 'Default Landing Page'], ['general', 'On Startup'], ['player', 'Screenshot Mode'], ['playback', 'Default Media Format'], ['playback', 'Default Quality']]) {
+      for (const [category, name] of [['general', 'Default landing page'], ['general', 'On startup'], ['player', 'Screenshot mode'], ['playback', 'Default media format'], ['playback', 'Default quality']]) {
         if (await page.locator('.settingsBackButton').isVisible()) {
           await page.locator('.settingsBackButton').click()
         }
@@ -103,7 +103,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
           expect(geometry.rootOverflow).toBeLessThanOrEqual(1)
         }
         await page.evaluate(() => { document.body.dir = 'ltr' })
-        if (name === 'Screenshot Mode') {
+        if (name === 'Screenshot mode') {
           await expect(root.locator('.selectIndicators .changedSettingIndicator')).toBeVisible()
           await root.locator('..').screenshot({ path: testInfo.outputPath(`screenshot-mode-${width}.png`) })
         }
@@ -113,7 +113,7 @@ test.describe('select indicators', { tag: '@scale' }, () => {
       await page.locator('.settingsBackButton').click()
     }
     const general = await goToSettingsSection(page, 'general')
-    const landing = general.getByRole('combobox', { name: 'Default Landing Page', exact: true }).locator('..')
+    const landing = general.getByRole('combobox', { name: 'Default landing page', exact: true }).locator('..')
     await landing.getByRole('button', { name: 'Stop syncing this setting', exact: true }).click()
     await expect(landing.getByRole('button', { name: 'Sync this setting', exact: true })).toBeVisible()
     await landing.getByRole('button', { name: 'Reset this setting to its default', exact: true }).click()

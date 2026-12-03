@@ -525,7 +525,7 @@ Settings:
     Appearance Description: Téma, elrendezés, navigáció és videólisták
     Content appearance: Videólisták és bélyegképek
     Layout: Elrendezés
-    Playback Description: Lejátszó alapértelmezései, feliratok és csatornánkénti beállítások
+    Playback Description: "Minőség, pufferelés, lejátszóvezérlők, feliratok és csatornánkénti beállítások"
     Subscriptions Description: Hírfolyam-frissítés, értesítések új videókról és RSS-hírcsatornák
     Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
@@ -538,7 +538,7 @@ Settings:
     Accounts and Sync: "Fiókok és szinkronizálás"
     Accounts and Sync Description: "YouTube-fiók, szinkronizálási kiszolgálófiók és eszközpárosítás"
     Advanced: Speciális
-    Advanced Description: Háttérszolgáltatások, pufferelés, külső eszközök, proxy és diagnosztika
+    Advanced Description: "Háttérszolgáltatások, külső eszközök, proxy és diagnosztika"
     Alternative providers: Videó- és metaadat-szolgáltatók
     Providers: Szolgáltatók
     System: Rendszer
@@ -628,7 +628,7 @@ Settings:
       Loading Tabs: Több lap betöltése
       Unloading Tabs: Több lap kiürítése
       Refreshing All Feeds: Sok feliratkozás frissítése
-    Remember Tab Navigation History: Lapnavigációs előzmények megjegyzése
+    Remember Tab Navigation History: "A lapok előre-vissza előzményeinek megjegyzése"
     New Tab Position:
       New Tab Position: Új lapok megnyitása
       At the end: A végén
@@ -672,10 +672,10 @@ Settings:
       All Languages: Minden nyelv
       Readable Languages: Nyelvek, amelyeken olvas
     Playlist View Type:
-      Playlist View Type: Lejátszási lista nézettípusa
+      Playlist View Type: "Lejátszási lista elrendezése"
     Show Thumbnail Previews: Bélyegkép-előnézetek megjelenítése
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: További műveletgomb a bélyegképen
+      Extra Thumbnail Action Button: "Extra gomb a bélyegképeken"
       None: Nincs
       Mark as Watched: Megjelölés megtekintettként
       Copy YouTube Link: YouTube-hivatkozás másolása
@@ -687,7 +687,7 @@ Settings:
       Tablet: 'Táblagép'
     Video View Type:
       Full Width: Teljes szélesség
-      Per-Page View Types: Oldalankénti nézettípusok
+      Per-Page View Types: "Elrendezés oldalanként"
       Global Setting: Globális beállítás használata ({viewType})
       For Page: "Videónézet típusa: {page}"
     Grid Columns:
@@ -736,7 +736,7 @@ Settings:
       Content Language: Tartalom nyelve
       App Language: Alkalmazás nyelve
   Context Menu Search Settings:
-    Context Menu Search Settings: Keresés a helyi menüből
+    Context Menu Search Settings: "Kijelölt szöveg keresése"
     Description: Válassza ki, mely keresőmotorok jelenjenek meg a kijelölt szövegre jobb gombbal kattintva. A keresések az alapértelmezett böngészőben nyílnak meg.
     Icon Hint: Egy keresőmotor engedélyezésekor az alkalmazás kapcsolatba lép a webhelyével a webhelyikon betöltéséhez.
     Engine Name: Keresőmotor neve
@@ -773,7 +773,7 @@ Settings:
       Bar: Sáv
       Dot: Pont (klasszikus)
     UI Density:
-      UI Density: "Felület sűrűsége"
+      UI Density: "Térköz"
       Compact: "Tömör"
       Default: "Alapértelmezett"
       Comfortable: "Kényelmes"
@@ -799,7 +799,7 @@ Settings:
     Move Downloads to App Header: Letöltések áthelyezése az alkalmazás fejlécébe
     Move Settings to App Header: Beállítások áthelyezése az alkalmazás fejlécébe
     Hide Side Bar on Watch Pages: Oldalsáv elrejtése a videóoldalakon
-    UI Roundness: Kezelőfelület lekerekítése
+    UI Roundness: "Sarkok lekerekítése"
     Scrollbar Width: Görgetősáv szélessége
     Scroll Speed: Görgetési sebesség
     Animation Speed: Animáció sebessége
@@ -820,13 +820,13 @@ Settings:
       Horizontal Bottom: Vízszintesen alul
       Vertical Left: Függőlegesen bal oldalon
       Vertical Right: Függőlegesen jobb oldalon
-    Show Toast Timeout Indicator: Értesítés hátralévő idejének jelzése
-    Use Grid Player Menu: Rácsos lejátszómenü használata
+    Show Toast Timeout Indicator: "Felugró üzenetek megjelenési idejének mutatása"
+    Use Grid Player Menu: "Lejátszómenü megjelenítése rácsként"
     Show Progress as Notification: Folyamat megjelenítése értesítésként
     Operation in Progress: Művelet folyamatban
     Toast Position:
-      Test Toast: Tesztértesítés
-      Toast Position: Értesítés helye
+      Test Toast: "Tesztüzenet megjelenítése"
+      Toast Position: "Felugró üzenetek helye"
       Bottom Left: Balra lent
       Bottom Center: Középen lent
       Bottom Right: Jobbra lent
@@ -966,7 +966,7 @@ Settings:
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
     Mono Audio: 'Monó hang'
     Normalize Loudness: 'Hangerő kiegyenlítése'
-    Pause on Stream Recovery: "Szüneteltetés a stream helyreállításakor"
+    Pause on Stream Recovery: "Szüneteltetés lejátszási hibák után"
     Pause When Muted: "Szüneteltetés némításkor"
     Buffering:
       Buffering: Pufferelés
@@ -1065,8 +1065,8 @@ Settings:
     Keep Playing After Leaving Video: Lejátszás folytatása a videó elhagyása után
     Keep Player Visible When Scrolling: Lejátszó láthatóan tartása görgetéskor
     Keep Player Visible When Scrolling Tooltip: A lejátszó csak akkor rögzül, ha legfeljebb az ablak magasságának felét foglalja el. Ellenkező esetben, például fekvő tájolású telefonokon vagy széles ablakokban, helyette a minilejátszó jelenik meg.
-    Multiply Seek Interval by Playback Rate: Keresési időköz szorzása a lejátszási sebességgel
-    Show Playback Rate Adjusted Timestamp: Lejátszási sebességhez igazított időbélyeg megjelenítése
+    Multiply Seek Interval by Playback Rate: "Nagyobb ugrás nagyobb sebességnél"
+    Show Playback Rate Adjusted Timestamp: "Lejátszási sebességhez igazított idők megjelenítése"
     Use YouTube-style Shorts: YouTube-stílusú Shorts használata
     Loop Shorts: Shorts ismétlése
     Autoplay Next Short: Következő Shorts automatikus lejátszása
@@ -1074,7 +1074,7 @@ Settings:
     Skip Silence: Csend átugrása
     Enable Skip Silence by Default: Csendátugrás alapértelmezett engedélyezése
     Enable Video Zoom: Videónagyítás engedélyezése
-    Enable Seek History: Ugrási előzmények engedélyezése
+    Enable Seek History: "Annak megjegyzése, honnan ugrott el"
     Voice-over Translation:
       Title: Szinkronfordítás
       Attribution: (a Yandex szolgáltatásával)
@@ -1123,6 +1123,7 @@ Settings:
       Timestamp Notes: Időbélyeges jegyzetek
       Volume: Hangerő
       Seeking: Tekerés
+      Video and Audio: "Videó és hang"
     Enable FCast: "FCast engedélyezése"
     Screenshot:
       Legacy Formats: "Régebbi formátumok"
@@ -1159,6 +1160,13 @@ Settings:
       Cast To: Átküldés ide
       Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
+    Data Saver:
+      Data Saver: "Adattakarékos mód"
+      Description: "Kevesebb adatot használ alacsonyabb videóminőséggel, kisebb bélyegképekkel és kevesebb puffereléssel."
+      Off: "Ki"
+      Metered: "Forgalomkorlátos hálózatokon"
+      Always: "Mindig"
+      Custom: "Egyéni"
   Channel Settings:
     Channel Settings: Csatornabeállítások
     Channel Settings Description: Csatornánként megjegyzi a videónézés közben kiválasztott beállításokat, és a csatorna következő videójánál újra alkalmazza őket.
@@ -1328,7 +1336,7 @@ Settings:
     Week Starts On: A hét első napja
     Cache Video Metadata: Metaadatok előzményei
     Cache Video Metadata Tooltip: Megőrzi a meglátogatott videók támogatott metaadatainak minden változatát, beleértve a címeket, a bélyegképeket és a leírásokat. A feliratkozási hírfolyamokban megjelenő címeket is megőrzi. Alapértelmezés szerint ki van kapcsolva, mert a metaadat-előzmények tárolása növeli a lemezhasználatot.
-    Watched Percentage Threshold: Megtekintési százalék küszöbértéke
+    Watched Percentage Threshold: "Videók megtekintettnek jelölése ennyi után"
     Watched Percentage Threshold Tooltip: A videó akkor lesz megtekintettként megjelölve, ha eléri a kiválasztott százalékot, és legfeljebb 2 perc van hátra. 0%-nál a lejátszás kezdetekor, 100%-nál a lejátszás végén kap jelölést.
     Clear Video Metadata Cache: Videómetaadatok gyorsítótárának törlése
     Are you sure you want to clear the video metadata cache?: Biztosan törli a gyorsítótárazott videócímeket, bélyegképeket és leírásokat?
@@ -1351,7 +1359,7 @@ Settings:
     Clear Download History Confirmation: Törli az összes befejezett letöltési bejegyzést?
     Download Files Stay On Disk: A letöltött fájlok a lemezen maradnak, de többé nem jelennek meg a Letöltések oldalon.
     Clear Records: Bejegyzések törlése
-    Replaceable Caches: Újra létrehozható gyorsítótárak
+    Replaceable Caches: "Ideiglenes adatok"
     Application Caches: Alkalmazás gyorsítótárai
     Browser Caches: Böngésző gyorsítótárai
     Browser Caches Hint: A Chromium HTTP-, GPU-, kód-, shader-, service worker- és szótár-gyorsítótárai.
@@ -1365,17 +1373,17 @@ Settings:
     Clear Subscription Feed Cache: Feliratkozások és hírfolyam gyorsítótárának törlése
     Clear Subscription Feed Cache Confirmation: Törli a feliratkozások és a hírfolyam gyorsítótárát?
     Subscription Feed Cache Effect: A feliratkozási hírfolyamok a frissítésükig üresnek tűnhetnek. A feliratkozások és a profilok nem változnak.
-    Session Search Cache: Munkamenet keresési gyorsítótára
+    Session Search Cache: "Legutóbbi keresési találatok"
     In Memory: Memóriában
     Session Search Cache Description: '{count} keresés van a memóriában gyorsítótárazva a gyorsabb visszalépéshez. Ez a gyorsítótár az OpenTubeX bezárásakor törlődik. | {count} keresés van a memóriában gyorsítótárazva a gyorsabb visszalépéshez. Ez a gyorsítótár az OpenTubeX bezárásakor törlődik.'
     Clear Session Search Cache: Munkamenet keresési gyorsítótárának törlése
     Clear Session Search Cache Confirmation: Törli a munkamenet keresési gyorsítótárát?
     Session Search Cache Effect: A gyorsítótárazott találati oldalak törlődnek. A mentett keresési előzmények nem változnak.
-    HTTP Cache: HTTP-gyorsítótár
+    HTTP Cache: "Hálózati gyorsítótár"
     HTTP Cache Description: Az Electron a hálózati válaszokat lemezen tárolja, így ismételt kéréskor nem kell újra letölteni ugyanazokat az adatokat. Az OpenTubeX szükség szerint újra létrehozza ezt a gyorsítótárat.
     Managed By Electron: Az Electron kezeli
-    Clear HTTP Cache: HTTP-gyorsítótár törlése
-    Clear HTTP Cache Confirmation: Törli az Electron HTTP-gyorsítótárát?
+    Clear HTTP Cache: "Hálózati gyorsítótár törlése"
+    Clear HTTP Cache Confirmation: "Törli a hálózati gyorsítótárat?"
     HTTP Cache Effect: A képek és más hálózati erőforrások egyszer lassabban tölthetnek be a gyorsítótár újbóli felépítése közben.
     Tab Image Cache: Lapok bélyegképei és csatornaavatarok
     Tab Image Cache Description: A megnyitott és visszaállított lapok előnézeti képeit és csatornaavatarjait tárolja. Az OpenTubeX a lapok használata közben újra létrehozza őket.
@@ -1424,7 +1432,7 @@ Settings:
     Fetch Feed on Startup: Hírfolyam lekérése indításkor
     Show New Content Feed: Új tartalmak hírfolyamának megjelenítése
     RSS Feeds: RSS-hírcsatornák
-    Enable RSS Feeds: RSS-hírcsatornák engedélyezése más platformokhoz
+    Enable RSS Feeds: "Más webhelyek RSS-hírcsatornáinak követése"
     Manage RSS Feeds: RSS-hírcsatornák kezelése
     Show New Content Indicators: Új tartalmak jelzőinek megjelenítése
     Show Scheduled Live Streams / Premieres First: Ütemezett élő közvetítések és premierek megjelenítése elsőként
@@ -1495,7 +1503,7 @@ Settings:
       Hide: Elrejtés
       Collapsed: Összecsukva
       Expanded: Kibontva
-    Playing Interface Hide Delay: Felület elrejtésének késleltetése lejátszás közben
+    Playing Interface Hide Delay: "Vezérlők elrejtése lejátszás közben ennyi idő után"
     Hide Startup Splash: Indítóképernyő elrejtése
     Hide Header Sync Indicator: Alkalmazásfejléc szinkronizálási jelzőjének elrejtése
     Hide Repeat Stats: Ismétlési statisztikák elrejtése
@@ -1515,8 +1523,8 @@ Settings:
     Hide Paid Promotion Badge: Fizetett promóció jelvényének elrejtése
     Show Player Controls: Lejátszó vezérlőinek megjelenítése
     Show Video Title: Videó címének megjelenítése
-    Show Bottom Right Actions Dock: Jobb alsó műveletsáv megjelenítése
-    Paused Interface Hide Delay: Szüneteltetett kezelőfelület elrejtési késleltetése
+    Show Bottom Right Actions Dock: "Műveletek megjelenítése a jobb alsó sarokban"
+    Paused Interface Hide Delay: "Vezérlők elrejtése szüneteltetéskor ennyi idő után"
     Rows:
       Video Lists: Videólisták
       Video Lists Description: Hírfolyamok, keresési találatok, csatornaoldalak és Következő
@@ -1536,7 +1544,7 @@ Settings:
       Watched in Subscriptions: Megtekintett videók a feliratkozásokban
       Watched in Search and Recommendations: Megtekintett videók a keresésben és az ajánlásokban
       Startup Splash: Indítóképernyő
-      Header Sync Indicator: Fejléc szinkronizálási jelzője
+      Header Sync Indicator: "Szinkronizálás állapota"
       Featured Channels: Kiemelt csatornák
       Likes and Dislikes: Kedvelések és nemtetszések
       Comment Likes: Hozzászólások kedvelései
@@ -1552,6 +1560,13 @@ Settings:
       Full Screen Video Title: Videó címe teljes ablakos és teljes képernyős módban
     Show Watch Dates: Megtekintési dátumok megjelenítése
     Minimum Views in Search Results: Minimális megtekintésszám a keresési találatokban
+    Level:
+      Level: "Zavaró elemek elrejtése"
+      Description: "Az Enyhe szint elrejti az ajánlásokat. A Szigorú szint ezen felül elrejti a hozzászólásokat, az élő csevegést, a megtekintések, kedvelések és feliratkozók számát, valamint a Rövideket."
+      Off: "Ki"
+      Light: "Enyhe"
+      Strict: "Szigorú"
+      Custom: "Egyéni"
   Data Settings:
     Backup separate profile data: "Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek abba a profilba állíthatók vissza. | Ez a biztonsági mentés {count} különálló profil adatait is tartalmazza, amelyek azokba a profilokba állíthatók vissza."
     Subscription cache file: "Ez a fájl csak a feliratkozásaid videóit tárolja gyorsítótárban, a csatornákat nem. Válaszd helyette a profiles.db fájlt vagy egy feliratkozás-exportot."
@@ -1823,10 +1838,13 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-jelvény mindig látható
     Segment Categories: Szegmenskategóriák
+    Enable SponsorBlock Description: "Átugorja a szponzorált részeket, az intrókat és a videók más részeit, amelyeket a SponsorBlock közössége megjelölt."
+    Enable SponsorBlock Submission Description: "Lehetővé teszi, hogy részeket jelöljön meg a lejátszóban, és megossza őket más nézőkkel."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Return YouTube Dislike engedélyezése
     Return YouTube Dislike Url: API URL-je
+    Enable Return YouTube Dislike Description: "Megjeleníti a nemtetszések becsült számát a Return YouTube Dislike projektből."
   Password Dialog:
     Incorrect Password: Hibás jelszó
     Unlock: Feloldás
@@ -1846,7 +1864,7 @@ Settings:
     Off: "Ki"
   AiSList Settings:
     AiSList Settings: AiSList
-    Hide AI Slop Channels: Gyenge minőségű MI-tartalmat gyártó csatornák elrejtése
+    Hide AI Slop Channels: "Gyenge minőségű MI-videókat közzétevő csatornák elrejtése"
     Hide AI Slop Channels Tooltip: Elrejti a közösség által karbantartott AiSList tiltólistán (aisloplist.com) szereplő csatornákat a keresési eredményekből, a felkapott videók közül és az ajánlásokból, valamint megjelöli a figyelmeztető listáján szereplő csatornák videóit. A feliratkozásokat nem érinti. A listák naponta egyszer töltődnek le a GitHubról, és csak a helyi API-val betöltött találatokra vonatkoznak.
     Downloading: Listák letöltése…
     Failed to Download: Nem sikerült letölteni a listákat
@@ -1872,6 +1890,69 @@ Settings:
     Earn Channel Points: "Csatornapontok és nézési sorozatok gyűjtése"
     Synced: Szinkronizálva a Twitch-csel
     Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
+  Advanced Options: "Speciális beállítások"
+  Related Settings: "Kapcsolódó beállítások"
+  Turn Off Elsewhere: "A módosításhoz kapcsolja ki a(z) „{setting}” beállítást itt: {location}."
+  Turn On Elsewhere: "A módosításhoz kapcsolja be a(z) „{setting}” beállítást itt: {location}."
+  Search Keywords:
+    SponsorBlock Settings:
+      Enable SponsorBlock: "reklámok, szponzorok, szponzorált részek átugrása, intrók, outrók, önreklám"
+      UseDeArrowTitles: "kattintásvadász, clickbait, félrevezető címek"
+      UseDeArrowThumbnails: "kattintásvadász, clickbait, félrevezető bélyegképek"
+    Return YouTube Dislike Settings:
+      Enable Return YouTube Dislike: "nem tetszik, dislike, nemtetszések száma, értékelések"
+    Theme Settings:
+      Theme and Colors: "sötét mód, világos mód, éjszakai mód, színek, téma"
+      Font Size: "betűméret, nagyobb szöveg, kisebb szöveg, szövegméret"
+      UI Scale: "nagyítás, zoom, méret, nagyobb, kisebb"
+      TV Layout: "televízió, tévé, távirányító, kanapé"
+    Parental Control Settings:
+      Show Family Friendly Only: "gyerekek, gyermekek, család, szülői felügyelet, gyermekvédelem"
+    General Settings:
+      Locale Preference: "nyelv, megjelenítési nyelv, felület nyelve"
+      Reduced Motion:
+        Reduced Motion: "animációk, mozgás, mozgásbetegség, szédülés"
+      Data Saver Thumbnails: "mobiladat, adattakarékosság, forgalomkorlát"
+      Check for Updates: "frissítés, új verzió, frissítések"
+      Default Landing Page: "kezdőlap, kezdőoldal, nyitóoldal"
+    Player Settings:
+      Default Quality:
+        Default Quality: "felbontás, minőség, HD, 1080p, 4K"
+      Data Saver:
+        Data Saver: "mobiladat, forgalomkorlát, sávszélesség, adattakarékosság, lassú internet"
+      Buffering:
+        Preset: "akadozás, szaggatás, lag, folyamatos lejátszás, mobiladat"
+      Turn on Subtitles by Default: "feliratok, CC, felirat"
+      Play Next Video: "automatikus lejátszás, következő videó, következik"
+      Autoplay Videos: "automatikus lejátszás, lejátszás indítása"
+      Use YouTube-style Shorts: "reels, rövid videók, függőleges videók"
+      Default Playback Rate: "sebesség, gyorsabb, lassabb"
+      Auto Picture in Picture:
+        Auto Picture in Picture: "PiP, kép a képben, lebegő ablak, minilejátszó"
+      Normalize Loudness: "hangerő, hangos, halk"
+    Privacy Settings:
+      Remember History: "megtekintési előzmények, követés, adatvédelem"
+    Proxy Settings:
+      Enable Tor / Proxy: "VPN, Tor, cenzúra, proxy"
+    Download Settings:
+      Enable Downloads: "offline, videók mentése, letöltés"
+    Password Settings:
+      Set Password: "zárolás, PIN, beállítások védelme, jelszó"
+    Distraction Free Settings:
+      Level:
+        Level: "fókusz mód, minimalista, ajánlások, hozzászólások"
+      Digital Wellbeing:
+        Grayscale: "fekete-fehér, szürkeárnyalatos"
+        Daily Watch Time Limit: "képernyőidő, időkorlát"
+        Take a Break Reminder: "képernyőidő, szünet, pihenő"
+        Bedtime Reminder: "alvás, éjszaka, lefekvés"
+      Blocked Items:
+        Blocked Items: "tiltás, letiltás, tiltólista"
+      Hide Channels: "csatornák letiltása, tiltólista"
+    Sync Settings:
+      Enable Sync: "más eszközök, telefon, számítógép"
+    Data Settings:
+      Export backup: "átköltözés új eszközre, adatok mentése, biztonsági mentés"
 Tutorial:
   Skip: Kihagyás
   Next: Tovább
@@ -2698,7 +2779,6 @@ Tooltips:
     Voice-over Translation: Fordítás kérésekor elküldi a videó azonosítóját, hosszát és a kiválasztott nyelvet a Yandex nem hivatalos szinkronfordítási szolgáltatásának. Alapértelmezés szerint ki van kapcsolva.
     Hold to Speed Up: Tartsa lenyomva a szóközbillentyűt vagy a bal egérgombot a lejátszó fölött az aktuális lejátszási sebesség ideiglenes megszorzásához a kiválasztott értékkel.
     Ambient Mode: A videó színeinek kiterjesztése a lejátszó körüli területre.
-    Default Volume: Nem érhető el, amíg a hangerő megjegyzése engedélyezett. Kapcsolja ki a hangerő megjegyzését, hogy minden videóhoz rögzített kezdő hangerőt állíthasson be.
     Parallel Segment Loading: |
       A lejátszás előtt egyszerre betöltendő videó- és hangszegmensek száma.
       A nagyobb érték lassú vagy instabil kapcsolatnál segíthet, de több sávszélességet és memóriát használ.
@@ -2770,8 +2850,8 @@ Tooltips:
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
     Visible Search Suggestions: "Megadja, hány keresési előzményt és javaslatot jelenít meg a keresősáv, mielőtt a listáját görgetni kellene. A lista soha nem nyúlik túl az ablak alsó szélén."
     Tab Width: Minden lap azonos szélességű lesz a vízszintes lapsávon. Az Automatikus beállítás minden lapot a címéhez igazít.
-    Thumbnail Size: "Átméretezi a videók bélyegképeit a rácsokban és listákban. A rögzített oszlopszámú vagy Teljes szélesség nézetű rácsok ehelyett kitöltik az összes sort, így ott csak a listák bélyegképeit és a Shorts videókat módosítja. Telefonméretű ablakokban a rács bélyegképei legfeljebb 100%-osak lehetnek."
-    Playlist Thumbnail Size: "Átméretezi a videók bélyegképeit a lejátszási listák oldalain. A rögzített oszlopszámú vagy Teljes szélesség nézetű rácsok ehelyett kitöltik az összes sort, így ott csak a listák bélyegképeit és a Shorts videókat módosítja. Telefonméretű ablakokban a rács bélyegképei legfeljebb 100%-osak lehetnek."
+    Thumbnail Size: "Átméretezi a videók bélyegképeit a rácsokban és listákban. A rögzített oszlopszámú rácsok és a Teljes szélesség elrendezés ehelyett kitöltik a sorokat, így ott csak a listák bélyegképeit és a Rövideket módosítja. Telefonméretű ablakokban a rácsos bélyegképek legfeljebb 100%-osak lehetnek."
+    Playlist Thumbnail Size: "Átméretezi a videók bélyegképeit a lejátszási listák oldalain. A rögzített oszlopszámú rácsok és a Teljes szélesség elrendezés ehelyett kitöltik a sorokat, így ott csak a listák bélyegképeit és a Rövideket módosítja. Telefonméretű ablakokban a rácsos bélyegképek legfeljebb 100%-osak lehetnek."
     UI Density: "Módosítja a térközöket a listákban, menükben, az oldalsávon és a Beállításokban."
     Show Progress as Notification: Állandó értesítés megjelenítése a háttérműveletek, például a feliratkozások frissítése és a kezelt eszközök letöltése valós idejű állapotával a globális folyamatjelző helyett.
     Always Show Scrollbars: A görgetősávok állandó megjelenítése. Kikapcsolva röviddel az egér mozgatásának befejezése után elhalványulnak, és az egér újbóli megmozdításakor ismét megjelennek.

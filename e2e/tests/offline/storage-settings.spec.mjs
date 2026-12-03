@@ -133,7 +133,7 @@ test('moves storage controls into one searchable category', async ({ app, attach
   const storage = await goToSettingsSection(page, 'storage')
 
   await expect(storage.getByRole('heading', { name: 'Downloads', exact: true })).toBeVisible()
-  await expect(storage.getByRole('heading', { name: 'Replaceable caches' })).toBeVisible()
+  await expect(storage.getByRole('heading', { name: 'Temporary data' })).toBeVisible()
   await expect(storage.getByRole('heading', { name: 'Stored histories' })).toBeVisible()
   await expect(storage.getByRole('heading', { name: 'Other user data' })).toBeVisible()
   await expect(storage.getByRole('checkbox', { name: 'Metadata history' })).toBeChecked()
@@ -165,8 +165,8 @@ test('moves storage controls into one searchable category', async ({ app, attach
     window.$store
       .getters.getYtDlpPlaybackCacheMaxEntrySize
   ))).toBe(5)
-  await expect(storage.getByRole('group', { name: 'Automatically Delete History After (Days)' })).toHaveCount(0)
-  await expect(storage.getByRole('checkbox', { name: 'Replace HTTP Cache' })).toHaveCount(0)
+  await expect(storage.getByRole('group', { name: 'Automatically delete history after (days)' })).toHaveCount(0)
+  await expect(storage.getByRole('checkbox', { name: 'Replace HTTP cache' })).toHaveCount(0)
   await expect(storage.locator('.storageLocation').filter({ hasText: 'downloads.json' })
     .locator('[data-icon="file-lines"]')).toBeVisible()
   await expect(storage.locator('.storageLocation').filter({ hasText: 'subscription-cache.sqlite' })
@@ -211,18 +211,18 @@ test('moves storage controls into one searchable category', async ({ app, attach
 
   const privacy = await goToSettingsSection(page, 'privacy')
   await expect(privacy.getByRole('checkbox', { name: 'Metadata history' })).toHaveCount(0)
-  const retentionGroup = privacy.getByRole('group', { name: 'Automatically Delete History After (Days)' })
-  await expect(retentionGroup.getByRole('spinbutton', { name: 'Watch History', exact: true })).toHaveValue('30')
-  await expect(privacy.getByRole('button', { name: 'Remove Watch History' })).toHaveCount(0)
+  const retentionGroup = privacy.getByRole('group', { name: 'Automatically delete history after (days)' })
+  await expect(retentionGroup.getByRole('spinbutton', { name: 'Watch history', exact: true })).toHaveValue('30')
+  await expect(privacy.getByRole('button', { name: 'Remove watch history' })).toHaveCount(0)
 
   const search = page.getByRole('searchbox', { name: 'Search settings' })
-  await search.fill('Watch History')
-  await page.getByRole('button', { name: 'Watch History', exact: true }).click()
+  await search.fill('Watch history')
+  await page.getByRole('button', { name: 'Watch history', exact: true }).click()
   await expect(page.locator('.settingsContent > [data-section="privacy"]')).toBeVisible()
-  await expect(retentionGroup.getByRole('spinbutton', { name: 'Watch History', exact: true })).toHaveClass(/settingsSearchTarget/)
+  await expect(retentionGroup.getByRole('spinbutton', { name: 'Watch history', exact: true })).toHaveClass(/settingsSearchTarget/)
 
-  await search.fill('Clear Search History and Cache')
-  await page.getByRole('button', { name: 'Clear Search History and Cache', exact: true }).click()
+  await search.fill('Clear search history and cache')
+  await page.getByRole('button', { name: 'Clear search history and cache', exact: true }).click()
   await expect(page.locator('.settingsContent > [data-section="data"]')).toBeVisible()
   await expect(page.locator('[data-settings-tab="storage"]')).toHaveAttribute('aria-selected', 'true')
 })
@@ -239,7 +239,7 @@ test('separates replaceable search results from saved search history', async ({ 
 
   const storage = await goToSettingsSection(page, 'storage')
   const sessionCache = storage.locator('.storageItem').filter({
-    has: page.getByRole('heading', { name: 'Session search cache', exact: true })
+    has: page.getByRole('heading', { name: 'Recent search results', exact: true })
   })
   await expect(sessionCache).toContainText('1 search is cached in memory')
   await sessionCache.getByRole('button', { name: 'Clear session search cache' }).click()
@@ -257,8 +257,8 @@ test('separates replaceable search results from saved search history', async ({ 
 
   // Retention removes only the searches last used before its cutoff, in the saved list and its datastore.
   const privacy = await goToSettingsSection(page, 'privacy')
-  const retention = privacy.getByRole('group', { name: 'Automatically Delete History After (Days)' })
-    .getByRole('spinbutton', { name: 'Search History', exact: true })
+  const retention = privacy.getByRole('group', { name: 'Automatically delete history after (days)' })
+    .getByRole('spinbutton', { name: 'Search history', exact: true })
   await retention.fill('3')
   await retention.press('Enter')
   await expect(page.locator('.toast', { hasText: 'History retention has been saved' })).toBeVisible()
@@ -269,10 +269,10 @@ test('separates replaceable search results from saved search history', async ({ 
   }), DBActions.GENERAL.FIND)).toEqual({ setting: '3', saved: ['recent search'], stored: ['recent search'] })
 
   // With search history off, its retention cannot be saved, since saving deletes entries.
-  await privacy.locator('label.switch-label').filter({ hasText: 'Remember Search History' }).click()
+  await privacy.locator('label.switch-label').filter({ hasText: 'Remember search history' }).click()
   await expect(retention).toBeDisabled()
   await expect(privacy.locator('.ft-input-component').filter({
-    has: page.getByRole('spinbutton', { name: 'Search History', exact: true })
+    has: page.getByRole('spinbutton', { name: 'Search history', exact: true })
   }).locator('.inputAction')).toBeDisabled()
 
   await goToSettingsSection(page, 'storage')
@@ -331,10 +331,10 @@ test('shows the page before asynchronous size calculation finishes', async ({ ap
   for (const buttonName of [
     'Clear subscription and feed cache',
     'Clear session search cache',
-    'Clear HTTP cache',
+    'Clear network cache',
     'Clear tab image cache',
     'Clear playback caches',
-    'Clear Video Metadata Cache'
+    'Clear video metadata cache'
   ]) {
     await expect(storage.getByRole('button', { name: buttonName, exact: true })).toBeDisabled()
   }
@@ -551,7 +551,7 @@ test.describe('clearing playlists', () => {
     await expect.poll(() => lastViewedPlaylistId(otherWindow)).toBe('mine')
 
     const storage = await goToSettingsSection(page, 'storage')
-    await storage.getByRole('button', { name: 'Remove All Playlists' }).click()
+    await storage.getByRole('button', { name: 'Remove all playlists' }).click()
     await page.getByRole('dialog', { name: 'Are you sure you want to remove all your playlists?' })
       .getByRole('button', { name: 'Yes, Delete' })
       .click()

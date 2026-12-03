@@ -126,7 +126,7 @@ test.describe('destructive sync', () => {
     const sync = await goToSettingsSection(page, 'sync')
     const autoSync = sync.getByRole('checkbox', { name: 'Sync automatically', exact: true })
     // Register lifecycle listeners after installing the mock server route.
-    const enabled = sync.getByRole('checkbox', { name: 'Enable Sync', exact: true })
+    const enabled = sync.getByRole('checkbox', { name: 'Enable sync', exact: true })
     await enabled.press('Space')
     await expect(enabled).not.toBeChecked()
     const initialized = page.waitForResponse('https://sync.example/health')
@@ -324,7 +324,7 @@ test.describe('automatic sync recovery', () => {
 
     test('shows the review again and resumes previously enabled automatic sync after confirmation', async ({ app, page }, testInfo) => {
       const sync = await goToSettingsSection(page, 'sync')
-      const enabled = sync.getByRole('checkbox', { name: 'Enable Sync', exact: true })
+      const enabled = sync.getByRole('checkbox', { name: 'Enable sync', exact: true })
       await enabled.press('Space')
       const initialized = page.waitForResponse('https://sync.example/health')
       await enabled.press('Space')

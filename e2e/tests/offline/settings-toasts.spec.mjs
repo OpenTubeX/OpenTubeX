@@ -17,7 +17,7 @@ test.describe('settings', () => {
 
     const themeSection = page.locator('[data-section="appearance"]')
     const positionSelect = themeSection.locator('.select')
-      .filter({ hasText: 'Toast Position' })
+      .filter({ hasText: 'Pop-up message position' })
       .locator('select')
     const holder = page.locator('.toast-holder')
 
@@ -174,7 +174,7 @@ test.describe('settings', () => {
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
     await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
-    const setting = page.locator('[data-section="appearance"] .select').filter({ hasText: 'Toast Position' })
+    const setting = page.locator('[data-section="appearance"] .select').filter({ hasText: 'Pop-up message position' })
     const select = setting.locator('select')
     await app.electronApp.evaluate(({ ipcMain }, { channel, upsert }) => {
       const original = ipcMain._invokeHandlers.get(channel)
@@ -210,9 +210,9 @@ test.describe('settings', () => {
     await expect.poll(() => page.evaluate(() => window.__toastPositionUpdatesFinished)).toBe(3)
     await expect(select).toHaveValue('bottom-center')
     await expect(setting.getByRole('button', { name: 'Reset this setting to its default' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Test toast', exact: true }).click()
+    await page.getByRole('button', { name: 'Show a test message', exact: true }).click()
     await expect(page.locator('.toast-holder')).toHaveClass(/position-bottom-center/)
-    await expect(page.locator('.toast', { hasText: 'Test toast' })).toBeVisible()
+    await expect(page.locator('.toast', { hasText: 'Show a test message' })).toBeVisible()
   })
 
   test('only shows important notifications when enabled', async ({ page }) => {
@@ -247,8 +247,8 @@ test.describe('settings', () => {
     await expect(holder.locator('.toast', { hasText: 'Routine toast' })).toHaveCount(0)
 
     // Testing the toast position must work regardless
-    await appearanceSection.getByRole('button', { name: 'Test toast' }).click()
-    await expect(holder.locator('.toast', { hasText: 'Test toast' })).toBeVisible()
+    await appearanceSection.getByRole('button', { name: 'Show a test message' }).click()
+    await expect(holder.locator('.toast', { hasText: 'Show a test message' })).toBeVisible()
 
     await importantLabel.click()
     await expect(importantToggle).not.toBeChecked()
@@ -275,7 +275,7 @@ test.describe('settings', () => {
     }, phoneSafeArea)
 
     const positionSelect = page.locator('[data-section="appearance"] .select')
-      .filter({ hasText: 'Toast Position' })
+      .filter({ hasText: 'Pop-up message position' })
       .locator('select')
     const holder = page.locator('.toast-holder')
     const progressToast = page.getByTestId('progress-toast')
@@ -401,16 +401,16 @@ test.describe('settings', () => {
     })
 
     const toastPositionRow = page.locator('[data-section="appearance"] .settingsRow')
-      .filter({ hasText: 'Toast Position' })
+      .filter({ hasText: 'Pop-up message position' })
     await chooseSelectOption(toastPositionRow.locator('.select')
-      .filter({ hasText: 'Toast Position' })
+      .filter({ hasText: 'Pop-up message position' })
       .locator('select'), 'top-left')
     await page.evaluate(() => {
       window.ftElectron.showToastOnAllTabs('Earlier tablet toast', 10000)
     })
-    await toastPositionRow.getByRole('button', { name: 'Test toast' }).click()
+    await toastPositionRow.getByRole('button', { name: 'Show a test message' }).click()
 
-    const toast = page.locator('.toast', { hasText: 'Test toast' })
+    const toast = page.locator('.toast', { hasText: 'Show a test message' })
     const earlierToast = page.locator('.toast', { hasText: 'Earlier tablet toast' })
     await expect(toast).toBeVisible()
     await expect(earlierToast).toBeVisible()
@@ -443,9 +443,9 @@ test.describe('settings', () => {
     await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
 
     const themeSection = page.locator('[data-section="appearance"]')
-    const indicatorToggle = themeSection.getByRole('checkbox', { name: 'Show toast timeout indicator' })
+    const indicatorToggle = themeSection.getByRole('checkbox', { name: 'Show how long pop-up messages stay' })
     await expect(indicatorToggle).toBeChecked()
-    await expect(themeSection.getByRole('checkbox', { name: 'Show Tab Icons' })).toBeVisible()
+    await expect(themeSection.getByRole('checkbox', { name: 'Show tab icons' })).toBeVisible()
     await expect(page.locator('[data-section="general"]').getByRole('checkbox', {
       name: /Show (toast timeout indicator|Tab Icons)/
     })).toHaveCount(0)
@@ -536,7 +536,7 @@ test.describe('settings', () => {
     await expect(secondAlternatingToast).toHaveCount(0)
 
     await page.locator('label.switch-label')
-      .filter({ hasText: 'Show toast timeout indicator' })
+      .filter({ hasText: 'Show how long pop-up messages stay' })
       .click()
     await expect(indicatorToggle).not.toBeChecked()
 

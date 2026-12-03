@@ -156,7 +156,7 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
   })
 
   await expect(page.getByText(
-    'Configure cookies in Settings → Advanced → External Software → yt-dlp Cookies.'
+    'Configure cookies in Settings → Advanced → External software → yt-dlp cookies.'
   )).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
 
@@ -236,7 +236,7 @@ test('shows the restricted playback setup hint and loads yt-dlp subtitles after 
   })
 
   await expect(page.getByText(
-    'Configure cookies in Settings → Advanced → External Software → yt-dlp Cookies.'
+    'Configure cookies in Settings → Advanced → External software → yt-dlp cookies.'
   )).toHaveCount(0)
   const retry = page.getByRole('button', { name: 'Try with configured cookies' })
   await expect(retry).toBeVisible()
