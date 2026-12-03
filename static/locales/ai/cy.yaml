@@ -597,6 +597,7 @@ Settings:
       Show Icon: "Dangos eicon"
       Close to Tray: "Cau i'r hambwrdd"
       Minimize to Tray: "Lleihau i'r hambwrdd"
+    Taskbar Media Buttons: Botymau cyfryngau ar fawdlun y bar tasgau
     Tray required for background refresh: "Mae angen yr eicon hambwrdd tra bo diweddaru tanysgrifiadau yn y cefndir wedi’i alluogi."
     Show Video Menu Button: "Dangos botymau dewislen ar fideos a rhestrau chwarae"
     Show Queue Menu Buttons: "Dangos botymau dewislen yn y ciw"

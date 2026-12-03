@@ -265,6 +265,7 @@ function runApp() {
   }
 
   const thumbarSignatures = new Map()
+  let showTaskbarMediaButtons = true
 
   // The thumbnail toolbar in the Windows taskbar controls the media of its own window.
   function updateThumbarButtons() {
@@ -281,7 +282,8 @@ function runApp() {
         click: () => requestDockMediaAction(action, windowId, { seekOffset: 10 })
       })
       const items = []
-      if (actions.has('play') || actions.has('pause')) {
+      // Without items, the buttons that a window already shows are removed.
+      if (showTaskbarMediaButtons && (actions.has('play') || actions.has('pause'))) {
         const [previous, toggle, next] = createMediaMenuItems(iconFor, windowId)
         items.push(
           previous,
@@ -1513,6 +1515,9 @@ function runApp() {
             break
           case 'iconPack':
             trayMenuIconPack = doc.value
+            break
+          case 'showTaskbarMediaButtons':
+            showTaskbarMediaButtons = doc.value !== false
             break
           case 'notificationMode':
             if (['both', 'system', 'off'].includes(doc.value)) notificationMode = doc.value
@@ -3103,6 +3108,10 @@ function runApp() {
       case 'iconPack':
         trayMenuIconPack = data.value
         updateDockMenu()
+        break
+      case 'showTaskbarMediaButtons':
+        showTaskbarMediaButtons = data.value !== false
+        updateThumbarButtons()
         break
       case 'notificationMode':
         if (['both', 'system', 'off'].includes(data.value)) notificationMode = data.value

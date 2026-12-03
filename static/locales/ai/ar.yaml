@@ -601,6 +601,7 @@ Settings:
       Show Icon: "إظهار الأيقونة"
       Close to Tray: "الإغلاق إلى علبة النظام"
       Minimize to Tray: "التصغير إلى علبة النظام"
+    Taskbar Media Buttons: أزرار الوسائط في الصورة المصغرة لشريط المهام
     Tray required for background refresh: "أيقونة علبة النظام مطلوبة أثناء تفعيل تحديث الاشتراكات في الخلفية."
     Show Video Menu Button: "إظهار أزرار القائمة على مقاطع الفيديو وقوائم التشغيل"
     Show Queue Menu Buttons: "إظهار أزرار القائمة في الطابور"

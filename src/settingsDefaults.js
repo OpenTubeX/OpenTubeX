@@ -607,6 +607,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     appIconPreset: 'default',
     hideToTrayOnClose: false,
     hideToTrayOnMinimize: false,
+    showTaskbarMediaButtons: true,
     dateFormat: 'locale',
     timeFormat: 'locale',
 

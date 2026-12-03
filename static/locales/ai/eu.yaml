@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Erakutsi ikonoa"
       Close to Tray: "Itxi erretilura"
       Minimize to Tray: "Minimizatu erretilura"
+    Taskbar Media Buttons: Multimedia-botoiak ataza-barrako miniaturan
     Tray required for background refresh: "Sistemaren erretiluko ikonoa beharrezkoa da harpidetzak atzeko planoan eguneratzea gaituta dagoen bitartean."
     Show Video Menu Button: "Erakutsi menu-botoiak bideoetan eta erreprodukzio-zerrendetan"
     Show Queue Menu Buttons: "Erakutsi menu-botoiak ilaran"

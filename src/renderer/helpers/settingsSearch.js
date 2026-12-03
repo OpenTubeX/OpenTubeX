@@ -202,6 +202,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting'].includes(group)) {
       return isCapacitor
     }
+    if (group === 'Taskbar Media Buttons') return usingElectron && process.platform === 'win32'
     if (group === 'System Tray') {
       return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
     }

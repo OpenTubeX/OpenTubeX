@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Hiện biểu tượng"
       Close to Tray: "Đóng vào khay hệ thống"
       Minimize to Tray: "Thu nhỏ xuống khay hệ thống"
+    Taskbar Media Buttons: Nút phương tiện trên hình thu nhỏ thanh tác vụ
     Tray required for background refresh: "Biểu tượng khay hệ thống là bắt buộc khi bật làm mới kênh đăng ký trong nền."
     Show Video Menu Button: "Hiện nút trình đơn trên video và danh sách phát"
     Show Queue Menu Buttons: "Hiện nút trình đơn trong hàng đợi"

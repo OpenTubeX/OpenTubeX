@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Näytä kuvake"
       Close to Tray: "Sulje ilmoitusalueelle"
       Minimize to Tray: "Pienennä ilmoitusalueelle"
+    Taskbar Media Buttons: Mediapainikkeet tehtäväpalkin pikkukuvassa
     Tray required for background refresh: "Ilmoitusalueen kuvake tarvitaan, kun tilausten päivitys taustalla on käytössä."
     Show Video Menu Button: "Näytä valikkopainikkeet videoissa ja soittolistoissa"
     Show Queue Menu Buttons: "Näytä valikkopainikkeet jonossa"

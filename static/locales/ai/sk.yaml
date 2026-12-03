@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Zobraziť ikonu"
       Close to Tray: "Pri zatvorení skryť do systémovej lišty"
       Minimize to Tray: "Minimalizovať do systémovej lišty"
+    Taskbar Media Buttons: Tlačidlá médií na miniatúre na paneli úloh
     Tray required for background refresh: "Ikona v systémovej lište je potrebná, kým je zapnutá aktualizácia odberov na pozadí."
     Show Video Menu Button: "Zobraziť tlačidlá ponuky pri videách a playlistoch"
     Show Queue Menu Buttons: "Zobraziť tlačidlá ponuky v poradí prehrávania"

@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Zobrazit ikonu"
       Close to Tray: "Při zavření skrýt do oznamovací oblasti"
       Minimize to Tray: "Minimalizovat do oznamovací oblasti"
+    Taskbar Media Buttons: Tlačítka médií v náhledu na hlavním panelu
     Tray required for background refresh: "Ikona v oznamovací oblasti je nutná, pokud je zapnutá aktualizace odběrů na pozadí."
     Show Video Menu Button: "Zobrazit tlačítka nabídky u videí a playlistů"
     Show Queue Menu Buttons: "Zobrazit tlačítka nabídky ve frontě"

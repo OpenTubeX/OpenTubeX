@@ -596,6 +596,7 @@ Settings:
       Show Icon: "Simgeyi göster"
       Close to Tray: "Sistem tepsisine kapat"
       Minimize to Tray: "Sistem tepsisine küçült"
+    Taskbar Media Buttons: Görev çubuğu küçük resminde medya düğmeleri
     Tray required for background refresh: "Arka planda abonelik yenileme etkinken tepsi simgesi gereklidir."
     Show Video Menu Button: "Videolarda ve oynatma listelerinde menü düğmelerini göster"
     Show Queue Menu Buttons: "Kuyrukta menü düğmelerini göster"

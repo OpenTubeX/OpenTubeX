@@ -609,6 +609,7 @@ Settings:
       Show Icon: "Vis ikon"
       Close to Tray: "Lukk til systemtrauet"
       Minimize to Tray: "Minimer til systemtrauet"
+    Taskbar Media Buttons: Medieknappar på miniatyrbiletet i oppgåvelinja
     Tray required for background refresh: "Ikonet i systemtrauet er påkravd medan oppdatering av abonnement i bakgrunnen er aktivert."
     Show Video Menu Button: "Vis menyknappar på videoar og spelelister"
     Show Queue Menu Buttons: "Vis menyknappar i køen"

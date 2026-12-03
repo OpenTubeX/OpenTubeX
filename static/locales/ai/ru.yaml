@@ -555,6 +555,7 @@ Settings:
       Show Icon: "Показывать значок"
       Close to Tray: "Скрывать в трей при закрытии"
       Minimize to Tray: "Скрывать в трей при сворачивании"
+    Taskbar Media Buttons: Кнопки мультимедиа на эскизе в панели задач
     Tray required for background refresh: "Значок в трее необходим, пока включено фоновое обновление подписок."
     Show Video Menu Button: "Показывать кнопки меню у видео и плейлистов"
     Show Queue Menu Buttons: "Показывать кнопки меню в очереди"
