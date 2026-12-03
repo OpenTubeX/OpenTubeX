@@ -53,10 +53,13 @@ public class IOSSharePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func configureActions(_ call: CAPPluginCall) {
-        let configuration = ShareMenuConfiguration(playlistName: call.getString("playlistName") ?? "",
-                                                   downloads: call.getBool("downloads") ?? false,
-                                                   scope: call.getString("scope"))
+        let name = call.getString("playlistName")
+        let downloads = call.getBool("downloads") ?? false
+        let scope = call.getString("scope")
         queue.async {
+            // Without the playlists loaded, the app sends no name, which keeps the last one.
+            let configuration = ShareMenuConfiguration(playlistName: name ?? ShareActionStore.configuration()?.playlistName ?? "",
+                                                       downloads: downloads, scope: scope)
             do {
                 try ShareActionStore.save(configuration)
                 call.resolve()

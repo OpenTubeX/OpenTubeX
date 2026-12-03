@@ -3,6 +3,7 @@ import test from 'node:test'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const queue = []
+const configured = []
 const ran = []
 let dataScope = 'old-profile'
 /** @type {Promise<void> | null} */
@@ -38,7 +39,7 @@ const [{ initializeAppShareActions }] = await importWithStubs([sourceUrl('src/re
     },
   },
   [sourceUrl('src/renderer/helpers/shareActionQueue.js')]: {
-    configureShareActions: () => {},
+    configureShareActions: configuration => configured.push(configuration),
     onShareActionsQueued: async () => () => {},
     drainShareActions: async (run, accepts) => {
       for (const entry of queue.filter(accepts)) {
@@ -67,6 +68,23 @@ test('shared actions for a profile wait until the switch to it loaded its data',
     assert.deepEqual(ran, ['queue'])
     stop()
   } finally {
+    if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR
+    else process.env.IS_CAPACITOR = IS_CAPACITOR
+  }
+})
+
+test('later shares go to the profile the app shows before its playlists loaded', async () => {
+  const { IS_CAPACITOR } = process.env
+  process.env.IS_CAPACITOR = 'true'
+  store.getters.getActiveDataScope = 'next-profile'
+  store.getters.getPlaylistsReady = false
+  configured.length = 0
+  try {
+    const stop = await initializeAppShareActions()
+    assert.equal(configured.at(-1).scope, 'next-profile')
+    stop()
+  } finally {
+    store.getters.getPlaylistsReady = true
     if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR
     else process.env.IS_CAPACITOR = IS_CAPACITOR
   }

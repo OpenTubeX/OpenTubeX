@@ -66,7 +66,13 @@ public final class ShareActionWorker extends Worker {
                     BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
                 }
             } else if (BackgroundSyncPlugin.hasRenderer()) {
-                ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, this::isStopped);
+                // A renderer that is still loading reads them once it loaded.
+                ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, () -> isStopped() || !BackgroundSyncPlugin.hasRenderer());
+                // It went away first, so a hidden one takes over.
+                if (!isStopped() && !BackgroundSyncPlugin.hasRenderer() && !AndroidSharePlugin.isListening() &&
+                    ShareActions.needsHiddenAttempt(context) && ShareActions.beginHiddenAttempt(context)) {
+                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
+                }
             } else if (ShareActions.beginHiddenAttempt(context)) {
                 // Reschedules itself for actions queued while it ran.
                 BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, MAXIMUM_WAIT_MILLIS, this::isStopped);
