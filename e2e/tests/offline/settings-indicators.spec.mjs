@@ -4,7 +4,7 @@ test.describe('settings', () => {
   test('highlights changed settings and resets them to defaults', async ({ page, attachScreenshot }) => {
     await goTo(page, 'settings')
 
-    const autoLoadToggle = page.getByRole('checkbox', { name: /Auto load next page/i })
+    const autoLoadToggle = page.getByRole('checkbox', { name: /Auto Load Next Page/i })
     await page.locator('label.switch-label').filter({ hasText: 'Auto load next page' }).click()
     await expect(autoLoadToggle).not.toBeChecked()
 
@@ -102,6 +102,7 @@ test.describe('synced setting indicators', () => {
     await expect(toggle).toBeChecked()
 
     // Neither settings that never sync nor settings each device keeps for itself offer a sync toggle.
+    await page.locator('.settingsWindow [data-settings-tab="system"]').click()
     for (const localOnly of [
       page.locator('label').filter({ hasText: 'Check for updates' }),
       page.locator('.select').filter({ hasText: 'System tray' })

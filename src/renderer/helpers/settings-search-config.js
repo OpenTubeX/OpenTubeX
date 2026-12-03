@@ -17,6 +17,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'System Tray',
   'Taskbar Media Buttons',
   'New Tab Position',
+  'Notifications',
   'Open Deep Links In New Window',
   'Region for Trending',
   'Reply Notifications',
@@ -31,6 +32,30 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'Use AI Translation Completions',
   'Watched Comments'
 ])
+
+// General Settings strings on the Language and region and System tabs of
+// General; the other everyday ones are on its Browsing tab, or, like the
+// section headings, found on whichever tab shows them.
+const GENERAL_LANGUAGE_TAB_KEYS = new Set([
+  'Avoid translation',
+  'Comment Translation',
+  'Content Language',
+  'Date Format',
+  'Time Format',
+  'Locale Preference',
+  'Region for Trending',
+  'Use AI Translation Completions'
+])
+const GENERAL_SYSTEM_TAB_KEYS = new Set([
+  'Check for Updates',
+  'Haptic Feedback',
+  'Ignore System Haptics Setting',
+  'Notifications',
+  'Swipe to refresh',
+  'System Tray',
+  'Taskbar Media Buttons'
+])
+const GENERAL_UNPLACED_KEYS = new Set(['Sections', 'General Settings', 'System Default'])
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
@@ -163,6 +188,14 @@ const PLAYER_INTERFACE_KEYS = new Set([
   'Show Bottom Right Actions Dock'
 ])
 
+// Distraction Free strings for how video lists show titles, counts and dates,
+// shown on the Content tab of Appearance.
+const CONTENT_TAB_DISTRACTION_KEYS = new Set([
+  'Display Titles Without Excessive Capitalisation',
+  'Shorten View Counts',
+  'Show Watch Dates'
+])
+
 const QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS = new Set([
   'Quick Playback Speed Bar Manager',
   'Add Playback Speed',
@@ -187,10 +220,28 @@ export const SETTINGS_SEARCH_SOURCES = {
   general: [{
     type: 'general',
     key: 'Settings.General Settings',
-    include: GENERAL_EVERYDAY_KEYS
+    include: new Set([...GENERAL_EVERYDAY_KEYS].filter(key => (
+      !GENERAL_LANGUAGE_TAB_KEYS.has(key) && !GENERAL_SYSTEM_TAB_KEYS.has(key) && !GENERAL_UNPLACED_KEYS.has(key)
+    ))),
+    tab: 'browsing'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_LANGUAGE_TAB_KEYS,
+    tab: 'language'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_SYSTEM_TAB_KEYS,
+    tab: 'system'
+  }, {
+    type: 'general',
+    key: 'Settings.General Settings',
+    include: GENERAL_UNPLACED_KEYS
   }, {
     type: 'context-menu-search',
-    key: 'Settings.Context Menu Search Settings'
+    key: 'Settings.Context Menu Search Settings',
+    tab: 'system'
   }],
   appearance: [{
     type: 'theme',
@@ -223,6 +274,11 @@ export const SETTINGS_SEARCH_SOURCES = {
     key: 'Settings.General Settings',
     include: GENERAL_APPEARANCE_KEYS,
     exclude: new Set(['Navigation', ...LAYOUT_TAB_GENERAL_KEYS]),
+    tab: 'content'
+  }, {
+    type: 'distraction',
+    key: 'Settings.Distraction Free Settings',
+    include: CONTENT_TAB_DISTRACTION_KEYS,
     tab: 'content'
   }, {
     type: 'page-view-types',
@@ -272,6 +328,12 @@ export const SETTINGS_SEARCH_SOURCES = {
     tab: 'layout'
   }],
   playback: [{
+    // Section headings that no setting label repeats
+    type: 'player-sections',
+    key: 'Settings.Player Settings.Sections',
+    include: new Set(['Player Controls']),
+    tab: 'player'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     exclude: new Set([
@@ -284,7 +346,6 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Player Controls',
       'Display Play Button In Video Player',
       'Voice-over Translation',
-      'Buffering',
       ...PLAYER_TAB_KEYS,
       ...QUICK_PLAYBACK_SPEED_SUBPAGE_KEYS,
       ...YT_DLP_STREAMING_KEYS
@@ -326,6 +387,11 @@ export const SETTINGS_SEARCH_SOURCES = {
     type: 'channel',
     key: 'Settings.Channel Settings',
     tab: 'channels'
+  }, {
+    type: 'channel-speed-import',
+    key: 'Settings.Data Settings',
+    include: new Set(['Import channel playback speeds']),
+    tab: 'channels'
   }],
   subscriptions: [{
     type: 'subscription',
@@ -334,6 +400,11 @@ export const SETTINGS_SEARCH_SOURCES = {
   download: [{
     type: 'download',
     key: 'Settings.Download Settings'
+  }, {
+    type: 'automatic-downloads',
+    key: 'Settings.Download Settings',
+    include: new Set(['Automatic Downloads']),
+    subpage: 'automatic-downloads'
   }, {
     type: 'thumbnail-saving',
     key: 'Settings.Thumbnail Saving'
@@ -346,7 +417,8 @@ export const SETTINGS_SEARCH_SOURCES = {
       'Digital Wellbeing',
       // The chips' short names; search lists their switches' full labels.
       'Chips',
-      ...PLAYER_INTERFACE_KEYS
+      ...PLAYER_INTERFACE_KEYS,
+      ...CONTENT_TAB_DISTRACTION_KEYS
     ]),
     tab: 'distraction'
   }, {
@@ -455,7 +527,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player',
     key: 'Settings.Player Settings',
-    include: new Set(['Proxy Videos Through Invidious', 'Buffering']),
+    include: new Set(['Proxy Videos Through Invidious']),
     tab: 'providers'
   }, {
     type: 'external-player',
@@ -592,6 +664,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'New Tab Position': ['New Tab Position'],
     'Tab Close Focus': ['Tab Close Focus'],
     'Startup Behavior': ['Startup Behavior'],
+    Notifications: ['Notifications'],
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
@@ -626,7 +699,8 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Default Quality': ['Default Quality'],
     'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
     'Screenshot.Modes': [],
-    'Buffering.Presets': []
+    'Buffering.Presets': [],
+    'Data Saver': ['Data Saver']
   },
   channel: {
     '': [
@@ -683,7 +757,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Cookie Sources': [],
     'Cookie Uses': ['Use Cookies For']
   },
-  distraction: { 'Blocked Items': ['Blocked Items'] },
+  distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'] },
   privacy: { 'Watched Progress Saving Mode.Modes': [] },
   'sponsor-block': { 'Skip Options': ['Skip Option'] }
 }

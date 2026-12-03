@@ -37,7 +37,7 @@ test('focuses the selected tab when opening Data and Storage with the keyboard i
   await page.locator('.settingsBackButton').click()
   await page.locator('.settingsMenu [data-section="general"]').focus()
   await page.locator('.settingsMenu [data-section="general"]').press('Enter')
-  await expect(content).toBeFocused()
+  await expect(page.getByRole('tablist', { name: 'General' }).getByRole('tab', { name: 'Browsing', exact: true })).toBeFocused()
 })
 
 test('keeps both tabs above the scroller when scrolling, switching tabs and resizing', { tag: '@scale' }, async ({ app, page }, testInfo) => {

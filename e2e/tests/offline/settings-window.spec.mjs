@@ -789,7 +789,7 @@ test.describe('settings', () => {
   })
 
   test('select dropdowns use overlay scrollbars', async ({ page }) => {
-    await goTo(page, 'settings')
+    await goToSettingsSection(page, 'general-language')
 
     const combobox = page.getByRole('combobox', { name: /App language/ })
     await combobox.click()

@@ -495,7 +495,7 @@ test.describe('synced watch stats', () => {
     })
 
     const sync = await goToSettingsSection(page, 'sync')
-    await sync.getByRole('checkbox', { name: 'Enable sync', exact: true }).press('Space')
+    await sync.getByRole('checkbox', { name: /^Enable sync/ }).press('Space')
     const statisticsToggle = sync.getByRole('checkbox', { name: 'Watch stats' })
     await expect(statisticsToggle).toBeEnabled()
     await expect(statisticsToggle).toBeChecked()

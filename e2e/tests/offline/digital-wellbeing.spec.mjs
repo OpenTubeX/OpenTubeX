@@ -312,7 +312,7 @@ test.describe('grayscale videos and images only', () => {
     await grayscale.click()
     await page.getByRole('option', { name: 'Off' }).click()
     await expect(root).not.toHaveClass(/(^|\s)grayscale(Content)?(\s|$)/)
-    await expect(scope).toBeDisabled()
+    await expect(scope).toBeHidden()
   })
 })
 

@@ -81,10 +81,10 @@ test('matches names from older versions against the subscriptions', async () => 
   assert.deepEqual(notFound, ['Shared', 'Unknown'])
 })
 
-const dataSettings = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
-const importer = dataSettings.slice(
-  dataSettings.indexOf('const channelPlaybackSpeedsBusy'),
-  dataSettings.indexOf('// #endregion channel playback speeds')
+const channelSettings = await readFile(new URL('../../src/renderer/components/Settings/Playback/ChannelSettings.vue', import.meta.url), 'utf8')
+const importer = channelSettings.slice(
+  channelSettings.indexOf('const channelPlaybackSpeedsBusy'),
+  channelSettings.indexOf('// #endregion channel playback speeds')
 )
 
 async function importFile(values, { failingSettings = [] } = {}) {
@@ -93,7 +93,6 @@ async function importFile(values, { failingSettings = [] } = {}) {
   const run = vm.runInNewContext(`${importer}\nimportChannelPlaybackSpeeds`, {
     ref: value => ({ value }),
     readFileWithPicker: async () => ({ content: JSON.stringify(values) }),
-    parseImportedJson: content => JSON.parse(content),
     parseSpeedByChannelValues,
     resolveSpeedByChannelValues,
     updateChannelPreferences: async (store, type, change) => {
@@ -102,12 +101,13 @@ async function importFile(values, { failingSettings = [] } = {}) {
       return store.dispatch('updateChannelPlaybackSpeeds', JSON.stringify(values))
     },
     resolveChannelId: async () => null,
-    runWithDataImportProgress: callback => callback({ update() {} }),
-    primaryProfile: { value: { subscriptions: [] } },
+    startProgressBarOperation: () => ({ update() {}, finish() {} }),
+    console: { error() {}, warn() {} },
     store: {
       getters: {
         get getChannelPlaybackSpeeds() { return settings.channelPlaybackSpeeds },
         getBackendPreference: 'local',
+        getSubscriptionRootProfile: { subscriptions: [] },
       },
       // Like the settings store, resolves whether the update was saved
       dispatch: async (action, value) => {
@@ -119,8 +119,6 @@ async function importFile(values, { failingSettings = [] } = {}) {
     },
     showToast: toast => toasts.push(toast.message),
     t: (key, named) => named ? `${key}: ${named.count}` : key,
-    IMPORT_DIRECTORY_ID: 'test',
-    START_IN_DIRECTORY: 'downloads',
   })
   await run()
   return { settings, toasts }

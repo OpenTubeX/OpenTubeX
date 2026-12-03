@@ -44,20 +44,22 @@
         />
       </FtSettingsRow>
     </div>
-    <FtFlexBox>
-      <FtInput
-        ref="deArrowThumbnailGeneratorUrl"
-        :icon="['fas', 'link']"
-        :label="$t('Settings.SponsorBlock Settings[\'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)\']')"
-        placeholder="https://dearrow-thumb.ajay.app"
-        :supporting-text="$t('Form Inputs.Default Value', { value: 'https://dearrow-thumb.ajay.app' })"
-        :show-action-button="false"
-        :show-label="true"
-        :value="deArrowThumbnailGeneratorUrl"
-        setting-key="deArrowThumbnailGeneratorUrl"
-        @blur="handleUpdateDeArrowThumbnailGeneratorUrl"
-      />
-    </FtFlexBox>
+    <FtAdvancedSettings>
+      <FtFlexBox>
+        <FtInput
+          ref="deArrowThumbnailGeneratorUrl"
+          :icon="['fas', 'link']"
+          :label="$t('Settings.SponsorBlock Settings[\'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)\']')"
+          placeholder="https://dearrow-thumb.ajay.app"
+          :supporting-text="$t('Form Inputs.Default Value', { value: 'https://dearrow-thumb.ajay.app' })"
+          :show-action-button="false"
+          :show-label="true"
+          :value="deArrowThumbnailGeneratorUrl"
+          setting-key="deArrowThumbnailGeneratorUrl"
+          @blur="handleUpdateDeArrowThumbnailGeneratorUrl"
+        />
+      </FtFlexBox>
+    </FtAdvancedSettings>
   </FtSettingsSection>
 </template>
 
@@ -69,6 +71,7 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
+import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 
 import store from '../../../store/index'
 

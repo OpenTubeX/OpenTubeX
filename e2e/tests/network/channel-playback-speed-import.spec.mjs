@@ -12,7 +12,7 @@ test('resolves channel handles when importing playback speeds', async ({ page })
     if (!request.postData()?.includes(MISSING_HANDLE)) return route.fallback()
     return route.fulfill({ status: 404, json: { error: { code: 404, status: 'NOT_FOUND' } } })
   })
-  const dataSection = await goToSettingsSection(page, 'data')
+  const channelSettings = await goToSettingsSection(page, 'channel')
   // Newer versions of the userscript save every speed under the handle and the name
   const content = JSON.stringify({
     '@BlenderOfficial': 1.5,
@@ -28,7 +28,7 @@ test('resolves channel handles when importing playback speeds', async ({ page })
     })
   }, content)
 
-  await dataSection.getByRole('button', { name: 'Import channel playback speeds', exact: true }).click()
+  await channelSettings.getByRole('button', { name: 'Import channel playback speeds', exact: true }).click()
 
   await expect(page.locator('.toast', { hasText: 'Imported the playback speed of 1 channel' })).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.toast', { hasText: '1 channel could not be found' })).toBeVisible()

@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, sel } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openAdvancedSettings, sel } from '../../helpers/app.mjs'
 import { DEFAULT_SEARCH_ENGINES } from '../../../src/searchEngines.js'
 
 const allExternalSearchEnginesEnabled = JSON.stringify(
@@ -273,10 +273,11 @@ test('keeps the newest overlapping context menu session executable', async ({ pa
 })
 
 test('adds a custom search engine from settings', async ({ page }) => {
-  const general = await goToSettingsSection(page, 'general')
+  const general = await goToSettingsSection(page, 'general-system')
   const section = general.locator('.settingsSection').filter({
     has: page.getByRole('heading', { name: 'Search selected text', exact: true })
   })
+  await openAdvancedSettings(section)
   await section.getByLabel('Engine name').fill('Example Search')
   await section.getByLabel('Search URL').fill('https://example.com/search?q=%s')
   const addButton = section.getByRole('button', { name: 'Add engine' })

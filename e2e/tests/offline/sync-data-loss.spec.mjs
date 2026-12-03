@@ -51,7 +51,7 @@ for (const lastUsedVersion of [null, '0.34.0']) {
       await waitForAppReady(page)
       await expect(notification).toHaveCount(0)
       const sync = await goToSettingsSection(page, 'sync')
-      await expect(sync.getByRole('checkbox', { name: 'Sync automatically', exact: true })).not.toBeChecked()
+      await expect(sync.getByRole('checkbox', { name: /^Sync automatically/ })).not.toBeChecked()
     })
 
     if (lastUsedVersion) {
@@ -79,12 +79,12 @@ for (const lastUsedVersion of [null, '0.34.0']) {
         await notification.getByRole('button', { name: 'Enable automatic sync', exact: true }).click()
         await expect(notification).toHaveCount(0)
         const sync = await goToSettingsSection(page, 'sync')
-        await expect(sync.getByRole('checkbox', { name: 'Sync automatically', exact: true })).toBeChecked()
+        await expect(sync.getByRole('checkbox', { name: /^Sync automatically/ })).toBeChecked()
         await page.reload()
         await waitForAppReady(page)
         await expect(notification).toHaveCount(0)
         const reloadedSync = await goToSettingsSection(page, 'sync')
-        await expect(reloadedSync.getByRole('checkbox', { name: 'Sync automatically', exact: true })).toBeChecked()
+        await expect(reloadedSync.getByRole('checkbox', { name: /^Sync automatically/ })).toBeChecked()
       })
     }
   })
@@ -124,9 +124,9 @@ test.describe('destructive sync', () => {
         : [])
     }))
     const sync = await goToSettingsSection(page, 'sync')
-    const autoSync = sync.getByRole('checkbox', { name: 'Sync automatically', exact: true })
+    const autoSync = sync.getByRole('checkbox', { name: /^Sync automatically/ })
     // Register lifecycle listeners after installing the mock server route.
-    const enabled = sync.getByRole('checkbox', { name: 'Enable sync', exact: true })
+    const enabled = sync.getByRole('checkbox', { name: /^Enable sync/ })
     await enabled.press('Space')
     await expect(enabled).not.toBeChecked()
     const initialized = page.waitForResponse('https://sync.example/health')
@@ -191,7 +191,7 @@ test.describe('destructive sync', () => {
     await expect(page.locator('.toast', { hasText: 'Sync stopped to prevent data loss.' })).toHaveCount(0)
     await warning.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(warning).toBeHidden()
-    await expect(sync.getByRole('checkbox', { name: 'Sync automatically', exact: true })).not.toBeChecked()
+    await expect(sync.getByRole('checkbox', { name: /^Sync automatically/ })).not.toBeChecked()
 
     await sync.getByRole('button', { name: 'Sync now', exact: true }).click()
     await expect(warning).toBeVisible()
@@ -308,7 +308,7 @@ test.describe('automatic sync recovery', () => {
     await notification.getByRole('button', { name: 'Sync', exact: true }).click()
     await expect(activeWindow.locator('.settingsWindow')).toBeVisible()
     await expect(activeWindow.locator('[data-section="sync"]').getByRole('button', { name: 'Sync now', exact: true })).toBeVisible()
-    await expect(activeWindow.getByRole('checkbox', { name: 'Sync automatically', exact: true })).not.toBeChecked()
+    await expect(activeWindow.getByRole('checkbox', { name: /^Sync automatically/ })).not.toBeChecked()
     await expect(activeWindow.getByRole('dialog', { name: 'Confirm destructive sync?' })).toBeHidden()
   })
 
@@ -324,7 +324,7 @@ test.describe('automatic sync recovery', () => {
 
     test('shows the review again and resumes previously enabled automatic sync after confirmation', async ({ app, page }, testInfo) => {
       const sync = await goToSettingsSection(page, 'sync')
-      const enabled = sync.getByRole('checkbox', { name: 'Enable sync', exact: true })
+      const enabled = sync.getByRole('checkbox', { name: /^Enable sync/ })
       await enabled.press('Space')
       const initialized = page.waitForResponse('https://sync.example/health')
       await enabled.press('Space')
