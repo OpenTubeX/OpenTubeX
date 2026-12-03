@@ -9,6 +9,7 @@ import i18n from './i18n/index'
 import router, { preloadResolvedRoute } from './router/index'
 import store from './store/index'
 import { settingWritesSettled } from './store/modules/settings'
+import { DBSubscriptionCacheHandlers } from '../datastores/handlers/index'
 import App from './App.vue'
 import { initializeTabNavigationService } from './tabs/TabNavigationService'
 import { showToast } from './helpers/utils'
@@ -115,6 +116,10 @@ function startApp() {
     : null
   // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
   androidDatastoresReady?.catch(() => {})
+  // The subscription cache is the other large read before the app shows. It
+  // needs neither the settings nor the profiles, and IndexedDB reads it while
+  // the native datastores read theirs.
+  if (process.env.IS_CAPACITOR) DBSubscriptionCacheHandlers.prefetchAll()
 
   Promise.all([router.isReady(), dynamicColorsReady, networkMeteredReady]).then(async () => {
     // The web app's library lives in browser storage, which can be unavailable

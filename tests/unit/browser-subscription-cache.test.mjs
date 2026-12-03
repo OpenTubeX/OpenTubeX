@@ -10,7 +10,7 @@ const { createBrowserSubscriptionCache } = await import(`data:text/javascript,${
 /** In-memory IndexedDB with the parts the cache uses. Counts read/write transactions. */
 function fakeIndexedDB() {
   const stores = new Map()
-  const counts = { readwrite: 0 }
+  const counts = { readonly: 0, readwrite: 0 }
   const request = run => {
     const req = {}
     queueMicrotask(() => {
@@ -22,7 +22,7 @@ function fakeIndexedDB() {
   const db = {
     createObjectStore: name => stores.set(name, new Map()),
     transaction(_names, mode) {
-      if (mode === 'readwrite') counts.readwrite++
+      counts[mode]++
       let pending = 0
       const tx = {
         abort() { setTimeout(() => tx.onabort?.()) },
@@ -85,5 +85,27 @@ test('marking a feed as seen writes every channel in one transaction', async () 
   assert.deepEqual(records.first.shorts.map(entry => entry.isNewInSubscriptionFeed), [false])
   assert.deepEqual(records.second.videos.map(entry => entry.isNewInSubscriptionFeed), [false, true])
   assert.equal(records.missing, undefined)
+  delete globalThis.indexedDB
+})
+
+test('a prefetched read is used once, and never after a write that started after it', async () => {
+  const { indexedDB, counts } = fakeIndexedDB()
+  globalThis.indexedDB = indexedDB
+  const video = (videoId, isNewInSubscriptionFeed = true) => ({ videoId, isNewInSubscriptionFeed })
+  const cache = createBrowserSubscriptionCache(async () => [{ _id: 'channel', videos: [video('a')] }])
+  // Opens the database and imports the legacy records
+  await cache.find()
+  const before = counts.readonly
+
+  cache.prefetchAll()
+  assert.deepEqual((await cache.find()).map(record => record._id), ['channel'])
+  assert.equal(counts.readonly - before, 1, 'the read uses the prefetched records')
+  await cache.find()
+  assert.equal(counts.readonly - before, 2, 'which it uses only once')
+
+  cache.prefetchAll()
+  await cache.markEntriesAsSeen('channel', 'videos', [video('a', false)])
+  const [record] = await cache.find()
+  assert.deepEqual(record.videos.map(entry => entry.isNewInSubscriptionFeed), [false], 'the write discards the prefetch')
   delete globalThis.indexedDB
 })
