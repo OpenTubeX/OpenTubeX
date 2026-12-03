@@ -1637,6 +1637,21 @@ Settings:
     Export: "Vie"
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Ei-tuettuja tai virheellisiä salattuja synkronointitietoja'
+    Incorrect Privacy Passphrase: 'Väärä tietosuojan tunnuslause tai vioittuneet synkronointitiedot'
+    Session Expired: 'Synkronointipalvelimen istunto on vanhentunut. Kirjaudu uudelleen sisään jatkaaksesi synkronointia.'
+    Privacy Passphrase Too Short: 'Tietosuojan tunnuslauseen on oltava vähintään 12 merkkiä pitkä'
+    Privacy Passphrase Matches Password: 'Tietosuojan tunnuslauseen on oltava eri kuin tilin salasana'
+    Recovery Phrase Typo: 'Tämä näyttää palautuslauseelta, jossa on kirjoitusvirhe. Tarkista jokainen sana ja niiden järjestys.'
+    Server Temporarily Unavailable: 'Synkronointipalvelin ei ole tilapäisesti käytettävissä (HTTP {status}). Synkronointia yritetään myöhemmin uudelleen.'
+    Server Timed Out: 'Synkronointipalvelimen pyyntö aikakatkaistiin'
+    Changed During Sync:
+      Subscriptions: 'Tilaukset muuttuivat synkronoinnin aikana. Yritä uudelleen.'
+      Subscription Settings: 'Tilausten asetukset muuttuivat synkronoinnin aikana. Yritä uudelleen.'
+      Profiles: 'Profiilit muuttuivat synkronoinnin aikana. Yritä uudelleen.'
+      Playlist: 'Soittolista muuttui synkronoinnin aikana. Yritä uudelleen.'
+      Watch History: 'Katseluhistoria muuttui synkronoinnin aikana. Yritä uudelleen.'
+    Newer Sync Data: 'Synkronointitiedot on tallentanut uudempi OpenTubeX-versio. Päivitä OpenTubeX tällä laitteella synkronoidaksesi.'
     Signed Out After Restore: 'Synkronoinnista kirjauduttiin ulos, koska nämä sovelluksen tiedot palautettiin varmuuskopiosta tai toisesta laitteesta. Kirjaudu uudelleen sisään synkronoidaksesi tämän laitteen.'
     Revoke Session Tabs Warning: "Myös tämän laitteen synkronoidut välilehtijoukot poistetaan."
     Revoke Session Partial Failure: "Synkronoidut välilehtijoukot poistettiin, mutta käyttöoikeuden peruuttamista ei voitu vahvistaa. Yritä peruuttaa käyttöoikeus uudelleen."

@@ -2452,6 +2452,21 @@ Settings:
       Die automatische Synchronisierung ist pausiert, weil eine Synchronisierung zuvor synchronisierte Elemente gelöscht
       hätte. Prüfe die Löschungen, um sie fortzusetzen.
     Review Deletions: Löschungen prüfen
+    Unsupported Sync Data: Nicht unterstützte oder ungültige verschlüsselte Synchronisierungsdaten
+    Incorrect Privacy Passphrase: Falsche Datenschutz-Passphrase oder beschädigte Synchronisierungsdaten
+    Session Expired: Die Sitzung beim Synchronisierungsserver ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren.
+    Privacy Passphrase Too Short: Die Datenschutz-Passphrase muss mindestens 12 Zeichen lang sein
+    Privacy Passphrase Matches Password: Die Datenschutz-Passphrase muss sich vom Kontopasswort unterscheiden
+    Recovery Phrase Typo: Das sieht nach einer Wiederherstellungsphrase mit Tippfehler aus. Prüfe jedes Wort und ihre Reihenfolge.
+    Server Temporarily Unavailable: Der Synchronisierungsserver ist vorübergehend nicht erreichbar (HTTP {status}). Die Synchronisierung wird später erneut versucht.
+    Server Timed Out: Zeitüberschreitung bei der Anfrage an den Synchronisierungsserver
+    Changed During Sync:
+      Subscriptions: Die Abos wurden während der Synchronisierung geändert. Versuche es erneut.
+      Subscription Settings: Die Abo-Einstellungen wurden während der Synchronisierung geändert. Versuche es erneut.
+      Profiles: Die Profile wurden während der Synchronisierung geändert. Versuche es erneut.
+      Playlist: Die Playlist wurde während der Synchronisierung geändert. Versuche es erneut.
+      Watch History: Der Wiedergabeverlauf wurde während der Synchronisierung geändert. Versuche es erneut.
+    Newer Sync Data: Die Synchronisierungsdaten wurden von einer neueren OpenTubeX-Version gespeichert. Aktualisiere OpenTubeX auf diesem Gerät, um zu synchronisieren.
     Server Update Required: "Aktualisiere diesen Server, um verschlüsselte Live-Synchronisierung zu unterstützen."
     Signed Out After Restore: Die Synchronisierung wurde abgemeldet, weil diese App-Daten aus einer Sicherung oder von einem anderen Gerät wiederhergestellt wurden. Melde dich erneut an, um dieses Gerät zu synchronisieren.
   Search Settings: Einstellungen durchsuchen

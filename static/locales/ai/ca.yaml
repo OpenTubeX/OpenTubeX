@@ -1960,6 +1960,21 @@ Settings:
     Export: "Exporta"
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
+    Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'
+    Session Expired: 'La sessió del servidor de sincronització ha caducat. Torneu a iniciar la sessió per reprendre la sincronització.'
+    Privacy Passphrase Too Short: 'La frase de contrasenya de privadesa ha de tenir com a mínim 12 caràcters'
+    Privacy Passphrase Matches Password: 'La frase de contrasenya de privadesa ha de ser diferent de la contrasenya del compte'
+    Recovery Phrase Typo: 'Sembla una frase de recuperació amb un error tipogràfic. Comproveu cada paraula i el seu ordre.'
+    Server Temporarily Unavailable: 'El servidor de sincronització no està disponible temporalment (HTTP {status}). La sincronització es tornarà a intentar més tard.'
+    Server Timed Out: 'La sol·licitud al servidor de sincronització ha esgotat el temps d’espera'
+    Changed During Sync:
+      Subscriptions: 'Les subscripcions han canviat durant la sincronització. Torneu-ho a provar.'
+      Subscription Settings: 'La configuració de les subscripcions ha canviat durant la sincronització. Torneu-ho a provar.'
+      Profiles: 'Els perfils han canviat durant la sincronització. Torneu-ho a provar.'
+      Playlist: 'La llista de reproducció ha canviat durant la sincronització. Torneu-ho a provar.'
+      Watch History: 'L’historial de visualització ha canviat durant la sincronització. Torneu-ho a provar.'
+    Newer Sync Data: 'Les dades de sincronització les ha desat una versió més recent d’OpenTubeX. Actualitzeu OpenTubeX en aquest dispositiu per sincronitzar.'
     Signed Out After Restore: 'S''ha tancat la sessió de la sincronització perquè aquestes dades de l''aplicació s''han restaurat d''una còpia de seguretat o d''un altre dispositiu. Torna a iniciar la sessió per sincronitzar aquest dispositiu.'
     Revoke Session Tabs Warning: "També se suprimiran els conjunts de pestanyes sincronitzats d’aquest dispositiu."
     Revoke Session Partial Failure: "S'han suprimit els conjunts de pestanyes sincronitzats, però no s'ha pogut confirmar la revocació. Torneu a provar de revocar l'accés."

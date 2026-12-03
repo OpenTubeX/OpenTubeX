@@ -1635,6 +1635,21 @@ Settings:
     Export: "エクスポート"
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
   Sync Settings:
+    Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
+    Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'
+    Session Expired: '同期サーバーのセッションの有効期限が切れました。同期を再開するには、もう一度サインインしてください。'
+    Privacy Passphrase Too Short: 'プライバシーパスフレーズは 12 文字以上にする必要があります'
+    Privacy Passphrase Matches Password: 'プライバシーパスフレーズはアカウントのパスワードと異なる必要があります'
+    Recovery Phrase Typo: '入力ミスのあるリカバリーフレーズのようです。各単語とその順序を確認してください。'
+    Server Temporarily Unavailable: '同期サーバーは一時的に利用できません (HTTP {status})。後で同期を再試行します。'
+    Server Timed Out: '同期サーバーへのリクエストがタイムアウトしました'
+    Changed During Sync:
+      Subscriptions: '同期中に登録チャンネルが変更されました。もう一度お試しください。'
+      Subscription Settings: '同期中に登録チャンネルの設定が変更されました。もう一度お試しください。'
+      Profiles: '同期中にプロファイルが変更されました。もう一度お試しください。'
+      Playlist: '同期中に再生リストが変更されました。もう一度お試しください。'
+      Watch History: '同期中に視聴履歴が変更されました。もう一度お試しください。'
+    Newer Sync Data: '同期データは新しいバージョンの OpenTubeX で保存されています。同期するには、このデバイスの OpenTubeX を更新してください。'
     Signed Out After Restore: 'このアプリのデータがバックアップまたは別のデバイスから復元されたため、同期からサインアウトしました。このデバイスを同期するには、もう一度サインインしてください。'
     Revoke Session Tabs Warning: "このデバイスの同期されたタブセットも削除されます。"
     Revoke Session Partial Failure: "同期されたタブセットは削除されましたが、アクセスの取り消しを確認できませんでした。もう一度アクセスの取り消しを試してください。"

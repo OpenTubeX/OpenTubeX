@@ -1889,6 +1889,21 @@ Settings:
     Export: "Eksportuoti"
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nepalaikomi arba netinkami šifruoti sinchronizavimo duomenys'
+    Incorrect Privacy Passphrase: 'Neteisinga privatumo slaptafrazė arba sugadinti sinchronizavimo duomenys'
+    Session Expired: 'Sinchronizavimo serverio seansas baigėsi. Prisijunkite iš naujo, kad tęstumėte sinchronizavimą.'
+    Privacy Passphrase Too Short: 'Privatumo slaptafrazė turi būti bent 12 simbolių'
+    Privacy Passphrase Matches Password: 'Privatumo slaptafrazė turi skirtis nuo paskyros slaptažodžio'
+    Recovery Phrase Typo: 'Panašu, kad tai atkūrimo frazė su rašybos klaida. Patikrinkite kiekvieną žodį ir jų tvarką.'
+    Server Temporarily Unavailable: 'Sinchronizavimo serveris laikinai nepasiekiamas (HTTP {status}). Sinchronizuoti bus bandoma vėliau.'
+    Server Timed Out: 'Baigėsi užklausos sinchronizavimo serveriui laikas'
+    Changed During Sync:
+      Subscriptions: 'Prenumeratos pasikeitė sinchronizuojant. Bandykite dar kartą.'
+      Subscription Settings: 'Prenumeratų nustatymai pasikeitė sinchronizuojant. Bandykite dar kartą.'
+      Profiles: 'Profiliai pasikeitė sinchronizuojant. Bandykite dar kartą.'
+      Playlist: 'Grojaraštis pasikeitė sinchronizuojant. Bandykite dar kartą.'
+      Watch History: 'Žiūrėjimo istorija pasikeitė sinchronizuojant. Bandykite dar kartą.'
+    Newer Sync Data: 'Sinchronizavimo duomenis išsaugojo naujesnė OpenTubeX versija. Norėdami sinchronizuoti, atnaujinkite OpenTubeX šiame įrenginyje.'
     Signed Out After Restore: 'Sinchronizavimas atjungtas, nes šios programėlės duomenys buvo atkurti iš atsarginės kopijos arba kito įrenginio. Prisijunkite iš naujo, kad sinchronizuotumėte šį įrenginį.'
     Revoke Session Tabs Warning: "Taip pat bus ištrinti šio įrenginio sinchronizuoti skirtukų rinkiniai."
     Revoke Session Partial Failure: "Sinchronizuoti skirtukų rinkiniai buvo ištrinti, tačiau prieigos atšaukimo patvirtinti nepavyko. Bandykite dar kartą atšaukti prieigą."

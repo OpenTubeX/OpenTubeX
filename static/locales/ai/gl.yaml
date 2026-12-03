@@ -1659,6 +1659,21 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguranza de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Datos de sincronización cifrados non compatibles ou non válidos'
+    Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorrecta ou datos de sincronización danados'
+    Session Expired: 'A sesión do servidor de sincronización caducou. Inicia sesión de novo para retomar a sincronización.'
+    Privacy Passphrase Too Short: 'A frase secreta de privacidade debe ter polo menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'A frase secreta de privacidade debe ser distinta do contrasinal da conta'
+    Recovery Phrase Typo: 'Parece unha frase de recuperación cun erro tipográfico. Revisa cada palabra e a súa orde.'
+    Server Temporarily Unavailable: 'O servidor de sincronización non está dispoñible temporalmente (HTTP {status}). A sincronización volverá tentarse máis tarde.'
+    Server Timed Out: 'Esgotouse o tempo de espera da solicitude ao servidor de sincronización'
+    Changed During Sync:
+      Subscriptions: 'As subscricións cambiaron durante a sincronización. Téntao de novo.'
+      Subscription Settings: 'A configuración das subscricións cambiou durante a sincronización. Téntao de novo.'
+      Profiles: 'Os perfís cambiaron durante a sincronización. Téntao de novo.'
+      Playlist: 'A lista de reprodución cambiou durante a sincronización. Téntao de novo.'
+      Watch History: 'O historial de reprodución cambiou durante a sincronización. Téntao de novo.'
+    Newer Sync Data: 'Os datos de sincronización gardounos unha versión máis recente de OpenTubeX. Actualiza OpenTubeX neste dispositivo para sincronizar.'
     Signed Out After Restore: 'Pechouse a sesión da sincronización porque estes datos da aplicación restauráronse dunha copia de seguranza ou doutro dispositivo. Volve iniciar sesión para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Tamén se eliminarán os conxuntos de lapelas sincronizados deste dispositivo."
     Revoke Session Partial Failure: "Elimináronse os conxuntos de lapelas sincronizados, pero non se puido confirmar a revogación. Tenta revogar o acceso de novo."

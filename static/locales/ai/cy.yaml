@@ -1640,6 +1640,21 @@ Settings:
     Export: "Allforio"
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Data cysoni wedi’i amgryptio sydd heb ei gefnogi neu’n annilys'
+    Incorrect Privacy Passphrase: 'Cyfrinymadrodd preifatrwydd anghywir neu ddata cysoni llygredig'
+    Session Expired: 'Mae sesiwn y gweinydd cysoni wedi dod i ben. Mewngofnodwch eto i barhau i gysoni.'
+    Privacy Passphrase Too Short: 'Rhaid i’r cyfrinymadrodd preifatrwydd fod o leiaf 12 nod'
+    Privacy Passphrase Matches Password: 'Rhaid i’r cyfrinymadrodd preifatrwydd fod yn wahanol i gyfrinair y cyfrif'
+    Recovery Phrase Typo: 'Mae hwn yn edrych fel ymadrodd adfer gyda gwall teipio. Gwiriwch bob gair a’u trefn.'
+    Server Temporarily Unavailable: 'Nid yw’r gweinydd cysoni ar gael dros dro (HTTP {status}). Bydd cysoni’n ceisio eto yn nes ymlaen.'
+    Server Timed Out: 'Daeth cais y gweinydd cysoni i ben heb ymateb'
+    Changed During Sync:
+      Subscriptions: 'Newidiodd y tanysgrifiadau yn ystod cysoni. Rhowch gynnig arall arni.'
+      Subscription Settings: 'Newidiodd gosodiadau’r tanysgrifiadau yn ystod cysoni. Rhowch gynnig arall arni.'
+      Profiles: 'Newidiodd y proffiliau yn ystod cysoni. Rhowch gynnig arall arni.'
+      Playlist: 'Newidiodd y rhestr chwarae yn ystod cysoni. Rhowch gynnig arall arni.'
+      Watch History: 'Newidiodd yr hanes gwylio yn ystod cysoni. Rhowch gynnig arall arni.'
+    Newer Sync Data: 'Cafodd y data cysoni ei gadw gan fersiwn mwy newydd o OpenTubeX. Diweddarwch OpenTubeX ar y ddyfais hon i gysoni.'
     Signed Out After Restore: 'Cafodd cysoni ei allgofnodi oherwydd i ddata''r ap hwn gael ei adfer o gopi wrth gefn neu o ddyfais arall. Mewngofnodwch eto i gysoni''r ddyfais hon.'
     Revoke Session Tabs Warning: "Bydd setiau tabiau wedi’u cysoni’r ddyfais hon hefyd yn cael eu dileu."
     Revoke Session Partial Failure: "Cafodd y setiau tabiau wedi'u cysoni eu dileu, ond ni ellid cadarnhau dirymu mynediad. Ceisiwch ddirymu mynediad eto."

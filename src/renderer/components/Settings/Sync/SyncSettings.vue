@@ -752,6 +752,7 @@ import {
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   isSessionExpiredError,
+  localizeSyncErrorMessage,
   normalizeSyncServerUrl,
 } from '../../../helpers/sync-server'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
@@ -864,9 +865,7 @@ const syncProgress = computed(() => store.getters.getSyncServerProgress)
 const syncProgressLabel = computed(() => getSyncProgressLabel(t, syncProgress.value?.stage))
 const errorMessage = computed(() => {
   const message = localError.value || serverCheckError.value || store.getters.getSyncServerError
-  return message === SYNC_SERVER_UPDATE_REQUIRED_MESSAGE
-    ? t('Settings.Sync Settings.Server Update Required')
-    : message
+  return localizeSyncErrorMessage(message, t)
 })
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
 // A sync that would delete many items paused automatic sync until they are reviewed.
@@ -1077,7 +1076,7 @@ function useCustomPassphrase() {
   try {
     assertValidPrivacyPassphrase(prompt.customPassphrase, password.value)
   } catch (error) {
-    prompt.customPassphraseError = error.message
+    prompt.customPassphraseError = localizeSyncErrorMessage(error.message, t)
     return
   }
   recoveryPhrasePrompt.value = null
@@ -1283,7 +1282,7 @@ async function deleteAccount() {
     await store.dispatch('deleteSyncServerAccount', deleteAccountPassword.value)
     deleted = true
   } catch (error) {
-    deleteAccountError.value = error.message
+    deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
   } finally {
     accountActionBusy.value = false
   }
@@ -1303,7 +1302,7 @@ async function deleteOidcAccount() {
     if (isSessionExpiredError(error)) {
       await store.dispatch('expireSyncServerSession')
     } else if (!(error instanceof SyncServerCancelledError)) {
-      deleteAccountError.value = error.message
+      deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
     }
   } finally {
     accountActionBusy.value = false
@@ -1365,7 +1364,7 @@ async function changePassword() {
       await store.dispatch('expireSyncServerSession')
       return
     }
-    passwordPromptError.value = error?.message || t('Settings.Sync Settings.Account Management Failed')
+    passwordPromptError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Account Management Failed'), t)
   } finally {
     client.cancel()
     accountActionBusy.value = false

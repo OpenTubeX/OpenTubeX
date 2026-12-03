@@ -1640,6 +1640,21 @@ Settings:
     Export: "Xuất"
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
+    Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
+    Session Expired: 'Phiên máy chủ đồng bộ đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ.'
+    Privacy Passphrase Too Short: 'Cụm mật khẩu riêng tư phải có ít nhất 12 ký tự'
+    Privacy Passphrase Matches Password: 'Cụm mật khẩu riêng tư phải khác mật khẩu tài khoản'
+    Recovery Phrase Typo: 'Đây có vẻ là cụm từ khôi phục bị gõ sai. Hãy kiểm tra từng từ và thứ tự của chúng.'
+    Server Temporarily Unavailable: 'Máy chủ đồng bộ tạm thời không khả dụng (HTTP {status}). Việc đồng bộ sẽ được thử lại sau.'
+    Server Timed Out: 'Yêu cầu tới máy chủ đồng bộ đã hết thời gian chờ'
+    Changed During Sync:
+      Subscriptions: 'Kênh đăng ký đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Subscription Settings: 'Cài đặt kênh đăng ký đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Profiles: 'Hồ sơ đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Playlist: 'Danh sách phát đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Watch History: 'Lịch sử xem đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+    Newer Sync Data: 'Dữ liệu đồng bộ được lưu bởi phiên bản OpenTubeX mới hơn. Hãy cập nhật OpenTubeX trên thiết bị này để đồng bộ.'
     Signed Out After Restore: 'Đồng bộ đã bị đăng xuất vì dữ liệu ứng dụng này được khôi phục từ bản sao lưu hoặc từ thiết bị khác. Hãy đăng nhập lại để đồng bộ thiết bị này.'
     Revoke Session Tabs Warning: "Các bộ thẻ đã đồng bộ của thiết bị này cũng sẽ bị xóa."
     Revoke Session Partial Failure: "Các bộ thẻ đã đồng bộ đã bị xóa, nhưng không thể xác nhận việc thu hồi. Hãy thử thu hồi quyền truy cập lần nữa."

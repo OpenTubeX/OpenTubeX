@@ -1611,6 +1611,21 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), cópia de segurança do NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dados de sincronização encriptados não suportados ou inválidos'
+    Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização danificados'
+    Session Expired: 'A sessão do servidor de sincronização expirou. Inicie sessão novamente para retomar a sincronização.'
+    Privacy Passphrase Too Short: 'A frase secreta de privacidade deve ter pelo menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'A frase secreta de privacidade deve ser diferente da palavra-passe da conta'
+    Recovery Phrase Typo: 'Parece uma frase de recuperação com um erro de digitação. Verifique cada palavra e a respetiva ordem.'
+    Server Temporarily Unavailable: 'O servidor de sincronização está temporariamente indisponível (HTTP {status}). A sincronização será tentada novamente mais tarde.'
+    Server Timed Out: 'O pedido ao servidor de sincronização excedeu o tempo limite'
+    Changed During Sync:
+      Subscriptions: 'As subscrições foram alteradas durante a sincronização. Tente novamente.'
+      Subscription Settings: 'As definições das subscrições foram alteradas durante a sincronização. Tente novamente.'
+      Profiles: 'Os perfis foram alterados durante a sincronização. Tente novamente.'
+      Playlist: 'A lista de reprodução foi alterada durante a sincronização. Tente novamente.'
+      Watch History: 'O histórico de visualização foi alterado durante a sincronização. Tente novamente.'
+    Newer Sync Data: 'Os dados de sincronização foram guardados por uma versão mais recente do OpenTubeX. Atualize o OpenTubeX neste dispositivo para sincronizar.'
     Signed Out After Restore: 'A sincronização terminou a sessão porque estes dados da aplicação foram restaurados de uma cópia de segurança ou de outro dispositivo. Inicie sessão novamente para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Os conjuntos de separadores sincronizados deste dispositivo também serão eliminados."
     Revoke Session Partial Failure: "Os conjuntos de separadores sincronizados foram eliminados, mas não foi possível confirmar a revogação. Tente revogar o acesso novamente."

@@ -1,5 +1,10 @@
 // @ts-check
 import { base64ToBytes, bytesToBase64 } from './sync-server-protocol.js'
+import {
+  SYNC_DATA_NEWER_VERSION_MESSAGE,
+  SYNC_DATA_UNSUPPORTED_MESSAGE,
+  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
+} from './sync-server-errors.js'
 
 /** The payload format this version writes. */
 export const PRIVACY_VERSION = 2
@@ -13,7 +18,6 @@ const PBKDF2_ITERATIONS = 600_000
 const PADDING_BLOCK_BYTES = 64 * 1024
 const COMPRESSED_LENGTH_BYTES = 4
 const UNBOUND_ADDITIONAL_DATA = new TextEncoder().encode('OpenTubeX encrypted sync v1')
-const NEWER_VERSION_MESSAGE = 'Sync data was saved by a newer OpenTubeX version. Update OpenTubeX to sync.'
 const GZIP_COMPRESSION = 'gzip'
 const LEGACY_DOCUMENT_COLLECTIONS = [
   'subscriptions',
@@ -106,7 +110,7 @@ function parseEnvelope(payload) {
     envelope = JSON.parse(payload)
   } catch {}
   if (Number.isSafeInteger(envelope?.version) && envelope.version > PRIVACY_VERSION) {
-    throw new Error(NEWER_VERSION_MESSAGE)
+    throw new Error(SYNC_DATA_NEWER_VERSION_MESSAGE)
   }
   try {
     const compressed = envelope.compression != null
@@ -122,7 +126,7 @@ function parseEnvelope(payload) {
     }
     return envelope
   } catch {
-    throw new Error('Unsupported or invalid encrypted sync data')
+    throw new Error(SYNC_DATA_UNSUPPORTED_MESSAGE)
   }
 }
 
@@ -164,7 +168,7 @@ async function decryptWithKey(payload, key, context, { allowLegacyDocument = fal
     }
     throw new Error()
   } catch {
-    throw new Error('Incorrect privacy passphrase or corrupted sync data')
+    throw new Error(SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE)
   }
 }
 

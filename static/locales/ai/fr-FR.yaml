@@ -1635,6 +1635,21 @@ Settings:
     Export: "Exporter"
     Import backup formats: "Formats pris en charge : OpenTubeX (.zip), sauvegarde NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Données de synchronisation chiffrées non prises en charge ou non valides'
+    Incorrect Privacy Passphrase: 'Phrase secrète de confidentialité incorrecte ou données de synchronisation corrompues'
+    Session Expired: 'La session du serveur de synchronisation a expiré. Reconnectez-vous pour reprendre la synchronisation.'
+    Privacy Passphrase Too Short: 'La phrase secrète de confidentialité doit comporter au moins 12 caractères'
+    Privacy Passphrase Matches Password: 'La phrase secrète de confidentialité doit être différente du mot de passe du compte'
+    Recovery Phrase Typo: 'Cela ressemble à une phrase de récupération contenant une faute de frappe. Vérifiez chaque mot et leur ordre.'
+    Server Temporarily Unavailable: 'Le serveur de synchronisation est temporairement indisponible (HTTP {status}). La synchronisation sera retentée plus tard.'
+    Server Timed Out: 'La requête au serveur de synchronisation a expiré'
+    Changed During Sync:
+      Subscriptions: 'Les abonnements ont changé pendant la synchronisation. Réessayez.'
+      Subscription Settings: 'Les paramètres des abonnements ont changé pendant la synchronisation. Réessayez.'
+      Profiles: 'Les profils ont changé pendant la synchronisation. Réessayez.'
+      Playlist: 'La playlist a changé pendant la synchronisation. Réessayez.'
+      Watch History: 'L’historique de visionnage a changé pendant la synchronisation. Réessayez.'
+    Newer Sync Data: 'Les données de synchronisation ont été enregistrées par une version plus récente d’OpenTubeX. Mettez à jour OpenTubeX sur cet appareil pour synchroniser.'
     Signed Out After Restore: 'La synchronisation a été déconnectée, car les données de cette application ont été restaurées depuis une sauvegarde ou un autre appareil. Reconnectez-vous pour synchroniser cet appareil.'
     Revoke Session Tabs Warning: "Les ensembles d’onglets synchronisés de cet appareil seront également supprimés."
     Revoke Session Partial Failure: "Les ensembles d’onglets synchronisés ont été supprimés, mais la révocation n’a pas pu être confirmée. Réessayez de révoquer l’accès."

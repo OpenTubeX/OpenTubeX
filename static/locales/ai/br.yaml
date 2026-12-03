@@ -1636,6 +1636,21 @@ Settings:
     Export: "Ezporzhiañ"
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
+    Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'
+    Session Expired: 'Echu eo an estez gant ar servijer goubredañ. Kevreit en-dro evit kenderc’hel da c’houbredañ.'
+    Privacy Passphrase Too Short: 'Ret eo d’al lavarenn-dremen brevezded bezañ 12 arouezenn d’an nebeutañ'
+    Privacy Passphrase Matches Password: 'Ret eo d’al lavarenn-dremen brevezded bezañ disheñvel diouzh ger-tremen ar gont'
+    Recovery Phrase Typo: 'Seblantout a ra bezañ ul lavarenn-adtapout gant ur fazi skrivañ. Gwiriit pep ger hag o urzh.'
+    Server Temporarily Unavailable: 'Dihegerz eo ar servijer goubredañ evit ar mare (HTTP {status}). Klasket e vo goubredañ en-dro diwezhatoc’h.'
+    Server Timed Out: 'Re hir eo bet ar goulenn d’ar servijer goubredañ'
+    Changed During Sync:
+      Subscriptions: 'Kemmet eo bet ar c’houmanantoù e-pad ar goubredañ. Klaskit en-dro.'
+      Subscription Settings: 'Kemmet eo bet arventennoù ar c’houmanantoù e-pad ar goubredañ. Klaskit en-dro.'
+      Profiles: 'Kemmet eo bet ar profiloù e-pad ar goubredañ. Klaskit en-dro.'
+      Playlist: 'Kemmet eo bet al listenn-lenn e-pad ar goubredañ. Klaskit en-dro.'
+      Watch History: 'Kemmet eo bet istor ar sellet e-pad ar goubredañ. Klaskit en-dro.'
+    Newer Sync Data: 'Enrollet eo bet ar roadennoù goubredañ gant ur stumm nevesoc’h eus OpenTubeX. Hizivait OpenTubeX war ar benveg-mañ evit goubredañ.'
     Signed Out After Restore: 'Digennasket eo bet ar goubredañ peogwir eo bet assavet roadennoù an arload-mañ eus un enrolladenn gwarez pe eus ur benveg all. Kevreit en-dro evit goubredañ ar benveg-mañ.'
     Revoke Session Tabs Warning: "Holladoù ivinelloù sinkronizet an trevnad-mañ a vo diverket ivez."
     Revoke Session Partial Failure: "Dilamet eo bet ar strolladoù ivinelloù goubredet, met n'eo ket bet kadarnaet torriñ ar moned. Klaskit en-dro torriñ ar moned."

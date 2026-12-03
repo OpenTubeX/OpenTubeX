@@ -1845,6 +1845,21 @@ Settings:
     Export: "Voer uit"
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
+    Session Expired: 'Die sinkroniseringsbedienersessie het verval. Meld weer aan om voort te gaan met sinkronisering.'
+    Privacy Passphrase Too Short: 'Die privaatheidswagfrase moet minstens 12 karakters lank wees'
+    Privacy Passphrase Matches Password: 'Die privaatheidswagfrase moet van die rekeningwagwoord verskil'
+    Recovery Phrase Typo: 'Dit lyk soos ’n herstelfrase met ’n tikfout. Kontroleer elke woord en hul volgorde.'
+    Server Temporarily Unavailable: 'Die sinkroniseringsbediener is tydelik onbeskikbaar (HTTP {status}). Sinkronisering sal later weer probeer.'
+    Server Timed Out: 'Die versoek aan die sinkroniseringsbediener het uitgetel'
+    Changed During Sync:
+      Subscriptions: 'Intekeninge het tydens sinkronisering verander. Probeer weer.'
+      Subscription Settings: 'Intekeninginstellings het tydens sinkronisering verander. Probeer weer.'
+      Profiles: 'Profiele het tydens sinkronisering verander. Probeer weer.'
+      Playlist: 'Snitlys het tydens sinkronisering verander. Probeer weer.'
+      Watch History: 'Kykgeskiedenis het tydens sinkronisering verander. Probeer weer.'
+    Newer Sync Data: 'Sinkroniseringsdata is deur ’n nuwer OpenTubeX-weergawe gestoor. Dateer OpenTubeX op hierdie toestel op om te sinkroniseer.'
     Signed Out After Restore: 'Sinkronisering is afgemeld omdat hierdie toepassingsdata vanaf ''n rugsteun of ''n ander toestel herstel is. Meld weer aan om hierdie toestel te sinkroniseer.'
     Revoke Session Tabs Warning: Hierdie toestel se gesinkroniseerde oortjiestelle sal ook geskrap word.
     Revoke Session Partial Failure: Gesinkroniseerde oortjiestelle is geskrap, maar die herroeping kon nie bevestig word nie. Probeer weer om toegang te herroep.

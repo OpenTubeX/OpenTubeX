@@ -1588,6 +1588,21 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dados de sincronização criptografados não compatíveis ou inválidos'
+    Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização corrompidos'
+    Session Expired: 'A sessão do servidor de sincronização expirou. Entre novamente para retomar a sincronização.'
+    Privacy Passphrase Too Short: 'A frase secreta de privacidade deve ter pelo menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'A frase secreta de privacidade deve ser diferente da senha da conta'
+    Recovery Phrase Typo: 'Parece uma frase de recuperação com um erro de digitação. Verifique cada palavra e a ordem delas.'
+    Server Temporarily Unavailable: 'O servidor de sincronização está temporariamente indisponível (HTTP {status}). A sincronização será tentada novamente mais tarde.'
+    Server Timed Out: 'A solicitação ao servidor de sincronização expirou'
+    Changed During Sync:
+      Subscriptions: 'As inscrições foram alteradas durante a sincronização. Tente novamente.'
+      Subscription Settings: 'As configurações das inscrições foram alteradas durante a sincronização. Tente novamente.'
+      Profiles: 'Os perfis foram alterados durante a sincronização. Tente novamente.'
+      Playlist: 'A playlist foi alterada durante a sincronização. Tente novamente.'
+      Watch History: 'O histórico de exibição foi alterado durante a sincronização. Tente novamente.'
+    Newer Sync Data: 'Os dados de sincronização foram salvos por uma versão mais recente do OpenTubeX. Atualize o OpenTubeX neste dispositivo para sincronizar.'
     Signed Out After Restore: 'A sincronização foi desconectada porque estes dados do app foram restaurados de um backup ou de outro dispositivo. Entre novamente para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Os conjuntos de abas sincronizados deste dispositivo também serão excluídos."
     Revoke Session Partial Failure: "Os conjuntos de abas sincronizadas foram excluídos, mas não foi possível confirmar a revogação. Tente revogar o acesso novamente."

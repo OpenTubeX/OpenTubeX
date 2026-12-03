@@ -1635,6 +1635,21 @@ Settings:
     Export: "匯出"
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
   Sync Settings:
+    Unsupported Sync Data: '不支援或無效的加密同步資料'
+    Incorrect Privacy Passphrase: '隱私通關密語不正確或同步資料已損毀'
+    Session Expired: '同步伺服器工作階段已過期。請重新登入以繼續同步。'
+    Privacy Passphrase Too Short: '隱私通關密語必須至少包含 12 個字元'
+    Privacy Passphrase Matches Password: '隱私通關密語必須與帳戶密碼不同'
+    Recovery Phrase Typo: '這看起來像是有拼字錯誤的復原短語。請檢查每個字詞及其順序。'
+    Server Temporarily Unavailable: '同步伺服器暫時無法使用（HTTP {status}）。稍後將重試同步。'
+    Server Timed Out: '同步伺服器要求逾時'
+    Changed During Sync:
+      Subscriptions: '同步期間訂閱內容已變更。請再試一次。'
+      Subscription Settings: '同步期間訂閱設定已變更。請再試一次。'
+      Profiles: '同步期間設定檔已變更。請再試一次。'
+      Playlist: '同步期間播放清單已變更。請再試一次。'
+      Watch History: '同步期間觀看記錄已變更。請再試一次。'
+    Newer Sync Data: '同步資料是由較新版本的 OpenTubeX 儲存。請在此裝置上更新 OpenTubeX 以進行同步。'
     Signed Out After Restore: '由於此應用程式資料是從備份或其他裝置還原的，同步已登出。請重新登入以同步此裝置。'
     Revoke Session Tabs Warning: "此裝置已同步的分頁集合也將被刪除。"
     Revoke Session Partial Failure: "已刪除同步的分頁組，但無法確認存取權限是否已撤銷。請重試撤銷存取權限。"

@@ -24,7 +24,13 @@ import {
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  SYNC_SERVER_TIMEOUT_MESSAGE,
+  SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE,
+  SYNC_PROFILES_CHANGED_MESSAGE,
+  SYNC_PLAYLIST_CHANGED_MESSAGE,
+  SYNC_HISTORY_CHANGED_MESSAGE,
   isAccountDeletedError,
+  localizeSyncErrorMessage,
   isExpiredSessionReauthentication,
   isServerBusyError,
   isSessionExpiredError,
@@ -113,6 +119,7 @@ export {
   SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
   SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
   isAccountDeletedError,
+  localizeSyncErrorMessage,
   isExpiredSessionReauthentication,
   isServerBusyError,
   isSessionExpiredError,
@@ -235,7 +242,7 @@ export class SyncServerClient {
       }
       if (error?.name === 'AbortError') {
         if (this.cancelled) throw new SyncServerCancelledError()
-        throw new SyncServerError('Sync server request timed out')
+        throw new SyncServerError(SYNC_SERVER_TIMEOUT_MESSAGE)
       }
       throw new SyncServerError(error?.message || 'Unable to reach sync server')
     } finally {
@@ -892,7 +899,7 @@ export async function syncSubscriptions(client, store, previousIds = [], options
     // undone.
     baseline = result.baseline
   }
-  throw new Error('Subscriptions changed during sync. Try again.')
+  throw new Error(SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE)
 }
 
 async function mergeSubscriptions(client, store, previousIds, options) {
@@ -900,7 +907,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
   const mainProfile = options.profileId == null
     ? profiles.find(profile => profile._id === MAIN_PROFILE_ID) ?? profiles[0]
     : profiles.find(profile => profile._id === options.profileId && profile.separate === true)
-  if (!mainProfile) throw new Error('Profiles changed during sync. Try again.')
+  if (!mainProfile) throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
   // A separate profile's channels don't limit the other profiles, nor theirs it.
   const scopeProfiles = mainProfile.separate === true
     ? [mainProfile]
@@ -1055,7 +1062,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
   const nextSnapshot = {}
   const assertCurrent = (local, id) => {
     const current = store.state.playlists.playlists.find(playlist => playlist._id === id)
-    if (!metadataEquals(local, current)) throw new Error('Playlist changed during sync. Try again.')
+    if (!metadataEquals(local, current)) throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
   }
 
   for (const [id, remote] of remoteById) {
@@ -1224,7 +1231,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
           videos: mergedVideos,
         },
       })
-      if (!saved) throw new Error('Playlist changed during sync. Try again.')
+      if (!saved) throw new Error(SYNC_PLAYLIST_CHANGED_MESSAGE)
     }
 
     await store.persistPlaylistSyncBaseline(id, { remoteId, metadata: playlistBaselineMetadata(metadata), applied: true, videos: Array.from(mergedVideoIds) })
@@ -1242,7 +1249,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
 // the remote history is still the one that merge produced. `onRetryBaseline`
 // receives a getter for the baseline of a merge after a conflicting upload.
 export async function syncHistory(client, store, previous = {}, options = {}, { changedIds = null, onRetryBaseline } = {}) {
-  const historyChanged = new Error('Watch history changed during sync. Try again.')
+  const historyChanged = new Error(SYNC_HISTORY_CHANGED_MESSAGE)
   const legacy = typeof client.applyWatchHistoryChanges !== 'function'
   const acknowledgedUpserts = new Map()
   const acknowledgedDeletions = new Set()
@@ -1426,7 +1433,7 @@ export async function syncProfiles(client, store, previous = {}, options = {}) {
       },
     }
   }
-  throw new Error('Profiles changed during sync. Try again.')
+  throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }
 
 async function mergeProfiles(client, store, previous, options) {
@@ -1641,7 +1648,7 @@ export async function syncSeparateProfiles(client, store, previous = {}, options
       },
     }
   }
-  throw new Error('Profiles changed during sync. Try again.')
+  throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }
 
 async function mergeSeparateProfiles(client, store, previous, options) {

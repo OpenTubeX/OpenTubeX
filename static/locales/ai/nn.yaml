@@ -1795,6 +1795,21 @@ Settings:
     Export: "Eksporter"
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'
+    Session Expired: 'Økta hos synkroniseringstenaren har gått ut. Logg inn att for å halde fram med synkroniseringa.'
+    Privacy Passphrase Too Short: 'Passfrasen for personvern må vere minst 12 teikn'
+    Privacy Passphrase Matches Password: 'Passfrasen for personvern må vere ulik kontopassordet'
+    Recovery Phrase Typo: 'Dette ser ut som ein gjenopprettingsfrase med ein skrivefeil. Sjekk kvart ord og rekkjefølgja.'
+    Server Temporarily Unavailable: 'Synkroniseringstenaren er mellombels utilgjengeleg (HTTP {status}). Synkroniseringa prøver att seinare.'
+    Server Timed Out: 'Førespurnaden til synkroniseringstenaren fekk tidsavbrot'
+    Changed During Sync:
+      Subscriptions: 'Abonnementa endra seg under synkroniseringa. Prøv att.'
+      Subscription Settings: 'Abonnementsinnstillingane endra seg under synkroniseringa. Prøv att.'
+      Profiles: 'Profilane endra seg under synkroniseringa. Prøv att.'
+      Playlist: 'Spelelista endra seg under synkroniseringa. Prøv att.'
+      Watch History: 'Sjåloggen endra seg under synkroniseringa. Prøv att.'
+    Newer Sync Data: 'Synkroniseringsdataa vart lagra av ein nyare versjon av OpenTubeX. Oppdater OpenTubeX på denne eininga for å synkronisere.'
     Signed Out After Restore: 'Synkroniseringa vart logga ut fordi desse appdataa vart gjenoppretta frå ein tryggleikskopi eller ei anna eining. Logg på igjen for å synkronisere denne eininga.'
     Revoke Session Tabs Warning: "Dei synkroniserte fanesetta til denne eininga vert òg sletta."
     Revoke Session Partial Failure: "Synkroniserte fanesett vart sletta, men tilbakekallinga kunne ikkje stadfestast. Prøv å tilbakekalle tilgangen på nytt."

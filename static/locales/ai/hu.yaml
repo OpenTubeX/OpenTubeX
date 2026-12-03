@@ -1635,6 +1635,21 @@ Settings:
     Export: "Exportálás"
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
+    Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'
+    Session Expired: 'A szinkronizálási szerver munkamenete lejárt. A szinkronizálás folytatásához jelentkezzen be újra.'
+    Privacy Passphrase Too Short: 'Az adatvédelmi jelmondatnak legalább 12 karakter hosszúnak kell lennie'
+    Privacy Passphrase Matches Password: 'Az adatvédelmi jelmondatnak különböznie kell a fiók jelszavától'
+    Recovery Phrase Typo: 'Ez egy elgépelt helyreállítási kifejezésnek tűnik. Ellenőrizze az összes szót és a sorrendjüket.'
+    Server Temporarily Unavailable: 'A szinkronizálási szerver átmenetileg nem érhető el (HTTP {status}). A szinkronizálás később újra próbálkozik.'
+    Server Timed Out: 'A szinkronizálási szerverhez küldött kérés időtúllépés miatt megszakadt'
+    Changed During Sync:
+      Subscriptions: 'A feliratkozások megváltoztak a szinkronizálás közben. Próbálja újra.'
+      Subscription Settings: 'A feliratkozások beállításai megváltoztak a szinkronizálás közben. Próbálja újra.'
+      Profiles: 'A profilok megváltoztak a szinkronizálás közben. Próbálja újra.'
+      Playlist: 'A lejátszási lista megváltozott a szinkronizálás közben. Próbálja újra.'
+      Watch History: 'A megtekintési előzmények megváltoztak a szinkronizálás közben. Próbálja újra.'
+    Newer Sync Data: 'A szinkronizálási adatokat az OpenTubeX egy újabb verziója mentette. A szinkronizáláshoz frissítse az OpenTubeX-et ezen az eszközön.'
     Signed Out After Restore: 'A szinkronizálás kijelentkezett, mert ezeket az alkalmazásadatokat biztonsági mentésből vagy másik eszközről állították vissza. Jelentkezz be újra az eszköz szinkronizálásához.'
     Revoke Session Tabs Warning: "Az eszköz szinkronizált lapkészletei is törlődnek."
     Revoke Session Partial Failure: "A szinkronizált lapkészletek törlődtek, de a hozzáférés visszavonását nem sikerült megerősíteni. Próbáld újra visszavonni a hozzáférést."

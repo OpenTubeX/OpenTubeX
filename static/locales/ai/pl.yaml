@@ -1133,6 +1133,21 @@ Settings:
     Export: "Eksportuj"
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nieobsługiwane lub nieprawidłowe zaszyfrowane dane synchronizacji'
+    Incorrect Privacy Passphrase: 'Nieprawidłowe hasło dostępu lub uszkodzone dane synchronizacji'
+    Session Expired: 'Sesja serwera synchronizacji wygasła. Zaloguj się ponownie, aby wznowić synchronizację.'
+    Privacy Passphrase Too Short: 'Hasło dostępu musi mieć co najmniej 12 znaków'
+    Privacy Passphrase Matches Password: 'Hasło dostępu musi się różnić od hasła do konta'
+    Recovery Phrase Typo: 'To wygląda na frazę odzyskiwania z literówką. Sprawdź każde słowo i ich kolejność.'
+    Server Temporarily Unavailable: 'Serwer synchronizacji jest tymczasowo niedostępny (HTTP {status}). Synchronizacja zostanie ponowiona później.'
+    Server Timed Out: 'Upłynął limit czasu żądania do serwera synchronizacji'
+    Changed During Sync:
+      Subscriptions: 'Subskrypcje zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Subscription Settings: 'Ustawienia subskrypcji zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Profiles: 'Profile zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Playlist: 'Playlista zmieniła się podczas synchronizacji. Spróbuj ponownie.'
+      Watch History: 'Historia oglądania zmieniła się podczas synchronizacji. Spróbuj ponownie.'
+    Newer Sync Data: 'Dane synchronizacji zostały zapisane przez nowszą wersję OpenTubeX. Zaktualizuj OpenTubeX na tym urządzeniu, aby synchronizować.'
     Automatic Sync Paused: 'Automatyczna synchronizacja jest wstrzymana, ponieważ synchronizacja usunęłaby wcześniej zsynchronizowane elementy. Przejrzyj usunięcia, aby ją wznowić.'
     Review Deletions: 'Przejrzyj usunięcia'
     Signed Out After Restore: 'Synchronizacja została wylogowana, ponieważ te dane aplikacji przywrócono z kopii zapasowej lub z innego urządzenia. Zaloguj się ponownie, aby synchronizować to urządzenie.'

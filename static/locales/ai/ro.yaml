@@ -1648,6 +1648,21 @@ Settings:
     Export: "Exportă"
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
+    Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
+    Session Expired: 'Sesiunea serverului de sincronizare a expirat. Conectați-vă din nou pentru a relua sincronizarea.'
+    Privacy Passphrase Too Short: 'Fraza secretă pentru confidențialitate trebuie să aibă cel puțin 12 caractere'
+    Privacy Passphrase Matches Password: 'Fraza secretă pentru confidențialitate trebuie să difere de parola contului'
+    Recovery Phrase Typo: 'Pare o frază de recuperare cu o greșeală de tastare. Verificați fiecare cuvânt și ordinea lor.'
+    Server Temporarily Unavailable: 'Serverul de sincronizare este temporar indisponibil (HTTP {status}). Sincronizarea va fi reîncercată mai târziu.'
+    Server Timed Out: 'Solicitarea către serverul de sincronizare a expirat'
+    Changed During Sync:
+      Subscriptions: 'Abonamentele s-au modificat în timpul sincronizării. Încercați din nou.'
+      Subscription Settings: 'Setările abonamentelor s-au modificat în timpul sincronizării. Încercați din nou.'
+      Profiles: 'Profilurile s-au modificat în timpul sincronizării. Încercați din nou.'
+      Playlist: 'Playlistul s-a modificat în timpul sincronizării. Încercați din nou.'
+      Watch History: 'Istoricul vizionărilor s-a modificat în timpul sincronizării. Încercați din nou.'
+    Newer Sync Data: 'Datele de sincronizare au fost salvate de o versiune mai nouă de OpenTubeX. Actualizați OpenTubeX pe acest dispozitiv pentru a sincroniza.'
     Signed Out After Restore: 'Sincronizarea a fost deconectată deoarece aceste date ale aplicației au fost restaurate dintr-o copie de rezervă sau de pe alt dispozitiv. Conectează-te din nou pentru a sincroniza acest dispozitiv.'
     Revoke Session Tabs Warning: "Seturile de file sincronizate ale acestui dispozitiv vor fi și ele șterse."
     Revoke Session Partial Failure: "Seturile de file sincronizate au fost șterse, dar revocarea nu a putut fi confirmată. Încercați din nou să revocați accesul."

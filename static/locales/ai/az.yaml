@@ -1638,6 +1638,21 @@ Settings:
     Export: "İxrac et"
     Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dəstəklənməyən və ya etibarsız şifrələnmiş sinxronizasiya məlumatları'
+    Incorrect Privacy Passphrase: 'Yanlış məxfilik parol ifadəsi və ya zədələnmiş sinxronizasiya məlumatları'
+    Session Expired: 'Sinxronizasiya serveri sessiyasının vaxtı bitib. Sinxronizasiyanı davam etdirmək üçün yenidən daxil olun.'
+    Privacy Passphrase Too Short: 'Məxfilik parol ifadəsi ən azı 12 simvol olmalıdır'
+    Privacy Passphrase Matches Password: 'Məxfilik parol ifadəsi hesab parolundan fərqli olmalıdır'
+    Recovery Phrase Typo: 'Bu, yazı xətası olan bərpa ifadəsinə bənzəyir. Hər sözü və onların sırasını yoxlayın.'
+    Server Temporarily Unavailable: 'Sinxronizasiya serveri müvəqqəti əlçatan deyil (HTTP {status}). Sinxronizasiya sonra yenidən cəhd ediləcək.'
+    Server Timed Out: 'Sinxronizasiya serverinə sorğunun vaxtı bitdi'
+    Changed During Sync:
+      Subscriptions: 'Abunəliklər sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Subscription Settings: 'Abunəlik ayarları sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Profiles: 'Profillər sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Playlist: 'Pleylist sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Watch History: 'Baxış tarixçəsi sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+    Newer Sync Data: 'Sinxronizasiya məlumatları daha yeni OpenTubeX versiyası ilə saxlanılıb. Sinxronizasiya üçün bu cihazda OpenTubeX-i yeniləyin.'
     Signed Out After Restore: 'Sinxronizasiyadan çıxış edildi, çünki bu tətbiq məlumatları ehtiyat nüsxədən və ya başqa cihazdan bərpa olunub. Bu cihazı sinxronlaşdırmaq üçün yenidən daxil olun.'
     Revoke Session Tabs Warning: "Bu cihazın sinxronlaşdırılmış vərəq dəstləri də silinəcək."
     Revoke Session Partial Failure: "Sinxronlaşdırılmış vərəq dəstləri silindi, lakin girişin ləğvi təsdiqlənmədi. Girişi ləğv etmək üçün yenidən cəhd edin."
