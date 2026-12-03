@@ -25,7 +25,7 @@ struct ShareMenuConfiguration: Codable, Equatable {
 /// the app never rewrite each other's changes.
 enum ShareActionStore {
     static let actions: Set<String> = ["favorites", "playlist", "queue", "download", "open"]
-    // Shared text longer than this is no link someone shared on purpose.
+    // Shared text longer than this, in UTF-8 bytes, is no link someone shared on purpose.
     static let maximumTextLength = 16 * 1024
 
     static var directory: URL? {
@@ -38,7 +38,7 @@ enum ShareActionStore {
 
     static func append(action: String, text: String, scope: String?, in directory: URL? = directory,
                        time: UInt64 = clock_gettime_nsec_np(CLOCK_REALTIME)) throws {
-        guard actions.contains(action), !text.isEmpty, text.count <= maximumTextLength, let directory else {
+        guard actions.contains(action), !text.isEmpty, text.utf8.count <= maximumTextLength, let directory else {
             throw CocoaError(.fileWriteUnknown)
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

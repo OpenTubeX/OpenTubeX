@@ -16,9 +16,9 @@ final class ShareViewController: UIViewController {
         model.cancel = { [weak self] in
             self?.extensionContext?.cancelRequest(withError: CocoaError(.userCancelled))
         }
-        model.openApp = { [weak self] in
-            guard let url = URL(string: "\(urlScheme)://share") else { return }
-            self?.open(url)
+        model.openApp = { [weak self] done in
+            guard let self, let url = URL(string: "\(urlScheme)://share") else { return done(false) }
+            self.open(url, done: done)
         }
         let host = UIHostingController(rootView: ShareView(model: model))
         addChild(host)
@@ -31,18 +31,20 @@ final class ShareViewController: UIViewController {
 
     /// Extensions have no API to open their app, but the application object
     /// in the responder chain still opens URLs.
-    private func open(_ url: URL) {
+    private func open(_ url: URL, done: @escaping @MainActor (Bool) -> Void) {
         let selector = NSSelectorFromString("openURL:options:completionHandler:")
         var responder: UIResponder? = self
         while let current = responder {
             if let application = current as? UIApplication, application.responds(to: selector) {
                 typealias Open = @convention(c) (NSObject, Selector, NSURL, NSDictionary, (@convention(block) (Bool) -> Void)?) -> Void
                 let open = unsafeBitCast(application.method(for: selector), to: Open.self)
-                open(application, selector, url as NSURL, NSDictionary(), nil)
+                let completion: @convention(block) (Bool) -> Void = { opened in Task { @MainActor in done(opened) } }
+                open(application, selector, url as NSURL, NSDictionary(), completion)
                 return
             }
             responder = current.next
         }
+        done(false)
     }
 }
 
@@ -54,6 +56,8 @@ final class ShareModel: ObservableObject {
         case ready(text: String)
         /// Shows the entry the user picked.
         case queued(LocalizedStringKey)
+        /// The system's description of why it could not queue the action.
+        case failed(String)
     }
 
     @Published var state = State.loading
@@ -64,7 +68,8 @@ final class ShareModel: ObservableObject {
     let configuration = ShareActionStore.configuration()
     var complete: () -> Void = {}
     var cancel: () -> Void = {}
-    var openApp: () -> Void = {}
+    /// Opens the app, and reports whether it did.
+    var openApp: (@escaping @MainActor (Bool) -> Void) -> Void = { $0(false) }
 
     func load(_ items: [NSExtensionItem]) async {
         let text = await Self.sharedText(items)
@@ -90,25 +95,35 @@ final class ShareModel: ObservableObject {
         return items.compactMap { $0.attributedContentText?.string }.first { !$0.isEmpty } ?? ""
     }
 
-    func run(_ action: String, label: LocalizedStringKey = "") {
+    func run(_ action: String, label: LocalizedStringKey) {
         guard case .ready(let text) = state else { return }
         do {
-            try ShareActionStore.append(action: action, text: String(text.prefix(ShareActionStore.maximumTextLength)),
-                                        scope: configuration?.scope)
+            try ShareActionStore.append(action: action, text: Self.queuedText(text), scope: configuration?.scope)
         } catch {
-            state = .noLink
+            state = .failed(error.localizedDescription)
             return
         }
-        if action == "open" || action == "download" {
-            openApp()
-            complete()
-            return
+        guard action == "open" || action == "download" else { return confirm(label) }
+        openApp { [weak self] opened in
+            // The app runs it once the user opens it.
+            if opened { self?.complete() } else { self?.confirm(label) }
         }
+    }
+
+    private func confirm(_ label: LocalizedStringKey) {
         state = .queued(label)
         Task {
             try? await Task.sleep(for: .seconds(1.5))
             complete()
         }
+    }
+
+    /// The shared text, or only its link when the text is too long to queue.
+    private static func queuedText(_ text: String) -> String {
+        guard text.utf8.count > ShareActionStore.maximumTextLength else { return text }
+        let link = (try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue))?
+            .firstMatch(in: text, range: NSRange(text.startIndex..., in: text))?.url?.absoluteString
+        return link ?? text
     }
 }
 
@@ -143,6 +158,8 @@ struct ShareView: View {
             ProgressView()
         case .noLink:
             ContentUnavailableView("This share does not contain a link.", systemImage: "link")
+        case .failed(let message):
+            ContentUnavailableView(message, systemImage: "exclamationmark.triangle")
         case .queued(let label):
             ContentUnavailableView {
                 Label(label, systemImage: "checkmark.circle.fill")
@@ -166,11 +183,11 @@ struct ShareView: View {
                     }
                     Button { model.run("queue", label: "Add to queue") } label: { Label("Add to queue", systemImage: "text.badge.plus") }
                     if model.configuration?.downloads ?? true {
-                        Button { model.run("download") } label: { Label("Download", systemImage: "arrow.down.circle") }
+                        Button { model.run("download", label: "Download") } label: { Label("Download", systemImage: "arrow.down.circle") }
                     }
                 }
                 Section {
-                    Button { model.run("open") } label: { Label("Open in OpenTubeX", systemImage: "arrow.up.forward.app") }
+                    Button { model.run("open", label: "Open in OpenTubeX") } label: { Label("Open in OpenTubeX", systemImage: "arrow.up.forward.app") }
                 }
             }
         }
