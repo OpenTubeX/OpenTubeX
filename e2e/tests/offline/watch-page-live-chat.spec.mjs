@@ -212,6 +212,12 @@ test.describe('watch page', () => {
       avatarRequests++
       return route.fulfill({ status: 500, body: '' })
     })
+    // DNS blocklists can sinkhole yt4, which serves the same avatars as yt3.
+    let blockedAvatarRequests = 0
+    await page.route('https://yt4.ggpht.com/**', (route) => {
+      blockedAvatarRequests++
+      return route.abort('timedout')
+    })
 
     const watchView = await watchViewHandle(page)
     await watchView.evaluate(async (view) => {
@@ -276,7 +282,7 @@ test.describe('watch page', () => {
               badges: [],
               id: 'avatar-retry-author',
               name: 'Avatar retry author',
-              thumbnails: [{ url: 'https://yt3.ggpht.com/e2e-live-chat-avatar' }],
+              thumbnails: [{ url: 'https://yt4.ggpht.com/e2e-live-chat-avatar' }],
               is_moderator: false
             }
           }
@@ -285,9 +291,10 @@ test.describe('watch page', () => {
     })
 
     const avatar = page.locator(`${activeTab} .liveChatComments .channelThumbnail`).first()
-    await expect(avatar).toHaveAttribute('src', /e2e-live-chat-avatar/)
+    await expect(avatar).toHaveAttribute('src', /^https:\/\/yt3\.ggpht\.com\/e2e-live-chat-avatar/)
     await expect.poll(() => avatarRequests, { timeout: 6_000 }).toBeGreaterThanOrEqual(2)
     await expect(avatar).toHaveAttribute('src', /opentubex_retry=/)
+    expect(blockedAvatarRequests).toBe(0)
   })
 
   test('replay bursts follow and trim', { tag: '@scale' }, async ({ app, page }) => {
