@@ -2,27 +2,28 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
+import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
 function extract(name) {
-  const start = source.indexOf(`async function ${name}(`)
+  const start = source.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'))
   return source.slice(start, source.indexOf('\n}\n', start) + 2)
 }
 
-const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"})</script>'
+const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"});var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{"results":{"contents":[{"videoPrimaryInfoRenderer":{}}]}}}}};</script>'
 
 /**
  * Following YouTube's rate limit redirect loops between the captcha and the
  * exemption page, which Chromium reports as a generic fetch error.
  * @param {Record<string, boolean>} redirectedPages
  */
-function loader(redirectedPages) {
+function loader(redirectedPages, htmlPage = HTML_PAGE) {
   const storage = new Map()
   const requests = []
   const fetchFunc = async (url, init) => {
     requests.push({ url, redirect: init.redirect })
-    if (!redirectedPages[url]) return new Response(HTML_PAGE)
+    if (!redirectedPages[url]) return new Response(htmlPage)
     if (init.redirect !== 'manual') throw new TypeError('Failed to fetch')
     return { type: 'opaqueredirect', status: 0, ok: false, url: '' }
   }
@@ -33,13 +34,25 @@ function loader(redirectedPages) {
     buildSessionFromYtConfig: () => ({}),
     getLocalContentLanguage: () => 'en',
     WATCH_PAGE_RETRY_DELAY_MS: 10 * 60_000,
+    WATCH_NEXT_REFUSAL_MEMORY_MS: 10 * 60_000,
+    WATCH_NEXT_REFUSED_KEY: 'watchNextRefused',
+    classifyRequestFailure,
     console: { warn() {}, error() {} },
   }
-  const load = compileFunction(
-    `${extract('getHTMLPage')}\n${extract('getWatchHTMLWatchPage')}\nreturn getWatchHTMLWatchPage`,
+  const functions = ['getHTMLPage', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadDirectWatchNext']
+  const { getWatchHTMLWatchPage, loadDirectWatchNext } = compileFunction(
+    `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadDirectWatchNext }`,
     Object.keys(dependencies)
   )(...Object.values(dependencies))
-  return { load: videoId => load(videoId, fetchFunc), requests, storage }
+  return {
+    load: videoId => getWatchHTMLWatchPage(videoId, fetchFunc),
+    loadDirectWatchNext: (videoId, requestNext) => loadDirectWatchNext(videoId, () => {
+      requests.push({ url: '/next' })
+      return requestNext()
+    }, fetchFunc, 'en'),
+    requests,
+    storage
+  }
 }
 
 const WATCH_URL = 'https://www.youtube.com/watch?v=testVideo01&bpctr=9999999999&has_verified=1&hl=en'
@@ -75,4 +88,43 @@ test('the watch page gets another try once the home page fallback expires', asyn
 
   await load('testVideo01')
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
+})
+
+const refused = () => Promise.reject(new Error('Request to /next failed with status code 403'))
+
+test('a refused /next of a warm load reads the watch page, which later loads use right away for a while', async () => {
+  const { loadDirectWatchNext, requests, storage } = loader({})
+
+  const first = await loadDirectWatchNext('testVideo01', refused)
+  assert.deepEqual(first.data.contents.twoColumnWatchNextResults.results.results.contents, [{ videoPrimaryInfoRenderer: {} }])
+  assert.deepEqual(requests.map(request => request.url), ['/next', WATCH_URL])
+
+  // Waiting for another refusal would hold up the metadata for seconds
+  requests.length = 0
+  await loadDirectWatchNext('testVideo01', () => assert.fail('Unexpected /next request'))
+  assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
+
+  storage.set('watchNextRefused', String(Date.now() - 10 * 60_000))
+  requests.length = 0
+  await loadDirectWatchNext('testVideo01', async () => ({ data: {} }))
+  assert.deepEqual(requests.map(request => request.url), ['/next'])
+})
+
+test('a refused /next is requested again while the watch page redirects to the captcha', async () => {
+  const { loadDirectWatchNext, requests, storage } = loader({ [WATCH_URL]: true })
+  let attempts = 0
+
+  const result = await loadDirectWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: { retried: true } }))
+  assert.deepEqual(result.data, { retried: true })
+  assert.deepEqual(requests.map(request => request.url), ['/next', WATCH_URL, '/next'])
+  assert.ok(Number(storage.get('playerHtmlHomepageFallback')) > 0, 'The captcha keeps later loads off the watch page')
+})
+
+test('a watch page without the video\'s metadata does not replace a refused /next', async () => {
+  const { loadDirectWatchNext, requests } = loader({}, HTML_PAGE.replace(/var ytInitialData = .*?;</, 'var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{}}}};<'))
+  let attempts = 0
+
+  const result = await loadDirectWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: { retried: true } }))
+  assert.deepEqual(result.data, { retried: true })
+  assert.deepEqual(requests.map(request => request.url), ['/next', WATCH_URL, '/next'])
 })
