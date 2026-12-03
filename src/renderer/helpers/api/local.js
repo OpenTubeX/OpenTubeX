@@ -1126,7 +1126,7 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
  * @param {string} language the YouTube `hl` code of the session
  * @returns {Promise<{ data: any }>}
  */
-async function loadDirectWatchNext(videoId, requestNext, fetchFunc, language) {
+async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
   // Every refusal restarts the time that later videos skip /next for
   const request = () => requestNext().catch(error => {
     if (classifyRequestFailure(error) === 'http') sessionStorage.setItem(WATCH_NEXT_REFUSED_KEY, String(Date.now()))
@@ -1170,7 +1170,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
       if (client?.[field] !== undefined) session.context.client[field] = client[field]
     }
 
-    const nextRequest = loadDirectWatchNext(
+    const nextRequest = loadWatchNext(
       videoId,
       () => session.actions.execute('/next', { videoId, racyCheckOk: true, contentCheckOk: true }),
       (input, init) => fetchFunc(input, { ...init, signal: abortController.signal }),
@@ -2197,7 +2197,9 @@ export async function getLocalRelatedVideos(id, safetyMode = false, signal) {
 }
 
 const WATCH_NEXT_LOOKUP_CACHE_SIZE = 100
-const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 15_000
+// Leaves time for a refused /next, which YouTube takes up to 10 s to refuse,
+// and the watch page that replaces it
+const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 25_000
 
 /**
  * Creates a cached lookup that loads only a video's watch-next metadata.
@@ -2217,23 +2219,17 @@ function createWatchNextLookup(parse) {
     }
 
     const request = (async () => {
-      const abortController = new AbortController()
-      const timeout = setTimeout(() => abortController.abort(), WATCH_NEXT_LOOKUP_TIMEOUT_MS)
-
-      try {
-        const innertube = await createInnertube({
-          fetchFunc: (input, init) => localApiFetch(input, { ...init, signal: abortController.signal })
-        })
-        const response = await innertube.actions.execute('/next', {
-          videoId: id,
-          racyCheckOk: true,
-          contentCheckOk: true,
-          parse: true,
-        })
-        return parseInRequestLanguage(innertube, () => parse(response))
-      } finally {
-        clearTimeout(timeout)
-      }
+      // A deadline for the whole lookup, as result lists share a small request queue
+      const signal = AbortSignal.timeout(WATCH_NEXT_LOOKUP_TIMEOUT_MS)
+      const fetchFunc = (input, init) => localApiFetch(input, { ...init, signal })
+      const innertube = await createInnertube({ fetchFunc })
+      const { data } = await loadWatchNext(
+        id,
+        () => innertube.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
+        fetchFunc,
+        innertube.session.context.client.hl
+      )
+      return parseInRequestLanguage(innertube, () => parse(Parser.parseResponse(data)))
     })().catch((error) => {
       if (cache.get(id) === request) {
         cache.delete(id)
