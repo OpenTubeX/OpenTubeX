@@ -149,13 +149,14 @@ jobs:
         [[ "$port" =~ ^[0-9]+$ ]] || { echo "::error::The proxy router did not start: $port"; exit 1; }
         # The DLNA tests' renderers answer at the Mac's own addresses, which the
         # simulator reaches directly but the router may not.
-        read -ra own < <(ifconfig | awk '$1 == "inet" { print $2 }' | tr '\n' ' ')
+        own=$(ifconfig | awk '$1 == "inet" { print $2 }')
         networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while IFS= read -r service; do
           sudo networksetup -setwebproxy "$service" 127.0.0.1 "$port"
           sudo networksetup -setsecurewebproxy "$service" 127.0.0.1 "$port"
-          sudo networksetup -setproxybypassdomains "$service" localhost ::1 '*.local' 169.254/16 "${own[@]}"
+          # shellcheck disable=SC2086 # One address per line
+          sudo networksetup -setproxybypassdomains "$service" localhost ::1 '*.local' 169.254/16 $own
         done
-        no_proxy=$(IFS=,; echo "localhost,::1,${own[*]}")
+        no_proxy=localhost,::1,$(echo "$own" | paste -s -d , -)
         {
           echo "TEST_RUNNER_http_proxy=http://127.0.0.1:$port"
           echo "TEST_RUNNER_https_proxy=http://127.0.0.1:$port"
