@@ -27,6 +27,8 @@ final class BackgroundSyncRenderer {
     static final String REASON_PERIODIC = "periodic";
     /** Loaded to run only the actions the share menu queued. */
     static final String REASON_SHARE = "share";
+    /** Loaded to sync only, before new notifications show. */
+    static final String REASON_NOTIFICATIONS = "notifications";
     private static final String LOG_TAG = "OpenTubeXSync";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     // Only what its tasks need. Other plugins hold the app's own state, such as
@@ -72,7 +74,8 @@ final class BackgroundSyncRenderer {
     /**
      * Syncs in a hidden renderer, returning once the sync ended, the time ran
      * out, or the worker was stopped. Runs on the worker's thread.
-     * @return whether the renderer reported the end of its sync
+     * @return whether the renderer reported the end of its sync, and for a sync
+     *     before notifications, that it synced
      */
     static boolean sync(Context context, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
         return run(context, REASON_PERIODIC, timeoutMillis, stopped);
@@ -80,8 +83,11 @@ final class BackgroundSyncRenderer {
 
     /**
      * Runs the tasks of the reason in a hidden renderer, like {@link #sync}.
-     * The share menu's run waits for another hidden renderer to end first, as
-     * that one may have read the queue before the user shared.
+     * While another hidden renderer runs, this waits for its end, which serves
+     * a run for the same reason. Otherwise it runs again afterwards: a renderer
+     * loaded for another reason did not run its tasks, a periodic one may have
+     * synced long before its other tasks ended, and the share menu's may have
+     * read the queue before the user shared.
      */
     static boolean run(Context context, String reason, long timeoutMillis, BooleanSupplier stopped) throws InterruptedException {
         long deadline = SystemClock.elapsedRealtime() + timeoutMillis;
@@ -97,10 +103,11 @@ final class BackgroundSyncRenderer {
                 MAIN.post(() -> stop(run));
             }
             Run other = run.busyWith;
-            if (other == null || !REASON_SHARE.equals(reason)) return run.synced;
+            if (other == null) return run.synced;
             while (!other.done.await(1, TimeUnit.SECONDS)) {
                 if (stopped.getAsBoolean() || SystemClock.elapsedRealtime() >= deadline) return false;
             }
+            if (reason.equals(other.reason) && !REASON_SHARE.equals(reason)) return other.synced;
         }
     }
 
@@ -133,12 +140,18 @@ final class BackgroundSyncRenderer {
     }
 
     /** Called by the hidden renderer's plugin once its sync ended. */
-    static void finish(Bridge from) {
+    /** @param succeeded false when it was loaded to sync before notifications and did not */
+    static void finish(Bridge from, boolean succeeded) {
         MAIN.post(() -> {
             if (from != bridge || current == null) return;
-            current.synced = true;
+            current.synced = succeeded;
             current.done.countDown();
         });
+    }
+
+    /** Whether a hidden renderer is loaded. Main thread only. */
+    static boolean isLoaded() {
+        return bridge != null;
     }
 
     /** Whether the bridge belongs to the hidden renderer rather than to the app. */

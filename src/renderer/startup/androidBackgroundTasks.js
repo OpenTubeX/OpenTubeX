@@ -2,7 +2,12 @@ import { MAIN_PROFILE_ID } from '../../constants'
 import { setDataScope } from '../../datastores/handlers/index'
 import { waitForDatastores } from '../../datastores/index'
 import i18n from '../i18n/index'
-import { finishAndroidBackgroundTasks, setPeriodicBackgroundTask } from '../helpers/androidBackgroundSync.js'
+import {
+  finishAndroidBackgroundTasks,
+  markAndroidNotificationsSynced,
+  setAndroidNotificationSync,
+  setPeriodicBackgroundTask,
+} from '../helpers/androidBackgroundSync.js'
 import { suppressWatchedAndroidNotifications } from '../helpers/androidNotificationSuppressions.js'
 import { handleRestoredAndroidAppData } from '../helpers/androidStorage.js'
 import { checkCommentRepliesInBackground } from '../helpers/commentReplyNotifications.js'
@@ -16,11 +21,14 @@ import { runShareAction, shareActionScope } from '../helpers/shareActions.js'
  * Runs the background tasks once in the hidden renderer that the periodic job
  * loads while the Android app is closed, without mounting the app. Each task
  * turns itself off when its settings are off. The system share menu loads it
- * to run only the actions it queued.
+ * to run only the actions it queued, and Android to sync only before it shows
+ * new notifications.
  * @param {import('vuex').Store<any>} store
- * @param {'periodic' | 'share'} reason
+ * @param {'periodic' | 'share' | 'notifications'} reason
  */
 export async function runAndroidBackgroundTasks(store, reason) {
+  // Android waits for a renderer loaded before notifications to sync.
+  let finishedSync = reason !== 'notifications'
   try {
     await waitForDatastores()
     const { hasExistingSettings } = await store.dispatch('grabUserSettings')
@@ -32,28 +40,52 @@ export async function runAndroidBackgroundTasks(store, reason) {
     await store.dispatch('loadAndroidProxySettings')
     // Before the other tasks, as it can switch to a separate profile's data,
     // which the sync must not see. Actions queued later run in another renderer.
-    await runShareActions(store).catch(error => console.error('Android share actions failed', error))
+    if (reason !== 'notifications') {
+      await runShareActions(store).catch(error => console.error('Android share actions failed', error))
+    }
     if (reason === 'share') return
+    // A library that failed to load must not sync, as its data would look deleted.
+    let libraryLoaded = false
+    const synced = sync(store, () => { libraryLoaded = true })
+    let initialSyncEnded = false
+    synced.then(done => { if (done) markAndroidNotificationsSynced() }, () => {})
+      .finally(() => { initialSyncEnded = true })
+    // The checks show what they find once a sync brought what other devices
+    // read, removed or watched, also when a long check finds something later,
+    // or after the first sync failed, for example while offline.
+    setAndroidNotificationSync(async () => {
+      if (!initialSyncEnded || !libraryLoaded) return synced
+      try {
+        // Null or nothing when it skipped the sync, as while offline.
+        return await store.dispatch('syncSyncServerInBackground', true) != null
+      } finally {
+        await suppressWatchedAndroidNotifications()
+      }
+    })
     await Promise.all([
-      sync(store),
-      checkCommentRepliesInBackground(),
-      checkTwitchLiveInBackground(),
+      synced,
+      ...reason === 'notifications' ? [] : [checkCommentRepliesInBackground(), checkTwitchLiveInBackground()],
     ].map(task => task.catch(error => console.error('Android background task failed', error))))
+    if (reason === 'notifications') finishedSync = await synced.catch(() => false)
   } catch (error) {
     console.error('Android background tasks failed', error)
   } finally {
-    await finishAndroidBackgroundTasks().catch(() => {})
+    await finishAndroidBackgroundTasks(finishedSync).catch(() => {})
   }
 }
 
-/** @param {import('vuex').Store<any>} store */
-async function sync(store) {
+/**
+ * @param {import('vuex').Store<any>} store
+ * @param {() => void} onLibraryLoaded
+ * @returns {Promise<boolean>} whether it synced, rather than skipping or failing quietly, as while offline
+ */
+async function sync(store, onLibraryLoaded) {
   const settings = store.state.settings
   if (!settings.syncServerEnabled || !settings.syncServerToken || !settings.syncServerAutoSync ||
       !isSyncReasonEnabled(settings, 'automatic')) {
     // Automatic sync was turned off without cancelling the task.
     setPeriodicBackgroundTask('sync', false)
-    return
+    return false
   }
   // The sync compares everything it syncs with the last synced state, so
   // anything left unloaded here would look deleted. Load it as App.vue does.
@@ -66,18 +98,23 @@ async function sync(store) {
   if (profilesLoaded === null || !historyLoaded || !store.state.playlists.playlistsReady) {
     throw new Error('Unable to load the library')
   }
+  onLibraryLoaded()
   // These are the shared libraries. A separate default profile syncs its own
   // while it is active in the app.
   store.commit('setActiveProfile', MAIN_PROFILE_ID)
   // Open tabs and live reminders belong to the app's renderer, so they sync
   // when the app opens.
+  const lastSyncAt = settings.syncServerLastSyncAt
   try {
-    await store.dispatch('initializeSyncServer')
+    // Notifications wait for this sync, so it does not skip a recent one.
+    await store.dispatch('initializeSyncServer', { skipIfRecent: false })
   } finally {
     // Uploads watched on another device need no notification here, also
     // when a later stage failed after the history synced.
     await suppressWatchedAndroidNotifications()
   }
+  // Pairing or disconnecting resets it instead.
+  return settings.syncServerLastSyncAt > lastSyncAt
 }
 
 /**

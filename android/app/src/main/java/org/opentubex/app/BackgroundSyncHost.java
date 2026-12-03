@@ -11,7 +11,8 @@ import com.getcapacitor.CapacitorWebView;
 
 /**
  * Stands in for the activity that a Capacitor bridge requires, so the renderer
- * can sync or run the share menu's actions while the app is closed. A worker cannot start an activity, so
+ * can sync or run the share menu's actions while the app is closed, also
+ * before new notifications show. A worker cannot start an activity, so
  * Android never creates or shows this one: it has no window, and the
  * application context serves as its base context.
  */

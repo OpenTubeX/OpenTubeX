@@ -16,13 +16,14 @@ public class BackgroundSyncPlugin extends Plugin {
     private static final Set<String> NOTIFICATION_FEED_TYPES =
         Set.of("twitch", UploadNotifications.REPLY_FEED_TYPE, UploadNotifications.HEART_FEED_TYPE);
     private static WeakReference<BackgroundSyncPlugin> active = new WeakReference<>(null);
+    // The renderer that syncs while the app is closed, which is not the app's.
+    private static WeakReference<BackgroundSyncPlugin> hidden = new WeakReference<>(null);
 
     @Override
     public void load() {
-        // The renderer that syncs while the app is closed is not the app's.
-        if (BackgroundSyncRenderer.isHidden(getBridge())) return;
         synchronized (BackgroundSyncPlugin.class) {
-            active = new WeakReference<>(this);
+            if (BackgroundSyncRenderer.isHidden(getBridge())) hidden = new WeakReference<>(this);
+            else active = new WeakReference<>(this);
         }
     }
 
@@ -31,15 +32,25 @@ public class BackgroundSyncPlugin extends Plugin {
         return active.get() != null;
     }
 
-    /** Asks the app's renderer to run its background tasks, returning the hold it releases afterwards. */
-    static String requestSync(Context context) {
-        BackgroundSyncPlugin plugin = active.get();
-        if (plugin == null || !plugin.hasListeners("sync")) return null;
-        String id = BackgroundSync.begin(context);
-        JSObject data = new JSObject();
-        data.put("id", id);
-        plugin.notifyListeners("sync", data);
-        return id;
+    /**
+     * Asks the app's renderer to run its background tasks, or only its sync
+     * before notifications show, returning the hold it releases afterwards.
+     */
+    static String requestSync(Context context, boolean beforeNotifications) {
+        // Locked with the page's reload and the renderer's end, which release
+        // every hold, so neither can come between the check and the new hold.
+        synchronized (BackgroundSyncPlugin.class) {
+            BackgroundSyncPlugin plugin = active.get();
+            // A hidden renderer that is running other tasks syncs again in between.
+            if (plugin == null && beforeNotifications) plugin = hidden.get();
+            if (plugin == null || !plugin.hasListeners("sync")) return null;
+            String id = BackgroundSync.begin(context);
+            JSObject data = new JSObject();
+            data.put("id", id);
+            data.put("beforeNotifications", beforeNotifications);
+            plugin.notifyListeners("sync", data);
+            return id;
+        }
     }
 
     @PluginMethod
@@ -99,29 +110,32 @@ public class BackgroundSyncPlugin extends Plugin {
     @PluginMethod
     public void end(PluginCall call) {
         String id = call.getString("id");
-        if (id != null) BackgroundSync.end(getContext(), id);
+        if (id != null) BackgroundSync.end(getContext(), id, call.getBoolean("synced", true));
         call.resolve();
     }
 
     /** The hidden renderer reports that its tasks ended. */
     @PluginMethod
     public void finishHiddenSync(PluginCall call) {
-        BackgroundSyncRenderer.finish(getBridge());
+        BackgroundSyncRenderer.finish(getBridge(), call.getBoolean("synced", true));
         call.resolve();
     }
 
     // Capacitor calls this when a page starts loading; the new page holds nothing.
     @Override
     public void removeAllListeners() {
-        super.removeAllListeners();
-        BackgroundSync.clear(getContext());
+        synchronized (BackgroundSyncPlugin.class) {
+            super.removeAllListeners();
+            BackgroundSync.clear(getContext());
+        }
     }
 
     @Override
     protected void handleOnDestroy() {
-        BackgroundSync.clear(getContext());
         synchronized (BackgroundSyncPlugin.class) {
             if (active.get() == this) active.clear();
+            if (hidden.get() == this) hidden.clear();
+            BackgroundSync.clear(getContext());
         }
         super.handleOnDestroy();
     }

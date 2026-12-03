@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core'
+import { isAppHidden } from './appVisibility.js'
 
 // Android freezes a hidden app. While a hold is active, the native side keeps
 // the app and its WebView running so a sync or RSS refresh can finish out of view.
@@ -12,6 +13,15 @@ const BackgroundSync = process.env.IS_CAPACITOR && !process.env.IS_IOS
 const enabledTasks = new Map()
 /** @type {(() => Promise<unknown>)[]} */
 const periodicTasks = []
+/** @type {(() => Promise<boolean>) | null} */
+let notificationSync = null
+/** @type {Promise<boolean> | null} */
+let notificationSyncRun = null
+let notificationSyncedAt = Number.NEGATIVE_INFINITY
+// Checks that run together share one sync.
+const NOTIFICATION_SYNC_REUSE_MS = 60_000
+// Long enough for a large library; the notifications show anyway once it passed.
+const NOTIFICATION_SYNC_TIMEOUT_MS = 2 * 60_000
 
 /**
  * Whether this page is the hidden renderer that the periodic job loads to run
@@ -20,17 +30,22 @@ const periodicTasks = []
 export const isAndroidBackgroundRenderer = Boolean(BackgroundSync) && 'OpenTubeXBackgroundSync' in window
 
 /**
- * Why the hidden renderer was loaded: by the periodic job, or by the system
- * share menu to run only the actions it queued.
- * @returns {'periodic' | 'share'}
+ * Why the hidden renderer was loaded: by the periodic job, by the system share
+ * menu to run only the actions it queued, or to sync only before Android shows
+ * new notifications.
+ * @returns {'periodic' | 'share' | 'notifications'}
  */
 export function androidBackgroundRendererReason() {
-  return window.OpenTubeXBackgroundSync.reason() === 'share' ? 'share' : 'periodic'
+  const reason = window.OpenTubeXBackgroundSync.reason()
+  return reason === 'share' || reason === 'notifications' ? reason : 'periodic'
 }
 
-/** Tells the periodic job that the hidden renderer's tasks ended. */
-export function finishAndroidBackgroundTasks() {
-  return BackgroundSync.finishHiddenSync()
+/**
+ * Tells the periodic job that the hidden renderer's tasks ended.
+ * @param {boolean} [synced] false when it was loaded to sync before notifications and did not
+ */
+export function finishAndroidBackgroundTasks(synced = true) {
+  return BackgroundSync.finishHiddenSync({ synced })
 }
 
 /** @returns {() => void} Releases the hold. */
@@ -71,13 +86,61 @@ export function setPeriodicBackgroundTask(task, enabled) {
 export function onPeriodicBackgroundTask(task) {
   if (!BackgroundSync) return
   if (periodicTasks.length === 0) {
-    BackgroundSync.addListener('sync', ({ id }) => {
+    BackgroundSync.addListener('sync', ({ id, beforeNotifications }) => {
+      // Android found notifications to show and waits for this sync alone.
+      if (beforeNotifications) {
+        syncBeforeAndroidNotifications().then(synced => BackgroundSync.end({ id, synced }).catch(() => {}))
+        return
+      }
       Promise.allSettled(periodicTasks.map(run => Promise.resolve().then(run).catch(error => {
         console.error('Android background task failed', error)
       }))).finally(() => BackgroundSync.end({ id }).catch(() => {}))
     })
   }
   periodicTasks.push(task)
+}
+
+/**
+ * Sets how the app syncs before it shows notifications out of view.
+ * @param {() => Promise<boolean>} sync resolves to whether it synced
+ */
+export function setAndroidNotificationSync(sync) {
+  notificationSync = sync
+}
+
+/** Records a sync that ran without this helper, which notifications found soon after can rely on. */
+export function markAndroidNotificationsSynced() {
+  if (!notificationSyncRun) notificationSyncedAt = Date.now()
+}
+
+/**
+ * Brings what other devices read, removed or watched before a hidden app shows
+ * notifications, which the live sync no longer delivers once the app is hidden.
+ * Resolves once the sync ended, failed, was skipped or took too long.
+ * @returns {Promise<boolean>} whether it synced, now or within the last minute
+ */
+export function syncBeforeAndroidNotifications() {
+  if (!notificationSync) return Promise.resolve(false)
+  if (notificationSyncRun) return notificationSyncRun
+  if (Date.now() - notificationSyncedAt < NOTIFICATION_SYNC_REUSE_MS) return Promise.resolve(true)
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer
+  const run = notificationSync
+  const synced = Promise.race([
+    Promise.resolve().then(run).then(synced => synced === true, error => {
+      console.error('Failed to sync before showing notifications', error)
+      return false
+    }),
+    new Promise(resolve => { timer = setTimeout(() => resolve(false), NOTIFICATION_SYNC_TIMEOUT_MS) }),
+  ])
+  notificationSyncRun = synced.then(done => {
+    clearTimeout(timer)
+    notificationSyncRun = null
+    // A sync that failed, was skipped or took too long leaves the next check to try again.
+    if (done) notificationSyncedAt = Date.now()
+    return done
+  })
+  return notificationSyncRun
 }
 
 /**
@@ -94,6 +157,8 @@ export function onPeriodicBackgroundTask(task) {
  * }} notification
  */
 export async function deliverAndroidNotification(notification) {
+  // The visible app is kept current by the live sync.
+  if (isAndroidBackgroundRenderer || isAppHidden()) await syncBeforeAndroidNotifications()
   await BackgroundSync.deliverNotification(notification)
 }
 

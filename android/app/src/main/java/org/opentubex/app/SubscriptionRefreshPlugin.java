@@ -276,7 +276,7 @@ public class SubscriptionRefreshPlugin extends Plugin {
         Context context = getContext();
         UPLOADS.execute(() -> {
             try {
-                UploadNotifications.observe(context, channelId, feedType, entries);
+                UploadNotifications.observe(context, channelId, feedType, entries, () -> false);
                 call.resolve();
             } catch (Exception error) {
                 call.reject("Unable to check for new uploads", error);

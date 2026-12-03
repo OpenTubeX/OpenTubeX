@@ -3,7 +3,12 @@ import { SyncLiveConnectionState, SyncCollectionCache, createSyncActivity, valid
 import i18n from '../../i18n/index'
 import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/utils'
 import { isAppHidden } from '../../helpers/appVisibility.js'
-import { holdAndroidBackgroundWork, isAndroidBackgroundRenderer, onAndroidWindowBlur, onPeriodicBackgroundTask } from '../../helpers/androidBackgroundSync.js'
+import {
+  holdAndroidBackgroundWork,
+  isAndroidBackgroundRenderer,
+  onAndroidWindowBlur,
+  onPeriodicBackgroundTask,
+} from '../../helpers/androidBackgroundSync.js'
 import { checkConnection, connectionEvents, getConnectionState } from '../../helpers/networkRecovery.js'
 import {
   SyncServerClient,
@@ -2336,6 +2341,36 @@ const actions = {
     return dispatch('scheduleSyncServer', 'data')
   },
 
+  /**
+   * Checks for changes from other devices while the Android app is hidden, as
+   * the live sync stops then. Before notifications show, it also syncs right
+   * after another sync, as another device may have read them since.
+   * @param {boolean} [beforeNotifications]
+   */
+  async syncSyncServerInBackground({ dispatch, rootState, state }, beforeNotifications = false) {
+    const settings = rootState.settings
+    if (!settings.syncServerEnabled || !settings.syncServerAutoSync || !settings.syncServerToken ||
+        !isSyncReasonEnabled(settings, 'automatic')) return
+    // Android blocks a hidden app's network, so a connection that returned
+    // while hidden still counts as lost until the app is shown. This job runs
+    // with network access. A regained connection publishes 'restored', whose
+    // full sync uploads the edits made offline; the job waits for it.
+    if (isSyncServerOffline() && (!await checkConnection() || isSyncServerOffline())) return
+    if (reconnectSync && !beforeNotifications) return reconnectSync
+    // A running sync may skip as recent, or have read the server before the change.
+    if (beforeNotifications) {
+      await reconnectSync?.catch(() => {})
+      await scheduler?.waitForActiveSync()
+    }
+    // A recent success does not cover a sync that failed since, which may
+    // have left offline edits unsent.
+    return dispatch('syncWithSyncServer', {
+      skipIfRecent: !beforeNotifications && state.syncServerStatus !== 'error',
+      automatic: true,
+      remoteOnly: true,
+    })
+  },
+
   async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
     if (!reminderSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
       reminderSyncListenerStarted = true
@@ -2378,20 +2413,7 @@ const actions = {
         }
       })
       // Live notifications stop while the app is hidden; check periodically instead.
-      onPeriodicBackgroundTask(async () => {
-        const settings = rootState.settings
-        if (!settings.syncServerEnabled || !settings.syncServerAutoSync || !settings.syncServerToken ||
-            !isSyncReasonEnabled(settings, 'automatic')) return
-        // Android blocks a hidden app's network, so a connection that returned
-        // while hidden still counts as lost until the app is shown. This job runs
-        // with network access. A regained connection publishes 'restored', whose
-        // full sync uploads the edits made offline; the job waits for it.
-        if (isSyncServerOffline() && (!await checkConnection() || isSyncServerOffline())) return
-        if (reconnectSync) return reconnectSync
-        // A recent success does not cover a sync that failed since, which may
-        // have left offline edits unsent.
-        return dispatch('syncWithSyncServer', { skipIfRecent: state.syncServerStatus !== 'error', automatic: true, remoteOnly: true })
-      })
+      onPeriodicBackgroundTask(() => dispatch('syncSyncServerInBackground'))
       // Swiping the app away stops syncing until it opens again, so pending
       // edits sync as soon as the user may be leaving it.
       onAndroidWindowBlur(() => dispatch('flushPendingSyncServerEdits'))

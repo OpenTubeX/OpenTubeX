@@ -1,6 +1,6 @@
 import { DBHistoryHandlers, getDataScope } from '../../datastores/handlers/index'
 import store from '../store/index'
-import { suppressAndroidNotifications } from './androidBackgroundSync.js'
+import { setAndroidNotificationSync, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
 import { closeDeferredReminders, suppressDismissedAndroidNotifications } from './capacitorSystemNotifications.js'
 
@@ -47,8 +47,9 @@ export async function suppressWatchedAndroidNotifications() {
 
 /**
  * Keeps Android from announcing what the user already watched, read or
- * removed, and removes such notifications it showed. The renderer that syncs
- * while the app is closed updates both after its sync.
+ * removed, and removes such notifications it showed. Syncs before the hidden
+ * app shows notifications. The renderer that syncs while the app is closed
+ * does both after its sync.
  * @returns {() => void} stops following the watch history
  */
 export function startAndroidNotificationSuppressions() {
@@ -56,6 +57,18 @@ export function startAndroidNotificationSuppressions() {
   capacitorNotificationHistory.getDismissals().then(suppressDismissedAndroidNotifications)
   closeDeferredReminders()
   let update = Promise.resolve()
+  setAndroidNotificationSync(async () => {
+    try {
+      // Null or nothing when it skipped the sync, as while offline.
+      return await store.dispatch('syncSyncServerInBackground', true) != null
+    } finally {
+      // Queued behind the reads that the synced history started, also when a
+      // later stage failed, so Android has the newest watched videos before it
+      // shows anything.
+      update = update.then(suppressWatchedAndroidNotifications).catch(error => console.error(error))
+      await update
+    }
+  })
   // Reads the histories again when a video joins or leaves the recent history
   // the store shows, or when separate profiles come or go. Datastore reads
   // queue behind the history writes the store reflects.

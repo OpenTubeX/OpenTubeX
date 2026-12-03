@@ -6,7 +6,11 @@ import android.content.Context;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -27,6 +31,30 @@ public class BackgroundSyncTest {
             assertTrue(BackgroundSyncPlugin.hasRenderer());
             assertFalse("the app's renderer syncs by itself",
                 BackgroundSyncRenderer.sync(context, TimeUnit.MINUTES.toMillis(2), () -> false));
+        }
+    }
+
+    @Test
+    public void notificationsWaitForARunningHiddenRendererAndThenSyncAgain() throws Exception {
+        ExecutorService periodicJob = Executors.newSingleThreadExecutor();
+        try {
+            Future<Boolean> periodic = periodicJob.submit(() ->
+                BackgroundSyncRenderer.sync(context, TimeUnit.MINUTES.toMillis(2), () -> false));
+            AtomicBoolean loaded = new AtomicBoolean();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+            while (!loaded.get() && !periodic.isDone() && System.nanoTime() < deadline) {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> loaded.set(BackgroundSyncRenderer.isLoaded()));
+            }
+            assertTrue("the periodic job's hidden renderer loads", loaded.get());
+            // A second renderer would write the same databases, so this waits for
+            // the running one, then syncs again, as that one's sync may have
+            // ended long before its other tasks. Without a sync server, its own
+            // renderer reports that it did not sync.
+            assertFalse("the sync before notifications reports the end of its own sync",
+                BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_NOTIFICATIONS, TimeUnit.MINUTES.toMillis(2), () -> false));
+            assertTrue("the periodic renderer ended before it", periodic.isDone() && periodic.get());
+        } finally {
+            periodicJob.shutdownNow();
         }
     }
 }
