@@ -411,7 +411,7 @@ import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptio
 import { requestSubscriptionRefreshCancellation } from '../../helpers/subscriptions'
 import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
-import { getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   cancelRssFeedsRefresh,
   getRssFeedsAutoRefreshInterval,
@@ -955,9 +955,9 @@ const currentNewFeedRssTab = computed(() => {
   // The same check as the New feed, which leaves out posts with YouTube's RSS feeds
   return newFeedView.value === 'tabbed'
     ? currentNewFeedTab.value === 'feeds'
-    : enableRssFeeds.value && isNewSubscriptionFeedContentType(store.getters, 'feeds') &&
-      getNewSubscriptionFeedSources(store.getters).length === 0 &&
-      (followedChannels.value.length === 0 || !isNewSubscriptionFeedContentType(store.getters, 'platforms'))
+    // The header still refreshes every feed when the user leaves the others out of the New feed
+    : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
+      followedChannels.value.length === 0
 })
 /** @type {Map<string, HTMLElement>} */
 const newFeedTabRefs = new Map()
