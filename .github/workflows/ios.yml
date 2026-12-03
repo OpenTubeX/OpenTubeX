@@ -147,15 +147,19 @@ jobs:
         for _ in $(seq 100); do [ -s "$port_file" ] && break; sleep 0.1; done
         port=$(cat "$port_file")
         [[ "$port" =~ ^[0-9]+$ ]] || { echo "::error::The proxy router did not start: $port"; exit 1; }
+        # The DLNA tests' renderers answer at the Mac's own addresses, which the
+        # simulator reaches directly but the router may not.
+        read -ra own < <(ifconfig | awk '$1 == "inet" { print $2 }' | tr '\n' ' ')
         networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while IFS= read -r service; do
           sudo networksetup -setwebproxy "$service" 127.0.0.1 "$port"
           sudo networksetup -setsecurewebproxy "$service" 127.0.0.1 "$port"
-          sudo networksetup -setproxybypassdomains "$service" localhost 127.0.0.1 ::1 '*.local' 169.254/16
+          sudo networksetup -setproxybypassdomains "$service" localhost ::1 '*.local' 169.254/16 "${own[@]}"
         done
+        no_proxy=$(IFS=,; echo "localhost,::1,${own[*]}")
         {
           echo "TEST_RUNNER_http_proxy=http://127.0.0.1:$port"
           echo "TEST_RUNNER_https_proxy=http://127.0.0.1:$port"
-          echo "TEST_RUNNER_no_proxy=localhost,127.0.0.1,::1"
+          echo "TEST_RUNNER_no_proxy=$no_proxy"
         } >> "$GITHUB_ENV"
     - name: Build and test without Apple credentials
       # xcodebuild can stall after XCTest kills a hung test. Stop it in time to
