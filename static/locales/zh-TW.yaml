@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: '無法轉移的設定鍵：{key}'
     How do I import my subscriptions?: 我要如何匯入我的訂閱？
   Proxy Settings:
+    Proxy Warning: OpenTubeX 沒有內建代理伺服器，但可以連線至外部代理伺服器，例如在您的機器上執行的代理伺服器，如 Tor 或外部代理伺服器，如某些 VPN 提供的 SOCKS5 代理伺服器。如果啟用，請確定您的代理伺服器/Tor 已經正確設定，否則 OpenTubeX 將無法取得任何資料。
     Proxy Settings: 代理伺服器
     Enable Tor / Proxy: "啟用 Tor 或代理伺服器"
     Proxy Protocol: "代理伺服器協定"

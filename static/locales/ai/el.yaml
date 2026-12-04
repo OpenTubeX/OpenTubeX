@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'Όνομα χρήστη διακομιστή'
     Invidious Instance Password: 'Κωδικός πρόσβασης διακομιστή'
     Data Saver Thumbnail Modes:
-      Off: "Ανενεργό"
       On Metered Networks: "Σε δίκτυα με χρέωση δεδομένων"
       Always: "Πάντα"
     Stop Watching: "Διακοπή παρακολούθησης"
@@ -720,7 +719,6 @@ Settings:
       Notifications: Ειδοποιήσεις
       System and In-App: Σύστημα και εντός εφαρμογής
       System Only: Μόνο σύστημα
-      Off: Ανενεργές
     Auto Load Next Page:
       Lists Tooltip: Αυτόματη φόρτωση επιπλέον σελίδων ροών, αποτελεσμάτων αναζήτησης και άλλων λιστών.
     Auto Load Comments:
@@ -1889,7 +1887,6 @@ Settings:
     Example Video Title: "Παράδειγμα βίντεο"
     Resolution: "Ανάλυση"
     Loop: "Επανάληψη"
-    Off: "Ανενεργό"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Απόκρυψη καναλιών που δημοσιεύουν πρόχειρα βίντεο AI"

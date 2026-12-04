@@ -562,7 +562,6 @@ Settings:
     Invidious Instance Username: 'Enw defnyddiwr yr enghraifft'
     Invidious Instance Password: 'Cyfrinair yr enghraifft'
     Data Saver Thumbnail Modes:
-      Off: "I ffwrdd"
       On Metered Networks: "Ar rwydweithiau â mesurydd"
       Always: "Bob amser"
     Stop Watching: "Peidio â dilyn"
@@ -721,7 +720,6 @@ Settings:
       Notifications: Hysbysiadau
       System and In-App: System ac yn yr ap
       System Only: System yn unig
-      Off: I ffwrdd
     Auto Load Next Page:
       Lists Tooltip: Llwytho tudalennau ychwanegol o ffrydiau, canlyniadau chwilio a rhestrau eraill yn awtomatig.
     Auto Load Comments:
@@ -1889,7 +1887,6 @@ Settings:
     Example Video Title: "Fideo enghreifftiol"
     Resolution: "Cydraniad"
     Loop: "Dolen"
-    Off: "I ffwrdd"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Cuddio sianeli sy’n postio fideos AI di-ymdrech"

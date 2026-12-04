@@ -556,7 +556,6 @@ Settings:
     Invidious Instance Username: 'Instance username'
     Invidious Instance Password: 'Instance password'
     Data Saver Thumbnail Modes:
-      Off: "Off"
       On Metered Networks: "On metered networks"
       Always: "Always"
     Stop Watching: "Stop watching"
@@ -699,7 +698,6 @@ Settings:
       Notifications: Notifications
       System and In-App: System and in-app
       System Only: System only
-      Off: Off
     Auto Load Next Page:
       Lists Tooltip: Load additional pages of feeds, search results and other lists automatically.
     Auto Load Comments:
@@ -1818,7 +1816,6 @@ Settings:
     Example Video Title: "Example video"
     Resolution: "Resolution"
     Loop: "Loop"
-    Off: "Off"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels Tooltip: Hides channels on the community-maintained AiSList blocklist (aisloplist.com) from search results, trending and recommendations, and labels videos from channels on its warnlist. Subscriptions aren't affected. The lists are downloaded from GitHub once a day and only apply to results loaded with the Local API.

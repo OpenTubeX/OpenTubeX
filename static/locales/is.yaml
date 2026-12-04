@@ -602,6 +602,7 @@ Settings:
     Non-transferable setting key: 'Ekki-flytjanlegur stillingalykill: {key}'
     How do I import my subscriptions?: Hvernig flyt ég inn áskriftirnar mínar?
   Proxy Settings:
+    Proxy Warning: OpenTubeX er ekki með innbyggðan milliþjón en getur tengst við utanaðkomandi milliþjóna, til dæmis einhvern sem keyrir á vélinni þinni eins og Tor eða fjartengdan milliþjón á borð við SOCKS5-milliþjóna sem sumar VPN-þjónustur bjóða. Ef þetta er virkt skaltu ganga úr skugga um að milliþjónninn/Tor sé rétt stillt, annars mun OpenTubeX ekki geta sótt nein gögn.
     Proxy Settings: Milliþjónn (proxy)
     Enable Tor / Proxy: "Virkja Tor / milliþjón"
     Proxy Protocol: "Samskiptamáti milliþjóns"

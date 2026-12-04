@@ -578,6 +578,7 @@ Settings:
     Unknown data key: מפתח נתון לא ידוע
     How do I import my subscriptions?: איך לייבא את המינויים שלי?
   Proxy Settings:
+    Proxy Warning: ל־OpenTubeX אין מתווך מובנה אבל הוא יכול להתחבר למתווך חיצוני, כמו למשל כזה שרץ על המחשב שלך כמו Tor או מתווך חיצוני כגון מתווך SOCKS5 שמסופק על ידי איזשהו ספק VPN. אם האפשרות פעילה, נא לוודא שהמתווך/Tor שלך מוגדרים כראוי, או ש־OpenTubeX לא יוכל למשוך נתונים כלל.
     Proxy Settings: מתווך (פרוקסי)
     Enable Tor / Proxy: "הפעלת Tor / מתווך"
     Proxy Protocol: "פרוטוקול מתווך"

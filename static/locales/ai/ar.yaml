@@ -566,7 +566,6 @@ Settings:
     Invidious Instance Username: 'اسم المستخدم للمثيل'
     Invidious Instance Password: 'كلمة مرور المثيل'
     Data Saver Thumbnail Modes:
-      Off: "إيقاف"
       On Metered Networks: "على الشبكات المحدودة"
       Always: "دائمًا"
     Stop Watching: "إيقاف المتابعة"
@@ -725,7 +724,6 @@ Settings:
       Notifications: "الإشعارات"
       System and In-App: "النظام وداخل التطبيق"
       System Only: "النظام فقط"
-      Off: "إيقاف"
     Auto Load Next Page:
       Lists Tooltip: حمّل صفحات إضافية من الخلاصات ونتائج البحث والقوائم الأخرى تلقائيًا.
     Auto Load Comments:
@@ -1911,7 +1909,6 @@ Settings:
     Example Video Title: "فيديو تجريبي"
     Resolution: "الدقة"
     Loop: "تكرار"
-    Off: "إيقاف"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "إخفاء القنوات التي تنشر فيديوهات رديئة مصنوعة بالذكاء الاصطناعي"

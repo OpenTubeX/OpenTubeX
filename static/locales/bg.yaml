@@ -613,6 +613,7 @@ Settings:
     Non-transferable setting key: 'Непрехвърляем ключ за настройка: {key}'
     How do I import my subscriptions?: Как да внеса абонаментите си?
   Proxy Settings:
+    Proxy Warning: OpenTubeX не разполага с вграден прокси сървър, но може да се свърже с външен, например такъв, който работи на вашата машина, като Tor или SOCKS5 прокси сървър, предоставян от някои VPN услуги. Ако е активирано, уверете се, че прокси сървърът/Tor е конфигуриран правилно, тъй като OpenTubeX няма да може да извлича данни.
     Proxy Settings: Прокси
     Enable Tor / Proxy: "Активиране на Tor / Proxy"
     Proxy Protocol: "Протокол"

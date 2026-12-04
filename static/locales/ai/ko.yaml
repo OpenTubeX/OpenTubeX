@@ -655,7 +655,6 @@ Settings:
     Invidious Instance Username: '인스턴스 사용자 이름'
     Invidious Instance Password: '인스턴스 비밀번호'
     Data Saver Thumbnail Modes:
-      Off: "끄기"
       On Metered Networks: "종량제 네트워크에서"
       Always: "항상"
     Stop Watching: "확인 중지"
@@ -821,7 +820,6 @@ Settings:
       Notifications: 알림
       System and In-App: 시스템 및 앱 내
       System Only: 시스템만
-      Off: 끔
     Auto Load Comments:
       Label: 댓글 자동 불러오기
       Tooltip: 페이지를 열 때 댓글을 불러오고 스크롤하면 더 많은 댓글을 불러옵니다.
@@ -2135,7 +2133,6 @@ Settings:
     Example Video Title: "예시 동영상"
     Resolution: "해상도"
     Loop: "반복"
-    Off: "끄기"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "성의 없는 AI 동영상을 올리는 채널 숨기기"

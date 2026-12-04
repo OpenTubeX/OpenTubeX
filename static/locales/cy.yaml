@@ -601,6 +601,7 @@ Settings:
     Non-transferable setting key: 'Allwedd gosodiad anhrosglwyddadwy: {key}'
     How do I import my subscriptions?: Sut ydw i'n mewnforio fy nhanysgrifiadau?
   Proxy Settings:
+    Proxy Warning: Nid oes gan OpenTubeX ddirprwy mewnol ond gall gysylltu â dirprwy allanol, fel un sy'n rhedeg ar eich peiriant fel Tor neu ddirprwy allanol fel dirprwy SOCKS5 a ddarperir gan rai VPNs. Os yw wedi'i alluogi, gwnewch yn siŵr bod eich dirprwy/Tor wedi'i ffurfweddu'n gywir, neu ni fydd OpenTubeX yn gallu nôl unrhyw ddata.
     Proxy Settings: Dirprwy
     Enable Tor / Proxy: "Galluogi Tor/Dirprwy"
     Proxy Protocol: "Protocol Dirprwy"

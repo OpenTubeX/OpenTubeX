@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'インスタンスのユーザー名'
     Invidious Instance Password: 'インスタンスのパスワード'
     Data Saver Thumbnail Modes:
-      Off: "オフ"
       On Metered Networks: "従量制ネットワークのみ"
       Always: "常に"
     Stop Watching: "監視を停止"
@@ -720,7 +719,6 @@ Settings:
       Notifications: 通知
       System and In-App: システムとアプリ内
       System Only: システムのみ
-      Off: オフ
     Auto Load Next Page:
       Lists Tooltip: フィード、検索結果、その他のリストの追加ページを自動で読み込みます。
     Auto Load Comments:
@@ -1879,7 +1877,6 @@ Settings:
     Example Video Title: "サンプル動画"
     Resolution: "解像度"
     Loop: "ループ"
-    Off: "オフ"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "手抜きの AI 動画を投稿するチャンネルを非表示"

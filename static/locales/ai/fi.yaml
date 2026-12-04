@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'Instanssin käyttäjänimi'
     Invidious Instance Password: 'Instanssin salasana'
     Data Saver Thumbnail Modes:
-      Off: "Pois"
       On Metered Networks: "Rajoitetuissa verkoissa"
       Always: "Aina"
     Stop Watching: "Lopeta seuraaminen"
@@ -720,7 +719,6 @@ Settings:
       Notifications: Ilmoitukset
       System and In-App: Järjestelmä ja sovelluksessa
       System Only: Vain järjestelmä
-      Off: Pois
     Auto Load Next Page:
       Lists Tooltip: Lataa syötteiden, hakutulosten ja muiden luetteloiden lisäsivuja automaattisesti.
     Auto Load Comments:
@@ -1882,7 +1880,6 @@ Settings:
     Example Video Title: "Esimerkkivideo"
     Resolution: "Resoluutio"
     Loop: "Toista uudelleen"
-    Off: "Pois"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Piilota kanavat, jotka julkaisevat hätäisesti tehtyjä tekoälyvideoita"

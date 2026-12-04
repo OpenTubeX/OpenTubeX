@@ -573,6 +573,7 @@ Settings:
     Unknown data key: نامعلوم ڈیٹا کی (Key)
     How do I import my subscriptions?: میں اپنی سبسکرپشنز کیسے امپورٹ کروں؟
   Proxy Settings:
+    Proxy Warning: OpenTubeX میں پہلے سے موجود پراکسی نہیں ہے لیکن یہ کسی بیرونی پراکسی سے منسلک ہو سکتا ہے، جیسے کہ آپ کی مشین پر چلنے والا Tor یا SOCKS5 پراکسی جو کچھ VPNs فراہم کرتے ہیں۔ اگر فعال ہو، تو یقینی بنائیں کہ آپ کی پراکسی/Tor درست طریقے سے کنفیگر ہے، ورنہ OpenTubeX کوئی ڈیٹا حاصل نہیں کر سکے گا۔
     Proxy Settings: پراکسی
     Enable Tor / Proxy: "ٹور / پراکسی فعال کریں"
     Proxy Protocol: "پراکسی پروٹوکول"

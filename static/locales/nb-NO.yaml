@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: 'Uoverførbar innstillingsnøkkel: {key}'
     How do I import my subscriptions?: Hvordan importerer jeg abonnementene mine?
   Proxy Settings:
+    Proxy Warning: OpenTubeX har ikke en innebygd mellomtjener (proxy), men det kan koble til en ekstern en, for eksempel en som kjører på din egen maskin, som Tor, eller en ekstern mellomtjener som SOCKS5 som tilbys av enkelte VPN-er. Hvis dette skrus på, pass på at mellomtjeneren din er konfigurert riktig; hvis ikke kommer ikke OpenTubeX til å klare å hente noen data.
     Proxy Settings: Mellomtjener (proxy)
     Enable Tor / Proxy: "Skru på Tor / mellomtjener"
     Proxy Protocol: "Mellomtjenerprotokoll"

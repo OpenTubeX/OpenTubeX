@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'Anv implijer an istañs'
     Invidious Instance Password: 'Ger-tremen an istañs'
     Data Saver Thumbnail Modes:
-      Off: "Lazhet"
       On Metered Networks: "War ar rouedadoù muzuliet"
       Always: "Atav"
     Stop Watching: "Paouez da heuliañ"
@@ -720,7 +719,6 @@ Settings:
       Notifications: Kemennoù
       System and In-App: Reizhiad hag en arload
       System Only: Reizhiad hepken
-      Off: Diweredekaet
     Auto Load Next Page:
       Lists Tooltip: Kargañ pajennoù ouzhpenn eus ar gwazhioù, an disoc'hoù klask hag ar rolloù all ent emgefreek.
     Auto Load Comments:
@@ -1881,7 +1879,6 @@ Settings:
     Example Video Title: "Video skouer"
     Resolution: "Spisder"
     Loop: "Adlenn"
-    Off: "Lazhet"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kuzhat ar chadennoù a embann videoioù IA dister"

@@ -574,7 +574,6 @@ Settings:
     Invidious Instance Username: 'நிகழ்வின் பயனர்பெயர்'
     Invidious Instance Password: 'நிகழ்வின் கடவுச்சொல்'
     Data Saver Thumbnail Modes:
-      Off: "முடக்கு"
       On Metered Networks: "அளவிடப்பட்ட நெட்வொர்க்குகளில்"
       Always: "எப்போதும்"
     Stop Watching: "கண்காணிப்பதை நிறுத்து"
@@ -733,7 +732,6 @@ Settings:
       Notifications: அறிவிப்புகள்
       System and In-App: கணினியும் பயன்பாட்டிலும்
       System Only: கணினி மட்டும்
-      Off: முடக்கம்
     Auto Load Next Page:
       Lists Tooltip: ஊட்டங்கள், தேடல் முடிவுகள் மற்றும் பிற பட்டியல்களின் கூடுதல் பக்கங்களைத் தானாக ஏற்றவும்.
     Auto Load Comments:
@@ -1921,7 +1919,6 @@ Settings:
     Example Video Title: "மாதிரி காணொளி"
     Resolution: "தெளிவுத்திறன்"
     Loop: "மீண்டும் இயக்கு"
-    Off: "அணை"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "குறைந்த முயற்சியிலான AI வீடியோக்களை வெளியிடும் சேனல்களை மறை"

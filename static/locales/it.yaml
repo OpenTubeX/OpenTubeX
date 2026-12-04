@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: 'Chiave delle impostazioni non trasferibile: {key}'
     How do I import my subscriptions?: Come posso importare le mie iscrizioni?
   Proxy Settings:
+    Proxy Warning: OpenTubeX non ha un proxy integrato ma può connettersi a un proxy esterno, come uno in esecuzione sul tuo computer come Tor o un proxy esterno come un proxy SOCKS5 fornito da alcune VPN. Se abilitato, assicurati che il tuo proxy/Tor sia configurato correttamente, altrimenti OpenTubeX non sarà in grado di recuperare alcun dato.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Attiva Tor o Proxy"
     Proxy Protocol: "Protocollo Proxy"

@@ -601,6 +601,7 @@ Settings:
     Non-transferable setting key: 'Kunci pengaturan yang tidak dapat ditransfer: {key}'
     How do I import my subscriptions?: Bagaimana saya mengimpor langganan saya?
   Proxy Settings:
+    Proxy Warning: OpenTubeX tidak memiliki proxy bawaan tetapi dapat terhubung ke proxy eksternal, seperti proxy yang berjalan di komputer Anda seperti Tor atau proxy eksternal seperti proxy SOCKS5 yang disediakan oleh beberapa VPN. Jika diaktifkan, pastikan proxy/Tor Anda dikonfigurasi dengan benar, atau OpenTubeX tidak akan dapat mengambil data apa pun.
     Proxy Settings: Proksi
     Enable Tor / Proxy: "Aktifkan Tor / Proksi"
     Proxy Protocol: "Protokol Proksi"

@@ -33,7 +33,6 @@ Toggle fullscreen: Plein écran
 Window: Fenêtre
 Minimize: Réduire
 Close: Fermer
-Restore:
 Close Tab: Fermer l'onglet
 App Menu:
   About App: À propos {appName}
@@ -638,6 +637,7 @@ Settings:
     Non-transferable setting key: 'Clé de configuration non transférable : {key}'
     How do I import my subscriptions?: Comment importer mes abonnements ?
   Proxy Settings:
+    Proxy Warning: OpenTubeX n'a pas de proxy intégré mais peut se connecter à un proxy externe, tel qu'un proxy fonctionnant sur votre machine comme Tor ou un proxy externe tel qu'un proxy SOCKS5 fourni par certains VPN. Si cette option est activée, assurez-vous que votre proxy/Tor est configuré correctement, sinon OpenTubeX ne pourra pas récupérer de données.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Activer Tor / Proxy"
     Proxy Protocol: "Protocole du proxy"

@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: '实例用户名'
     Invidious Instance Password: '实例密码'
     Data Saver Thumbnail Modes:
-      Off: "关闭"
       On Metered Networks: "按流量计费的网络"
       Always: "始终"
     Stop Watching: "取消关注"
@@ -720,7 +719,6 @@ Settings:
       Notifications: 通知
       System and In-App: 系统和应用内
       System Only: 仅系统
-      Off: 关闭
     Auto Load Next Page:
       Lists Tooltip: 自动加载订阅源、搜索结果和其他列表的更多页面。
     Auto Load Comments:
@@ -1879,7 +1877,6 @@ Settings:
     Example Video Title: "示例视频"
     Resolution: "分辨率"
     Loop: "循环"
-    Off: "关闭"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "隐藏发布低质量 AI 视频的频道"

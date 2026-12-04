@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'Uživatelské jméno instance'
     Invidious Instance Password: 'Heslo instance'
     Data Saver Thumbnail Modes:
-      Off: "Vypnuto"
       On Metered Networks: "V měřených sítích"
       Always: "Vždy"
     Stop Watching: "Přestat sledovat"
@@ -720,7 +719,6 @@ Settings:
       Notifications: Oznámení
       System and In-App: Systém a v aplikaci
       System Only: Pouze systém
-      Off: Vypnuto
     Auto Load Next Page:
       Lists Tooltip: Automaticky načítat další stránky odběrů, výsledků hledání a dalších seznamů.
     Auto Load Comments:
@@ -1879,7 +1877,6 @@ Settings:
     Example Video Title: "Ukázkové video"
     Resolution: "Rozlišení"
     Loop: "Opakování"
-    Off: "Vypnuto"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skrýt kanály, které zveřejňují nekvalitní AI videa"

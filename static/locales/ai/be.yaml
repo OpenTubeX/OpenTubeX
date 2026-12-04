@@ -584,7 +584,6 @@ Settings:
     Invidious Instance Username: 'Імя карыстальніка экзэмпляра'
     Invidious Instance Password: 'Пароль экзэмпляра'
     Data Saver Thumbnail Modes:
-      Off: "Выкл."
       On Metered Networks: "У лімітных сетках"
       Always: "Заўсёды"
     Stop Watching: "Перастаць адсочваць"
@@ -743,7 +742,6 @@ Settings:
       Notifications: Апавяшчэнні
       System and In-App: Сістэма і ў праграме
       System Only: Толькі сістэма
-      Off: Выключана
     Auto Load Next Page:
       Lists Tooltip: Аўтаматычна загружаць дадатковыя старонкі стужак, вынікаў пошуку і іншых спісаў.
     Auto Load Comments:
@@ -1943,7 +1941,6 @@ Settings:
     Example Video Title: "Прыклад відэа"
     Resolution: "Раздзяляльнасць"
     Loop: "Паўтор"
-    Off: "Выкл."
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Хаваць каналы з нізкаякаснымі ШІ-відэа"

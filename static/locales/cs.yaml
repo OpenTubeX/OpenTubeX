@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: 'Nepřenositelný klíč nastavení: {key}'
     How do I import my subscriptions?: Jak mohu importovat své odebírané kanály?
   Proxy Settings:
+    Proxy Warning: OpenTubeX nemá vestavěný proxy server, ale může se připojit k externímu proxy serveru, například k proxy serveru běžícímu na vašem počítači, jako je Tor, nebo k externímu proxy serveru, jako je proxy server SOCKS5 poskytovaný některými sítěmi VPN. Pokud je tato funkce povolena, ujistěte se, že je proxy server/Tor správně nakonfigurován, jinak OpenTubeX nebude moci načítat žádná data.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Povolit Tor / proxy"
     Proxy Protocol: "Protokol proxy"

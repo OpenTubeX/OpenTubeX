@@ -578,6 +578,7 @@ Settings:
     Unknown data key: Onbekende datasleutel
     How do I import my subscriptions?: Hoe importeer ik mijn abonnementen?
   Proxy Settings:
+    Proxy Warning: OpenTubeX heeft geen ingeboude proxy maar kan verbinden via een externe proxy zoals een proxy op dit apparaat (Bijvoorbeeld Tor) of een externe proxy zoals een SOCKS5 proxy verstrekt door sommige VPNs. Wanneer ingeschakeld, zorg ervoor dat de proxy of Tor correct ingesteld is anders lan OpenTubeX geen data verkrijgen.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Tor / proxy inschakelen"
     Proxy Protocol: "Proxyprotocol"

@@ -572,7 +572,6 @@ Settings:
     Invidious Instance Username: 'Instansens brugernavn'
     Invidious Instance Password: 'Instansens adgangskode'
     Data Saver Thumbnail Modes:
-      Off: "Fra"
       On Metered Networks: "På netværk med datamåling"
       Always: "Altid"
     Stop Watching: "Stop overvågning"
@@ -731,7 +730,6 @@ Settings:
       Notifications: Notifikationer
       System and In-App: System og i appen
       System Only: Kun system
-      Off: Fra
     Auto Load Next Page:
       Lists Tooltip: Indlæs flere sider af feeds, søgeresultater og andre lister automatisk.
     Auto Load Comments:
@@ -1934,7 +1932,6 @@ Settings:
     Example Video Title: "Eksempelvideo"
     Resolution: "Opløsning"
     Loop: "Gentag"
-    Off: "Fra"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skjul kanaler, der lægger AI-videoer af lav kvalitet op"

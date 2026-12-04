@@ -595,6 +595,7 @@ Settings:
     Non-transferable setting key: 'Neprenosivi ključ postavke: {key}'
     How do I import my subscriptions?: Kako uvesti pretplate?
   Proxy Settings:
+    Proxy Warning: OpenTubeX nema ugrađeni proxy, ali se može povezati s eksternim proxyjem, poput onog koji radi na tvom računalu poput Tor-a ili eksternog proxyja, poput SOCKS5 proxyja koji pružaju neki VPN-ovi. Ako je aktiviran, provjeri je li tvoj proxy/Tor pravilno konfiguriran, inače OpenTubeX neće moći dohvatiti nikoje podatke.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Aktiviraj Tor/Proxy"
     Proxy Protocol: "Proxy protokol"

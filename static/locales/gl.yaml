@@ -581,6 +581,7 @@ Settings:
     Unknown data key: Chave de datos descoñecida
     How do I import my subscriptions?: Como podo importar as subscricións?
   Proxy Settings:
+    Proxy Warning: OpenTubeX non ten un proxy integrado, pero pode conectarse a un proxy externo, como un que se execute na túa máquina como Tor ou un proxy externo como un proxy SOCKS5 proporcionado por algúns VPN. Se o activas, asegúrate de que o teu proxy/Tor estea configurado correctamente, ou OpenTubeX non poderá obter datos.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Activar Tor / Proxy"
     Proxy Protocol: "Protocolo do Proxy"

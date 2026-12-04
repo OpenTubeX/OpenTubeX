@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: '執行個體使用者名稱'
     Invidious Instance Password: '執行個體密碼'
     Data Saver Thumbnail Modes:
-      Off: "關閉"
       On Metered Networks: "計量付費網路"
       Always: "一律"
     Stop Watching: "取消追蹤"
@@ -720,7 +719,6 @@ Settings:
       Notifications: 通知
       System and In-App: 系統和應用程式內
       System Only: 僅系統
-      Off: 關閉
     Auto Load Next Page:
       Lists Tooltip: 自動載入動態、搜尋結果和其他清單的更多頁面。
     Auto Load Comments:
@@ -1879,7 +1877,6 @@ Settings:
     Example Video Title: "範例影片"
     Resolution: "解析度"
     Loop: "循環"
-    Off: "關閉"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "隱藏發布粗製濫造 AI 影片的頻道"

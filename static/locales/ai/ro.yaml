@@ -561,7 +561,6 @@ Settings:
     Invidious Instance Username: 'Numele de utilizator al instanței'
     Invidious Instance Password: 'Parola instanței'
     Data Saver Thumbnail Modes:
-      Off: "Dezactivat"
       On Metered Networks: "În rețelele contorizate"
       Always: "Întotdeauna"
     Stop Watching: "Nu mai urmări"
@@ -720,7 +719,6 @@ Settings:
       Notifications: Notificări
       System and In-App: Sistem și în aplicație
       System Only: Doar sistem
-      Off: Dezactivate
     Auto Load Next Page:
       Lists Tooltip: Încarcă automat pagini suplimentare de fluxuri, rezultate ale căutării și alte liste.
     Auto Load Comments:
@@ -1902,7 +1900,6 @@ Settings:
     Example Video Title: "Videoclip exemplu"
     Resolution: "Rezoluție"
     Loop: "Repetare"
-    Off: "Dezactivat"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ascunde canalele care publică videoclipuri IA făcute fără efort"

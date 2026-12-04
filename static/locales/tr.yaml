@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: 'Aktarılamayan ayar anahtarı: {key}'
     How do I import my subscriptions?: Aboneliklerimi nasıl içe artarırım?
   Proxy Settings:
+    Proxy Warning: OpenTubeX yerleşik bir vekil sunucusu sağlamaz fakat cihazınızda çalışan Tor veya bazı VPN'ler tarafından sağlanan harici vekil sunucu SOCKS5 gibi harici bir vekil sunucuya bağlanabilir. İzin verildiği takdirde, vekil sunucu/Tor ağının düzgün ayarlandığından emin olun, aksi takdirde OpenTubeX herhangi bir veri sağlayamayacaktır.
     Proxy Settings: Vekil Sunucu
     Enable Tor / Proxy: "Tor / Vekil Sunucu Etkinleştir"
     Proxy Protocol: "Vekil Sunucu Protokolü"

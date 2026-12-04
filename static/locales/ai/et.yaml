@@ -493,7 +493,6 @@ Settings:
     Invidious Instance Username: 'Instantsi kasutajanimi'
     Invidious Instance Password: 'Instantsi parool'
     Data Saver Thumbnail Modes:
-      Off: "Väljas"
       On Metered Networks: "Mahupiiranguga võrkudes"
       Always: "Alati"
     Stop Watching: "Lõpeta jälgimine"
@@ -652,7 +651,6 @@ Settings:
       Notifications: Teavitused
       System and In-App: Süsteem ja rakenduses
       System Only: Ainult süsteem
-      Off: Väljas
     Auto Load Next Page:
       Lists Tooltip: Laadi voogude, otsingutulemuste ja muude loendite lisalehed automaatselt.
     Auto Load Comments:
@@ -1810,7 +1808,6 @@ Settings:
     Example Video Title: "Näidisvideo"
     Resolution: "Eraldusvõime"
     Loop: "Kordus"
-    Off: "Väljas"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Peida kanalid, mis postitavad vähese vaevaga tehtud tehisintellekti videoid"

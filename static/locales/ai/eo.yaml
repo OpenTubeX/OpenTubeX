@@ -532,7 +532,6 @@ Settings:
     Example Video Title: Ekzempla videaĵo
     Resolution: Distingivo
     Loop: Ripeti
-    'Off': 'Malŝaltita'
   Control Bar:
     Title: Regbreto
     Customize: Personecigi regbreton
@@ -603,7 +602,6 @@ Settings:
     Invidious Instance Username: 'Uzantnomo de la nodo'
     Invidious Instance Password: 'Pasvorto de la nodo'
     Data Saver Thumbnail Modes:
-      Off: "Malŝaltita"
       On Metered Networks: "Ĉe mezurataj retoj"
       Always: "Ĉiam"
     Stop Watching: "Ĉesi observi"
@@ -762,7 +760,6 @@ Settings:
       Notifications: Sciigoj
       System and In-App: Sistemo kaj en la aplikaĵo
       System Only: Nur sistemo
-      Off: Malŝaltitaj
     Auto Load Next Page:
       Lists Tooltip: Aŭtomate ŝargi pliajn paĝojn de fluoj, serĉrezultoj kaj aliaj listoj.
     Auto Load Comments:

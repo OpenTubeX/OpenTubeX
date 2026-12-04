@@ -604,6 +604,7 @@ Settings:
     Non-transferable setting key: 'Alc''hwez kefluniañ dibosupl da dreuzkas : {key}'
     How do I import my subscriptions?: Penaos enporzhiañ ma c'houmanantoù ?
   Proxy Settings:
+    Proxy Warning: N'eus ket ur proksi enframmet gant OpenTubeX met gallout a ra kennaskañ gant ur proksi diavaez, evel unan o vont en-dro war hoc'h urzhiataer evel Tor pe ur proksi diavaez SOCKS5 pourvezet gant VPNoù zo. Ma vez enaouet, deoc'h da wiriekaat e vez kefluniet mat ho proksi/Tor, mod-all ne vo ket OpenTubeX evit mont da gerc'hat an traoù.
     Proxy Settings: Proksi
     Enable Tor / Proxy: "Gweredekaat Tor / Proksi"
     Proxy Protocol: "Komenad ar Proksi"

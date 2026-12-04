@@ -705,7 +705,7 @@ Tooltips:
     Invidious Instance: Invidious-førekomsten som OpenTubeX vil kople til for API-kall.
     Region for Trending: Trendsregionen lar deg enkelt velje kva lands populære videoar du ynskjer å vise.
     External Link Handling: |
-      Vel kva OpenTubeX skal gjer, når ein trykker på ei lenke, som ikkje kan bli opna av OpenTubeX. 
+      Vel kva OpenTubeX skal gjer, når ein trykker på ei lenke, som ikkje kan bli opna av OpenTubeX.
       OpenTubeX vil vanlegvis opne lenka i din standardnettlesar.
 
   Player Settings:

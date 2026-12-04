@@ -602,6 +602,7 @@ Settings:
     Non-transferable setting key: 'Siirtokelvoton asetusavain: {key}'
     How do I import my subscriptions?: Kuinka voin tuoda tilaukseni?
   Proxy Settings:
+    Proxy Warning: OpenTubeXlla ei ole sisäänrakennettua välityspalvelinta, mutta voit yhdistää ulkoisella välityspalvelimella, kuten Tor:lla tai jonkin VPN-tarjoajan Socks5:llä.
     Proxy Settings: Välityspalvelin
     Enable Tor / Proxy: "Ota käyttöön Tor / välityspalvelin"
     Proxy Protocol: "Välityspalvelimen protokolla"

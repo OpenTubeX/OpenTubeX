@@ -563,6 +563,7 @@ Settings:
     Unknown data key: Ukendt datanøgle
     How do I import my subscriptions?: Hvordan importerer jeg mine abonnementer?
   Proxy Settings:
+    Proxy Warning: OpenTubeX har ikke en indbygget proxy, men kan oprette forbindelse til en ekstern proxy, f.eks. en, der kører på din maskine som Tor, eller en ekstern proxy som SOCKS5, der tilbydes af nogle VPN'er. Hvis aktiveret, så sørg for, at din proxy/Tor er konfigureret korrekt, ellers vil OpenTubeX ikke kunne hente nogen data.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Aktivér Tor/proxy"
     Proxy Protocol: "Proxy-protokol"

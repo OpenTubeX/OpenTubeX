@@ -605,6 +605,7 @@ Settings:
     Non-transferable setting key: '転送できない設定キー : {key}'
     How do I import my subscriptions?: 登録チャンネルをインポートするには？
   Proxy Settings:
+    Proxy Warning: OpenTubeX にはプロキシは内蔵されていませんが、Tor のようなご使用のマシン上で動作するものや、一部の VPN が提供する SOCKS5 プロキシのような外部プロキシに接続することができます。有効にした場合は、プロキシ/Tor が適切に設定されていることを確認してください。そうでないと、OpenTubeX はデータを取得できなくなります。
     Proxy Settings: プロキシ
     Enable Tor / Proxy: "Tor / プロキシの有効化"
     Proxy Protocol: "プロキシのプロトコル"

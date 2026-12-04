@@ -600,6 +600,7 @@ Settings:
     Unknown data key: Key dữ liệu không xác định
     How do I import my subscriptions?: Làm sao để tôi nhập đăng ký?
   Proxy Settings:
+    Proxy Warning: OpenTubeX không bao gồm proxy theo mặc định nhưng có thể kết nối đến một proxy bên ngoài, bao gồm các proxy chạy cục bộ như Tor hoặc các proxy SOCKS5 được cung cấp bởi một số các VPN. Nếu bạn sử dụng tính năng này, hãy đảm bảo proxy/Tor của bạn được cấu hình đúng cách, nếu không OpenTubeX sẽ không thể tải dữ liệu về được.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Bật Tor / Proxy"
     Proxy Protocol: "Giao thức proxy"

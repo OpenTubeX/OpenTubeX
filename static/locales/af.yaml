@@ -432,6 +432,7 @@ Settings:
     Unknown data key: Onbekende datasleutel
     How do I import my subscriptions?: Hoe voer ek my intekeninge in?
   Proxy Settings:
+    Proxy Warning: OpenTubeX het nie ’n ingeboude instaanbediener nie maar kan aan ’n eksterne een koppel, soos een wat op u masjien loop soos Tor of ’n eksterne een soos ’n SOCKS5-instaanbediener wat deur sommige VPN’s verskaf word. Indien geaktiveer, maak seker u instaanbediener/Tor is korrek opgestel anders kan OpenTubeX geen data ophaal nie.
     Proxy Settings: Instaanbediener
     Enable Tor / Proxy: "Aktiveer Tor / Instaanbediener"
     Proxy Protocol: "Instaanbedienerprotokol"

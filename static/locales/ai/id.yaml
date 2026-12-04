@@ -562,7 +562,6 @@ Settings:
     Invidious Instance Username: 'Nama pengguna instans'
     Invidious Instance Password: 'Kata sandi instans'
     Data Saver Thumbnail Modes:
-      Off: "Mati"
       On Metered Networks: "Di jaringan terukur"
       Always: "Selalu"
     Stop Watching: "Berhenti memantau"
@@ -721,7 +720,6 @@ Settings:
       Notifications: Notifikasi
       System and In-App: Sistem dan di aplikasi
       System Only: Hanya sistem
-      Off: Nonaktif
     Auto Load Next Page:
       Lists Tooltip: Muat halaman tambahan dari feed, hasil penelusuran, dan daftar lainnya secara otomatis.
     Auto Load Comments:
@@ -1888,7 +1886,6 @@ Settings:
     Example Video Title: "Video contoh"
     Resolution: "Resolusi"
     Loop: "Ulangi"
-    Off: "Mati"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Sembunyikan kanal yang mengunggah video AI asal-asalan"

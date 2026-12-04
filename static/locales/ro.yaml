@@ -593,6 +593,7 @@ Settings:
     Unknown data key: Cheie de date necunoscută
     How do I import my subscriptions?: Cum îmi pot importa abonamentele?
   Proxy Settings:
+    Proxy Warning: OpenTubeX nu are un proxy încorporat, dar se poate conecta la un proxy extern, cum ar fi unul care rulează pe computer, cum ar fi Tor, sau un proxy extern, cum ar fi un proxy SOCKS5 furnizat de unele VPN-uri. Dacă este activat, asigurați-vă că proxy/Tor este configurat corect, altfel OpenTubeX nu va putea prelua date.
     Proxy Settings: Proxy
     Enable Tor / Proxy: "Activați Tor / Proxy"
     Proxy Protocol: "Protocol Proxy"

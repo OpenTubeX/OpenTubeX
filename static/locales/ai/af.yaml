@@ -654,7 +654,6 @@ Settings:
     Example Video Title: Voorbeeldvideo
     Resolution: Resolusie
     Loop: Herhaal
-    'Off': 'Af'
   Control Bar:
     Title: Kontrolebalk
     Customize: Pas kontrolebalk aan
@@ -728,7 +727,6 @@ Settings:
     Invidious Instance Username: 'Gebruikersnaam van instansie'
     Invidious Instance Password: 'Wagwoord van instansie'
     Data Saver Thumbnail Modes:
-      Off: "Af"
       On Metered Networks: "Op gemeterde netwerke"
       Always: "Altyd"
     Stop Watching: "Hou op volg"
@@ -889,7 +887,6 @@ Settings:
       Notifications: Kennisgewings
       System and In-App: Stelsel en in die app
       System Only: Slegs stelsel
-      Off: Af
     Auto Load Next Page:
       Lists Tooltip: Laai bykomende blaaie van feeds, soekresultate en ander lyste outomaties.
     Auto Load Comments:
