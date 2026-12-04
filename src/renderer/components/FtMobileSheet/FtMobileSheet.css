@@ -134,6 +134,11 @@
   border-start-start-radius: var(--shape-corner-extra-large);
   border-start-end-radius: var(--shape-corner-extra-large);
   box-shadow: 0 -4px 20px rgb(0 0 0 / 18%);
+
+  /* Drags, the close animation, and the Back gesture move the sheet with
+     transforms. Promoting it only when one starts shows the new layer for a
+     frame before its background and header are painted, so the sheet flickers. */
+  will-change: transform;
 }
 
 .dockedSheet .mobileSheetHeader {

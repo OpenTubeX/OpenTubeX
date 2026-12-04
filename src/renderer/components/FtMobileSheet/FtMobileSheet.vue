@@ -492,7 +492,6 @@ function moveDrag(event) {
     const held = motionTop.value !== null
     cancelBackGesture()
     animation?.cancel()
-    element.style.willChange = 'transform'
     drag.restingTop = resolveTop(element, restingTop.value)
     drag.startTop = (held ? motionLayoutTop : drag.restingTop) + offset
     drag.minTop = resolveTop(element, 'max(var(--app-safe-area-inset-top, 0px), 0px)')
@@ -550,11 +549,7 @@ function cancelDrag(event) {
 // Returns a moved sheet to its resting layout without a transform.
 function resetMotion() {
   motionTop.value = null
-  const element = dialog.value
-  if (element) {
-    element.style.transform = ''
-    element.style.willChange = ''
-  }
+  if (dialog.value) dialog.value.style.transform = ''
   updatePlayerCover()
 }
 
