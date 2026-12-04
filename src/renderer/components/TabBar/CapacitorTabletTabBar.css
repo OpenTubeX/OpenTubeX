@@ -1,7 +1,7 @@
 .capacitorTabletTabBar {
   box-sizing: border-box;
   display: none;
-  align-items: stretch;
+  align-items: center;
   gap: 4px;
   position: sticky;
   inset-block-start: var(--app-safe-area-inset-top, 0);
@@ -9,10 +9,10 @@
   inline-size: 100%;
   block-size: var(--top-tab-bar-height, 48px);
   min-block-size: var(--top-tab-bar-height, 48px);
-  padding-inline: 4px;
+  padding-inline: var(--tab-bar-inline-padding, 4px);
   color: var(--primary-text-color);
   background-color: var(--tab-bar-color);
-  box-shadow: 0 1px 0 var(--primary-shadow-color);
+  box-shadow: none;
   overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -27,17 +27,34 @@
   overflow: visible;
 }
 
+/* Leave room around the pill tabs so their borders stay clear of the strip's
+   edges and the resting horizontal scrollbar sits below them. */
 .capacitorTabletTabsViewport {
+  box-sizing: border-box;
+  align-self: stretch;
   flex: 1 1 auto;
   min-inline-size: 0;
+  padding-block: 4px;
   overflow: auto hidden;
 }
 
 .capacitorTabletTabs {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 4px;
   min-inline-size: max-content;
   block-size: 100%;
+}
+
+/* While the scrollbar is in use, its grown thumb draws above the tabs. */
+.capacitorTabletTabsViewport > :deep(.os-scrollbar-horizontal:is(:hover, :has(:active))) {
+  z-index: 2;
+}
+
+/* Keep the track's full hit area while making the idle thumb less prominent. */
+.capacitorTabletTabsViewport :deep(.os-scrollbar-horizontal:not(:hover) .os-scrollbar-handle) {
+  block-size: 50%;
 }
 
 .capacitorTabletTab {
@@ -49,10 +66,15 @@
   inline-size: max-content;
   min-inline-size: var(--fixed-tab-width, 100px);
   max-inline-size: var(--fixed-tab-width, 200px);
-  background-color: transparent;
-  border-radius: calc(24px * var(--ui-roundness));
+  block-size: 100%;
+  background-color: var(--inactive-tab-color);
+  border: 1px solid transparent;
+  border-radius: var(--shape-corner-large-increased);
   overflow: clip;
-  transition: background-color var(--motion-fast-effects), transform 160ms ease;
+  transition:
+    background-color var(--motion-fast-effects),
+    border-color var(--motion-fast-effects),
+    transform 160ms ease;
 }
 
 .capacitorTabletTab.dragging,
@@ -68,24 +90,13 @@
 .capacitorTabletTab:is(.dragging, .settling) {
   z-index: 3;
   background-color: var(--card-bg-color);
-  box-shadow: 0 0 8px var(--primary-shadow-color);
-
+  border-color: var(--border-color);
+  box-shadow: 0 4px 12px var(--primary-shadow-color);
 }
 
 .capacitorTabletTab.active {
   background-color: var(--card-bg-color);
-}
-
-.capacitorTabletTab.active::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  inset-block-end: 0;
-  inset-inline: 16px;
-  block-size: 3px;
-  border-radius: var(--shape-corner-full);
-  background-color: var(--primary-text-color);
-  pointer-events: none;
+  border-color: var(--border-color);
 }
 
 .capacitorTabletTabTarget,
@@ -94,7 +105,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 48px;
   padding: 0;
   color: inherit;
   background: transparent;
@@ -108,18 +118,40 @@
   justify-content: flex-start;
   gap: 10px;
   min-inline-size: 0;
+  block-size: 100%;
   padding-inline: 14px 6px;
+  border-start-start-radius: calc(19px * var(--ui-roundness));
+  border-end-start-radius: calc(19px * var(--ui-roundness));
 }
 
-.capacitorTabletTabClose,
-.capacitorTabletNewTab {
-  flex: 0 0 48px;
-  inline-size: 48px;
-  font-size: 16px;
+.capacitorTabletTabClose {
+  flex: 0 0 38px;
+  inline-size: 38px;
+  block-size: 100%;
+  font-size: 14px;
+  color: var(--tertiary-text-color);
 
-  /* Half of the 48px target, so the press morph starts moving at once. */
-  border-radius: calc(24px * var(--ui-roundness));
-  transition: border-radius var(--motion-fast-spatial);
+  /* Half of the 38px inner height, concentric with the tab's pill corner. */
+  border-radius: calc(19px * var(--ui-roundness));
+  transition:
+    background-color var(--motion-fast-effects),
+    color var(--motion-fast-effects),
+    border-radius var(--motion-fast-spatial);
+}
+
+.capacitorTabletNewTab {
+  flex: 0 0 40px;
+  inline-size: 40px;
+  block-size: 40px;
+  font-size: 16px;
+  color: var(--secondary-text-color);
+
+  /* Half of the 40px target, so the press morph starts moving at once. */
+  border-radius: var(--shape-corner-large-increased);
+  transition:
+    background-color var(--motion-fast-effects),
+    color var(--motion-fast-effects),
+    border-radius var(--motion-fast-spatial);
 }
 
 .capacitorTabletTabClose :deep(.ft-icon),
@@ -131,25 +163,38 @@
   line-height: 1;
 }
 
-.capacitorTabletNewTab {
-  align-self: stretch;
+.capacitorTabletTab:has(.capacitorTabletTabTarget:active) {
+  background-color: var(--card-bg-color);
 }
 
-.capacitorTabletTabClose:active,
 .capacitorTabletNewTab:active {
+  background-color: var(--side-nav-hover-color);
+  color: var(--primary-text-color);
   border-radius: var(--shape-corner-medium);
 }
 
-.capacitorTabletTab:has(.capacitorTabletTabTarget:is(:hover, :active)),
-.capacitorTabletNewTab:hover,
-.capacitorTabletNewTab:active {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.capacitorTabletTabClose:is(:hover, :active) {
+.capacitorTabletTabClose:active {
   background-color: color-mix(in srgb, var(--destructive-color) 25%, transparent);
   color: var(--destructive-color);
+  border-radius: var(--shape-corner-medium);
+}
+
+/* Touch input keeps :hover on the last tapped control, so gate hover fills
+   to pointer devices. */
+@media (hover: hover) {
+  .capacitorTabletTab:has(.capacitorTabletTabTarget:hover) {
+    background-color: var(--card-bg-color);
+  }
+
+  .capacitorTabletNewTab:hover {
+    background-color: var(--side-nav-hover-color);
+    color: var(--primary-text-color);
+  }
+
+  .capacitorTabletTabClose:hover {
+    background-color: color-mix(in srgb, var(--destructive-color) 25%, transparent);
+    color: var(--destructive-color);
+  }
 }
 
 .capacitorTabletTabTarget:focus-visible,
@@ -161,8 +206,42 @@
   outline-offset: -3px;
 }
 
+:root[data-reduced-motion='reduce'] .capacitorTabletTab,
+:root[data-reduced-motion='reduce'] .capacitorTabletTabClose,
+:root[data-reduced-motion='reduce'] .capacitorTabletNewTab {
+  transition: none;
+}
+
+.capacitorTabletTab:has(.capacitorTabletTabSelection input:checked) {
+  background-color: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg-color));
+  outline: 2px solid var(--accent-color, var(--primary-text-color));
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .capacitorTabletTab:has(.capacitorTabletTabSelection input:checked):has(.capacitorTabletTabTarget:hover) {
+    background-color: color-mix(in srgb, var(--accent-color) 28%, var(--card-bg-color));
+  }
+}
+
+.capacitorTabletTab.dragging .capacitorTabletTabTarget {
+  cursor: grabbing;
+}
+
 .capacitorTabletTab.unloaded .capacitorTabletTabTarget {
   color: var(--secondary-text-color);
+  opacity: 0.72;
+}
+
+.capacitorTabletTab.unloaded.active .capacitorTabletTabTarget,
+.capacitorTabletTab.unloaded:has(.capacitorTabletTabTarget:active) .capacitorTabletTabTarget {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .capacitorTabletTab.unloaded:has(.capacitorTabletTabTarget:hover) .capacitorTabletTabTarget {
+    opacity: 1;
+  }
 }
 
 .capacitorTabletTabIcon {
@@ -209,10 +288,6 @@
   white-space: nowrap;
 }
 
-.capacitorTabletTab.dragging .capacitorTabletTabTarget {
-  cursor: grabbing;
-}
-
 @media only screen and (width >= 768px) {
   .capacitorTabletTabBar {
     display: flex;
@@ -227,16 +302,13 @@
   display: flex;
 }
 
-:root[data-reduced-motion='reduce'] .capacitorTabletTab {
-  transition: none;
-}
-
 .capacitorTabletTabSelection {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 48px;
-  min-block-size: 48px;
+  flex: 0 0 38px;
+  min-inline-size: 38px;
+  block-size: 100%;
   cursor: pointer;
 }
 

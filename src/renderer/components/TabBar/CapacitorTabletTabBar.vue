@@ -50,7 +50,7 @@
             @keydown="handleTabTargetKeydown($event, tab.id)"
           >
             <span
-              v-if="tab.isLoading || showTabIcons"
+              v-if="tab.isLoading || (showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab)))"
               class="capacitorTabletTabIcon"
             >
               <span
