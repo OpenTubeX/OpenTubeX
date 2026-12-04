@@ -314,6 +314,7 @@
 }
 
 .comment {
+  contain: layout style;
   inline-size: 100%;
   min-inline-size: 0;
   padding-block: 5px 7px;
@@ -387,6 +388,7 @@
      keep their width. */
   --live-chat-scrollbar-bleed: min(var(--live-chat-scrollbar-reserve), 12px);
 
+  contain: layout style;
   inline-size: calc(100% + var(--live-chat-scrollbar-bleed));
   min-inline-size: 0;
   margin-inline-end: calc(-1 * var(--live-chat-scrollbar-bleed));
@@ -427,23 +429,9 @@
 }
 
 .liveChatCommentList {
+  contain: layout style;
   display: flow-root;
   padding-inline-end: var(--live-chat-scrollbar-reserve);
-}
-
-/* Stays within SCROLL_TO_LIVE_HOLD_MS in WatchVideoLiveChat.vue. */
-.live-chat-message-enter-active {
-  transition: opacity var(--motion-fast-effects), transform var(--motion-fast-effects);
-}
-
-.live-chat-message-enter-from {
-  opacity: 0;
-  transform: translateY(0.6em);
-}
-
-:root[data-reduced-motion='reduce'] .live-chat-message-enter-from {
-  opacity: 1;
-  transform: none;
 }
 
 .fullscreenChat .liveChatBody {

@@ -293,16 +293,13 @@
           @keydown="handleLiveChatScrollKeydown"
           @wheel.passive="stopScrollingToBottom"
         >
-          <TransitionGroup
-            name="live-chat-message"
-            tag="div"
+          <div
             class="liveChatCommentList"
-            @after-enter="onLiveChatMessageEntered"
-            @after-leave="onLiveChatMessageLeft"
           >
             <div
               v-for="comment in comments"
               :key="comment.id"
+              v-memo="[comment.id, showLiveChatTimestamps]"
               class="comment"
               :class="comment.superChat ? `superChatMessage ${comment.superChat.colorClass}` : ''"
             >
@@ -315,6 +312,8 @@
                   <FtRetryImage
                     :fallback-icon="['fas', 'circle-user']"
                     :src="comment.author.thumbnailUrl"
+                    :shimmer="false"
+                    loading="lazy"
                     class="channelThumbnail"
                   />
                   <div class="superChatAuthor">
@@ -324,16 +323,17 @@
                     >
                       {{ comment.timestampText }}
                     </span>
-                    <RouterLink
+                    <a
                       class="channelName"
                       dir="auto"
-                      :to="`/channel/${comment.author.id}`"
+                      :href="`#/channel/${comment.author.id}`"
                       :data-tab-title="comment.author.name"
                     >
                       {{ comment.author.name }}
-                    </RouterLink>
+                    </a>
                     <FtVerifiedBadge
-                      :verified="comment.author.isVerified"
+                      v-if="comment.author.isVerified"
+                      :verified="true"
                       class="liveChatVerifiedBadge"
                     />
                   </div>
@@ -357,6 +357,8 @@
                 <FtRetryImage
                   :fallback-icon="['fas', 'circle-user']"
                   :src="comment.author.thumbnailUrl"
+                  :shimmer="false"
+                  loading="lazy"
                   class="channelThumbnail"
                 />
                 <p
@@ -368,7 +370,7 @@
                   >
                     {{ comment.timestampText }}
                   </span>
-                  <RouterLink
+                  <a
                     class="channelName"
                     :class="{
                       member: comment.author.isMember,
@@ -376,13 +378,14 @@
                       owner: comment.author.isOwner
                     }"
                     dir="auto"
-                    :to="`/channel/${comment.author.id}`"
+                    :href="`#/channel/${comment.author.id}`"
                     :data-tab-title="comment.author.name"
                   >
                     {{ comment.author.name }}
-                  </RouterLink>
+                  </a>
                   <FtVerifiedBadge
-                    :verified="comment.author.isVerified"
+                    v-if="comment.author.isVerified"
+                    :verified="true"
                     class="liveChatVerifiedBadge"
                   />
                   <span
@@ -392,6 +395,8 @@
                     <FtRetryImage
                       :fallback-icon="['fas', 'user-check']"
                       :src="comment.badge.url"
+                      :shimmer="false"
+                      loading="lazy"
                       alt=""
                       :title="comment.badge.tooltip"
                       class="badgeImage"
@@ -404,7 +409,7 @@
                 </p>
               </template>
             </div>
-          </TransitionGroup>
+          </div>
         </div>
       </div>
       <div
@@ -427,9 +432,10 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import autolinker from 'autolinker'
+import Autolinker from 'autolinker'
 import { inject, computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { YTNodes } from 'youtubei.js'
 
 import FtCard from '../ft-card/ft-card.vue'
@@ -449,7 +455,7 @@ import { formatTime } from '../../helpers/dateFormat'
 import { getRandomColorClass } from '../../helpers/colors'
 import { getLocalVideoInfo, parseLocalTextRuns } from '../../helpers/api/local'
 import { isRecoverableNetworkError } from '../../helpers/networkRecovery'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import {
@@ -459,6 +465,11 @@ import {
   takeDueReplayComments
 } from './liveChatReplay.js'
 import { isRendered } from '../../helpers/rendered'
+import { tabPresentedKey } from '../../tabs/TabContext'
+
+const autolinker = new Autolinker()
+const router = useRouter()
+const isTabPresented = inject(tabPresentedKey, null)
 
 const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
@@ -508,27 +519,33 @@ let isScrollingToBottom = false
 let userScrollGeneration = 0
 /** @type {number | null} */
 let liveEdgeScrollFrame = null
-/** @type {ReturnType<typeof setTimeout> | null} */
-let scrollToLiveHoldTimer = null
 /**
  * @typedef {object} ReadbackTrimRestore
  * @property {HTMLElement} viewport
  * @property {HTMLElement} contentElement
  * @property {number} previousScrollTop
- * @property {Set<HTMLElement>} leavingElements
  * @property {HTMLElement|null} anchorElement
  * @property {number} anchorOffset
  */
 /** @type {ReadbackTrimRestore|null} */
 let pendingReadbackTrimRestore = null
+/** @type {any[]} */
+let pendingLiveComments = []
+/** @type {number | null} */
+let liveCommentFrame = null
+/** @type {ReturnType<typeof setTimeout> | null} */
+let liveCommentTimer = null
+let lastLiveFlushAt = 0
 /** @type {number | null} */
 let startLiveChatFrame = null
 /** @type {ReturnType<typeof setTimeout> | null} */
 let finishLoadingTimer = null
 let skeletonShownAt = 0
 
-/** Hold auto-follow through the message enter animation (~180ms). */
-const SCROLL_TO_LIVE_HOLD_MS = 220
+/** Coalesce busy chat bursts into ~8 DOM updates/sec while keeping quiet chats next-frame instant. */
+const LIVE_CHAT_BATCH_INTERVAL_MS = 120
+/** Pace offscreen read-back updates more gently while the user reads older messages. */
+const LIVE_CHAT_READBACK_BATCH_INTERVAL_MS = 500
 /** Avoid replacing a fast-loading skeleton before it can be perceived. */
 const MINIMUM_SKELETON_DURATION_MS = 1000
 /** Coalesce the repeated viewport resizes produced by stacked dock transitions. */
@@ -644,15 +661,13 @@ onBeforeUnmount(() => {
   emit('loaded', false)
   isUnmounted = true
   pendingReadbackTrimRestore = null
+  clearPendingLiveComments()
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   if (liveEdgeScrollFrame !== null) {
     cancelAnimationFrame(liveEdgeScrollFrame)
     liveEdgeScrollFrame = null
   }
   stopOutsidePress?.()
-  if (scrollToLiveHoldTimer !== null) {
-    clearTimeout(scrollToLiveHoldTimer)
-    scrollToLiveHoldTimer = null
-  }
   if (startLiveChatFrame !== null) {
     cancelAnimationFrame(startLiveChatFrame)
     startLiveChatFrame = null
@@ -669,6 +684,7 @@ onMounted(() => {
   // Fullscreen docks stop pointer events from bubbling into the player. Capture
   // the event first so clicking another dock can still dismiss this menu.
   stopOutsidePress = listenForOutsidePress(handleChatSettingsClickOutside, true)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
 
   // Setup can finish after a cached continuation has already returned. Starting
   // on the next frame guarantees the loading skeleton is painted before chat
@@ -801,6 +817,16 @@ watch(() => props.fullscreenOverlay, () => {
   }
 })
 
+// Switching back from a background tab or restoring a retained player keeps the
+// same box size under content-visibility:hidden, so ResizeObserver does not fire.
+if (isTabPresented !== null) {
+  watch(isTabPresented, presented => {
+    if (presented && pendingLiveComments.length > 0) {
+      scheduleLiveCommentFlush(true)
+    }
+  }, { flush: 'post' })
+}
+
 /**
  * Keep the live edge glued across dock open/close animations and height shares.
  * Content changes are synchronized immediately, while viewport changes settle
@@ -816,15 +842,20 @@ watch(commentsRef, (element, _previous, onCleanup) => {
   const contentElement = element.querySelector('.liveChatCommentList')
   let viewportResizeTimer = null
   const syncScrollPosition = () => {
-    clampOverlayScrollTop(element, contentElement)
-
-    if (!stayAtBottom) {
-      return
+    if (stayAtBottom) {
+      if (liveEdgeScrollFrame !== null) {
+        cancelAnimationFrame(liveEdgeScrollFrame)
+        liveEdgeScrollFrame = null
+      }
+      scrollOverlayToEnd(element, contentElement)
+    } else {
+      clampOverlayScrollTop(element, contentElement)
     }
-
-    scrollToBottom('instant')
   }
   const viewportResizeObserver = new ResizeObserver(() => {
+    if (pendingLiveComments.length > 0 && isRendered(element) && !document.hidden) {
+      scheduleLiveCommentFlush()
+    }
     if (viewportResizeTimer !== null) {
       clearTimeout(viewportResizeTimer)
     }
@@ -835,11 +866,13 @@ watch(commentsRef, (element, _previous, onCleanup) => {
   })
   const contentResizeObserver = new ResizeObserver(syncScrollPosition)
 
+  element.addEventListener('click', handleChannelLinkClick)
   viewportResizeObserver.observe(element)
   if (contentElement !== null) {
     contentResizeObserver.observe(contentElement)
   }
   onCleanup(() => {
+    element.removeEventListener('click', handleChannelLinkClick)
     viewportResizeObserver.disconnect()
     contentResizeObserver.disconnect()
     if (viewportResizeTimer !== null) {
@@ -882,8 +915,12 @@ function handleStart(initialData) {
     return
   }
 
+  const initialLiveComments = []
   for (const action of initialData.actions) {
-    handleChatAction(action)
+    handleChatAction(action, undefined, initialLiveComments)
+  }
+  if (initialLiveComments.length > 0) {
+    deliverComments(initialLiveComments)
   }
 
   finishLoading()
@@ -927,15 +964,16 @@ function handleChatUpdate(action) {
 /**
  * @param {import('youtubei.js/dist/src/parser/youtube/LiveChat').ChatAction} action
  * @param {number} [offsetMs] the player position this action belongs to, for replays
+ * @param {any[]} [batch] optional array to collect initial live comments into one update
  */
-function handleChatAction(action, offsetMs) {
+function handleChatAction(action, offsetMs, batch) {
   if (action.is(YTNodes.ReplayChatItemAction)) {
     const actionOffsetMs = parseReplayOffsetMs(action.video_offset_time_msec)
 
     replayFetchedUntilMs = Math.max(replayFetchedUntilMs, actionOffsetMs)
 
     for (const replayedAction of action.actions) {
-      handleChatAction(replayedAction, actionOffsetMs)
+      handleChatAction(replayedAction, actionOffsetMs, batch)
     }
 
     return
@@ -958,7 +996,11 @@ function handleChatAction(action, offsetMs) {
   }
 
   if (offsetMs === undefined) {
-    deliverComment(comment)
+    if (batch !== undefined) {
+      batch.push(comment)
+    } else {
+      queueLiveComment(comment)
+    }
   } else {
     pendingReplayComments.push({ offsetMs, comment })
   }
@@ -970,6 +1012,7 @@ function handleChatAction(action, offsetMs) {
  */
 function clearChat() {
   pendingReadbackTrimRestore = null
+  clearPendingLiveComments()
   comments.splice(0, comments.length)
   superChatComments.splice(0, superChatComments.length)
   clearSuperChatTimers()
@@ -1005,8 +1048,9 @@ watch([liveChatFilter, () => props.offline], applyChatFilter)
  */
 function releaseReplayComments() {
   const currentTime = typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime
-  for (const { comment } of takeDueReplayComments(pendingReplayComments, currentTime)) {
-    deliverComment(comment)
+  const due = takeDueReplayComments(pendingReplayComments, currentTime)
+  if (due.length > 0) {
+    deliverComments(due.map(({ comment }) => comment))
   }
 }
 
@@ -1150,34 +1194,136 @@ function parseLiveChatSuperChat(superChat) {
 }
 
 function parseLiveChatMessage(message) {
-  return autolinker.link(parseLocalTextRuns(message.runs ?? [{ text: message.text ?? '' }], 20))
+  const runs = message.runs ?? [{ text: message.text ?? '' }]
+  const html = parseLocalTextRuns(runs, 20)
+  // Endpoint runs can produce URLs even when their label has no punctuation;
+  // skip Autolinker only when no run has an endpoint or linkable characters.
+  const mightHaveLink = runs.some(run =>
+    run.endpoint != null ||
+    (!run.emoji && typeof run.text === 'string' && /[.@:]|\d{3}\D*\d{3}/.test(run.text))
+  )
+  return mightHaveLink ? autolinker.link(html) : html
 }
 
-/**
- * Adds a parsed message to the chat. For replays this happens once the player
- * reaches the position the message was sent at, rather than as soon as it is fetched.
- * @param {any} comment
- */
-function deliverComment(comment) {
-  if (comment.superChat) {
-    superChatComments.unshift(comment)
+function clearPendingLiveComments() {
+  pendingLiveComments = []
+  if (liveCommentFrame !== null) {
+    cancelAnimationFrame(liveCommentFrame)
+    liveCommentFrame = null
+  }
+  if (liveCommentTimer !== null) {
+    clearTimeout(liveCommentTimer)
+    liveCommentTimer = null
+  }
+}
 
-    const timer = setTimeout(() => {
-      superChatTimers.delete(timer)
-      removeFromSuperChat(comment)
-    }, 120000)
-    superChatTimers.add(timer)
+function isChatHidden() {
+  return commentsRef.value !== null && (!isRendered(commentsRef.value) || document.hidden)
+}
+
+function handleVisibilityChange() {
+  if (!document.hidden && pendingLiveComments.length > 0) {
+    scheduleLiveCommentFlush()
+  }
+}
+
+function scheduleLiveCommentFlush(immediate = false) {
+  if (isUnmounted || pendingLiveComments.length === 0 || isChatHidden()) {
+    return
+  }
+  if (immediate && liveCommentTimer !== null) {
+    clearTimeout(liveCommentTimer)
+    liveCommentTimer = null
+  }
+  if (liveCommentFrame !== null || liveCommentTimer !== null) {
+    return
   }
 
-  pushComment(comment)
+  const interval = stayAtBottom ? LIVE_CHAT_BATCH_INTERVAL_MS : LIVE_CHAT_READBACK_BATCH_INTERVAL_MS
+  const remaining = immediate ? 0 : interval - (performance.now() - lastLiveFlushAt)
+  if (remaining <= 0) {
+    liveCommentFrame = requestAnimationFrame(flushPendingLiveComments)
+  } else {
+    liveCommentTimer = setTimeout(() => {
+      liveCommentTimer = null
+      if (!isUnmounted && liveCommentFrame === null && pendingLiveComments.length > 0 && !isChatHidden()) {
+        liveCommentFrame = requestAnimationFrame(flushPendingLiveComments)
+      }
+    }, remaining)
+  }
+}
+
+function flushPendingLiveComments() {
+  liveCommentFrame = null
+  if (isUnmounted || pendingLiveComments.length === 0 || isChatHidden()) {
+    return
+  }
+
+  lastLiveFlushAt = performance.now()
+  const batch = pendingLiveComments
+  pendingLiveComments = []
+  deliverComments(batch, { recordSuperChats: false })
 }
 
 /**
+ * Adds a Super Chat to the top ticker immediately so its presence and expiry
+ * track real time instead of ordinary message batching or background-tab pauses.
  * @param {any} comment
  */
-function pushComment(comment) {
+function recordSuperChat(comment) {
+  if (!comment.superChat) {
+    return
+  }
+
+  superChatComments.unshift(comment)
+
+  const timer = setTimeout(() => {
+    superChatTimers.delete(timer)
+    removeFromSuperChat(comment)
+  }, 120000)
+  superChatTimers.add(timer)
+}
+
+/**
+ * Coalesces bursts of live messages into paced batches so busy streams do not
+ * force a full DOM update and layout on every incoming message.
+ * @param {any} comment
+ */
+function queueLiveComment(comment) {
+  recordSuperChat(comment)
+  pendingLiveComments.push(comment)
+  const cap = stayAtBottom ? MAX_LIVE_CHAT_COMMENTS : MAX_LIVE_CHAT_READBACK_COMMENTS
+  if (pendingLiveComments.length > 2 * cap) {
+    pendingLiveComments = pendingLiveComments.slice(-cap)
+  }
+  scheduleLiveCommentFlush()
+}
+
+/**
+ * Adds parsed messages to the chat in a single reactive update.
+ * @param {any[]} batch
+ * @param {{ recordSuperChats?: boolean }} [options]
+ */
+function deliverComments(batch, { recordSuperChats = true } = {}) {
+  if (batch.length === 0) {
+    return
+  }
+
+  if (recordSuperChats) {
+    for (const comment of batch) {
+      recordSuperChat(comment)
+    }
+  }
+
+  pushComments(batch)
+}
+
+/**
+ * @param {any[]} batch
+ */
+function pushComments(batch) {
   const shouldStayAtBottom = stayAtBottom
-  comments.push(comment)
+  comments.push(...batch)
 
   // Trim before re-anchoring so the anchored scrollTop cannot point past
   // messages that were just removed from the top.
@@ -1206,70 +1352,85 @@ function trimLiveChatComments(limit, preserveScrollAnchor) {
   /** @type {HTMLElement|null} */
   const contentElement = viewport?.querySelector('.liveChatCommentList') ?? null
 
-  if (preserveScrollAnchor && viewport && contentElement) {
-    scheduleReadbackTrimRestore(viewport, contentElement, removeCount)
-  }
+  const needsRestore = preserveScrollAnchor && viewport && contentElement
+    ? captureReadbackTrimRestore(viewport, contentElement, removeCount)
+    : false
 
   comments.splice(0, removeCount)
+
+  if (needsRestore) {
+    nextTick(applyReadbackTrimRestore)
+  }
 }
 
 /**
- * Coalesces message batches into scroll corrections that run after Vue removes
- * each leaving node from the TransitionGroup's layout.
+ * Records the first surviving message's position before Vue removes trimmed
+ * nodes. Returns true when the caller should schedule `applyReadbackTrimRestore`
+ * after mutating `comments`.
  * @param {HTMLElement} viewport
  * @param {HTMLElement} contentElement
  * @param {number} removeCount
+ * @returns {boolean}
  */
-function scheduleReadbackTrimRestore(viewport, contentElement, removeCount) {
+function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
   let restore = pendingReadbackTrimRestore
 
   if (restore == null || restore.viewport !== viewport) {
+    const anchorElement = /** @type {HTMLElement|null} */ (contentElement.children[removeCount] ?? null)
     restore = {
       viewport,
       contentElement,
       previousScrollTop: viewport.scrollTop,
-      leavingElements: new Set(),
-      anchorElement: null,
-      anchorOffset: 0,
+      anchorElement,
+      anchorOffset: anchorElement?.offsetTop ?? 0
     }
     pendingReadbackTrimRestore = restore
+    return true
   }
 
-  const retainedElements = Array.from(contentElement.children)
-    .filter(element => !restore.leavingElements.has(/** @type {HTMLElement} */ (element)))
-  for (const element of retainedElements.slice(0, removeCount)) {
-    restore.leavingElements.add(/** @type {HTMLElement} */ (element))
-  }
-
+  const currentIndex = restore.anchorElement
+    ? Array.prototype.indexOf.call(contentElement.children, restore.anchorElement)
+    : -1
+  const nextAnchor = /** @type {HTMLElement|null} */ (
+    currentIndex >= 0 ? contentElement.children[currentIndex + removeCount] ?? null : null
+  )
   restore.previousScrollTop = viewport.scrollTop
-  restore.anchorElement = /** @type {HTMLElement|null} */ (retainedElements[removeCount] ?? null)
-  restore.anchorOffset = restore.anchorElement?.offsetTop ?? 0
+  restore.anchorElement = nextAnchor
+  restore.anchorOffset = nextAnchor?.offsetTop ?? 0
+  return false
+}
+
+function applyReadbackTrimRestore() {
+  const restore = pendingReadbackTrimRestore
+  pendingReadbackTrimRestore = null
+  if (restore == null || isUnmounted || commentsRef.value !== restore.viewport) {
+    return
+  }
+
+  const nextScrollTop = restore.anchorElement == null || !restore.anchorElement.isConnected
+    ? restore.previousScrollTop
+    : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
+  restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop), restore.contentElement)
 }
 
 /**
- * @param {HTMLElement} element
+ * Delegated click handler for plain channel anchors so the message list avoids
+ * mounting hundreds of RouterLink component instances.
+ * @param {MouseEvent} event
  */
-function onLiveChatMessageLeft(element) {
-  const restore = pendingReadbackTrimRestore
-  if (restore == null || !restore.leavingElements.delete(element)) {
+function handleChannelLinkClick(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) {
     return
   }
-  if (commentsRef.value !== restore.viewport) {
-    pendingReadbackTrimRestore = null
+  const link = event.target instanceof Element ? event.target.closest('a.channelName[href^="#/channel/"]') : null
+  if (link === null) {
     return
   }
-
-  const nextScrollTop = restore.anchorElement == null
-    ? restore.previousScrollTop
-    : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
-  restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop))
-  clampOverlayScrollTop(restore.viewport, restore.contentElement)
-
-  restore.previousScrollTop = restore.viewport.scrollTop
-  restore.anchorOffset = restore.anchorElement?.offsetTop ?? 0
-  if (restore.leavingElements.size === 0 && pendingReadbackTrimRestore === restore) {
-    pendingReadbackTrimRestore = null
-  }
+  event.preventDefault()
+  router.push({
+    path: link.getAttribute('href').slice(1),
+    state: link.dataset.tabTitle ? { tabTitle: link.dataset.tabTitle } : undefined
+  })
 }
 
 /**
@@ -1338,38 +1499,28 @@ function onScroll() {
   const isAtBottom = liveChatComments.scrollHeight - liveChatComments.scrollTop - liveChatComments.clientHeight <= 1
 
   if (isAtBottom) {
+    const returningToLiveEdge = !stayAtBottom
     stayAtBottom = true
-    // Keep the programmatic follow flag for the enter-animation hold window.
-    if (scrollToLiveHoldTimer === null) {
-      isScrollingToBottom = false
-    }
+    isScrollingToBottom = false
     showScrollToBottom.value = false
+    if (returningToLiveEdge && pendingLiveComments.length > 0) {
+      scheduleLiveCommentFlush(true)
+    }
   } else if (!isScrollingToBottom) {
     // Scroll events are also emitted while a replay seek replaces the list and
-    // while message/dock animations reflow it. Only explicit user input should
-    // cancel live-edge following; stopScrollingToBottom handles wheel, pointer,
-    // and keyboard input before the resulting scroll event arrives.
+    // while dock animations reflow it. Only explicit user input should cancel
+    // live-edge following; stopScrollingToBottom handles wheel, pointer, and
+    // keyboard input before the resulting scroll event arrives.
     showScrollToBottom.value = !stayAtBottom && liveChatComments.scrollHeight > liveChatComments.clientHeight
   }
 }
 
 function onScrollEnd() {
-  // Programmatic follow uses a hold timer through the enter animation; don't let
-  // an intermediate scrollend drop stayAtBottom early.
-  if (scrollToLiveHoldTimer !== null) {
-    return
-  }
-
   isScrollingToBottom = false
   onScroll()
 }
 
 function stopScrollingToBottom() {
-  if (scrollToLiveHoldTimer !== null) {
-    clearTimeout(scrollToLiveHoldTimer)
-    scrollToLiveHoldTimer = null
-  }
-
   isScrollingToBottom = false
   stayAtBottom = false
   userScrollGeneration++
@@ -1438,16 +1589,8 @@ function hideSuperChat() {
 }
 
 /**
- * Enter animation can leave the viewport short of the live edge for a frame;
- * re-pin once the new message has finished sliding in.
- */
-function onLiveChatMessageEntered() {
-  scheduleLiveEdgeScroll()
-}
-
-/**
- * Replay batches and their enter hooks can request hundreds of identical forced
- * scrollbar measurements. Measure once per frame, after Vue renders the batch.
+ * Replay batches and live flushes coalesce into one scroll correction per frame,
+ * after Vue renders the batch.
  */
 function scheduleLiveEdgeScroll() {
   if (liveEdgeScrollFrame !== null || !stayAtBottom) {
@@ -1475,42 +1618,25 @@ function scrollToBottom(behavior = scrollingBehaviour.value) {
     return
   }
 
+  const returningToLiveEdge = !stayAtBottom
   stayAtBottom = true
-  isScrollingToBottom = true
   showScrollToBottom.value = false
-
-  if (scrollToLiveHoldTimer !== null) {
-    clearTimeout(scrollToLiveHoldTimer)
-    scrollToLiveHoldTimer = null
+  if (returningToLiveEdge && pendingLiveComments.length > 0) {
+    scheduleLiveCommentFlush(true)
   }
 
-  const top = liveChatComments.scrollHeight
   const contentElement = liveChatComments.querySelector('.liveChatCommentList')
 
   if (behavior === 'instant' || behavior === 'auto') {
-    // Jump to the new end and clamp it to the rendered comments, replacing a
-    // pre-teleport / pre-trim position.
-    restoreOverlayScrollTop(liveChatComments, top)
-    clampOverlayScrollTop(liveChatComments, contentElement)
-    scrollToLiveHoldTimer = setTimeout(() => {
-      scrollToLiveHoldTimer = null
-      if (commentsRef.value !== liveChatComments) {
-        return
-      }
-
-      if (stayAtBottom) {
-        restoreOverlayScrollTop(liveChatComments, liveChatComments.scrollHeight)
-        clampOverlayScrollTop(liveChatComments, contentElement)
-      }
-
-      isScrollingToBottom = false
-      onScroll()
-    }, SCROLL_TO_LIVE_HOLD_MS)
+    isScrollingToBottom = false
+    // Jump straight to the rendered comments end and update the scrollbar once.
+    scrollOverlayToEnd(liveChatComments, contentElement)
     return
   }
 
+  isScrollingToBottom = true
   liveChatComments.scrollTo({
-    top,
+    top: liveChatComments.scrollHeight,
     behavior
   })
 }

@@ -6,6 +6,7 @@
     :srcset="srcset || undefined"
     :src="imageUrl || undefined"
     :alt="$attrs.alt ?? ''"
+    decoding="async"
     :class="{ downloadedContent: showsDownload }"
     :style="hasLoaded ? null : {
       position: 'absolute', visibility: 'hidden', pointerEvents: 'none', inlineSize: '1px', blockSize: '1px'
@@ -83,6 +84,11 @@ const props = defineProps({
   sizes: {
     type: String,
     default: null
+  },
+  /** Disable shimmer animation on high-churn tiny avatars such as live chat. */
+  shimmer: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -111,7 +117,7 @@ const isLoading = computed(() => !hasLoaded.value && !hasFailed.value && !!prefe
 const fallbackIconName = computed(() => Array.isArray(props.fallbackIcon) ? props.fallbackIcon[1] : props.fallbackIcon)
 const isAvatar = computed(() => fallbackIconName.value === 'circle-user')
 // Keep semantic badges and action icons legible while their images load.
-const useSkeleton = computed(() => !['user-check', 'link', 'magnifying-glass'].includes(fallbackIconName.value))
+const useSkeleton = computed(() => props.shimmer && !['user-check', 'link', 'magnifying-glass'].includes(fallbackIconName.value))
 let currentSource = preferredSource.value
 let hasRetried = false
 let retryPending = false

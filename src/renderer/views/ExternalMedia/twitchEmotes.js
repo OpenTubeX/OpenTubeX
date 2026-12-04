@@ -133,9 +133,14 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark) {
     }
   }
 
+  if (!twitchEmotes?.length) {
+    addWords(text)
+    return hasEmotes ? parts : null
+  }
+
   const characters = Array.from(text)
   let position = 0
-  for (const range of twitchEmotes ?? []) {
+  for (const range of twitchEmotes) {
     if (range.start < position || range.end >= characters.length) continue
     addWords(characters.slice(position, range.start).join(''))
     addEmote(getTwitchEmote(range.id, characters.slice(range.start, range.end + 1).join(''), dark))

@@ -91,6 +91,31 @@ for (const authorName of [{ simpleText: '@donor' }]) {
   })
 }
 
+test('links endpoint runs even when their label has no punctuation', () => {
+  const linked = []
+  const parseWithAutolinker = componentFunction('parseLiveChatMessage', {
+    autolinker: {
+      link: text => {
+        linked.push(text)
+        return `<linked>${text}</linked>`
+      }
+    }
+  })
+
+  const parsed = parseWithAutolinker({
+    runs: [{
+      text: 'Watch',
+      endpoint: {
+        metadata: { page_type: 'WEB_PAGE_TYPE_WATCH', url: '/watch?v=dQw4w9WgXcQ' },
+        payload: { videoId: 'dQw4w9WgXcQ' }
+      }
+    }]
+  })
+
+  assert.equal(linked.length, 1)
+  assert.match(parsed, /^<linked>/)
+})
+
 test('marks live-chat authors with a VERIFIED badge as verified', () => {
   const message = new YTNodes.LiveChatTextMessage({
     id: 'message-id',

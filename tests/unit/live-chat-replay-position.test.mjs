@@ -28,11 +28,12 @@ function setup(t, isReplay = true, ready = true) {
     pendingReadbackTrimRestore: null,
     isUnmounted: false,
     superChatComments: [],
+    clearPendingLiveComments: () => {},
     clearSuperChatTimers: () => {},
     showSuperChat: { value: false },
     pendingReplayComments: [{ offsetMs: 12_000, comment: 'next message' }],
     replayFetchedUntilMs: 30_000,
-    deliverComment: comment => comments.push(comment),
+    deliverComments: batch => comments.push(...batch),
     requestMoreReplayComments: () => { polls++ },
   })
   scope.run(() => runInContext(`${clearChat}\n${positionUpdates}`, context))
