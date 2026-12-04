@@ -140,6 +140,38 @@
   inline-size: calc(100% - 24px);
 }
 
+/* Warnings above a section's settings: a Material 3 tonal container with
+   body text, and an icon centered on the first line however the text wraps. */
+.settingsSection > .sectionBody > :deep(.settingsNotice) {
+  --settings-notice-color: oklch(78% 0.16 75deg);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-inline-size: 680px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: var(--shape-corner-large);
+  background-color: color-mix(in srgb, var(--settings-notice-color) 14%, transparent);
+  color: var(--primary-text-color);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.settingsSection > .sectionBody > :deep(.settingsNotice > .settingsNoticeIcon) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  inline-size: 20px;
+
+  /* Icons reset their line height to 1, so take the notice's to make 1lh one line of its text. */
+  line-height: inherit;
+  block-size: 1lh;
+
+  /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
+  color: oklch(from var(--primary-text-color) clamp(0.5, l, 0.82) 0.15 75deg);
+}
+
 /* A nested card that ends the section keeps the same 20px from its bottom
    edge, which already pads the content by 8px. */
 .settingsSection > .sectionBody > :deep(.settingsCard:last-child) {

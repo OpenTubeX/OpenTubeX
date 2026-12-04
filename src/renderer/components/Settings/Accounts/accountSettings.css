@@ -1,32 +1,5 @@
 /* The account settings of the services the app signs in to. */
 
-.accountWarning {
-  --warning-color: oklch(78% 0.16 75deg);
-
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  box-sizing: border-box;
-  margin-block: 0 1rem;
-  margin-inline: auto;
-  max-inline-size: 680px;
-  padding-block: 12px;
-  padding-inline: 14px;
-  border: 1px solid color-mix(in srgb, var(--warning-color) 45%, transparent);
-  border-radius: var(--shape-corner-medium);
-  background-color: color-mix(in srgb, var(--warning-color) 12%, var(--card-bg-color));
-  color: var(--primary-text-color);
-  line-height: 1.4;
-}
-
-.accountWarningIcon {
-  flex: none;
-  margin-block-start: 0.15em;
-
-  /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
-  color: oklch(from var(--primary-text-color) clamp(0.5, l, 0.82) 0.15 75deg);
-}
-
 /* Centered below its heading, and narrow enough that a selected
    channel's check stays close to its name. The section pads it by 20px on each side. */
 .profileList {

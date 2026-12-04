@@ -3,10 +3,10 @@
     :title="t('Settings.Twitch Account Settings.Twitch Account Settings')"
     :icon="['fab', 'twitch']"
   >
-    <p class="accountWarning settingsNotice">
+    <p class="settingsNotice">
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
-        class="accountWarningIcon"
+        class="settingsNoticeIcon"
         aria-hidden="true"
       />
       <span>{{ t('Settings.Twitch Account Settings.Unofficial App Warning') }}</span>

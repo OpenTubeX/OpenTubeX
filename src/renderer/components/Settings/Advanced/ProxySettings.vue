@@ -3,18 +3,17 @@
     :title="$t('Settings.Proxy Settings.Proxy Settings')"
     :icon="['fas', 'network-wired']"
   >
-    <FtFlexBox
+    <p
       v-if="useProxy"
-      class="settingsFlexStart500px"
+      class="settingsNotice"
     >
-      <p class="proxy-warning">
-        <FtIcon
-          :icon="['fas', 'circle-exclamation']"
-          class="warning-icon"
-        />
-        {{ $t('Settings.Proxy Settings.Proxy Warning') }}
-      </p>
-    </FtFlexBox>
+      <FtIcon
+        :icon="['fas', 'triangle-exclamation']"
+        class="settingsNoticeIcon"
+        aria-hidden="true"
+      />
+      <span>{{ $t('Settings.Proxy Settings.Proxy Warning') }}</span>
+    </p>
     <div class="settingsRows">
       <FtSettingsRow
         :title="$t('Settings.Proxy Settings.Enable Tor / Proxy')"
