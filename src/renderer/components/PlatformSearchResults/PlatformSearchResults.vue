@@ -2,20 +2,22 @@
   <div class="platformSearch">
     <FtLoader v-if="loading && results.length === 0" />
     <template v-else>
-      <p
+      <FtStatusMessage
         v-if="error"
-        class="searchStatus"
         role="alert"
+        :compact="results.length > 0"
+        v-bind="platformErrorAppearance(error.cause)"
+        :message="canPassBrowserCheck(error.cause) ? t('Platforms.Browser Check', { platform: platform.name }) : t('Platforms.Load Error', { platform: platform.name })"
       >
-        {{ canPassBrowserCheck(error.cause) ? t('Platforms.Browser Check', { platform: platform.name }) : t('Platforms.Load Error', { platform: platform.name }) }}
-      </p>
-      <!-- Later pages try again with their next page button, unless a check fails them -->
-      <FtFlexBox v-if="error && (results.length === 0 || canPassBrowserCheck(error.cause))">
+        <!-- Later pages try again with their next page button, unless a check fails them -->
         <PlatformRetryButton
+          v-if="results.length === 0 || canPassBrowserCheck(error.cause)"
           :error="error.cause"
+          variant="filled"
+          theme="primary"
           @retry="search(error.more)"
         />
-      </FtFlexBox>
+      </FtStatusMessage>
       <PlatformResultList
         appear
         :results="results"
@@ -55,12 +57,12 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import PlatformResultList from '../PlatformResultList/PlatformResultList.vue'
 import PlatformRetryButton from '../PlatformRetryButton/PlatformRetryButton.vue'
 
-import { canPassBrowserCheck, getPlatformFetch } from '../../helpers/platformFetch'
+import { canPassBrowserCheck, getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 
 const props = defineProps({

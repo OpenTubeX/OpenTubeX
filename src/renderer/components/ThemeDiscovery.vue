@@ -22,19 +22,28 @@
         :aria-busy="loading"
       >
         <div ref="content">
-          <p
+          <!-- After a failed later page, the load more button below tries again -->
+          <FtStatusMessage
             v-if="loadFailed"
-            class="discoveryMessage"
             role="alert"
+            :compact="entries.length > 0"
+            :message="t('Theme Discovery.Load Error')"
           >
-            {{ t('Theme Discovery.Load Error') }}
-          </p>
-          <p
+            <FtButton
+              v-if="refreshFailed"
+              :label="t('User Playlists.SinglePlaylistView.Retry')"
+              :icon="['fas', 'arrows-rotate']"
+              variant="filled"
+              theme="primary"
+              @click="load(true)"
+            />
+          </FtStatusMessage>
+          <FtStatusMessage
             v-if="!loading && !loadFailed && entries.length === 0"
-            class="discoveryMessage"
-          >
-            {{ t('Theme Discovery.No Themes') }}
-          </p>
+            tone="neutral"
+            :icon="['fas', 'palette']"
+            :message="t('Theme Discovery.No Themes')"
+          />
           <div class="themeGallery">
             <article
               v-for="entry in entries"
@@ -116,7 +125,7 @@
             :tab-loading-indicator="false"
           />
           <FtButton
-            v-if="!loading && hasMore && (!autoLoad || loadFailed)"
+            v-if="!loading && hasMore && (!autoLoad || loadFailed) && !refreshFailed"
             class="loadMore"
             :label="t('Theme Discovery.Load More')"
             :icon="['fas', 'plus']"
@@ -215,6 +224,7 @@ import { Zoom } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/zoom'
 import FtButton from './FtButton/FtButton.vue'
+import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import FtRetryImage from './FtRetryImage.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
 import FtIconButton from './FtIconButton/FtIconButton.vue'
@@ -233,6 +243,8 @@ const { t } = useI18n()
 const entries = ref([])
 const loading = ref(false)
 const loadFailed = ref(false)
+/** Whether the failed request loaded the first page, which Retry loads again, rather than the next one */
+const refreshFailed = ref(false)
 const hasMore = ref(false)
 const installing = ref(null)
 const preview = ref(null)
@@ -290,6 +302,7 @@ async function load(refresh) {
   controller = request
   loading.value = true
   loadFailed.value = false
+  refreshFailed.value = false
   try {
     const result = await loadThemeFeed(refresh ? 1 : page, AbortSignal.any([
       request.signal, AbortSignal.timeout(20_000)
@@ -307,7 +320,10 @@ async function load(refresh) {
     }
     hasMore.value = result.hasMore
   } catch {
-    if (!request.signal.aborted) loadFailed.value = true
+    if (!request.signal.aborted) {
+      loadFailed.value = true
+      refreshFailed.value = refresh
+    }
   } finally {
     if (controller === request) {
       loading.value = false
@@ -379,11 +395,6 @@ async function install(entry) {
   flex-shrink: 0;
   justify-content: flex-end;
   padding: 16px;
-}
-
-.discoveryMessage {
-  padding-block: 24px;
-  text-align: center;
 }
 
 .discoveryScroller {

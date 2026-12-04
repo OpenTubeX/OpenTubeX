@@ -1,21 +1,19 @@
 <template>
-  <p
+  <FtStatusMessage
     v-if="useRssFeeds"
-    class="message"
-  >
-    {{
-      t('Subscriptions.Posts.RSS Message', {
-        rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
-        hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts')
-      })
-    }}
-  </p>
-  <p
+    tone="neutral"
+    :icon="['fas', 'rss']"
+    :message="t('Subscriptions.Posts.RSS Message', {
+      rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
+      hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts')
+    })"
+  />
+  <FtStatusMessage
     v-if="postsUnavailable"
-    class="message"
-  >
-    {{ t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') }) }}
-  </p>
+    tone="neutral"
+    :icon="['fas', 'server']"
+    :message="t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
+  />
   <SubscriptionsTabUi
     ref="tabUi"
     :is-loading="isLoading"
@@ -32,6 +30,7 @@
 import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from '../SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../../store/index'
@@ -330,5 +329,3 @@ defineExpose({
   hasNewContent
 })
 </script>
-
-<style scoped src="./SubscriptionPosts.css" />

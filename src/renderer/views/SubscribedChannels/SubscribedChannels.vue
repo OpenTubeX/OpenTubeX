@@ -75,20 +75,14 @@
         class="groupBar"
         panel-id="subscribedChannelsList"
       />
-      <ft-flex-box
+      <FtStatusMessage
         v-if="activeChannelEntries.length === 0"
         class="emptyState"
-      >
-        <p class="message">
-          {{ emptyMessage }}
-        </p>
-        <p
-          v-if="selectedPlatform !== 'youtube'"
-          class="description"
-        >
-          {{ emptyDescription }}
-        </p>
-      </ft-flex-box>
+        tone="neutral"
+        :icon="['fas', 'users']"
+        :message="emptyMessage"
+        :description="selectedPlatform !== 'youtube' ? emptyDescription : ''"
+      />
       <template v-else>
         <!-- Moves only animate while reordering, as the transition measures every card -->
         <component
@@ -234,6 +228,7 @@ import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, getOriginalChannelName, parseLocalChannelHeader } from '../../helpers/api/local'

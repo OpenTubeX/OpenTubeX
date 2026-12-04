@@ -31,7 +31,7 @@ test('stops showing the auto-load spinner when a hashtag has no more videos', as
   await expect(page.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
 })
 
-test('does not offer to fetch more after the initial hashtag request fails', async ({ page }) => {
+test('shows a failed initial hashtag request as an error that can be retried', async ({ page }) => {
   await page.route('**/api/v1/hashtag/**', async (route) => {
     await route.fulfill({ status: 500, json: { error: 'test failure' } })
   })
@@ -41,8 +41,17 @@ test('does not offer to fetch more after the initial hashtag request fails', asy
 
   await openHashtag(page, 'request-failure')
   await failedResponse
-  await expect(page.getByText('This hashtag does not currently have any videos')).toBeVisible()
+  await expect(page.getByText('The videos of this hashtag could not be loaded.')).toBeVisible()
+  await expect(page.getByText('This hashtag does not currently have any videos')).toHaveCount(0)
   await expect(page.locator('.ft-auto-load-next-page-wrapper')).toHaveCount(0)
+
+  await page.unroute('**/api/v1/hashtag/**')
+  await page.route('**/api/v1/hashtag/**', async (route) => {
+    await route.fulfill({ json: { results: [] } })
+  })
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('This hashtag does not currently have any videos')).toBeVisible()
+  await expect(page.getByText('The videos of this hashtag could not be loaded.')).toHaveCount(0)
 })
 
 /**

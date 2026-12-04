@@ -85,22 +85,17 @@
       </section>
     </FtCard>
 
-    <FtCard
+    <FtStatusMessage
       v-if="allSectionsHidden || (activityReady && !hasVisibleActivity)"
+      card
       class="emptyState"
+      tone="neutral"
+      :icon="['fas', 'clapperboard']"
+      :message="allSectionsHidden ? t('Home Page.All sections hidden') : t('Home Page.Nothing here yet')"
+      :description="allSectionsHidden ? t('Home Page.All sections hidden description') : t('Home Page.Empty description')"
     >
-      <FtIcon :icon="['fas', 'clapperboard']" />
-      <h2>
-        {{ allSectionsHidden ? t('Home Page.All sections hidden') : t('Home Page.Nothing here yet') }}
-      </h2>
-      <p>
-        {{ allSectionsHidden ? t('Home Page.All sections hidden description') : t('Home Page.Empty description') }}
-      </p>
       <!-- A remote can't reach the header's search, nor easily the settings. -->
-      <FtFlexBox
-        v-if="tvLayout && !allSectionsHidden"
-        class="emptyStateActions"
-      >
+      <template v-if="tvLayout && !allSectionsHidden">
         <FtButton
           v-if="!store.getters.getHideSearchBar"
           :label="t('Search Bar.Search')"
@@ -114,8 +109,8 @@
           text-color="var(--primary-text-color)"
           @click="openSubscriptionImport"
         />
-      </FtFlexBox>
-    </FtCard>
+      </template>
+    </FtStatusMessage>
 
     <template
       v-for="section in renderedSections"
@@ -236,21 +231,35 @@
           </div>
         </div>
         <template v-if="recommendationsEnabled">
-          <p
+          <FtStatusMessage
             v-if="!recommendationsHaveHistory"
-            class="recommendationStatus"
             role="status"
-          >
-            {{ t('Home Page.Recommendations need history') }}
-          </p>
+            tone="neutral"
+            :icon="['fas', 'clock-rotate-left']"
+            :message="t('Home Page.Recommendations need history')"
+          />
           <FtLoader v-else-if="recommendationsLoading && recommendations.length === 0" />
-          <p
-            v-else-if="recommendations.length === 0"
-            class="recommendationStatus"
+          <FtStatusMessage
+            v-else-if="recommendations.length === 0 && recommendationsError"
             role="status"
+            :message="t('Home Page.Recommendations unavailable')"
           >
-            {{ recommendationsError ? t('Home Page.Recommendations unavailable') : t('Home Page.No recommendations') }}
-          </p>
+            <FtButton
+              :label="t('User Playlists.SinglePlaylistView.Retry')"
+              :icon="['fas', 'arrows-rotate']"
+              variant="filled"
+              theme="primary"
+              :disabled="recommendationsLoading"
+              @click="refreshRecommendations"
+            />
+          </FtStatusMessage>
+          <FtStatusMessage
+            v-else-if="recommendations.length === 0"
+            role="status"
+            tone="neutral"
+            :icon="['fas', 'circle-play']"
+            :message="t('Home Page.No recommendations')"
+          />
           <FtAutoGrid
             v-else
             :key="recommendationFeedVersion"
@@ -614,8 +623,8 @@ import FtBlockedItem from '../../components/FtBlockedItem/FtBlockedItem.vue'
 import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'

@@ -41,6 +41,18 @@ export function canPassBrowserCheck(error) {
     error instanceof PlatformBrowserCheckError && error.platform === 'rumble'
 }
 
+/**
+ * The tone and icon of the error state for a failed platform request.
+ * @param {unknown} error
+ * @param {boolean} [notFound] whether the page does not exist
+ * @returns {{ tone: 'error' | 'neutral', icon: string[] }}
+ */
+export function platformErrorAppearance(error, notFound = false) {
+  if (notFound) return { tone: 'neutral', icon: ['fas', 'link-slash'] }
+  if (canPassBrowserCheck(error)) return { tone: 'neutral', icon: ['fas', 'shield-halved'] }
+  return { tone: 'error', icon: ['fas', 'circle-exclamation'] }
+}
+
 /** @type {Promise<void> | null} */
 let pendingBrowserCheck = null
 

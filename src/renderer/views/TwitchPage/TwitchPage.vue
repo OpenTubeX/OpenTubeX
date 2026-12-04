@@ -75,39 +75,38 @@
           @change="updateRoute"
         />
         <FtLoader v-if="browseLoading" />
-        <template v-else-if="browseError">
-          <p
-            class="message"
-            role="alert"
-          >
-            {{ t('Platforms.Load Error', { platform: twitch.name }) }}
-          </p>
-          <FtFlexBox>
-            <FtButton
-              :label="t('User Playlists.SinglePlaylistView.Retry')"
-              :icon="['fas', 'arrows-rotate']"
-              @click="loadBrowse"
-            />
-          </FtFlexBox>
-        </template>
+        <FtStatusMessage
+          v-else-if="browseError"
+          role="alert"
+          :message="t('Platforms.Load Error', { platform: twitch.name })"
+        >
+          <FtButton
+            :label="t('User Playlists.SinglePlaylistView.Retry')"
+            :icon="['fas', 'arrows-rotate']"
+            variant="filled"
+            theme="primary"
+            @click="loadBrowse"
+          />
+        </FtStatusMessage>
         <template v-else-if="currentTab === 'following'">
           <!-- The lists have every channel followed when the tab loaded, so
                unfollowing the last one keeps its card to follow it again -->
-          <p
+          <FtStatusMessage
             v-if="following.live.length === 0 && following.offline.length === 0"
-            class="message"
-          >
-            {{ t('Twitch Page.No Followed Channels') }}
-          </p>
+            tone="neutral"
+            :icon="['fas', 'users']"
+            :message="t('Twitch Page.No Followed Channels')"
+          />
           <template v-else>
             <section data-twitch-following="live">
               <h3>{{ t('Global.Live') }}</h3>
-              <p
+              <FtStatusMessage
                 v-if="following.live.length === 0"
-                class="message"
-              >
-                {{ t('Twitch Page.No Followed Channels Live') }}
-              </p>
+                compact
+                tone="neutral"
+                :icon="['fas', 'tower-broadcast']"
+                :message="t('Twitch Page.No Followed Channels Live')"
+              />
               <PlatformResultList
                 v-else
                 appear
@@ -127,12 +126,12 @@
           </template>
         </template>
         <template v-else>
-          <p
+          <FtStatusMessage
             v-if="browseResults.length === 0"
-            class="message"
-          >
-            {{ t('Platforms.Empty Tab') }}
-          </p>
+            tone="neutral"
+            :icon="['fas', 'box-archive']"
+            :message="t('Platforms.Empty Tab')"
+          />
           <!-- Each tab and set of filters mounts its own list, so it enters
                like channel tabs do instead of reflowing the previous grid -->
           <PlatformResultList
@@ -154,7 +153,7 @@ import { FtIcon } from '@opentubex/icons'
 
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'

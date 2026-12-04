@@ -144,12 +144,6 @@
   flex: 1;
 }
 
-.transcriptMessage {
-  color: var(--tertiary-text-color);
-  margin-block: 24px 8px;
-  text-align: center;
-}
-
 .transcriptSegments {
   --transcript-fade-size: 16px;
   --transcript-scrollbar-reserve: 14px;

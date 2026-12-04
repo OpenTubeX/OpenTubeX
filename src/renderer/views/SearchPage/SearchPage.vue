@@ -120,13 +120,13 @@
             />
           </template>
         </div>
-        <p
+        <FtStatusMessage
           v-if="cookieSearchFailed"
-          class="searchStatus"
+          compact
+          class="cookieSearchFailed"
           role="alert"
-        >
-          {{ t('Search Filters.Cookie Search Failed') }}
-        </p>
+          :message="t('Search Filters.Cookie Search Failed')"
+        />
         <FtElementList
           appear
           :data="visibleResults"
@@ -149,27 +149,48 @@
             <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t("Search Filters.Fetch more results") }}
           </div>
         </FtAutoLoadNextPageWrapper>
-        <p
-          v-else-if="searchSucceeded && !searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
+        <FtStatusMessage
+          v-else-if="showsEmptySearch"
           class="searchStatus"
           role="status"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="t('Channel.Your search results have returned 0 results')"
+          :description="isEmptyLocalSearch && !showFamilyFriendlyOnly ? t('Search Filters.Possible Age Restriction Hint') : ''"
         >
-          {{ exhaustedSearchMessage }}
-        </p>
+          <FtButton
+            v-if="showCookieRetryWithoutNotice"
+            :label="t('Video.Try With Configured Cookies')"
+            :icon="['fas', 'cookie']"
+            variant="filled"
+            theme="primary"
+            :disabled="isRetryingWithCookies"
+            @click="retrySearchWithCookies"
+          />
+        </FtStatusMessage>
         <p
-          v-if="isEmptyLocalSearch && !searchNotice && !showFamilyFriendlyOnly && !isRetryingWithCookies"
-          class="searchHint"
+          v-else-if="searchSucceeded && !searchNotice && !cookieSearchFailed && !isRetryingWithCookies"
+          class="searchEnd"
+          role="status"
         >
-          {{ t('Search Filters.Possible Age Restriction Hint') }}
+          {{ t('Search Filters.There are no more results for this search') }}
         </p>
-        <FtButton
-          v-if="showCookieRetryWithoutNotice"
-          class="searchRetryButton"
-          :label="t('Video.Try With Configured Cookies')"
-          :icon="['fas', 'cookie']"
-          :disabled="isRetryingWithCookies"
-          @click="retrySearchWithCookies"
-        />
+        <template v-if="!showsEmptySearch">
+          <p
+            v-if="isEmptyLocalSearch && !searchNotice && !showFamilyFriendlyOnly && !isRetryingWithCookies"
+            class="searchHint"
+          >
+            {{ t('Search Filters.Possible Age Restriction Hint') }}
+          </p>
+          <FtButton
+            v-if="showCookieRetryWithoutNotice"
+            class="searchRetryButton"
+            :label="t('Video.Try With Configured Cookies')"
+            :icon="['fas', 'cookie']"
+            :disabled="isRetryingWithCookies"
+            @click="retrySearchWithCookies"
+          />
+        </template>
         <FtLoader
           v-if="isRetryingWithCookies && !searchNotice && !isLoadingMore"
           :label="t('Search Filters[&quot;Fetching results. Please wait&quot;]')"
@@ -188,6 +209,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
@@ -305,9 +327,9 @@ const visibleResults = computed(() => withoutLowViewSearchResults(
   withoutWatchedDiscoveryVideos(shownResults.value, store.getters),
   minimumViews.value
 ))
-const exhaustedSearchMessage = computed(() => visibleResults.value.length === 0
-  ? t('Channel.Your search results have returned 0 results')
-  : t('Search Filters.There are no more results for this search'))
+/** Whether the search found nothing, which the empty state explains with its hint and retry */
+const showsEmptySearch = computed(() => searchSucceeded.value && visibleResults.value.length === 0 &&
+  !searchNotice.value && !cookieSearchFailed.value && !isRetryingWithCookies.value)
 
 /** @type {import('vue').ComputedRef<any[]>} */
 const sessionSearchHistory = computed(() => store.getters.getSessionSearchHistory)

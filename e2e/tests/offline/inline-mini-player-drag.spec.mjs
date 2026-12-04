@@ -496,7 +496,7 @@ test.describe('browsing scroll during mobile minimize', () => {
         await expect(player).toHaveAttribute('data-inline-mini-drag', '')
         const held = await history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
         if (trigger === 'replace') {
-          await expect(history.locator('.message')).toBeVisible()
+          await expect(history.locator('.statusMessage')).toBeVisible()
           await expect(history.locator('.ft-list-video')).toHaveCount(0)
         } else {
           expect(held.end, 'the shortened page must not leave an empty preview').toBeGreaterThan(held.viewport - 200)

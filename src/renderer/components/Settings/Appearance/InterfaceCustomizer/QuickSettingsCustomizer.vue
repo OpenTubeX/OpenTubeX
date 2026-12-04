@@ -155,12 +155,14 @@
       </ul>
     </li>
   </ul>
-  <p
+  <FtStatusMessage
     v-else
     class="emptyState"
-  >
-    {{ t('Settings.No Settings Found') }}
-  </p>
+    compact
+    tone="neutral"
+    :icon="['fas', 'magnifying-glass']"
+    :message="t('Settings.No Settings Found')"
+  />
   <p
     class="reorderStatus"
     role="status"
@@ -179,6 +181,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../../FtButton/FtButton.vue'
 import FtInput from '../../../FtInput/FtInput.vue'
+import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
@@ -564,8 +567,6 @@ function resetQuickSettings() {
 }
 
 .emptyState {
-  color: var(--secondary-text-color);
-  margin-block: 24px;
-  text-align: center;
+  margin-block: 16px;
 }
 </style>

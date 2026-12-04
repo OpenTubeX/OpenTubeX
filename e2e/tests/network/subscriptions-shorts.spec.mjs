@@ -49,7 +49,7 @@ test('subscription refresh uses YouTube selected Shorts thumbnails', async ({ pa
     // Only a refresh that finished and reported an empty feed is the API
     // withholding the Shorts. Shorts that never render without that message
     // are a real failure, so they fall through to the assertion below.
-    const emptyFeed = page.locator('.message', { hasText: 'does not have any videos' })
+    const emptyFeed = page.locator('.statusMessageText', { hasText: 'does not have any videos' })
     const confirmedEmpty = await emptyFeed.waitFor({ state: 'visible', timeout: 15_000 })
       .then(() => true, () => false)
     test.skip(confirmedEmpty, 'the live API kept answering with an empty Shorts tab')

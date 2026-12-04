@@ -477,26 +477,11 @@
   }
 }
 
-.message {
-  color: var(--tertiary-text-color);
-}
-
-// Emphasize empty states, not error details.
-.message:not(.errorStateContent > .message) {
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 .playlistErrorState {
-  margin: auto;
+  flex: 1;
+  margin: 0;
 }
 
-.errorStateContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 20px;
-  text-align: center;
+.paginationErrorState {
+  margin-block: 12px;
 }

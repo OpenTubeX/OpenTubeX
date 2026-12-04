@@ -4,20 +4,20 @@
       v-if="isLoading"
       :fullscreen="true"
     />
-    <FtCard
+    <FtStatusMessage
       v-else-if="!channel"
+      card
       class="card"
+      v-bind="platformErrorAppearance(channelError, notFound || !platform)"
+      :message="errorMessage"
     >
-      <p class="message">
-        {{ errorMessage }}
-      </p>
-      <FtFlexBox>
-        <PlatformRetryButton
-          :error="channelError"
-          @retry="loadChannel"
-        />
-      </FtFlexBox>
-    </FtCard>
+      <PlatformRetryButton
+        :error="channelError"
+        variant="filled"
+        theme="primary"
+        @retry="loadChannel"
+      />
+    </FtStatusMessage>
     <template v-else>
       <FtCard class="card channelCard">
         <img
@@ -114,25 +114,27 @@
       >
         <FtLoader v-if="page.loading && page.results.length === 0" />
         <template v-else>
-          <p
+          <FtStatusMessage
             v-if="page.error"
-            class="message"
+            :compact="page.loaded"
+            v-bind="platformErrorAppearance(page.cause)"
+            :message="canPassBrowserCheck(page.cause) ? t('Platforms.Browser Check', { platform: platform.name }) : t('Platforms.Load Error', { platform: platform.name })"
           >
-            {{ canPassBrowserCheck(page.cause) ? t('Platforms.Browser Check', { platform: platform.name }) : t('Platforms.Load Error', { platform: platform.name }) }}
-          </p>
-          <p
-            v-else-if="page.results.length === 0"
-            class="message"
-          >
-            {{ t('Platforms.Empty Tab') }}
-          </p>
-          <!-- Later pages try again with their next page button, unless a check fails them -->
-          <FtFlexBox v-if="page.error && (!page.loaded || canPassBrowserCheck(page.cause))">
+            <!-- Later pages try again with their next page button, unless a check fails them -->
             <PlatformRetryButton
+              v-if="!page.loaded || canPassBrowserCheck(page.cause)"
               :error="page.cause"
+              variant="filled"
+              theme="primary"
               @retry="page.loaded ? loadMore() : loadPage(currentTab)"
             />
-          </FtFlexBox>
+          </FtStatusMessage>
+          <FtStatusMessage
+            v-else-if="page.results.length === 0"
+            tone="neutral"
+            :icon="['fas', 'box-archive']"
+            :message="t('Platforms.Empty Tab')"
+          />
           <!-- Remounts per tab, so each tab's results fade in like YouTube channel tabs -->
           <PlatformResultList
             :key="currentTab"
@@ -172,7 +174,7 @@ import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
@@ -182,7 +184,7 @@ import PlatformResultList from '../../components/PlatformResultList/PlatformResu
 import PlatformRetryButton from '../../components/PlatformRetryButton/PlatformRetryButton.vue'
 
 import store from '../../store/index'
-import { canPassBrowserCheck, getPlatformFetch } from '../../helpers/platformFetch'
+import { canPassBrowserCheck, getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { forgetChannel, getRecentChannel, rememberChannel, startChannelLoad } from '../../helpers/recentPlatformChannels'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'

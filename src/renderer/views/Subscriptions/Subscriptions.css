@@ -405,8 +405,9 @@
     inline-size: 100%;
   }
 
-  /* Mark all as seen shares the title's line while both fit onto it */
-  .subscriptionsHeader.markAllSeenBesideTitle .pageTitle {
+  /* Mark all as seen and a bare refresh button share the title's line while
+     they fit onto it */
+  .subscriptionsHeader:is(.markAllSeenBesideTitle, .refreshBesideTitle) .pageTitle {
     flex: 1 1 0;
     min-inline-size: 0;
 
@@ -417,6 +418,8 @@
   .titleActions {
     display: flex;
     align-self: center;
+    align-items: center;
+    gap: 8px;
   }
 
   .tabsRow {
@@ -472,6 +475,11 @@
     flex-wrap: wrap;
     gap: 6px;
     inline-size: 100%;
+  }
+
+  /* Empty once its actions moved beside the title */
+  .headerActions:empty {
+    display: none;
   }
 
   .headerActions .headerRefreshWidget:has(> .lastRefreshTimestamp) {
@@ -536,6 +544,11 @@
 
     min-block-size: 36px;
     order: 2;
+  }
+
+  /* Before the refresh button, whose actions have order 2 */
+  .titleActions > .markAllSeenButton.markAllSeenButton {
+    order: 1;
   }
 
   .headerActions.hasAutoRefreshStatus:has(> .markAllSeenButton) .markAllSeenButton {

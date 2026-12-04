@@ -167,12 +167,12 @@
           </div>
         </li>
       </ul>
-      <p
+      <FtStatusMessage
         v-else-if="loaded"
-        class="removedVideosEmpty"
-      >
-        {{ videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty') }}
-      </p>
+        tone="neutral"
+        :icon="videos.length > 0 ? ['fas', 'magnifying-glass'] : ['fas', 'video-slash']"
+        :message="videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty')"
+      />
     </FtCard>
     <WatchVideoMetadataHistory
       v-if="history"
@@ -193,6 +193,7 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'

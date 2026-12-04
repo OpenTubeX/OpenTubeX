@@ -762,9 +762,7 @@
 }
 
 .emptyMessage {
-  color: var(--secondary-text-color);
-  margin-block: 24px;
-  text-align: center;
+  margin-block: 16px;
 }
 
 .sectionIcon {

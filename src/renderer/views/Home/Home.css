@@ -26,10 +26,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.recommendationIntroduction,
-.recommendationStatus {
   text-align: center;
 }
 
@@ -128,14 +124,9 @@
 }
 
 .homeHeading p,
-.sectionCustomizer > p,
-.emptyStateActions {
+.sectionCustomizer > p {
   justify-content: center;
   margin-block-start: 8px;
-}
-
-.emptyState p {
-  color: var(--tertiary-text-color);
 }
 
 .headingIcon,
@@ -266,29 +257,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.emptyState {
-  text-align: center;
-  padding-block: 36px;
-}
-
-/* Tonal icon circle */
-.emptyState > :deep(.ft-icon) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1em;
-  block-size: 1em;
-  padding: 0.5em;
-  border-radius: 50%;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
-  color: var(--primary-color);
-  font-size: 2.5rem;
-}
-
-.emptyState h2 {
-  letter-spacing: -0.01em;
 }
 
 .mediaGrid {

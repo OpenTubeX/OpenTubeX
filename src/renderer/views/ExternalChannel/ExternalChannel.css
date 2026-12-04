@@ -83,14 +83,6 @@
   color: var(--primary-color);
 }
 
-/* Centered like YouTube channel and playlist pages' messages. With the card's
-   3px top padding, the margin leaves 16px above the text like there. */
-.message {
-  margin-block: 13px 0;
-  color: var(--tertiary-text-color);
-  text-align: center;
-}
-
 /* The radius is half the height rather than full, so the press morph is
    smooth. */
 .getNextPage {

@@ -117,12 +117,21 @@
     </div>
 
     <FtLoader v-if="isLoading" />
-    <p
+    <FtStatusMessage
       v-else-if="statusMessage"
-      class="transcriptMessage"
+      :tone="statusFailed ? 'error' : 'neutral'"
+      :icon="statusIcon"
+      :message="statusMessage"
     >
-      {{ statusMessage }}
-    </p>
+      <FtButton
+        v-if="statusFailed"
+        :label="t('User Playlists.SinglePlaylistView.Retry')"
+        :icon="['fas', 'arrows-rotate']"
+        variant="filled"
+        theme="primary"
+        @click="loadTranscript"
+      />
+    </FtStatusMessage>
     <div
       v-else
       ref="segmentList"
@@ -176,7 +185,9 @@ import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
 import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
 
+import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
@@ -293,6 +304,12 @@ const segmentChunkStates = computed(() => {
     keepMounted: activeChunk !== -1 && Math.abs(index - activeChunk) <= 1,
   }))
 })
+const statusFailed = computed(() => props.captions.length > 0 && loadFailed.value)
+const statusIcon = computed(() => {
+  if (statusFailed.value) return ['fas', 'circle-exclamation']
+  if (props.captions.length > 0 && segments.value.length > 0) return ['fas', 'magnifying-glass']
+  return ['fas', 'file-lines']
+})
 const statusMessage = computed(() => {
   if (props.captions.length === 0) {
     return t('Video.Transcript.Unavailable')
@@ -310,52 +327,52 @@ const statusMessage = computed(() => {
   return ''
 })
 
-watch(
-  [() => props.captions, selectedCaptionIndex],
-  async ([captions]) => {
-    if (props.offline) return
-    loadController?.abort()
-    loadController = null
-    hasAlignedActiveSegment = false
-    emit('loaded', false)
-    segments.value = []
-    isLoading.value = false
-    loadFailed.value = false
+/** Loads the selected caption track */
+async function loadTranscript() {
+  const captions = props.captions
+  if (props.offline) return
+  loadController?.abort()
+  loadController = null
+  hasAlignedActiveSegment = false
+  emit('loaded', false)
+  segments.value = []
+  isLoading.value = false
+  loadFailed.value = false
 
-    const caption = captions[Number(selectedCaptionIndex.value)]
-    if (!caption) {
-      return
+  const caption = captions[Number(selectedCaptionIndex.value)]
+  if (!caption) {
+    return
+  }
+
+  const controller = new AbortController()
+  loadController = controller
+  isLoading.value = true
+
+  try {
+    const url = await getSubtitleRequestUrl(caption.url, store.getters)
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
     }
 
-    const controller = new AbortController()
-    loadController = controller
-    isLoading.value = true
-
-    try {
-      const url = await getSubtitleRequestUrl(caption.url, store.getters)
-      const response = await fetch(url, { signal: controller.signal })
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
-      }
-
-      segments.value = parseTranscript(await response.text())
-      emit('loaded', segments.value.length > 0)
-    } catch (error) {
-      // Resolving the URL can still fail after a newer selection aborted this
-      // request, which must not mark the newer transcript as failed.
-      if (error.name !== 'AbortError' && !controller.signal.aborted) {
-        console.error('Unable to load transcript', error)
-        loadFailed.value = true
-      }
-    } finally {
-      if (loadController === controller) {
-        loadController = null
-        isLoading.value = false
-      }
+    segments.value = parseTranscript(await response.text())
+    emit('loaded', segments.value.length > 0)
+  } catch (error) {
+    // Resolving the URL can still fail after a newer selection aborted this
+    // request, which must not mark the newer transcript as failed.
+    if (error.name !== 'AbortError' && !controller.signal.aborted) {
+      console.error('Unable to load transcript', error)
+      loadFailed.value = true
     }
-  },
-  { immediate: true, deep: true }
-)
+  } finally {
+    if (loadController === controller) {
+      loadController = null
+      isLoading.value = false
+    }
+  }
+}
+
+watch([() => props.captions, selectedCaptionIndex], loadTranscript, { immediate: true, deep: true })
 
 watch(() => props.offline, offline => {
   if (offline) languageMenuOpen.value = false

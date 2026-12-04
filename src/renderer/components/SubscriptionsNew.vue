@@ -5,11 +5,12 @@
     ref="otherFeed"
     class="newFeed"
   >
-    <FtFlexBox v-if="clearingVisibleContent || shownOtherSections.length === 0">
-      <p class="message">
-        {{ t('Subscriptions.No New Content') }}
-      </p>
-    </FtFlexBox>
+    <FtStatusMessage
+      v-if="clearingVisibleContent || shownOtherSections.length === 0"
+      tone="neutral"
+      :icon="['fas', 'check']"
+      :message="t('Subscriptions.No New Content')"
+    />
     <template v-if="!clearingVisibleContent">
       <section
         v-for="section in shownOtherSections"
@@ -179,9 +180,9 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
-import FtFlexBox from './ft-flex-box/ft-flex-box.vue'
 import FtListFeedItem from './FtListFeedItem/FtListFeedItem.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
+import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
@@ -518,11 +519,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.message {
-  margin-block: 16px 0;
-  color: var(--tertiary-text-color);
-}
-
 .mediaSection,
 .postsSection {
   margin-block-start: 8px;

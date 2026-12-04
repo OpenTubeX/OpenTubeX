@@ -15,11 +15,6 @@
 .channelContent,
 .channelError {
   margin-block-start: 10px;
-  padding-block: 16px;
-}
-
-.channelError > p {
-  margin-block: 0;
 }
 
 .select-container {
@@ -71,10 +66,6 @@
   .channelContent {
     margin-block-start: 0;
     padding-block-start: 0;
-  }
-
-  .channelContent:has(.elementList .message) {
-    padding-block-start: 16px;
   }
 
   .select-container > :deep(.select) {
@@ -135,10 +126,6 @@
   margin-block-start: 200px;
 }
 
-.message {
-  color: var(--tertiary-text-color);
-}
-
 /* Home stays mounted while hidden, so its shelves fade in like the other tabs'
    lists each time it is shown again */
 .homePanel {
@@ -150,10 +137,6 @@
     opacity: 0;
     translate: 0 10px;
   }
-}
-
-.elementList .message {
-  margin-block: 0;
 }
 
 /* The radius is half the height rather than full, so the press morph is

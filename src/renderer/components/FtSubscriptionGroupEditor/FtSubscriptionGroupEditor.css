@@ -1,6 +1,5 @@
 .editorHeading,
-.selectedCount,
-.message {
+.selectedCount {
   text-align: center;
 }
 
@@ -19,10 +18,6 @@
 
 .selectedCount {
   margin: 0;
-}
-
-.message {
-  color: var(--tertiary-text-color);
 }
 
 .channelPicker {

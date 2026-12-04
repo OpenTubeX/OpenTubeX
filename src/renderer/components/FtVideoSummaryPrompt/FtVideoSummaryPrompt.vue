@@ -26,12 +26,28 @@
       compact
       :tab-loading-indicator="false"
     />
-    <p
-      v-else-if="failed || paragraphs.length === 0"
-      class="summaryMessage"
+    <FtStatusMessage
+      v-else-if="failed"
+      compact
+      class="summaryStatus"
+      :message="t('Video.Failed to load AI summary')"
     >
-      {{ failed ? t('Video.Failed to load AI summary') : t('Video.No AI summary') }}
-    </p>
+      <FtButton
+        :label="t('User Playlists.SinglePlaylistView.Retry')"
+        :icon="['fas', 'arrows-rotate']"
+        variant="filled"
+        theme="primary"
+        @click="loadSummary"
+      />
+    </FtStatusMessage>
+    <FtStatusMessage
+      v-else-if="paragraphs.length === 0"
+      compact
+      class="summaryStatus"
+      tone="neutral"
+      :icon="['fas', 'file-lines']"
+      :message="t('Video.No AI summary')"
+    />
     <template v-else>
       <p
         v-for="(paragraph, index) in paragraphs"
@@ -64,6 +80,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { getLocalVideoSummary } from '../../helpers/api/local'
@@ -86,12 +103,18 @@ const { t } = useI18n()
 const paragraphs = ref(null)
 const failed = ref(false)
 
-getLocalVideoSummary(props.videoId).then((summary) => {
-  paragraphs.value = summary
-}, (error) => {
-  console.error(`Failed to load the AI summary of ${props.videoId}`, error)
-  failed.value = true
-})
+function loadSummary() {
+  paragraphs.value = null
+  failed.value = false
+  getLocalVideoSummary(props.videoId).then((summary) => {
+    paragraphs.value = summary
+  }, (error) => {
+    console.error(`Failed to load the AI summary of ${props.videoId}`, error)
+    failed.value = true
+  })
+}
+
+loadSummary()
 </script>
 
 <style scoped src="./FtVideoSummaryPrompt.css" />

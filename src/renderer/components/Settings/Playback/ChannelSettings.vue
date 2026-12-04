@@ -119,14 +119,16 @@
           ref="channelListContent"
           class="channelListContent"
         >
-          <p
+          <FtStatusMessage
             v-if="visibleChannelEntries.length === 0"
             class="emptyState"
-          >
-            {{ channelEntries.length === 0
+            compact
+            tone="neutral"
+            :icon="channelEntries.length === 0 ? ['fas', 'users'] : ['fas', 'magnifying-glass']"
+            :message="channelEntries.length === 0
               ? t('Settings.Channel Settings.No Saved Channels')
-              : t('Settings.Channel Settings.No Matching Channels') }}
-          </p>
+              : t('Settings.Channel Settings.No Matching Channels')"
+          />
           <ul
             v-else
             class="channelList"
@@ -414,6 +416,7 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
 import {

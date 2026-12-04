@@ -33,11 +33,12 @@
     </div>
     <FtSkeletonGrid v-if="isLoading && !hasItems" />
     <!-- Generic, as the tabbed view shows it for each kind of item -->
-    <FtFlexBox v-else-if="!isLoading && !hasItems && !isBannerShown">
-      <p class="message">
-        {{ t('Platforms.Empty Tab') }}
-      </p>
-    </FtFlexBox>
+    <FtStatusMessage
+      v-else-if="!isLoading && !hasItems && !isBannerShown"
+      tone="neutral"
+      :icon="['fas', 'box-archive']"
+      :message="t('Platforms.Empty Tab')"
+    />
     <section
       v-for="section in sections"
       :key="section.id"
@@ -72,10 +73,10 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'

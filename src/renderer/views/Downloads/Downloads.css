@@ -214,27 +214,6 @@
   margin-block: 8px;
 }
 
-.emptyDownloads {
-  color: var(--secondary-text-color);
-  padding-block: 90px;
-  text-align: center;
-}
-
-/* Tonal icon circle */
-.emptyDownloads > .ft-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1em;
-  block-size: 1em;
-  padding: 0.5em;
-  border-radius: 50%;
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
-  color: var(--primary-color);
-  font-size: 3rem;
-}
-
-.emptyDownloads > h2,
 .downloadSection h2 {
   letter-spacing: -0.01em;
 }

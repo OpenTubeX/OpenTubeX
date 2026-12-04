@@ -1,22 +1,33 @@
 <template>
   <div>
     <FtLoader v-if="isLoading" />
-    <FtCard
+    <FtStatusMessage
       v-else-if="unsupported"
-      class="messageCard"
-    >
-      <p class="message">
-        {{ $t('Yattee Server.Unsupported page', { fallbackSetting: $t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') }) }}
-      </p>
-    </FtCard>
-    <FtCard
+      card
+      tone="neutral"
+      :icon="['fas', 'server']"
+      :message="$t('Yattee Server.Unsupported page', { fallbackSetting: $t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
+    />
+    <FtStatusMessage
       v-else-if="notFound"
-      class="messageCard"
+      card
+      tone="neutral"
+      :icon="['fas', 'comment-exclamation']"
+      :message="$t('Channel.Posts.Post unavailable')"
+    />
+    <FtStatusMessage
+      v-else-if="loadFailed"
+      card
+      :message="$t('Channel.Posts.Post Load Error')"
     >
-      <p class="message">
-        {{ $t('Channel.Posts.Post unavailable') }}
-      </p>
-    </FtCard>
+      <FtButton
+        :label="$t('User Playlists.SinglePlaylistView.Retry')"
+        :icon="['fas', 'arrows-rotate']"
+        variant="filled"
+        theme="primary"
+        @click="loadPost"
+      />
+    </FtStatusMessage>
     <template
       v-else-if="post"
     >
@@ -49,7 +60,9 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
+import FtButton from '../components/FtButton/FtButton.vue'
 import FtCard from '../components/ft-card/ft-card.vue'
+import FtStatusMessage from '../components/FtStatusMessage/FtStatusMessage.vue'
 import FtCommunityPost from '../components/FtCommunityPost/FtCommunityPost.vue'
 import FtLoader from '../components/FtLoader/FtLoader.vue'
 import CommentSection from '../components/CommentSection/CommentSection.vue'
@@ -78,6 +91,7 @@ const post = shallowRef(null)
 const isLoading = ref(true)
 const unsupported = ref(false)
 const notFound = ref(false)
+const loadFailed = ref(false)
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => {
@@ -111,6 +125,7 @@ async function loadPost() {
   isLoading.value = true
   unsupported.value = false
   notFound.value = false
+  loadFailed.value = false
 
   if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
     await loadDataInvidiousAsync(generation)
@@ -161,6 +176,7 @@ async function loadDataLocalAsync(generation) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       await loadDataInvidiousAsync(generation)
     } else {
+      loadFailed.value = true
       isLoading.value = false
     }
   }
@@ -184,6 +200,7 @@ async function loadDataInvidiousAsync(generation) {
       await loadDataLocalAsync(generation)
     } else {
       unsupported.value = isUnsupported
+      loadFailed.value = !isUnsupported
       isLoading.value = false
     }
   }
@@ -217,14 +234,8 @@ watch([() => route.params.id, subscriptionCacheReady], ([postId, cacheReady]) =>
 
 <style scoped>
 /* The card's 3px top padding suits headings with their own margin; posts
-   and messages start at the card's edge, so pad them like the bottom. */
-.ft-card.postCard,
-.ft-card.messageCard {
+   start at the card's edge, so pad them like the bottom. */
+.ft-card.postCard {
   padding-block-start: calc(16px * var(--ui-density));
-}
-
-.message {
-  margin: 0;
-  text-align: center;
 }
 </style>

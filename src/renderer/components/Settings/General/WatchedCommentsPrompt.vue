@@ -74,16 +74,12 @@
         </button>
       </li>
     </ul>
-    <div
+    <FtStatusMessage
       v-else-if="loaded"
-      class="watchedCommentsEmpty"
-    >
-      <FtIcon
-        :icon="['fas', 'comment']"
-        aria-hidden="true"
-      />
-      <span>{{ t('Settings.General Settings.No Watched Comments') }}</span>
-    </div>
+      tone="neutral"
+      :icon="['fas', 'comment']"
+      :message="t('Settings.General Settings.No Watched Comments')"
+    />
 
     <template #footer>
       <FtFlexBox>
@@ -107,6 +103,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtRetryImage from '../../FtRetryImage.vue'
+import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
 import { getWatchedComments, unwatchComment, watchedComments } from '../../../helpers/commentReplyNotifications'
@@ -312,21 +309,5 @@ function open(thread, event) {
 /* Secondary text can match the hover background, as in Hot Pink. */
 .watchedCommentRow:is(:hover, :has(.watchedComment:focus-visible)) :is(.watchedCommentVideo, time, .stopWatching) {
   color: inherit;
-}
-
-.watchedCommentsEmpty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding-block: 24px;
-  padding-inline: 16px;
-  color: var(--secondary-text-color);
-  text-align: center;
-}
-
-.watchedCommentsEmpty .ft-icon {
-  font-size: 28px;
-  opacity: 0.6;
 }
 </style>

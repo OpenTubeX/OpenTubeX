@@ -69,18 +69,22 @@
       class="automaticDownloadsScroller"
     >
       <div ref="automaticDownloadsContent">
-        <p
+        <FtStatusMessage
           v-if="channels.length === 0"
           class="emptyState"
-        >
-          {{ t('Settings.Download Settings.Automatic Downloads No Channels') }}
-        </p>
-        <p
+          compact
+          tone="neutral"
+          :icon="['fas', 'users']"
+          :message="t('Settings.Download Settings.Automatic Downloads No Channels')"
+        />
+        <FtStatusMessage
           v-else-if="visibleChannels.length === 0"
           class="emptyState"
-        >
-          {{ t('Settings.Download Settings.No Matching Automatic Download Channels') }}
-        </p>
+          compact
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="t('Settings.Download Settings.No Matching Automatic Download Channels')"
+        />
         <ul
           v-else
           class="channelRules"
@@ -282,6 +286,7 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
 import {
@@ -517,8 +522,7 @@ function displayNumber(value) {
 }
 
 .automaticDownloadsHint,
-.filterHint,
-.emptyState {
+.filterHint {
   color: var(--tertiary-text-color);
 }
 

@@ -433,12 +433,14 @@
                 </ul>
               </section>
 
-              <p
+              <FtStatusMessage
                 v-if="visibleTabs.length === 0 && visibleOtherDeviceSessions.length === 0"
                 class="emptyMessage"
-              >
-                {{ t('Tab Organizer.No Open Results') }}
-              </p>
+                compact
+                tone="neutral"
+                :icon="['fas', 'magnifying-glass']"
+                :message="t('Tab Organizer.No Open Results')"
+              />
 
               <section
                 v-if="showSyncedTabs && (normalizedQuery.length === 0 || visibleOtherDeviceSessions.length > 0)"
@@ -611,12 +613,14 @@
                     </button>
                   </li>
                 </ul>
-                <p
+                <FtStatusMessage
                   v-else
                   class="emptyMessage"
-                >
-                  {{ t('Tab Organizer.No Closed Results') }}
-                </p>
+                  compact
+                  tone="neutral"
+                  :icon="['fas', 'magnifying-glass']"
+                  :message="t('Tab Organizer.No Closed Results')"
+                />
               </section>
             </div>
           </div>
@@ -709,6 +713,7 @@ import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import FtSelect from '../FtSelect/FtSelect.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 const emit = defineEmits(['close'])
 const { locale, t } = useI18n()
