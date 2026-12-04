@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Dátum pozerania (najstaršie)
   DateNewestHistory: Dátum pozerania (najnovšie)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Nastavenia
   Return to Settings Menu: "Vrátiť sa do menu nastavení"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplikácia sa musí reštartovať, aby sa zmeny prejavili. Reštartovať a aplikovať zmeny?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Všeobecné
     Check for Updates: "Kontrolovať aktualizácie"
     Fallback to Non-Preferred Backend on Failure: "Pri chybe prepnúť na alternatívny backend"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Otvoriť odkaz"
       Ask Before Opening Link: "Spýtať sa pred otvorením odkazu"
       No Action: "Žiadna akcia"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Téma
     Expand Side Bar by Default: "Predvolene rozbaliť bočnú lištu"
@@ -1075,8 +1069,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Tento hashtag momentálne nemá žiadne videá
 Moments Ago: pred chvíľou
-Yes: Yes
-No: No
+Yes: 'Áno'
+No: 'Nie'
 Ok: OK
 Yes, Delete: Áno, vymazať
 Yes, Restart: Áno, reštartovať

@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'A példány felhasználóneve'
     Invidious Instance Password: 'A példány jelszava'
     Data Saver Thumbnail Modes:
+      Off: "Ki"
       On Metered Networks: "Forgalomkorlátos hálózatokon"
       Always: "Mindig"
     Stop Watching: "Figyelés leállítása"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Értesítések
       System and In-App: Rendszer és alkalmazáson belül
       System Only: Csak rendszer
+      Off: Ki
     Auto Load Next Page:
       Lists Tooltip: A hírfolyamok, keresési találatok és más listák további oldalainak automatikus betöltése.
     Auto Load Comments:
@@ -1877,6 +1879,7 @@ Settings:
     Example Video Title: "Példavideó"
     Resolution: "Felbontás"
     Loop: "Ismétlés"
+    Off: "Ki"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Gyenge minőségű MI-videókat közzétevő csatornák elrejtése"

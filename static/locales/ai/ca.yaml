@@ -696,6 +696,7 @@ Settings:
     Invidious Instance Username: 'Nom d''usuari de la instància'
     Invidious Instance Password: 'Contrasenya de la instància'
     Data Saver Thumbnail Modes:
+      Off: "Desactivat"
       On Metered Networks: "En xarxes amb límit de dades"
       Always: "Sempre"
     Stop Watching: "Deixa de seguir"
@@ -861,6 +862,7 @@ Settings:
       Notifications: Notificacions
       System and In-App: Sistema i a l’aplicació
       System Only: Només sistema
+      Off: Desactivades
     Auto Load Comments:
       Label: Carrega automàticament els comentaris
       Tooltip: Carrega els comentaris en obrir la pàgina i carrega’n més mentre et desplaces.
@@ -2241,6 +2243,7 @@ Settings:
     Example Video Title: "Vídeo d'exemple"
     Resolution: "Resolució"
     Loop: "Repetició"
+    Off: "Desactivat"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Amaga els canals que publiquen vídeos d'IA de poca qualitat"

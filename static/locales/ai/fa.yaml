@@ -585,6 +585,7 @@ Settings:
     Invidious Instance Username: 'نام کاربری نمونه'
     Invidious Instance Password: 'گذرواژهٔ نمونه'
     Data Saver Thumbnail Modes:
+      Off: "خاموش"
       On Metered Networks: "در شبکه‌های محدود"
       Always: "همیشه"
     Stop Watching: "توقف پیگیری"
@@ -743,6 +744,7 @@ Settings:
       Notifications: اعلان‌ها
       System and In-App: سیستم و داخل برنامه
       System Only: فقط سیستم
+      Off: خاموش
     Auto Load Next Page:
       Lists Tooltip: صفحه‌های بیشتر فیدها، نتایج جستجو و فهرست‌های دیگر را به‌طور خودکار بارگذاری کن.
     Auto Load Comments:
@@ -1941,6 +1943,7 @@ Settings:
     Example Video Title: "ویدیوی نمونه"
     Resolution: "وضوح"
     Loop: "تکرار"
+    Off: "خاموش"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "پنهان کردن کانال‌هایی که ویدیوهای سرسری ساخته‌شده با هوش مصنوعی منتشر می‌کنند"

@@ -321,15 +321,11 @@ History:
   DateOldestHistory: Vaatamisaeg (vanim esimesena)
   DateNewestHistory: Vaatamisaeg (viimatine esimesena)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Seadistused
   Return to Settings Menu: "Tagasi seadistuste menüü juurde"
   The app needs to restart for changes to take effect. Restart and apply change?: See rakendus vajab muudatuste jõustamiseks uuesti käivitamist. Kas teeme seda nüüd?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Üldist
     Check for Updates: "Kontrolli uuendusi"
     Fallback to Non-Preferred Backend on Failure: "Luba vigade korral kasutada teist taustateenust"
@@ -370,8 +366,6 @@ Settings:
       Open Link: "Ava link"
       Ask Before Opening Link: "Küsi enne lingi avamist"
       No Action: "Tegevus puudub"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Kujundus
     Expand Side Bar by Default: "Vaikimisi näita külgriba laiana"
@@ -1155,8 +1149,8 @@ Hashtag:
   Hashtag: Teemaviide
   This hashtag does not currently have any videos: Selle teemaviite ehk haaksõna alusel ei leidu hetkel ühtegi videot
 Moments Ago: hetk tagasi
-Yes: Yes
-No: No
+Yes: 'Jah'
+No: 'Ei'
 Ok: Sobib
 Yes, Delete: Jah, kustuta
 Yes, Restart: Jah, käivita uuesti

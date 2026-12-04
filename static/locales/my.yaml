@@ -25,21 +25,11 @@ Global:
   Videos: ဗီဒီယိုများ
   Live: တိုက်ရိုက်လွှင့်နေသော
   Posts: 'ို့စ်'
-Settings:
-  Interface Customizer:
-    Off: Off
-  General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
-    Notifications:
-      Off: Off
 Profile:
   Select All: အားလုံးကိုရွေးချယ်ပါ
 Video:
   Previous: ယခင်
   Next: ရှေ့သို့
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: စခရင်အပြည့် ပြောင်းရန်
   Zoom In: ဇူးမ်ချဲ့ရန်

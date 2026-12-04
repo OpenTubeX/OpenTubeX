@@ -214,15 +214,11 @@ History:
   Search bar placeholder: "Buscar en el Historial"
   Case Sensitive Search: Búsqueda sensible a mayúsculas/minúsculas
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Ajustes
   Return to Settings Menu: "Volver al menú de configuración"
   The app needs to restart for changes to take effect. Restart and apply change?: El programa requiere reiniciarse para que los cambios hagan efecto. ¿Desea reiniciar para aplicar los cambios?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Ajustes generales
     Check for Updates: "Buscar actualizaciones"
     Fallback to Non-Preferred Backend on Failure: "Recurrir a otro motor en caso de fallo"
@@ -263,8 +259,6 @@ Settings:
       Open Link: "Abrir enlace"
       Ask Before Opening Link: "Preguntar antes de abrir"
       No Action: "No proceder"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Ajustes de apariencia
     Expand Side Bar by Default: "Expandir barra lateral por defecto"
@@ -694,8 +688,8 @@ Canceled next video autoplay: Reproducción automática del siguiente video canc
 "Default Invidious instance has been set to {instance}": La dirección de Invidious predeterminada se ha establecido en {instance}
 Default Invidious instance has been cleared: La dirección de Invidious predeterminada se ha borrado
 'The playlist has ended. Enable loop to continue playing': 'La lista de reproducción ha terminado. Activa el bucle para continuar reproduciendo'
-Yes: Yes
-No: No
+Yes: 'Sí'
+No: 'No'
 KeyboardShortcutPrompt:
   Fullscreen: Pantalla completa
   Toggle Developer Tools: Herramientas para desarrolladores

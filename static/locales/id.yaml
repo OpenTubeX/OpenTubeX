@@ -239,15 +239,11 @@ History:
   DateOldestHistory: Tanggal Ditonton (Terlama)
   DateNewestHistory: Tanggal Ditonton (Terbaru)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Pengaturan
   Return to Settings Menu: "Kembali ke Menu Pengaturan"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplikasi butuh dimulai ulang agar perbubahan diterapkan. Mulai ulang dan terapkan perubahan?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Umum
     Check for Updates: "Cek Pembaruan"
     Fallback to Non-Preferred Backend on Failure: "Beralih ke Layanan Cadangan saat terjadi Kegagalan"
@@ -288,8 +284,6 @@ Settings:
       Open Link: "Buka Tautan"
       Ask Before Opening Link: "Tanya Sebelum Membuka Tautan"
       No Action: "Tidak ada"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Perluas Bilah Samping"
@@ -1051,8 +1045,8 @@ Hashtag:
   Hashtag: Hastage
   This hashtag does not currently have any videos: Tagar ini saat ini tidak memiliki video apa pun
 Moments Ago: beberapa saat yang lalu
-Yes: Yes
-No: No
+Yes: 'Ya'
+No: 'Tidak'
 Ok: Oke
 Yes, Delete: Ya, Hapus
 Yes, Restart: Ya, Mulai Ulang

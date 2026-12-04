@@ -109,13 +109,9 @@ Trending:
   Sports: Sport
 Most Popular: Mees Populêr
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Instellings
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     Fallback to Non-Preferred Backend on Failure: "Val terug op nie-voorkeur agterent by faling"
     Enable Search Suggestions: "Aktiveer soekvoorstelle"
     Open Deep Links In New Window: "Open URL’s na OpenTubeX gestuur in ’n nuwe venster"
@@ -154,8 +150,6 @@ Settings:
       Open Link: "Open skakel"
       Ask Before Opening Link: "Vra voordat skakel geopen word"
       No Action: "Geen aksie"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Vou systaaf by verstek uit"
@@ -852,8 +846,8 @@ Hashtag:
   Hashtag: Hutsmerk
   This hashtag does not currently have any videos: Hierdie hutsmerk het tans geen video’s
 Moments Ago: oomblikke gelede
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nee'
 Ok: Goed
 Yes, Delete: Ja, skrap
 Yes, Restart: Ja, herbegin

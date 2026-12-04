@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Nome utente dell''istanza'
     Invidious Instance Password: 'Password dell''istanza'
     Data Saver Thumbnail Modes:
+      Off: "Disattivato"
       On Metered Networks: "Sulle reti a consumo"
       Always: "Sempre"
     Stop Watching: "Smetti di seguire"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Notifiche
       System and In-App: Sistema e nell’app
       System Only: Solo sistema
+      Off: Disattivate
     Auto Load Next Page:
       Lists Tooltip: Carica automaticamente altre pagine di feed, risultati di ricerca e altri elenchi.
     Auto Load Comments:
@@ -1877,6 +1879,7 @@ Settings:
     Example Video Title: "Video di esempio"
     Resolution: "Risoluzione"
     Loop: "Ripeti"
+    Off: "Disattivato"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Nascondi i canali che pubblicano video IA di bassa qualità"

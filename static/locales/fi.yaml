@@ -239,15 +239,11 @@ History:
   DateOldestHistory: Katsottu (Vanhin)
   DateNewestHistory: Katsottu (Uusin)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Asetukset
   Return to Settings Menu: "Palaa asetusvalikkoon"
   The app needs to restart for changes to take effect. Restart and apply change?: Sovellus on käynnistettävä uudelleen, jotta muutokset tulevat voimaan. Käynnistetäänkö uudelleen?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Yleistä
     Check for Updates: "Tarkista päivitykset"
     Fallback to Non-Preferred Backend on Failure: "Vikatilanteessa palaa toissijaiseen taustaohjelmaan"
@@ -288,8 +284,6 @@ Settings:
       Open Link: "Avaa linkki"
       Ask Before Opening Link: "Kysy ennen linkin avaamista"
       No Action: "Ei toimintoa"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Teema
     Expand Side Bar by Default: "Laajenna sivupalkki oletusarvoisesti"
@@ -1064,8 +1058,8 @@ Hashtag:
   Hashtag: Avainsana
   This hashtag does not currently have any videos: Tällä avainsanalla ei ole tällä hetkellä yhtään videota
 Moments Ago: hetki sitten
-Yes: Yes
-No: No
+Yes: 'Kyllä'
+No: 'Ei'
 Ok: Ok
 Yes, Delete: Kyllä, poista
 Yes, Restart: Kyllä, käynnistä uudelleen

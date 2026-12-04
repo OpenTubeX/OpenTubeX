@@ -225,15 +225,11 @@ History:
   DateOldestHistory: اولین تماشا شده
   DateNewestHistory: آخرین مشاهده اول
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: تنظیمات
   Return to Settings Menu: "بازگشت به منوی تنظیمات"
   The app needs to restart for changes to take effect. Restart and apply change?: این نرم افزار نیاز به راه اندازی دوباره دارد تا تغییرات لحاظ شوند. تغییرات ذخیره و راه اندازی شود؟
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: عمومی
     Check for Updates: "بررسی برای به روزرسانی ها"
     Fallback to Non-Preferred Backend on Failure: "بازگشت به Backend غیر ترجیحی در صورت شکست"
@@ -274,8 +270,6 @@ Settings:
       Open Link: "باز کردن لینک"
       Ask Before Opening Link: "پرسیدن قبل از باز کردن لینک"
       No Action: "کاری نکردن"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: طرح
     Expand Side Bar by Default: "گسترش ستون فرعی به صورت پیشفرض"
@@ -987,8 +981,8 @@ Hashtag:
   Hashtag: هشتگ
   This hashtag does not currently have any videos: این هشتگ در حال حاضر هیچ ویدیویی ندارد
 Moments Ago: لحظاتی پیش
-Yes: Yes
-No: No
+Yes: 'بلی'
+No: 'خیر'
 Ok: تایید
 Yes, Delete: بله حذف شود
 Yes, Restart: بله شروع دوباره

@@ -151,14 +151,10 @@ History:
   Empty Search Message: 검색과 일치하는 동영상이 기록에 없습니다
   Search bar placeholder: "기록에서 검색"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: 설정
   The app needs to restart for changes to take effect. Restart and apply change?: 변경된 설정을 적용하려면 재실행해야합니다. 재실행하고 설정을 변경하시겠습니까?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: 일반 설정
     Check for Updates: "업데이트 확인하기"
     Fallback to Non-Preferred Backend on Failure: "실패시 선호되지않는 백엔드로 대체하기"
@@ -194,8 +190,6 @@ Settings:
       Open Link: "링크 열기"
       Ask Before Opening Link: "링크를 열기 전에 확인"
       No Action: "아무것도 안함"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: 테마 설정
     Expand Side Bar by Default: "기본으로 사이드바 확장"
@@ -670,8 +664,8 @@ Default Invidious instance has been cleared: 기본 Invidious 인스턴스가 �
 'The playlist has ended. Enable loop to continue playing': '재생목록이 종료되었습니다. 계속 재생하려면 반복 활성화'
 Screenshot Success: 스크린샷을 "{filePath}"로 저장
 Screenshot Error: 스크린샷이 실패했습니다. {error}
-Yes: Yes
-No: No
+Yes: '예'
+No: '아니오'
 KeyboardShortcutPrompt:
   Fullscreen: 전체화면
   Toggle Developer Tools: 개발자 도구 전환

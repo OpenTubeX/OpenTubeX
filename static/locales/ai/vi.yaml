@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Tên người dùng của máy chủ'
     Invidious Instance Password: 'Mật khẩu của máy chủ'
     Data Saver Thumbnail Modes:
+      Off: "Tắt"
       On Metered Networks: "Trên mạng đo lưu lượng"
       Always: "Luôn luôn"
     Stop Watching: "Ngừng theo dõi"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Thông báo
       System and In-App: Hệ thống và trong ứng dụng
       System Only: Chỉ hệ thống
+      Off: Tắt
     Auto Load Next Page:
       Lists Tooltip: Tự động tải thêm các trang của nguồn cấp, kết quả tìm kiếm và các danh sách khác.
     Auto Load Comments:
@@ -1883,6 +1885,7 @@ Settings:
     Example Video Title: "Video mẫu"
     Resolution: "Độ phân giải"
     Loop: "Lặp lại"
+    Off: "Tắt"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ẩn các kênh đăng video AI kém chất lượng"

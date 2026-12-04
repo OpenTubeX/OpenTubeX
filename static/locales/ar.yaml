@@ -233,15 +233,11 @@ History:
   DateOldestHistory: تاريخ المشاهدة (الأقدم)
   DateNewestHistory: تاريخ المشاهدة (الأحدث)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: الإعدادات
   Return to Settings Menu: "العودة إلى قائمة الإعدادات"
   The app needs to restart for changes to take effect. Restart and apply change?: البرنامج يحتاج لإعادة التشغيل كي يسري مفعول التغييرات. هل تريد إعادة التشغيل و تطبيق التغييرات؟
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: العامة
     Check for Updates: "تحقّق من وجود تحديثات"
     Fallback to Non-Preferred Backend on Failure: "الرجوع إلى الواجهة الخلفية الغير مفضلة عند الفشل"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "افتح الرابط"
       Ask Before Opening Link: "اسأل قبل فتح الرابط"
       No Action: "لا يوجد إجراء"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: السِمة
     Expand Side Bar by Default: "كبّر الشريط الجانبي بشكل افتراضي"
@@ -1024,8 +1018,8 @@ Hashtag:
   Hashtag: هاشتاج
   This hashtag does not currently have any videos: هذا الهاشتاج ليس لديه حاليا أي مقاطع فيديو
 Moments Ago: منذ لحظات
-Yes: Yes
-No: No
+Yes: 'نعم'
+No: 'لا'
 Ok: موافق
 Yes, Delete: نعم ، احذف
 Yes, Restart: نعم، إعادة تشغيل

@@ -108,13 +108,9 @@ User Playlists:
     LatestCreatedFirst: 'Petsa ng Pagkakagawa (Bago Muna)'
     EarliestCreatedFirst: 'Petsa ng Pagkakagawa (Luma Muna)'
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Mga Setting
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Pangkalahatan
     Thumbnail Preference:
       Beginning: Simula
@@ -127,8 +123,6 @@ Settings:
       Open Link: "Buksan ang Link"
       Ask Before Opening Link: "Magtanong Muna Bago Buksan ang Link"
       No Action: "Walang Gagawin"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Palaparin nang Kusa ang Tagiliran"
@@ -159,8 +153,6 @@ Share:
 Age Restricted:
   This channel is age restricted: Itong channel ay pinaghihigpitan sa edad
   This video is age restricted: Ang video na ito ay pinaghihigpitan sa edad
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: I-fullscreen
   Toggle Developer Tools: I-toggle ang mga Developer Tools

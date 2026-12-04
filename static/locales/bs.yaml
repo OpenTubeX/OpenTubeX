@@ -233,15 +233,11 @@ History:
   DateOldestHistory: Datum gledanja (najstariji)
   DateNewestHistory: Datum gledanja (najnoviji)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Postavke
   Return to Settings Menu: "Povratak na meni postavki"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplikacija se mora ponovo pokrenuti da bi promjene stupile na snagu. Ponovo pokrenuti i primijeniti promjene?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Općenito
     Check for Updates: "Provjeri ažuriranja"
     Fallback to Non-Preferred Backend on Failure: "Povratak na nepreferirani backend u slučaju kvara"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "Otvori link"
       Ask Before Opening Link: "Pitaj prije otvaranja linka"
       No Action: "Nema akcije"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Proširi bočnu traku prema zadanim postavkama"
@@ -580,8 +574,7 @@ Profile:
 Channel:
   Videos:
     Videos: Videozapisi
-Yes: Yes
-No: No
+No: 'Ne'
 KeyboardShortcutPrompt:
   Fullscreen: Uključi/isključi cijeli ekran
   Toggle Developer Tools: Uključi/isključi alate za razvojne programere

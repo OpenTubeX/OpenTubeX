@@ -566,6 +566,7 @@ Settings:
     Invidious Instance Username: 'Gebruikersnaam van instantie'
     Invidious Instance Password: 'Wachtwoord van instantie'
     Data Saver Thumbnail Modes:
+      Off: "Uit"
       On Metered Networks: "Op netwerken met datalimiet"
       Always: "Altijd"
     Stop Watching: "Niet meer volgen"
@@ -724,6 +725,7 @@ Settings:
       Notifications: Meldingen
       System and In-App: Systeem en in de app
       System Only: Alleen systeem
+      Off: Uit
     Auto Load Next Page:
       Lists Tooltip: Extra pagina's van feeds, zoekresultaten en andere lijsten automatisch laden.
     Auto Load Comments:
@@ -1913,6 +1915,7 @@ Settings:
     Example Video Title: "Voorbeeldvideo"
     Resolution: "Resolutie"
     Loop: "Herhalen"
+    Off: "Uit"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kanalen verbergen die AI-video's van lage kwaliteit plaatsen"

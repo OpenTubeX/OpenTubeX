@@ -114,14 +114,10 @@ History:
   Empty Search Message: No hi ha cap vídeo a l'historial que coincideixi amb la cerca
   Search bar placeholder: "Cerca a l'historial"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Configuració
   The app needs to restart for changes to take effect. Restart and apply change?: Cal reiniciar l'aplicació perquè els canvis tinguin efecte. Vols reiniciar i aplicar els canvis?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Paràmetres generals
     Check for Updates: "Comprovar si hi ha actualitzacions"
     Fallback to Non-Preferred Backend on Failure: "Torna al motor per defecte en cas d'error"
@@ -157,8 +153,6 @@ Settings:
       Open Link: "Obre l'enllaç"
       Ask Before Opening Link: "Pregunta abans d'obrir l'enllaç"
       No Action: "Sense acció"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Paràmetres del tema
     Expand Side Bar by Default: "Expandeix la barra lateral per defecte"
@@ -471,8 +465,8 @@ Share:
 Invidious API Error (Click to copy): S'ha produït un error en l'API d'Invidious (feu clic per copiar-lo)
 Falling back to Invidious API: Recorrent a l'API d'Invidious
 Moments Ago: fa un moment
-Yes: Yes
-No: No
+Yes: 'Sí'
+No: 'No'
 KeyboardShortcutPrompt:
   Fullscreen: Commuta la pantalla completa
   Toggle Developer Tools: Activa les eines per a desenvolupadors

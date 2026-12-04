@@ -228,15 +228,11 @@ History:
   Search bar placeholder: "Søg i historik"
   Case Sensitive Search: Versalfølsom søgning
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Indstillinger
   Return to Settings Menu: "Tilbage til Indstillinger Menu"
   The app needs to restart for changes to take effect. Restart and apply change?: Appen skal genstartes for at ændringerne kan træde i kraft. Genstart og anvend ændringer?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Generel
     Check for Updates: "Søg efter opdateringer"
     Fallback to Non-Preferred Backend on Failure: "Fallback til ikke-foretrukken backend ved fejl"
@@ -277,8 +273,6 @@ Settings:
       Open Link: "Åbn link"
       Ask Before Opening Link: "Spørg før link åbnes"
       No Action: "Ingen handling"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Udvid sidebjælken som standard"
@@ -988,8 +982,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Dette hashtag har i øjeblikket ingen videoer
 Moments Ago: for et øjeblik siden
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nej'
 Ok: OK
 Yes, Delete: Ja, slet
 Yes, Restart: Ja, genstart

@@ -798,7 +798,7 @@ Settings:
     Example Video Title: Beispielvideo
     Resolution: Auflösung
     Loop: Endlosschleife
-    Off: Off
+    Off: 'Aus'
   Control Bar:
     Title: "Steuerleiste"
     Customize: "Steuerleiste anpassen"
@@ -961,7 +961,7 @@ Settings:
       Description: Wische horizontal über ein Video-Vorschaubild und lasse los, um die ausgewählte Aktion auszuführen.
     Data Saver Thumbnails: "Datensparende Vorschaubilder"
     Data Saver Thumbnail Modes:
-      Off: Off
+      Off: 'Aus'
       On Metered Networks: In getakteten Netzwerken
       Always: Immer
     Title Lines:
@@ -1159,7 +1159,7 @@ Settings:
       Notifications: Benachrichtigungen
       System and In-App: System und in der App
       System Only: Nur System
-      Off: Off
+      Off: 'Aus'
   Context Menu Search Settings:
     Context Menu Search Settings: "Markierten Text suchen"
     Description: Lege fest, welche Suchmaschinen beim Rechtsklick auf ausgewählten Text erscheinen. Suchanfragen werden im Standardbrowser geöffnet.
@@ -4019,8 +4019,8 @@ Notification Center:
   Empty: Noch keine Benachrichtigungen
   Empty Hint: Erinnerungen an Livestreams und neue Uploads von Kanälen mit aktivierten Benachrichtigungen erscheinen hier.
 Moments Ago: vor wenigen Augenblicken
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nein'
 Ok: OK
 Yes, Delete: Ja, löschen
 Yes, Restart: Ja, neu starten

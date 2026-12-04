@@ -240,15 +240,11 @@ History:
   DateOldestHistory: 視聴日（古い順）
   DateNewestHistory: 視聴日（新しい順）
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: 設定
   Return to Settings Menu: "設定に戻る"
   The app needs to restart for changes to take effect. Restart and apply change?: 変更の反映には、アプリの再起動が必要です。再起動して変更を適用しますか？
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: 一般
     Check for Updates: "更新の確認"
     Fallback to Non-Preferred Backend on Failure: "データ取得の問題発生時には取得方法を自動変更"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "リンクの表示"
       Ask Before Opening Link: "リンクを開く前に確認"
       No Action: "何もしない"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: テーマ
     Expand Side Bar by Default: "幅広のサイド バーで起動"
@@ -1075,8 +1069,8 @@ Hashtag:
   Hashtag: ハッシュタグ
   This hashtag does not currently have any videos: このハッシュタグには現在動画がありません
 Moments Ago: たった今
-Yes: Yes
-No: No
+Yes: 'はい'
+No: 'いいえ'
 Ok: オーケー
 Yes, Delete: はい、削除します
 Yes, Restart: はい、再起動します

@@ -676,6 +676,7 @@ Settings:
     Invidious Instance Username: 'Egzemplioriaus naudotojo vardas'
     Invidious Instance Password: 'Egzemplioriaus slaptažodis'
     Data Saver Thumbnail Modes:
+      Off: "Išjungta"
       On Metered Networks: "Matuojamuose tinkluose"
       Always: "Visada"
     Stop Watching: "Nebestebėti"
@@ -841,6 +842,7 @@ Settings:
       Notifications: Pranešimai
       System and In-App: Sistemos ir programoje
       System Only: Tik sistemos
+      Off: Išjungta
     Auto Load Comments:
       Label: Automatiškai įkelti komentarus
       Tooltip: Įkelti komentarus atidarius puslapį ir slenkant įkelti daugiau.
@@ -2154,6 +2156,7 @@ Settings:
     Example Video Title: "Pavyzdinis vaizdo įrašas"
     Resolution: "Raiška"
     Loop: "Kartoti"
+    Off: "Išjungta"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Slėpti kanalus, skelbiančius prastos kokybės DI vaizdo įrašus"

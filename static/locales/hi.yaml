@@ -123,14 +123,10 @@ History:
   Empty Search Message: आपके इतिहास में ऐसा कोई वीडियो नहीं है जो आपकी खोज से मेल खाता हो
   Search bar placeholder: "इतिहास में खोजें"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: सेटिंग्स
   The app needs to restart for changes to take effect. Restart and apply change?: परिवर्तनों को प्रभावी करने के लिए ऐप को पुनः आरंभ करने की आवश्यकता है। पुनः आरंभ करें और परिवर्तन लागू करें?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: जनरल सेटिंग्स
     Check for Updates: "अपडेट के लिए जाँच शुरु करें"
     Fallback to Non-Preferred Backend on Failure: "विफलता पर गैर-पसंदीदा बैकएंड पर फ़ॉलबैक"
@@ -166,8 +162,6 @@ Settings:
       Open Link: "लिंक खोलें"
       Ask Before Opening Link: "लिंक खोलने से पहले पूछें"
       No Action: "कोई कार्रवाई नहीं"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: थीम सेटिंग्स
   #* Main Color Theme
@@ -203,8 +197,6 @@ Invidious API Error (Click to copy): कपटपूर्ण एपीआई �
 Falling back to Invidious API: Invidious API पर वापस आना
 "Default Invidious instance has been set to {instance}": डिफ़ॉल्ट इनविडियस इंस्टेंस को {instance} पर सेट कर दिया गया है
 Default Invidious instance has been cleared: डिफ़ॉल्ट इनविडियस इंस्टेंस साफ़ कर दिया गया है
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: फ़ुलस्क्रीन टॉगल करें
   Toggle Developer Tools: डेवलपर टूल टॉगल करें

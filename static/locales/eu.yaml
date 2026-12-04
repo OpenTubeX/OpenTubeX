@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Ikuste-dataren arabera (Zaharrena)
   DateNewestHistory: Ikuste-dataren arabera (Berriena)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Ezarpenak
   Return to Settings Menu: "Itzuli ezarpenen menura"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplikazioa berrabiarazi behar da aldaketek eragina izan dezaten. Berrabiarazi eta aldaketa aplikatu?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Orokorra
     Check for Updates: "Bilatu eguneraketak"
     Fallback to Non-Preferred Backend on Failure: "Hutsegitean, joan hobetsi gabeko motorrera"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Ireki esteka"
       Ask Before Opening Link: "Galdetu esteka ireki aurretik"
       No Action: "Ekintzarik ez"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Gaia
     Expand Side Bar by Default: "Zabaldu alboko barra lehenespenez"
@@ -1065,8 +1059,8 @@ Hashtag:
   Hashtag: Traola
   This hashtag does not currently have any videos: Traola honek ez du bideorik une honetan
 Moments Ago: duela momentu batzuk
-Yes: Yes
-No: No
+Yes: 'Bai'
+No: 'Ez'
 Ok: Ados
 Yes, Delete: Bai, ezabatu
 Yes, Restart: Bai, berrabiarazi

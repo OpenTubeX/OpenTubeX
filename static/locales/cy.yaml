@@ -239,15 +239,11 @@ History:
   DateOldestHistory: Dyddiad Gwyliwyd (Hynaf)
   DateNewestHistory: Dyddiad Gwyliwyd (Mwyaf Newydd)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Gosodiadau
   Return to Settings Menu: "Nôl i'r Ddewislen Gosodiadau"
   The app needs to restart for changes to take effect. Restart and apply change?: Mae angen i'r ap ailgychwyn er mwyn i newidiadau ddod i rym. Ailgychwyn a gosod y newidiadau?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Cyffredinol
     Check for Updates: "Chwilio am Ddiweddariadau"
     Fallback to Non-Preferred Backend on Failure: "Nôl i'r Cefn Diddewis ar Fethiant"
@@ -288,8 +284,6 @@ Settings:
       Open Link: "Agor Dolen"
       Ask Before Opening Link: "Gofyn Cyn Agor Dolen"
       No Action: "Dim Gweithred"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Thema
     Expand Side Bar by Default: "Ehangu Bar Ochr fel rhagosodedig"
@@ -1039,8 +1033,8 @@ Hashtag:
   Hashtag: Hashnod
   This hashtag does not currently have any videos: Nid oes gan yr hashnod hwn unrhyw fideos ar hyn o bryd
 Moments Ago: eiliad yn ôl
-Yes: Yes
-No: No
+Yes: 'Iawn'
+No: 'Na'
 Ok: Iawn
 Yes, Delete: Iawn, Dileu
 Yes, Restart: Iawn, Ailgychwyn

@@ -223,15 +223,8 @@ History:
   History: Historia
   Watch History: Historia e shikimit
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Cilësimet
-  General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
-    Notifications:
-      Off: Off
 #On Channel Page
 Channel:
   Courses:
@@ -239,5 +232,3 @@ Channel:
 Video:
   Previous: Prapa
   Next: Tjetër
-Yes: Yes
-No: No

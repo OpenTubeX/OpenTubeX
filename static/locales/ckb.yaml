@@ -189,15 +189,11 @@ History:
   Empty Search Message: هیچ ڤیدیۆیەک لە مێژووت نەدۆزرایەوە کە بەرانبەری گەڕانەکەت بێت
   Search bar placeholder: "لەناو مێژوو بگەڕێ"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: ڕێکخستنەکان
   Return to Settings Menu: "بگەڕێوە بۆ پێڕستی ڕێکخستنەکان"
   The app needs to restart for changes to take effect. Restart and apply change?: دەبێت کاربەرنامەکە دابخرێت و بکرێتەوە بۆ ئەوەی گۆڕانەکان جێی خۆیان بگرن. دەتەوێت دابخەیت و بیکەیتەوە بۆ ئەوەی گۆڕانەکان بکرێن؟
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: گشتیی
     Check for Updates: "بۆ وەشانی نوێ بپشکنە"
     Enable Search Suggestions: "کاراکردنی پێشنیارەکانی گەڕان"
@@ -219,8 +215,6 @@ Settings:
       Open Link: "کردنەوەی بەستەر"
       Ask Before Opening Link: "پێش کردنەوەی بەستەر بپرسە"
       No Action: "هیچ مەکە"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: ڕووکار
     Base Theme:
@@ -463,8 +457,8 @@ Tooltips:
     DefaultCustomArgumentsTemplate: "(بنەڕەت: '{defaultCustomArguments}')"
 Playing Next Video: لێدانی ڤیدیۆی دواتر
 Playing Previous Video: لێدانی ڤیدیۆی پێشوو
-Yes: Yes
-No: No
+Yes: 'بەڵێ'
+No: 'نەخێر'
 Ok: باشە
 # symbol used to indicate that an item is correct
 checkmark: '✓'

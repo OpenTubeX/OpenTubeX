@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Instantziaren erabiltzaile-izena'
     Invidious Instance Password: 'Instantziaren pasahitza'
     Data Saver Thumbnail Modes:
+      Off: "Desaktibatuta"
       On Metered Networks: "Sare neurtuetan"
       Always: "Beti"
     Stop Watching: "Utzi jarraitzeari"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Jakinarazpenak
       System and In-App: Sistema eta aplikazioan
       System Only: Sistema soilik
+      Off: Desaktibatuta
     Auto Load Next Page:
       Lists Tooltip: Kargatu automatikoki jarioen, bilaketa-emaitzen eta beste zerrenda batzuen orri gehigarriak.
     Auto Load Comments:
@@ -1877,6 +1879,7 @@ Settings:
     Example Video Title: "Adibideko bideoa"
     Resolution: "Bereizmena"
     Loop: "Begizta"
+    Off: "Desaktibatuta"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ezkutatu esfortzu gutxiko AA bideoak argitaratzen dituzten kanalak"

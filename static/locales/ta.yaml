@@ -234,15 +234,11 @@ History:
   DateOldestHistory: பார்த்த தேதி (பழையது)
   DateNewestHistory: பார்த்த தேதி (புதிது)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: அமைப்புகள்
   Return to Settings Menu: "அமைப்புகள் மெனுவுக்குத் திரும்பு"
   The app needs to restart for changes to take effect. Restart and apply change?: மாற்றங்கள் நடைமுறைக்கு வருவதற்கு பயன்பாடு மறுதொடக்கம் செய்ய வேண்டும். மறுதொடக்கம் செய்து மாற்றத்தை பயன்படுத்தவா?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: பொது
     Check for Updates: "புதுப்பிப்புகளை சரிபார்க்கவும்"
     Fallback to Non-Preferred Backend on Failure: "தோல்வியில் முதலீடு செய்யப்படாத பின்தளத்தில் குறைவடையும்"
@@ -283,8 +279,6 @@ Settings:
       Open Link: "இணைப்பை திற"
       Ask Before Opening Link: "இணைப்பைத் திறப்பதற்கு முன் கேளுங்கள்"
       No Action: "நடவடிக்கை இல்லை"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: கருப்பொருள்
     Expand Side Bar by Default: "இயல்பாக பக்க பட்டியை விரிவாக்குங்கள்"
@@ -1018,8 +1012,8 @@ Hashtag:
   Hashtag: ஏச்டேக்
   This hashtag does not currently have any videos: இந்த ஏச்டேக்கில் தற்போது எந்த வீடியோக்களும் இல்லை
 Moments Ago: தருணங்களுக்கு முன்பு
-Yes: Yes
-No: No
+Yes: 'ஆம்'
+No: 'இல்லை'
 Ok: சரி
 Yes, Delete: ஆம், நீக்கு
 Yes, Restart: ஆம், மறுதொடக்கம் செய்யுங்கள்

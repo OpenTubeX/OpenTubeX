@@ -162,14 +162,6 @@ User Playlists:
 History:
   # On History Page
   History: ইতিহাস
-Settings:
-  Interface Customizer:
-    Off: Off
-  General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
-    Notifications:
-      Off: Off
 Profile:
   Select All: সব নির্বাচন করো
 #On Channel Page
@@ -181,8 +173,6 @@ Video:
   Video has been saved: ভিডিও সেভ করা হয়েছে
   Unhide Channel: চ্যানেল দেখুন
   Starting soon, please refresh the page to check again: শীঘ্রই শুরু হতে চলেছে, অনুগ্রহ করে পাতাটি রিফ্রেশ করে আবার দেখুন
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: পূর্ণ-স্ক্রিন
   Toggle Developer Tools: ডেভেলপার যন্ত্র টগল করো

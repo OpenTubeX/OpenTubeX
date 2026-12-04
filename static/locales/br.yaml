@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Deiziad Sellet (Pell 'zo)
   DateNewestHistory: Deiziad Sellet (Nevez 'zo)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Arventennoù
   Return to Settings Menu: "Distreiñ d'al lañser arventennoù"
   The app needs to restart for changes to take effect. Restart and apply change?: Ezhomm en deus an arload da vezañ adloc'het bremañ evit arloañ ar c'hemmoù. Adloc'hañ hag arloañ ar c'hemmoù ?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Hollek
     Check for Updates: "Klask Hizivadurioù"
     Fallback to Non-Preferred Backend on Failure: "Distreiñ d'ar Backend ha n'eo ket hoc'h hini karetañ ma c'hoarvez ur gudenn"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Digeriñ an ere"
       Ask Before Opening Link: "Goulenn a-raok digeriñ ul liamm"
       No Action: "Netra"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tem
     Expand Side Bar by Default: "Astenn ar varenn gostez dre ziouer"
@@ -1063,8 +1057,8 @@ Hashtag:
   Hashtag: Ger-klik
   This hashtag does not currently have any videos: N'eus ket a video evit poent gant ar ger-klik-mañ
 Moments Ago: nevez 'zo
-Yes: Yes
-No: No
+Yes: 'Ya'
+No: 'Ket'
 Ok: Mat eo
 Yes, Delete: Ya, Dilemel
 Yes, Restart: Ya, Adloc'hañ

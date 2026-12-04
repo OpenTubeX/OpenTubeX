@@ -229,15 +229,11 @@ History:
   DateOldestHistory: Најраније гледано прво
   DateNewestHistory: Најкасније гледано прво
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Подешавања
   Return to Settings Menu: "Врати се у мени подешавања"
   The app needs to restart for changes to take effect. Restart and apply change?: Апликација се мора рестартовати да би се примениле промене. Рестартовати и применити промене?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Опште
     Check for Updates: "Провера ажурирања"
     Fallback to Non-Preferred Backend on Failure: "Повратак на непреферирани бек-енд у случају неуспеха"
@@ -278,8 +274,6 @@ Settings:
       Open Link: "Отвори линк"
       Ask Before Opening Link: "Питај пре отварања линка"
       No Action: "Нема радње"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Тема
     Expand Side Bar by Default: "Подразумевано прошири бочну траку"
@@ -993,8 +987,8 @@ Hashtag:
   Hashtag: Хеш-ознака
   This hashtag does not currently have any videos: Ова хеш-ознака тренутно нема ниједан видео снимак
 Moments Ago: пре неколико тренутака
-Yes: Yes
-No: No
+Yes: 'Да'
+No: 'Не'
 Ok: У реду
 Yes, Delete: Да, избриши
 Yes, Restart: Да, рестартуј

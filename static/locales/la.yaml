@@ -125,13 +125,9 @@ History:
   Watch History: Specto Historia
   Your history list is currently empty.: Tua historia album sit amet vacua.
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Optiones
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Generalis Occasus
     Check for Updates: "Reprehendo pro Updates"
     Fallback to Non-Preferred Backend on Failure: "Revertere ad secundarium ratio cum defectum"
@@ -153,8 +149,6 @@ Settings:
       Middle: Medium
       End: Finis
     Region for Trending: "ad usum inclinanatus regionem"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Occasus Lemma
     Base Theme:
@@ -187,8 +181,7 @@ Settings:
     Import Subscriptions: "Subscriptiones Importare"
 Profile:
   Select All: Omnia selige
-Yes: Yes
-No: No
+No: 'nullum'
 KeyboardShortcutPrompt:
   Fullscreen: Totus mutatur ostentationem
   Toggle Developer Tools: Mutatio Constitutor Instrumenta

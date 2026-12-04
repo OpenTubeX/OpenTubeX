@@ -222,15 +222,11 @@ History:
   Search bar placeholder: "Buscar en el Historial"
   Case Sensitive Search: Búsqueda con mayúsculas y minúsculas
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Configuraciones
   Return to Settings Menu: "Volver al menú de configuración"
   The app needs to restart for changes to take effect. Restart and apply change?: Esta aplicación necesita reiniciarse para que los cambios entren en efecto. ¿Reiniciar y aplicar el cambio?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: General
     Check for Updates: "Buscar actualizaciones"
     Fallback to Non-Preferred Backend on Failure: "Usar una Alternativa en Caso de Problemas con la Opción Preferida"
@@ -271,8 +267,6 @@ Settings:
       Open Link: "Abrir enlace"
       Ask Before Opening Link: "Preguntar antes de abrir el enlace"
       No Action: "Sin Acción"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Expandir la barra lateral por defecto"
@@ -551,8 +545,8 @@ Channel:
 Tooltips:
   Distraction Free Settings:
     Hide Subscriptions Live: 'Esta configuración se reemplaza por la configuración «{appWideSetting}» de toda la aplicación, en la sección «{subsection}» de «{settingsSection}»'
-Yes: Yes
-No: No
+Yes: 'Sí'
+No: 'No'
 KeyboardShortcutPrompt:
   Fullscreen: Alternar pantalla completa
   Toggle Developer Tools: Activar/Desactivar Herramientas de Desarrollo

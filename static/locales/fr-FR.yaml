@@ -272,15 +272,11 @@ History:
   DateOldestHistory: Date de visionnage (la plus ancienne)
   DateNewestHistory: Date de visionnage (la plus récente)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Paramètres
   Return to Settings Menu: "Revenir au Menu paramètres"
   The app needs to restart for changes to take effect. Restart and apply change?: L'application doit être redémarrée pour que les changements prennent effet. Redémarrer et appliquer les changements ?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Général
     Check for Updates: "Vérifier les mises à jour"
     Fallback to Non-Preferred Backend on Failure: "Basculer vers un backend non préféré en cas d'échec"
@@ -321,8 +317,6 @@ Settings:
       Open Link: "Ouvrir le lien"
       Ask Before Opening Link: "Demander avant d'ouvrir le lien"
       No Action: "Aucune action"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Thème
     Expand Side Bar by Default: "Étendre la barre latérale par défaut"
@@ -754,7 +748,7 @@ Profile:
   Delete Selected: Supprimer la sélection
   Add Selected To Profile: Ajouter la sélection au profil
   No channel(s) have been selected: Aucune chaîne(s) n'a été sélectionnée
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Ceci est votre profil principal.  Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées\_?  Les mêmes chaînes seront supprimées dans tous les profils où elles se trouvent.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Ceci est votre profil principal.  Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées ?  Les mêmes chaînes seront supprimées dans tous les profils où elles se trouvent.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Êtes-vous sûr(e) de vouloir supprimer les chaînes sélectionnées ?  Ceci ne supprimera pas la chaîne de tout autre profil.
   Close Profile Dropdown: Fermer la liste déroulante du profil
   Open Profile Dropdown: Ouvrir la liste déroulante du profil
@@ -1109,8 +1103,8 @@ Hashtag:
   Hashtag: Mot-clé
   This hashtag does not currently have any videos: Ce mot-clé n'a actuellement aucune vidéo
 Moments Ago: il y a quelques instants
-Yes: Yes
-No: No
+Yes: 'Oui'
+No: 'Non'
 Ok: OK
 Yes, Delete: Oui, effacer
 Yes, Restart: Oui, redémarrer

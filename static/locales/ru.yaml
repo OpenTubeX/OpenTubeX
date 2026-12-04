@@ -265,15 +265,11 @@ History:
   DateOldestHistory: Дата просмотра (Сначала старые)
   DateNewestHistory: Дата просмотра (Сначала новые)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Настройки
   Return to Settings Menu: "Вернуться в Настройки"
   The app needs to restart for changes to take effect. Restart and apply change?: Чтобы изменения вступили в силу, необходимо перезапустить приложение. Перезапустить и применить изменения?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Общие
     Check for Updates: "Проверять наличие новых версий"
     Fallback to Non-Preferred Backend on Failure: "Откатить к непредпочтительному движку при сбое"
@@ -314,8 +310,6 @@ Settings:
       Open Link: "Переходить по ссылке"
       Ask Before Opening Link: "Спрашивать перед переходом по ссылке"
       No Action: "Ничего не делать"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Внешний вид
     Expand Side Bar by Default: "Расширить боковую панель"
@@ -1092,8 +1086,8 @@ Hashtag:
   Hashtag: Распределительная метка
   This hashtag does not currently have any videos: Этой распределительной метки пока нет ни у одного видео
 Moments Ago: несколько минут назад
-Yes: Yes
-No: No
+Yes: 'Да'
+No: 'Нет'
 Ok: Хорошо
 Yes, Delete: Да, удалить
 Yes, Restart: Да, перезагрузка

@@ -124,14 +124,10 @@ History:
   Empty Search Message: Istorijoje nėra vaizdo įrašų, atitinkančių jūsų paiešką
   Search bar placeholder: "Ieškoti istorijoje"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Nustatymai
   The app needs to restart for changes to take effect. Restart and apply change?: Kad pakeitimai įsigaliotų, programą reikia paleisti iš naujo. Paleisti iš naujo ir pritaikyti pakeitimus?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Bendrieji nustatymai
     Check for Updates: "Tikrinti ar yra atnaujinimų"
     Fallback to Non-Preferred Backend on Failure: "Nepavykus rinktis alternatyvią posistemę"
@@ -167,8 +163,6 @@ Settings:
       Open Link: "Atidaryti nuorodą"
       Ask Before Opening Link: "Klausti prieš atidarant nuorodą"
       No Action: "Jokio veiksmo"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Temos nustatymai
     Expand Side Bar by Default: "Išskleisti šoninę juostą pagal numatytuosius nustatymus"
@@ -630,8 +624,8 @@ Default Invidious instance has been cleared: Numatytasis Invidious perdavimo ša
 'The playlist has ended. Enable loop to continue playing': 'Grojaraštis baigėsi.  Įgalinkite grojimą ciklu, kad galėtumėte žiūrėti toliau'
 Screenshot Success: Ekrano kopija išsaugota kaip „{filePath}“
 Screenshot Error: Ekrano kopija nepavyko. {error}
-Yes: Yes
-No: No
+Yes: 'Taip'
+No: 'Ne'
 KeyboardShortcutPrompt:
   Fullscreen: Viso ekrano rėžimas
   Toggle Developer Tools: Įjungti kūrėjo įrankius

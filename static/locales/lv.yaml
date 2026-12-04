@@ -94,7 +94,7 @@ Search Filters:
     Features: Īpašības
     HD: HD
     Subtitles: Paraksti
-    Creative Commons: Creative Commons\uFEFF
+    Creative Commons: Creative Commons
     3D: 3D
     Live: Tiešraide
     4K: 4K
@@ -219,14 +219,10 @@ History:
   Search bar placeholder: "Meklē vēsturē"
   Case Sensitive Search: Reģistrjūtīga meklēšana
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Iestatījumi
   Return to Settings Menu: "Atgriezies iestatījumu izvēlnē"
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Vispārīgie
     Check for Updates: "Pārbaudīt atjauninājumus"
     Enable Search Suggestions: "Iespējo meklēšanas ieteikumus"
@@ -238,7 +234,7 @@ Settings:
     Preferred API Backend:
       Preferred API Backend: "Vēlamā API aizmugure"
       Local API: Vietējais API
-      Invidious API: Invidious API\uFEFF
+      Invidious API: Invidious API
     Video View Type:
       Video View Type: "Video skata veids"
       Grid: Režģis
@@ -261,8 +257,6 @@ Settings:
       Open Link: "Atvērt saiti"
       Ask Before Opening Link: "Jautāt pirms saites atvēršanas"
       No Action: "Nedarīt neko"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Izskata
     Expand Side Bar by Default: "Izvērs sānu malu pēc noklusējuma"
@@ -476,7 +470,7 @@ Settings:
     City: Pilsēta
     Error getting network information. Is your proxy configured properly?: Kļūda saņemot tīkla informāciju. Vai jūsu starpniekserveris ir uzstādīts pareizi?
   SponsorBlock Settings:
-    SponsorBlock Settings: SponsorBlock\uFEFF
+    SponsorBlock Settings: SponsorBlock
     Enable SponsorBlock: Iespējot SponsorBlock
     Notify when sponsor segment is skipped: Ziņot, kad sponsora gabals tiek izlaists
     UseDeArrowTitles: "Izmantot DeArrow video nosaukumus"
@@ -509,7 +503,7 @@ About:
   About: Par
   Beta: Beta
   Source code: Pirmkods
-  AGPLv3: AGPLv3\uFEFF
+  AGPLv3: AGPLv3
   GitHub releases: GitHub laidieni
   Help: Palīdzība
   OpenTubeX Wiki: OpenTubeX Wiki
@@ -519,7 +513,7 @@ About:
   GitHub issues: GitHub problēmas
   Please check for duplicates before posting: Lūdzu pārbaudi dublikātus pirms publicēšanas
   Website: Vietne
-  Mastodon: Mastodon\uFEFF
+  Mastodon: Mastodon
   Chat on Matrix: Tērzēt Matrixā
   room rules: istabas noteikumi
   Translate: Tulkot
@@ -709,8 +703,8 @@ Playing Previous Video: Atskaņo iepriekšējo video
 Trimmed input must be at least N characters long: Apgrieztajai ievadei jābūt vismaz {length} rakstzīmi garai | Apgrieztajai ievadei jābūt vismaz {length} rakstzīmes garai
 Hashtag:
   Hashtag: Mirkļbirka, tēmturis
-Yes: Yes
-No: No
+Yes: 'Jā'
+No: 'Nē'
 Ok: Labi
 Yes, Delete: Jā, dzēst
 Yes, Restart: Jā, palaist pa jaunu

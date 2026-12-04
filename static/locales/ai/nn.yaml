@@ -574,6 +574,7 @@ Settings:
     Invidious Instance Username: 'Brukarnamn for instansen'
     Invidious Instance Password: 'Passord for instansen'
     Data Saver Thumbnail Modes:
+      Off: "Av"
       On Metered Networks: "På nettverk med datamåling"
       Always: "Alltid"
     Stop Watching: "Slutt å overvake"
@@ -739,6 +740,7 @@ Settings:
       Notifications: Varsel
       System and In-App: System og i appen
       System Only: Berre system
+      Off: Av
     Auto Load Comments:
       Label: Last inn kommentarar automatisk
       Tooltip: Last inn kommentarar når sida opnar seg, og last inn fleire medan du blar.
@@ -2052,6 +2054,7 @@ Settings:
     Example Video Title: "Eksempelvideo"
     Resolution: "Oppløysing"
     Loop: "Gjenta"
+    Off: "Av"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Gøym kanalar som legg ut lettvinte KI-videoar"

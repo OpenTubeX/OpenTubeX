@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Dato sett (eldste)
   DateNewestHistory: Dato sett (nyeste)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Innstillinger
   Return to Settings Menu: "Gå tilbake til menyen med innstillinger"
   The app needs to restart for changes to take effect. Restart and apply change?: Start programmet på nytt for å ta i bruk endringene?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Generelle
     Check for Updates: "Se etter oppdateringer"
     Fallback to Non-Preferred Backend on Failure: "Tilbakefall til alternativ bakende ved feil"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Åpne lenke"
       Ask Before Opening Link: "Spør før lenker åpnes"
       No Action: "Ingen handling"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Utvidet sidefelt som standard"
@@ -1072,8 +1066,8 @@ Hashtag:
   Hashtag: Emneknagg
   This hashtag does not currently have any videos: Denne emneknaggen har ingen videoer enda
 Moments Ago: for et øyeblikk siden
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nei'
 Ok: OK
 Yes, Delete: Ja, slett
 Yes, Restart: Ja, start på nytt

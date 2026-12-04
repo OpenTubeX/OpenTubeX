@@ -397,8 +397,6 @@ History:
   Custom: ກຳນົດເອງ
   History Older Than Days Removed: ລຶບປະຫວັດການເບິ່ງທີ່ເກົ່າກວ່າ 1 ມື້ແລ້ວ | ລຶບປະຫວັດການເບິ່ງທີ່ເກົ່າກວ່າ {days} ມື້ແລ້ວ
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: ການຕັ້ງຄ່າ
   Quick Settings:
@@ -442,8 +440,6 @@ Settings:
   Return to Settings Menu: "ກັບຄືນສູ່ເມນູການຕັ້ງຄ່າ"
   The app needs to restart for changes to take effect. Restart and apply change?: ແອັບຕ້ອງເລີ່ມໃໝ່ເພື່ອໃຫ້ການປ່ຽນແປງມີຜົນ. ເລີ່ມໃໝ່ ແລະ ນຳໃຊ້ການປ່ຽນແປງບໍ່?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: ທົ່ວໄປ
     Stream Extraction Method:
       Stream Extraction Method: ວິທີການດຶງຂໍ້ມູນສະຕຣີມ
@@ -535,8 +531,6 @@ Settings:
       Open Link: "ເປີດລິ້ງ"
       Ask Before Opening Link: "ຖາມກ່ອນເປີດລິ້ງ"
       No Action: "ບໍ່ມີການດຳເນີນການ"
-    Notifications:
-      Off: Off
   Context Menu Search Settings:
     Context Menu Search Settings: "ການຄົ້ນຫາຜ່ານເມນູຄລິກຂວາ"
     Description: ເລືອກເຄື່ອງມືຄົ້ນຫາທີ່ຈະໃຫ້ສະແດງຂຶ້ນເມື່ອທ່ານຄລິກຂວາໃສ່ຂໍ້ຄວາມທີ່ເລືອກ. ການຄົ້ນຫາຈະຖືກເປີດໃນບຣາວເຊີເລີ່ມຕົ້ນຂອງທ່ານ.
@@ -2287,8 +2281,8 @@ Hashtag:
   Hashtag: ແຮຊແທັກ
   This hashtag does not currently have any videos: ແຮຊແທັກນີ້ຍັງບໍ່ມີວິດີໂອໃດໆ ໃນຕອນນີ້
 Moments Ago: ຫວ່າງມໍ່ໆນີ້
-Yes: Yes
-No: No
+Yes: 'ແມ່ນ'
+No: 'ບໍ່'
 Ok: ຕົກລົງ
 Yes, Delete: ແມ່ນ, ລຶບເລີຍ
 Yes, Restart: ແມ່ນ, ເລີ່ມໃໝ່

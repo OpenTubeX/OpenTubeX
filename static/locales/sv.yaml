@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Visad (äldst först)
   DateNewestHistory: Visad (nyast först)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Inställningar
   Return to Settings Menu: "Återgå till inställningsmenyn"
   The app needs to restart for changes to take effect. Restart and apply change?: Appen måste startas om för att ändringarna ska träda i kraft. Vill du starta om den nu?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Allmänt
     Check for Updates: "Sök efter uppdateringar"
     Fallback to Non-Preferred Backend on Failure: "Använd en alternativ API-källa vid fel"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Öppna länk"
       Ask Before Opening Link: "Fråga innan länken öppnas"
       No Action: "Ingen åtgärd"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Visa sidpanelen utfälld som standard"
@@ -1074,8 +1068,8 @@ Hashtag:
   Hashtag: Hashtagg
   This hashtag does not currently have any videos: Den här hashtaggen har för närvarande inga videor
 Moments Ago: För några ögonblick sedan
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nej'
 Ok: OK
 Yes, Delete: Ja, ta bort
 Yes, Restart: Ja, starta om

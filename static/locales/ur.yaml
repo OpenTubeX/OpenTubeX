@@ -228,15 +228,11 @@ History:
   DateOldestHistory: دیکھنے کی تاریخ (قدیم ترین)
   DateNewestHistory: دیکھنے کی تاریخ (جدید ترین)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: سیٹنگز
   Return to Settings Menu: "سیٹنگز مینو میں واپس جائیں"
   The app needs to restart for changes to take effect. Restart and apply change?: دی تبدیلیاں اثر انداز ہونے کے لیے ایپ کو دوبارہ شروع کرنے کی ضرورت ہے۔ دوبارہ شروع کریں اور تبدیلی کا اطلاق کریں؟
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: عام
     Check for Updates: "اپ ڈیٹ کے لیے چیک کریں"
     Fallback to Non-Preferred Backend on Failure: "غیر ترجیحی بیک اینڈ پر فال بیک ناکامی پر"
@@ -277,8 +273,6 @@ Settings:
       Open Link: "لنک کھولیں"
       Ask Before Opening Link: "لنک کھولنے سے پہلے پوچھیں"
       No Action: "کوئی کارروائی نہیں"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: تھیم
     Expand Side Bar by Default: "سائیڈ بار کو ڈیفالٹ کے طور پر پھیلائیں"
@@ -448,7 +442,7 @@ Settings:
       Folder Label: "اسکرین شاٹ فولڈر"
       Folder Button: "فولڈر منتخب کریں"
       File Name Label: "فائل کا نام رکھنے کا انداز"
-      File Name Tooltip: آپ ذیل میں متغیرات استعمال کر سکتے ہیں۔ %Y سال کے 4 ہندسے۔ %M مہینہ 2 ہندسے۔ %D دن کے 2 ہندسے۔ %H گھنٹے 2 ہندسے۔ %N منٹ 2 ہندسے۔ %S دوسرے 2 ہندسے۔ %T ملی سیکنڈ 3 ہندسے۔ %s ویڈیو سیکنڈ۔ %t ویڈیو ملی سیکنڈ 3 ہندسے۔ %i ویڈیو ID۔ آپ ذیلی فولڈر بنانے کے لیے "" یا "/" بھی استعمال کر سکتے ہیں۔
+      File Name Tooltip: آپ ذیل میں متغیرات استعمال کر سکتے ہیں۔ %Y سال کے 4 ہندسے۔ %M مہینہ 2 ہندسے۔ %D دن کے 2 ہندسے۔ %H گھنٹے 2 ہندسے۔ %N منٹ 2 ہندسے۔ %S دوسرے 2 ہندسے۔ %T ملی سیکنڈ 3 ہندسے۔ %s ویڈیو سیکنڈ۔ %t ویڈیو ملی سیکنڈ 3 ہندسے۔ %i ویڈیو ID۔ آپ ذیلی فولڈر بنانے کے لیے "\" یا "/" بھی استعمال کر سکتے ہیں۔
       Error:
         Forbidden Characters: "ممنوعہ حروف"
         Empty File Name: "خالی فائل کا نام"
@@ -1001,8 +995,8 @@ Hashtag:
   Hashtag: ہیش ٹیگ
   This hashtag does not currently have any videos: اس ہیش ٹیگ پر فی الحال کوئی ویڈیوز نہیں ہیں
 Moments Ago: تھوڑی دیر پہلے
-Yes: Yes
-No: No
+Yes: 'جی ہاں'
+No: 'نہیں'
 Ok: ٹھیک ہے
 Yes, Delete: جی ہاں، حذف کریں
 Yes, Restart: جی ہاں، دوبارہ شروع کریں

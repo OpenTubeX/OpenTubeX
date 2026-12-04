@@ -292,15 +292,11 @@ History:
   DateOldestHistory: Data de Visualização (Mais Antigo)
   DateNewestHistory: Data de Visualização (Mais Recente)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Definições
   Return to Settings Menu: "Voltar para as definições"
   The app needs to restart for changes to take effect. Restart and apply change?: Tem que reiniciar a aplicação para aplicar as alterações. Reiniciar e aplicar alterações?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Geral
     Check for Updates: "Procurar atualizações"
     Fallback to Non-Preferred Backend on Failure: "Utilizar sistema de ligação secundário, em caso de falha"
@@ -341,8 +337,6 @@ Settings:
       Open Link: "Abrir hiperligação"
       Ask Before Opening Link: "Perguntar antes de abrir a hiperligação"
       No Action: "Nenhuma ação"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Expandir barra lateral por definição"
@@ -1086,8 +1080,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Esta 'hashtag' não tem quaisquer vídeos
 Moments Ago: há momentos
-Yes: Yes
-No: No
+Yes: 'Sim'
+No: 'Não'
 Ok: Ok
 Yes, Delete: Sim, eliminar
 Yes, Restart: Sim, reiniciar

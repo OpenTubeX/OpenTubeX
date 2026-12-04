@@ -289,15 +289,11 @@ History:
   DateOldestHistory: Fecha de Visualización (Más antigua)
   DateNewestHistory: Fecha de visualización (Más reciente)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Configuración
   Return to Settings Menu: "Volver al menú de configuración"
   The app needs to restart for changes to take effect. Restart and apply change?: '¿Quieres reiniciar OpenTubeX ahora para aplicar los cambios?'
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: General
     Check for Updates: "Buscar actualizaciones"
     Fallback to Non-Preferred Backend on Failure: "Vuelta al backend no preferido en caso de fallo"
@@ -338,8 +334,6 @@ Settings:
       Open Link: "Abrir el enlace"
       Ask Before Opening Link: "Preguntar antes de abrir el enlace"
       No Action: "Sin acción"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Expandir barra lateral por defecto"
@@ -1110,8 +1104,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Este hashtag no tiene actualmente ningún vídeo
 Moments Ago: hace unos instantes
-Yes: Yes
-No: No
+Yes: 'Sí'
+No: 'No'
 Ok: De acuerdo
 Yes, Delete: Sí, eliminar
 Yes, Restart: Sí, reiniciar

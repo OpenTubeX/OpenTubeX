@@ -233,15 +233,11 @@ History:
   DateOldestHistory: Data de visualización (máis antiga)
   DateNewestHistory: Data de visualización (máis recente)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Axustes
   Return to Settings Menu: "Voltar ao menú de configuración"
   The app needs to restart for changes to take effect. Restart and apply change?: Queres reiniciar a aplicación para aplicar os cambios?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Xeral
     Check for Updates: "Comprobar actualizacións"
     Fallback to Non-Preferred Backend on Failure: "Usar motor API non preferido en caso de falla"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "Abrir ligazón"
       Ask Before Opening Link: "Pregunta antes de abrila ligazón"
       No Action: "Ningunha acción"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Tema
     Expand Side Bar by Default: "Expandir barra lateral por defecto"
@@ -1015,8 +1009,8 @@ Hashtag:
   Hashtag: Cancelo
   This hashtag does not currently have any videos: Este cancelo non ten vídeos actualmente
 Moments Ago: hai uns momentos
-Yes: Yes
-No: No
+Yes: 'Si'
+No: 'Non'
 Ok: De acordo
 Yes, Delete: Si, eliminar
 Yes, Restart: Si, reiniciar

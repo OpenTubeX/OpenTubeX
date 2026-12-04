@@ -225,15 +225,11 @@ History:
   Search bar placeholder: "Пошук у гісторыі"
   Case Sensitive Search: Пошук з улікам рэгістра
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Налады
   Return to Settings Menu: "Вярнуцца ў меню налад"
   The app needs to restart for changes to take effect. Restart and apply change?: Праграму трэба перазапусціць, каб змены ўступілі ў сілу. Перазапусціць і прымяніць змены?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Агульныя
     Check for Updates: "Правяраць наяўнасць абнаўленняў"
     Fallback to Non-Preferred Backend on Failure: "Вяртанне да непераважнага бэкэнда ў выпадку няўдачы"
@@ -274,8 +270,6 @@ Settings:
       Open Link: "Адкрыць спасылку"
       Ask Before Opening Link: "Спытаць, перш чым адкрываць спасылку"
       No Action: "Без дзеянняў"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Тэма
     Expand Side Bar by Default: "Разгортваць бакавую панэль па змаўчанні"
@@ -981,8 +975,8 @@ Hashtag:
   Hashtag: Цэтлік
   This hashtag does not currently have any videos: Гэты цэтлік зараз не змяшчае відэа
 Moments Ago: толькі што
-Yes: Yes
-No: No
+Yes: 'Так'
+No: 'Не'
 Ok: Ок
 Yes, Delete: Так, выдаліць
 Yes, Restart: Так, перазапусціць

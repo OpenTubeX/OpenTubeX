@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Megtekintés dátuma (legrégebbi)
   DateNewestHistory: Megtekintés dátuma (legújabb)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Beállítások
   Return to Settings Menu: "Vissza a „Beállítások” menübe"
   The app needs to restart for changes to take effect. Restart and apply change?: Az alkalmazásnak újra kell indulnia, hogy a változtatások életbe lépjenek. Induljon újra és alkalmazza a módosítást?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Általános
     Check for Updates: "Frissítések keresése"
     Fallback to Non-Preferred Backend on Failure: "Nem előnyben részesített háttéralkalmazásra történő visszatérés hiba esetén"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Hivatkozás megnyitása"
       Ask Before Opening Link: "Kérdés hivatkozás megnyitása előtt"
       No Action: "Nincs művelet"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Téma
     Expand Side Bar by Default: "Alapértelmezés szerinti oldalsáv megjelenítése"
@@ -1074,8 +1068,8 @@ Hashtag:
   Hashtag: Címke
   This hashtag does not currently have any videos: Ez a címke jelenleg nem rendelkezik videókkal
 Moments Ago: épp most
-Yes: Yes
-No: No
+Yes: 'Igen'
+No: 'Nem'
 Ok: OK
 Yes, Delete: Igen, törlés
 Yes, Restart: Igen, újraindítás

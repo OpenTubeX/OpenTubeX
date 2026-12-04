@@ -240,15 +240,11 @@ History:
   DateOldestHistory: 观看日期（最早优先）
   DateNewestHistory: 观看日期（最新优先）
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: 设置
   Return to Settings Menu: "返回设置菜单"
   The app needs to restart for changes to take effect. Restart and apply change?: 应用需要重启让修改生效。重启以应用修改？
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: 常规
     Check for Updates: "检查更新"
     Fallback to Non-Preferred Backend on Failure: "失败时回撤到非首选后端"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "打开链接"
       Ask Before Opening Link: "打开链接前询问"
       No Action: "无操作"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: 主题
     Expand Side Bar by Default: "默认展开侧边栏"
@@ -1075,8 +1069,8 @@ Hashtag:
   Hashtag: 话题标签
   This hashtag does not currently have any videos: 此话题标签下当前没有任何短视频
 Moments Ago: 片刻前
-Yes: Yes
-No: No
+Yes: '是'
+No: '否'
 Ok: 好
 Yes, Delete: 是，删除
 Yes, Restart: 是，重启

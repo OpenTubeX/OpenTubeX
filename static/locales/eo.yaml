@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Dato de spekto (plej malnova)
   DateNewestHistory: Dato de spekto (plej nova)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Agordoj
   Return to Settings Menu: "Reveni al agordomenuo"
   The app needs to restart for changes to take effect. Restart and apply change?: Necesas restartigi la aplikaĵon por ke ŝanĝoj estu aplikitaj. Ĉu restarti kaj apliki ŝanĝojn?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Ĝenerala
     Check for Updates: "Kontroli ĝisdatigojn"
     Fallback to Non-Preferred Backend on Failure: "Retropaŝi al malpreferita interna API post malsukceso"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Malfermi ligilon"
       Ask Before Opening Link: "Demandi antaŭ ol malfermi ligilon"
       No Action: "Nenion fari"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Etoso
     Expand Side Bar by Default: "Defaŭlte pligrandigi flankobreton"
@@ -1064,8 +1058,8 @@ Hashtag:
   Hashtag: Kradvorto
   This hashtag does not currently have any videos: Tiu ĉi kradvorto nuntempe havas neniun videaĵon
 Moments Ago: momentoj antaŭe
-Yes: Yes
-No: No
+Yes: 'Jes'
+No: 'Ne'
 Ok: Okej
 Yes, Delete: Jes, forigi
 Yes, Restart: Jes, restartigi

@@ -49,18 +49,12 @@ Playlists: ଚାଳନାତାଲିକା
 User Playlists:
   Your Playlists: ଆପଣଙ୍କ ଚାଳନାତାଲିକା
 Settings:
-  Interface Customizer:
-    Off: Off
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     Thumbnail Preference:
       Default: ଡିଫଲ୍ଟ
     #! List countries
     External Link Handling:
       No Action: "କିଛି କରନ୍ତୁନି"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: ଥିମ୍ ସେଟିଂ
     Base Theme:
@@ -113,5 +107,3 @@ Settings:
 Channel:
   Videos:
     Videos: ଭିଡିଓ
-Yes: Yes
-No: No

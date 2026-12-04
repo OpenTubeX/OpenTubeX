@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Ημερομηνία Προβολής (Παλαιότερη)
   DateNewestHistory: Ημερομηνία Προβολής (Νεότερη)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Ρυθμίσεις
   Return to Settings Menu: "Επιστροφή στο μενού ρυθμίσεων"
   The app needs to restart for changes to take effect. Restart and apply change?: Η εφαρμογή πρέπει να κάνει επανεκκίνηση για να εφαρμοστούν οι αλλαγές. Επανεκκίνηση και εφαρμογή αλλαγών;
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Γενικά
     Check for Updates: "Έλεγχος για ενημερώσεις"
     Fallback to Non-Preferred Backend on Failure: "Εναλλαγή σε μη προτιμώμενο σύστημα υποστήριξης σε περίπτωση αποτυχίας"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Άνοιγμα συνδέσμου"
       Ask Before Opening Link: "Ερώτηση πριν από το άνοιγμα του συνδέσμου"
       No Action: "Καμία ενέργεια"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Θέματα
     Expand Side Bar by Default: "Ανάπτυξη της πλευρικής μπάρας από προεπιλογή"
@@ -1060,8 +1054,8 @@ Hashtag:
   Hashtag: Χαστάγκ
   This hashtag does not currently have any videos: Αυτό το hashtag δεν έχει προς το παρόν κανένα βίντεο
 Moments Ago: στιγμές πριν
-Yes: Yes
-No: No
+Yes: 'Ναι'
+No: 'Όχι'
 Ok: Εντάξει
 Yes, Delete: Ναι, Διαγράψτε
 Yes, Restart: Ναι, Επανεκκίνηση

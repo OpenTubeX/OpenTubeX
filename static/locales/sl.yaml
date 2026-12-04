@@ -135,14 +135,10 @@ History:
   Empty Search Message: V vaši zgodovini ni videoposnetkov, ki bi ustrezali vašemu iskanju
   Search bar placeholder: "Išči v zgodovini"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Nastavitve
   The app needs to restart for changes to take effect. Restart and apply change?: Program se mora ponovno zagnati, preden bodo spremembe uveljavljene. Ga želite ponovno zagnati zdaj?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Splošne nastavitve
     Check for Updates: "Preveri posodobitve"
     Fallback to Non-Preferred Backend on Failure: "Ob napaki začasno uporabi sekundarni zaledni sistem"
@@ -178,8 +174,6 @@ Settings:
       Open Link: "Odpri povezavo"
       Ask Before Opening Link: "Vprašaj pred odpiranjem povezave"
       No Action: "Brez dejanja"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Nastavitve tem
     Expand Side Bar by Default: "Prevzeto razširi stransko vrstico"
@@ -543,8 +537,8 @@ Playing Next Video: Predvaja se naslednji videoposnetek
 Playing Previous Video: Predvaja se prejšnji videoposnetek
 Canceled next video autoplay: Samodejno predvajanje preklicano
 'The playlist has ended. Enable loop to continue playing': 'Seznama predvajanja je konec.  Vklopite ponovno predvajanje, če želite nadaljevati'
-Yes: Yes
-No: No
+Yes: 'Da'
+No: 'Ne'
 KeyboardShortcutPrompt:
   Fullscreen: Preklopi celoten zaslon
   Toggle Developer Tools: Preklopi razvijalska orodja

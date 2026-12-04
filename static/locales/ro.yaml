@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Data la care a fost vizionat (Cel mai vechi)
   DateNewestHistory: Data la care a fost vizionat (Cel mai nou)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Setări
   Return to Settings Menu: "Întoarcere la Meniul de Setări"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplicația trebuie repornită pentru ca modificările să aibă efect. Repornești și aplici modificarea?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Setări generale
     Check for Updates: "Căutați actualizări"
     Fallback to Non-Preferred Backend on Failure: "Revenire la backend-ul nepreferat în caz de eroare"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Deschideți linkul"
       Ask Before Opening Link: "Întrebați înainte de a deschide linkul"
       No Action: "Nicio acțiune"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Setări temă
     Expand Side Bar by Default: "Extindeți bara laterală în mod implicit"
@@ -1021,8 +1015,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Acest hashtag nu are momentan niciun videoclip
 Moments Ago: acum câteva momente
-Yes: Yes
-No: No
+Yes: 'Da'
+No: 'Nu'
 Ok: Ok
 Yes, Delete: da, șterge
 Yes, Restart: Da, repornire

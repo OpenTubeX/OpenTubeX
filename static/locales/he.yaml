@@ -233,15 +233,11 @@ History:
   DateOldestHistory: תאריך הצפייה (הישן ביותר)
   DateNewestHistory: תאריך הצפייה (החדש ביותר)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: הגדרות
   Return to Settings Menu: "חזרה לתפריט ההגדרות"
   The app needs to restart for changes to take effect. Restart and apply change?: צריך להפעיל את היישומון מחדש כדי שהשינויים ייכנסו לתוקף. להפעיל מחדש ולהחיל את השינוי?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: כללי
     Check for Updates: "לבדוק אם קיימים עדכונים"
     Fallback to Non-Preferred Backend on Failure: "נסיגה למנגנון שאינו מועדף בעת כשל"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "פתיחת הקישור"
       Ask Before Opening Link: "לשאול לפני פתיחת קישור"
       No Action: "שום פעולה"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: ערכת עיצוב
     Expand Side Bar by Default: "הרחבת סרגל צד כברירת מחדל"
@@ -1018,8 +1012,8 @@ Hashtag:
   Hashtag: תגית הקבץ
   This hashtag does not currently have any videos: לתגית ההקבץ הזו אין סרטונים כרגע
 Moments Ago: לפני מס׳ רגעים
-Yes: Yes
-No: No
+Yes: 'כן'
+No: 'לא'
 Ok: אישור
 Yes, Delete: כן, למחוק
 Yes, Restart: כן, להפעיל מחדש

@@ -228,14 +228,10 @@ History:
   Empty Search Message: Det er ingen videoar i historikken din som samsvarer med søket ditt
   Search bar placeholder: "Søk i historikk"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Innstillingar
   The app needs to restart for changes to take effect. Restart and apply change?: Programmet må starte på nytt for at endringane skal tre i kraft. Start på nytt og ta i bruk endringane?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Generelle innstillingar
     Check for Updates: "Sjå etter oppdateringar"
     Fallback to Non-Preferred Backend on Failure: "Tilbakefall til ikkje-føretrekte backend ved feil"
@@ -271,8 +267,6 @@ Settings:
       Open Link: "Opne lenke"
       Ask Before Opening Link: "Spør før opning av lenke"
       No Action: "Ingen handling"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Temainnstillingar
     Expand Side Bar by Default: "Utvid sidefeltet som standard"
@@ -745,8 +739,8 @@ Default Invidious instance has been cleared: Standard-Invidious-førekomst har b
 'The playlist has ended. Enable loop to continue playing': 'Spelelista har nådd si ende. Klikk på "Gjenta" for å fortsette avspelinga'
 Screenshot Success: Lagra skjermbilete som "{filePath}"
 Screenshot Error: Skjermbilete feila. {error}
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nei'
 Ok: OK
 KeyboardShortcutPrompt:
   Fullscreen: Veksle fullskjerm

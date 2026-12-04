@@ -240,15 +240,11 @@ History:
   DateOldestHistory: 觀看日期（最新）
   DateNewestHistory: 觀看日期（最新）
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: 設定
   Return to Settings Menu: "回到設定選單"
   The app needs to restart for changes to take effect. Restart and apply change?: 必須重新啟動應用程式以生效。重新啟動並套用變更嗎？
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: 一般
     Check for Updates: "檢查更新"
     Fallback to Non-Preferred Backend on Failure: "連線失敗時連線到非預設伺服器"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "開啟連結"
       Ask Before Opening Link: "開啟連結前詢問"
       No Action: "無動作"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: 主題
     Expand Side Bar by Default: "預設展開側邊欄"
@@ -1073,8 +1067,8 @@ Hashtag:
   Hashtag: 主題標籤
   This hashtag does not currently have any videos: 此標籤目前沒有任何影片
 Moments Ago: 不久前
-Yes: Yes
-No: No
+Yes: '是'
+No: '否'
 Ok: 確定
 Yes, Delete: 是的，刪除
 Yes, Restart: 是的，重新啟動

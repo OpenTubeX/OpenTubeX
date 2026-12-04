@@ -566,6 +566,7 @@ Settings:
     Invidious Instance Username: 'שם המשתמש במופע'
     Invidious Instance Password: 'הסיסמה למופע'
     Data Saver Thumbnail Modes:
+      Off: "כבוי"
       On Metered Networks: "ברשתות עם הגבלת נתונים"
       Always: "תמיד"
     Stop Watching: "הפסקת מעקב"
@@ -724,6 +725,7 @@ Settings:
       Notifications: התראות
       System and In-App: מערכת ובתוך האפליקציה
       System Only: מערכת בלבד
+      Off: כבויות
     Auto Load Next Page:
       Lists Tooltip: טעינת עמודים נוספים של פידים, תוצאות חיפוש ורשימות אחרות אוטומטית.
     Auto Load Comments:
@@ -1913,6 +1915,7 @@ Settings:
     Example Video Title: "סרטון לדוגמה"
     Resolution: "רזולוציה"
     Loop: "לולאה"
+    Off: "כבוי"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "הסתרת ערוצים שמפרסמים סרטוני AI באיכות ירודה"

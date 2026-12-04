@@ -253,15 +253,11 @@ History:
   DateOldestHistory: Дата на гледане (най-стари)
   DateNewestHistory: Дата на гледане (най-нови)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Настройки
   Return to Settings Menu: "Върни се към менюто „Настройки“"
   The app needs to restart for changes to take effect. Restart and apply change?: Приложението трябва да се рестартира, за да се приложат промените. Рестартиране?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Общи
     Check for Updates: "Проверка за актуализации"
     Fallback to Non-Preferred Backend on Failure: "При грешка, връщане към непредпочитан интерфейс"
@@ -302,8 +298,6 @@ Settings:
       Open Link: "Отваряне на връзка"
       Ask Before Opening Link: "Питане, преди отворяне на връзка"
       No Action: "Без действие"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Тема
     Expand Side Bar by Default: "Разширяване на страничната лента по подразбиране"
@@ -1059,8 +1053,8 @@ Hashtag:
   Hashtag: Хаштаг
   This hashtag does not currently have any videos: В момента този хаштаг няма видеа
 Moments Ago: току що
-Yes: Yes
-No: No
+Yes: 'Да'
+No: 'Не'
 Ok: Добре
 Yes, Delete: Да, изтрий
 Yes, Restart: Да, рестартирай

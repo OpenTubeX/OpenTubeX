@@ -220,15 +220,11 @@ History:
   Search bar placeholder: "“گەڕان لە مێژوودا"
   Case Sensitive Search: گەڕانی هەستیاری گەورە و بچووک
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: دەستکاریکردن
   Return to Settings Menu: "گەڕانەوە بۆ پێرستی ڕێکبەندەکان"
   The app needs to restart for changes to take effect. Restart and apply change?: ئەم ئەپڵیکەیشنە دەبێت دووبارە بکرێتەوە بۆ ئەوەی گۆڕانکارێکان بگانە ئەنجام. دووبارە کردنەوە و چەسپکردنی گۆڕانکارێکان؟
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: دەستکاریکردنی گشتی
     Check for Updates: "بزانە تازەکاری هاتووە"
     Fallback to Non-Preferred Backend on Failure: "گەڕانەوە بۆ سیستەمە ناخوازراوەکە لەکاتی فەشەلدا"
@@ -258,8 +254,6 @@ Settings:
     External Link Handling:
       External Link Handling: "چارەسەرکردنی لینکی دەرەکی"
       Ask Before Opening Link: "پرسیار بکە پێش کردنەوەی بەستەر"
-    Notifications:
-      Off: Off
   Theme Settings:
     Expand Side Bar by Default: "فراوانکردنی شریتی تەنیشت بە گریمانەیی"
     Disable Smooth Scrolling: "لەکارخستنی ڕاکێشانی نەرم"
@@ -415,8 +409,6 @@ Channel:
     This channel does not currently have any live streams: ئەم کەناڵە لە ئێستادا هیچ پەخشێکی ڕاستەوخۆی نییە
   Playlists:
     This channel does not currently have any playlists: ئەم کەناڵە لە ئێستادا هیچ لیستێکی پەخشکردنی نییە
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: شاشەکەت پرکەرەوە
   Toggle Developer Tools: زامنی ئامرازەکانی گەشەپێدەر

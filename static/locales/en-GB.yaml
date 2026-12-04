@@ -241,8 +241,6 @@ History:
   DateOldestHistory: Date Watched (Oldest)
   DateNewestHistory: Date Watched (Newest)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Settings
   Categories:
@@ -318,8 +316,6 @@ Settings:
   Return to Settings Menu: "Return to settings menu"
   The app needs to restart for changes to take effect. Restart and apply change?: The app needs to restart for changes to take effect. Do you want to restart and apply the changes?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: General
     Check for Updates: "Check for updates"
     Fallback to Non-Preferred Backend on Failure: "Revert to non-preferred backend on failure"
@@ -379,8 +375,6 @@ Settings:
       Open Link: "Open link"
       Ask Before Opening Link: "Ask before opening link"
       No Action: "No action"
-    Notifications:
-      Off: Off
   Context Menu Search Settings:
     Context Menu Search Settings: "Search selected text"
   Theme Settings:
@@ -1208,8 +1202,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: This hashtag does not currently have any videos
 Moments Ago: moments ago
-Yes: Yes
-No: No
+Yes: 'Yes'
+No: 'No'
 Ok: Ok
 Yes, Delete: Yes, delete
 Yes, Restart: Yes, restart

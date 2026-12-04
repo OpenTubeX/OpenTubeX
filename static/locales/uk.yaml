@@ -233,15 +233,11 @@ History:
   DateOldestHistory: Дата перегляду (найстаріша)
   DateNewestHistory: Дата перегляду (найновіша)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Налаштування
   Return to Settings Menu: "Повернутися до налаштувань"
   The app needs to restart for changes to take effect. Restart and apply change?: Щоб зміни набули чинності, необхідно перезавантижити застосунок. Перезавантажити та застосувати зміни?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Загальні
     Check for Updates: "Перевіряти наявність оновлень"
     Fallback to Non-Preferred Backend on Failure: "Повернення до допоміжного бекенду у разі невдачі"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "Відкрити посилання"
       Ask Before Opening Link: "Запитувати, перш ніж відкрити посилання"
       No Action: "Без дій"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Теми
     Expand Side Bar by Default: "Розгортати бічну панель за замовчуванням"
@@ -1024,8 +1018,8 @@ Hashtag:
   Hashtag: Хештег
   This hashtag does not currently have any videos: За цим хештегом наразі немає відео
 Moments Ago: щойно
-Yes: Yes
-No: No
+Yes: 'Так'
+No: 'Ні'
 Ok: Гаразд
 Yes, Delete: Так, видалити
 Yes, Restart: Так, перезапустити

@@ -64,20 +64,14 @@ History:
   History: ඉතිහාසය
   Watch History: නැරඹීම් ඉතිහාසය
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: සැකසුම්
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: සාමාන්‍ය සැකසුම්
     Check for Updates: "යාවත්කාල බලන්න"
     Preferred API Backend:
       Local API: ස්ථානීය යෙ.ක්‍ර. අ.මු. (API)
       Invidious API: ඉන්වීඩියස් යෙ.ක්‍ර. අ.මු. (API)
-    Notifications:
-      Off: Off
   Theme Settings:
     Base Theme:
       Black: කළු
@@ -88,8 +82,6 @@ Profile:
 Channel:
   Videos:
     Videos: වීඩියෝ
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Zoom In: විශාලනය
   Zoom Out: කුඩාලනය

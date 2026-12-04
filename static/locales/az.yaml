@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Baxılma Tarixi (Ən Köhnə)
   DateNewestHistory: Baxılma Tarixi (Ən Yeni)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Tənzimləmələr
   Return to Settings Menu: "Tənzimləmələr Menyusuna Qayıt"
   The app needs to restart for changes to take effect. Restart and apply change?: Dəyişiklikləri işə salmaq üçün tətbiq yenidən başladılmalıdır. Yenidən başladılsın və dəyişiklik tətbiq edilsin?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Ümumi
     Check for Updates: "Yeniləmələri Yoxlayın"
     Fallback to Non-Preferred Backend on Failure: "Uğursuzluqda Üstünlük Verilməyən Arxa Uca Qayıdış"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Linki Açın"
       Ask Before Opening Link: "Keçidi Açmazdan Əvvəl Soruş"
       No Action: "Fəaliyyət Olmadan"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Kolorit
     Expand Side Bar by Default: "Kənar Cərgəni İlkin Olaraq Genişləndir"
@@ -1063,8 +1057,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Bu hashtag-də hazırda heç bir video yoxdur
 Moments Ago: bir az əvvəl
-Yes: Yes
-No: No
+Yes: 'Bəli'
+No: 'Xeyr'
 Ok: Oldu
 Yes, Delete: Bəli, Sil
 Yes, Restart: Bəli, Yenidən Başlat

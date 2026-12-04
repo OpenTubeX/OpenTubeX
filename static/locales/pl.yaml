@@ -359,8 +359,6 @@ History:
   Custom: Własny okres
   History Older Than Days Removed: Historia oglądania starsza niż 1 dzień została usunięta | Historia oglądania starsza niż {days} dni została usunięta
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Ustawienia
   Quick Settings:
@@ -387,8 +385,6 @@ Settings:
   Return to Settings Menu: "Wróć do menu „Ustawienia”"
   The app needs to restart for changes to take effect. Restart and apply change?: Aplikacja musi zostać ponownie uruchomiona, aby zmiany zostały wprowadzone. Uruchomić ponownie i zastosować zmiany?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Ogólne
     Stream Extraction Method:
       Stream Extraction Method: Metoda ekstrakcji strumienia
@@ -470,8 +466,6 @@ Settings:
       Open Link: "Otwórz odnośnik"
       Ask Before Opening Link: "Zapytaj przed otworzeniem odnośnika"
       No Action: "Brak akcji"
-    Notifications:
-      Off: Off
   Context Menu Search Settings:
     Context Menu Search Settings: "Wyszukiwanie z menu kontekstowego"
     Description: Wybierz, które wyszukiwarki będą wyświetlane po kliknięciu zaznaczonego tekstu prawym przyciskiem myszy. Wyszukiwania otwierają się w domyślnej przeglądarce.
@@ -1783,8 +1777,8 @@ Hashtag:
   Hashtag: Hasztag
   This hashtag does not currently have any videos: Nie ma na razie żadnych filmów z takim hasztagiem
 Moments Ago: chwilę temu
-Yes: Yes
-No: No
+Yes: 'Tak'
+No: 'Nie'
 Ok: Ok
 Yes, Delete: Tak, usuń
 Yes, Restart: Tak, uruchom ponownie

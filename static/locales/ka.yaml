@@ -116,14 +116,10 @@ History:
   Empty Search Message: თქვენს ისტორიაში არ არის ვიდეოები, რომლებიც ემთხვევა თქვენს ძიებას
   Search bar placeholder: "ისტორიაში ძიება"
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: პარამეტრები
   The app needs to restart for changes to take effect. Restart and apply change?: ცვლილებების ძალაში შესასვლელად საჭიროა აპლიკაციის გადატვირთვა. გსურთ რომ გადატვირთოთ და დაადასტუროთ შეტანილი ცვლილებები?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: ზოგადი
     Check for Updates: "განახლებების შემოწმება"
     Fallback to Non-Preferred Backend on Failure: "შეფერხების შემთხვევაში არაუპირატეს ძრავაზე დაბრუნება"
@@ -158,8 +154,6 @@ Settings:
       Open Link: "ბმულის გახსნა"
       Ask Before Opening Link: "შეკითხვა ბმულის გახსნამდე"
       No Action: "მოქმედების გარეშე"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: თემა
     Expand Side Bar by Default: "სტანდარტულად გვერდითი პანელის გაფართოება"
@@ -211,8 +205,6 @@ Profile:
 Channel:
   Videos:
     Videos: ვიდეოები
-Yes: Yes
-No: No
 KeyboardShortcutPrompt:
   Fullscreen: სრულ ეკრანზე გადართვა
   Toggle Developer Tools: დამმუშავებლის ინსტრუმენტების გადართვა

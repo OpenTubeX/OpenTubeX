@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Notandanafn tilviks'
     Invidious Instance Password: 'Lykilorð tilviks'
     Data Saver Thumbnail Modes:
+      Off: "Slökkt"
       On Metered Networks: "Á mældum netum"
       Always: "Alltaf"
     Stop Watching: "Hætta að vakta"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Tilkynningar
       System and In-App: Kerfi og í forritinu
       System Only: Aðeins kerfi
+      Off: Slökkt
     Auto Load Next Page:
       Lists Tooltip: Hlaða fleiri síðum af straumum, leitarniðurstöðum og öðrum listum sjálfvirkt.
     Auto Load Comments:
@@ -1883,6 +1885,7 @@ Settings:
     Example Video Title: "Sýnidæmi um myndskeið"
     Resolution: "Upplausn"
     Loop: "Endurtaka"
+    Off: "Slökkt"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Fela rásir sem birta léleg gervigreindarmyndskeið"

@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Instansens användarnamn'
     Invidious Instance Password: 'Instansens lösenord'
     Data Saver Thumbnail Modes:
+      Off: "Av"
       On Metered Networks: "På begränsade nätverk"
       Always: "Alltid"
     Stop Watching: "Sluta bevaka"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Aviseringar
       System and In-App: System och i appen
       System Only: Endast system
+      Off: Av
     Auto Load Next Page:
       Lists Tooltip: Ladda ytterligare sidor av flöden, sökresultat och andra listor automatiskt.
     Auto Load Comments:
@@ -1877,6 +1879,7 @@ Settings:
     Example Video Title: "Exempelvideo"
     Resolution: "Upplösning"
     Loop: "Upprepa"
+    Off: "Av"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Dölj kanaler som publicerar lågkvalitativa AI-videor"

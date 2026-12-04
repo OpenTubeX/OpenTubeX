@@ -7,13 +7,6 @@ Preferences: Pilihan
 Quit: Keluar
 Edit: Edit
 Settings:
-  Interface Customizer:
-    Off: Off
-  General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
-    Notifications:
-      Off: Off
   SponsorBlock Settings:
     Notify when sponsor segment is skipped: Tunjukkan Makluman Setelah Segmen Dilangkau
 Video:
@@ -33,5 +26,3 @@ Video:
     music offtopic: Bukan Muzik
   Player:
     Skipped segment: '{segmentCategory} Melangkau'
-Yes: Yes
-No: No

@@ -546,6 +546,7 @@ Settings:
     Example Video Title: مثالی ویڈیو
     Resolution: ریزولوشن
     Loop: لوپ
+    'Off': 'بند'
   Control Bar:
     Title: کنٹرول بار
     Customize: کنٹرول بار کو حسب ضرورت بنائیں
@@ -616,6 +617,7 @@ Settings:
     Invidious Instance Username: 'انسٹینس کا صارف نام'
     Invidious Instance Password: 'انسٹینس کا پاس ورڈ'
     Data Saver Thumbnail Modes:
+      Off: "بند"
       On Metered Networks: "میٹرڈ نیٹ ورکس پر"
       Always: "ہمیشہ"
     Stop Watching: "نگرانی بند کریں"
@@ -774,6 +776,7 @@ Settings:
       Notifications: اطلاعات
       System and In-App: سسٹم اور ایپ میں
       System Only: صرف سسٹم
+      Off: بند
     Auto Load Next Page:
       Lists Tooltip: فیڈز، تلاش کے نتائج اور دیگر فہرستوں کے اضافی صفحات خود بخود لوڈ کریں۔
     Auto Load Comments:

@@ -673,6 +673,7 @@ Settings:
     Invidious Instance Username: 'Uporabniško ime primerka'
     Invidious Instance Password: 'Geslo primerka'
     Data Saver Thumbnail Modes:
+      Off: "Izklopljeno"
       On Metered Networks: "V omrežjih z omejitvijo prenosa"
       Always: "Vedno"
     Stop Watching: "Ne spremljaj več"
@@ -838,6 +839,7 @@ Settings:
       Notifications: Obvestila
       System and In-App: Sistem in v aplikaciji
       System Only: Samo sistem
+      Off: Izklopljeno
     Auto Load Comments:
       Label: Samodejno naloži komentarje
       Tooltip: Naloži komentarje ob odprtju strani in med pomikanjem naloži več komentarjev.
@@ -2194,6 +2196,7 @@ Settings:
     Example Video Title: "Primer videoposnetka"
     Resolution: "Ločljivost"
     Loop: "Ponavljanje"
+    Off: "Izklopljeno"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skrij kanale, ki objavljajo nizkokakovostne videoposnetke, ustvarjene z UI"

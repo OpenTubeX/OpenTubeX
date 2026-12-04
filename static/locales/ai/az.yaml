@@ -563,6 +563,7 @@ Settings:
     Invidious Instance Username: 'Nümunənin istifadəçi adı'
     Invidious Instance Password: 'Nümunənin parolu'
     Data Saver Thumbnail Modes:
+      Off: "Söndürülüb"
       On Metered Networks: "Limitli şəbəkələrdə"
       Always: "Həmişə"
     Stop Watching: "İzləməni dayandır"
@@ -721,6 +722,7 @@ Settings:
       Notifications: Bildirişlər
       System and In-App: Sistem və tətbiqdaxili
       System Only: Yalnız sistem
+      Off: Söndürülüb
     Auto Load Next Page:
       Lists Tooltip: Lentlərin, axtarış nəticələrinin və digər siyahıların əlavə səhifələrini avtomatik yüklə.
     Auto Load Comments:
@@ -1880,6 +1882,7 @@ Settings:
     Example Video Title: "Nümunə video"
     Resolution: "Ölçü imkanı"
     Loop: "Təkrarla"
+    Off: "Söndürülüb"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Keyfiyyətsiz süni intellekt videoları paylaşan kanalları gizlət"

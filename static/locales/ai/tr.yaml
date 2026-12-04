@@ -561,6 +561,7 @@ Settings:
     Invidious Instance Username: 'Örnek kullanıcı adı'
     Invidious Instance Password: 'Örnek parolası'
     Data Saver Thumbnail Modes:
+      Off: "Kapalı"
       On Metered Networks: "Sınırlı ağlarda"
       Always: "Her zaman"
     Stop Watching: "İzlemeyi bırak"
@@ -719,6 +720,7 @@ Settings:
       Notifications: Bildirimler
       System and In-App: Sistem ve uygulama içi
       System Only: Yalnızca sistem
+      Off: Kapalı
     Auto Load Next Page:
       Lists Tooltip: Akışların, arama sonuçlarının ve diğer listelerin ek sayfalarını otomatik olarak yükle.
     Auto Load Comments:
@@ -1877,6 +1879,7 @@ Settings:
     Example Video Title: "Örnek video"
     Resolution: "Çözünürlük"
     Loop: "Döngü"
+    Off: "Kapalı"
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Özensiz yapay zekâ videoları yayınlayan kanalları gizle"

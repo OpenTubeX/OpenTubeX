@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Ngày xem (Cũ nhất)
   DateNewestHistory: Ngày xem (Mới nhất)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Cài đặt
   Return to Settings Menu: "Quay lại menu Cài đặt"
   The app needs to restart for changes to take effect. Restart and apply change?: Ứng dụng cần được khởi động lại để chỉnh sửa có hiệu nghiệm. Khởi động lại và áp dụng cài đặt?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Chung
     Check for Updates: "Kiểm tra cập nhật"
     Fallback to Non-Preferred Backend on Failure: "Trở về Backend không mong muốn khi có lỗi"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Mở liên kết"
       Ask Before Opening Link: "Hỏi trước khi mở liên kết"
       No Action: "Không hành động"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Chủ đề
     Expand Side Bar by Default: "Mở rộng thanh bên theo mặc định"
@@ -1057,8 +1051,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Hashtag này hiện không có bất kỳ video nào
 Moments Ago: vừa xong
-Yes: Yes
-No: No
+Yes: 'Có'
+No: 'Không'
 Ok: Ok
 Yes, Delete: Có, xóa đi
 Yes, Restart: Có, khởi đông lại đi

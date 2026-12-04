@@ -233,15 +233,11 @@ History:
   DateOldestHistory: Datum bekeken (oudste)
   DateNewestHistory: Datum bekeken (nieuwste)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Instellingen
   Return to Settings Menu: "Terugkeren naar instellingen menu"
   The app needs to restart for changes to take effect. Restart and apply change?: Het programma moet opnieuw worden gestart voordat de veranderingen effect hebben. Wilt u het programma nu opnieuw starten en de veranderingen toepassen?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Algemeen
     Check for Updates: "Controleer op updates"
     Fallback to Non-Preferred Backend on Failure: "Terugvallen op alternatieve backend bij problemen"
@@ -282,8 +278,6 @@ Settings:
       Open Link: "Koppeling openen"
       Ask Before Opening Link: "Vragen bij het openen van koppelingen"
       No Action: "Geen actie"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Thema
     Expand Side Bar by Default: "Zijbalk standaard uitklappen"
@@ -1010,8 +1004,8 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Deze hashtag heeft momenteel geen video's
 Moments Ago: momenten geleden
-Yes: Yes
-No: No
+Yes: 'Ja'
+No: 'Nee'
 Ok: Oké
 Yes, Delete: Ja, verwĳderen
 Yes, Restart: Ja, herstarten

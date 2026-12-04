@@ -240,15 +240,11 @@ History:
   DateOldestHistory: Dags. horft á (elst)
   DateNewestHistory: Dags. horft á (nýjast)
 Settings:
-  Interface Customizer:
-    Off: Off
   # On Settings Page
   Settings: Stillingar
   Return to Settings Menu: "Fara aftur í stillingavalmynd"
   The app needs to restart for changes to take effect. Restart and apply change?: Þú þarft að endurræsa forritið svo breytingarnar taki gildi. á að endurræsa og virkja breytingar?
   General Settings:
-    Data Saver Thumbnail Modes:
-      Off: Off
     General Settings: Almennt
     Check for Updates: "Athuga með uppfærslur"
     Fallback to Non-Preferred Backend on Failure: "Nota varaleið um ekki-forgangsbakenda þegar villa kemur upp"
@@ -289,8 +285,6 @@ Settings:
       Open Link: "Opna tengil"
       Ask Before Opening Link: "Spyrja áður en tengill er opnaður"
       No Action: "Ekkert gert"
-    Notifications:
-      Off: Off
   Theme Settings:
     Theme Settings: Þema
     Expand Side Bar by Default: "Fletta sjálfgefið út hliðarstiku"
@@ -1061,8 +1055,8 @@ Hashtag:
   Hashtag: Myllumerki
   This hashtag does not currently have any videos: Þetta myllumerki er í augnablikinu ekki með nein myndskeið
 Moments Ago: rétt áðan
-Yes: Yes
-No: No
+Yes: 'Já'
+No: 'Nei'
 Ok: Í lagi
 Yes, Delete: Já, eyða
 Yes, Restart: Já, endurræsa
