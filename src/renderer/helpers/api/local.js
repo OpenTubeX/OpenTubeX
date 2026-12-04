@@ -2042,7 +2042,13 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     contentDisclosures: extractLocalContentDisclosures(info),
     infoPanels: extractLocalInfoPanels(info),
     getVrHlsManifest: async () => {
-      await ensurePlayerReady()
+      try {
+        await ensurePlayerReady()
+      } catch (error) {
+        // Fall back to the regular manifests instead of failing the load
+        console.warn('Failed to load the player script for the panoramic HLS manifest', error)
+        return null
+      }
       return getLocalVrHlsManifest(id, htmlExtracts.session, contentPoToken)
     },
     isVr180,

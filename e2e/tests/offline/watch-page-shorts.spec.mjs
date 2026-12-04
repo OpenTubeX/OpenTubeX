@@ -247,6 +247,10 @@ test.describe('Shorts transcript navigation', () => {
     const scroller = panel.locator('.shortsAuxPanelTarget')
     const player = page.locator('.ftVideoPlayer.shortsPlayer')
     await expect(panel).toHaveClass(/shortsAuxPanelOpen/)
+    // The header text's inline-size containment must not collapse the title
+    await expect.poll(() => panel.locator('.videoHeader').evaluate(header => (
+      header.clientWidth - header.querySelector('.videoHeaderText').getBoundingClientRect().width
+    ))).toBeLessThanOrEqual(1)
     await expect.poll(async () => {
       const [panelBounds, playerBounds] = await Promise.all([
         panel.boundingBox(),

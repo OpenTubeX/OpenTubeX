@@ -303,6 +303,10 @@ test.describe('watch page', () => {
     const metadata = page.locator('.fullscreenMetadataOverlay.open')
     const target = metadata.locator('.fullscreenMetadataTarget')
     await expect(metadata).toBeVisible()
+    // The header text's inline-size containment must not collapse the title
+    await expect.poll(() => target.locator('.videoHeader').evaluate(header => (
+      header.clientWidth - header.querySelector('.videoHeaderText').getBoundingClientRect().width
+    ))).toBeLessThanOrEqual(1)
     await expect(target).toHaveAttribute('data-overlayscrollbars-viewport')
     await expect(metadata.locator('.os-scrollbar-vertical')).toHaveCount(1)
     await expect(metadata.locator('.descriptionScroll'))

@@ -600,7 +600,7 @@ test('playback starts from the visionOS streams while the watch page and player 
   script.resolve({ signature_timestamp: 1, decipher: async url => url })
 })
 
-test('retries player script setup for legacy formats after a failed background load', async () => {
+test('retries player script setup after a failed background load, and skips the panoramic manifest while it fails', async () => {
   let scriptAttempts = 0
   const { load } = loader({
     visionOs: visionOsResponse,
@@ -618,7 +618,7 @@ test('retries player script setup for legacy formats after a failed background l
     }],
     createPlayer: async () => {
       scriptAttempts++
-      if (scriptAttempts === 1) throw new Error('transient script error')
+      if (scriptAttempts <= 2) throw new Error('transient script error')
       return { signature_timestamp: 1, decipher: async url => url }
     },
   })
@@ -626,8 +626,11 @@ test('retries player script setup for legacy formats after a failed background l
   const late = await result.watchNextPromise
   assert.equal(scriptAttempts, 1)
   assert.equal(late.watchNextPromise, undefined)
-  const legacyFormats = await late.loadLegacyFormats()
+  // The regular manifests stay usable when the retry fails too
+  assert.equal(await late.getVrHlsManifest(), null)
   assert.equal(scriptAttempts, 2)
+  const legacyFormats = await late.loadLegacyFormats()
+  assert.equal(scriptAttempts, 3)
   assert.equal(legacyFormats.length, 1)
 })
 
