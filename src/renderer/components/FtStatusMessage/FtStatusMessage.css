@@ -58,10 +58,11 @@
   box-sizing: border-box;
 
   /* Centered at a readable width instead of stretching across wide windows.
-     The auto margins stop flex parents from stretching it, so it fills the
-     width up to that itself. */
+     Narrower pages keep the width --status-message-card-fill gives, by default
+     the card's usual 8px inset. The auto margins stop flex parents from
+     stretching it, so it fills that width itself. */
   inline-size: 100%;
-  max-inline-size: 720px;
+  max-inline-size: min(720px, var(--status-message-card-fill, 100% - 16px * var(--ui-density)));
   margin-inline: auto;
   padding-block: var(--status-message-padding-block);
 

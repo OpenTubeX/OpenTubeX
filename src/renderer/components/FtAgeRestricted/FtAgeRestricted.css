@@ -1,3 +1,5 @@
 .ageRestrictedCard {
+  --status-message-card-fill: 100%;
+
   margin: 0;
 }
