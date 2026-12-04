@@ -5,6 +5,9 @@
   margin-block: 0 20px;
   margin-inline: auto;
   box-sizing: border-box;
+
+  /* Status cards stay as wide as the header card on narrow pages. */
+  --status-message-card-fill: 92dvi;
 }
 
 .channelDetails {
@@ -164,6 +167,8 @@
 
 @media only screen and (width <= 680px) {
   .card {
+    --status-message-card-fill: 100%;
+
     max-inline-size: none;
     inline-size: 100%;
   }

@@ -478,6 +478,8 @@
 }
 
 .playlistErrorState {
+  --status-message-card-fill: 100%;
+
   flex: 1;
   margin: 0;
 }

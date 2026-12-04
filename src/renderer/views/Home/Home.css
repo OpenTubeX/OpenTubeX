@@ -92,6 +92,13 @@
   margin-inline: 0;
 }
 
+/* Spans the column like the section cards around it, instead of the narrower
+   width status cards take on pages of their own. */
+.ft-card.statusMessageCard.emptyState {
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
 .sectionHeading {
   display: flex;
   align-items: center;

@@ -4,6 +4,9 @@
   margin-inline: auto;
   inline-size: 100%;
   max-inline-size: 92dvi;
+
+  /* Status cards stay as wide as the page's other cards on narrow pages. */
+  --status-message-card-fill: 92dvi;
 }
 
 .channelCard {
