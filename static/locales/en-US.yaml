@@ -824,7 +824,7 @@ Settings:
     Example Video Title: Example video
     Resolution: Resolution
     Loop: Loop
-    Off: Off
+    Off: 'Off'
   Control Bar:
     Title: "Control bar"
     Customize: "Customize control bar"
@@ -988,7 +988,7 @@ Settings:
       Description: Swipe a video thumbnail horizontally and release to perform the selected action.
     Data Saver Thumbnails: "Data saver thumbnails"
     Data Saver Thumbnail Modes:
-      Off: Off
+      Off: 'Off'
       On Metered Networks: On metered networks
       Always: Always
     Title Lines:
@@ -1186,7 +1186,7 @@ Settings:
       Notifications: Notifications
       System and In-App: System and in-app
       System Only: System only
-      Off: Off
+      Off: 'Off'
   Context Menu Search Settings:
     Context Menu Search Settings: "Search selected text"
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.
@@ -4139,8 +4139,8 @@ Notification Center:
   Empty: No notifications yet
   Empty Hint: Live stream reminders and new uploads from channels with notifications turned on will show up here.
 Moments Ago: moments ago
-Yes: Yes
-No: No
+Yes: 'Yes'
+No: 'No'
 Ok: Ok
 Yes, Delete: Yes, Delete
 Yes, Restart: Yes, Restart
