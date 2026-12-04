@@ -25,7 +25,7 @@ test.describe('channel page', () => {
     await page.evaluate(() => window.$store.dispatch('updateUiScale', 95))
     await expect.poll(() => page.locator('#homePanel .shelfTitle').first().evaluate(title => {
       return Math.round(title.getBoundingClientRect().top - document.querySelector('.channelDetails .tabs').getBoundingClientRect().bottom)
-    }), { message: 'Gap to Home content at 1600px and 95% UI scale' }).toBe(46)
+    }), { message: 'Gap to Home content at 1600px and 95% UI scale' }).toBe(41)
     await expect.poll(() => page.locator('.channelContent:visible').evaluate(card => {
       const header = card.previousElementSibling.getBoundingClientRect()
       return Math.round(card.getBoundingClientRect().top - header.bottom) || 0

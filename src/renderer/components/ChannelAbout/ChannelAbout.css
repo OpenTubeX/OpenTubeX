@@ -17,11 +17,6 @@
   letter-spacing: -0.01em;
 }
 
-.about > :first-child,
-.about > section:first-child > :first-child {
-  margin-block-start: 0;
-}
-
 .aboutInfo {
   font-size: 17px;
   white-space: pre-wrap;
