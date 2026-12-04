@@ -5,6 +5,18 @@
   }
 }
 
+@keyframes status-message-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes status-message-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
 @keyframes status-message-shape-enter {
   from {
     scale: 0.4;
@@ -43,7 +55,20 @@
 
 /* Replaces the card's padding, whose 3px top suits headings with their own margin. */
 .ft-card.statusMessageCard {
+  box-sizing: border-box;
+
+  /* Centered at a readable width instead of stretching across wide windows.
+     The auto margins stop flex parents from stretching it, so it fills the
+     width up to that itself. */
+  inline-size: 100%;
+  max-inline-size: 720px;
+  margin-inline: auto;
   padding-block: var(--status-message-padding-block);
+
+  /* A transform on the card would contain FtFixedBackground's viewport-wide
+     field, squeezing the theme's gradient into the card until the animation
+     ends, so the card only fades and its text rises instead. */
+  animation-name: status-message-fade-in;
 }
 
 .statusMessageShape {
@@ -77,6 +102,10 @@
   gap: 8px;
   min-inline-size: 0;
   max-inline-size: 56ch;
+}
+
+.statusMessageCard .statusMessageBody {
+  animation: status-message-rise var(--motion-default-effects) backwards;
 }
 
 .statusMessageText {
