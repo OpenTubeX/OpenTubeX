@@ -716,8 +716,20 @@ final class AppTests: XCTestCase {
             let loading = "Loading video jNQXAC9IVRw from built-in extraction:"
             try await waitForPlayback("iosTestMessages.some(message => message.startsWith('\(loading)'))")
             // Only the visionOS streams come with legacy formats. Without them, the video plays the SABR streams.
+            let legacyFormatsExtracted = try await evaluate("""
+                (() => {
+                    const find = vnode => {
+                        const watch = vnode?.component?.type?.name === 'Watch' && vnode.component.proxy
+                        if (watch?.videoId === 'jNQXAC9IVRw') return watch
+                        return (vnode?.component?.subTree && find(vnode.component.subTree)) ||
+                            (Array.isArray(vnode?.children) ? vnode.children : []).map(find).find(Boolean)
+                    }
+                    return find(document.querySelector('#app').__vue_app__._container._vnode).legacyFormats.length > 0
+                })()
+                """) as? Bool
+            try XCTSkipUnless(legacyFormatsExtracted == true, "YouTube served the SABR streams, which have no legacy formats")
             let legacy = try await evaluate("iosTestMessages.some(message => message.startsWith('\(loading) legacy'))") as? Bool
-            try XCTSkipUnless(legacy == true, "YouTube served the SABR streams, which have no legacy formats")
+            XCTAssertEqual(legacy, true, "The player chose another format although legacy formats were extracted")
             // WebKit rejects googlevideo's progressive streams, so they play from the native media scheme
             try await waitForPlayback("iosVisibleVideo()?.currentSrc.startsWith('capacitor://localhost/_opentubex_media/') && iosVisibleVideo().readyState >= 2")
             _ = try await webView.callPageScript("await iosVisibleVideo().play()")
