@@ -700,8 +700,12 @@
         :tab-loading-indicator="false"
         class="commentLoader"
       />
+      <!--
+        Hidden while comments are disabled, so re-enabling them mounts a new
+        sentinel whose observer reports its visibility and starts the load.
+      -->
       <div
-        v-if="!isLoading && !isLoadingMoreComments"
+        v-if="!isLoading && !isLoadingMoreComments && !commentsDisabled"
         v-observe-visibility="observeVisibilityOptions"
         class="commentAutoLoadSentinel"
         :class="{ commentAutoLoadSpace: canAutomaticallyLoadMoreComments }"
