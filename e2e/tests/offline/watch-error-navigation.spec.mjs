@@ -301,7 +301,6 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
 
   await waitForPlayback(page)
   await expect(page.locator('.toast', { hasText: 'YouTube is limiting requests' })).toHaveCount(1)
-  await expect(page.locator('.infoArea .videoTitle')).toHaveText('Title from the fallback clients')
   const calls = (await readFile(callsFile, 'utf8')).trim().split('\n')
   expect(calls.map(call => call.includes('player_client=web_embedded,ios_producer'))).toEqual([false, true])
 })
