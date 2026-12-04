@@ -4080,7 +4080,9 @@ export default defineComponent({
         })
 
         this.isFamilyFriendly = result.basic_info.is_family_safe
-        this.commentsDisabled = areLocalCommentsDisabled(result)
+        // Comments-disabled status comes from /next, so keep the current state
+        // during a /player-only pass while late /next metadata is pending.
+        if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
         // The settings can change the content language while the video loads
         this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed

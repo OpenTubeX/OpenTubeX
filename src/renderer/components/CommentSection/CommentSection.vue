@@ -700,8 +700,12 @@
         :tab-loading-indicator="false"
         class="commentLoader"
       />
+      <!--
+        Hidden while comments are disabled, so re-enabling them mounts a new
+        sentinel whose observer reports its visibility and starts the load.
+      -->
       <div
-        v-if="!isLoading && !isLoadingMoreComments"
+        v-if="!isLoading && !isLoadingMoreComments && !commentsDisabled"
         v-observe-visibility="observeVisibilityOptions"
         class="commentAutoLoadSentinel"
         :class="{ commentAutoLoadSpace: canAutomaticallyLoadMoreComments }"
@@ -1996,6 +2000,31 @@ let automaticInitialLoadFailed = false
 // stops until the user asks for the next page again.
 const moreCommentsLoadFailed = ref(false)
 
+let commentLoadController = new AbortController()
+onBeforeUnmount(() => {
+  commentListGeneration++
+  commentLoadController.abort()
+})
+
+watch(() => props.commentsDisabled, (disabled) => {
+  if (!disabled) return
+  commentListGeneration++
+  commentLoadController.abort()
+  commentLoadController = new AbortController()
+  automaticInitialLoadFailed = false
+  moreCommentsLoadFailed.value = false
+  isLoading.value = false
+  isLoadingMoreComments.value = false
+  loadingReplyIds.value = new Set()
+  showComments.value = false
+  commentData.value = []
+  nextPageToken.value = null
+  localCommentsInstance = undefined
+  replyTokens.clear()
+  closeCommentMenus()
+  closeSortSheet()
+})
+
 watch(() => props.highlightedCommentId, (commentId, previousCommentId) => {
   const targetChanged = previousCommentId !== undefined && previousCommentId !== commentId
   if (targetChanged) {
@@ -2343,6 +2372,7 @@ function copyCommentYoutubeLink(commentId) {
 }
 
 async function getCommentData() {
+  if (props.commentsDisabled) return
   showComments.value = false
   isLoading.value = true
   areCommentsDisabled.value = false
@@ -2619,10 +2649,11 @@ async function getCommentDataLocal(more = false) {
       )
     } else {
       const sortBy = sortNewest.value ? 'NEWEST_FIRST' : undefined
+      const { signal } = commentLoadController
       if (props.isPostComments) {
-        comments = await getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined)
+        comments = await getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
       } else {
-        comments = await getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined)
+        comments = await getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal })
       }
 
       const selectedSortIndex = comments.header?.sort_menu?.sub_menu_items?.findIndex(item => item.selected)
@@ -2690,7 +2721,7 @@ async function getTimedCommentDataLocal() {
   const generation = commentListGeneration
 
   try {
-    const comments = await getLocalTimedComments(props.id)
+    const comments = await getLocalTimedComments(props.id, { signal: commentLoadController.signal })
     if (generation !== commentListGeneration) {
       return
     }
@@ -2732,7 +2763,7 @@ async function getTimedCommentDataLocal() {
  * @param {string} commentId
  */
 async function getTimedCommentThread(commentId) {
-  const comments = await getLocalComments(props.id, undefined, commentId)
+  const comments = await getLocalComments(props.id, undefined, commentId, { signal: commentLoadController.signal })
   const thread = comments.contents.find(thread => thread.comment?.comment_id === commentId)
   return thread?.has_replies ? setRequestLanguage(thread, getRequestLanguage(comments)) : null
 }

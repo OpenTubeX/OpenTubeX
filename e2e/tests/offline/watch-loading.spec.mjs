@@ -352,6 +352,77 @@ test.describe('local player request concurrency', () => {
     })
   }
 
+  test('waits for late /next data before loading comments so turned-off comments do not error', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await stubAttestation(app.electronApp)
+    await routeDirectPlayer(page, id => {
+      const response = demoPlayerResponse(id)
+      response.streamingData.serverAbrStreamingUrl = 'https://rr1---sn-test.googlevideo.com/videoplayback?expire=4102444800'
+      Object.assign(response.videoDetails, {
+        title: `Player title ${id}`,
+        author: 'Test Channel',
+        channelId: 'UC-test-channel-id',
+      })
+      return response
+    })
+
+    let finishNext
+    const nextResponse = new Promise(resolve => { finishNext = resolve })
+    let nextPending = false
+    let commentRequests = 0
+    await page.route('**/youtubei/v1/next**', async route => {
+      const body = route.request().postDataJSON()
+      if (body.continuation) {
+        commentRequests++
+        // YouTube omits onResponseReceivedEndpoints when comments are turned off.
+        return route.fulfill({ json: { responseContext: {}, trackingParams: '' } })
+      }
+      nextPending = true
+      await nextResponse
+      return route.fulfill({
+        json: {
+          contents: {
+            twoColumnWatchNextResults: {
+              results: {
+                results: {
+                  contents: [
+                    {
+                      itemSectionRenderer: {
+                        targetId: 'comment-item-section',
+                        contents: [
+                          { messageRenderer: { text: { simpleText: 'Comments are turned off.' } } }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      })
+    })
+
+    try {
+      await page.evaluate(() => window.$store.commit('setAutoLoadComments', true))
+      await openMockedVideo(page)
+      expect(nextPending).toBe(true)
+      const watch = await watchViewHandle(page)
+      expect(await watch.evaluate(vm => [vm.isLoading, vm.watchNextPending])).toEqual([false, true])
+      await expect(page.locator('.commentsSkeleton')).toBeVisible()
+      expect(commentRequests).toBe(0)
+
+      finishNext()
+      await expect.poll(() => watch.evaluate(vm => vm.watchNextPending)).toBe(false)
+      await expect(page.locator('.commentsArea .noCommentMsg')).toHaveText('Comments are turned off')
+      expect(commentRequests).toBe(0)
+      await expect(page.locator('.toast', { hasText: 'Local API Error' })).toHaveCount(0)
+      await watch.dispose()
+    } finally {
+      finishNext()
+    }
+  })
+
   test('loads the watch page instead when YouTube refuses the direct request, for the rest of the session', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await stubAttestation(app.electronApp)
