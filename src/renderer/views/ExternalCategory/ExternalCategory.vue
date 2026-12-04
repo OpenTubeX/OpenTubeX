@@ -4,21 +4,21 @@
       v-if="isLoading"
       :fullscreen="true"
     />
-    <FtCard
+    <FtStatusMessage
       v-else-if="!category"
+      card
       class="card"
+      v-bind="platformErrorAppearance(null, notFound)"
+      :message="notFound ? t('Platforms.Category Not Found') : t('Platforms.Load Error', { platform: platform?.name ?? '' })"
     >
-      <p class="message">
-        {{ notFound ? t('Platforms.Category Not Found') : t('Platforms.Load Error', { platform: platform?.name ?? '' }) }}
-      </p>
-      <FtFlexBox>
-        <FtButton
-          :label="t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          @click="loadCategory"
-        />
-      </FtFlexBox>
-    </FtCard>
+      <FtButton
+        :label="t('User Playlists.SinglePlaylistView.Retry')"
+        :icon="['fas', 'arrows-rotate']"
+        variant="filled"
+        theme="primary"
+        @click="loadCategory"
+      />
+    </FtStatusMessage>
     <template v-else>
       <FtCard class="card">
         <div class="channelHeader">
@@ -149,28 +149,26 @@
           v-if="itemsLoading"
           class="items"
         />
-        <template v-else-if="itemsError">
-          <p
-            class="message"
-            role="alert"
-          >
-            {{ t('Platforms.Load Error', { platform: platform.name }) }}
-          </p>
-          <FtFlexBox>
-            <FtButton
-              :label="t('User Playlists.SinglePlaylistView.Retry')"
-              :icon="['fas', 'arrows-rotate']"
-              @click="loadCategory"
-            />
-          </FtFlexBox>
-        </template>
+        <FtStatusMessage
+          v-else-if="itemsError"
+          role="alert"
+          :message="t('Platforms.Load Error', { platform: platform.name })"
+        >
+          <FtButton
+            :label="t('User Playlists.SinglePlaylistView.Retry')"
+            :icon="['fas', 'arrows-rotate']"
+            variant="filled"
+            theme="primary"
+            @click="loadCategory"
+          />
+        </FtStatusMessage>
         <template v-else>
-          <p
+          <FtStatusMessage
             v-if="results.length === 0"
-            class="message"
-          >
-            {{ t('Platforms.Empty Tab') }}
-          </p>
+            tone="neutral"
+            :icon="['fas', 'box-archive']"
+            :message="t('Platforms.Empty Tab')"
+          />
           <!-- Each tab and set of filters mounts its own list, so its items
                enter together instead of reflowing the previous ones -->
           <PlatformResultList
@@ -193,7 +191,7 @@ import { FtIcon } from '@opentubex/icons'
 
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
@@ -203,7 +201,7 @@ import PlatformResultList from '../../components/PlatformResultList/PlatformResu
 
 import store from '../../store/index'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
-import { getPlatformFetch } from '../../helpers/platformFetch'
+import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'

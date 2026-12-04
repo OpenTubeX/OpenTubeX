@@ -38,9 +38,12 @@
     <li
       v-if="settingsSections.length === 0 && emptyMessage"
     >
-      <p class="emptyMessage">
-        {{ emptyMessage }}
-      </p>
+      <FtStatusMessage
+        compact
+        tone="neutral"
+        :icon="['fas', 'magnifying-glass']"
+        :message="emptyMessage"
+      />
     </li>
   </menu>
 </template>
@@ -48,6 +51,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 import { computed, useTemplateRef, watch } from 'vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../store/index'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 

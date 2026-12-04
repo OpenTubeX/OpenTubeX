@@ -186,14 +186,13 @@
       />
     </section>
 
-    <div
+    <FtStatusMessage
       v-if="downloads.length === 0"
-      class="emptyDownloads"
-    >
-      <FtIcon :icon="['fas', 'download']" />
-      <h2>{{ t('Downloads.No Downloads') }}</h2>
-      <p>{{ t('Downloads.No Downloads Description') }}</p>
-    </div>
+      tone="neutral"
+      :icon="['fas', 'download']"
+      :message="t('Downloads.No Downloads')"
+      :description="t('Downloads.No Downloads Description')"
+    />
     <FtPrompt
       v-if="showUrlPrompt && enableDownloads"
       autosize
@@ -254,7 +253,6 @@
 
 <script setup>
 import { ytDlp } from '../../helpers/ytDlp'
-import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -265,6 +263,7 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { isYtDlpMediaUrl } from '../../../ytDlpArguments'
 import store from '../../store/index'

@@ -187,6 +187,7 @@ test('an interrupted chat response body preserves the session and later permanen
     handleEnd: () => { ended = true },
     console: { error() {} },
     hasError,
+    chatFailed: { value: false },
     errorMessage: { value: '' },
     isLoading: { value: false }
   })

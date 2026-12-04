@@ -20,7 +20,7 @@
 }
 
 .summaryParagraph,
-.summaryMessage {
+.summaryStatus {
   margin-block: 0 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;

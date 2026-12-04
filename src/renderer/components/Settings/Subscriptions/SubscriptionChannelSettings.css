@@ -96,9 +96,7 @@
 }
 
 .emptyState {
-  color: var(--tertiary-text-color);
-  padding: 2rem;
-  text-align: center;
+  margin-block: 16px;
 }
 
 .channelSettingsList {

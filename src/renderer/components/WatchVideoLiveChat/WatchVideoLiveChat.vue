@@ -159,40 +159,31 @@
       :style="{ blockSize: chatHeight }"
       data-tab-loading-indicator
     />
-    <div
+    <FtStatusMessage
       v-else-if="hasError"
-      class="messageContainer"
-      :class="{ hasError }"
+      class="liveChatError"
+      :tone="chatFailed ? 'error' : 'neutral'"
+      :icon="chatFailed ? ['fas', 'circle-exclamation'] : ['fas', 'comment-exclamation']"
+      :message="errorMessage"
     >
-      <p
-        class="message"
-      >
-        {{ errorMessage }}
-      </p>
-      <FtIcon
-        :icon="['fas', 'circle-exclamation']"
-        class="errorIcon"
-      />
       <FtButton
         v-if="showEnableChat"
         :label="t('Video.Enable Live Chat')"
         :icon="['fas', 'message']"
-        class="enableLiveChat"
+        variant="filled"
+        theme="primary"
         @click="enableLiveChat"
       />
-    </div>
-    <div
+    </FtStatusMessage>
+    <FtStatusMessage
       v-else-if="comments.length === 0"
-      class="messageContainer liveChatMessage"
-    >
-      <p
-        class="message"
-      >
-        {{ isReplay
-          ? t("Video['Live chat replay is enabled. Chat messages will appear here as the video plays.']")
-          : t("Video['Live chat is enabled. Chat messages will appear here once sent.']") }}
-      </p>
-    </div>
+      class="liveChatMessage"
+      tone="neutral"
+      :icon="['fas', 'comment']"
+      :message="isReplay
+        ? t(&quot;Video['Live chat replay is enabled. Chat messages will appear here as the video plays.']&quot;)
+        : t(&quot;Video['Live chat is enabled. Chat messages will appear here once sent.']&quot;)"
+    />
     <div
       v-else
       class="relative"
@@ -443,6 +434,7 @@ import { YTNodes } from 'youtubei.js'
 
 import FtCard from '../ft-card/ft-card.vue'
 import FtButton from '../FtButton/FtButton.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
@@ -580,6 +572,8 @@ const closeButtonTitle = computed(() => isReplay.value
 const canFilter = ref(false)
 const hasError = ref(false)
 const showEnableChat = ref(false)
+/** Whether loading the chat failed, rather than it being unavailable */
+const chatFailed = ref(false)
 const errorMessage = ref('')
 const showSuperChat = ref(false)
 const showScrollToBottom = ref(false)
@@ -724,6 +718,7 @@ function initializeLiveChat() {
 function enableLiveChat() {
   if (backendPreference.value !== 'local') showInvidiousFallbackToast(backendPreference.value)
   hasError.value = false
+  chatFailed.value = false
   showEnableChat.value = false
   isLoading.value = true
   skeletonShownAt = performance.now()
@@ -738,6 +733,7 @@ async function getLiveChatLocal() {
     if (!isUnmounted) {
       console.error(error)
       errorMessage.value = `[${error.name}] ${error.message}`
+      chatFailed.value = true
       hasError.value = true
       isLoading.value = false
     }
@@ -1085,6 +1081,7 @@ function handleError(error) {
 
   console.error(error)
   errorMessage.value = `[${error.name}] ${error.message}`
+  chatFailed.value = true
   hasError.value = true
   isLoading.value = false
 }

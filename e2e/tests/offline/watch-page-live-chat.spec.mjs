@@ -649,7 +649,7 @@ test.describe('watch page', () => {
     await watchView.evaluate((view) => {
       view.liveChat.dispatchEvent(new ErrorEvent('error', { message: 'Unavailable' }))
     })
-    await expect(replay.locator('.messageContainer.hasError')).toBeVisible()
+    await expect(replay.locator('.liveChatError')).toBeVisible()
     await expect(replay.locator('.titleContainer')).toHaveCSS('margin-block-start', '0px')
     await replay.getByRole('button', { name: 'Close Live Chat Replay' }).click()
     await expect(replay).toHaveCount(0)

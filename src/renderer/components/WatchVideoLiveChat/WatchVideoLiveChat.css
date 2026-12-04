@@ -116,34 +116,11 @@
   background-color: rgb(255 255 255 / 20%);
 }
 
-.messageContainer {
-  inline-size: 100%;
-  block-size: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.messageContainer.hasError {
-  flex-direction: column;
-  row-gap: 16px;
-}
-
 .watchingCount {
   font-weight: normal;
   margin-inline-start: 5px;
   font-size: 15px;
   color: var(--tertiary-text-color);
-}
-
-.message {
-  font-size: 18px;
-  color: var(--tertiary-text-color);
-  padding: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 
 :deep(.liveChatEmoji) {
@@ -152,17 +129,12 @@
   margin-inline: 2px;
 }
 
-.errorIcon {
-  inline-size: 100%;
-  color: var(--tertiary-text-color);
-  font-size: 100px;
-}
-
-.enableLiveChat {
-  display: flex;
+/* Centered in the chat's height */
+.liveChatError,
+.liveChatMessage {
+  box-sizing: border-box;
+  block-size: 100%;
   justify-content: center;
-  align-items: center;
-  text-align: center;
 }
 
 .superChatComments {

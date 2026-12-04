@@ -42,7 +42,7 @@ test('opening a channel requests only its first tab and each other tab on its fi
   await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
 
   const channel = page.locator('.channelDetails:visible')
-  const message = page.locator('.channelContent:visible .message')
+  const message = page.locator('.channelContent:visible .statusMessage')
   await expect(channel.locator('#playlistsTab')).toBeVisible()
   await expect(message).toBeVisible()
   expect(requests).toEqual(['channel', 'videos'])
@@ -99,9 +99,10 @@ test('the About tab of an Invidious channel can be reached with the arrow keys',
 for (const listTab of ['shows']) {
   test(`opening another channel does not keep the previous channel's ${listTab}`, async ({ page }) => {
     const OTHER_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
+    let otherListFails = true
     await page.route('https://invidious.test/api/v1/channels/**', route => {
       const [, , , , channelId, tab] = new URL(route.request().url()).pathname.split('/')
-      if (tab === listTab && channelId === OTHER_ID) return route.fulfill({ status: 500, body: '' })
+      if (tab === listTab && channelId === OTHER_ID && otherListFails) return route.fulfill({ status: 500, body: '' })
       return route.fulfill({
         json: tab
           ? {
@@ -141,8 +142,14 @@ for (const listTab of ['shows']) {
     await expect(page.locator('.channelDetails:visible').getByText('Second', { exact: true })).toBeVisible()
     await channel.locator(`#${listTab}Tab`).click()
     await expect(channel.locator(`#${listTab}Tab`)).toHaveAttribute('aria-selected', 'true')
-    await expect(content.locator('.message')).toBeVisible()
+    // The failed list is an error that loads again, not an empty list
+    await expect(content.getByText('This tab could not be loaded.')).toBeVisible()
     await expect(content.locator('.ft-list-item')).toHaveCount(0)
+
+    otherListFails = false
+    await content.getByRole('button', { name: 'Retry' }).click()
+    await expect(content.locator('.ft-list-item')).toHaveCount(1)
+    await expect(content.getByText('This tab could not be loaded.')).toHaveCount(0)
   })
 }
 

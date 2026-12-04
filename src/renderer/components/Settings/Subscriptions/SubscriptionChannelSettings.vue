@@ -88,18 +88,22 @@
       class="channelSettingsScroller"
     >
       <div ref="channelSettingsContent">
-        <p
+        <FtStatusMessage
           v-if="channels.length === 0"
           class="emptyState"
-        >
-          {{ t('Home Page.Nothing here yet') }}
-        </p>
-        <p
+          compact
+          tone="neutral"
+          :icon="['fas', 'users']"
+          :message="t('Home Page.Nothing here yet')"
+        />
+        <FtStatusMessage
           v-else-if="visibleChannels.length === 0"
           class="emptyState"
-        >
-          {{ t('Settings.Channel Settings.No Matching Channels') }}
-        </p>
+          compact
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="t('Settings.Channel Settings.No Matching Channels')"
+        />
         <ul
           v-else
           class="channelSettingsList"
@@ -199,6 +203,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSubscriptionPreferences from '../../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
+import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../store/index'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../../../helpers/uploadNotifications'

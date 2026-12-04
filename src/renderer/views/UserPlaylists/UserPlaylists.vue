@@ -132,20 +132,18 @@
           {{ playlistRepairState.error }}
         </p>
       </section>
-      <FtFlexBox
+      <FtStatusMessage
         v-if="fullData.length === 0"
-      >
-        <p class="message">
-          {{ $t("User Playlists['You have no playlists. Click on the create new playlist button to create a new one.']") }}
-        </p>
-      </FtFlexBox>
-      <FtFlexBox
+        tone="neutral"
+        :icon="['fas', 'list']"
+        :message="$t(&quot;User Playlists['You have no playlists. Click on the create new playlist button to create a new one.']&quot;)"
+      />
+      <FtStatusMessage
         v-else-if="activeData.length === 0 && fullData.length > 0"
-      >
-        <p class="message">
-          {{ $t("User Playlists['Empty Search Message']") }}
-        </p>
-      </FtFlexBox>
+        tone="neutral"
+        :icon="['fas', 'magnifying-glass']"
+        :message="$t(&quot;User Playlists['Empty Search Message']&quot;)"
+      />
       <FtElementList
         v-else-if="activeData.length > 0"
         class="playlistList"
@@ -275,6 +273,7 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { playlistRepairRecords } from '../../../playlistRepair'

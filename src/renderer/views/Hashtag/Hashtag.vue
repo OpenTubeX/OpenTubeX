@@ -78,19 +78,30 @@
           :data="shownItems"
           :youtube-style-shorts="currentTab === 'shorts' && useCustomShortsPlayer"
         />
-        <FtFlexBox
-          v-else
+        <FtStatusMessage
+          v-else-if="unsupported"
+          tone="neutral"
+          :icon="['fas', 'server']"
+          :message="$t('Yattee Server.Unsupported page', { fallbackSetting: $t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })"
+        />
+        <FtStatusMessage
+          v-else-if="currentTab === 'shorts' ? shortsLoadFailed : loadFailed"
+          :message="$t('Hashtag.Load Error')"
         >
-          <p
-            class="message"
-          >
-            {{
-              unsupported
-                ? $t('Yattee Server.Unsupported page', { fallbackSetting: $t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') })
-                : $t("Hashtag.This hashtag does not currently have any videos")
-            }}
-          </p>
-        </FtFlexBox>
+          <FtButton
+            :label="$t('User Playlists.SinglePlaylistView.Retry')"
+            :icon="['fas', 'arrows-rotate']"
+            variant="filled"
+            theme="primary"
+            @click="currentTab === 'shorts' ? changeTab('shorts') : reloadHashtag()"
+          />
+        </FtStatusMessage>
+        <FtStatusMessage
+          v-else
+          tone="neutral"
+          :icon="['fas', 'hashtag']"
+          :message="$t('Hashtag.This hashtag does not currently have any videos')"
+        />
 
         <FtAutoLoadNextPageWrapper
           v-if="hasMoreResults"
@@ -124,8 +135,9 @@
 import { computed, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtButton from '../../components/FtButton/FtButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
@@ -173,6 +185,8 @@ const isLoadingMore = ref(false)
 const nextPageFailed = ref(false)
 const hasMoreVideos = ref(false)
 const unsupported = ref(false)
+const loadFailed = ref(false)
+const shortsLoadFailed = ref(false)
 
 const hasShortsTab = computed(() => hashtagFeed.value !== null && hasHashtagShortsTab(hashtagFeed.value))
 const shownItems = computed(() => currentTab.value === 'shorts' ? shorts.value : videos.value)
@@ -211,10 +225,12 @@ onMounted(() => {
   getHashtag()
 })
 
-watch(() => route.params.hashtag, () => {
+watch(() => route.params.hashtag, reloadHashtag)
+
+function reloadHashtag() {
   resetData()
   getHashtag()
-})
+}
 
 /**
  * Incremented for each opened hashtag, so responses for a hashtag the page
@@ -225,6 +241,8 @@ let requestGeneration = 0
 function resetData() {
   isLoading.value = true
   unsupported.value = false
+  loadFailed.value = false
+  shortsLoadFailed.value = false
   hashtagFeed.value = null
   hashtagContinuationData.value = null
   currentTab.value = 'videos'
@@ -286,6 +304,7 @@ async function getInvidiousHashtag(generation, page = 1) {
       getLocalHashtag(generation)
     } else {
       unsupported.value = isUnsupported
+      loadFailed.value = !isUnsupported
       isLoading.value = false
     }
   }
@@ -315,6 +334,7 @@ async function getLocalHashtag(generation) {
       resetData()
       getInvidiousHashtag(generation)
     } else {
+      loadFailed.value = true
       isLoading.value = false
     }
   }
@@ -365,6 +385,7 @@ async function changeTab(tab) {
 
   const feed = hashtagFeed.value
   isLoadingShorts.value = true
+  shortsLoadFailed.value = false
   try {
     const shortsData = await getHashtagShortsLocal(feed)
     // Ignore responses for a hashtag the page has since left.
@@ -375,6 +396,9 @@ async function changeTab(tab) {
   } catch (error) {
     console.error(error)
     showApiErrorToast(t('Local API Error (Click to copy)'), error)
+    if (feed === hashtagFeed.value) {
+      shortsLoadFailed.value = true
+    }
   } finally {
     if (feed === hashtagFeed.value) {
       isLoadingShorts.value = false

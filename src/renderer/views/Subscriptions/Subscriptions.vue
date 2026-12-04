@@ -15,6 +15,7 @@
           singleRow: headerFitsOneRow,
           compactTabs,
           markAllSeenBesideTitle,
+          refreshBesideTitle,
           scrollHidden: headerScrollHidden,
           tabbedNewFeed: (currentTab === 'new' && newFeedView === 'tabbed') || (currentTab === 'platforms' && platformFeedView === 'tabbed'),
           groupsBesideNewFeedTabs
@@ -33,7 +34,7 @@
             {{ $t("Subscriptions.Subscriptions") }}
           </h2>
           <div
-            v-show="markAllSeenBesideTitle"
+            v-show="markAllSeenBesideTitle || refreshBesideTitle"
             ref="titleActionsRef"
             class="titleActions"
           />
@@ -179,20 +180,26 @@
                   </span>
                 </FtButton>
               </Teleport>
-              <FtRefreshWidget
-                embedded
-                class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
-                :disable-refresh="refreshDisabled"
-                :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
-                :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                :next-auto-refresh-tooltip="currentTabPanel.nextAutoRefreshTooltip"
-                :next-auto-refresh-at="currentAutoRefresh.timestamp"
-                :auto-refresh-interval="currentAutoRefresh.interval"
-                :title="currentTabPanel.refreshTitle"
-                :refresh-in-progress="currentTabRefreshInProgress"
-                @click="refreshCurrentTab"
-                @cancel="cancelRefresh"
-              />
+              <!-- A bare refresh button takes no row of its own on phones -->
+              <Teleport
+                :to="titleActionsRef"
+                :disabled="!refreshBesideTitle"
+              >
+                <FtRefreshWidget
+                  embedded
+                  class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
+                  :disable-refresh="refreshDisabled"
+                  :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
+                  :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
+                  :next-auto-refresh-tooltip="currentTabPanel.nextAutoRefreshTooltip"
+                  :next-auto-refresh-at="currentAutoRefresh.timestamp"
+                  :auto-refresh-interval="currentAutoRefresh.interval"
+                  :title="currentTabPanel.refreshTitle"
+                  :refresh-in-progress="currentTabRefreshInProgress"
+                  @click="refreshCurrentTab"
+                  @cancel="cancelRefresh"
+                />
+              </Teleport>
             </div>
           </div>
         </div>
@@ -1544,6 +1551,19 @@ const headerFitsOneRow = ref(false)
  */
 const markAllSeenBesideTitle = ref(false)
 /**
+ * Whether the refresh button fits beside the page title on phones too.
+ * @type {import('vue').Ref<boolean>}
+ */
+const refreshFitsBesideTitle = ref(false)
+/**
+ * A refresh widget without a status or controls beside it is a single button,
+ * which phones put beside the title instead of on a row of its own.
+ */
+const refreshCanSitBesideTitle = computed(() => currentTabPanel.value !== null &&
+  !['new', 'feeds', 'platforms'].includes(currentTab.value) &&
+  !currentTabPanel.value.lastRefreshTimestamp && !currentTabPanel.value.nextAutoRefreshTimestamp)
+const refreshBesideTitle = computed(() => refreshCanSitBesideTitle.value && refreshFitsBesideTitle.value)
+/**
  * Whether the tabs take the compact layout of phones below the title, as they
  * would wrap onto a second line at their full size.
  * @type {import('vue').Ref<boolean>}
@@ -1639,9 +1659,12 @@ function updateHeaderFitsOneRow() {
 function updateMarkAllSeenBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const button = row.querySelector('.markAllSeenButton')
+  // The bare widget itself is display: contents on phones, so its button is measured
+  const refresh = row.querySelector('.subscriptionsHeaderRefreshWidget .refreshButton')
 
-  if (headerFitsOneRow.value || window.matchMedia(WIDE_HEADER_QUERY).matches || title === null || button === null) {
+  if (headerFitsOneRow.value || window.matchMedia(WIDE_HEADER_QUERY).matches || title === null) {
     markAllSeenBesideTitle.value = false
+    refreshFitsBesideTitle.value = false
     return
   }
 
@@ -1653,8 +1676,13 @@ function updateMarkAllSeenBesideTitle(row) {
   const titleWraps = titleBoxes.some(box => titleBoxes.some(other => other.top >= box.bottom))
   const columnGap = Number.parseFloat(getComputedStyle(row).columnGap) || 0
 
-  markAllSeenBesideTitle.value = !titleWraps && titleContent.getBoundingClientRect().width + columnGap +
-    button.getBoundingClientRect().width <= contentBoxWidth(row)
+  const titleActionsGap = Number.parseFloat(getComputedStyle(titleActionsRef.value).columnGap) || 0
+  let freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
+
+  markAllSeenBesideTitle.value = button !== null && button.getBoundingClientRect().width <= freeWidth
+  if (markAllSeenBesideTitle.value) freeWidth -= button.getBoundingClientRect().width + titleActionsGap
+
+  refreshFitsBesideTitle.value = refresh !== null && refresh.getBoundingClientRect().width <= freeWidth
 }
 
 const newFeedTabsRef = useTemplateRef('newFeedTabsRef')
@@ -1771,20 +1799,22 @@ watch([
   currentTabHasNewContent,
   headerFitsOneRow,
   markAllSeenBesideTitle,
+  refreshBesideTitle,
   newFeedView,
   visibleNewFeedTabs,
   currentNewFeedRssTab,
   currentPlatformsView,
   () => store.getters.getSubscriptionGroupList
 ], () => {
-  const restoreFocus = headerRowRef.value?.querySelector('.markAllSeenButton') === document.activeElement
+  const focusedSelector = ['.markAllSeenButton', '.subscriptionsHeaderRefreshWidget .refreshButton .iconButton']
+    .find(selector => headerRowRef.value?.querySelector(selector) === document.activeElement)
   nextTick(() => {
     // Observing the elements again measures them once the page is laid out.
     observeHeaderRow()
     if (headerResizeObserver === null) updateHeaderLayout()
-    // Moving the button between rows must preserve keyboard focus.
-    if (restoreFocus) {
-      headerRowRef.value?.querySelector('.markAllSeenButton')?.focus({ preventScroll: true })
+    // Moving the buttons between rows must preserve keyboard focus.
+    if (focusedSelector) {
+      headerRowRef.value?.querySelector(focusedSelector)?.focus({ preventScroll: true })
     }
   })
 })

@@ -142,25 +142,6 @@
   margin-block-start: 16px;
 }
 
-.message {
-  color: var(--tertiary-text-color);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.emptyState {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.description {
-  max-inline-size: 60ch;
-  margin-block-start: 0;
-  color: var(--tertiary-text-color);
-}
-
 .channels {
   inline-size: 100%;
   display: grid;

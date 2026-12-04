@@ -109,12 +109,14 @@
         class="rssFeedsScroller"
       >
         <div ref="feedContent">
-          <p
+          <FtStatusMessage
             v-if="feeds.length === 0"
             class="emptyState"
-          >
-            {{ t('Subscriptions.RSS Feeds.No Feeds') }}
-          </p>
+            compact
+            tone="neutral"
+            :icon="['fas', 'rss']"
+            :message="t('Subscriptions.RSS Feeds.No Feeds')"
+          />
           <ul
             v-else
             class="feedList"
@@ -207,6 +209,7 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../../FtStatusMessage/FtStatusMessage.vue'
 import PodcastSearchPrompt from './PodcastSearchPrompt.vue'
 import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 

@@ -150,7 +150,7 @@ test('changing the setting while no channel page is open resets the switch', asy
 
   // A channel with a single watched video still offers the switch to show it.
   channel = await openChannel(page, SINGLE_VIDEO_CHANNEL_ID)
-  await expect(page.locator('.channelContent:visible .message')).toContainText('watched all of these videos')
+  await expect(page.locator('.channelContent:visible .statusMessageText')).toContainText('watched all of these videos')
   await channel.toggleLabel.click()
   await expect(channel.titles).toHaveText(['Watched video'])
 })

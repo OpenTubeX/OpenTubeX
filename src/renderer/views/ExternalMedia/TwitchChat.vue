@@ -153,32 +153,25 @@
         @redeemed="handleRedeemed"
       />
       <!-- Hidden rather than removed while the rewards show, so the messages keep their scroll position -->
-      <div
+      <FtStatusMessage
         v-if="errorMessage"
         v-show="!rewardsOpen"
-        class="messageContainer hasError"
+        class="liveChatError"
         role="alert"
-      >
-        <p class="message">
-          {{ errorMessage }}
-        </p>
-        <FtIcon
-          :icon="['fas', 'circle-exclamation']"
-          class="errorIcon"
-          aria-hidden="true"
-        />
-      </div>
-      <div
+        tone="neutral"
+        :icon="['fas', 'comment-exclamation']"
+        :message="errorMessage"
+      />
+      <FtStatusMessage
         v-else-if="visibleMessages.length === 0"
         v-show="!rewardsOpen"
-        class="messageContainer liveChatMessage"
-      >
-        <p class="message">
-          {{ props.target.type === 'replay'
-            ? t("Video['Live chat replay is enabled. Chat messages will appear here as the video plays.']")
-            : t("Video['Live chat is enabled. Chat messages will appear here once sent.']") }}
-        </p>
-      </div>
+        class="liveChatMessage"
+        tone="neutral"
+        :icon="['fas', 'comment']"
+        :message="props.target.type === 'replay'
+          ? t(&quot;Video['Live chat replay is enabled. Chat messages will appear here as the video plays.']&quot;)
+          : t(&quot;Video['Live chat is enabled. Chat messages will appear here once sent.']&quot;)"
+      />
       <div
         v-else
         v-show="!rewardsOpen"
@@ -344,6 +337,7 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, us
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'

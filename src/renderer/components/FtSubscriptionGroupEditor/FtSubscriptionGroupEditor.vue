@@ -138,12 +138,13 @@
         </FtInput>
       </label>
     </details>
-    <p
+    <FtStatusMessage
       v-if="channels.length === 0"
-      class="message"
-    >
-      {{ t('Channels.Empty') }}
-    </p>
+      compact
+      tone="neutral"
+      :icon="['fas', 'users']"
+      :message="t('Channels.Empty')"
+    />
     <template v-else>
       <FtFlexBox
         ref="channelPicker"
@@ -229,6 +230,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 

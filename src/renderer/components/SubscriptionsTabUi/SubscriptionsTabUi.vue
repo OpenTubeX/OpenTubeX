@@ -4,21 +4,19 @@
       v-if="channelErrorFeeds.length > 0"
       :feeds="channelErrorFeeds"
     />
-    <FtFlexBox
+    <FtStatusMessage
       v-if="subscriptionCacheLoadFailed"
-      class="cacheLoadError"
+      :icon="['fas', 'database']"
+      :message="$t('Subscriptions.Cache Load Error')"
     >
-      <p class="message">
-        {{ $t('Subscriptions.Cache Load Error') }}
-      </p>
       <FtButton
         :label="$t('User Playlists.SinglePlaylistView.Retry')"
         :icon="['fas', 'arrows-rotate']"
-        background-color="var(--primary-color)"
-        text-color="var(--text-with-main-color)"
+        variant="filled"
+        theme="primary"
         @click="retrySubscriptionCacheLoad"
       />
-    </FtFlexBox>
+    </FtStatusMessage>
     <FtLoader
       v-else-if="showsLoadingPlaceholder && isCommunity"
     />
@@ -26,46 +24,12 @@
       v-else-if="showsLoadingPlaceholder && !isCommunity"
       :youtube-style-shorts="youtubeStyleShorts"
     />
-    <FtFlexBox
+    <FtStatusMessage
       v-if="showsEmptyState"
-    >
-      <p
-        v-if="!activeProfileHasSubscriptions"
-        class="message"
-      >
-        {{ $t("Subscriptions['Your Subscription list is currently empty. Start adding subscriptions to see them here.']") }}
-      </p>
-      <p
-        v-else-if="activeGroupIsEmpty"
-        class="message"
-      >
-        {{ $t('Subscription Groups.Empty Group') }}
-      </p>
-      <p
-        v-else-if="allFeedHiddenByGroups"
-        class="message"
-      >
-        {{ $t('Subscription Groups.All Hidden From All') }}
-      </p>
-      <p
-        v-else-if="onlyShowNew"
-        class="message"
-      >
-        {{ $t("Subscriptions.No New Content") }}
-      </p>
-      <p
-        v-else-if="!fetchSubscriptionsAutomatically && !attemptedFetch"
-        class="message"
-      >
-        {{ $t("Subscriptions.Disabled Automatic Fetching") }}
-      </p>
-      <p
-        v-else
-        class="message"
-      >
-        {{ isCommunity ? $t("Subscriptions.Empty Posts") : $t("Subscriptions.Empty Channels") }}
-      </p>
-    </FtFlexBox>
+      tone="neutral"
+      :icon="emptyState.icon"
+      :message="emptyState.message"
+    />
     <slot
       name="before-list"
       :has-visible-content="activeVideoList.length > 0"
@@ -100,10 +64,12 @@
 
 <script setup>
 import { computed, reactive, ref, toRaw } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtElementList from '../FtElementList/FtElementList.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
@@ -126,6 +92,8 @@ import { useTabContext } from '../../tabs/TabContext'
 const { tabId } = useTabContext()
 const isElectron = process.env.IS_ELECTRON
 useKeepAliveEffectScope()
+
+const { t } = useI18n()
 
 const props = defineProps({
   dataOverrides: {
@@ -266,6 +234,24 @@ const showsLoadingPlaceholder = computed(() => {
   return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0
 })
 
+/** Why the feed is empty */
+const emptyState = computed(() => {
+  if (!activeProfileHasSubscriptions.value) {
+    return { icon: ['fas', 'users'], message: t("Subscriptions['Your Subscription list is currently empty. Start adding subscriptions to see them here.']") }
+  } else if (activeGroupIsEmpty.value) {
+    return { icon: ['fas', 'layer-group'], message: t('Subscription Groups.Empty Group') }
+  } else if (allFeedHiddenByGroups.value) {
+    return { icon: ['fas', 'eye-slash'], message: t('Subscription Groups.All Hidden From All') }
+  } else if (props.onlyShowNew) {
+    return { icon: ['fas', 'check'], message: t('Subscriptions.No New Content') }
+  } else if (!fetchSubscriptionsAutomatically.value && !props.attemptedFetch) {
+    return { icon: ['fas', 'arrows-rotate'], message: t('Subscriptions.Disabled Automatic Fetching') }
+  }
+  return props.isCommunity
+    ? { icon: ['fas', 'rss'], message: t('Subscriptions.Empty Posts') }
+    : { icon: ['fas', 'video'], message: t('Subscriptions.Empty Channels') }
+})
+
 const showsEmptyState = computed(() => {
   // A failed cache load says nothing about whether the channels have content
   return !subscriptionCacheLoadFailed.value &&
@@ -377,5 +363,3 @@ function refresh() {
 
 defineExpose({ hasNewContent })
 </script>
-
-<style scoped src="./SubscriptionsTabUi.css" />

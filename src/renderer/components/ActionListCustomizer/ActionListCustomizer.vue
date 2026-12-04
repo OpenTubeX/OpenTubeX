@@ -145,12 +145,14 @@
   >
     {{ reorderStatus }}
   </p>
-  <p
+  <FtStatusMessage
     v-if="selectedItems.length === 0"
     class="emptyState"
-  >
-    {{ emptyLabel }}
-  </p>
+    compact
+    tone="neutral"
+    :icon="['fas', 'list']"
+    :message="emptyLabel"
+  />
 </template>
 
 <script setup>
@@ -160,6 +162,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplate
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -552,8 +555,6 @@ function resetItems() {
 }
 
 .emptyState {
-  color: var(--secondary-text-color);
-  margin-block: 24px;
-  text-align: center;
+  margin-block: 16px;
 }
 </style>

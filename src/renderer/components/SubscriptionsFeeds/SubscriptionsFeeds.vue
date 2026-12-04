@@ -31,26 +31,27 @@
         />
       </div>
     </div>
-    <div
+    <FtStatusMessage
       v-if="feeds.length === 0"
-      class="noFeeds"
+      tone="neutral"
+      :icon="['fas', 'rss']"
+      :message="t('Subscriptions.RSS Feeds.No Feeds')"
     >
-      <p class="message">
-        {{ t('Subscriptions.RSS Feeds.No Feeds') }}
-      </p>
       <FtButton
         :label="t('Settings.Subscription Settings.Manage RSS Feeds')"
         :icon="['fas', 'rss']"
+        variant="filled"
+        theme="primary"
         @click="openRssFeedManager"
       />
-    </div>
+    </FtStatusMessage>
     <FtSkeletonGrid v-else-if="isLoading && items.length === 0" />
-    <p
+    <FtStatusMessage
       v-else-if="!isLoading && items.length === 0 && (errorFeedUrls.length < feeds.length || rssFeedErrorsDismissed)"
-      class="message"
-    >
-      {{ t('Subscriptions.RSS Feeds.Empty Items') }}
-    </p>
+      tone="neutral"
+      :icon="['fas', 'rss']"
+      :message="t('Subscriptions.RSS Feeds.Empty Items')"
+    />
     <FtAutoGrid
       :grid="layout === 'grid'"
       :item-count="shownItems.length"
@@ -93,6 +94,7 @@ import FtIcon from '../FtIcon/FtIcon.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListFeedItem from '../FtListFeedItem/FtListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'

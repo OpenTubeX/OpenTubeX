@@ -65,11 +65,6 @@
   margin-inline-start: auto;
 }
 
-.statusMessage {
-  margin-block: 48px;
-  text-align: center;
-}
-
 @media only screen and (680px < width <= 1280px) {
   .trendingInfoTabs {
     --material-tab-padding-inline: 12px;

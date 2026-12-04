@@ -1,0 +1,102 @@
+<template>
+  <component
+    :is="card ? FtCard : 'div'"
+    class="statusMessage"
+    :class="[`tone-${tone}`, { compact, small, statusMessageCard: card }]"
+  >
+    <span
+      class="statusMessageShape"
+      aria-hidden="true"
+    >
+      <FtIcon
+        :icon="icon"
+        class="statusMessageIcon"
+      />
+    </span>
+    <div class="statusMessageBody">
+      <p
+        class="statusMessageText"
+        :class="{ longMessage }"
+        :role="role || undefined"
+      >
+        {{ message }}
+      </p>
+      <p
+        v-if="description"
+        class="statusMessageDescription"
+      >
+        {{ description }}
+      </p>
+      <div
+        v-if="hasActions()"
+        class="statusMessageActions"
+      >
+        <slot />
+      </div>
+    </div>
+  </component>
+</template>
+
+<script setup>
+import { FtIcon } from '@opentubex/icons'
+import { Comment, computed, useSlots } from 'vue'
+
+import FtCard from '../ft-card/ft-card.vue'
+
+const props = defineProps({
+  message: {
+    type: String,
+    required: true
+  },
+  /** Supporting text below the message */
+  description: {
+    type: String,
+    default: ''
+  },
+  /** A live region role, such as `alert`, that announces the message without its actions */
+  role: {
+    type: String,
+    default: ''
+  },
+  icon: {
+    type: Array,
+    default: () => ['fas', 'circle-exclamation']
+  },
+  /**
+   * `error` for failures. `neutral` for empty states and content that is
+   * missing, restricted, or unsupported, which retrying does not fix.
+   */
+  tone: {
+    type: String,
+    default: 'error',
+    validator: value => ['error', 'neutral'].includes(value)
+  },
+  /** Renders its own card, for states that replace a whole page. */
+  card: {
+    type: Boolean,
+    default: false
+  },
+  /** Smaller, for popovers and other narrow panels */
+  small: {
+    type: Boolean,
+    default: false
+  },
+  /** A row beside other content, such as results loaded before a later page failed. */
+  compact: {
+    type: Boolean,
+    default: false
+  }
+})
+
+/** Longer than a headline, such as a message that explains what to do */
+const longMessage = computed(() => props.message.length > 80)
+
+const slots = useSlots()
+
+/** Actions behind a false `v-if` leave only a comment, which needs no row. */
+function hasActions() {
+  return slots.default?.().some(vnode => vnode.type !== Comment) ?? false
+}
+</script>
+
+<style scoped src="./FtStatusMessage.css" />

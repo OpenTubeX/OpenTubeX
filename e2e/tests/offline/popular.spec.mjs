@@ -14,7 +14,7 @@ test('shows an explicit status for an empty Popular feed', async ({ page }) => {
 
   await goTo(page, 'popular')
 
-  await expect(page.locator('.emptyMessage')).toHaveText("This Invidious instance's Most Popular feed is empty.")
+  await expect(page.locator('.statusMessageText')).toHaveText("This Invidious instance's Most Popular feed is empty.")
   await expect(page.locator('.toast', { hasText: 'Invidious API Error' })).toHaveCount(0)
 
   await page.unrouteAll()
@@ -24,7 +24,7 @@ test('shows an explicit status for an empty Popular feed', async ({ page }) => {
   await page.locator('.headerRefreshWidget .refreshButton').click()
 
   await expect(page.locator('.toast', { hasText: 'Invidious API Error' })).toBeVisible()
-  await expect(page.locator('.emptyMessage')).toHaveText('The Most Popular feed could not be loaded.')
+  await expect(page.locator('.statusMessageText')).toHaveText('The Most Popular feed could not be loaded.')
 })
 
 test('does not present a failed Popular request as an empty feed', async ({ page }) => {
@@ -35,5 +35,12 @@ test('does not present a failed Popular request as an empty feed', async ({ page
   await goTo(page, 'popular')
 
   await expect(page.locator('.toast', { hasText: 'Invidious API Error' })).toBeVisible()
-  await expect(page.locator('.emptyMessage')).toHaveText('The Most Popular feed could not be loaded.')
+  await expect(page.locator('.statusMessageText')).toHaveText('The Most Popular feed could not be loaded.')
+
+  await page.unrouteAll()
+  await page.route('https://invidious.test/api/v1/popular/**', route => route.fulfill({ json: [] }))
+  await page.getByRole('button', { name: 'Retry' }).click()
+
+  await expect(page.locator('.statusMessageText')).toHaveText("This Invidious instance's Most Popular feed is empty.")
+  await expect(page.getByText('The Most Popular feed could not be loaded.')).toHaveCount(0)
 })

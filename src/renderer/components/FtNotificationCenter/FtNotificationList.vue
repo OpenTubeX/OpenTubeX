@@ -99,17 +99,15 @@
         </button>
       </li>
     </TransitionGroup>
-    <div
+    <FtStatusMessage
       v-else
       class="notificationsEmpty"
-    >
-      <FtIcon
-        :icon="['fas', 'bell-outline']"
-        aria-hidden="true"
-      />
-      <strong>{{ t('Notification Center.Empty') }}</strong>
-      <span>{{ t('Notification Center.Empty Hint') }}</span>
-    </div>
+      small
+      tone="neutral"
+      :icon="['fas', 'bell-outline']"
+      :message="t('Notification Center.Empty')"
+      :description="t('Notification Center.Empty Hint')"
+    />
   </Transition>
 </template>
 
@@ -120,6 +118,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 import FtRetryImage from '../FtRetryImage.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import store from '../../store/index'
 
 import { finishTransition } from '../../helpers/animationSpeed'

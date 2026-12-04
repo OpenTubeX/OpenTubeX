@@ -15,15 +15,9 @@
   color: var(--primary-color);
 }
 
-.removedVideosDescription,
-.removedVideosEmpty {
+.removedVideosDescription {
   margin-block: 0 16px;
   color: var(--tertiary-text-color);
-}
-
-.removedVideosEmpty {
-  margin-block: 24px;
-  text-align: center;
 }
 
 .trackingOff {

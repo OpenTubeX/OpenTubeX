@@ -41,9 +41,7 @@
 }
 
 .emptyState {
-  color: var(--tertiary-text-color);
-  margin: 0;
-  padding-block-end: 24px;
+  margin-block: 0 24px;
 }
 
 .feedList {

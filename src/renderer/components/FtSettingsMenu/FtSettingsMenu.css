@@ -148,12 +148,6 @@
   font-size: 1rem;
 }
 
-.emptyMessage {
-  margin: auto;
-  color: var(--tertiary-text-color);
-  text-align: center;
-}
-
 .settingsMenu.mobileSettingsMenu {
   inline-size: 100%;
   font-size: 18px;

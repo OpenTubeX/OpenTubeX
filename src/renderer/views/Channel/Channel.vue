@@ -33,8 +33,20 @@
       class="card channelContent"
       :style="loadingTabMinHeight === null ? null : { minBlockSize: `${loadingTabMinHeight}px` }"
     >
+      <FtStatusMessage
+        v-if="currentTabFailed && !isCurrentTabLoading"
+        :message="$t('Channel.Tab Load Error')"
+      >
+        <FtButton
+          :label="$t('User Playlists.SinglePlaylistView.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          variant="filled"
+          theme="primary"
+          @click="retryTab(currentTab)"
+        />
+      </FtStatusMessage>
       <ChannelAbout
-        v-if="currentTab === 'about' && !isElementListLoading"
+        v-if="currentTab === 'about' && !isElementListLoading && !currentTabFailed"
         id="aboutPanel"
         role="tabpanel"
         aria-labelledby="aboutTab"
@@ -144,18 +156,14 @@
           role="tabpanel"
           aria-labelledby="videosTab"
         />
-        <FtFlexBox
-          v-if="currentTab === 'videos' && latestVideos.length === 0"
-        >
-          <p class="message">
-            <template v-if="showFetchMoreButton">
-              {{ $t('Channel.Videos.This channel has videos but none could be displayed, try fetching more') }}
-            </template>
-            <template v-else>
-              {{ $t('Channel.Videos.This channel does not currently have any videos') }}
-            </template>
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="currentTab === 'videos' && latestVideos.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'video']"
+          :message="showFetchMoreButton
+            ? $t('Channel.Videos.This channel has videos but none could be displayed, try fetching more')
+            : $t('Channel.Videos.This channel does not currently have any videos')"
+        />
         <FtElementList
           v-if="!hideChannelShorts && currentTab === 'shorts'"
           id="shortPanel"
@@ -166,13 +174,12 @@
           role="tabpanel"
           aria-labelledby="shortsTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelShorts && currentTab === 'shorts' && latestShorts.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Shorts.This channel does not currently have any shorts") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelShorts && currentTab === 'shorts' && latestShorts.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'play']"
+          :message="$t('Channel.Shorts.This channel does not currently have any shorts')"
+        />
         <FtElementList
           v-if="currentTab === 'live'"
           id="livePanel"
@@ -182,20 +189,18 @@
           role="tabpanel"
           aria-labelledby="liveTab"
         />
-        <FtFlexBox
-          v-if="currentTab === 'live' && filteredLive.length === 0 && !allLoadedVideosWatched"
-        >
-          <p class="message">
-            {{ $t("Channel.Live.This channel does not currently have any live streams") }}
-          </p>
-        </FtFlexBox>
-        <FtFlexBox
+        <FtStatusMessage
+          v-if="currentTab === 'live' && filteredLive.length === 0 && !allLoadedVideosWatched && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'tower-broadcast']"
+          :message="$t('Channel.Live.This channel does not currently have any live streams')"
+        />
+        <FtStatusMessage
           v-if="allLoadedVideosWatched"
-        >
-          <p class="message">
-            {{ $t('Channel.All Videos Watched') }}
-          </p>
-        </FtFlexBox>
+          tone="neutral"
+          :icon="['fas', 'check']"
+          :message="$t('Channel.All Videos Watched')"
+        />
         <FtElementList
           v-if="!hideChannelPodcasts && currentTab === 'podcasts'"
           id="podcastPanel"
@@ -205,13 +210,12 @@
           role="tabpanel"
           aria-labelledby="podcastsTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelPodcasts && currentTab === 'podcasts' && latestPodcasts.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Podcasts.This channel does not currently have any podcasts") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelPodcasts && currentTab === 'podcasts' && latestPodcasts.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'podcast']"
+          :message="$t('Channel.Podcasts.This channel does not currently have any podcasts')"
+        />
         <FtElementList
           v-if="!hideChannelReleases && currentTab === 'releases'"
           id="releasePanel"
@@ -221,13 +225,12 @@
           role="tabpanel"
           aria-labelledby="releasesTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelReleases && currentTab === 'releases' && latestReleases.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Releases.This channel does not currently have any releases") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelReleases && currentTab === 'releases' && latestReleases.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'headphones']"
+          :message="$t('Channel.Releases.This channel does not currently have any releases')"
+        />
         <FtElementList
           v-if="!hideChannelCourses && currentTab === 'courses'"
           id="coursesPanel"
@@ -237,13 +240,12 @@
           role="tabpanel"
           aria-labelledby="coursesTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelCourses && currentTab === 'courses' && latestCourses.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Courses.This channel does not currently have any courses") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelCourses && currentTab === 'courses' && latestCourses.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'book-open']"
+          :message="$t('Channel.Courses.This channel does not currently have any courses')"
+        />
         <FtElementList
           v-if="!hideChannelShows && currentTab === 'shows'"
           id="showsPanel"
@@ -253,13 +255,12 @@
           role="tabpanel"
           aria-labelledby="showsTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelShows && currentTab === 'shows' && latestShows.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Shows.This channel does not currently have any shows") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelShows && currentTab === 'shows' && latestShows.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'tv']"
+          :message="$t('Channel.Shows.This channel does not currently have any shows')"
+        />
         <FtElementList
           v-if="!hideChannelPlaylists && currentTab === 'playlists'"
           id="playlistPanel"
@@ -269,13 +270,12 @@
           role="tabpanel"
           aria-labelledby="playlistsTab"
         />
-        <FtFlexBox
-          v-if="!hideChannelPlaylists && currentTab === 'playlists' && latestPlaylists.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Playlists.This channel does not currently have any playlists") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelPlaylists && currentTab === 'playlists' && latestPlaylists.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'list']"
+          :message="$t('Channel.Playlists.This channel does not currently have any playlists')"
+        />
         <FtElementList
           v-if="!hideChannelCommunity && currentTab === 'community'"
           id="communityPanel"
@@ -287,26 +287,30 @@
           aria-labelledby="communityTab"
           display="list"
         />
-        <FtFlexBox
-          v-if="!hideChannelCommunity && currentTab === 'community' && latestCommunityPosts.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Posts.This channel currently does not have any posts") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="!hideChannelCommunity && currentTab === 'community' && latestCommunityPosts.length === 0 && !currentTabFailed"
+          tone="neutral"
+          :icon="['fas', 'rss']"
+          :message="$t('Channel.Posts.This channel currently does not have any posts')"
+        />
         <FtElementList
           v-show="currentTab === 'search'"
           class="channelSearchResults"
           :data="filteredSearchResults"
           :use-channels-hidden-preference="false"
         />
-        <FtFlexBox
-          v-if="currentTab === 'search' && !isSearchTabLoading && filteredSearchResults.length === 0"
-        >
-          <p class="message">
-            {{ $t("Channel.Your search results have returned 0 results") }}
-          </p>
-        </FtFlexBox>
+        <FtStatusMessage
+          v-if="currentTab === 'search' && !isSearchTabLoading && filteredSearchResults.length === 0 && !currentTabFailed && !searchUnavailable"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="$t('Channel.Your search results have returned 0 results')"
+        />
+        <FtStatusMessage
+          v-if="currentTab === 'search' && !isSearchTabLoading && searchUnavailable"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="$t('Channel.This channel does not allow searching')"
+        />
         <FtAutoLoadNextPageWrapper
           v-if="showFetchMoreButton && !isFetchMoreLoading"
           :paused="autoLoadPaused"
@@ -324,14 +328,23 @@
         </FtAutoLoadNextPageWrapper>
       </div>
     </FtCard>
-    <FtCard
+    <FtStatusMessage
       v-if="errorMessage"
+      card
       class="card channelError"
+      :tone="channelLoadFailed ? 'error' : 'neutral'"
+      :icon="channelLoadFailed ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
+      :message="errorMessage"
     >
-      <p>
-        {{ errorMessage }}
-      </p>
-    </FtCard>
+      <FtButton
+        v-if="channelLoadFailed"
+        :label="$t('User Playlists.SinglePlaylistView.Retry')"
+        :icon="['fas', 'arrows-rotate']"
+        variant="filled"
+        theme="primary"
+        @click="retryChannel"
+      />
+    </FtStatusMessage>
     <FtAgeRestricted
       v-else-if="!isLoading && (!isFamilyFriendly && showFamilyFriendlyOnly)"
       class="ageRestricted"
@@ -342,7 +355,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { YTNodes } from 'youtubei.js'
@@ -354,7 +367,7 @@ import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vu
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
-import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
@@ -460,6 +473,25 @@ let mayContainContentFromOtherChannels = false
 const loadedTabs = new Set()
 /** @type {Map<string, Promise<void>>} Tab loads that have not finished yet */
 const pendingTabs = new Map()
+/** Tabs whose first page failed to load on every backend */
+const failedTabs = reactive(new Set())
+
+/** Whether the shown tab failed to load and has nothing to show */
+const currentTabFailed = computed(() => failedTabs.has(currentTab.value))
+
+/**
+ * Loads a tab whose first page failed again.
+ * @param {string} tab
+ */
+function retryTab(tab) {
+  failedTabs.delete(tab)
+  if (tab === 'search') {
+    newSearch(lastSearchQuery.value)
+    return
+  }
+  loadedTabs.delete(tab)
+  fetchTab(tab)
+}
 let channelLoaded = false
 
 const isLoading = ref(true)
@@ -478,6 +510,7 @@ function setElementListLoading(tab, loading) {
 
 function startElementListRequest(tab) {
   elementListRequestIds[tab] = (elementListRequestIds[tab] || 0) + 1
+  failedTabs.delete(tab)
   // A new list, for example after changing the sort order, loads automatically again.
   if (tab === currentTab.value) {
     autoLoadPaused.value = false
@@ -567,6 +600,17 @@ watch(() => store.getters.getAvoidTranslation === 'entire_app' &&
 })
 
 const errorMessage = ref('')
+const channelLoadFailed = ref(false)
+
+/** Loads the channel again, with the search its route keeps */
+async function retryChannel() {
+  const query = route.query.searchQueryText ?? ''
+  const channelId = id.value
+  await loadChannelRoute()
+  if (query && !errorMessage.value && channelId === id.value && route.query.searchQueryText === query) {
+    newSearch(query)
+  }
+}
 const hasLoadedDetails = ref(false)
 const showSearchBar = ref(true)
 const showShareMenu = ref(true)
@@ -827,6 +871,7 @@ function loadChannelRoute() {
   channelInstance = null
   mayContainContentFromOtherChannels = false
   loadedTabs.clear()
+  failedTabs.clear()
   pendingTabs.clear()
   channelLoaded = false
   isArtistTopicChannel.value = false
@@ -1001,6 +1046,7 @@ async function getChannelLocal() {
   apiUsed = 'local'
   resetTabContinuations()
   loadedTabs.clear()
+  failedTabs.clear()
   pendingTabs.clear()
   channelLoaded = false
   isLoading.value = true
@@ -1177,7 +1223,7 @@ async function getChannelLocal() {
       // Callers that restore a search wait for the channel that replaces this one
       return getChannelInfoInvidious()
     } else {
-      isLoading.value = false
+      setErrorMessage(t('Subscriptions.Platforms.Channel Could Not Be Loaded'), false, true)
     }
   }
 }
@@ -1249,6 +1295,7 @@ async function getChannelAboutLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getChannelInfoInvidious()
     } else {
+      failedTabs.add('about')
       isLoading.value = false
     }
   }
@@ -1338,6 +1385,7 @@ async function getChannelInfoInvidious() {
   apiUsed = 'invidious'
   resetTabContinuations()
   loadedTabs.clear()
+  failedTabs.clear()
   pendingTabs.clear()
   channelLoaded = false
   abortChannelRequests()
@@ -1406,7 +1454,6 @@ async function getChannelInfoInvidious() {
   } catch (err) {
     // A newer load owns the page now; its own errors and fallbacks apply.
     if (!isCurrentLoad()) return
-    setErrorMessage(err)
     console.error(err)
 
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
@@ -1414,9 +1461,11 @@ async function getChannelInfoInvidious() {
 
     if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
-      getChannelLocal()
+      // Still loading, without the error and its Retry, until the fallback
+      // settles, which callers wait for before restoring the search
+      return getChannelLocal()
     } else {
-      isLoading.value = false
+      setErrorMessage(err instanceof Error ? err.message : String(err), false, true)
     }
   }
 }
@@ -1542,6 +1591,7 @@ async function getChannelVideosLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getChannelInfoInvidious()
     } else {
+      failedTabs.add('videos')
       isLoading.value = false
     }
   }
@@ -1623,6 +1673,7 @@ async function channelInvidiousVideos(sortByChanged = false) {
     console.error(err)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
     showApiErrorToast(errorMessage, err)
+    if (!more) failedTabs.add('videos')
   }
 }
 
@@ -1717,6 +1768,7 @@ async function getChannelShortsLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getChannelInfoInvidious()
     } else {
+      failedTabs.add('shorts')
       isLoading.value = false
     }
   }
@@ -1794,6 +1846,7 @@ async function channelInvidiousShorts(sortByChanged = false) {
     console.error(err)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
     showApiErrorToast(errorMessage, err)
+    if (!more) failedTabs.add('shorts')
   }
 }
 
@@ -1869,6 +1922,7 @@ async function getChannelLiveLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getChannelInfoInvidious()
     } else {
+      failedTabs.add('live')
       isLoading.value = false
     }
   }
@@ -1933,6 +1987,7 @@ async function channelInvidiousLive(sortByChanged) {
     console.error(err)
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
     showApiErrorToast(errorMessage, err)
+    if (!more) failedTabs.add('live')
   }
 }
 
@@ -2014,6 +2069,7 @@ async function getChannelPlaylistsLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getPlaylistsInvidious()
     } else {
+      failedTabs.add('playlists')
       isLoading.value = false
     }
   }
@@ -2060,6 +2116,7 @@ async function getPlaylistsInvidious() {
       showInvidiousFallbackToast(backendPreference.value)
       getChannelPlaylistsLocal()
     } else {
+      failedTabs.add('playlists')
       isLoading.value = false
     }
   }
@@ -2127,6 +2184,7 @@ async function getChannelReleasesLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       channelInvidiousReleases()
     } else {
+      failedTabs.add('releases')
       isLoading.value = false
     }
   }
@@ -2186,6 +2244,7 @@ async function channelInvidiousReleases() {
       showInvidiousFallbackToast(backendPreference.value)
       getChannelReleasesLocal()
     } else {
+      failedTabs.add('releases')
       isLoading.value = false
     }
   }
@@ -2238,6 +2297,7 @@ async function getChannelPodcastsLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       channelInvidiousPodcasts()
     } else {
+      failedTabs.add('podcasts')
       isLoading.value = false
     }
   }
@@ -2286,6 +2346,7 @@ async function channelInvidiousPodcasts() {
       showInvidiousFallbackToast(backendPreference.value)
       getChannelPodcastsLocal()
     } else {
+      failedTabs.add('podcasts')
       isLoading.value = false
     }
   }
@@ -2340,6 +2401,7 @@ async function getChannelCoursesLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       channelInvidiousCourses()
     } else {
+      failedTabs.add('courses')
       isLoading.value = false
     }
   }
@@ -2388,6 +2450,7 @@ async function channelInvidiousCourses() {
       showInvidiousFallbackToast(backendPreference.value)
       getChannelCoursesLocal()
     } else {
+      failedTabs.add('courses')
       isLoading.value = false
     }
   }
@@ -2442,6 +2505,7 @@ async function getChannelShowsLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       channelInvidiousShows()
     } else {
+      failedTabs.add('shows')
       isLoading.value = false
     }
   }
@@ -2490,6 +2554,7 @@ async function channelInvidiousShows() {
       showInvidiousFallbackToast(backendPreference.value)
       getChannelShowsLocal()
     } else {
+      failedTabs.add('shows')
       isLoading.value = false
     }
   }
@@ -2563,6 +2628,7 @@ async function getCommunityPostsLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       getCommunityPostsInvidious()
     } else {
+      failedTabs.add('community')
       isLoading.value = false
     }
   }
@@ -2629,15 +2695,21 @@ async function getCommunityPostsInvidious() {
     const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
     showApiErrorToast(errorMessage, err)
 
+    // Another backend can only start over at its first page, which would
+    // replace the loaded posts, so a later page fails here and can be fetched again.
+    if (more) return
     if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
       // Returned, so the community tab stays pending until the fallback finishes.
       return getCommunityPostsLocal()
     }
+    failedTabs.add('community')
   }
 }
 
 const lastSearchQuery = ref('')
+/** Whether the channel doesn't allow searching it, with no other backend to search */
+const searchUnavailable = ref(false)
 const searchResults = shallowRef([])
 /** The local API's search result, or the next page for Invidious, as a new object per page so pages of different searches never match */
 const searchContinuationData = shallowRef(null)
@@ -2702,7 +2774,14 @@ async function searchChannelLocal() {
           time: 5000,
           icon: ['fas', 'magnifying-glass'],
         })
-        showSearchBar.value = false
+        isSearchTabLoading.value = false
+        // After a failed Invidious search, which a retry tries again
+        if (apiUsed !== 'local') {
+          failedTabs.add('search')
+        } else {
+          showSearchBar.value = false
+          searchUnavailable.value = true
+        }
         return
       }
       result = await channelInstance.search(lastSearchQuery.value)
@@ -2753,6 +2832,7 @@ async function searchChannelLocal() {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       searchChannelInvidious()
     } else {
+      if (isNewSearch) failedTabs.add('search')
       isSearchTabLoading.value = false
     }
   }
@@ -2793,6 +2873,7 @@ async function searchChannelInvidious() {
       showInvidiousFallbackToast(backendPreference.value)
       searchChannelLocal()
     } else {
+      if (page === 1) failedTabs.add('search')
       isSearchTabLoading.value = false
     }
   }
@@ -2808,6 +2889,7 @@ function newSearch(query) {
   }
 
   lastSearchQuery.value = query
+  searchUnavailable.value = false
   searchContinuationData.value = null
   isSearchTabLoading.value = true
   searchResults.value = []
@@ -2833,6 +2915,7 @@ function newSearchWithStatePersist(query) {
 
 function clearSearch() {
   lastSearchQuery.value = ''
+  searchUnavailable.value = false
   searchContinuationData.value = null
   isSearchTabLoading.value = false
   searchResults.value = []
@@ -2893,10 +2976,12 @@ async function replaceOwnRoute(location) {
 /**
  * @param {string} message
  * @param {boolean} responseHasNameAndThumbnail
+ * @param {boolean} loadFailed whether loading failed, so retrying can help
  */
-function setErrorMessage(message, responseHasNameAndThumbnail = false) {
+function setErrorMessage(message, responseHasNameAndThumbnail = false, loadFailed = false) {
   isLoading.value = false
   errorMessage.value = message
+  channelLoadFailed.value = loadFailed
 
   if (!responseHasNameAndThumbnail) {
     channelName.value = subscriptionInfo.value?.name

@@ -94,12 +94,14 @@
           </li>
         </ul>
       </div>
-      <p
+      <FtStatusMessage
         v-else
         class="emptyState"
-      >
-        {{ t('Settings.Control Bar.Empty') }}
-      </p>
+        compact
+        tone="neutral"
+        :icon="['fas', 'list']"
+        :message="t('Settings.Control Bar.Empty')"
+      />
     </section>
 
     <p
@@ -120,6 +122,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../../FtButton/FtButton.vue'
 import FtIconButton from '../../../FtIconButton/FtIconButton.vue'
+import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../../store/modules/settings'
@@ -423,9 +426,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 }
 
 .emptyState {
-  color: var(--secondary-text-color);
   margin-block: 8px;
-  text-align: center;
 }
 
 .reorderStatus {

@@ -249,20 +249,18 @@
           :aria-label="t('History.Search bar placeholder')"
         />
         <template v-else>
-          <FtFlexBox
+          <FtStatusMessage
             v-if="historyCacheSorted.length === 0"
-          >
-            <p class="message">
-              {{ t("History['Your history list is currently empty.']") }}
-            </p>
-          </FtFlexBox>
-          <FtFlexBox
+            tone="neutral"
+            :icon="['fas', 'clock-rotate-left']"
+            :message="t(&quot;History['Your history list is currently empty.']&quot;)"
+          />
+          <FtStatusMessage
             v-else-if="activeData.length === 0"
-          >
-            <p class="message">
-              {{ hasBrowseFilters ? t('History.Empty Filter Message') : t("History['Empty Search Message']") }}
-            </p>
-          </FtFlexBox>
+            tone="neutral"
+            :icon="['fas', 'magnifying-glass']"
+            :message="hasBrowseFilters ? t('History.Empty Filter Message') : t(&quot;History['Empty Search Message']&quot;)"
+          />
           <FtElementList
             v-if="activeData.length > 0"
             :data="activeData"
@@ -441,6 +439,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store'
 

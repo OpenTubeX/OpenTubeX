@@ -47,15 +47,6 @@
   color: var(--primary-color);
 }
 
-.emptyMessage {
-  margin-block: 48px;
-  color: var(--tertiary-text-color);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-align: center;
-}
-
 @media only screen and (width <= 680px) {
   .card {
     inline-size: 100%;

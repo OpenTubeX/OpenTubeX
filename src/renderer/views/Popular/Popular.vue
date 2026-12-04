@@ -32,20 +32,26 @@
         v-else-if="shownResults.length > 0"
         :data="shownResults"
       />
-      <p
+      <FtStatusMessage
         v-else-if="hasLoaded"
-        class="emptyMessage"
         role="status"
-      >
-        {{ $t("Most Popular Feed Empty") }}
-      </p>
-      <p
+        tone="neutral"
+        :icon="['fas', 'users']"
+        :message="$t('Most Popular Feed Empty')"
+      />
+      <FtStatusMessage
         v-else-if="loadFailed"
-        class="emptyMessage"
         role="status"
+        :message="$t('Most Popular Load Error')"
       >
-        {{ $t("Most Popular Load Error") }}
-      </p>
+        <FtButton
+          :label="$t('User Playlists.SinglePlaylistView.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          variant="filled"
+          theme="primary"
+          @click="fetchPopularInfo"
+        />
+      </FtStatusMessage>
     </ft-card>
   </div>
 </template>
@@ -55,7 +61,9 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
+import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackground.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtRefreshWidget from '../../components/FtRefreshWidget/FtRefreshWidget.vue'
