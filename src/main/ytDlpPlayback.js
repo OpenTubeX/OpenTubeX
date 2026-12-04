@@ -366,6 +366,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   /** @param {{ stdout?: unknown, stderr?: unknown, killed?: boolean }} result a result or the error of a failed run */
   const isRateLimited = (result) => {
     if (!isYouTubeVideo || result.killed === true || signal?.aborted || typeof result.stderr !== 'string') return false
+    // Spares ordinary runs from parsing their metadata twice
+    if (!result.stderr.includes('HTTP Error 429')) return false
     let formats = null
     try {
       formats = parseYtDlpPlaybackInfo(String(result.stdout ?? ''), result.stderr).formats ?? []

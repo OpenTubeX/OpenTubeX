@@ -1118,6 +1118,7 @@ async function loadYtDlpPlaybackSource(
   let incompleteSource = null
   let incompleteSourceHeight = -1
   let flatVrSource = null
+  let rateLimitFallback = false
 
   // iOS only proxies progressive googlevideo URLs, not live segments
   let liveFromStart = !process.env.IS_IOS
@@ -1125,6 +1126,9 @@ async function loadYtDlpPlaybackSource(
   // extraction returned URLs that respond with 403. Give yt-dlp one bounded
   // retry before falling back to the built-in source.
   for (let attemptIndex = 0; attemptIndex < 2; attemptIndex++) {
+    // The fallback clients already ran because YouTube rate-limited the
+    // default ones. Another attempt would only add to the rate limit.
+    if (rateLimitFallback) break
     let info = await ytDlp.ytDlpGetPlaybackInfo(
       videoId,
       // Retry a public DVR stream whose authenticated extraction only exposed a
@@ -1141,6 +1145,7 @@ async function loadYtDlpPlaybackSource(
       break
     }
 
+    rateLimitFallback = info.rateLimitFallback === true
     if ('error' in info) {
       if (info.error === 'ENOENT') {
         extractionError = new Error('yt-dlp could not be found')
@@ -1148,9 +1153,6 @@ async function loadYtDlpPlaybackSource(
       }
 
       extractionError = new Error(info.error)
-      // The fallback clients already ran because YouTube rate-limited the
-      // default ones. Another attempt would only add to the rate limit.
-      if (info.rateLimitFallback === true) break
       continue
     }
 

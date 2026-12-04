@@ -243,7 +243,14 @@ def _extract(request):
         if cookies:
             options['cookiefile'] = cookies
         with yt_dlp.YoutubeDL(options) as ydl:
-            info = ydl.sanitize_info(ydl.extract_info(url, download=False))
+            try:
+                info = ydl.sanitize_info(ydl.extract_info(url, download=False))
+            except yt_dlp.utils.DownloadError as error:
+                # The renderer retries with other clients when YouTube rate-limited
+                # these ones, which only the warnings show
+                if any('HTTP Error 429' in warning for warning in logger.warnings):
+                    raise yt_dlp.utils.DownloadError(f'HTTP Error 429: {error}') from error
+                raise
     if info is None:
         raise ValueError('yt-dlp returned no media')
     if not options['extract_flat']:
