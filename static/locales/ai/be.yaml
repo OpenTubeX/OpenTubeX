@@ -2200,6 +2200,7 @@ Video:
     Previous Version: Папярэдняя версія {number}
     Empty: (пуста)
   Fetching Streams: Атрыманне патокаў праз yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube абмяжоўвае запыты з вашага злучэння, таму yt-dlp загрузіў гэта відэа іншым спосабам, магчыма ў ніжэйшай якасці."
   Waiting For Connection: "Не ўдалося звязацца з серверам. Аўтаматычная паўторная спроба…"
   Retry Now: "Паўтарыць зараз"
   Transcript:

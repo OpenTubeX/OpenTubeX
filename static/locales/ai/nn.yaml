@@ -2351,6 +2351,7 @@ Video:
     Previous Version: Tidlegare {number}
     Empty: (tom)
   Fetching Streams: Hentar straumar med yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube avgrensar førespurnader frå tilkoplinga di, så yt-dlp lasta inn denne videoen på ein annan måte, kanskje i lågare kvalitet."
   Waiting For Connection: "Fekk ikkje kontakt med tenaren. Prøver automatisk på nytt…"
   Retry Now: "Prøv på nytt no"
   Transcript:

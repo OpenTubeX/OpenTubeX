@@ -2542,6 +2542,7 @@ Video:
     Previous Version: Anterior {number}
     Empty: (buit)
   Fetching Streams: S'estan obtenint els fluxos amb yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube està limitant les sol·licituds de la vostra connexió, per això yt-dlp ha carregat aquest vídeo d'una altra manera, potser amb una qualitat inferior."
   Waiting For Connection: "No s'ha pogut connectar amb el servidor. S'està tornant a provar automàticament…"
   Retry Now: "Torna-ho a provar ara"
   Transcript:

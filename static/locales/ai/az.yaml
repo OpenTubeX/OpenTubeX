@@ -2127,6 +2127,7 @@ Video:
     Previous Version: Əvvəlki {number}
     Empty: (boş)
   Fetching Streams: Yayımlar yt-dlp ilə alınır…
+  yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gələn sorğuları məhdudlaşdırır, ona görə yt-dlp bu videonu başqa yolla yüklədi, ola bilsin ki, daha aşağı keyfiyyətdə."
   Waiting For Connection: "Serverə qoşulmaq mümkün olmadı. Avtomatik olaraq yenidən cəhd edilir…"
   Retry Now: "İndi yenidən cəhd et"
   Transcript:

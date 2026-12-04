@@ -2140,6 +2140,7 @@ Video:
     Previous Version: Sebelumnya {number}
     Empty: (kosong)
   Fetching Streams: Mengambil stream dengan yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube membatasi permintaan dari koneksi Anda, sehingga yt-dlp memuat video ini dengan cara lain, mungkin dalam kualitas yang lebih rendah."
   Waiting For Connection: "Tidak dapat menjangkau server. Mencoba lagi secara otomatis…"
   Retry Now: "Coba lagi sekarang"
   Transcript:

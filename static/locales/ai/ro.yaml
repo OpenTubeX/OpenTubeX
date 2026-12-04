@@ -2159,6 +2159,7 @@ Video:
     Previous Version: Versiunea anterioară {number}
     Empty: (gol)
   Fetching Streams: Se preiau fluxurile cu yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube limitează solicitările de la conexiunea ta, așa că yt-dlp a încărcat acest videoclip în alt mod, posibil la o calitate mai scăzută."
   Waiting For Connection: "Serverul nu poate fi accesat. Se reîncearcă automat…"
   Retry Now: "Reîncearcă acum"
   Transcript:

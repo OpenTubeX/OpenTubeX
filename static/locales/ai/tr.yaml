@@ -2124,6 +2124,7 @@ Video:
     Previous Version: 'Önceki {number}'
     Empty: (boş)
   Fetching Streams: Akışlar yt-dlp ile getiriliyor…
+  yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gelen istekleri sınırlıyor, bu yüzden yt-dlp bu videoyu başka bir yolla yükledi; kalite daha düşük olabilir."
   Waiting For Connection: "Sunucuya ulaşılamadı. Otomatik olarak yeniden deneniyor…"
   Retry Now: "Şimdi yeniden dene"
   Transcript:

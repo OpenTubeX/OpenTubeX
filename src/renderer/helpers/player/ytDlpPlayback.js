@@ -46,6 +46,7 @@ import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from '.
  * @property {import('../../../main/ytDlp').YtDlpPlaybackCaption[]} captionTranslations
  * @property {boolean} subtitlesIncluded whether yt-dlp checked for automatic subtitles
  * @property {string | null} version the yt-dlp version that extracted the streams
+ * @property {boolean} [rateLimitFallback] whether YouTube rate-limited yt-dlp's default clients, so fallback clients with lower quality provided the streams
  */
 
 // yt-dlp appends the audio track or a suffix like "-drc" to the itag for some formats
@@ -1117,6 +1118,7 @@ async function loadYtDlpPlaybackSource(
   let incompleteSource = null
   let incompleteSourceHeight = -1
   let flatVrSource = null
+  let rateLimitFallback = false
 
   // iOS only proxies progressive googlevideo URLs, not live segments
   let liveFromStart = !process.env.IS_IOS
@@ -1124,6 +1126,9 @@ async function loadYtDlpPlaybackSource(
   // extraction returned URLs that respond with 403. Give yt-dlp one bounded
   // retry before falling back to the built-in source.
   for (let attemptIndex = 0; attemptIndex < 2; attemptIndex++) {
+    // The fallback clients already ran because YouTube rate-limited the
+    // default ones. Another attempt would only add to the rate limit.
+    if (rateLimitFallback) break
     let info = await ytDlp.ytDlpGetPlaybackInfo(
       videoId,
       // Retry a public DVR stream whose authenticated extraction only exposed a
@@ -1140,6 +1145,7 @@ async function loadYtDlpPlaybackSource(
       break
     }
 
+    rateLimitFallback = info.rateLimitFallback === true
     if ('error' in info) {
       if (info.error === 'ENOENT') {
         extractionError = new Error('yt-dlp could not be found')
@@ -1190,7 +1196,8 @@ async function loadYtDlpPlaybackSource(
           captions: info.captions ?? [],
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
-          version: info.version
+          version: info.version,
+          rateLimitFallback: info.rateLimitFallback === true
         }
 
         if (deferIncompleteSource(source, live.localFormats)) continue
@@ -1242,7 +1249,8 @@ async function loadYtDlpPlaybackSource(
           captions: info.captions ?? [],
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
-          version: info.version
+          version: info.version,
+          rateLimitFallback: info.rateLimitFallback === true
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
@@ -1287,7 +1295,8 @@ async function loadYtDlpPlaybackSource(
           captions: info.captions ?? [],
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
-          version: info.version
+          version: info.version,
+          rateLimitFallback: info.rateLimitFallback === true
         }
 
         if (deferIncompleteSource(source, [...localFormats, ...legacyFormats]) && !usePanoramicHls) continue
@@ -1325,7 +1334,8 @@ async function loadYtDlpPlaybackSource(
         captions: info.captions ?? [],
         captionTranslations: info.captionTranslations ?? [],
         subtitlesIncluded: includeSubtitles,
-        version: info.version
+        version: info.version,
+        rateLimitFallback: info.rateLimitFallback === true
       }
 
       // Web clients, including yt-dlp's authenticated defaults, can expose only
@@ -1368,7 +1378,8 @@ async function loadYtDlpPlaybackSource(
           captions: info.captions ?? [],
           captionTranslations: info.captionTranslations ?? [],
           subtitlesIncluded: includeSubtitles,
-          version: info.version
+          version: info.version,
+          rateLimitFallback: info.rateLimitFallback === true
         }
 
         if (deferIncompleteSource(source, legacyFormats)) continue

@@ -2144,6 +2144,7 @@ Video:
     Previous Version: Blaenorol {number}
     Empty: (gwag)
   Fetching Streams: Wrthi'n cyrchu ffrydiau gydag yt-dlp…
+  yt-dlp Rate Limit Fallback: "Mae YouTube yn cyfyngu ar geisiadau o'ch cysylltiad, felly llwythodd yt-dlp y fideo hwn mewn ffordd arall, efallai mewn ansawdd is."
   Waiting For Connection: "Methu cyrraedd y gweinydd. Yn ceisio eto'n awtomatig…"
   Retry Now: "Ceisio eto nawr"
   Transcript:

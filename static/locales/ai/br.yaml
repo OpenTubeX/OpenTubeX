@@ -2126,6 +2126,7 @@ Video:
     Previous Version: "Stumm kent {number}"
     Empty: "(goullo)"
   Fetching Streams: "Oc'h adtapout ar gwazhioù gant yt-dlp…"
+  yt-dlp Rate Limit Fallback: "YouTube a vevenn ar goulennoù a-berzh ho kevreadenn, setu perak eo bet karget ar video-mañ gant yt-dlp en un doare all, marteze en ur c'halite izeloc'h."
   Waiting For Connection: "N'eus ket bet tu da dizhout ar servijer. Klasket a vez en-dro ent emgefreek…"
   Retry Now: "Klask en-dro bremañ"
   Transcript:

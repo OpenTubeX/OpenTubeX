@@ -53,6 +53,12 @@ class FakeYoutubeDL(bridge.yt_dlp.YoutubeDL):
         return 0
 
 
+class RateLimitedYoutubeDL(FakeYoutubeDL):
+    def extract_info(self, _url, download=False):
+        self.options['logger'].warning('[youtube] Unable to download API page: HTTP Error 429: Too Many Requests')
+        raise bridge.yt_dlp.utils.DownloadError('ERROR: [youtube] Failed to extract any player response')
+
+
 class WritingYoutubeDL(FakeYoutubeDL):
     info = None
 
@@ -211,6 +217,12 @@ print(context.cert_store_stats()['x509_ca'])
         self.assertEqual(media['storyboard']['protocol'], 'mhtml')
         self.assertTrue(FakeYoutubeDL.last_options['writesubtitles'])
         self.assertTrue(FakeYoutubeDL.last_options['writeautomaticsub'])
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', RateLimitedYoutubeDL)
+    def test_failed_extraction_reports_the_rate_limit_from_its_warnings(self):
+        # The renderer retries with other clients only when it sees the 429
+        with self.assertRaisesRegex(bridge.yt_dlp.utils.DownloadError, r'^HTTP Error 429: '):
+            bridge._extract({'args': ['--ignore-no-formats-error', 'https://www.youtube.com/watch?v=abc']})
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)
     def test_download_reports_progress_and_saved_file(self):

@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import { choosePickerPaths, abortUnmockedRequest, goTo, repoRoot, sel, test, expect } from '../../helpers/app.mjs'
 import { fixtureKey } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { waitForPlayback } from '../../helpers/player.mjs'
 import { watchViewHandle } from '../../helpers/watch.mjs'
 
 const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
@@ -242,6 +243,66 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
   expect(await watchView.evaluate(view => view.errorMessage ?? '')).not.toContain('blocked')
   await expect(page.locator('.infoArea .videoTitle')).toHaveText('Title recovered by yt-dlp')
   await expect(page.locator('.tabBar .tab.active')).toContainText('Title recovered by yt-dlp')
+})
+
+test('a rate-limited yt-dlp extraction plays with the fallback clients', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+
+  const executable = path.join(app.userDataDir, 'rate-limited-yt-dlp.sh')
+  const callsFile = path.join(app.userDataDir, 'rate-limited-yt-dlp-calls.txt')
+  const metadata = {
+    title: 'Title from the fallback clients',
+    is_live: false,
+    live_status: 'not_live',
+    manifest_url: 'https://example.invalid/fallback.m3u8',
+    formats: [],
+    duration: 60
+  }
+  // YouTube's default clients return no formats while it answers with HTTP 429
+  await writeFile(executable, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    `printf '%s\\n' "$*" >> '${callsFile}'`,
+    'printf \'%s\\n\' \'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests\' >&2',
+    'case "$*" in',
+    `  *player_client=web_embedded,ios_producer*) printf '%s\\n' '${JSON.stringify(metadata)}' ;;`,
+    `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
+    'esac'
+  ].join('\n'))
+  await chmod(executable, 0o755)
+
+  await mockBlockedVideo({ app, page, omitVideoMetadata: true })
+  // A playable stream, as the player's recovery extracts an unplayable one again
+  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
+  await page.route('https://example.invalid/fallback/init.mp4', route => route.fulfill({
+    contentType: 'video/mp4',
+    body: fixture.subarray(0, fragmentStart)
+  }))
+  await page.route('https://example.invalid/fallback/segment.mp4', route => route.fulfill({
+    contentType: 'video/mp4',
+    body: fixture.subarray(fragmentStart)
+  }))
+  await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
+    contentType: 'application/x-mpegURL',
+    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
+      '#EXT-X-MAP:URI="https://example.invalid/fallback/init.mp4"\n#EXTINF:2,\nhttps://example.invalid/fallback/segment.mp4\n#EXT-X-ENDLIST\n'
+  }))
+  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await page.evaluate(async () => {
+    const store = window.$store
+    await store.dispatch('updateYtDlpSource', 'system')
+    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
+  })
+
+  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+  await page.locator(sel.searchInput).press('Enter')
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+
+  await waitForPlayback(page)
+  await expect(page.locator('.toast', { hasText: 'YouTube is limiting requests' })).toHaveCount(1)
+  const calls = (await readFile(callsFile, 'utf8')).trim().split('\n')
+  expect(calls.map(call => call.includes('player_client=web_embedded,ios_producer'))).toEqual([false, true])
 })
 
 for (const { name, firstManifest, secondManifest, firstFormats } of [

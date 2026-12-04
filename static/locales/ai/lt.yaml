@@ -2453,6 +2453,7 @@ Video:
     Previous Version: Ankstesnė versija {number}
     Empty: (tuščia)
   Fetching Streams: Gaunami srautai naudojant yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube riboja jūsų ryšio užklausas, todėl yt-dlp įkėlė šį vaizdo įrašą kitu būdu, galbūt prastesne kokybe."
   Waiting For Connection: "Nepavyko pasiekti serverio. Automatiškai bandoma dar kartą…"
   Retry Now: "Bandyti dabar"
   Transcript:

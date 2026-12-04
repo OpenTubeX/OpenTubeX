@@ -70,6 +70,23 @@ test('desktop and Android download options preserve format, subtitles, clipping,
   assert.equal(args.at(-1), `https://www.youtube.com/watch?v=${videoId}`)
 })
 
+test('YouTube downloads ask for the rate-limit fallback client without overriding custom extractor arguments', () => {
+  const extractorArguments = args => args.flatMap((arg, index) => args[index - 1] === '--extractor-args' ? [arg] : [])
+  assert.deepEqual(extractorArguments(buildYtDlpDownloadArguments({ videoId, mode: 'video' }).args),
+    ['youtube:player_client=default,ios_producer'])
+  // yt-dlp keeps only the last --extractor-args of a site, so custom ones come after the built-in ones
+  const custom = buildYtDlpDownloadArguments(
+    { videoId, mode: 'subtitles', customArgs: '--extractor-args youtube:player_client=web' },
+    '--extractor-args youtube:po_token=web.gvs+fixture'
+  ).args
+  assert.deepEqual(extractorArguments(custom), [
+    'youtube:player_client=default,ios_producer;skip=translated_subs',
+    'youtube:po_token=web.gvs+fixture',
+    'youtube:player_client=web'
+  ])
+  assert.deepEqual(extractorArguments(buildYtDlpDownloadArguments({ externalUrl: 'https://vimeo.com/123456789', mode: 'video' }).args), [])
+})
+
 test('audio and subtitle-only downloads use the selected conversion formats', () => {
   const audio = buildYtDlpDownloadArguments({ videoId, mode: 'audio', audioFormat: 'opus' }).args
   assert.ok(audio.includes('--extract-audio'))
