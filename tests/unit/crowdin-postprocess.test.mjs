@@ -70,3 +70,8 @@ test('new nested and top-level keys at the same position keep their parents', ()
   )
   assert.equal(output, 'Group:\n  Old: ancien\n  Added: ajout\nNew: nouveau\nTail: fin\n')
 })
+
+test('new keys follow en-US order whatever the order of the download', () => {
+  const output = mergeTranslations('Old: ancien\n', { B: 'b', A: 'a' }, { Old: 'Old', A: 'A', B: 'B' })
+  assert.equal(output, 'Old: ancien\nA: a\nB: b\n')
+})

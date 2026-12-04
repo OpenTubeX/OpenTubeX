@@ -124,7 +124,10 @@ export function mergeTranslations(baseText, overlay, source) {
     const sourceKeys = isObject(sourceMap) ? Object.keys(sourceMap) : []
     const order = [...sourceKeys, ...Object.keys(values).filter(key => !sourceKeys.includes(key))]
 
-    for (const [key, value] of Object.entries(values)) {
+    // In en-US order, so that new siblings at the same position keep it.
+    const keys = Object.keys(values).sort((a, b) => order.indexOf(a) - order.indexOf(b))
+    for (const key of keys) {
+      const value = values[key]
       const pair = pairs.get(key)
 
       if (pair == null) {
