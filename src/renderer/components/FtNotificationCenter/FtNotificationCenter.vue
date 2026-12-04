@@ -157,12 +157,49 @@ async function handleOpen() {
 }
 
 /**
+ * Changes made here that the history has not confirmed yet. The list shows
+ * them right away instead of after the round trip, and keeps them in updates
+ * that were already on their way, so a cleared entry does not come back.
+ */
+const pendingReads = new Set()
+const pendingRemovals = new Set()
+
+/**
+ * @param {import('../../../notificationHistory').NotificationHistoryEntry[]} value
+ * @returns {import('../../../notificationHistory').NotificationHistoryEntry[]}
+ */
+function applyPendingChanges(value) {
+  if (pendingReads.size === 0 && pendingRemovals.size === 0) return value
+  return value
+    .filter(entry => !pendingRemovals.has(entry.id))
+    .map(entry => !entry.read && pendingReads.has(entry.id) ? { ...entry, read: true } : entry)
+}
+
+/**
+ * @param {Set<string>} pending
+ * @param {string[]} ids
+ * @param {() => Promise<unknown>} save
+ */
+function trackPendingChange(pending, ids, save) {
+  ids.forEach(id => pending.add(id))
+  setEntries(entries.value)
+  save()
+    .finally(() => ids.forEach(id => pending.delete(id)))
+    // The list would keep showing a change that was not saved.
+    .catch(async (error) => {
+      console.error('Failed to update the notification history', error)
+      setEntries(await notificationHistory.list())
+    })
+}
+
+/**
  * @param {import('../../../notificationHistory').NotificationHistoryEntry | null} entry Null marks every entry read.
  * @param {MouseEvent} event
  */
 function markRead(entry, event) {
   keepFocus(event)
-  notificationHistory.markRead(entry?.id)
+  const ids = entry ? [entry.id] : entries.value.filter(item => !item.read).map(item => item.id)
+  trackPendingChange(pendingReads, ids, () => notificationHistory.markRead(entry?.id))
 }
 
 /**
@@ -171,13 +208,13 @@ function markRead(entry, event) {
  */
 function remove(entry, event) {
   keepFocus(event)
-  notificationHistory.remove(entry.id)
+  trackPendingChange(pendingRemovals, [entry.id], () => notificationHistory.remove(entry.id))
 }
 
 /** @param {MouseEvent} event */
 function clear(event) {
   keepFocus(event)
-  notificationHistory.clear()
+  trackPendingChange(pendingRemovals, entries.value.map(entry => entry.id), () => notificationHistory.clear())
 }
 
 /** @param {import('../../../notificationHistory').NotificationHistoryEntry} entry */
@@ -205,6 +242,7 @@ let loaded = false
 
 /** @param {import('../../../notificationHistory').NotificationHistoryEntry[]} value */
 function setEntries(value) {
+  value = applyPendingChanges(value)
   if (loaded && !isReducedMotionEnabled()) {
     const known = new Set(entries.value.map(entry => entry.id))
     if (value.some(entry => !entry.read && !known.has(entry.id))) wiggle.value = true
@@ -231,7 +269,7 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', handleVisibilityChange)
   await collectNotificationHistory()
   const initial = await notificationHistory.list()
-  if (!updated) entries.value = initial
+  if (!updated) entries.value = applyPendingChanges(initial)
   loaded = true
 })
 onBeforeUnmount(() => {

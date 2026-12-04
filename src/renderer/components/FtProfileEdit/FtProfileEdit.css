@@ -209,7 +209,8 @@ h3 {
   justify-content: center;
 }
 
-.profileEdit > * + * {
+/* Not `* + *`, see FtInlineMetadata.css. */
+.profileEdit > :where(:not(:first-child)) {
   margin-block-start: 20px;
 }
 

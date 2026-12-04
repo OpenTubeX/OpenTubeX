@@ -3,6 +3,16 @@ import a11y from '@double-great/stylelint-a11y'
 import highPerformanceAnimation from 'stylelint-high-performance-animation'
 import noLayoutAnimation from './_scripts/stylelintNoLayoutAnimation.mjs'
 
+const GLOBAL_PREFIX_SELECTOR = /:global\((?:[^()]|\([^()]*\))*\)\s*[^\s,]/
+// A compound of only `*`, pseudo-elements and pseudo-classes other than :is(), :where() and the like,
+// such as `*`, `::before` or `:not(.a)`.
+const UNIVERSAL_COMPOUND = String.raw`(?:\*|::?(?!is\(|where\(|has\(|deep\(|global\(|slotted\()[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?)+`
+// Chromium checks a universal subject like `.a + *` against every element, and one between universal
+// compounds like `* + *` or `:not(.a) ~ *` makes it restyle the contents of siblings too. Together they
+// restyle all siblings of every removed element and their contents, such as each row of a long list
+// when one is dismissed.
+const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVERSAL_COMPOUND}\s*[+~]\s*${UNIVERSAL_COMPOUND}(?=$|[\s>+~),])|[+~]\s*${UNIVERSAL_COMPOUND}\s*$|:deep\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*[+~]\s*${UNIVERSAL_COMPOUND}\s*\)\s*$`)
+
 /** @type {import('stylelint').Config} */
 export default {
   plugins: [logicalSpec, ...a11y, highPerformanceAnimation, noLayoutAnimation],
@@ -62,10 +72,18 @@ export default {
         ignorePseudoClasses: ['deep', 'global']
       }
     ],
-    // Vue's scoped CSS drops everything after a leading :global(...), so `:global(.a) .b` styles `.a`.
     'selector-disallowed-list': [
-      [/:global\((?:[^()]|\([^()]*\))*\)\s*[^\s,]/],
-      { splitList: true, message: 'Write `.a .b` instead of `:global(.a) .b`; Vue drops the selector after :global(...)' }
+      [
+        // Vue's scoped CSS drops everything after a leading :global(...), so `:global(.a) .b` styles `.a`.
+        GLOBAL_PREFIX_SELECTOR,
+        UNIVERSAL_SIBLING_SELECTOR
+      ],
+      {
+        splitList: true,
+        message: (/** @type {string} */ selector) => GLOBAL_PREFIX_SELECTOR.test(selector)
+          ? 'Write `.a .b` instead of `:global(.a) .b`; Vue drops the selector after :global(...)'
+          : `Unexpected universal selector after a sibling combinator in "${selector}", which makes Chromium restyle siblings of removed elements across the app; name the sibling, or use :not(:first-child) or :nth-child(1 of ...)`
+      }
     ],
     // Chromium 119, the WebView our Android 8 tests use, can crash the renderer on these.
     'declaration-property-value-disallowed-list': [

@@ -87,16 +87,6 @@
   }
 }
 
-.notificationsEmpty.notificationList-enter-active {
-  animation: notification-empty-enter var(--motion-default-effects) both;
-}
-
-@keyframes notification-empty-enter {
-  from {
-    opacity: 0;
-  }
-}
-
 .notificationRow.unread {
   background-color: color-mix(in srgb, var(--primary-color) 12%, transparent);
 }
