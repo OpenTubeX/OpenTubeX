@@ -233,9 +233,10 @@ test('phone comment preview respects reduced motion and resets when comments rel
     component.commentPreviews = [{ id: 'replacement', author: '@replacement', text: 'A short replacement comment' }]
   })
   await expect(button.locator('.phoneCommentAuthor')).toHaveText(['@replacement'])
-  await expect(button.locator('.phoneCommentDot')).toHaveCount(0)
+  await expect(button.locator('.phoneCommentDot:visible')).toHaveCount(0)
   await expect(button.locator('button')).toHaveCount(1)
-  expect(await button.evaluate(element => element.getBoundingClientRect().height)).toBeLessThanOrEqual(originalHeight)
+  // A single comment keeps the dots row's room, so the cards below stay in place
+  expect(Math.abs(await button.evaluate(element => element.getBoundingClientRect().height) - originalHeight)).toBeLessThanOrEqual(1)
   await view.evaluate(component => { component.commentPreviews = [] })
   await expect(button.locator('.phoneCommentPreview')).toHaveCount(0)
   await expect(button.getByRole('button', { name: 'Comments', exact: true })).toBeVisible()

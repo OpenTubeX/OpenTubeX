@@ -67,36 +67,37 @@
         </Transition>
       </span>
       <!-- Reserve the preview while comments load, so their arrival keeps the cards below in place -->
-      <template v-if="loading && !currentComment">
-        <span
-          class="phoneCommentPreview"
-          aria-hidden="true"
-        >
-          <span class="phoneCommentRow">
-            <span class="phoneCommentAvatar ft-shimmer" />
-            <span class="phoneCommentExcerptSkeleton">
-              <span class="phoneCommentLineSkeleton ft-shimmer" />
-              <span class="phoneCommentLineSkeleton short ft-shimmer" />
-            </span>
-          </span>
-        </span>
-        <span
-          class="phoneCommentDots phoneCommentDotsSkeleton"
-          aria-hidden="true"
-        >
-          <span class="phoneCommentDot" />
-        </span>
-      </template>
       <span
-        v-if="previews.length > 1"
-        class="phoneCommentDots"
+        v-if="loading && !currentComment"
+        class="phoneCommentPreview"
         aria-hidden="true"
       >
+        <span class="phoneCommentRow">
+          <span class="phoneCommentAvatar ft-shimmer" />
+          <span class="phoneCommentExcerptSkeleton">
+            <span class="phoneCommentLineSkeleton ft-shimmer" />
+            <span class="phoneCommentLineSkeleton short ft-shimmer" />
+          </span>
+        </span>
+      </span>
+      <!-- A single comment or the placeholder keeps the dots row's room, so the card keeps one height -->
+      <span
+        v-if="currentComment || loading"
+        class="phoneCommentDots"
+        :class="{ phoneCommentDotsReserved: previews.length < 2 }"
+        aria-hidden="true"
+      >
+        <template v-if="previews.length > 1">
+          <span
+            v-for="(comment, index) in previews"
+            :key="comment.id"
+            class="phoneCommentDot"
+            :class="{ active: index === currentIndex }"
+          />
+        </template>
         <span
-          v-for="(comment, index) in previews"
-          :key="comment.id"
+          v-else
           class="phoneCommentDot"
-          :class="{ active: index === currentIndex }"
         />
       </span>
     </button>

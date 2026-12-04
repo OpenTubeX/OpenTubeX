@@ -142,8 +142,7 @@
   inline-size: 60%;
 }
 
-/* Most videos have several comments, which show the rotation dots */
-.phoneCommentDotsSkeleton {
+.phoneCommentDotsReserved {
   visibility: hidden;
 }
 
