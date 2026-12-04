@@ -49,7 +49,7 @@ test('outside touch survives scrollbar focus restoration without focus events', 
     onBeforeUnmount: fn => { cleanup = fn },
   })
   const focus = source.match(/function handleFocus\(\) \{[\s\S]*?\n\}/)[0]
-  const blur = source.match(/function handleInputBlur\(\) \{[\s\S]*?\n\}/)[0]
+  const blur = source.match(/function handleInputBlur\([^)]*\) \{[\s\S]*?\n\}/)[0]
   const mounted = source.match(/onMounted\(\(\) => \{\n {2}if \(process.env.IS_IOS\)[\s\S]*?\n\}\)/)?.[0] ?? ''
   const unmounted = source.match(/onBeforeUnmount\(\(\) => \{\n {2}if \(process.env.IS_IOS\)[\s\S]*?\n\}\)/)[0]
   vm.runInContext([handler, focus, blur, mounted, unmounted].join('\n'), context)

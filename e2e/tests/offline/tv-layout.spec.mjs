@@ -24,6 +24,10 @@ test.use({
       ytDlpPlaybackEngineDefaultMigration: true,
     },
     history,
+    searchHistory: [
+      { _id: 'recent search', lastUpdatedAt: now - 1000 },
+      { _id: 'older search', lastUpdatedAt: now - 2000 },
+    ],
   },
 })
 
@@ -92,6 +96,38 @@ test('a remote moves through Home\'s rows and into the rail beside them', async 
   await pressUntilFocused(page, 'ArrowUp', search)
   await page.keyboard.press('Enter')
   const searchInput = page.locator('.topNav .searchInput input')
+  await expect(searchInput).toBeFocused()
+  // Text gets a clear button that the remote reaches, unlike the field's own.
+  await page.keyboard.type('query')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.topNav').getByRole('button', { name: 'Clear Input' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(searchInput).toHaveValue('')
+  await expect(searchInput).toBeFocused()
+  // The remote leaves the field for the buttons over its end and for the
+  // recent searches, as its center would open the keyboard in the field.
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.topNav .navFilterButton')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(searchInput).toBeFocused()
+  const recentSearches = page.locator('.topNav .searchInput .list li')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(recentSearches.nth(1).locator('.removeButton')).toBeFocused()
+  // Removing the last one keeps the focus in the list.
+  await page.keyboard.press('Enter')
+  await expect(recentSearches).toHaveCount(1)
+  await expect(recentSearches.first().locator('.removeButton')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(recentSearches.first().locator('.optionWrapper')).toBeFocused()
+  // Without one left, the focus returns to the field.
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await expect(recentSearches).toHaveCount(0)
   await expect(searchInput).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.locator('.topNav')).toBeHidden()

@@ -464,11 +464,12 @@ function usesArrowKey(element, direction) {
   }
 
   const { selectionStart, selectionEnd, value } = element
+  // Right-to-left text starts at the right.
+  const towardStart = getComputedStyle(element).direction === 'rtl' ? 'right' : 'left'
   switch (direction) {
     case 'left':
-      return selectionEnd > 0
     case 'right':
-      return selectionStart < value.length
+      return direction === towardStart ? selectionEnd > 0 : selectionStart < value.length
     case 'up':
       return element instanceof HTMLTextAreaElement && selectionStart > 0 && value.lastIndexOf('\n', selectionStart - 1) !== -1
     case 'down':
@@ -616,8 +617,8 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     const current = nextRail.querySelector('.tvNavCurrent')
     if (current instanceof HTMLElement && focusableElements.includes(current)) nextElement = current
   }
-  if (remote && isTextField(nextElement)) {
-    focusWithoutKeyboard(nextElement)
+  if (remote) {
+    focusWithRemote(nextElement)
   } else {
     nextElement.focus({ preventScroll: true, focusVisible: true })
   }
@@ -668,6 +669,18 @@ function focusWithoutKeyboard(element) {
       element.setAttribute('inputmode', visit.inputMode)
     }
   }))
+}
+
+/**
+ * Moves a TV remote's focus, which opens no keyboard on a text field.
+ * @param {HTMLElement} element
+ */
+export function focusWithRemote(element) {
+  if (isTextField(element)) {
+    focusWithoutKeyboard(element)
+  } else {
+    element.focus({ preventScroll: true, focusVisible: true })
+  }
 }
 
 /**
@@ -903,6 +916,8 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   let best = null
   let bestInGroup = null
   let bestInSection = null
+  /** The text field that the focused button lies over, see below. @type {{ element: HTMLElement, rect: DOMRect } | null} */
+  let enclosingField = null
 
   for (const candidate of candidates) {
     // The player moves from its seek bar to the video itself, see GAMEPAD_ACTION_EVENT.
@@ -920,7 +935,16 @@ function findSpatialCandidate(currentElement, candidates, direction) {
       direction !== (inRail ? lineEndDirection : lineStartDirection)) {
       continue
     }
-    if (!isCandidate(source, rect, direction, currentElement.contains(candidate))) {
+    // Buttons that a text field draws over its end, such as search's filters,
+    // lie within it, so they and the field count by their centers.
+    const enclosesFocus = isTextField(candidate) && containsRect(rect, source)
+    const inside = enclosesFocus || currentElement.contains(candidate) ||
+      (isTextField(currentElement) && containsRect(source, rect))
+    if (!isCandidate(source, rect, direction, inside)) {
+      continue
+    }
+    if (enclosesFocus) {
+      enclosingField ??= { element: candidate, rect }
       continue
     }
     const sameSection = getNavigationSection(candidate, sections) === section
@@ -947,6 +971,11 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     }
   }
 
+  // From a button over a text field, the field's other buttons come before the field.
+  if (enclosingField !== null) {
+    const next = bestInGroup ?? bestInSection ?? best
+    if (next === null || !containsRect(enclosingField.rect, next.rect)) return enclosingField.element
+  }
   if (bestInGroup !== null) return bestInGroup.element
   if (bestInSection !== null) return bestInSection.element
   // Text can follow the last control in the page, so it scrolls on before the focus leaves it.
@@ -1097,7 +1126,7 @@ function getPageScrollDistance(direction, focus) {
 
 /**
  * Whether the destination lies in the direction from the source. A control in
- * the video counts by its center.
+ * the video, or over a text field, counts by its center.
  * @param {DOMRect} source
  * @param {DOMRect} destination
  * @param {'up' | 'down' | 'left' | 'right'} direction
@@ -1125,6 +1154,15 @@ function isCandidate(source, destination, direction, inside) {
     case 'down':
       return (source.top < destination.top || source.bottom <= destination.top) && source.bottom < destination.bottom
   }
+}
+
+/**
+ * @param {DOMRect} outer
+ * @param {DOMRect} inner
+ */
+function containsRect(outer, inner) {
+  return inner.left >= outer.left && inner.right <= outer.right &&
+    inner.top >= outer.top && inner.bottom <= outer.bottom
 }
 
 /**

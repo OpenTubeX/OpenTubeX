@@ -1153,7 +1153,13 @@ function cancelSearchSuggestions() {
   suggestionController = null
 }
 
-function handleSearchBlur() {
+/**
+ * @param {string} _query
+ * @param {FocusEvent} event
+ */
+function handleSearchBlur(_query, event) {
+  // A TV remote moves the focus to the suggestions and the preview, which keep loading.
+  if (event.relatedTarget instanceof Element && event.relatedTarget.closest('.searchInput .options') !== null) return
   cancelSearchSuggestions()
   cancelLinkPreview()
 }
@@ -1506,6 +1512,9 @@ function closePhoneSearch(event) {
   event?.preventDefault()
   event?.stopPropagation()
   searchInput.value?.blur()
+  // The focus can be in the suggestions, which leaves them loading after the field's blur.
+  cancelSearchSuggestions()
+  cancelLinkPreview()
   showSearchContainer.value = false
   nextTick(() => {
     const trigger = tvLayout.value

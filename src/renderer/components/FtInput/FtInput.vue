@@ -13,7 +13,8 @@
       hasSupportingText: supportingText !== '',
       outlined: variant === 'outlined' && !isSearch,
       rounded: variant === 'rounded' && !isSearch,
-      hasLeadingIcon: showLeadingIcon
+      hasLeadingIcon: showLeadingIcon,
+      hasClearButton: showClearButton
     }"
     @focusout="handleFocusOut"
   >
@@ -45,7 +46,7 @@
         @click="handleNativeClick"
         @input="handleInput"
         @focus="handleFocus(); updateInputSelection()"
-        @blur="handleInputBlur(); updateInputSelection()"
+        @blur="handleInputBlur($event); updateInputSelection()"
         @keydown="handleKeyDown"
         @scroll="highlightsRef && (highlightsRef.scrollTop = $event.target.scrollTop)"
       />
@@ -100,6 +101,24 @@
           </label>
         </legend>
       </fieldset>
+      <!-- A TV remote cannot reach the field's own clear button, so TVs show
+           this one in its place. -->
+      <button
+        v-if="showClearButton"
+        type="button"
+        class="clearButton"
+        :style="{ insetInlineEnd: `${clearButtonInset}px` }"
+        :aria-label="t('Search Bar.Clear Input')"
+        :title="t('Search Bar.Clear Input')"
+        :aria-controls="id"
+        @pointerdown.prevent
+        @click="handleClearButtonClick"
+      >
+        <FtIcon
+          :icon="['fas', 'xmark']"
+          aria-hidden="true"
+        />
+      </button>
       <slot name="extraAction" />
       <!-- The input is a spinbutton for the keyboard and assistive technology. -->
       <span
@@ -185,10 +204,14 @@
         @mouseleave="searchState.isPointerInList = false"
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
-        <!-- Enter already opens what the preview shows, so it needs no key handler. -->
+        <!-- Enter in the field already opens what the preview shows. A TV
+             remote moves the focus to it instead, see handleKeyDown(). -->
         <li
           v-if="$slots.preview"
           class="previewOption"
+          :tabindex="television ? 0 : undefined"
+          :role="television ? 'button' : undefined"
+          @keydown.enter.prevent="handlePreviewClick"
           @pointerdown.prevent
           @click.prevent="handlePreviewClick"
           @auxclick.middle="handlePreviewAuxClick"
@@ -207,9 +230,12 @@
             :is="getDataListProperty(index)?.isLink ? 'a' : 'div'"
             class="optionWrapper"
             :href="getDataListProperty(index)?.href"
+            :tabindex="television && !getDataListProperty(index)?.isLink ? 0 : undefined"
+            :role="television && !getDataListProperty(index)?.isLink ? 'button' : undefined"
             :aria-label="getDataListProperty(index)?.ariaLabel"
             :title="getDataListProperty(index)?.ariaLabel"
             @click.prevent="handleOptionClick(index, $event)"
+            @keydown.enter="handleOptionEnter(index, $event)"
             @auxclick.middle="handleOptionAuxClick(index, $event)"
           >
             <FtIcon
@@ -276,6 +302,7 @@ import { getInputTextAscentOffset } from './inputTextMetrics'
 import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { focusWithRemote } from '../../helpers/gamepadNavigation'
 
 const { t } = useI18n()
 
@@ -403,6 +430,8 @@ const props = defineProps({
 const emit = defineEmits(['blur', 'change', 'clear', 'click', 'focus', 'input', 'input-click', 'keydown', 'remove'])
 
 const id = useId()
+// A TV remote focuses the options themselves, see handleKeyDown().
+const television = computed(() => store.getters.getTelevision)
 // Rounded fields are compact search and filter fields, so they show their
 // label only as a placeholder, never as a floating label.
 const labelVisible = computed(() => props.showLabel && props.variant !== 'rounded')
@@ -575,6 +604,26 @@ const inputDataDisplayed = computed(() => {
 })
 
 const inputDataPresent = computed(() => inputDataDisplayed.value.length > 0)
+
+const showClearButton = computed(() => television.value && props.inputType === 'search' &&
+  inputDataPresent.value && !props.disabled && !props.readonly)
+// The field's own clear button keeps its place hidden, just inside the end padding.
+const clearButtonInset = ref(0)
+/** @type {ResizeObserver | null} */
+let clearButtonObserver = null
+// The content box also changes with the padding, such as in another layout.
+watch(showClearButton, shown => {
+  clearButtonObserver?.disconnect()
+  clearButtonObserver = null
+  const input = inputRef.value
+  if (!shown || !input) return
+  clearButtonObserver = new ResizeObserver(() => {
+    const style = getComputedStyle(input)
+    clearButtonInset.value = parseFloat(style.paddingInlineEnd) + parseFloat(style.borderInlineEndWidth)
+  })
+  clearButtonObserver.observe(input)
+}, { flush: 'post', immediate: true })
+onBeforeUnmount(() => clearButtonObserver?.disconnect())
 
 const highlightsRef = useTemplateRef('highlightsRef')
 // The highlights draw over the textarea, so they draw its selected text too.
@@ -752,6 +801,15 @@ function insertText(text, asWord = false) {
   return true
 }
 
+/** Like the field's own clear button, which the TV one replaces. */
+function handleClearButtonClick() {
+  const input = inputRef.value
+  if (!input) return
+  input.value = ''
+  input.focus()
+  handleInput()
+}
+
 function clearText() {
   // No action if no input text
   if (!inputDataPresent.value) { return }
@@ -841,7 +899,7 @@ async function handleActionIconChange() {
 
 /**
  * @param {number} index
- * @param {MouseEvent} [event]
+ * @param {MouseEvent | KeyboardEvent} [event]
  */
 function handleOptionClick(index, event) {
   if (removeButtonSelectedIndex.value !== -1) {
@@ -861,6 +919,17 @@ function handleOptionClick(index, event) {
   searchState.keyboardSelectedOptionIndex = -1
   emit('input', inputData.value)
   handleClick(event, getDataListIndex(index))
+}
+
+/**
+ * Options that a TV remote focuses, see handleKeyDown(). Links activate on Enter by themselves.
+ * @param {number} index
+ * @param {KeyboardEvent} event
+ */
+function handleOptionEnter(index, event) {
+  if (getDataListProperty(index)?.isLink || isComposingKey(event)) return
+  event.preventDefault()
+  handleOptionClick(index, event)
 }
 
 /**
@@ -885,7 +954,7 @@ function handleOptionAuxClick(index, event) {
 
 /**
  * The preview shows what the input text opens, so it submits the text itself.
- * @param {MouseEvent} event
+ * @param {MouseEvent | KeyboardEvent} event
  */
 function handlePreviewClick(event) {
   searchState.isPointerInList = false
@@ -931,8 +1000,13 @@ function handleAcceptSuggestion(index) {
 function handleRemoveClick(index) {
   if (!getDataListProperty(index)?.isRemoveable) { return }
 
-  // keep input in focus even when the to-be-removed "Remove" button was clicked
-  inputRef.value.focus()
+  if (television.value && optionsList.value?.contains(document.activeElement)) {
+    // A TV remote stays in the list, as focusing the field would open the keyboard.
+    keepRemoteFocusOnRemoval(index)
+  } else {
+    // keep input in focus even when the to-be-removed "Remove" button was clicked
+    inputRef.value.focus()
+  }
   removalMade.value = true
   emit('remove', visibleDataList.value[index], { dataListIndex: getDataListIndex(index) })
 }
@@ -980,6 +1054,11 @@ function handleKeyDown(event) {
   if (visibleDataList.value.length === 0) { return }
 
   searchState.showOptions = true
+
+  // A TV remote moves the focus into the list instead of highlighting an
+  // option: its center button opens the keyboard on a text field, so it could
+  // never pick the highlighted one.
+  if (television.value && event.key.startsWith('Arrow')) return
 
   // "select" the Remove button through right arrow navigation, and unselect it with the left arrow
   if (event.key === 'ArrowRight') {
@@ -1054,13 +1133,32 @@ function handleFocusOut(event) {
   }
 }
 
-function handleInputBlur() {
-  emit('blur', inputData.value)
+/** @param {FocusEvent} event */
+function handleInputBlur(event) {
+  emit('blur', inputData.value, event)
 }
 
 function handleFocus() {
   emit('focus')
   searchState.showOptions = true
+}
+
+/**
+ * Rows keep their index, so after a removal the next row moves up into the
+ * removed one, which keeps a TV remote's focus on its Remove button. A next
+ * row without one gets the focus on its option instead, which shows what
+ * takes the removed row's place. The last row hands the focus to the row
+ * before it. Either moves before the focused button goes, and with it the
+ * list. When no rows remain, updateVisibleDataList() moves it to the field.
+ * @param {number} index
+ */
+function keepRemoteFocusOnRemoval(index) {
+  const rows = optionsList.value?.querySelectorAll(':scope > li:not(.previewOption)') ?? []
+  const isLast = index === visibleDataList.value.length - 1
+  if (!isLast && getDataListProperty(index + 1)?.isRemoveable) return
+  const row = isLast && index > 0 ? rows[index - 1] : rows[index]
+  const target = (isLast && index > 0 ? row?.querySelector('.removeButton') : null) ?? row?.querySelector('.optionWrapper')
+  if (target instanceof HTMLElement) target.focus({ focusVisible: true })
 }
 
 async function updateVisibleDataList(preserveSelectionAfterRemoval = false) {
@@ -1098,6 +1196,12 @@ async function updateVisibleDataList(preserveSelectionAfterRemoval = false) {
     renderedRowCount.value = ROW_BATCH_SIZE
   }
 
+  // The list closes once no rows remain, before it would take a TV remote's focus with it.
+  if (preserveSelectionAfterRemoval && television.value && visibleDataList.value.length === 0 &&
+    optionsList.value?.contains(document.activeElement) && inputRef.value) {
+    focusWithRemote(inputRef.value)
+  }
+
   removalMade.value = false
 
   if (!wasScrolled) return
@@ -1106,6 +1210,11 @@ async function updateVisibleDataList(preserveSelectionAfterRemoval = false) {
   const list = optionsList.value
   const finalOption = list?.querySelector(':scope > li:last-of-type') ?? null
   if (list !== null) clampOverlayScrollTop(list, finalOption)
+  // The list starts over, but a TV remote's focus stays on the row that moved up.
+  if (preserveSelectionAfterRemoval && television.value && document.activeElement instanceof HTMLElement &&
+    list?.contains(document.activeElement)) {
+    document.activeElement.scrollIntoView({ block: 'nearest' })
+  }
 }
 
 defineExpose({
