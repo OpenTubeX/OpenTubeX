@@ -2135,7 +2135,7 @@ Video:
     Previous Version: Bản trước {number}
     Empty: (trống)
   Fetching Streams: Đang lấy luồng bằng yt-dlp…
-  yt-dlp Rate Limit Fallback: "YouTube đang giới hạn yêu cầu từ kết nối của bạn, vì vậy yt-dlp đã tải video này ở chất lượng thấp hơn."
+  yt-dlp Rate Limit Fallback: "YouTube đang giới hạn yêu cầu từ kết nối của bạn, vì vậy yt-dlp đã tải video này theo cách khác, có thể ở chất lượng thấp hơn."
   Waiting For Connection: "Không thể kết nối tới máy chủ. Đang tự động thử lại…"
   Retry Now: "Thử lại ngay"
   Transcript:

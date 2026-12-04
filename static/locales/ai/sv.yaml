@@ -2124,7 +2124,7 @@ Video:
     Previous Version: Föregående {number}
     Empty: (tom)
   Fetching Streams: Hämtar strömmar med yt-dlp…
-  yt-dlp Rate Limit Fallback: "YouTube begränsar förfrågningar från din anslutning, så yt-dlp läste in den här videon i lägre kvalitet."
+  yt-dlp Rate Limit Fallback: "YouTube begränsar förfrågningar från din anslutning, så yt-dlp läste in den här videon på ett annat sätt, möjligen i lägre kvalitet."
   Waiting For Connection: "Det gick inte att nå servern. Försöker igen automatiskt…"
   Retry Now: "Försök igen nu"
   Transcript:

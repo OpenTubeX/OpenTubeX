@@ -397,7 +397,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     }
 
     if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
-      return { error: 'yt-dlp returned too much playback metadata' }
+      return { error: 'yt-dlp returned too much playback metadata', ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
     }
 
     // yt-dlp writes the reason for a failed extraction to stderr
@@ -411,7 +411,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   try {
     info = parseYtDlpPlaybackInfo(stdout, stderr)
   } catch {
-    return { error: 'yt-dlp returned invalid JSON' }
+    return { error: 'yt-dlp returned invalid JSON', ...(rateLimitFallback ? { rateLimitFallback: true } : {}) }
   }
 
   const formats = Array.isArray(info.formats) ? info.formats : []

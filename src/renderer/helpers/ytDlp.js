@@ -222,6 +222,7 @@ const capacitor = {
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
       } catch { return null }
     }
+    let rateLimitFallback = false
     try {
       const extractWithClients = (clientArguments) => {
         const args = ['--no-playlist', '--no-progress', '--socket-timeout', '15', '--ignore-no-formats-error', '--format', isYouTubeVideo ? 'sb0/sb1/sb2/sb3' : EXTERNAL_PLAYBACK_FORMAT_SELECTOR, '--print', isYouTubeVideo ? PLAYBACK_INFO_OUTPUT_TEMPLATE : EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE]
@@ -236,7 +237,9 @@ const capacitor = {
         ? isRateLimitedExtraction(result.stderr, result.formats)
         : isRateLimitedExtraction(String(result?.message ?? ''), null))
       const extractPlaybackInfo = () => extractWithRateLimitFallback(extractWithClients, isYouTubeVideo ? playbackClientArguments(useAuthentication, preferHls) : [], isRateLimited)
-      const [{ result: info, rateLimitFallback }, binaries] = await Promise.all([extractPlaybackInfo(), native.info()])
+      const [extraction, binaries] = await Promise.all([extractPlaybackInfo(), native.info()])
+      const info = extraction.result
+      rateLimitFallback = extraction.rateLimitFallback
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
       if (process.env.IS_IOS) {
@@ -297,7 +300,7 @@ const capacitor = {
         formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
       }
     } catch (error) {
-      return { error: error.message, ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
+      return { error: error.message, ...(rateLimitFallback || error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
     }
   },
   async ytDlpGetRecommendations(currentVideoId) {

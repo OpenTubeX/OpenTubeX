@@ -2137,7 +2137,7 @@ Video:
     Previous Version: Προηγούμενο {number}
     Empty: (κενό)
   Fetching Streams: Ανάκτηση ροών με το yt-dlp…
-  yt-dlp Rate Limit Fallback: "Το YouTube περιορίζει τα αιτήματα από τη σύνδεσή σας, οπότε το yt-dlp φόρτωσε αυτό το βίντεο σε χαμηλότερη ποιότητα."
+  yt-dlp Rate Limit Fallback: "Το YouTube περιορίζει τα αιτήματα από τη σύνδεσή σας, οπότε το yt-dlp φόρτωσε αυτό το βίντεο με άλλο τρόπο, πιθανώς σε χαμηλότερη ποιότητα."
   Waiting For Connection: "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Αυτόματη επανάληψη…"
   Retry Now: "Επανάληψη τώρα"
   Transcript:

@@ -2077,7 +2077,7 @@ Video:
     Previous Version: Versão anterior {number}
     Empty: (vazio)
   Fetching Streams: Carregando transmissões com o yt-dlp…
-  yt-dlp Rate Limit Fallback: "O YouTube está limitando as solicitações da sua conexão, então o yt-dlp carregou este vídeo em qualidade inferior."
+  yt-dlp Rate Limit Fallback: "O YouTube está limitando as solicitações da sua conexão, então o yt-dlp carregou este vídeo de outra forma, possivelmente em qualidade inferior."
   Waiting For Connection: "Não foi possível acessar o servidor. Tentando novamente automaticamente…"
   Retry Now: "Tentar agora"
   Transcript:

@@ -3141,7 +3141,7 @@ Video:
     Previous Version: Vorherige Version {number}
     Empty: (leer)
   Fetching Streams: Streams werden mit yt-dlp abgerufen…
-  yt-dlp Rate Limit Fallback: "YouTube begrenzt die Anfragen deiner Verbindung, daher hat yt-dlp dieses Video in geringerer Qualität geladen."
+  yt-dlp Rate Limit Fallback: "YouTube begrenzt die Anfragen deiner Verbindung, daher hat yt-dlp dieses Video auf anderem Weg geladen, eventuell in geringerer Qualität."
   Waiting For Connection: Der Server ist nicht erreichbar. Es wird automatisch erneut versucht…
   Retry Now: Jetzt erneut versuchen
   Reloading video after streaming URL error: Video wird nach einem Fehler der Streaming-URL neu geladen

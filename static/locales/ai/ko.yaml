@@ -2431,7 +2431,7 @@ Video:
     Previous Version: '이전 버전 {number}'
     Empty: (비어 있음)
   Fetching Streams: yt-dlp로 스트림 가져오는 중…
-  yt-dlp Rate Limit Fallback: "YouTube가 이 연결의 요청을 제한하고 있어 yt-dlp가 이 동영상을 더 낮은 화질로 불러왔습니다."
+  yt-dlp Rate Limit Fallback: "YouTube가 이 연결의 요청을 제한하고 있어 yt-dlp가 다른 방법으로 이 동영상을 불러왔으며, 화질이 더 낮을 수 있습니다."
   Waiting For Connection: "서버에 연결할 수 없습니다. 자동으로 다시 시도하는 중…"
   Retry Now: "지금 다시 시도"
   Transcript:

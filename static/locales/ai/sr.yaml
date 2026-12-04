@@ -2188,7 +2188,7 @@ Video:
     Previous Version: Претходна верзија {number}
     Empty: (празно)
   Fetching Streams: Преузимање стримова помоћу yt-dlp-а…
-  yt-dlp Rate Limit Fallback: "YouTube ограничава захтеве са ваше везе, па је yt-dlp учитао овај видео у нижем квалитету."
+  yt-dlp Rate Limit Fallback: "YouTube ограничава захтеве са ваше везе, па је yt-dlp учитао овај видео на други начин, можда у нижем квалитету."
   Waiting For Connection: "Сервер није доступан. Аутоматски поновни покушај…"
   Retry Now: "Покушај поново сада"
   Transcript:

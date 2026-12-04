@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 import { choosePickerPaths, abortUnmockedRequest, goTo, repoRoot, sel, test, expect } from '../../helpers/app.mjs'
 import { fixtureKey } from '../../helpers/innertube.mjs'
 import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { waitForPlayback } from '../../helpers/player.mjs'
 import { watchViewHandle } from '../../helpers/watch.mjs'
 
 const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
@@ -271,9 +272,21 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
   await chmod(executable, 0o755)
 
   await mockBlockedVideo({ app, page, omitVideoMetadata: true })
+  // A playable stream, as the player's recovery extracts an unplayable one again
+  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
+  await page.route('https://example.invalid/fallback/init.mp4', route => route.fulfill({
+    contentType: 'video/mp4',
+    body: fixture.subarray(0, fragmentStart)
+  }))
+  await page.route('https://example.invalid/fallback/segment.mp4', route => route.fulfill({
+    contentType: 'video/mp4',
+    body: fixture.subarray(fragmentStart)
+  }))
   await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
     contentType: 'application/x-mpegURL',
-    body: '#EXTM3U\n'
+    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
+      '#EXT-X-MAP:URI="https://example.invalid/fallback/init.mp4"\n#EXTINF:2,\nhttps://example.invalid/fallback/segment.mp4\n#EXT-X-ENDLIST\n'
   }))
   await choosePickerPaths(app, page, { ytDlpPath: executable })
   await page.evaluate(async () => {
@@ -286,13 +299,10 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
   await page.locator(sel.searchInput).press('Enter')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
-  await expect(page.locator('.toast', { hasText: 'YouTube is limiting requests from your connection, so yt-dlp loaded this video in lower quality.' })).toBeVisible()
+  await waitForPlayback(page)
+  await expect(page.locator('.toast', { hasText: 'YouTube is limiting requests' })).toHaveCount(1)
   await expect(page.locator('.infoArea .videoTitle')).toHaveText('Title from the fallback clients')
-  // The empty fixture manifest cannot play, but yt-dlp provided it
-  const watchView = await watchViewHandle(page)
-  expect(await watchView.evaluate(view => view.errorMessage ?? '')).not.toContain('yt-dlp could not provide')
-  // Stream recovery for the unplayable manifest can extract it again afterwards
-  const calls = (await readFile(callsFile, 'utf8')).trim().split('\n').slice(0, 2)
+  const calls = (await readFile(callsFile, 'utf8')).trim().split('\n')
   expect(calls.map(call => call.includes('player_client=web_embedded,ios_producer'))).toEqual([false, true])
 })
 

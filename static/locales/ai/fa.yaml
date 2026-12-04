@@ -2200,7 +2200,7 @@ Video:
     Previous Version: نسخهٔ قبلی {number}
     Empty: (خالی)
   Fetching Streams: در حال دریافت جریان‌ها با yt-dlp…
-  yt-dlp Rate Limit Fallback: "YouTube درخواست‌های اتصال شما را محدود می‌کند، بنابراین yt-dlp این ویدیو را با کیفیت پایین‌تر بارگیری کرد."
+  yt-dlp Rate Limit Fallback: "YouTube درخواست‌های اتصال شما را محدود می‌کند، بنابراین yt-dlp این ویدیو را به روش دیگری بارگیری کرد، شاید با کیفیت پایین‌تر."
   Waiting For Connection: "دسترسی به سرور ممکن نشد. تلاش دوباره به‌صورت خودکار…"
   Retry Now: "اکنون دوباره تلاش کنید"
   Transcript:
