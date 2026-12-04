@@ -115,3 +115,17 @@ test('resolveMessagesWithFallback fills messages the locale lacks within a subtr
   assert.equal(resolveMessagesWithFallback([enGB, enUS], 'Settings.Missing'), undefined)
   assert.deepEqual(enGB, { Settings: { General: { Title: 'Title (GB)', Empty: '' } } })
 })
+
+test('every browser-extension locale defines language and direction', async () => {
+  const { readdir, readFile } = await import('node:fs/promises')
+  const localesRoot = path.resolve(import.meta.dirname, '../../browser-extension/_locales')
+  const entries = await readdir(localesRoot, { withFileTypes: true })
+  const localeDirs = entries.filter(entry => entry.isDirectory())
+  assert.ok(localeDirs.length > 0)
+
+  for (const dir of localeDirs) {
+    const messages = JSON.parse(await readFile(path.join(localesRoot, dir.name, 'messages.json'), 'utf8'))
+    assert.ok(typeof messages.language?.message === 'string' && messages.language.message.trim().length > 0, `${dir.name} must define language`)
+    assert.ok(messages.direction?.message === 'ltr' || messages.direction?.message === 'rtl', `${dir.name} must define direction as ltr or rtl`)
+  }
+})

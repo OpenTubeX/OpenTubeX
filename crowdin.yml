@@ -24,6 +24,7 @@ files:
   - source: /browser-extension/_locales/en/messages.json
     translation: /browser-extension/_locales/%two_letters_code%/messages.json
     type: chrome
+    skip_untranslated_files: true
     languages_mapping:
       two_letters_code:
         ckb: ckb
@@ -31,7 +32,7 @@ files:
         es-AR: es_AR
         es-MX: es_MX
         fil: fil
-        nb: nb_NO
+        nb: no
         pcm: pcm
         pt-BR: pt_BR
         pt-PT: pt_PT
