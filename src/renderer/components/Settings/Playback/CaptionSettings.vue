@@ -4,7 +4,12 @@
     :icon="['fas', 'closed-captioning']"
     hide-title
   >
-    <div class="captionPreviewFrame">
+    <!-- Stays in view above the rows, so changing any of them shows on the sample. -->
+    <Teleport
+      :to="`#${settingsWindow?.pinnedTargetId}`"
+      :disabled="!settingsWindow?.pinnedTargetId"
+      defer
+    >
       <div
         class="captionPreview"
         :class="previewPosition"
@@ -13,7 +18,7 @@
           {{ t('Video.Player.Caption Appearance.Sample') }}
         </span>
       </div>
-    </div>
+    </Teleport>
     <div class="settingsRows">
       <FtSettingsRow
         :title="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
@@ -97,7 +102,7 @@
 </template>
 
 <script setup>
-import { computed, shallowRef } from 'vue'
+import { computed, inject, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -105,6 +110,7 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import { settingsSubpageKey } from '../../FtSettingsSubpage/settingsSubpage'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 
@@ -137,6 +143,7 @@ import {
 import store from '../../../store/index'
 
 const { t, locale } = useI18n()
+const settingsWindow = inject(settingsSubpageKey, null)
 
 /** @type {import('vue').ComputedRef<import('../../../helpers/player/caption-settings').CaptionSettings>} */
 const captionSettings = computed(() => parseCaptionSettings(store.getters.getDefaultCaptionSettings))
@@ -148,15 +155,14 @@ const captionSettings = computed(() => parseCaptionSettings(store.getters.getDef
  */
 const preview = shallowRef(null)
 /**
- * The chosen option, shown until it is saved, as the list closes before that.
- * @type {import('vue').ShallowRef<CaptionPreview | null>}
+ * The settings being saved, shown until the store has them, as the list closes before that.
+ * Changes made meanwhile build on them, so they don't undo the change still being saved.
+ * @type {import('vue').ShallowRef<import('../../../helpers/player/caption-settings').CaptionSettings | null>}
  */
-const savingPreview = shallowRef(null)
+const savingSettings = shallowRef(null)
 const previewedSettings = computed(() => {
-  const settings = { ...captionSettings.value }
-  for (const shown of [savingPreview.value, preview.value]) {
-    if (shown !== null) settings[shown.setting] = shown.value
-  }
+  const settings = { ...(savingSettings.value ?? captionSettings.value) }
+  if (preview.value !== null) settings[preview.value.setting] = preview.value.value
   return settings
 })
 const captionStyle = computed(() => getCaptionStyle(previewedSettings.value))
@@ -318,17 +324,18 @@ const preferredCaptionSelectValue = computed(() => {
  * @param {keyof typeof DEFAULT_CAPTION_SETTINGS} setting
  * @param {string | number | null} value
  */
-async function updateCaptionSetting(setting, value) {
-  const saving = { setting, value }
-  savingPreview.value = saving
+function updateCaptionSetting(setting, value) {
   if (preview.value?.setting === setting) preview.value = null
+  return saveCaptionSettings({ ...(savingSettings.value ?? captionSettings.value), [setting]: value })
+}
+
+/** @param {import('../../../helpers/player/caption-settings').CaptionSettings} settings */
+async function saveCaptionSettings(settings) {
+  savingSettings.value = settings
   try {
-    await store.dispatch('updateDefaultCaptionSettings', JSON.stringify({
-      ...captionSettings.value,
-      [setting]: value,
-    }))
+    await store.dispatch('updateDefaultCaptionSettings', JSON.stringify(settings))
   } finally {
-    if (savingPreview.value === saving) savingPreview.value = null
+    if (savingSettings.value === settings) savingSettings.value = null
   }
 }
 
@@ -376,7 +383,7 @@ function updateEnableCaptionTranslations(value) {
 }
 
 function resetCaptionSettings() {
-  store.dispatch('updateDefaultCaptionSettings', JSON.stringify(DEFAULT_CAPTION_SETTINGS))
+  saveCaptionSettings({ ...DEFAULT_CAPTION_SETTINGS })
 }
 </script>
 

@@ -344,6 +344,12 @@
                 </button>
               </FtTabs>
             </div>
+            <!-- Holds what a tab keeps in view above its scrolling rows, like the caption preview. -->
+            <div
+              :id="pinnedTargetId"
+              class="settingsContentPinned"
+              :class="settingsContentTransitionClass"
+            />
             <div
               ref="settingsContentRef"
               v-overlay-scrollbars
@@ -626,6 +632,7 @@ const settingsCloseButtonRef = useTemplateRef('settingsCloseButtonRef')
 const menuRef = useTemplateRef('menuRef')
 const subpageTargetId = `settings-subpage-${useId().replaceAll(':', '')}`
 const subpageBreadcrumbTargetId = `settings-subpage-breadcrumb-${useId().replaceAll(':', '')}`
+const pinnedTargetId = `settings-pinned-${useId().replaceAll(':', '')}`
 const sectionTabIdPrefix = `settings-section-tab-${useId().replaceAll(':', '')}`
 const sectionTabPanelId = `${sectionTabIdPrefix}-panel`
 /**
@@ -1111,6 +1118,7 @@ provide(settingsSubpageKey, {
   isActive: computed(() => store.getters.getSettingsWindowOpen && (unlocked.value || isStandaloneViewOpen.value)),
   targetId: subpageTargetId,
   breadcrumbTargetId: subpageBreadcrumbTargetId,
+  pinnedTargetId,
   isCurrent: close => currentSubpage.value?.close === close,
   open(title, close, icon = null, flush = false) {
     const stack = subpageStack.value

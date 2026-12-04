@@ -241,13 +241,33 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="playback"]').click()
     await page.locator('.settingsWindow [data-settings-tab="captions"]').click()
 
+    // The sample stays in view above the rows, and resizing its text neither resizes it nor scrolls them.
     const preview = page.locator('.captionPreview')
+    const fontSize = page.getByRole('slider', { name: /Font size/ })
+    const content = page.locator('.settingsContent')
+    await fontSize.scrollIntoViewIfNeeded()
+    await expect(preview).toBeInViewport({ ratio: 1 })
     const initialPreviewBounds = await preview.boundingBox()
-    await page.getByRole('slider', { name: /Font size/ }).fill('400')
+    const scrollTop = await content.evaluate(element => element.scrollTop)
+    expect(scrollTop).toBeGreaterThan(0)
+    await fontSize.fill('400')
     await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getDefaultCaptionSettings).fontScaleFactor)).toBe(4)
-    const enlargedPreviewBounds = await preview.boundingBox()
-    expect(initialPreviewBounds.height).toBe(240)
-    expect(enlargedPreviewBounds.height).toBe(initialPreviewBounds.height)
+    expect(await preview.boundingBox()).toEqual(initialPreviewBounds)
+    expect(await content.evaluate(element => element.scrollTop)).toBe(scrollTop)
+
+    // A change made while another one is being saved keeps that one.
+    const backgroundOpacity = page.getByRole('slider', { name: /Background opacity/ })
+    await page.evaluate(sliders => {
+      for (const [slider, value] of sliders) {
+        slider.value = value
+        slider.dispatchEvent(new Event('input', { bubbles: true }))
+        slider.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+    }, [[await fontSize.elementHandle(), '200'], [await backgroundOpacity.elementHandle(), '40']])
+    await expect.poll(() => page.evaluate(() => {
+      const { fontScaleFactor, backgroundOpacity } = JSON.parse(window.$store.getters.getDefaultCaptionSettings)
+      return { fontScaleFactor, backgroundOpacity }
+    })).toEqual({ fontScaleFactor: 2, backgroundOpacity: 0.4 })
 
     // Each select and slider moves below its setting's name.
     const rows = page.locator('.settingsContent .settingsRow:not(.switchRow)')
