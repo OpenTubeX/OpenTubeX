@@ -1156,8 +1156,13 @@ function keepRemoteFocusOnRemoval(index) {
   const rows = optionsList.value?.querySelectorAll(':scope > li:not(.previewOption)') ?? []
   const isLast = index === visibleDataList.value.length - 1
   if (!isLast && getDataListProperty(index + 1)?.isRemoveable) return
-  const row = isLast && index > 0 ? rows[index - 1] : rows[index]
-  const target = (isLast && index > 0 ? row?.querySelector('.removeButton') : null) ?? row?.querySelector('.optionWrapper')
+  let target
+  if (isLast && index > 0) {
+    const previousRow = rows[index - 1]
+    target = previousRow?.querySelector('.removeButton') ?? previousRow?.querySelector('.optionWrapper')
+  } else {
+    target = rows[index]?.querySelector('.optionWrapper')
+  }
   if (target instanceof HTMLElement) target.focus({ focusVisible: true })
 }
 
