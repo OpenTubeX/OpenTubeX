@@ -3094,7 +3094,7 @@ Tooltips:
     Share Menu Playlist: Spelelisteoppføringa i delingsmenyen til systemet lagrar videoar i denne spelelista.
     Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
     Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
-    Platforms You Use: OpenTubeX tilbyr søk, kanalsider og følging berre for dei avkryssa plattformene. Kanalar du følgjer på dei andre, blir lagra og kjem tilbake når du kryssar av plattforma deira igjen.
+    Platforms You Use: OpenTubeX tilbyr søk, kanalsider og følging berre for dei avkryssa plattformene. Kanalar du følgjer på dei andre, blir lagra og kjem tilbake når du kryssar av plattforma deira igjen. YouTube er alltid på.
   Proxy Settings:
     IP Block Recovery Script Path: Filstien til skriptet som skal køyrast når ei IP-sperre vert oppdaga. OpenTubeX ventar til det er ferdig og lastar deretter inn videoen på nytt. Dersom reserveløysinga er slått på, køyrer skriptet berre når ho òg slår feil.
   Player Settings:

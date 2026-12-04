@@ -2796,7 +2796,7 @@ Tooltips:
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
     Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
-    Platforms You Use: OpenTubeX axtarış, kanal səhifələri və izləməni yalnız işarələnmiş platformalar üçün təklif edir. Digərlərində izlədiyiniz kanallar saxlanılır və platformasını yenidən işarələdikdə geri qayıdır.
+    Platforms You Use: OpenTubeX axtarış, kanal səhifələri və izləməni yalnız işarələnmiş platformalar üçün təklif edir. Digərlərində izlədiyiniz kanallar saxlanılır və platformasını yenidən işarələdikdə geri qayıdır. YouTube həmişə aktiv qalır.
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:

@@ -2663,7 +2663,7 @@ Tooltips:
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.
     Share Menu Playlist: The playlist entry of the system share menu saves videos to this playlist.
     Untranslated Languages: "Languages you read keeps YouTube's translations of video titles, descriptions and chapters, and of channel descriptions, in other languages. You read the app and content languages and the languages added under Translation. A video's language comes from its audio when YouTube names it, otherwise it is detected from the text. Channel names always keep their original text."
-    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again.
+    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again. YouTube always stays on.
   Proxy Settings:
     IP Block Recovery Script Path: Script file path to run when an IP block is detected. OpenTubeX waits for it to finish, then reloads the video. If fallback is enabled, it runs only when fallback also fails.
   Player Settings:

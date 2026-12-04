@@ -3904,7 +3904,7 @@ Tooltips:
     External Link Handling: |
       Choose the default behavior when a link, which cannot be opened in OpenTubeX, is clicked.
       By default OpenTubeX will open the clicked link in your default browser.
-    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again.
+    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again. YouTube always stays on.
     Open Deep Links In New Window: URLs passed to OpenTubeX, such as by redirect
       browser extensions or command line arguments, are opened in a new window.
     Close Window With Last Tab: When off, closing the last tab opens a new tab instead,

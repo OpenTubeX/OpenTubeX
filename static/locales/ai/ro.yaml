@@ -2838,7 +2838,7 @@ Tooltips:
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
     Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
-    Platforms You Use: OpenTubeX oferă căutare, pagini de canale și urmărire doar pentru platformele bifate. Canalele pe care le urmărești pe celelalte rămân salvate și revin după ce le bifezi din nou platforma.
+    Platforms You Use: OpenTubeX oferă căutare, pagini de canale și urmărire doar pentru platformele bifate. Canalele pe care le urmărești pe celelalte rămân salvate și revin după ce le bifezi din nou platforma. YouTube rămâne mereu activat.
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:

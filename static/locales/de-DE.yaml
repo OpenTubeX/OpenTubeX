@@ -3517,7 +3517,7 @@ Tooltips:
       Mit leerer Sitzung starten überspringt die gespeicherten Tabs und öffnet ein frisches Fenster.
     Region for Trending: Die Trendregion erlaubt es dir auszuwählen, aus welchem Land die Trends angezeigt werden sollen.
     External Link Handling: "Wähle das Standardverhalten, wenn ein Link angeklickt wird, der nicht in OpenTubeX geöffnet werden kann.\nStandardmäßig wird OpenTubeX den angeklickten Link in deinem Standardbrowser öffnen.\n"
-    Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst.
+    Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst. YouTube bleibt immer aktiviert.
     Open Deep Links In New Window: URLs, die an OpenTubeX übergeben werden, z. B. durch Redirect-Browser-Erweiterungen oder Befehlszeilenargumente, werden in einem neuen Fenster geöffnet.
     Close Window With Last Tab: Wenn deaktiviert, öffnet das Schließen des letzten Tabs stattdessen einen neuen Tab, sodass das Fenster geöffnet bleibt, bis du es schließt.
     Switch to New Tabs: „In neuem Tab öffnen“ wechselt zum neuen Tab, statt ihn im Hintergrund zu öffnen. Ein Mittelklick auf einen Link öffnet ihn weiterhin im Hintergrund.

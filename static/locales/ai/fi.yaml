@@ -2792,7 +2792,7 @@ Tooltips:
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
     Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
-    Platforms You Use: OpenTubeX tarjoaa haun, kanavasivut ja seuraamisen vain valituille alustoille. Muilla alustoilla seuraamasi kanavat pysyvät tallessa ja palaavat, kun valitset niiden alustan uudelleen.
+    Platforms You Use: OpenTubeX tarjoaa haun, kanavasivut ja seuraamisen vain valituille alustoille. Muilla alustoilla seuraamasi kanavat pysyvät tallessa ja palaavat, kun valitset niiden alustan uudelleen. YouTube on aina käytössä.
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:

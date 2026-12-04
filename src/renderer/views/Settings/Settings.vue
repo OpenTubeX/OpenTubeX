@@ -1060,7 +1060,10 @@ const activeSettingsSection = computed(() => {
 })
 const activeSectionTab = computed(() => {
   const section = activeSettingsSection.value
-  return section?.tabs ? activeSectionTabs.value[section.type] ?? section.tabs[0].id : undefined
+  if (!section?.tabs) return undefined
+  // A remembered tab can go away, like the Twitch account's once Twitch isn't used
+  const remembered = activeSectionTabs.value[section.type]
+  return section.tabs.some(tab => tab.id === remembered) ? remembered : section.tabs[0].id
 })
 const currentSectionTitle = computed(() => {
   if (isKeyboardShortcutPromptOpen.value) {

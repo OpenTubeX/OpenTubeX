@@ -2001,7 +2001,7 @@ Tooltips:
     Share Menu Playlist: Pozycja playlisty w systemowym menu udostępniania zapisuje filmy na tej playliście.
     Content Language: Język, na który YouTube tłumaczy tytuły i opisy filmów, jeśli mają tłumaczenie, i którego używa dla dat i liczb. Dotyczy tylko lokalnego API.
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
-    Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę.
+    Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."

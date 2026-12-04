@@ -1030,7 +1030,8 @@ const resolvedUrlHrefs = shallowReactive(new Map())
 let pendingUrlHrefs = new Set()
 const searchHrefGeneration = ref(0)
 
-watch(searchSettings, () => {
+// Addresses of channels resolve by the platforms the user uses
+watch([searchSettings, () => store.getters.getDisabledPlatforms], () => {
   searchHrefGeneration.value++
   searchResultHrefs = new Map()
   pendingUrlHrefs = new Set()

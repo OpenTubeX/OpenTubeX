@@ -2793,7 +2793,7 @@ Tooltips:
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
     Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
-    Platforms You Use: OpenTubeX-ek bilaketa, kanal-orriak eta jarraipena markatutako plataformetarako soilik eskaintzen ditu. Besteetan jarraitzen dituzun kanalak gordeta geratzen dira eta itzuli egiten dira haien plataforma berriro markatzen duzunean.
+    Platforms You Use: OpenTubeX-ek bilaketa, kanal-orriak eta jarraipena markatutako plataformetarako soilik eskaintzen ditu. Besteetan jarraitzen dituzun kanalak gordeta geratzen dira eta itzuli egiten dira haien plataforma berriro markatzen duzunean. YouTube beti aktibatuta geratzen da.
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:

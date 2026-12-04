@@ -3047,7 +3047,7 @@ Tooltips:
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
     Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke, en van kanaalbeskrywings, in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. ’n Video se taal kom uit sy oudio wanneer YouTube dit noem, anders word dit uit die teks bespeur. Kanaalname behou altyd hul oorspronklike teks.
-    Platforms You Use: OpenTubeX bied soek, kanaalbladsye en volg net vir die gemerkte platforms. Kanale wat jy op die ander volg, bly gestoor en kom terug sodra jy hul platform weer merk.
+    Platforms You Use: OpenTubeX bied soek, kanaalbladsye en volg net vir die gemerkte platforms. Kanale wat jy op die ander volg, bly gestoor en kom terug sodra jy hul platform weer merk. YouTube bly altyd aan.
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:

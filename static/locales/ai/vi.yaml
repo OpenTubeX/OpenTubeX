@@ -2800,7 +2800,7 @@ Tooltips:
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
     Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
-    Platforms You Use: OpenTubeX chỉ cung cấp tìm kiếm, trang kênh và theo dõi cho các nền tảng được chọn. Các kênh bạn theo dõi trên những nền tảng khác vẫn được lưu và sẽ quay lại khi bạn chọn lại nền tảng của chúng.
+    Platforms You Use: OpenTubeX chỉ cung cấp tìm kiếm, trang kênh và theo dõi cho các nền tảng được chọn. Các kênh bạn theo dõi trên những nền tảng khác vẫn được lưu và sẽ quay lại khi bạn chọn lại nền tảng của chúng. YouTube luôn được bật.
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:

@@ -2783,7 +2783,7 @@ Tooltips:
     Share Menu Playlist: Položka playlistu v systémové nabídce sdílení ukládá videa do tohoto playlistu.
     Content Language: Jazyk, do kterého YouTube překládá názvy a popisy videí, pokud mají překlad, a který používá pro data a počty. Platí jen pro místní API.
     Untranslated Languages: Možnost „Jazyky, které čtete“ ponechá překlady názvů, popisů a kapitol videí a popisů kanálů od YouTube v ostatních jazycích. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. Jazyk videa se určuje podle jeho zvuku, pokud ho YouTube uvádí, jinak se rozpozná z textu. Názvy kanálů vždy zůstávají v původním znění.
-    Platforms You Use: OpenTubeX nabízí vyhledávání, stránky kanálů a sledování jen pro zaškrtnuté platformy. Kanály, které sledujete na ostatních, zůstanou uložené a vrátí se, jakmile jejich platformu znovu zaškrtnete.
+    Platforms You Use: OpenTubeX nabízí vyhledávání, stránky kanálů a sledování jen pro zaškrtnuté platformy. Kanály, které sledujete na ostatních, zůstanou uložené a vrátí se, jakmile jejich platformu znovu zaškrtnete. YouTube zůstává vždy zapnutý.
   Proxy Settings:
     IP Block Recovery Script Path: Cesta k souboru skriptu, který se spustí při zjištění blokování IP adresy. OpenTubeX počká na jeho dokončení a poté znovu načte video. Pokud je povolen záložní poskytovatel, skript se spustí až po jeho selhání.
   Player Settings:

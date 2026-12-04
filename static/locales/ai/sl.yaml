@@ -3278,7 +3278,7 @@ Tooltips:
     Share Menu Playlist: Vnos seznama predvajanja v sistemskem meniju za deljenje shrani videoposnetke na ta seznam predvajanja.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
     Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
-    Platforms You Use: OpenTubeX ponuja iskanje, strani kanalov in sledenje samo za označene platforme. Kanali, ki jim sledite na drugih, ostanejo shranjeni in se vrnejo, ko njihovo platformo znova označite.
+    Platforms You Use: OpenTubeX ponuja iskanje, strani kanalov in sledenje samo za označene platforme. Kanali, ki jim sledite na drugih, ostanejo shranjeni in se vrnejo, ko njihovo platformo znova označite. YouTube ostane vedno vklopljen.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:

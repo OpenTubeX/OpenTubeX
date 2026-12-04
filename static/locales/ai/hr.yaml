@@ -2821,7 +2821,7 @@ Tooltips:
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
     Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
     Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
-    Platforms You Use: OpenTubeX nudi pretraživanje, stranice kanala i praćenje samo za označene platforme. Kanali koje pratite na ostalima ostaju spremljeni i vraćaju se čim ponovno označite njihovu platformu.
+    Platforms You Use: OpenTubeX nudi pretraživanje, stranice kanala i praćenje samo za označene platforme. Kanali koje pratite na ostalima ostaju spremljeni i vraćaju se čim ponovno označite njihovu platformu. YouTube uvijek ostaje uključen.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:

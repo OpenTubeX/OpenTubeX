@@ -2780,7 +2780,7 @@ Tooltips:
     Share Menu Playlist: L’entrée de playlist du menu de partage du système enregistre les vidéos dans cette playlist.
     Content Language: La langue dans laquelle YouTube traduit les titres et descriptions des vidéos, s’ils ont une traduction, et qu’il utilise pour les dates et les nombres. S’applique uniquement à l’API locale.
     Untranslated Languages: « Langues que vous comprenez » conserve les traductions par YouTube des titres, descriptions et chapitres des vidéos, ainsi que des descriptions des chaînes, dans d’autres langues. Vous comprenez la langue de l’application, la langue du contenu et les langues ajoutées sous « Traduction ». La langue d’une vidéo provient de son audio lorsque YouTube l’indique, sinon elle est détectée à partir du texte. Les noms des chaînes conservent toujours leur texte d’origine.
-    Platforms You Use: OpenTubeX propose la recherche, les pages de chaîne et le suivi uniquement pour les plateformes cochées. Les chaînes que vous suivez sur les autres restent enregistrées et reviennent dès que vous cochez à nouveau leur plateforme.
+    Platforms You Use: OpenTubeX propose la recherche, les pages de chaîne et le suivi uniquement pour les plateformes cochées. Les chaînes que vous suivez sur les autres restent enregistrées et reviennent dès que vous cochez à nouveau leur plateforme. YouTube reste toujours activé.
   Proxy Settings:
     IP Block Recovery Script Path: Chemin du script à exécuter lorsqu’un blocage d’IP est détecté. OpenTubeX attend la fin de son exécution, puis recharge la vidéo. Si le recours à une autre source est activé, le script ne s’exécute que si cette solution échoue également.
   Player Settings:

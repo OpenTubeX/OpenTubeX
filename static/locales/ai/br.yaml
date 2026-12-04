@@ -2794,7 +2794,7 @@ Tooltips:
     Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
     Content Language: Ar yezh ma tro YouTube titloù ha deskrivadurioù ar videoioù enni, mard eus un droidigezh, hag a implij evit an deiziadoù hag an niveroù. Evit an API lec'hel hepken.
     Untranslated Languages: "\"Yezhoù a lennit\" a vir troidigezhioù YouTube evit titloù, deskrivadurioù ha chabistroù ar videoioù, hag evit deskrivadurioù ar chadennoù, e yezhoù all. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan \"Troidigezh\". Yezh ur video a zeu eus e son pa vez meneget gant YouTube, a-hend-all e vez dinoet diouzh an destenn. Anvioù ar chadennoù a vir atav o zestenn orin."
-    Platforms You Use: OpenTubeX a ginnig klask, pajennoù chadenn ha heuliañ evit ar savelennoù merket hepken. Ar chadennoù a heuliit war ar re all a chom enrollet hag a zeu en-dro kerkent ha ma vo merket o savelenn en-dro.
+    Platforms You Use: OpenTubeX a ginnig klask, pajennoù chadenn ha heuliañ evit ar savelennoù merket hepken. Ar chadennoù a heuliit war ar re all a chom enrollet hag a zeu en-dro kerkent ha ma vo merket o savelenn en-dro. YouTube a chom gweredekaet atav.
   Proxy Settings:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:

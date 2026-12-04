@@ -2839,7 +2839,7 @@ Tooltips:
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
     Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
-    Platforms You Use: OpenTubeX proponas serĉadon, kanalpaĝojn kaj sekvadon nur por la markitaj platformoj. Kanaloj, kiujn vi sekvas ĉe la aliaj, restas konservitaj kaj revenas, kiam vi denove markas ilian platformon.
+    Platforms You Use: OpenTubeX proponas serĉadon, kanalpaĝojn kaj sekvadon nur por la markitaj platformoj. Kanaloj, kiujn vi sekvas ĉe la aliaj, restas konservitaj kaj revenas, kiam vi denove markas ilian platformon. YouTube ĉiam restas ŝaltita.
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:

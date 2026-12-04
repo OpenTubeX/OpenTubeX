@@ -2799,7 +2799,7 @@ Tooltips:
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
     Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda, og á lýsingum rása, á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Tungumál myndbands er fengið úr hljóði þess þegar YouTube tilgreinir það, annars er það greint út frá textanum. Heiti rása halda alltaf upprunalegum texta sínum.
-    Platforms You Use: OpenTubeX býður upp á leit, rásasíður og eftirfylgni aðeins fyrir valda verkvanga. Rásir sem þú fylgir á hinum haldast vistaðar og koma aftur þegar þú velur verkvang þeirra aftur.
+    Platforms You Use: OpenTubeX býður upp á leit, rásasíður og eftirfylgni aðeins fyrir valda verkvanga. Rásir sem þú fylgir á hinum haldast vistaðar og koma aftur þegar þú velur verkvang þeirra aftur. YouTube er alltaf virkt.
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:

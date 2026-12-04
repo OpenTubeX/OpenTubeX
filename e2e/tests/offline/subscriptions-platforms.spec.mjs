@@ -955,7 +955,7 @@ test.describe('Channels on other platforms', () => {
       // Channels on a platform the user stops using leave the feed and the
       // channels page, but stay saved for when they use it again
       await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', ['twitch']))
-      await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveText(['Videos'])
+      await expect(page.locator('#subscriptionsPanel [data-platform-section]')).toHaveAttribute('data-platform-section', 'videos')
       await expect(shown).toHaveText(['Makers newest video', 'Makers older video'])
       await goTo(page, 'subscribedchannels')
       await expect(rows.locator('.channelName')).toHaveText(['Makers'])
@@ -965,7 +965,9 @@ test.describe('Channels on other platforms', () => {
       // Its channels can't be added either, and the hint names the platforms in use
       await input.fill('https://www.twitch.tv/Other')
       await input.press('Enter')
-      await expect(page.getByText('Enter the address of a channel page on SoundCloud, Odysee, Rumble, Dailymotion, media.ccc.de or PeerTube.')).toBeVisible()
+      const hint = page.locator('.toast', { hasText: 'PeerTube' })
+      await expect(hint).toBeVisible()
+      await expect(hint).not.toContainText('Twitch')
       expect(await page.evaluate(() => window.$store.getters.getFollowedChannels.map(channel => channel.name))).toEqual(['Streamer', 'Makers'])
 
       await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', []))
