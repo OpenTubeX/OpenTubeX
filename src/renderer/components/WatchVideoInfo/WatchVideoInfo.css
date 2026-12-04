@@ -17,17 +17,47 @@
 }
 
 .videoHeaderText {
+  container-type: inline-size;
   display: flex;
-  flex: auto;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 10px;
   min-inline-size: 0;
+}
+
+.likesSkeleton {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  inline-size: 96px;
+  block-size: calc(1lh + 4px);
+  border-radius: var(--shape-corner-full);
+}
+
+.metadataLineSkeleton {
+  display: inline-block;
+  inline-size: min(260px, 100%);
+  block-size: 14px;
+  margin-block: calc((1lh - 14px) / 2);
+  border-radius: var(--shape-corner-extra-small);
+}
+
+@container (inline-size <= 520px) {
+  /* Narrow headers commonly wrap the stats row to two lines once date, views,
+     and category arrive; reserve that two-line footprint in both states. */
+  .datePublishedAndViewCount {
+    align-content: flex-start;
+    min-block-size: calc(2lh + 4px);
+  }
 }
 
 @media screen and (width <= 680px) {
   .videoHeader {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .likesSkeleton {
+    margin-inline-start: 0;
   }
 }
 
@@ -75,6 +105,66 @@
   align-items: center;
 }
 
+/* Reserve the single-channel row height and natural inline footprint so late
+   collaborator and channel data cannot wrap the toolbar or shift the cards below. */
+.profileRowWithUploader {
+  flex: 1 1 198px;
+  min-block-size: 56px;
+}
+
+.profileRowWithSubscribe {
+  --subscribe-skeleton-height: 40px;
+
+  flex-basis: 226px;
+  min-block-size: calc(1lh + var(--subscribe-skeleton-height) + 13px);
+}
+
+.channelDetails {
+  min-inline-size: 0;
+}
+
+.profileRowSkeleton {
+  display: flex;
+  align-items: center;
+}
+
+.channelThumbnailSkeleton {
+  flex: 0 0 auto;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  margin-inline-end: 10px;
+}
+
+.channelDetailsSkeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.channelNameSkeleton {
+  display: block;
+  inline-size: 132px;
+  block-size: 14px;
+  margin-block: calc((1lh - 14px) / 2) calc((1lh - 14px) / 2 + 3px);
+  margin-inline-start: 6px;
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.subscribeButtonSkeleton {
+  display: block;
+  inline-size: 150px;
+  block-size: var(--subscribe-skeleton-height, 40px);
+  margin: 5px;
+  border-radius: calc(var(--subscribe-skeleton-height, 40px) / 2 * var(--ui-roundness));
+}
+
+/* Match FtButton's touch-sized 48px height on narrow and coarse-pointer layouts. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .profileRowWithSubscribe {
+    --subscribe-skeleton-height: 48px;
+  }
+}
+
 .collaboratorSummary {
   background: none;
   border: 0;
@@ -84,6 +174,8 @@
   align-items: center;
   font: inherit;
   margin: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   padding: 0;
   text-align: start;
 }
@@ -164,9 +256,19 @@
 /* stylelint-enable liberty/use-logical-spec */
 
 .collaboratorSummaryName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   margin-block-end: 0;
   overflow-wrap: anywhere;
   inset-block-start: 0;
+}
+
+.profileRowWithUploader:not(.profileRowWithSubscribe) .collaboratorSummaryName {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .datePublishedAndViewCount {

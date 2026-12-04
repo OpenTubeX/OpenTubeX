@@ -5863,6 +5863,10 @@ export default defineComponent({
     handleVideoPause() {
       this.videoPlaying = false
       this.recommendationPlaybackSample = null
+      // A paused video won't produce playback ticks, so release any held late metadata now.
+      if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null && this.videoPlayerLoaded) {
+        this.playbackStartGate?.open()
+      }
       // A reload remembers whether the outgoing player was playing, but the
       // user can still pause it before the replacement starts loading. Do not
       // let that stale snapshot restart the replacement player. Ignore pauses

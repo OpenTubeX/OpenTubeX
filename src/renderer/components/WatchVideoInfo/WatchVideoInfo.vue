@@ -58,52 +58,65 @@
           icon-labels
         >
           <span
-            v-if="isPremiereInProgress"
-            class="publishedDate"
-          ><FtIcon
-            :icon="['fas', 'tower-broadcast']"
-            class="statIcon"
+            v-if="showMetadataSkeleton"
+            class="metadataLineSkeleton ft-shimmer"
             aria-hidden="true"
-          />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
-          <span
-            v-else-if="publishedDateText"
-            class="publishedDate"
-            :title="publishedDateText"
-          ><FtIcon
-            :icon="['fas', 'calendar-days']"
-            class="statIcon"
-            role="img"
-            :aria-label="publishedString"
-          />{{ dateString }}</span>
-          <span
-            v-if="publishedTimeAgo && !isPremiereInProgress"
-            class="publishedTimeAgo"
-          ><FtIcon
-            :icon="['fas', 'clock']"
-            class="statIcon"
-            aria-hidden="true"
-          />{{ publishedTimeAgo }}</span>
-          <span
-            v-if="parsedViewCount"
-            class="videoViews"
-          ><FtIcon
-            :icon="['fas', 'eye']"
-            class="statIcon"
-            aria-hidden="true"
-          />{{ parsedViewCount }}</span>
-          <bdi
-            v-if="category"
-            class="videoCategory"
-            :title="`${t('Description.Video Category')} ${category}`"
-          ><FtIcon
-            :icon="['fas', 'icons']"
-            class="statIcon"
-            role="img"
-            :aria-label="t('Description.Video Category')"
-          />{{ category }}</bdi>
+          />
+          <template v-else>
+            <span
+              v-if="isPremiereInProgress"
+              class="publishedDate"
+            ><FtIcon
+              :icon="['fas', 'tower-broadcast']"
+              class="statIcon"
+              aria-hidden="true"
+            />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
+            <span
+              v-else-if="publishedDateText"
+              class="publishedDate"
+              :title="publishedDateText"
+            ><FtIcon
+              :icon="['fas', 'calendar-days']"
+              class="statIcon"
+              role="img"
+              :aria-label="publishedString"
+            />{{ dateString }}</span>
+            <span
+              v-if="publishedTimeAgo && !isPremiereInProgress"
+              class="publishedTimeAgo"
+            ><FtIcon
+              :icon="['fas', 'clock']"
+              class="statIcon"
+              aria-hidden="true"
+            />{{ publishedTimeAgo }}</span>
+            <span
+              v-if="parsedViewCount"
+              class="videoViews"
+            ><FtIcon
+              :icon="['fas', 'eye']"
+              class="statIcon"
+              aria-hidden="true"
+            />{{ parsedViewCount }}</span>
+            <bdi
+              v-if="category"
+              class="videoCategory"
+              :title="`${t('Description.Video Category')} ${category}`"
+            ><FtIcon
+              :icon="['fas', 'icons']"
+              class="statIcon"
+              role="img"
+              :aria-label="t('Description.Video Category')"
+            />{{ category }}</bdi>
+          </template>
         </FtInlineMetadata>
       </div>
+      <div
+        v-if="showLikesSkeleton"
+        class="likesSkeleton ft-shimmer"
+        aria-hidden="true"
+      />
       <WatchVideoLikes
+        v-else
         :like-count="likeCount"
         :dislike-count="useReturnYoutubeDislikes ? dislikeCount : null"
         :video-id="offline ? '' : id"
@@ -112,9 +125,27 @@
     <div class="videoButtons">
       <div
         class="profileRow"
+        :class="{
+          profileRowWithUploader: !hideUploader,
+          profileRowWithSubscribe: !hideUploader && !hideUnsubscribeButton
+        }"
       >
+        <div
+          v-if="!hideUploader && showChannelSkeleton"
+          class="profileRowSkeleton"
+          aria-hidden="true"
+        >
+          <span class="channelThumbnailSkeleton ft-shimmer" />
+          <div class="channelDetailsSkeleton">
+            <span class="channelNameSkeleton ft-shimmer" />
+            <span
+              v-if="!hideUnsubscribeButton"
+              class="subscribeButtonSkeleton ft-shimmer"
+            />
+          </div>
+        </div>
         <button
-          v-if="!hideUploader && hasMultipleCollaborators"
+          v-else-if="!hideUploader && hasMultipleCollaborators"
           type="button"
           class="collaboratorSummary"
           @click="showCollaboratorsPrompt = true"
@@ -137,6 +168,7 @@
           </span>
           <span
             class="channelName collaboratorSummaryName"
+            :title="collaboratorSummaryName"
             dir="auto"
           >
             {{ collaboratorSummaryName }}
@@ -163,7 +195,7 @@
               />
             </component>
           </div>
-          <div>
+          <div class="channelDetails">
             <div
               v-if="!hideUploader"
             >
@@ -390,6 +422,7 @@ import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { formatDate } from '../../helpers/dateFormat'
+import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 
 const dateFormat = computed(() => store.getters.getDateFormat)
 
@@ -623,6 +656,10 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  metadataPending: {
+    type: Boolean,
+    default: false
+  },
 })
 
 const emit = defineEmits([
@@ -801,6 +838,20 @@ const collaboratorSummaryName = computed(() => {
 const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTubeDislikes)
 
 /** @type {import('vue').ComputedRef<boolean>} */
+const hideVideoLikesAndDislikes = computed(() => store.getters.getHideVideoLikesAndDislikes)
+
+const canRateLikes = computed(() => !props.offline && props.id !== '' &&
+  isSignedInToYouTube(store.getters) && store.getters.getYouTubeAccountVideoRatings)
+
+const showChannelSkeleton = computed(() => props.metadataPending && !hasMultipleCollaborators.value && !props.channelThumbnail)
+
+const showLikesSkeleton = computed(() => props.metadataPending &&
+  !hideVideoLikesAndDislikes.value &&
+  !canRateLikes.value &&
+  props.likeCount === null &&
+  (!useReturnYoutubeDislikes.value || props.dislikeCount === null))
+
+/** @type {import('vue').ComputedRef<boolean>} */
 const hideVideoViews = computed(() => store.getters.getHideVideoViews)
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -863,6 +914,8 @@ const publishedDateText = computed(() => {
 
   return `${publishedString.value} ${dateString.value}`
 })
+
+const showMetadataSkeleton = computed(() => props.metadataPending && !isPremiereInProgress.value && !publishedDateText.value)
 
 /**
  * @param {'dash' | 'legacy' | 'audio'} value
