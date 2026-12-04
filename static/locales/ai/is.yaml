@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Ekki tókst að uppfæra {count} rás. | Ekki tókst að uppfæra {count} rásir.
     Content Tabs: Flipar fyrir efni frá vettvöngum
     Unfollow: Hætta að fylgja
+    Invalid Channel On Platforms: Sláðu inn slóð rásarsíðu á {platforms}.
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins
+    Platforms You Use: Verkvangar sem þú notar
   Context Menu Search Settings:
     Context Menu Search Settings: "Leita að völdum texta"
     Description: Veldu hvaða leitarvélar birtast þegar þú hægrismellir á valinn texta. Leitin opnast í sjálfgefna vafranum þínum.
@@ -2005,6 +2007,9 @@ Tutorial:
     Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Hægrismelltu á hana til að skipta um notkunarsnið.
     Touch Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu og haltu á henni til að skipta um notkunarsnið.
     Remote Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu lengi á hana til að skipta um notkunarsnið.
+  Platforms:
+    Title: Hvaða verkvanga notar þú?
+    Description: Auk YouTube getur OpenTubeX leitað og fylgt rásum á þessum verkvöngum. Taktu hakið af þeim sem þú notar ekki svo þeir séu ekki fyrir þér. Þú getur breytt þessu í Stillingum hvenær sem er.
 About:
   Project: Verkefni
   Community: Samfélag
@@ -2794,6 +2799,7 @@ Tooltips:
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
     Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda, og á lýsingum rása, á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Tungumál myndbands er fengið úr hljóði þess þegar YouTube tilgreinir það, annars er það greint út frá textanum. Heiti rása halda alltaf upprunalegum texta sínum.
+    Platforms You Use: OpenTubeX býður upp á leit, rásasíður og eftirfylgni aðeins fyrir valda verkvanga. Rásir sem þú fylgir á hinum haldast vistaðar og koma aftur þegar þú velur verkvang þeirra aftur.
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:

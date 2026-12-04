@@ -191,6 +191,7 @@ test('resets the managed content viewport after a shorter step replaces it', asy
   const tutorial = page.locator('.tutorialCard')
   await tutorial.getByRole('button', { name: 'Start fresh' }).click()
   await tutorial.getByRole('button', { name: 'Next' }).click()
+  await tutorial.getByRole('button', { name: 'Next' }).click()
   await expect(tutorial).toHaveAccessibleName('Playback and privacy')
 
   const scrollViewport = tutorial.locator('.tutorialScroll')
@@ -214,7 +215,7 @@ test('walks new users through setup and the essential controls', async ({ page }
 
   const tutorial = page.locator('.tutorialCard')
   await expect(tutorial).toHaveAccessibleName('Welcome to OpenTubeX')
-  await expect(tutorial.locator('.tutorialProgress span')).toHaveCount(7)
+  await expect(tutorial.locator('.tutorialProgress span')).toHaveCount(8)
   await expect(tutorial.getByRole('button', { name: 'Import data' })).toBeVisible()
   await expect(tutorial.getByRole('button', { name: 'Back' })).toHaveCount(0)
 
@@ -238,6 +239,21 @@ test('walks new users through setup and the essential controls', async ({ page }
 
   await expect(tutorial.getByRole('combobox', { name: 'Default landing page' })).toBeVisible()
   await expect(tutorial.getByRole('combobox', { name: 'Region for trending' })).toBeVisible()
+
+  await tutorial.getByRole('button', { name: 'Next' }).click()
+  await expect(tutorial).toHaveAccessibleName('Which platforms do you use?')
+  const platforms = tutorial.getByRole('group', { name: 'Platforms you use' })
+  // Every platform starts out used; leaving one out hides its pages, like the Twitch page
+  await expect(platforms.getByRole('checkbox')).toHaveCount(7)
+  await expect(platforms.getByRole('checkbox', { checked: false })).toHaveCount(0)
+  await expect(page.locator('.sideNav [href="#/twitch"]')).toBeVisible()
+  await platforms.getByText('Twitch', { exact: true }).click()
+  await expect(platforms.getByRole('checkbox', { name: 'Twitch' })).not.toBeChecked()
+  await expect(page.locator('.sideNav [href="#/twitch"]')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(async () => {
+    const settings = await window.ftElectron.dbSettings(1)
+    return settings.find(({ _id }) => _id === 'disabledPlatforms')?.value
+  })).toEqual(['twitch'])
 
   await tutorial.getByRole('button', { name: 'Next' }).click()
   await expect(tutorial).toHaveAccessibleName('Playback and privacy')
@@ -390,6 +406,7 @@ test('repositions the navigation highlight after crossing the mobile breakpoint'
   await tutorial.getByRole('button', { name: 'Start fresh' }).click()
   await tutorial.getByRole('button', { name: 'Next' }).click()
   await tutorial.getByRole('button', { name: 'Next' }).click()
+  await tutorial.getByRole('button', { name: 'Next' }).click()
   await expect(tutorial).toHaveAccessibleName('Your library is always nearby')
   await expectHighlightCenteredOn(page, '[data-tutorial="navigation"]')
 
@@ -407,7 +424,7 @@ test.describe('watch pages that hide the side bar', () => {
     await expect(page.locator('.app')).toHaveClass(/watchSideNavOverlay/)
     await expect(page.locator('.sideNav')).toBeHidden()
 
-    await page.evaluate(() => window.$store.commit('setTutorialStep', 3))
+    await page.evaluate(() => window.$store.commit('setTutorialStep', 4))
     await expectHighlightCenteredOn(page, '.menuButton')
   })
 })

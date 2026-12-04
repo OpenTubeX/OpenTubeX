@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Không thể làm mới {count} kênh.
     Content Tabs: Thẻ nội dung nền tảng
     Unfollow: Bỏ theo dõi
+    Invalid Channel On Platforms: Nhập địa chỉ trang kênh trên {platforms}.
 Trending:
   Music: Âm nhạc
   Load Error: Không thể tải nội dung thịnh hành.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng
+    Platforms You Use: Các nền tảng bạn sử dụng
   Context Menu Search Settings:
     Context Menu Search Settings: "Tìm kiếm văn bản đã chọn"
     Description: Chọn công cụ tìm kiếm xuất hiện khi bạn nhấp chuột phải vào văn bản đã chọn. Kết quả tìm kiếm sẽ mở trong trình duyệt mặc định.
@@ -2005,6 +2007,9 @@ Tutorial:
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
     Remote Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
+  Platforms:
+    Title: Bạn sử dụng những nền tảng nào?
+    Description: Ngoài YouTube, OpenTubeX có thể tìm kiếm và theo dõi kênh trên các nền tảng này. Bỏ chọn những nền tảng bạn không dùng để chúng không gây vướng víu. Bạn có thể thay đổi điều này trong Cài đặt bất cứ lúc nào.
 About:
   Project: Dự án
   Community: Cộng đồng
@@ -2795,6 +2800,7 @@ Tooltips:
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
     Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
+    Platforms You Use: OpenTubeX chỉ cung cấp tìm kiếm, trang kênh và theo dõi cho các nền tảng được chọn. Các kênh bạn theo dõi trên những nền tảng khác vẫn được lưu và sẽ quay lại khi bạn chọn lại nền tảng của chúng.
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:

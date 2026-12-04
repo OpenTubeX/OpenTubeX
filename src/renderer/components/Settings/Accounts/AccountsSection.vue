@@ -5,7 +5,7 @@
       hide-title
     />
     <TwitchAccountSettings
-      v-else-if="supportsTwitchAccount && activeTab === 'twitch-account'"
+      v-else-if="supportsTwitchAccount && isPlatformEnabled('twitch') && activeTab === 'twitch-account'"
       hide-title
     />
     <SyncSettings
@@ -21,6 +21,7 @@ import TwitchAccountSettings from '../TwitchAccount/TwitchAccountSettings.vue'
 import YouTubeAccountSettings from '../YouTubeAccount/YouTubeAccountSettings.vue'
 import { supportsYouTubeAccount } from '../../../helpers/youtube-account-state'
 import { supportsTwitchAccount } from '../../../helpers/twitchAccount'
+import { isPlatformEnabled } from '../../../helpers/enabledPlatforms'
 
 defineProps({
   activeTab: {

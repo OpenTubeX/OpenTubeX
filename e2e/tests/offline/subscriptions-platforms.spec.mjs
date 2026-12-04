@@ -951,6 +951,25 @@ test.describe('Channels on other platforms', () => {
       await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveCount(0)
       await header.getByRole('button', { name: 'Show combined view' }).click()
       await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveText(['Videos', 'Clips'])
+
+      // Channels on a platform the user stops using leave the feed and the
+      // channels page, but stay saved for when they use it again
+      await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', ['twitch']))
+      await expect(page.locator('#subscriptionsPanel [data-platform-section] > h3')).toHaveText(['Videos'])
+      await expect(shown).toHaveText(['Makers newest video', 'Makers older video'])
+      await goTo(page, 'subscribedchannels')
+      await expect(rows.locator('.channelName')).toHaveText(['Makers'])
+      await page.getByRole('combobox', { name: 'Platform' }).click()
+      await expect(page.getByRole('option', { name: 'Twitch' })).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      // Its channels can't be added either, and the hint names the platforms in use
+      await input.fill('https://www.twitch.tv/Other')
+      await input.press('Enter')
+      await expect(page.getByText('Enter the address of a channel page on SoundCloud, Odysee, Rumble, Dailymotion, media.ccc.de or PeerTube.')).toBeVisible()
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels.map(channel => channel.name))).toEqual(['Streamer', 'Makers'])
+
+      await page.evaluate(() => window.$store.dispatch('updateDisabledPlatforms', []))
+      await expect(rows.locator('.channelName')).toHaveText(['Makers', 'Streamer'])
     })
   })
 

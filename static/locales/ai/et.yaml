@@ -249,6 +249,7 @@ Subscriptions:
     Refresh Errors: 1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada.
     Content Tabs: Platvormide sisu vahekaardid
     Unfollow: Lõpeta jälgimine
+    Invalid Channel On Platforms: Sisesta kanalilehe aadress platvormil {platforms}.
 Trending:
   Music: Muusika
   Load Error: Trende ei saanud laadida.
@@ -668,6 +669,7 @@ Settings:
     Content Language:
       Content Language: Sisu keel
       App Language: Rakenduse keel
+    Platforms You Use: Platvormid, mida kasutad
   Context Menu Search Settings:
     Context Menu Search Settings: "Valitud teksti otsimine"
     Description: Valige otsingumootorid, mis kuvatakse valitud tekstil paremklõpsamisel. Otsingud avanevad vaikebrauseris.
@@ -1930,6 +1932,9 @@ Tutorial:
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.
     Remote Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks vajutage seda ja hoidke all.
+  Platforms:
+    Title: Milliseid platvorme sa kasutad?
+    Description: Lisaks YouTube'ile saab OpenTubeX otsida ja kanaleid jälgida nendel platvormidel. Eemalda märge nendelt, mida sa ei kasuta, et need ei segaks. Saad seda igal ajal seadetes muuta.
 About:
   Project: Projekt
   Community: Kogukond
@@ -2712,6 +2717,7 @@ Tooltips:
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
     Untranslated Languages: Valik „Keeled, mida loete“ säilitab YouTube'i tõlked muukeelsete videote pealkirjadele, kirjeldustele ja peatükkidele ning muukeelsete kanalite kirjeldustele. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Video keel võetakse selle helist, kui YouTube selle nimetab, muidu tuvastatakse see tekstist. Kanalite nimed säilitavad alati oma algse teksti.
+    Platforms You Use: OpenTubeX pakub otsingut, kanalilehti ja jälgimist ainult märgitud platvormidel. Teistel jälgitavad kanalid jäävad salvestatuks ja tulevad tagasi, kui märgid nende platvormi uuesti.
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:

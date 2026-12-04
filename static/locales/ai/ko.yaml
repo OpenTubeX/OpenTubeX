@@ -333,6 +333,7 @@ Subscriptions:
     Refresh Errors: 채널 {count}개를 새로 고치지 못했습니다.
     Content Tabs: 플랫폼 콘텐츠 탭
     Unfollow: 팔로우 취소
+    Invalid Channel On Platforms: "{platforms}의 채널 페이지 주소를 입력하세요."
 Trending:
   Music: 음악
   Load Error: 인기 급상승 콘텐츠를 불러올 수 없습니다.
@@ -835,6 +836,7 @@ Settings:
     Content Language:
       Content Language: 콘텐츠 언어
       App Language: 앱 언어
+    Platforms You Use: 사용하는 플랫폼
   Context Menu Search Settings:
     Context Menu Search Settings: "선택한 텍스트 검색"
     Description: 선택한 텍스트를 마우스 오른쪽 버튼으로 클릭할 때 표시할 검색 엔진을 선택하세요. 검색 결과는 기본 브라우저에서 열립니다.
@@ -2255,6 +2257,9 @@ Tutorial:
     Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 마우스 오른쪽 버튼으로 클릭하면 프로필을 전환할 수 있습니다.
     Touch Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
     Remote Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
+  Platforms:
+    Title: 어떤 플랫폼을 사용하시나요?
+    Description: OpenTubeX는 YouTube 외에도 이 플랫폼들에서 검색하고 채널을 팔로우할 수 있습니다. 사용하지 않는 플랫폼은 선택을 해제하면 보이지 않습니다. 설정에서 언제든지 변경할 수 있습니다.
 About:
   Project: 프로젝트
   Community: 커뮤니티
@@ -3165,6 +3170,7 @@ Tooltips:
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
     Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
     Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
+    Platforms You Use: OpenTubeX는 선택한 플랫폼에 대해서만 검색, 채널 페이지, 팔로우를 제공합니다. 다른 플랫폼에서 팔로우한 채널은 저장된 채로 유지되며 해당 플랫폼을 다시 선택하면 돌아옵니다.
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:

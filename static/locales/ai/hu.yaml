@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 csatornát nem sikerült frissíteni. | {count} csatornát nem sikerült frissíteni.
     Content Tabs: Platformtartalmak lapjai
     Unfollow: Követés megszüntetése
+    Invalid Channel On Platforms: "Add meg egy csatornaoldal címét ezen: {platforms}."
 Trending:
   Music: Zene
   Load Error: A felkapott tartalmak nem tölthetők be.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Tartalom nyelve
       App Language: Alkalmazás nyelve
+    Platforms You Use: Használt platformok
   Context Menu Search Settings:
     Context Menu Search Settings: "Kijelölt szöveg keresése"
     Description: Válassza ki, mely keresőmotorok jelenjenek meg a kijelölt szövegre jobb gombbal kattintva. A keresések az alapértelmezett böngészőben nyílnak meg.
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz kattintson rá a jobb gombbal.
     Touch Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz érintse meg és tartsa lenyomva.
     Remote Description: A profilmenüben megtalálja a gyorsbeállításokat, a letöltéseket és az összes többi beállítást. Profilváltáshoz tartsa lenyomva.
+  Platforms:
+    Title: Milyen platformokat használsz?
+    Description: A YouTube mellett az OpenTubeX ezeken a platformokon is tud keresni és csatornákat követni. Töröld a jelölést azokról, amelyeket nem használsz, hogy ne legyenek útban. Ezt bármikor módosíthatod a Beállításokban.
 About:
   Project: Projekt
   Community: Közösség
@@ -2779,6 +2784,7 @@ Tooltips:
     Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
     Content Language: Az a nyelv, amelyre a YouTube lefordítja a videók címét és leírását, ha van fordításuk, és amelyet a dátumokhoz és számokhoz használ. Csak a helyi API-ra vonatkozik.
     Untranslated Languages: A „Nyelvek, amelyeken olvas” beállítás megtartja a más nyelvű videók címeinek, leírásainak és fejezeteinek, valamint a csatornák leírásainak YouTube-os fordítását. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A videó nyelve a hangjából származik, ha a YouTube megadja, egyébként a szövegből ismeri fel az alkalmazás. A csatornanevek mindig megtartják eredeti szövegüket.
+    Platforms You Use: Az OpenTubeX csak a bejelölt platformokhoz kínál keresést, csatornaoldalakat és követést. A többin követett csatornák mentve maradnak, és visszatérnek, amint újra bejelölöd a platformjukat.
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:

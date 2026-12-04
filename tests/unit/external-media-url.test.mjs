@@ -30,18 +30,21 @@ test('identifies YouTube download URLs without matching unrelated hosts', () => 
 })
 
 test('opens channel pages of supported platforms instead of playing them with yt-dlp', () => {
-  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/example'),
+  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/example', []),
     { path: '/external-channel', query: { platform: 'twitch', id: 'example' } })
-  assert.deepEqual(getExternalUrlRoute('https://peertube.example/c/example/videos'),
+  assert.deepEqual(getExternalUrlRoute('https://peertube.example/c/example/videos', []),
     { path: '/external-channel', query: { platform: 'peertube', id: 'example@peertube.example' } })
-  assert.deepEqual(getExternalUrlRoute('https://media.ccc.de/c/exc24'),
+  assert.deepEqual(getExternalUrlRoute('https://media.ccc.de/c/exc24', []),
     { path: '/external-channel', query: { platform: 'mediaccc', id: 'exc24' } })
-  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/example'),
+  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/example', []),
     { path: '/external-channel', query: { platform: 'dailymotion', id: 'example' } })
-  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/video/x123abc'),
+  assert.deepEqual(getExternalUrlRoute('https://www.dailymotion.com/video/x123abc', []),
     { path: '/external-media', query: { url: 'https://www.dailymotion.com/video/x123abc' } })
-  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/videos/123456789'),
+  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/videos/123456789', []),
     { path: '/external-media', query: { url: 'https://www.twitch.tv/videos/123456789' } })
+  // Channels of platforms the user doesn't use play like other sites
+  assert.deepEqual(getExternalUrlRoute('https://www.twitch.tv/example', ['twitch']),
+    { path: '/external-media', query: { url: 'https://www.twitch.tv/example' } })
 })
 
 test('can skip PeerTube channel paths, which other sites use too', () => {

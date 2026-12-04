@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate.
     Content Tabs: File pentru conținutul platformelor
     Unfollow: Nu mai urmări
+    Invalid Channel On Platforms: Introdu adresa unei pagini de canal de pe {platforms}.
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Limba conținutului
       App Language: Limba aplicației
+    Platforms You Use: Platforme pe care le folosești
   Context Menu Search Settings:
     Context Menu Search Settings: "Caută textul selectat"
     Description: Alegeți motoarele de căutare care apar când faceți clic dreapta pe textul selectat. Căutările se deschid în browserul implicit.
@@ -2022,6 +2024,9 @@ Tutorial:
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
     Remote Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Apăsați lung pe meniu pentru a schimba profilul.
+  Platforms:
+    Title: Ce platforme folosești?
+    Description: Pe lângă YouTube, OpenTubeX poate căuta și urmări canale pe aceste platforme. Debifează-le pe cele pe care nu le folosești, ca să nu te încurce. Poți schimba asta oricând din Setări.
 About:
   Project: Proiect
   Community: Comunitate
@@ -2833,6 +2838,7 @@ Tooltips:
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
     Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
+    Platforms You Use: OpenTubeX oferă căutare, pagini de canale și urmărire doar pentru platformele bifate. Canalele pe care le urmărești pe celelalte rămân salvate și revin după ce le bifezi din nou platforma.
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:

@@ -56,6 +56,14 @@ function withSyncLock(callback, ifAvailable = false) {
   return result
 }
 
+/**
+ * The followed Twitch channels are hidden while the user doesn't use Twitch,
+ * so the sync waits until they do again and then catches up since its last run.
+ */
+function isTwitchUnused() {
+  return store.getters.getDisabledPlatforms.includes('twitch')
+}
+
 /** @param {TwitchAccount} account */
 function throwIfAccountChanged(account) {
   if (getTwitchAccount()?.signInId !== account.signInId) throw new AccountChangedError()
@@ -97,7 +105,7 @@ async function syncFollows(account) {
   const localIdsAtRead = twitchIds()
   const remote = await withTwitchAccount(current => fetchTwitchFollowedChannels(appFetch, current.accessToken, current.id), account)
   throwIfAccountChanged(account)
-  if (!store.getters.getTwitchAccountSyncFollows) return false
+  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused()) return false
 
   // Twitch lists every follow, so an empty list means the account follows no one.
   const { added, removedIds, nextIds } = diffAccountChannels(getSyncState(account.signInId).follows, remote, twitchIds(), localIdsAtRead, { emptyMeansNone: true })
@@ -156,7 +164,7 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
         if (state.syncedAt !== 0) await updateSyncState(account.signInId, { follows: null, syncedAt: 0 })
         return
       }
-      if (Date.now() - state.syncedAt >= ifOlderThan) addedChannels = await syncFollows(account)
+      if (!isTwitchUnused() && Date.now() - state.syncedAt >= ifOlderThan) addedChannels = await syncFollows(account)
     } catch (error) {
       succeeded = false
       if (error instanceof AccountChangedError) return
@@ -180,7 +188,7 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
  * @returns {Promise<boolean> | null} null without follow sync, so the refresh need not wait
  */
 export function syncTwitchFollowsBeforeRefresh() {
-  if (!store.getters.getTwitchAccountSyncFollows || !getTwitchAccount()) return null
+  if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused() || !getTwitchAccount()) return null
   return syncWithTwitch({ ifOlderThan: MIN_SYNC_INTERVAL_MS, waitForOtherWork: false, refreshFeed: false })
 }
 
@@ -243,7 +251,7 @@ export function startTwitchFollowSync() {
   if (!supportsTwitchAccount) return
   startTwitchAccountChecks()
   store.watch(
-    () => [getTwitchAccount()?.signInId ?? '', store.getters.getTwitchAccountSyncFollows].join('\n'),
+    () => [getTwitchAccount()?.signInId ?? '', store.getters.getTwitchAccountSyncFollows, isTwitchUnused()].join('\n'),
     () => syncWithTwitch({ ifOlderThan: MIN_SYNC_INTERVAL_MS })
   )
   syncWithTwitch({ ifOlderThan: STARTUP_SYNC_INTERVAL_MS })

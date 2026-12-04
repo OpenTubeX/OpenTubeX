@@ -461,6 +461,7 @@ Subscriptions:
     Add Channel: Add Channel
     Search Or Paste Channel: Search or paste a channel address
     Invalid Channel: Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion or media.ccc.de.
+    Invalid Channel On Platforms: Enter the address of a channel page on {platforms}.
     Channel Not Found: There is no channel at this address.
     Channel Already Followed: You already follow this channel.
     Channel Could Not Be Loaded: The channel could not be loaded.
@@ -1050,6 +1051,7 @@ Settings:
     Fallback to Non-Preferred Backend on Failure: "Fallback to non-preferred backend on failure"
     Always Use Backup Media Server: Always use backup media server
     Enable Search Suggestions: "Enable search suggestions"
+    Platforms You Use: Platforms you use
     Open Deep Links In New Window: "Open URLs passed to OpenTubeX in a new window"
     Close Window With Last Tab: Close window when closing the last tab
     Switch to New Tabs: "Switch to new tabs"
@@ -2727,6 +2729,9 @@ Tutorial:
   Preferences:
     Title: Make it yours
     Description: Choose your theme, start page, and region. You can change these and more in Settings at any time.
+  Platforms:
+    Title: Which platforms do you use?
+    Description: Besides YouTube, OpenTubeX can search and follow channels on these platforms. Uncheck the ones you don't use to keep them out of your way. You can change this in Settings at any time.
   Playback:
     Title: Playback and privacy
     Description: Choose how videos play, whether OpenTubeX remembers what you watch, and which community add-ons it uses.
@@ -3899,6 +3904,7 @@ Tooltips:
     External Link Handling: |
       Choose the default behavior when a link, which cannot be opened in OpenTubeX, is clicked.
       By default OpenTubeX will open the clicked link in your default browser.
+    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again.
     Open Deep Links In New Window: URLs passed to OpenTubeX, such as by redirect
       browser extensions or command line arguments, are opened in a new window.
     Close Window With Last Tab: When off, closing the last tab opens a new tab instead,

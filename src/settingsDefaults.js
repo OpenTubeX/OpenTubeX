@@ -562,6 +562,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableRssFeeds: false,
     followedRssFeeds: [],
     followedChannels: [],
+    // Excluded rather than included platforms, so platforms added later are on
+    disabledPlatforms: [],
     twitchLiveNotifications: true,
     enableTwitchPage: true,
     rssHubInstance: '',

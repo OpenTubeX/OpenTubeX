@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli.
     Content Tabs: Tabiau cynnwys llwyfannau
     Unfollow: Dad-ddilyn
+    Invalid Channel On Platforms: Rhowch gyfeiriad tudalen sianel ar {platforms}.
 Trending:
   Music: Cerddoriaeth
   Load Error: Nid oedd modd llwytho Trendio.
@@ -737,6 +738,7 @@ Settings:
     Content Language:
       Content Language: Iaith y cynnwys
       App Language: Iaith yr ap
+    Platforms You Use: Llwyfannau rydych chi'n eu defnyddio
   Context Menu Search Settings:
     Context Menu Search Settings: "Chwilio’r testun a ddewiswyd"
     Description: Dewiswch pa beiriannau chwilio sy'n ymddangos pan fyddwch yn de-glicio testun a ddewiswyd. Mae chwiliadau'n agor yn eich porwr rhagosodedig.
@@ -2009,6 +2011,9 @@ Tutorial:
     Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. De-gliciwch arni i newid proffil.
     Touch Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Tapiwch a daliwch hi i newid proffil.
     Remote Description: Mae dewislen eich proffil yn cynnwys gosodiadau cyflym, llwythi i lawr a phob gosodiad arall. Pwyswch a daliwch hi i newid proffil.
+  Platforms:
+    Title: Pa lwyfannau ydych chi'n eu defnyddio?
+    Description: Yn ogystal â YouTube, gall OpenTubeX chwilio a dilyn sianeli ar y llwyfannau hyn. Dad-diciwch y rhai nad ydych chi'n eu defnyddio i'w cadw allan o'r ffordd. Gallwch newid hyn yn y Gosodiadau unrhyw bryd.
 About:
   Project: Prosiect
   Community: Cymuned
@@ -2816,6 +2821,7 @@ Tooltips:
     Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
     Content Language: Yr iaith y mae YouTube yn cyfieithu teitlau a disgrifiadau fideos iddi, os oes cyfieithiad, ac yn ei defnyddio ar gyfer dyddiadau a rhifau. Yn berthnasol i'r API lleol yn unig.
     Untranslated Languages: Mae "Ieithoedd rydych yn eu darllen" yn cadw cyfieithiadau YouTube o deitlau, disgrifiadau a phenodau fideos, ac o ddisgrifiadau sianeli, mewn ieithoedd eraill. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Daw iaith fideo o'i sain pan fydd YouTube yn ei henwi, fel arall caiff ei chanfod o'r testun. Mae enwau sianeli bob amser yn cadw eu testun gwreiddiol.
+    Platforms You Use: Mae OpenTubeX yn cynnig chwilio, tudalennau sianel a dilyn ar gyfer y llwyfannau sydd wedi'u ticio yn unig. Mae sianeli rydych chi'n eu dilyn ar y lleill yn cael eu cadw ac yn dod yn ôl unwaith y byddwch chi'n ticio eu llwyfan eto.
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:

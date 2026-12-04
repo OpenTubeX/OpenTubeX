@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää.
     Content Tabs: Alustojen sisällön välilehdet
     Unfollow: Lopeta seuraaminen
+    Invalid Channel On Platforms: Anna kanavasivun osoite palvelussa {platforms}.
 Trending:
   Music: Musiikki
   Load Error: Nousussa olevia videoita ei voitu ladata.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Sisällön kieli
       App Language: Sovelluksen kieli
+    Platforms You Use: Käyttämäsi alustat
   Context Menu Search Settings:
     Context Menu Search Settings: "Hae valitulla tekstillä"
     Description: Valitse hakukoneet, jotka näkyvät, kun napsautat valittua tekstiä hiiren kakkospainikkeella. Haut avautuvat oletusselaimessasi.
@@ -2002,6 +2004,9 @@ Tutorial:
     Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia napsauttamalla sitä hiiren kakkospainikkeella.
     Touch Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia painamalla sitä pitkään.
     Remote Description: Profiilivalikosta löydät pika-asetukset, lataukset ja kaikki muut asetukset. Vaihda profiilia pitämällä sitä painettuna.
+  Platforms:
+    Title: Mitä alustoja käytät?
+    Description: YouTuben lisäksi OpenTubeX voi hakea ja seurata kanavia näillä alustoilla. Poista valinta niiltä, joita et käytä, jotta ne eivät ole tiellä. Voit muuttaa tätä asetuksissa milloin tahansa.
 About:
   Project: Projekti
   Community: Yhteisö
@@ -2787,6 +2792,7 @@ Tooltips:
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: Kieli, jolle YouTube kääntää videoiden nimet ja kuvaukset, jos niille on käännös, ja jota se käyttää päivämäärissä ja määrissä. Koskee vain paikallista APIa.
     Untranslated Languages: ”Kielet, joita osaat lukea” säilyttää YouTuben käännökset muunkielisten videoiden nimistä, kuvauksista ja luvuista sekä muunkielisten kanavien kuvauksista. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Videon kieli saadaan sen äänestä, kun YouTube ilmoittaa sen, muuten se tunnistetaan tekstistä. Kanavien nimet näytetään aina alkuperäisinä.
+    Platforms You Use: OpenTubeX tarjoaa haun, kanavasivut ja seuraamisen vain valituille alustoille. Muilla alustoilla seuraamasi kanavat pysyvät tallessa ja palaavat, kun valitset niiden alustan uudelleen.
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:

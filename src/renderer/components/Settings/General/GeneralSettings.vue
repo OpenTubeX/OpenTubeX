@@ -440,6 +440,26 @@
           />
         </FtSettingsRow>
       </template>
+      <!-- Other platforms play through yt-dlp. With none, only YouTube is used. -->
+      <FtSettingsRow
+        v-if="supportsYtDlp"
+        :tooltip="t('Tooltips.General Settings.Platforms You Use')"
+        :title="t('Settings.General Settings.Platforms You Use')"
+        :icon="['fas', 'globe']"
+      >
+        <FtSelect
+          hide-label
+          multiple
+          :placeholder="t('Settings.General Settings.Platforms You Use')"
+          :empty-label="t('Global.None')"
+          :value="usedPlatforms"
+          setting-key="disabledPlatforms"
+          :select-names="PLATFORM_NAMES"
+          :select-values="PLATFORM_IDS"
+          :option-icons="PLATFORM_ICON_LIST"
+          @change="setEnabledPlatforms"
+        />
+      </FtSettingsRow>
     </div>
     <FtFlexBox class="confirmations">
       <FtCheckboxList
@@ -479,6 +499,8 @@ import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '..
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { getSharePlaylistId } from '../../../helpers/sharePlaylist'
 import { useLandingPageOptions } from '../../../composables/useLandingPageOptions'
+import { enabledPlatforms, setEnabledPlatforms } from '../../../helpers/enabledPlatforms'
+import { PLATFORM_ICONS, PLATFORMS } from '../../../../platforms/index'
 import {
   DATE_FORMAT_OPTIONS,
   TIME_FORMAT_OPTIONS,
@@ -526,6 +548,11 @@ const sharePlaylistId = computed(() => getSharePlaylistId() ?? '')
 function updateCheckForUpdates(value) {
   store.dispatch('updateCheckForUpdates', value)
 }
+
+const PLATFORM_IDS = PLATFORMS.map(platform => platform.id)
+const PLATFORM_NAMES = PLATFORMS.map(platform => platform.name)
+const PLATFORM_ICON_LIST = PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])
+const usedPlatforms = computed(() => enabledPlatforms.value.map(platform => platform.id))
 
 const CONFIRMATION_OPTIONS = [
   {

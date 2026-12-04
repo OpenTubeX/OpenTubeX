@@ -365,6 +365,7 @@ Subscriptions:
     Refresh Errors: No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals.
     Content Tabs: Pestanyes de contingut de plataformes
     Unfollow: Deixa de seguir
+    Invalid Channel On Platforms: Introduïu l'adreça d'una pàgina de canal de {platforms}.
 Channels:
   Load More Channels: "Carrega més canals"
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.
@@ -876,6 +877,7 @@ Settings:
     Content Language:
       Content Language: Idioma del contingut
       App Language: Idioma de l'aplicació
+    Platforms You Use: Plataformes que utilitzeu
   Context Menu Search Settings:
     Context Menu Search Settings: "Cerca el text seleccionat"
     Description: Trieu quins motors de cerca apareixen en fer clic dret al text seleccionat. Les cerques s'obren al navegador predeterminat.
@@ -2363,6 +2365,9 @@ Tutorial:
     Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Feu-hi clic dret per canviar de perfil.
     Touch Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
     Remote Description: El menú del perfil conté la configuració ràpida, les descàrregues i la resta de la configuració. Manteniu-lo premut per canviar de perfil.
+  Platforms:
+    Title: Quines plataformes utilitzeu?
+    Description: A més de YouTube, l'OpenTubeX pot cercar i seguir canals en aquestes plataformes. Desmarqueu les que no utilitzeu perquè no us facin nosa. Podeu canviar-ho a la Configuració en qualsevol moment.
 About:
   Project: Projecte
   Community: Comunitat
@@ -3327,6 +3332,7 @@ Tooltips:
     Share Menu Playlist: L’entrada de llista de reproducció del menú de compartir del sistema desa els vídeos en aquesta llista.
     Content Language: L'idioma al qual YouTube tradueix els títols i les descripcions dels vídeos, si en tenen traducció, i que fa servir per a les dates i els recomptes. Només s'aplica a l'API local.
     Untranslated Languages: «Llengües que llegiu» manté les traduccions de YouTube dels títols, les descripcions i els capítols dels vídeos, i de les descripcions dels canals, en altres llengües. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». La llengua d'un vídeo s'obté del seu àudio quan YouTube la indica; si no, es detecta a partir del text. Els noms dels canals sempre mantenen el text original.
+    Platforms You Use: L'OpenTubeX ofereix cerca, pàgines de canal i seguiment només per a les plataformes marcades. Els canals que seguiu a les altres es conserven i tornen quan torneu a marcar la seva plataforma.
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:

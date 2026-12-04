@@ -19,12 +19,12 @@
         </h2>
         <!-- Beside the title, like on the search page, and below it only when it doesn't fit -->
         <FtSelect
-          v-if="supportsPlatformFollows"
+          v-if="enabledPlatforms.length > 0"
           class="platformSelect"
           :value="selectedPlatform"
           :select-names="platformNames"
-          :select-values="PLATFORM_VALUES"
-          :option-icons="PLATFORM_OPTION_ICONS"
+          :select-values="platformValues"
+          :option-icons="platformOptionIcons"
           :placeholder="$t('Subscriptions.Platforms.Platform')"
           :icon="['fas', 'globe']"
           @change="changePlatform"
@@ -169,10 +169,10 @@
                 class="channelPlatform"
               >
                 <FtIcon
-                  :icon="PLATFORM_OPTION_ICONS[PLATFORM_VALUES.indexOf(entry.platform)] ?? ['fas', 'globe']"
+                  :icon="platformOptionIcons[platformValues.indexOf(entry.platform)] ?? ['fas', 'globe']"
                   aria-hidden="true"
                 />
-                {{ platformNames[PLATFORM_VALUES.indexOf(entry.platform)] ?? entry.platform }}
+                {{ platformNames[platformValues.indexOf(entry.platform)] ?? entry.platform }}
               </span>
             </div>
             <div
@@ -239,9 +239,9 @@ import { ctrlFHandler, getIconForSortPreference, showToast, throttle } from '../
 import {
   followChannelByUrl,
   getFollowedChannels,
-  PlatformChannelInputError,
-  supportsPlatformFollows
+  PlatformChannelInputError
 } from '../../helpers/platformFeed'
+import { enabledPlatforms } from '../../helpers/enabledPlatforms'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
 import {
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS as SORT_BY_OPTIONS,
@@ -311,12 +311,16 @@ const activeSubscriptionList = computed(() => {
 })
 
 const CHANNELS_PLATFORM_STORAGE_KEY = 'channelsPlatform'
-const PLATFORM_VALUES = ['all', 'youtube', ...PLATFORMS.map(platform => platform.id)]
-const PLATFORM_OPTION_ICONS = [['fas', 'globe'], ['fab', 'youtube'], ...PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])]
+const platformValues = computed(() => ['all', 'youtube', ...enabledPlatforms.value.map(platform => platform.id)])
+const platformOptionIcons = computed(() => [
+  ['fas', 'globe'],
+  ['fab', 'youtube'],
+  ...enabledPlatforms.value.map(platform => PLATFORM_ICONS[platform.id])
+])
 const platformNames = computed(() => [
   t('Subscriptions.Platforms.All Platforms'),
   'YouTube',
-  ...PLATFORMS.map(platform => platform.name)
+  ...enabledPlatforms.value.map(platform => platform.name)
 ])
 
 // The last platform shown stays selected for later visits, like on the search page
@@ -324,11 +328,11 @@ const platformNames = computed(() => [
 // Read once, so a choice made in another tab doesn't switch this page
 const storedPlatform = localStorage.getItem(CHANNELS_PLATFORM_STORAGE_KEY)
 const selectedPlatform = computed(() => {
-  if (!supportsPlatformFollows) return 'youtube'
+  if (enabledPlatforms.value.length === 0) return 'youtube'
   const requested = route.query.platform ?? storedPlatform
-  return PLATFORM_VALUES.includes(requested) ? requested : 'youtube'
+  return platformValues.value.includes(requested) ? requested : 'youtube'
 })
-const selectedPlatformName = computed(() => platformNames.value[PLATFORM_VALUES.indexOf(selectedPlatform.value)])
+const selectedPlatformName = computed(() => platformNames.value[platformValues.value.indexOf(selectedPlatform.value)])
 
 /**
  * @param {string} platform
@@ -494,9 +498,25 @@ const emptyMessage = computed(() => {
     : t('Subscriptions.Platforms.No Platform Channels', { platform: selectedPlatformName.value })
 })
 
-const emptyDescription = computed(() => selectedPlatform.value === 'all'
-  ? t('Subscriptions.Platforms.Description')
-  : t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value }))
+/** Whether the user uses only some of the other platforms, which texts listing them all would name */
+const usesSomePlatforms = computed(() => enabledPlatforms.value.length < PLATFORMS.length)
+
+/**
+ * The names of the platforms the user uses, like "Twitch and SoundCloud"
+ * @param {'conjunction' | 'disjunction'} type
+ */
+function formatEnabledPlatformNames(type) {
+  return new Intl.ListFormat([locale.value, 'en'], { type }).format(enabledPlatforms.value.map(platform => platform.name))
+}
+
+const emptyDescription = computed(() => {
+  if (selectedPlatform.value !== 'all') {
+    return t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value })
+  }
+  return usesSomePlatforms.value
+    ? t('Subscriptions.Platforms.Platform Description', { platform: formatEnabledPlatformNames('conjunction') })
+    : t('Subscriptions.Platforms.Description')
+})
 
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(channelList, {
   pageSize: channelsPerPage,
@@ -839,7 +859,9 @@ async function addChannel(text) {
   } catch (error) {
     if (!(error instanceof PlatformChannelInputError)) console.error('Failed to follow the channel', error)
     showError(error instanceof PlatformChannelInputError
-      ? t('Subscriptions.Platforms.Invalid Channel')
+      ? (usesSomePlatforms.value
+          ? t('Subscriptions.Platforms.Invalid Channel On Platforms', { platforms: formatEnabledPlatformNames('disjunction') })
+          : t('Subscriptions.Platforms.Invalid Channel'))
       : t('Subscriptions.Platforms.Channel Could Not Be Loaded'))
   } finally {
     isAdding.value = false

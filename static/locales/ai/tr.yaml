@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal yenilenemedi. | {count} kanal yenilenemedi.
     Content Tabs: Platform içeriği sekmeleri
     Unfollow: Takibi bırak
+    Invalid Channel On Platforms: "{platforms} üzerindeki bir kanal sayfasının adresini girin."
 Trending:
   Music: Müzik
   Load Error: Öne çıkanlar yüklenemedi.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: İçerik dili
       App Language: Uygulama dili
+    Platforms You Use: Kullandığınız platformlar
   Context Menu Search Settings:
     Context Menu Search Settings: "Seçili metni ara"
     Description: Seçili metne sağ tıkladığınızda görünecek arama motorlarını seçin. Aramalar varsayılan tarayıcınızda açılır.
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye sağ tıklayın.
     Touch Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye dokunup basılı tutun.
     Remote Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye basılı tutun.
+  Platforms:
+    Title: Hangi platformları kullanıyorsunuz?
+    Description: OpenTubeX, YouTube'un yanı sıra bu platformlarda da arama yapabilir ve kanalları takip edebilir. Kullanmadıklarınızın işaretini kaldırarak onları aradan çıkarın. Bunu Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.
 About:
   Project: Proje
   Community: Topluluk
@@ -2778,6 +2783,7 @@ Tooltips:
     Share Menu Playlist: Sistem paylaşım menüsündeki oynatma listesi girişi videoları bu oynatma listesine kaydeder.
     Content Language: YouTube'un video başlıklarını ve açıklamalarını, çevirileri varsa, çevirdiği ve tarihler ile sayılar için kullandığı dil. Yalnızca yerel API için geçerlidir.
     Untranslated Languages: "\"Okuyabildiğiniz Diller\", diğer dillerdeki video başlıkları, açıklamaları ve bölümleri ile kanal açıklamaları için YouTube'un çevirilerini korur. Uygulama dilini, içerik dilini ve \"Çeviri\" altında eklenen dilleri okuyabildiğiniz kabul edilir. Bir videonun dili, YouTube belirttiğinde sesinden alınır, aksi halde metinden algılanır. Kanal adları her zaman orijinal metinlerini korur."
+    Platforms You Use: OpenTubeX arama, kanal sayfaları ve takip etmeyi yalnızca işaretli platformlar için sunar. Diğerlerinde takip ettiğiniz kanallar kayıtlı kalır ve platformlarını yeniden işaretlediğinizde geri gelir.
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli algılandığında çalıştırılacak betik dosyasının yolu. OpenTubeX betiğin tamamlanmasını bekler ve videoyu yeniden yükler. Yedek arka uç etkinse yalnızca yedek arka uç da başarısız olduğunda çalışır.
   Player Settings:

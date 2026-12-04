@@ -822,7 +822,8 @@ import { usePlatformFeedAutoRefresh } from './composables/usePlatformFeedAutoRef
 import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
 import { startTwitchLiveNotifications } from './helpers/platformFeed'
 import { getTabLink } from './helpers/platformPageLinks'
-import { findPlatformChannel, getPlatformChannelRoute } from '../platforms/index'
+import { getPlatformChannelRoute } from '../platforms/index'
+import { findEnabledPlatformChannel } from './helpers/enabledPlatforms'
 import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
@@ -4966,13 +4967,13 @@ function handleLinkClick(event, link) {
 }
 
 /**
- * Links to channels of supported platforms, e.g. in a channel's About tab,
- * open their channel page like YouTube links do. PeerTube channel paths are
+ * Links to channels of the platforms the user uses, e.g. in a channel's About
+ * tab, open their channel page like YouTube links do. PeerTube channel paths are
  * left to the browser, as other sites use them too.
  * @param {string} href
  */
 function getLinkedPlatformChannel(href) {
-  return supportsYtDlp ? findPlatformChannel(href, { anyHost: false }) : null
+  return findEnabledPlatformChannel(href, { anyHost: false })
 }
 
 async function handleYoutubeLink(href, {
@@ -5129,7 +5130,7 @@ function enableOpenUrl() {
     if (!url) return
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
-      const route = getExternalUrlRoute(url)
+      const route = getExternalUrlRoute(url, store.getters.getDisabledPlatforms)
       if (tabId) navigation.push(tabId, route)
       else openInternalPath(route)
       return
@@ -5150,7 +5151,7 @@ function enableOpenUrl() {
  * @param {boolean} [doCreateNewTab]
  */
 function openExternalMedia(url, doCreateNewTab = false) {
-  return openInternalPath({ ...getExternalUrlRoute(url), doCreateNewTab })
+  return openInternalPath({ ...getExternalUrlRoute(url, store.getters.getDisabledPlatforms), doCreateNewTab })
 }
 
 // Autolinker, which finds the links, would otherwise load with the app's startup bundle.

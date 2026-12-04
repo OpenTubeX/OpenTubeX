@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu.
     Content Tabs: Plataformetako edukiaren fitxak
     Unfollow: Utzi jarraitzeari
+    Invalid Channel On Platforms: Idatzi {platforms} plataformako kanal-orri baten helbidea.
 Trending:
   Music: Musika
   Load Error: Ezin izan dira joerak kargatu.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza
+    Platforms You Use: Erabiltzen dituzun plataformak
   Context Menu Search Settings:
     Context Menu Search Settings: "Bilatu hautatutako testua"
     Description: Aukeratu hautatutako testuan eskuineko klik egitean agertuko diren bilaketa-motorrak. Bilaketak arakatzaile lehenetsian irekiko dira.
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
     Remote Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Eduki sakatuta profilez aldatzeko.
+  Platforms:
+    Title: Zer plataforma erabiltzen dituzu?
+    Description: YouTubez gain, OpenTubeX-ek plataforma hauetan bilatu eta kanalak jarrai ditzake. Kendu marka erabiltzen ez dituzunei, traba egin ez dezaten. Ezarpenetan alda dezakezu edonoiz.
 About:
   Project: Proiektua
   Community: Komunitatea
@@ -2788,6 +2793,7 @@ Tooltips:
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
     Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
+    Platforms You Use: OpenTubeX-ek bilaketa, kanal-orriak eta jarraipena markatutako plataformetarako soilik eskaintzen ditu. Besteetan jarraitzen dituzun kanalak gordeta geratzen dira eta itzuli egiten dira haien plataforma berriro markatzen duzunean.
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:

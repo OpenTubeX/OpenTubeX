@@ -63,6 +63,9 @@ export const SHARED_ONLY_SETTINGS = new Set([
   'enableUploadNotifications',
   'commentReplyNotifications',
   'twitchLiveNotifications',
+  // Hides the followed channels of other platforms from the refreshes and
+  // notifications above, so it's shared like the channels themselves.
+  'disabledPlatforms',
   'enableClosedAppSubscriptionRefresh',
   'ytDlpMaxConcurrentDownloads',
   'ytDlpDownloadBandwidthLimit',

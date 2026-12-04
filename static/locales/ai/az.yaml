@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi.
     Content Tabs: Platforma məzmunu vərəqləri
     Unfollow: İzləməni dayandır
+    Invalid Channel On Platforms: "{platforms} üzərində kanal səhifəsinin ünvanını daxil edin."
 Channels:
   Load More Channels: Daha çox kanal yüklə
 Trending:
@@ -738,6 +739,7 @@ Settings:
     Content Language:
       Content Language: Məzmun dili
       App Language: Tətbiq dili
+    Platforms You Use: İstifadə etdiyiniz platformalar
   Context Menu Search Settings:
     Context Menu Search Settings: "Seçilmiş mətni axtar"
     Description: Seçilmiş mətnə sağ kliklədikdə görünəcək axtarış sistemlərini seçin. Axtarışlar ilkin brauzerinizdə açılır.
@@ -2002,6 +2004,9 @@ Tutorial:
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.
     Remote Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onu basıb saxlayın.
+  Platforms:
+    Title: Hansı platformalardan istifadə edirsiniz?
+    Description: YouTube ilə yanaşı, OpenTubeX bu platformalarda axtarış edə və kanalları izləyə bilər. İstifadə etmədiklərinizin işarəsini götürün ki, mane olmasınlar. Bunu istənilən vaxt Parametrlərdə dəyişə bilərsiniz.
 About:
   Project: Layihə
   Community: İcma
@@ -2791,6 +2796,7 @@ Tooltips:
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
     Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
+    Platforms You Use: OpenTubeX axtarış, kanal səhifələri və izləməni yalnız işarələnmiş platformalar üçün təklif edir. Digərlərində izlədiyiniz kanallar saxlanılır və platformasını yenidən işarələdikdə geri qayıdır.
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:

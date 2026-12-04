@@ -43,11 +43,14 @@ export function shouldOpenExternalMediaUrl(value, invidiousInstanceUrl = '') {
 
 /**
  * The in-app page of a URL from another site: the channel page for channels of
- * supported platforms, which yt-dlp would play as their live stream or first
- * upload, and yt-dlp playback for everything else.
+ * the platforms the user uses, which yt-dlp would play as their live stream or
+ * first upload, and yt-dlp playback for everything else.
  * @param {string} url
+ * @param {string[]} disabledPlatforms the platforms the user doesn't use
  */
-export function getExternalUrlRoute(url) {
+export function getExternalUrlRoute(url, disabledPlatforms) {
   const channel = findPlatformChannel(url)
-  return channel ? getPlatformChannelRoute(channel.platform, channel.id) : { path: '/external-media', query: { url } }
+  return channel && !disabledPlatforms.includes(channel.platform)
+    ? getPlatformChannelRoute(channel.platform, channel.id)
+    : { path: '/external-media', query: { url } }
 }

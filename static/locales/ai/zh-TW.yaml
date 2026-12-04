@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} 個頻道無法重新整理。'
     Content Tabs: 平台內容分頁
     Unfollow: 取消追隨
+    Invalid Channel On Platforms: 請輸入 {platforms} 上的頻道頁面網址。
 Trending:
   Music: 音樂
   Load Error: 無法載入熱門趨勢。
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: 內容語言
       App Language: 應用程式語言
+    Platforms You Use: 你使用的平台
   Context Menu Search Settings:
     Context Menu Search Settings: "搜尋選取的文字"
     Description: 選擇在已選取文字上按一下滑鼠右鍵時顯示的搜尋引擎。搜尋結果會在預設瀏覽器中開啟。
@@ -1999,6 +2001,9 @@ Tutorial:
     Description: 設定檔選單包含快速設定、下載及所有其他設定。按右鍵即可切換設定檔。
     Touch Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
     Remote Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
+  Platforms:
+    Title: 你使用哪些平台？
+    Description: 除了 YouTube，OpenTubeX 也能在這些平台上搜尋與追蹤頻道。取消勾選你不使用的平台，讓它們不再礙事。你可以隨時在設定中變更。
 About:
   Project: 專案
   Community: 社群
@@ -2781,6 +2786,7 @@ Tooltips:
     Share Menu Playlist: 系統分享選單中的播放清單項目會將影片儲存至此播放清單。
     Content Language: YouTube 將影片標題和說明翻譯成的語言（若有翻譯），也用於日期和數量。僅適用於本機 API。
     Untranslated Languages: 「您看得懂的語言」會對其他語言的影片標題、說明與章節，以及頻道說明保留 YouTube 的翻譯。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。YouTube 標明音訊語言時，影片語言取自音訊，否則依文字偵測。頻道名稱一律保留原文。
+    Platforms You Use: OpenTubeX 只為勾選的平台提供搜尋、頻道頁面與追蹤功能。你在其他平台上追蹤的頻道會保留，重新勾選其平台後就會回來。
   Proxy Settings:
     IP Block Recovery Script Path: 偵測到 IP 封鎖時要執行的指令碼檔案路徑。OpenTubeX 會等候指令碼執行完畢，再重新載入影片。若已啟用備援功能，則僅在備援也失敗時執行。
   Player Settings:

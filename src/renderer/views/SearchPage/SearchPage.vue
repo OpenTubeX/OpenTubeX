@@ -17,7 +17,7 @@
           {{ t("Search Filters.Search Results") }}
         </h2>
         <div
-          v-if="supportsYtDlp"
+          v-if="enabledPlatforms.length > 0"
           class="searchControls"
         >
           <div class="searchControl">
@@ -241,7 +241,8 @@ import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '..
 import { ytDlp } from '../../helpers/ytDlp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getPlatform, PLATFORM_ICONS, PLATFORMS } from '../../../platforms/index'
+import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
+import { enabledPlatforms, isPlatformEnabled } from '../../helpers/enabledPlatforms'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -250,13 +251,12 @@ const router = useRouter()
 const SEARCH_PLATFORM_STORAGE_KEY = 'searchPlatform'
 // The last platform searched stays selected for later searches
 const searchPlatform = computed(() => {
-  if (!supportsYtDlp) return 'youtube'
   const requested = route.query.platform ?? localStorage.getItem(SEARCH_PLATFORM_STORAGE_KEY)
-  return getPlatform(requested) ? requested : 'youtube'
+  return isPlatformEnabled(requested) ? requested : 'youtube'
 })
-const searchPlatformValues = ['youtube', ...PLATFORMS.map(platform => platform.id)]
-const searchPlatformNames = ['YouTube', ...PLATFORMS.map(platform => platform.name)]
-const searchPlatformIcons = [['fab', 'youtube'], ...PLATFORMS.map(platform => PLATFORM_ICONS[platform.id])]
+const searchPlatformValues = computed(() => ['youtube', ...enabledPlatforms.value.map(platform => platform.id)])
+const searchPlatformNames = computed(() => ['YouTube', ...enabledPlatforms.value.map(platform => platform.name)])
+const searchPlatformIcons = computed(() => [['fab', 'youtube'], ...enabledPlatforms.value.map(platform => PLATFORM_ICONS[platform.id])])
 // Searches on YouTube have none
 const platform = computed(() => getPlatform(searchPlatform.value))
 
@@ -392,7 +392,8 @@ watch(shownResults, () => {
 
 watch(minimumViews, () => loadMoreIfFewVisible())
 
-watch(route, () => {
+// Also searches YouTube once the platform searched is no longer used
+watch([route, searchPlatform], () => {
   const query_ = route.params.query.trim()
   const searchSettings = getRouteSearchSettings()
 
