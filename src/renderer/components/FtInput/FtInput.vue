@@ -612,10 +612,10 @@ const clearButtonInset = ref(0)
 /** @type {ResizeObserver | null} */
 let clearButtonObserver = null
 // The content box also changes with the padding, such as in another layout.
-watch(showClearButton, shown => {
+// A field can mount with text, before its input exists.
+watch([showClearButton, inputRef], ([shown, input]) => {
   clearButtonObserver?.disconnect()
   clearButtonObserver = null
-  const input = inputRef.value
   if (!shown || !input) return
   clearButtonObserver = new ResizeObserver(() => {
     const style = getComputedStyle(input)
