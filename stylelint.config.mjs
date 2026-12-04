@@ -11,7 +11,7 @@ const UNIVERSAL_COMPOUND = String.raw`(?:\*|::?(?!is\(|where\(|has\(|deep\(|glob
 // compounds like `* + *` or `:not(.a) ~ *` makes it restyle the contents of siblings too. Together they
 // restyle all siblings of every removed element and their contents, such as each row of a long list
 // when one is dismissed.
-const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVERSAL_COMPOUND}\s*[+~]\s*${UNIVERSAL_COMPOUND}(?=$|[\s>+~),])|[+~]\s*${UNIVERSAL_COMPOUND}\s*$`)
+const UNIVERSAL_SIBLING_SELECTOR = new RegExp(String.raw`(?:^|[\s>+~(,])${UNIVERSAL_COMPOUND}\s*[+~]\s*${UNIVERSAL_COMPOUND}(?=$|[\s>+~),])|[+~]\s*${UNIVERSAL_COMPOUND}\s*$|:deep\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*[+~]\s*${UNIVERSAL_COMPOUND}\s*\)\s*$`)
 
 /** @type {import('stylelint').Config} */
 export default {

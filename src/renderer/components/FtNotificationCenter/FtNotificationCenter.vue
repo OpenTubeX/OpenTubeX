@@ -183,7 +183,13 @@ function applyPendingChanges(value) {
 function trackPendingChange(pending, ids, save) {
   ids.forEach(id => pending.add(id))
   setEntries(entries.value)
-  save().finally(() => ids.forEach(id => pending.delete(id)))
+  save()
+    .finally(() => ids.forEach(id => pending.delete(id)))
+    // The list would keep showing a change that was not saved.
+    .catch(async (error) => {
+      console.error('Failed to update the notification history', error)
+      setEntries(await notificationHistory.list())
+    })
 }
 
 /**
