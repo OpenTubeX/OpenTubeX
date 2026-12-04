@@ -699,6 +699,51 @@ final class AppTests: XCTestCase {
         add(attachment)
     }
 
+    func testLegacyFormatPlayback() async throws {
+        try await openApplication()
+        try await closeEarlierPlayers()
+        let format = try await evaluate("testStore.getters.getDefaultVideoFormat") as? String ?? "dash"
+        let fallback = try await evaluate("testStore.getters.getPlaybackEngineFallback") as? Bool ?? true
+        let restore = {
+            _ = try? await self.webView.callPageScript("await testStore.dispatch('updateDefaultVideoFormat', format); await testStore.dispatch('updatePlaybackEngineFallback', fallback)",
+                                                       arguments: ["format": format, "fallback": fallback])
+        }
+        do {
+            // Without the fallback, a stream the built-in engine can't play shows
+            // an error instead of playing through yt-dlp.
+            _ = try await webView.callPageScript("await testStore.dispatch('updateDefaultVideoFormat', 'legacy'); await testStore.dispatch('updatePlaybackEngineFallback', false)")
+            _ = try await evaluate("testRouter.push('/watch/jNQXAC9IVRw?oneTimeTimestamp=0'); true")
+            let loading = "Loading video jNQXAC9IVRw from built-in extraction:"
+            try await waitForPlayback("iosTestMessages.some(message => message.startsWith('\(loading)'))")
+            // Only the visionOS streams come with legacy formats. Without them, the video plays the SABR streams.
+            let legacyFormatsExtracted = try await evaluate("""
+                (() => {
+                    const find = vnode => {
+                        const watch = vnode?.component?.type?.name === 'Watch' && vnode.component.proxy
+                        if (watch?.videoId === 'jNQXAC9IVRw') return watch
+                        return (vnode?.component?.subTree && find(vnode.component.subTree)) ||
+                            (Array.isArray(vnode?.children) ? vnode.children : []).map(find).find(Boolean)
+                    }
+                    return find(document.querySelector('#app').__vue_app__._container._vnode).legacyFormats.length > 0
+                })()
+                """) as? Bool
+            try XCTSkipUnless(legacyFormatsExtracted == true, "YouTube served the SABR streams, which have no legacy formats")
+            let legacy = try await evaluate("iosTestMessages.some(message => message.startsWith('\(loading) legacy'))") as? Bool
+            XCTAssertEqual(legacy, true, "The player chose another format although legacy formats were extracted")
+            // WebKit rejects googlevideo's progressive streams, so they play from the native media scheme
+            try await waitForPlayback("iosVisibleVideo()?.currentSrc.startsWith('capacitor://localhost/_opentubex_media/') && iosVisibleVideo().readyState >= 2")
+            _ = try await webView.callPageScript("await iosVisibleVideo().play()")
+            try await wait("iosVisibleVideo().currentTime > 2", timeout: 30)
+            _ = try await evaluate("iosVisibleVideo().currentTime = 8; true")
+            try await wait("iosVisibleVideo().currentTime >= 8 && !iosVisibleVideo().seeking", timeout: 30)
+            _ = try await evaluate("iosVisibleVideo().pause(); true")
+        } catch {
+            await restore()
+            throw error
+        }
+        await restore()
+    }
+
     /// Closes the players that earlier tests leave playing on in the mini player
     /// behind other pages, also one that docks only after the first check.
     /// Cached pages keep their hidden players, so tests then find their own

@@ -18,6 +18,20 @@ export function isIOSNativeMediaUrl(url) {
     (TWITCH_RECORDING_HOST.test(host) && TWITCH_RECORDING_PATH.test(url.pathname))
 }
 
+/**
+ * WebKit's media element rejects googlevideo's progressive streams on iOS
+ * (MEDIA_ERR_SRC_NOT_SUPPORTED), so legacy formats play from the native media
+ * scheme, like yt-dlp's formats, with the identity of the DASH streams.
+ * @param {string} url
+ * @param {(formats: { url: string, http_headers: Record<string, string> }[]) => Promise<string[]>} registerMedia
+ * @returns {Promise<string>} the URL for the media element
+ */
+export async function getIOSMediaElementUrl(url, registerMedia) {
+  if (!isIOSNativeMediaUrl(new URL(url))) return url
+  const [localUrl] = await registerMedia([{ url, http_headers: { 'User-Agent': DESKTOP_USER_AGENT } }])
+  return localUrl
+}
+
 /** Stream HLS manifests/segments through the same native transport as SABR.
  * Shaka invokes the plugin again on retries, so each attempt gets a fresh URL.
  * `parse` performs the WebView requests, Shaka's fetch plugin by default.
