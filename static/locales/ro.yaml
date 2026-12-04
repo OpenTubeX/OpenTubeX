@@ -1,312 +1,374 @@
 # Put the name of your locale in the same language
-Locale Name: 'Română'
-
+Locale Name: Română
 # Webkit Menu Bar
-File: 'Filă'
-Quit: 'Ieșire'
-Edit: 'Editare'
-Undo: 'Anulare'
-Redo: 'Refacere'
-Cut: 'Tăiați'
-Copy: 'Copiere'
-Paste: 'Lipire'
-Delete: 'Ștergeți'
-Select all: 'Selectați toate'
-Toggle Developer Tools: 'Comută instrumentele pentru dezvoltatori'
-Actual size: 'Mărimea actuală'
-Zoom in: 'Mărire'
-Zoom out: 'Micșorare'
-Toggle fullscreen: 'Comutați ecranul complet'
-Window: 'Fereastră'
-Minimize: 'Minimizare'
-Close: 'Închideți'
-Back: 'Înapoi'
-Forward: 'Înainte'
-
+File: Filă
+New Window: Fereastră nouă
+Preferences: Preferințe
+Quit: Ieșire
+Edit: Editare
+Undo: Anulare
+Redo: Refacere
+Cut: Tăiați
+Copy: Copiere
+Paste: Lipire
+Delete: Ștergeți
+Select all: Selectați toate
+Toggle Developer Tools: Comută instrumentele pentru dezvoltatori
+Actual size: Mărimea actuală
+Zoom in: Mărire
+Zoom out: Micșorare
+Toggle fullscreen: Comutați ecranul complet
+Window: Fereastră
+Minimize: Minimizare
+Close: Închideți
+Compact side navigation: Navigatie Compacta pe o parte
+Expand side navigation: Extinde meniul de navigare lateral
+Back: Înapoi
+Forward: Înainte
+Right-click or hold to see history: Clic dreapta sau apasă lung pentru a vedea istoricul
+Open New Window: Deschide fereastră nouă
+Go to page: Mergeți la {page}
+Close Banner: Închideți bannerul
+Download From Site: Descărcați de pe site
+Are you sure you want to open this link?: Sigur vrei să deschizi acest link?
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Videoclipuri'
+  Videos: Videoclipuri
   Shorts: Shorturi
   Live: Liveuri
   Posts: Postări
   Sort By: Sortează după
   Counts:
     Video Count: 1 videoclip | {count} videoclipuri
+    Channel Count: 1 canal | {count} canale
     Subscriber Count: 1 abonat | {count} de abonați
     View Count: 1 vizionare | {count} vizionări
-    Channel Count: 1 canal | {count} canale
-    Watching Count: 1 se uită | {count} se uită
-    Comment Count: 1 comentariu | {count} comentarii
     Like Count: 1 apreciere | {count} aprecieri
-Version {versionNumber} is now available!  Click for more details: 'Versiunea {versionNumber} este acum disponibilă!  Click pentru mai multe detalii'
-Download From Site: 'Descărcați de pe site'
-
+    Comment Count: 1 comentariu | {count} comentarii
+    Watching Count: 1 se uită | {count} se uită
 # Search Bar
-Search / Go to URL: 'Căutare / Accesați URL-ul'
-  # In Filter Button
+Search / Go to URL: Căutare / Accesați URL-ul
+Search Bar:
+  Clear Input: Ștergeți intrarea
+  Remove: Șterge
+  Open Search Container: Deschide containerul de căutare
+  Search: Căutare
+Search character limit: Căutarea are mai mult de {searchCharacterLimit} caractere
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8K
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Subtitrări
+    New: Noi
+    3D: 3D
+    # Aria labels
+    Closed Captions: Subtitrări Complexe
+# In Filter Button
 Search Filters:
-  Search Filters: 'Filtre de căutare'
+  Search Filters: Filtre de căutare
   Prioritize:
-    Most Relevant: 'Cele mai relevante'
     Prioritize: Bigyang-priyoridad
+    Most Relevant: Cele mai relevante
     Popularity: Kasikatan
   Time:
-    Time: 'Timp'
-    Any Time: 'Oricând'
-    Today: 'Astăzi'
-    This Week: 'Săptămâna aceasta'
-    This Month: 'Luna aceasta'
-    This Year: 'Anul acesta'
+    Time: Timp
+    Any Time: Oricând
+    Today: Astăzi
+    This Week: Săptămâna aceasta
+    This Month: Luna aceasta
+    This Year: Anul acesta
   Type:
-    Type: 'Tip'
-    All Types: 'Toate tipurile'
-    Videos: 'Videoclipuri'
-    Channels: 'Canale'
-    #& Playlists
+    Type: Tip
+    All Types: Toate tipurile
+    Videos: Videoclipuri
+    Channels: Canale
     Movies: Filme
+  #& Playlists
   Duration:
-    Duration: 'Durată'
-    All Durations: 'Toate duratele'
-    '< 3 minutes': '< 3 minute'
-    '> 20 minutes': '> 20 minute'
+    Duration: Durată
+    All Durations: Toate duratele
+    '< 3 minutes': < 3 minute
     '3 - 20 minutes': 3 - 20 minute
-  Search Results: 'Rezultatele căutării'
-  Fetching results. Please wait: 'Se obțin rezultatele. Vă rugăm să așteptați'
-  Fetch more results: 'Obțineți mai multe rezultate'
-# Sidebar
-  There are no more results for this search: Nu mai există rezultate pentru această căutare
+    '> 20 minutes': '> 20 minute'
   Features:
     Features: Caracteristici
     HD: HD
+    Subtitles: Subtitrări
+    Creative Commons: Creative Commons
     3D: 3D
     Live: În direct
     4K: 4K
-    Subtitles: Subtitrări
+    360 Video: Video 360
     Location: Locație
     HDR: HDR
     VR180: VR180
-    360 Video: Video 360
-    Creative Commons: Creative Commons
+  # On Search Page
+  Search Results: Rezultatele căutării
+  Fetching results. Please wait: Se obțin rezultatele. Vă rugăm să așteptați
+  Fetch more results: Obțineți mai multe rezultate
+  There are no more results for this search: Nu mai există rezultate pentru această căutare
   Clear Filters: Șterge filtrele
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'Abonamente'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Lista dvs. de abonamente este momentan goală. Dacă vreți să importați abonamente, vă puteți duce la setări de date și să selectați Importă Anonamente sau puteți căuta un canal și să vă abonați la el.'
-  Load More Videos: Încarcă mai mult
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Acest profil are un număr mare de abonamente.  Se forțează RSS pentru a evita limitarea vitezei
-  Error Channels: Canale cu erori
-  Empty Channels: Canalele abonate nu conțin momentan niciun videoclip.
+  # On Subscriptions Page
+  Subscriptions: Abonamente
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Acest profil are un număr mare de abonamente.  Se forțează RSS pentru a evita limitarea vitezei
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Lista dvs. de abonamente este momentan goală. Dacă vreți să importați abonamente, vă puteți duce la setări de date și să selectați Importă Anonamente sau puteți căuta un canal și să vă abonați la el.
   Disabled Automatic Fetching: Ați dezactivat preluarea automată a abonamentelor. Reîmprospătați abonamentele pentru a le vedea aici.
-  Subscriptions Tabs: Filele Abonamente
-  All Subscription Tabs Hidden: Toate filele de abonament sunt ascunse. Pentru a vedea conținutul aici, vă rugăm să afișați unele file din secțiunea "{subsection}” din "{settingsSection}”.
+  Empty Channels: Canalele abonate nu conțin momentan niciun videoclip.
   Empty Posts: Canalele tale abonate nu au momentan nicio postare.
+  Load More Videos: Încarcă mai mult
   Load More Posts: Încarcă mai multe postări
+  Subscriptions Tabs: Filele Abonamente
+  All Subscription Tabs Hidden: 'Toate filele de abonament sunt ascunse. Pentru a vedea conținutul aici, vă rugăm să afișați unele file din secțiunea "{subsection}” din "{settingsSection}”.'
   Posts:
     RSS Message: YouTube nu oferă fluxuri RSS pentru postări. Dezactivează setarea „{rssSetting}” pentru a vizualiza postările sau activează setarea „{hideSetting}” pentru a ascunde această filă.
+More: Mai multe
+Channels:
+  Channels: Canale
+  Title: Listă de canale
+  Search bar placeholder: Caută canale
+  Count: '{number} canal(e) găsit(e).'
+  Empty: Lista ta de canale este goală.
+  Unsubscribe Prompt: Ești sigur că dorești să te dezabonezi de la "{channelName}"?
 Trending:
-  Trending: 'Tendințe'
-  Trending Tabs: File în tendințe
+  Trending: Tendințe
   Gaming: Gaming
   Sports: Sport
-Most Popular: 'Cele mai populare'
-Playlists: 'Liste de redare'
+  Trending Tabs: File în tendințe
+Most Popular: Cele mai populare
+Feed:
+  Feed Last Updated: '{feedName} ultima actualizare a fluxului: {date}'
+  Refresh Feed: Reîmprospătează {subscriptionName}
+Playlists: Liste de redare
 User Playlists:
-  Your Playlists: 'Listele tale de redare'
-  Search bar placeholder: Căutați liste de redare
-  Empty Search Message: Nu există videoclipuri în această listă de redare care să corespundă căutării dvs
-  Move Video Down: Mutați videoclipul în jos
-  Enable Quick Bookmark With This Playlist: Activați marcajul rapid cu această listă de redare
-  Sort By:
-    NameDescending: Z-A
-    LatestCreatedFirst: Data la care a fost creat (Cel mai nou)
-    NameAscending: A-Z
-    LatestUpdatedFirst: Data la care a fost actualizat (Cel mai nou)
-    EarliestCreatedFirst: Data la care a fost creat (Cel mai vechi)
-    LatestPlayedFirst: Data la care a fost redat (Cel mai nou)
-    EarliestUpdatedFirst: Data la care a fost actualizat (Cel mai vechi)
-    EarliestPlayedFirst: Data la care a fost redat (Cel mai vechi)
-  This playlist currently has no videos.: Această listă de redare nu are în prezent niciun videoclip.
+  Your Playlists: Listele tale de redare
   You have no playlists. Click on the create new playlist button to create a new one.: Nu aveți liste de redare. Faceți clic pe butonul de creare a unei noi liste de redare pentru a crea una nouă.
+  Empty Search Message: Nu există videoclipuri în această listă de redare care să corespundă căutării dvs
+  Search bar placeholder: Căutați liste de redare
   Playlists with Matching Videos: Liste de redare cu videoclipuri corespunzătoare
-  AddVideoPrompt:
-    Select a playlist to add your N videos to: Selectați o listă de redare la care să adăugați videoclipul dvs. | Selectați o listă de redare la care să adăugați videoclipurile {videoCount}
-    Added {count} Times: Deja adăugat | Adăugat {count} ori
-    Allow Adding Duplicate Video(s): Permiteți adăugarea de videoclipuri duplicat(e)
-    Save: Salvează
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Videoclipuri vor fi adăugate'
-    Toast:
-      You haven't selected any playlist yet.: Nu ați selectat încă nicio listă de redare.
-      "Video(s) added to {playlistCount} playlists": "Video(uri) adăugat(e) la un playlist | Video(uri) adăugat(e) la playlistul {playlistCount}"
-    N playlists selected: '{playlistCount} Selectat'
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} Videoclipuri deja adăugate'
-    Search in Playlists: Caută in listele de redare
-  Cancel: Anulare
-  Edit Playlist Info: Editați informațiile despre lista de redare
-  Copy Playlist: Copiați lista de redare
-  Remove Watched Videos: Eliminați videoclipurile vizionate
+  This playlist is private or does not exist.: Această listă de redare este privată sau nu există.
+  This playlist currently has no videos.: Această listă de redare nu are în prezent niciun videoclip.
   Create New Playlist: Creați o nouă listă de redare
   Add to Playlist: Adăugați la lista de redare
   Add to Favorites: Adaugă la {playlistName}
   Remove from Favorites: Eliminați din {playlistName}
   Move Video Up: Mutați videoclipul în sus
+  Move Video Down: Mutați videoclipul în jos
+  Move Video to the Top: Mută videoclipul sus
+  Move Video to the Bottom: Mută videoclipul jos
   Remove from Playlist: Eliminați din lista de redare
   Playlist Name: Numele listei de redare
   Playlist Description: Descrierea listei de redare
   Save Changes: Salvați modificările
+  Cancel: Anulare
+  Edit Playlist Info: Editați informațiile despre lista de redare
+  Copy Playlist: Copiați lista de redare
+  Remove Duplicate Videos: Șterge videoclipurile duplicate
+  Remove Watched Videos: Eliminați videoclipurile vizionate
+  Enable Quick Bookmark With This Playlist: Activați marcajul rapid cu această listă de redare
+  Quick Bookmark Enabled: Marcaj rapid activat
+  Export Playlist: Exportă această listă de redare
+  Export list of URLs: Exportare listă de URLuri
+  The playlist has been successfully exported: Lista de redare a fost exportată cu succes
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Sunteți sigur că vrei să ștergeți 1 videoclip duplicat din această listă de redare? Această acțiune nu poate fi anulată. | Sunteți sigur că vreți să ștergeți {playlistItemCount} videoclipuri duplicate din această listă? Această acțiune nu poate fi anulată.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Sigur vrei să elimini 1 videoclip vizionat din această listă de redare? Această acțiune nu poate fi anulată. | Sigur vrei să elimini {playlistItemCount} videoclipuri vizionate din această listă de redare? Această acțiune nu poate fi anulată.
   Delete Playlist: Ștergeți lista de redare
+  Cannot delete the quick bookmark target playlist.: Nu se poate șterge listă de redare țintă marcajului rapid.
   Are you sure you want to delete this playlist? This cannot be undone: Sigur vrei să ștergi această listă de redare? Această acțiune nu poate fi anulată.
-  CreatePlaylistPrompt:
-    Toast:
-      Playlist {playlistName} has been successfully created.: Lista de redare {playlistName} a fost creată cu succes.
-      There was an issue with creating the playlist.: A existat o problemă la crearea listei de redare.
-      There is already a playlist with this name. Please pick a different name.: Există deja o listă de redare cu acest nume. Vă rugăm să alegeți un alt nume.
-    New Playlist Name: Numele noii liste de redare
-    Create: Creați
+  TotalTimePlaylist: "Timp total: {duration}"
+  Sort By:
+    NameAscending: 'A-Z'
+    NameDescending: 'Z-A'
+    LatestCreatedFirst: 'Data la care a fost creat (Cel mai nou)'
+    EarliestCreatedFirst: 'Data la care a fost creat (Cel mai vechi)'
+    LatestUpdatedFirst: 'Data la care a fost actualizat (Cel mai nou)'
+    EarliestUpdatedFirst: 'Data la care a fost actualizat (Cel mai vechi)'
+    LatestPlayedFirst: 'Data la care a fost redat (Cel mai nou)'
+    EarliestPlayedFirst: 'Data la care a fost redat (Cel mai vechi)'
   SinglePlaylistView:
+    Search for Videos: Căutați videoclipuri
     Toast:
-      There was a problem with removing this video: A existat o problemă cu eliminarea acestui videoclip
-      This playlist is now used for quick bookmark: Această listă de redare este acum utilizată pentru marcaje rapide
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Această listă de redare este acum utilizată pentru marcajul rapid în loc de {oldPlaylistName}. Faceți clic aici pentru a anula
-      This video cannot be moved down.: Acest videoclip nu poate fi mutat în jos.
       This video cannot be moved up.: Acest videoclip nu poate fi mutat în sus.
+      This video cannot be moved down.: Acest videoclip nu poate fi mutat în jos.
       Video has been removed: Videoclipul a fost eliminat
+      Video has been removed. Click here to undo.: Videoclipul a fost scos. Apăsați aici ca să anulați.
+      There was a problem with removing this video: A existat o problemă cu eliminarea acestui videoclip
+      This playlist is already being used for quick bookmark.: Această listă de redare este deja folosită pentru marcaj rapid.
+      This playlist is now used for quick bookmark: Această listă de redare este acum utilizată pentru marcaje rapide
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Această listă de redare este acum utilizată pentru marcajul rapid în loc de {oldPlaylistName}. Faceți clic aici pentru a anula
+      "Reverted to use {oldPlaylistName} for quick bookmark": S-a revenit la {oldPlaylistName} pentru folosirea de marcaj rapid
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Unele videoclipuri din lista de redare nu sunt încă încărcate. Faceți clic aici pentru a copia oricum.
-      This playlist is protected and cannot be removed.: Această listă de redare este protejată și nu poate fi ștearsă.
-      Playlist {playlistName} has been deleted.: Lista de redare {playlistName} a fost ștearsă.
-      "{videoCount} video(s) have been removed": 1 videoclip a fost eliminat | {videoCount} videoclipuri au fost eliminate
-      There were no videos to remove.: Nu au existat videoclipuri care să fie eliminate.
       Playlist name cannot be empty. Please input a name.: Numele listei de redare nu poate fi gol. Vă rugăm să introduceți un nume.
       Playlist has been updated.: Lista de redare a fost actualizată.
-      This playlist does not exist: Această listă de redare nu există
       There was an issue with updating this playlist.: A fost o problemă în actualizarea acestei liste de redare.
-      Reverted to use {oldPlaylistName} for quick bookmark: S-a revenit la {oldPlaylistName} pentru folosirea de marcaj rapid
-      Video has been removed. Click here to undo.: Videoclipul a fost scos. Apăsați aici ca să anulați.
+      "{videoCount} video(s) have been removed": "1 videoclip a fost eliminat | {videoCount} videoclipuri au fost eliminate"
+      There were no videos to remove.: Nu au existat videoclipuri care să fie eliminate.
+      This playlist is protected and cannot be removed.: Această listă de redare este protejată și nu poate fi ștearsă.
+      "Playlist {playlistName} has been deleted.": Lista de redare {playlistName} a fost ștearsă.
+      This playlist does not exist: Această listă de redare nu există
       This playlist has a video with a duration error: Această listă de redare conține cel puțin 1 videoclip care nu are durată, va fi sortat ca și cum durata ar fi fost zero.
-      This playlist is already being used for quick bookmark.: Această listă de redare este deja folosită pentru marcaj rapid.
-    Search for Videos: Căutați videoclipuri
-  Remove Duplicate Videos: Șterge videoclipurile duplicate
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Sigur vrei să elimini 1 videoclip vizionat din această listă de redare? Această acțiune nu poate fi anulată. | Sigur vrei să elimini {playlistItemCount} videoclipuri vizionate din această listă de redare? Această acțiune nu poate fi anulată.
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Sunteți sigur că vrei să ștergeți 1 videoclip duplicat din această listă de redare? Această acțiune nu poate fi anulată. | Sunteți sigur că vreți să ștergeți {playlistItemCount} videoclipuri duplicate din această listă? Această acțiune nu poate fi anulată.
-  Export Playlist: Exportă această listă de redare
-  Cannot delete the quick bookmark target playlist.: Nu se poate șterge listă de redare țintă marcajului rapid.
-  The playlist has been successfully exported: Lista de redare a fost exportată cu succes
-  Quick Bookmark Enabled: Marcaj rapid activat
-  TotalTimePlaylist: 'Timp total: {duration}'
-  Move Video to the Top: Mută videoclipul sus
-  Move Video to the Bottom: Mută videoclipul jos
-  Export list of URLs: Exportare listă de URLuri
-  This playlist is private or does not exist.: Această listă de redare este privată sau nu există.
+  AddVideoPrompt:
+    Select a playlist to add your N videos to: 'Selectați o listă de redare la care să adăugați videoclipul dvs. | Selectați o listă de redare la care să adăugați videoclipurile {videoCount}'
+    N playlists selected: '{playlistCount} Selectat'
+    Search in Playlists: Caută in listele de redare
+    Allow Adding Duplicate Video(s): Permiteți adăugarea de videoclipuri duplicat(e)
+    Save: Salvează
+    "Added {count} Times": 'Deja adăugat | Adăugat {count} ori'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Videoclipuri vor fi adăugate'
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} Videoclipuri deja adăugate'
+    Toast:
+      You haven't selected any playlist yet.: Nu ați selectat încă nicio listă de redare.
+      "Video(s) added to {playlistCount} playlists": "Video(uri) adăugat(e) la un playlist | Video(uri) adăugat(e) la playlistul {playlistCount}"
+  CreatePlaylistPrompt:
+    New Playlist Name: Numele noii liste de redare
+    Create: Creați
+    Toast:
+      There is already a playlist with this name. Please pick a different name.: Există deja o listă de redare cu acest nume. Vă rugăm să alegeți un alt nume.
+      "Playlist {playlistName} has been successfully created.": Lista de redare {playlistName} a fost creată cu succes.
+      There was an issue with creating the playlist.: A existat o problemă la crearea listei de redare.
 History:
   # On History Page
-  History: 'Istoric'
-  Watch History: 'Istoricul vizionărilor'
-  Your history list is currently empty.: 'Lista dvs. de istoric este momentan goală.'
-  Search bar placeholder: Căutare în istoric
+  History: Istoric
+  Watch History: Istoricul vizionărilor
+  Your history list is currently empty.: Lista dvs. de istoric este momentan goală.
   Empty Search Message: Nu există videoclipuri în această listă de redare care să corespundă căutării dvs
-  Case Sensitive Search: ­Căutare sensibilă la majuscule
+  Search bar placeholder: "Căutare în istoric"
+  Case Sensitive Search: '­Căutare sensibilă la majuscule'
   DateOldestHistory: Data la care a fost vizionat (Cel mai vechi)
   DateNewestHistory: Data la care a fost vizionat (Cel mai nou)
 Settings:
+  Interface Customizer:
+    Off: Off
   # On Settings Page
-  Settings: 'Setări'
+  Settings: Setări
+  Return to Settings Menu: "Întoarcere la Meniul de Setări"
+  The app needs to restart for changes to take effect. Restart and apply change?: Aplicația trebuie repornită pentru ca modificările să aibă efect. Repornești și aplici modificarea?
   General Settings:
-    General Settings: 'Setări generale'
-    Check for Updates: 'Căutați actualizări'
-    Fallback to Non-Preferred Backend on Failure: 'Revenire la backend-ul nepreferat în caz de eroare'
-    Enable Search Suggestions: 'Activați sugestiile de căutare'
-    Default Landing Page: 'Pagina de pornire implicită'
-    Locale Preference: 'Preferința de localizare'
+    Data Saver Thumbnail Modes:
+      Off: Off
+    General Settings: Setări generale
+    Check for Updates: "Căutați actualizări"
+    Fallback to Non-Preferred Backend on Failure: "Revenire la backend-ul nepreferat în caz de eroare"
+    Enable Search Suggestions: "Activați sugestiile de căutare"
+    Open Deep Links In New Window: "Deschideți URL-urile transmise către OpenTubeX într-o fereastră nouă"
+    Auto Load Next Page:
+      Label: "Încarcă următoarea pagină automat"
+    Default Landing Page: "Pagina de pornire implicită"
+    Locale Preference: "Preferința de localizare"
+    System Default: "Prestabilită de sistem"
     Preferred API Backend:
-      Preferred API Backend: 'API Backend preferat'
-      Local API: 'API Local'
-      Invidious API: 'Invidious API'
+      Preferred API Backend: "API Backend preferat"
+      Local API: API Local
+      Invidious API: Invidious API
     Video View Type:
-      Video View Type: 'Tip de vizualizare video'
-      Grid: 'Grilă'
-      List: 'Listă'
+      Video View Type: "Tip de vizualizare video"
+      Grid: Grilă
+      List: Listă
     Thumbnail Preference:
-      Thumbnail Preference: 'Preferința de miniatură'
-      Default: 'Implicit'
-      Beginning: 'Început'
-      Middle: 'Mijloc'
-      End: 'Sfârșit'
+      Thumbnail Preference: "Preferința de miniatură"
+      Default: Implicit
+      Beginning: Început
+      Middle: Mijloc
+      End: Sfârșit
       Hidden: Ascuns
       Blur: Estompa
-    Region for Trending: 'Regiunea tendințelor'
-        #! List countries
-    External Link Handling:
-      No Action: Nicio acțiune
-      Ask Before Opening Link: Întrebați înainte de a deschide linkul
-      Open Link: Deschideți linkul
-      External Link Handling: Gestionarea legăturilor externe
-    View all Invidious instance information: Vizualizați toate informațiile despre instanța Invidious
-    Clear Default Instance: Ștergeți instanța implicită
-    Set Current Instance as Default: Setați instanța curentă ca implicită
-    Current instance will be randomized on startup: Instanța curentă va fi aleatorie la pornire
-    No default instance has been set: Nu a fost setată nicio instanță implicită
-    The currently set default instance is {instance}: Instanța implicită setată în prezent este {instance}
     Current Invidious Instance: Instanța actuală Invidious
-    System Default: Prestabilită de sistem
-    Auto Load Next Page:
-      Label: Încarcă următoarea pagină automat
-      Tooltip: Încarcă automat pagini și comentarii suplimentare.
-    Open Deep Links In New Window: Deschideți URL-urile transmise către OpenTubeX într-o fereastră nouă
-    Minimize to system tray: Minimizare în bara de sistem
+    "The currently set default instance is {instance}": Instanța implicită setată în prezent este {instance}
+    No default instance has been set: Nu a fost setată nicio instanță implicită
+    Current instance will be randomized on startup: Instanța curentă va fi aleatorie la pornire
+    Set Current Instance as Default: "Setați instanța curentă ca implicită"
+    Clear Default Instance: "Ștergeți instanța implicită"
+    View all Invidious instance information: Vizualizați toate informațiile despre instanța Invidious
+    Region for Trending: "Regiunea tendințelor"
+    #! List countries
+    External Link Handling:
+      External Link Handling: "Gestionarea legăturilor externe"
+      Open Link: "Deschideți linkul"
+      Ask Before Opening Link: "Întrebați înainte de a deschide linkul"
+      No Action: "Nicio acțiune"
+    Notifications:
+      Off: Off
   Theme Settings:
-    Theme Settings: 'Setări temă'
-    Match Top Bar with Main Color: 'Potrivește bara de sus cu culoarea principală'
+    Theme Settings: Setări temă
+    Expand Side Bar by Default: "Extindeți bara laterală în mod implicit"
+    Disable Smooth Scrolling: "Dezactivați derularea lină"
+    UI Scale: "Scala interfeței utilizatorului (UI)"
+    Hide Side Bar Labels: "Ascunde etichetele din bara laterală"
+    Hide OpenTubeX Header Logo: "Ascundeți logo-ul antetului OpenTubeX"
     Base Theme:
-      Base Theme: 'Tema de bază'
-      Black: 'Neagră'
-      Dark: 'Întunecată'
-      Light: 'Luminoasă'
-      Dracula: 'Dracula'
+      Base Theme: Tema de bază
+      Black: Neagră
+      Dark: Întunecată
       System Default: Setări implicite
+      Light: Luminoasă
+      Dracula: Dracula
+      Catppuccin Frappe: Catnip Frappe
+      Catppuccin Latte: Tema Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Pastel Roz
       Hot Pink: Hot Roz
-      Solarized Light: Lumină solarizată
-      Solarized Dark: Întuneric solarizat
+      Nordic: Nordic
       Gruvbox Dark: Cutie de minerit Întunecat
       Gruvbox Light: Caseta pentru minerit Light
-      Nordic: Nordic
-      Everforest Light Hard: Everforest deschis Greu
+      Solarized Dark: Întuneric solarizat
+      Solarized Light: Lumină solarizată
       Everforest Dark Hard: Everforest închis Greu
       Everforest Dark Medium: Everforest întuneric mediu
       Everforest Dark Low: Everforest întuneric scăzut
+      Everforest Light Hard: Everforest deschis Greu
       Everforest Light Medium: Everforest Lumină Mediu
       Everforest Light Low: Everforest Lumină scăzută
-      Catppuccin Frappe: Catnip Frappe
-      Catppuccin Latte: Tema Catppuccin Latte
     Main Color Theme:
-      Main Color Theme: 'Culoarea principală a temei'
-      Red: 'Roşu'
-      Pink: 'Roz'
-      Purple: 'Violet'
-      Deep Purple: 'Mov închis'
-      Indigo: 'Indigo'
-      Blue: 'Albastru'
-      Light Blue: 'Albastru deschis'
-      Cyan: 'Cyan'
-      Teal: 'Turcoaz'
-      Green: 'Verde'
-      Light Green: 'Verde deschis'
-      Lime: 'Verde lime'
-      Yellow: 'Galben'
-      Amber: 'Chihlimbar'
-      Orange: 'Portocaliu'
-      Deep Orange: 'Portocaliu închis'
-      Dracula Cyan: 'Albastru Dracula'
-      Dracula Green: 'Verde Dracula'
-      Dracula Orange: 'Porticaliu Dracula'
-      Dracula Pink: 'Roz Dracula'
-      Dracula Purple: 'Violet Dracula'
-      Dracula Red: 'Roșu Dracula'
-      Dracula Yellow: 'Galben Dracula'
+      Main Color Theme: Culoarea principală a temei
+      Red: Roşu
+      Pink: Roz
+      Purple: Violet
+      Deep Purple: Mov închis
+      Indigo: Indigo
+      Blue: Albastru
+      Light Blue: Albastru deschis
+      Cyan: Cyan
+      Teal: Turcoaz
+      Green: Verde
+      Light Green: Verde deschis
+      Lime: Verde lime
+      Yellow: Galben
+      Amber: Chihlimbar
+      Orange: Portocaliu
+      Deep Orange: Portocaliu închis
+      Dracula Cyan: Albastru Dracula
+      Dracula Green: Verde Dracula
+      Dracula Orange: Porticaliu Dracula
+      Dracula Pink: Roz Dracula
+      Dracula Purple: Violet Dracula
+      Dracula Red: Roșu Dracula
+      Dracula Yellow: Galben Dracula
+      Catppuccin Frappe Rosewater: Catppuccin Frappe Apa de trandafiri
+      Catppuccin Frappe Flamingo: Catppuccin Frappe Flamingo
+      Catppuccin Frappe Pink: Catppuccin Frappe roz
+      Catppuccin Frappe Mauve: Catppuccin Frappe mov
+      Catppuccin Frappe Red: Catppuccin Frappe Roșu
+      Catppuccin Frappe Maroon: Catppuccin Frappe Maro
+      Catppuccin Frappe Peach: Catppuccin Frappe Piersică
+      Catppuccin Frappe Yellow: Catppuccin Frappe Galben
+      Catppuccin Frappe Green: Catppuccin Frappe Verde
+      Catppuccin Frappe Teal: Turcoaz Catppuccin Frappe
+      Catppuccin Frappe Sky: Catppuccin Frappe cer
+      Catppuccin Frappe Sapphire: Catppuccin Frappe Safir
+      Catppuccin Frappe Blue: Catppuccin Frappe Albastru
+      Catppuccin Frappe Lavender: Catppuccin Frappe Lavandă
+      Catppuccin Latte Mauve: Tema Catppuccin Latte Mauve
+      Catppuccin Latte Red: Tema Catppuccin Latte Red
+      Catppuccin Mocha Rosewater: Catppuccin Mocha Apă de Trandafiri
+      Catppuccin Mocha Flamingo: Catppuccin Mocha Flamingo
       Catppuccin Mocha Pink: Catppuccin Mocha Roz
       Catppuccin Mocha Mauve: Catppuccin Mocha Mov
       Catppuccin Mocha Red: Catppuccin Mocha Roșu
+      Catppuccin Mocha Maroon: Catppuccin Mocha Maro
+      Catppuccin Mocha Peach: Catppuccin Mocha Piersică
       Catppuccin Mocha Yellow: Catppuccin Mocha Galben
       Catppuccin Mocha Green: Catppuccin Mocha Verde
       Catppuccin Mocha Teal: Catppuccin Mocha Teal
@@ -314,48 +376,30 @@ Settings:
       Catppuccin Mocha Sapphire: Catppuccin Mocha Safir
       Catppuccin Mocha Blue: Catppuccin Mocha Albastru
       Catppuccin Mocha Lavender: Catppuccin Mocha Lavandă
-      Catppuccin Mocha Flamingo: Catppuccin Mocha Flamingo
-      Catppuccin Mocha Maroon: Catppuccin Mocha Maro
-      Catppuccin Mocha Peach: Catppuccin Mocha Piersică
-      Catppuccin Mocha Rosewater: Catppuccin Mocha Apă de Trandafiri
-      Solarized Violet: Violet solarizat
-      Solarized Cyan: Turcoaz solarizat
-      Solarized Red: Roșu solarizat
-      Solarized Green: Verde solarizat
-      Solarized Yellow: Galben solarizat
-      Solarized Blue: Albastru solarizat
-      Solarized Orange: Portocaliu solarizat
-      Catppuccin Frappe Rosewater: Catppuccin Frappe Apa de trandafiri
-      Catppuccin Frappe Peach: Catppuccin Frappe Piersică
-      Catppuccin Frappe Lavender: Catppuccin Frappe Lavandă
+      Gruvbox Dark Green: Gruvbox Verde Închis
       Gruvbox Dark Yellow: Gruvbox Galben Închis
+      Gruvbox Dark Blue: Gruvbox Albastru Închis
       Gruvbox Dark Purple: Gruvbox Violet Închis
       Gruvbox Dark Aqua: Gruvbox Aqua Închis
-      Gruvbox Dark Blue: Gruvbox Albastru Închis
-      Solarized Magenta: Magenta solarizat
-      Gruvbox Light Red: Gruvbox Roșu Deschis
-      Catppuccin Frappe Flamingo: Catppuccin Frappe Flamingo
-      Catppuccin Frappe Pink: Catppuccin Frappe roz
-      Catppuccin Frappe Mauve: Catppuccin Frappe mov
-      Catppuccin Frappe Red: Catppuccin Frappe Roșu
-      Catppuccin Frappe Maroon: Catppuccin Frappe Maro
-      Catppuccin Frappe Sapphire: Catppuccin Frappe Safir
-      Catppuccin Frappe Blue: Catppuccin Frappe Albastru
-      Gruvbox Dark Green: Gruvbox Verde Închis
       Gruvbox Dark Orange: Gruvbox Portocaliu Închis
+      Gruvbox Light Red: Gruvbox Roșu Deschis
       Gruvbox Light Blue: Gruvbox Albastru Deschis
       Gruvbox Light Purple: Gruvbox Violet Deschis
       Gruvbox Light Orange: Gruvbox Portocaliu Deschis
+      Solarized Yellow: Galben solarizat
+      Solarized Orange: Portocaliu solarizat
+      Solarized Red: Roșu solarizat
+      Solarized Magenta: Magenta solarizat
+      Solarized Violet: Violet solarizat
+      Solarized Blue: Albastru solarizat
+      Solarized Cyan: Turcoaz solarizat
+      Solarized Green: Verde solarizat
       Everforest Dark Red: Everforest roșu închis
-      Everforest Dark Aqua: Everforest Aqua închis
       Everforest Dark Orange: Everforest Portocaliu închis
       Everforest Dark Yellow: Everforest galben închis
       Everforest Dark Green: Everforest Verde închis
+      Everforest Dark Aqua: Everforest Aqua închis
       Everforest Dark Blue: Everforest Albastru închis
-      Catppuccin Frappe Yellow: Catppuccin Frappe Galben
-      Catppuccin Frappe Green: Catppuccin Frappe Verde
-      Catppuccin Frappe Teal: Turcoaz Catppuccin Frappe
-      Catppuccin Frappe Sky: Catppuccin Frappe cer
       Everforest Dark Purple: Violet închis Everforest
       Everforest Light Red: Roșu deschis Everforest
       Everforest Light Orange: Portocaliu deschis Everforest
@@ -364,692 +408,643 @@ Settings:
       Everforest Light Aqua: Aqua deschis Everforest
       Everforest Light Blue: Everforest Albastru deschis
       Everforest Light Purple: Everforest violet deschis
-      Catppuccin Latte Mauve: Tema Catppuccin Latte Mauve
-      Catppuccin Latte Red: Tema Catppuccin Latte Red
-    Secondary Color Theme: 'Culoarea secundară a temei'
-        #* Main Color Theme
-    UI Scale: Scala interfeței utilizatorului (UI)
-    Disable Smooth Scrolling: Dezactivați derularea lină
-    Expand Side Bar by Default: Extindeți bara laterală în mod implicit
-    Hide Side Bar Labels: Ascunde etichetele din bara laterală
-    Hide OpenTubeX Header Logo: Ascundeți logo-ul antetului OpenTubeX
+    Secondary Color Theme: Culoarea secundară a temei
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'jucător'
-    Play Next Video: 'Redare automată videoclipuri recomandate'
-    Turn on Subtitles by Default: 'Activați subtitrări în mod implicit'
-    Autoplay Videos: 'Pornirea automată a videoclipurilor'
-    Proxy Videos Through Invidious: 'Videoclipuri prin proxy-ul Invidious'
-    Autoplay Playlists: 'Redare automată a videoclipurilor din lista de redare'
-    Enable Theatre Mode by Default: 'Activați modul teatru în mod implicit'
-    Default Volume: 'Volum implicit'
-    Default Playback Rate: 'Viteza de redare implicită'
-    Default Media Format:
-      Dash Formats: 'Formate DASH'
-      Legacy Formats: 'Formate vechi'
-      Audio Formats: 'Formate audio'
-      Default Media Format: Format Media Implicit
-    Default Quality:
-      Default Quality: 'Calitate implicită'
-      Auto: 'Automat'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4k'
-      8k: '8k'
-    Fast-Forward / Rewind Interval: Intervalul de derulare înainte / înapoi
-    Next Video Interval: Temporizator de numărătoare inversă pentru redare automată
-    Display Play Button In Video Player: Afișați butonul de redare în playerul video
-    Scroll Volume Over Video Player: Derulați volumul peste playerul video
-    Screenshot:
-      Quality Label: Calitatea capturii de ecran
-      Modes:
-        Ask Path: Întreabă pentru dosarul de salvare
-        Save To Folder: Salvează în folder
-        Clipboard: Copiază în Clipboard
-      Folder Label: Dosarul pentru capturi de ecran
-      Folder Button: Selectează dosar
-      File Name Label: Tiparul denumirii fișierelor
-      Error:
-        Forbidden Characters: Caractere interzise
-        Empty File Name: Denumiri de fișiere goale
-      File Name Tooltip: Puteți utiliza variabilele de mai jos. %Y Anul 4 cifre. %M Luna 2 cifre. %D Ziua 2 cifre. %H Ora 2 cifre. %N Minute 2 cifre. %S Secunda 2 cifre. %T Milisecundă 3 cifre. %s Secunda video. %t Milisecundă video 3 cifre. %i Video ID.
-      Enable: Activează captura de ecran
-      Format Label: Formatul capturii de ecran
-      Mode: Modul captură de ecran
-    Video Playback Rate Interval: Intervalul de redare video
-    Max Video Playback Rate: Viteza maximă de redare
-    Scroll Playback Rate Over Video Player: Schimbă viteza de redare cu ajutorul rotiței de scroll
-    Enter Fullscreen on Display Rotate: Intrați pe ecran complet pe afișaj Rotire
-    Skip by Scrolling Over Video Player: Omiteți derulând peste playerul video
+    Player Settings: jucător
+    Play Next Video: "Redare automată videoclipuri recomandate"
+    Autoplay Playlists: "Redare automată a videoclipurilor din lista de redare"
+    Autoplay Videos: "Pornirea automată a videoclipurilor"
+    Turn on Subtitles by Default: "Activați subtitrări în mod implicit"
+    Proxy Videos Through Invidious: "Videoclipuri prin proxy-ul Invidious"
     Default Viewing Mode:
-      External Player: Player extern ({externalPlayerName})
-      Default Viewing Mode: Mod de vizualizare implicit
       Theater: Teatru
-      Full Screen: Ecran complet
+      Default Viewing Mode: "Mod de vizualizare implicit"
+      Full Screen: "Ecran complet"
       Picture in Picture: Imagine în imagine
-      Full Window (Always On): Fereastră întreagă (Mereu Pornit)
-      Full Screen (Always On): Ecran complet (Mereu pornit)
-    Autoplay Interruption Timer: Temporizator de întrerupere a redării automate
-  Privacy Settings:
-    Privacy Settings: 'Confidențialitate'
-    Remember History: 'Păstrează istoricul de vizionare'
-    Save Watched Progress: 'Salvați progresul de vizionare'
-    Clear Search Cache: 'Sterge Cache-ul Căutărilor'
-    Are you sure you want to clear out your search cache?: 'Sunteți sigur că doriți să ștergeți memoria cache de căutare?'
-    Search cache has been cleared: 'Memoria cache de căutare a fost ștearsă'
-    Remove Watch History: 'Eliminați istoricul vizionărilor'
-    Are you sure you want to remove your entire watch history?: 'Esti sigur ca doresti sa stergi intreg istoricul cautarilor tale ?'
-    Watch history has been cleared: 'Istoricul vizionărilor a fost șters'
-    Remove All Subscriptions / Profiles: 'Eliminați toate Abonamentele / Profilurile'
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: 'Sigur vrei să elimini toate abonamentele și profilurile?  Această acțiune nu poate fi anulată.'
-    Save Watched Videos With Last Viewed Playlist: Salvați videoclipurile vizionate cu ultima listă de redare vizualizată
-    Are you sure you want to remove all your playlists?: Sunteți sigur(ă) că doriț să ștergeți toate listele dvs. de redare?
-    Remove All Playlists: Eliminați toate listele de redare
-    All playlists have been removed: Toate listele de redare au fost eliminate
-    Search history and cache have been cleared: Istoricul căutărilor și memoria cache au fost șterse
-    Are you sure you want to clear out your search history and cache?: Sigur vrei să cureți istoricul de căutare și memoria cache?
-    Remember Search History: Reține istoricul căutărilor
-    Clear Search History and Cache: Ștergeți istoricul căutărilor și memoria cache
-    Watched Progress Saving Mode:
+      External Player: "Player extern ({externalPlayerName})"
+      Full Window (Always On): "Fereastră întreagă (Mereu Pornit)"
+      Full Screen (Always On): "Ecran complet (Mereu pornit)"
+    Scroll Volume Over Video Player: "Derulați volumul peste playerul video"
+    Scroll Playback Rate Over Video Player: "Schimbă viteza de redare cu ajutorul rotiței de scroll"
+    Skip by Scrolling Over Video Player: "Omiteți derulând peste playerul video"
+    Display Play Button In Video Player: "Afișați butonul de redare în playerul video"
+    Enter Fullscreen on Display Rotate: Intrați pe ecran complet pe afișaj Rotire
+    Next Video Interval: "Temporizator de numărătoare inversă pentru redare automată"
+    Autoplay Interruption Timer: "Temporizator de întrerupere a redării automate"
+    Fast-Forward / Rewind Interval: "Intervalul de derulare înainte / înapoi"
+    Default Volume: "Volum implicit"
+    Default Playback Rate: "Viteza de redare implicită"
+    Max Video Playback Rate: "Viteza maximă de redare"
+    Video Playback Rate Interval: "Intervalul de redare video"
+    Default Media Format:
+      Default Media Format: "Format Media Implicit"
+      Dash Formats: "Formate DASH"
+      Legacy Formats: "Formate vechi"
+      Audio Formats: "Formate audio"
+    Default Quality:
+      Default Quality: "Calitate implicită"
+      Auto: Automat
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4k
+      8k: 8k
+    Screenshot:
+      Enable: "Activează captura de ecran"
+      Mode: "Modul captură de ecran"
       Modes:
-        Auto: Automat
-        Never: Niciodată
-        Semi-auto: Semi-automat
-      Tooltip: Automat = Salvează la fiecare ieșire de pe pagina video, când video-ul se termină și când apare o eroare (de exemplu, limitare de viteză sau sesiune de vizionare expirată). Semi-automat = Ca și Automat, cu excepția ieșirii de pe pagina video și permite salvarea progresului manual printr-un buton numit "Salvează progresul vizionat", aflat sub player-ul video.
-  Subscription Settings:
-    Subscription Settings: 'Abonament'
-    Fetch Feeds from RSS: 'Preluare de fluxuri din RSS'
-    Confirm Before Unsubscribing: Confirmă înainte de dezabonare
-    'Limit the number of videos displayed for each channel': Limitați numărul de videoclipuri afișate pentru fiecare canal
-    To: la
-  Data Settings:
-    Data Settings: 'Date'
-    Select Export Type: 'Selectează tipul de export'
-    Import Subscriptions: 'Importă abonamente'
-    Export Subscriptions: 'Exportați abonamentele'
-    Export OpenTubeX: 'Exportați OpenTubeX'
-    Export YouTube: 'Exportați YouTube'
-    Export NewPipe: 'Exportați NewPipe'
-    Import History: 'Importați istoricul'
-    Export History: 'Exportați istoricul'
-    Profile object has insufficient data, skipping item: 'Obiectul de profil are date insuficiente, se omite elementul'
-    All subscriptions and profiles have been successfully imported: 'Toate abonamentele și profilurile au fost importate cu succes'
-    All subscriptions have been successfully imported: 'Toate abonamentele au fost importate cu succes'
-    Invalid subscriptions file: 'Fișier de abonamente invalid'
-    Invalid history file: 'Fișier istoric invalid'
-    Subscriptions have been successfully exported: 'Abonamentele au fost exportate cu succes'
-    History object has insufficient data, skipping item: 'Obiectul de istoric are date insuficiente, se omite elementul'
-    All watched history has been successfully imported: 'Tot istoricul de vizionări a fost importat cu succes'
-    All watched history has been successfully exported: 'Tot istoricul de vizionări a fost exportat cu succes'
-    Unable to read file: 'Nu se poate citi fișierul'
-    Unable to write file: 'Nu se poate scrie fișierul'
-    Unknown data key: 'Cheie de date necunoscută'
-    How do I import my subscriptions?: 'Cum îmi pot importa abonamentele?'
-    Manage Subscriptions: Gestionare abonamente
-    Import Playlists: Importați liste de redare
-    Export Playlists: Exportați liste de redare
-    Playlist insufficient data: Date insuficiente pentru lista de redare "{playlist}", se omite
-    All playlists has been successfully exported: Toate listele de redare au fost exportate cu succes
-    Playlist File: Fișier listă de redare
-    History File: Fișier istoric
-    Subscription File: Fișier abonament
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Exportați liste de redare pentru versiunile OpenTubeX mai vechi
-      Tooltip: "Această opțiune exportă videoclipurile din toate listele de redare într-o singură listă de redare numită 'Favorite'.\nCum să exportați și să importați videoclipurile în listele de redare pentru o versiune mai veche a OpenTubeX:\n1. Exportați-vă listele de redare cu această opțiune activată.\n 2. Ștergeți toate listele de redare existente utilizând opțiunea Eliminați toate listele de redare din Setări de confidențialitate.\n3. Lansați versiunea mai veche a OpenTubeX și importați listele de redare exportate.”"
-    Search history file: Fișierul cu istoria de căutare
-    Settings File: Fișierul cu setările
-    Search history: Istoria de căutare
-    Import search history: Importă istorie de căutare
-    Export search history: Exportă istoria de căutare
-    Import Settings: Importă Setări
-    Export Settings: Exportă Setările
-    Settings Tooltip: Setările care sunt specifice sistemului/utilizatorului sau experimentale nu pot fi importate sau exportate (ex. proxy, player extern, folder pentru capturi de ecran)
-  The app needs to restart for changes to take effect. Restart and apply change?: Aplicația trebuie repornită pentru ca modificările să aibă efect. Repornești și aplici modificarea?
+        Ask Path: "Întreabă pentru dosarul de salvare"
+        Save To Folder: "Salvează în folder"
+        Clipboard: "Copiază în Clipboard"
+      Format Label: "Formatul capturii de ecran"
+      Quality Label: "Calitatea capturii de ecran"
+      Folder Label: "Dosarul pentru capturi de ecran"
+      Folder Button: "Selectează dosar"
+      File Name Label: "Tiparul denumirii fișierelor"
+      File Name Tooltip: Puteți utiliza variabilele de mai jos. %Y Anul 4 cifre. %M Luna 2 cifre. %D Ziua 2 cifre. %H Ora 2 cifre. %N Minute 2 cifre. %S Secunda 2 cifre. %T Milisecundă 3 cifre. %s Secunda video. %t Milisecundă video 3 cifre. %i Video ID.
+      Error:
+        Forbidden Characters: "Caractere interzise"
+        Empty File Name: "Denumiri de fișiere goale"
   External Player Settings:
-    Custom External Player Arguments: Argumente personalizate pentru playerul extern
+    External Player Settings: "Jucător extern"
+    External Player: "Player extern"
+    Ignore Unsupported Action Warnings: "Ignorați avertismentele de acțiune nesuportată"
+    Ignore Default Arguments: "Ignoră argumentele implicite"
     Custom External Player Executable: Executabilul personalizat al playerului extern
-    Ignore Unsupported Action Warnings: Ignorați avertismentele de acțiune nesuportată
-    External Player: Player extern
-    External Player Settings: Jucător extern
+    Custom External Player Arguments: Argumente personalizate pentru playerul extern
     Players:
       None:
         Name: Fără
-    Ignore Default Arguments: Ignoră argumentele implicite
+  Privacy Settings:
+    Privacy Settings: Confidențialitate
+    Remember History: "Păstrează istoricul de vizionare"
+    Remember Search History: "Reține istoricul căutărilor"
+    Save Watched Progress: "Salvați progresul de vizionare"
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Automat
+        Semi-auto: Semi-automat
+        Never: Niciodată
+      Tooltip: "Automat = Salvează la fiecare ieșire de pe pagina video, când video-ul se termină și când apare o eroare (de exemplu, limitare de viteză sau sesiune de vizionare expirată). Semi-automat = Ca și Automat, cu excepția ieșirii de pe pagina video și permite salvarea progresului manual printr-un buton numit \"Salvează progresul vizionat\", aflat sub player-ul video."
+    Save Watched Videos With Last Viewed Playlist: "Salvați videoclipurile vizionate cu ultima listă de redare vizualizată"
+    Clear Search History and Cache: "Ștergeți istoricul căutărilor și memoria cache"
+    Are you sure you want to clear out your search history and cache?: Sigur vrei să cureți istoricul de căutare și memoria cache?
+    Search history and cache have been cleared: Istoricul căutărilor și memoria cache au fost șterse
+    Remove Watch History: "Eliminați istoricul vizionărilor"
+    Are you sure you want to remove your entire watch history?: Esti sigur ca doresti sa stergi intreg istoricul cautarilor tale ?
+    Watch history has been cleared: Istoricul vizionărilor a fost șters
+    Remove All Subscriptions / Profiles: "Eliminați toate Abonamentele / Profilurile"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Sigur vrei să elimini toate abonamentele și profilurile?  Această acțiune nu poate fi anulată.
+    Remove All Playlists: "Eliminați toate listele de redare"
+    All playlists have been removed: Toate listele de redare au fost eliminate
+    Are you sure you want to remove all your playlists?: Sunteți sigur(ă) că doriț să ștergeți toate listele dvs. de redare?
+  Subscription Settings:
+    Subscription Settings: Abonament
+    Fetch Feeds from RSS: "Preluare de fluxuri din RSS"
+    'Limit the number of videos displayed for each channel': 'Limitați numărul de videoclipuri afișate pentru fiecare canal'
+    To: la
+    Confirm Before Unsubscribing: "Confirmă înainte de dezabonare"
   Distraction Free Settings:
-    Hide Active Subscriptions: Ascunde abonamentele active
-    Hide Live Chat: Ascunde discuția Live
-    Hide Playlists: Ascunde listele de redare
-    Hide Popular Videos: Ascunde videoclipurile populare
-    Hide Trending Videos: Ascundeți videoclipurile în tendințe
-    Hide Recommended Videos: Ascunde videoclipurile recomandate
-    Hide Comment Likes: Ascunde aprecierile comentariilor
-    Hide Channel Subscribers: Ascunde abonații canalului
-    Hide Video Likes And Dislikes: Ascunde like-urile și dislike-urile videoclipului
-    Hide Video Views: Ascunde vizualizările videoclipului
-    Distraction Free Settings: Fără distragere
-    Hide Video Description: Ascunde descrierea videoclipului
-    Hide Comments: Ascunde comentariile
-    Hide Live Streams: Ascunde stream-urile live
-    Hide Sharing Actions: Ascunde butoanele de sharing
-    Hide Videos on Watch: 'Ascunde videoclipurile la vizionare'
-    Hide Chapters: Ascundeți capitolele
-    Display Titles Without Excessive Capitalisation: Afișați titlurile fără majuscule și semne de punctuație excesive
+    Distraction Free Settings: "Fără distragere"
     Sections:
-      Subscriptions Page: Pagina de abonamente
-      Side Bar: Bara laterală
-      Channel Page: Pagina canalului
-      Watch Page: Pagina de vizionare
+      Side Bar: "Bara laterală"
+      Subscriptions Page: "Pagina de abonamente"
+      Channel Page: "Pagina canalului"
+      Watch Page: "Pagina de vizionare"
       General: General
-    Hide Channel Podcasts: Ascunde fila „Podcasturi” canal
-    Hide Subscriptions Shorts: Ascundeți Abonamente Shorts
-    Hide Channel Releases: Ascunde fila „Versiuni” canal
-    Hide Subscriptions Videos: Ascundeți Abonamente Videoclipuri
-    Hide Subscriptions Live: Ascundeți Abonamente Live
-    Hide Channels: Ascundeți videoclipurile din canale
-    Hide Channel Shorts: Ascundeți fila "Shorts" a canalului
-    Hide Featured Channels: Ascundeți canalele recomandate
-    Hide Channels Placeholder: ID-ul canalului
-    Hide Channel Playlists: Ascunde fila „Playlisturi” de canal
-    Hide Upcoming Premieres: Ascundeți premierele viitoare
-    Hide Profile Pictures in Comments: Ascundeți imaginile de profil în comentarii
-    Hide Channels Already Exists: ID-ul Canalului există deja
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Cuvânt, fragment de cuvânt sau frază
-    Hide Videos, Playlists and Channels Containing Text: Ascundeți videoclipurile și listele de redare care conțin text
-    Hide Channel Home: Ascundeți fila "Acasă" a canalului
+    Hide Video Views: "Ascunde vizualizările videoclipului"
+    Hide Video Likes And Dislikes: "Ascunde like-urile și dislike-urile videoclipului"
+    Hide Channel Subscribers: "Ascunde abonații canalului"
+    Hide Comment Likes: "Ascunde aprecierile comentariilor"
+    Hide Recommended Videos: "Ascunde videoclipurile recomandate"
+    Hide Playlists: "Ascunde listele de redare"
+    Hide Live Chat: "Ascunde discuția Live"
+    Hide Active Subscriptions: "Ascunde abonamentele active"
+    Hide Comments: "Ascunde comentariile"
+    Hide Profile Pictures in Comments: "Ascundeți imaginile de profil în comentarii"
+    Display Titles Without Excessive Capitalisation: "Afișați titlurile fără majuscule și semne de punctuație excesive"
+    Hide Live Streams: "Ascunde stream-urile live"
+    Hide Upcoming Premieres: "Ascundeți premierele viitoare"
+    Hide Sharing Actions: "Ascunde butoanele de sharing"
+    Hide Videos on Watch: "Ascunde videoclipurile la vizionare"
+    Hide Chapters: "Ascundeți capitolele"
+    Hide Channels: "Ascundeți videoclipurile din canale"
     Hide Channels Disabled Message: Unele canale au fost blocate folosind ID și nu au fost procesate. Funcția este blocată în timp ce acele ID-uri se actualizează
+    Hide Channels Placeholder: ID-ul canalului
     Hide Channels Invalid: ID-ul canalului furnizat nu este valid
-    Show Added Items: Afișați articolele adăugate
     Hide Channels API Error: Eroare la preluarea utilizatorului cu ID-ul furnizat. Vă rugăm să verificați din nou dacă ID-ul este corect.
-    Hide Channel Courses: Ascunde fila „Cursuri” a canalului
-    Hide Channel Posts: Ascunde tab-ul "Postări" al canalului
-    Hide Subscriptions Posts: Ascunde postările din abonații
+    Hide Channels Already Exists: ID-ul Canalului există deja
+    Hide Featured Channels: "Ascundeți canalele recomandate"
+    Hide Channel Playlists: "Ascunde fila „Playlisturi” de canal"
+    Hide Channel Posts: "Ascunde tab-ul \"Postări\" al canalului"
+    Hide Channel Home: "Ascundeți fila \"Acasă\" a canalului"
+    Hide Channel Shorts: "Ascundeți fila \"Shorts\" a canalului"
+    Hide Channel Podcasts: "Ascunde fila „Podcasturi” canal"
+    Hide Channel Releases: "Ascunde fila „Versiuni” canal"
+    Hide Channel Courses: "Ascunde fila „Cursuri” a canalului"
+    Hide Videos, Playlists and Channels Containing Text: "Ascundeți videoclipurile și listele de redare care conțin text"
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Cuvânt, fragment de cuvânt sau frază
+    Hide Subscriptions Videos: "Ascundeți Abonamente Videoclipuri"
+    Hide Subscriptions Shorts: "Ascundeți Abonamente Shorts"
+    Hide Subscriptions Live: "Ascundeți Abonamente Live"
+    Hide Subscriptions Posts: "Ascunde postările din abonații"
+    Show Added Items: "Afișați articolele adăugate"
+  Data Settings:
+    Data Settings: Date
+    Select Export Type: "Selectează tipul de export"
+    Import Subscriptions: "Importă abonamente"
+    Subscription File: "Fișier abonament"
+    History File: "Fișier istoric"
+    Playlist File: "Fișier listă de redare"
+    Search history file: Fișierul cu istoria de căutare
+    Settings File: "Fișierul cu setările"
+    Export Subscriptions: "Exportați abonamentele"
+    Export OpenTubeX: Exportați OpenTubeX
+    Export YouTube: Exportați YouTube
+    Export NewPipe: Exportați NewPipe
+    Import History: "Importați istoricul"
+    Export History: "Exportați istoricul"
+    Import Playlists: "Importați liste de redare"
+    Export Playlists: "Exportați liste de redare"
+    Search history: Istoria de căutare
+    Import search history: Importă istorie de căutare
+    Export search history: Exportă istoria de căutare
+    Import Settings: "Importă Setări"
+    Export Settings: "Exportă Setările"
+    Settings Tooltip: Setările care sunt specifice sistemului/utilizatorului sau experimentale nu pot fi importate sau exportate (ex. proxy, player extern, folder pentru capturi de ecran)
+    Profile object has insufficient data, skipping item: Obiectul de profil are date insuficiente, se omite elementul
+    All subscriptions and profiles have been successfully imported: Toate abonamentele și profilurile au fost importate cu succes
+    All subscriptions have been successfully imported: Toate abonamentele au fost importate cu succes
+    Invalid subscriptions file: Fișier de abonamente invalid
+    Invalid history file: Fișier istoric invalid
+    Subscriptions have been successfully exported: Abonamentele au fost exportate cu succes
+    History object has insufficient data, skipping item: Obiectul de istoric are date insuficiente, se omite elementul
+    All watched history has been successfully imported: Tot istoricul de vizionări a fost importat cu succes
+    All watched history has been successfully exported: Tot istoricul de vizionări a fost exportat cu succes
+    Playlist insufficient data: Date insuficiente pentru lista de redare "{playlist}", se omite
+    All playlists has been successfully exported: Toate listele de redare au fost exportate cu succes
+    Unable to read file: Nu se poate citi fișierul
+    Unable to write file: Nu se poate scrie fișierul
+    Unknown data key: Cheie de date necunoscută
+    How do I import my subscriptions?: Cum îmi pot importa abonamentele?
+  Proxy Settings:
+    Proxy Settings: Proxy
+    Enable Tor / Proxy: "Activați Tor / Proxy"
+    Proxy Protocol: "Protocol Proxy"
+    Proxy Host: "Gazdă Proxy"
+    Proxy Port Number: Numărul portului Proxy
+    Clicking on Test Proxy will send a request to: "Făcând clic pe Testați Proxy se va trimite o cerere către"
+    Test Proxy: "Testați Proxy"
+    Your Info: "Informațiile tale"
+    Ip: Ip
+    Country: Țară
+    Region: Regiune
+    City: Oraș
+    Error getting network information. Is your proxy configured properly?: Eroare la obținerea informațiilor despre rețea. Proxy-ul este configurat corect?
   SponsorBlock Settings:
-    Notify when sponsor segment is skipped: Afișați o notificare după omiterea unui segment
-    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL-ul API-ului SponsorBlock (Cel implicit este https://sponsor.ajay.app)
-    Enable SponsorBlock: Activați SponsorBlock
     SponsorBlock Settings: SponsorBlock
-    Skip Options:
-      Auto Skip: Sari automat
-      Skip Option: Sari peste această opțiune
-      Show In Seek Bar: Arată în bara de derulare
-      Prompt To Skip: Întreabă pentru a sării
-      Do Nothing: Nu fă nimic
-    Category Color: Culoarea categoriilor
-    UseDeArrowTitles: Utilizați titlurile video DeArrow
+    Enable SponsorBlock: Activați SponsorBlock
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL-ul API-ului SponsorBlock (Cel implicit este https://sponsor.ajay.app)
+    Notify when sponsor segment is skipped: Afișați o notificare după omiterea unui segment
+    UseDeArrowTitles: "Utilizați titlurile video DeArrow"
     UseDeArrowThumbnails: Utilizați DeArrow pentru miniaturi
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': Url API DeArrow Thumbnail Generator (implicit este https://dearrow-thumb.ajay.app)
-  Proxy Settings:
-    Error getting network information. Is your proxy configured properly?: Eroare la obținerea informațiilor despre rețea. Proxy-ul este configurat corect?
-    City: Oraș
-    Region: Regiune
-    Country: Țară
-    Ip: Ip
-    Your Info: Informațiile tale
-    Clicking on Test Proxy will send a request to: Făcând clic pe Testați Proxy se va trimite o cerere către
-    Test Proxy: Testați Proxy
-    Proxy Port Number: Numărul portului Proxy
-    Proxy Host: Gazdă Proxy
-    Proxy Protocol: Protocol Proxy
-    Enable Tor / Proxy: Activați Tor / Proxy
-    Proxy Settings: Proxy
-    Proxy Warning: OpenTubeX nu are un proxy încorporat, dar se poate conecta la un proxy extern, cum ar fi unul care rulează pe computer, cum ar fi Tor, sau un proxy extern, cum ar fi un proxy SOCKS5 furnizat de unele VPN-uri. Dacă este activat, asigurați-vă că proxy/Tor este configurat corect, altfel OpenTubeX nu va putea prelua date.
+    Skip Options:
+      Skip Option: "Sari peste această opțiune"
+      Auto Skip: "Sari automat"
+      Show In Seek Bar: "Arată în bara de derulare"
+      Prompt To Skip: "Întreabă pentru a sării"
+      Do Nothing: "Nu fă nimic"
+    Category Color: "Culoarea categoriilor"
   Parental Control Settings:
-    Hide Unsubscribe Button: Ascunde butonul de dezabonare
-    Parental Control Settings: Control parental
-    Show Family Friendly Only: Arata numai conținut family friendly
-    Hide Search Bar: Ascunde bara de căutare
-    Hide Uploader on Watch page: Ascunde autorul pe pagina de vizionare
+    Parental Control Settings: "Control parental"
+    Hide Unsubscribe Button: "Ascunde butonul de dezabonare"
+    Hide Uploader on Watch page: "Ascunde autorul pe pagina de vizionare"
+    Show Family Friendly Only: "Arata numai conținut family friendly"
+    Hide Search Bar: "Ascunde bara de căutare"
+  Experimental Settings:
+    Experimental Settings: experimental
+    Warning: Aceste setări sunt experimentale, ele pot cauza blocări atunci când sunt activate. Este foarte recomandat să faceți copii de rezervă. Folosiți pe propria răspundere!
+    Replace HTTP Cache: "Înlocuiește memoria cache HTTP"
   Password Dialog:
     Password: Parolă
     Enter Password To Unlock: Introduceți parola pentru a debloca setările
   Password Settings:
-    Remove Password: Eliminați parola
     Password Settings: parolă
     Set Password To Prevent Access: Setați o parolă pentru a împiedica accesul la setări
-    Set Password: Setați parola
-  Experimental Settings:
-    Warning: Aceste setări sunt experimentale, ele pot cauza blocări atunci când sunt activate. Este foarte recomandat să faceți copii de rezervă. Folosiți pe propria răspundere!
-    Replace HTTP Cache: Înlocuiește memoria cache HTTP
-    Experimental Settings: experimental
-  Sort Settings Sections (A-Z): Setări Sortare Secțiuni (A-Z)
-  Return to Settings Menu: Întoarcere la Meniul de Setări
+    Set Password: "Setați parola"
+    Remove Password: "Eliminați parola"
 About:
   #On About page
-  About: 'Despre'
-  #& About
-  Mastodon: Mastodon
-  Donate: Donează
-  these people and projects: aceste persoane și proiecte
-  Credits: Credite
-  Translate: Traduceți
-  room rules: regulile camerei
-  Chat on Matrix: Chat pe Matrix
-  Website: Site web
-  Please check for duplicates before posting: Vă rugăm să verificați dacă există dubluri înainte de a posta
-  GitHub issues: Issues pe GitHub
-  Report a problem: Raportați o problemă
-  FAQ: Întrebări frecvente
-  OpenTubeX Wiki: OpenTubeX Wiki
-  Help: Ajutor
-  GitHub releases: Lansări GitHub
-  Downloads / Changelog: Descărcări / Jurnal de modificări
-  Source code: Codul sursă
+  About: Despre
   Beta: Beta
-  Discussions: Discuții
+  Source code: Codul sursă
   AGPLv3: AGPLv3
+  GitHub releases: Lansări GitHub
+  Help: Ajutor
+  OpenTubeX Wiki: OpenTubeX Wiki
+  FAQ: Întrebări frecvente
+  Discussions: Discuții
+  Report a problem: Raportați o problemă
+  GitHub issues: Issues pe GitHub
+  Please check for duplicates before posting: Vă rugăm să verificați dacă există dubluri înainte de a posta
+  Website: Site web
+  Mastodon: Mastodon
+  Chat on Matrix: Chat pe Matrix
+  room rules: regulile camerei
+  Translate: Traduceți
+  Credits: Credite
+  these people and projects: aceste persoane și proiecte
+  Donate: Donează
 Profile:
-  Profile Select: 'Selectare profil'
-  All Channels: 'Toate canalele'
-  Profile Manager: 'Manager de profil'
-  Create New Profile: 'Creați un profil nou'
-  Edit Profile: 'Editare profil'
-  Color Picker: 'Alegător de culori'
-  Custom Color: 'Culoare personalizată'
-  Profile Preview: 'Previzualizare profil'
-  Create Profile: 'Creați un profil'
-  Update Profile: 'Actualizați profilul'
-  Make Default Profile: 'Faceți profilul implicit'
-  Delete Profile: 'Ștergeți profilul'
-  Are you sure you want to delete this profile?: 'Sigur vrei să ștergi acest profil?'
-  All subscriptions will also be deleted.: 'De asemenea, toate abonamentele vor fi șterse.'
-  Your profile name cannot be empty: 'Numele profilului nu poate fi gol'
-  Profile has been created: 'Profilul a fost creat'
-  Profile has been updated: 'Profilul a fost actualizat'
-  Your default profile has been set to {profile}: 'Profilul dvs. implicit a fost setat la {profile}'
-  Removed {profile} from your profiles: 'Ai eliminat {profile} din profilurile tale'
-  Your default profile has been changed to your primary profile: 'Profilul dvs. implicit a fost schimbat în profilul dvs. principal'
-  '{profile} is now the active profile': '{profile} este acum profilul activ'
-  Subscription List: 'Lista de abonamente'
-  Other Channels: 'Alte canale'
-  '{number} selected': '{number} selectat'
-  Select All: 'Selectați toate'
-  Select None: 'Selectați niciunul'
-  Delete Selected: 'Ștergeți selectat'
-  Add Selected To Profile: 'Adaugă selectate la profil'
-  No channel(s) have been selected: 'Nu a fost selectat niciun canal(e)'
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Acesta este profilul tău principal.  Sigur vrei să ștergi canalele selectate?  Aceleași canale vor fi șterse din orice profil în care apar.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Sigur vrei să ștergi canalele selectate?  Acest lucru nu va șterge canalul din niciun alt profil.'
-#On Channel Page
-  Profile Filter: Filtru profil
   Profile Settings: profil
   Toggle Profile List: Comutați lista de profil
+  Profile Select: Selectare profil
+  Profile Filter: Filtru profil
+  All Channels: Toate canalele
+  Profile Manager: Manager de profil
+  Create New Profile: Creați un profil nou
+  Edit Profile: Editare profil
+  Edit Profile Name: Editează Numele Profilului
   Create Profile Name: Creați numele profilului
   Profile Name: Numele Profilului
-  Edit Profile Name: Editează Numele Profilului
-  Open Profile Dropdown: Deschideți meniul derulant Profil
+  Color Picker: Alegător de culori
+  Custom Color: Culoare personalizată
+  Profile Preview: Previzualizare profil
+  Create Profile: Creați un profil
+  Update Profile: Actualizați profilul
+  Make Default Profile: Faceți profilul implicit
+  Delete Profile: Ștergeți profilul
+  Are you sure you want to delete this profile?: Sigur vrei să ștergi acest profil?
+  All subscriptions will also be deleted.: De asemenea, toate abonamentele vor fi șterse.
+  Your profile name cannot be empty: Numele profilului nu poate fi gol
+  Profile has been created: Profilul a fost creat
+  Profile has been updated: Profilul a fost actualizat
+  "Your default profile has been set to {profile}": Profilul dvs. implicit a fost setat la {profile}
+  "Removed {profile} from your profiles": Ai eliminat {profile} din profilurile tale
+  Your default profile has been changed to your primary profile: Profilul dvs. implicit a fost schimbat în profilul dvs. principal
+  '{profile} is now the active profile': '{profile} este acum profilul activ'
+  Subscription List: Lista de abonamente
+  Other Channels: Alte canale
+  '{number} selected': '{number} selectat'
+  Select All: Selectați toate
+  Select None: Selectați niciunul
+  Delete Selected: Ștergeți selectat
+  Add Selected To Profile: Adaugă selectate la profil
+  No channel(s) have been selected: Nu a fost selectat niciun canal(e)
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Acesta este profilul tău principal.  Sigur vrei să ștergi canalele selectate?  Aceleași canale vor fi șterse din orice profil în care apar.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Sigur vrei să ștergi canalele selectate?  Acest lucru nu va șterge canalul din niciun alt profil.
   Close Profile Dropdown: Închideți meniul derulant Profil
+  Open Profile Dropdown: Deschideți meniul derulant Profil
+#On Channel Page
 Channel:
-  Subscribe: 'Abonați-vă'
-  Unsubscribe: 'Dezabonați-vă'
-  Channel has been removed from your subscriptions: 'Canalul a fost eliminat din abonamentele tale'
-  Removed subscription from {count} other channel(s): 'Abonament eliminat de pe {count} alt(e) canal(e)'
-  Added channel to your subscriptions: 'Adăugat canal la abonamentele tale'
-  Search Channel: 'Căutare canal'
-  Your search results have returned 0 results: 'Rezultatele căutării tale au returnat 0 rezultate'
-  Videos:
-    Videos: 'Videoclipuri'
-    Sort Types:
-      Newest: 'Cele mai noi'
-      Oldest: 'Cele mai vechi'
-      Most Popular: 'Cele mai populare'
-    This channel does not currently have any videos: 'Acest canal nu are în prezent niciun videoclip'
-  Playlists:
-    Playlists: 'Liste de redare'
-    This channel does not currently have any playlists: 'Acest canal nu are în prezent nici o listă de redare'
-    Sort Types:
-      Last Video Added: 'Ultimul video adăugat'
-      Newest: 'Cele mai noi'
-      Oldest: 'Cele mai vechi'
-  About:
-    About: 'Despre'
-    Channel Description: 'Descrierea canalului'
-    Featured Channels: 'Canale recomandate'
-    Joined: S-a alăturat pe
-    Location: Locație
-    Details: Detalii
-    Tags:
-      Search for: Căutați "{tag}"
-      Tags: Tags
-  Posts:
-    Posts: Postări
-    This channel currently does not have any posts: Acest canal nu are momentan nicio postare
-    Reveal Answers: Dezvăluie Răspunsuri
-    Hide Answers: Ascunde Răspunsurile
-    votes: '{votes} voturi'
-    View Full Post: Vezi postarea integrală
-    Video hidden by OpenTubeX: Videoclip ascuns de OpenTubeX
-    Viewing Posts Only Supported By Invidious: Vizualizarea postărilor este acceptată numai de Invidious. Mergeți la fila comunității unui canal pentru a vedea conținutul acolo fără Invidious.
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Acest canal are restricții de vârstă și momentan nu poate fi vizionat în OpenTubeX.
+  Subscribe: Abonați-vă
+  Unsubscribe: Dezabonați-vă
+  Channel has been removed from your subscriptions: Canalul a fost eliminat din abonamentele tale
+  "Removed subscription from {count} other channel(s)": Abonament eliminat de pe {count} alt(e) canal(e)
+  Added channel to your subscriptions: Adăugat canal la abonamentele tale
+  Search Channel: Căutare canal
+  Your search results have returned 0 results: Rezultatele căutării tale au returnat 0 rezultate
   This channel does not exist: Acest canal nu există
   This channel does not allow searching: Acest canal nu permite căutarea
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Acest canal are restricții de vârstă și momentan nu poate fi vizionat în OpenTubeX.
+  Channel Tabs: Filele canalului
+  Videos:
+    Videos: Videoclipuri
+    Sort Types:
+      Newest: Cele mai noi
+      Oldest: Cele mai vechi
+      Most Popular: Cele mai populare
+    This channel does not currently have any videos: Acest canal nu are în prezent niciun videoclip
+  Shorts:
+    This channel does not currently have any shorts: Acest canal nu are momentan shorts
   Live:
     Live: Live
     This channel does not currently have any live streams: Acest canal nu are momentan niciun live stream
-  Shorts:
-    This channel does not currently have any shorts: Acest canal nu are momentan shorts
+  Playlists:
+    Playlists: Liste de redare
+    This channel does not currently have any playlists: Acest canal nu are în prezent nici o listă de redare
+    Sort Types:
+      Last Video Added: Ultimul video adăugat
+      Newest: Cele mai noi
+      Oldest: Cele mai vechi
+  Home:
+    Home: acasă
+    View Playlist: Vizualizați lista de redare
   Podcasts:
     Podcasts: Podcasturi
     This channel does not currently have any podcasts: Acest canal nu are momentan nici un podcast
   Releases:
     Releases: Lansări
     This channel does not currently have any releases: Acest canal nu are momentan nicio lansare
-  Channel Tabs: Filele canalului
-  Home:
-    Home: acasă
-    View Playlist: Vizualizați lista de redare
   Courses:
     Courses: Cursuri
     This channel does not currently have any courses: Acest canal nu are momentan cursuri
+  About:
+    About: Despre
+    Channel Description: Descrierea canalului
+    Tags:
+      Tags: Tags
+      Search for: Căutați "{tag}"
+    Details: Detalii
+    Joined: S-a alăturat pe
+    Location: Locație
+    Featured Channels: Canale recomandate
+  Posts:
+    This channel currently does not have any posts: Acest canal nu are momentan nicio postare
+    votes: '{votes} voturi'
+    View Full Post: Vezi postarea integrală
+    Reveal Answers: Dezvăluie Răspunsuri
+    Hide Answers: Ascunde Răspunsurile
 Video:
-  Mark As Watched: 'Marcați ca vizionat'
-  Remove From History: 'Eliminați din istoric'
-  Video has been marked as watched: 'Video a fost marcat ca fiind vizionat'
-  Video has been removed from your history: 'Video a fost eliminat din istoric'
-  Open in YouTube: 'Deschideți în YouTube'
-  Copy YouTube Link: 'Copiați linkul YouTube'
-  Open YouTube Embedded Player: 'Deschideți playerul încorporat YouTube'
-  Copy YouTube Embedded Player Link: 'Copiați linkul playerului încorporat YouTube'
-  Open in Invidious: 'Deschideți în Invidious'
-  Copy Invidious Link: 'Copiați linkul Invidious'
-  Views: 'Vizionări'
-  Loop Playlist: 'Lista de redare în buclă'
-  Shuffle Playlist: 'Lista de redare aleatorie'
-  Reverse Playlist: 'Lista de redare inversă'
-  Previous: 'Înapoi'
-  Next: 'Înainte'
-  Watched: 'Vizionat'
-  Autoplay: 'Redare automată'
-  Starting soon, please refresh the page to check again: 'Începe în curând, vă rugăm să reîmprospătați pagina pentru a verifica din nou'
-  # As in a Live Video
-  Live: 'În direct'
-  Live Now: 'în direct acum'
-  Live Chat: 'Chat în direct'
-  Enable Live Chat: 'Activați Chatul Live'
-  Live Chat is currently not supported in this build.: 'Chatul Live nu este acceptat în această versiune.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'Chatul live este activat.  Mesajele de chat vor apărea aici odată ce au fost trimise.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Chatul Live nu este acceptat în prezent cu API-ul Invidious.  Este necesară o conexiune directă la YouTube.'
+  IP block: 'YouTube a blocat adresa dvs. IP pentru a nu viziona videoclipuri. Vă rugăm să încercați să comutați la un alt VPN sau proxy.'
+  MembersOnly: Videoclipurile destinate exclusiv membrilor nu pot fi vizionate cu OpenTubeX, deoarece necesită autentificare Google și abonament plătit la canalul persoanei care a încărcat.
+  AgeRestricted: Videoclipurile cu restricții de vârstă nu pot fi vizionate cu OpenTubeX, deoarece necesită autentificare la Google și utilizarea unui cont YouTube verificat în funcție de vârstă.
+  DRMProtected: Videoclipurile protejate DRM nu pot fi redate în OpenTubeX, deoarece necesită componente proprietare, cu sursă închisă. Dacă doriți să vizionați acest videoclip, vizionați-l pe site-ul oficial YouTube într-un browser web compatibil DRM.
+  More Options: Mai multe opțiuni
+  Mark As Watched: Marcați ca vizionat
+  Remove From History: Eliminați din istoric
+  Video has been marked as watched: Video a fost marcat ca fiind vizionat
+  Video has been removed from your history: Video a fost eliminat din istoric
+  Save Watched Progress: Salvează progresul vizionat
+  Watched Progress Saved: Progresul vizionat a fost salvat
+  Save Video: Salvați video
+  Video has been saved: Videoclipul a fost salvat
+  Video has been removed from your saved list: Videoclipul a fost eliminat din lista ta de salvări
+  Open in YouTube: Deschideți în YouTube
+  Copy YouTube Link: Copiați linkul YouTube
+  Open YouTube Embedded Player: Deschideți playerul încorporat YouTube
+  Copy YouTube Embedded Player Link: Copiați linkul playerului încorporat YouTube
+  Open in Invidious: Deschideți în Invidious
+  Copy Invidious Link: Copiați linkul Invidious
+  Open Channel in YouTube: Deschideți canalul în YouTube
+  Copy YouTube Channel Link: Copiați linkul canalului YouTube
+  Open Channel in Invidious: Canal deschis în Invidious
+  Copy Invidious Channel Link: Copiați linkul canalului Invidious
+  Hide Channel: Ascunde canalul
+  Unhide Channel: Arată canalul
+  Views: Vizionări
+  Loop Playlist: Lista de redare în buclă
+  Shuffle Playlist: Lista de redare aleatorie
+  Reverse Playlist: Lista de redare inversă
+  Previous: Înapoi
+  Next: Înainte
+  Watched: Vizionat
+  Autoplay: Redare automată
+  Starting soon, please refresh the page to check again: Începe în curând, vă rugăm să reîmprospătați pagina pentru a verifica din nou
+  Premieres: Premiere
+  Upcoming: Urmează
+  Unlisted: nelistate
+  Live: În direct
+  Live Now: în direct acum
+  Live Chat: Chat în direct
+  Enable Live Chat: Activați Chatul Live
+  Live Chat is currently not supported in this build.: Chatul Live nu este acceptat în această versiune.
+  Live chat is enabled. Chat messages will appear here once sent.: Chatul live este activat.  Mesajele de chat vor apărea aici odată ce au fost trimise.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Chatul Live nu este acceptat în prezent cu API-ul Invidious.  Este necesară o conexiune directă la YouTube.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Chatul live nu este disponibil pentru acest flux. Este posibil să fi fost dezactivat de persoana care a încărcat.'
+  Show Super Chat Comment: Afișați comentariul Super Chat
+  Scroll to Bottom: Derulați până jos
   Published:
     In less than a minute: În mai puțin de un minut
-  Published on: 'Publicat pe'
-#& Videos
-  External Player:
-    Unsupported Actions:
-      opening playlists: deschiderea listelor de redare
-      setting a playback rate: setarea unei rate de redare
-      starting video at offset: pornire video la offset
-      looping playlists: liste de redare în buclă
-      shuffling playlists: amestecarea listelor de redare
-      reversing playlists: inversarea listelor de redare
-      opening specific video in a playlist (falling back to opening the video): deschiderea unui anumit videoclip dintr-o listă de redare (revenirea la deschiderea videoclipului)
-    UnsupportedActionTemplate: '{externalPlayer} nu acceptă: {action}'
-    OpeningTemplate: Se deschide {videoOrPlaylist} în {externalPlayer}...
-    playlist: listă de redare
-    video: video
-    OpenInTemplate: Deschideți în {externalPlayer}
+  Published on: Publicat pe
+  Streamed on: Difuzat pe
+  Started streaming on: A început să transmită pe
+  DeArrow:
+    Show Original Details: Arată Detaliile Originale
+    Show Modified Details: Arată Detaliile Modificate
   Sponsor Block category:
-    music offtopic: 'Muzică: Scene non-muzicale'
-    interaction: Cerere de interacțiune sau de abonare
-    self-promotion: Promovare gratuită / auto-promovare
-    outro: Generic de final
-    intro: Tranziție / introducere
     sponsor: Sponsor
+    intro: Tranziție / introducere
+    outro: Generic de final
+    self-promotion: Promovare gratuită / auto-promovare
+    interaction: Cerere de interacțiune sau de abonare
+    music offtopic: 'Muzică: Scene non-muzicale'
     recap: Previzualizare / Recapitulare
-    filler: Subiecte tangențiale și glume
     hook: Laitmotiv / Salutări
+    filler: Subiecte tangențiale și glume
     highlight: Punct culminant
     exclusive access: Acces exclusiv
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Tranziție
     interaction: Reamintire de Interacțiune
     music offtopic: Scene non-muzicale
     filler: Subiecte tangențiale
-  Started streaming on: A început să transmită pe
-  Streamed on: Difuzat pe
-  Copy Invidious Channel Link: Copiați linkul canalului Invidious
-  Open Channel in Invidious: Canal deschis în Invidious
-  Copy YouTube Channel Link: Copiați linkul canalului YouTube
-  Open Channel in YouTube: Deschideți canalul în YouTube
-  Video has been removed from your saved list: Videoclipul a fost eliminat din lista ta de salvări
-  Video has been saved: Videoclipul a fost salvat
-  Save Video: Salvați video
-  Scroll to Bottom: Derulați până jos
-  Upcoming: Urmează
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Chatul live nu este disponibil pentru acest flux. Este posibil să fi fost dezactivat de persoana care a încărcat.
-  Premieres: Premiere
-  Show Super Chat Comment: Afișați comentariul Super Chat
-  Hide Channel: Ascunde canalul
-  Unhide Channel: Arată canalul
-#& Playlists
+  External Player:
+    OpenInTemplate: Deschideți în {externalPlayer}
+    video: video
+    playlist: listă de redare
+    OpeningTemplate: Se deschide {videoOrPlaylist} în {externalPlayer}...
+    UnsupportedActionTemplate: '{externalPlayer} nu acceptă: {action}'
+    Unsupported Actions:
+      starting video at offset: pornire video la offset
+      setting a playback rate: setarea unei rate de redare
+      opening playlists: deschiderea listelor de redare
+      opening specific video in a playlist (falling back to opening the video): deschiderea unui anumit videoclip dintr-o listă de redare (revenirea la deschiderea videoclipului)
+      reversing playlists: inversarea listelor de redare
+      shuffling playlists: amestecarea listelor de redare
+      looping playlists: liste de redare în buclă
   Player:
-    Theatre Mode: Modul teatru
+    TranslatedCaptionTemplate: '{language} (tradus din „{originalLanguage}”)'
     Audio Tracks: Piese audio
-    Exit Theatre Mode: Ieșire din modul teatru
     Autoplay is off: Redarea automată este oprită
     Autoplay is on: Redarea automată este pornită
+    Theatre Mode: Modul teatru
+    Exit Theatre Mode: Ieșire din modul teatru
+    Full Window: Fereastra plină
+    Exit Full Window: Ieși din fereastra completă
     Take Screenshot: Faceți o captură de ecran
+    Show Stats: Afișează statistici
+    Hide Stats: ascunde statistici
     Stats:
-      Resolution: 'Rezoluție: {width}x{height}{''@''}{frameRate}'
-      Player Dimensions: 'Dimensiuni player: {width}x{height}'
-      Dropped Frames / Total Frames: 'Cadre eliminate: {droppedFrames} / Total cadre: {totalFrames}'
-      CodecsVideoAudio: 'Codecuri: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      CodecAudio: 'Codec: {audioCodec} ({audioItag})'
-      CodecsVideoAudioNoItags: 'Codecuri: {videoCodec} / {audioCodec}'
       Stats: Statistici
       Video ID: 'ID videoclip: {videoId}'
       Media Formats: 'Formate media: {formats}'
+      Resolution: 'Rezoluție: {width}x{height}{''@''}{frameRate}'
+      Player Dimensions: 'Dimensiuni player: {width}x{height}'
       Bitrate: 'Rata de biți: {bitrate} kbps'
       Volume: 'Volum: {volumePercentage}%'
       Bandwidth: 'Lățime de bandă: {bandwidth} kbps'
       Buffered: 'Descărcat: {bufferedPercentage}%'
-    Show Stats: Afișează statistici
-    Hide Stats: ascunde statistici
+      Dropped Frames / Total Frames: 'Cadre eliminate: {droppedFrames} / Total cadre: {totalFrames}'
+      CodecAudio: 'Codec: {audioCodec} ({audioItag})'
+      CodecsVideoAudio: 'Codecuri: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      CodecsVideoAudioNoItags: 'Codecuri: {videoCodec} / {audioCodec}'
     You appear to be offline: Pari a fi offline.
     Playback will resume automatically when your connection comes back: Redarea se va relua automat când se reia conexiunea.
     Skipped segment: 'S-a(u) omis {segmentCategory}'
-    TranslatedCaptionTemplate: '{language} (tradus din „{originalLanguage}”)'
-    Full Window: Fereastra plină
-    Exit Full Window: Ieși din fereastra completă
-  More Options: Mai multe opțiuni
-  AgeRestricted: Videoclipurile cu restricții de vârstă nu pot fi vizionate cu OpenTubeX, deoarece necesită autentificare la Google și utilizarea unui cont YouTube verificat în funcție de vârstă.
-  Unlisted: nelistate
-  MembersOnly: Videoclipurile destinate exclusiv membrilor nu pot fi vizionate cu OpenTubeX, deoarece necesită autentificare Google și abonament plătit la canalul persoanei care a încărcat.
-  DRMProtected: Videoclipurile protejate DRM nu pot fi redate în OpenTubeX, deoarece necesită componente proprietare, cu sursă închisă. Dacă doriți să vizionați acest videoclip, vizionați-l pe site-ul oficial YouTube într-un browser web compatibil DRM.
-  DeArrow:
-    Show Original Details: Arată Detaliile Originale
-    Show Modified Details: Arată Detaliile Modificate
-  IP block: YouTube a blocat adresa dvs. IP pentru a nu viziona videoclipuri. Vă rugăm să încercați să comutați la un alt VPN sau proxy.
-  Save Watched Progress: Salvează progresul vizionat
-  Watched Progress Saved: Progresul vizionat a fost salvat
+#& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Vezi lista de redare completă'
-  Last Updated On: 'Ultima actualizare la'
-
+  Playlist: Listă de redare
+  View Full Playlist: Vezi lista de redare completă
+  Last Updated On: Ultima actualizare la
+  Sort By:
+    DateAddedNewest: Cel mai recent adăugat primul
+    DateAddedOldest: Cel mai devreme adăugat primul
+    PublishedNewest: Cel mai recent publicat primul
+    PublishedOldest: Cel mai devreme publicat mai întâi
+    AuthorAscending: Autor (A-Z)
+    AuthorDescending: Autor (Z-A)
+    VideoTitleAscending: Titlu (A-Z)
+    VideoTitleDescending: Titlu (Z-A)
+    VideoDurationAscending: Durată (cel mai scurt mai întâi)
+    VideoDurationDescending: Durată (cel mai lung mai întâi)
+    Custom: personalizat
 # On Video Watch Page
 #* Published
 #& Views
-  Playlist: Listă de redare
-  Sort By:
-    AuthorAscending: Autor (A-Z)
-    PublishedOldest: Cel mai devreme publicat mai întâi
-    VideoTitleDescending: Titlu (Z-A)
-    DateAddedNewest: Cel mai recent adăugat primul
-    DateAddedOldest: Cel mai devreme adăugat primul
-    Custom: personalizat
-    VideoDurationDescending: Durată (cel mai lung mai întâi)
-    PublishedNewest: Cel mai recent publicat primul
-    VideoDurationAscending: Durată (cel mai scurt mai întâi)
-    VideoTitleAscending: Titlu (A-Z)
-    AuthorDescending: Autor (Z-A)
 Change Format:
-  Change Media Formats: 'Schimbați formatele video'
-  Use Dash Formats: 'Utilizați formate DASH'
-  Use Legacy Formats: 'Utilizați formate vechi'
-  Use Audio Formats: 'Utilizați formate audio'
-  Dash formats are not available for this video: 'Formatele DASH nu sunt disponibile pentru acest videoclip'
-  Audio formats are not available for this video: 'Formatele audio nu sunt disponibile pentru acest videoclip'
+  Change Media Formats: Schimbați formatele video
+  Use Dash Formats: Utilizați formate DASH
+  Use Legacy Formats: Utilizați formate vechi
+  Use Audio Formats: Utilizați formate audio
+  Dash formats are not available for this video: Formatele DASH nu sunt disponibile pentru acest videoclip
+  Audio formats are not available for this video: Formatele audio nu sunt disponibile pentru acest videoclip
   Legacy formats are not available for this video: Formatele vechi nu sunt disponibile pentru acest videoclip
 Share:
-  Share Video: 'Distribuire videoclipuri'
-  Share Playlist: 'Distribuie lista de redare'
-  Include Timestamp: 'Includeți timpul de începere'
-  Copy Link: 'Copiați linkul'
-  Open Link: 'Deschideți linkul'
-  Copy Embed: 'Copiați încorporarea'
-  Open Embed: 'Deschideți încorporarea'
-  # On Click
-  Invidious URL copied to clipboard: 'URL Invidious copiat în clipboard'
-  Invidious Embed URL copied to clipboard: 'URL de încorporare Invidious copiat în clipboard'
-  YouTube URL copied to clipboard: 'URL-ul YouTube copiat în clipboard'
-  YouTube Embed URL copied to clipboard: 'URL de încorporare YouTube copiat în clipboard'
-  YouTube Channel URL copied to clipboard: URL-ul canalului YouTube copiat în clipboard
-  Invidious Channel URL copied to clipboard: URL-ul Invidious al canalului a fost copiat în clipboard
+  Share Video: Distribuire videoclipuri
   Share Channel: Distribuie canalul
-Mini Player: 'Mini Player'
+  Share Playlist: Distribuie lista de redare
+  Include Timestamp: Includeți timpul de începere
+  Copy Link: Copiați linkul
+  Open Link: Deschideți linkul
+  Copy Embed: Copiați încorporarea
+  Open Embed: Deschideți încorporarea
+  # On Click
+  Invidious URL copied to clipboard: URL Invidious copiat în clipboard
+  Invidious Embed URL copied to clipboard: URL de încorporare Invidious copiat în clipboard
+  Invidious Channel URL copied to clipboard: URL-ul Invidious al canalului a fost copiat în clipboard
+  YouTube URL copied to clipboard: URL-ul YouTube copiat în clipboard
+  YouTube Embed URL copied to clipboard: URL de încorporare YouTube copiat în clipboard
+  YouTube Channel URL copied to clipboard: URL-ul canalului YouTube copiat în clipboard
+Clipboard:
+  Copy failed: Copierea în clipboard a eșuat
+  Cannot access clipboard without a secure connection: Nu se poate accesa clipboard-ul fără o conexiune securizată
+Chapters:
+  Chapters: Capitole
+  Key Moments: Momente cheie
+Mini Player: Mini Player
 Comments:
-  Comments: 'Comentarii'
-  Click to View Comments: 'Faceți clic pentru a vedea comentariile'
-  There are no more comments for this video: 'Nu mai există niciun comentariu pentru acest videoclip'
-  Hide Comments: 'Ascundeți comentariile'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'Nu există comentarii disponibile pentru acest videoclip'
-  Load More Comments: 'Încărcați mai multe comentarii'
-  Show More Replies: Afișați mai multe răspunsuri
-  Newest first: Cele mai noi primele
+  Comments: Comentarii
+  Click to View Comments: Faceți clic pentru a vedea comentariile
+  There are no more comments for this video: Nu mai există niciun comentariu pentru acest videoclip
+  Hide Comments: Ascundeți comentariile
   Top comments: Cele mai bune
+  Newest first: Cele mai noi primele
+  "View {replyCount} replies": '{replyCount} răspunsuri'
+  Show More Replies: Afișați mai multe răspunsuri
+  There are no comments available for this video: Nu există comentarii disponibile pentru acest videoclip
+  There are no comments available for this post: Nu există comentarii disponibile pentru această postare
+  Load More Comments: Încărcați mai multe comentarii
   Pinned by: Lipit de
   Member: Membru
-  Hearted: Inima
-  View {replyCount} replies: '{replyCount} răspunsuri'
   Subscribed: Abonat
-  There are no comments available for this post: Nu există comentarii disponibile pentru această postare
-Up Next: 'În continuare'
-
-# Toast Messages
-Local API Error (Click to copy): 'Eroare API locală (Faceți clic pentru a copia)'
-Invidious API Error (Click to copy): 'Eroare API Invidious (Faceți clic pentru a copia)'
-Falling back to Invidious API: 'Revenine la Invidious API'
-Falling back to Local API: 'Revenire la API-ul local'
-This video is unavailable because of missing formats. This can happen due to country unavailability.: 'Acest videoclip nu este disponibil din cauza lipsei de formate. Acest lucru se poate întâmpla din cauza indisponibilității țării.'
-Loop is now disabled: 'Bucla este acum dezactivată'
-Loop is now enabled: 'Bucla este acum activată'
-Shuffle is now disabled: 'Amestecarea este acum dezactivată'
-Shuffle is now enabled: 'Amestecarea este acum activată'
-The playlist has been reversed: 'Lista de redare a fost inversată'
-Playing Next Video: 'Se redă următorul videoclip'
-Playing Previous Video: 'Se redă videoclipul anterior'
-Canceled next video autoplay: 'S-a anulat redarea automată a următorului videoclip'
-'The playlist has ended. Enable loop to continue playing': 'Lista de redare s-a încheiat.  Activați bucla pentru a continua redarea'
-
-Yes: 'Da'
-No: 'Nu'
-More: Mai multe
-Search Bar:
-  Clear Input: Ștergeți intrarea
-  Remove: Șterge
-  Open Search Container: Deschide containerul de căutare
-  Search: Căutare
-Are you sure you want to open this link?: Sigur vrei să deschizi acest link?
-Open New Window: Deschide fereastră nouă
-Default Invidious instance has been cleared: Instanța implicită Invidious a fost eliminată
-Default Invidious instance has been set to {instance}: Instanța implicită Invidious a fost setată la {instance}
-Playing Next Video Interval: Se redară următorul videoclip în cel mai scurt timp. Faceți clic pentru a anula. | Se redă următorul videoclip în {nextVideoInterval} secundă. Faceți clic pentru a anula. | Se redă următorul videoclip în {nextVideoInterval} secunde. Faceți clic pentru a anula.
-Unknown YouTube url type, cannot be opened in app: Tip url YouTube necunoscut, nu poate fi deschis în aplicație
+  Hearted: Inima
+Up Next: În continuare
+Description:
+  Expand Description: ...Mai mult
+  Collapse Description: arata mai putin
+#Tooltips
 Tooltips:
-  Subscription Settings:
-    Fetch Feeds from RSS: Atunci când este activat, OpenTubeX va utiliza RSS în locul metodei implicite de preluare a fluxului dvs. de abonament. RSS este mai rapid și previne blocarea IP, dar nu oferă anumite informații, cum ar fi durata videoclipului, starea live sau postările
-  External Player Settings:
-    Custom External Player Arguments: Orice argumente personalizate din linia de comandă, pe care doriți să le transmiteți playerului extern.
-    Ignore Warnings: Suprimarea avertismentelor în cazul în care playerul extern curent nu acceptă acțiunea curentă (de exemplu, inversarea listelor de redare etc.).
-    Custom External Player Executable: În mod implicit, OpenTubeX va presupune că playerul extern ales poate fi găsit prin intermediul variabilei de mediu PATH. Dacă este necesar, aici poate fi setată o cale personalizată.
-    External Player: Alegerea unui player extern va afișa o pictogramă, pentru a deschide videoclipul (playlist, dacă este acceptat) în playerul extern, pe thumbnail. Atenție, setările Invidious nu afectează playerele externe.
-    DefaultCustomArgumentsTemplate: "(Implicit: '{defaultCustomArguments}')"
-    Ignore Default Arguments: Nu trimiteți niciun argument implicit către playerul extern în afară de URL-ul video (de exemplu, rata de redare, URL-ul listei de redare etc.). Argumentele personalizate vor fi transmise în continuare.
+  General Settings:
+    Preferred API Backend: Alegeți backend-ul pe care OpenTubeX îl folosește pentru a obține date. API-ul local este un extractor incorporat. API-ul Invidious necesită un server Invidious la care să vă conectați.
+    Fallback to Non-Preferred Backend on Failure: Atunci când API-ul preferat are o problemă, OpenTubeX va încerca automat să utilizeze API-ul nepreferat ca metodă de rezervă, atunci când este activat.
+    Thumbnail Preference: Toate miniaturile din OpenTubeX vor fi înlocuite cu un cadru al videoclipului, încețoșat sau ascuns în loc de miniatura implicită.
+    Invidious Instance: Instanța Invidious la care OpenTubeX se va conecta pentru apelurile API.
+    Region for Trending: Regiunea pentru tendințe îți permite să alegi țara a cărei videoclipuri în tendințe vrei să fie afișate.
+    External Link Handling: |
+      Alegeți comportamentul implicit atunci când faceți clic pe un link care nu poate fi deschis în OpenTubeX.
+      În mod implicit, OpenTubeX va deschide linkul accesat în browserul dvs. implicit.
+
+    Open Deep Links In New Window: URL-urile transmise către OpenTubeX, cum ar fi prin redirecționarea extensiilor de browser sau a argumentelor din linia de comandă, sunt deschise într-o fereastră nouă.
   Player Settings:
-    Default Media Format: Setează formatele utilizate la redarea unui videoclip. Formatele DASH pot reda calități mai mari. Formatele tradiționale sunt limitate la maximum 360p, dar utilizează mai puțină lățime de bandă. Formatele audio sunt doar fluxuri audio.
     Proxy Videos Through Invidious: Se va conecta la Invidious pentru a servi videoclipuri în loc să facă o conexiune directă la YouTube.
+    Default Media Format: Setează formatele utilizate la redarea unui videoclip. Formatele DASH pot reda calități mai mari. Formatele tradiționale sunt limitate la maximum 360p, dar utilizează mai puțină lățime de bandă. Formatele audio sunt doar fluxuri audio.
     Scroll Playback Rate Over Video Player: În timp ce cursorul se află deasupra videoclipului, țineți apăsată tasta Control (tasta Command pe Mac) și derulați rotița mouse-ului înainte sau înapoi pentru a controla rata de redare. Țineți apăsată tasta Control (tasta Command pe Mac) și faceți clic cu butonul stâng al mouse-ului pentru a reveni rapid la rata de redare implicită (1x, cu excepția cazului în care aceasta a fost modificată în setări).
     Skip by Scrolling Over Video Player: Utilizați rotița de derulare pentru a trece prin videoclip, stil MPV.
-  General Settings:
-    External Link Handling: "Alegeți comportamentul implicit atunci când faceți clic pe un link care nu poate fi deschis în OpenTubeX.\nÎn mod implicit, OpenTubeX va deschide linkul accesat în browserul dvs. implicit.\n"
-    Region for Trending: Regiunea pentru tendințe îți permite să alegi țara a cărei videoclipuri în tendințe vrei să fie afișate.
-    Invidious Instance: Instanța Invidious la care OpenTubeX se va conecta pentru apelurile API.
-    Thumbnail Preference: Toate miniaturile din OpenTubeX vor fi înlocuite cu un cadru al videoclipului, încețoșat sau ascuns în loc de miniatura implicită.
-    Fallback to Non-Preferred Backend on Failure: Atunci când API-ul preferat are o problemă, OpenTubeX va încerca automat să utilizeze API-ul nepreferat ca metodă de rezervă, atunci când este activat.
-    Preferred API Backend: Alegeți backend-ul pe care OpenTubeX îl folosește pentru a obține date. API-ul local este un extractor incorporat. API-ul Invidious necesită un server Invidious la care să vă conectați.
-    Open Deep Links In New Window: URL-urile transmise către OpenTubeX, cum ar fi prin redirecționarea extensiilor de browser sau a argumentelor din linia de comandă, sunt deschise într-o fereastră nouă.
+  External Player Settings:
+    External Player: Alegerea unui player extern va afișa o pictogramă, pentru a deschide videoclipul (playlist, dacă este acceptat) în playerul extern, pe thumbnail. Atenție, setările Invidious nu afectează playerele externe.
+    Custom External Player Executable: În mod implicit, OpenTubeX va presupune că playerul extern ales poate fi găsit prin intermediul variabilei de mediu PATH. Dacă este necesar, aici poate fi setată o cale personalizată.
+    Ignore Warnings: Suprimarea avertismentelor în cazul în care playerul extern curent nu acceptă acțiunea curentă (de exemplu, inversarea listelor de redare etc.).
+    Ignore Default Arguments: Nu trimiteți niciun argument implicit către playerul extern în afară de URL-ul video (de exemplu, rata de redare, URL-ul listei de redare etc.). Argumentele personalizate vor fi transmise în continuare.
+    Custom External Player Arguments: Orice argumente personalizate din linia de comandă, pe care doriți să le transmiteți playerului extern.
+    DefaultCustomArgumentsTemplate: "(Implicit: '{defaultCustomArguments}')"
   Distraction Free Settings:
     Hide Channels: Introduceți un ID de canal pentru a ascunde toate videoclipurile, listele de redare și canalul însuși de la apariția în căutare, tendințe, cele mai populare și recomandate. ID-ul canalului introdus trebuie să fie o potrivire completă și este sensibil la majuscule și minuscule.
-    Hide Subscriptions Live: Această setare este înlocuită de setarea "{appWideSetting}” la nivel de aplicație, în secțiunea „{subsection}” din „{settingsSection}”
+    Hide Subscriptions Live: 'Această setare este înlocuită de setarea "{appWideSetting}” la nivel de aplicație, în secțiunea „{subsection}” din „{settingsSection}”'
     Hide Videos, Playlists and Channels Containing Text: Introduceți un cuvânt, un fragment de cuvânt sau o frază (fără a ține cont de majuscule) pentru a ascunde toate videoclipurile și listele de redare ale căror titluri originale conțin acest cuvânt în întregul OpenTubeX, excluzând doar Istoric, Listele dvs. de redare și videoclipurile din listele de redare.
-    Hide Videos on Watch: Ascunde videoclipurile vizionate din secțiunile Shorts, Live și Videoclipuri de pe paginile Abonamente și Canal. Aceasta nu afectează fila Acasă de pe paginile de canal
+    Hide Videos on Watch: 'Ascunde videoclipurile vizionate din secțiunile Shorts, Live și Videoclipuri de pe paginile Abonamente și Canal. Aceasta nu afectează fila Acasă de pe paginile de canal'
+  Subscription Settings:
+    Fetch Feeds from RSS: Atunci când este activat, OpenTubeX va utiliza RSS în locul metodei implicite de preluare a fluxului dvs. de abonament. RSS este mai rapid și previne blocarea IP, dar nu oferă anumite informații, cum ar fi durata videoclipului, starea live sau postările
   Experimental Settings:
     Replace HTTP Cache: Dezactivează memoria cache HTTP bazată pe disc Electron și activează un cache de imagini personalizat în memorie. Va duce la o utilizare crescută a memoriei RAM.
   SponsorBlock Settings:
     UseDeArrowTitles: Înlocuiește titlurile videoclipurilor cu titluri trimise de utilizatori de la DeArrow.
     UseDeArrowThumbnails: Înlocuiește miniaturile video cu miniaturi de la DeArrow.
-External link opening has been disabled in the general settings: Deschiderea linkurilor externe a fost dezactivată în setările generale
-New Window: Fereastră nouă
-Channels:
-  Channels: Canale
-  Title: Listă de canale
-  Search bar placeholder: Caută canale
-  Count: '{number} canal(e) găsit(e).'
-  Empty: Lista ta de canale este goală.
-  Unsubscribe Prompt: Ești sigur că dorești să te dezabonezi de la "{channelName}"?
+# Toast Messages
+Local API Error (Click to copy): Eroare API locală (Faceți clic pentru a copia)
+Invidious API Error (Click to copy): Eroare API Invidious (Faceți clic pentru a copia)
+Falling back to Invidious API: Revenine la Invidious API
+Falling back to Local API: Revenire la API-ul local
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Acest videoclip nu este disponibil din cauza lipsei de formate. Acest lucru se poate întâmpla din cauza indisponibilității țării.
+Unknown YouTube url type, cannot be opened in app: Tip url YouTube necunoscut, nu poate fi deschis în aplicație
+Loop is now disabled: Bucla este acum dezactivată
+Loop is now enabled: Bucla este acum activată
+Shuffle is now disabled: Amestecarea este acum dezactivată
+Shuffle is now enabled: Amestecarea este acum activată
+The playlist has been reversed: Lista de redare a fost inversată
+Playing Next Video: Se redă următorul videoclip
+Playing Previous Video: Se redă videoclipul anterior
+Canceled next video autoplay: S-a anulat redarea automată a următorului videoclip
+Autoplay Interruption Timer: Redarea automată anulată din cauza a {autoplayInterruptionIntervalHours} ore de inactivitate
+"Default Invidious instance has been set to {instance}": Instanța implicită Invidious a fost setată la {instance}
+Default Invidious instance has been cleared: Instanța implicită Invidious a fost eliminată
+'The playlist has ended. Enable loop to continue playing': 'Lista de redare s-a încheiat.  Activați bucla pentru a continua redarea'
+Age Restricted:
+  This channel is age restricted: Acest canal este restricționat de vârstă
+  This video is age restricted: Acest videoclip este restricționat în funcție de vârstă
 Screenshot Success: Captură de ecran salvată
 Screenshot Error: Captura de ecran a eșuat {error}
-Preferences: Preferințe
-Chapters:
-  Chapters: Capitole
-  Key Moments: Momente cheie
-Clipboard:
-  Cannot access clipboard without a secure connection: Nu se poate accesa clipboard-ul fără o conexiune securizată
-  Copy failed: Copierea în clipboard a eșuat
+Channel Hidden: '{channel} adăugat la filtrul de canal'
+Channel Unhidden: '{channel} eliminat din filtrul de canale'
+Trimmed input must be at least N characters long: Intrarea tăiată trebuie să aibă cel puțin 1 caracter | Intrarea tăiată trebuie să aibă cel puțin {length} caractere
+Tag already exists: 'Eticheta "{tagName}" există deja'
 Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Acest hashtag nu are momentan niciun videoclip
+Moments Ago: acum câteva momente
+Yes: Yes
+No: No
 Ok: Ok
-Go to page: Mergeți la {page}
-Close Banner: Închideți bannerul
-Age Restricted:
-  This video is age restricted: Acest videoclip este restricționat în funcție de vârstă
-  This channel is age restricted: Acest canal este restricționat de vârstă
-Channel Hidden: '{channel} adăugat la filtrul de canal'
-Trimmed input must be at least N characters long: Intrarea tăiată trebuie să aibă cel puțin 1 caracter | Intrarea tăiată trebuie să aibă cel puțin {length} caractere
-Tag already exists: Eticheta "{tagName}" există deja
-Channel Unhidden: '{channel} eliminat din filtrul de canale'
-Search Listing:
-  Label:
-    4K: 4K
-    Subtitles: Subtitrări
-    Closed Captions: Subtitrări Complexe
-    8K: 8K
-    VR180: VR180
-    360 Video: 360°
-    New: Noi
-    3D: 3D
-Feed:
-  Refresh Feed: Reîmprospătează {subscriptionName}
-  Feed Last Updated: '{feedName} ultima actualizare a fluxului: {date}'
-Right-click or hold to see history: Clic dreapta sau apasă lung pentru a vedea istoricul
-Search character limit: Căutarea are mai mult de {searchCharacterLimit} caractere
+Yes, Delete: da, șterge
+Yes, Restart: Da, repornire
+Yes, Open Link: Da, Link deschis
+Cancel: Anulează
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
+Display Label: '{label}: {value}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+shortcutLabelSeparator: '｜'
+Keys:
+  alt: Alte
+  ctrl: ctrl
+  shift: schimbare
+  enter: Introduceți
+  plus: plus
+  arrowdown: Săgeată în jos
+  arrowleft: Săgeată stânga
+  arrowright: dreapta Săgeată
+  arrowup: sus Săgeată
 KeyboardShortcutPrompt:
-  Fullscreen: Comutați ecranul complet
-  Picture in Picture: Comutați modul Imagine în imagine
-  Play: Comutați redare/pauză
-  Full Window: Comutați fereastra completă
-  Theatre Mode: Comutați modul teatru
-  Take Screenshot: Faceți o captură de ecran
-  Mute: Comutați în modul fără sunet
-  Toggle Developer Tools: Comutați instrumentele pentru dezvoltatori
-  Captions: Activarea/Dezactivarea subtitrărilor
-  Navigate to History: Navigați la pagina Istoric
-  Large Rewind: Derulați înapoi 10 secunde / Derulați înapoi videoclipul în funcție de rata de redare video curentă
   Keyboard Shortcuts: Comenzi rapide de la tastatură
   Sections:
     Video:
@@ -1057,61 +1052,44 @@ KeyboardShortcutPrompt:
       General: 'Video: General'
     App:
       General: 'Aplicație: General'
-      Situational: 'Aplicație: Situațional'
   Show Keyboard Shortcuts: Afișați comenzile rapide de la tastatură
   History Backward: Mergeți înapoi cu o pagină
   History Forward: Mergi înainte cu o pagină
   New Window: Creați o fereastră nouă
   Navigate to Settings: Navigați la pagina Setări
+  Navigate to History: Navigați la pagina Istoric
   Refresh: Actualizați feed-ul cu cel mai recent conținut
-  Focus Secondary Search: Concentrați-vă pe bara de căutare secundară (dacă există una)
+  Captions: Activarea/Dezactivarea subtitrărilor
   Stats: Afișați statisticile video
-  Large Fast Forward: Înainte 10 secunde / Derulare rapidă pe baza vitezei actuale de redare video
-  Search in New Window: Căutare într-o fereastră nouă
-  Increase Video Speed: Creșteți viteza video în funcție de intervalul ratei de redare video
-  Small Rewind: Derulează înapoi X secunde pe baza intervalului de derulare înapoi și a vitezei actuale de redare video
-  Last Chapter: Ultimul capitol
-  Decrease Video Speed: Reducerea vitezei video în funcție de intervalul ratei de redare video
-  Volume Up: Creșterea volumului
-  Skip by Tenths: Salt prin video în funcție de procent (3 salturi la 30% din durată)
-  Focus Search: Concentrați-vă pe bara de căutare
-  Last Frame: Cadrul anterior (în timpul pauzei)
-  Next Frame: Următorul cadru (în timpul pauzei)
-  Small Fast Forward: Derulare rapidă X secunde pe baza intervalului de derulare rapidă și a vitezei actuale de redare video
-  Next Chapter: Capitolul următor
-  Zoom In: zoom in
-  Zoom Out: micșorați imaginea
+  Fullscreen: Comutați ecranul complet
+  Picture in Picture: Comutați modul Imagine în imagine
+  Large Rewind: 'Derulați înapoi 10 secunde / Derulați înapoi videoclipul în funcție de rata de redare video curentă'
+  Play: Comutați redare/pauză
+  Large Fast Forward: 'Înainte 10 secunde / Derulare rapidă pe baza vitezei actuale de redare video'
+  Mute: Comutați în modul fără sunet
+  Decrease Video Speed: "Reducerea vitezei video în funcție de intervalul ratei de redare video"
+  Increase Video Speed: "Creșteți viteza video în funcție de intervalul ratei de redare video"
+  Full Window: Comutați fereastra completă
+  Theatre Mode: Comutați modul teatru
+  Take Screenshot: Faceți o captură de ecran
   Minimize Window: Miminizarea ferestrei
   Close Window: Închideți fereastra
+  Toggle Developer Tools: Comutați instrumentele pentru dezvoltatori
   Reset Zoom: Resetați nivelul de zoom / scala UI
+  Zoom In: zoom in
+  Zoom Out: micșorați imaginea
+  Focus Search: Concentrați-vă pe bara de căutare
+  Search in New Window: Căutare într-o fereastră nouă
+  Last Frame: Cadrul anterior (în timpul pauzei)
+  Next Frame: Următorul cadru (în timpul pauzei)
+  Volume Up: Creșterea volumului
   Volume Down: scăderea volumului
+  Small Rewind: 'Derulează înapoi X secunde pe baza intervalului de derulare înapoi și a vitezei actuale de redare video'
+  Small Fast Forward: 'Derulare rapidă X secunde pe baza intervalului de derulare rapidă și a vitezei actuale de redare video'
+  Last Chapter: Ultimul capitol
+  Next Chapter: Capitolul următor
+  Skip by Tenths: Salt prin video în funcție de procent (3 salturi la 30% din durată)
   Home: Treci la începutul videoclipului
   End: Treci la finalul videoclipului
   Skip to Next Video: Treci la următorul videoclip din playlist sau la următorul videoclip recomandat
   Skip to Previous Video: Treci la videoclipul anterior din playlist
-Moments Ago: acum câteva momente
-Autoplay Interruption Timer: Redarea automată anulată din cauza a {autoplayInterruptionIntervalHours} ore de inactivitate
-shortcutLabelSeparator: ｜
-Cancel: Anulează
-Description:
-  Expand Description: '...Mai mult'
-  Collapse Description: arata mai putin
-Keys:
-  arrowleft: Săgeată stânga
-  arrowup: sus Săgeată
-  enter: Introduceți
-  plus: plus
-  arrowright: dreapta Săgeată
-  shift: schimbare
-  alt: Alte
-  ctrl: ctrl
-  arrowdown: Săgeată în jos
-checkmark: ✓
-Yes, Delete: da, șterge
-Yes, Open Link: Da, Link deschis
-Display Label: '{label}: {value}'
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-Yes, Restart: Da, repornire
-shortcutJoinOperator: +
-Compact side navigation: Navigatie Compacta pe o parte
-Expand side navigation: Extinde meniul de navigare lateral
