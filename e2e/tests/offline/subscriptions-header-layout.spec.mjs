@@ -352,7 +352,7 @@ test.describe('subscriptions header layout', () => {
     }
   })
 
-  test('puts the New feed controls below the main feed tabs at narrow widths', async ({ app, page, attachScreenshot }) => {
+  test('puts the New feed controls beside the title or below the main feed tabs at narrow widths', async ({ app, page, attachScreenshot }) => {
     await goTo(page, 'subscriptions')
     await page.locator('[data-subscription-feed-tab="all"]').click()
     await page.getByRole('button', { name: 'Show tabbed view' }).click()
@@ -386,11 +386,27 @@ test.describe('subscriptions header layout', () => {
       await setWindowWidth(app, page, width)
       await expect(page.locator('.subscriptionsHeader')).not.toHaveClass(/singleRow/)
 
+      if (width === 900) {
+        await expect(page.locator('.subscriptionsHeader')).toHaveClass(/actionsBesideTitle/)
+      }
       const layout = await readLayout()
+      const wideHeader = await page.evaluate(() => innerWidth > 680)
 
       expect(layout.tabs.top).toBeGreaterThanOrEqual(layout.title.bottom)
-      expect(layout.actions.top - layout.tabs.bottom).toBeGreaterThanOrEqual(8)
-      expect(Math.abs(layout.actions.start - layout.tabs.start)).toBeLessThanOrEqual(1)
+      if (width === 900) {
+        // Beside the title, above the tabs
+        expect(layout.actions.top).toBeLessThan(layout.title.bottom)
+        expect(layout.title.top).toBeLessThan(layout.actions.bottom)
+        expect(layout.actions.bottom).toBeLessThanOrEqual(layout.tabs.top)
+      } else {
+        expect(layout.actions.top - layout.tabs.bottom).toBeGreaterThanOrEqual(8)
+      }
+      if (wideHeader) {
+        // At the end of the line, so Mark all as seen leaves without moving the others
+        expect(Math.abs(layout.row.end - layout.actions.end)).toBeLessThanOrEqual(1)
+      } else {
+        expect(Math.abs(layout.actions.start - layout.tabs.start)).toBeLessThanOrEqual(1)
+      }
       expect(layout.actions.start).toBeGreaterThanOrEqual(layout.header.start)
       expect(layout.actions.end).toBeLessThanOrEqual(layout.header.end)
       expect(Math.min(...layout.upperTabs.map(tab => tab.start))).toBeGreaterThanOrEqual(layout.header.start)
