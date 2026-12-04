@@ -650,6 +650,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      min-block-size: 36px;
     }
 
     .shortsPaidPromotion {
@@ -820,6 +821,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-block-size: 36px;
     }
 
     .shortsSkeletonAvatar {
@@ -836,9 +838,18 @@
     }
 
     .shortsSkeletonSubscribe {
+      --shorts-subscribe-skeleton-height: 40px;
+
       inline-size: 116px;
-      block-size: 38px;
-      border-radius: calc(19px * var(--ui-roundness));
+      block-size: var(--shorts-subscribe-skeleton-height);
+      margin: 5px;
+      border-radius: calc(var(--shorts-subscribe-skeleton-height) / 2 * var(--ui-roundness));
+    }
+
+    @media (any-pointer: coarse), (width <= 680px) {
+      .shortsSkeletonSubscribe {
+        --shorts-subscribe-skeleton-height: 48px;
+      }
     }
 
     .shortsSkeletonTitle {
@@ -1219,6 +1230,12 @@
       align-items: flex-start;
     }
 
+    // The header text's inline-size containment drops its content width, so
+    // stretch it across the column instead of letting it collapse.
+    .shortsAuxPanelTarget :deep(.videoHeaderText) {
+      align-self: stretch;
+    }
+
     .shortsAuxPanelTarget :deep(.videoButtons) {
       align-items: flex-start;
       flex-direction: column;
@@ -1245,7 +1262,9 @@
       row-gap: 2px;
     }
 
+    // The card's horizontal flex basis would reserve height in this column
     .shortsAuxPanelTarget :deep(.profileRow) {
+      flex: 0 0 auto;
       flex-wrap: wrap;
       margin-block: 6px;
     }

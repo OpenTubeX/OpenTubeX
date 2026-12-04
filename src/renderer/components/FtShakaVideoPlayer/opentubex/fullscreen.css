@@ -521,6 +521,12 @@
   align-items: flex-start;
 }
 
+/* The header text's inline-size containment drops its content width, so
+   stretch it across the column instead of letting it collapse. */
+.fullscreenMetadataTarget :deep(.videoHeaderText) {
+  align-self: stretch;
+}
+
 .fullscreenMetadataTarget :deep(.videoButtons) {
   align-items: flex-start;
   flex-direction: column;
@@ -547,7 +553,9 @@
   row-gap: 2px;
 }
 
+/* The card's horizontal flex basis would reserve height in this column */
 .fullscreenMetadataTarget :deep(.profileRow) {
+  flex: 0 0 auto;
   flex-wrap: wrap;
   margin-block: 6px;
 }

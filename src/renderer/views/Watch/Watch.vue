@@ -506,7 +506,10 @@
             <div class="shortsSkeletonChannelRow">
               <span class="shortsSkeletonAvatar ft-shimmer" />
               <span class="shortsSkeletonChannel ft-shimmer" />
-              <span class="shortsSkeletonSubscribe ft-shimmer" />
+              <span
+                v-if="!hideUnsubscribeButton"
+                class="shortsSkeletonSubscribe ft-shimmer"
+              />
             </div>
             <span class="shortsSkeletonTitle ft-shimmer" />
           </template>
@@ -516,6 +519,19 @@
               class="shortsPaidPromotion"
             />
             <div
+              v-if="watchNextPending && !channelThumbnail && !hideUploader"
+              class="shortsSkeletonChannelRow"
+              aria-hidden="true"
+            >
+              <span class="shortsSkeletonAvatar ft-shimmer" />
+              <span class="shortsSkeletonChannel ft-shimmer" />
+              <span
+                v-if="!hideUnsubscribeButton"
+                class="shortsSkeletonSubscribe ft-shimmer"
+              />
+            </div>
+            <div
+              v-else
               class="shortsChannelRow"
             >
               <component
@@ -794,6 +810,7 @@
               :channel-verified-artist="channelVerifiedArtist"
               :channel-thumbnail="channelThumbnail"
               :channel-collaborators="channelCollaborators"
+              :metadata-pending="watchNextPending"
               :published="videoPublished"
               :premiere-date="premiereDate"
               :subscription-count-text="channelSubscriptionCountText"
@@ -952,6 +969,7 @@
           :channel-verified-artist="channelVerifiedArtist"
           :channel-thumbnail="channelThumbnail"
           :channel-collaborators="channelCollaborators"
+          :metadata-pending="watchNextPending"
           :published="videoPublished"
           :premiere-date="premiereDate"
           :subscription-count-text="channelSubscriptionCountText"
