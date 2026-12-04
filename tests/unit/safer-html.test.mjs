@@ -11,7 +11,7 @@ const hooks = registerHooks({
       return { shortCircuit: true, url: 'data:text/javascript,export default { sanitize: (html, config) => { globalThis.purifyConfigs.push(config); return html } }' }
     }
     if (specifier.endsWith('/htmlImagePlaceholder')) {
-      return { shortCircuit: true, url: 'data:text/javascript,export function addHtmlImagePlaceholders() {}' }
+      return { shortCircuit: true, url: 'data:text/javascript,export function addHtmlImagePlaceholders() {} export function cleanupHtmlImagePlaceholders() {}' }
     }
     return nextResolve(specifier, context)
   }
@@ -27,7 +27,7 @@ function styled(tagName, style) {
 
 function render(styledElements, modifiers = {}) {
   const element = { querySelectorAll: selector => selector === '[style]' ? styledElements : [] }
-  vSaferHtml(element, { value: '<p>html</p>', oldValue: null, modifiers })
+  vSaferHtml.mounted(element, { value: '<p>html</p>', oldValue: null, modifiers })
   return configs.at(-1)
 }
 
