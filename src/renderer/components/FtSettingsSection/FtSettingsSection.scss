@@ -159,8 +159,13 @@
 }
 
 .settingsSection > .sectionBody > :deep(.settingsNotice > .settingsNoticeIcon) {
+  display: flex;
   flex: none;
+  align-items: center;
   inline-size: 20px;
+
+  /* Icons reset their line height to 1, so take the notice's to make 1lh one line of its text. */
+  line-height: inherit;
   block-size: 1lh;
 
   /* Follows the text's lightness, so the icon stays readable on light and dark cards. */
