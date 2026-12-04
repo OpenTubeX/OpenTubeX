@@ -138,7 +138,7 @@ async function loadPost() {
 function showLoadedPost(loadedPost) {
   if (loadedPost === null) {
     notFound.value = true
-    setTabTitle(getPostTabTitle())
+    setUnloadedPostTitle()
     isLoading.value = false
     return
   }
@@ -163,14 +163,18 @@ function showLoadedPost(loadedPost) {
   }
 }
 
+/** Names a post that is not shown with its saved author, rather than leaving its route as the title */
+function setUnloadedPostTitle() {
+  setTabTitle(findSavedTitle(route.path, route.query) ?? getPostTabTitle())
+}
+
 /**
  * @param {boolean} isUnsupported whether the backend cannot show posts
  */
 function showLoadError(isUnsupported) {
   unsupported.value = isUnsupported
   loadFailed.value = !isUnsupported
-  // Not the route, which tabs show until a page names itself
-  setTabTitle(findSavedTitle(route.path, route.query) ?? getPostTabTitle())
+  setUnloadedPostTitle()
   isLoading.value = false
 }
 
