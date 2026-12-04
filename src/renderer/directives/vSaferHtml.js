@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import { addHtmlImagePlaceholders } from '../helpers/htmlImagePlaceholder'
+import { addHtmlImagePlaceholders, cleanupHtmlImagePlaceholders } from '../helpers/htmlImagePlaceholder'
 
 const USE_NATIVE_SANITIZER = process.env.IS_ELECTRON || ('Sanitizer' in window && typeof HTMLElement.prototype.setHTML === 'function')
 
@@ -43,8 +43,9 @@ let domPurifyStrictConfig
 let domPurifyLenientConfig
 
 /** @type {import('vue').FunctionDirective<HTMLElement, string, 'lenient'>} */
-export const vSaferHtml = (element, { value, oldValue, modifiers }) => {
+function applySaferHtml(element, { value, oldValue, modifiers }) {
   if (oldValue === null || value !== oldValue) {
+    cleanupHtmlImagePlaceholders(element)
     if (modifiers.lenient) {
       if (USE_NATIVE_SANITIZER) {
         if (lenientSanitizer === undefined) {
@@ -117,4 +118,11 @@ export const vSaferHtml = (element, { value, oldValue, modifiers }) => {
     }
     addHtmlImagePlaceholders(element)
   }
+}
+
+/** @type {import('vue').ObjectDirective<HTMLElement, string, 'lenient'>} */
+export const vSaferHtml = {
+  mounted: applySaferHtml,
+  updated: applySaferHtml,
+  unmounted: cleanupHtmlImagePlaceholders
 }
