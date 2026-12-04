@@ -1,3 +1,4 @@
+# Put the name of your locale in the same language
 Locale Name: ພາສາລາວ
 Color Picker:
   Hue: ລະດັບສີ
@@ -12,6 +13,7 @@ Color Picker:
   Invalid Color: ປ້ອນລະຫັດສີ hex ທີ່ຖືກຕ້ອງ
   Clipboard Unavailable: ຄລິບບອດບໍ່ວ່າງ
   Saturation and Brightness: ຄວາມອີ່ມຕົວ ແລະ ຄວາມສະຫວ່າງ
+# Webkit Menu Bar
 File: ໄຟລ໌
 New Window: ປ່ອງຢ້ຽມໃໝ່
 New Tab: ແທັບໃໝ່
@@ -66,8 +68,6 @@ Back: ກັບຄືນ
 Forward: ໄປໜ້າ
 Right-click or hold to see history: ຄລິກຂວາ ຫຼື ກົດຄ້າງໄວ້ເພື່ອເບິ່ງປະຫວັດ
 Open New Window: ເປີດປ່ອງຢ້ຽມໃໝ່
-Use Vertical Tabs: ໃຊ້ແທັບແນວຕັ້ງ
-Use Horizontal Tabs: ໃຊ້ແທັບແນວນອນ
 Resize Tab Bar: ປັບຂະໜາດແຖບແທັບ
 Go to page: ໄປທີ່ໜ້າ {page}
 Close Banner: ປິດປ້າຍໂຄສະນາ
@@ -76,12 +76,14 @@ Previous match: ຜົນການຄົ້ນຫາກ່ອນໜ້າ
 Next match: ຜົນການຄົ້ນຫາຖັດໄປ
 Close find bar: ປິດແຖບຄົ້ນຫາ
 No matches: ບໍ່ພົບຂໍ້ມູນ
-Version {versionNumber} is now available.: ເວີຊັນ {versionNumber} ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ.
+"Version {versionNumber} is now available.": ເວີຊັນ {versionNumber} ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ.
 See changes and update: ເບິ່ງການປ່ຽນແປງ ແລະ ອັບເດດ
 Dismiss: ລະເລີກ
-Update to {version}: ອັບເດດເປັນ {version}
+"Update to {version}": ອັບເດດເປັນ {version}
 Download From Site: ດາວໂຫຼດຈາກເວັບໄຊທ໌
 Are you sure you want to open this link?: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການເປີດລິ້ງນີ້?
+# Global
+# Anything shared among components / views should be put here
 Global:
   Ambient Mode: ໂໝດແສງສະທ້ອນ (Ambient)
   Loading More: ກຳລັງໂຫຼດເພີ່ມ
@@ -99,6 +101,7 @@ Global:
     Like Count: ຖືກໃຈ 1 ຄັ້ງ | ຖືກໃຈ {count} ຄັ້ງ
     Comment Count: 1 ຄວາມຄິດເຫັນ | {count} ຄວາມຄິດເຫັນ
     Watching Count: ກຳລັງເບິ່ງ 1 ຄົນ | ກຳລັງເບິ່ງ {count} ຄົນ
+# Search Bar
 Search / Go to URL: ຄົ້ນຫາ / ໄປທີ່ URL
 Search Bar:
   Clear Input: ລ້າງຂໍ້ມູນທີ່ປ້ອນ
@@ -114,7 +117,9 @@ Search Listing:
     New: ໃໝ່
     Members Only: ສະເພາະສະມາຊິກ
     3D: 3D
+    # Aria labels
     Closed Captions: ຄຳບັນຍາຍ
+# In Filter Button
 Search Filters:
   Search Filters: ຕົວຕອງການຄົ້ນຫາ
   Prioritize:
@@ -134,6 +139,7 @@ Search Filters:
     Videos: ວິດີໂອ
     Channels: ຊ່ອງ
     Movies: ຮູບເງົາ
+  #& Playlists
   Duration:
     Duration: ຄວາມຍາວ
     All Durations: ທຸກຄວາມຍາວ
@@ -152,11 +158,13 @@ Search Filters:
     Location: ສະຖານທີ່
     HDR: HDR
     VR180: VR180
+  # On Search Page
   Search Results: ຜົນການຄົ້ນຫາ
   Fetching results. Please wait: ກຳລັງດຶງຂໍ້ມູນຜົນການຄົ້ນຫາ. ກະລຸນາລໍຖ້າ
   Fetch more results: ດຶງຂໍ້ມູນຜົນການຄົ້ນຫາເພີ່ມເຕີມ
   There are no more results for this search: ບໍ່ມີຜົນການຄົ້ນຫາເພີ່ມເຕີມແລ້ວ
   Clear Filters: ລ້າງຕົວຕອງ
+# Sidebar
 Stats:
   Stats: ສະຖິຕິ
   Watch time summary: ສະຫຼຸບເວລາເບິ່ງ
@@ -173,7 +181,6 @@ Stats:
   Week by week: ແຕ່ລະອາທິດ
   Last 14 days: 14 ມື້ຜ່ານມາ
   Last 8 weeks: 8 ອາທິດຜ່ານມາ
-  Daily chart aria: ເວລາເບິ່ງແຕ່ລະມື້ສຳລັບ 14 ມື້ຜ່ານມາ
   Weekly chart aria: ເວລາເບິ່ງແຕ່ລະອາທິດສຳລັບ 8 ອາທິດຜ່ານມາ
   No data: ເວລາເບິ່ງຈະສະແດງຢູ່ບ່ອນນີ້ເມື່ອເຈົ້າເບິ່ງວິດີໂອ.
   Estimate note: ເວລາເບິ່ງກ່ອນການອັບເດດນີ້ ແມ່ນປະມານຈາກຄວາມຄືບໜ້າການເບິ່ງທີ່ບັນທຶກໄວ້.
@@ -217,8 +224,8 @@ Home Page:
   All sections hidden: ທຸກພາກສ່ວນຖືກເຊື່ອງໄວ້
   All sections hidden description: ປັບແຕ່ງໜ້າຫຼັກເພື່ອໃຫ້ສະແດງພາກສ່ວນຄືນໃໝ່.
 Subscriptions:
+  # On Subscriptions Page
   Subscriptions: ການຕິດຕາມ
-  Error Channels: ຊ່ອງທີ່ມີຂໍ້ຜິດພາດ
   'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': ໂປຣໄຟລ໌ນີ້ມີການຕິດຕາມເປັນຈຳນວນຫຼາຍ. ກຳລັງບັງຄັບໃຊ້ RSS ເພື່ອຫຼີກລ່ຽງການຈຳກັດຄວາມໄວ
   'Your Subscription list is currently empty. Start adding subscriptions to see them here.': ລາຍການຕິດຕາມຂອງເຈົ້າຫວ່າງເປົ່າ. ເພື່ອນຳເຂົ້າການຕິດຕາມ, ໃຫ້ເປີດ ການຕັ້ງຄ່າ → ຂໍ້ມູນ ແລະ ເລືອກ ນຳເຂົ້າການຕິດຕາມ. ເຈົ້າຍັງສາມາດຄົ້ນຫາຊ່ອງ ແລະ ກົດຕິດຕາມໄດ້.
   Disabled Automatic Fetching: ເຈົ້າໄດ້ປິດການດຶງຂໍ້ມູນການຕິດຕາມອັດຕະໂນມັດ. ກະລຸນາໂຫຼດຂໍ້ມູນການຕິດຕາມໃໝ່ເພື່ອເບິ່ງຢູ່ບ່ອນນີ້.
@@ -227,7 +234,7 @@ Subscriptions:
   Load More Videos: ໂຫຼດວິດີໂອເພີ່ມເຕີມ
   Load More Posts: ໂຫຼດໂພສເພີ່ມເຕີມ
   Subscriptions Tabs: ແທັບການຕິດຕາມ
-  All Subscription Tabs Hidden: ແທັບການຕິດຕາມທັງໝົດຖືກເຊື່ອງໄວ້. ເພື່ອເບິ່ງເນື້ອຫາ, ກະລຸນາສະແດງບາງແທັບໃນພາກສ່ວນ "{subsection}" ໃນ "{settingsSection}".
+  All Subscription Tabs Hidden: 'ແທັບການຕິດຕາມທັງໝົດຖືກເຊື່ອງໄວ້. ເພື່ອເບິ່ງເນື້ອຫາ, ກະລຸນາສະແດງບາງແທັບໃນພາກສ່ວນ "{subsection}" ໃນ "{settingsSection}".'
   Refreshing Subscription Videos: ກຳລັງໂຫຼດວິດີໂອການຕິດຕາມໃໝ່
   Refreshing Subscription Shorts: ກຳລັງໂຫຼດວິດີໂອສັ້ນການຕິດຕາມໃໝ່
   Refreshing Subscription Live Streams: ກຳລັງໂຫຼດໄລຟ໌ສົດການຕິດຕາມໃໝ່
@@ -251,7 +258,7 @@ Channels:
   Channels: ຊ່ອງ
   Title: ລາຍຊື່ຊ່ອງ
   Search bar placeholder: ຄົ້ນຫາຊ່ອງ
-  Count: ພົບ 1 ຊ່ອງ. | ພົບ {number} ຊ່ອງ.
+  Count: 'ພົບ 1 ຊ່ອງ. | ພົບ {number} ຊ່ອງ.'
   Empty: ລາຍຊື່ຊ່ອງຂອງເຈົ້າຫວ່າງເປົ່າ.
   Unsubscribe Prompt: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການເລີກຕິດຕາມ "{channelName}"?
 Trending:
@@ -306,21 +313,21 @@ User Playlists:
   Export Playlist: ສົ່ງອອກເພລລິສນີ້
   Export list of URLs: ສົ່ງອອກລາຍການ URL
   The playlist has been successfully exported: ສົ່ງອອກເພລລິສສຳເລັດແລ້ວ
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ຊ້ຳກັນ 1 ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້. | ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ຊ້ຳກັນ {playlistItemCount} ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້.
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ເບິ່ງແລ້ວ 1 ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້. | ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ເບິ່ງແລ້ວ {playlistItemCount} ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້.
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ຊ້ຳກັນ 1 ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້. | ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ຊ້ຳກັນ {playlistItemCount} ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ເບິ່ງແລ້ວ 1 ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້. | ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບວິດີໂອທີ່ເບິ່ງແລ້ວ {playlistItemCount} ລາຍການ? ບໍ່ສາມາດຍົກເລີກໄດ້.
   Delete Playlist: ລຶບເພລລິສ
   Cannot delete the quick bookmark target playlist.: ບໍ່ສາມາດລຶບເພລລິສທີ່ເປັນເປົ້າໝາຍຂອງບຸກມາກດ່ວນໄດ້.
   Are you sure you want to delete this playlist? This cannot be undone: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການລຶບເພລລິສນີ້? ບໍ່ສາມາດຍົກເລີກໄດ້.
-  TotalTimePlaylist: 'ເວລາທັງໝົດ: {duration}'
+  TotalTimePlaylist: "ເວລາທັງໝົດ: {duration}"
   Sort By:
-    NameAscending: ກ-ຮ
-    NameDescending: ຮ-ກ
-    LatestCreatedFirst: ວັນທີສ້າງ (ໃໝ່ສຸດ)
-    EarliestCreatedFirst: ວັນທີສ້າງ (ເກົ່າສຸດ)
-    LatestUpdatedFirst: ວັນທີອັບເດດ (ໃໝ່ສຸດ)
-    EarliestUpdatedFirst: ວັນທີອັບເດດ (ເກົ່າສຸດ)
-    LatestPlayedFirst: ວັນທີຫຼິ້ນ (ໃໝ່ສຸດ)
-    EarliestPlayedFirst: ວັນທີຫຼິ້ນ (ເກົ່າສຸດ)
+    NameAscending: 'ກ-ຮ'
+    NameDescending: 'ຮ-ກ'
+    LatestCreatedFirst: 'ວັນທີສ້າງ (ໃໝ່ສຸດ)'
+    EarliestCreatedFirst: 'ວັນທີສ້າງ (ເກົ່າສຸດ)'
+    LatestUpdatedFirst: 'ວັນທີອັບເດດ (ໃໝ່ສຸດ)'
+    EarliestUpdatedFirst: 'ວັນທີອັບເດດ (ເກົ່າສຸດ)'
+    LatestPlayedFirst: 'ວັນທີຫຼິ້ນ (ໃໝ່ສຸດ)'
+    EarliestPlayedFirst: 'ວັນທີຫຼິ້ນ (ເກົ່າສຸດ)'
   SinglePlaylistView:
     Search for Videos: ຄົ້ນຫາວິດີໂອ
     Retry: ລອງໃໝ່
@@ -334,43 +341,44 @@ User Playlists:
       There was a problem with removing this video: ເກີດບັນຫາໃນການລຶບວິດີໂອນີ້
       This playlist is already being used for quick bookmark.: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແລ້ວ.
       This playlist is now used for quick bookmark: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແລ້ວໃນຕອນນີ້
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແທນ {oldPlaylistName}. ຄລິກທີ່ນີ້ເພື່ອຍົກເລີກ
-      Reverted to use {oldPlaylistName} for quick bookmark: ກັບມາໃຊ້ {oldPlaylistName} ສຳລັບບຸກມາກດ່ວນແລ້ວ
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແທນ {oldPlaylistName}. ຄລິກທີ່ນີ້ເພື່ອຍົກເລີກ
+      "Reverted to use {oldPlaylistName} for quick bookmark": ກັບມາໃຊ້ {oldPlaylistName} ສຳລັບບຸກມາກດ່ວນແລ້ວ
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: ບາງວິດີໂອໃນເພລລິສຍັງບໍ່ທັນຖືກໂຫຼດ. ຄລິກທີ່ນີ້ເພື່ອຄັດລອກຕໍ່ໄປ.
       Playlist name cannot be empty. Please input a name.: ຊື່ເພລລິສຫວ່າງບໍ່ໄດ້. ກະລຸນາປ້ອນຊື່.
       Playlist has been updated.: ອັບເດດເພລລິສແລ້ວ.
       There was an issue with updating this playlist.: ເກີດບັນຫາໃນການອັບເດດເພລລິສນີ້.
-      "{videoCount} video(s) have been removed": ລຶບ 1 ວິດີໂອແລ້ວ | ລຶບ {videoCount} ວິດີໂອແລ້ວ
+      "{videoCount} video(s) have been removed": "ລຶບ 1 ວິດີໂອແລ້ວ | ລຶບ {videoCount} ວິດີໂອແລ້ວ"
       There were no videos to remove.: ບໍ່ມີວິດີໂອທີ່ຈະລຶບ.
       This playlist is protected and cannot be removed.: ເພລລິສນີ້ຖືກປ້ອງກັນໄວ້ ແລະ ບໍ່ສາມາດລຶບອອກໄດ້.
-      Playlist {playlistName} has been deleted.: ລຶບເພລລິສ {playlistName} ແລ້ວ.
+      "Playlist {playlistName} has been deleted.": ລຶບເພລລິສ {playlistName} ແລ້ວ.
       This playlist does not exist: ບໍ່ມີເພລລິສນີ້
       This playlist has a video with a duration error: ເພລລິສນີ້ມີຢ່າງໜ້ອຍໜຶ່ງວິດີໂອທີ່ບໍ່ມີຂໍ້ມູນຄວາມຍາວ, ມັນຈະຖືກຈັດລຽງຄືກັບວ່າມີຄວາມຍາວເປັນສູນ.
   AddVideoPrompt:
-    Select a playlist to add your N videos to: ເລືອກເພລລິສເພື່ອເພີ່ມວິດີໂອຂອງທ່ານ | ເລືອກເພລລິສເພື່ອເພີ່ມ {videoCount} ວິດີໂອຂອງທ່ານ
-    N playlists selected: ເລືອກແລ້ວ {playlistCount} ເພລລິສ
+    Select a playlist to add your N videos to: 'ເລືອກເພລລິສເພື່ອເພີ່ມວິດີໂອຂອງທ່ານ | ເລືອກເພລລິສເພື່ອເພີ່ມ {videoCount} ວິດີໂອຂອງທ່ານ'
+    N playlists selected: 'ເລືອກແລ້ວ {playlistCount} ເພລລິສ'
     Search in Playlists: ຄົ້ນຫາໃນເພລລິສ
     Allow Adding Duplicate Video(s): ອະນຸຍາດໃຫ້ເພີ່ມວິດີໂອຊ້ຳ
     Save: ບັນທຶກ
-    Added {count} Times: ເພີ່ມແລ້ວ | ເພີ່ມແລ້ວ {count} ຄັ້ງ
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": ຈະເພີ່ມ {videoCount}/{totalVideoCount} ວິດີໂອ
+    "Added {count} Times": 'ເພີ່ມແລ້ວ | ເພີ່ມແລ້ວ {count} ຄັ້ງ'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": 'ຈະເພີ່ມ {videoCount}/{totalVideoCount} ວິດີໂອ'
     "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} ວິດີໂອຖືກເພີ່ມແລ້ວ'
     Toast:
       You haven't selected any playlist yet.: ເຈົ້າຍັງບໍ່ໄດ້ເລືອກເພລລິສໃດເລີຍ.
-      "Video(s) added to {playlistCount} playlists": ເພີ່ມວິດີໂອເຂົ້າ 1 ເພລລິສແລ້ວ | ເພີ່ມວິດີໂອເຂົ້າ {playlistCount} ເພລລິສແລ້ວ
+      "Video(s) added to {playlistCount} playlists": "ເພີ່ມວິດີໂອເຂົ້າ 1 ເພລລິສແລ້ວ | ເພີ່ມວິດີໂອເຂົ້າ {playlistCount} ເພລລິສແລ້ວ"
   CreatePlaylistPrompt:
     New Playlist Name: ຊື່ເພລລິສໃໝ່
     Create: ສ້າງ
     Toast:
       There is already a playlist with this name. Please pick a different name.: ມີເພລລິສຊື່ນີ້ຢູ່ແລ້ວ. ກະລຸນາເລືອກຊື່ອື່ນ.
-      Playlist {playlistName} has been successfully created.: ສ້າງເພລລິສ {playlistName} ສຳເລັດແລ້ວ.
+      "Playlist {playlistName} has been successfully created.": ສ້າງເພລລິສ {playlistName} ສຳເລັດແລ້ວ.
       There was an issue with creating the playlist.: ເກີດບັນຫາໃນການສ້າງເພລລິສ.
 History:
+  # On History Page
   History: ປະຫວັດ
   Watch History: ປະຫວັດການເບິ່ງ
   Your history list is currently empty.: ປະຫວັດການເບິ່ງຂອງເຈົ້າຫວ່າງເປົ່າ.
   Empty Search Message: ບໍ່ມີວິດີໂອໃນປະຫວັດທີ່ກົງກັບການຄົ້ນຫາຂອງເຈົ້າ
-  Search bar placeholder: ຄົ້ນຫາໃນປະຫວັດ
+  Search bar placeholder: "ຄົ້ນຫາໃນປະຫວັດ"
   Case Sensitive Search: ຄົ້ນຫາແບບກົງຕາມຕົວອັກສອນໃຫຍ່-ນ້ອຍ
   Mark All As Watched: ໝາຍທັງໝົດວ່າເບິ່ງແລ້ວ
   Mark All As Watched Confirmation: ເຈົ້າມັ້ນໃຈບໍ່ວ່າຕ້ອງການໝາຍວິດີໂອທັງໝົດໃນປະຫວັດວ່າເບິ່ງແລ້ວ?
@@ -389,6 +397,9 @@ History:
   Custom: ກຳນົດເອງ
   History Older Than Days Removed: ລຶບປະຫວັດການເບິ່ງທີ່ເກົ່າກວ່າ 1 ມື້ແລ້ວ | ລຶບປະຫວັດການເບິ່ງທີ່ເກົ່າກວ່າ {days} ມື້ແລ້ວ
 Settings:
+  Interface Customizer:
+    Off: Off
+  # On Settings Page
   Settings: ການຕັ້ງຄ່າ
   Quick Settings:
     Quick Settings: ການຕັ້ງຄ່າດ່ວນ
@@ -410,7 +421,6 @@ Settings:
     Add-ons: ສ່ວນເສີມ
     Add-ons Description: SponsorBlock, DeArrow, ຍອດບໍ່ຖືກໃຈ ແລະ ການແປສຽງບັນຍາຍ
     Privacy Description: ຄວາມເປັນສ່ວນຕົວໃນການເບິ່ງ ແລະ ການຄວບຄຸມການເຂົ້າເຖິງ
-    Online activity: ກິດຈະກຳອອນລາຍ
     Data And Storage Description: ນຳເຂົ້າ, ສົ່ງອອກ, ການໃຊ້ພື້ນທີ່ຈັດເກັບ ແລະ ການລ້າງຂໍ້ມູນ
     Sync Description: ຮັກສາການຕັ້ງຄ່າ ແລະ ຂໍ້ມູນໃຫ້ກົງກັນໃນທຸກອຸປະກອນ
     Advanced: ຂັ້ນສູງ
@@ -429,16 +439,17 @@ Settings:
       Memory: ໜ່ວຍຄວາມຈຳ
       Network: ເຄືອຂ່າຍ
       Disk: ດິສກ໌
-  Return to Settings Menu: ກັບຄືນສູ່ເມນູການຕັ້ງຄ່າ
+  Return to Settings Menu: "ກັບຄືນສູ່ເມນູການຕັ້ງຄ່າ"
   The app needs to restart for changes to take effect. Restart and apply change?: ແອັບຕ້ອງເລີ່ມໃໝ່ເພື່ອໃຫ້ການປ່ຽນແປງມີຜົນ. ເລີ່ມໃໝ່ ແລະ ນຳໃຊ້ການປ່ຽນແປງບໍ່?
   General Settings:
+    Data Saver Thumbnail Modes:
+      Off: Off
     General Settings: ທົ່ວໄປ
-    Update Relative Timestamps: ອັບເດດເວລາແບບສຳພັນໃຫ້ເປັນປັດຈຸບັນ
     Stream Extraction Method:
       Stream Extraction Method: ວິທີການດຶງຂໍ້ມູນສະຕຣີມ
       yt-dlp: yt-dlp
       Built-in: ພາຍໃນຕົວ (Built-in)
-    Check for Updates: ກວດສອບການອັບເດດ
+    Check for Updates: "ກວດສອບການອັບເດດ"
     Confirm Before: ຢືນຢັນກ່ອນ…
     Confirmation Options:
       Closing App: ປິດ OpenTubeX
@@ -446,40 +457,35 @@ Settings:
       Closing Tabs: ປິດຫຼາຍແທັບ
       Loading Tabs: ໂຫຼດຫຼາຍແທັບ
       Unloading Tabs: ຖອນການໂຫຼດຫຼາຍແທັບ
-    Fallback to Non-Preferred Backend on Failure: ໃຊ້ backend ສຳຮອງຫາກເກີດຂໍ້ຜິດພາດ
-    Enable Search Suggestions: ເປີດໃຊ້ຄຳແນະນຳການຄົ້ນຫາ
-    Open Deep Links In New Window: ເປີດ URL ທີ່ສົ່ງໃຫ້ OpenTubeX ໃນປ່ອງຢ້ຽມໃໝ່
-    Minimize to system tray: ຫຍໍ້ລົງໄປທີ່ຖາດລະບົບ
-    Remember Tab Navigation History: ຈື່ປະຫວັດການນຳທາງຂອງແທັບ
+    Fallback to Non-Preferred Backend on Failure: "ໃຊ້ backend ສຳຮອງຫາກເກີດຂໍ້ຜິດພາດ"
+    Enable Search Suggestions: "ເປີດໃຊ້ຄຳແນະນຳການຄົ້ນຫາ"
+    Open Deep Links In New Window: "ເປີດ URL ທີ່ສົ່ງໃຫ້ OpenTubeX ໃນປ່ອງຢ້ຽມໃໝ່"
+    Remember Tab Navigation History: "ຈື່ປະຫວັດການນຳທາງຂອງແທັບ"
     Auto Load Next Page:
-      Label: ໂຫຼດໜ້າຖັດໄປອັດຕະໂນມັດ
-      Tooltip: ໂຫຼດໜ້າເພີ່ມເຕີມ ແລະ ຄວາມຄິດເຫັນອັດຕະໂນມັດ.
-    Default Landing Page: ໜ້າເລີ່ມຕົ້ນ
+      Label: "ໂຫຼດໜ້າຖັດໄປອັດຕະໂນມັດ"
+    Default Landing Page: "ໜ້າເລີ່ມຕົ້ນ"
     New Tab Position:
-      New Tab Position: ຕຳແໜ່ງແທັບໃໝ່
+      New Tab Position: "ຕຳແໜ່ງແທັບໃໝ່"
       At the end: ຢູ່ທ້າຍສຸດ
       After current tab: ຫຼັງຈາກແທັບປັດຈຸບັນ
       After current tab in opened order: ຫຼັງຈາກແທັບປັດຈຸບັນ, ຕາມລຳດັບການເປີດ
     Tab Close Focus:
-      Tab Close Focus: ຫຼັງຈາກປິດແທັບ
-      Previous tab: ເລືອກແທັບກ່ອນໜ້າ
-      Next tab: ເລືອກແທັບຖັດໄປ
+      Tab Close Focus: "ຫຼັງຈາກປິດແທັບ"
     Startup Behavior:
-      Startup Behavior: ເມື່ອເລີ່ມຕົ້ນ
+      Startup Behavior: "ເມື່ອເລີ່ມຕົ້ນ"
       Load all tabs: ໂຫຼດແທັບທັງໝົດ
       Load previously loaded tabs: ໂຫຼດແທັບທີ່ເຄີຍໂຫຼດກ່ອນໜ້ານີ້
       Load last active tab: ໂຫຼດແທັບຫຼ້າສຸດທີ່ໃຊ້ງານ
       Start with an empty session: ເລີ່ມຕົ້ນດ້ວຍເຊດຊັນຫວ່າງເປົ່າ
-    Locale Preference: ການຕັ້ງຄ່າທ້ອງຖິ່ນ
+    Locale Preference: "ການຕັ້ງຄ່າທ້ອງຖິ່ນ"
     Use AI Translation Completions: ຕື່ມການແປທີ່ຂາດຫາຍດ້ວຍຂໍ້ຄວາມທີ່ສ້າງໂດຍ AI
     Reduced Motion:
-      Reduced Motion: ຫຼຸດການເຄື່ອນໄຫວ
+      Reduced Motion: "ຫຼຸດການເຄື່ອນໄຫວ"
       System: ຕາມລະບົບ
       Force On: ບັງຄັບເປີດ
       Force Off: ບັງຄັບປິດ
-    System Default: ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ
+    System Default: "ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ"
     Comment Translation:
-      Title: ການແປຄວາມຄິດເຫັນ
       Enable: ເປີດໃຊ້ການແປຄວາມຄິດເຫັນ
       Never Translate: ບໍ່ຕ້ອງແປຄວາມຄິດເຫັນໃນພາສາ
       Choose Language: ເລືອກພາສາ
@@ -488,20 +494,20 @@ Settings:
     Avoid translation:
       Avoid translation: ບຸລິມະສິດຂໍ້ຄວາມວິດີໂອທີ່ບໍ່ໄດ້ແປ
       Disabled: ປິດໃຊ້ງານ
-      Watch Only: ສະເພາະ UI ວິດີໂອ
-      Entire App: ທັງໝົດແອັບ
+      Watch Only: "ສະເພາະ UI ວິດີໂອ"
+      Entire App: "ທັງໝົດແອັບ"
     Preferred API Backend:
-      Preferred API Backend: Backend API ທີ່ຕ້ອງການ
+      Preferred API Backend: "Backend API ທີ່ຕ້ອງການ"
       Local API: Local API
       Invidious API: Invidious API
     Video View Type:
-      Video View Type: ຮູບແບບການສະແດງວິດີໂອ
+      Video View Type: "ຮູບແບບການສະແດງວິດີໂອ"
       Grid: ຕາຕະລາງ
       List: ລາຍການ
     Playlist View Type:
-      Playlist View Type: ຮູບແບບການສະແດງເພລລິສ
+      Playlist View Type: "ຮູບແບບການສະແດງເພລລິສ"
     Thumbnail Preference:
-      Thumbnail Preference: ການຕັ້ງຄ່າຮູບຕົວຢ່າງ
+      Thumbnail Preference: "ການຕັ້ງຄ່າຮູບຕົວຢ່າງ"
       Default: ຄ່າເລີ່ມຕົ້ນ
       Beginning: ຕອນເລີ່ມຕົ້ນ
       Middle: ຕອນກາງ
@@ -510,26 +516,29 @@ Settings:
       Blur: ມົວ
     Show Thumbnail Previews: ສະແດງຕົວຢ່າງຮູບຕົວຢ່າງ
     Extra Thumbnail Action Button:
-      Extra Thumbnail Action Button: ປຸ່ມຄຳສັ່ງເສີມໃນຮູບຕົວຢ່າງ
+      Extra Thumbnail Action Button: "ປຸ່ມຄຳສັ່ງເສີມໃນຮູບຕົວຢ່າງ"
       None: ບໍ່ມີ
-      Mark as Watched: ໝາຍວ່າເບິ່ງແລ້ວ
-      Copy YouTube Link: ຄັດລອກລິ້ງ YouTube
+      Mark as Watched: "ໝາຍວ່າເບິ່ງແລ້ວ"
+      Copy YouTube Link: "ຄັດລອກລິ້ງ YouTube"
       Open in YouTube: ເປີດໃນ YouTube
     Current Invidious Instance: ຕົວຢ່າງ Invidious ທີ່ໃຊ້ຢູ່
-    The currently set default instance is {instance}: ຕົວຢ່າງເລີ່ມຕົ້ນທີ່ຕັ້ງໄວ້ແມ່ນ {instance}
+    "The currently set default instance is {instance}": ຕົວຢ່າງເລີ່ມຕົ້ນທີ່ຕັ້ງໄວ້ແມ່ນ {instance}
     No default instance has been set: ຍັງບໍ່ໄດ້ຕັ້ງຕົວຢ່າງເລີ່ມຕົ້ນ
     Current instance will be randomized on startup: ຕົວຢ່າງທີ່ໃຊ້ຢູ່ຈະຖືກສຸ່ມເມື່ອເລີ່ມລະບົບ
-    Set Current Instance as Default: ຕັ້ງຕົວຢ່າງທີ່ໃຊ້ຢູ່ນີ້ໃຫ້ເປັນຄ່າເລີ່ມຕົ້ນ
-    Clear Default Instance: ລຶບຕົວຢ່າງເລີ່ມຕົ້ນ
+    Set Current Instance as Default: "ຕັ້ງຕົວຢ່າງທີ່ໃຊ້ຢູ່ນີ້ໃຫ້ເປັນຄ່າເລີ່ມຕົ້ນ"
+    Clear Default Instance: "ລຶບຕົວຢ່າງເລີ່ມຕົ້ນ"
     View all Invidious instance information: ເບິ່ງຂໍ້ມູນຕົວຢ່າງ Invidious ທັງໝົດ
-    Region for Trending: ພາກພື້ນສຳລັບວິດີໂອກຳລັງມາແຮງ
+    Region for Trending: "ພາກພື້ນສຳລັບວິດີໂອກຳລັງມາແຮງ"
+    #! List countries
     External Link Handling:
-      External Link Handling: ການຈັດການລິ້ງພາຍນອກ
-      Open Link: ເປີດລິ້ງ
-      Ask Before Opening Link: ຖາມກ່ອນເປີດລິ້ງ
-      No Action: ບໍ່ມີການດຳເນີນການ
+      External Link Handling: "ການຈັດການລິ້ງພາຍນອກ"
+      Open Link: "ເປີດລິ້ງ"
+      Ask Before Opening Link: "ຖາມກ່ອນເປີດລິ້ງ"
+      No Action: "ບໍ່ມີການດຳເນີນການ"
+    Notifications:
+      Off: Off
   Context Menu Search Settings:
-    Context Menu Search Settings: ການຄົ້ນຫາຜ່ານເມນູຄລິກຂວາ
+    Context Menu Search Settings: "ການຄົ້ນຫາຜ່ານເມນູຄລິກຂວາ"
     Description: ເລືອກເຄື່ອງມືຄົ້ນຫາທີ່ຈະໃຫ້ສະແດງຂຶ້ນເມື່ອທ່ານຄລິກຂວາໃສ່ຂໍ້ຄວາມທີ່ເລືອກ. ການຄົ້ນຫາຈະຖືກເປີດໃນບຣາວເຊີເລີ່ມຕົ້ນຂອງທ່ານ.
     Icon Hint: ການເປີດໃຊ້ເຄື່ອງມືຄົ້ນຫາຈະມີການເຊື່ອມຕໍ່ກັບເວັບໄຊນັ້ນເພື່ອໂຫຼດໄອຄອນເວັບໄຊ.
     Engine Name: ຊື່ເຄື່ອງມືຄົ້ນຫາ
@@ -542,39 +551,37 @@ Settings:
     Engine Limit: ທ່ານສາມາດເພີ່ມເຄື່ອງມືຄົ້ນຫາໄດ້ສູງສຸດ {count} ອັນ.
   Theme Settings:
     Theme Settings: ຮູບແບບ (Theme)
-    Match Top Bar with Main Color: ປັບແຖບດ້ານເທິງໃຫ້ເຂົ້າກັບສີຫຼັກ
-    Expand Side Bar by Default: ຂະຫຍາຍແຖບດ້ານຂ້າງເປັນຄ່າເລີ່ມຕົ້ນ
-    Move Downloads to App Header: ຍ້າຍລາຍການດາວໂຫຼດໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ
-    Move Settings to App Header: ຍ້າຍການຕັ້ງຄ່າໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ
-    Hide Side Bar on Watch Pages: ເຊື່ອງແຖບດ້ານຂ້າງໃນໜ້າເບິ່ງວິດີໂອ
-    Disable Smooth Scrolling: ປິດການເລື່ອນໜ້າຈໍແບບນຸ້ມນວນ
-    UI Scale: ມາດຕາສ່ວນ UI
-    UI Roundness: ຄວາມມົນຂອງ UI
-    Scrollbar Width: ຄວາມກວ້າງຂອງແຖບເລື່ອນ
-    Scroll Speed: ຄວາມໄວໃນການເລື່ອນ
-    Animation Speed: ຄວາມໄວຂອງແອນິເມຊັນ
-    Thumbnail Size: ຂະໜາດຮູບຕົວຢ່າງ
-    Show Tab Icons: ສະແດງໄອຄອນເທິງແທັບ
-    Load Missing Tab Icons: ໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປ
-    Loading Missing Tab Icons: ກຳລັງໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປ…
+    Expand Side Bar by Default: "ຂະຫຍາຍແຖບດ້ານຂ້າງເປັນຄ່າເລີ່ມຕົ້ນ"
+    Move Downloads to App Header: "ຍ້າຍລາຍການດາວໂຫຼດໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ"
+    Move Settings to App Header: "ຍ້າຍການຕັ້ງຄ່າໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ"
+    Hide Side Bar on Watch Pages: "ເຊື່ອງແຖບດ້ານຂ້າງໃນໜ້າເບິ່ງວິດີໂອ"
+    Disable Smooth Scrolling: "ປິດການເລື່ອນໜ້າຈໍແບບນຸ້ມນວນ"
+    UI Scale: "ມາດຕາສ່ວນ UI"
+    UI Roundness: "ຄວາມມົນຂອງ UI"
+    Scrollbar Width: "ຄວາມກວ້າງຂອງແຖບເລື່ອນ"
+    Scroll Speed: "ຄວາມໄວໃນການເລື່ອນ"
+    Animation Speed: "ຄວາມໄວຂອງແອນິເມຊັນ"
+    Thumbnail Size: "ຂະໜາດຮູບຕົວຢ່າງ"
+    Show Tab Icons: "ສະແດງໄອຄອນເທິງແທັບ"
+    Load Missing Tab Icons: "ໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປ"
+    Loading Missing Tab Icons: "ກຳລັງໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປ…"
     No Missing Tab Icons: ໂຫຼດໄອຄອນແທັບທີ່ຮອງຮັບທັງໝົດແລ້ວ
     Loaded Tab Icons: 'ໂຫຼດໄອຄອນແທັບທີ່ຫາຍໄປແລ້ວ: {count}'
     Loaded Tab Icons With Failures: ໂຫຼດໄອຄອນແທັບແລ້ວ {loaded} ອັນ; ບໍ່ສາມາດໂຫຼດໄດ້ {failed} ອັນ
-    Show Tab Previews: ສະແດງຕົວຢ່າງແທັບ
-    Use Fixed Tab Width: ໃຊ້ຄວາມກວ້າງແທັບແບບຄົງທີ່ໃນໂໝດແນວນອນ
-    Tab Width: ຄວາມກວ້າງຂອງແທັບ
+    Show Tab Previews: "ສະແດງຕົວຢ່າງແທັບ"
+    Tab Width: "ຄວາມກວ້າງຂອງແທັບ"
     Tab Layout:
-      Tab Layout: ຮູບແບບແທັບ
+      Tab Layout: "ຮູບແບບແທັບ"
       Horizontal Top: ແນວນອນທາງດ້ານເທິງ
       Horizontal Bottom: ແນວນອນທາງດ້ານລຸ່ມ
       Vertical Left: ແນວຕັ້ງທາງດ້ານຊ້າຍ
       Vertical Right: ແນວຕັ້ງທາງດ້ານຂວາ
-    Show Toast Timeout Indicator: ສະແດງຕົວບົ່ງບອກເວລາໝົດອາຍຸຂອງການແຈ້ງເຕືອນ
-    Use Grid Player Menu: ໃຊ້ເມນູເຄື່ອງຫຼິ້ນແບບຕາຕະລາງ
+    Show Toast Timeout Indicator: "ສະແດງຕົວບົ່ງບອກເວລາໝົດອາຍຸຂອງການແຈ້ງເຕືອນ"
+    Use Grid Player Menu: "ໃຊ້ເມນູເຄື່ອງຫຼິ້ນແບບຕາຕະລາງ"
     Show Progress as Notification: ສະແດງຄວາມຄືບໜ້າເປັນການແຈ້ງເຕືອນ
     Operation in Progress: ກຳລັງດຳເນີນການ
     Toast Position:
-      Toast Position: ຕຳແໜ່ງການແຈ້ງເຕືອນ (Toast)
+      Toast Position: "ຕຳແໜ່ງການແຈ້ງເຕືອນ (Toast)"
       Bottom Left: ລຸ່ມຊ້າຍ
       Bottom Center: ລຸ່ມກາງ
       Bottom Right: ລຸ່ມຂວາ
@@ -582,16 +589,16 @@ Settings:
       Top Center: ເທິງກາງ
       Top Right: ເທິງຂວາ
     Icon Pack:
-      Icon Pack: ຊຸດໄອຄອນ
+      Icon Pack: "ຊຸດໄອຄອນ"
       Material Symbols: Material Symbols
       Remix Icon: Remix Icon
     Font:
       App Font: ຟອນຂອງແອັບ
       System Default: ຄ່າເລີ່ມຕົ້ນຂອງລະບົບ
       Unable to Load: ບໍ່ສາມາດໂຫຼດຟອນທີ່ຕິດຕັ້ງໃນລະບົບໄດ້
-    Always Show Scrollbars: ສະແດງແຖບເລື່ອນຕະຫຼອດເວລາ
-    Hide Side Bar Labels: ເຊື່ອງປ້າຍຊື່ໃນແຖບດ້ານຂ້າງ
-    Hide OpenTubeX Header Logo: ເຊື່ອງໂລໂກ້ OpenTubeX ຢູ່ສ່ວນຫົວ
+    Always Show Scrollbars: "ສະແດງແຖບເລື່ອນຕະຫຼອດເວລາ"
+    Hide Side Bar Labels: "ເຊື່ອງປ້າຍຊື່ໃນແຖບດ້ານຂ້າງ"
+    Hide OpenTubeX Header Logo: "ເຊື່ອງໂລໂກ້ OpenTubeX ຢູ່ສ່ວນຫົວ"
     Base Theme:
       Base Theme: ຮູບແບບພື້ນຖານ
       Black: ສີດຳ
@@ -627,11 +634,8 @@ Settings:
       Import Theme: ນຳເຂົ້າຮູບແບບ
       Export Theme: ສົ່ງອອກຮູບແບບ
       Share Theme: ແບ່ງປັນຮູບແບບ
-      Share Description Heading: ຄຳອະທິບາຍ
       Share Description Prompt: ອະທິບາຍກ່ຽວກັບຮູບແບບນີ້ ແລະ ສິ່ງທີ່ຄົນອື່ນຄວນຮູ້ກ່ອນການໃຊ້ງານ.
-      Share Screenshots Heading: ພາບໜ້າຈໍ
-      Share Screenshots Prompt: ລາກ ແລະ ວາງ ພາບໜ້າຈໍໜຶ່ງ ຫຼື ຫຼາຍພາບຢູ່ນີ້.
-      Share Code Summary: JSON ຂອງຮູບແບບ
+      Share Screenshots Prompt: "ລາກ ແລະ ວາງ ພາບໜ້າຈໍໜຶ່ງ ຫຼື ຫຼາຍພາບຢູ່ນີ້."
       Delete Theme: ລຶບຮູບແບບ
       Delete Theme Confirmation: ລຶບ “{name}” ຫຼື ບໍ່? ທ່ານບໍ່ສາມາດຍົກເລີກການລຶບນີ້ໄດ້.
       Save and Apply: ບັນທຶກ ແລະ ນຳໃຊ້
@@ -680,14 +684,9 @@ Settings:
         Header button hover and focus text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
         Header button pressed background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວເມື່ອຖືກກົດ
         Header button pressed text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວເມື່ອຖືກກົດ
-        Colored header button hover and focus background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
-        Colored header button hover and focus text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
-        Colored header button pressed background: ພື້ນຫຼັງປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອຖືກກົດ
-        Colored header button pressed text and icons: ຂໍ້ຄວາມ ແລະ ໄອຄອນປຸ່ມສ່ວນຫົວແບບມີສີເມື່ອຖືກກົດ
         Search and dropdown background: ພື້ນຫຼັງຊ່ອງຄົ້ນຫາ ແລະ ດອບດາວ
         Settings search background: ພື້ນຫຼັງຊ່ອງຄົ້ນຫາການຕັ້ງຄ່າ
         Instance menu: ເມນູຕົວຢ່າງເຊີເວີ
-        Input background: ພື້ນຫຼັງຊ່ອງປ້ອນຂໍ້ມູນ
         Shadow color: ສີເງົາ
         Primary controls and highlights: ການຄວບຄຸມ ແລະ ຈຸດເນັ້ນຫຼັກ
         Primary control hover and focus: ການຄວບຄຸມຫຼັກເມື່ອວາງເມົາໃສ່ ແລະ ໂຟກັດ
@@ -793,47 +792,46 @@ Settings:
       Everforest Light Blue: Everforest Light Blue
       Everforest Light Purple: Everforest Light Purple
     Secondary Color Theme: ຮູບແບບສີຮອງ
+  #* Main Color Theme
   Player Settings:
     Player Settings: ເຄື່ອງຫຼິ້ນວິດີໂອ
-    Play Next Video: ຫຼິ້ນວິດີໂອທີ່ແນະນຳໂດຍອັດຕະໂນມັດ
-    Autoplay Playlists: ຫຼິ້ນວິດີໂອໃນເພລລິສໂດຍອັດຕະໂນມັດ
-    Autoplay Videos: ເລີ່ມຫຼິ້ນວິດີໂອໂດຍອັດຕະໂນມັດ
-    Automatically Open Chapters: ເປີດລາຍການບົດ (Chapters) ໂດຍອັດຕະໂນມັດ
-    Turn on Subtitles by Default: ເປີດໃຊ້ຄຳບັນຍາຍເປັນຄ່າເລີ່ມຕົ້ນ
+    Play Next Video: "ຫຼິ້ນວິດີໂອທີ່ແນະນຳໂດຍອັດຕະໂນມັດ"
+    Autoplay Playlists: "ຫຼິ້ນວິດີໂອໃນເພລລິສໂດຍອັດຕະໂນມັດ"
+    Autoplay Videos: "ເລີ່ມຫຼິ້ນວິດີໂອໂດຍອັດຕະໂນມັດ"
+    Automatically Open Chapters: "ເປີດລາຍການບົດ (Chapters) ໂດຍອັດຕະໂນມັດ"
+    Turn on Subtitles by Default: "ເປີດໃຊ້ຄຳບັນຍາຍເປັນຄ່າເລີ່ມຕົ້ນ"
     Caption Appearance:
-      Caption Appearance: ຮູບລັກສະນະຂອງຄຳບັນຍາຍ
+      Caption Appearance: "ຮູບລັກສະນະຂອງຄຳບັນຍາຍ"
       Captions: ຄຳບັນຍາຍ
-      Preferred Language: ພາສາຂອງຄຳບັນຍາຍທີ່ຕ້ອງການ
-      Application Language: ພາສາຂອງແອັບພລິເຄຊັນ
-      Text Color: ສີຂໍ້ຄວາມ
-      Background Color: ສີພື້ນຫຼັງ
-      Background Opacity: ຄວາມໂປ່ງໃສຂອງພື້ນຫຼັງ
-      Font Size: ຂະໜາດຟອນ
-      Vertical Position: ຕຳແໜ່ງແນວຕັ້ງ
-      Edge Color: ສີເສັ້ນຂອບ
+      Preferred Language: "ພາສາຂອງຄຳບັນຍາຍທີ່ຕ້ອງການ"
+      Application Language: "ພາສາຂອງແອັບພລິເຄຊັນ"
+      Text Color: "ສີຂໍ້ຄວາມ"
+      Background Color: "ສີພື້ນຫຼັງ"
+      Background Opacity: "ຄວາມໂປ່ງໃສຂອງພື້ນຫຼັງ"
+      Font Size: "ຂະໜາດຟອນ"
       Anchor:
         Anchor: ຈຸດຢຶດ
-        Top Left: ເທິງຊ້າຍ
-        Top Center: ເທິງກາງ
-        Top Right: ເທິງຂວາ
-        Bottom Left: ລຸ່ມຊ້າຍ
-        Bottom Center: ລຸ່ມກາງ
-        Bottom Right: ລຸ່ມຂວາ
+        Top Left: "ເທິງຊ້າຍ"
+        Top Center: "ເທິງກາງ"
+        Top Right: "ເທິງຂວາ"
+        Bottom Left: "ລຸ່ມຊ້າຍ"
+        Bottom Center: "ລຸ່ມກາງ"
+        Bottom Right: "ລຸ່ມຂວາ"
       Edge Style:
-        Edge Style: ຮູບແບບເສັ້ນຂອບ
+        Edge Style: "ຮູບແບບເສັ້ນຂອບ"
         None: ບໍ່ມີ
         Outline: ເສັ້ນຂອບ
-        Drop Shadow: ເງົາ
-      Reset: ຄືນຄ່າຮູບລັກສະນະຂອງຄຳບັນຍາຍ
-    Proxy Videos Through Invidious: ຫຼິ້ນວິດີໂອຜ່ານພຣັອກຊີ Invidious
+        Drop Shadow: "ເງົາ"
+      Reset: "ຄືນຄ່າຮູບລັກສະນະຂອງຄຳບັນຍາຍ"
+    Proxy Videos Through Invidious: "ຫຼິ້ນວິດີໂອຜ່ານພຣັອກຊີ Invidious"
     Default Viewing Mode:
       Theater: ໂໝດໂຮງໜັງ
-      Default Viewing Mode: ໂໝດການເບິ່ງເລີ່ມຕົ້ນ
-      Full Screen: ເຕັມຈໍ
+      Default Viewing Mode: "ໂໝດການເບິ່ງເລີ່ມຕົ້ນ"
+      Full Screen: "ເຕັມຈໍ"
       Picture in Picture: ພາບຊ້ອນພາບ (PiP)
-      External Player: ເຄື່ອງຫຼິ້ນພາຍນອກ ({externalPlayerName})
-      Full Window (Always On): ເຕັມໜ້າຕ່າງ (ເປີດຕະຫຼອດ)
-      Full Screen (Always On): ເຕັມຈໍ (ເປີດຕະຫຼອດ)
+      External Player: "ເຄື່ອງຫຼິ້ນພາຍນອກ ({externalPlayerName})"
+      Full Window (Always On): "ເຕັມໜ້າຕ່າງ (ເປີດຕະຫຼອດ)"
+      Full Screen (Always On): "ເຕັມຈໍ (ເປີດຕະຫຼອດ)"
       Tooltip: ໂໝດການເບິ່ງເລີ່ມຕົ້ນສ່ວນຫຼາຍຈະຖືກໃຊ້ເມື່ອເລີ່ມຕົ້ນການເບິ່ງແຕ່ລະຄັ້ງເທົ່ານັ້ນ. ການປ່ຽນແປງລະຫວ່າງການເບິ່ງຈະຄົງຢູ່ຈົນກວ່າຈະຈົບ. ສ່ວນໂໝດ "ເປີດຕະຫຼອດ" ຈະຖືກໃຊ້ທຸກຄັ້ງທີ່ທ່ານປ່ຽນວິດີໂອໃໝ່ ໂດຍບໍ່ສົນວ່າທ່ານຈະປ່ຽນໂໝດໃນວິດີໂອກ່ອນໜ້ານີ້ແນວໃດ.
     Auto Picture in Picture:
       Auto Picture in Picture: ເຂົ້າສູ່ໂໝດພາບຊ້ອນພາບໂດຍອັດຕະໂນມັດ
@@ -841,27 +839,23 @@ Settings:
       On Window Minimize: ເມື່ອຫຍໍ້ໜ້າຕ່າງລົງ
       On Window Hide: ເມື່ອໜ້າຕ່າງບໍ່ໄດ້ຖືກໃຊ້ງານ ຫຼື ຖືກສະຫຼັບໄປບ່ອນອື່ນ
       Wayland Minimize Unsupported: Wayland ບໍ່ແຈ້ງການຫຍໍ້ໜ້າຕ່າງໃຫ້ແອັບຮູ້, ດັ່ງນັ້ນຕົວເລືອກນີ້ຈຶ່ງໃຊ້ບໍ່ໄດ້. ກະລຸນາໃຊ້ "ເມື່ອໜ້າຕ່າງບໍ່ໄດ້ຖືກໃຊ້ງານ ຫຼື ຖືກສະຫຼັບໄປບ່ອນອື່ນ" ແທນ ຊຶ່ງລວມເຖິງການຫຍໍ້ໜ້າຕ່າງຄືກັນ.
-    Scroll Mini Player:
-      When Scrolling Down: ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍຄ້າງໄວ້ເມື່ອເລື່ອນລົງ
-      On All Tabs: ສະແດງເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍຄ້າງໄວ້ເມື່ອສະຫຼັບແທັບ
-    Scroll Volume Over Video Player: ເລື່ອນເພື່ອປັບລະດັບສຽງເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
-    Scroll Playback Rate Over Video Player: ເລື່ອນເພື່ອປັບຄວາມໄວໃນການຫຼິ້ນເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
-    Skip by Scrolling Over Video Player: ເລື່ອນເພື່ອຂ້າມວິດີໂອເທິງເຄື່ອງຫຼິ້ນວິດີໂອ
-    Multiply Seek Interval by Playback Rate: ຄູນໄລຍະເວລາການຂ້າມດ້ວຍຄວາມໄວໃນການຫຼິ້ນ
-    Display Play Button In Video Player: ສະແດງປຸ່ມຫຼິ້ນໃນເຄື່ອງຫຼິ້ນວິດີໂອ
+    Scroll Volume Over Video Player: "ເລື່ອນເພື່ອປັບລະດັບສຽງເທິງເຄື່ອງຫຼິ້ນວິດີໂອ"
+    Scroll Playback Rate Over Video Player: "ເລື່ອນເພື່ອປັບຄວາມໄວໃນການຫຼິ້ນເທິງເຄື່ອງຫຼິ້ນວິດີໂອ"
+    Skip by Scrolling Over Video Player: "ເລື່ອນເພື່ອຂ້າມວິດີໂອເທິງເຄື່ອງຫຼິ້ນວິດີໂອ"
+    Multiply Seek Interval by Playback Rate: "ຄູນໄລຍະເວລາການຂ້າມດ້ວຍຄວາມໄວໃນການຫຼິ້ນ"
+    Display Play Button In Video Player: "ສະແດງປຸ່ມຫຼິ້ນໃນເຄື່ອງຫຼິ້ນວິດີໂອ"
     Enter Fullscreen on Display Rotate: ເຂົ້າສູ່ໂໝດເຕັມຈໍເມື່ອໝູນໜ້າຈໍ
-    Show Playback Rate Adjusted Timestamp: ສະແດງເວລາທີ່ປັບຕາມຄວາມໄວໃນການຫຼິ້ນ
+    Show Playback Rate Adjusted Timestamp: "ສະແດງເວລາທີ່ປັບຕາມຄວາມໄວໃນການຫຼິ້ນ"
     Use YouTube-style Shorts: ໃຊ້ຮູບແບບ Shorts ຄືກັບ YouTube
     Loop Shorts: ຫຼິ້ນ Shorts ວົນຊ້ຳ
-    Next Video Interval: ເວລາຖອຍຫຼັງກ່ອນຫຼິ້ນວິດີໂອຖັດໄປ
-    Autoplay Interruption Timer: ເວລາຢຸດການຫຼິ້ນອັດຕະໂນມັດຊົ່ວຄາວ
-    Fast-Forward / Rewind Interval: ໄລຍະເວລາການກໍໄປໜ້າ / ຖອຍຫຼັງ
-    Default Volume: ລະດັບສຽງເລີ່ມຕົ້ນ
-    Remember Volume: ຈື່ລະດັບສຽງ
-    Skip Silence: ຂ້າມຊ່ວງທີ່ບໍ່ມີສຽງ
-    Show Skip Silence Toggle: ສະແດງປຸ່ມເປີດ-ປິດການຂ້າມຊ່ວງບໍ່ມີສຽງ
-    Enable Skip Silence by Default: ເປີດໃຊ້ການຂ້າມຊ່ວງບໍ່ມີສຽງເປັນຄ່າເລີ່ມຕົ້ນ
-    Enable Video Zoom: ເປີດໃຊ້ການຊູມວິດີໂອ
+    Next Video Interval: "ເວລາຖອຍຫຼັງກ່ອນຫຼິ້ນວິດີໂອຖັດໄປ"
+    Autoplay Interruption Timer: "ເວລາຢຸດການຫຼິ້ນອັດຕະໂນມັດຊົ່ວຄາວ"
+    Fast-Forward / Rewind Interval: "ໄລຍະເວລາການກໍໄປໜ້າ / ຖອຍຫຼັງ"
+    Default Volume: "ລະດັບສຽງເລີ່ມຕົ້ນ"
+    Remember Volume: "ຈື່ລະດັບສຽງ"
+    Skip Silence: "ຂ້າມຊ່ວງທີ່ບໍ່ມີສຽງ"
+    Enable Skip Silence by Default: "ເປີດໃຊ້ການຂ້າມຊ່ວງບໍ່ມີສຽງເປັນຄ່າເລີ່ມຕົ້ນ"
+    Enable Video Zoom: "ເປີດໃຊ້ການຊູມວິດີໂອ"
     Voice-over Translation:
       Title: ການແປສຽງພາກ
       Attribution: (ສະໜັບສະໜູນໂດຍ Yandex)
@@ -869,34 +863,33 @@ Settings:
       Prepare in Background: ເລີ່ມກຽມການແປສຽງພາກໄວ້ໃນພື້ນຫຼັງ
       Background Preparation Tooltip: ສົ່ງ ID ວິດີໂອ, ຄວາມຍາວ ແລະ ພາສາທີ່ເລືອກໄປຫາບໍລິການແປພາສາທັນທີທີ່ວິດີໂອທີ່ຮອງຮັບຖືກໂຫຼດ.
       Language: ພາສາສຳລັບການແປສຽງພາກ
-      Supported Source Languages: 'ພາສາຕົ້ນທາງທີ່ຮອງຮັບ: ຣັດເຊຍ, ອັງກິດ, ຈີນ, ເກົາຫຼີ, ລິດຕົວເນຍ, ລັດເວຍ, ອາຣັບ, ຝຣັ່ງ, ອີຕາລີ, ສະເປນ, ເຢຍລະມັນ ແລະ ຍີ່ປຸ່ນ.'
+      Supported Source Languages: "ພາສາຕົ້ນທາງທີ່ຮອງຮັບ: ຣັດເຊຍ, ອັງກິດ, ຈີນ, ເກົາຫຼີ, ລິດຕົວເນຍ, ລັດເວຍ, ອາຣັບ, ຝຣັ່ງ, ອີຕາລີ, ສະເປນ, ເຢຍລະມັນ ແລະ ຍີ່ປຸ່ນ."
       Voice Volume: ລະດັບສຽງທີ່ແປແລ້ວ
       Original Volume: ລະດັບສຽງຕົ້ນສະບັບ
       Russian: ຣັດເຊຍ
       English: ອັງກິດ
       Kazakh: ຄາຊັກສະຖານ
-    Hold to Double Playback Speed: ກົດຄ້າງໄວ້ເພື່ອເພີ່ມຄວາມໄວເປັນ 2 ເທົ່າ
-    Default Playback Rate: ຄວາມໄວໃນການຫຼິ້ນເລີ່ມຕົ້ນ
-    Use Quick Playback Speed Bar: ໃຊ້ແຖບປັບຄວາມໄວແບບດ່ວນ
-    Customize Quick Playback Speed Bar: ປັບແຕ່ງແຖບປັບຄວາມໄວແບບດ່ວນ
-    Quick Playback Speed Bar Manager: ແຖບປັບຄວາມໄວແບບດ່ວນ
-    Add Playback Speed: ເພີ່ມຄວາມໄວໃນການຫຼິ້ນ
-    Reset Quick Playback Speed Bar: ຄືນຄ່າເລີ່ມຕົ້ນ
+    Default Playback Rate: "ຄວາມໄວໃນການຫຼິ້ນເລີ່ມຕົ້ນ"
+    Use Quick Playback Speed Bar: "ໃຊ້ແຖບປັບຄວາມໄວແບບດ່ວນ"
+    Customize Quick Playback Speed Bar: "ປັບແຕ່ງແຖບປັບຄວາມໄວແບບດ່ວນ"
+    Quick Playback Speed Bar Manager: "ແຖບປັບຄວາມໄວແບບດ່ວນ"
+    Add Playback Speed: "ເພີ່ມຄວາມໄວໃນການຫຼິ້ນ"
+    Reset Quick Playback Speed Bar: "ຄືນຄ່າເລີ່ມຕົ້ນ"
     Playback Speed Name: ຊື່
     Edit Playback Speed Name: ແກ້ໄຂຊື່ຄວາມໄວໃນການຫຼິ້ນ
     Use Automatic Playback Speed Name: ໃຊ້ຊື່ຄວາມໄວໃນການຫຼິ້ນແບບອັດຕະໂນມັດ
     Reorder Playback Speed: ລາກເພື່ອຈັດລຳດັບຄວາມໄວໃນການຫຼິ້ນໃໝ່
-    Playback Speed: ຄວາມໄວໃນການຫຼິ້ນ
-    Max Video Playback Rate: ຄວາມໄວໃນການຫຼິ້ນສູງສຸດ
-    Parallel Segment Loading: ການໂຫຼດສ່ວນຂອງວິດີໂອແບບຂະໜານ
-    Video Playback Rate Interval: ໄລຍະຫ່າງການປັບຄວາມໄວວິດີໂອ
+    Playback Speed: "ຄວາມໄວໃນການຫຼິ້ນ"
+    Max Video Playback Rate: "ຄວາມໄວໃນການຫຼິ້ນສູງສຸດ"
+    Parallel Segment Loading: "ການໂຫຼດສ່ວນຂອງວິດີໂອແບບຂະໜານ"
+    Video Playback Rate Interval: "ໄລຍະຫ່າງການປັບຄວາມໄວວິດີໂອ"
     Default Media Format:
-      Default Media Format: ຮູບແບບວິດີໂອເລີ່ມຕົ້ນ
-      Dash Formats: ຮູບແບບ DASH
-      Legacy Formats: ຮູບແບບເກົ່າ (Legacy)
-      Audio Formats: ຮູບແບບສຽງ
+      Default Media Format: "ຮູບແບບວິດີໂອເລີ່ມຕົ້ນ"
+      Dash Formats: "ຮູບແບບ DASH"
+      Legacy Formats: "ຮູບແບບເກົ່າ (Legacy)"
+      Audio Formats: "ຮູບແບບສຽງ"
     Default Quality:
-      Default Quality: ຄວາມລະອຽດເລີ່ມຕົ້ນ
+      Default Quality: "ຄວາມລະອຽດເລີ່ມຕົ້ນ"
       Auto: ອັດຕະໂນມັດ
       144p: 144p
       240p: 240p
@@ -908,26 +901,26 @@ Settings:
       4k: 4k
       8k: 8k
     Screenshot:
-      Enable: ເປີດໃຊ້ການຖ່າຍພາບໜ້າຈໍ
-      Mode: ໂໝດການຖ່າຍພາບໜ້າຈໍ
+      Enable: "ເປີດໃຊ້ການຖ່າຍພາບໜ້າຈໍ"
+      Mode: "ໂໝດການຖ່າຍພາບໜ້າຈໍ"
       Modes:
-        Ask Path: ຖາມບ່ອນຈັດເກັບທຸກຄັ້ງ
-        Save To Folder: ບັນທຶກລົງໂຟນເດີ
-        Clipboard: ຄັດລອກໃສ່ຄລິບບອດ
-      Format Label: ຮູບແບບໄຟລ໌ພາບໜ້າຈໍ
-      Quality Label: ຄຸນນະພາບຂອງພາບໜ້າຈໍ
-      Folder Label: ໂຟນເດີຈັດເກັບພາບໜ້າຈໍ
-      Folder Button: ເລືອກໂຟນເດີ
-      File Name Label: ຮູບແບບການຕັ້ງຊື່ໄຟລ໌
+        Ask Path: "ຖາມບ່ອນຈັດເກັບທຸກຄັ້ງ"
+        Save To Folder: "ບັນທຶກລົງໂຟນເດີ"
+        Clipboard: "ຄັດລອກໃສ່ຄລິບບອດ"
+      Format Label: "ຮູບແບບໄຟລ໌ພາບໜ້າຈໍ"
+      Quality Label: "ຄຸນນະພາບຂອງພາບໜ້າຈໍ"
+      Folder Label: "ໂຟນເດີຈັດເກັບພາບໜ້າຈໍ"
+      Folder Button: "ເລືອກໂຟນເດີ"
+      File Name Label: "ຮູບແບບການຕັ້ງຊື່ໄຟລ໌"
       File Name Tooltip: 'ທ່ານສາມາດໃຊ້ຕົວປ່ຽນລຸ່ມນີ້ໄດ້: %Y ປີ (4 ຫຼັກ), %M ເດືອນ (2 ຫຼັກ), %D ວັນ (2 ຫຼັກ), %H ຊົ່ວໂມງ (2 ຫຼັກ), %N ນາທີ (2 ຫຼັກ), %S ວິນາທີ (2 ຫຼັກ), %T ມິນລິວິນາທີ (3 ຫຼັກ), %s ວິນາທີຂອງວິດີໂອ, %t ມິນລິວິນາທີຂອງວິດີໂອ, %i ID ຂອງວິດີໂອ.'
       Error:
-        Forbidden Characters: ມີຕົວອັກສອນທີ່ບໍ່ອະນຸຍາດ
-        Empty File Name: ຊື່ໄຟລ໌ວ່າງເປົ່າ
+        Forbidden Characters: "ມີຕົວອັກສອນທີ່ບໍ່ອະນຸຍາດ"
+        Empty File Name: "ຊື່ໄຟລ໌ວ່າງເປົ່າ"
   Channel Settings:
-    Channel Settings: ການຕັ້ງຄ່າຊ່ອງ
+    Channel Settings: "ການຕັ້ງຄ່າຊ່ອງ"
     Channel Settings Description: ຈົດຈຳການຕັ້ງຄ່າທີ່ທ່ານເລືອກໃນຂະນະທີ່ເບິ່ງແຕ່ລະຊ່ອງແຍກກັນ ເພື່ອໃຫ້ມີຜົນໃນຄັ້ງຖັດໄປທີ່ທ່ານເບິ່ງວິດີໂອຈາກຊ່ອງນັ້ນ.
-    Manage Saved Channels: ຈັດການຊ່ອງທີ່ບັນທຶກໄວ້ ({channelCount})
-    Saved Channels: ການຕັ້ງຄ່າຊ່ອງທີ່ບັນທຶກໄວ້
+    Manage Saved Channels: "ຈັດການຊ່ອງທີ່ບັນທຶກໄວ້ ({channelCount})"
+    Saved Channels: "ການຕັ້ງຄ່າຊ່ອງທີ່ບັນທຶກໄວ້"
     Enable Saved Channel Settings Sync: ຊິງຄ໌ການຕັ້ງຄ່າຊ່ອງທີ່ບັນທຶກໄວ້
     Disable Saved Channel Settings Sync: ຢຸດຊິງຄ໌ການຕັ້ງຄ່າຊ່ອງທີ່ບັນທຶກໄວ້
     Search Channels: ຄົ້ນຫາຊ່ອງ
@@ -936,14 +929,14 @@ Settings:
     Forget Channel: ລຶບການຕັ້ງຄ່າທັງໝົດຂອງຊ່ອງນີ້
     Forget Value: ລຶບການຕັ້ງຄ່ານີ້
     Add Setting: ຈົດຈຳການຕັ້ງຄ່າອື່ນສຳລັບຊ່ອງນີ້
-    Video Quality: ຄຸນນະພາບວິດີໂອ
-    Subtitles Enabled: ເປີດໃຊ້ຄຳບັນຍາຍແລ້ວ
+    Video Quality: "ຄຸນນະພາບວິດີໂອ"
+    Subtitles Enabled: "ເປີດໃຊ້ຄຳບັນຍາຍແລ້ວ"
     Volume: ລະດັບສຽງ
   External Player Settings:
-    External Player Settings: ເຄື່ອງຫຼິ້ນພາຍນອກ
-    External Player: ເຄື່ອງຫຼິ້ນພາຍນອກ
-    Ignore Unsupported Action Warnings: ລະເລີຍຄຳເຕືອນການດຳເນີນການທີ່ບໍ່ຮອງຮັບ
-    Ignore Default Arguments: ລະເລີຍອາກິວເມນ (Arguments) ເລີ່ມຕົ້ນ
+    External Player Settings: "ເຄື່ອງຫຼິ້ນພາຍນອກ"
+    External Player: "ເຄື່ອງຫຼິ້ນພາຍນອກ"
+    Ignore Unsupported Action Warnings: "ລະເລີຍຄຳເຕືອນການດຳເນີນການທີ່ບໍ່ຮອງຮັບ"
+    Ignore Default Arguments: "ລະເລີຍອາກິວເມນ (Arguments) ເລີ່ມຕົ້ນ"
     Custom External Player Executable: ໄຟລ໌ໂປຣແກຣມເຄື່ອງຫຼິ້ນພາຍນອກທີ່ກຳນົດເອງ
     Custom External Player Arguments: ອາກິວເມນເຄື່ອງຫຼິ້ນພາຍນອກທີ່ກຳນົດເອງ
     Players:
@@ -951,29 +944,28 @@ Settings:
         Name: ບໍ່ມີ
   Download Settings:
     Download Settings: ການດາວໂຫຼດ
-    Enable Downloads: ເປີດໃຊ້ການດາວໂຫຼດ
+    Enable Downloads: "ເປີດໃຊ້ການດາວໂຫຼດ"
     Managed Tools Download Started Template: 'ບໍ່ພົບຊອບແວພາຍນອກທີ່ຈຳເປັນ: {tools}. ກຳລັງດາວໂຫຼດສະບັບທີ່ຈັດການໂດຍແອັບ…'
-    Managed Tools Download Finished Template: ດາວໂຫຼດ {tools} ສຳເລັດແລ້ວ
-    Managed Tools Update Started Template: ພົບລຸ້ນໃໝ່ສຳລັບ {tools}. ກຳລັງດາວໂຫຼດ…
-    Managed Tools Update Finished Template: ອັບເດດ {tools} ສຳເລັດແລ້ວ
-    Managed Tools Update Available Template: ມີລຸ້ນໃໝ່ສຳລັບ {tools}.
+    Managed Tools Download Finished Template: 'ດາວໂຫຼດ {tools} ສຳເລັດແລ້ວ'
+    Managed Tools Update Started Template: 'ພົບລຸ້ນໃໝ່ສຳລັບ {tools}. ກຳລັງດາວໂຫຼດ…'
+    Managed Tools Update Finished Template: 'ອັບເດດ {tools} ສຳເລັດແລ້ວ'
+    Managed Tools Update Available Template: 'ມີລຸ້ນໃໝ່ສຳລັບ {tools}.'
     Update Managed Tools: ອັບເດດ
     Managed Tools Download Error Template: 'ບໍ່ສາມາດດາວໂຫຼດເຄື່ອງມືທີ່ຈັດການໄດ້: {errors}'
-    Download Folder: ໂຟນເດີດາວໂຫຼດ
+    Download Folder: "ໂຟນເດີດາວໂຫຼດ"
     Global Additional yt-dlp Arguments: ອາກິວເມນ yt-dlp ເພີ່ມເຕີມທົ່ວໄປ
     Concurrent Downloads: ຈຳນວນການດາວໂຫຼດພ້ອມກັນ
     Bandwidth Limit: ຈຳກັດແບນວິດ (KiB/s, 0 ຄືບໍ່ຈຳກັດ)
-    Choose Download Folder: ເລືອກໂຟນເດີດາວໂຫຼດ
-    Download Templates: ຮູບແບບການດາວໂຫຼດ
-    Manage Download Templates: ຈັດການຮູບແບບການດາວໂຫຼດ ({templateCount})
-    New Template: ສ້າງຮູບແບບໃໝ່
-    Template Source: ຮູບແບບທີ່ຈະແກ້ໄຂ ຫຼື ໃຊ້ເປັນພື້ນຖານ
-    Built-in Template: '{name} (ທີ່ມີມາໃຫ້)'
-    Custom Template Name: '{name} (ກຳນົດເອງ)'
-    Create Template Copy: ສ້າງສຳເນົາ
-    Template Copy Name: ສຳເນົາຂອງ {name}
-    Automatic Downloads: ດາວໂຫຼດອັດຕະໂນມັດ
-    Manage Automatic Downloads: ຈັດການການດາວໂຫຼດອັດຕະໂນມັດ ({channelCount})
+    Download Templates: "ຮູບແບບການດາວໂຫຼດ"
+    Manage Download Templates: "ຈັດການຮູບແບບການດາວໂຫຼດ ({templateCount})"
+    New Template: "ສ້າງຮູບແບບໃໝ່"
+    Template Source: "ຮູບແບບທີ່ຈະແກ້ໄຂ ຫຼື ໃຊ້ເປັນພື້ນຖານ"
+    Built-in Template: "{name} (ທີ່ມີມາໃຫ້)"
+    Custom Template Name: "{name} (ກຳນົດເອງ)"
+    Create Template Copy: "ສ້າງສຳເນົາ"
+    Template Copy Name: "ສຳເນົາຂອງ {name}"
+    Automatic Downloads: "ດາວໂຫຼດອັດຕະໂນມັດ"
+    Manage Automatic Downloads: "ຈັດການການດາວໂຫຼດອັດຕະໂນມັດ ({channelCount})"
     Automatic Downloads Description: ເລືອກຮູບແບບການດາວໂຫຼດ ແລະ ຕົວຕອງສຳລັບແຕ່ລະຊ່ອງທີ່ທ່ານຕິດຕາມ. ວິດີໂອທີ່ກົງກັບເງື່ອນໄຂຈະຖືກດາວໂຫຼດໄວ້ໃນພື້ນຫຼັງເມື່ອມີການອັບເດດ.
     Automatic Downloads New Only: ການເປີດໃຊ້ງານຈະເລີ່ມຈາກວິດີໂອທີ່ອັບໂຫຼດໃໝ່ຖັດໄປ. ວິດີໂອທີ່ມີຢູ່ແລ້ວ ແລະ ວິດີໂອເກົ່າຈະບໍ່ຖືກດາວໂຫຼດ.
     Automatic Downloads No Channels: ກະລຸນາຕິດຕາມຊ່ອງກ່ອນທີ່ຈະຕັ້ງຄ່າການດາວໂຫຼດອັດຕະໂນມັດ.
@@ -988,9 +980,9 @@ Settings:
     Title Excludes: ຊື່ເລື່ອງບໍ່ລວມມີ
     Title Filter Hint: ແຍກຄຳຄົ້ນຫາຫຼາຍຄຳດ້ວຍເຄື່ອງໝາຍຈຸດ. ວິດີໂອຕ້ອງກົງກັບຄຳທີ່ລະບຸໄວ້ຢ່າງໜ້ອຍໜຶ່ງຄຳ ແລະ ຕ້ອງບໍ່ມີຄຳທີ່ຖືກຍົກເວັ້ນ.
   External Software Settings:
-    External Software Settings: ຊອບແວພາຍນອກ
-    yt-dlp Source: ແຫຼ່ງທີ່ມາຂອງ yt-dlp
-    yt-dlp Channel: ຊ່ອງທາງອັບເດດ yt-dlp
+    External Software Settings: "ຊອບແວພາຍນອກ"
+    yt-dlp Source: "ແຫຼ່ງທີ່ມາຂອງ yt-dlp"
+    yt-dlp Channel: "ຊ່ອງທາງອັບເດດ yt-dlp"
     Sources:
       System: ລະບົບ (PATH ຫຼື ເສັ້ນທາງກຳນົດເອງ)
       Managed: ຈັດການໂດຍ OpenTubeX
@@ -1003,7 +995,7 @@ Settings:
     Downloading yt-dlp: ກຳລັງດາວໂຫຼດ yt-dlp…
     yt-dlp Downloaded Template: ດາວໂຫຼດ yt-dlp {version} ແລ້ວ
     yt-dlp Download Error Template: 'ດາວໂຫຼດ yt-dlp ບໍ່ສຳເລັດ: {error}'
-    FFmpeg Source: ແຫຼ່ງທີ່ມາຂອງ FFmpeg
+    FFmpeg Source: "ແຫຼ່ງທີ່ມາຂອງ FFmpeg"
     Detected FFmpeg Version Template: 'ເວີຊັນ FFmpeg ທີ່ກວດພົບ: {version}'
     FFmpeg Managed Not Downloaded: ຍັງບໍ່ໄດ້ດາວໂຫຼດ FFmpeg ເທື່ອ. ກະລຸນາກົດປຸ່ມລຸ່ມນີ້ເພື່ອດາວໂຫຼດ.
     System FFmpeg Missing Warning: ບໍ່ພົບ FFmpeg ໃນລະບົບຂອງທ່ານ. FFmpeg ຈຳເປັນສຳລັບການລວມວິດີໂອກັບສຽງ ແລະ ການແປງໄຟລ໌ສຽງ. ກະລຸນາຕິດຕັ້ງ, ຕັ້ງເສັ້ນທາງກຳນົດເອງ ຫຼື ປ່ຽນແຫຼ່ງທີ່ມາເປັນ "ຈັດການໂດຍ OpenTubeX".
@@ -1011,8 +1003,6 @@ Settings:
     Update FFmpeg: ອັບເດດ FFmpeg
     Checking FFmpeg: ກຳລັງກວດສອບ FFmpeg…
     Downloading FFmpeg: ກຳລັງດາວໂຫຼດ FFmpeg…
-    FFmpeg Downloaded Template: ດາວໂຫຼດ FFmpeg {version} ສຳເລັດແລ້ວ
-    FFmpeg Download Error Template: 'ການດາວໂຫຼດ FFmpeg ລົ້ມເຫຼວ: {error}'
     Detected FFprobe Version Template: 'ກວດພົບເວີຊັນ FFprobe: {version}'
     FFprobe Managed Not Downloaded: ຍັງບໍ່ທັນໄດ້ດາວໂຫຼດ FFprobe ເທື່ອ. ກົດປຸ່ມລຸ່ມນີ້ເພື່ອດາວໂຫຼດພ້ອມກັບ FFmpeg.
     System FFprobe Missing Warning: ບໍ່ພົບ FFprobe ໃນລະບົບຂອງທ່ານ. ມັນຈຳເປັນສຳລັບການກວດສອບສື່ໃນລະຫວ່າງການປະມວນຜົນ. ກະລຸນາຕິດຕັ້ງມັນໄວ້ໃກ້ກັບ FFmpeg ຫຼື ປ່ຽນແຫຼ່ງຂໍ້ມູນເປັນ "ຈັດການໂດຍ OpenTubeX".
@@ -1023,64 +1013,60 @@ Settings:
     FFmpeg and FFprobe Downloaded Template: ດາວໂຫຼດ FFmpeg ແລະ FFprobe {version} ສຳເລັດແລ້ວ
     FFmpeg and FFprobe Download Error Template: 'ການດາວໂຫຼດ FFmpeg ແລະ FFprobe ລົ້ມເຫຼວ: {error}'
     Managed Tool Already Current Template: '{tool} {version} ເປັນເວີຊັນຫຼ້າສຸດແລ້ວ'
-    Managed Tool Updates: ການອັບເດດເຄື່ອງມືທີ່ຈັດການ
+    Managed Tool Updates: "ການອັບເດດເຄື່ອງມືທີ່ຈັດການ"
     Update Modes:
       Automatic: ອັບເດດໂດຍອັດຕະໂນມັດ
       Ask: ຖາມກ່ອນອັບເດດ
       Manual: ອັບເດດດ້ວຍຕົນເອງເທົ່ານັ້ນ
     yt-dlp Executable Path: ເສັ້ນທາງໄຟລ໌ yt-dlp
     FFmpeg Executable Path: ເສັ້ນທາງໄຟລ໌ FFmpeg
-    Restricted Playback Authentication: ຄຸກກີ້ການຫຼິ້ນຂອງ yt-dlp
-    Cookie Source: ແຫຼ່ງທີ່ມາຂອງຄຸກກີ້
+    Restricted Playback Authentication: "ຄຸກກີ້ການຫຼິ້ນຂອງ yt-dlp"
+    Cookie Source: "ແຫຼ່ງທີ່ມາຂອງຄຸກກີ້"
     Cookie Sources:
       None: ບໍ່ມີ
       File: ໄຟລ໌
       Browser: ບຣາວເຊີ
-    Cookie File: ໄຟລ໌ຄຸກກີ້
-    Browser for Cookies: ບຣາວເຊີສຳລັບຄຸກກີ້
-    Browser Profile: ໂປຣໄຟລ໌ບຣາວເຊີ (ທາງເລືອກ)
+    Cookie File: "ໄຟລ໌ຄຸກກີ້"
+    Browser for Cookies: "ບຣາວເຊີສຳລັບຄຸກກີ້"
+    Browser Profile: "ໂປຣໄຟລ໌ບຣາວເຊີ (ທາງເລືອກ)"
     Browser Profile Placeholder: ຊື່ໂປຣໄຟລ໌ ຫຼື ເສັ້ນທາງ
     Select Browser: ເລືອກບຣາວເຊີ
-    Always Use Cookies: ໃຊ້ຄຸກກີ້ສະເໝີ
     Restricted Playback Authentication Hint: ໂດຍປົກກະຕິແລ້ວ, OpenTubeX ຈະສົ່ງຄຸກກີ້ເຫຼົ່ານີ້ໄປໃຫ້ yt-dlp ຫຼັງຈາກທີ່ທ່ານເລືອກ "ລອງໃຊ້ຄຸກກີ້ທີ່ຕັ້ງຄ່າໄວ້" ໃນວິດີໂອທີ່ຈຳກັດອາຍຸ ຫຼື ວິດີໂອສະເພາະສະມາຊິກ.
     Restricted Playback Authentication Warning: ການໃຊ້ yt-dlp ກັບບັນຊີ Google ອາດເຮັດໃຫ້ບັນຊີຖືກຈຳກັດຊົ່ວຄາວ ຫຼື ຖາວອນ.
   Privacy Settings:
     Privacy Settings: ຄວາມເປັນສ່ວນຕົວ
-    Remember History: ຈື່ປະຫວັດການເບິ່ງ
-    Automatic History Retention: ໄລຍະເວລາເກັບປະຫວັດອັດຕະໂນມັດ (ມື້)
-    Automatic History Retention Placeholder: ປະຫວ່າງໄວ້ເພື່ອເກັບໄວ້ຕະຫຼອດໄປ
+    Remember History: "ຈື່ປະຫວັດການເບິ່ງ"
     Automatic History Retention Tooltip: ປະຫວ່າງໄວ້ເພື່ອເກັບປະຫວັດໄວ້ຕະຫຼອດໄປ. ການໃສ່ຕົວເລກຈະລຶບຂໍ້ມູນເກົ່າອອກໃນຕອນນີ້ ແລະ ຈະລຶບໂດຍອັດຕະໂນມັດໃນຂະນະທີ່ເປີດແອັບ.
     History Retention Saved: ບັນທຶກການຕັ້ງຄ່າການເກັບປະຫວັດແລ້ວ
     Invalid History Retention Days: ໃສ່ຕົວເລກຈຳນວນມື້ທີ່ຫຼາຍກວ່າສູນ
-    Enable Watch Statistics: ເປີດໃຊ້ສະຖິຕິການເບິ່ງ
-    Week Starts On: ເລີ່ມຕົ້ນອາທິດໃນມື້
-    Remember Search History: ຈື່ປະຫວັດການຄົ້ນຫາ
+    Enable Watch Statistics: "ເປີດໃຊ້ສະຖິຕິການເບິ່ງ"
+    Week Starts On: "ເລີ່ມຕົ້ນອາທິດໃນມື້"
+    Remember Search History: "ຈື່ປະຫວັດການຄົ້ນຫາ"
     Cache Video Metadata: ປະຫວັດຂໍ້ມູນເສີມ
     Cache Video Metadata Tooltip: ເກັບຮັກສາຂໍ້ມູນເສີມທຸກເວີຊັນຂອງວິດີໂອທີ່ທ່ານເຂົ້າເບິ່ງ, ລວມທັງຊື່, ຮູບຕົວຢ່າງ ແລະ ຄຳອະທິບາຍ. ປິດການໃຊ້ງານໄວ້ໂດຍເລີ່ມຕົ້ນ ເພາະການເກັບປະຫວັດຂໍ້ມູນເສີມຈະໃຊ້ເນື້ອທີ່ຈັດເກັບຂໍ້ມູນຫຼາຍຂຶ້ນ.
-    Save Watched Progress: ບັນທຶກຄວາມຄືບໜ້າການເບິ່ງ
-    Watched Percentage Threshold: ເກນເປີເຊັນການເບິ່ງ
+    Save Watched Progress: "ບັນທຶກຄວາມຄືບໜ້າການເບິ່ງ"
+    Watched Percentage Threshold: "ເກນເປີເຊັນການເບິ່ງ"
     Watched Percentage Threshold Tooltip: ວິດີໂອຈະຖືກໝາຍວ່າເບິ່ງແລ້ວຫຼັງຈາກເບິ່ງຮອດເປີເຊັນທີ່ເລືອກ ແລະ ເຫຼືອເວລາບໍ່ເກີນ 2 ນາທີ. ທີ່ 0% ຈະຖືກໝາຍເມື່ອເລີ່ມຫຼິ້ນ, ທີ່ 100% ຈະຖືກໝາຍເມື່ອຫຼິ້ນຈົບ.
     Watched Progress Saving Mode:
       Modes:
         Auto: ອັດຕະໂນມັດ
         Semi-auto: ເຄິ່ງອັດຕະໂນມັດ
         Never: ບໍ່ຕ້ອງ
-      Tooltip: ອັດຕະໂນມັດ = ບັນທຶກທຸກໆ 2 ວິນາທີໃນຂະນະທີ່ຫຼິ້ນ, ເມື່ອອອກຈາກໜ້າວິດີໂອ, ເມື່ອຢຸດ ຫຼື ວິດີໂອຈົບ. ເຄິ່ງອັດຕະໂນມັດ = ຈະບໍ່ບັນທຶກທຸກໆ 2 ວິນາທີ ຫຼື ເມື່ອອອກຈາກໜ້າ, ແຕ່ສາມາດບັນທຶກດ້ວຍຕົນເອງຜ່ານປຸ່ມ 'ບັນທຶກຄວາມຄືບໜ້າການເບິ່ງ' ທີ່ຢູ່ລຸ່ມຕົວຫຼິ້ນ.
-    Save Watched Videos With Last Viewed Playlist: ບັນທຶກວິດີໂອທີ່ເບິ່ງແລ້ວພ້ອມກັບເພລລິສທີ່ເບິ່ງຫຼ້າສຸດ
-    Clear Search History and Cache: ລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌
-    Clear Video Metadata Cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ
+      Tooltip: "ອັດຕະໂນມັດ = ບັນທຶກທຸກໆ 2 ວິນາທີໃນຂະນະທີ່ຫຼິ້ນ, ເມື່ອອອກຈາກໜ້າວິດີໂອ, ເມື່ອຢຸດ ຫຼື ວິດີໂອຈົບ. ເຄິ່ງອັດຕະໂນມັດ = ຈະບໍ່ບັນທຶກທຸກໆ 2 ວິນາທີ ຫຼື ເມື່ອອອກຈາກໜ້າ, ແຕ່ສາມາດບັນທຶກດ້ວຍຕົນເອງຜ່ານປຸ່ມ 'ບັນທຶກຄວາມຄືບໜ້າການເບິ່ງ' ທີ່ຢູ່ລຸ່ມຕົວຫຼິ້ນ."
+    Save Watched Videos With Last Viewed Playlist: "ບັນທຶກວິດີໂອທີ່ເບິ່ງແລ້ວພ້ອມກັບເພລລິສທີ່ເບິ່ງຫຼ້າສຸດ"
+    Clear Search History and Cache: "ລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌"
+    Clear Video Metadata Cache: "ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ"
     Are you sure you want to clear the video metadata cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບແຄຊ໌ຊື່ວິດີໂອ, ຮູບຕົວຢ່າງ ແລະ ຄຳອະທິບາຍ?
     Failed to clear video metadata cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອບໍ່ສຳເລັດ
-    Video metadata cache has been cleared: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອສຳເລັດແລ້ວ
     Video Metadata Cache Size: 'ແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ: {size}'
     Are you sure you want to clear out your search history and cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ຂອງທ່ານ?
     Search history and cache have been cleared: ລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ສຳເລັດແລ້ວ
-    Remove Watch History: ລຶບປະຫວັດການເບິ່ງ
+    Remove Watch History: "ລຶບປະຫວັດການເບິ່ງ"
     Are you sure you want to remove your entire watch history?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບປະຫວັດການເບິ່ງທັງໝົດຂອງທ່ານ?
     Watch history has been cleared: ລຶບປະຫວັດການເບິ່ງສຳເລັດແລ້ວ
-    Remove All Subscriptions / Profiles: ລຶບການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດ
+    Remove All Subscriptions / Profiles: "ລຶບການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດ"
     Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດ? ການກະທຳນີ້ບໍ່ສາມາດກັບຄືນໄດ້.
-    Remove All Playlists: ລຶບເພລລິສທັງໝົດ
+    Remove All Playlists: "ລຶບເພລລິສທັງໝົດ"
     All playlists have been removed: ລຶບເພລລິສທັງໝົດສຳເລັດແລ້ວ
     Are you sure you want to remove all your playlists?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບເພລລິສທັງໝົດຂອງທ່ານ?
   Storage Settings:
@@ -1090,17 +1076,17 @@ Settings:
     Shown Total: ຍອດລວມທີ່ສະແດງ
     Calculating: ກຳລັງຄຳນວນ…
     Not Available: ບໍ່ສາມາດລະບຸຂະໜາດທີ່ແນ່ນອນໄດ້
-    At Least: ຢ່າງໜ້ອຍ {size}
+    At Least: 'ຢ່າງໜ້ອຍ {size}'
     Failed To Read Storage: ບໍ່ສາມາດອ່ານຂະໜາດບ່ອນຈັດເກັບຂໍ້ມູນບາງສ່ວນໄດ້
     Downloaded Media Description: ໄຟລ໌ວິດີໂອ, ສຽງ ແລະ ຄຳບັນຍາຍທີ່ຍັງມີຢູ່ໃນປະຫວັດການດາວໂຫຼດ.
     Selected Download Folders: ໂຟນເດີດາວໂຫຼດທີ່ຜູ້ໃຊ້ເລືອກ
     Download History Records: ບັນທຶກປະຫວັດການດາວໂຫຼດ
-    Download History Records Description: ມີ {count} ບັນທຶກການດາວໂຫຼດທີ່ສຳເລັດ. ບັນທຶກນີ້ຈະຕິດຕາມສະຖານະ ແລະ ທີ່ຢູ່ໄຟລ໌ ແຕ່ບໍ່ມີໄຟລ໌ສື່ທີ່ດາວໂຫຼດ.
+    Download History Records Description: 'ມີ {count} ບັນທຶກການດາວໂຫຼດທີ່ສຳເລັດ. ບັນທຶກນີ້ຈະຕິດຕາມສະຖານະ ແລະ ທີ່ຢູ່ໄຟລ໌ ແຕ່ບໍ່ມີໄຟລ໌ສື່ທີ່ດາວໂຫຼດ.'
     Clear Download History Records: ລຶບບັນທຶກປະຫວັດການດາວໂຫຼດ
     Clear Download History Confirmation: ລຶບທຸກບັນທຶກການດາວໂຫຼດທີ່ສຳເລັດບໍ່?
     Download Files Stay On Disk: ໄຟລ໌ທີ່ດາວໂຫຼດແລ້ວຈະຍັງຄົງຢູ່ໃນເຄື່ອງ, ແຕ່ຈະບໍ່ສະແດງໃນໜ້າດາວໂຫຼດອີກຕໍ່ໄປ.
     Clear Records: ລຶບບັນທຶກ
-    Replaceable Caches: ແຄຊ໌ທີ່ປ່ຽນແທນໄດ້
+    Replaceable Caches: "ແຄຊ໌ທີ່ປ່ຽນແທນໄດ້"
     Application Caches: ແຄຊ໌ຂອງແອັບພລິເຄຊັນ
     Browser Caches: ແຄຊ໌ຂອງບຣາວເຊີ
     Browser Caches Hint: ແຄຊ໌ HTTP, GPU, ໂຄ້ດ, shader, service-worker ແລະ ວັດຈະນານຸກົມຂອງ Chromium.
@@ -1112,17 +1098,17 @@ Settings:
     Clear Subscription Feed Cache: ລຶບແຄຊ໌ການຕິດຕາມ ແລະ ຟີດ
     Clear Subscription Feed Cache Confirmation: ລຶບແຄຊ໌ການຕິດຕາມ ແລະ ຟີດບໍ່?
     Subscription Feed Cache Effect: ຟີດການຕິດຕາມອາດຈະເບິ່ງຄືວ່າວ່າງເປົ່າຈົນກວ່າຈະມີການໂຫຼດໃໝ່. ການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ຂອງທ່ານຈະບໍ່ມີການປ່ຽນແປງ.
-    Session Search Cache: ແຄຊ໌ການຄົ້ນຫາໃນເຊດຊັນ
+    Session Search Cache: "ແຄຊ໌ການຄົ້ນຫາໃນເຊດຊັນ"
     In Memory: ໃນໜ່ວຍຄວາມຈຳ
-    Session Search Cache Description: ມີ {count} ການຄົ້ນຫາທີ່ຖືກເກັບໄວ້ໃນໜ່ວຍຄວາມຈຳເພື່ອໃຫ້ກັບຄືນໜ້າເກົ່າໄດ້ໄວຂຶ້ນ. ແຄຊ໌ນີ້ຈະຖືກລຶບເມື່ອປິດ OpenTubeX.
+    Session Search Cache Description: 'ມີ {count} ການຄົ້ນຫາທີ່ຖືກເກັບໄວ້ໃນໜ່ວຍຄວາມຈຳເພື່ອໃຫ້ກັບຄືນໜ້າເກົ່າໄດ້ໄວຂຶ້ນ. ແຄຊ໌ນີ້ຈະຖືກລຶບເມື່ອປິດ OpenTubeX.'
     Clear Session Search Cache: ລຶບແຄຊ໌ການຄົ້ນຫາໃນເຊດຊັນ
     Clear Session Search Cache Confirmation: ລຶບແຄຊ໌ການຄົ້ນຫາໃນເຊດຊັນບໍ່?
     Session Search Cache Effect: ໜ້າຜົນການຄົ້ນຫາໃນແຄຊ໌ຈະຖືກລຶບອອກ. ປະຫວັດການຄົ້ນຫາທີ່ບັນທຶກໄວ້ຈະບໍ່ມີການປ່ຽນແປງ.
-    HTTP Cache: ແຄຊ໌ HTTP
+    HTTP Cache: "ແຄຊ໌ HTTP"
     HTTP Cache Description: Electron ບັນທຶກການຕອບສະໜອງຈາກເຄືອຂ່າຍໄວ້ໃນເຄື່ອງ ເພື່ອໃຫ້ການຮ້ອງຂໍຄັ້ງຕໍ່ໄປໂຫຼດໄດ້ໄວຂຶ້ນໂດຍບໍ່ຕ້ອງດາວໂຫຼດຊ້ຳ.
     Managed By Electron: ຈັດການໂດຍ Electron
-    Clear HTTP Cache: ລຶບແຄຊ໌ HTTP
-    Clear HTTP Cache Confirmation: ລຶບແຄຊ໌ HTTP ຂອງ Electron ບໍ່?
+    Clear HTTP Cache: "ລຶບແຄຊ໌ HTTP"
+    Clear HTTP Cache Confirmation: "ລຶບແຄຊ໌ HTTP ຂອງ Electron ບໍ່?"
     HTTP Cache Effect: ຮູບພາບ ແລະ ຊັບພະຍາກອນເຄືອຂ່າຍອື່ນໆ ອາດຈະໂຫຼດຊ້າລົງຊົ່ວຄາວໃນຂະນະທີ່ກຳລັງສ້າງແຄຊ໌ຄືນໃໝ່.
     Tab Image Cache: ຮູບຕົວຢ່າງແທັບ ແລະ ຮູບຕົວແທນຊ່ອງ
     Tab Image Cache Description: ເກັບຮູບຕົວຢ່າງ ແລະ ຮູບຕົວແທນຊ່ອງສຳລັບແທັບທີ່ເປີດຢູ່. OpenTubeX ຈະສ້າງພວກມັນໃໝ່ໃນຂະນະທີ່ໃຊ້ແທັບ.
@@ -1165,111 +1151,107 @@ Settings:
     Cleanup Failed: ການເຮັດຄວາມສະອາດບ່ອນຈັດເກັບຂໍ້ມູນລົ້ມເຫຼວ
   Subscription Settings:
     Subscription Settings: ການຕິດຕາມ
-    Fetch Feeds from RSS: ດຶງຟີດຈາກ RSS
-    Fetch Feed on Startup: ດຶງຟີດເມື່ອເລີ່ມແອັບ
-    Show New Content Feed: ສະແດງຟີດເນື້ອຫາໃໝ່
-    Show New Content Indicators: ສະແດງສັນຍະລັກເນື້ອຫາໃໝ່
-    Show Scheduled Live Streams / Premieres First: ສະແດງໄລຟ໌ສົດ/ວິດີໂອພຣີເມຍທີ່ຕັ້ງເວລາໄວ້ກ່ອນ
-    Auto Refresh Interval: ໄລຍະເວລາໂຫຼດໃໝ່ອັດຕະໂນມັດ
-    Videos Auto Refresh Interval: ໄລຍະເວລາໂຫຼດວິດີໂອໃໝ່ອັດຕະໂນມັດ
-    Shorts Auto Refresh Interval: ໄລຍະເວລາໂຫຼດ Shorts ໃໝ່ອັດຕະໂນມັດ
-    Live Auto Refresh Interval: ໄລຍະເວລາໂຫຼດໄລຟ໌ສົດໃໝ່ອັດຕະໂນມັດ
-    Posts Auto Refresh Interval: ໄລຍະເວລາໂຫຼດໂພສໃໝ່ອັດຕະໂນມັດ
-    'Limit the number of videos displayed for each channel': ຈຳກັດຈຳນວນວິດີໂອທີ່ສະແດງສຳລັບແຕ່ລະຊ່ອງ
+    Fetch Feeds from RSS: "ດຶງຟີດຈາກ RSS"
+    Fetch Feed on Startup: "ດຶງຟີດເມື່ອເລີ່ມແອັບ"
+    Show New Content Feed: "ສະແດງຟີດເນື້ອຫາໃໝ່"
+    Show New Content Indicators: "ສະແດງສັນຍະລັກເນື້ອຫາໃໝ່"
+    Show Scheduled Live Streams / Premieres First: "ສະແດງໄລຟ໌ສົດ/ວິດີໂອພຣີເມຍທີ່ຕັ້ງເວລາໄວ້ກ່ອນ"
+    Auto Refresh Interval: "ໄລຍະເວລາໂຫຼດໃໝ່ອັດຕະໂນມັດ"
+    Videos Auto Refresh Interval: "ໄລຍະເວລາໂຫຼດວິດີໂອໃໝ່ອັດຕະໂນມັດ"
+    Shorts Auto Refresh Interval: "ໄລຍະເວລາໂຫຼດ Shorts ໃໝ່ອັດຕະໂນມັດ"
+    Live Auto Refresh Interval: "ໄລຍະເວລາໂຫຼດໄລຟ໌ສົດໃໝ່ອັດຕະໂນມັດ"
+    Posts Auto Refresh Interval: "ໄລຍະເວລາໂຫຼດໂພສໃໝ່ອັດຕະໂນມັດ"
+    'Limit the number of videos displayed for each channel': 'ຈຳກັດຈຳນວນວິດີໂອທີ່ສະແດງສຳລັບແຕ່ລະຊ່ອງ'
     To: ຮອດ
-    Confirm Before Unsubscribing: ຢືນຢັນກ່ອນຍົກເລີກການຕິດຕາມ
+    Confirm Before Unsubscribing: "ຢືນຢັນກ່ອນຍົກເລີກການຕິດຕາມ"
   Distraction Free Settings:
-    Distraction Free Settings: ເນັ້ນເນື້ອຫາ (ບໍ່ໃຫ້ລົບກວນ)
+    Distraction Free Settings: "ເນັ້ນເນື້ອຫາ (ບໍ່ໃຫ້ລົບກວນ)"
     Sections:
-      Side Bar: ແຖບຂ້າງ
-      Subscriptions Page: ໜ້າການຕິດຕາມ
-      Channel Page: ໜ້າຊ່ອງ
-      Watch Page: ໜ້າເບິ່ງວິດີໂອ
+      Side Bar: "ແຖບຂ້າງ"
+      Subscriptions Page: "ໜ້າການຕິດຕາມ"
+      Channel Page: "ໜ້າຊ່ອງ"
+      Watch Page: "ໜ້າເບິ່ງວິດີໂອ"
       General: ທົ່ວໄປ
-      Visible While Paused: ສະແດງໃນຂະນະທີ່ຢຸດຊົ່ວຄາວເມື່ອເປີດເຕັມໜ້າຕ່າງ / ເຕັມຈໍ
-    Hide Video Views: ເຊື່ອງຍອດວິວວິດີໂອ
-    Hide Channel Avatars: ເຊື່ອງຮູບຕົວແທນຊ່ອງ
-    Shorten View Counts: ຫຍໍ້ຕົວເລກຍອດວິວ ແລະ ຍອດໄລຄ໌ຄຳຄິດເຫັນ
-    Hide Video Likes And Dislikes: ເຊື່ອງຍອດໄລຄ໌ ແລະ ດິສໄລຄ໌ວິດີໂອ
-    Hide Channel Subscribers: ເຊື່ອງຍອດຜູ້ຕິດຕາມຊ່ອງ
-    Hide Comment Likes: ເຊື່ອງຍອດໄລຄ໌ຄຳຄິດເຫັນ
-    Hide Recommended Videos: ເຊື່ອງວິດີໂອແນະນຳ
-    Hide Home: ເຊື່ອງໜ້າຫຼັກ
-    Hide Trending Videos: ເຊື່ອງວິດີໂອມາແຮງ
-    Hide Popular Videos: ເຊື່ອງວິດີໂອຍອດນິຍົມ
-    Hide Playlists: ເຊື່ອງເພລລິສ
-    Hide Live Chat: ເຊື່ອງແຊັດສົດ
-    Hide Live Chat Replay: ເຊື່ອງການຫຼິ້ນແຊັດສົດຄືນ
-    Hide Active Subscriptions: ເຊື່ອງການຕິດຕາມທີ່ເຄື່ອນໄຫວຢູ່
-    Hide Video Description: ເຊື່ອງຄຳອະທິບາຍວິດີໂອ
-    Hide Comments: ເຊື່ອງຄຳຄິດເຫັນ
-    Hide Profile Pictures in Comments: ເຊື່ອງຮູບໂປຣໄຟລ໌ໃນຄຳຄິດເຫັນ
-    Display Titles Without Excessive Capitalisation: ສະແດງຊື່ໂດຍບໍ່ໃຊ້ຕົວພິມໃຫຍ່ ແລະ ເຄື່ອງໝາຍວັກຕອນທີ່ເກີນຄວາມຈຳເປັນ
-    Hide Live Streams: ເຊື່ອງໄລຟ໌ສົດ
-    Hide Upcoming Premieres: ເຊື່ອງວິດີໂອພຣີເມຍທີ່ກຳລັງຈະມາ
-    Hide Sharing Actions: ເຊື່ອງປຸ່ມການແຊຣ໌
-    Hide Videos on Watch: ເຊື່ອງວິດີໂອໃນໜ້າເບິ່ງ
-    Hide Chapters: ເຊື່ອງຊ່ວງວິດີໂອ
-    Disable A-B Repeat: ປິດການໃຊ້ງານການຫຼິ້ນຊ້ຳ A-B
-    Hide End-Screen Annotations: ເຊື່ອງຄຳບັນຍາຍທ້າຍວິດີໂອ
-    Hide Paid Promotion Badge: ເຊື່ອງປ້າຍການໂຄສະນາທີ່ມີການຈ່າຍເງິນ
-    Hide Channels: ເຊື່ອງວິດີໂອຈາກຊ່ອງ
+      Visible While Paused: "ສະແດງໃນຂະນະທີ່ຢຸດຊົ່ວຄາວເມື່ອເປີດເຕັມໜ້າຕ່າງ / ເຕັມຈໍ"
+    Hide Video Views: "ເຊື່ອງຍອດວິວວິດີໂອ"
+    Hide Channel Avatars: "ເຊື່ອງຮູບຕົວແທນຊ່ອງ"
+    Shorten View Counts: "ຫຍໍ້ຕົວເລກຍອດວິວ ແລະ ຍອດໄລຄ໌ຄຳຄິດເຫັນ"
+    Hide Video Likes And Dislikes: "ເຊື່ອງຍອດໄລຄ໌ ແລະ ດິສໄລຄ໌ວິດີໂອ"
+    Hide Channel Subscribers: "ເຊື່ອງຍອດຜູ້ຕິດຕາມຊ່ອງ"
+    Hide Comment Likes: "ເຊື່ອງຍອດໄລຄ໌ຄຳຄິດເຫັນ"
+    Hide Recommended Videos: "ເຊື່ອງວິດີໂອແນະນຳ"
+    Hide Playlists: "ເຊື່ອງເພລລິສ"
+    Hide Live Chat: "ເຊື່ອງແຊັດສົດ"
+    Hide Live Chat Replay: "ເຊື່ອງການຫຼິ້ນແຊັດສົດຄືນ"
+    Hide Active Subscriptions: "ເຊື່ອງການຕິດຕາມທີ່ເຄື່ອນໄຫວຢູ່"
+    Hide Comments: "ເຊື່ອງຄຳຄິດເຫັນ"
+    Hide Profile Pictures in Comments: "ເຊື່ອງຮູບໂປຣໄຟລ໌ໃນຄຳຄິດເຫັນ"
+    Display Titles Without Excessive Capitalisation: "ສະແດງຊື່ໂດຍບໍ່ໃຊ້ຕົວພິມໃຫຍ່ ແລະ ເຄື່ອງໝາຍວັກຕອນທີ່ເກີນຄວາມຈຳເປັນ"
+    Hide Live Streams: "ເຊື່ອງໄລຟ໌ສົດ"
+    Hide Upcoming Premieres: "ເຊື່ອງວິດີໂອພຣີເມຍທີ່ກຳລັງຈະມາ"
+    Hide Sharing Actions: "ເຊື່ອງປຸ່ມການແຊຣ໌"
+    Hide Videos on Watch: "ເຊື່ອງວິດີໂອໃນໜ້າເບິ່ງ"
+    Hide Chapters: "ເຊື່ອງຊ່ວງວິດີໂອ"
+    Disable A-B Repeat: "ປິດການໃຊ້ງານການຫຼິ້ນຊ້ຳ A-B"
+    Hide End-Screen Annotations: "ເຊື່ອງຄຳບັນຍາຍທ້າຍວິດີໂອ"
+    Hide Paid Promotion Badge: "ເຊື່ອງປ້າຍການໂຄສະນາທີ່ມີການຈ່າຍເງິນ"
+    Hide Channels: "ເຊື່ອງວິດີໂອຈາກຊ່ອງ"
     Hide Channels Disabled Message: ບາງຊ່ອງຖືກບລັອກໂດຍໃຊ້ ID ແລະ ບໍ່ໄດ້ຖືກປະມວນຜົນ. ຟີເຈີນີ້ຖືກບລັອກໃນຂະນະທີ່ ID ເຫຼົ່ານັ້ນກຳລັງອັບເດດ
     Hide Channels Placeholder: ID ຂອງຊ່ອງ
     Hide Channels Invalid: ID ຂອງຊ່ອງທີ່ລະບຸບໍ່ຖືກຕ້ອງ
     Hide Channels API Error: ເກີດຂໍ້ຜິດພາດໃນການດຶງຂໍ້ມູນຜູ້ໃຊ້ດ້ວຍ ID ທີ່ລະບຸ. ກະລຸນາກວດສອບຄືນວ່າ ID ຖືກຕ້ອງຫຼືບໍ່.
     Hide Channels Already Exists: ມີ ID ຂອງຊ່ອງນີ້ຢູ່ແລ້ວ
-    Hide Featured Channels: ເຊື່ອງຊ່ອງທີ່ແນະນຳ
-    Hide Channel Playlists: ເຊື່ອງແທັບ "ເພລລິສ" ຂອງຊ່ອງ
-    Hide Channel Posts: ເຊື່ອງແທັບ "ໂພສ" ຂອງຊ່ອງ
-    Hide Channel Home: ເຊື່ອງແທັບ "ໜ້າຫຼັກ" ຂອງຊ່ອງ
-    Hide Channel Shorts: ເຊື່ອງແທັບ "Shorts" ຂອງຊ່ອງ
-    Hide Channel Podcasts: ເຊື່ອງແທັບ "ພອດແຄສ" ຂອງຊ່ອງ
-    Hide Channel Releases: ເຊື່ອງແທັບ "ຜົນງານໃໝ່" ຂອງຊ່ອງ
-    Hide Channel Courses: ເຊື່ອງແທັບ "ຄອສຮຽນ" ຂອງຊ່ອງ
-    Hide Videos, Playlists and Channels Containing Text: ເຊື່ອງວິດີໂອ, ເພລລິສ ແລະ ຊ່ອງທີ່ມີຂໍ້ຄວາມນີ້
+    Hide Featured Channels: "ເຊື່ອງຊ່ອງທີ່ແນະນຳ"
+    Hide Channel Playlists: "ເຊື່ອງແທັບ \"ເພລລິສ\" ຂອງຊ່ອງ"
+    Hide Channel Posts: "ເຊື່ອງແທັບ \"ໂພສ\" ຂອງຊ່ອງ"
+    Hide Channel Home: "ເຊື່ອງແທັບ \"ໜ້າຫຼັກ\" ຂອງຊ່ອງ"
+    Hide Channel Shorts: "ເຊື່ອງແທັບ \"Shorts\" ຂອງຊ່ອງ"
+    Hide Channel Podcasts: "ເຊື່ອງແທັບ \"ພອດແຄສ\" ຂອງຊ່ອງ"
+    Hide Channel Releases: "ເຊື່ອງແທັບ \"ຜົນງານໃໝ່\" ຂອງຊ່ອງ"
+    Hide Channel Courses: "ເຊື່ອງແທັບ \"ຄອສຮຽນ\" ຂອງຊ່ອງ"
+    Hide Videos, Playlists and Channels Containing Text: "ເຊື່ອງວິດີໂອ, ເພລລິສ ແລະ ຊ່ອງທີ່ມີຂໍ້ຄວາມນີ້"
     Hide Videos, Playlists and Channels Containing Text Placeholder: ຄຳສັບ, ສ່ວນຂອງຄຳ ຫຼື ວະລີ
-    Hide Subscriptions Videos: ເຊື່ອງວິດີໂອຈາກການຕິດຕາມ
-    Hide Subscriptions Shorts: ເຊື່ອງ Shorts ຈາກການຕິດຕາມ
-    Hide Subscriptions Live: ເຊື່ອງໄລຟ໌ສົດຈາກການຕິດຕາມ
-    Hide Subscriptions Posts: ເຊື່ອງໂພສຈາກການຕິດຕາມ
-    Show Added Items: ສະແດງລາຍການທີ່ເພີ່ມແລ້ວ
-    Show Player Controls: ສະແດງປຸ່ມຄວບຄຸມຕົວຫຼິ້ນ
-    Show Video Title: ສະແດງຊື່ວິດີໂອ
-    Show Bottom Right Actions Dock: ສະແດງແຖບປຸ່ມຄຳສັ່ງລຸ່ມຂວາ
-    Paused Interface Hide Delay: ໄລຍະເວລາລໍຖ້າກ່ອນເຊື່ອງໜ້າຕ່າງໃນຂະນະທີ່ຢຸດ
+    Hide Subscriptions Videos: "ເຊື່ອງວິດີໂອຈາກການຕິດຕາມ"
+    Hide Subscriptions Shorts: "ເຊື່ອງ Shorts ຈາກການຕິດຕາມ"
+    Hide Subscriptions Live: "ເຊື່ອງໄລຟ໌ສົດຈາກການຕິດຕາມ"
+    Hide Subscriptions Posts: "ເຊື່ອງໂພສຈາກການຕິດຕາມ"
+    Show Added Items: "ສະແດງລາຍການທີ່ເພີ່ມແລ້ວ"
+    Show Player Controls: "ສະແດງປຸ່ມຄວບຄຸມຕົວຫຼິ້ນ"
+    Show Video Title: "ສະແດງຊື່ວິດີໂອ"
+    Show Bottom Right Actions Dock: "ສະແດງແຖບປຸ່ມຄຳສັ່ງລຸ່ມຂວາ"
+    Paused Interface Hide Delay: "ໄລຍະເວລາລໍຖ້າກ່ອນເຊື່ອງໜ້າຕ່າງໃນຂະນະທີ່ຢຸດ"
   Data Settings:
     Data Settings: ຂໍ້ມູນ
-    Data And Storage: ຂໍ້ມູນ ແລະ ບ່ອນຈັດເກັບຂໍ້ມູນ
+    Data And Storage: "ຂໍ້ມູນ ແລະ ບ່ອນຈັດເກັບຂໍ້ມູນ"
     Profile Directory: ໄດເຣັກທໍຣີໂປຣໄຟລ໌
     Open Profile Directory: ເປີດໄດເຣັກທໍຣີໂປຣໄຟລ໌
-    Select Export Type: ເລືອກປະເພດການສົ່ງອອກ
-    Import Subscriptions: ນຳເຂົ້າການຕິດຕາມ
-    Subscription File: ໄຟລ໌ການຕິດຕາມ
-    History File: ໄຟລ໌ປະຫວັດ
-    Playlist File: ໄຟລ໌ເພລລິສ
+    Select Export Type: "ເລືອກປະເພດການສົ່ງອອກ"
+    Import Subscriptions: "ນຳເຂົ້າການຕິດຕາມ"
+    Subscription File: "ໄຟລ໌ການຕິດຕາມ"
+    History File: "ໄຟລ໌ປະຫວັດ"
+    Playlist File: "ໄຟລ໌ເພລລິສ"
     Search history file: ໄຟລ໌ປະຫວັດການຄົ້ນຫາ
-    Settings File: ໄຟລ໌ການຕັ້ງຄ່າ
-    Export Subscriptions: ສົ່ງອອກການຕິດຕາມ
+    Settings File: "ໄຟລ໌ການຕັ້ງຄ່າ"
+    Export Subscriptions: "ສົ່ງອອກການຕິດຕາມ"
     Export OpenTubeX: ສົ່ງອອກ OpenTubeX
     Export YouTube: ສົ່ງອອກ YouTube
     Export NewPipe: ສົ່ງອອກ NewPipe
-    Import History: ນຳເຂົ້າປະຫວັດ
-    Export History: ສົ່ງອອກປະຫວັດ
-    Import Playlists: ນຳເຂົ້າເພລລິສ
-    Export Playlists: ສົ່ງອອກເພລລິສ
+    Import History: "ນຳເຂົ້າປະຫວັດ"
+    Export History: "ສົ່ງອອກປະຫວັດ"
+    Import Playlists: "ນຳເຂົ້າເພລລິສ"
+    Export Playlists: "ສົ່ງອອກເພລລິສ"
     Search history: ປະຫວັດການຄົ້ນຫາ
     Import search history: ນຳເຂົ້າປະຫວັດການຄົ້ນຫາ
     Export search history: ສົ່ງອອກປະຫວັດການຄົ້ນຫາ
-    Import Settings: ນຳເຂົ້າການຕັ້ງຄ່າ
-    Export Settings: ສົ່ງອອກການຕັ້ງຄ່າ
+    Import Settings: "ນຳເຂົ້າການຕັ້ງຄ່າ"
+    Export Settings: "ສົ່ງອອກການຕັ້ງຄ່າ"
     Settings Tooltip: 'ການຕັ້ງຄ່າທີ່ສະເພາະເຈາະຈົງກັບລະບົບ ຫຼື ແບບທົດລອງ ບໍ່ສາມາດສົ່ງອອກ ຫຼື ນຳເຂົ້າໄດ້ (ເຊັ່ນ: ພຣັອກຊີ, ຕົວຫຼິ້ນພາຍນອກ...)'
     Profile object has insufficient data, skipping item: ຂໍ້ມູນວັດຖຸໂປຣໄຟລ໌ບໍ່ພຽງພໍ, ກຳລັງຂ້າມລາຍການນີ້
     All subscriptions and profiles have been successfully imported: ນຳເຂົ້າການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດສຳເລັດແລ້ວ
     All subscriptions have been successfully imported: ນຳເຂົ້າການຕິດຕາມທັງໝົດສຳເລັດແລ້ວ
     Invalid subscriptions file: ໄຟລ໌ການຕິດຕາມບໍ່ຖືກຕ້ອງ
     Invalid history file: ໄຟລ໌ປະຫວັດບໍ່ຖືກຕ້ອງ
-    Invalid JSON row, skipping item: JSON ທີ່ແຖວ {row} ບໍ່ຖືກຕ້ອງ, ກຳລັງຂ້າມລາຍການນີ້
+    Invalid JSON row, skipping item: 'JSON ທີ່ແຖວ {row} ບໍ່ຖືກຕ້ອງ, ກຳລັງຂ້າມລາຍການນີ້'
     Subscriptions have been successfully exported: ສົ່ງອອກການຕິດຕາມສຳເລັດແລ້ວ
     History object has insufficient data, skipping item: ຂໍ້ມູນວັດຖຸປະຫວັດບໍ່ພຽງພໍ, ກຳລັງຂ້າມລາຍການນີ້
     All watched history has been successfully imported: ນຳເຂົ້າປະຫວັດການເບິ່ງທັງໝົດສຳເລັດແລ້ວ
@@ -1291,10 +1273,9 @@ Settings:
     Import history formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json)'
     Import playlists formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db)'
     Import search history formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json)'
-    Manage Subscriptions: ຈັດການການຕິດຕາມ
   Sync Settings:
     Sync Settings: ຊິງຄ໌
-    Enable Sync: ເປີດໃຊ້ການຊິງຄ໌
+    Enable Sync: "ເປີດໃຊ້ການຊິງຄ໌"
     Privacy Passphrase: ລະຫັດຜ່ານຄວາມເປັນສ່ວນຕົວ
     Privacy Passphrase Hint: ໃຊ້ລະຫັດຜ່ານທີ່ແຍກຈາກລະຫັດຜ່ານບັນຊີຂອງທ່ານ. ມັນຈະບໍ່ອອກຈາກອຸປະກອນນີ້; ຫາກເຮັດມັນເສຍ ຈະບໍ່ສາມາດກູ້ຄືນຂໍ້ມູນການຊິງຄ໌ໄດ້.
     Privacy Policy: ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວສຳລັບເຊີບເວີນີ້
@@ -1315,14 +1296,14 @@ Settings:
     Pairing Device Name Hint: ເລືອກຊື່ທີ່ທ່ານຈະຈື່ໄດ້ໃນອຸປະກອນທີ່ຈະອະນຸມັດຄຳຮ້ອງຂໍນີ້.
     Create Pairing Code: ສ້າງລະຫັດການຈັບຄູ່
     Creating Pairing Code: ກຳລັງສ້າງລະຫັດການຈັບຄູ່ທີ່ປອດໄພ…
-    Pairing QR Alt: ລະຫັດ QR ການຈັບຄູ່ສຳລັບ {device}
-    Scan Pairing Code: ໃນອຸປະກອນທີ່ເຊື່ອມຕໍ່ແລ້ວ, ໃຫ້ເປີດ "ຈັບຄູ່ກັບອຸປະກອນອື່ນ" ແລະ ສະແກນລະຫັດນີ້.
+    Pairing QR Alt: 'ລະຫັດ QR ການຈັບຄູ່ສຳລັບ {device}'
+    Scan Pairing Code: 'ໃນອຸປະກອນທີ່ເຊື່ອມຕໍ່ແລ້ວ, ໃຫ້ເປີດ "ຈັບຄູ່ກັບອຸປະກອນອື່ນ" ແລະ ສະແກນລະຫັດນີ້.'
     Pairing Code: ລະຫັດການຈັບຄູ່
     Use Text Pairing Code: ໃຊ້ລະຫັດຂໍ້ຄວາມແທນ
     Show QR Code: ສະແດງລະຫັດ QR
     Text Pairing Code Hint: ກັອບປີ້ລະຫັດນີ້ໄປໃສ່ໃນອຸປະກອນທີ່ມີຢູ່. ມັນມີລະຫັດລັບການຈັບຄູ່ຢູ່, ຄວນລຶບມັນອອກຈາກຄລິບບອດຫຼັງຈາກຈັບຄູ່.
     Pairing QR Warning: ສະແດງລະຫັດນີ້ໃຫ້ສະເພາະອຸປະກອນທີ່ເຊື່ອຖືໄດ້ທີ່ຈະອະນຸມັດຄຳຮ້ອງຂໍນີ້ເທົ່ານັ້ນ. ລະຫັດຈະໝົດອາຍຸໃນ 2 ນາທີ.
-    Pairing Expires: ລະຫັດການຈັບຄູ່ຈະໝົດອາຍຸໃນເວລາ {time}.
+    Pairing Expires: 'ລະຫັດການຈັບຄູ່ຈະໝົດອາຍຸໃນເວລາ {time}.'
     Verifying Pairing: ກຳລັງກວດສອບຄີຄວາມເປັນສ່ວນຕົວທີ່ຖືກໂອນຍ້າຍ…
     Completing Pairing: ກຳລັງສຳເລັດການຈັບຄູ່ອຸປະກອນ…
     Compare Pairing Codes: ປຽບທຽບລະຫັດການຈັບຄູ່
@@ -1356,8 +1337,7 @@ Settings:
     Confirm Delete Account: ລຶບບັນຊີ
     Password Required: ຈຳເປັນຕ້ອງມີລະຫັດຜ່ານ
     Account Deleted: ລຶບບັນຊີຊິງຄ໌ສຳເລັດແລ້ວ
-    Connected as: ເຊື່ອມຕໍ່ໃນນາມ {username}
-    Automatic Sync: ຊິງຄ໌ອັດຕະໂນມັດຫຼັງຈາກມີການປ່ຽນແປງ ແລະ ທຸກໆຫ້ານາທີ
+    Connected as: 'ເຊື່ອມຕໍ່ໃນນາມ {username}'
     Profiles: ໂປຣໄຟລ໌
     Open Tabs: ແທັບທີ່ເປີດຢູ່ ແລະ ເຊດຊັນ
     Disable Setting Sync: ຢຸດຊິງຄ໌ການຕັ້ງຄ່ານີ້
@@ -1379,21 +1359,20 @@ Settings:
     Sync completed: ຊິງຄ໌ສຳເລັດແລ້ວ
     Sync failed: 'ການຊິງຄ໌ລົ້ມເຫຼວ: {error}'
     Data Loss Confirmation: ຢືນຢັນການຊິງຄ໌ທີ່ຈະມີການລຶບຂໍ້ມູນບໍ່?
-    Data Loss Warning: ສະຖານະຂອງເຊີເວີຈະລຶບ {deleted} ຈາກ {previous} ລາຍການ {collection} ທີ່ໄດ້ຊິງຄ໌ກ່ອນໜ້ານີ້. ນີ້ອາດບົ່ງບອກເຖິງການຍ້າຍຂໍ້ມູນເຊີເວີ ຫຼື ການຕັ້ງຄ່າໃໝ່ທີ່ຫຼົ້ມເຫຼວ. ສືບຕໍ່ກໍຕໍ່ເມື່ອການລຶບນີ້ແມ່ນຄວາມຕັ້ງໃຈ ແລະ ທ່ານມີຂໍ້ມູນສຳຮອງແລ້ວເທົ່ານັ້ນ.
+    Data Loss Warning: 'ສະຖານະຂອງເຊີເວີຈະລຶບ {deleted} ຈາກ {previous} ລາຍການ {collection} ທີ່ໄດ້ຊິງຄ໌ກ່ອນໜ້ານີ້. ນີ້ອາດບົ່ງບອກເຖິງການຍ້າຍຂໍ້ມູນເຊີເວີ ຫຼື ການຕັ້ງຄ່າໃໝ່ທີ່ຫຼົ້ມເຫຼວ. ສືບຕໍ່ກໍຕໍ່ເມື່ອການລຶບນີ້ແມ່ນຄວາມຕັ້ງໃຈ ແລະ ທ່ານມີຂໍ້ມູນສຳຮອງແລ້ວເທົ່ານັ້ນ.'
     Confirm Data Loss: ລຶບ ແລະ ດຳເນີນການຕໍ່
   Proxy Settings:
     Proxy Settings: ພຣັອກຊີ
-    Proxy Warning: 'OpenTubeX ບໍ່ມີພຣັອກຊີໃນຕົວ ແຕ່ສາມາດເຊື່ອມຕໍ່ກັບພຣັອກຊີພາຍນອກໄດ້ ເຊັ່ນ: Tor ຫຼື SOCKS5 ຈາກ VPN. ຫາກເປີດໃຊ້, ກະລຸນາແນ່ໃຈວ່າໄດ້ຕັ້ງຄ່າຢ່າງຖືກຕ້ອງ ບໍ່ດັ່ງນັ້ນຈະບໍ່ສາມາດດຶງຂໍ້ມູນໄດ້.'
-    Enable Tor / Proxy: ເປີດໃຊ້ Tor / ພຣັອກຊີ
-    Proxy Protocol: ໂປຣໂຕຄໍພຣັອກຊີ
-    Proxy Host: ໂຮສພຣັອກຊີ
+    Enable Tor / Proxy: "ເປີດໃຊ້ Tor / ພຣັອກຊີ"
+    Proxy Protocol: "ໂປຣໂຕຄໍພຣັອກຊີ"
+    Proxy Host: "ໂຮສພຣັອກຊີ"
     Proxy Port Number: ໝາຍເລກພອດພຣັອກຊີ
-    Proxy Username: ຊື່ຜູ້ໃຊ້ພຣັອກຊີ
-    Proxy Password: ລະຫັດຜ່ານພຣັອກຊີ
+    Proxy Username: "ຊື່ຜູ້ໃຊ້ພຣັອກຊີ"
+    Proxy Password: "ລະຫັດຜ່ານພຣັອກຊີ"
     IP Block Recovery Script Path: ເສັ້ນທາງສະຄຣິບແກ້ໄຂການຖືກບລັອກ IP
-    Clicking on Test Proxy will send a request to: ການກົດ 'ທົດສອບພຣັອກຊີ' ຈະສົ່ງຄຳຮ້ອງຂໍໄປທີ່
-    Test Proxy: ທົດສອບພຣັອກຊີ
-    Your Info: ຂໍ້ມູນຂອງທ່ານ
+    Clicking on Test Proxy will send a request to: "ການກົດ 'ທົດສອບພຣັອກຊີ' ຈະສົ່ງຄຳຮ້ອງຂໍໄປທີ່"
+    Test Proxy: "ທົດສອບພຣັອກຊີ"
+    Your Info: "ຂໍ້ມູນຂອງທ່ານ"
     Ip: Ip
     Country: ປະເທດ
     Region: ພາກພື້ນ
@@ -1407,43 +1386,42 @@ Settings:
   SponsorBlock Settings:
     SponsorBlock Settings: SponsorBlock
     Enable SponsorBlock: ເປີດໃຊ້ SponsorBlock
-    Enable SponsorBlock Submission: ເປີດໃຊ້ການສົ່ງຂໍ້ມູນ SponsorBlock
+    Enable SponsorBlock Submission: "ເປີດໃຊ້ການສົ່ງຂໍ້ມູນ SponsorBlock"
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': URL API ຂອງ SponsorBlock (ຄ່າເລີ່ມຕົ້ນແມ່ນ https://sponsor.ajay.app)
     SponsorBlock Private User ID (optional): ID ຜູ້ໃຊ້ສ່ວນຕົວຂອງ SponsorBlock (ທາງເລືອກ)
     SponsorBlock Private User ID Tooltip: ວາງ ID ຜູ້ໃຊ້ສ່ວນຕົວຂອງ SponsorBlock ຈາກສ່ວນຂະຫຍາຍບຣາວເຊີ ຫຼື ປະຫວ່າງໄວ້ເພື່ອໃຊ້ ID ທີ່ແອັບສ້າງໃຫ້.
-    Generated SponsorBlock User ID: ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນ
+    Generated SponsorBlock User ID: "ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນ"
     Generated SponsorBlock User ID Tooltip: ID ຜູ້ໃຊ້ທີ່ສ້າງຂຶ້ນນີ້ ສາມາດໃຊ້ໃນສ່ວນຂະຫຍາຍບຣາວເຊີ ຫຼື ເມື່ອທ່ານໃຊ້ແອັບໃນຄອມພິວເຕີເຄື່ອງອື່ນ.
-    Export Generated User ID: ສົ່ງອອກ ID ຜູ້ໃຊ້ທີ່ສ້າງຂຶ້ນ
     Generated SponsorBlock User ID Copy Button: ກັອບປີ້ ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນ
     Generated SponsorBlock User ID Copied: ກັອບປີ້ ID ຜູ້ໃຊ້ SponsorBlock ທີ່ສ້າງຂຶ້ນໄປທີ່ຄລິບບອດແລ້ວ
     Notify when sponsor segment is skipped: ສະແດງການແຈ້ງເຕືອນຫຼັງຈາກຂ້າມຊ່ວງວິດີໂອ
     Skip notification timeout: ໄລຍະເວລາສະແດງການແຈ້ງເຕືອນການຂ້າມ
-    UseDeArrowTitles: ໃຊ້ຊື່ວິດີໂອຈາກ DeArrow
+    UseDeArrowTitles: "ໃຊ້ຊື່ວິດີໂອຈາກ DeArrow"
     UseDeArrowThumbnails: ໃຊ້ຮູບຕົວຢ່າງຈາກ DeArrow
     'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': URL API ຕົວສ້າງຮູບຕົວຢ່າງ DeArrow (ຄ່າເລີ່ມຕົ້ນແມ່ນ https://dearrow-thumb.ajay.app)
     Skip Options:
-      Skip Option: ທາງເລືອກການຂ້າມ
-      Auto Skip: ຂ້າມອັດຕະໂນມັດ
-      Show In Seek Bar: ສະແດງໃນແຖບຄົ້ນຫາ (Seek Bar)
-      Prompt To Skip: ຖາມກ່ອນຂ້າມ
-      Do Nothing: ບໍ່ຕ້ອງເຮັດຫຍັງ
-    Category Color: ສີໝວດໝູ່
+      Skip Option: "ທາງເລືອກການຂ້າມ"
+      Auto Skip: "ຂ້າມອັດຕະໂນມັດ"
+      Show In Seek Bar: "ສະແດງໃນແຖບຄົ້ນຫາ (Seek Bar)"
+      Prompt To Skip: "ຖາມກ່ອນຂ້າມ"
+      Do Nothing: "ບໍ່ຕ້ອງເຮັດຫຍັງ"
+    Category Color: "ສີໝວດໝູ່"
     Custom Color: ສີທີ່ກຳນົດເອງ
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: ເປີດໃຊ້ Return YouTube Dislike
     Return YouTube Dislike Url: URL API ຂອງ Return YouTube Dislike (ຄ່າເລີ່ມຕົ້ນແມ່ນ https://ryd-proxy.kavin.rocks)
   Parental Control Settings:
-    Parental Control Settings: ການຄວບຄຸມໂດຍຜູ້ປົກຄອງ
-    Hide Unsubscribe Button: ເຊື່ອງປຸ່ມຍົກເລີກການຕິດຕາມ
-    Hide Uploader on Watch page: ເຊື່ອງຜູ້ອັບໂຫຼດໃນໜ້າເບິ່ງວິດີໂອ
-    Show Family Friendly Only: ສະແດງສະເພາະເນື້ອຫາທີ່ເໝາະສົມກັບຄອບຄົວ
-    Hide Search Bar: ເຊື່ອງແຖບຄົ້ນຫາ
-    Disable Channel Links: ປິດການໃຊ້ງານລີ້ງຂອງຊ່ອງ
+    Parental Control Settings: "ການຄວບຄຸມໂດຍຜູ້ປົກຄອງ"
+    Hide Unsubscribe Button: "ເຊື່ອງປຸ່ມຍົກເລີກການຕິດຕາມ"
+    Hide Uploader on Watch page: "ເຊື່ອງຜູ້ອັບໂຫຼດໃນໜ້າເບິ່ງວິດີໂອ"
+    Show Family Friendly Only: "ສະແດງສະເພາະເນື້ອຫາທີ່ເໝາະສົມກັບຄອບຄົວ"
+    Hide Search Bar: "ເຊື່ອງແຖບຄົ້ນຫາ"
+    Disable Channel Links: "ປິດການໃຊ້ງານລີ້ງຂອງຊ່ອງ"
   Experimental Settings:
     Experimental Settings: ແບບທົດລອງ
     Warning: ການຕັ້ງຄ່າເຫຼົ່ານີ້ແມ່ນຢູ່ໃນຂັ້ນທົດລອງ, ພວກມັນອາດຈະເຮັດໃຫ້ເກີດການຂັດຂ້ອງໃນຂະນະທີ່ເປີດໃຊ້ງານ. ຂໍແນະນຳຢ່າງຍິ່ງໃຫ້ມີການສຳຮອງຂໍ້ມູນໄວ້. ນຳໃຊ້ດ້ວຍຄວາມສ່ຽງຂອງທ່ານເອງ!
-    Replace HTTP Cache: ປ່ຽນແທນແຄຊ໌ HTTP
+    Replace HTTP Cache: "ປ່ຽນແທນແຄຊ໌ HTTP"
   Password Dialog:
     Password: ລະຫັດຜ່ານ
     Enter Password To Unlock: ໃສ່ລະຫັດຜ່ານເພື່ອປົດລັອກການຕັ້ງຄ່າ
@@ -1455,8 +1433,8 @@ Settings:
   Password Settings:
     Password Settings: ລະຫັດຜ່ານ
     Set Password To Prevent Access: ຕັ້ງລະຫັດຜ່ານເພື່ອປ້ອງກັນການເຂົ້າເຖິງການຕັ້ງຄ່າ
-    Set Password: ຕັ້ງລະຫັດຜ່ານ
-    Remove Password: ລຶບລະຫັດຜ່ານ
+    Set Password: "ຕັ້ງລະຫັດຜ່ານ"
+    Remove Password: "ລຶບລະຫັດຜ່ານ"
 Tutorial:
   Skip: ຂ້າມ
   Next: ຕໍ່ໄປ
@@ -1472,13 +1450,13 @@ Tutorial:
   Tabs:
     Title: ເປີດໜ້າຕ່າງໆໄວ້ໃນແທັບ
 About:
+  #On About page
   About: ກ່ຽວກັບ
   Beta: ເບຕ້າ
   Commit: ຄອມມິດ
   Source code: ຊອສໂຄດ
-  Licensed under the {licenseLink}: ໄດ້ຮັບອະນຸຍາດພາຍໃຕ້ {licenseLink}
+  "Licensed under the {licenseLink}": ໄດ້ຮັບອະນຸຍາດພາຍໃຕ້ {licenseLink}
   AGPLv3: AGPLv3
-  Downloads / Changelog: ການດາວໂຫຼດ / ບັນທຶກການປ່ຽນແປງ
   GitHub releases: ລຸ້ນທີ່ປ່ອຍໃນ GitHub
   Help: ຊ່ວຍເຫຼືອ
   OpenTubeX Wiki: OpenTubeX Wiki
@@ -1492,11 +1470,11 @@ About:
   Email: ອີເມວ
   Mastodon: Mastodon
   Chat on Matrix: ສົນທະນາຜ່ານ Matrix
-  Please read the {roomRulesLink}: ກະລຸນາອ່ານ {roomRulesLink}
+  "Please read the {roomRulesLink}": ກະລຸນາອ່ານ {roomRulesLink}
   room rules: ກົດລະບຽບຂອງຫ້ອງ
   Translate: ແປພາສາ
   Credits: ລາຍຊື່ຜູ້ມີສ່ວນຮ່ວມ
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX ສໍາເລັດໄດ້ຍ້ອນ {creditsPageLink}
+  "OpenTubeX is made possible by {creditsPageLink}": OpenTubeX ສໍາເລັດໄດ້ຍ້ອນ {creditsPageLink}
   these people and projects: ບຸກຄົນ ແລະ ໂຄງການເຫຼົ່ານີ້
   Donate: ບໍລິຈາກ
 Profile:
@@ -1534,13 +1512,13 @@ Profile:
   Your profile name cannot be empty: ຊື່ໂປຣໄຟລ໌ຂອງທ່ານບໍ່ສາມາດຫວ່າງໄດ້
   Profile has been created: ສ້າງໂປຣໄຟລ໌ສຳເລັດແລ້ວ
   Profile has been updated: ອັບເດດໂປຣໄຟລ໌ສຳເລັດແລ້ວ
-  Your default profile has been set to {profile}: ໂປຣໄຟລ໌ເລີ່ມຕົ້ນຂອງທ່ານຖືກຕັ້ງເປັນ {profile}
-  Removed {profile} from your profiles: ລຶບ {profile} ອອກຈາກລາຍການໂປຣໄຟລ໌ແລ້ວ
+  "Your default profile has been set to {profile}": ໂປຣໄຟລ໌ເລີ່ມຕົ້ນຂອງທ່ານຖືກຕັ້ງເປັນ {profile}
+  "Removed {profile} from your profiles": ລຶບ {profile} ອອກຈາກລາຍການໂປຣໄຟລ໌ແລ້ວ
   Your default profile has been changed to your primary profile: ໂປຣໄຟລ໌ເລີ່ມຕົ້ນຂອງທ່ານຖືກປ່ຽນເປັນໂປຣໄຟລ໌ຫຼັກແລ້ວ
-  '{profile} is now the active profile': ຕອນນີ້ກຳລັງໃຊ້ໂປຣໄຟລ໌ {profile}
+  '{profile} is now the active profile': 'ຕອນນີ້ກຳລັງໃຊ້ໂປຣໄຟລ໌ {profile}'
   Subscription List: ລາຍການຕິດຕາມ
   Other Channels: ຊ່ອງອື່ນໆ
-  '{number} selected': ເລືອກແລ້ວ {number}
+  '{number} selected': 'ເລືອກແລ້ວ {number}'
   Select All: ເລືອກທັງໝົດ
   Select None: ບໍ່ເລືອກເລີຍ
   Delete Selected: ລຶບອັນທີ່ເລືອກ
@@ -1550,12 +1528,13 @@ Profile:
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ການເຮັດແບບນີ້ຈະບໍ່ລຶບຊ່ອງນີ້ອອກຈາກໂປຣໄຟລ໌ອື່ນ.
   Close Profile Dropdown: ປິດເມນູລົງຂອງໂປຣໄຟລ໌
   Open Profile Dropdown: ເປີດເມນູລົງຂອງໂປຣໄຟລ໌
+#On Channel Page
 Channel:
   Subscribe: ຕິດຕາມ
   Unsubscribe: ຍົກເລີກການຕິດຕາມ
   Channel Name Unavailable: ບໍ່ມີຊື່ຊ່ອງ
   Channel has been removed from your subscriptions: ລຶບຊ່ອງອອກຈາກການຕິດຕາມແລ້ວ
-  Removed subscription from {count} other channel(s): ຍົກເລີກການຕິດຕາມຈາກອີກ 1 ຊ່ອງ | ຍົກເລີກການຕິດຕາມຈາກອີກ {count} ຊ່ອງ
+  "Removed subscription from {count} other channel(s)": ຍົກເລີກການຕິດຕາມຈາກອີກ 1 ຊ່ອງ | ຍົກເລີກການຕິດຕາມຈາກອີກ {count} ຊ່ອງ
   Added channel to your subscriptions: ເພີ່ມຊ່ອງໃສ່ການຕິດຕາມແລ້ວ
   Search Channel: ຄົ້ນຫາຊ່ອງ
   Search Result Types: ປະເພດຜົນການຄົ້ນຫາ
@@ -1568,11 +1547,11 @@ Channel:
   View All: ເບິ່ງທັງໝົດ
   Videos:
     Videos: ວິດີໂອ
-    This channel does not currently have any videos: ຊ່ອງນີ້ຍັງບໍ່ມີວິດີໂອເທື່ອ
     Sort Types:
       Newest: ໃໝ່ສຸດ
       Oldest: ເກົ່າສຸດ
       Most Popular: ຍອດນິຍົມທີ່ສຸດ
+    This channel does not currently have any videos: ຊ່ອງນີ້ຍັງບໍ່ມີວິດີໂອເທື່ອ
   Shorts:
     This channel does not currently have any shorts: ຊ່ອງນີ້ຍັງບໍ່ມີ Shorts ເທື່ອ
   Live:
@@ -1609,11 +1588,10 @@ Channel:
     Featured Channels: ຊ່ອງທີ່ແນະນຳ
   Posts:
     This channel currently does not have any posts: ຊ່ອງນີ້ຍັງບໍ່ມີໂພສເທື່ອ
-    votes: 1 ຄະແນນສຽງ | {votes} ຄະແນນສຽງ
+    votes: '1 ຄະແນນສຽງ | {votes} ຄະແນນສຽງ'
     View Full Post: ເບິ່ງໂພສເຕັມ
     Reveal Answers: ສະແດງຄຳຕອບ
     Hide Answers: ເຊື່ອງຄຳຕອບ
-    Video hidden by OpenTubeX: ວິດີໂອຖືກເຊື່ອງໂດຍ OpenTubeX
 Video:
   Includes paid promotion: ມີການໂຄສະນາແບບເສຍເງິນ
   Age Restricted Badge: ຈຳກັດອາຍຸ
@@ -1624,20 +1602,20 @@ Video:
   Added to Queue: ເພີ່ມວິດີໂອເຂົ້າໃນຄິວແລ້ວ
   Clear Queue: ລ້າງຄິວ
   Queue Video Count: '{count} ວິດີໂອ | {count} ວິດີໂອ'
-  Remove from Queue: ລຶບ {title} ອອກຈາກຄິວ
-  Drag to Reorder Queue: ລາກ {title} ເພື່ອຈັດລຽງຄິວໃໝ່
-  Reorder Queue Item: ຈັດລຽງ {title} ໃໝ່
+  Remove from Queue: 'ລຶບ {title} ອອກຈາກຄິວ'
+  Drag to Reorder Queue: 'ລາກ {title} ເພື່ອຈັດລຽງຄິວໃໝ່'
+  Reorder Queue Item: 'ຈັດລຽງ {title} ໃໝ່'
   Reorder Queue Item Instructions: ໃຊ້ປຸ່ມລູກສອນ ຂຶ້ນ ແລະ ລົງ ເພື່ອຍ້າຍວິດີໂອນີ້ໃນຄິວ.
-  Queue Item Moved: ຍ້າຍ {title} ໄປຫາຕຳແໜ່ງທີ່ {position} ຈາກທັງໝົດ {total}.
-  Queue Item Cannot Move Up: ບໍ່ສາມາດຍ້າຍ {title} ຂຶ້ນໄດ້. ມັນຢູ່ໃນຕຳແໜ່ງ 1 ຈາກ {total} ແລ້ວ.
-  Queue Item Cannot Move Down: ບໍ່ສາມາດຍ້າຍ {title} ລົງໄດ້. ມັນຢູ່ໃນຕຳແໜ່ງ {total} ຈາກ {total} ແລ້ວ.
+  Queue Item Moved: 'ຍ້າຍ {title} ໄປຫາຕຳແໜ່ງທີ່ {position} ຈາກທັງໝົດ {total}.'
+  Queue Item Cannot Move Up: 'ບໍ່ສາມາດຍ້າຍ {title} ຂຶ້ນໄດ້. ມັນຢູ່ໃນຕຳແໜ່ງ 1 ຈາກ {total} ແລ້ວ.'
+  Queue Item Cannot Move Down: 'ບໍ່ສາມາດຍ້າຍ {title} ລົງໄດ້. ມັນຢູ່ໃນຕຳແໜ່ງ {total} ຈາກ {total} ແລ້ວ.'
   Metadata: ຂໍ້ມູນວິດີໂອ
   Close Metadata: ປິດຂໍ້ມູນວິດີໂອ
   Metadata Cache:
     Title History: ປະຫວັດການປ່ຽນຊື່
     Thumbnail History: ປະຫວັດຮູບຕົວຢ່າງ
     Description History: ປະຫວັດຄຳອະທິບາຍ
-    Previous Version: ເວີຊັນກ່ອນໜ້າ {number}
+    Previous Version: 'ເວີຊັນກ່ອນໜ້າ {number}'
     Empty: (ຫວ່າງເປົ່າ)
   Fetching Streams: ກຳລັງດຶງຂໍ້ມູນສະຕຣີມດ້ວຍ yt-dlp…
   Transcript:
@@ -1656,13 +1634,13 @@ Video:
     Load Error: ບໍ່ສາມາດໂຫຼດບົດບັນຍາຍໄດ້.
     Empty: ບົດບັນຍາຍນີ້ບໍ່ມີຂໍ້ຄວາມໃດໆ.
     No Results: ບໍ່ພົບຂໍ້ຄວາມໃນບົດບັນຍາຍທີ່ກົງກັບການຄົ້ນຫາ.
-  IP block: YouTube ໄດ້ບລັອກທີ່ຢູ່ IP ຂອງທ່ານ. ກະລຸນາລອງປ່ຽນ VPN ຫຼື proxy ໃໝ່.
+  IP block: 'YouTube ໄດ້ບລັອກທີ່ຢູ່ IP ຂອງທ່ານ. ກະລຸນາລອງປ່ຽນ VPN ຫຼື proxy ໃໝ່.'
   Retry With Built-in Extraction: ລອງໃໝ່ດ້ວຍລະບົບດຶງຂໍ້ມູນໃນຕົວ
   Retry With yt-dlp Extraction: ລອງໃໝ່ດ້ວຍການດຶງຂໍ້ມູນແບບ yt-dlp
   Reloading video after streaming URL error: ກຳລັງໂຫຼດວິດີໂອໃໝ່ຫຼັງຈາກເກີດຂໍ້ຜິດພາດຂອງ URL ສະຕຣີມມິງ
   MembersOnly: ວິດີໂອນີ້ສຳລັບສະມາຊິກເທົ່ານັ້ນ, ທ່ານຕ້ອງມີບັນຊີ Google ທີ່ເປັນສະມາຊິກຂອງຊ່ອງນີ້.
   AgeRestricted: ວິດີໂອນີ້ມີການຈຳກັດອາຍຸ, ທ່ານຕ້ອງໃຊ້ບັນຊີ Google ທີ່ຢືນຢັນອາຍຸແລ້ວ.
-  Configure Restricted Playback Cookies Hint: ຕັ້ງຄ່າຄຸກກີ້ໄດ້ທີ່ ການຕັ້ງຄ່າ → ຊອບແວພາຍນອກ → yt-dlp Playback Cookies.
+  Configure Restricted Playback Cookies Hint: "ຕັ້ງຄ່າຄຸກກີ້ໄດ້ທີ່ ການຕັ້ງຄ່າ → ຊອບແວພາຍນອກ → yt-dlp Playback Cookies."
   Try With Configured Cookies: ລອງໃໝ່ດ້ວຍຄຸກກີ້ທີ່ຕັ້ງຄ່າໄວ້
   Restricted Playback Authentication Failed Template: 'yt-dlp ບໍ່ສາມາດເຂົ້າເຖິງວິດີໂອນີ້ດ້ວຍຄຸກກີ້ທີ່ຕັ້ງໄວ້: {error}'
   DRMProtected: ວິດີໂອທີ່ຖືກປ້ອງກັນດ້ວຍ DRM ບໍ່ສາມາດຫຼິ້ນໃນ OpenTubeX ໄດ້. ກະລຸນາເບິ່ງຜ່ານເວັບໄຊ YouTube ໂດຍກົງໃນບຣາວເຊີທີ່ຮອງຮັບ DRM.
@@ -1688,11 +1666,11 @@ Video:
   Channel Setting Already Set: '{setting} ຖືກຕັ້ງເປັນ {value} ຢູ່ແລ້ວ'
   Save Video: ບັນທຶກວິດີໂອ
   Video has been saved: ບັນທຶກວິດີໂອແລ້ວ
-  Video has been saved to {playlistName}: ບັນທຶກວິດີໂອລົງໃນ {playlistName} ແລ້ວ
+  "Video has been saved to {playlistName}": ບັນທຶກວິດີໂອລົງໃນ {playlistName} ແລ້ວ
   Video has been removed from your saved list: ລຶບວິດີໂອອອກຈາກລາຍການທີ່ບັນທຶກໄວ້ແລ້ວ
-  Video has been removed from {playlistName}: ລຶບວິດີໂອອອກຈາກ {playlistName} ແລ້ວ
-  There was a problem saving the video to {playlistName}: ເກີດບັນຫາໃນການບັນທຶກວິດີໂອລົງໃນ {playlistName}
-  There was a problem removing the video from {playlistName}: ເກີດບັນຫາໃນການລຶບວິດີໂອອອກຈາກ {playlistName}
+  "Video has been removed from {playlistName}": ລຶບວິດີໂອອອກຈາກ {playlistName} ແລ້ວ
+  "There was a problem saving the video to {playlistName}": ເກີດບັນຫາໃນການບັນທຶກວິດີໂອລົງໃນ {playlistName}
+  "There was a problem removing the video from {playlistName}": ເກີດບັນຫາໃນການລຶບວິດີໂອອອກຈາກ {playlistName}
   Failed to load collaborators: ໂຫຼດລາຍຊື່ຜູ້ຮ່ວມງານບໍ່ສຳເລັດ
   Open in YouTube: ເປີດໃນ YouTube
   Copy YouTube Link: ຄັດລອກລິ້ງ YouTube
@@ -1723,7 +1701,8 @@ Video:
   Notification cancelled: ຍົກເລີກການແຈ້ງເຕືອນການເລີ່ມຕົ້ນແລ້ວ
   Notification unavailable: ການແຈ້ງເຕືອນຂອງລະບົບບໍ່ພ້ອມໃຊ້ງານ
   Scheduled video starting: ວິດີໂອທີ່ຕັ້ງເວລາໄວ້ກຳລັງເລີ່ມ
-  Live notification body: '{videoTitle} ກຳລັງເລີ່ມໃນຕອນນີ້'
+  Live notification body: "{videoTitle} ກຳລັງເລີ່ມໃນຕອນນີ້"
+  # As in a Live Video
   Premiere: ພຣີເມຍ
   Premieres: ພຣີເມຍ
   Upcoming: ກຳລັງຈະມາເຖິງ
@@ -1750,7 +1729,7 @@ Video:
   Live chat is enabled. Chat messages will appear here once sent.: ເປີດໃຊ້ແຊັດສົດແລ້ວ. ຂໍ້ຄວາມຈະສະແດງຢູ່ນີ້ເມື່ອມີການສົ່ງ.
   'Live chat replay is enabled. Chat messages will appear here as the video plays.': ເປີດໃຊ້ການເບິ່ງແຊັດຍ້ອນຫຼັງແລ້ວ. ຂໍ້ຄວາມຈະສະແດງຂຶ້ນຕາມເວລາຂອງວິດີໂອ.
   'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': ແຊັດສົດຍັງບໍ່ຮອງຮັບຜ່ານ Invidious API. ຕ້ອງເຊື່ອມຕໍ່ໂດຍກົງກັບ YouTube.
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': ແຊັດສົດບໍ່ພ້ອມໃຊ້ງານສຳລັບສະຕຣີມນີ້. ອາດຖືກປິດໂດຍເຈົ້າຂອງວິດີໂອ.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'ແຊັດສົດບໍ່ພ້ອມໃຊ້ງານສຳລັບສະຕຣີມນີ້. ອາດຖືກປິດໂດຍເຈົ້າຂອງວິດີໂອ.'
   Show Super Chat Comment: ສະແດງຄຳຄິດເຫັນ Super Chat
   Scroll to Bottom: ເລື່ອນລົງລຸ່ມສຸດ
   Published:
@@ -1774,6 +1753,7 @@ Video:
     filler: ເນື້ອຫາເສີມ/ມຸກຕະຫຼົກ
     highlight: ໄຮໄລ້
     exclusive access: ສິດເຂົ້າເຖິງພິເສດ
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: ຊ່ວງພັກ
     interaction: ເຕືອນປະຕິສຳພັນ
@@ -1807,35 +1787,35 @@ Video:
     Auto-translate: ແປອັດຕະໂນມັດ
     Sleep Timer:
       Sleep Timer: ຕົວຕັ້ງເວລາປິດ
-      Off: ປິດ
+      Off: 'ປິດ'
       Minutes: '{minutes} ນາທີ'
       End of video: ເມື່ອຈົບວິດີໂອ
-      Remaining: ເຫຼືອເວລາ {time}
+      Remaining: 'ເຫຼືອເວລາ {time}'
       Cancel timer: ຍົກເລີກຕົວຕັ້ງເວລາ
       Timer ended: ໝົດເວລາປິດແລ້ວ
     A-B Repeat:
       A-B Repeat: ຫຼິ້ນຊໍ້າ A-B
-      Off: ປິດ
+      Off: 'ປິດ'
       Point A: ຈຸດ A
       Point B: ຈຸດ B
       Set Repeat Start: ຕັ້ງຈຸດເລີ່ມຊໍ້າ
       Set Repeat End: ຕັ້ງຈຸດສິ້ນສຸດຊໍ້າ
       Pause Repeat: ຢຸດການຫຼິ້ນຊໍ້າ A-B ຊົ່ວຄາວ
       Resume Repeat: ຫຼິ້ນຊໍ້າ A-B ຕໍ່
-      Adjust Point: ປັບຈຸດ {point}, ຕອນນີ້ແມ່ນ {timestamp}
+      Adjust Point: 'ປັບຈຸດ {point}, ຕອນນີ້ແມ່ນ {timestamp}'
       Clear Range: ລ້າງໄລຍະການຫຼິ້ນຊໍ້າ A-B
       End Before Start: ຈຸດ B ຕ້ອງຢູ່ຫຼັງຈຸດ A.
       Outside Duration: ເວລາຕ້ອງຢູ່ພາຍໃນຄວາມຍາວຂອງວິດີໂອ.
       Cleared: ລ້າງການຫຼິ້ນຊໍ້າ A-B ແລ້ວ
     Zoom:
       Zoom: ຊູມ
-      Off: ປິດ
+      Off: 'ປິດ'
     TranslatedCaptionTemplate: '{language} (ແປມາຈາກ "{originalLanguage}")'
     Auto-generated Caption Template: '{language} (ສ້າງອັດຕະໂນມັດ)'
     Audio Tracks: ແທຣັກສຽງ
     Autoplay is off: ປິດການຫຼິ້ນອັດຕະໂນມັດ
     Autoplay is on: ເປີດການຫຼິ້ນອັດຕະໂນມັດ
-    Up next in {seconds}: ວິດີໂອຖັດໄປໃນ {seconds}
+    "Up next in {seconds}": ວິດີໂອຖັດໄປໃນ {seconds}
     Resize dock: ປັບຂະໜາດແຖບວາງ
     Play now: ຫຼິ້ນຕອນນີ້
     MusicPlaybackRateOverride: ພົບວິດີໂອເພງ, ກຳລັງຫຼິ້ນທີ່ຄວາມໄວ 1x
@@ -1856,7 +1836,7 @@ Video:
       Stats: ສະຖິຕິ
       Video ID: 'ໄອດີວິດີໂອ: {videoId}'
       Media Formats: 'ຮູບແບບສື່: {formats}'
-      Resolution: "ຄວາມລະອຽດ: {width}x{height}{'@'}{frameRate}"
+      Resolution: 'ຄວາມລະອຽດ: {width}x{height}{''@''}{frameRate}'
       Player Dimensions: 'ຂະໜາດເຄື່ອງຫຼິ້ນ: {width}x{height}'
       Bitrate: 'ບິດເຣດ: {bitrate} kbps'
       Volume: 'ລະດັບສຽງ: {volumePercentage}%'
@@ -1875,7 +1855,7 @@ Video:
       Play: ຫຼິ້ນ
       Pause: ຢຸດຊົ່ວຄາວ
       Drag Handle: ຍ້າຍເຄື່ອງຫຼິ້ນຂະໜາດນ້ອຍ
-    Skipped segment: ຂ້າມ {segmentCategory} ແລ້ວ
+    Skipped segment: 'ຂ້າມ {segmentCategory} ແລ້ວ'
     SponsorBlock:
       CancelCurrentSegment: ຍົກເລີກການສ້າງຊ່ວງ
       ClearSegments: ລ້າງຊ່ວງທັງໝົດ
@@ -1889,8 +1869,6 @@ Video:
       EndTimeAfterStart: ເວລາສິ້ນສຸດຊ່ວງຕ້ອງຢູ່ຫຼັງເວລາເລີ່ມຕົ້ນ.
       EndTimeBeforeVideoEnd: ເວລາສິ້ນສຸດຊ່ວງຕ້ອງບໍ່ເກີນຄວາມຍາວຂອງວິດີໂອ.
       EndTimeLabel: ເວລາສິ້ນສຸດຊ່ວງ
-      DisableAutoSkipTemporarily: ປິດການຂ້າມອັດຕະໂນມັດຂອງ SponsorBlock ຊົ່ວຄາວ
-      EnableAutoSkipTemporarily: ເປີດໃຊ້ການຂ້າມອັດຕະໂນມັດຂອງ SponsorBlock ອີກຄັ້ງ
       Guidelines: ແນວທາງການໃຊ້ງານ
       InspectSegment: ກວດສອບ
       InvalidStartTime: ກະລຸນາໃສ່ເວລາເລີ່ມຕົ້ນຊ່ວງໃຫ້ຖືກຕ້ອງ.
@@ -1915,18 +1893,17 @@ Video:
       SubmitSegments: ສົ່ງ
       StartTimeLabel: ເວລາເລີ່ມຕົ້ນຊ່ວງ
       TimeDivider: ຫາ
-      SkipPrompt: ຂ້າມ {segmentCategory} ບໍ່?
+      SkipPrompt: 'ຂ້າມ {segmentCategory} ບໍ່?'
       SkipPromptAction: ຂ້າມ
       SkipToHighlight: ຂ້າມໄປຫາໄຮໄລ້ບໍ່?
       SkippedToHighlight: ຂ້າມໄປຫາໄຮໄລ້ແລ້ວ
       SkipToastUnskip: ຍົກເລີກການຂ້າມ
       SkipToastReskip: ຂ້າມອີກຄັ້ງ
-      MutedSegment: ປິດສຽງ {segmentCategory} ແລ້ວ
+      MutedSegment: 'ປິດສຽງ {segmentCategory} ແລ້ວ'
       MuteToastUnmute: ເປີດສຽງ
       InfoPanelLoading: ກຳລັງໂຫຼດຂໍ້ມູນຊ່ວງ...
-      InfoPanelHasSegments: ວິດີໂອນີ້ມີຂໍ້ມູນຊ່ວງຢູ່ໃນຖານຂໍ້ມູນ!
+      InfoPanelHasSegments: 'ວິດີໂອນີ້ມີຂໍ້ມູນຊ່ວງຢູ່ໃນຖານຂໍ້ມູນ!'
       InfoPanelNoSegments: ບໍ່ພົບຂໍ້ມູນຊ່ວງ
-      RefreshSegments: ໂຫຼດຂໍ້ມູນຊ່ວງໃໝ່
       RefreshInfo: ໂຫຼດຂໍ້ມູນ SponsorBlock ໃໝ່
       ContributionStatsTitle: ການປະກອບສ່ວນຂອງທ່ານ
       ContributionStatsLoading: ກຳລັງໂຫຼດສະຖິຕິການປະກອບສ່ວນ...
@@ -1936,8 +1913,8 @@ Video:
       Segments: ຊ່ວງ
       TimeSaved: ເວລາທີ່ປະຢັດໄດ້
       AutoSkipEnabled: ຂ້າມຊ່ວງໂດຍອັດຕະໂນມັດ
-      AutoSkipOn: ເປີດ
-      AutoSkipOff: ປິດ
+      AutoSkipOn: 'ເປີດ'
+      AutoSkipOff: 'ປິດ'
       WhitelistChannel: ເພີ່ມຊ່ອງເຂົ້າໃນລາຍການອະນຸຍາດ
       ChannelWhitelisted: ຢູ່ໃນລາຍການອະນຸຍາດແລ້ວ
       RemoveChannelFromWhitelist: ລຶບຊ່ອງອອກຈາກລາຍການອະນຸຍາດ
@@ -1947,7 +1924,7 @@ Video:
       FullVideo: ວິດີໂອເຕັມ
       FullVideoLabel: '{segmentCategory} · ວິດີໂອເຕັມ'
       MuteActionType: ປິດສຽງ
-      MutePrompt: ປິດສຽງ {segmentCategory} ບໍ່?
+      MutePrompt: 'ປິດສຽງ {segmentCategory} ບໍ່?'
       SkipActionType: ຂ້າມ
       LockedSegment: ຊ່ວງຖືກລັອກ
       UpvoteSegment: ໂຫວດຂຶ້ນ
@@ -1956,7 +1933,9 @@ Video:
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'ເວລາໂຄສະນາກ່ອນເລີ່ມທີ່ເຫຼືອ: {remindingTimeSeconds} ວິນາທີ'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'ເວລາພັກ SABR ທີ່ເຫຼືອ: {remindingTimeSeconds} ວິນາທີ'
+#& Playlists
 Playlist:
+  #& About
   Playlist: ລາຍການຫຼິ້ນ
   Close Playlist: ປິດລາຍການຫຼິ້ນ
   View Full Playlist: ເບິ່ງລາຍການຫຼິ້ນທັງໝົດ
@@ -1973,6 +1952,9 @@ Playlist:
     VideoDurationAscending: ຄວາມຍາວ (ສັ້ນສຸດ)
     VideoDurationDescending: ຄວາມຍາວ (ຍາວສຸດ)
     Custom: ກຳນົດເອງ
+# On Video Watch Page
+#* Published
+#& Views
 Change Format:
   Change Media Formats: ປ່ຽນຮູບແບບສື່
   Use Dash Formats: ໃຊ້ຮູບແບບ DASH
@@ -2009,6 +1991,7 @@ Share:
   Open Link: ເປີດລິ້ງ
   Copy Embed: ຄັດລອກໂຄ້ດຝັງ
   Open Embed: ເປີດການຝັງ
+  # On Click
   Invidious URL copied to clipboard: ຄັດລອກ Invidious URL ໄປທີ່ຄລິບບອດແລ້ວ
   Invidious Embed URL copied to clipboard: ຄັດລອກ Invidious Embed URL ໄປທີ່ຄລິບບອດແລ້ວ
   Invidious Channel URL copied to clipboard: ຄັດລອກ Invidious Channel URL ໄປທີ່ຄລິບບອດແລ້ວ
@@ -2070,16 +2053,16 @@ Context Menu:
   Open in a New Window: ເປີດໃນໜ້າຕ່າງໃໝ່
   Copy Link: ຄັດລອກລິ້ງ
   Copy Invidious Link: ຄັດລອກລິ້ງ Invidious
-  Search Selection in New Tab: ຄົ້ນຫາ "{selection}" ໃນແທັບໃໝ່
-  Search Selection in New Window: ຄົ້ນຫາ "{selection}" ໃນໜ້າຕ່າງໃໝ່
+  Search Selection in New Tab: 'ຄົ້ນຫາ "{selection}" ໃນແທັບໃໝ່'
+  Search Selection in New Window: 'ຄົ້ນຫາ "{selection}" ໃນໜ້າຕ່າງໃໝ່'
   Search With: ຄົ້ນຫາດ້ວຍ {engine}
   Search With Multiple: ຄົ້ນຫາດ້ວຍ...
-  Selection Too Long: ຂໍ້ຄວາມທີ່ເລືອກຍາວເກີນໄປສຳລັບການຄົ້ນຫາ (> {count} ຕົວອັກສອນ)
+  Selection Too Long: 'ຂໍ້ຄວາມທີ່ເລືອກຍາວເກີນໄປສຳລັບການຄົ້ນຫາ (> {count} ຕົວອັກສອນ)'
 Tab Organizer:
   Title: ຕົວຈັດການແທັບ
   Open Tab Count: '{count} ແທັບທີ່ເປີດຢູ່ | {count} ແທັບທີ່ເປີດຢູ່'
   Search Label: ຄົ້ນຫາແທັບ
-  Selected Count: ເລືອກແລ້ວ {count} ແທັບ | ເລືອກແລ້ວ {count} ແທັບ
+  Selected Count: 'ເລືອກແລ້ວ {count} ແທັບ | ເລືອກແລ້ວ {count} ແທັບ'
   Tab Count: '{count} ແທັບ | {count} ແທັບ'
   Select All: ເລືອກທັງໝົດ
   Select None: ບໍ່ເລືອກເລີຍ
@@ -2098,7 +2081,7 @@ Tab Organizer:
   Create Group: ສ້າງກຸ່ມ
   Expand Group: ຂະຫຍາຍກຸ່ມ
   Collapse Group: ຫຍໍ້ກຸ່ມ
-  Expand Group Label: ຂະຫຍາຍ {name}, {count} ແທັບ | ຂະຫຍາຍ {name}, {count} ແທັບ
+  Expand Group Label: 'ຂະຫຍາຍ {name}, {count} ແທັບ | ຂະຫຍາຍ {name}, {count} ແທັບ'
   Rename Group: ປ່ຽນຊື່ {name}
   Change Group Color: ປ່ຽນສີສຳລັບ {name}
   Move To Window: ຍ້າຍໄປທີ່ໜ້າຕ່າງ
@@ -2133,10 +2116,10 @@ Comments:
   Top comments: ຄວາມຄິດເຫັນຍອດນິຍົມ
   Newest first: ໃໝ່ລ່າສຸດກ່ອນ
   Reply Count: 1 ການຕອບກັບ | {replyCount} ການຕອບກັບ
-  View {replyCount} replies: ເບິ່ງ 1 ການຕອບກັບ | ເບິ່ງ {replyCount} ການຕອບກັບ
-  Hide {replyCount} replies: ເຊື່ອງ 1 ການຕອບກັບ | ເຊື່ອງ {replyCount} ການຕອບກັບ
-  View 1 reply from {channelName}: ເບິ່ງ 1 ການຕອບກັບຈາກ {channelName}
-  View {replyCount} replies from {channelName} and others: ເບິ່ງ {replyCount} ການຕອບກັບຈາກ {channelName} ແລະ ຄົນອື່ນໆ
+  "View {replyCount} replies": ເບິ່ງ 1 ການຕອບກັບ | ເບິ່ງ {replyCount} ການຕອບກັບ
+  "Hide {replyCount} replies": ເຊື່ອງ 1 ການຕອບກັບ | ເຊື່ອງ {replyCount} ການຕອບກັບ
+  "View 1 reply from {channelName}": ເບິ່ງ 1 ການຕອບກັບຈາກ {channelName}
+  "View {replyCount} replies from {channelName} and others": ເບິ່ງ {replyCount} ການຕອບກັບຈາກ {channelName} ແລະ ຄົນອື່ນໆ
   Show More Replies: ສະແດງການຕອບກັບເພີ່ມເຕີມ
   There are no comments available for this video: ບໍ່ມີຄວາມຄິດເຫັນສຳລັບວິດີໂອນີ້
   There are no comments available for this post: ບໍ່ມີຄວາມຄິດເຫັນສຳລັບໂພສນີ້
@@ -2162,31 +2145,28 @@ Comments:
   Loaded comment search result count: 1 ຈາກ {total} ຄວາມຄິດເຫັນທີ່ໂຫຼດແລ້ວ | {count} ຈາກ {total} ຄວາມຄິດເຫັນທີ່ໂຫຼດແລ້ວ
   No loaded comments match your filters: ບໍ່ມີຄວາມຄິດເຫັນທີ່ໂຫຼດແລ້ວຕົງກັບຕົວແກ້ໄຂຂອງທ່ານ
   YouTube comment link copied to clipboard: ຄັດລອກລິ້ງຄວາມຄິດເຫັນ YouTube ໄປທີ່ຄລິບບອດແລ້ວ
-  Translate to {language}: ແປເປັນ {language}
+  "Translate to {language}": ແປເປັນ {language}
   Show original: ສະແດງຕົ້ນສະບັບ
   Translating comment, please wait: ກຳລັງແປຄວາມຄິດເຫັນ, ກະລຸນາລໍຖ້າ
   Comment translation failed: ການແປຄວາມຄິດເຫັນລົ້ມເຫຼວ
 Up Next: ຕໍ່ໄປ
 Description:
-  Expand Description: '...ເພີ່ມເຕີມ'
+  Expand Description: ...ເພີ່ມເຕີມ
   Collapse Description: ສະແດງໜ້ອຍລົງ
   Copy Description: ຄັດລອກຄຳອະທິບາຍ
   Description Copied: ຄັດລອກຄຳອະທິບາຍໄປທີ່ຄລິບບອດແລ້ວ
   Video Category: 'ໝວດໝູ່ວິດີໂອ:'
-  Video Tags: ແທັກວິດີໂອ
+  Video Tags: 'ແທັກວິດີໂອ'
   Games: ເກມ
+#Tooltips
 Tooltips:
   General Settings:
     Use AI Translation Completions: ຕື່ມຂໍ້ມູນສ່ວນທີ່ຂາດຫາຍໃນການແປໂດຍມະນຸດດ້ວຍຂໍ້ຄວາມທີ່ສ້າງໂດຍ AI. ການແປໂດຍມະນຸດຈະມີລຳດັບຄວາມສຳຄັນສູງສຸດສະເໝີ.
-    Update Relative Timestamps: ອັບເດດຕຳແໜ່ງເວລາສຳພັນທົ່ວແອັບໃນຂະນະທີ່ເປີດໜ້າໄວ້. ຖ້າປິດ, ພວກມັນຈະອັບເດດຫຼັງຈາກໂຫຼດໜ້າໃໝ່ ຫຼື ເຂົ້າໄປເບິ່ງໜ້ານັ້ນອີກຄັ້ງເທົ່ານັ້ນ.
     Stream Extraction Method: |
       ເລືອກວິທີທີ່ OpenTubeX ໃຊ້ດຶງຂໍ້ມູນການສະຕຣີມວິດີໂອ. ຕ້ອງມີ yt-dlp ຫາກເລືອກໃຊ້ມັນ.
       ວິດີໂອອາດໃຊ້ເວລາເລີ່ມຕົ້ນດົນຂຶ້ນເມື່ອໃຊ້ yt-dlp.
       ລະບົບພາຍໃນບໍ່ຮອງຮັບການເລື່ອນເວລາສຳລັບໄລຟ໌ ແລະ ວິດີໂອພຣີເມຍ.
-    Avoid translation: |
-      ປິດການແປພາສາອັດຕະໂນມັດຂອງ YouTube ສຳລັບຊື່, ຄຳອະທິບາຍ ແລະ ພາກສ່ວນຕ່າງໆຂອງວິດີໂອ.
-      ການຮ້ອງຂໍຫຼາຍເກີນໄປ, ເຊັ່ນ: ການດຶງຂໍ້ມູນຊື່ວິດີໂອຈາກຫຼາຍລາຍການ, ອາດຈະສົ່ງຜົນກະທົບ
-      ຕໍ່ຄວາມໜ້າເຊື່ອຖືຂອງແອັບເປັນການຊົ່ວຄາວ.
+    Avoid translation: "ປິດການແປພາສາອັດຕະໂນມັດຂອງ YouTube ສຳລັບຊື່, ຄຳອະທິບາຍ ແລະ ພາກສ່ວນຕ່າງໆຂອງວິດີໂອ.\nການຮ້ອງຂໍຫຼາຍເກີນໄປ, ເຊັ່ນ: ການດຶງຂໍ້ມູນຊື່ວິດີໂອຈາກຫຼາຍລາຍການ, ອາດຈະສົ່ງຜົນກະທົບ\nຕໍ່ຄວາມໜ້າເຊື່ອຖືຂອງແອັບເປັນການຊົ່ວຄາວ."
     Preferred API Backend: ເລືອກ Backend ທີ່ OpenTubeX ໃຊ້ເພື່ອດຶງຂໍ້ມູນ. Local API ແມ່ນຕົວດຶງຂໍ້ມູນພາຍໃນ. Invidious API ຕ້ອງມີການເຊື່ອມຕໍ່ກັບເຊີບເວີ Invidious.
     Fallback to Non-Preferred Backend on Failure: ເມື່ອ API ທີ່ທ່ານເລືອກມີບັນຫາ, OpenTubeX ຈະພະຍາຍາມໃຊ້ API ອື່ນເປັນຕົວສຳຮອງໂດຍອັດຕະໂນມັດ ຫາກເປີດໃຊ້ງານນີ້ໄວ້.
     Thumbnail Preference: ຮູບຕົວຢ່າງທັງໝົດໃນ OpenTubeX ຈະຖືກແທນທີ່ດ້ວຍເຟຣມຂອງວິດີໂອ, ເຮັດໃຫ້ມົວ ຫຼື ເຊື່ອງໄວ້ ແທນທີ່ຈະໃຊ້ຮູບຕົວຢ່າງເລີ່ມຕົ້ນ.
@@ -2216,13 +2196,9 @@ Tooltips:
     Show Playback Rate Adjusted Timestamp: ຫາກເປີດໃຊ້ ແລະ ຄວາມໄວໃນການຫຼິ້ນບໍ່ແມ່ນ 1x, ຕົວຫຼິ້ນຈະສະແດງເວລາທີ່ປັບຕາມຄວາມໄວໃນວົງເລັບ.
     Use YouTube-style Shorts: ສະແດງ Shorts ໃນຮູບແບບຕາຕະລາງແນວຕັ້ງ ແລະ ໃຊ້ຕົວຫຼິ້ນ Shorts ແບບ YouTube.
     Loop Shorts: ຫາກເປີດໃຊ້, Shorts ຈະເລີ່ມໃໝ່ອັດຕະໂນມັດ. ຫາກປິດ, ມັນຈະຢຸດເມື່ອຈົບ.
-    Show Skip Silence Toggle: ສະແດງປຸ່ມເປີດ/ປິດ ສຳລັບການຂ້າມຊ່ວງທີ່ງຽບໃນເມນູການຕັ້ງຄ່າຂອງຕົວຫຼິ້ນ.
-    Enable Skip Silence by Default: ເປີດໃຊ້ການຂ້າມຊ່ວງທີ່ງຽບສຳລັບແທັບໃໝ່ເປັນຄ່າເລີ່ມຕົ້ນ.
     Enable Video Zoom: ສະແດງຕົວຄວບຄຸມການຊູມໃນເມນູການຕັ້ງຄ່າຂອງຕົວຫຼິ້ນ.
     Voice-over Translation: ສົ່ງຂໍ້ມູນວິດີໂອໄປຍັງບໍລິການແປສຽງ Yandex ເມື່ອທ່ານຕ້ອງການແປສຽງ. ປິດໄວ້ເປັນຄ່າເລີ່ມຕົ້ນ.
-    Hold to Double Playback Speed: ກົດ Spacebar ຫຼື ປຸ່ມເມົາສ໌ຊ້າຍຄ້າງໄວ້ເທິງຕົວຫຼິ້ນເພື່ອເພີ່ມຄວາມໄວເປັນ 2 ເທົ່າຊົ່ວຄາວ.
     Ambient Mode: ປະສົມສີຂອງວິດີໂອເຂົ້າກັບພື້ນທີ່ອ້ອມຮອບຕົວຫຼິ້ນ.
-    Default Volume: ຈະຖືກປິດໄວ້ຫາກເປີດ 'ຈົດຈຳລະດັບສຽງ'. ປິດ 'ຈົດຈຳລະດັບສຽງ' ເພື່ອຕັ້ງຄ່າສຽງເລີ່ມຕົ້ນຄົງທີ່.
     Parallel Segment Loading: |
       ຈຳນວນພາກສ່ວນວິດີໂອ ແລະ ສຽງທີ່ຈະໂຫລດພ້ອມກັນລ່ວງໜ້າກ່ອນການຫຼິ້ນ.
       ຄ່າທີ່ສູງກວ່າອາດຈະຊ່ວຍໃນການເຊື່ອມຕໍ່ທີ່ຊ້າ ຫຼື ບໍ່ຄົງທີ່, ແຕ່ຈະໃຊ້ແບນວິດ ແລະ ໜ່ວຍຄວາມຈຳຫຼາຍຂຶ້ນ.
@@ -2250,32 +2226,31 @@ Tooltips:
     Cookie File: ເລືອກໄຟລ໌ຄຸກກີ້ຮູບແບບ Netscape.
     Browser for Cookies: ເລືອກບຣາວເຊີທີ່ຈະໃຫ້ yt-dlp ອ່ານຄຸກກີ້.
     Browser Profile: ຊື່ໂປຣໄຟລ໌ ຫຼື ໂຟນເດີຂອງບຣາວເຊີ (ລະບຸຫຼືບໍ່ກໍໄດ້).
-    Always Use Cookies: ໃຊ້ຄຸກກີ້ທຸກຄັ້ງເມື່ອ yt-dlp ດຶງຂໍ້ມູນການສະຕຣີມ.
     FFmpeg Executable Path: ຕັ້ງຄ່າທີ່ຢູ່ໄຟລ໌ FFmpeg ທີ່ນີ້ຫາກຕ້ອງການ.
   Distraction Free Settings:
     Shorten View Counts: ສະແດງຕົວເລກຍອດເບິ່ງແບບຫຍໍ້ ເຊັ່ນ 14K ແທນທີ່ຈະເປັນ 14,000.
     Hide Channels: ໃສ່ ID ຂອງຊ່ອງເພື່ອເຊື່ອງຊ່ອງນັ້ນຈາກທົ່ວທັງແອັບ.
-    Hide Subscriptions Live: ການຕັ້ງຄ່ານີ້ຖືກແທນທີ່ໂດຍການຕັ້ງຄ່າ "{appWideSetting}" ທີ່ນຳໃຊ້ໃນທົ່ວແອັບ, ຢູ່ໃນພາກສ່ວນ "{subsection}" ຂອງ "{settingsSection}"
+    Hide Subscriptions Live: 'ການຕັ້ງຄ່ານີ້ຖືກແທນທີ່ໂດຍການຕັ້ງຄ່າ "{appWideSetting}" ທີ່ນຳໃຊ້ໃນທົ່ວແອັບ, ຢູ່ໃນພາກສ່ວນ "{subsection}" ຂອງ "{settingsSection}"'
     Hide Videos, Playlists and Channels Containing Text: ໃສ່ຄຳສັບ ຫຼື ປະໂຫຍກເພື່ອເຊື່ອງວິດີໂອ ຫຼື ຊ່ອງທີ່ມີຄຳນັ້ນໃນຊື່.
-    Hide Videos on Watch: ເຊື່ອງວິດີໂອທີ່ເບິ່ງແລ້ວຈາກແທັບ ວິດີໂອ, Shorts, ແລະ Live ໃນໜ້າການຕິດຕາມ ແລະ ໜ້າຊ່ອງ. ສິ່ງນີ້ຈະບໍ່ມີຜົນກະທົບຕໍ່ແທັບ ໜ້າຫຼັກ ໃນໜ້າຊ່ອງ
+    Hide Videos on Watch: 'ເຊື່ອງວິດີໂອທີ່ເບິ່ງແລ້ວຈາກແທັບ ວິດີໂອ, Shorts, ແລະ Live ໃນໜ້າການຕິດຕາມ ແລະ ໜ້າຊ່ອງ. ສິ່ງນີ້ຈະບໍ່ມີຜົນກະທົບຕໍ່ແທັບ ໜ້າຫຼັກ ໃນໜ້າຊ່ອງ'
   Subscription Settings:
     Fetch Feeds from RSS: 'ເມື່ອເປີດໃຊ້ງານ, OpenTubeX ຈະໃຊ້ RSS ແທນທີ່ວິທີການເລີ່ມຕົ້ນຂອງມັນສຳລັບການດຶງຂໍ້ມູນຟີດການຕິດຕາມຂອງທ່ານ. RSS ແມ່ນໄວຂຶ້ນ ແລະ ປ້ອງກັນການຖືກບລັອກ IP, ແຕ່ຈະບໍ່ສະໜອງຂໍ້ມູນບາງຢ່າງ ເຊັ່ນ: ຄວາມຍາວຂອງວິດີໂອ, ສະຖານະການຖ່າຍທອດສົດ ຫຼື ໂພສຕ່າງໆ'
     Fetch Feed on Startup: ດຶງຂໍ້ມູນຟີດການຕິດຕາມໂດຍອັດຕະໂນມັດເມື່ອເລີ່ມຕົ້ນແອັບ.
     Show New Content Feed: ສະແດງແທັບ 'ໃໝ່' ສຳລັບເນື້ອຫາທີ່ເພີ່ມເຂົ້າມາໃໝ່.
     Show New Content Indicators: ສະແດງຈຸດນ້ອຍໆ ຂ້າງລາຍການທີ່ມີເນື້ອຫາໃໝ່.
     Show Scheduled Live Streams / Premieres First: ໃຫ້ໄລຟ໌ ແລະ ພຣີເມຍທີ່ຕັ້ງເວລາໄວ້ຢູ່ເທິງສຸດຂອງຟີດ.
-    Auto Refresh Interval: ກຳນົດໄລຍະເວລາການອັບເດດຟີດການຕິດຕາມອັດຕະໂນມັດ.
+    Auto Refresh Interval: "ກຳນົດໄລຍະເວລາການອັບເດດຟີດການຕິດຕາມອັດຕະໂນມັດ."
   Theme Settings:
     Show Progress as Notification: ສະແດງຄວາມຄືບໜ້າຂອງວຽກພື້ນຫຼັງໃນຮູບແບບການແຈ້ງເຕືອນ.
     Always Show Scrollbars: ສະແດງແຖບເລື່ອນໄວ້ຕະຫຼອດເວລາ.
     Scroll Speed: ປັບຄວາມໄວ ແລະ ໄລຍະການເລື່ອນຂອງເມົາສ໌.
-    Use Fixed Tab Width: ໃຫ້ທຸກແທັບມີຄວາມກວ້າງເທົ່າກັນ.
     Use Grid Player Menu: ຈັດວາງເມນູການຕັ້ງຄ່າຕົວຫຼິ້ນເປັນແບບຕາຕະລາງ.
   Experimental Settings:
     Replace HTTP Cache: ປ່ຽນລະບົບການເກັບແຄຊ໌ໄປໄວ້ໃນ RAM ແທນ (ໃຊ້ RAM ຫຼາຍຂຶ້ນ).
   SponsorBlock Settings:
     UseDeArrowTitles: ແທືນທີ່ຊື່ວິດີໂອດ້ວຍຊື່ຈາກ DeArrow.
     UseDeArrowThumbnails: ແທນທີ່ຮູບຕົວຢ່າງວິດີໂອດ້ວຍຮູບຈາກ DeArrow.
+# Toast Messages
 Local API Error (Click to copy): Local API ມີຂໍ້ຜິດພາດ (ຄລິກເພື່ອຄັດລອກ)
 Invidious API Error (Click to copy): Invidious API ມີຂໍ້ຜິດພາດ (ຄລິກເພື່ອຄັດລອກ)
 Falling back to Invidious API: ກຳລັງສະຫຼັບໄປໃຊ້ Invidious API
@@ -2291,10 +2266,10 @@ Playing Next Video: ກຳລັງຫຼິ້ນວິດີໂອຖັດໄ
 Playing Previous Video: ກຳລັງຫຼິ້ນວິດີໂອກ່ອນໜ້າ
 Canceled next video autoplay: ຍົກເລີກການຫຼິ້ນອັດຕະໂນມັດຖັດໄປແລ້ວ
 Autoplay Interruption Timer: ຍົກເລີກການຫຼິ້ນອັດຕະໂນມັດເນື່ອງຈາກບໍ່ມີການເຄື່ອນໄຫວເປັນເວລາ {autoplayInterruptionIntervalHours} ຊົ່ວໂມງ
-Default Invidious instance has been set to {instance}: ຕັ້ງຄ່າ Invidious instance ເລີ່ມຕົ້ນເປັນ {instance} ແລ້ວ
+"Default Invidious instance has been set to {instance}": ຕັ້ງຄ່າ Invidious instance ເລີ່ມຕົ້ນເປັນ {instance} ແລ້ວ
 Default Invidious instance has been cleared: ລຶບລ້າງ Invidious instance ເລີ່ມຕົ້ນແລ້ວ
-'The playlist has ended. Enable loop to continue playing': ເພລລິສຈົບແລ້ວ. ເປີດການຫຼິ້ນວົນຊ້ຳເພື່ອຫຼິ້ນຕໍ່
-'The playlist is at the beginning. Enable loop to continue playing': ເພລລິສຢູ່ຈຸດເລີ່ມຕົ້ນ. ເປີດການຫຼິ້ນວົນຊ້ຳເພື່ອຫຼິ້ນຕໍ່
+'The playlist has ended. Enable loop to continue playing': 'ເພລລິສຈົບແລ້ວ. ເປີດການຫຼິ້ນວົນຊ້ຳເພື່ອຫຼິ້ນຕໍ່'
+'The playlist is at the beginning. Enable loop to continue playing': 'ເພລລິສຢູ່ຈຸດເລີ່ມຕົ້ນ. ເປີດການຫຼິ້ນວົນຊ້ຳເພື່ອຫຼິ້ນຕໍ່'
 Age Restricted:
   This channel is age restricted: ຊ່ອງນີ້ມີການຈຳກັດອາຍຸ
   This video is age restricted: ວິດີໂອນີ້ມີການຈຳກັດອາຍຸ
@@ -2303,26 +2278,28 @@ Screenshot Success: ບັນທຶກພາບໜ້າຈໍແລ້ວ
 Screenshot Clipboard Success: ບັນທຶກພາບໜ້າຈໍໄປທີ່ຄລິບບອດແລ້ວ
 Screenshot Error: ການຖ່າຍພາບໜ້າຈໍລົ້ມເຫຼວ. {error}
 Screenshot Clipboard Error: ການຄັດລອກພາບໜ້າຈໍໄປທີ່ຄລິບບອດລົ້ມເຫຼວ
-Channel Hidden: ເພີ່ມ {channel} ເຂົ້າໃນຕົວບັນຈຸການກັ່ນຕອງຊ່ອງແລ້ວ
-Channel Unhidden: ຍ້າຍ {channel} ອອກຈາກຕົວບັນຈຸການກັ່ນຕອງຊ່ອງແລ້ວ
+Channel Hidden: 'ເພີ່ມ {channel} ເຂົ້າໃນຕົວບັນຈຸການກັ່ນຕອງຊ່ອງແລ້ວ'
+Channel Unhidden: 'ຍ້າຍ {channel} ອອກຈາກຕົວບັນຈຸການກັ່ນຕອງຊ່ອງແລ້ວ'
 Trimmed input must be at least N characters long: ຂໍ້ຄວາມຕ້ອງມີຢ່າງໜ້ອຍ 1 ຕົວອັກສອນ | ຂໍ້ຄວາມຕ້ອງມີຢ່າງໜ້ອຍ {length} ຕົວອັກສອນ
-Tag already exists: ມີແທັກ "{tagName}" ຢູ່ແລ້ວ
+Tag already exists: 'ມີແທັກ "{tagName}" ຢູ່ແລ້ວ'
 Hashtag:
   Hashtag: ແຮຊແທັກ
   This hashtag does not currently have any videos: ແຮຊແທັກນີ້ຍັງບໍ່ມີວິດີໂອໃດໆ ໃນຕອນນີ້
 Moments Ago: ຫວ່າງມໍ່ໆນີ້
-Yes: ແມ່ນ
-No: ບໍ່
+Yes: Yes
+No: No
 Ok: ຕົກລົງ
 Yes, Delete: ແມ່ນ, ລຶບເລີຍ
 Yes, Restart: ແມ່ນ, ເລີ່ມໃໝ່
 Yes, Open Link: ແມ່ນ, ເປີດລິ້ງ
 Cancel: ຍົກເລີກ
-checkmark: ✓
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
-shortcutLabelSeparator: ｜
+shortcutLabelSeparator: '｜'
 Keys:
   alt: Alt
   ctrl: Ctrl
@@ -2336,10 +2313,10 @@ Keys:
 KeyboardShortcutPrompt:
   Keyboard Shortcuts: ຄີລັດຄີບອດ
   Edit Hint: ເລືອກຄີລັດ, ແລ້ວກົດປຸ່ມປະສົມໃໝ່. ກົດ Backspace ຫຼື Delete ເພື່ອຍົກເລີກ.
-  Change Shortcut: ປ່ຽນຄີລັດສຳລັບ {action}
+  Change Shortcut: 'ປ່ຽນຄີລັດສຳລັບ {action}'
   Press Shortcut: ກົດຄີລັດ…
   Unassigned: ຍັງບໍ່ໄດ້ກຳນົດ
-  Reset Shortcut: ຕັ້ງຄ່າຄີລັດຄືນໃໝ່ສຳລັບ {action}
+  Reset Shortcut: 'ຕັ້ງຄ່າຄີລັດຄືນໃໝ່ສຳລັບ {action}'
   Reset to Defaults: ຄືນຄ່າເລີ່ມຕົ້ນ
   Shortcut Already Assigned: ຄີລັດນີ້ຖືກໃຊ້ງານແລ້ວ
   Shortcut Conflict: '{shortcut} ຖືກໃຊ້ງານສຳລັບ {actions} ແລ້ວ. ທ່ານຕ້ອງການກຳນົດໃໝ່ຫຼືບໍ່?'
@@ -2376,12 +2353,12 @@ KeyboardShortcutPrompt:
   Stats: ສະແດງສະຖິຕິວິດີໂອ
   Fullscreen: ເປີດ/ປິດ ເຕັມຈໍ
   Picture in Picture: ເປີດ/ປິດ ໂໝດພາບຊ້ອນພາບ
-  Large Rewind: ຖອຍຫຼັງ 10 ວິນາທີ / ຖອຍຫຼັງຕາມຄວາມໄວການຫຼິ້ນ
+  Large Rewind: 'ຖອຍຫຼັງ 10 ວິນາທີ / ຖອຍຫຼັງຕາມຄວາມໄວການຫຼິ້ນ'
   Play: ຫຼິ້ນ/ຢຸດ
-  Large Fast Forward: ໄປໜ້າ 10 ວິນາທີ / ໄປໜ້າຕາມຄວາມໄວການຫຼິ້ນ
+  Large Fast Forward: 'ໄປໜ້າ 10 ວິນາທີ / ໄປໜ້າຕາມຄວາມໄວການຫຼິ້ນ'
   Mute: ປິດ/ເປີດ ສຽງ
-  Decrease Video Speed: ຫຼຸດຄວາມໄວວິດີໂອ
-  Increase Video Speed: ເພີ່ມຄວາມໄວວິດີໂອ
+  Decrease Video Speed: "ຫຼຸດຄວາມໄວວິດີໂອ"
+  Increase Video Speed: "ເພີ່ມຄວາມໄວວິດີໂອ"
   Toggle Normal Playback Speed: ສະຫຼັບລະຫວ່າງຄວາມໄວ 1x ແລະ ຄວາມໄວກ່ອນໜ້າ
   Toggle Skip Silence: ເປີດ/ປິດ ການຂ້າມຊ່ວງງຽບ
   Set A-B Repeat Point A: ກຳນົດຈຸດຫຼິ້ນຊ້ຳ A-B (ຈຸດ A)
@@ -2405,8 +2382,8 @@ KeyboardShortcutPrompt:
   Next Frame: ເຟຣມຖັດໄປ (ຂະນະຢຸດ)
   Volume Up: ເພີ່ມສຽງ
   Volume Down: ຫຼຸດສຽງ
-  Small Rewind: ຖອຍຫຼັງ X ວິນາທີ
-  Small Fast Forward: ໄປໜ້າ X ວິນາທີ
+  Small Rewind: 'ຖອຍຫຼັງ X ວິນາທີ'
+  Small Fast Forward: 'ໄປໜ້າ X ວິນາທີ'
   Last Chapter: ບົດກ່ອນໜ້າ
   Next Chapter: ບົດຖັດໄປ
   Skip by Tenths: ຂ້າມວິດີໂອຕາມເປີເຊັນ (ກົດ 3 ເພື່ອຂ້າມໄປ 30%)
@@ -2417,16 +2394,16 @@ KeyboardShortcutPrompt:
 CommandPalette:
   Title: ຖາດຄຳສັ່ງ
   Open: ເປີດຖາດຄຳສັ່ງ
-  Search Label: ຄົ້ນຫາຄຳສັ່ງ
+  Search Label: "ຄົ້ນຫາຄຳສັ່ງ"
   Search Placeholder: ຄົ້ນຫາຄຳສັ່ງ ແລະ ການຕັ້ງຄ່າ…
-  Results: ຄຳສັ່ງ
-  No Results: ບໍ່ມີຄຳສັ່ງທີ່ຕົງກັນ
-  Result Count: ພົບ 1 ຄຳສັ່ງ | ພົບ {count} ຄຳສັ່ງ
+  Results: "ຄຳສັ່ງ"
+  No Results: "ບໍ່ມີຄຳສັ່ງທີ່ຕົງກັນ"
+  Result Count: "ພົບ 1 ຄຳສັ່ງ | ພົບ {count} ຄຳສັ່ງ"
   Move: ຍ້າຍ
   Run: ເຮັດວຽກ
   Keys:
-    Up: ↑
-    Down: ↓
+    Up: '↑'
+    Down: '↓'
     Escape: Esc
   Switch to Tab: 'ສະຫຼັບໄປແທັບ: {title}'
   Switch Profile: 'ສະຫຼັບໂປຣໄຟລ໌: {name}'
@@ -2473,10 +2450,10 @@ Downloads:
   Available Offline: ໃຊ້ງານແບບອອບລາຍໄດ້
   Remove File: ລຶບໄຟລ໌
   Remove File Confirmation: ຕ້ອງການລຶບໄຟລ໌ທີ່ດາວໂຫຼດແລ້ວບໍ່?
-  Remove File Warning: ສິ່ງນີ້ຈະຍ້າຍ "{title}" ໄປທີ່ຖັງຂີ້ເຫຍື້ອຂອງເຄື່ອງ.
+  Remove File Warning: 'ສິ່ງນີ້ຈະຍ້າຍ "{title}" ໄປທີ່ຖັງຂີ້ເຫຍື້ອຂອງເຄື່ອງ.'
   File Not Found: ບໍ່ພົບໄຟລ໌ທີ່ດາວໂຫຼດ.
   Files Missing: ໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ມີຢູ່ໃນລະບົບໄຟລ໌ແລ້ວ.
-  Files Available: ມີ {available} ຈາກ {total} ໄຟລ໌ທີ່ດາວໂຫຼດພ້ອມໃຊ້ງານ.
+  Files Available: 'ມີ {available} ຈາກ {total} ໄຟລ໌ທີ່ດາວໂຫຼດພ້ອມໃຊ້ງານ.'
   More Files: ອີກ 1 ໄຟລ໌ | ອີກ {count} ໄຟລ໌
   Template Used: 'ແມ່ແບບ: {name}'
   Template: ແມ່ແບບ
@@ -2509,15 +2486,15 @@ Downloads:
   Template Name: ຊື່ແມ່ແບບ
   Save Template: ບັນທຶກແມ່ແບບ
   Delete Template: ລຶບແມ່ແບບ
-  Template Saved: ບັນທຶກແມ່ແບບການດາວໂຫຼດ "{name}" ແລ້ວ
-  Template Name Exists: ມີແມ່ແບບການດາວໂຫຼດຊື່ "{name}" ຢູ່ແລ້ວ.
+  Template Saved: 'ບັນທຶກແມ່ແບບການດາວໂຫຼດ "{name}" ແລ້ວ'
+  Template Name Exists: 'ມີແມ່ແບບການດາວໂຫຼດຊື່ "{name}" ຢູ່ແລ້ວ.'
   Choose Folder: ປ່ຽນ
   Select Folder: ເລືອກໂຟນເດີ
   Folder Required: ເລືອກໂຟນເດີດາວໂຫຼດເພື່ອເປີດໃຊ້ການດາວໂຫຼດ.
   System Downloads Folder: ໂຟນເດີດາວໂຫຼດຂອງລະບົບ
   Processing: ກຳລັງປະມວນຜົນ…
   Queued: ຢູ່ໃນຄິວ
-  Queued Position: ຢູ່ໃນຄິວ, ລຳດັບທີ {position}
+  Queued Position: 'ຢູ່ໃນຄິວ, ລຳດັບທີ {position}'
   Paused: ພັກໄວ້
   Pausing: ວຽກປັດຈຸບັນຈະເຮັດໃຫ້ສຳເລັດ, ຈາກນັ້ນຄິວຈະຢຸດພັກ
   Download Complete: ດາວໂຫຼດສຳເລັດ
@@ -2527,18 +2504,18 @@ Downloads:
   Insufficient Disk Space: ພື້ນທີ່ວ່າງບໍ່ພໍ. ຕ້ອງການປະມານ {required} ແຕ່ມີພຽງ {available}.
   Unknown Download Size: ບໍ່ຮູ້ຂະໜາດດາວໂຫຼດ. ມີພື້ນທີ່ {available} ໃນລະບົບໄຟລ໌ປາຍທາງ.
   Disk Space Check Unavailable: ບໍ່ສາມາດກວດສອບພື້ນທີ່ວ່າງໄດ້ກ່ອນເລີ່ມດາວໂຫຼດ.
-  Download Failure Hint: ກວດສອບ {issuesLink}, ແລ້ວລອງສະຫຼັບຊ່ອງ yt-dlp ເປັນ Nightly ຫຼື Master.
+  Download Failure Hint: "ກວດສອບ {issuesLink}, ແລ້ວລອງສະຫຼັບຊ່ອງ yt-dlp ເປັນ Nightly ຫຼື Master."
   yt-dlp YouTube Issues: ບັນຫາ yt-dlp ລ່າສຸດສຳລັບ YouTube
   Automatic Download Started: ເລີ່ມການດາວໂຫຼດອັດຕະໂນມັດແລ້ວ
-  Automatic Download Started Body: ກຳລັງດາວໂຫຼດ "{title}" ຈາກ {channel} ຢູ່ພື້ນຫຼັງ.
+  Automatic Download Started Body: 'ກຳລັງດາວໂຫຼດ "{title}" ຈາກ {channel} ຢູ່ພື້ນຫຼັງ.'
   Automatic Download Complete: ດາວໂຫຼດອັດຕະໂນມັດສຳເລັດ
   Automatic Download Failed: ການດາວໂຫຼດອັດຕະໂນມັດລົ້ມເຫຼວ
-  Automatic Download Could Not Start: ບໍ່ສາມາດເລີ່ມການດາວໂຫຼດອັດຕະໂນມັດຂອງ "{title}" ໄດ້.
+  Automatic Download Could Not Start: 'ບໍ່ສາມາດເລີ່ມການດາວໂຫຼດອັດຕະໂນມັດຂອງ "{title}" ໄດ້.'
   Automatic Download Skipped: ຖືກຂ້າມໂດຍຕົວບັນຈຸການກັ່ນຕອງການດາວໂຫຼດອັດຕະໂນມັດ
   Cancel Download: ຍົກເລີກການດາວໂຫຼດ
-  yt-dlp Not Found: ບໍ່ພົບ yt-dlp. ກະລຸນາຕິດຕັ້ງ ຫຼື ຕັ້ງຄ່າທີ່ຢູ່ໄຟລ໌ໃນ ການຕັ້ງຄ່າ → ຂັ້ນສູງ.
-  Download Complete Template: ການດາວໂຫຼດ "{title}" ສຳເລັດແລ້ວ
-  Download Failed Template: ການດາວໂຫຼດ "{title}" ລົ້ມເຫຼວ
+  yt-dlp Not Found: "ບໍ່ພົບ yt-dlp. ກະລຸນາຕິດຕັ້ງ ຫຼື ຕັ້ງຄ່າທີ່ຢູ່ໄຟລ໌ໃນ ການຕັ້ງຄ່າ → ຂັ້ນສູງ."
+  Download Complete Template: 'ການດາວໂຫຼດ "{title}" ສຳເລັດແລ້ວ'
+  Download Failed Template: 'ການດາວໂຫຼດ "{title}" ລົ້ມເຫຼວ'
   Templates:
     Video Best: ວິດີໂອ - ຄຸນນະພາບດີທີ່ສຸດ
     Video Resolution: ວິດີໂອ - {resolution}
