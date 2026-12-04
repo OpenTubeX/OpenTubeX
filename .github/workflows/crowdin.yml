@@ -17,17 +17,18 @@ on:
 cache-mode: none
 permissions: {}
 
-# Crowdin builds one export per project at a time.
-concurrency:
-  group: ${{ github.workflow }}
-  cancel-in-progress: false
-
 jobs:
   upload:
     if: github.repository == 'OpenTubeX/OpenTubeX' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Uploads run in push order. A newer push can replace a pending run, so
+    # each run uploads the translations changed since the last successful one.
+    concurrency:
+      group: ${{ github.workflow }}-upload
+      cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,15 +58,19 @@ jobs:
     - if: github.event_name == 'push'
       run: pnpm install --frozen-lockfile --ignore-scripts
 
-    # Only the strings this push changed, so that translations changed on
-    # Crowdin since the last download stay.
+    # Only the strings that changed since the last upload, so that
+    # translations changed on Crowdin since the last download stay.
     - id: translations
       if: github.event_name == 'push'
       env:
         BEFORE: ${{ github.event.before }}
+        GH_TOKEN: ${{ github.token }}
       run: |
-        git fetch --no-tags --depth=1 origin "$BEFORE"
-        echo "count=$(node _scripts/crowdinPostprocess.mjs prepare-upload "$BEFORE")" >> "$GITHUB_OUTPUT"
+        base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow crowdin.yml --branch development --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+        base="${base:-$BEFORE}"
+        git fetch --no-tags --depth=1 origin "$base"
+        count="$(node _scripts/crowdinPostprocess.mjs prepare-upload "$base")"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
 
     - if: steps.translations.outputs.count != '' && steps.translations.outputs.count != '0'
       uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
@@ -82,6 +87,10 @@ jobs:
     if: ${{ !cancelled() && github.repository == 'OpenTubeX/OpenTubeX' && github.event_name != 'push' && needs.upload.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Crowdin builds one export per project at a time.
+    concurrency:
+      group: ${{ github.workflow }}-download
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
