@@ -2477,6 +2477,7 @@ Video:
   Watched On: 'Megtekintve: {date}'
   Expires: '{time} lejár'
   Muted Duration: 'Némítva: {duration}'
+  Video Title Unavailable: A videó címe nem érhető el
 Playlist:
   Playlist Already Preloaded: "A lejátszási lista összes videója már elő van töltve"
   Playlist Preload Progress: "Videók előtöltése: {completed}/{requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "A lejátszási lista hozzáadva a lejátszási sorhoz"
   Sort By:
     Default: Alapértelmezett
+  Playlist Title Unavailable: A lejátszási lista címe nem érhető el
 Change Format:
   yt-dlp Error Template: "A yt-dlp nem tudta biztosítani az adatfolyamokat: {error}"
   Local Video File: Helyi videófájl
@@ -3378,6 +3380,7 @@ Platforms:
     Highlight: "Kiemelések"
     Upload: "Feltöltések"
   Anonymous: "Névtelen"
+  Category Name Unavailable: A kategória neve nem érhető el
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} válaszolt {commentAuthor} hozzászólására"
   Like: "Tetszik"

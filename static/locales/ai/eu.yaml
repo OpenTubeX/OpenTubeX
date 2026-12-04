@@ -2487,6 +2487,7 @@ Video:
   Watched On: '{date} egunean ikusia'
   Expires: '{time} iraungiko da'
   Muted Duration: 'Isilarazita: {duration}'
+  Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2502,6 +2503,7 @@ Playlist:
   Playlist Added to Queue: "Erreprodukzio-zerrenda ilarara gehitu da"
   Sort By:
     Default: Lehenetsia
+  Playlist Title Unavailable: Erreprodukzio-zerrendaren izenburua ez dago erabilgarri
 Change Format:
   yt-dlp Error Template: "yt-dlp-k ezin izan ditu korronteak eman: {error}"
   Local Video File: Bideo-fitxategi lokala
@@ -3387,6 +3389,7 @@ Platforms:
     Highlight: "Nabarmenak"
     Upload: "Igoerak"
   Anonymous: "Anonimoa"
+  Category Name Unavailable: Kategoriaren izena ez dago erabilgarri
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author}(e)k {commentAuthor}(r)i erantzun dio"
   Like: "Atsegin dut"

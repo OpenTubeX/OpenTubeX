@@ -2497,6 +2497,7 @@ Video:
   Watched On: Гледано на {date}
   Expires: Изтича {time}
   Muted Duration: 'Без звук: {duration}'
+  Video Title Unavailable: Заглавието на видеото не е налично
 Playlist:
   Playlist Already Preloaded: "Всички видеоклипове в плейлиста вече са предварително заредени"
   Playlist Preload Progress: "Предварително зареждане на видеоклипове: {completed} от {requested}"
@@ -2513,6 +2514,7 @@ Playlist:
   Playlist Added to Queue: "Плейлистът е добавен към опашката"
   Sort By:
     Default: По подразбиране
+  Playlist Title Unavailable: Заглавието на плейлиста не е налично
 Change Format:
   yt-dlp Error Template: "yt-dlp не успя да предостави потоците: {error}"
   Local Video File: Локален видеофайл
@@ -3402,6 +3404,7 @@ Platforms:
     Highlight: "Акценти"
     Upload: "Качени видеа"
   Anonymous: "Анонимно"
+  Category Name Unavailable: Името на категорията не е налично
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} отговори на {commentAuthor}"
   Like: "Харесване"

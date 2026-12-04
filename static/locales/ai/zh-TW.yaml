@@ -2480,6 +2480,7 @@ Video:
   Watched On: 觀看於 {date}
   Expires: '{time}過期'
   Muted Duration: 靜音：{duration}
+  Video Title Unavailable: 無法取得影片標題
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -2495,6 +2496,7 @@ Playlist:
   Playlist Added to Queue: "播放清單已加入佇列"
   Sort By:
     Default: 預設
+  Playlist Title Unavailable: 無法取得播放清單標題
 Change Format:
   yt-dlp Error Template: "yt-dlp 無法提供串流：{error}"
   Local Video File: 本機影片檔案
@@ -3380,6 +3382,7 @@ Platforms:
     Highlight: "精彩片段"
     Upload: "上傳"
   Anonymous: "匿名"
+  Category Name Unavailable: 無法取得分類名稱
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} 回覆了 {commentAuthor}"
   Like: "喜歡"

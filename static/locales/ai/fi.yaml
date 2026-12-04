@@ -2486,6 +2486,7 @@ Video:
   Watched On: Katsottu {date}
   Expires: Vanhenee {time}
   Muted Duration: 'Mykistetty: {duration}'
+  Video Title Unavailable: Videon nimeä ei ole saatavilla
 Playlist:
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
@@ -2501,6 +2502,7 @@ Playlist:
   Playlist Added to Queue: "Soittolista lisättiin jonoon"
   Sort By:
     Default: Oletus
+  Playlist Title Unavailable: Soittolistan nimeä ei ole saatavilla
 Change Format:
   yt-dlp Error Template: "yt-dlp ei voinut toimittaa suoratoistovirtoja: {error}"
   Local Video File: Paikallinen videotiedosto
@@ -3386,6 +3388,7 @@ Platforms:
     Highlight: "Kohokohdat"
     Upload: "Lataukset"
   Anonymous: "Anonyymi"
+  Category Name Unavailable: Kategorian nimeä ei ole saatavilla
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} vastasi käyttäjälle {commentAuthor}"
   Like: "Tykkää"

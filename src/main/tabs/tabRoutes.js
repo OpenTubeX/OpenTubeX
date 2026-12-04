@@ -75,9 +75,12 @@ export function getRouteFromUrl(url) {
     const parsed = new URL(url)
     const rawHash = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
     const hashUrl = new URL(rawHash || '/', 'https://opentubex.invalid')
+    // Vue Router reads a bare key, such as `a` in `?a&b=1`, as null, which
+    // tab routes leave out, rather than as the empty value URLSearchParams reads
+    const search = hashUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
     return normalizeRoute({
       path: hashUrl.pathname,
-      query: searchParamsToQuery(hashUrl.searchParams),
+      query: searchParamsToQuery(new URLSearchParams(search)),
       hash: hashUrl.hash
     })
   } catch {

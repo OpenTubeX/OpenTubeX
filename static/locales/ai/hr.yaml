@@ -2513,6 +2513,7 @@ Video:
   Watched On: Pogledano {date}
   Expires: Istječe {time}
   Muted Duration: 'Utišano: {duration}'
+  Video Title Unavailable: Naslov videa nije dostupan
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -2529,6 +2530,7 @@ Playlist:
   Playlist Added to Queue: "Zbirka je dodana u red čekanja"
   Sort By:
     Default: Zadano
+  Playlist Title Unavailable: Naslov zbirke nije dostupan
 Change Format:
   yt-dlp Error Template: "yt-dlp nije mogao pružiti streamove: {error}"
   Local Video File: Lokalna videodatoteka
@@ -3418,6 +3420,7 @@ Platforms:
     Highlight: "Istaknuto"
     Upload: "Učitano"
   Anonymous: "Anonimno"
+  Category Name Unavailable: Naziv kategorije nije dostupan
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} je odgovorio korisniku {commentAuthor}"
   Like: "Sviđa mi se"

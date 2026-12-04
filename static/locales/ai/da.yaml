@@ -2560,6 +2560,7 @@ Video:
   Watched On: Set {date}
   Expires: Udløber {time}
   Muted Duration: 'Uden lyd: {duration}'
+  Video Title Unavailable: Videotitlen er ikke tilgængelig
 Playlist:
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -2576,6 +2577,7 @@ Playlist:
   Playlist Added to Queue: "Playlisten er føjet til køen"
   Sort By:
     Default: Standard
+  Playlist Title Unavailable: Playlistens titel er ikke tilgængelig
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikke levere streamene: {error}"
   Local Video File: Lokal videofil
@@ -3474,6 +3476,7 @@ Platforms:
     Highlight: "Højdepunkter"
     Upload: "Uploads"
   Anonymous: "Anonym"
+  Category Name Unavailable: Kategorinavnet er ikke tilgængeligt
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svarede {commentAuthor}"
   Like: "Synes godt om"

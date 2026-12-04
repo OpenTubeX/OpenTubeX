@@ -2477,6 +2477,7 @@ Video:
   Watched On: 观看于 {date}
   Expires: '{time}过期'
   Muted Duration: 静音：{duration}
+  Video Title Unavailable: 视频标题不可用
 Playlist:
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "播放列表已添加到队列"
   Sort By:
     Default: 默认
+  Playlist Title Unavailable: 播放列表标题不可用
 Change Format:
   yt-dlp Error Template: "yt-dlp 无法提供流：{error}"
   Local Video File: 本地视频文件
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "精彩片段"
     Upload: "上传"
   Anonymous: "匿名"
+  Category Name Unavailable: 分类名称不可用
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} 回复了 {commentAuthor}"
   Like: "喜欢"

@@ -983,7 +983,7 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
  */
 export async function getInvidiousCommunityPost(postId, authorId = null) {
   assertSupportedByYattee('posts')
-  if (authorId == null) {
+  if (!authorId) {
     try {
       authorId = (await resolveUrl('https://www.youtube.com/post/' + postId)).ucid
     } catch (error) {
@@ -997,11 +997,11 @@ export async function getInvidiousCommunityPost(postId, authorId = null) {
     resource: 'post',
     id: postId,
     // Instances that can't read the author from the post's link resolve it themselves
-    params: authorId == null ? {} : { ucid: authorId }
+    params: authorId ? { ucid: authorId } : {}
   })
 
   const post = parseInvidiousCommunityData(response.comments[0])
-  post.authorId = authorId ?? response.authorId
+  post.authorId = authorId || response.authorId
 
   return post
 }

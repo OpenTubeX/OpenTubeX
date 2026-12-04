@@ -2493,6 +2493,7 @@ Video:
   Watched On: Horft á {date}
   Expires: Rennur út {time}
   Muted Duration: 'Þaggað: {duration}'
+  Video Title Unavailable: Titill myndskeiðs er ekki tiltækur
 Playlist:
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"
@@ -2508,6 +2509,7 @@ Playlist:
   Playlist Added to Queue: "Spilunarlista bætt í biðröð"
   Sort By:
     Default: Sjálfgefið
+  Playlist Title Unavailable: Titill spilunarlista er ekki tiltækur
 Change Format:
   yt-dlp Error Template: "yt-dlp gat ekki sótt streymið: {error}"
   Local Video File: Staðbundin myndbandsskrá
@@ -3393,6 +3395,7 @@ Platforms:
     Highlight: "Hápunktar"
     Upload: "Innsendingar"
   Anonymous: "Nafnlaust"
+  Category Name Unavailable: Heiti flokks er ekki tiltækt
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svaraði {commentAuthor}"
   Like: "Líkar við"

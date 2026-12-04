@@ -2544,6 +2544,7 @@ Video:
   Watched On: '{date} அன்று பார்த்தது'
   Expires: '{time} காலாவதியாகும்'
   Muted Duration: 'ஒலியடக்கம்: {duration}'
+  Video Title Unavailable: வீடியோ தலைப்பு கிடைக்கவில்லை
 Playlist:
   Playlist Already Preloaded: "பிளேலிஸ்ட்டின் அனைத்து காணொளிகளும் ஏற்கனவே முன்பே ஏற்றப்பட்டுள்ளன"
   Playlist Preload Progress: "காணொளிகளை முன்பே ஏற்றுகிறது: {requested} இல் {completed}"
@@ -2560,6 +2561,7 @@ Playlist:
   Playlist Added to Queue: "பிளேலிச்ட் வரிசையில் சேர்க்கப்பட்டது"
   Sort By:
     Default: இயல்புநிலை
+  Playlist Title Unavailable: பிளேலிச்ட் தலைப்பு கிடைக்கவில்லை
 Change Format:
   yt-dlp Error Template: "yt-dlp ஸ்ட்ரீம்களை வழங்க முடியவில்லை: {error}"
   Local Video File: உள்ளகக் காணொளிக் கோப்பு
@@ -3442,6 +3444,7 @@ Platforms:
     Highlight: "முக்கிய தருணங்கள்"
     Upload: "பதிவேற்றங்கள்"
   Anonymous: "அநாமதேயம்"
+  Category Name Unavailable: வகைப் பெயர் கிடைக்கவில்லை
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} {commentAuthor}-க்குப் பதிலளித்தார்"
   Like: "பிடித்துள்ளது"

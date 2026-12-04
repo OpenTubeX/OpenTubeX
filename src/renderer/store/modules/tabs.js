@@ -710,9 +710,11 @@ function routeFromUrl(url) {
     const parsed = new URL(url)
     const hashRoute = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
     const routeUrl = new URL(hashRoute || '/', parsed.origin)
+    // Like Vue Router, leave out bare keys such as `a` in `?a&b=1`
+    const search = routeUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
     return normalizeRoute({
       path: routeUrl.pathname,
-      query: searchParamsToQuery(routeUrl.searchParams),
+      query: searchParamsToQuery(new URLSearchParams(search)),
       hash: routeUrl.hash
     })
   } catch {

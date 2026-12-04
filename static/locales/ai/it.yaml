@@ -2477,6 +2477,7 @@ Video:
   Watched On: Guardato il {date}
   Expires: Scade {time}
   Muted Duration: 'Silenziato: {duration}'
+  Video Title Unavailable: Titolo del video non disponibile
 Playlist:
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Playlist aggiunta alla coda"
   Sort By:
     Default: Predefinito
+  Playlist Title Unavailable: Titolo della playlist non disponibile
 Change Format:
   yt-dlp Error Template: "yt-dlp non ha potuto fornire i flussi: {error}"
   Local Video File: File video locale
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "Momenti salienti"
     Upload: "Caricamenti"
   Anonymous: "Anonimo"
+  Category Name Unavailable: Nome della categoria non disponibile
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} ha risposto a {commentAuthor}"
   Like: "Mi piace"

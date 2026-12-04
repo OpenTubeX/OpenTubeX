@@ -2972,6 +2972,7 @@ Video:
   Watched On: Vist el {date}
   Expires: Caduca {time}
   Muted Duration: 'Silenciat: {duration}'
+  Video Title Unavailable: El títol del vídeo no està disponible
 Playlist:
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
@@ -3000,6 +3001,7 @@ Playlist:
   Unavailable videos are hidden: Els vídeos no disponibles estan ocults
   Add Playlist to Queue: "Afegeix la llista de reproducció a la cua"
   Playlist Added to Queue: "S'ha afegit la llista de reproducció a la cua"
+  Playlist Title Unavailable: El títol de la llista de reproducció no està disponible
 Change Format:
   yt-dlp Error Template: "yt-dlp no ha pogut proporcionar els fluxos: {error}"
   Local Video File: Fitxer de vídeo local
@@ -4028,6 +4030,7 @@ Platforms:
     Highlight: "Destacats"
     Upload: "Pujades"
   Anonymous: "Anònim"
+  Category Name Unavailable: El nom de la categoria no està disponible
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} ha respost a {commentAuthor}"
   Like: "M'agrada"

@@ -755,7 +755,8 @@ const actions = {
       case 'post': {
         const match = url.pathname.match(postPattern)
         const postId = match.groups.postId
-        const query = { authorId: url.searchParams.get('ucid'), ...getLinkedCommentQuery(url) }
+        const authorId = url.searchParams.get('ucid')
+        const query = { ...(authorId ? { authorId } : {}), ...getLinkedCommentQuery(url) }
         return {
           urlType: 'post',
           postId,

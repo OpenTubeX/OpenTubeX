@@ -1795,6 +1795,7 @@ Video:
   Watched On: Obejrzano {date}
   Expires: Wygasa {time}
   Muted Duration: 'Wyciszono: {duration}'
+  Video Title Unavailable: Tytuł filmu jest niedostępny
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2267,6 +2268,7 @@ Playlist:
   Playlist Added to Queue: "Playlista dodana do kolejki"
   Sort By:
     Default: Domyślny
+  Playlist Title Unavailable: Tytuł playlisty jest niedostępny
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
 
@@ -2630,6 +2632,7 @@ Platforms:
     Highlight: "Najciekawsze momenty"
     Upload: "Przesłane"
   Anonymous: "Anonimowy"
+  Category Name Unavailable: Nazwa kategorii jest niedostępna
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} odpowiada użytkownikowi {commentAuthor}"
   Like: "Podoba mi się"

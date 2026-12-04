@@ -2445,6 +2445,7 @@ Video:
   Watched On: Просмотрено {date}
   Expires: Будет удалено {time}
   Muted Duration: 'Без звука: {duration}'
+  Video Title Unavailable: Название видео недоступно
 Playlist:
   Playlist Already Preloaded: "Все видео из плейлиста уже предварительно загружены"
   Playlist Preload Progress: "Предварительная загрузка видео: {completed} из {requested}"
@@ -2460,6 +2461,7 @@ Playlist:
   Playlist Added to Queue: "Плейлист добавлен в очередь"
   Sort By:
     Default: По умолчанию
+  Playlist Title Unavailable: Название плейлиста недоступно
 Change Format:
   yt-dlp Error Template: "yt-dlp не смог получить потоки: {error}"
   Local Video File: Локальный видеофайл
@@ -3345,6 +3347,7 @@ Platforms:
     Highlight: "Лучшие моменты"
     Upload: "Загрузки"
   Anonymous: "Аноним"
+  Category Name Unavailable: Название категории недоступно
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} ответил(а) пользователю {commentAuthor}"
   Like: "Нравится"

@@ -2533,6 +2533,7 @@ Video:
   Watched On: Spektita je {date}
   Expires: Eksvalidiĝos {time}
   Muted Duration: 'Silentigita: {duration}'
+  Video Title Unavailable: Videotitolo ne disponeblas
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2548,6 +2549,7 @@ Playlist:
   Playlist Preload Pagination Failed: La tuta ludlisto ne povis esti ŝargita, do la antaŭŝargado estis nuligita.
   Sort By:
     Default: Defaŭlta
+  Playlist Title Unavailable: Ludlista titolo ne disponeblas
 Change Format:
   yt-dlp Error Template: 'yt-dlp ne povis provizi la fluojn: {error}'
   Local Video File: Loka videodosiero
@@ -3376,6 +3378,7 @@ Platforms:
     Highlight: "Elstaraĵoj"
     Upload: "Alŝutaĵoj"
   Anonymous: "Anonima"
+  Category Name Unavailable: Kategoria nomo ne disponeblas
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} respondis al {commentAuthor}"
   Like: "Ŝati"

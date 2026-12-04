@@ -2534,6 +2534,7 @@ Video:
   Watched On: נצפה ב־{date}
   Expires: יפוג {time}
   Muted Duration: 'מושתק: {duration}'
+  Video Title Unavailable: כותרת הסרטון אינה זמינה
 Playlist:
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -2550,6 +2551,7 @@ Playlist:
   Playlist Added to Queue: "רשימת הנגינה נוספה לתור"
   Sort By:
     Default: ברירת מחדל
+  Playlist Title Unavailable: כותרת רשימת הנגינה אינה זמינה
 Change Format:
   yt-dlp Error Template: "yt-dlp לא הצליח לספק את הזרמים: {error}"
   Local Video File: קובץ וידאו מקומי
@@ -3441,6 +3443,7 @@ Platforms:
     Highlight: "קטעים נבחרים"
     Upload: "העלאות"
   Anonymous: "אנונימי"
+  Category Name Unavailable: שם הקטגוריה אינו זמין
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} השיב/ה ל-{commentAuthor}"
   Like: "לייק"

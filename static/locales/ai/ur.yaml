@@ -2599,6 +2599,7 @@ Video:
   Watched On: '{date} کو دیکھا'
   Expires: '{time} ختم ہو جائے گا'
   Muted Duration: 'خاموش: {duration}'
+  Video Title Unavailable: ویڈیو کا عنوان دستیاب نہیں
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
@@ -2615,6 +2616,7 @@ Playlist:
   Unavailable videos are hidden: غیر دستیاب ویڈیوز پوشیدہ ہیں
   Sort By:
     Default: ڈیفالٹ
+  Playlist Title Unavailable: پلے لسٹ کا عنوان دستیاب نہیں
 Change Format:
   yt-dlp Error Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا: {error}'
   Local Video File: لوکل ویڈیو فائل
@@ -3448,6 +3450,7 @@ Platforms:
     Highlight: "نمایاں لمحات"
     Upload: "اپ لوڈز"
   Anonymous: "گمنام"
+  Category Name Unavailable: زمرے کا نام دستیاب نہیں
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} نے {commentAuthor} کو جواب دیا"
   Like: "پسند کریں"

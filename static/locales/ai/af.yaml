@@ -2740,6 +2740,7 @@ Video:
   Watched On: Gekyk op {date}
   Expires: Verval {time}
   Muted Duration: 'Gedemp: {duration}'
+  Video Title Unavailable: Videotitel nie beskikbaar nie
 Playlist:
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou
@@ -2756,6 +2757,7 @@ Playlist:
   Unavailable videos are hidden: Onbeskikbare video’s is versteek
   Sort By:
     Default: Verstek
+  Playlist Title Unavailable: Afspeellystitel nie beskikbaar nie
 Change Format:
   yt-dlp Error Template: 'yt-dlp kon nie die strome verskaf nie: {error}'
   Local Video File: Plaaslike videolêer
@@ -3588,6 +3590,7 @@ Platforms:
     Highlight: "Hoogtepunte"
     Upload: "Oplaaie"
   Anonymous: "Anoniem"
+  Category Name Unavailable: Kategorienaam nie beskikbaar nie
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} het op {commentAuthor} geantwoord"
   Like: "Hou van"

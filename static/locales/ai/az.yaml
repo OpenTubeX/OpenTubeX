@@ -2489,6 +2489,7 @@ Video:
   Watched On: '{date} tarixində izlənildi'
   Expires: Müddəti {time} bitir
   Muted Duration: 'Səssiz: {duration}'
+  Video Title Unavailable: Video başlığı mövcud deyil
 Playlist:
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -2504,6 +2505,7 @@ Playlist:
   Playlist Added to Queue: "Pleylist növbəyə əlavə edildi"
   Sort By:
     Default: İlkin
+  Playlist Title Unavailable: Pleylist başlığı mövcud deyil
 Change Format:
   yt-dlp Error Template: "yt-dlp axınları təmin edə bilmədi: {error}"
   Local Video File: Yerli video faylı
@@ -3387,6 +3389,7 @@ Platforms:
     Highlight: "Önəmli anlar"
     Upload: "Yükləmələr"
   Anonymous: "Anonim"
+  Category Name Unavailable: Kateqoriya adı mövcud deyil
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} {commentAuthor} istifadəçisinə cavab verdi"
   Like: "Bəyən"

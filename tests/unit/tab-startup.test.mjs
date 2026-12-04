@@ -676,6 +676,13 @@ for (const count of [2]) {
   })
 }
 
+test('saved tab URLs leave out bare query keys, which pages read as missing rather than empty', () => {
+  // Earlier versions saved post links without a channel as `?authorId`
+  const route = getRouteFromUrl('app://bundle/index.html#/post/post-id?authorId&commentId=comment-id&empty=')
+  assert.deepEqual(route.query, { commentId: 'comment-id', empty: '' })
+  assert.equal(route.fullPath, '/post/post-id?commentId=comment-id&empty=')
+})
+
 test('route IPC rejects malformed URL values and permits omitted URLs', async t => {
   const manager = createManager(t)
   const tab = manager.createTab({ route: '/history' })

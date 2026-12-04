@@ -2477,6 +2477,7 @@ Video:
   Watched On: '{date} tarihinde izlendi'
   Expires: '{time} sona eriyor'
   Muted Duration: 'Sessiz: {duration}'
+  Video Title Unavailable: Video başlığı kullanılamıyor
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -2492,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Oynatma listesi kuyruğa eklendi"
   Sort By:
     Default: Varsayılan
+  Playlist Title Unavailable: Oynatma listesi başlığı kullanılamıyor
 Change Format:
   yt-dlp Error Template: "yt-dlp akışları sağlayamadı: {error}"
   Local Video File: Yerel video dosyası
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "Öne çıkanlar"
     Upload: "Yüklemeler"
   Anonymous: "Anonim"
+  Category Name Unavailable: Kategori adı kullanılamıyor
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author}, {commentAuthor} adlı kullanıcıyı yanıtladı"
   Like: "Beğen"

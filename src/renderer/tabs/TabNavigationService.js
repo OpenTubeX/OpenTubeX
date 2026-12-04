@@ -465,9 +465,12 @@ export class TabNavigationService {
   }
 
   resolve(location, currentRoute = START_LOCATION) {
-    const resolved = typeof location?.fullPath === 'string' && typeof location.path === 'string'
-      ? this.router.resolve({ path: location.path, query: location.query, hash: location.hash }, currentRoute)
-      : this.router.resolve(location, currentRoute)
+    const target = typeof location?.fullPath === 'string' && typeof location.path === 'string'
+      ? { path: location.path, query: withoutNullQueryValues(location.query), hash: location.hash }
+      : typeof location === 'object' && location?.query
+        ? { ...location, query: withoutNullQueryValues(location.query) }
+        : location
+    const resolved = this.router.resolve(target, currentRoute)
     // Tabs render matched components themselves, so they follow the redirects
     // that router navigation would apply.
     const redirect = resolved.matched.at(-1)?.redirect
@@ -785,6 +788,19 @@ export class TabNavigationService {
     tabMediaCoordinator.unregister(tabId)
     window.ftElectron?.tabs?.setLoading?.(false, tabId)
   }
+}
+
+/**
+ * Vue Router writes a null query value as a bare key, such as `a` in `?a`,
+ * which tab routes leave out of their query but kept in their URL. Restored
+ * tabs then read the key as an empty value.
+ * @param {Record<string, unknown> | undefined} query
+ */
+function withoutNullQueryValues(query) {
+  if (!query) return query
+  return Object.fromEntries(Object.entries(query)
+    .filter(([, value]) => value != null)
+    .map(([key, value]) => [key, Array.isArray(value) ? value.filter(item => item != null) : value]))
 }
 
 function serializeResolvedRoute(route) {

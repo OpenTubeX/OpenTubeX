@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, sel } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({ seed: { settings: { backendPreference: 'invidious', hideComments: true } } })
@@ -127,6 +127,19 @@ test('shows deleted posts as unavailable instead of an API error', async ({ page
     await page.evaluate(tabId => window.ftElectron.tabs.close(tabId), tab.id)
     await expect(message).toBeHidden()
   }
+
+  // Links that don't name the post's channel open it in the current tab, which
+  // must come back the same after closing it, rather than with an empty channel
+  await page.evaluate(() => window.$store.dispatch('updateBackendPreference', 'local'))
+  await page.evaluate(() => window.ftElectron.tabs.create({ route: '/subscriptions', makeActive: false }))
+  await page.locator(sel.searchInput).fill('https://www.youtube.com/post/e2e-deleted-post')
+  await page.locator(sel.searchInput).press('Enter')
+  await expect(message).toBeVisible()
+  await page.evaluate(() => window.ftElectron.tabs.close(window.$store.getters.getActiveTabId))
+  await expect(message).toBeHidden()
+  await page.evaluate(() => window.ftElectron.tabs.restoreClosed())
+  await expect(message).toBeVisible()
+
   await expect(page.locator('.toast')).toHaveCount(0)
   expect(invidiousPostRequests).toBe(0)
 })

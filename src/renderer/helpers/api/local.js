@@ -3332,7 +3332,7 @@ export async function getHashtagShortsLocal(hashtagFeed) {
  */
 export async function getLocalCommunityPost(postId, channelId) {
   const innertube = await createInnertube()
-  if (channelId == null) {
+  if (!channelId) {
     let postEndpoint
     try {
       postEndpoint = await innertube.resolveURL('https://www.youtube.com/post/' + postId)

@@ -2543,6 +2543,7 @@ Video:
   Watched On: Bekeken op {date}
   Expires: Verloopt {time}
   Muted Duration: 'Gedempt: {duration}'
+  Video Title Unavailable: Videotitel niet beschikbaar
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2559,6 +2560,7 @@ Playlist:
   Playlist Added to Queue: "Afspeellijst aan wachtrij toegevoegd"
   Sort By:
     Default: Standaard
+  Playlist Title Unavailable: Afspeellijsttitel niet beschikbaar
 Change Format:
   yt-dlp Error Template: "yt-dlp kon de streams niet leveren: {error}"
   Local Video File: Lokaal videobestand
@@ -3450,6 +3452,7 @@ Platforms:
     Highlight: "Hoogtepunten"
     Upload: "Uploads"
   Anonymous: "Anoniem"
+  Category Name Unavailable: Categorienaam niet beschikbaar
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} heeft {commentAuthor} geantwoord"
   Like: "Vind ik leuk"

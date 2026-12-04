@@ -2478,6 +2478,7 @@ Video:
   Watched On: Sedd {date}
   Expires: Upphör {time}
   Muted Duration: 'Ljudlöst: {duration}'
+  Video Title Unavailable: Videotiteln är inte tillgänglig
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
@@ -2493,6 +2494,7 @@ Playlist:
   Playlist Added to Queue: "Spellistan har lagts till i kön"
   Sort By:
     Default: Standard
+  Playlist Title Unavailable: Spellistans titel är inte tillgänglig
 Change Format:
   yt-dlp Error Template: "yt-dlp kunde inte tillhandahålla strömmarna: {error}"
   Local Video File: Lokal videofil
@@ -3377,6 +3379,7 @@ Platforms:
     Highlight: "Höjdpunkter"
     Upload: "Uppladdningar"
   Anonymous: "Anonym"
+  Category Name Unavailable: Kategorinamnet är inte tillgängligt
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svarade {commentAuthor}"
   Like: "Gilla"

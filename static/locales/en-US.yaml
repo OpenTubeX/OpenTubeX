@@ -2974,6 +2974,7 @@ Channel:
     Correct: "Correct"
     Incorrect: "Incorrect"
 Video:
+  Video Title Unavailable: Video title unavailable
   Mark As Fully Watched: Mark As Fully Watched
   AI-generated video summary: "AI-generated video summary"
   Quality and accuracy may vary: "Quality and accuracy may vary"
@@ -3500,6 +3501,7 @@ Video:
 Playlist:
   #& About
   Playlist: Playlist
+  Playlist Title Unavailable: Playlist title unavailable
   Close Playlist: Close Playlist
   View Full Playlist: View Full Playlist
   Add Playlist to Queue: Add Playlist to Queue
@@ -4594,6 +4596,7 @@ Platforms:
   Verify: "Verify"
   Categories: "Categories"
   Category Not Found: "This category could not be found."
+  Category Name Unavailable: "Category name unavailable"
   Category Tags: "Category tags"
   Stream Tags: "Stream tags"
   Language: "Language"
