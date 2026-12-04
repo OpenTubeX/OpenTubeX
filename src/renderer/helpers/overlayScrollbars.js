@@ -292,6 +292,9 @@ function create(element) {
   }
 
   function update(force = false) {
+    // This update already measures the latest DOM state, so drop any queued
+    // next-frame layout check for the same container.
+    scheduledInstances.delete(instance)
     const stages = prepareUpdate(force)
     if (!stages) return
     stages.write()
@@ -509,6 +512,9 @@ function create(element) {
         observeChildren(record.removedNodes, false)
       }
       if (record.target instanceof Element && record.target.closest('.os-scrollbar')) continue
+      // Mutations inside a nested scroll container are contained by it; any
+      // size change of the container itself is reported to the page's ResizeObserver.
+      if (isPage && record.target instanceof Element && record.target.closest(`[${VIEWPORT_ATTRIBUTE}]`)) continue
       // Setting textContent replaces text nodes, which the page leaves out.
       contentChanged ||= !isPage || [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element)
     }
@@ -925,15 +931,52 @@ function isSkipped(element) {
 /**
  * Restores a consumer-managed scroll position, for example after a scroll
  * container moves between layouts, and updates its bars for the new range.
+ * When `contentElement` is provided, clamps the target offset to its rendered
+ * end in the same pass so callers do not need a separate `clampOverlayScrollTop`.
  *
  * @param {HTMLElement} element
  * @param {number} scrollTop
+ * @param {HTMLElement | null} [contentElement]
  */
-export function restoreOverlayScrollTop(element, scrollTop) {
+export function restoreOverlayScrollTop(element, scrollTop, contentElement = null) {
   if (isSkipped(element)) return
-  element.scrollTop = scrollTop
+  let targetScrollTop = scrollTop
+  if (contentElement !== null) {
+    const isPage = element === document.body
+    const scrollElement = isPage ? document.documentElement : element
+    const maximumScrollTop = getMaximumOverlayScrollTop(
+      scrollElement,
+      contentElement,
+      isPage ? window.innerHeight : scrollElement.clientHeight
+    )
+    if (targetScrollTop > maximumScrollTop) targetScrollTop = maximumScrollTop
+  }
+  element.scrollTop = targetScrollTop
   const instance = instances.get(element)
   instance?.syncScrollPosition(true)
+  instance?.update()
+}
+
+/**
+ * Scrolls a container straight to its rendered content end and updates its
+ * overlay scrollbars once, avoiding the back-to-back layouts of restoring to
+ * `scrollHeight` and then clamping back to `contentElement`.
+ *
+ * @param {HTMLElement} element
+ * @param {HTMLElement | null} [contentElement]
+ */
+export function scrollOverlayToEnd(element, contentElement = null) {
+  if (isSkipped(element)) return
+  const isPage = element === document.body
+  const scrollElement = isPage ? document.documentElement : element
+  const maximumScrollTop = getMaximumOverlayScrollTop(
+    scrollElement,
+    contentElement,
+    isPage ? window.innerHeight : scrollElement.clientHeight
+  )
+  scrollElement.scrollTop = maximumScrollTop
+  const instance = instances.get(element)
+  if (!isPage) instance?.syncScrollPosition(true)
   instance?.update()
 }
 
@@ -1008,7 +1051,9 @@ function getMaximumOverlayScrollTop(element, contentElement, viewportHeight = el
     : Number.parseFloat(getComputedStyle(contentElement).marginBlockEnd) || 0
   const contentEnd = contentElement === null
     ? element.scrollHeight
-    : offsetTopFromDocument(contentElement) - offsetTopFromDocument(element) +
+    : (contentElement.offsetParent === element
+        ? contentElement.offsetTop
+        : offsetTopFromDocument(contentElement) - offsetTopFromDocument(element)) +
       contentElement.offsetHeight +
       contentMarginBlockEnd +
       Number.parseFloat(getComputedStyle(element).paddingBottom)

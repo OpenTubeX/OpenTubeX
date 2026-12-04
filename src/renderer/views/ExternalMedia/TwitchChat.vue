@@ -190,17 +190,18 @@
         >
           <div class="liveChatCommentList">
             <div
-              v-for="{ message, parts, badges } in renderedMessages"
-              :key="message.id"
+              v-for="item in renderedMessages"
+              :key="item.message.id"
+              v-memo="[item]"
               class="comment"
             >
               <p class="chatContent">
                 <span
-                  v-if="showLiveChatTimestamps"
+                  v-if="item.timestamp"
                   class="liveChatTimestamp"
-                >{{ formatMessageTime(message) }}</span>
+                >{{ item.timestamp }}</span>
                 <img
-                  v-for="badge in badges"
+                  v-for="badge in item.badges"
                   :key="badge.src"
                   class="chatBadge"
                   :src="badge.src"
@@ -212,25 +213,25 @@
                 >
                 <span
                   class="channelName"
-                  :style="message.color ? { color: message.color } : undefined"
+                  :style="item.nameStyle"
                   dir="auto"
-                >{{ message.name }}</span>
+                >{{ item.message.name }}</span>
                 <bdi
-                  v-if="parts === null"
+                  v-if="item.parts === null"
                   class="chatMessage"
-                >{{ message.text }}</bdi>
+                >{{ item.message.text }}</bdi>
                 <bdi
                   v-else
                   class="chatMessage"
                 ><template
-                  v-for="(part, index) in parts"
+                  v-for="(part, index) in item.parts"
                   :key="index"
                 ><span
                   v-if="part.type === 'emote'"
                   class="chatEmote"
-                  :title="[part.emote, ...part.overlays].map(emote => emote.name).join(' ')"
+                  :title="part.title"
                 ><img
-                  v-for="(emote, layer) in [part.emote, ...part.overlays]"
+                  v-for="(emote, layer) in part.layers"
                   :key="layer"
                   class="chatEmoteImage"
                   :src="emote.src"
@@ -340,7 +341,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
@@ -356,8 +357,10 @@ import { getTwitchReplayPage } from './twitchChatReplay'
 import TwitchRewards from './TwitchRewards.vue'
 import { fetchTwitchChannelRewards } from '../../../twitchAccount.js'
 import { isRendered } from '../../helpers/rendered'
+import { tabPresentedKey } from '../../tabs/TabContext'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
+const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
   fullscreenOverlay: { type: Boolean, default: false },
@@ -366,9 +369,10 @@ const props = defineProps({
   seeking: { type: Boolean, default: false }
 })
 
-const replaySecond = computed(() => Math.floor(
-  typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime
-))
+const replaySecond = computed(() => {
+  if (props.target.type !== 'replay') return 0
+  return Math.floor(typeof props.currentTime === 'function' ? props.currentTime() : props.currentTime)
+})
 
 const { t, locale } = useI18n()
 const title = computed(() => props.target.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat'))
@@ -518,7 +522,16 @@ let fetchedUntil = 0
 let fetching = false
 let exhausted = false
 let stayAtEnd = true
-const MAX_MESSAGES = 1000
+/** Keep the live edge light while retaining a larger, bounded read-back window. */
+const MAX_LIVE_MESSAGES = 150
+const MAX_READBACK_MESSAGES = 500
+const MAX_REPLAY_BUFFER_MESSAGES = 1000
+/** Coalesce busy chat bursts into ~8 DOM updates/sec while keeping quiet chats next-frame instant. */
+const LIVE_CHAT_BATCH_INTERVAL_MS = 120
+/** Pace offscreen read-back updates more gently while the user reads older messages. */
+const LIVE_CHAT_READBACK_BATCH_INTERVAL_MS = 500
+/** @type {{ viewport: HTMLElement, contentElement: HTMLElement, previousScrollTop: number, anchorElement: HTMLElement | null, anchorOffset: number } | null} */
+let pendingReadbackTrimRestore = null
 
 /** Each emote service is opt-in, as it learns the channel and the user's IP address. */
 const emoteSettings = computed(() => [
@@ -579,9 +592,13 @@ const renderedMessages = computed(() => {
   const dark = darkTheme.value
   const own = ownEmotes.value
   const badges = badgeMap.value
-  // The parts and badges of a message only change with the emotes and badges shown, so each message is split once.
-  if (partsCache.key !== `${twitch} ${dark}` || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges) {
-    partsCache = { key: `${twitch} ${dark}`, emotes: thirdParty, ownEmotes: own, badges, rendered: new WeakMap() }
+  const showTimestamps = showLiveChatTimestamps.value
+  const currentLocale = showTimestamps ? locale.value : ''
+  const currentTimeFormat = showTimestamps ? timeFormat.value : ''
+  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}`
+  // Each message's parts, badges, style, and timestamp are computed once per display configuration.
+  if (partsCache.key !== cacheKey || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges) {
+    partsCache = { key: cacheKey, emotes: thirdParty, ownEmotes: own, badges, rendered: new WeakMap() }
   }
   const cache = partsCache.rendered
   return visibleMessages.value.map(message => {
@@ -589,10 +606,24 @@ const renderedMessages = computed(() => {
     if (rendered === undefined) {
       // The account's own messages find their emotes by name, once the account's emotes load.
       const twitchEmotes = message.own ? findTwitchEmotesByName(message.text, own) : message.emotes
+      const rawParts = splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark)
+      const parts = rawParts === null
+        ? null
+        : rawParts.map(part => {
+            if (part.type !== 'emote') return part
+            const layers = part.overlays.length > 0 ? [part.emote, ...part.overlays] : [part.emote]
+            return {
+              type: 'emote',
+              layers,
+              title: part.overlays.length > 0 ? layers.map(emote => emote.name).join(' ') : part.emote.name
+            }
+          })
       rendered = {
         message,
-        parts: splitTwitchMessage(message.text, twitch ? twitchEmotes : undefined, thirdParty, dark),
-        badges: message.badges.flatMap(key => badges.get(key) ?? [])
+        parts,
+        badges: message.badges.flatMap(key => badges.get(key) ?? []),
+        nameStyle: message.color ? { color: message.color } : undefined,
+        timestamp: showTimestamps ? formatMessageTime(message) : ''
       }
       cache.set(message, rendered)
     }
@@ -731,6 +762,43 @@ function formatMessageTime(message) {
     : formatTime(message.timestamp, locale.value, timeFormat.value, { timeStyle: 'short' })
 }
 
+function captureReadbackTrimRestore(viewport, contentElement, removeCount) {
+  let restore = pendingReadbackTrimRestore
+  if (restore === null || restore.viewport !== viewport) {
+    const anchorElement = /** @type {HTMLElement | null} */ (contentElement.children[removeCount] ?? null)
+    restore = {
+      viewport,
+      contentElement,
+      previousScrollTop: viewport.scrollTop,
+      anchorElement,
+      anchorOffset: anchorElement?.offsetTop ?? 0
+    }
+    pendingReadbackTrimRestore = restore
+    return true
+  }
+
+  const currentIndex = restore.anchorElement
+    ? Array.prototype.indexOf.call(contentElement.children, restore.anchorElement)
+    : -1
+  const nextAnchor = /** @type {HTMLElement | null} */ (
+    currentIndex >= 0 ? contentElement.children[currentIndex + removeCount] ?? null : null
+  )
+  restore.previousScrollTop = viewport.scrollTop
+  restore.anchorElement = nextAnchor
+  restore.anchorOffset = nextAnchor?.offsetTop ?? 0
+  return false
+}
+
+function applyReadbackTrimRestore() {
+  const restore = pendingReadbackTrimRestore
+  pendingReadbackTrimRestore = null
+  if (restore === null || stopped || scrollport.value !== restore.viewport) return
+  const nextScrollTop = restore.anchorElement === null || !restore.anchorElement.isConnected
+    ? restore.previousScrollTop
+    : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
+  restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop), restore.contentElement)
+}
+
 function addMessages(incoming) {
   if (incoming.length === 0) return
   let added = incoming
@@ -742,29 +810,99 @@ function addMessages(incoming) {
       return true
     })
   }
-  messages.value = [...messages.value, ...added].slice(-MAX_MESSAGES)
+  const limit = props.target.type === 'replay'
+    ? MAX_REPLAY_BUFFER_MESSAGES
+    : (stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES)
+  const total = messages.value.length + added.length
+  const removeCount = total > limit ? total - limit : 0
+  let needsRestore = false
+  if (removeCount > 0 && props.target.type === 'live' && !stayAtEnd) {
+    const viewport = scrollport.value
+    const contentElement = viewport?.querySelector('.liveChatCommentList') ?? null
+    if (viewport && contentElement) {
+      needsRestore = captureReadbackTrimRestore(viewport, contentElement, removeCount)
+    }
+  }
+  const combined = [...messages.value, ...added]
+  messages.value = removeCount > 0 ? combined.slice(-limit) : combined
+  if (needsRestore) {
+    nextTick(applyReadbackTrimRestore)
+  }
 }
 
-// Busy channels send many messages per frame, so the list grows once per frame.
+// Busy channels send many messages per second; coalesce bursts into paced batches
+// while keeping quiet chats and the user's own messages next-frame instant.
 let pendingLiveMessages = []
 let liveMessageFrame = null
+let liveMessageTimer = null
+let lastLiveFlushAt = 0
+
+function isChatHidden() {
+  return scrollport.value !== null && (!isRendered(scrollport.value) || document.hidden)
+}
+
+function flushPendingLiveMessages() {
+  liveMessageFrame = null
+  if (stopped || pendingLiveMessages.length === 0 || isChatHidden()) return
+  lastLiveFlushAt = performance.now()
+  const batch = pendingLiveMessages
+  pendingLiveMessages = []
+  addMessages(batch)
+}
+
+function scheduleLiveMessageFlush(immediate = false) {
+  if (stopped || pendingLiveMessages.length === 0 || isChatHidden()) return
+  if (immediate && liveMessageTimer !== null) {
+    clearTimeout(liveMessageTimer)
+    liveMessageTimer = null
+  }
+  if (liveMessageFrame !== null || liveMessageTimer !== null) return
+  const interval = stayAtEnd ? LIVE_CHAT_BATCH_INTERVAL_MS : LIVE_CHAT_READBACK_BATCH_INTERVAL_MS
+  const remaining = immediate ? 0 : interval - (performance.now() - lastLiveFlushAt)
+  if (remaining <= 0) {
+    liveMessageFrame = requestAnimationFrame(flushPendingLiveMessages)
+  } else {
+    liveMessageTimer = setTimeout(() => {
+      liveMessageTimer = null
+      if (!stopped && liveMessageFrame === null && pendingLiveMessages.length > 0 && !isChatHidden()) {
+        liveMessageFrame = requestAnimationFrame(flushPendingLiveMessages)
+      }
+    }, remaining)
+  }
+}
+
+function handleVisibilityChange() {
+  if (!document.hidden && pendingLiveMessages.length > 0) {
+    scheduleLiveMessageFlush()
+  }
+}
+
 function queueLiveMessage(message) {
   pendingLiveMessages.push(message)
-  // Frames stop while the window is hidden, so drop what the list would drop.
-  if (pendingLiveMessages.length > 2 * MAX_MESSAGES) pendingLiveMessages = pendingLiveMessages.slice(-MAX_MESSAGES)
-  liveMessageFrame ??= requestAnimationFrame(() => {
-    liveMessageFrame = null
-    const batch = pendingLiveMessages
-    pendingLiveMessages = []
-    addMessages(batch)
-  })
+  // Frames stop while hidden, so drop what the list would drop.
+  const cap = stayAtEnd ? MAX_LIVE_MESSAGES : MAX_READBACK_MESSAGES
+  if (pendingLiveMessages.length > 2 * cap) pendingLiveMessages = pendingLiveMessages.slice(-cap)
+  scheduleLiveMessageFlush(Boolean(message.own))
+}
+
+function trimLiveMessagesToLiveEdge() {
+  if (props.target.type === 'live' && messages.value.length > MAX_LIVE_MESSAGES) {
+    messages.value = messages.value.slice(-MAX_LIVE_MESSAGES)
+  }
 }
 
 function handleScroll() {
   const viewport = scrollport.value
   if (!viewport) return
   const atEnd = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
-  if (atEnd) stayAtEnd = true
+  if (atEnd) {
+    const returningToLiveEdge = !stayAtEnd
+    stayAtEnd = true
+    if (returningToLiveEdge) {
+      if (pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
+      else trimLiveMessagesToLiveEdge()
+    }
+  }
   showScrollToBottom.value = !stayAtEnd
 }
 
@@ -807,20 +945,41 @@ function handleScrollKeydown(event) {
 function scrollToBottom() {
   const viewport = scrollport.value
   if (!viewport) return
+  const returningToLiveEdge = !stayAtEnd
   stayAtEnd = true
   showScrollToBottom.value = false
-  restoreOverlayScrollTop(viewport, viewport.scrollHeight)
-  clampOverlayScrollTop(viewport, viewport.querySelector('.liveChatCommentList'))
+  if (returningToLiveEdge) {
+    if (pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
+    else trimLiveMessagesToLiveEdge()
+  }
+  scrollOverlayToEnd(viewport, viewport.querySelector('.liveChatCommentList'))
+}
+
+let scrollSyncFrame = null
+function scheduleScrollSync() {
+  if (scrollSyncFrame !== null) return
+  scrollSyncFrame = requestAnimationFrame(() => {
+    scrollSyncFrame = null
+    if (!stopped) syncScrollPosition()
+  })
 }
 
 function syncScrollPosition() {
+  if (scrollSyncFrame !== null) {
+    cancelAnimationFrame(scrollSyncFrame)
+    scrollSyncFrame = null
+  }
   const viewport = scrollport.value
   // A background tab keeps its layout without rendering it, and measuring it
   // would lay out the hidden tab. The messages report their new size once it
   // shows again.
   if (!viewport || !isRendered(viewport)) return
-  clampOverlayScrollTop(viewport, viewport.querySelector('.liveChatCommentList'))
-  if (stayAtEnd) scrollToBottom()
+  const content = viewport.querySelector('.liveChatCommentList')
+  if (stayAtEnd) {
+    scrollOverlayToEnd(viewport, content)
+  } else {
+    clampOverlayScrollTop(viewport, content)
+  }
 }
 
 /** @returns {string | null} the message that was on its way */
@@ -869,8 +1028,10 @@ function connect() {
     for (const line of event.data.split('\r\n')) {
       if (line.startsWith('PING ')) connection.send(`PONG ${line.slice(5)}\r\n`)
       const message = parseTwitchIrcMessage(line)
-      const roomId = parseTwitchRoomId(line)
-      if (roomId !== null) channelId.value = roomId
+      if (channelId.value === null) {
+        const roomId = parseTwitchRoomId(line)
+        if (roomId !== null) channelId.value = roomId
+      }
       if (message) queueLiveMessage(message)
       else if (signedIn && socket === connection) handleChatCommand(parseTwitchIrcCommand(line), signedIn)
     }
@@ -1028,13 +1189,16 @@ function resetReplay() {
 }
 
 watch(replaySecond, () => { if (props.target.type === 'replay') fetchReplay() })
-watch(() => [visibleMessages.value[0]?.id, visibleMessages.value.at(-1)?.id, visibleMessages.value.length], syncScrollPosition, { flush: 'post' })
-watch([showLiveChatTimestamps, badgeMap, () => props.fullscreenOverlay], syncScrollPosition, { flush: 'post' })
+watch(() => [visibleMessages.value[0]?.id, visibleMessages.value.at(-1)?.id, visibleMessages.value.length], scheduleScrollSync, { flush: 'post' })
+watch([showLiveChatTimestamps, badgeMap, () => props.fullscreenOverlay], scheduleScrollSync, { flush: 'post' })
 watch(scrollport, (viewport, _previous, onCleanup) => {
   if (!viewport) return
   const content = viewport.querySelector('.liveChatCommentList')
   let resizeTimer = null
   const viewportObserver = new ResizeObserver(() => {
+    if (pendingLiveMessages.length > 0 && isRendered(viewport) && !document.hidden) {
+      scheduleLiveMessageFlush()
+    }
     if (resizeTimer !== null) clearTimeout(resizeTimer)
     resizeTimer = setTimeout(syncScrollPosition, 50)
   })
@@ -1047,6 +1211,18 @@ watch(scrollport, (viewport, _previous, onCleanup) => {
     if (resizeTimer !== null) clearTimeout(resizeTimer)
   })
 }, { flush: 'post' })
+watch(rewardsOpen, open => {
+  if (!open && pendingLiveMessages.length > 0) scheduleLiveMessageFlush(true)
+}, { flush: 'post' })
+// Switching back from a background tab or restoring a retained player keeps the
+// same box size under content-visibility:hidden, so ResizeObserver does not fire.
+if (isTabPresented !== null) {
+  watch(isTabPresented, presented => {
+    if (presented && pendingLiveMessages.length > 0) {
+      scheduleLiveMessageFlush(true)
+    }
+  }, { flush: 'post' })
+}
 watch(() => props.seekCount, () => { if (props.target.type === 'replay') resetReplay() })
 // Signing in or out reconnects, so chat continues as the account in use.
 watch(() => account.value?.accessToken ?? null, () => {
@@ -1055,6 +1231,7 @@ watch(() => account.value?.accessToken ?? null, () => {
   reconnect()
   loadRewards()
 })
+document.addEventListener('visibilitychange', handleVisibilityChange)
 if (props.target.type === 'live') {
   connect()
   loadRewards()
@@ -1064,12 +1241,16 @@ if (props.target.type === 'live') {
 
 onBeforeUnmount(() => {
   stopped = true
+  pendingReadbackTrimRestore = null
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
   clearInterval(rewardsTimer)
   if (pendingTimer !== null) clearTimeout(pendingTimer)
   if (liveMessageFrame !== null) cancelAnimationFrame(liveMessageFrame)
+  if (liveMessageTimer !== null) clearTimeout(liveMessageTimer)
+  if (scrollSyncFrame !== null) cancelAnimationFrame(scrollSyncFrame)
   socket?.close()
 })
 </script>

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 
 async function installPlaceholderHelper(page) {
+  const firstVisible = await readFile(new URL('../../../src/renderer/helpers/firstVisible.js', import.meta.url), 'utf8')
   const source = await readFile(new URL('../../../src/renderer/helpers/htmlImagePlaceholder.js', import.meta.url), 'utf8')
   const svg = await readFile(new URL('../../../src/renderer/assets/img/thumbnail_placeholder.svg', import.meta.url), 'utf8')
   const skeleton = await readFile(new URL('../../../src/renderer/assets/img/image_skeleton.svg', import.meta.url), 'utf8')
@@ -11,6 +12,7 @@ async function installPlaceholderHelper(page) {
     content: `
     const thumbnailPlaceholder = ${JSON.stringify(`data:image/svg+xml,${encodeURIComponent(svg)}`)};
     const imageSkeleton = ${JSON.stringify(`data:image/svg+xml,${encodeURIComponent(skeleton)}`)};
+    ${firstVisible.replace(/^export /gm, '')}
     ${source.replace(/^import .*\n/gm, '').replace('export function', 'function')}
   `
   })
