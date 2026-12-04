@@ -1,0 +1,10 @@
+{
+  "addButton": {
+    "message": "Legg til",
+    "description": "Button that adds the entered server address."
+  },
+  "removeButton": {
+    "message": "Fjern",
+    "description": "Button next to an added server address that removes it."
+  }
+}
