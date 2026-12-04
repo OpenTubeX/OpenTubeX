@@ -3,40 +3,14 @@ Color Picker:
   Hue: Teinte
   Backdrop Blur: Flou d’arrière-plan
   Hex Color: Couleur hexadécimale
-  Apply Color: Appliquer
-  Reset Color: Réinitialiser
-  Copy Color: Copier
-  Copy From Another Color: Copier depuis une autre couleur
-  Color Copied: Couleur copiée
   Invalid Color: Saisissez une couleur hexadécimale valide
-  Clipboard Unavailable: Presse-papiers indisponible
-  Saturation and Brightness: Saturation et luminosité
-New Tab: Nouvel onglet
 Maximize: Agrandir
 Restore: Restaurer
-Close Tab: Fermer l’onglet
 App Menu:
-  About App: À propos de {appName}
-  Services: Services
-  Hide App: Masquer {appName}
-  Hide Others: Masquer les autres
-  Show All: Tout afficher
-  Quit App: Quitter {appName}
-  Reopen Closed Window: Rouvrir la fenêtre fermée
   Paste and Match Style: Coller et adapter le style
-  View: Affichage
-  Enter Inspect Element Mode: Activer le mode d’inspection des éléments
   GPU Internals: Informations internes du GPU (chrome://gpu)
-  Navigate: Navigation
-  Next Tab: Onglet suivant
-  Previous Tab: Onglet précédent
-  Help: Aide
 Close Confirmation:
   Background Sync Warning: Quitter arrêtera l'actualisation des abonnements en arrière-plan.
-  Hide Window: Masquer la fenêtre
-  Title: Quitter OpenTubeX ?
-  Message: Voulez-vous vraiment quitter OpenTubeX ?
-  Quit: Quitter
   Never Ask Again: Ne plus demander
 Close Window Confirmation:
   Title: Fermer la fenêtre ?
@@ -3416,8 +3390,6 @@ Twitch Page:
   Offline: "Hors ligne"
   No Followed Channels: "Vous ne suivez encore aucune chaîne Twitch."
   No Followed Channels Live: "Aucune des chaînes que vous suivez n'est en direct pour le moment."
-New Incognito Tab: Nouvel onglet de navigation privée
-Incognito Tab: Onglet de navigation privée
 Text Translation:
   Translating, please wait: Traduction en cours, veuillez patienter
   Translation failed: Échec de la traduction

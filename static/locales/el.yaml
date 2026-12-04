@@ -1,313 +1,361 @@
 # Put the name of your locale in the same language
-Locale Name: 'Ελληνικά'
-
+Locale Name: Ελληνικά
 # Webkit Menu Bar
-File: 'Αρχείο'
-Quit: 'Έξοδος'
-Edit: 'Επεξεργασία'
-Undo: 'Αναίρεση'
-Redo: 'Επανεκτέλεση'
-Cut: 'Αποκοπή'
-Copy: 'Αντιγραφή'
-Paste: 'Επικόλληση'
-Delete: 'Διαγραφή'
-Select all: 'Επιλογή όλων'
-Toggle Developer Tools: 'Εναλλαγή Εργαλείων Προγραμματιστών'
-Actual size: 'Πραγματικό μέγεθος'
-Zoom in: 'Μεγέθυνση'
-Zoom out: 'Σμίκρυνση'
-Toggle fullscreen: 'Εναλλαγή Πλήρους οθόνης'
-Window: 'Παράθυρο'
-Minimize: 'Ελαχιστοποίηση'
-Close: 'Κλείσιμο'
-Back: 'Μετάβαση πίσω'
-Forward: 'Μετάβαση μπροστά'
-
+File: Αρχείο
+New Window: Νέο Παράθυρο
+Preferences: Προτιμήσεις
+Quit: Έξοδος
+Edit: Επεξεργασία
+Undo: Αναίρεση
+Redo: Επανεκτέλεση
+Cut: Αποκοπή
+Copy: Αντιγραφή
+Paste: Επικόλληση
+Delete: Διαγραφή
+Select all: Επιλογή όλων
+Toggle Developer Tools: Εναλλαγή Εργαλείων Προγραμματιστών
+Actual size: Πραγματικό μέγεθος
+Zoom in: Μεγέθυνση
+Zoom out: Σμίκρυνση
+Toggle fullscreen: Εναλλαγή Πλήρους οθόνης
+Window: Παράθυρο
+Minimize: Ελαχιστοποίηση
+Close: Κλείσιμο
+Compact side navigation: Συμπαγής πλευρική πλοήγηση
+Expand side navigation: Επέκταση της πλευρικής πλοήγησης
+Back: Μετάβαση πίσω
+Forward: Μετάβαση μπροστά
+Right-click or hold to see history: Δεξί κλικ ή κράτηστε για να δείτε το ιστορικό
+Open New Window: Άνοιγμα Νέου παραθύρου
+Go to page: Μετάβαση σε {page}
+Close Banner: Κλείσιμο Βanner
+Download From Site: Κάντε λήψη από την Ιστοσελίδα
+Are you sure you want to open this link?: Θέλετε σίγουρα να ανοίξετε αυτόν το σύνδεσμο;
 # Global
 # Anything shared among components / views should be put here
 Global:
-  Videos: 'Βίντεο'
+  Videos: Βίντεο
   Shorts: Σύντομα Βίντεο
   Live: Ζωντανά
   Posts: Αναρτήσεις
-  Sort By: 'Ταξινόμηση κατά'
-
-# Search Bar
+  Sort By: Ταξινόμηση κατά
   Counts:
     Video Count: 1 βίντεο | {count} βίντεο
     Channel Count: 1 κανάλι | {count} κανάλια
     Subscriber Count: 1 συνδρομητής | {count} συνδρομητές
     View Count: 1 προβολή | {count} προβολές
-    Watching Count: 1 παρακολούθηση | {count} παρακολουθούν
-    Comment Count: 1 σχόλιο | {count} σχόλια
     Like Count: 1 Μου αρρέσει | {count} Μου αρρέσει
-Search / Go to URL: 'Αναζήτηση/Μετάβαση σε URL'
-  # In Filter Button
+    Comment Count: 1 σχόλιο | {count} σχόλια
+    Watching Count: 1 παρακολούθηση | {count} παρακολουθούν
+# Search Bar
+Search / Go to URL: Αναζήτηση/Μετάβαση σε URL
+Search Bar:
+  Clear Input: Εκκαθάριση εισαγωγής
+  Remove: Αφαίρεση
+  Open Search Container: Άνοιγμα Δοχείου Αναζήτησης
+  Search: Αναζήτηση
+Search character limit: Το ερώτημα αναζήτησης είναι πάνω από το αναζητήσημο όριο χαρακτήρα
+Search Listing:
+  Label:
+    4K: 4K
+    8K: 8Κ
+    VR180: VR180
+    360 Video: 360°
+    Subtitles: Υπότιτλοι
+    New: Νέα
+    3D: 3D
+    # Aria labels
+    Closed Captions: Κλειστές λεζάντες
+# In Filter Button
 Search Filters:
-  Search Filters: 'Φίλτρα αναζήτησης'
+  Search Filters: Φίλτρα αναζήτησης
   Prioritize:
-    Most Relevant: 'Πιο σχετικά'
     Prioritize: Προτεραιότητα
+    Most Relevant: Πιο σχετικά
     Popularity: Δημοτικότητα
   Time:
-    Time: 'Ώρα'
-    Any Time: 'Οποτεδήποτε'
-    Today: 'Σήμερα'
-    This Week: 'Τρέχουσα Εβδομάδα'
-    This Month: 'Τρέχων μήνα'
-    This Year: 'Τρέχων έτος'
+    Time: Ώρα
+    Any Time: Οποτεδήποτε
+    Today: Σήμερα
+    This Week: Τρέχουσα Εβδομάδα
+    This Month: Τρέχων μήνα
+    This Year: Τρέχων έτος
   Type:
-    Type: 'Είδος'
-    All Types: 'Όλα τα είδη'
-    Videos: 'Βίντεο'
-    Channels: 'Κανάλια'
-    #& Playlists
+    Type: Είδος
+    All Types: Όλα τα είδη
+    Videos: Βίντεο
+    Channels: Κανάλια
     Movies: Ταινίες
+  #& Playlists
   Duration:
-    Duration: 'Διάρκεια'
-    All Durations: 'Οποιασδήποτε Διάρκειας'
-    '< 3 minutes': '<3 λεπτών'
-    '> 20 minutes': '>20 λεπτών'
+    Duration: Διάρκεια
+    All Durations: Οποιασδήποτε Διάρκειας
+    '< 3 minutes': <3 λεπτών
     '3 - 20 minutes': 3 - 20 λεπτά
-  Search Results: 'Αποτελέσματα αναζήτησης'
-  Fetching results. Please wait: 'Aνάκτηση αποτελεσμάτων. Παρακαλώ περιμένετε'
-  Fetch more results: 'Λήψη περισσότερων αποτελεσμάτων'
-# Sidebar
-  There are no more results for this search: Δεν υπάρχουν άλλα αποτελέσματα για αυτήν την αναζήτηση
+    '> 20 minutes': '>20 λεπτών'
   Features:
-    Live: Ζωντανά
-    4K: 4K
-    Subtitles: Υπότιτλοι
-    3D: 3D
-    Location: Τοποθεσία
-    360 Video: 360 Βίντεο
-    HDR: HDR
-    VR180: VR180
     Features: Χαρακτηριστικά
     HD: HD
+    Subtitles: Υπότιτλοι
     Creative Commons: Κοινά Δημιουργήματα
+    3D: 3D
+    Live: Ζωντανά
+    4K: 4K
+    360 Video: 360 Βίντεο
+    Location: Τοποθεσία
+    HDR: HDR
+    VR180: VR180
+  # On Search Page
+  Search Results: Αποτελέσματα αναζήτησης
+  Fetching results. Please wait: Aνάκτηση αποτελεσμάτων. Παρακαλώ περιμένετε
+  Fetch more results: Λήψη περισσότερων αποτελεσμάτων
+  There are no more results for this search: Δεν υπάρχουν άλλα αποτελέσματα για αυτήν την αναζήτηση
   Clear Filters: Кαθαρισμός Φίλτρων
 Subscriptions:
-    # On Subscriptions Page
-  Subscriptions: 'συνδρομές'
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': 'Η λίστα Συνδρομών σας είναι προς το παρόν κενή. Αν θέλετε να εισάγετε τις συνδρομές σας μπορείτε να μεταβείτε στις Ρυθμίσεις Δεδομένων και να επιλέξετε Εισαγωγή Συνδρομών ή μπορείτε να αναζητήσετε ένα κανάλι και να εγγραφείτε σε αυτό.'
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Αυτό το προφίλ διαθέτει ήδη ένα μεγάλο αριθμό Συνδρομών. Εξαναγκασμένη εναλλαγή σε λειτουργία RSS για αποφυγή περιορισμού των κλήσεων
-  Load More Videos: Φόρτωση περισσότερων Βίντεο
-  Error Channels: Κανάλια με προβλήματα
+  # On Subscriptions Page
+  Subscriptions: συνδρομές
+  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': Αυτό το προφίλ διαθέτει ήδη ένα μεγάλο αριθμό Συνδρομών. Εξαναγκασμένη εναλλαγή σε λειτουργία RSS για αποφυγή περιορισμού των κλήσεων
+  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': Η λίστα Συνδρομών σας είναι προς το παρόν κενή. Αν θέλετε να εισάγετε τις συνδρομές σας μπορείτε να μεταβείτε στις Ρυθμίσεις Δεδομένων και να επιλέξετε Εισαγωγή Συνδρομών ή μπορείτε να αναζητήσετε ένα κανάλι και να εγγραφείτε σε αυτό.
   Disabled Automatic Fetching: Έχετε απενεργοποιήσει την αυτόματη ανάκτηση Συνδρομών. Ανανεώστε τις Συνδρομές για να τις δείτε εδώ.
   Empty Channels: Τα εγγεγραμμένα κανάλια σας προς το παρόν δεν έχουν βίντεο.
-  Subscriptions Tabs: Καρτέλες Συνδρομών
-  All Subscription Tabs Hidden: Όλες οι καρτέλες Συνδρομών είναι κρυμμένες. Για να δείτε περιεχόμενο εδώ, εμφανίστε ορισμένες καρτέλες στην ενότητα "{subsection}" στο "{settingsSection}".
-  Load More Posts: Φόρτωση Περισσότερων Αναρτήσεων
   Empty Posts: Τα εγγεγραμμένα κανάλια σας προς το παρόν δεν έχουν αναρτήσεις.
+  Load More Videos: Φόρτωση περισσότερων Βίντεο
+  Load More Posts: Φόρτωση Περισσότερων Αναρτήσεων
+  Subscriptions Tabs: Καρτέλες Συνδρομών
+  All Subscription Tabs Hidden: 'Όλες οι καρτέλες Συνδρομών είναι κρυμμένες. Για να δείτε περιεχόμενο εδώ, εμφανίστε ορισμένες καρτέλες στην ενότητα "{subsection}" στο "{settingsSection}".'
   Posts:
     RSS Message: Το YouTube δεν παρέχει ροές RSS για τις αναρτήσεις. Απενεργοποιήστε τη ρύθμιση «{rssSetting}» για να δείτε τις αναρτήσεις ή ενεργοποιήστε τη ρύθμιση «{hideSetting}» για να αποκρύψετε αυτήν την καρτέλα.
+More: Περισσότερα
+Channels:
+  Channels: Κανάλια
+  Title: Λίστα Καναλιών
+  Search bar placeholder: Αναζήτηση Καναλιών
+  Count: '{number} κανάλι(α) βρέθηκαν.'
+  Empty: Η λίστα καναλιών σας είναι άδεια.
+  Unsubscribe Prompt: Θέλετε σίγουρα να απεγγραφείτε από το "{channelName}"?
 Trending:
-  Trending: 'Τάσεις'
+  Trending: Τάσεις
   Gaming: Παιχνίδια
-  Trending Tabs: Καρτέλες Τάσεων
   Sports: Αθλητικά
-Most Popular: 'Δημοφιλέστερα'
-Playlists: 'Λίστες αναπαραγωγής'
+  Trending Tabs: Καρτέλες Τάσεων
+Most Popular: Δημοφιλέστερα
+Feed:
+  Feed Last Updated: '{feedName}Η τροφοδοσίας ενημερώθηκε τελευταία : {date}'
+  Refresh Feed: Ανανέωση {subscriptionName}
+Playlists: Λίστες αναπαραγωγής
 User Playlists:
-  Your Playlists: 'Προσωπικές Λίστες αναπαραγωγής'
-  Search bar placeholder: Αναζήτηση λίστες αναπαραγωγής
+  Your Playlists: Προσωπικές Λίστες αναπαραγωγής
+  You have no playlists. Click on the create new playlist button to create a new one.: Δεν έχεις λίστες αναπαραγωγής. Κάντε κλικ στο κουμπί Δημιουργία νέας λίστας αναπαραγωγής για να δημιουργήσετε μία νέα.
   Empty Search Message: Δεν υπάρχουν βίντεο σε αυτή τη λίστα αναπαραγωγής που να ταιριάζουν με την αναζήτησή σας
+  Search bar placeholder: Αναζήτηση λίστες αναπαραγωγής
+  Playlists with Matching Videos: Λίστες αναπαραγωγής με βίντεο που ταιριάζουν
+  This playlist is private or does not exist.: Αυτή η λίστα αναπαραγωγής είναι ιδιωτική ή δεν υπάρχει.
+  This playlist currently has no videos.: Αυτή η λίστα αναπαραγωγής προς το παρόν δεν έχει βίντεο.
+  Create New Playlist: Δημιουργία νέας λίστας αναπαραγωγής
+  Add to Playlist: Προσθήκη στη λίστα αναπαραγωγής
+  Add to Favorites: Προσθήκη στην{playlistName}
+  Remove from Favorites: Αφαίρεση από {playlistName}
+  Move Video Up: Μετακίνηση βίντεο πάνω
+  Move Video Down: Μετακίνηση βίντεο κάτω
+  Move Video to the Top: Μετακίνηση βίντεο προς τα πάνω
+  Move Video to the Bottom: Μετακίνηση βίντεο προς τα κάτω
+  Remove from Playlist: Αφαίρεση από τη λίστα αναπαραγωγής
+  Playlist Name: Όνομα λίστας αναπαραγωγής
+  Playlist Description: Περιγραφή λίστας αναπαραγωγής
+  Save Changes: Αποθήκευση αλλαγών
+  Cancel: Ακύρωση
+  Edit Playlist Info: Επεξεργασία πληροφοριών λίστας αναπαραγωγής
+  Copy Playlist: Αντιγραφή λίστας αναπαραγωγής
+  Remove Duplicate Videos: Αφαίρεση διπλών βίντεο
+  Remove Watched Videos: Αφαίρεση Παρακολουθημένων Βίντεο
+  Enable Quick Bookmark With This Playlist: Ενεργοποίηση γρήγορου σελιδοδείκτη με αυτή τη λίστα αναπαραγωγής
+  Quick Bookmark Enabled: Γρηγορός σελιδοδείκτης ενεργός
+  Export Playlist: Εξαγωγή αυτής της λίστας αναπαραγωγής
+  Export list of URLs: Εξαγωγή λίστας URL
+  The playlist has been successfully exported: Η λίστα αναπαραγωγής έχει εξαχθεί επιτυχώς
+  "Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone": Είστε σίγουροι ότι θέλετε να αφαιρέσετε 1 διπλό βίντεο από αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί. Είστε σίγουροι ότι θέλετε να αφαιρέσετε {playlistItemCount} διπλά βίντεο από αυτή τη λίστα; Αυτό δεν μπορεί να αναιρεθεί.
+  "Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone": Είστε σίγουροι ότι θέλετε να αφαιρέσετε 1 παρακολουθημένο βίντεο από αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί. Είστε σίγουροι ότι θέλετε να αφαιρέσετε τα βίντεο από αυτή τη λίστα; Αυτό δεν μπορεί να αναιρεθεί.
+  Delete Playlist: Διαγραφή λίστας αναπαραγωγής
+  Cannot delete the quick bookmark target playlist.: Αδυναμία διαγραφής γρήγορης λίστας αναπαραγωγής σελιδοδεικτών.
+  Are you sure you want to delete this playlist? This cannot be undone: Σίγουρα θέλετε να διαγράψετε αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί.
+  TotalTimePlaylist: "Συνολικός χρόνος: {duration}"
+  Sort By:
+    NameAscending: 'Α-Ζ'
+    NameDescending: 'Ζ-Α'
+    LatestCreatedFirst: 'Ημερομηνία Δημιουργίας (Πρόσφατη)'
+    EarliestCreatedFirst: 'Ημερομηνία Δημιουργίας (Παλαιότερη)'
+    LatestUpdatedFirst: 'Ημερομηνία Ενημέρωσης (Πρόσφατη)'
+    EarliestUpdatedFirst: 'Ημερομηνία ενημέρωσης (Παλαιότερη)'
+    LatestPlayedFirst: 'Ημερομηνία Εκτέλεσης (Πρόσφατη)'
+    EarliestPlayedFirst: 'Ημερομηνία Εκτέλεσης (Παλαιότερη)'
   SinglePlaylistView:
+    Search for Videos: Αναζήτηση για Βίντεο
     Toast:
-      There were no videos to remove.: Δεν υπήρχαν βίντεο για αφαίρεση.
-      This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Αυτή η λίστα αναπαραγωγής χρησιμοποιεί τώρα γρήγορο σελιδοδείκτη αντί για {oldPlaylistName}. Κάντε κλικ εδώ για αναίρεση
-      This playlist does not exist: Αυτή η λίστα αναπαραγωγής δεν υπάρχει
-      This playlist is already being used for quick bookmark.: Αυτή η λίστα αναπαραγωγής χρησιμοποιεί ήδη για γρήγορο σελιδοδείκτη.
-      This video cannot be moved down.: Αυτό το βίντεο δεν μπορεί να μετακινηθεί κάτω.
-      Playlist {playlistName} has been deleted.: Η λίστα αναπαραγωγής {playlistName} έχει διαγραφεί.
-      There was an issue with updating this playlist.: Υπήρχε ένα θέμα με την ενημέρωση της λίστας αναπαραγωγής.
-      Video has been removed. Click here to undo.: Το βίντεο έχει αφαιρεθεί. Κάντε κλικ εδώ για να αναιρέσετε.
       This video cannot be moved up.: Αυτό το βίντεο δεν μπορεί να μετακινηθεί πάνω.
+      This video cannot be moved down.: Αυτό το βίντεο δεν μπορεί να μετακινηθεί κάτω.
       Video has been removed: Το βίντεο έχει αφαιρεθεί
+      Video has been removed. Click here to undo.: Το βίντεο έχει αφαιρεθεί. Κάντε κλικ εδώ για να αναιρέσετε.
       There was a problem with removing this video: Υπήρχε ένα πρόβλημα με την αφαίρεση αυτού του βίντεο
+      This playlist is already being used for quick bookmark.: Αυτή η λίστα αναπαραγωγής χρησιμοποιεί ήδη για γρήγορο σελιδοδείκτη.
       This playlist is now used for quick bookmark: Αυτή η λίστα αναπαραγωγής χρησιμοποιείται τώρα με γρήγορο σελιδοδείκτη
-      Reverted to use {oldPlaylistName} for quick bookmark: Επαναφορά χρήσης {oldPlaylistName} για γρήγορο σελιδοδείκτη
+      "This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo": Αυτή η λίστα αναπαραγωγής χρησιμοποιεί τώρα γρήγορο σελιδοδείκτη αντί για {oldPlaylistName}. Κάντε κλικ εδώ για αναίρεση
+      "Reverted to use {oldPlaylistName} for quick bookmark": Επαναφορά χρήσης {oldPlaylistName} για γρήγορο σελιδοδείκτη
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Μερικά βίντεο στη λίστα αναπαραγωγής δεν έχουν φορτωθεί ακόμα. Κάντε κλικ εδώ για να αντιγράψετε ούτως ή άλλως.
       Playlist name cannot be empty. Please input a name.: Το όνομα λίστας αναπαραγωγής δεν μπορεί να είναι κενό. Παρακαλώ εισάγετε ένα όνομα.
       Playlist has been updated.: Η λίστα αναπαραγωγής ενημερώθηκε.
-      "{videoCount} video(s) have been removed": 1 βίντεο έχει αφαιρεθεί | {videoCount} Τα βίντεο έχουν αφαιρεθεί
+      There was an issue with updating this playlist.: Υπήρχε ένα θέμα με την ενημέρωση της λίστας αναπαραγωγής.
+      "{videoCount} video(s) have been removed": "1 βίντεο έχει αφαιρεθεί | {videoCount} Τα βίντεο έχουν αφαιρεθεί"
+      There were no videos to remove.: Δεν υπήρχαν βίντεο για αφαίρεση.
       This playlist is protected and cannot be removed.: Αυτή η λίστα αναπαραγωγής προστατεύεται και δεν μπορεί να αφαιρεθεί.
+      "Playlist {playlistName} has been deleted.": Η λίστα αναπαραγωγής {playlistName} έχει διαγραφεί.
+      This playlist does not exist: Αυτή η λίστα αναπαραγωγής δεν υπάρχει
       This playlist has a video with a duration error: Αυτή η λίστα περιέχει τουλάχιστον ένα βίντεο το οποίο δεν έχει διάρκεια, θα ταξινομηθεί σαν η διάρκεια του να είναι μηδενική.
-    Search for Videos: Αναζήτηση για Βίντεο
-  Playlists with Matching Videos: Λίστες αναπαραγωγής με βίντεο που ταιριάζουν
-  Sort By:
-    NameAscending: Α-Ζ
-    NameDescending: Ζ-Α
-    EarliestCreatedFirst: Ημερομηνία Δημιουργίας (Παλαιότερη)
-    LatestCreatedFirst: Ημερομηνία Δημιουργίας (Πρόσφατη)
-    LatestPlayedFirst: Ημερομηνία Εκτέλεσης (Πρόσφατη)
-    EarliestUpdatedFirst: Ημερομηνία ενημέρωσης (Παλαιότερη)
-    EarliestPlayedFirst: Ημερομηνία Εκτέλεσης (Παλαιότερη)
-    LatestUpdatedFirst: Ημερομηνία Ενημέρωσης (Πρόσφατη)
-  Are you sure you want to delete this playlist? This cannot be undone: Σίγουρα θέλετε να διαγράψετε αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί.
   AddVideoPrompt:
+    Select a playlist to add your N videos to: 'Επιλέξτε μια λίστα αναπαραγωγής για να | Επιλέξτε μια λίστα για να προσθέσετε το {videoCount} βίντεο για'
+    N playlists selected: '{playlistCount}Επιλεγμένα'
     Search in Playlists: Αναζήτηση σε λίστες αναπαραγωγής
+    Allow Adding Duplicate Video(s): Επίτρεψε την προσθήκη διπλών βίντεο( ών)
+    Save: Αποθήκευση
+    "Added {count} Times": 'Προστέθηκε ήδη | Προστέθηκε {count} Φορές'
+    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Θα προστεθούν βίντεο'
+    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} Τα βίντεο έχουν ήδη προστεθεί'
     Toast:
       You haven't selected any playlist yet.: Δεν έχετε επιλέξει καμία λίστα αναπαραγωγής ακόμα.
       "Video(s) added to {playlistCount} playlists": "Προστέθηκαν βίντεο σε 1 λίστα αναπαραγωγής | Προστέθηκαν βίντεο σε {playlistCount} λίστες αναπαραγωγής"
-    Allow Adding Duplicate Video(s): Επίτρεψε την προσθήκη διπλών βίντεο( ών)
-    Added {count} Times: Προστέθηκε ήδη | Προστέθηκε {count} Φορές
-    Save: Αποθήκευση
-    Select a playlist to add your N videos to: Επιλέξτε μια λίστα αναπαραγωγής για να | Επιλέξτε μια λίστα για να προσθέσετε το {videoCount} βίντεο για
-    "{videoCount}/{totalVideoCount} Videos Already Added": '{videoCount}/{totalVideoCount} Τα βίντεο έχουν ήδη προστεθεί'
-    N playlists selected: '{playlistCount}Επιλεγμένα'
-    "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Θα προστεθούν βίντεο'
-  Export Playlist: Εξαγωγή αυτής της λίστας αναπαραγωγής
-  The playlist has been successfully exported: Η λίστα αναπαραγωγής έχει εξαχθεί επιτυχώς
-  Delete Playlist: Διαγραφή λίστας αναπαραγωγής
-  Playlist Description: Περιγραφή λίστας αναπαραγωγής
-  Cancel: Ακύρωση
-  Move Video Down: Μετακίνηση βίντεο κάτω
-  Remove from Favorites: Αφαίρεση από {playlistName}
-  Add to Playlist: Προσθήκη στη λίστα αναπαραγωγής
-  Add to Favorites: Προσθήκη στην{playlistName}
-  Save Changes: Αποθήκευση αλλαγών
-  Cannot delete the quick bookmark target playlist.: Αδυναμία διαγραφής γρήγορης λίστας αναπαραγωγής σελιδοδεικτών.
-  Quick Bookmark Enabled: Γρηγορός σελιδοδείκτης ενεργός
-  Playlist Name: Όνομα λίστας αναπαραγωγής
-  Remove Watched Videos: Αφαίρεση Παρακολουθημένων Βίντεο
-  Move Video Up: Μετακίνηση βίντεο πάνω
-  Remove Duplicate Videos: Αφαίρεση διπλών βίντεο
-  Edit Playlist Info: Επεξεργασία πληροφοριών λίστας αναπαραγωγής
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Είστε σίγουροι ότι θέλετε να αφαιρέσετε 1 παρακολουθημένο βίντεο από αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί. Είστε σίγουροι ότι θέλετε να αφαιρέσετε τα βίντεο από αυτή τη λίστα; Αυτό δεν μπορεί να αναιρεθεί.
-  Remove from Playlist: Αφαίρεση από τη λίστα αναπαραγωγής
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Είστε σίγουροι ότι θέλετε να αφαιρέσετε 1 διπλό βίντεο από αυτή τη λίστα αναπαραγωγής; Αυτό δεν μπορεί να αναιρεθεί. Είστε σίγουροι ότι θέλετε να αφαιρέσετε {playlistItemCount} διπλά βίντεο από αυτή τη λίστα; Αυτό δεν μπορεί να αναιρεθεί.
-  This playlist currently has no videos.: Αυτή η λίστα αναπαραγωγής προς το παρόν δεν έχει βίντεο.
-  Create New Playlist: Δημιουργία νέας λίστας αναπαραγωγής
-  TotalTimePlaylist: 'Συνολικός χρόνος: {duration}'
-  Enable Quick Bookmark With This Playlist: Ενεργοποίηση γρήγορου σελιδοδείκτη με αυτή τη λίστα αναπαραγωγής
-  You have no playlists. Click on the create new playlist button to create a new one.: Δεν έχεις λίστες αναπαραγωγής. Κάντε κλικ στο κουμπί Δημιουργία νέας λίστας αναπαραγωγής για να δημιουργήσετε μία νέα.
-  Copy Playlist: Αντιγραφή λίστας αναπαραγωγής
   CreatePlaylistPrompt:
     New Playlist Name: Νέο όνομα λίστας αναπαραγωγής
-    Toast:
-      Playlist {playlistName} has been successfully created.: Η λίστα αναπαραγωγής {playlistName} δημιουργήθηκε με επιτυχία.
-      There is already a playlist with this name. Please pick a different name.: Υπάρχει ήδη μια λίστα με αυτό το όνομα. Παρακαλώ επιλέξτε ένα διαφορετικό όνομα.
-      There was an issue with creating the playlist.: Υπήρχε ένα πρόβλημα με τη δημιουργία της λίστας αναπαραγωγής.
     Create: Δημιουργία
-  Export list of URLs: Εξαγωγή λίστας URL
-  Move Video to the Top: Μετακίνηση βίντεο προς τα πάνω
-  Move Video to the Bottom: Μετακίνηση βίντεο προς τα κάτω
-  This playlist is private or does not exist.: Αυτή η λίστα αναπαραγωγής είναι ιδιωτική ή δεν υπάρχει.
+    Toast:
+      There is already a playlist with this name. Please pick a different name.: Υπάρχει ήδη μια λίστα με αυτό το όνομα. Παρακαλώ επιλέξτε ένα διαφορετικό όνομα.
+      "Playlist {playlistName} has been successfully created.": Η λίστα αναπαραγωγής {playlistName} δημιουργήθηκε με επιτυχία.
+      There was an issue with creating the playlist.: Υπήρχε ένα πρόβλημα με τη δημιουργία της λίστας αναπαραγωγής.
 History:
   # On History Page
-  History: 'Ιστορικό'
-  Watch History: 'Προβολή Ιστορικού'
-  Your history list is currently empty.: 'Η λίστα του ιστορικού σας είναι προς το παρόν κενή.'
-  Search bar placeholder: Αναζήτηση στο Ιστορικό
+  History: Ιστορικό
+  Watch History: Προβολή Ιστορικού
+  Your history list is currently empty.: Η λίστα του ιστορικού σας είναι προς το παρόν κενή.
   Empty Search Message: Δεν υπάρχουν βίντεο στο ιστορικό σας που να ταιριάζουν με την αναζήτησή σας
+  Search bar placeholder: "Αναζήτηση στο Ιστορικό"
   Case Sensitive Search: Ευαίσθητη αναζήτηση περίπτωσης
   DateOldestHistory: Ημερομηνία Προβολής (Παλαιότερη)
   DateNewestHistory: Ημερομηνία Προβολής (Νεότερη)
 Settings:
   # On Settings Page
-  Settings: 'Ρυθμίσεις'
+  Settings: Ρυθμίσεις
+  Return to Settings Menu: "Επιστροφή στο μενού ρυθμίσεων"
+  The app needs to restart for changes to take effect. Restart and apply change?: Η εφαρμογή πρέπει να κάνει επανεκκίνηση για να εφαρμοστούν οι αλλαγές. Επανεκκίνηση και εφαρμογή αλλαγών;
   General Settings:
-    General Settings: 'Γενικά'
-    Fallback to Non-Preferred Backend on Failure: 'Εναλλαγή σε μη προτιμώμενο σύστημα υποστήριξης σε περίπτωση αποτυχίας'
-    Enable Search Suggestions: 'Ενεργοποίηση προτάσεων αναζήτησης'
-    Default Landing Page: 'Προεπιλεγμένη σελίδα προορισμού'
-    Locale Preference: 'Προτιμήσεις γλώσσας'
-    Preferred API Backend:
-      Preferred API Backend: 'Προτιμώμενο σύστημα (API)'
-      Local API: 'Τοπική διεπαφή προγραμματισμού εφαρμογών (API)'
-      Invidious API: 'Διεπαφή προγραμματισμού εφαρμογής Invidious (*API)'
-    Video View Type:
-      Video View Type: 'Τύπος προβολής βίντεο'
-      Grid: 'Πλέγμα'
-      List: 'Λίστα'
-    Thumbnail Preference:
-      Thumbnail Preference: 'Προτίμηση μικρογραφιών'
-      Default: 'Προεπιλογή'
-      Beginning: 'Αρχή'
-      Middle: 'Μέση'
-      End: 'Τέλος'
-      Hidden: Κρυμμένο
-      Blur: 'Θάμπωμα'
-    Region for Trending: 'Περιοχή που καθορίζει την καρτέλα των τάσεων'
-        #! List countries
-    Check for Updates: Έλεγχος για ενημερώσεις
-    View all Invidious instance information: Δείτε όλες τις πληροφορίες προσβλητικών περιπτώσεων
-    System Default: Προεπιλογή συστήματος
-    Current Invidious Instance: Τρέχων στιγμιότυπο Invidious
-    The currently set default instance is {instance}: 'Το τρέχον προεπιλεγμένο στιγμιότυπο είναι {instance}'
-    No default instance has been set: Δεν έχει οριστεί κανένα προεπιλεγμένο στιγμιότυπο
-    External Link Handling:
-      External Link Handling: Χειρισμός εξωτερικών συνδέσμων
-      Open Link: Άνοιγμα συνδέσμου
-      Ask Before Opening Link: Ερώτηση πριν από το άνοιγμα του συνδέσμου
-      No Action: Καμία ενέργεια
-    Current instance will be randomized on startup: Η τρέχων διακομιστής θα τυχαιοποιηθεί κατά την εκκίνηση
-    Set Current Instance as Default: Ορίστε τον τρέχων διακομιστή ως προεπιλεγμένο
-    Clear Default Instance: Εκκαθάριση Προεπιλεγμένου διακομιστή
+    General Settings: Γενικά
+    Check for Updates: "Έλεγχος για ενημερώσεις"
+    Fallback to Non-Preferred Backend on Failure: "Εναλλαγή σε μη προτιμώμενο σύστημα υποστήριξης σε περίπτωση αποτυχίας"
+    Enable Search Suggestions: "Ενεργοποίηση προτάσεων αναζήτησης"
+    Open Deep Links In New Window: "Άνοιγμα URL που πέρασαν στο OpenTubeX σε ένα νέο παράθυρο"
     Auto Load Next Page:
-      Label: Αυτόματη φόρτωση επόμενης σελίδας
-      Tooltip: Φόρτωση πρόσθετων σελίδων και σχολίων αυτόματα.
-    Open Deep Links In New Window: Άνοιγμα URL που πέρασαν στο OpenTubeX σε ένα νέο παράθυρο
-    Minimize to system tray: Ελαχιστοποίηση στη γραμμή εργασιών
+      Label: "Αυτόματη φόρτωση επόμενης σελίδας"
+    Default Landing Page: "Προεπιλεγμένη σελίδα προορισμού"
+    Locale Preference: "Προτιμήσεις γλώσσας"
+    System Default: "Προεπιλογή συστήματος"
+    Preferred API Backend:
+      Preferred API Backend: "Προτιμώμενο σύστημα (API)"
+      Local API: Τοπική διεπαφή προγραμματισμού εφαρμογών (API)
+      Invidious API: Διεπαφή προγραμματισμού εφαρμογής Invidious (*API)
+    Video View Type:
+      Video View Type: "Τύπος προβολής βίντεο"
+      Grid: Πλέγμα
+      List: Λίστα
+    Thumbnail Preference:
+      Thumbnail Preference: "Προτίμηση μικρογραφιών"
+      Default: Προεπιλογή
+      Beginning: Αρχή
+      Middle: Μέση
+      End: Τέλος
+      Hidden: Κρυμμένο
+      Blur: Θάμπωμα
+    Current Invidious Instance: Τρέχων στιγμιότυπο Invidious
+    "The currently set default instance is {instance}": Το τρέχον προεπιλεγμένο στιγμιότυπο είναι {instance}
+    No default instance has been set: Δεν έχει οριστεί κανένα προεπιλεγμένο στιγμιότυπο
+    Current instance will be randomized on startup: Η τρέχων διακομιστής θα τυχαιοποιηθεί κατά την εκκίνηση
+    Set Current Instance as Default: "Ορίστε τον τρέχων διακομιστή ως προεπιλεγμένο"
+    Clear Default Instance: "Εκκαθάριση Προεπιλεγμένου διακομιστή"
+    View all Invidious instance information: Δείτε όλες τις πληροφορίες προσβλητικών περιπτώσεων
+    Region for Trending: "Περιοχή που καθορίζει την καρτέλα των τάσεων"
+    #! List countries
+    External Link Handling:
+      External Link Handling: "Χειρισμός εξωτερικών συνδέσμων"
+      Open Link: "Άνοιγμα συνδέσμου"
+      Ask Before Opening Link: "Ερώτηση πριν από το άνοιγμα του συνδέσμου"
+      No Action: "Καμία ενέργεια"
   Theme Settings:
-    Theme Settings: 'Θέματα'
-    Match Top Bar with Main Color: 'Αντιστοίχηση Κύριου Χρώματος με την Μπάρα Κορυφής'
+    Theme Settings: Θέματα
+    Expand Side Bar by Default: "Ανάπτυξη της πλευρικής μπάρας από προεπιλογή"
+    Disable Smooth Scrolling: "Απενεργοποίηση ομαλής κύλισης"
+    UI Scale: "Κλίμακα διεπαφής χρήστη"
+    Hide Side Bar Labels: "Απόκρυψη ετικετών πλευρικής μπάρας"
+    Hide OpenTubeX Header Logo: "Απόκρυψη Λογότυπου Κεφαλίδας OpenTubeX"
     Base Theme:
-      Base Theme: 'Βασικό Θέμα'
-      Black: 'Μαύρο'
-      Dark: 'Σκοτεινό'
-      Light: 'Φωτεινό'
-      Dracula: 'Δράκουλας'
+      Base Theme: Βασικό Θέμα
+      Black: Μαύρο
+      Dark: Σκοτεινό
       System Default: Προεπιλογή Συστήματος
+      Light: Φωτεινό
+      Dracula: Δράκουλας
+      Catppuccin Frappe: Catppuccin Frappe
+      Catppuccin Latte: Catppuccin Latte
       Catppuccin Mocha: Catppuccin Mocha
       Pastel Pink: Παστέλ Ρόζ
       Hot Pink: Έντονο ροζ
+      Nordic: Σκανδιναβικό
       Gruvbox Dark: Gruvbox Σκούρο
       Gruvbox Light: Gruvbox Ανοιχτό
-      Solarized Light: Solarized Ανοιχτό
-      Catppuccin Frappe: Catppuccin Frappe
-      Nordic: Σκανδιναβικό
       Solarized Dark: Solarized Σκούρο
+      Solarized Light: Solarized Ανοιχτό
       Everforest Dark Hard: Everforest Σκούρο Έντονο
       Everforest Dark Medium: Everforest Σκούρο Μέτριο
       Everforest Dark Low: Everforest Σκούρο Απαλό
       Everforest Light Hard: Everforest Ανοιχτό Έντονο
       Everforest Light Medium: Everforest Ανοιχτό Μέτριο
       Everforest Light Low: Everforest Ανοιχτό Απαλό
-      Catppuccin Latte: Catppuccin Latte
     Main Color Theme:
-      Main Color Theme: 'Κύριο Χρώμα Θέματος'
-      Red: 'Κόκκινο'
-      Pink: 'Ροζ'
-      Purple: 'Μωβ'
-      Deep Purple: 'Βαθύ Μωβ'
-      Indigo: 'Μωβ-μπλε (Indigo)'
-      Blue: 'Μπλε'
-      Light Blue: 'Γαλάζιο'
-      Cyan: 'Κυανό'
-      Teal: 'Τιρκουάζ'
-      Green: 'Πράσινο'
-      Light Green: 'Ανοιχτό Πράσινο'
-      Lime: 'Λαχανί'
-      Yellow: 'Κίτρινο'
-      Amber: 'Χρυσοκίτρινο'
-      Orange: 'Πορτοκαλί'
-      Deep Orange: 'Βαθύ Πορτοκαλί'
-      Dracula Cyan: 'Dracula Κυανό'
-      Dracula Green: 'Dracula Πράσινο'
-      Dracula Orange: 'Dracula Πορτοκαλί'
-      Dracula Pink: 'Dracula Ροζ'
-      Dracula Purple: 'Dracula Μωβ'
-      Dracula Red: 'Dracula Κόκκινο'
-      Dracula Yellow: 'Dracula Κίτρινο'
-      Catppuccin Mocha Teal: Catppuccin Mocha Τιρκουάζ
-      Catppuccin Mocha Green: Catppuccin Mocha Πράσινο
-      Catppuccin Mocha Sky: Catppuccin Mocha Ουρανός
-      Catppuccin Mocha Blue: Catppuccin Mocha Μπλε
-      Catppuccin Mocha Sapphire: Catppuccin Mocha Ζαφείρι
-      Catppuccin Mocha Lavender: Catppuccin Mocha Λεβάντα
+      Main Color Theme: Κύριο Χρώμα Θέματος
+      Red: Κόκκινο
+      Pink: Ροζ
+      Purple: Μωβ
+      Deep Purple: Βαθύ Μωβ
+      Indigo: Μωβ-μπλε (Indigo)
+      Blue: Μπλε
+      Light Blue: Γαλάζιο
+      Cyan: Κυανό
+      Teal: Τιρκουάζ
+      Green: Πράσινο
+      Light Green: Ανοιχτό Πράσινο
+      Lime: Λαχανί
+      Yellow: Κίτρινο
+      Amber: Χρυσοκίτρινο
+      Orange: Πορτοκαλί
+      Deep Orange: Βαθύ Πορτοκαλί
+      Dracula Cyan: Dracula Κυανό
+      Dracula Green: Dracula Πράσινο
+      Dracula Orange: Dracula Πορτοκαλί
+      Dracula Pink: Dracula Ροζ
+      Dracula Purple: Dracula Μωβ
+      Dracula Red: Dracula Κόκκινο
+      Dracula Yellow: Dracula Κίτρινο
+      Catppuccin Frappe Rosewater: Catppuccin Frappe Ροδόνερο
+      Catppuccin Frappe Flamingo: Catppuccin Frappe Φλαμίνγκο
+      Catppuccin Frappe Pink: Catppuccin Frappe Ροζ
+      Catppuccin Frappe Mauve: Catppuccin Frappe Μωβ
+      Catppuccin Frappe Red: Catppuccin Frappe Κόκκινο
+      Catppuccin Frappe Maroon: Catppuccin Frappe Καφέ
+      Catppuccin Frappe Peach: Catppuccin Frappe Ροδακινί
+      Catppuccin Frappe Yellow: Catppuccin Frappe Κίτρινο
+      Catppuccin Frappe Green: Catppuccin Frappe Πράσινο
+      Catppuccin Frappe Teal: Catppuccin Frappe Τιρκουάζ
+      Catppuccin Frappe Sky: Catppuccin Frappe Ουρανός
+      Catppuccin Frappe Sapphire: Catppuccin Frappe Ζαφείρι
+      Catppuccin Frappe Blue: Catppuccin Frappe Μπλε
+      Catppuccin Frappe Lavender: Catppuccin Frappe Λεβάντα
+      Catppuccin Latte Mauve: Catppuccin Latte Μωβ
+      Catppuccin Latte Red: Catppuccin Latte Κόκκινο
       Catppuccin Mocha Rosewater: Catppuccin Mocha Ροδόνερο
       Catppuccin Mocha Flamingo: Catppuccin Mocha Φλαμίνγκο
       Catppuccin Mocha Pink: Catppuccin Mocha Ροζ
@@ -316,19 +364,13 @@ Settings:
       Catppuccin Mocha Maroon: Catppuccin Mocha Καφέ
       Catppuccin Mocha Peach: Catppuccin Mocha Ροδακινί
       Catppuccin Mocha Yellow: Catppuccin Mocha Κίτρινο
-      Catppuccin Frappe Rosewater: Catppuccin Frappe Ροδόνερο
-      Catppuccin Frappe Flamingo: Catppuccin Frappe Φλαμίνγκο
-      Catppuccin Frappe Pink: Catppuccin Frappe Ροζ
-      Catppuccin Frappe Lavender: Catppuccin Frappe Λεβάντα
-      Gruvbox Light Purple: Gruvbox Ανοιχτό Μωβ
+      Catppuccin Mocha Green: Catppuccin Mocha Πράσινο
+      Catppuccin Mocha Teal: Catppuccin Mocha Τιρκουάζ
+      Catppuccin Mocha Sky: Catppuccin Mocha Ουρανός
+      Catppuccin Mocha Sapphire: Catppuccin Mocha Ζαφείρι
+      Catppuccin Mocha Blue: Catppuccin Mocha Μπλε
+      Catppuccin Mocha Lavender: Catppuccin Mocha Λεβάντα
       Gruvbox Dark Green: Gruvbox Σκούρο Πράσινο
-      Catppuccin Frappe Peach: Catppuccin Frappe Ροδακινί
-      Catppuccin Frappe Blue: Catppuccin Frappe Μπλε
-      Catppuccin Frappe Red: Catppuccin Frappe Κόκκινο
-      Catppuccin Frappe Maroon: Catppuccin Frappe Καφέ
-      Catppuccin Frappe Yellow: Catppuccin Frappe Κίτρινο
-      Catppuccin Frappe Teal: Catppuccin Frappe Τιρκουάζ
-      Catppuccin Frappe Sapphire: Catppuccin Frappe Ζαφείρι
       Gruvbox Dark Yellow: Gruvbox Σκούρο Κίτρινο
       Gruvbox Dark Blue: Gruvbox Σκούρο Μπλε
       Gruvbox Dark Purple: Gruvbox Σκούρο Μωβ
@@ -336,24 +378,22 @@ Settings:
       Gruvbox Dark Orange: Gruvbox Σκούρο Πορτοκαλί
       Gruvbox Light Red: Gruvbox Ανοιχτό Κόκκινο
       Gruvbox Light Blue: Gruvbox Ανοιχτό Μπλε
+      Gruvbox Light Purple: Gruvbox Ανοιχτό Μωβ
       Gruvbox Light Orange: Gruvbox Ανοιχτό Πορτοκαλί
-      Catppuccin Frappe Green: Catppuccin Frappe Πράσινο
-      Catppuccin Frappe Sky: Catppuccin Frappe Ουρανός
-      Catppuccin Frappe Mauve: Catppuccin Frappe Μωβ
-      Solarized Green: Solarized Πράσινο
       Solarized Yellow: Solarized Κίτρινο
       Solarized Orange: Solarized Πορτοκαλί
-      Solarized Cyan: Solarized Κυανό
       Solarized Red: Solarized Κόκκινο
       Solarized Magenta: Solarized Ματζέντα
+      Solarized Violet: Solarized Βιολετί
       Solarized Blue: Solarized Μπλε
+      Solarized Cyan: Solarized Κυανό
+      Solarized Green: Solarized Πράσινο
+      Everforest Dark Red: Everforest Σκούρο Κόκκινο
+      Everforest Dark Orange: Everforest Σκούρο Πορτοκαλί
       Everforest Dark Yellow: Everforest Σκούρο Κίτρινο
       Everforest Dark Green: Everforest Σκούρο Πράσινο
       Everforest Dark Aqua: Everforest Σκούρο Γαλαζοπράσινο
       Everforest Dark Blue: Everforest Σκούρο Μπλε
-      Solarized Violet: Solarized Βιολετί
-      Everforest Dark Red: Everforest Σκούρο Κόκκινο
-      Everforest Dark Orange: Everforest Σκούρο Πορτοκαλί
       Everforest Dark Purple: Everforest Σκούρο Μωβ
       Everforest Light Red: Everforest Ανοιχτό Κόκκινο
       Everforest Light Orange: Everforest Ανοιχτό Πορτοκαλί
@@ -362,798 +402,728 @@ Settings:
       Everforest Light Aqua: Everforest Ανοιχτό Γαλαζοπράσινο
       Everforest Light Blue: Everforest Ανοιχτό Μπλε
       Everforest Light Purple: Everforest Ανοιχτό Μωβ
-      Catppuccin Latte Mauve: Catppuccin Latte Μωβ
-      Catppuccin Latte Red: Catppuccin Latte Κόκκινο
-    Secondary Color Theme: 'Δευτερεύων Χρώμα Θέματος'
-        #* Main Color Theme
-    UI Scale: Κλίμακα διεπαφής χρήστη
-    Expand Side Bar by Default: Ανάπτυξη της πλευρικής μπάρας από προεπιλογή
-    Disable Smooth Scrolling: Απενεργοποίηση ομαλής κύλισης
-    Hide Side Bar Labels: Απόκρυψη ετικετών πλευρικής μπάρας
-    Hide OpenTubeX Header Logo: Απόκρυψη Λογότυπου Κεφαλίδας OpenTubeX
+    Secondary Color Theme: Δευτερεύων Χρώμα Θέματος
+  #* Main Color Theme
   Player Settings:
-    Player Settings: 'Πρόγραμμα αναπαραγωγής'
-    Play Next Video: 'Αναπαραγωγή Προτεινόμενου Βίντεο'
-    Turn on Subtitles by Default: 'Ενεργοποίηση υπότιτλων από προεπιλογή'
-    Autoplay Videos: 'Εκκίνηση Αυτόματης αναπαραγωγής βίντεο'
-    Proxy Videos Through Invidious: 'Βίντεο μέσω του διακομιστή μεσολάβησης Invidious'
-    Autoplay Playlists: 'Αυτόματη αναπαραγωγή Βίντεο λίστας αναπαραγωγής'
-    Enable Theatre Mode by Default: 'Ενεργοποίηση λειτουργίας κινηματογράφου από προεπιλογή'
-    Default Volume: 'Προεπιλεγμένο επίπεδο έντασης'
-    Default Playback Rate: 'Προεπιλεγμένη ταχύτητα αναπαραγωγής'
-    Default Media Format:
-      Dash Formats: 'Dash Μορφή'
-      Legacy Formats: 'Παλαιότερες Μορφές Αναπαρωγής'
-      Audio Formats: 'Μορφές Ήχου'
-      Default Media Format: Προεπιλεγμένη μορφή πολυμέσων
-    Default Quality:
-      Default Quality: 'Προεπιλεγμένη ποιότητα ήχου'
-      Auto: 'Αυτόματα'
-      144p: '144p'
-      240p: '240p'
-      360p: '360p'
-      480p: '480p'
-      720p: '720p'
-      1080p: '1080p'
-      1440p: '1440p'
-      4k: '4k'
-      8k: '8k'
-    Next Video Interval: Αντίστροφη μέτρηση αυτόματης αναπαραγωγής
-    Scroll Volume Over Video Player: Αυξομείωση έντασης ήχου με κύλιση πάνω στο πρόγραμμα αναπαραγωγής βίντεο
-    Display Play Button In Video Player: Εμφάνιση του κουμπιού αναπαραγωγής στο πρόγραμμα αναπαραγωγής βίντεο
-    Scroll Playback Rate Over Video Player: Ποσοστό Αναπαραγωγής Κύλισης Πάνω Από Το Πρόγραμμα Αναπαραγωγής Βίντεο
-    Fast-Forward / Rewind Interval: Διάστημα Γρήγορης προώθησης / Επανατύλιξης
-    Max Video Playback Rate: Μέγιστος ρυθμός αναπαραγωγής βίντεο
-    Video Playback Rate Interval: Διάστημα ρυθμού αναπαραγωγής βίντεο
-    Screenshot:
-      Error:
-        Forbidden Characters: Απαγορευμένοι Χαρακτήρες
-        Empty File Name: Κενό Όνομα Αρχείου
-      Enable: Ενεργοποίηση Στιγμιότυπου οθόνης
-      Quality Label: Ποιότητα Στιγμιότυπου Οθόνης
-      Modes:
-        Ask Path: Ερώτηση για Αποθήκευση Φακέλου
-        Save To Folder: Αποθήκευση σε Φάκελο
-        Clipboard: Αντιγραφή στο πρόχειρο
-      Folder Button: Επιλέξτε φάκελο
-      Folder Label: Φάκελος Στιγμιότυπου Οθόνης
-      File Name Label: Μοτίβο ονόματος αρχείου
-      File Name Tooltip: Μπορείτε να χρησιμοποιήσετε μεταβλητές παρακάτω. %Y Έτος 4 ψηφία. %M Μήνας 2 ψηφία. %D ψηφία ημέρας 2. %H Ώρα 2 ψηφία. %N Λεπτά 2 ψηφία. %S Δεύτερα 2 ψηφία. %T χιλιοστού του δευτερολέπτου 3 ψηφία. %s Βίντεο δεύτερο. %t Βίντεο χιλιοστού του δευτερολέπτου 3 ψηφία. %i Αναγνωριστικό Βίντεο.
-      Format Label: Μορφή Στιγμιότυπου Οθόνης
-      Mode: Λειτουργία Στιγμιότυπου Οθόνης
-    Skip by Scrolling Over Video Player: Παράλειψη με Κύλιση στο Πρόγραμμα Αναπαραγωγής Βίντεο
-    Enter Fullscreen on Display Rotate: Μετάβαση στην Πλήρη Οθόνη κατά την Περιστροφή Οθόνης
+    Player Settings: Πρόγραμμα αναπαραγωγής
+    Play Next Video: "Αναπαραγωγή Προτεινόμενου Βίντεο"
+    Autoplay Playlists: "Αυτόματη αναπαραγωγή Βίντεο λίστας αναπαραγωγής"
+    Autoplay Videos: "Εκκίνηση Αυτόματης αναπαραγωγής βίντεο"
+    Turn on Subtitles by Default: "Ενεργοποίηση υπότιτλων από προεπιλογή"
+    Proxy Videos Through Invidious: "Βίντεο μέσω του διακομιστή μεσολάβησης Invidious"
     Default Viewing Mode:
-      Full Screen: Πλήρης Οθόνη
-      Picture in Picture: Εικόνα σε εικόνα
       Theater: Θέατρο
-      Default Viewing Mode: Προεπιλεγμένη λειτουργία προβολής
-      External Player: Εξωτερικός αναπαραγωγέας ({externalPlayerName})
-      Full Window (Always On): Πλήρες Παράθυρο (Πάντα Ενεργοποιημένο)
-      Full Screen (Always On): Πλήρης Οθόνη (Πάντα Ενεργοποιημένο)
+      Default Viewing Mode: "Προεπιλεγμένη λειτουργία προβολής"
+      Full Screen: "Πλήρης Οθόνη"
+      Picture in Picture: Εικόνα σε εικόνα
+      External Player: "Εξωτερικός αναπαραγωγέας ({externalPlayerName})"
+      Full Window (Always On): "Πλήρες Παράθυρο (Πάντα Ενεργοποιημένο)"
+      Full Screen (Always On): "Πλήρης Οθόνη (Πάντα Ενεργοποιημένο)"
       Tooltip: Οι περισσότερες προεπιλεγμένες λειτουργίες προβολής εφαρμόζονται μόνο στην αρχή κάθε συνεδρίας παρακολούθησης. Οι αλλαγές που γίνονται κατά τη διάρκεια της συνεδρίας παραμένουν σε ισχύ μέχρι τη λήξη της. Οι λειτουργίες προβολής που παραμένουν πάντα ενεργές εφαρμόζονται κάθε φορά που μεταβαίνετε σε ένα νέο βίντεο, ανεξάρτητα από τυχόν αλλαγές στη λειτουργία προβολής που έγιναν κατά την παρακολούθηση του προηγούμενου βίντεο.
-    Autoplay Interruption Timer: Χρονοδιακόπτης διακοπής αυτόματης αναπαραγωγής
-  Privacy Settings:
-    Privacy Settings: 'Ιδιωτικότητα'
-    Remember History: 'Διατήρηση Ιστορικού Παρακολούθησης'
-    Save Watched Progress: 'Αποθήκευση προόδου βίντεο'
-    Clear Search Cache: 'Εκκαθάριση της προσωρινής μνήμης αναζήτησης'
-    Are you sure you want to clear out your search cache?: 'Είστε βέβαιοι ότι θέλετε να εκκαθαρίσετε την προσωρινή μνήμη αναζήτησης;'
-    Search cache has been cleared: 'Η προσωρινή μνήμη αναζήτησης είναι πλέον κενή'
-    Remove Watch History: 'Διαγραφή ιστορικού παρακολούθησης'
-    Are you sure you want to remove your entire watch history?: 'Είστε βέβαιοι ότι θέλετε να διαγράψετε όλο το ιστορικό σας;'
-    Watch history has been cleared: 'Το ιστορικό παρακολούθησης είναι πλέον κενό'
-    Remove All Subscriptions / Profiles: 'Διαγράψτε όλες τις συνδρομές/Προφίλ'
-    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: 'Είστε βέβαιοι ότι θέλετε να καταργήσετε όλες τις συνδρομές και τα προφίλ; Αυτό δεν μπορεί να αναιρεθεί.'
-    Save Watched Videos With Last Viewed Playlist: Αποθήκευση Βίντεο που Παρακολουθήσατε Με τη Λίστα Αναπαραγωγής Τελευταίας Προβολής
-    Are you sure you want to remove all your playlists?: Είστε σίγουροι ότι θέλετε να αφαιρέσετε όλες τις λίστες αναπαραγωγής σας;
-    Remove All Playlists: Κατάργηση όλων των λιστών αναπαραγωγής
-    Watched Progress Saving Mode:
+    Scroll Volume Over Video Player: "Αυξομείωση έντασης ήχου με κύλιση πάνω στο πρόγραμμα αναπαραγωγής βίντεο"
+    Scroll Playback Rate Over Video Player: "Ποσοστό Αναπαραγωγής Κύλισης Πάνω Από Το Πρόγραμμα Αναπαραγωγής Βίντεο"
+    Skip by Scrolling Over Video Player: "Παράλειψη με Κύλιση στο Πρόγραμμα Αναπαραγωγής Βίντεο"
+    Display Play Button In Video Player: "Εμφάνιση του κουμπιού αναπαραγωγής στο πρόγραμμα αναπαραγωγής βίντεο"
+    Enter Fullscreen on Display Rotate: Μετάβαση στην Πλήρη Οθόνη κατά την Περιστροφή Οθόνης
+    Next Video Interval: "Αντίστροφη μέτρηση αυτόματης αναπαραγωγής"
+    Autoplay Interruption Timer: "Χρονοδιακόπτης διακοπής αυτόματης αναπαραγωγής"
+    Fast-Forward / Rewind Interval: "Διάστημα Γρήγορης προώθησης / Επανατύλιξης"
+    Default Volume: "Προεπιλεγμένο επίπεδο έντασης"
+    Default Playback Rate: "Προεπιλεγμένη ταχύτητα αναπαραγωγής"
+    Max Video Playback Rate: "Μέγιστος ρυθμός αναπαραγωγής βίντεο"
+    Video Playback Rate Interval: "Διάστημα ρυθμού αναπαραγωγής βίντεο"
+    Default Media Format:
+      Default Media Format: "Προεπιλεγμένη μορφή πολυμέσων"
+      Dash Formats: "Dash Μορφή"
+      Legacy Formats: "Παλαιότερες Μορφές Αναπαρωγής"
+      Audio Formats: "Μορφές Ήχου"
+    Default Quality:
+      Default Quality: "Προεπιλεγμένη ποιότητα ήχου"
+      Auto: Αυτόματα
+      144p: 144p
+      240p: 240p
+      360p: 360p
+      480p: 480p
+      720p: 720p
+      1080p: 1080p
+      1440p: 1440p
+      4k: 4k
+      8k: 8k
+    Screenshot:
+      Enable: "Ενεργοποίηση Στιγμιότυπου οθόνης"
+      Mode: "Λειτουργία Στιγμιότυπου Οθόνης"
       Modes:
-        Auto: Αυτόματο
-        Never: Ποτέ
-        Semi-auto: Ημι-αυτόματο
-      Tooltip: Αυτόματη = Αποθήκευση σε κάθε έξοδο από τη σελίδα βίντεο, όταν το βίντεο τελειώνει και παρουσιαστεί σφάλμα (π.χ. λήξη ratelimited και λήξη περιόδου παρακολούθησης). Ημιαυτόματο = Όπως το Αυτόματο, εκτός από την έξοδο από τη σελίδα βίντεο και δυνατότητα αποθήκευσης της προόδου με μη αυτόματο τρόπο μέσω ενός κουμπιού που ονομάζεται Αποθήκευση προόδου παρακολούθησης, το οποίο βρίσκεται κάτω από το πρόγραμμα αναπαραγωγής βίντεο.
-    All playlists have been removed: Όλες οι λίστες αναπαραγωγής έχουν αφαιρεθεί
-    Clear Search History and Cache: Εκκαθάριση ιστορικού αναζήτησης και μνήμης
-    Are you sure you want to clear out your search history and cache?: Είστε σίγουροι ότι θέλετε να διαγράψετε το ιστορικό αναζήτησης και την προσωρινή μνήμη cache;
-    Search history and cache have been cleared: Το ιστορικό αναζήτησης και η προσωρινή μνήμη έχουν εκκαθαριστεί
-    Remember Search History: Διατήρηση Ιστορικού Αναζήτησης
-  Subscription Settings:
-    Subscription Settings: 'Συνδρομές'
-    Fetch Feeds from RSS: 'Φόρτωση τροφοδοσίας RSS'
-    'Limit the number of videos displayed for each channel': Περιορίστε τον αριθμό των βίντεο που εμφανίζονται για κάθε κανάλι
-    Confirm Before Unsubscribing: Επιβεβαίωση πριν από τη Απεγραφή
-    To: Προς
-  Data Settings:
-    Data Settings: 'Δεδομένα'
-    Select Export Type: 'Επιλογή Τρόπου Εξαγωγής'
-    Import Subscriptions: 'Εισαγωγή Συνδρομών'
-    Export Subscriptions: 'Εξαγωγή Συνδρομών'
-    Export OpenTubeX: 'Εξαγωγή για OpenTubeX'
-    Export YouTube: 'Εξαγωγή για Youtube'
-    Export NewPipe: 'Εξαγωγή για NewPipe'
-    Import History: 'Εισαγωγή Ιστορικού'
-    Export History: 'Εξαγωγή Ιστορικού'
-    Profile object has insufficient data, skipping item: 'Ένα αντικείμενο προφίλ έχει λανθασμένα δεδομένα, παράληψη του εξής αντικειμένου'
-    All subscriptions and profiles have been successfully imported: 'Η εισαγωγή όλων των συνδρομών και των προφίλ έχει γίνει με επιτυχία'
-    All subscriptions have been successfully imported: 'Η εισαγωγή των συνδρομών έχει γίνει με επιτυχία'
-    Invalid subscriptions file: 'Μη συμβατό/έγκυρο αρχείο συνδρομών'
-    Invalid history file: 'Μη συμβατό/έγκυρο αρχείο Ιστορικού'
-    Subscriptions have been successfully exported: 'Η εξαγωγή των συνδρομών έχει γίνει με επιτυχία'
-    History object has insufficient data, skipping item: 'Ένα αντικείμενο ιστορικού έχει εσφαλμένα δεδομένα, παράληψη του εξής στοιχείου'
-    All watched history has been successfully imported: 'Το ιστορικό σας έχει εισαχθεί με επιτυχία'
-    All watched history has been successfully exported: 'Το ιστορικό σας έχει εξαχθεί με επιτυχία'
-    Unable to read file: 'Αδύνατη η προσπέλαση του αρχείου'
-    Unable to write file: 'Αδύνατη εγγραφή του αρχείου'
-    Unknown data key: 'Άγνωστο κλειδί δεδομένων'
-    How do I import my subscriptions?: 'Πως γίνεται η εισαγωγή των συνδρομών μου;'
-    Manage Subscriptions: Διαχείριση συνδρομών
-    Import Playlists: Εισαγωγή λιστών αναπαραγωγής
-    Export Playlists: Εξαγωγή Λιστών Αναπαραγωγής
-    Playlist insufficient data: Ανεπαρκή δεδομένα για τη λίστα αναπαραγωγής "{playlist}", γίνεται παράκαμψη του αντικειμένου
-    All playlists has been successfully exported: Όλες οι λίστες αναπαραγωγής έχουν εξαχθεί με επιτυχία
-    Subscription File: Αρχείο Συνδρομής
-    History File: Αρχείο Ιστορικού
-    Playlist File: Αρχείο Λίστας Αναπαραγωγής
-
-    Export Playlists For Older OpenTubeX Versions:
-      Label: Εξαγωγή λιστών αναπαραγωγής για παλαιότερες εκδόσεις OpenTubeX
-      Tooltip: "Αυτή η επιλογή εξάγει βίντεο από όλες τις λίστες αναπαραγωγής σε μία λίστα αναπαραγωγής με το όνομα “Αγαπημένα”.\nΠώς να εξάγετε & να εισάγετε βίντεο σε λίστες αναπαραγωγής για μια παλαιότερη έκδοση του OpenTubeX:\n1. Εξάγετε τις λίστες αναπαραγωγής σας με ενεργοποιημένη αυτή την επιλογή.\n 2. Διαγράψτε όλες τις υπάρχουσες λίστες αναπαραγωγής σας χρησιμοποιώντας την επιλογή Κατάργηση όλων των λιστών αναπαραγωγής στις Ρυθμίσεις απορρήτου.\n 3. Εκκινήστε την παλαιότερη έκδοση του OpenTubeX και εισαγάγετε τις εξαχθείσες λίστες αναπαραγωγής.\""
-    Search history file: Αρχείο ιστορικού αναζήτησης
-    Search history: Ιστορικό αναζήτησης
-    Import search history: Εισαγωγή ιστορικού αναζήτησης
-    Export search history: Εξαγωγή ιστορικού αναζήτησης
-    All search history has been successfully imported: Όλο το ιστορικό αναζήτησης έχει εισαχθεί με επιτυχία
-    All search history has been successfully exported: Όλο το ιστορικό αναζήτησης έχει εξαχθεί με επιτυχία
-    Settings File: Αρχείο Ρυθμίσεων
-    Import Settings: Εισαγωγή ρυθμίσεων
-    Export Settings: Εξαγωγή Ρυθμίσεων
-    Settings Tooltip: Ρυθμίσεις που εξαρτώνται από τον χρήστη/το λειρουργικό σύστημα ή είναι πειραματικές δεν μπορούν να εισαχθούν ή εξαχθούν (π.χ. proxy, external player, φάκελος στιγμιότυπων)
-    All settings have been successfully imported: Όλες οι ρυθμίσεις εισήχθηκαν με επιτυχία
-    All settings have been successfully exported: Όλες οι ρυθμίσεις εξήχθηκαν με επιτυχία
-    Setting object has insufficient data, skipping item: Ρύθμιση αντικειμένου έχει ανεπαρκή δεδομένα, παράλειψη στοιχείου
-    Unknown setting key: "Άγνωστο κλειδί ρύθμισης: {key}"
-    Non-transferable setting key: "Μη μεταβιβάσιμο κλειδί ρύθμισης: {key}"
-  Distraction Free Settings:
-    Distraction Free Settings: Χωρίς απόσπαση
-    Hide Live Chat: Απόκρυψη Ζωντανής συνομιλίας
-    Hide Popular Videos: Απόκρυψη δημοφιλών βίντεο
-    Hide Trending Videos: Απόκρυψη των βίντεο Τάσεις
-    Hide Recommended Videos: Απόκρυψη προτεινόμενων Βίντεο
-    Hide Comment Likes: Απόκρυψη των "μου αρέσει" από τα σχόλια
-    Hide Video Likes And Dislikes: Απόκρυψη μπάρας "μου αρέσει/δεν μου αρέσει"
-    Hide Channel Subscribers: Απόκρυψη συνδρομών καναλιού
-    Hide Video Views: Απόκρυψη προβολών βίντεο
-    Hide Active Subscriptions: Απόκρυψη ενεργών συνδρομών
-    Hide Playlists: Απόκρυψη λιστών αναπαραγωγής
-    Hide Live Streams: Απόκρυψη Ζωντανών Ροών
-    Hide Sharing Actions: Απόκρυψη Ενεργειών Κοινής Χρήσης
-    Hide Videos on Watch: 'Απόκρυψη των βίντεο κατά την αναπαραγωγή'
-    Hide Channels: Απόκρυψη Βίντεο Από Κανάλια
-    Hide Upcoming Premieres: Απόκρυψη Επερχόμενων Πρεμιέρων
-    Hide Channels Placeholder: Αναγνωριστικό καναλιού
-    Hide Comments: Απόκρυψη Σχολίων
-    Hide Chapters: Απόκρυψη Κεφαλαίων
-    Hide Video Description: Απόκρυψη Περιγραφής Βίντεο
-    Display Titles Without Excessive Capitalisation: Εμφάνιση τίτλων χωρίς υπερβολική κεφαλαιοποίηση και στίξη
-    Sections:
-      Side Bar: Πλαϊνή Μπάρα
-      Channel Page: Σελίδα Καναλιού
-      Watch Page: Σελίδα Παρακολούθησης
-      General: Γενικά
-      Subscriptions Page: Σελίδα Συνδρομών
-    Hide Featured Channels: Απόκρυψη Προτεινόμενων Καναλιών
-    Hide Channel Playlists: Απόκρυψη καναλιών " λίστες αναπαραγωγής" καρτέλα
-    Hide Channel Shorts: Απόκρυψη καναλιού " Σύντομες" καρτέλα
-    Hide Channel Releases: Απόκρυψη καναλιού " Kυκλοφοριών" καρτέλα
-    Hide Channel Podcasts: Απόκρυψη καναλιού " Πόντκαστ" καρτέλα
-    Hide Subscriptions Videos: Απόκρυψη Βίντεο Συνδρομών
-    Hide Subscriptions Shorts: Απόκρυψη Shorts Συνδρομών
-    Hide Subscriptions Live: Απόκρυψη Live Συνδρομών
-    Hide Profile Pictures in Comments: Απόκρυψη Εικόνων Προφίλ στα Σχόλια
-    Hide Channels Invalid: Το αναγνωριστικό καναλιού που δόθηκε δεν ήταν έγκυρο
-    Hide Channels Disabled Message: Ορισμένα κανάλια αποκλείστηκαν με χρήση αναγνωριστικού και δεν υποβλήθηκαν σε επεξεργασία. Η λειτουργία μπλοκάρεται κατά την ενημέρωση αυτών των αναγνωριστικών
-    Hide Channels Already Exists: Το αναγνωριστικό καναλιού υπάρχει ήδη
-    Hide Channels API Error: Σφάλμα κατά την ανάκτηση χρήστη με το παρεχόμενο αναγνωριστικό. Ελέγξτε ξανά εάν το αναγνωριστικό είναι σωστό.
-    Hide Videos, Playlists and Channels Containing Text Placeholder: Λέξη, τμήμα λέξης ή φράση
-    Hide Videos, Playlists and Channels Containing Text: Απόκρυψη βίντεο και λιστών αναπαραγωγής που περιέχουν κείμενο
-    Hide Channel Courses: Απόκρυψη της καρτέλας «Μαθήματα» του καναλιού
-    Hide Channel Home: Απόκρυψη της καρτέλας «Αρχική σελίδα» του καναλιού
-    Show Added Items: Εμφάνιση προστιθέμενων στοιχείων
-    Hide Subscriptions Posts: Απόκρυψη αναρτήσεων συνδρομών
-    Hide Channel Posts: Απόκρυψη καρτέλας "Αναρτήσεις" καναλιού
-    Add: Προσθήκη
-    Remove: Αφαίρεση
-  The app needs to restart for changes to take effect. Restart and apply change?: Η εφαρμογή πρέπει να κάνει επανεκκίνηση για να εφαρμοστούν οι αλλαγές. Επανεκκίνηση και εφαρμογή αλλαγών;
-  Proxy Settings:
-    Error getting network information. Is your proxy configured properly?: Σφάλμα κατά τη λήψη πληροφοριών δικτύου. Ο διακομιστής μεσολάβησης έχει ρυθμιστεί σωστά;
-    City: Πόλη
-    Region: Περιοχή
-    Country: Χώρα
-    Ip: Πρωτόκολλο Διαδικτύου (Ip)
-    Your Info: Τα στοιχεία σας
-    Test Proxy: Έλεγχος Διακομιστή Μεσολάβησης
-    Clicking on Test Proxy will send a request to: Κάνοντας κλικ στο Έλεγχος Διακομιστή Μεσολάβησης θα στείλετε ένα αίτημα στο
-    Proxy Port Number: Αριθμός θύρας διακομιστή μεσολάβησης
-    Proxy Host: Κεντρικός υπολογιστής μεσολάβησης
-    Proxy Protocol: Πρωτόκολλο μεσολάβησης
-    Enable Tor / Proxy: Ενεργοποίηση Tor / Proxy
-    Proxy Settings: Διακομιστής μεσολάβησης
-    Proxy Warning: Το OpenTubeX δεν διαθέτει ενσωματωμένο διακομιστή μεσολάβησης, αλλά μπορεί να συνδεθεί σε έναν εξωτερικό διακομιστή μεσολάβησης, όπως έναν που εκτελείται στο μηχάνημά σας, όπως το Tor, ή έναν εξωτερικό διακομιστή μεσολάβησης, όπως ένας διακομιστής μεσολάβησης SOCKS5 που παρέχεται από ορισμένα VPN. Εάν είναι ενεργοποιημένο, βεβαιωθείτε ότι ο διακομιστής μεσολάβησης/το Tor έχει ρυθμιστεί σωστά, αλλιώς το OpenTubeX δεν θα μπορεί να αντλήσει δεδομένα.
-    Proxy Username: Όνομα χρήστη διακομιστή μεσολάβησης
-    Proxy Password: Κωδικός πρόσβασης διακομιστή μεσολάβησης
+        Ask Path: "Ερώτηση για Αποθήκευση Φακέλου"
+        Save To Folder: "Αποθήκευση σε Φάκελο"
+        Clipboard: "Αντιγραφή στο πρόχειρο"
+      Format Label: "Μορφή Στιγμιότυπου Οθόνης"
+      Quality Label: "Ποιότητα Στιγμιότυπου Οθόνης"
+      Folder Label: "Φάκελος Στιγμιότυπου Οθόνης"
+      Folder Button: "Επιλέξτε φάκελο"
+      File Name Label: "Μοτίβο ονόματος αρχείου"
+      File Name Tooltip: Μπορείτε να χρησιμοποιήσετε μεταβλητές παρακάτω. %Y Έτος 4 ψηφία. %M Μήνας 2 ψηφία. %D ψηφία ημέρας 2. %H Ώρα 2 ψηφία. %N Λεπτά 2 ψηφία. %S Δεύτερα 2 ψηφία. %T χιλιοστού του δευτερολέπτου 3 ψηφία. %s Βίντεο δεύτερο. %t Βίντεο χιλιοστού του δευτερολέπτου 3 ψηφία. %i Αναγνωριστικό Βίντεο.
+      Error:
+        Forbidden Characters: "Απαγορευμένοι Χαρακτήρες"
+        Empty File Name: "Κενό Όνομα Αρχείου"
   External Player Settings:
-    External Player Settings: Εξωτερικό πρόγραμμα αναπαραγωγής
-    External Player: Εξωτερικό πρόγραμμα αναπαραγωγής
-    Ignore Unsupported Action Warnings: Παράβλεψη προειδοποιήσεων μη υποστηριζόμενων ενεργειών
+    External Player Settings: "Εξωτερικό πρόγραμμα αναπαραγωγής"
+    External Player: "Εξωτερικό πρόγραμμα αναπαραγωγής"
+    Ignore Unsupported Action Warnings: "Παράβλεψη προειδοποιήσεων μη υποστηριζόμενων ενεργειών"
+    Ignore Default Arguments: "Αγνοήστε τα προεπιλεγμένα επιχειρήματα"
     Custom External Player Executable: Εκτελέσιμο εξωτερικού προγράμματος αναπαραγωγής
     Custom External Player Arguments: Προσαρμοσμένα ορίσματα εξωτερικού προγράμματος αναπαραγωγής
     Players:
       None:
         Name: Κανένα
-    Ignore Default Arguments: Αγνοήστε τα προεπιλεγμένα επιχειρήματα
+  Privacy Settings:
+    Privacy Settings: Ιδιωτικότητα
+    Remember History: "Διατήρηση Ιστορικού Παρακολούθησης"
+    Remember Search History: "Διατήρηση Ιστορικού Αναζήτησης"
+    Save Watched Progress: "Αποθήκευση προόδου βίντεο"
+    Watched Progress Saving Mode:
+      Modes:
+        Auto: Αυτόματο
+        Semi-auto: Ημι-αυτόματο
+        Never: Ποτέ
+      Tooltip: "Αυτόματη = Αποθήκευση σε κάθε έξοδο από τη σελίδα βίντεο, όταν το βίντεο τελειώνει και παρουσιαστεί σφάλμα (π.χ. λήξη ratelimited και λήξη περιόδου παρακολούθησης). Ημιαυτόματο = Όπως το Αυτόματο, εκτός από την έξοδο από τη σελίδα βίντεο και δυνατότητα αποθήκευσης της προόδου με μη αυτόματο τρόπο μέσω ενός κουμπιού που ονομάζεται Αποθήκευση προόδου παρακολούθησης, το οποίο βρίσκεται κάτω από το πρόγραμμα αναπαραγωγής βίντεο."
+    Save Watched Videos With Last Viewed Playlist: "Αποθήκευση Βίντεο που Παρακολουθήσατε Με τη Λίστα Αναπαραγωγής Τελευταίας Προβολής"
+    Clear Search History and Cache: "Εκκαθάριση ιστορικού αναζήτησης και μνήμης"
+    Are you sure you want to clear out your search history and cache?: Είστε σίγουροι ότι θέλετε να διαγράψετε το ιστορικό αναζήτησης και την προσωρινή μνήμη cache;
+    Search history and cache have been cleared: Το ιστορικό αναζήτησης και η προσωρινή μνήμη έχουν εκκαθαριστεί
+    Remove Watch History: "Διαγραφή ιστορικού παρακολούθησης"
+    Are you sure you want to remove your entire watch history?: Είστε βέβαιοι ότι θέλετε να διαγράψετε όλο το ιστορικό σας;
+    Watch history has been cleared: Το ιστορικό παρακολούθησης είναι πλέον κενό
+    Remove All Subscriptions / Profiles: "Διαγράψτε όλες τις συνδρομές/Προφίλ"
+    Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: Είστε βέβαιοι ότι θέλετε να καταργήσετε όλες τις συνδρομές και τα προφίλ; Αυτό δεν μπορεί να αναιρεθεί.
+    Remove All Playlists: "Κατάργηση όλων των λιστών αναπαραγωγής"
+    All playlists have been removed: Όλες οι λίστες αναπαραγωγής έχουν αφαιρεθεί
+    Are you sure you want to remove all your playlists?: Είστε σίγουροι ότι θέλετε να αφαιρέσετε όλες τις λίστες αναπαραγωγής σας;
+  Subscription Settings:
+    Subscription Settings: Συνδρομές
+    Fetch Feeds from RSS: "Φόρτωση τροφοδοσίας RSS"
+    'Limit the number of videos displayed for each channel': 'Περιορίστε τον αριθμό των βίντεο που εμφανίζονται για κάθε κανάλι'
+    To: Προς
+    Confirm Before Unsubscribing: "Επιβεβαίωση πριν από τη Απεγραφή"
+  Distraction Free Settings:
+    Distraction Free Settings: "Χωρίς απόσπαση"
+    Sections:
+      Side Bar: "Πλαϊνή Μπάρα"
+      Subscriptions Page: "Σελίδα Συνδρομών"
+      Channel Page: "Σελίδα Καναλιού"
+      Watch Page: "Σελίδα Παρακολούθησης"
+      General: Γενικά
+    Hide Video Views: "Απόκρυψη προβολών βίντεο"
+    Hide Video Likes And Dislikes: "Απόκρυψη μπάρας \"μου αρέσει/δεν μου αρέσει\""
+    Hide Channel Subscribers: "Απόκρυψη συνδρομών καναλιού"
+    Hide Comment Likes: "Απόκρυψη των \"μου αρέσει\" από τα σχόλια"
+    Hide Recommended Videos: "Απόκρυψη προτεινόμενων Βίντεο"
+    Hide Playlists: "Απόκρυψη λιστών αναπαραγωγής"
+    Hide Live Chat: "Απόκρυψη Ζωντανής συνομιλίας"
+    Hide Active Subscriptions: "Απόκρυψη ενεργών συνδρομών"
+    Hide Comments: "Απόκρυψη Σχολίων"
+    Hide Profile Pictures in Comments: "Απόκρυψη Εικόνων Προφίλ στα Σχόλια"
+    Display Titles Without Excessive Capitalisation: "Εμφάνιση τίτλων χωρίς υπερβολική κεφαλαιοποίηση και στίξη"
+    Hide Live Streams: "Απόκρυψη Ζωντανών Ροών"
+    Hide Upcoming Premieres: "Απόκρυψη Επερχόμενων Πρεμιέρων"
+    Hide Sharing Actions: "Απόκρυψη Ενεργειών Κοινής Χρήσης"
+    Hide Videos on Watch: "Απόκρυψη των βίντεο κατά την αναπαραγωγή"
+    Hide Chapters: "Απόκρυψη Κεφαλαίων"
+    Hide Channels: "Απόκρυψη Βίντεο Από Κανάλια"
+    Hide Channels Disabled Message: Ορισμένα κανάλια αποκλείστηκαν με χρήση αναγνωριστικού και δεν υποβλήθηκαν σε επεξεργασία. Η λειτουργία μπλοκάρεται κατά την ενημέρωση αυτών των αναγνωριστικών
+    Hide Channels Placeholder: Αναγνωριστικό καναλιού
+    Hide Channels Invalid: Το αναγνωριστικό καναλιού που δόθηκε δεν ήταν έγκυρο
+    Hide Channels API Error: Σφάλμα κατά την ανάκτηση χρήστη με το παρεχόμενο αναγνωριστικό. Ελέγξτε ξανά εάν το αναγνωριστικό είναι σωστό.
+    Hide Channels Already Exists: Το αναγνωριστικό καναλιού υπάρχει ήδη
+    Hide Featured Channels: "Απόκρυψη Προτεινόμενων Καναλιών"
+    Hide Channel Playlists: "Απόκρυψη καναλιών \" λίστες αναπαραγωγής\" καρτέλα"
+    Hide Channel Posts: "Απόκρυψη καρτέλας \"Αναρτήσεις\" καναλιού"
+    Hide Channel Home: "Απόκρυψη της καρτέλας «Αρχική σελίδα» του καναλιού"
+    Hide Channel Shorts: "Απόκρυψη καναλιού \" Σύντομες\" καρτέλα"
+    Hide Channel Podcasts: "Απόκρυψη καναλιού \" Πόντκαστ\" καρτέλα"
+    Hide Channel Releases: "Απόκρυψη καναλιού \" Kυκλοφοριών\" καρτέλα"
+    Hide Channel Courses: "Απόκρυψη της καρτέλας «Μαθήματα» του καναλιού"
+    Hide Videos, Playlists and Channels Containing Text: "Απόκρυψη βίντεο και λιστών αναπαραγωγής που περιέχουν κείμενο"
+    Hide Videos, Playlists and Channels Containing Text Placeholder: Λέξη, τμήμα λέξης ή φράση
+    Hide Subscriptions Videos: "Απόκρυψη Βίντεο Συνδρομών"
+    Hide Subscriptions Shorts: "Απόκρυψη Shorts Συνδρομών"
+    Hide Subscriptions Live: "Απόκρυψη Live Συνδρομών"
+    Hide Subscriptions Posts: "Απόκρυψη αναρτήσεων συνδρομών"
+    Show Added Items: "Εμφάνιση προστιθέμενων στοιχείων"
+    Add: Προσθήκη
+    Remove: Αφαίρεση
+  Data Settings:
+    Data Settings: Δεδομένα
+    Select Export Type: "Επιλογή Τρόπου Εξαγωγής"
+    Import Subscriptions: "Εισαγωγή Συνδρομών"
+    Subscription File: "Αρχείο Συνδρομής"
+    History File: "Αρχείο Ιστορικού"
+    Playlist File: "Αρχείο Λίστας Αναπαραγωγής"
+    Search history file: Αρχείο ιστορικού αναζήτησης
+    Settings File: "Αρχείο Ρυθμίσεων"
+    Export Subscriptions: "Εξαγωγή Συνδρομών"
+    Export OpenTubeX: Εξαγωγή για OpenTubeX
+    Export YouTube: Εξαγωγή για Youtube
+    Export NewPipe: Εξαγωγή για NewPipe
+    Import History: "Εισαγωγή Ιστορικού"
+    Export History: "Εξαγωγή Ιστορικού"
+    Import Playlists: "Εισαγωγή λιστών αναπαραγωγής"
+    Export Playlists: "Εξαγωγή Λιστών Αναπαραγωγής"
+    Search history: Ιστορικό αναζήτησης
+    Import search history: Εισαγωγή ιστορικού αναζήτησης
+    Export search history: Εξαγωγή ιστορικού αναζήτησης
+    Import Settings: "Εισαγωγή ρυθμίσεων"
+    Export Settings: "Εξαγωγή Ρυθμίσεων"
+    Settings Tooltip: Ρυθμίσεις που εξαρτώνται από τον χρήστη/το λειρουργικό σύστημα ή είναι πειραματικές δεν μπορούν να εισαχθούν ή εξαχθούν (π.χ. proxy, external player, φάκελος στιγμιότυπων)
+    Profile object has insufficient data, skipping item: Ένα αντικείμενο προφίλ έχει λανθασμένα δεδομένα, παράληψη του εξής αντικειμένου
+    All subscriptions and profiles have been successfully imported: Η εισαγωγή όλων των συνδρομών και των προφίλ έχει γίνει με επιτυχία
+    All subscriptions have been successfully imported: Η εισαγωγή των συνδρομών έχει γίνει με επιτυχία
+    Invalid subscriptions file: Μη συμβατό/έγκυρο αρχείο συνδρομών
+    Invalid history file: Μη συμβατό/έγκυρο αρχείο Ιστορικού
+    Subscriptions have been successfully exported: Η εξαγωγή των συνδρομών έχει γίνει με επιτυχία
+    History object has insufficient data, skipping item: Ένα αντικείμενο ιστορικού έχει εσφαλμένα δεδομένα, παράληψη του εξής στοιχείου
+    All watched history has been successfully imported: Το ιστορικό σας έχει εισαχθεί με επιτυχία
+    All watched history has been successfully exported: Το ιστορικό σας έχει εξαχθεί με επιτυχία
+    Playlist insufficient data: Ανεπαρκή δεδομένα για τη λίστα αναπαραγωγής "{playlist}", γίνεται παράκαμψη του αντικειμένου
+    All playlists has been successfully exported: Όλες οι λίστες αναπαραγωγής έχουν εξαχθεί με επιτυχία
+    All search history has been successfully imported: Όλο το ιστορικό αναζήτησης έχει εισαχθεί με επιτυχία
+    All search history has been successfully exported: Όλο το ιστορικό αναζήτησης έχει εξαχθεί με επιτυχία
+    All settings have been successfully imported: Όλες οι ρυθμίσεις εισήχθηκαν με επιτυχία
+    All settings have been successfully exported: Όλες οι ρυθμίσεις εξήχθηκαν με επιτυχία
+    Unable to read file: Αδύνατη η προσπέλαση του αρχείου
+    Unable to write file: Αδύνατη εγγραφή του αρχείου
+    Unknown data key: Άγνωστο κλειδί δεδομένων
+    Setting object has insufficient data, skipping item: Ρύθμιση αντικειμένου έχει ανεπαρκή δεδομένα, παράλειψη στοιχείου
+    Unknown setting key: 'Άγνωστο κλειδί ρύθμισης: {key}'
+    Non-transferable setting key: 'Μη μεταβιβάσιμο κλειδί ρύθμισης: {key}'
+    How do I import my subscriptions?: Πως γίνεται η εισαγωγή των συνδρομών μου;
+  Proxy Settings:
+    Proxy Warning: Το OpenTubeX δεν διαθέτει ενσωματωμένο διακομιστή μεσολάβησης, αλλά μπορεί να συνδεθεί σε έναν εξωτερικό διακομιστή μεσολάβησης, όπως έναν που εκτελείται στο μηχάνημά σας, όπως το Tor, ή έναν εξωτερικό διακομιστή μεσολάβησης, όπως ένας διακομιστής μεσολάβησης SOCKS5 που παρέχεται από ορισμένα VPN. Εάν είναι ενεργοποιημένο, βεβαιωθείτε ότι ο διακομιστής μεσολάβησης/το Tor έχει ρυθμιστεί σωστά, αλλιώς το OpenTubeX δεν θα μπορεί να αντλήσει δεδομένα.
+    Proxy Settings: Διακομιστής μεσολάβησης
+    Enable Tor / Proxy: "Ενεργοποίηση Tor / Proxy"
+    Proxy Protocol: "Πρωτόκολλο μεσολάβησης"
+    Proxy Host: "Κεντρικός υπολογιστής μεσολάβησης"
+    Proxy Port Number: Αριθμός θύρας διακομιστή μεσολάβησης
+    Proxy Username: "Όνομα χρήστη διακομιστή μεσολάβησης"
+    Proxy Password: "Κωδικός πρόσβασης διακομιστή μεσολάβησης"
+    Clicking on Test Proxy will send a request to: "Κάνοντας κλικ στο Έλεγχος Διακομιστή Μεσολάβησης θα στείλετε ένα αίτημα στο"
+    Test Proxy: "Έλεγχος Διακομιστή Μεσολάβησης"
+    Your Info: "Τα στοιχεία σας"
+    Ip: Πρωτόκολλο Διαδικτύου (Ip)
+    Country: Χώρα
+    Region: Περιοχή
+    City: Πόλη
+    Error getting network information. Is your proxy configured properly?: Σφάλμα κατά τη λήψη πληροφοριών δικτύου. Ο διακομιστής μεσολάβησης έχει ρυθμιστεί σωστά;
   SponsorBlock Settings:
+    SponsorBlock Settings: SponsorBlock
     Enable SponsorBlock: Ενεργοποίηση του SponsorBlock
-    Notify when sponsor segment is skipped: Εμφάνιση ειδοποιήσεων μετά την παράλειψη κάθε τμήματος
-    SponsorBlock Settings: 'SponsorBlock'
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': Διεύθυνση URL του API του SponsorBlock (Η προεπιλογή είναι https://sponsor.ajay.app)
-    Skip Options:
-      Skip Option: Επιλογή Παράλειψης
-      Do Nothing: Να Μην Γίνει Τίποτα
-      Auto Skip: Αυτόματη Παράλειψη
-      Show In Seek Bar: Εμφάνιση Στη Γραμμή Αναζήτησης
-      Prompt To Skip: Προτροπή Για Παράλειψη
-    Category Color: Χρώμα Κατηγορίας
-    UseDeArrowTitles: Χρήση Τίτλων Βίντεο DeArrow
-    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow Μικρογραφία Generator API Url (Η προεπιλογή είναι https://dearrow-thumb.ajay.app)
+    Notify when sponsor segment is skipped: Εμφάνιση ειδοποιήσεων μετά την παράλειψη κάθε τμήματος
+    UseDeArrowTitles: "Χρήση Τίτλων Βίντεο DeArrow"
     UseDeArrowThumbnails: Χρήση DeArrow για μικρογραφίες
+    'DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)': DeArrow Μικρογραφία Generator API Url (Η προεπιλογή είναι https://dearrow-thumb.ajay.app)
+    Skip Options:
+      Skip Option: "Επιλογή Παράλειψης"
+      Auto Skip: "Αυτόματη Παράλειψη"
+      Show In Seek Bar: "Εμφάνιση Στη Γραμμή Αναζήτησης"
+      Prompt To Skip: "Προτροπή Για Παράλειψη"
+      Do Nothing: "Να Μην Γίνει Τίποτα"
+    Category Color: "Χρώμα Κατηγορίας"
+  Parental Control Settings:
+    Parental Control Settings: "Γονικός Έλεγχος"
+    Hide Unsubscribe Button: "Απόκρυψη Κουμπιού Απεγγραφής"
+    Hide Uploader on Watch page: "Απόκρυψη καναλιού στη σελίδα αναπαραγωγής"
+    Show Family Friendly Only: "Εμφάνιση Μόνο Για Οικογένειες"
+    Hide Search Bar: "Απόκρυψη Μπάρας Αναζήτησης"
+  Experimental Settings:
+    Experimental Settings: Πειραματικές Ρυθμίσεις
+    Warning: Αυτές οι ρυθμίσεις είναι πειραματικές, ενδέχεται να προκαλέσουν σφάλματα όταν είναι ενεργοποιημένες. Συνιστάται ιδιαίτερα η δημιουργία αντιγράφων ασφαλείας. Χρησιμοποιήστε το με δική σας ευθύνη!
+    Replace HTTP Cache: "Αντικατάσταση HTTP Cache"
   Password Dialog:
-    Enter Password To Unlock: Εισαγάγετε τον κωδικό πρόσβασης για να ξεκλειδώσετε τις ρυθμίσεις
     Password: Κωδικός πρόσβασης
+    Enter Password To Unlock: Εισαγάγετε τον κωδικό πρόσβασης για να ξεκλειδώσετε τις ρυθμίσεις
   Password Settings:
     Password Settings: Κωδικού πρόσβασης
-    Set Password: Ορίστε Κωδικό πρόσβασης
     Set Password To Prevent Access: Ορίστε έναν κωδικό πρόσβασης για να αποτρέψετε την πρόσβαση στις ρυθμίσεις
-    Remove Password: Κατάργηση Κωδικού πρόσβασης
-  Experimental Settings:
-    Replace HTTP Cache: Αντικατάσταση HTTP Cache
-    Warning: Αυτές οι ρυθμίσεις είναι πειραματικές, ενδέχεται να προκαλέσουν σφάλματα όταν είναι ενεργοποιημένες. Συνιστάται ιδιαίτερα η δημιουργία αντιγράφων ασφαλείας. Χρησιμοποιήστε το με δική σας ευθύνη!
-    Experimental Settings: Πειραματικές Ρυθμίσεις
-  Parental Control Settings:
-    Parental Control Settings: Γονικός Έλεγχος
-    Show Family Friendly Only: Εμφάνιση Μόνο Για Οικογένειες
-    Hide Unsubscribe Button: Απόκρυψη Κουμπιού Απεγγραφής
-    Hide Search Bar: Απόκρυψη Μπάρας Αναζήτησης
-    Hide Uploader on Watch page: Απόκρυψη καναλιού στη σελίδα αναπαραγωγής
-  Return to Settings Menu: Επιστροφή στο μενού ρυθμίσεων
-  Sort Settings Sections (A-Z): Ταξινόμηση τμημάτων ρυθμίσεων (A-Z)
+    Set Password: "Ορίστε Κωδικό πρόσβασης"
+    Remove Password: "Κατάργηση Κωδικού πρόσβασης"
 About:
   #On About page
-  About: 'Σχετικά με'
-  #& About
-  Donate: Δωρεά
-  these people and projects: αυτούς τους ανθρώπους και τα έργα
-  Credits: Μνείες
-  Translate: Μεταφράστε
-  room rules: κανόνες δωματίου
-  Chat on Matrix: Συνομιλία στο Matrix
-  Mastodon: Μάστοντον
-  Website: Ιστότοπος
-  Please check for duplicates before posting: Παρακαλώ ελέγξτε για διπλότυπα πριν δημοσιεύσετε
-  GitHub issues: Προβλήματα GitHub
-  Report a problem: Αναφορά προβλήματος
-  FAQ: Συχνές ερωτήσεις
-  OpenTubeX Wiki: OpenTubeX βίκι
-  Help: Βοήθεια
-  GitHub releases: Κυκλοφορίες GitHub
-  Downloads / Changelog: Λήψεις / Αρχείο καταγραφής αλλαγών
-  Source code: Πηγαίος κώδικας
+  About: Σχετικά με
   Beta: Βήτα
+  Source code: Πηγαίος κώδικας
+  "Licensed under the {licenseLink}": Διατίθεται υπό την άδεια {licenseLink}
+  AGPLv3: AGPLv3
+  GitHub releases: Κυκλοφορίες GitHub
+  Help: Βοήθεια
+  OpenTubeX Wiki: OpenTubeX βίκι
+  FAQ: Συχνές ερωτήσεις
   Discussions: Συζητήσεις
-  AGPLv3: 'AGPLv3'
-  Licensed under the {licenseLink}: Διατίθεται υπό την άδεια {licenseLink}
-  Please read the {roomRulesLink}: Παρακαλώ διαβάστε τους {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: Το OpenTubeX υποστηρίζεται από τους {creditsPageLink}
+  Report a problem: Αναφορά προβλήματος
+  GitHub issues: Προβλήματα GitHub
+  Please check for duplicates before posting: Παρακαλώ ελέγξτε για διπλότυπα πριν δημοσιεύσετε
+  Website: Ιστότοπος
+  Mastodon: Μάστοντον
+  Chat on Matrix: Συνομιλία στο Matrix
+  "Please read the {roomRulesLink}": Παρακαλώ διαβάστε τους {roomRulesLink}
+  room rules: κανόνες δωματίου
+  Translate: Μεταφράστε
+  Credits: Μνείες
+  "OpenTubeX is made possible by {creditsPageLink}": Το OpenTubeX υποστηρίζεται από τους {creditsPageLink}
+  these people and projects: αυτούς τους ανθρώπους και τα έργα
+  Donate: Δωρεά
 Profile:
-  Profile Select: 'Επιλογή Προφίλ'
-  All Channels: 'Όλα τα κανάλια'
-  Profile Manager: 'Διαχειριστής Προφίλ'
-  Create New Profile: 'Δημιουργία νέου Προφίλ'
-  Edit Profile: 'Επεξεργασία προφίλ'
-  Color Picker: 'Επιλογέας χρώματος'
-  Custom Color: 'Προσαρμοσμένο Χρώμα'
-  Profile Preview: 'Προεπισκόπηση προφίλ'
-  Create Profile: 'Δημιουργία Προφίλ'
-  Update Profile: 'Ενημέρωση προφίλ'
-  Make Default Profile: 'Επιλογή προεπιλεγμένου προφίλ'
-  Delete Profile: 'Διαγραφή προφίλ'
-  Are you sure you want to delete this profile?: 'Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτό το προφίλ;'
-  All subscriptions will also be deleted.: 'Επίσης θα διαγραφούν και όλες οι συνδρομές.'
-  Your profile name cannot be empty: 'Το όνομα του προφίλ σας δεν μπορεί να είναι άδειο'
-  Profile has been created: 'Το προφίλ σας έχει δημιουργηθεί'
-  Profile has been updated: 'Το προφίλ σας έχει ενημερωθεί'
-  Your default profile has been set to {profile}: 'Το {profile} έχει οριστεί ως το προεπιλεγμένο σας προφίλ'
-  Removed {profile} from your profiles: 'Το {profile} έχει αφαιρεθεί από τα προφίλ σας'
-  Your default profile has been changed to your primary profile: 'Το κύριο προφίλ σας έχει οριστεί ως το προεπιλεγμένο'
-  '{profile} is now the active profile': 'Το {profile} είναι τώρα το ενεργό προφίλ'
-  Subscription List: 'Λίστα Συνδρομών/Εγγραφών'
-  Other Channels: 'Άλλα κανάλια'
-  '{number} selected': '{number} επιλεγμένο'
-  Select All: 'Επιλογή όλων'
-  Select None: 'Επιλογή κανενός'
-  Delete Selected: 'Διαγραφή επιλεγμένου στοιχείου'
-  Add Selected To Profile: 'Προσθήκη επιλεγμένου στοιχείου στο προφίλ'
-  No channel(s) have been selected: 'Δεν έχει γίνει επιλογή κάποιου καναλιού'
-  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Αυτό είναι το κύριο προφίλ σας. Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια; Αυτά τα κανάλια θα διαγραφούν και από τα υπόλοιπα προφίλ σας.
-  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: 'Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια;  Αυτό δε θα διαγράψει το κανάλι από οποιοδήποτε άλλο προφίλ.'
-#On Channel Page
-  Profile Filter: Φίλτρο προφίλ
   Profile Settings: Προφίλ
   Toggle Profile List: Εναλλαγή Λίστας Προφίλ
-  Profile Name: Όνομα προφίλ
+  Profile Select: Επιλογή Προφίλ
+  Profile Filter: Φίλτρο προφίλ
+  All Channels: Όλα τα κανάλια
+  Profile Manager: Διαχειριστής Προφίλ
+  Create New Profile: Δημιουργία νέου Προφίλ
+  Edit Profile: Επεξεργασία προφίλ
   Edit Profile Name: Επεξεργασία ονόματος προφίλ
   Create Profile Name: Δημιουργία ονόματος προφίλ
-  Open Profile Dropdown: Ανοίξτε το αναπτυσσόμενο μενού προφίλ
+  Profile Name: Όνομα προφίλ
+  Color Picker: Επιλογέας χρώματος
+  Custom Color: Προσαρμοσμένο Χρώμα
+  Profile Preview: Προεπισκόπηση προφίλ
+  Create Profile: Δημιουργία Προφίλ
+  Update Profile: Ενημέρωση προφίλ
+  Make Default Profile: Επιλογή προεπιλεγμένου προφίλ
+  Delete Profile: Διαγραφή προφίλ
+  Are you sure you want to delete this profile?: Είστε βέβαιοι ότι θέλετε να διαγράψετε αυτό το προφίλ;
+  All subscriptions will also be deleted.: Επίσης θα διαγραφούν και όλες οι συνδρομές.
+  Your profile name cannot be empty: Το όνομα του προφίλ σας δεν μπορεί να είναι άδειο
+  Profile has been created: Το προφίλ σας έχει δημιουργηθεί
+  Profile has been updated: Το προφίλ σας έχει ενημερωθεί
+  "Your default profile has been set to {profile}": Το {profile} έχει οριστεί ως το προεπιλεγμένο σας προφίλ
+  "Removed {profile} from your profiles": Το {profile} έχει αφαιρεθεί από τα προφίλ σας
+  Your default profile has been changed to your primary profile: Το κύριο προφίλ σας έχει οριστεί ως το προεπιλεγμένο
+  '{profile} is now the active profile': 'Το {profile} είναι τώρα το ενεργό προφίλ'
+  Subscription List: Λίστα Συνδρομών/Εγγραφών
+  Other Channels: Άλλα κανάλια
+  '{number} selected': '{number} επιλεγμένο'
+  Select All: Επιλογή όλων
+  Select None: Επιλογή κανενός
+  Delete Selected: Διαγραφή επιλεγμένου στοιχείου
+  Add Selected To Profile: Προσθήκη επιλεγμένου στοιχείου στο προφίλ
+  No channel(s) have been selected: Δεν έχει γίνει επιλογή κάποιου καναλιού
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Αυτό είναι το κύριο προφίλ σας. Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια; Αυτά τα κανάλια θα διαγραφούν και από τα υπόλοιπα προφίλ σας.
+  Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κανάλια;  Αυτό δε θα διαγράψει το κανάλι από οποιοδήποτε άλλο προφίλ.
   Close Profile Dropdown: Κλείστε το αναπτυσσόμενο μενού προφίλ
+  Open Profile Dropdown: Ανοίξτε το αναπτυσσόμενο μενού προφίλ
   Go To Profile Manager: Μετάβαση στη Διαχείριση προφίλ
+#On Channel Page
 Channel:
-  Subscribe: 'Εγγραφή'
-  Unsubscribe: 'Απεγγραφή'
-  Channel has been removed from your subscriptions: 'Το κανάλι έχει καταργηθεί από τις Συνδρομές/Εγγραφές σας'
-  Removed subscription from {count} other channel(s): 'Αφαιρέθηκε η συνδρομή από {count} άλλα κανάλια'
-  Added channel to your subscriptions: 'Προστέθηκε κανάλι στις συνδρομές/εγγραφές σας'
-  Search Channel: 'Αναζήτηση στο κανάλι'
-  Your search results have returned 0 results: 'Τα αποτελέσματα της αναζήτησής σας έχουν επιστρέψει 0 αποτελέσματα'
+  Subscribe: Εγγραφή
+  Unsubscribe: Απεγγραφή
+  Channel has been removed from your subscriptions: Το κανάλι έχει καταργηθεί από τις Συνδρομές/Εγγραφές σας
+  "Removed subscription from {count} other channel(s)": Αφαιρέθηκε η συνδρομή από {count} άλλα κανάλια
+  Added channel to your subscriptions: Προστέθηκε κανάλι στις συνδρομές/εγγραφές σας
+  Search Channel: Αναζήτηση στο κανάλι
+  Your search results have returned 0 results: Τα αποτελέσματα της αναζήτησής σας έχουν επιστρέψει 0 αποτελέσματα
+  This channel does not exist: Αυτό το κανάλι δεν υπάρχει
+  This channel does not allow searching: Αυτό το κανάλι δεν επιτρέπει την αναζήτηση
+  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Αυτό το κανάλι έχει περιορισμό ηλικίας και προς το παρόν δεν μπορεί να προβληθεί στο OpenTubeX.
+  Channel Tabs: Καρτέλες Καναλιών
+  View All: Προβολή όλων
   Videos:
-    Videos: 'Βίντεο'
-    Sort Types:
-      Newest: 'Νεότερο'
-      Oldest: 'Παλαιότερο'
-      Most Popular: 'Τα πιο δημοφιλή'
+    Videos: Βίντεο
     This channel has videos but none could be displayed, try fetching more: Αυτό το κανάλι περιέχει βίντεο, αλλά δεν ήταν δυνατή η προβολή κανενός. Δοκιμάστε να ανακτήσετε περισσότερα
-    This channel does not currently have any videos: 'Αυτό το κανάλι δε διαθέτει προς το παρόν κάποιο βίντεο'
-  Playlists:
-    Playlists: 'Λίστες αναπαραγωγής'
-    This channel does not currently have any playlists: 'Αυτό το κανάλι δε διαθέτει προς το παρόν κάποια λίστα αναπαραγωγής'
     Sort Types:
-      Last Video Added: 'Τελευταίο βίντεο που προστέθηκε'
-      Newest: 'Νεότερο'
-      Oldest: 'Παλαιότερο'
+      Newest: Νεότερο
+      Oldest: Παλαιότερο
+      Most Popular: Τα πιο δημοφιλή
+    This channel does not currently have any videos: Αυτό το κανάλι δε διαθέτει προς το παρόν κάποιο βίντεο
+  Shorts:
+    This channel does not currently have any shorts: Αυτό το κανάλι δεν έχει προς το παρόν κανένα shorts
+  Live:
+    Live: Ζωντανά
+    This channel does not currently have any live streams: Αυτό το κανάλι δεν έχει προς το παρόν ζωντανές ροές
+  Playlists:
+    Playlists: Λίστες αναπαραγωγής
+    This channel does not currently have any playlists: Αυτό το κανάλι δε διαθέτει προς το παρόν κάποια λίστα αναπαραγωγής
+    Sort Types:
+      Last Video Added: Τελευταίο βίντεο που προστέθηκε
+      Newest: Νεότερο
+      Oldest: Παλαιότερο
+  Home:
+    Home: Αρχική σελίδα
+    View Playlist: Προβολή λίστας αναπαραγωγής
+  Podcasts:
+    Podcasts: Podcasts
+    This channel does not currently have any podcasts: Αυτό το κανάλι δεν έχει αυτήν τη στιγμή podcasts
+  Releases:
+    Releases: Κυκλοφορίες
+    This channel does not currently have any releases: Αυτό το κανάλι δεν έχει προς το παρόν κυκλοφορίες
+  Courses:
+    Courses: Μαθήματα
+    This channel does not currently have any courses: Αυτό το κανάλι δεν έχει προς το παρόν μαθήματα
   About:
-    About: 'Σχετικά με'
-    Channel Description: 'Περιγραφή καναλιού'
-    Featured Channels: 'Προτεινόμενα κανάλια'
+    About: Σχετικά με
+    Channel Description: Περιγραφή καναλιού
+    Links: Σύνδεσμοι
     Tags:
       Tags: Ετικέτες
       Search for: Αναζήτηση για «{tag}»
     Details: Λεπτομέριες
-    Location: Τοποθεσία
     Joined: Εγγράφηκαν
-    Links: Σύνδεσμοι
-  This channel does not allow searching: Αυτό το κανάλι δεν επιτρέπει την αναζήτηση
-  This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Αυτό το κανάλι έχει περιορισμό ηλικίας και προς το παρόν δεν μπορεί να προβληθεί στο OpenTubeX.
-  Channel Tabs: Καρτέλες Καναλιών
-  This channel does not exist: Αυτό το κανάλι δεν υπάρχει
+    Location: Τοποθεσία
+    Featured Channels: Προτεινόμενα κανάλια
   Posts:
     This channel currently does not have any posts: Αυτό το κανάλι προς το παρόν δεν έχει αναρτήσεις
-    Reveal Answers: Εμφάνιση Απαντήσεων
-    Hide Answers: Απόκρυψη Απαντήσεων
     votes: '{votes} ψήφοι'
     View Full Post: Προβολή πλήρους δημοσίευσης
-    Video hidden by OpenTubeX: Βίντεο κρυμμένο από OpenTubeX
-    Viewing Posts Only Supported By Invidious: Η προβολή αναρτήσεων υποστηρίζεται μόνο από το Invidious. Μεταβείτε στην καρτέλα της κοινότητας ενός καναλιού για να δείτε το περιεχόμενο εκεί χωρίς το Invidious.
-  Live:
-    Live: Ζωντανά
-    This channel does not currently have any live streams: Αυτό το κανάλι δεν έχει προς το παρόν ζωντανές ροές
-  Shorts:
-    This channel does not currently have any shorts: Αυτό το κανάλι δεν έχει προς το παρόν κανένα shorts
-  Releases:
-    Releases: Κυκλοφορίες
-    This channel does not currently have any releases: Αυτό το κανάλι δεν έχει προς το παρόν κυκλοφορίες
-  Podcasts:
-    Podcasts: Podcasts
-    This channel does not currently have any podcasts: Αυτό το κανάλι δεν έχει αυτήν τη στιγμή podcasts
-  Courses:
-    This channel does not currently have any courses: Αυτό το κανάλι δεν έχει προς το παρόν μαθήματα
-    Courses: Μαθήματα
-  Home:
-    View Playlist: Προβολή λίστας αναπαραγωγής
-    Home: Αρχική σελίδα
-  View All: Προβολή όλων
+    Reveal Answers: Εμφάνιση Απαντήσεων
+    Hide Answers: Απόκρυψη Απαντήσεων
 Video:
-  Mark As Watched: 'Επισήμανση ως παρακολουθημένο'
-  Remove From History: 'Κατάργηση από το ιστορικό'
-  Video has been marked as watched: 'Το βίντεο έχει επισημανθεί ως παρακολουθημένο'
-  Video has been removed from your history: 'Το βίντεο έχει καταργηθεί από το ιστορικό σας'
-  Open in YouTube: 'Άνοιγμα στο YouTube'
-  Copy YouTube Link: 'Αντιγραφή συνδέσμου YouTube'
-  Open YouTube Embedded Player: 'Άνοιγμα ενσωματωμένου προγράμματος αναπαραγωγής YouTube'
-  Copy YouTube Embedded Player Link: 'Αντιγραφή συνδέσμου του ενσωματωμένου προγράμματος αναπαραγωγής από το YouTube'
-  Open in Invidious: 'Άνοιγμα στο Invidious'
-  Copy Invidious Link: 'Αντιγραφή συνδέσμου Invidious'
-  Views: 'Προβολές'
-  Loop Playlist: 'Επανάληψη λίστας αναπαραγωγής'
-  Shuffle Playlist: 'Τυχαία σειρά στη λίστα αναπαραγωγής'
-  Reverse Playlist: 'Αντιστροφή της λίστας αναπαραγωγής'
-  Previous: 'Προηγούμενο'
-  Next: 'Επόμενο'
-  Watched: 'Παρακολουθήθηκε'
-  Autoplay: 'Αυτόματη αναπαραγωγή'
-  # As in a Live Video
-  Live: 'Ζωντανά'
-  Live Now: 'Ζωντανά τώρα'
-  Live Chat: 'Ζωντανή συνομιλία'
-  Enable Live Chat: 'Ενεργοποίηση Ζωντανής συνομιλίας'
-  Live Chat is currently not supported in this build.: 'Η ζωντανή συνομιλία δεν υποστηρίζεται προς το παρόν σε αυτήν την έκδοση.'
-  Live chat is enabled. Chat messages will appear here once sent.: 'Η ζωντανή συνομιλία είναι ενεργοποιημένη.  Τα μηνύματα συνομιλίας θα εμφανίζονται εδώ μόλις σταλούν.'
-  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': 'Η ζωντανή συνομιλία δεν υποστηρίζεται προς το παρόν με το Invidious API. Απαιτείται άμεση σύνδεση με το YouTube.'
+  IP block: 'Το YouTube έχει αποκλείσει τη διεύθυνση IP σας από την παρακολούθηση βίντεο. Προσπαθήστε να αλλάξετε VPN ή proxy.'
+  MembersOnly: Τα βίντεο μόνο για μέλη δεν μπορούν να παρακολουθηθούν με το OpenTubeX, καθώς απαιτούν σύνδεση στο Google και συνδρομή επί πληρωμή στο κανάλι του μεταφορτωτή.
+  AgeRestricted: Τα βίντεο με περιορισμούς ηλικίας δεν μπορούν να παρακολουθηθούν με το OpenTubeX, καθώς απαιτούν σύνδεση στο Google και χρήση ενός λογαριασμού YouTube που έχει επαληθευτεί ως προς την ηλικία.
+  DRMProtected: Τα βίντεο που προστατεύονται με DRM δεν μπορούν να αναπαραχθούν στο OpenTubeX, καθώς απαιτούν ιδιόκτητα εξαρτήματα κλειστού κώδικα. Αν θέλετε να παρακολουθήσετε αυτό το βίντεο, παρακαλούμε να το παρακολουθήσετε στον επίσημο ιστότοπο του YouTube σε ένα πρόγραμμα περιήγησης ιστού με δυνατότητα DRM.
+  More Options: Περισσότερες Επιλογές
+  Mark As Watched: Επισήμανση ως παρακολουθημένο
+  Remove From History: Κατάργηση από το ιστορικό
+  Video has been marked as watched: Το βίντεο έχει επισημανθεί ως παρακολουθημένο
+  Video has been removed from your history: Το βίντεο έχει καταργηθεί από το ιστορικό σας
+  Save Watched Progress: Αποθήκευση παρακολουθούμενης προόδου
+  Watched Progress Saved: Παρακολουθούμενη πρόοδος Αποθηκευμένη
+  Save Video: Αποθήκευση βίντεο
+  Video has been saved: Το βίντεο έχει αποθηκευτεί
+  Video has been removed from your saved list: Το βίντεο καταργήθηκε από την αποθηκευμένη λίστα σας
+  Open in YouTube: Άνοιγμα στο YouTube
+  Copy YouTube Link: Αντιγραφή συνδέσμου YouTube
+  Open YouTube Embedded Player: Άνοιγμα ενσωματωμένου προγράμματος αναπαραγωγής YouTube
+  Copy YouTube Embedded Player Link: Αντιγραφή συνδέσμου του ενσωματωμένου προγράμματος αναπαραγωγής από το YouTube
+  Open in Invidious: Άνοιγμα στο Invidious
+  Copy Invidious Link: Αντιγραφή συνδέσμου Invidious
+  Open Channel in YouTube: Άνοιγμα καναλιού στο YouTube
+  Copy YouTube Channel Link: Αντιγραφή συνδέσμου καναλιού YouTube
+  Open Channel in Invidious: Άνοιγμα καναλιού στο Invidious
+  Copy Invidious Channel Link: Αντιγραφή συνδέσμου καναλιού Invidious
+  Hide Channel: Απόκρυψη καναλιού
+  Unhide Channel: Εμφάνιση καναλιού
+  Views: Προβολές
+  Loop Playlist: Επανάληψη λίστας αναπαραγωγής
+  Shuffle Playlist: Τυχαία σειρά στη λίστα αναπαραγωγής
+  Reverse Playlist: Αντιστροφή της λίστας αναπαραγωγής
+  Collapse Playlist: Σύμπτυξη λίστας αναπαραγωγής
+  Expand Playlist: Επέκταση λίστας αναπαραγωγής
+  Previous: Προηγούμενο
+  Next: Επόμενο
+  Watched: Παρακολουθήθηκε
+  Autoplay: Αυτόματη αναπαραγωγή
+  Starting soon, please refresh the page to check again: Έναρξη σύντομα, παρακαλούμε κάντε ανανέωση της σελίδας για επανέλεγχο
+  Premieres: Πρεμιέρες
+  Upcoming: Επερχόμενο
+  Unlisted: Μη καταχωρημένο
+  AI: ΤΝ
+  Station: Σταθμός
+  Live: Ζωντανά
+  Live Now: Ζωντανά τώρα
+  Live Chat: Ζωντανή συνομιλία
+  Enable Live Chat: Ενεργοποίηση Ζωντανής συνομιλίας
+  Popout Live Chat: Αναδυόμενο παράθυρο συνομιλίας
+  Live Chat is currently not supported in this build.: Η ζωντανή συνομιλία δεν υποστηρίζεται προς το παρόν σε αυτήν την έκδοση.
+  Live chat is enabled. Chat messages will appear here once sent.: Η ζωντανή συνομιλία είναι ενεργοποιημένη.  Τα μηνύματα συνομιλίας θα εμφανίζονται εδώ μόλις σταλούν.
+  'Live Chat is currently not supported with the Invidious API. A direct connection to YouTube is required.': Η ζωντανή συνομιλία δεν υποστηρίζεται προς το παρόν με το Invidious API. Απαιτείται άμεση σύνδεση με το YouTube.
+  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': 'Η Zωντανή συνομιλία δεν είναι διαθέσιμη για αυτήν τη ροή. Μπορεί να έχει απενεργοποιηθεί από τον χρήστη.'
+  Show Super Chat Comment: Εμφάνιση Σχολίου Super Chat
+  Scroll to Bottom: Κύλιση προς τα Κάτω
   Published:
     In less than a minute: Σε λιγότερο από ένα λεπτό
-  Published on: 'Δημοσιεύθηκε στις'
-#& Videos
-  Starting soon, please refresh the page to check again: Έναρξη σύντομα, παρακαλούμε κάντε ανανέωση της σελίδας για επανέλεγχο
-  Copy Invidious Channel Link: Αντιγραφή συνδέσμου καναλιού Invidious
-  Copy YouTube Channel Link: Αντιγραφή συνδέσμου καναλιού YouTube
-  Started streaming on: Ξεκίνησε να μεταδίδει ζωντανά την
+  Published on: Δημοσιεύθηκε στις
   Streamed on: Μεταδίδεται ζωντανά σε
-  Open Channel in Invidious: Άνοιγμα καναλιού στο Invidious
-  Open Channel in YouTube: Άνοιγμα καναλιού στο YouTube
-  Video has been removed from your saved list: Το βίντεο καταργήθηκε από την αποθηκευμένη λίστα σας
-  Video has been saved: Το βίντεο έχει αποθηκευτεί
-  Save Video: Αποθήκευση βίντεο
+  Started streaming on: Ξεκίνησε να μεταδίδει ζωντανά την
+  DeArrow:
+    Show Original Details: Εμφάνιση Αρχικών Λεπτομερειών
+    Show Modified Details: Εμφάνιση Τροποποιημένων Λεπτομερειών
   Sponsor Block category:
-    intro: Παύση/Εισαγωγή με Animation
-    interaction: Υπενθύμιση Αλληλεπίδρασης (Εγγραφή)
     sponsor: Χορηγία
+    intro: Παύση/Εισαγωγή με Animation
     outro: Προτεινόμενα βίντεο καναλιών/Εύσημα
     self-promotion: Αφιλοκέρδεια/Προσωπική Προώθηση
+    interaction: Υπενθύμιση Αλληλεπίδρασης (Εγγραφή)
     music offtopic: 'Μουσική: Τμήμα χωρίς μουσική'
     recap: Προεπισκόπηση/Περίληψη
-    filler: Εφαπτόμενα/Αστεία
     hook: Δέλεαρ/Χαιρετισμοί
+    filler: Εφαπτόμενα/Αστεία
     highlight: Καλύτερη στιγμή
     exclusive access: Αποκλειστική Πρόσβαση
+  # Short labels used on the seekbar / skip notices (matches SponsorBlock extension)
   Sponsor Block category short:
     intro: Διάλειμμα
     interaction: Υπενθύμιση Αλληλεπίδρασης
     music offtopic: Χωρίς Μουσική
     filler: Εφαπτόμενα
   External Player:
-    video: βίντεο
     OpenInTemplate: Άνοιγμα σε {externalPlayer}
-    Unsupported Actions:
-      looping playlists: επανάληψη των λιστών αναπαραγωγής
-      starting video at offset: εκκίνηση βίντεο στη μετατόπιση
-      setting a playback rate: ρύθμιση ρυθμού αναπαραγωγής
-      opening playlists: άνοιγμα λιστών αναπαραγωγής
-      shuffling playlists: ανακάτεμα των λιστών αναπαραγωγής
-      opening specific video in a playlist (falling back to opening the video): άνοιγμα συγκεκριμένου βίντεο σε μια λίστα αναπαραγωγής (επιστροφή στο άνοιγμα του βίντεο)
-      reversing playlists: αντιστροφή λιστών αναπαραγωγής
+    video: βίντεο
     playlist: λίστα αναπαραγωγής
     OpeningTemplate: Άνοιγμα {videoOrPlaylist} σε {externalPlayer}...
     UnsupportedActionTemplate: 'Το {externalPlayer} δεν υποστηρίζει: {action}'
-  Show Super Chat Comment: Εμφάνιση Σχολίου Super Chat
-  Scroll to Bottom: Κύλιση προς τα Κάτω
-  Premieres: Πρεμιέρες
-  Upcoming: Επερχόμενο
-  'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': "Η Zωντανή συνομιλία δεν είναι διαθέσιμη για αυτήν τη ροή. Μπορεί να έχει απενεργοποιηθεί από τον χρήστη."
-  Unhide Channel: Εμφάνιση καναλιού
-  Hide Channel: Απόκρυψη καναλιού
-#& Playlists
-  Unlisted: Μη καταχωρημένο
+    Unsupported Actions:
+      starting video at offset: εκκίνηση βίντεο στη μετατόπιση
+      setting a playback rate: ρύθμιση ρυθμού αναπαραγωγής
+      opening playlists: άνοιγμα λιστών αναπαραγωγής
+      opening specific video in a playlist (falling back to opening the video): άνοιγμα συγκεκριμένου βίντεο σε μια λίστα αναπαραγωγής (επιστροφή στο άνοιγμα του βίντεο)
+      reversing playlists: αντιστροφή λιστών αναπαραγωγής
+      shuffling playlists: ανακάτεμα των λιστών αναπαραγωγής
+      looping playlists: επανάληψη των λιστών αναπαραγωγής
   Player:
+    TranslatedCaptionTemplate: '{language} (μεταφρασμένο από «{originalLanguage}»)'
+    Audio Tracks: Κομμάτια ήχου
     Autoplay is off: Η αυτόματη αναπαραγωγή είναι απενεργοποιημένη
     Autoplay is on: Η αυτόματη αναπαραγωγή είναι ενεργοποιημένη
-    Exit Full Window: Έξοδος πλήρους παραθύρου
-    Stats:
-      Video ID: 'Αναγνωριστικό βίντεο: {videoId}'
-      Player Dimensions: 'Διαστάσεις Αναπαραγωγέα: {width}x{height}'
-      CodecsVideoAudio: 'Κωδικοποιητές: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
-      Bandwidth: 'Εύρος ζώνης: {bandwidth} kbps'
-      Dropped Frames / Total Frames: 'Πεσμένα καρέ: {droppedFrames} / Σύνολο καρέ: {totalFrames}'
-      Stats: Στατιστικά στοιχεία
-      Media Formats: 'Μορφές πολυμέσων: {formats}'
-      Volume: 'Ήχος: {volumePercentage}%'
-      CodecsVideoAudioNoItags: 'Κωδικοποιητές: {videoCodec} / {audioCodec}'
-      CodecAudio: 'Κωδικοποιητής: {audioCodec} ({audioItag})'
-      Bitrate: 'Ρυθμός μετάδοσης δεδομένων: {bitrate} kbps'
-      Resolution: 'Διαστάσεις: {width}x{height}{''@''}{frameRate}'
-      Buffered: 'Αποθηκευμένη: {bufferedPercentage}%'
     Theatre Mode: Λειτουργία Θεάτρου
-    Full Window: Πλήρες Παράθυρο
-    Take Screenshot: Πάρτε στιγμιότυπο οθόνης
-    TranslatedCaptionTemplate: '{language} (μεταφρασμένο από «{originalLanguage}»)'
     Exit Theatre Mode: Έξοδος από λειτουργία θεάτρου
+    Full Window: Πλήρες Παράθυρο
+    Exit Full Window: Έξοδος πλήρους παραθύρου
+    Take Screenshot: Πάρτε στιγμιότυπο οθόνης
     Show Stats: Εμφάνιση στατιστικών στοιχείων
     Hide Stats: Απόκρυψη στατιστικών
-    Audio Tracks: Κομμάτια ήχου
-    Skipped segment: 'Παραλείφθηκε «{segmentCategory}»'
-    Playback will resume automatically when your connection comes back: Η αναπαραγωγή θα συνεχιστεί αυτόματα όταν επανέλθει η σύνδεσή σας.
+    Stats:
+      Stats: Στατιστικά στοιχεία
+      Video ID: 'Αναγνωριστικό βίντεο: {videoId}'
+      Media Formats: 'Μορφές πολυμέσων: {formats}'
+      Resolution: 'Διαστάσεις: {width}x{height}{''@''}{frameRate}'
+      Player Dimensions: 'Διαστάσεις Αναπαραγωγέα: {width}x{height}'
+      Bitrate: 'Ρυθμός μετάδοσης δεδομένων: {bitrate} kbps'
+      Volume: 'Ήχος: {volumePercentage}%'
+      Bandwidth: 'Εύρος ζώνης: {bandwidth} kbps'
+      Buffered: 'Αποθηκευμένη: {bufferedPercentage}%'
+      Dropped Frames / Total Frames: 'Πεσμένα καρέ: {droppedFrames} / Σύνολο καρέ: {totalFrames}'
+      CodecAudio: 'Κωδικοποιητής: {audioCodec} ({audioItag})'
+      CodecsVideoAudio: 'Κωδικοποιητές: {videoCodec} ({videoItag}) / {audioCodec} ({audioItag})'
+      CodecsVideoAudioNoItags: 'Κωδικοποιητές: {videoCodec} / {audioCodec}'
     You appear to be offline: Φαίνεται ότι είστε εκτός σύνδεσης.
-  MembersOnly: Τα βίντεο μόνο για μέλη δεν μπορούν να παρακολουθηθούν με το OpenTubeX, καθώς απαιτούν σύνδεση στο Google και συνδρομή επί πληρωμή στο κανάλι του μεταφορτωτή.
-  Save Watched Progress: Αποθήκευση παρακολουθούμενης προόδου
-  Watched Progress Saved: Παρακολουθούμενη πρόοδος Αποθηκευμένη
-  IP block: Το YouTube έχει αποκλείσει τη διεύθυνση IP σας από την παρακολούθηση βίντεο. Προσπαθήστε να αλλάξετε VPN ή proxy.
-  AgeRestricted: Τα βίντεο με περιορισμούς ηλικίας δεν μπορούν να παρακολουθηθούν με το OpenTubeX, καθώς απαιτούν σύνδεση στο Google και χρήση ενός λογαριασμού YouTube που έχει επαληθευτεί ως προς την ηλικία.
-  DeArrow:
-    Show Original Details: Εμφάνιση Αρχικών Λεπτομερειών
-    Show Modified Details: Εμφάνιση Τροποποιημένων Λεπτομερειών
-  More Options: Περισσότερες Επιλογές
-  DRMProtected: Τα βίντεο που προστατεύονται με DRM δεν μπορούν να αναπαραχθούν στο OpenTubeX, καθώς απαιτούν ιδιόκτητα εξαρτήματα κλειστού κώδικα. Αν θέλετε να παρακολουθήσετε αυτό το βίντεο, παρακαλούμε να το παρακολουθήσετε στον επίσημο ιστότοπο του YouTube σε ένα πρόγραμμα περιήγησης ιστού με δυνατότητα DRM.
-  Popout Live Chat: Αναδυόμενο παράθυρο συνομιλίας
+    Playback will resume automatically when your connection comes back: Η αναπαραγωγή θα συνεχιστεί αυτόματα όταν επανέλθει η σύνδεσή σας.
+    Skipped segment: 'Παραλείφθηκε «{segmentCategory}»'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Υπόλοιπος χρόνος διαφήμισης πριν το βίντεο: {remindingTimeSeconds} δευτερόλεπτα'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Υπόλοιπος χρόνος αναμονής SABR: {remindingTimeSeconds} δευτερόλεπτα'
-  AI: ΤΝ
-  'AI: Content was made with AI': 'ΤΝ: Το περιεχόμενο δημιουργήθηκε με τη χρήση τεχνητής νοημοσύνης'
-  How this was made: Πώς δημιουργήθηκε αυτό
-  Station: Σταθμός
-  Collapse Playlist: Σύμπτυξη λίστας αναπαραγωγής
-  Expand Playlist: Επέκταση λίστας αναπαραγωγής
-  Reload Page: Ανανέωση σελίδας
   Playlist:
     Unavailable videos are hidden: 1 βίντεο που δεν είναι διαθέσιμο έχει αποκρυφθεί | {count} βίντεο που δεν είναι διαθέσιμα έχουν αποκρυφθεί
+  How this was made: Πώς δημιουργήθηκε αυτό
+#& Playlists
 Playlist:
   #& About
-  View Full Playlist: 'Προβολή πλήρους λίστας αναπαραγωγής'
-  Last Updated On: 'Τελευταία ενημέρωση στις'
-
-# On Video Watch Page
-#* Published
-#& Views
   Playlist: Λίστα αναπαραγωγής
+  View Full Playlist: Προβολή πλήρους λίστας αναπαραγωγής
+  Last Updated On: Τελευταία ενημέρωση στις
+  Unavailable videos are hidden: Τα βίντεο που δεν είναι διαθέσιμα εμφανίζονται κρυμμένα
   Sort By:
-    DateAddedOldest: Ημερομηνία προσθήκης (Παλαιότερη)
     DateAddedNewest: Ημερομηνία προσθήκης (Πρόσφατη)
-    AuthorDescending: Συγγραφέας (Ω-Α)
+    DateAddedOldest: Ημερομηνία προσθήκης (Παλαιότερη)
+    PublishedNewest: Ημερομηνία δημοσίευσης (Πρόσφατη)
+    PublishedOldest: Ημερομηνία δημοσίευσης (Παλαιότερη)
     AuthorAscending: Συγγραφέας (Α-Ω)
+    AuthorDescending: Συγγραφέας (Ω-Α)
     VideoTitleAscending: Τίτλος (Α-Ω)
     VideoTitleDescending: Τίτλος (Ω-Α)
     VideoDurationAscending: Διάρκεια (Συντομότερη)
     VideoDurationDescending: Διάρκεια (Μακρύτερη)
     Custom: Προσαρμοσμένη
-    PublishedOldest: Ημερομηνία δημοσίευσης (Παλαιότερη)
-    PublishedNewest: Ημερομηνία δημοσίευσης (Πρόσφατη)
-  Unavailable videos are hidden: Τα βίντεο που δεν είναι διαθέσιμα εμφανίζονται κρυμμένα
+# On Video Watch Page
+#* Published
+#& Views
 Change Format:
-  Change Media Formats: 'Αλλαγή μορφής του βίντεο'
-  Use Dash Formats: 'Χρησιμοποίηση μορφών Dash'
-  Use Legacy Formats: 'Χρησιμοποίηση παλαιότερων μορφών'
-  Use Audio Formats: 'Χρησιμοποίηση Μορφών Ήχου'
-  Dash formats are not available for this video: 'Οι μορφές Dash δεν είναι διαθέσιμες για αυτό το βίντεο'
-  Audio formats are not available for this video: 'Δε διατίθενται μορφές ήχου για αυτό το βίντεο'
+  Change Media Formats: Αλλαγή μορφής του βίντεο
+  Use Dash Formats: Χρησιμοποίηση μορφών Dash
+  Use Legacy Formats: Χρησιμοποίηση παλαιότερων μορφών
+  Use Audio Formats: Χρησιμοποίηση Μορφών Ήχου
+  Dash formats are not available for this video: Οι μορφές Dash δεν είναι διαθέσιμες για αυτό το βίντεο
+  Audio formats are not available for this video: Δε διατίθενται μορφές ήχου για αυτό το βίντεο
   Legacy formats are not available for this video: Οι παλαιές μορφές δεν είναι διαθέσιμες για αυτό το βίντεο
 Share:
-  Share Video: 'Κοινοποίηση βίντεο'
-  Share Playlist: 'Κοινοποίηση λίστας αναπαραγωγής'
-  Include Timestamp: 'Συμπερίληψη χρονικής σήμανσης/στιγμής'
-  Copy Link: 'Αντιγραφή συνδέσμου'
-  Open Link: 'Άνοιγμα Συνδέσμου'
-  Copy Embed: 'Αντιγραφή ενσωματωμένης έκδοσης'
-  Open Embed: 'Άνοιγμα ενσωματωμένης έκδοσης'
-  # On Click
-  Invidious URL copied to clipboard: 'Η διεύθυνση Invidious αντιγράφηκε στο πρόχειρο'
-  Invidious Embed URL copied to clipboard: 'Η ενσωματωμένη διεύθυνση Invidious αντιγράφηκε στο πρόχειρο'
-  YouTube URL copied to clipboard: 'Η διεύθυνση YouTube αντιγράφηκε στο πρόχειρο'
-  YouTube Embed URL copied to clipboard: 'Η ενσωματωμένη διεύθυνση Youtube αντιγράφηκε στο πρόχειρο'
-  YouTube Channel URL copied to clipboard: Ο σύνδεσμος καναλιού Youtube αντιγράφηκε στο πρόχειρο
-  Invidious Channel URL copied to clipboard: Ο σύνδεσμος καναλιού Invidious αντιγράφηκε στο πρόχειρο
-  Share Channel: Κοινή χρήση Καναλιού
+  Share Video: Κοινοποίηση βίντεο
   Share Post: Κοινοποίηση Ανάρτησης
-Mini Player: 'Μικρή πλατφόρμα αναπαραγωγής'
-Comments:
-  Comments: 'Σχόλια'
-  Click to View Comments: 'Κάντε κλικ για να δείτε σχόλια'
-  Hide Comments: 'Απόκρυψη σχολίων'
-  # Context: View 10 Replies, View 1 Reply
-  There are no comments available for this video: 'Δεν υπάρχουν διαθέσιμα σχόλια γι αυτό το βίντεο'
-  Load More Comments: 'Φόρτωση περισσότερων σχολίων'
-  Newest first: Νεότερο πρώτα
-  Top comments: Κορυφαία σχόλια
-  There are no more comments for this video: Δεν υπάρχουν άλλα σχόλια για αυτό το βίντεο
-  Show More Replies: Εμφάνιση περισσότερων απαντήσεων
-  Pinned by: Καρφώθηκε από
-  Member: Μέλος
-  Hearted: Αγαπημένο
-  View {replyCount} replies: Προβολή 1 απάντησης | Προβολή {replyCount} απαντήσεων
-  Subscribed: Εγγεγραμμένος
-  There are no comments available for this post: Δεν υπάρχουν διαθέσιμα σχόλια για αυτή τη ανάρτηση
-  Hide {replyCount} replies: Απόκρυψη 1 απάντησης | Απόκρυψη {replyCount} απαντήσεων
-  View 1 reply from {channelName}: Δείτε 1 απάντηση από το {channelName}
-  View {replyCount} replies from {channelName} and others: Δείτε {replyCount} απαντήσεις από το {channelName} και άλλους
-  Hide Replies: Απόκρυψη απάντησης | Απόκρυψη απαντήσεων
-  Comments are turned off: Τα σχόλια είναι απενεργοποιημένα
-Up Next: 'Επόμενο'
-
-# Toast Messages
-Local API Error (Click to copy): 'Τοπικό σφάλμα Διεπαφής προγραμματισμού εφαρμογής (*API) (Κάντε κλικ για αντιγραφή)'
-Invidious API Error (Click to copy): 'Σφάλμα Διεπαφής προγραμματισμού εφαρμογής Invidious(*API) (Κάντε κλικ για αντιγραφή)'
-Falling back to Invidious API: 'Επιστροφή στο Invidious API'
-Falling back to Local API: 'Επιστροφή στη τοπική Διεπαφή προγραμματισμού εφαρμογής (API)'
-Loop is now disabled: 'Η επανάληψη είναι πλέον απενεργοποιημένη'
-Loop is now enabled: 'Η επανάληψη έχει ενεργοποιηθεί'
-Shuffle is now disabled: 'Η τυχαία αναπαραγωγή είναι πλέον απενεργοποιημένη'
-Shuffle is now enabled: 'Η τυχαία αναπαραγωγή ενεργοποιήθηκε'
-The playlist has been reversed: 'Η λίστα αναπαραγωγής έχει αντιστραφεί'
-Playing Next Video: 'Αναπαραγωγή του επόμενου βίντεο'
-Playing Previous Video: 'Αναπαραγωγή προηγούμενου βίντεο'
-Canceled next video autoplay: 'Η αναπαραγωγή του επόμενου βίντεο έχει ακυρωθεί'
-'The playlist has ended. Enable loop to continue playing': 'Η λίστα αναπαραγωγής έχει τελειώσει. Ενεργοποιήστε τη λειτουργία επανάληψης για συνέχιση της αναπαραγωγής'
-
-Yes: 'Ναι'
-No: 'Όχι'
-Download From Site: Κάντε λήψη από την Ιστοσελίδα
-Version {versionNumber} is now available!  Click for more details: Η έκδοση {versionNumber} είναι πλέον διαθέσιμη. Κάντε κλικ για περισσότερες λεπτομέρειες
-This video is unavailable because of missing formats. This can happen due to country unavailability.: Αυτό το βίντεο δεν είναι διαθέσιμο λόγω έλλειψης μορφών. Αυτό μπορεί να συμβαίνει λόγω μη διαθεσιμότητας του βίντεο στη χώρα σας.
-Tooltips:
-  Subscription Settings:
-    Fetch Feeds from RSS: Όταν ενεργοποιηθεί, το OpenTubeX θα χρησιμοποιήσει RSS αντί για την προεπιλεγμένη μέθοδο για να αρπάξει τη ροή συνδρομής σας. Το RSS είναι ταχύτερο και αποτρέπει τον αποκλεισμό IP, αλλά δεν παρέχει ορισμένες πληροφορίες, όπως διάρκεια βίντεο, ζωντανή κατάσταση ή αναρτήσεις
-  Player Settings:
-    Default Media Format: Ορίστε τις μορφές που χρησιμοποιούνται κατά την αναπαραγωγή ενός βίντεο. Οι μορφές DASH μπορούν να αναπαράγουν υψηλότερες ποιότητες. Οι μορφές παλαιού τύπου περιορίζονται σε μέγιστο 360p, αλλά χρησιμοποιούν μικρότερο εύρος ζώνης. Οι μορφές ήχου είναι ροές μόνο ήχου.
-    Proxy Videos Through Invidious: Θα συνδεθεί με το Invidious για να εξυπηρετήσει τα βίντεο αντί να κάνει μια άμεση σύνδεση με το YouTube.
-    Scroll Playback Rate Over Video Player: Ενώ ο δρομέας βρίσκεται πάνω από το βίντεο, πατήστε και κρατήστε πατημένο το πλήκτρο Control (Command Key σε Mac) και μετακινηθείτε με τον τροχό του ποντικιού προς τα εμπρός ή προς τα πίσω για να ελέγξετε το ρυθμό αναπαραγωγής. Πατήστε παρατεταμένα το πλήκτρο Control (Command Key σε Mac) και κάντε αριστερό κλικ στο ποντίκι για να επιστρέψετε γρήγορα στον προεπιλεγμένο ρυθμό αναπαραγωγής (1x εκτός αν έχει αλλάξει στις ρυθμίσεις).
-    Skip by Scrolling Over Video Player: Χρησιμοποιήστε τον τροχό κύλισης για να παρακάμψετε το βίντεο, στυλ MPV.
-  General Settings:
-    Region for Trending: Η περιοχή των τάσεων σας επιτρέπει να επιλέξετε τα δημοφιλή βίντεο της χώρας που θέλετε να εμφανίζονται.
-    Thumbnail Preference: Όλες οι μικρογραφίες σε όλο το OpenTubeX θα αντικατασταθούν με ένα πλαίσιο του βίντεο, θολό ή κρυφό αντί για την προεπιλεγμένη μικρογραφία.
-    Fallback to Non-Preferred Backend on Failure: Όταν το προτιμώμενο API αντιμετωπίζει πρόβλημα, το OpenTubeX θα προσπαθήσει να χρησιμοποιήσει το μη προτιμώμενο API ως εναλλακτική μέθοδο όταν ενεργοποιηθεί.
-    Preferred API Backend: Επέλεξε το σύστημα με το οποίο το OpenTubeX θα συλλέγει δεδομένα. Το τοπικό API είναι ένα ενσωματωμένο εργαλείο. Ενώ το Invidious API απαιτεί έναν Invidious server για να συνδεθεί.
-    Invidious Instance: Το στιγμιότυπο Invidious στο οποίο το OpenTubeX θα συνδεθεί για κλήσεις διεπαφής.
-    External Link Handling: "Επιλέξτε την προεπιλεγμένη συμπεριφορά όταν κάνετε κλικ σε έναν σύνδεσμο, ο οποίος δεν μπορεί να ανοίξει στο OpenTubeX.\nΑπό προεπιλογή, το OpenTubeX θα ανοίξει τον σύνδεσμο που έχει πατηθεί στο προεπιλεγμένο πρόγραμμα περιήγησης.\n"
-    Open Deep Links In New Window: Οι διευθύνσεις URL που μεταβιβάζονται στο OpenTubeX, όπως από επεκτάσεις του προγράμματος περιήγησης redirect ή από ορίσματα της γραμμής εντολών, ανοίγουν σε ένα νέο παράθυρο.
-  External Player Settings:
-    Custom External Player Executable: Από προεπιλογή, το OpenTubeX θα υποθέσει ότι το επιλεγμένο εξωτερικό πρόγραμμα αναπαραγωγής μπορεί να βρεθεί μέσω της μεταβλητής περιβάλλοντος PATH. Εάν χρειάζεται, μπορείτε να ορίσετε μια προσαρμοσμένη διαδρομή εδώ.
-    Ignore Warnings: Απόκρυψη προειδοποιήσεων για όταν το τρέχον εξωτερικό πρόγραμμα αναπαραγωγής δεν υποστηρίζει την τρέχουσα ενέργεια (π.χ. αντιστροφή λιστών αναπαραγωγής κ.λπ.).
-    External Player: Η επιλογή ενός εξωτερικού προγράμματος αναπαραγωγής θα εμφανίσει ένα εικονίδιο, για το άνοιγμα του βίντεο (λίστα αναπαραγωγής, εάν υποστηρίζεται) στο εξωτερικό πρόγραμμα αναπαραγωγής, στη μικρογραφία. Προειδοποίηση, Οι ακατάλληλες ρυθμίσεις δεν επηρεάζουν τις εξωτερικές συσκευές αναπαραγωγής.
-    DefaultCustomArgumentsTemplate: "(Προεπιλογή: '{defaultCustomArguments}')"
-    Custom External Player Arguments: Τυχόν προσαρμοσμένα ορίσματα γραμμής εντολών, που θέλετε να μεταβιβαστούν στο εξωτερικό πρόγραμμα αναπαραγωγής.
-    Ignore Default Arguments: Μην στέλνετε προεπιλεγμένα ορίσματα στην εξωτερική συσκευή αναπαραγωγής εκτός από τη διεύθυνση URL του βίντεο (π.χ. ρυθμός αναπαραγωγής, διεύθυνση URL λίστας αναπαραγωγής κ.λπ.). Τα προσαρμοσμένα ορίσματα θα εξακολουθήσουν να διαβιβάζονται.
-  Experimental Settings:
-    Replace HTTP Cache: Απενεργοποιεί το Electron's disk-based HTTP cache και ενεργοποιεί μια προσαρμοσμένη προσωρινή μνήμη εικόνων στη μνήμη. Θα οδηγήσει σε αυξημένη χρήση RAM.
-    Disable Hardware Acceleration: Απενεργοποιεί την επιτάχυνση μέσω υλικού της μονάδας επεξεργασίας γραφικών. Μπορεί να επιλύσει προβλήματα με τα γραφικά, αλλά πιθανότατα θα μειωθεί η απόδοση.
-  Distraction Free Settings:
-    Hide Channels: Εισαγάγετε ένα αναγνωριστικό καναλιού για να αποκρύψετε όλα τα βίντεο, τις λίστες αναπαραγωγής και το ίδιο το κανάλι, ώστε να μην εμφανίζονται στην αναζήτηση, τα ανερχόμενα, τα πιο δημοφιλή και προτεινόμενα. Το αναγνωριστικό καναλιού που καταχωρίσατε πρέπει να αντιστοιχεί πλήρως και να κάνει διάκριση πεζών-κεφαλαίων.
-    Hide Subscriptions Live: Αυτή η ρύθμιση παρακάμπτεται από τη ρύθμιση "{appWideSetting}" σε όλη την εφαρμογή, στην ενότητα "{subsection}" του "{settingsSection}"
-    Hide Videos, Playlists and Channels Containing Text: Εισάγετε μια λέξη, ένα τμήμα λέξης ή μια φράση (χωρίς ευαισθησία στην πεζότητα) για να αποκρύψετε όλα τα βίντεο και τις λίστες αναπαραγωγής των οποίων οι αρχικοί τίτλοι την περιέχουν σε όλο το OpenTubeX, εξαιρώντας μόνο το Ιστορικό, τις Λίστες αναπαραγωγής σας και τα βίντεο μέσα σε λίστες αναπαραγωγής.
-    Hide Videos on Watch: Αποκρύπτει τα βίντεο που παρακολουθήσατε στις καρτέλες Βίντεο, Σύντομα και Ζωντανά στις σελίδες Συνδρομές και Κανάλια. Αυτό δεν επηρεάζει την καρτέλα Αρχική σελίδα στις σελίδες του Καναλιού
-  SponsorBlock Settings:
-    UseDeArrowTitles: Αντικαταστήστε τους τίτλους βίντεο με τίτλους που υποβλήθηκαν από τους χρήστες από το DeArrow.
-    UseDeArrowThumbnails: Αντικαταστήστε τις μικρογραφίες βίντεο με μικρογραφίες από το DeArrow.
-Playing Next Video Interval: Αναπαραγωγή επόμενου βίντεο άμεσα. Κάντε κλικ για ακύρωση. | Αναπαραγωγή επόμενου βίντεο σε {nextVideoInterval} δευτερόλεπτο. Κάντε κλικ για ακύρωση. | Αναπαραγωγή επόμενου βίντεο σε {nextVideoInterval} δευτερόλεπτα. Κάντε κλικ για ακύρωση.
-More: Περισσότερα
-Unknown YouTube url type, cannot be opened in app: Άγνωστος τύπος διεύθυνσης URL YouTube, δεν είναι δυνατό να ανοίξει στην εφαρμογή
-Search Bar:
-  Clear Input: Εκκαθάριση εισαγωγής
-  Remove: Αφαίρεση
-  Open Search Container: Άνοιγμα Δοχείου Αναζήτησης
-  Search: Αναζήτηση
-Open New Window: Άνοιγμα Νέου παραθύρου
-Default Invidious instance has been set to {instance}: Το προεπιλεγμένο στιγμιότυπο Invidious έχει οριστεί σε {instance}
-Default Invidious instance has been cleared: Το προεπιλεγμένο στιγμιότυπο Invidious έχει διαγραφεί
-External link opening has been disabled in the general settings: Το άνοιγμα εξωτερικών συνδέσμων έχει απενεργοποιηθεί στις γενικές ρυθμίσεις
-Are you sure you want to open this link?: Θέλετε σίγουρα να ανοίξετε αυτόν το σύνδεσμο;
-Channels:
-  Channels: Κανάλια
-  Title: Λίστα Καναλιών
-  Search bar placeholder: Αναζήτηση Καναλιών
-  Count: '{number} κανάλι(α) βρέθηκαν.'
-  Empty: Η λίστα καναλιών σας είναι άδεια.
-  Unsubscribe Prompt: Θέλετε σίγουρα να απεγγραφείτε από το "{channelName}"?
-New Window: Νέο Παράθυρο
-Screenshot Error: 'Λήψη στιγμιότυπου απέτυχε. {error}'
+  Share Channel: Κοινή χρήση Καναλιού
+  Share Playlist: Κοινοποίηση λίστας αναπαραγωγής
+  Include Timestamp: Συμπερίληψη χρονικής σήμανσης/στιγμής
+  Copy Link: Αντιγραφή συνδέσμου
+  Open Link: Άνοιγμα Συνδέσμου
+  Copy Embed: Αντιγραφή ενσωματωμένης έκδοσης
+  Open Embed: Άνοιγμα ενσωματωμένης έκδοσης
+  # On Click
+  Invidious URL copied to clipboard: Η διεύθυνση Invidious αντιγράφηκε στο πρόχειρο
+  Invidious Embed URL copied to clipboard: Η ενσωματωμένη διεύθυνση Invidious αντιγράφηκε στο πρόχειρο
+  Invidious Channel URL copied to clipboard: Ο σύνδεσμος καναλιού Invidious αντιγράφηκε στο πρόχειρο
+  YouTube URL copied to clipboard: Η διεύθυνση YouTube αντιγράφηκε στο πρόχειρο
+  YouTube Embed URL copied to clipboard: Η ενσωματωμένη διεύθυνση Youtube αντιγράφηκε στο πρόχειρο
+  YouTube Channel URL copied to clipboard: Ο σύνδεσμος καναλιού Youtube αντιγράφηκε στο πρόχειρο
 Clipboard:
   Copy failed: Η αντιγραφή στο πρόχειρο απέτυχε
   Cannot access clipboard without a secure connection: Δεν είναι δυνατή η πρόσβαση στο πρόχειρο χωρίς ασφαλή σύνδεση
 Chapters:
   Chapters: Κεφάλαια
   Key Moments: Στιγμές κλειδιά
-Ok: Εντάξει
-Preferences: Προτιμήσεις
+Mini Player: Μικρή πλατφόρμα αναπαραγωγής
+Comments:
+  Comments: Σχόλια
+  Click to View Comments: Κάντε κλικ για να δείτε σχόλια
+  There are no more comments for this video: Δεν υπάρχουν άλλα σχόλια για αυτό το βίντεο
+  Hide Comments: Απόκρυψη σχολίων
+  Top comments: Κορυφαία σχόλια
+  Newest first: Νεότερο πρώτα
+  "View {replyCount} replies": Προβολή 1 απάντησης | Προβολή {replyCount} απαντήσεων
+  "Hide {replyCount} replies": Απόκρυψη 1 απάντησης | Απόκρυψη {replyCount} απαντήσεων
+  "View 1 reply from {channelName}": Δείτε 1 απάντηση από το {channelName}
+  "View {replyCount} replies from {channelName} and others": Δείτε {replyCount} απαντήσεις από το {channelName} και άλλους
+  Show More Replies: Εμφάνιση περισσότερων απαντήσεων
+  There are no comments available for this video: Δεν υπάρχουν διαθέσιμα σχόλια γι αυτό το βίντεο
+  There are no comments available for this post: Δεν υπάρχουν διαθέσιμα σχόλια για αυτή τη ανάρτηση
+  Comments are turned off: Τα σχόλια είναι απενεργοποιημένα
+  Load More Comments: Φόρτωση περισσότερων σχολίων
+  Pinned by: Καρφώθηκε από
+  Member: Μέλος
+  Subscribed: Εγγεγραμμένος
+  Hearted: Αγαπημένο
+Up Next: Επόμενο
+Description:
+  Expand Description: ...περισσότερα
+  Collapse Description: Εμφάνιση λιγότερων
+#Tooltips
+Tooltips:
+  General Settings:
+    Preferred API Backend: Επέλεξε το σύστημα με το οποίο το OpenTubeX θα συλλέγει δεδομένα. Το τοπικό API είναι ένα ενσωματωμένο εργαλείο. Ενώ το Invidious API απαιτεί έναν Invidious server για να συνδεθεί.
+    Fallback to Non-Preferred Backend on Failure: Όταν το προτιμώμενο API αντιμετωπίζει πρόβλημα, το OpenTubeX θα προσπαθήσει να χρησιμοποιήσει το μη προτιμώμενο API ως εναλλακτική μέθοδο όταν ενεργοποιηθεί.
+    Thumbnail Preference: Όλες οι μικρογραφίες σε όλο το OpenTubeX θα αντικατασταθούν με ένα πλαίσιο του βίντεο, θολό ή κρυφό αντί για την προεπιλεγμένη μικρογραφία.
+    Invidious Instance: Το στιγμιότυπο Invidious στο οποίο το OpenTubeX θα συνδεθεί για κλήσεις διεπαφής.
+    Region for Trending: Η περιοχή των τάσεων σας επιτρέπει να επιλέξετε τα δημοφιλή βίντεο της χώρας που θέλετε να εμφανίζονται.
+    External Link Handling: |
+      Επιλέξτε την προεπιλεγμένη συμπεριφορά όταν κάνετε κλικ σε έναν σύνδεσμο, ο οποίος δεν μπορεί να ανοίξει στο OpenTubeX.
+      Από προεπιλογή, το OpenTubeX θα ανοίξει τον σύνδεσμο που έχει πατηθεί στο προεπιλεγμένο πρόγραμμα περιήγησης.
+
+    Open Deep Links In New Window: Οι διευθύνσεις URL που μεταβιβάζονται στο OpenTubeX, όπως από επεκτάσεις του προγράμματος περιήγησης redirect ή από ορίσματα της γραμμής εντολών, ανοίγουν σε ένα νέο παράθυρο.
+  Player Settings:
+    Proxy Videos Through Invidious: Θα συνδεθεί με το Invidious για να εξυπηρετήσει τα βίντεο αντί να κάνει μια άμεση σύνδεση με το YouTube.
+    Default Media Format: Ορίστε τις μορφές που χρησιμοποιούνται κατά την αναπαραγωγή ενός βίντεο. Οι μορφές DASH μπορούν να αναπαράγουν υψηλότερες ποιότητες. Οι μορφές παλαιού τύπου περιορίζονται σε μέγιστο 360p, αλλά χρησιμοποιούν μικρότερο εύρος ζώνης. Οι μορφές ήχου είναι ροές μόνο ήχου.
+    Scroll Playback Rate Over Video Player: Ενώ ο δρομέας βρίσκεται πάνω από το βίντεο, πατήστε και κρατήστε πατημένο το πλήκτρο Control (Command Key σε Mac) και μετακινηθείτε με τον τροχό του ποντικιού προς τα εμπρός ή προς τα πίσω για να ελέγξετε το ρυθμό αναπαραγωγής. Πατήστε παρατεταμένα το πλήκτρο Control (Command Key σε Mac) και κάντε αριστερό κλικ στο ποντίκι για να επιστρέψετε γρήγορα στον προεπιλεγμένο ρυθμό αναπαραγωγής (1x εκτός αν έχει αλλάξει στις ρυθμίσεις).
+    Skip by Scrolling Over Video Player: Χρησιμοποιήστε τον τροχό κύλισης για να παρακάμψετε το βίντεο, στυλ MPV.
+  External Player Settings:
+    External Player: Η επιλογή ενός εξωτερικού προγράμματος αναπαραγωγής θα εμφανίσει ένα εικονίδιο, για το άνοιγμα του βίντεο (λίστα αναπαραγωγής, εάν υποστηρίζεται) στο εξωτερικό πρόγραμμα αναπαραγωγής, στη μικρογραφία. Προειδοποίηση, Οι ακατάλληλες ρυθμίσεις δεν επηρεάζουν τις εξωτερικές συσκευές αναπαραγωγής.
+    Custom External Player Executable: Από προεπιλογή, το OpenTubeX θα υποθέσει ότι το επιλεγμένο εξωτερικό πρόγραμμα αναπαραγωγής μπορεί να βρεθεί μέσω της μεταβλητής περιβάλλοντος PATH. Εάν χρειάζεται, μπορείτε να ορίσετε μια προσαρμοσμένη διαδρομή εδώ.
+    Ignore Warnings: Απόκρυψη προειδοποιήσεων για όταν το τρέχον εξωτερικό πρόγραμμα αναπαραγωγής δεν υποστηρίζει την τρέχουσα ενέργεια (π.χ. αντιστροφή λιστών αναπαραγωγής κ.λπ.).
+    Ignore Default Arguments: Μην στέλνετε προεπιλεγμένα ορίσματα στην εξωτερική συσκευή αναπαραγωγής εκτός από τη διεύθυνση URL του βίντεο (π.χ. ρυθμός αναπαραγωγής, διεύθυνση URL λίστας αναπαραγωγής κ.λπ.). Τα προσαρμοσμένα ορίσματα θα εξακολουθήσουν να διαβιβάζονται.
+    Custom External Player Arguments: Τυχόν προσαρμοσμένα ορίσματα γραμμής εντολών, που θέλετε να μεταβιβαστούν στο εξωτερικό πρόγραμμα αναπαραγωγής.
+    DefaultCustomArgumentsTemplate: "(Προεπιλογή: '{defaultCustomArguments}')"
+  Distraction Free Settings:
+    Hide Channels: Εισαγάγετε ένα αναγνωριστικό καναλιού για να αποκρύψετε όλα τα βίντεο, τις λίστες αναπαραγωγής και το ίδιο το κανάλι, ώστε να μην εμφανίζονται στην αναζήτηση, τα ανερχόμενα, τα πιο δημοφιλή και προτεινόμενα. Το αναγνωριστικό καναλιού που καταχωρίσατε πρέπει να αντιστοιχεί πλήρως και να κάνει διάκριση πεζών-κεφαλαίων.
+    Hide Subscriptions Live: 'Αυτή η ρύθμιση παρακάμπτεται από τη ρύθμιση "{appWideSetting}" σε όλη την εφαρμογή, στην ενότητα "{subsection}" του "{settingsSection}"'
+    Hide Videos, Playlists and Channels Containing Text: Εισάγετε μια λέξη, ένα τμήμα λέξης ή μια φράση (χωρίς ευαισθησία στην πεζότητα) για να αποκρύψετε όλα τα βίντεο και τις λίστες αναπαραγωγής των οποίων οι αρχικοί τίτλοι την περιέχουν σε όλο το OpenTubeX, εξαιρώντας μόνο το Ιστορικό, τις Λίστες αναπαραγωγής σας και τα βίντεο μέσα σε λίστες αναπαραγωγής.
+    Hide Videos on Watch: 'Αποκρύπτει τα βίντεο που παρακολουθήσατε στις καρτέλες Βίντεο, Σύντομα και Ζωντανά στις σελίδες Συνδρομές και Κανάλια. Αυτό δεν επηρεάζει την καρτέλα Αρχική σελίδα στις σελίδες του Καναλιού'
+  Subscription Settings:
+    Fetch Feeds from RSS: Όταν ενεργοποιηθεί, το OpenTubeX θα χρησιμοποιήσει RSS αντί για την προεπιλεγμένη μέθοδο για να αρπάξει τη ροή συνδρομής σας. Το RSS είναι ταχύτερο και αποτρέπει τον αποκλεισμό IP, αλλά δεν παρέχει ορισμένες πληροφορίες, όπως διάρκεια βίντεο, ζωντανή κατάσταση ή αναρτήσεις
+  Experimental Settings:
+    Replace HTTP Cache: Απενεργοποιεί το Electron's disk-based HTTP cache και ενεργοποιεί μια προσαρμοσμένη προσωρινή μνήμη εικόνων στη μνήμη. Θα οδηγήσει σε αυξημένη χρήση RAM.
+    Disable Hardware Acceleration: Απενεργοποιεί την επιτάχυνση μέσω υλικού της μονάδας επεξεργασίας γραφικών. Μπορεί να επιλύσει προβλήματα με τα γραφικά, αλλά πιθανότατα θα μειωθεί η απόδοση.
+  SponsorBlock Settings:
+    UseDeArrowTitles: Αντικαταστήστε τους τίτλους βίντεο με τίτλους που υποβλήθηκαν από τους χρήστες από το DeArrow.
+    UseDeArrowThumbnails: Αντικαταστήστε τις μικρογραφίες βίντεο με μικρογραφίες από το DeArrow.
+# Toast Messages
+Local API Error (Click to copy): Τοπικό σφάλμα Διεπαφής προγραμματισμού εφαρμογής (*API) (Κάντε κλικ για αντιγραφή)
+Invidious API Error (Click to copy): Σφάλμα Διεπαφής προγραμματισμού εφαρμογής Invidious(*API) (Κάντε κλικ για αντιγραφή)
+Falling back to Invidious API: Επιστροφή στο Invidious API
+Falling back to Local API: Επιστροφή στη τοπική Διεπαφή προγραμματισμού εφαρμογής (API)
+This video is unavailable because of missing formats. This can happen due to country unavailability.: Αυτό το βίντεο δεν είναι διαθέσιμο λόγω έλλειψης μορφών. Αυτό μπορεί να συμβαίνει λόγω μη διαθεσιμότητας του βίντεο στη χώρα σας.
+Unknown YouTube url type, cannot be opened in app: Άγνωστος τύπος διεύθυνσης URL YouTube, δεν είναι δυνατό να ανοίξει στην εφαρμογή
+Loop is now disabled: Η επανάληψη είναι πλέον απενεργοποιημένη
+Loop is now enabled: Η επανάληψη έχει ενεργοποιηθεί
+Shuffle is now disabled: Η τυχαία αναπαραγωγή είναι πλέον απενεργοποιημένη
+Shuffle is now enabled: Η τυχαία αναπαραγωγή ενεργοποιήθηκε
+The playlist has been reversed: Η λίστα αναπαραγωγής έχει αντιστραφεί
+Playing Next Video: Αναπαραγωγή του επόμενου βίντεο
+Playing Previous Video: Αναπαραγωγή προηγούμενου βίντεο
+Canceled next video autoplay: Η αναπαραγωγή του επόμενου βίντεο έχει ακυρωθεί
+Autoplay Interruption Timer: Η αυτόματη αναπαραγωγή ακυρώθηκε λόγω {autoplayInterruptionIntervalHours} ωρών αδράνειας
+"Default Invidious instance has been set to {instance}": Το προεπιλεγμένο στιγμιότυπο Invidious έχει οριστεί σε {instance}
+Default Invidious instance has been cleared: Το προεπιλεγμένο στιγμιότυπο Invidious έχει διαγραφεί
+'The playlist has ended. Enable loop to continue playing': 'Η λίστα αναπαραγωγής έχει τελειώσει. Ενεργοποιήστε τη λειτουργία επανάληψης για συνέχιση της αναπαραγωγής'
+Age Restricted:
+  This channel is age restricted: Αυτό το κανάλι είναι περιορισμένης ηλικίας
+  This video is age restricted: Αυτό το βίντεο είναι περιορισμένης ηλικίας
 Screenshot Success: Αποθηκευμένο στιγμιότυπο
+Screenshot Clipboard Success: Το στιγμιότυπο οθόνης αποθηκεύτηκε στο πρόχειρο
+Screenshot Error: Λήψη στιγμιότυπου απέτυχε. {error}
+Screenshot Clipboard Error: Η αντιγραφή του στιγμιότυπου οθόνης στο πρόχειρο απέτυχε
+Channel Hidden: 'Το {channel} προστέθηκε στο φίλτρο καναλιού'
+Channel Unhidden: 'Το {channel} καταργήθηκε από το φίλτρο καναλιού'
+Trimmed input must be at least N characters long: Η περικομμένη είσοδος πρέπει να έχει μήκος τουλάχιστον 1 χαρακτήρα | Η περικομμένη είσοδος πρέπει να έχει μήκος τουλάχιστον {length} χαρακτήρες
+Tag already exists: 'Η ετικέτα «{tagName}» υπάρχει ήδη'
 Hashtag:
   Hashtag: Χαστάγκ
   This hashtag does not currently have any videos: Αυτό το hashtag δεν έχει προς το παρόν κανένα βίντεο
-Channel Hidden: Το {channel} προστέθηκε στο φίλτρο καναλιού
-Go to page: Μετάβαση σε {page}
-Channel Unhidden: Το {channel} καταργήθηκε από το φίλτρο καναλιού
-Search Listing:
-  Label:
-    4K: 4K
-    Subtitles: Υπότιτλοι
-    Closed Captions: Κλειστές λεζάντες
-    360 Video: 360°
-    8K: 8Κ
-    VR180: VR180
-    New: Νέα
-    3D: 3D
-Search character limit: Το ερώτημα αναζήτησης είναι πάνω από το αναζητήσημο όριο χαρακτήρα
-Right-click or hold to see history: Δεξί κλικ ή κράτηστε για να δείτε το ιστορικό
-Close Banner: Κλείσιμο Βanner
-Feed:
-  Refresh Feed: Ανανέωση {subscriptionName}
-  Feed Last Updated: '{feedName}Η τροφοδοσίας ενημερώθηκε τελευταία : {date}'
+Moments Ago: στιγμές πριν
+Yes: 'Ναι'
+No: 'Όχι'
+Ok: Εντάξει
+Yes, Delete: Ναι, Διαγράψτε
+Yes, Restart: Ναι, Επανεκκίνηση
+Yes, Open Link: Ναι, Άνοιγμα συνδέσμου
+Cancel: Ακύρωση
+# symbol used to indicate that an item is correct
+checkmark: '✓'
+# French is the only language that should change this (they have a space before the colon)
+Display Label: '{label}: {value}'
+KeyboardShortcutTemplate: '{label} ({shortcut})'
+shortcutJoinOperator: +
+shortcutLabelSeparator: '｜'
+Keys:
+  alt: Alt
+  ctrl: Ctrl
+  shift: Shift
+  enter: Enter
+  plus: Plus
+  arrowdown: Κάτω βέλος
+  arrowleft: Αριστερό βέλος
+  arrowright: Δεξί βέλος
+  arrowup: Πάνω βέλος
 KeyboardShortcutPrompt:
-  Toggle Developer Tools: Εναλλαγή εργαλείων προγραμματιστή
-  Focus Search: Επικεντρωθείτε στη γραμμή αναζήτησης
-  Search in New Window: Αναζήτηση σε νέο παράθυρο
-  Minimize Window: Ελαχιστοποίηση παραθύρου
-  Close Window: Κλείσιμο παραθύρου
-  Skip by Tenths: Μεταπήδηση στο βίντεο ανά ποσοστό (3 μεταπηδήσεις στο 30% της διάρκειας)
+  Keyboard Shortcuts: Συντομεύσεις πληκτρολογίου
   Sections:
     Video:
-      General: 'Βίντεο: Γενικά'
       Playback: 'Βίντεο: Αναπαραγωγή'
+      General: 'Βίντεο: Γενικά'
     App:
       General: 'App: Γενικά'
-      Situational: 'Εφαρμογή: Καταστασιακή'
+  Show Keyboard Shortcuts: Εμφάνιση συντομεύσεων πληκτρολογίου
   History Backward: Πήγαινε μια σελίδα πίσω
-  Large Rewind: Επανάληψη 10 δευτερολέπτων / Επανάληψη βίντεο με βάση τον τρέχοντα ρυθμό αναπαραγωγής βίντεο
-  Mute: Εναλλαγή σίγασης
-  Decrease Video Speed: Μείωση της ταχύτητας βίντεο βάσει του διαστήματος ρυθμού αναπαραγωγής βίντεο
-  Reset Zoom: Επαναφορά επιπέδου ζουμ / κλίμακας UI
-  Zoom In: Μεγέθυνση
-  Small Fast Forward: Γρήγορη προώθηση X δευτερόλεπτα βάσει του διαστήματος γρήγορης προώθησης και του τρέχοντος ρυθμού αναπαραγωγής βίντεο
-  Next Frame: Επόμενο καρέ (σε παύση)
   History Forward: Πήγαινε μια σελίδα μπροστά
-  Volume Down: Μείωση έντασης
-  Next Chapter: Επόμενο κεφάλαιο
-  Large Fast Forward: Προώθηση 10 δευτερολέπτων / Γρήγορη προώθηση βίντεο με βάση τον τρέχοντα ρυθμό αναπαραγωγής βίντεο
-  Captions: Εναλλαγή των λεζάντων ON/OFF
   New Window: Δημιουργία νέου παραθύρου
-  Navigate to History: Πλοηγηθείτε στη σελίδα Ιστορικό
-  Last Frame: Προηγούμενο καρέ (σε παύση)
-  Keyboard Shortcuts: Συντομεύσεις πληκτρολογίου
   Navigate to Settings: Πλοηγηθείτε στη σελίδα Ρυθμίσεις
-  Small Rewind: Αναδίπλωση X δευτερολέπτων βάσει του διαστήματος αναδίπλωσης και του τρέχοντος ρυθμού αναπαραγωγής βίντεο
+  Navigate to History: Πλοηγηθείτε στη σελίδα Ιστορικό
   Refresh: Ανανέωση της τροφοδοσίας με το πιο πρόσφατο περιεχόμενο
-  Play: Εναλλαγή αναπαραγωγής/παύσης
+  Captions: Εναλλαγή των λεζάντων ON/OFF
+  Stats: Εμφάνιση στατιστικών βίντεο
   Fullscreen: Εναλλαγή πλήρους οθόνης
+  Picture in Picture: Εναλλαγή της λειτουργίας Εικόνα-σε-Εικόνα
+  Large Rewind: 'Επανάληψη 10 δευτερολέπτων / Επανάληψη βίντεο με βάση τον τρέχοντα ρυθμό αναπαραγωγής βίντεο'
+  Play: Εναλλαγή αναπαραγωγής/παύσης
+  Large Fast Forward: 'Προώθηση 10 δευτερολέπτων / Γρήγορη προώθηση βίντεο με βάση τον τρέχοντα ρυθμό αναπαραγωγής βίντεο'
+  Mute: Εναλλαγή σίγασης
+  Decrease Video Speed: "Μείωση της ταχύτητας βίντεο βάσει του διαστήματος ρυθμού αναπαραγωγής βίντεο"
+  Increase Video Speed: "Αύξηση της ταχύτητας βίντεο βάσει του διαστήματος ρυθμού αναπαραγωγής βίντεο"
   Full Window: Εναλλαγή πλήρους παραθύρου
   Theatre Mode: Εναλλαγή λειτουργίας θεάτρου
-  Show Keyboard Shortcuts: Εμφάνιση συντομεύσεων πληκτρολογίου
-  Focus Secondary Search: Επικεντρωθείτε στη δευτερεύουσα γραμμή αναζήτησης (αν υπάρχει)
   Take Screenshot: Τράβηξε στιγμιότυπο οθόνης
-  Stats: Εμφάνιση στατιστικών βίντεο
-  Picture in Picture: Εναλλαγή της λειτουργίας Εικόνα-σε-Εικόνα
-  Increase Video Speed: Αύξηση της ταχύτητας βίντεο βάσει του διαστήματος ρυθμού αναπαραγωγής βίντεο
+  Minimize Window: Ελαχιστοποίηση παραθύρου
+  Close Window: Κλείσιμο παραθύρου
+  Toggle Developer Tools: Εναλλαγή εργαλείων προγραμματιστή
+  Reset Zoom: Επαναφορά επιπέδου ζουμ / κλίμακας UI
+  Zoom In: Μεγέθυνση
   Zoom Out: Σμίκρυνση
+  Focus Search: Επικεντρωθείτε στη γραμμή αναζήτησης
+  Search in New Window: Αναζήτηση σε νέο παράθυρο
+  Last Frame: Προηγούμενο καρέ (σε παύση)
+  Next Frame: Επόμενο καρέ (σε παύση)
   Volume Up: Αύξηση έντασης
+  Volume Down: Μείωση έντασης
+  Small Rewind: 'Αναδίπλωση X δευτερολέπτων βάσει του διαστήματος αναδίπλωσης και του τρέχοντος ρυθμού αναπαραγωγής βίντεο'
+  Small Fast Forward: 'Γρήγορη προώθηση X δευτερόλεπτα βάσει του διαστήματος γρήγορης προώθησης και του τρέχοντος ρυθμού αναπαραγωγής βίντεο'
   Last Chapter: Τελευταίο κεφάλαιο
+  Next Chapter: Επόμενο κεφάλαιο
+  Skip by Tenths: Μεταπήδηση στο βίντεο ανά ποσοστό (3 μεταπηδήσεις στο 30% της διάρκειας)
   Home: Μετάβαση στην αρχή του βίντεο
   End: Μετάβαση στο τέλος του βίντεο
   Skip to Next Video: Μετάβαση στο επόμενο βίντεο της λίστας αναπαραγωγής ή στο επόμενο προτεινόμενο βίντεο
   Skip to Previous Video: Μετάβαση στο προηγούμενο βίντεο της λίστας αναπαραγωγής
-Yes, Open Link: Ναι, Άνοιγμα συνδέσμου
-Description:
-  Expand Description: '...περισσότερα'
-  Collapse Description: Εμφάνιση λιγότερων
-shortcutJoinOperator: +
-KeyboardShortcutTemplate: '{label} ({shortcut})'
-Age Restricted:
-  This channel is age restricted: Αυτό το κανάλι είναι περιορισμένης ηλικίας
-  This video is age restricted: Αυτό το βίντεο είναι περιορισμένης ηλικίας
-Cancel: Ακύρωση
-Yes, Delete: Ναι, Διαγράψτε
-Keys:
-  arrowleft: Αριστερό βέλος
-  plus: Plus
-  alt: Alt
-  arrowdown: Κάτω βέλος
-  ctrl: Ctrl
-  enter: Enter
-  arrowright: Δεξί βέλος
-  arrowup: Πάνω βέλος
-  shift: Shift
-Trimmed input must be at least N characters long: Η περικομμένη είσοδος πρέπει να έχει μήκος τουλάχιστον 1 χαρακτήρα | Η περικομμένη είσοδος πρέπει να έχει μήκος τουλάχιστον {length} χαρακτήρες
-Autoplay Interruption Timer: Η αυτόματη αναπαραγωγή ακυρώθηκε λόγω {autoplayInterruptionIntervalHours} ωρών αδράνειας
-Tag already exists: Η ετικέτα «{tagName}» υπάρχει ήδη
-Moments Ago: στιγμές πριν
-checkmark: ✓
-Display Label: '{label}: {value}'
-Yes, Restart: Ναι, Επανεκκίνηση
-shortcutLabelSeparator: ｜
-Compact side navigation: Συμπαγής πλευρική πλοήγηση
-Expand side navigation: Επέκταση της πλευρικής πλοήγησης
-Screenshot Clipboard Success: Το στιγμιότυπο οθόνης αποθηκεύτηκε στο πρόχειρο
-Screenshot Clipboard Error: Η αντιγραφή του στιγμιότυπου οθόνης στο πρόχειρο απέτυχε
