@@ -1,0 +1,10 @@
+{
+  "addButton": {
+    "message": "Bæta við",
+    "description": "Button that adds the entered server address."
+  },
+  "removeButton": {
+    "message": "Fjarlægja",
+    "description": "Button next to an added server address that removes it."
+  }
+}
