@@ -1,35 +1,44 @@
 {
   "language": {
-    "message": "de"
+    "message": "de",
+    "description": "Language code of this translation, such as de or pt-BR. Screen readers use it to pick the voice."
   },
   "direction": {
-    "message": "ltr"
+    "message": "ltr",
+    "description": "Writing direction of this translation: ltr for left to right, rtl for right to left, such as Arabic or Hebrew."
   },
   "extensionName": {
-    "message": "OpenTubeX Lokale API"
+    "message": "OpenTubeX Lokale API",
+    "description": "Name of the extension in the browser and the add-on stores. At most 75 characters. Local API is the name of a backend in the OpenTubeX app's settings."
   },
   "extensionDescription": {
-    "message": "Lässt die OpenTubeX-Web-App die lokale API nutzen, indem sie YouTube direkt anfragen darf."
+    "message": "Lässt die OpenTubeX-Web-App die lokale API nutzen, indem sie YouTube direkt anfragen darf.",
+    "description": "Short description in the browser and the add-on stores. At most 132 characters."
   },
   "optionsIntro": {
     "message": "Die Erweiterung funktioniert auf opentubex.org. Füge die Adresse deines eigenen OpenTubeX-Servers hinzu, um die lokale API auch dort zu nutzen."
   },
   "optionsScopeNote": {
-    "message": "Browser können die Erweiterung nicht auf einen Port beschränken oder Subdomains ausnehmen. Für jede hinzugefügte Adresse ändert sie daher auch die YouTube-Anfragen anderer Web-Apps auf den anderen Ports dieses Servers und auf seinen Subdomains, etwa app.tube.example.com."
+    "message": "Browser können die Erweiterung nicht auf einen Port beschränken oder Subdomains ausnehmen. Für jede hinzugefügte Adresse ändert sie daher auch die YouTube-Anfragen anderer Web-Apps auf den anderen Ports dieses Servers und auf seinen Subdomains, etwa app.tube.example.com.",
+    "description": "tube.example.com is the example server address in the field below."
   },
   "serverAddressLabel": {
-    "message": "Serveradresse"
+    "message": "Serveradresse",
+    "description": "Label of the field for the address of a self-hosted OpenTubeX server."
   },
   "addButton": {
-    "message": "Hinzufügen"
+    "message": "Hinzufügen",
+    "description": "Button that adds the entered server address."
   },
   "removeButton": {
-    "message": "Entfernen"
+    "message": "Entfernen",
+    "description": "Button next to an added server address that removes it."
   },
   "invalidAddressError": {
     "message": "Gib eine https://-Adresse ein oder http://localhost für einen Server auf diesem Computer."
   },
   "permissionDeniedError": {
-    "message": "Die Erweiterung braucht Zugriff auf den Server, um dort zu funktionieren."
+    "message": "Die Erweiterung braucht Zugriff auf den Server, um dort zu funktionieren.",
+    "description": "Shown when the user declines the browser's permission prompt for an added server."
   }
 }
