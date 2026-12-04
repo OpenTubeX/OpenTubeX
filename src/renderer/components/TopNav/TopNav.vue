@@ -86,6 +86,7 @@
           ref="searchContainer"
           class="searchContainer"
           data-tutorial="search"
+          @focusout="handleSearchFocusOut"
         >
           <button
             v-if="phoneLayout"
@@ -117,7 +118,6 @@
             :value="currentSearchText"
             @input="getSearchSuggestionsDebounce"
             @focus="getSearchSuggestionsDebounce(currentSearchText)"
-            @blur="handleSearchBlur"
             @click="goToSearch"
             @clear="handleSearchInputClear"
             @remove="removeSearchHistoryEntryInDbAndCache"
@@ -1153,7 +1153,14 @@ function cancelSearchSuggestions() {
   suggestionController = null
 }
 
-function handleSearchBlur() {
+/**
+ * A TV remote moves the focus between the field and its suggestions and
+ * preview, which keep loading until the focus moves anywhere else.
+ * @param {FocusEvent} event
+ */
+function handleSearchFocusOut(event) {
+  const next = event.relatedTarget
+  if (next instanceof Element && (next.matches('.searchInput .ft-input') || next.closest('.searchInput .options') !== null)) return
   cancelSearchSuggestions()
   cancelLinkPreview()
 }
