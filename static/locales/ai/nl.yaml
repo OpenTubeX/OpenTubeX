@@ -2126,11 +2126,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video verborgen door OpenTubeX omdat de titel verborgen tekst bevat"
     Correct: "Goed"
     Incorrect: "Fout"
+    Post Load Error: Het bericht kan niet worden geladen.
   Shows:
     Shows: Programma's
     This channel does not currently have any shows: Dit kanaal heeft momenteel geen programma's
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
+  Tab Load Error: Dit tabblad kan niet worden geladen.
 Video:
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
@@ -3563,3 +3565,5 @@ Emote Picker:
   No Emotes Found: Geen emotes gevonden
   Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
   Follower Emote: "{name}, voor volgers"
+Hashtag:
+  Load Error: De video’s van deze hashtag kunnen niet worden geladen.

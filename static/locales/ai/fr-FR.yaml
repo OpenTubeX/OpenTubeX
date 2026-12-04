@@ -2079,8 +2079,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Vidéo masquée par OpenTubeX, car son titre contient du texte masqué"
     Correct: Correct
     Incorrect: Incorrect
+    Post Load Error: La publication n’a pas pu être chargée.
   Show refresh errors: "Afficher les erreurs d’actualisation"
   Track removed videos: Suivre les vidéos retirées
+  Tab Load Error: Cet onglet n’a pas pu être chargé.
 Video:
   RegionRestricted: 'Cette vidéo n''est pas disponible dans votre pays.'
   RegionRestrictedAvailableIn: 'Cette vidéo n''est pas disponible dans votre pays. Elle est uniquement disponible dans les pays suivants : {countries}.'
@@ -3487,3 +3489,5 @@ Emote Picker:
   No Emotes Found: Aucune émoticône trouvée
   Subscriber Emote: "{name}, pour les abonnés de niveau {tier}"
   Follower Emote: "{name}, pour les followers"
+Hashtag:
+  Load Error: Les vidéos de ce hashtag n’ont pas pu être chargées.

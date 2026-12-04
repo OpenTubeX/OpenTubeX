@@ -2145,11 +2145,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video skjult af OpenTubeX, fordi titlen indeholder skjult tekst"
     Correct: "Korrekt"
     Incorrect: "Forkert"
+    Post Load Error: Opslaget kunne ikke indlæses.
   Shows:
     Shows: Serier
     This channel does not currently have any shows: Denne kanal har i øjeblikket ingen serier
   Show refresh errors: "Vis opdateringsfejl"
   Track removed videos: Spor fjernede videoer
+  Tab Load Error: Denne fane kunne ikke indlæses.
 Video:
   RegionRestricted: 'Denne video er ikke tilgængelig i dit land.'
   RegionRestrictedAvailableIn: 'Denne video er ikke tilgængelig i dit land. Den er kun tilgængelig i {countries}.'
@@ -3587,3 +3589,5 @@ Emote Picker:
   No Emotes Found: Ingen emotes fundet
   Subscriber Emote: "{name}, til abonnenter på niveau {tier}"
   Follower Emote: "{name}, til følgere"
+Hashtag:
+  Load Error: Videoerne med dette hashtag kunne ikke indlæses.

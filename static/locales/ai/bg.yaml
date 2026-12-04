@@ -2089,11 +2089,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Видеоклипът е скрит от OpenTubeX, защото заглавието му съдържа скрит текст"
     Correct: "Правилно"
     Incorrect: "Грешно"
+    Post Load Error: Публикацията не можа да бъде заредена.
   Shows:
     Shows: Предавания
     This channel does not currently have any shows: В момента този канал няма никакви предавания
   Show refresh errors: "Показване на грешките при опресняване"
   Track removed videos: Проследяване на премахнати видеоклипове
+  Tab Load Error: Този раздел не можа да бъде зареден.
 Video:
   RegionRestricted: 'Този видеоклип не е достъпен във вашата държава.'
   RegionRestrictedAvailableIn: 'Този видеоклип не е достъпен във вашата държава. Достъпен е само в следните държави: {countries}.'
@@ -3513,3 +3515,5 @@ Emote Picker:
   No Emotes Found: Няма намерени емоути
   Subscriber Emote: "{name}, за абонати от ниво {tier}"
   Follower Emote: "{name}, за последователи"
+Hashtag:
+  Load Error: Видеоклиповете с този хаштаг не можаха да бъдат заредени.

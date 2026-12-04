@@ -2317,11 +2317,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video deur OpenTubeX versteek omdat die titel versteekte teks bevat"
     Correct: "Korrek"
     Incorrect: "Verkeerd"
+    Post Load Error: Die plasing kon nie gelaai word nie.
   Shows:
     Shows: Programme
     This channel does not currently have any shows: Hierdie kanaal het tans geen programme nie
   Show refresh errors: "Wys herlaaifoute"
   Track removed videos: Spoor verwyderde video’s na
+  Tab Load Error: Hierdie oortjie kon nie gelaai word nie.
 Video:
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
@@ -3701,3 +3703,5 @@ Emote Picker:
   No Emotes Found: Geen emotes gevind nie
   Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
   Follower Emote: "{name}, vir volgers"
+Hashtag:
+  Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.

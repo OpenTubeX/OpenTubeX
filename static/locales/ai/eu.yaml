@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX-ek bideoa ezkutatu du, izenburuak testu ezkutatua duelako"
     Correct: "Zuzena"
     Incorrect: "Okerra"
+    Post Load Error: Ezin izan da argitalpena kargatu.
   Show refresh errors: "Erakutsi freskatze-erroreak"
   Track removed videos: Kendutako bideoen jarraipena
+  Tab Load Error: Ezin izan da fitxa hau kargatu.
 Video:
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
@@ -3500,3 +3502,5 @@ Emote Picker:
   No Emotes Found: Ez da emoterik aurkitu
   Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
   Follower Emote: "{name}, jarraitzaileentzat"
+Hashtag:
+  Load Error: Ezin izan dira traola honetako bideoak kargatu.

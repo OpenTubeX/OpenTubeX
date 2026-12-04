@@ -2492,6 +2492,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Vídeo ocult per l'OpenTubeX perquè el títol conté text ocult"
     Correct: "Correcte"
     Incorrect: "Incorrecte"
+    Post Load Error: No s’ha pogut carregar la publicació.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Aquest canal té vídeos, però no se n'ha pogut mostrar cap. Prova de carregar-ne més"
   Shows:
@@ -2499,6 +2500,7 @@ Channel:
     This channel does not currently have any shows: Aquest canal no té cap programa ara mateix
   Show refresh errors: "Mostra els errors d'actualització"
   Track removed videos: Segueix els vídeos retirats
+  Tab Load Error: No s’ha pogut carregar aquesta pestanya.
 Video:
   RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
   RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'
@@ -3491,6 +3493,7 @@ Tag already exists: 'L''etiqueta "{tagName}" ja existeix'
 Hashtag:
   Hashtag: Etiqueta
   This hashtag does not currently have any videos: Aquesta etiqueta no té cap vídeo ara mateix
+  Load Error: No s’han pogut carregar els vídeos d’aquesta etiqueta.
 Ok: D'acord
 Yes, Delete: Sí, suprimeix
 Yes, Restart: Sí, reinicia

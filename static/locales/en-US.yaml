@@ -2902,6 +2902,7 @@ Channel:
   Your search results have returned 0 results: Your search results have returned 0
     results
   This channel does not exist: This channel does not exist
+  Tab Load Error: This tab could not be loaded.
   This channel does not allow searching: This channel does not allow searching
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: This channel is age-restricted and currently cannot be viewed in OpenTubeX.
   Channel Tabs: Channel Tabs
@@ -2967,6 +2968,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: Video hidden by OpenTubeX because its title contains hidden text
     Original post unavailable: Original post unavailable
     Post unavailable: This post was deleted or does not exist
+    Post Load Error: The post could not be loaded.
     Correct: "Correct"
     Incorrect: "Incorrect"
 Video:
@@ -4121,6 +4123,7 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: This hashtag does not currently
       have any videos
+  Load Error: The videos of this hashtag could not be loaded.
 Notification Center:
   Notifications: Notifications
   Notifications With Unread: Notifications ({count} unread)

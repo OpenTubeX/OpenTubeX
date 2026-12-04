@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video skjult av OpenTubeX fordi tittelen inneholder skjult tekst"
     Correct: "Riktig"
     Incorrect: "Feil"
+    Post Load Error: Innlegget kunne ikke lastes inn.
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
+  Tab Load Error: Denne fanen kunne ikke lastes inn.
 Video:
   RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
@@ -3494,3 +3496,5 @@ Emote Picker:
   No Emotes Found: Fant ingen emotes
   Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
   Follower Emote: "{name}, for følgere"
+Hashtag:
+  Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.

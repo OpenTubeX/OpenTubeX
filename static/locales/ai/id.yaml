@@ -2094,11 +2094,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video disembunyikan oleh OpenTubeX karena judulnya berisi teks yang disembunyikan"
     Correct: "Benar"
     Incorrect: "Salah"
+    Post Load Error: Postingan tidak dapat dimuat.
   Shows:
     Shows: Acara
     This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
+  Tab Load Error: Tab ini tidak dapat dimuat.
 Video:
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
@@ -3517,3 +3519,5 @@ Emote Picker:
   No Emotes Found: Tidak ada emote yang ditemukan
   Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
   Follower Emote: "{name}, untuk pengikut"
+Hashtag:
+  Load Error: Video dari tagar ini tidak dapat dimuat.

@@ -2181,11 +2181,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "ویڈیو OpenTubeX نے چھپا دی کیونکہ اس کے عنوان میں چھپایا گیا متن شامل ہے"
     Correct: "درست"
     Incorrect: "غلط"
+    Post Load Error: پوسٹ لوڈ نہیں ہو سکی۔
   Shows:
     Shows: شوز
     This channel does not currently have any shows: اس چینل پر فی الحال کوئی شوز نہیں ہیں
   Show refresh errors: "ریفریش کی خرابیاں دکھائیں"
   Track removed videos: ہٹائی گئی ویڈیوز ٹریک کریں
+  Tab Load Error: یہ ٹیب لوڈ نہیں ہو سکا۔
 Video:
   RegionRestricted: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔'
   RegionRestrictedAvailableIn: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔ یہ صرف ان ممالک میں دستیاب ہے: {countries}۔'
@@ -3561,3 +3563,5 @@ Emote Picker:
   No Emotes Found: کوئی ایموٹ نہیں ملا
   Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
   Follower Emote: "{name}، فالوورز کے لیے"
+Hashtag:
+  Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔

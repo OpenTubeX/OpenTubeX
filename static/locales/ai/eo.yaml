@@ -2127,8 +2127,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video kaŝita de OpenTubeX ĉar ĝia titolo enhavas kaŝitan tekston"
     Correct: "Ĝuste"
     Incorrect: "Malĝuste"
+    Post Load Error: La afiŝo ne povis esti ŝargita.
   Show refresh errors: "Montri erarojn de aktualigo"
   Track removed videos: Spuri forigitajn videaĵojn
+  Tab Load Error: Ĉi tiu langeto ne povis esti ŝargita.
 Video:
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
@@ -3489,3 +3491,5 @@ Emote Picker:
   No Emotes Found: Neniuj emociaĵoj trovitaj
   Subscriber Emote: "{name}, por abonantoj de nivelo {tier}"
   Follower Emote: "{name}, por sekvantoj"
+Hashtag:
+  Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.

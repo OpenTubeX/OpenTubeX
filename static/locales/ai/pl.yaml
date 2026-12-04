@@ -1520,8 +1520,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX ukrył film, ponieważ jego tytuł zawiera ukryty tekst"
     Correct: "Poprawnie"
     Incorrect: "Niepoprawnie"
+    Post Load Error: Nie udało się wczytać posta.
   Show refresh errors: "Pokazuj błędy odświeżania"
   Track removed videos: Śledź usunięte filmy
+  Tab Load Error: Nie udało się wczytać tej karty.
 Video:
   RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
   RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'
@@ -2759,3 +2761,5 @@ Emote Picker:
   No Emotes Found: Nie znaleziono emotek
   Subscriber Emote: "{name}, dla subskrybentów poziomu {tier}"
   Follower Emote: "{name}, dla obserwujących"
+Hashtag:
+  Load Error: Nie udało się wczytać filmów z tym hashtagiem.

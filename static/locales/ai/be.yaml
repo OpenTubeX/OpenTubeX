@@ -2154,11 +2154,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX схаваў відэа, бо яго назва змяшчае схаваны тэкст"
     Correct: "Правільна"
     Incorrect: "Няправільна"
+    Post Load Error: Не ўдалося загрузіць допіс.
   Shows:
     Shows: Шоу
     This channel does not currently have any shows: Зараз на гэтым канале няма шоу
   Show refresh errors: "Паказваць памылкі абнаўлення"
   Track removed videos: Адсочваць выдаленыя відэа
+  Tab Load Error: Не ўдалося загрузіць гэтую ўкладку.
 Video:
   RegionRestricted: 'Гэта відэа недаступнае ў вашай краіне.'
   RegionRestrictedAvailableIn: 'Гэта відэа недаступнае ў вашай краіне. Яно даступнае толькі ў наступных краінах: {countries}.'
@@ -3592,3 +3594,5 @@ Emote Picker:
   No Emotes Found: Эмоўтаў не знойдзена
   Subscriber Emote: "{name}, для падпісчыкаў узроўню {tier}"
   Follower Emote: "{name}, для падпісчыкаў канала"
+Hashtag:
+  Load Error: Не ўдалося загрузіць відэа з гэтым хэштэгам.

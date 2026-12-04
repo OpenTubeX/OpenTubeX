@@ -2628,6 +2628,7 @@ Channel:
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Dieser Kanal ist altersbeschränkt und kann derzeit nicht in OpenTubeX angesehen werden.
   This channel does not allow searching: Dieser Kanal erlaubt keine Suche
   This channel does not exist: Dieser Kanal existiert nicht
+  Tab Load Error: Dieser Tab konnte nicht geladen werden.
   Posts:
     This channel currently does not have any posts: Dieser Kanal hat derzeit keine Beiträge
     votes: '{votes} Stimmen'
@@ -2637,6 +2638,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: Video von OpenTubeX versteckt, weil sein Titel versteckten Text enthält
     Original post unavailable: Ursprünglicher Beitrag nicht verfügbar
     Post unavailable: Dieser Beitrag wurde gelöscht oder existiert nicht
+    Post Load Error: Der Beitrag konnte nicht geladen werden.
     View Full Post: Vollständigen Beitrag anzeigen
     Viewing Posts Only Supported By Invidious: Das Anzeigen von Beiträgen wird nur von Invidious unterstützt. Gehe zum Tab „Beiträge“ eines Kanals, um dort Inhalte ohne Invidious anzuzeigen.
     Correct: "Richtig"
@@ -3761,6 +3763,7 @@ Ok: OK
 Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Dieser Hashtag enthält derzeit keine Videos
+  Load Error: Die Videos dieses Hashtags konnten nicht geladen werden.
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'

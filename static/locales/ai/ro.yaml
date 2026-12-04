@@ -2113,11 +2113,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Videoclip ascuns de OpenTubeX deoarece titlul conține text ascuns"
     Correct: "Corect"
     Incorrect: "Greșit"
+    Post Load Error: Postarea nu a putut fi încărcată.
   Shows:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
+  Tab Load Error: Această filă nu a putut fi încărcată.
 Video:
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
@@ -3548,3 +3550,5 @@ Emote Picker:
   No Emotes Found: Nu s-au găsit emoticoane
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
+Hashtag:
+  Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.

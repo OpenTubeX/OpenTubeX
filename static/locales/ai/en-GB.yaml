@@ -1961,11 +1961,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Video hidden by OpenTubeX because its title contains hidden text"
     Correct: "Correct"
     Incorrect: "Incorrect"
+    Post Load Error: The post could not be loaded.
   Shows:
     Shows: Shows
     This channel does not currently have any shows: This channel does not currently have any shows
   Show refresh errors: "Show refresh errors"
   Track removed videos: Track removed videos
+  Tab Load Error: This tab could not be loaded.
 Video:
   RegionRestricted: 'This video is not available in your country.'
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'
@@ -3366,3 +3368,5 @@ Emote Picker:
   No Emotes Found: No emotes found
   Subscriber Emote: "{name}, for tier {tier} subscribers"
   Follower Emote: "{name}, for followers"
+Hashtag:
+  Load Error: The videos of this hashtag could not be loaded.

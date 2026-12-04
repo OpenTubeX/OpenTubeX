@@ -2091,11 +2091,13 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Το OpenTubeX απέκρυψε το βίντεο επειδή ο τίτλος του περιέχει κρυφό κείμενο"
     Correct: "Σωστό"
     Incorrect: "Λάθος"
+    Post Load Error: Δεν ήταν δυνατή η φόρτωση της ανάρτησης.
   Shows:
     Shows: Εκπομπές
     This channel does not currently have any shows: Αυτό το κανάλι δεν έχει προς το παρόν εκπομπές
   Show refresh errors: "Εμφάνιση σφαλμάτων ανανέωσης"
   Track removed videos: Παρακολούθηση αφαιρεμένων βίντεο
+  Tab Load Error: Δεν ήταν δυνατή η φόρτωση αυτής της καρτέλας.
 Video:
   RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
   RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'
@@ -3505,3 +3507,5 @@ Emote Picker:
   No Emotes Found: Δεν βρέθηκαν emotes
   Subscriber Emote: "{name}, για συνδρομητές επιπέδου {tier}"
   Follower Emote: "{name}, για ακολούθους"
+Hashtag:
+  Load Error: Δεν ήταν δυνατή η φόρτωση των βίντεο αυτού του hashtag.

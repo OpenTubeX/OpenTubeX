@@ -2081,8 +2081,10 @@ Channel:
     Video hidden by OpenTubeX because of its title: "OpenTubeX skryl video, protože jeho název obsahuje skrytý text"
     Correct: "Správně"
     Incorrect: "Špatně"
+    Post Load Error: Příspěvek se nepodařilo načíst.
   Show refresh errors: "Zobrazovat chyby obnovení"
   Track removed videos: Sledovat odstraněná videa
+  Tab Load Error: Tuto kartu se nepodařilo načíst.
 Video:
   RegionRestricted: 'Toto video není ve vaší zemi dostupné.'
   RegionRestrictedAvailableIn: 'Toto video není ve vaší zemi dostupné. Je dostupné pouze v těchto zemích: {countries}.'
@@ -3490,3 +3492,5 @@ Emote Picker:
   No Emotes Found: Nebyly nalezeny žádné emoty
   Subscriber Emote: "{name}, pro odběratele úrovně {tier}"
   Follower Emote: "{name}, pro sledující"
+Hashtag:
+  Load Error: Videa s tímto hashtagem se nepodařilo načíst.

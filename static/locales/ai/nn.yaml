@@ -2303,6 +2303,7 @@ Channel:
     Video hidden by OpenTubeX because of its title: "Videoen er gøymd av OpenTubeX fordi tittelen inneheld gøymd tekst"
     Correct: "Rett"
     Incorrect: "Feil"
+    Post Load Error: Innlegget kunne ikkje lastast inn.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Denne kanalen har videoar, men ingen kunne visast. Prøv å hente fleire"
   Shows:
@@ -2310,6 +2311,7 @@ Channel:
     This channel does not currently have any shows: Denne kanalen har ingen seriar enno
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjerna videoar
+  Tab Load Error: Denne fana kunne ikkje lastast inn.
 Video:
   RegionRestricted: 'Denne videoen er ikkje tilgjengeleg i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikkje tilgjengeleg i landet ditt. Videoen er berre tilgjengeleg i {countries}.'
@@ -3220,6 +3222,7 @@ Tag already exists: 'Emneordet "{tagName}" finst frå før'
 Hashtag:
   Hashtag: Emneknagg
   This hashtag does not currently have any videos: Denne emneknaggen har ingen videoar enno
+  Load Error: Videoane med denne emneknaggen kunne ikkje lastast inn.
 Moments Ago: nett no
 Yes, Delete: Ja, slett
 Yes, Restart: Ja, start på nytt
