@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
-import { buildYtDlpDownloadArguments, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
+import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 
 const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
@@ -150,6 +150,8 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     }),
     playbackSubtitleArguments: () => [],
     playbackClientArguments: () => [],
+    extractWithRateLimitFallback,
+    isRateLimitedExtraction,
     ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
@@ -201,6 +203,8 @@ test('iOS native subtitle registration retains translated and authored track ide
     }),
     playbackSubtitleArguments: () => [],
     playbackClientArguments: () => [],
+    extractWithRateLimitFallback,
+    isRateLimitedExtraction,
     ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
@@ -254,6 +258,8 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     extract: async () => ({ formats: [format] }),
     playbackSubtitleArguments: () => [],
     playbackClientArguments: () => [],
+    extractWithRateLimitFallback,
+    isRateLimitedExtraction,
     ytDlpMediaInput,
     EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
     EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
@@ -277,4 +283,81 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
   assert.equal(registered[0].url, format.url)
   assert.equal(registered[0].http_headers['User-Agent'], 'yt-dlp fixture')
   assert.equal(result.formats[0].url, 'capacitor://localhost/_opentubex_media/0')
+})
+
+test('mobile playback retries YouTube extractions that YouTube rate-limited with the fallback clients', async () => {
+  const source = await read('src/renderer/helpers/ytDlp.js')
+  const start = source.indexOf('  async ytDlpGetPlaybackInfo(')
+  const end = source.indexOf('  async ytDlpGetRecommendations(', start)
+  const rateLimitWarning = 'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests'
+  const format = { format_id: '137', protocol: 'https', url: 'https://rr1.googlevideo.com/videoplayback', vcodec: 'avc1.640028', acodec: 'none' }
+  let responses
+  const extractions = []
+  const context = vm.createContext({
+    process: { env: {} },
+    URL,
+    native: { info: async () => ({ ytDlp: { version: 'fixture' } }) },
+    extract: async (args, _auth, _external, parse) => {
+      extractions.push(args)
+      const response = responses.shift()
+      if (response instanceof Error) throw response
+      return parse(response.stdout, response.stderr)
+    },
+    playbackSubtitleArguments: () => [],
+    playbackClientArguments: () => [],
+    extractWithRateLimitFallback,
+    isRateLimitedExtraction,
+    ytDlpMediaInput,
+    EXTERNAL_PLAYBACK_FORMAT_SELECTOR: 'best',
+    EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
+    PLAYBACK_INFO_OUTPUT_TEMPLATE: '',
+    parseYtDlpPlaybackInfo: stdout => JSON.parse(stdout),
+    mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
+    getOriginalAudioLanguage,
+    mapExternalPlaybackMetadata: () => null,
+    mapPlaybackFormat: value => value,
+    buildYtDlpStoryboardVtt: () => null,
+    getCreatorUrl: () => null,
+    resolveYtDlpCreatorAvatarUrl: async () => null,
+    appFetch: async () => { throw new Error('Unexpected request') },
+    toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
+    toFiniteNumber: value => Number.isFinite(value) ? value : null,
+  })
+  vm.runInContext(`globalThis.load = ({${source.slice(start, end)}}).ytDlpGetPlaybackInfo`, context)
+  const fallbackClients = ['--extractor-args', 'youtube:player_client=web_embedded,ios_producer']
+  const usesFallbackClients = args => args.join('\n').includes(fallbackClients.join('\n'))
+
+  // --ignore-no-formats-error turns the rate limit into an extraction without formats
+  responses = [
+    { stdout: JSON.stringify({ formats: [{ format_id: 'sb0', protocol: 'mhtml' }] }), stderr: `${rateLimitWarning}\nWARNING: No video formats found!` },
+    { stdout: JSON.stringify({ formats: [format] }), stderr: rateLimitWarning },
+  ]
+  let result = await context.load('jNQXAC9IVRw')
+  assert.equal(result.error, undefined, result.error)
+  assert.equal(result.rateLimitFallback, true)
+  assert.deepEqual(result.formats.map(entry => entry.format_id), ['137'])
+  assert.deepEqual(extractions.map(usesFallbackClients), [false, true])
+
+  // A failed fallback is reported as such, so the player does not retry it
+  extractions.length = 0
+  responses = [new Error(`${rateLimitWarning}\nERROR: [youtube] jNQXAC9IVRw: Requested format is not available`), new Error('ERROR: fallback failed')]
+  result = await context.load('jNQXAC9IVRw')
+  assert.equal(result.error, 'ERROR: fallback failed')
+  assert.equal(result.rateLimitFallback, true)
+  assert.deepEqual(extractions.map(usesFallbackClients), [false, true])
+
+  // Formats from the default clients play despite a rate-limited webpage request
+  extractions.length = 0
+  responses = [{ stdout: JSON.stringify({ formats: [format] }), stderr: rateLimitWarning }]
+  result = await context.load('jNQXAC9IVRw')
+  assert.equal(result.rateLimitFallback, false)
+  assert.equal(extractions.length, 1)
+
+  // Other failures keep their error without another extraction
+  extractions.length = 0
+  responses = [new Error('ERROR: [youtube] jNQXAC9IVRw: Video unavailable')]
+  result = await context.load('jNQXAC9IVRw')
+  assert.equal(result.error, 'ERROR: [youtube] jNQXAC9IVRw: Video unavailable')
+  assert.equal(result.rateLimitFallback, undefined)
+  assert.equal(extractions.length, 1)
 })

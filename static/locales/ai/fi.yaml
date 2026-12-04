@@ -2130,6 +2130,7 @@ Video:
     Previous Version: Edellinen {number}
     Empty: (tyhjä)
   Fetching Streams: Haetaan mediavirtoja yt-dlp:llä…
+  yt-dlp Rate Limit Fallback: "YouTube rajoittaa yhteytesi pyyntöjä, joten yt-dlp latasi tämän videon heikommalla laadulla."
   Waiting For Connection: "Palvelimeen ei saatu yhteyttä. Yritetään automaattisesti uudelleen…"
   Retry Now: "Yritä nyt uudelleen"
   Transcript:

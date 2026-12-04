@@ -244,6 +244,58 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
   await expect(page.locator('.tabBar .tab.active')).toContainText('Title recovered by yt-dlp')
 })
 
+test('a rate-limited yt-dlp extraction plays with the fallback clients', async ({ app, page }) => {
+  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
+
+  const executable = path.join(app.userDataDir, 'rate-limited-yt-dlp.sh')
+  const callsFile = path.join(app.userDataDir, 'rate-limited-yt-dlp-calls.txt')
+  const metadata = {
+    title: 'Title from the fallback clients',
+    is_live: false,
+    live_status: 'not_live',
+    manifest_url: 'https://example.invalid/fallback.m3u8',
+    formats: [],
+    duration: 60
+  }
+  // YouTube's default clients return no formats while it answers with HTTP 429
+  await writeFile(executable, [
+    '#!/bin/sh',
+    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    `printf '%s\\n' "$*" >> '${callsFile}'`,
+    'printf \'%s\\n\' \'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests\' >&2',
+    'case "$*" in',
+    `  *player_client=web_embedded,ios_producer*) printf '%s\\n' '${JSON.stringify(metadata)}' ;;`,
+    `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
+    'esac'
+  ].join('\n'))
+  await chmod(executable, 0o755)
+
+  await mockBlockedVideo({ app, page, omitVideoMetadata: true })
+  await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
+    contentType: 'application/x-mpegURL',
+    body: '#EXTM3U\n'
+  }))
+  await choosePickerPaths(app, page, { ytDlpPath: executable })
+  await page.evaluate(async () => {
+    const store = window.$store
+    await store.dispatch('updateYtDlpSource', 'system')
+    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
+  })
+
+  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
+  await page.locator(sel.searchInput).press('Enter')
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+
+  await expect(page.locator('.toast', { hasText: 'YouTube is limiting requests from your connection, so yt-dlp loaded this video in lower quality.' })).toBeVisible()
+  await expect(page.locator('.infoArea .videoTitle')).toHaveText('Title from the fallback clients')
+  // The empty fixture manifest cannot play, but yt-dlp provided it
+  const watchView = await watchViewHandle(page)
+  expect(await watchView.evaluate(view => view.errorMessage ?? '')).not.toContain('yt-dlp could not provide')
+  // Stream recovery for the unplayable manifest can extract it again afterwards
+  const calls = (await readFile(callsFile, 'utf8')).trim().split('\n').slice(0, 2)
+  expect(calls.map(call => call.includes('player_client=web_embedded,ios_producer'))).toEqual([false, true])
+})
+
 for (const { name, firstManifest, secondManifest, firstFormats } of [
   {
     name: 'selects playable formats when comparing incomplete sources',

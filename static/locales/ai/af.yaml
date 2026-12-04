@@ -2361,6 +2361,7 @@ Video:
     Previous Version: Vorige {number}
     Empty: (leeg)
   Fetching Streams: Haal strome met yt-dlp op…
+  yt-dlp Rate Limit Fallback: "YouTube beperk versoeke van jou verbinding, daarom het yt-dlp hierdie video in laer gehalte gelaai."
   Waiting For Connection: "Kon nie die bediener bereik nie. Probeer outomaties weer…"
   Retry Now: "Probeer nou weer"
   Transcript:

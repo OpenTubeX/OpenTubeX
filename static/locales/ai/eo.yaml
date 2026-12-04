@@ -2168,6 +2168,7 @@ Video:
     Previous Version: Antaŭa {number}
     Empty: (malplena)
   Fetching Streams: Venigado de fluoj per yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube limigas petojn de via konekto, do yt-dlp ŝargis ĉi tiun videon en pli malalta kvalito."
   Waiting For Connection: "Ne eblis atingi la servilon. Aŭtomate reprovante…"
   Retry Now: "Reprovi nun"
   Transcript:

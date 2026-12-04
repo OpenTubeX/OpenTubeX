@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -91,6 +91,7 @@ function senderSignal(sender) {
 /**
  * @typedef YtDlpPlaybackInfo
  * @property {string | null} version the version of yt-dlp that extracted this
+ * @property {boolean} rateLimitFallback whether YouTube rate-limited the default clients, so the fallback clients provided the formats
  * @property {string | null} title
  * @property {string | null} description
  * @property {string | null} uploader
@@ -259,7 +260,7 @@ const playbackInfoRequests = new Map()
  * @param {boolean} includeSubtitles
  * @param {boolean} liveFromStart
  * @param {boolean} preferHls
- * @returns {Promise<YtDlpPlaybackInfo | { error: string } | null>}
+ * @returns {Promise<YtDlpPlaybackInfo | { error: string, rateLimitFallback?: true } | null>}
  */
 async function getPlaybackInfo(event, signal, videoId, useAuthentication, includeSubtitles, liveFromStart, preferHls) {
   if (typeof videoId !== 'string') {
@@ -323,7 +324,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   args.push(...playbackImpersonationArguments(mediaUrl))
 
-  if (isYouTubeVideo) args.push(...playbackClientArguments(useAuthentication, preferHls))
+  // The clients go here, so that a rate-limited extraction can be repeated with others
+  const clientArgumentsIndex = args.length
 
   if (useAuthentication) {
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
@@ -350,17 +352,40 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   const version = await getYtDlpVersion(executable)
   args.push(...jsRuntimeArguments(version, process.execPath), isYouTubeVideo ? mediaUrl : ytDlpMediaInput(mediaUrl))
 
-  let stdout
-  let stderr
-  let extractedCookies = ''
-  try {
-    const playbackInfo = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
+  /** @param {string[]} clientArguments */
+  const extract = clientArguments => withYtDlpCookies(
+    [...args.slice(0, clientArgumentsIndex), ...clientArguments, ...args.slice(clientArgumentsIndex)],
+    cookieArgs => execFileAsync(executable, cookieArgs, {
       signal,
       timeout: PLAYBACK_INFO_TIMEOUT,
       maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
       windowsHide: true,
       env: ytDlpEnvironment()
-    }))
+    })
+  )
+  /** @param {{ stdout?: unknown, stderr?: unknown, killed?: boolean }} result a result or the error of a failed run */
+  const isRateLimited = (result) => {
+    if (!isYouTubeVideo || result.killed === true || signal?.aborted || typeof result.stderr !== 'string') return false
+    let formats = null
+    try {
+      formats = parseYtDlpPlaybackInfo(String(result.stdout ?? ''), result.stderr).formats ?? []
+    } catch {
+      // A failed run prints no metadata
+    }
+    return isRateLimitedExtraction(result.stderr, formats)
+  }
+
+  let stdout
+  let stderr
+  let extractedCookies = ''
+  let rateLimitFallback
+  try {
+    let playbackInfo
+    ({ result: playbackInfo, rateLimitFallback } = await extractWithRateLimitFallback(
+      extract,
+      isYouTubeVideo ? playbackClientArguments(useAuthentication, preferHls) : [],
+      isRateLimited
+    ))
     stdout = playbackInfo.stdout
     stderr = playbackInfo.stderr
     if (cookieFile !== null) extractedCookies = await readFile(cookieFile, 'utf8').catch(() => '')
@@ -375,7 +400,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
     // yt-dlp writes the reason for a failed extraction to stderr
     const stderr = typeof error.stderr === 'string' ? error.stderr.trim() : ''
-    return { error: stderr.split('\n').at(-1) || error.message }
+    return { error: stderr.split('\n').at(-1) || error.message, ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
   } finally {
     if (cookieDirectory !== null) await rm(cookieDirectory, { recursive: true, force: true })
   }
@@ -406,6 +431,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   return {
     version,
+    rateLimitFallback,
     incomplete: info.incomplete === true,
     noFormatsReason: toNonEmptyString(info.noFormatsReason),
     title: toNonEmptyString(info.title),

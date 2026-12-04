@@ -2124,6 +2124,7 @@ Video:
     Previous Version: Versão anterior {number}
     Empty: (vazio)
   Fetching Streams: A obter transmissões com o yt-dlp…
+  yt-dlp Rate Limit Fallback: "O YouTube está a limitar os pedidos da sua ligação, por isso o yt-dlp carregou este vídeo com qualidade inferior."
   Waiting For Connection: "Não foi possível contactar o servidor. A tentar novamente automaticamente…"
   Retry Now: "Tentar agora"
   Transcript:

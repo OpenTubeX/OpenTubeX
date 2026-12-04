@@ -665,6 +665,8 @@ export default defineComponent({
       youTubeAccountPlaybackVideoId: null,
       androidHttpErrorRecoveryAttemptedForCurrentVideo: false,
       streamErrorReloadAttemptedForCurrentVideo: false,
+      // Several recovery paths can apply the same yt-dlp source to one video
+      rateLimitFallbackNoticeShownForCurrentVideo: false,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
       playbackNetworkWaitOrigin: null,
       // The stream was retried in place after its server became reachable,
@@ -2972,6 +2974,7 @@ export default defineComponent({
           this.youTubeAccountPlaybackVideoId = null
           this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
           this.streamErrorReloadAttemptedForCurrentVideo = false
+          this.rateLimitFallbackNoticeShownForCurrentVideo = false
           this.visionOsRefusalRefreshAttemptedForCurrentVideo = false
           this.playbackNetworkRetryPending = false
           this.streamRecoveryNotice = null
@@ -7704,6 +7707,15 @@ export default defineComponent({
           streamingDataExpiryDate: this.streamingDataExpiryDate,
           vrProjection: this.vrProjection
         }
+      }
+
+      if (source.rateLimitFallback && !this.rateLimitFallbackNoticeShownForCurrentVideo) {
+        this.rateLimitFallbackNoticeShownForCurrentVideo = true
+        this.showTabToast({
+          message: this.t('Video.yt-dlp Rate Limit Fallback'),
+          time: 7000,
+          icon: ['fas', 'circle-info'],
+        })
       }
 
       this.manifestSrc = source.manifestSrc

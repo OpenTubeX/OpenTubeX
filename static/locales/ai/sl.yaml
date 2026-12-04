@@ -2492,6 +2492,7 @@ Video:
     Previous Version: Prejšnja različica {number}
     Empty: (prazno)
   Fetching Streams: Pridobivanje tokov z yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube omejuje zahteve iz vaše povezave, zato je yt-dlp ta videoposnetek naložil v slabši kakovosti."
   Waiting For Connection: "Strežnika ni mogoče doseči. Samodejno ponovno poskušanje…"
   Retry Now: "Poskusi znova zdaj"
   Transcript:

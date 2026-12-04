@@ -50,6 +50,47 @@ export function playbackImpersonationArguments(url) {
 export function playbackClientArguments(useAuthentication, preferHls) {
   return useAuthentication && preferHls ? ['--extractor-args', 'youtube:player_client=default,web_safari'] : []
 }
+/**
+ * Clients that keep returning formats while YouTube rate-limits yt-dlp's
+ * default clients with HTTP 429. They only offer H.264 formats up to 1080p,
+ * and yt-dlp skips `ios_producer` when it passes cookies.
+ */
+const RATE_LIMIT_FALLBACK_CLIENT_ARGUMENTS = ['--extractor-args', 'youtube:player_client=web_embedded,ios_producer']
+/**
+ * Whether a YouTube extraction should be repeated with the fallback clients:
+ * YouTube answered with HTTP 429 and yt-dlp found no media formats, either
+ * failing or, with `--ignore-no-formats-error`, returning only storyboards.
+ * @param {string} stderr
+ * @param {{ protocol?: unknown }[] | null} formats null when the extraction failed
+ */
+export function isRateLimitedExtraction(stderr, formats) {
+  return /\bHTTP Error 429\b/.test(stderr) && !(formats ?? []).some(format => format?.protocol !== 'mhtml')
+}
+/**
+ * Runs a YouTube playback extraction with the given clients, and once more with
+ * the fallback clients when YouTube rate-limited it. A failed fallback rethrows
+ * its error with `rateLimitFallback` set, so callers do not retry it again.
+ * @template T
+ * @param {(clientArguments: string[]) => Promise<T>} extract
+ * @param {string[]} clientArguments
+ * @param {(resultOrError: any) => boolean} isRateLimited checks a result or a thrown error
+ * @returns {Promise<{ result: T, rateLimitFallback: boolean }>}
+ */
+export async function extractWithRateLimitFallback(extract, clientArguments, isRateLimited) {
+  let result
+  try {
+    result = await extract(clientArguments)
+  } catch (error) {
+    if (!isRateLimited(error)) throw error
+  }
+  if (result !== undefined && !isRateLimited(result)) return { result, rateLimitFallback: false }
+  try {
+    return { result: await extract(RATE_LIMIT_FALLBACK_CLIENT_ARGUMENTS), rateLimitFallback: true }
+  } catch (error) {
+    if (error && typeof error === 'object') error.rateLimitFallback = true
+    throw error
+  }
+}
 export function playbackSubtitleArguments(isYouTubeVideo) {
   return [
     ...(!isYouTubeVideo ? ['--write-subs'] : []),
@@ -356,7 +397,23 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   const globalCustomArgs = splitArguments(globalArguments)
   if ([...globalCustomArgs, ...customArgs].some(isDeniedCustomArgument)) throw new Error('unsupported-custom-argument')
   if (!isSafeDownloadFilenameTemplate(payload.filenameTemplate)) throw new Error('invalid-filename-template')
-  const args = [...globalCustomArgs]
+  const includesSubtitles = subtitlesOnly || payload.includeSubtitles === true
+  const youTubeExtractorArguments = [
+    // yt-dlp also asks this client, which keeps returning formats up to 1080p
+    // while YouTube rate-limits the default ones with HTTP 429. It adds no
+    // formats to the best ones and is skipped when cookies are passed.
+    'player_client=default,ios_producer',
+    // YouTube advertises a machine translation of every subtitle track into every other
+    // language, which multiplies a language selector like `de.*` into dozens of requests
+    // and runs into its rate limiting.
+    ...includesSubtitles ? ['skip=translated_subs'] : []
+  ]
+  // A later --extractor-args replaces every earlier one for the same site, so
+  // these come first and custom arguments can replace them.
+  const args = [
+    ...externalUrl === undefined ? ['--extractor-args', `youtube:${youTubeExtractorArguments.join(';')}`] : [],
+    ...globalCustomArgs
+  ]
   if (!isRemotePlaylist) args.push('--no-playlist')
   let outputTemplate = typeof payload.filenameTemplate === 'string' && payload.filenameTemplate.trim() !== ''
     ? payload.filenameTemplate.trim()
@@ -444,11 +501,8 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
       : SPONSORBLOCK_CATEGORIES
     if (categories.length > 0) args.push('--sponsorblock-remove', categories.join(','))
   }
-  if (subtitlesOnly || payload.includeSubtitles === true) {
-    // YouTube advertises a machine translation of every subtitle track into every other
-    // language, which multiplies a language selector like `de.*` into dozens of requests
-    // and runs into its rate limiting. Custom arguments can override this again.
-    args.push('--write-subs', '--write-auto-subs', '--extractor-args', 'youtube:skip=translated_subs')
+  if (includesSubtitles) {
+    args.push('--write-subs', '--write-auto-subs')
     if (!subtitlesOnly && payload.embedSubtitles === true) {
       args.push('--embed-subs')
     }

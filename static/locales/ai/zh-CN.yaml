@@ -2124,6 +2124,7 @@ Video:
     Previous Version: 上一个版本 {number}
     Empty: （空）
   Fetching Streams: 正在使用 yt-dlp 获取视频流…
+  yt-dlp Rate Limit Fallback: "YouTube 正在限制来自你的连接的请求，因此 yt-dlp 以较低画质加载了此视频。"
   Waiting For Connection: "无法连接到服务器。正在自动重试…"
   Retry Now: "立即重试"
   Transcript:

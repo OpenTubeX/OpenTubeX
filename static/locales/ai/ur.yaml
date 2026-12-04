@@ -2225,6 +2225,7 @@ Video:
     Previous Version: پچھلا {number}
     Empty: (خالی)
   Fetching Streams: yt-dlp کے ذریعے اسٹریمز حاصل کی جا رہی ہیں…
+  yt-dlp Rate Limit Fallback: "YouTube آپ کے کنکشن سے آنے والی درخواستوں کو محدود کر رہا ہے، اس لیے yt-dlp نے یہ ویڈیو کم معیار میں لوڈ کی۔"
   Waiting For Connection: "سرور تک رسائی نہیں ہو سکی۔ خودکار طور پر دوبارہ کوشش کی جا رہی ہے…"
   Retry Now: "ابھی دوبارہ کوشش کریں"
   Transcript:

@@ -2172,6 +2172,7 @@ Video:
     Previous Version: Vorige {number}
     Empty: (leeg)
   Fetching Streams: Streams ophalen met yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube beperkt verzoeken van je verbinding, daarom heeft yt-dlp deze video in lagere kwaliteit geladen."
   Waiting For Connection: "Kan de server niet bereiken. Automatisch opnieuw proberen…"
   Retry Now: "Nu opnieuw proberen"
   Transcript:

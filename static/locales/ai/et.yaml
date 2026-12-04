@@ -2055,6 +2055,7 @@ Video:
     Previous Version: Eelmine {number}
     Empty: (tühi)
   Fetching Streams: Voogude hankimine yt-dlp abil…
+  yt-dlp Rate Limit Fallback: "YouTube piirab sinu ühenduse päringuid, seega laadis yt-dlp selle video madalama kvaliteediga."
   Waiting For Connection: "Serveriga ei õnnestunud ühendust saada. Proovin automaatselt uuesti…"
   Retry Now: "Proovi kohe uuesti"
   Transcript:

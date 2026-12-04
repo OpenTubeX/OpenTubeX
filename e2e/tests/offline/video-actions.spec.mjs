@@ -1222,7 +1222,7 @@ test.describe('video downloads', () => {
     // `--print` implies quiet mode, which would hide the written subtitle files
     expect(passedArguments).toContain('--no-quiet')
     expect(passedArguments).toContain('srt/best')
-    expect(passedArguments).toContain('youtube:skip=translated_subs')
+    expect(passedArguments).toContain('youtube:player_client=default,ios_producer;skip=translated_subs')
     expect(passedArguments).not.toContain('--embed-subs')
 
     await page.getByRole('button', { name: 'Close', exact: true }).click()
