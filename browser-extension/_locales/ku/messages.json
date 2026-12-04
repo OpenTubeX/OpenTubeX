@@ -1,0 +1,6 @@
+{
+  "removeButton": {
+    "message": "بەسەرچوون",
+    "description": "Button next to an added server address that removes it."
+  }
+}
