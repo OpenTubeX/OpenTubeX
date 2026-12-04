@@ -342,7 +342,7 @@ export async function handleYtDlpPlaybackCacheSet(event, videoId, cacheKey, expi
           isLive: source.isLive,
           vrProjection: source.vrProjection,
           version: source.version,
-          rateLimitFallback: source.rateLimitFallback === true
+          rateLimitFallback: source.rateLimitFallback
         }
   }
 
