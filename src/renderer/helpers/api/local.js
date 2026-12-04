@@ -2279,9 +2279,10 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {string} id
  * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy
  * @param {string | undefined} commentId
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export async function getLocalComments(id, sortBy = undefined, commentId = undefined) {
-  const innertube = await createLocalCommentsClient()
+export async function getLocalComments(id, sortBy = undefined, commentId = undefined, { signal } = {}) {
+  const innertube = await createLocalCommentsClient(undefined, { signal })
   return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
 }
 
@@ -2293,10 +2294,11 @@ export async function getLocalComments(id, sortBy = undefined, commentId = undef
  * The comments YouTube's Timed sort shows at moments of the video, in video
  * order. They come on one page, without reply tokens.
  * @param {string} videoId
+ * @param {{ signal?: AbortSignal }} [options]
  * @returns {Promise<LocalTimedComment[]>}
  */
-export async function getLocalTimedComments(videoId) {
-  const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments })
+export async function getLocalTimedComments(videoId, { signal } = {}) {
+  const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments, signal })
   const { data } = await innertube.actions.execute('/next', {
     continuation: getTimedCommentsContinuation(videoId),
     client: 'ANDROID',
@@ -2334,10 +2336,12 @@ async function fetchRetryingRefusedComments(input, init) {
 /**
  * A session for loading comments, which several requests can share.
  * @param {(data: object) => void} [onResponse] receives each JSON response, for what youtubei.js leaves out
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export function createLocalCommentsClient(onResponse = undefined) {
+export function createLocalCommentsClient(onResponse = undefined, { signal } = {}) {
   return createInnertube({
     generateSessionLocally: false,
+    signal,
     fetchFunc: async (input, init) => normalizeCommentFetchResponse(await fetchRetryingRefusedComments(input, init), onResponse)
   })
 }
@@ -3356,9 +3360,10 @@ export async function getLocalCommunityPost(postId, channelId) {
  * @param {'TOP_COMMENTS' | 'NEWEST_FIRST'} [sortBy]
  * @param {string} [commentId] its thread comes first, and a linked reply after it
  * @param {Innertube} [innertube] a session from `createLocalCommentsClient`
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export async function getLocalCommunityPostComments(postId, channelId, sortBy, commentId = undefined, innertube = undefined) {
-  innertube ??= await createLocalCommentsClient()
+export async function getLocalCommunityPostComments(postId, channelId, sortBy, commentId = undefined, innertube = undefined, { signal } = {}) {
+  innertube ??= await createLocalCommentsClient(undefined, { signal })
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
   return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)

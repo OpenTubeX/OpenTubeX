@@ -1388,7 +1388,7 @@
           @close="shortsPhonePanelsEnabled ? closeShortsPhonePanel() : mobilePanel = null"
         >
           <div
-            v-if="(isLoading || !secondaryContentReady) && commentsAvailable"
+            v-if="(isLoading || !secondaryContentReady || (watchNextPending && !commentsLoaded && !commentsDisabled)) && commentsAvailable"
             class="watchVideo commentsSkeleton"
             :class="{ theatreWatchVideo: useTheatreMode }"
             aria-hidden="true"
@@ -1408,7 +1408,7 @@
             </div>
           </div>
           <CommentSection
-            v-if="!isLoading && secondaryContentReady && commentsAvailable"
+            v-if="!isLoading && secondaryContentReady && (!watchNextPending || commentsLoaded || commentsDisabled) && commentsAvailable"
             :id="videoId"
             class="watchVideo"
             :class="{ theatreWatchVideo: useTheatreMode }"
