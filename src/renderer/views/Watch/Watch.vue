@@ -1096,6 +1096,7 @@
           v-if="phonePanelsEnabled && commentsAvailable && !isLoading"
           :key="videoId"
           :comments="commentPreviews"
+          :loading="commentPreviewsPending"
           :panel-open="mobilePanel === 'comments'"
           :video-playing="videoPlaying"
           class="watchVideo"
@@ -1426,7 +1427,7 @@
             </div>
           </div>
           <CommentSection
-            v-if="!isLoading && secondaryContentReady && (!watchNextPending || commentsLoaded || commentsDisabled) && commentsAvailable"
+            v-if="commentSectionMounted"
             :id="videoId"
             class="watchVideo"
             :class="{ theatreWatchVideo: useTheatreMode }"
@@ -1439,6 +1440,7 @@
             :highlighted-comment-id="tabRoute.query.commentId"
             :current-time="isLive || isUpcoming ? null : getLiveChatCurrentTime"
             @loaded="commentsLoaded = $event"
+            @loading="commentsLoading = $event"
             @preview-comments="commentPreviews = $event"
             @close-comments="closeFullscreenComments"
             @timestamp-event="changeTimestamp"

@@ -2218,7 +2218,7 @@ function handleFullscreenActionsFocusout(event) {
   }
 }
 
-const emit = defineEmits(['timestamp-event', 'close-comments', 'loaded', 'preview-comments'])
+const emit = defineEmits(['timestamp-event', 'close-comments', 'loaded', 'loading', 'preview-comments'])
 
 // Timed previews show only the comments playback has reached.
 watch(() => (isTimedSort.value ? visibleCommentEntries.value.map(({ comment }) => comment) : commentData.value).slice(0, 5).map(comment => ({
@@ -2230,8 +2230,10 @@ watch(() => (isTimedSort.value ? visibleCommentEntries.value.map(({ comment }) =
 })), comments => emit('preview-comments', comments), { immediate: true })
 
 watch(() => commentData.value.length > 0, loaded => emit('loaded', loaded))
+watch(isLoading, loading => emit('loading', loading), { immediate: true })
 onBeforeUnmount(() => {
   emit('loaded', false)
+  emit('loading', false)
   closeSortSheet()
   applyCommentSearchQueryDebounced.cancel()
 })

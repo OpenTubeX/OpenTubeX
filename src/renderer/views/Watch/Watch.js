@@ -366,6 +366,7 @@ export default defineComponent({
       secondaryContentTimer: null,
       commentsDisabled: false,
       commentsLoaded: false,
+      commentsLoading: false,
       commentPreviews: [],
       liveChatLoaded: false,
       transcriptLoaded: false,
@@ -1429,6 +1430,16 @@ export default defineComponent({
     },
     commentsAvailable: function () {
       return areCommentsAvailable(this)
+    },
+    commentSectionMounted: function () {
+      return !this.isLoading && this.secondaryContentReady && this.commentsAvailable &&
+        (!this.watchNextPending || this.commentsLoaded || this.commentsDisabled)
+    },
+    // The phone comments card keeps room for its preview until the automatic
+    // load settles, including while it waits for the late /next metadata.
+    commentPreviewsPending: function () {
+      return this.$store.getters.getAutoLoadComments && !this.commentsDisabled &&
+        this.commentPreviews.length === 0 && (this.commentsLoading || !this.commentSectionMounted)
     },
     aiVideoSummaryMode: function () {
       return this.$store.getters.getAiVideoSummaryMode

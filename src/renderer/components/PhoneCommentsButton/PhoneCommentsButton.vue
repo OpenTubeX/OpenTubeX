@@ -66,6 +66,27 @@
           </span>
         </Transition>
       </span>
+      <!-- Reserve the preview while comments load, so their arrival keeps the cards below in place -->
+      <template v-if="loading && !currentComment">
+        <span
+          class="phoneCommentPreview"
+          aria-hidden="true"
+        >
+          <span class="phoneCommentRow">
+            <span class="phoneCommentAvatar ft-shimmer" />
+            <span class="phoneCommentExcerptSkeleton">
+              <span class="phoneCommentLineSkeleton ft-shimmer" />
+              <span class="phoneCommentLineSkeleton short ft-shimmer" />
+            </span>
+          </span>
+        </span>
+        <span
+          class="phoneCommentDots phoneCommentDotsSkeleton"
+          aria-hidden="true"
+        >
+          <span class="phoneCommentDot" />
+        </span>
+      </template>
       <span
         v-if="previews.length > 1"
         class="phoneCommentDots"
@@ -93,6 +114,8 @@ import FtRetryImage from '../FtRetryImage.vue'
 const props = defineProps({
   comments: { type: Array, default: () => [] },
   panelOpen: { type: Boolean, default: false },
+  // Comments are loading automatically and will fill in the preview
+  loading: { type: Boolean, default: false },
   videoPlaying: { type: Boolean, default: false }
 })
 const emit = defineEmits(['open'])
